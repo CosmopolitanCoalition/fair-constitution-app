@@ -18,6 +18,9 @@ use Illuminate\Support\Str;
  *                  and the name, with the line that the app's rules are the ones in force. The
  *                  founding text is advisory and behind the code; its text is never shown here.
  *
+ * A step may also hold one SOURCE NOTE (`source`: { article, line }): the article and one plain line,
+ * shown as a small "Why" disclosure and said on the word "why". It follows the same setting.
+ *
  * The code and the laws in force are the authority; a founding citation is a pointer for reading.
  */
 final class FlowCitations
@@ -78,6 +81,40 @@ final class FlowCitations
         }
 
         return $out;
+    }
+
+    /**
+     * Lane D1 (ruling flow-founding-text, 2026-12-19): the source notes of the steps, step id => the
+     * article, the section, the name and the key of the one line. Given ONLY when the setting
+     * flows.founding_citations is on. The line is in the flow's own catalogue: plain words, written
+     * where the rule in the code matches the founding text.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function sources(array $def): array
+    {
+        $out = [];
+        foreach ((array) ($def['steps'] ?? []) as $s) {
+            if (($one = $this->source($s)) !== null) {
+                $out[(string) $s['id']] = $one;
+            }
+        }
+
+        return $out;
+    }
+
+    /** The source note of one step, or null: no note, a note that is not sound, or the setting is off. */
+    public function source(?array $step): ?array
+    {
+        $src = $step['source'] ?? null;
+        if (! self::foundingShown() || ! is_array($src) || ! is_string($src['article'] ?? null) || ! is_string($src['line'] ?? null)
+            || ! isset($this->articles()[$src['article']])) {
+            return null;
+        }
+        [$article, $section] = array_pad(explode('.', $src['article'], 2), 2, null);
+
+        return ['article' => $article, 'section' => $section !== null ? (int) $section : null,
+            'name' => $this->articles()[$src['article']], 'line' => $src['line']];
     }
 
     /** @return list<array<string, mixed>> */

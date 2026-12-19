@@ -25,6 +25,11 @@ use Illuminate\Support\Str;
  *   transfer  holder to seeker. The signed place manifest and the election keys sealed to the
  *             seeker. The seeker re-wraps the keys through the existing fail-closed re-wrap,
  *             then takes the place through the existing flip, and answers "held" or "failed".
+ *   return    holder to the node that gave the place. The community link between the two nodes
+ *             ends (operator ruling 2026-12-19, rubric end-box-link). It carries what a transfer
+ *             carries. The receiver takes it with no request of its own: it must hold the
+ *             record that it handed this place to the sender. It is taken also after the link
+ *             ended, because it gives the receiver back what the receiver gave.
  *   cancel    holder to seeker. The operator of the holder undid the handover before it was
  *             confirmed. A seeker that already took the place gives it back (the flip revert).
  *
@@ -83,6 +88,7 @@ class HandoverWire
             'request' => $this->takeRequest($peer, $server, $wire, $body),
             'answer' => $this->takeAnswer($server, $wire, $body),
             'transfer' => $this->takeTransfer($peer, $server, $wire, $body),
+            'return' => $this->takeReturn($peer, $server, $wire, $body),
             'cancel' => $this->takeCancel($server, $wire),
             default => $this->refused($server, 'bad_shape', 'type', 422, 'invalid'),
         };
@@ -205,6 +211,70 @@ class HandoverWire
         if ($this->handovers->linkWith($server) === null) {
             return $this->refused($server, 'refused_entry', 'no approved community link', 403, 'no_link');
         }
+
+        return $this->intake($peer, $server, $row, $body, null);
+    }
+
+    /**
+     * The node that gave a place takes it back. The link between the two nodes ends, so the
+     * sender returns the place. There is no request row: this node made none. The binding check
+     * is this node's own record that it handed this place to the sender and the sender confirmed.
+     */
+    private function takeReturn(FederationPeer $peer, string $server, string $wire, array $body): array
+    {
+        $row = $this->rowBy('seeker', $server, $wire);
+        $jid = (string) ($body['jurisdiction_id'] ?? '');
+        if ($row === null) {
+            if (! Str::isUuid($jid)) {
+                return $this->refused($server, 'bad_shape', 'jurisdiction_id', 422, 'invalid');
+            }
+            $gave = $this->gaveTo($server, $jid);
+            $place = $this->handovers->place($jid);
+            if ($gave === null || $place === null) {
+                return $this->refused($server, 'refused_entry', 'return of a place this node did not hand to that node', 404, 'not_found');
+            }
+            try {
+                DB::table(AuthorityHandovers::TABLE)->insert([
+                    'id' => (string) Str::uuid(), 'wire_id' => $wire, 'side' => 'seeker', 'jurisdiction_id' => (string) $place->id,
+                    'place_name' => mb_substr((string) $place->name, 0, 160), 'peer_server_id' => $server, 'peer_name' => AuthorityHandovers::nameOf($peer),
+                    'link_id' => $gave->link_id, 'reasons' => 'The link with the other node ended. The place returns to this node, which gave it.',
+                    'status' => 'deciding', 'decided_by' => 'return', 'created_at' => now(), 'updated_at' => now(),
+                ]);
+            } catch (\Throwable) {
+                // The same message arrived twice at once. The row of the first copy is read next.
+            }
+            $row = $this->rowBy('seeker', $server, $wire);
+            if ($row === null) {
+                return [503, ['state' => 'not_ready']];
+            }
+        }
+        if ($row->status === 'held') {
+            return [200, ['state' => 'held']];
+        }
+        if ($row->status === 'failed') {
+            return [422, ['state' => 'failed', 'reason' => (string) $row->reason]];
+        }
+        if (! in_array($row->status, AuthorityHandovers::OPEN_SEEKER, true)) {
+            return [409, ['state' => 'conflict']];
+        }
+
+        return $this->intake($peer, $server, $row, $body, $this->gaveTo($server, (string) $row->jurisdiction_id));
+    }
+
+    /** This node's record that it handed a place to a node and that node confirmed it, or null. */
+    private function gaveTo(string $server, string $jurisdictionId): ?object
+    {
+        return DB::table(AuthorityHandovers::TABLE)->where('side', 'holder')->where('status', 'confirmed')
+            ->where('peer_server_id', $server)->where('jurisdiction_id', $jurisdictionId)->orderByDesc('confirmed_at')->first();
+    }
+
+    /**
+     * Takes a place from its signed manifest and its sealed keys: the keys first, fail closed,
+     * then the existing flip. `$gave` is set for a return: this node's own earlier handover of
+     * the place, which is closed as returned.
+     */
+    private function intake(FederationPeer $peer, string $server, object $row, array $body, ?object $gave): array
+    {
         $manifest = is_array($body['manifest'] ?? null) ? $body['manifest'] : [];
         $signature = (string) ($body['signature'] ?? '');
         $sealed = (string) ($body['sealed'] ?? '');
@@ -243,6 +313,14 @@ class HandoverWire
             'status' => 'held', 'reason' => null, 'owed' => null, 'partition_export_id' => (string) $export->id,
             'decided_at' => $row->decided_at ?? now(), 'confirmed_at' => now(), 'updated_at' => now(),
         ]);
+        if ($gave !== null) {
+            DB::table(AuthorityHandovers::TABLE)->where('id', $gave->id)->where('status', 'confirmed')
+                ->update(['status' => 'returned', 'reason' => __('The link with :node ended. :node handed the place back.', ['node' => $row->peer_name]), 'updated_at' => now()]);
+            $this->handovers->publish((string) $row->jurisdiction_id, (string) $row->id, __('Write authority returned'),
+                __('The link with :node ended. :node handed :place back. This node holds write authority over :place again.', ['place' => $row->place_name, 'node' => $row->peer_name]), 'act');
+
+            return [200, ['state' => 'held']];
+        }
         $this->handovers->publish((string) $row->jurisdiction_id, (string) $row->id, __('Write authority taken'),
             __('This node now holds write authority over :place. :node handed it over after its decision.', ['place' => $row->place_name, 'node' => $row->peer_name]), 'act');
 
@@ -294,7 +372,8 @@ class HandoverWire
             return 0;
         }
         $this->unreachable = [];
-        $sent = 0;
+        // A place this node still holds from a node whose link ended starts its way back here.
+        $sent = $this->handovers->returnDue($serverId);
         $ids = DB::table(AuthorityHandovers::TABLE)->whereNotNull('owed')
             ->when($serverId !== null, fn ($q) => $q->where('peer_server_id', $serverId))
             ->orderBy('updated_at')->limit(max(1, min($limit, 200)))->pluck('id');
@@ -320,6 +399,10 @@ class HandoverWire
                 ? ['type' => 'transfer', 'wire_id' => $row->wire_id, 'jurisdiction_id' => $row->jurisdiction_id,
                     'manifest' => json_decode((string) $row->manifest, true), 'signature' => (string) $row->manifest_signature, 'sealed' => (string) $row->sealed]
                 : null,
+            'holder/return' => $row->status === 'sending'
+                ? ['type' => 'return', 'wire_id' => $row->wire_id, 'jurisdiction_id' => $row->jurisdiction_id,
+                    'manifest' => json_decode((string) $row->manifest, true), 'signature' => (string) $row->manifest_signature, 'sealed' => (string) $row->sealed]
+                : null,
             'holder/cancel' => ['type' => 'cancel', 'wire_id' => $row->wire_id],
             default => null,
         };
@@ -339,7 +422,7 @@ class HandoverWire
 
         return match ($row->owed) {
             'request' => $this->afterRequest($row, $ok, $state, $body),
-            'transfer' => $this->afterTransfer($row, $ok, $state, $body),
+            'transfer', 'return' => $this->afterTransfer($row, $ok, $state, $body),
             default => $this->afterNotice($row, $ok, $state),
         };
     }
@@ -420,6 +503,10 @@ class HandoverWire
                 ]);
                 $this->handovers->publish((string) $row->jurisdiction_id, $id, __('Write authority handed over'),
                     __(':node confirmed that it holds :place and its election keys. Write authority over :place is now with :node.', ['node' => $row->peer_name, 'place' => $row->place_name]), 'act');
+                if (in_array((string) $row->decided_by, AuthorityHandovers::RETURN_BY, true)) {
+                    // The link end is told to the other node after this transaction commits.
+                    DB::afterCommit(fn () => $this->handovers->afterReturnConfirmed($row));
+                }
 
                 return true;
             });

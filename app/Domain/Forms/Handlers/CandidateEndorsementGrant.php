@@ -21,18 +21,21 @@ use App\Services\RoleService;
  * my-record contract) and is the R-07 derivation source for the
  * candidate.
  *
- * Three actions dispatch on the 'action' payload key (the F-ORG-001
- * multi-action precedent), default 'grant' (operator ruling 2026-09-13 —
- * an organization may withdraw and re-endorse at ANY time while the
- * candidacy stands):
+ * Four actions dispatch on the 'action' payload key (the F-ORG-001
+ * multi-action precedent), default 'grant'. Operator ruling 2026-12-19
+ * (rubric org-endorses-unchecked, endorsement-withdraw-late): an organization
+ * may endorse any candidate at any time and withdraw at any time. The status
+ * of the candidacy and the election board check do not decide it.
  *  - 'grant' (default): decide a pending request ('decision' grant/decline);
  *    a 'grant' on an already-granted request re-activates the row (a
  *    re-endorse after an earlier withdrawal). Byte-for-byte for existing
  *    callers, who pass 'decision' and no 'action'.
+ *  - 'endorse': the organization endorses a candidacy that did not ask
+ *    ('organization_id' + 'candidacy_id'). The request row is made as
+ *    granted, so withdraw and re-endorse address the same row.
  *  - 'withdraw': deactivate the org's own live row for the candidacy.
  *  - 're-endorse': toggle the same logical row back active.
- * There is NO election-phase window on any action; the standing gate (the
- * candidacy must still stand) and the R-23 agent gate hold on every one.
+ * The R-23 agent gate holds on every action.
  */
 class CandidateEndorsementGrant implements FormHandler
 {
@@ -70,6 +73,7 @@ class CandidateEndorsementGrant implements FormHandler
 
         return match ($action) {
             'grant'      => $this->grant($actor, $payload),
+            'endorse'    => $this->endorse($actor, $payload),
             'withdraw'   => $this->withdraw($actor, $payload),
             're-endorse' => $this->reEndorse($actor, $payload),
             default      => throw new ConstitutionalViolation(
@@ -129,9 +133,6 @@ class CandidateEndorsementGrant implements FormHandler
             ];
         }
 
-        // Endorsing a candidacy that is no longer standing is meaningless.
-        $this->assertStanding($candidacy);
-
         $endorsement = Endorsement::recordFor($candidacy, Endorsement::ENDORSER_ORGANIZATION, (string) $organization->id, [
             'statement'     => isset($payload['statement']) ? (string) $payload['statement'] : null,
             'endorsed_at'   => now(),
@@ -171,6 +172,45 @@ class CandidateEndorsementGrant implements FormHandler
     }
 
     /**
+     * Ruling 2026-12-19: the organization endorses a candidacy that did not
+     * ask it. The request row of (candidacy, organization) is made or reused
+     * and marked granted, so the later withdraw and re-endorse use it.
+     */
+    private function endorse(?User $actor, array $payload): array
+    {
+        $organization = Organization::query()->find($payload['organization_id'] ?? null);
+        $candidacy = Candidacy::query()->find($payload['candidacy_id'] ?? null);
+
+        if ($organization === null || $candidacy === null) {
+            throw new ConstitutionalViolation(
+                'F-ORG-002 endorse needs a known organization and a known candidacy.',
+                'CGA Forms Catalog (F-ORG-002)'
+            );
+        }
+
+        $this->assertAgent($actor, $organization);
+
+        $request = EndorsementRequestModel::query()
+            ->where('candidacy_id', (string) $candidacy->id)
+            ->where('organization_id', (string) $organization->id)
+            ->first();
+
+        if ($request === null) {
+            $request = EndorsementRequestModel::query()->create([
+                'candidacy_id'    => (string) $candidacy->id,
+                'organization_id' => (string) $organization->id,
+                'status'          => EndorsementRequestModel::STATUS_PENDING,
+                'requested_at'    => now(),
+            ]);
+        }
+
+        $result = $this->reEndorse($actor, ['request_id' => (string) $request->id]);
+        $result['action'] = 'endorse';
+
+        return $result;
+    }
+
+    /**
      * Deactivate the organization's own live endorsement row for the
      * candidacy — withdrawn_at set, is_active false. The granted request row
      * is left in place, so a later re-endorse toggles the SAME logical row
@@ -183,7 +223,6 @@ class CandidateEndorsementGrant implements FormHandler
         $this->assertAgent($actor, $organization);
 
         $candidacy = Candidacy::query()->findOrFail($request->candidacy_id);
-        $this->assertStanding($candidacy);
 
         $existing = Endorsement::query()->logicalType(Endorsement::ENDORSER_ORGANIZATION)
             ->where('endorsements.election_id', $candidacy->election_id)
@@ -232,7 +271,6 @@ class CandidateEndorsementGrant implements FormHandler
         $this->assertAgent($actor, $organization);
 
         $candidacy = Candidacy::query()->findOrFail($request->candidacy_id);
-        $this->assertStanding($candidacy);
 
         $endorsement = Endorsement::recordFor($candidacy, Endorsement::ENDORSER_ORGANIZATION, (string) $organization->id, [
             'endorsed_at'  => now(),
@@ -284,23 +322,6 @@ class CandidateEndorsementGrant implements FormHandler
             throw new ConstitutionalViolation(
                 'Only the agent of the requested organization may decide its endorsements.',
                 'CGA Forms Catalog (R-23)'
-            );
-        }
-    }
-
-    private function assertStanding(Candidacy $candidacy): void
-    {
-        $standing = in_array($candidacy->status, [
-            Candidacy::STATUS_REGISTERED,
-            Candidacy::STATUS_VALIDATED,
-            Candidacy::STATUS_IN_POOL,
-            Candidacy::STATUS_FINALIST,
-        ], true);
-
-        if (! $standing) {
-            throw new ConstitutionalViolation(
-                "Candidacy [{$candidacy->id}] is no longer standing (status: {$candidacy->status}).",
-                'CGA Forms Catalog (F-ORG-002)'
             );
         }
     }

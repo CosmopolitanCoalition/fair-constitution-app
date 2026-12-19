@@ -1,0 +1,168 @@
+{
+    "id": "first-live-room",
+    "version": 1,
+    "title": "lr_title",
+    "spoken_names": [
+        "my first live room",
+        "how a live room works",
+        "a live room",
+        "live room"
+    ],
+    "keywords": [
+        "raise hand",
+        "speaking queue",
+        "live room"
+    ],
+    "catalogue": "c_flow_court2",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-live-room",
+    "learn": "lr_learn",
+    "minutes": 4,
+    "group": "everyone",
+    "launch": [
+        {
+            "surface": "rooms.live.first",
+            "label": "lr_launch",
+            "show": "first"
+        }
+    ],
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "lr_what_h",
+            "lede": "lr_what_lede",
+            "say": "lr_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "hand",
+            "kind": "act",
+            "chapter": "room",
+            "title": "lr_hand_h",
+            "lede": "lr_hand_lede",
+            "say": "lr_hand_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "facts.mode",
+                            "practice"
+                        ]
+                    },
+                    {
+                        "set": "facts.subject.named"
+                    }
+                ]
+            },
+            "act": {
+                "service": "witness.hand",
+                "label": "lr_hand_button",
+                "payload": {
+                    "case_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "floor",
+            "kind": "info",
+            "chapter": "room",
+            "title": "lr_floor_h",
+            "lede": "lr_floor_lede",
+            "say": "lr_floor_say",
+            "handsFree": true
+        },
+        {
+            "id": "stand",
+            "kind": "info",
+            "chapter": "stand",
+            "title": "lr_stand_h",
+            "lede": "lr_stand_lede",
+            "say": "lr_stand_say",
+            "handsFree": true
+        },
+        {
+            "id": "kept",
+            "kind": "info",
+            "chapter": "stand",
+            "title": "lr_kept_h",
+            "lede": "lr_kept_lede",
+            "say": "lr_kept_say",
+            "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "lr_check_h",
+            "lede": "lr_check_lede",
+            "say": "lr_check_say",
+            "questions": [
+                {
+                    "id": "who",
+                    "q": "lr_q_who",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "lr_q_who_a"
+                        },
+                        {
+                            "value": "second",
+                            "label": "lr_q_who_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "stand",
+                    "q": "lr_q_stand",
+                    "answer": "second",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "lr_q_stand_b"
+                        },
+                        {
+                            "value": "second",
+                            "label": "lr_q_stand_a"
+                        }
+                    ]
+                },
+                {
+                    "id": "vote",
+                    "q": "lr_q_vote",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "lr_q_vote_a"
+                        },
+                        {
+                            "value": "second",
+                            "label": "lr_q_vote_b"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

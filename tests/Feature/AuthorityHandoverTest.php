@@ -513,7 +513,8 @@ class AuthorityHandoverTest extends TestCase
         if (($body['type'] ?? '') === 'request') {
             return Http::response(['state' => 'deciding'], 200);
         }
-        if (($body['type'] ?? '') !== 'transfer') {
+        // A return carries what a transfer carries, and Birch checks it the same way.
+        if (! in_array($body['type'] ?? '', ['transfer', 'return'], true)) {
             return Http::response(['state' => 'ok'], 200);
         }
         if ($this->mode === 'down') {
@@ -895,6 +896,177 @@ class AuthorityHandoverTest extends TestCase
     }
 
     // ── 8. The route refuses no signature, a wrong signature, an ended link and a replay ────
+
+    // ── The return when a link ends (operator ruling 2026-12-19, rubric end-box-link, W-0966) ─
+
+    /** Birch holds Riverside and hands it to this node under a community link. Returns [link id, place, place inside, operator]. */
+    private function heldFromBirch(): array
+    {
+        $link = $this->link($this->birch);
+        $place = $this->place('Riverside', null, $this->birch['server_id']);
+        $inside = $this->place('Riverside Ward', $place, $this->birch['server_id']);
+        $operator = $this->person('Operator', true);
+        $this->actingAs($operator)->post('/jurisdictions/riverside/handover/ask', ['peer_id' => $this->birch['id'], 'reasons' => 'We run the meetings here.'])->assertRedirect();
+        app('auth')->forgetGuards();
+        $asked = DB::table('authority_handovers')->where('side', 'seeker')->first();
+        $this->deliver($this->birch, ['type' => 'transfer', 'wire_id' => $asked->wire_id] + $this->fromBirch($place, [$place, $inside]))
+            ->assertOk()->assertJsonPath('state', 'held');
+        $this->assertNull($this->holderOf($place));
+        $this->sent = [];
+        $this->seenDuringTransfer = [];
+
+        return [$link, $place, $inside, $operator];
+    }
+
+    /** What Birch sends with a place: the manifest it signed and the election keys sealed to this node. */
+    private function fromBirch(string $place, array $all): array
+    {
+        $manifest = ['root_jurisdiction_id' => $place, 'descendant_ids' => $all, 'descendant_count' => count($all), 'checkpoint_audit_seq' => 0];
+
+        return [
+            'jurisdiction_id' => $place, 'manifest' => $manifest,
+            'signature' => sodium_bin2base64(sodium_crypto_sign_detached(app(PartitionExportService::class)->signingPayload($manifest), $this->birch['secret']), SODIUM_BASE64_VARIANT_ORIGINAL),
+            'sealed' => InstanceIdentityService::sealTo(app(InstanceIdentityService::class)->publicKey(), (string) json_encode([
+                'schema' => 'cga.operational-bundle.v1', 'root_jurisdiction_id' => $place, 'from_server_id' => $this->birch['server_id'],
+                'to_server_id' => app(InstanceIdentityService::class)->serverId(), 'election_keys' => [],
+            ])),
+        ];
+    }
+
+    public function test_the_owner_ends_a_link_and_the_place_the_box_held_goes_back_before_the_link_ends(): void
+    {
+        [$link, $place, $inside, $operator] = $this->heldFromBirch();
+        [$legislature, $member] = $this->chamber($place);
+        $links = app(\App\Services\Links\JoinLinks::class);
+        $wire = (string) DB::table('peer_links')->where('id', $link)->value('wire_id');
+
+        // The page first says which authority the box loses.
+        $shown = collect($links->view($operator)['links'])->firstWhere('id', $link);
+        $this->assertSame(['Riverside'], $shown['loses']);
+        $this->assertSame([], $shown['stays']);
+        $this->assertFalse($shown['returning']);
+
+        // Birch does not answer. The return waits, the link stays, and the box takes no changes for the place.
+        $this->mode = 'down';
+        [$error, $waiting] = $links->endWithTransition($operator, $link);
+        $this->assertNull($error);
+        $this->assertSame('This box is handing its places back to Birch node and takes no changes for them now. The link ends when Birch node confirms.', $waiting);
+        $this->assertSame('active', DB::table('peer_links')->where('id', $link)->value('status'));
+        $back = DB::table('authority_handovers')->where('side', 'holder')->where('jurisdiction_id', $place)->first();
+        $this->assertSame(['sending', 'owner', 'return', $link], [$back->status, $back->decided_by, $back->owed, $back->link_id]);
+        $this->assertNull($this->holderOf($place), 'Nothing moved before Birch confirmed.');
+        $this->assertSame('This place is being handed to Birch node. Changes wait until the handover ends.',
+            $this->violation(fn () => $this->engine()->file('F-LEG-047', $member, ['legislature_id' => $legislature, 'value' => 18])));
+        $this->assertTrue(collect($links->view($operator)['links'])->firstWhere('id', $link)['returning']);
+        $this->assertContains('Write authority return started', self::$records);
+
+        // Birch answers. It checked the manifest and opened the keys while this node still held the place.
+        $this->mode = 'held';
+        app(HandoverWire::class)->resend();
+        $this->assertSame([['holder' => null, 'status' => 'sending']], $this->seenDuringTransfer);
+        $this->assertSame('confirmed', $this->row($back->id)->status);
+        $this->assertNull($this->row($back->id)->sealed);
+        $this->assertSame($this->birch['server_id'], $this->holderOf($place));
+        $this->assertSame($this->birch['server_id'], $this->holderOf($inside));
+        $this->assertSame('returned', DB::table('authority_handovers')->where('side', 'seeker')->where('jurisdiction_id', $place)->value('status'));
+
+        // Only now the link ends, and Birch is told. This node records the leaving and the end.
+        $ended = DB::table('peer_links')->where('id', $link)->first();
+        $this->assertSame(['ended', 'target', (string) $operator->id], [$ended->status, $ended->ended_side, $ended->ended_by_user_id]);
+        $this->assertCount(1, $this->sentOfType('end'));
+        $this->assertEqualsCanonicalizing(['leaving', 'ended'], DB::table('join_link_events')->where('wire_id', $wire)->pluck('event')->all());
+
+        // The leaving box refuses writes for the place. The node that gave it writes it.
+        $this->assertSame('This place is now held by Birch node. Make this change on Birch node.',
+            $this->violation(fn () => $this->engine()->file('F-LEG-047', $member, ['legislature_id' => $legislature, 'value' => 18])));
+        // The box keeps its own data: the place rows and the legislature are still here.
+        $this->assertSame(1, DB::table('legislatures')->where('id', $legislature)->count());
+        $this->assertSame(2, DB::table('jurisdictions')->whereIn('id', [$place, $inside])->count());
+    }
+
+    public function test_a_link_that_carries_no_authority_ends_in_one_step_and_an_election_in_its_voting_period_holds_the_return(): void
+    {
+        // No place is held through the link: it ends now.
+        $oak = $this->node('Oak node');
+        $plain = $this->link($oak);
+        $operator = $this->person('Operator One', true);
+        $links = app(\App\Services\Links\JoinLinks::class);
+        $this->assertSame([null, null], $links->endWithTransition($operator, $plain));
+        $this->assertSame('ended', DB::table('peer_links')->where('id', $plain)->value('status'));
+        $this->assertSame(0, DB::table('authority_handovers')->count());
+
+        // An election in the held place is in its voting period: the place goes back after certification.
+        [$link, $place] = $this->heldFromBirch();
+        DB::table('elections')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $place, 'status' => 'ranked_open', 'created_at' => now(), 'updated_at' => now()]);
+        [$error, $waiting] = $links->endWithTransition($operator, $link);
+        $this->assertNull($error);
+        $this->assertStringContainsString('voting period', (string) $waiting);
+        $this->assertSame('active', DB::table('peer_links')->where('id', $link)->value('status'));
+        $this->assertSame(0, DB::table('authority_handovers')->where('side', 'holder')->count());
+
+        // After certification the same act hands the place back and ends the link in one step.
+        DB::table('elections')->update(['status' => 'certified']);
+        $this->assertSame([null, null], $links->endWithTransition($operator, $link));
+        $this->assertSame('ended', DB::table('peer_links')->where('id', $link)->value('status'));
+        $this->assertSame($this->birch['server_id'], $this->holderOf($place));
+    }
+
+    public function test_when_the_other_node_ended_the_link_this_node_hands_its_place_back(): void
+    {
+        [$link, $place] = $this->heldFromBirch();
+        $handovers = app(AuthorityHandovers::class);
+
+        // While the link stands, nothing goes back.
+        $this->assertSame(0, $handovers->returnDue());
+        $this->assertNull($this->holderOf($place));
+
+        // Birch ended the link. This node returns the place with no act of its owner.
+        DB::table('peer_links')->where('id', $link)->update(['status' => 'ended', 'ended_side' => 'requester']);
+        $this->assertSame(1, $handovers->returnDue($this->birch['server_id']));
+        $back = DB::table('authority_handovers')->where('side', 'holder')->where('jurisdiction_id', $place)->first();
+        $this->assertSame(['confirmed', 'peer'], [$back->status, $back->decided_by]);
+        $this->assertSame($this->birch['server_id'], $this->holderOf($place));
+        $this->assertSame(0, $handovers->returnDue(), 'A place that went back is not returned twice.');
+    }
+
+    public function test_the_node_that_gave_a_place_takes_it_back_once_and_only_a_place_it_gave(): void
+    {
+        // This node hands Northreach to Birch by a passed vote.
+        $link = $this->link($this->birch);
+        [$legislature, $member] = $this->chamber($this->region);
+        $row = $this->birchAsks($this->region);
+        $filed = $this->engine()->file('F-LEG-049', $member, ['legislature_id' => $legislature, 'handover_id' => $row->id]);
+        $this->close((string) $filed->recorded['proposal_id'], ChamberVote::OUTCOME_ADOPTED);
+        $this->assertSame($this->birch['server_id'], $this->holderOf($this->region));
+        $shown = collect(app(\App\Services\Links\JoinLinks::class)->view($this->person('Operator', true))['links'])->firstWhere('id', $link);
+        $this->assertSame(['Northreach'], $shown['stays'], 'The page says which places stay with the other node.');
+
+        // Birch leaves. The link has ended on this node already. A return needs no link and no vote.
+        DB::table('peer_links')->where('id', $link)->update(['status' => 'ended']);
+        self::$opened = [];
+        $wire = (string) Str::uuid();
+        $return = ['type' => 'return', 'wire_id' => $wire] + $this->fromBirch($this->region, [$this->region, $this->town]);
+
+        // A place this node never handed to Birch is refused, and nothing moves.
+        $other = $this->place('Southmere', null, $this->birch['server_id']);
+        $this->deliver($this->birch, ['type' => 'return', 'wire_id' => (string) Str::uuid()] + $this->fromBirch($other, [$other]))
+            ->assertStatus(404)->assertJsonPath('state', 'not_found');
+        $this->assertSame($this->birch['server_id'], $this->holderOf($other));
+
+        $this->deliver($this->birch, $return)->assertOk()->assertJsonPath('state', 'held');
+        $this->deliver($this->birch, $return)->assertOk()->assertJsonPath('state', 'held');
+        $this->assertNull($this->holderOf($this->region));
+        $this->assertNull($this->holderOf($this->town));
+        $this->assertSame([], self::$opened, 'No vote opens for a return.');
+        $this->assertSame('returned', $this->row($row->id)->status);
+        $took = DB::table('authority_handovers')->where('side', 'seeker')->where('wire_id', $wire)->first();
+        $this->assertSame(['held', 'return'], [$took->status, $took->decided_by]);
+        $this->assertSame(1, DB::table('partition_exports')->where('direction', 'inbound')->count());
+        $this->assertContains('Write authority returned', self::$records);
+
+        // This node writes the place again.
+        $this->assertNull(app(\App\Services\Federation\Handover\HandoverWriteGate::class)->refusal('F-LEG-047', ['jurisdiction_id' => $this->region], true));
+    }
 
     public function test_the_route_refuses_no_signature_a_wrong_signature_an_ended_link_and_a_replay(): void
     {

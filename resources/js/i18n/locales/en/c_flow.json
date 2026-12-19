@@ -115,6 +115,11 @@
   "spoken_card_yes": "The card is approved. Say next to go on.",
   "spoken_card_no": "The card was not approved. Nothing was filed. Say repeat for a new card.",
   "spoken_real_no_voice": "A real act needs your yes on a screen. Approve the card there. Then say next.",
+  "spoken_real_act": "This is a real act: {label}.",
+  "spoken_real_confirm": "Say yes to file it, or no to stop.",
+  "spoken_real_confirm_card": "Say yes to file it, or no to stop. You can also approve the card on your screen.",
+  "spoken_real_yes_or_no": "Nothing is filed yet. Say yes to file it, or no to stop.",
+  "spoken_real_no": "Nothing was filed. Say repeat to hear the act again, or say back to change an answer.",
   "spoken_stopped": "I stopped the guide. Your place is kept. Say continue the guide to go on.",
   "spoken_left": "Okay.",
   "spoken_done": "The guide is finished.",
@@ -196,5 +201,8 @@
   "car_listening": "Listening. Press to stop.",
   "car_say_note": "This step takes words. Press Say it and speak.",
   "car_thinking": "Working on it.",
-  "car_no_voice": "Voice is not ready on this screen."
+  "car_no_voice": "Voice is not ready on this screen.",
+  "why_open": "Why",
+  "spoken_why_none": "This step has no source note.",
+  "spoken_words_why": "why; why is that; why this step; why is this so; where does this come from; what is the source; read the source"
 }

@@ -46,7 +46,7 @@ class FlowBoxTest extends TestCase
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
-    public const WALKS = ['add-person', 'back-up-box', 'connect-account', 'join-mesh', 'voice-setup'];
+    public const WALKS = ['add-person', 'back-up-box', 'connect-account', 'join-mesh', 'leave-mesh', 'voice-setup'];
 
     private const MIGRATIONS = [
         '2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
@@ -438,6 +438,69 @@ class FlowBoxTest extends TestCase
         $this->assertSame('en_GB-alan-medium', json_decode((string) DB::table('node_choices')->where('user_id', $ann->id)->where('key', 'voice')->value('value'), true)['speech_voice']);
     }
 
+    /** Operator ruling 2026-12-19 (rubric end-box-link): the owner ends a link with another box at any time. */
+    public function test_leave_mesh_practice_ends_a_sample_link_and_keeps_nothing_then_the_owner_ends_a_real_link_and_another_person_is_refused(): void
+    {
+        Http::fake(['*' => Http::response([], 503)]);
+        $owner = $this->person('Ann', true);
+        $this->actingAs($owner);
+        $f = 'leave-mesh';
+        $q = '?mode=practice';
+        $this->next($f, $q, 'what', 'lose');
+        $this->next($f, $q, 'lose', 'back');
+        $this->next($f, $q, 'back', 'state');
+        $this->getJson('/api/flows/'.$f.'/steps/state'.$q)->assertOk()->assertJsonPath('may_act', true)
+            ->assertJsonPath('words', 'This box is linked with Sample box.');
+        $this->next($f, $q, 'state', 'box');
+        $this->answer($f, $q, 'box', ['box' => 'sample box']);
+        $this->next($f, $q, 'box', 'end');
+        $before = $this->rows();
+        $this->postJson('/api/flows/'.$f.'/acts/end'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')
+            ->assertJsonPath('act.words', 'The link with Sample box has ended. Sharing over it stopped. This box keeps its own data.');
+        $this->assertSame($before, $this->rows(), 'practice keeps nothing: no link, no record of an end');
+        $this->assertSame(0, DB::table('peer_links')->count());
+        $this->next($f, $q, 'end', 'after');
+        $this->finishPractice($f, 'after', ['who' => 'nobody', 'data' => 'keeps', 'place' => 'back']);
+
+        // Real mode: this box has one link with Oak box. A name with no link is refused. The owner ends the link.
+        $link = (string) Str::uuid();
+        $wire = (string) Str::uuid();
+        DB::table('peer_links')->insert(['id' => $link, 'wire_id' => $wire, 'join_request_id' => (string) Str::uuid(), 'direction' => 'incoming',
+            'kind' => 'community', 'target_label' => 'This box', 'requester_name' => 'Oak box', 'peer_server_id' => (string) Str::uuid(),
+            'peer_name' => 'Oak box', 'scopes' => json_encode(['members']), 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        $this->next($f, '', 'what', 'lose');
+        $this->next($f, '', 'lose', 'back');
+        $this->next($f, '', 'back', 'state');
+        $this->getJson('/api/flows/'.$f.'/steps/state')->assertOk()->assertJsonPath('words', 'This box is linked with Oak box.');
+        $this->next($f, '', 'state', 'box');
+        $this->answer($f, '', 'box', ['box' => 'Elm box']);
+        $this->next($f, '', 'box', 'end');
+        $this->postJson('/api/flows/'.$f.'/acts/end')->assertOk()->assertJsonPath('act.status', 'refused');
+        $this->assertSame('active', DB::table('peer_links')->where('id', $link)->value('status'));
+        $this->answer($f, '', 'box', ['box' => 'Oak box']);
+        $this->postJson('/api/flows/'.$f.'/acts/end')->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.ended', true);
+        $ended = DB::table('peer_links')->where('id', $link)->first();
+        $this->assertSame(['ended', 'target', (string) $owner->id, 'end'], [$ended->status, $ended->ended_side, $ended->ended_by_user_id, $ended->owed],
+            'The link stopped here in this step. The other box is told again until it has the message.');
+        $this->assertSame(['ended'], DB::table('join_link_events')->where('wire_id', $wire)->pluck('event')->all());
+        $this->getJson('/api/flows/'.$f.'/steps/after')->assertOk()->assertJsonPath('words', 'This box has no link with another box now.');
+
+        // A person who is not the owner is refused, and the link stays.
+        DB::table('peer_links')->where('id', $link)->update(['status' => 'active', 'owed' => null]);
+        $bo = $this->person('Bo');
+        $this->actingAs($bo);
+        $this->next($f, '', 'what', 'lose');
+        $this->next($f, '', 'lose', 'back');
+        $this->next($f, '', 'back', 'state');
+        $this->getJson('/api/flows/'.$f.'/steps/state')->assertOk()->assertJsonPath('may_act', false);
+        $this->next($f, '', 'state', 'box');
+        $this->answer($f, '', 'box', ['box' => 'Oak box']);
+        $this->next($f, '', 'box', 'end');
+        $this->postJson('/api/flows/'.$f.'/acts/end')->assertOk()->assertJsonPath('act.status', 'refused')
+            ->assertJsonPath('act.reason', 'Only the owner of this box ends its links with other boxes.');
+        $this->assertSame('active', DB::table('peer_links')->where('id', $link)->value('status'));
+    }
+
     public function test_the_proof_walks_of_the_five_scenarios_run_and_leave_nothing(): void
     {
         $ann = $this->person('Ann');
@@ -473,6 +536,7 @@ class FlowBoxTest extends TestCase
             'back-up-box' => ['finishes', 'stops at target'],
             'connect-account' => ['stops at handover', 'stops at handover'],
             'join-mesh' => ['finishes', 'finishes', 'finishes'],
+            'leave-mesh' => ['finishes', 'finishes'],
             'voice-setup' => ['finishes', 'finishes'],
         ], $ends);
     }

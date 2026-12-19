@@ -45,8 +45,9 @@ use Tests\TestCase;
  *     cache, in a log line, or readable in the token of the voice loop;
  *   - one run, one position: a run moved on a screen is taken up by voice, a run moved by voice is
  *     what the page reads, and a step that needs a screen says so and opens the flow there;
- *   - real mode: an act is not done by a spoken yes; a card goes to the person's screen through the
- *     approval path and the act runs only after that card was approved on a screen;
+ *   - real mode (rulings of 2026-12-19): an act is read back, and only a clear yes to that read-back
+ *     does it, by voice alone; "next", "okay", a no, a late yes and a yes with no read-back do
+ *     nothing; the card on the person's screen still does it when approved there;
  *   - the linter asks every own step for its spoken form;
  *   - the address of the voice loop (POST /api/v1/assistant/flows) and the names of the guides
  *     it reads (GET /api/v1/assistant/flows);
@@ -288,7 +289,7 @@ class SpokenFlowsTest extends TestCase
         $words = app(SpokenWords::class);
         $this->assertSame(['add-person', 'add-task', 'advocate-first-case', 'back-up-box', 'become-resident', 'board-chair-vote', 'board-election', 'budget-act', 'calendar-event', 'certify-election', 'chamber-vote',
             'committee-meeting', 'committee-preferences', 'connect-account', 'court-hearing', 'department-governors', 'department-report', 'emergency-powers', 'endorse-candidate',
-            'executive-order', 'file-appeal', 'file-case', 'first-start', 'invite-household', 'join-mesh', 'join-organization', 'judge-verdict', 'jury-service', 'make-agreement', 'make-routine', 'nominate-judge', 'pair-screen', 'propose-bill', 'ranked-ballot',
+            'executive-order', 'file-appeal', 'file-case', 'first-live-room', 'first-start', 'invite-household', 'join-mesh', 'join-organization', 'judge-verdict', 'jury-service', 'leave-mesh', 'make-agreement', 'make-routine', 'nominate-judge', 'pair-screen', 'propose-bill', 'ranked-ballot',
             'schedule-election', 'sign-petition', 'speaker-session', 'stand-for-office', 'start-organization', 'start-petition', 'voice-setup', 'vote-referendum', 'witness-testimony', 'worker-representation'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
         $this->assertSame(['one', [14]], SpokenAnswers::option('fifteen', array_fill(0, 15, 'x')), 'a list of fifteen guides is answered by number');
@@ -336,7 +337,7 @@ class SpokenFlowsTest extends TestCase
         $this->assertStringContainsString($this->t('c_flow', 'spoken_list'), $list['speech']);
         $this->assertStringContainsString('11: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
         $this->assertTrue($list['follow']);
-        $again = $this->on('44', null, 'option'); // a number past the 43 guides
+        $again = $this->on('46', null, 'option'); // a number past the 45 guides
         $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $again['speech']);
         $this->assertSame(0, DB::table('flow_runs')->count(), 'nothing started on an answer that fits nothing');
         $started = $this->on('eleven', 'floor'); // lanes GF11, GF12 and GF14: add-person, back-up-box, board-election and budget-act come before it
@@ -435,6 +436,17 @@ class SpokenFlowsTest extends TestCase
 
         $this->on('next', 'quorum', 'next');
         $this->on('Next.', 'threshold', 'next');
+        // Ruling flow-founding-text (2026-12-19): "why" reads the source note of the step. The setting
+        // is off by default: the step then has no source note. The run stays on its step.
+        $this->assertFalse((bool) config('flows.founding_citations'), 'the setting is off by default');
+        $none = $this->on('Why?', 'threshold', 'next');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_why_none'), $none['speech']);
+        $this->assertStringNotContainsString('Founding text', $none['speech']);
+        config(['flows.founding_citations' => true]);
+        $said = $this->on('why is that', 'threshold', 'next');
+        $this->assertStringContainsString($this->t('c_flow_civic_a', 'src_threshold').' Founding text, Article II, Section 2: Legislatures: Basic Duties. '
+            .$this->t('c_flow', 'cite_advisory'), $said['speech']);
+        config(['flows.founding_citations' => false]);
         $branch = $this->on('next', 'branch', 'option');
         $this->assertStringContainsString('1: All members vote. 2: Too few members vote.', $branch['speech']);
         $two = $this->on('members vote', 'branch', 'option');
@@ -683,15 +695,20 @@ class SpokenFlowsTest extends TestCase
 
     // ------------------------------------------------------------------ real mode
 
-    public function test_a_real_act_is_not_done_by_a_spoken_yes(): void
+    /** Rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19). Before them a real act ended on a screen card only. */
+    public function test_a_real_act_is_read_back_and_only_a_clear_yes_to_the_read_back_or_its_card_does_it(): void
     {
         $start = $this->on('Start the add a task guide.', 'title', 'text');
         $this->assertStringContainsString($this->t('c_flow', 'spoken_start_real', ['title' => 'Add a task and hear it back']), $start['speech']);
         $this->assertNotNull($this->flowRun('add-task', 'real'));
         $this->on('Call the dentist', 'day', 'option');
-        $card = $this->on('no', 'file', 'next');
-        $this->assertTrue($card['needs_screen']);
-        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_card', ['label' => 'Save the task']), $card['speech']);
+        // The read-back: the act, what it sends, and the question. No screen is needed.
+        $read = $this->on('no', 'file', 'yes');
+        $this->assertFalse($read['needs_screen']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_act', ['label' => 'Save the task']), $read['speech']);
+        $this->assertStringContainsString('Call the dentist', $read['speech']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_confirm_card'), $read['speech']);
+        // The card is on the screen too, for a person who uses a screen.
         $uid = (string) $this->ann->id;
         $rows = DB::table('assistant_approvals')->where('user_id', $uid)->get();
         $this->assertCount(1, $rows);
@@ -700,31 +717,43 @@ class SpokenFlowsTest extends TestCase
         $this->assertStringContainsString('Call the dentist', (string) $rows[0]->detail);
         $this->assertNull($rows[0]->tool, 'the card runs no tool by itself');
 
-        // A spoken yes and "next" file nothing. A repeat makes no second card.
-        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_no_voice'), $this->on('yes', 'file')['speech']);
-        $this->assertStringContainsString($this->t('c_flow', 'spoken_card_waits'), $this->on('next', 'file')['speech']);
-        $this->on('repeat', 'file');
+        // "Next", "okay" and other words are not a yes. Nothing is filed. A repeat makes no second card.
+        foreach (['next', 'okay', 'sure', 'maybe later'] as $words) {
+            $this->assertStringContainsString($this->t('c_flow', 'spoken_real_yes_or_no'), $this->on($words, 'file', 'yes')['speech'], $words);
+        }
+        $this->on('repeat', 'file', 'yes');
         $this->assertSame(1, DB::table('assistant_approvals')->count());
         $this->assertSame(0, DB::table('personal_tasks')->count());
         $this->assertFalse($this->acted('add-task', 'real'));
 
-        // A yes that did not come from a screen does not count.
-        DB::table('assistant_approvals')->update(['status' => 'approved', 'decided_via' => 'voice']);
-        $this->assertStringContainsString($this->t('c_flow', 'spoken_card_no'), $this->on('next', 'file')['speech']);
+        // A spoken no closes the card as refused by voice. Nothing is filed.
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_no'), $this->on('no', 'file')['speech']);
+        $this->assertSame(['rejected', 'voice'], [DB::table('assistant_approvals')->value('status'), DB::table('assistant_approvals')->value('decided_via')]);
+        $this->assertSame(0, DB::table('personal_tasks')->count());
+
+        // A yes with no read-back before it files nothing: the act is read back again, with a new card.
+        $again = $this->on('yes', 'file', 'yes');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_act', ['label' => 'Save the task']), $again['speech']);
+        $this->assertSame(2, DB::table('assistant_approvals')->count());
+        $this->assertSame(0, DB::table('personal_tasks')->count());
+
+        // A card approved by voice on another path had no read-back here. It does not count.
+        DB::table('assistant_approvals')->where('status', 'pending')->update(['status' => 'approved', 'decided_via' => 'voice']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_card_no'), $this->on('yes', 'file')['speech']);
         $this->assertSame(0, DB::table('personal_tasks')->count());
 
         // A new card, refused on the screen: nothing is filed.
-        $this->on('repeat', 'file');
-        $this->assertSame(2, DB::table('assistant_approvals')->count());
-        $second = (string) DB::table('assistant_approvals')->where('status', 'pending')->value('id');
-        $this->assertTrue(app(Approvals::class)->decide($uid, $second, false, 'screen'));
-        $this->assertStringContainsString($this->t('c_flow', 'spoken_card_no'), $this->on('next', 'file')['speech']);
+        $this->on('repeat', 'file', 'yes');
+        $this->assertSame(3, DB::table('assistant_approvals')->count());
+        $third = (string) DB::table('assistant_approvals')->where('status', 'pending')->value('id');
+        $this->assertTrue(app(Approvals::class)->decide($uid, $third, false, 'screen'));
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_card_no'), $this->on('yes', 'file')['speech']);
         $this->assertSame(0, DB::table('personal_tasks')->count());
 
-        // A third card, approved on the screen: the act runs once, through the owner of acts.
-        $this->on('repeat', 'file');
-        $third = (string) DB::table('assistant_approvals')->where('status', 'pending')->value('id');
-        $this->assertTrue(app(Approvals::class)->decide($uid, $third, true, 'screen'));
+        // The card path still works: approved on the screen, the act runs once, through the owner of acts.
+        $this->on('repeat', 'file', 'yes');
+        $fourth = (string) DB::table('assistant_approvals')->where('status', 'pending')->value('id');
+        $this->assertTrue(app(Approvals::class)->decide($uid, $fourth, true, 'screen'));
         $done = $this->on('next', 'heard', 'next');
         $this->assertSame(1, DB::table('personal_tasks')->where('user_id', $uid)->count());
         $this->assertStringContainsStringIgnoringCase('dentist', (string) DB::table('personal_tasks')->value('title'));
@@ -735,6 +764,44 @@ class SpokenFlowsTest extends TestCase
         $this->assertSame(1, DB::table('personal_tasks')->count(), 'the act ran once');
     }
 
+    public function test_a_clear_spoken_yes_does_a_real_act_with_no_screen_and_closes_its_card_as_decided_by_voice(): void
+    {
+        $this->on('Start the add a task guide.', 'title', 'text');
+        $this->on('Buy milk', 'day', 'option');
+        $this->on('no', 'file', 'yes');
+        $uid = (string) $this->ann->id;
+        // A yes long after the read-back is not a yes to it: the act is read back again.
+        $this->travel(SpokenFlows::CONFIRM_SECONDS + 5)->seconds();
+        $late = $this->on('yes', 'file', 'yes');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_act', ['label' => 'Save the task']), $late['speech']);
+        $this->assertSame(0, DB::table('personal_tasks')->count());
+        $this->assertSame(1, DB::table('assistant_approvals')->count());
+
+        $done = $this->on('Yes.', 'heard', 'next');
+        $this->assertFalse($done['needs_screen']);
+        $this->assertSame(1, DB::table('personal_tasks')->where('user_id', $uid)->count());
+        $this->assertStringContainsStringIgnoringCase('milk', (string) DB::table('personal_tasks')->value('title'));
+        $card = DB::table('assistant_approvals')->sole();
+        $this->assertSame(['approved', 'voice'], [$card->status, $card->decided_via]);
+        // A second yes does nothing more.
+        $this->on('yes', null);
+        $this->assertSame(1, DB::table('personal_tasks')->count(), 'the act ran once');
+    }
+
+    public function test_a_real_act_is_confirmed_by_voice_on_a_box_with_no_approval_path(): void
+    {
+        Schema::dropIfExists('assistant_approvals');
+        $this->on('Start the add a task guide.', 'title', 'text');
+        $this->on('Buy bread', 'day', 'option');
+        $read = $this->on('no', 'file', 'yes');
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_confirm'), $read['speech']);
+        $this->assertStringNotContainsString('card', $read['speech']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_yes_or_no'), $this->on('okay', 'file', 'yes')['speech']);
+        $this->assertSame(0, DB::table('personal_tasks')->count());
+        $this->on('yes', 'heard', 'next');
+        $this->assertSame(1, DB::table('personal_tasks')->count());
+    }
+
     public function test_the_gate_of_an_act_by_voice(): void
     {
         $flows = app(SpokenFlows::class);
@@ -742,19 +809,20 @@ class SpokenFlowsTest extends TestCase
         $step = fn (string $flow, string $id) => collect($reg->get($flow)['steps'])->firstWhere('id', $id);
         $real = (object) ['mode' => 'real'];
         $practice = (object) ['mode' => 'practice'];
-        // An act that files a civic form: a card in real mode, whatever the step says; by voice in practice.
-        $this->assertSame('card', $flows->gate($reg->get('chamber-vote'), $real, $step('chamber-vote', 'cast')));
-        $this->assertSame('card', $flows->gate($reg->get('chamber-vote'), $real, ['handsFree' => true] + $step('chamber-vote', 'cast')));
+        // Rulings of 2026-12-19: an act that files a civic form is read back and confirmed in real mode, whatever the step says;
+        // by voice in practice.
+        $this->assertSame('confirm', $flows->gate($reg->get('chamber-vote'), $real, $step('chamber-vote', 'cast')));
+        $this->assertSame('confirm', $flows->gate($reg->get('chamber-vote'), $real, ['handsFree' => true] + $step('chamber-vote', 'cast')));
         $this->assertSame('voice', $flows->gate($reg->get('chamber-vote'), $practice, $step('chamber-vote', 'cast')));
-        // A sealed act (a real ballot) ends on its own screen. In practice it runs by voice.
-        $this->assertSame('screen', $flows->gate($reg->get('ranked-ballot'), $real, $step('ranked-ballot', 'cast')));
+        // A sealed act (a real ballot) is cast by voice after its private read-back, as in practice.
+        $this->assertSame('voice', $flows->gate($reg->get('ranked-ballot'), $real, $step('ranked-ballot', 'cast')));
         $this->assertSame('voice', $flows->gate($reg->get('ranked-ballot'), $practice, $step('ranked-ballot', 'cast')));
-        // A service act that files no form: a card unless its step is marked hands-free.
-        $this->assertSame('card', $flows->gate($reg->get('add-task'), $real, $step('add-task', 'file')));
+        // A service act that files no form: read back and confirmed unless its step is marked hands-free.
+        $this->assertSame('confirm', $flows->gate($reg->get('add-task'), $real, $step('add-task', 'file')));
         $this->assertSame('voice', $flows->gate($reg->get('add-task'), $real, ['handsFree' => true] + $step('add-task', 'file')));
-        // With no approval path on the box, a real act goes to its screen.
+        // With no approval path on the box, a real act is still confirmed by voice.
         Schema::dropIfExists('assistant_approvals');
-        $this->assertSame('screen', $flows->gate($reg->get('add-task'), $real, $step('add-task', 'file')));
+        $this->assertSame('confirm', $flows->gate($reg->get('add-task'), $real, $step('add-task', 'file')));
     }
 
     // ------------------------------------------------------------------ the linter and the address
@@ -879,7 +947,7 @@ class SpokenFlowsTest extends TestCase
         $served = SpokenLexicon::for('en')->served();
         $fixture = json_decode((string) file_get_contents(base_path('voice-assistant/tests/fixtures/spoken_words_en.json')), true);
         $this->assertEquals($fixture, $served, 'the fixture of the voice loop tests is what the node serves for English');
-        $this->assertSame(['next', 'back', 'repeat', 'stop', 'skip', 'help', 'screen', 'restart'], array_keys($served['control']));
+        $this->assertSame(['next', 'back', 'repeat', 'stop', 'skip', 'help', 'screen', 'restart', 'why'], array_keys($served['control']));
         $this->withoutMiddleware(AuthenticateApiKey::class);
         $this->actingAs($this->ann);
         $this->assertEquals($served, $this->getJson('/api/v1/assistant/flows')->assertOk()->json('words'), 'served with the list of guides');

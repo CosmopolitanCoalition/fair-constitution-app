@@ -257,7 +257,11 @@
             },
             "cite": [
                 "founding:II.3"
-            ]
+            ],
+            "source": {
+                "article": "II.3",
+                "line": "src_tie"
+            }
         },
         {
             "id": "decided",

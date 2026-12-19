@@ -74,6 +74,8 @@ const props = defineProps({
     signed_in: { type: Boolean, default: false },
     practice_built: { type: Boolean, default: false },
     citations: { type: Object, default: () => ({}) },
+    /* Lane D1: the source notes of the steps, step id => { article, section, name, line }. Empty when the box setting is off. */
+    sources: { type: Object, default: () => ({}) },
     completion: { type: Object, default: null },
     // Lane GF7: the name of the box, from the host of the flow (the first start shows it).
     box_name: { type: String, default: null },
@@ -164,6 +166,11 @@ const nextLabel = computed(() => {
 const practice = computed(() => state.run.mode === 'practice')
 const completionShown = ref(false)
 const cite = (id) => props.citations?.[id] || null
+// Lane D1 (ruling flow-founding-text): the source note of the step on screen, or null.
+const source = computed(() => props.sources?.[state.at] || null)
+const sourceWhere = computed(() => (!source.value ? '' : source.value.section
+    ? t('cite_section', { article: source.value.article, section: source.value.section, name: source.value.name })
+    : t('cite_article', { article: source.value.article, name: source.value.name })))
 const errorText = computed(() => (state.error === 'need_pick' ? t('need_pick') : state.error))
 // A move, an act or the read of the step under way: Back and Next wait (a practice act takes seconds).
 const waiting = computed(() => nav.waiting())
@@ -617,6 +624,13 @@ onBeforeUnmount(() => {
                 </section>
                 <section v-else-if="view" :key="state.at" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
                     <component :is="view" :flow="flow" />
+                    <!-- Lane D1: the source note of the step, a small disclosure. Closed until the person opens it. -->
+                    <details v-if="source" class="fs-why">
+                        <summary>{{ t('why_open') }}</summary>
+                        <p>{{ t(source.line) }}</p>
+                        <p>{{ sourceWhere }}</p>
+                        <p>{{ t('cite_advisory') }}</p>
+                    </details>
                     <!-- Lane F29-W5: in a car the text fields hide (first-start.css); the words are said. -->
                     <p v-if="isCar && typing" class="fs-note fs-car-say">{{ t('car_say_note') }}</p>
                     <p v-if="errorText" class="fs-error" role="alert">{{ errorText }}</p>

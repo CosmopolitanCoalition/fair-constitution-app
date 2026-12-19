@@ -22,7 +22,7 @@ class CourtRoomFlowsProofTest extends TestCase
     use CourtRoomFixture;
     use SpokenWalk;
 
-    public const WALKS = ['file-appeal', 'judge-verdict', 'jury-service', 'witness-testimony'];
+    public const WALKS = ['file-appeal', 'first-live-room', 'judge-verdict', 'jury-service', 'witness-testimony'];
 
     protected function setUp(): void
     {

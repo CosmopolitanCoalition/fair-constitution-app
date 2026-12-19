@@ -119,6 +119,11 @@
       "twofactor.submit",
       "twofactor.title"
     ],
+    "c_gap_civic_social.json": [
+      "person_profile.endorse_not_own",
+      "person_profile.endorse_signin_anyone",
+      "person_profile.withdraw_any_time"
+    ],
     "c_gap_shell_operator.json": [
       "app_shell_v2.paired_screen",
       "app_shell_v2.paired_screen_room"
@@ -187,6 +192,10 @@
       "committee_detail.minutes_hint",
       "committee_detail.minutes_title",
       "committee_detail.open_meeting"
+    ],
+    "c_loading.json": [
+      "go_back",
+      "home"
     ],
     "c_navigation.json": [
       "assistant",
@@ -364,6 +373,11 @@
     ],
     "c_system.json": [
       "clocks.CLK-23"
+    ],
+    "places.json": [
+      "map_remote_enter",
+      "map_remote_move",
+      "map_remote_zoom"
     ]
   }
 }

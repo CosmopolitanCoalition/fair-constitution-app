@@ -488,6 +488,69 @@ class RankedBallotFlowTest extends TestCase
         $this->assertSame(1, DB::table('ballot_envelopes')->where('user_id', $ann->id)->count());
     }
 
+    /**
+     * Rulings voice-real-civic-act and spoken-ballot-readback (2026-12-19): a person with no screen
+     * ranks a real ballot by voice. The order is read back to the person in a private turn only, a
+     * clear yes casts it once, and the order is kept nowhere outside the ballot store.
+     */
+    public function test_a_real_ballot_is_ranked_read_back_in_private_and_cast_by_voice_with_no_screen(): void
+    {
+        $e = $this->election();
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $e['place']);
+        $carry = null;
+        $say = function (string $words) use ($ann, &$carry): array {
+            $out = app(\App\Services\Flows\Spoken\SpokenFlows::class)->turn($ann, $words, $carry);
+            $carry = $out['carry'];
+            $this->assertSame('flow', $out['mode'], $words);
+            $this->assertFalse($out['needs_screen'], $words.': '.$out['speech']);
+
+            return $out;
+        };
+        $this->assertSame('what', $say('Start the ballot guide.')['step']);
+        foreach (['lower', 'secret', 'race', 'rank'] as $at) {
+            $this->assertSame($at, $say('next')['step']);
+        }
+        // The third name first, then the first name. The order is read back in a private turn.
+        $back = $say('three then one');
+        $this->assertSame(['rank', 'yes', true], [$back['step'], $back['wants'], $back['private']]);
+        $this->assertStringContainsString($e['names'][2], $back['speech']);
+        $kept = $say('yes');
+        $this->assertSame(['cast', 'yes', true], [$kept['step'], $kept['wants'], $kept['private']], 'the read-back before the cast is private');
+        $this->assertStringContainsString($e['names'][2], $kept['speech']);
+        $this->assertStringContainsString($e['names'][0], $kept['speech']);
+        $this->assertStringNotContainsString($e['names'][1], $kept['speech']);
+
+        // Words that are not a clear yes cast nothing. A no casts nothing.
+        foreach (['okay', 'next', 'no'] as $words) {
+            $this->assertSame('cast', $say($words)['step'], $words);
+        }
+        $this->assertSame(0, DB::table('ballot_envelopes')->count());
+
+        $done = $say('yes');
+        $this->assertNotSame('cast', $done['step'], $done['speech']);
+        $this->assertFalse($done['private']);
+        $store = iterator_to_array(app(BallotBox::class)->decryptForCount(ElectionRace::query()->findOrFail($e['race'])), false);
+        $this->assertSame([[$e['ids'][2], $e['ids'][0]]], $store);
+        $this->assertSame(1, DB::table('ballot_envelopes')->where('user_id', $ann->id)->count());
+
+        // The order is kept nowhere: not in the run, and the token holds it no more.
+        $row = DB::table('flow_runs')->where('flow_id', 'ranked-ballot')->sole();
+        foreach (array_merge($e['ids'], $e['names']) as $part) {
+            $this->assertStringNotContainsString($part, json_encode($row), 'the run holds a part of the ballot');
+        }
+        $state = \App\Services\Flows\Spoken\SpokenCarry::open((string) $ann->id, $carry);
+        $this->assertSame([], (array) ($state['held'] ?? []));
+        $this->assertSame([], (array) ($state['held_say'] ?? []));
+        // The record of the ballot names the race and the envelope and nothing more: no ranking and no mark of the voice.
+        $audit = (string) DB::table('audit_log')->where('actor_user_id', $ann->id)->where('event', 'ballot.committed')->value('payload');
+        $this->assertEqualsCanonicalizing(['envelope_id', 'race_id'], array_keys(json_decode($audit, true)));
+        // A ballot is cast once.
+        $say('yes');
+        $this->assertSame(1, DB::table('ballot_envelopes')->where('user_id', $ann->id)->count());
+        \App\Services\Flows\Spoken\SpokenLexicon::forget();
+    }
+
     public function test_real_mode_says_why_when_no_race_is_open_for_the_person_and_never_files(): void
     {
         $e = $this->election();
@@ -513,7 +576,7 @@ class RankedBallotFlowTest extends TestCase
             'election_id' => $e['election'], 'jurisdiction_id' => $e['place']]])->assertOk();
         $this->putJson(self::FLOW.'/answer', ['step' => 'rank', 'answer' => ['ready' => true]])->assertOk();
         $this->postJson(self::FLOW.'/acts/cast', ['sealed' => ['rankings' => [$e['ids'][0]]]])->assertOk()
-            ->assertJsonPath('act.status', 'refused')->assertJsonPath('act.who', ['R-04']);
+            ->assertJsonPath('act.status', 'refused')->assertJsonPath('act.who', ['R-04', 'R-24', 'R-25']);
         $this->assertSame(0, DB::table('ballot_envelopes')->count());
         $this->assertSame(0, DB::table('ballots')->count());
     }

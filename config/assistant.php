@@ -56,6 +56,8 @@ return [
         'approval_window_s' => (int) env('VOICE_APPROVAL_WINDOW_S', 8),
         // Lane sec-injection (W-0657): seconds after an answer is said in which a yes that repeats its words is the assistant's own voice.
         'own_speech_margin_s' => (int) env('VOICE_OWN_SPEECH_MARGIN_S', 4),
+        // Rulings of 2026-12-19: seconds a spoken yes counts after the read-back of a high risk request (Voice\SpokenConfirmation).
+        'read_back_s' => (int) env('VOICE_READ_BACK_S', 600),
         // The local speech services the accuracy measure uses. In the voice compose file they are "whisper" and "piper".
         'whisper_host' => env('VOICE_WHISPER_HOST', 'whisper'),
         'whisper_port' => (int) env('VOICE_WHISPER_CONTAINER_PORT', 10300),

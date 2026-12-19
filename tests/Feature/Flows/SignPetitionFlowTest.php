@@ -147,6 +147,49 @@ class SignPetitionFlowTest extends TestCase
         $this->assertTrue($this->getJson('/api/flows?surface=civic.petition.sign&subject=petition:'.$petition)->assertOk()->json('flows.0.may_act'));
     }
 
+    /** Rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19): a real signature by voice alone. */
+    public function test_a_real_signature_is_read_back_and_filed_by_a_clear_spoken_yes_and_a_no_files_nothing(): void
+    {
+        [$petition, $place] = $this->realPetition();
+        $zed = $this->person('Zed');
+        DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $zed->id, 'jurisdiction_id' => $place,
+            'days_confirmed' => 30, 'confirmed_at' => now(), 'is_active' => true]);
+        app(\App\Services\RoleService::class)->flush();
+        $q = '?subject=petition:'.$petition;
+        $this->actingAs($zed);
+        $this->postJson(self::F.'next'.$q, ['from' => 'what'])->assertOk()->assertJsonPath('at', 'public');
+        $carry = null;
+        $say = function (string $words) use ($zed, &$carry): array {
+            $out = app(\App\Services\Flows\Spoken\SpokenFlows::class)->turn($zed, $words, $carry);
+            $carry = $out['carry'];
+            $this->assertSame([], $this->reported, $words.': '.json_encode($this->reported));
+
+            return $out;
+        };
+        $this->assertSame('public', $say('continue the guide')['step']);
+        $read = $say('next');
+        $this->assertSame(['sign', 'yes', false], [$read['step'], $read['wants'], $read['needs_screen']]);
+        $this->assertStringContainsString('This is a real act:', $read['speech']);
+        $this->assertStringContainsString('Say yes to file it, or no to stop.', $read['speech']);
+
+        // A no files nothing. The yes after it is a yes to nothing: the act is read back again.
+        $no = $say('no');
+        $this->assertStringContainsString('Nothing was filed.', $no['speech']);
+        $again = $say('yes');
+        $this->assertSame(['sign', 'yes'], [$again['step'], $again['wants']]);
+        $this->assertStringContainsString('This is a real act:', $again['speech']);
+        $this->assertSame(0, DB::table('petition_signatures')->count());
+        $this->assertSame(0, DB::table('audit_log')->where('ref', 'F-IND-010')->count());
+
+        $done = $say('yes');
+        $this->assertSame('count', $done['step'], $done['speech']);
+        $this->assertSame(1, DB::table('petition_signatures')->where('petition_id', $petition)->where('user_id', $zed->id)->count());
+        $entry = DB::table('audit_log')->where('ref', 'F-IND-010')->sole();
+        $this->assertSame((string) $zed->id, (string) $entry->actor_user_id);
+        $this->assertSame('voice', json_decode((string) $entry->payload, true)['_confirmed_by'] ?? null);
+        \App\Services\Flows\Spoken\SpokenLexicon::forget();
+    }
+
     /** @return array{string, string} a real petition gathering signatures, and its place */
     private function realPetition(): array
     {

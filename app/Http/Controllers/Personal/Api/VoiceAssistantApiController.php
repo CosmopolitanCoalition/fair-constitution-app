@@ -152,7 +152,9 @@ class VoiceAssistantApiController extends Controller
 
             return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'approval_window' => 0, 'answered_by' => self::RULES] + $voice());
         }
-        $said = $approvals->spoken($uid, $data['message']);
+        $confirm = app(\App\Services\Assistant\Voice\SpokenConfirmation::class);
+        $confirm::$asked = null;
+        $said = $approvals->spoken($uid, $data['message'], $keyId);
         if ($said === 'Approved.') {
             // The request just approved by voice may stand for an assistant tool. It runs now, and its answer is spoken.
             $row = \Illuminate\Support\Facades\DB::table('assistant_approvals')->where('user_id', $uid)->where('status', 'approved')->where('decided_via', 'voice')
@@ -165,7 +167,11 @@ class VoiceAssistantApiController extends Controller
             $said = $sealed($said);
             $keep($said, $ranTool ?? null);
 
-            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'answered_by' => self::RULES] + $voice());
+            // Ruling flow-voice-only-acts (2026-12-19): the answer was the read-back of a high risk request. The next yes or no
+            // of this session and key answers it with no wake word.
+            $open = $confirm::$asked !== null ? $window->open($uid, $session, $keyId, $confirm::$asked, $said) : 0;
+
+            return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'approval_window' => $open, 'answered_by' => self::RULES] + $voice());
         }
         // Lane wj-typed-acts: the fixed commands run through their one owner, the same one a typed turn uses.
         $command = app(\App\Services\Assistant\CommandTurn::class)->run($uid, $data['message'], $data['tz'] ?? null);
@@ -200,6 +206,16 @@ class VoiceAssistantApiController extends Controller
             $speech = VoiceFailures::sentence($fault);
         }
         $speech = mb_substr($speech, 0, 1200);
+        // Rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19): a high risk request (a form filing) is read back
+        // in full, whatever the person's choices for short answers or reading aloud, and the yes is asked for. A person with
+        // no screen confirms it by voice (SpokenConfirmation). The card stays on the screen.
+        if (($reply['denied'] ?? null) === 'approval-pending' && ($reply['approval']['risk'] ?? null) === 'high' && is_string($reply['approval']['id'] ?? null)) {
+            $card = \Illuminate\Support\Facades\DB::table('assistant_approvals')->where('id', $reply['approval']['id'])->where('user_id', $uid)->where('status', 'pending')->first();
+            $readBack = $card !== null ? $confirm->readBack($uid, $card, $keyId) : null;
+            if ($readBack !== null) {
+                $speech = $sealed($readBack);
+            }
+        }
         // A request filed for approval opens a short window: the next yes or no needs no wake word.
         // Lane sec-injection (W-0657): the words about to be said are noted, so the assistant's own voice cannot approve a card.
         OwnSpeech::remember($uid, $speech);

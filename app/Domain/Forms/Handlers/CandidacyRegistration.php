@@ -50,7 +50,12 @@ class CandidacyRegistration implements FormHandler
 
     public function requiredRoles(): array
     {
-        return ['R-03'];
+        // R-03: a resident, for a public office. R-24 / R-25: a member or a worker of an
+        // organization, for a board race (operator ruling 2026-12-19, rubric
+        // org-race-needs-residency: a board race needs no residency of any kind). The
+        // handler holds the real gate of each race: residency of the place for a public
+        // office, the class of the race for a board race.
+        return ['R-03', 'R-24', 'R-25'];
     }
 
     public function systemOnly(): bool

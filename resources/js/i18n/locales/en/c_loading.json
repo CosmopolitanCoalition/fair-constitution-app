@@ -4,5 +4,7 @@
   "failed": "The request could not be completed. Please try again.",
   "dismiss": "Dismiss",
   "start_failed": "The page could not be opened.",
-  "refresh": "Refresh to try again"
+  "refresh": "Refresh to try again",
+  "go_back": "Go back",
+  "home": "Home"
 }

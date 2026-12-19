@@ -139,6 +139,9 @@ class FlowActs
         'mesh.digits' => ['writes' => false, 'fields' => [], 'class' => Box\MeshGuide::class],
         'mesh.confirm' => ['writes' => true, 'fields' => ['id'], 'class' => Box\MeshGuide::class],
         'mesh.refuse' => ['writes' => true, 'fields' => ['id'], 'class' => Box\MeshGuide::class],
+        // The leave-mesh guide (operator ruling 2026-12-19): the owner ends a link with another box.
+        'leave.state' => ['writes' => false, 'fields' => [], 'class' => Box\LeaveMeshGuide::class],
+        'leave.end' => ['writes' => true, 'fields' => ['box'], 'class' => Box\LeaveMeshGuide::class],
         'outside.state' => ['writes' => false, 'fields' => [], 'class' => Box\AccountGuide::class],
         'outside.check' => ['writes' => true, 'fields' => ['provider'], 'class' => Box\AccountGuide::class],
         'voice.voices' => ['writes' => false, 'fields' => [], 'class' => Box\VoiceGuide::class],

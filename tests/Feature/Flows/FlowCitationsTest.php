@@ -103,6 +103,59 @@ class FlowCitationsTest extends TestCase
         $this->assertCount(7, array_filter(array_keys($raw['articles']), fn ($k) => ! str_contains($k, '.')), 'seven articles');
     }
 
+    /**
+     * Ruling flow-founding-text (2026-12-19): a step may hold one source note, the article and one
+     * line. It is given only with the setting on. The review of the citations: a founding citation
+     * stays only where the text supports the step.
+     */
+    public function test_a_source_note_is_given_only_with_the_setting_on_and_only_where_the_text_supports_the_step(): void
+    {
+        $c = app(FlowCitations::class);
+        $flows = app(\App\Services\Flows\FlowRegistry::class);
+        $def = $flows->get('chamber-vote');
+        $this->assertFalse(FlowCitations::foundingShown(), 'off by default');
+        $this->assertSame([], $c->sources($def));
+        config(['flows.founding_citations' => true]);
+        $this->assertSame(['threshold' => ['article' => 'II', 'section' => 2, 'name' => 'Legislatures: Basic Duties', 'line' => 'src_threshold']], $c->sources($def));
+        $this->assertSame(['article' => 'I', 'section' => null, 'name' => 'Individuals', 'line' => 'src_stand'], $c->sources($flows->get('stand-for-office'))['what']);
+        $this->assertNull($c->source(['id' => 'a', 'source' => ['article' => 'IX', 'line' => 'x']]), 'no such article');
+        $this->assertNull($c->source(['id' => 'a']));
+
+        // The linter: the article exists and the line is a key of the catalogue.
+        $v = app(\App\Services\Flows\FlowValidator::class);
+        $this->assertSame([], $v->validate($def));
+        $bad = $def;
+        $bad['steps'][0]['source'] = ['article' => 'IX', 'line' => 'no_such_key'];
+        $faults = implode(' ', $v->validate($bad));
+        $this->assertMatchesRegularExpression('/source IX names no article or section/', $faults);
+        $this->assertMatchesRegularExpression('/source line/', $faults);
+        $bad['steps'][0]['source'] = ['article' => 'II', 'text' => 'x'];
+        $this->assertMatchesRegularExpression('/source is \{ article, line \}/', implode(' ', $v->validate($bad)));
+
+        // The review: where the code and the rulings moved past the text, no founding citation and no source note.
+        $moved = ['ranked-ballot' => ['what', 'cast'], 'board-election' => ['cast'], 'worker-representation' => ['cast'],
+            'stand-for-office' => ['phases'], 'committee-preferences' => ['what', 'how'], 'endorse-candidate' => null];
+        foreach ($moved as $id => $steps) {
+            foreach ($flows->get($id)['steps'] as $s) {
+                if ($steps === null || in_array($s['id'], $steps, true)) {
+                    $this->assertSame([], array_values(array_filter((array) ($s['cite'] ?? []), fn ($x) => str_starts_with($x, 'founding:'))), $id.'/'.$s['id']);
+                    $this->assertArrayNotHasKey('source', $s, $id.'/'.$s['id']);
+                }
+            }
+        }
+        // Every source note of every flow is sound.
+        $n = 0;
+        foreach ($flows->all() as $one) {
+            foreach ($one['steps'] as $s) {
+                if (isset($s['source'])) {
+                    $n++;
+                    $this->assertNotNull($c->source($s), $one['id'].'/'.$s['id']);
+                }
+            }
+        }
+        $this->assertSame(6, $n);
+    }
+
     public function test_a_bad_id_is_a_fault_and_resolves_to_nothing(): void
     {
         $c = app(FlowCitations::class);

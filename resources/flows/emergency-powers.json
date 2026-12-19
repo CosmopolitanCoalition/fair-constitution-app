@@ -28,7 +28,7 @@
     "steps": [
         { "id": "what", "kind": "info", "chapter": "learn", "title": "em_what_h", "lede": "em_what_lede", "say": "em_what_say",
             "cite": ["founding:II.7"], "handsFree": true },
-        { "id": "limits", "kind": "info", "chapter": "learn", "title": "em_limits_h", "lede": "em_limits_lede", "say": "em_limits_say",
+        { "id": "limits", "source": { "article": "II.7", "line": "src_limit" }, "kind": "info", "chapter": "learn", "title": "em_limits_h", "lede": "em_limits_lede", "say": "em_limits_say",
             "cite": ["founding:II.7"], "handsFree": true },
         { "id": "chamber", "kind": "info", "chapter": "chamber", "title": "em_chamber_h", "lede": "em_chamber_lede", "say": "em_chamber_say",
             "screen": "ExoFacts", "read": { "service": "em.chamber" }, "cite": ["founding:VII"] },

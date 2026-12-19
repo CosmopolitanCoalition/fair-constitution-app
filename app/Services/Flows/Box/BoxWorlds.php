@@ -17,6 +17,8 @@ use Ramsey\Uuid\Uuid;
  *   box-link  a request to link from a sample box, waiting for the owner of this box: one incoming
  *             row of node_connections, as NodeConnect::receive keeps it. The sample box has its own
  *             own key, so the six groups of numbers are made from the two keys the real way.
+ *   box-peer-link  an approved link between this box and a sample box, as JoinLinks keeps it: one
+ *             row of peer_links (a community link, made by the other box). The leave-mesh guide ends it.
  */
 final class BoxWorlds
 {
@@ -28,6 +30,7 @@ final class BoxWorlds
 
         return match ($make) {
             'box-link' => $this->link($for, (string) ($with['name'] ?? 'Sample box')),
+            'box-peer-link' => $this->peerLink($for, (string) ($with['name'] ?? 'Sample box')),
         };
     }
 
@@ -53,5 +56,22 @@ final class BoxWorlds
         ]);
 
         return ['id' => $id, 'name' => $name, 'digits' => $digits];
+    }
+
+    /** An approved community link with a sample box. The sample box cannot be reached, as in every rehearsal. */
+    private function peerLink(?User $for, string $name): array
+    {
+        $key = fn (string $part): string => Uuid::uuid5(Uuid::NAMESPACE_URL, 'statecraft-practice:box-peer-link:'.($for?->getKey() ?? 'box').':'.$part)->toString();
+        if (! Schema::hasTable('peer_links')) {
+            return [];
+        }
+        $id = $key('link');
+        DB::table('peer_links')->insert([
+            'id' => $id, 'wire_id' => $key('wire'), 'join_request_id' => $key('request'), 'direction' => 'incoming', 'kind' => 'community',
+            'target_label' => 'This box', 'requester_name' => $name, 'peer_server_id' => $key('server'), 'peer_name' => $name,
+            'scopes' => json_encode(['members']), 'status' => 'active', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return ['id' => $id, 'name' => $name];
     }
 }

@@ -203,6 +203,43 @@ class OrganizationEndorsementWithdrawalTest extends TestCase
         self::assertSame(0, Endorsement::query()->active()->count());
     }
 
+    // ── operator ruling 2026-12-19: any time, unasked, also after the race ────
+
+    public function test_withdraw_and_re_endorse_succeed_after_the_candidate_is_elected(): void
+    {
+        $this->grant();
+        DB::table('candidacies')->where('id', $this->id(100))->update(['status' => Candidacy::STATUS_ELECTED]);
+
+        $gone = $this->handler()->handle($this->agent(), ['action' => 'withdraw', 'request_id' => $this->id(70)]);
+        self::assertTrue($gone['withdrawn']);
+        $row = Endorsement::query()->firstOrFail();
+        self::assertNotNull($row->endorsed_at);
+        self::assertNotNull($row->withdrawn_at); // the record keeps the endorsement and the date it was withdrawn
+
+        $this->handler()->handle($this->agent(), ['action' => 're-endorse', 'request_id' => $this->id(70)]);
+        self::assertSame(1, Endorsement::query()->active()->count());
+    }
+
+    public function test_an_organization_endorses_unasked_a_candidacy_the_election_board_has_not_checked(): void
+    {
+        DB::table('endorsement_requests')->delete();
+        DB::table('candidacies')->where('id', $this->id(100))->update(['status' => Candidacy::STATUS_REGISTERED, 'race_id' => null]);
+
+        $made = $this->handler()->handle($this->agent(), ['action' => 'endorse', 'organization_id' => $this->id(50), 'candidacy_id' => $this->id(100)]);
+        self::assertSame('endorse', $made['action']);
+        self::assertSame(1, Endorsement::query()->active()->count());
+        self::assertTrue((bool) Endorsement::query()->firstOrFail()->is_public);
+        // The request row is made as granted, so the withdraw act addresses it.
+        self::assertSame(EndorsementRequest::STATUS_GRANTED, EndorsementRequest::query()->firstOrFail()->status);
+        $this->handler()->handle($this->agent(), ['action' => 'withdraw', 'request_id' => $made['request_id']]);
+        self::assertSame(0, Endorsement::query()->active()->count());
+
+        // Only the agent of that organization endorses for it.
+        DB::table('users')->insert(['id' => $this->id(2), 'display_name' => 'Other']);
+        $this->refused(fn () => $this->handler()->handle(User::find($this->id(2)), ['action' => 'endorse',
+            'organization_id' => $this->id(50), 'candidacy_id' => $this->id(100)]), 'Only the agent');
+    }
+
     private function refused(callable $fn, string $needle): void
     {
         try {

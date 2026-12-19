@@ -580,6 +580,7 @@ import { mapToolsFor } from '@/Components/Legislature/mapTools'
 import { useDeviceMode } from '@/lib/deviceMode'
 import { csrfFetch } from '@/lib/csrf'
 import L from 'leaflet'
+import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
 import 'leaflet/dist/leaflet.css'
 
 // Desktop keeps the sidebar beside the map. Narrow screens switch between
@@ -1110,6 +1111,8 @@ onMounted(async () => {
         maxBoundsViscosity: 1.0,
     })
     mapInstance = map
+    // TV remote: OK enters the map, the arrows move it, Back leaves it (lane E1).
+    attachMapRemote(map, mapRemoteWords(t))
     mapResizeObserver = new ResizeObserver(() => {
         if (!mapInstance || !mapEl.clientWidth || !mapEl.clientHeight) return
         map.setMinZoom(minimumMapZoom(mapEl))

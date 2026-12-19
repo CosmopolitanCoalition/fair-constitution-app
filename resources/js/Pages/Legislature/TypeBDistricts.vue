@@ -1708,8 +1708,9 @@ import { mapToolsFor } from '@/Components/Legislature/mapTools'
 import { useDeviceMode } from '@/lib/deviceMode'
 import { fetchShapePages, shapeCanvasRenderer } from '@/lib/districtShapes'
 import L from 'leaflet'
+import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
 import 'leaflet/dist/leaflet.css'
-import 'leaflet-draw'
+import '@/lib/leafletDraw'
 import 'leaflet-draw/dist/leaflet.draw.css'
 import { useI18n } from 'vue-i18n'
 
@@ -6283,6 +6284,8 @@ onMounted(async () => {
         maxBoundsViscosity: 1.0,
     })
     _shapeCanvas = shapeCanvasRenderer(L)
+    // TV remote: OK enters the map, the arrows move it, Back leaves it (lane E1).
+    attachMapRemote(_map, mapRemoteWords(t))
 
     // Re-measure the map on any container size change: device rotation, the
     // portrait re-stack, or the short-viewport reflow. Debounced via

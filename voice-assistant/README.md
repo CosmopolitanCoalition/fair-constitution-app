@@ -83,7 +83,9 @@ where `kiosk/kiosk.sh` reads it in TV mode.
 - Approval by voice: when the answer asks for approval, the next yes or no counts without the wake word.
   It counts only for a few seconds after the question ends (`VOICE_APPROVAL_WINDOW_S` on the node, default 8),
   only from the same listening session and the same voice key. Other words in that time run nothing.
-  A high risk request is approved on the screen only.
+  A high risk request (a form filing) is read back first. Only a clear yes after that read-back approves it:
+  "yes", "I confirm" or "approve". "Okay" and "sure" do not. A ballot card and a file write of the coding agent
+  are approved on the screen only. A ballot is cast by voice in the ballot guide.
 - The microphone closes after each answer. The screen shows the true state at every moment: listening,
   waiting for yes or no with the seconds left, writing down your words (the microphone closed, the words are
   not written down yet; on a helper box until the node returns them), thinking, speaking, closed, no

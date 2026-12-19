@@ -81,6 +81,9 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
             <Link v-if="jurisdiction" :href="'/jurisdictions/' + jurisdiction.slug" class="btn btn--ghost">{{ jurisdiction.name }}</Link>
         </template>
 
+        <!-- Lane D1 (ruling first-live-room): the guide of a first live room, offered until the person finished it once. -->
+        <FlowLaunchCards v-if="voice.myUserId" surface="rooms.live.first" />
+
         <FrameCard :title="t('c_civic_frame.rb_inst_room')">
             <div class="civ-actions inst-state">
                 <CivicChip v-if="mayJoin" tone="ok" icon="check">{{ t('c_civic_frame.rb_inst_can_join') }}</CivicChip>
