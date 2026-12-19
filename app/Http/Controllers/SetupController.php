@@ -654,6 +654,11 @@ class SetupController extends Controller
                 'error' => __('A founder account already exists.'),
             ], 409);
         }
+        // Lane GF7: while one device runs the box's first start, only that device makes the first owner
+        // (the same rule as WhoWhereController::who and setup step S1.3).
+        if (! \App\Services\FirstStart\FirstStart::deviceFree($request)) {
+            return response()->json(['error' => __(\App\Services\Flows\BoxClaim::HELD)], 423);
+        }
 
         $data = $request->validate([
             'name'     => ['required', 'string', 'max:255'],

@@ -38,10 +38,12 @@ return new class extends Migration
             $t->jsonb('acts')->nullable();
             $t->unsignedInteger('pass')->default(1);
             // Lane GF7 (2027_01_14_100000 adds them to a table made before): the variant the run follows,
-            // and the claim of the one device that runs a box-held run (App\Services\Flows\BoxClaim).
+            // and the claim of the one device that runs a box-held run (App\Services\Flows\BoxClaim):
+            // its hash, its last use, and whether that device was outside the home network then.
             $t->string('variant', 20)->nullable();
             $t->string('claim_hash', 64)->nullable();
             $t->timestampTz('claimed_at')->nullable();
+            $t->boolean('claim_outside')->default(false);
             $t->timestampTz('finished_at')->nullable();
             $t->timestampsTz();
             // The one lookup of the engine: a holder's run of a flow in a mode for a subject.

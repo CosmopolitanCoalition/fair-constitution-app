@@ -98,6 +98,12 @@ final class FirstStartHost extends FlowHost
 
     public function done(array $def, object $row, FlowHolder $holder): ?string
     {
+        // The box run ended with no person to hand it to: the device claim ends with it, so another
+        // device in the home is the first visitor again (BoxClaim).
+        if ($holder->user === null && $row->finished_at !== null) {
+            \App\Services\Flows\BoxClaim::clear((string) $row->id);
+        }
+
         return FirstStart::nextFor($holder->user, FlowRuns::decode($row->answers));
     }
 

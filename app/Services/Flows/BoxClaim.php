@@ -12,8 +12,9 @@ use Illuminate\Support\Str;
  * Lane GF7: a run before sign-in belongs to one device.
  *
  * A flow whose holders name the box may run before any account exists (FlowHolder::box). Such a
- * run has no person to key it to. So the first device that CHANGES the run takes it: the server
- * makes a random token, keeps it in that device's session and in a cookie of that device (the
+ * run has no person to key it to. So the first device ON THE HOME NETWORK that CHANGES the run
+ * takes it (StartPointAccess::local); a change from outside the home network takes nothing. The
+ * server makes a random token, keeps it in that device's session and in a cookie of that device (the
  * cookie outlives a lost session and a power cut), and keeps only the hash of the token on the run
  * (flow_runs.claim_hash). From then on:
  *
@@ -22,6 +23,12 @@ use Illuminate\Support\Str;
  *   an old claim                (no use for flows.box_claim_minutes) may be taken by a device on the
  *                               home network. This is the way back for a device that lost its
  *                               token: a box with one screen is never locked out for good.
+ *   an outside claim            a claim whose device was outside the home network when it claimed
+ *                               or last renewed (flow_runs.claim_outside) is taken by a device on
+ *                               the home network AT ONCE, with no wait: the box's own screen is
+ *                               never held off by a device outside the home.
+ *   a finished run              its claim is old at once (the run ended; FirstStartHost::done also
+ *                               clears it), so another device in the home goes on.
  *
  * An open page asks for its run every few seconds (resources/js/flows/follow.js), so a setup that
  * is on a screen keeps its claim for as long as that screen shows it.
@@ -49,10 +56,10 @@ final class BoxClaim
         return $set > 0 ? min($set, $session) : min(10, $session);
     }
 
-    /** True when the run is claimed and the claim is fresh. */
+    /** True when the run is claimed and the claim is fresh. The claim of a finished run is never fresh. */
     public static function fresh(?object $row): bool
     {
-        if ($row === null || empty($row->claim_hash) || empty($row->claimed_at)) {
+        if ($row === null || empty($row->claim_hash) || empty($row->claimed_at) || ! empty($row->finished_at)) {
             return false;
         }
 
@@ -75,8 +82,8 @@ final class BoxClaim
     }
 
     /**
-     * True when this request may READ the run: no device has it, this device has it, or the claim
-     * is old and the request comes from the home network.
+     * True when this request may READ the run: no device has it, this device has it, or the request
+     * comes from the home network and the claim is old or was made from outside the home network.
      */
     public static function mayRead(Request $request, ?object $row): bool
     {
@@ -84,7 +91,17 @@ final class BoxClaim
             return true;
         }
 
-        return ! self::fresh($row) && StartPointAccess::local($request);
+        return self::mayTake($request, $row);
+    }
+
+    /** True when this request may take the claim of another device: from the home network only. */
+    private static function mayTake(Request $request, object $row): bool
+    {
+        if (! StartPointAccess::local($request)) {
+            return false;
+        }
+
+        return empty($row->claim_hash) || ! self::fresh($row) || ! empty($row->claim_outside);
     }
 
     /**
@@ -97,10 +114,13 @@ final class BoxClaim
             throw new FlowRefusal(self::HELD, 423);
         }
         if (self::holds($request, $row)) {
-            // Renewed at most once a minute: a page that asks every few seconds writes little.
-            if (empty($row->claimed_at) || strtotime((string) $row->claimed_at) < time() - 60) {
-                DB::table(FlowRuns::TABLE)->where('id', $row->id)->update(['claimed_at' => now()]);
+            // Renewed at most once a minute: a page that asks every few seconds writes little. A
+            // change of network is recorded at once: it decides whether a home device may take over.
+            $outside = ! StartPointAccess::local($request);
+            if (empty($row->claimed_at) || strtotime((string) $row->claimed_at) < time() - 60 || (bool) ($row->claim_outside ?? false) !== $outside) {
+                DB::table(FlowRuns::TABLE)->where('id', $row->id)->update(['claimed_at' => now(), 'claim_outside' => $outside]);
                 $row->claimed_at = (string) now();
+                $row->claim_outside = $outside;
             }
 
             return $row;
@@ -108,12 +128,16 @@ final class BoxClaim
         if (! $write) {
             return $row;
         }
-        // No claim, or an old one: this device takes the run. Only one of two devices that try at
+        // No claim, an old one or one from outside: a device on the home network takes the run
+        // (mayRead let only such a device through to here). Only one of two devices that try at
         // the same moment wins: the update names the claim it replaces.
+        if (! self::mayTake($request, $row)) {
+            throw new FlowRefusal(self::HELD, 423);
+        }
         $token = Str::random(64);
         $took = DB::table(FlowRuns::TABLE)->where('id', $row->id)
             ->where(fn ($q) => empty($row->claim_hash) ? $q->whereNull('claim_hash') : $q->where('claim_hash', $row->claim_hash))
-            ->update(['claim_hash' => hash('sha256', $token), 'claimed_at' => now()]);
+            ->update(['claim_hash' => hash('sha256', $token), 'claimed_at' => now(), 'claim_outside' => false]);
         if ($took !== 1) {
             throw new FlowRefusal(self::HELD, 423);
         }
@@ -123,6 +147,7 @@ final class BoxClaim
         Cookie::queue(Cookie::make(self::COOKIE, $token, 60 * 24 * 365, '/', null, $request->isSecure(), true, false, 'lax'));
         $row->claim_hash = hash('sha256', $token);
         $row->claimed_at = (string) now();
+        $row->claim_outside = false;
 
         return $row;
     }
@@ -130,7 +155,7 @@ final class BoxClaim
     /** Clears the claim: the run was handed to a person, or ended. */
     public static function clear(string $runId): void
     {
-        DB::table(FlowRuns::TABLE)->where('id', $runId)->update(['claim_hash' => null, 'claimed_at' => null]);
+        DB::table(FlowRuns::TABLE)->where('id', $runId)->update(['claim_hash' => null, 'claimed_at' => null, 'claim_outside' => false]);
     }
 
     /** @return list<string> the tokens this device shows: its session's and its cookie's */

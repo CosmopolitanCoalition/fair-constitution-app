@@ -249,6 +249,125 @@ class FirstStartOnEngineTest extends TestCase
         $this->assertSame((int) config('session.lifetime'), BoxClaim::minutes());
     }
 
+    // Review 2026-12-19, finding 1: every address that makes the first owner keeps the device claim.
+    public function test_a_second_device_makes_no_owner_by_any_of_the_three_addresses(): void
+    {
+        $this->fsAnswer('look', ['theme' => 'dark'])->assertOk();
+        $token = $this->tokenOfThisDevice();
+        DB::table('instance_settings')->update(['first_run' => json_encode(['kind_at' => now()->toIso8601String()])]);
+        $account = ['name' => 'Mallory', 'email' => 'mallory@example.test', 'password' => 'a-long-password', 'password_confirmation' => 'a-long-password'];
+
+        // Device B on the same home network, while A holds a fresh claim.
+        $this->fsSecondDevice();
+        $this->postJson('/first-start/who', ['name' => 'Mallory', 'box_name' => 'Mine', 'sign_in' => 'pair'])->assertStatus(423);
+        $this->postJson('/api/setup/step/S1.3', $account + ['timezone' => 'UTC', 'node_name' => 'Mine'])->assertStatus(423)->assertJsonPath('error', BoxClaim::HELD);
+        $this->postJson('/api/setup/bootstrap/create-founder', $account)->assertStatus(423)->assertJsonPath('error', BoxClaim::HELD);
+        $this->assertSame(0, DB::table('users')->count(), 'device B made no account');
+
+        // Device A, with its claim, makes the founder.
+        $this->mock(\App\Services\Identity\OperatorIdentityService::class)->shouldReceive('register')->andReturn(new \App\Models\OperatorAccount);
+        $this->fsSecondDevice();
+        $this->withCredentials()->withCookie(BoxClaim::COOKIE, $token);
+        $this->postJson('/api/setup/bootstrap/create-founder', ['name' => 'Lena', 'email' => 'lena@example.test', 'password' => 'a-long-password', 'password_confirmation' => 'a-long-password'])
+            ->assertOk()->assertJsonPath('user.email', 'lena@example.test');
+        $this->assertSame(1, DB::table('users')->count());
+    }
+
+    public function test_the_device_with_the_claim_makes_the_owner_at_setup_step_s1_3(): void
+    {
+        $this->fsAnswer('look', ['theme' => 'dark'])->assertOk();
+        $token = $this->tokenOfThisDevice();
+        DB::table('instance_settings')->update(['first_run' => json_encode(['kind_at' => now()->toIso8601String()])]);
+        $account = ['email' => 'lena@example.test', 'password' => 'a-long-password', 'password_confirmation' => 'a-long-password', 'timezone' => 'UTC', 'node_name' => 'Kitchen box'];
+
+        $this->fsSecondDevice();
+        $this->postJson('/api/setup/step/S1.3', ['name' => 'Mallory'] + $account)->assertStatus(423);
+        $this->assertSame(0, DB::table('users')->count());
+
+        $this->fsSecondDevice();
+        $this->withCredentials()->withCookie(BoxClaim::COOKIE, $token);
+        $this->postJson('/api/setup/step/S1.3', ['name' => 'Lena'] + $account)->assertOk();
+        $this->assertSame(['Lena'], DB::table('users')->pluck('name')->all());
+    }
+
+    // Review 2026-12-19, finding 2: a claim is taken only from the home network.
+    public function test_a_first_change_from_outside_the_home_network_takes_nothing(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
+        $this->fsAnswer('look', ['theme' => 'dark'])->assertStatus(423);
+        $this->assertNull($this->fsRun('box')->claim_hash, 'no claim from outside');
+        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1']);
+        $this->getJson(self::FS, ['CF-Ray' => 'abc'])->assertOk();
+        $this->putJson(self::FS.'/answer', ['step' => 'look', 'answer' => (object) ['theme' => 'dark']], ['CF-Ray' => 'abc'])->assertStatus(423);
+        $this->assertNull($this->fsRun('box')->claim_hash, 'a tunnel is outside the home network');
+
+        // A device in the home takes it with its first change.
+        $this->fsAnswer('look', ['theme' => 'dark'])->assertOk();
+        $row = $this->fsRun('box');
+        $this->assertSame(hash('sha256', $this->tokenOfThisDevice()), $row->claim_hash);
+        $this->assertFalse((bool) $row->claim_outside);
+    }
+
+    public function test_a_home_device_takes_over_a_claim_used_from_outside_at_once_and_waits_for_a_home_claim(): void
+    {
+        $this->fsAnswer('look', ['theme' => 'dark'])->assertOk();
+        $first = $this->tokenOfThisDevice();
+
+        // Another home device waits while the claim is fresh and was used in the home.
+        $this->fsSecondDevice();
+        $this->fsAnswer('look', ['theme' => 'light'])->assertStatus(423);
+        $this->fsState()->assertStatus(423);
+
+        // The holder goes on from outside the home: the row records it.
+        $this->fsSecondDevice();
+        $this->withCredentials()->withCookie(BoxClaim::COOKIE, $first);
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
+        $this->fsState()->assertOk();
+        $this->assertTrue((bool) $this->fsRun('box')->claim_outside);
+        $this->assertTrue(BoxClaim::fresh($this->fsRun('box')), 'the claim is fresh');
+
+        // A home device takes it at once, with no wait.
+        $this->fsSecondDevice();
+        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1']);
+        $this->fsState()->assertOk()->assertJsonPath('answers.look.theme', 'dark');
+        $this->fsAnswer('colours', ['scheme' => 'shades'])->assertOk();
+        $second = $this->tokenOfThisDevice();
+        $row = $this->fsRun('box');
+        $this->assertSame(hash('sha256', $second), $row->claim_hash);
+        $this->assertFalse((bool) $row->claim_outside);
+
+        // The outside device has nothing now.
+        $this->fsSecondDevice();
+        $this->withCredentials()->withCookie(BoxClaim::COOKIE, $first);
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
+        $this->fsState()->assertStatus(423);
+    }
+
+    // Review 2026-12-19, finding 3: the claim ends with the box run.
+    public function test_the_claim_ends_when_the_box_run_finishes(): void
+    {
+        $this->fsAnswer('look', ['theme' => 'dark'])->assertOk();
+        $this->fsSecondDevice();
+        $this->assertFalse(FirstStart::deviceFree($this->requestOfThisDevice()));
+
+        $this->fsSecondDevice();
+        DB::table('flow_runs')->where('holder', 'box')->update(['finished_at' => now()]);
+        $this->assertTrue(FirstStart::deviceFree($this->requestOfThisDevice()), 'a finished run holds no device');
+
+        // FirstStartHost::done clears the claim of the box run.
+        $row = $this->fsRun('box');
+        $this->assertNotNull($row->claim_hash);
+        $def = app(FlowRegistry::class)->get('first-start');
+        app(\App\Services\FirstStart\FirstStartHost::class)->done($def, $row, FlowHolder::box());
+        $row = $this->fsRun('box');
+        $this->assertNull($row->claim_hash);
+        $this->assertNull($row->claimed_at);
+        // Another device in the home is the first visitor again: it makes the owner.
+        $this->fsSecondDevice();
+        $this->postJson('/first-start/who', ['name' => 'Ann', 'box_name' => 'Kitchen box', 'sign_in' => 'pair'])->assertOk();
+        $this->assertSame(['Ann'], DB::table('users')->pluck('name')->all());
+    }
+
     public function test_two_devices_at_the_same_moment_and_only_one_takes_the_run(): void
     {
         $this->fsState()->assertOk();
@@ -342,7 +461,7 @@ class FirstStartOnEngineTest extends TestCase
         $migration->up();
         FirstStart::forget();
         $this->assertFalse(Schema::hasTable('first_start_runs'), 'flow_runs replaces it');
-        $this->assertTrue(Schema::hasColumns('flow_runs', ['variant', 'claim_hash', 'claimed_at']));
+        $this->assertTrue(Schema::hasColumns('flow_runs', ['variant', 'claim_hash', 'claimed_at', 'claim_outside']));
         $this->assertSame(3, FirstStart::runs()->count());
         $this->assertSame(1, DB::table('flow_runs')->where('flow_id', 'add-task')->count(), 'the other runs stay as they are');
         $box = FirstStart::boxRun();

@@ -11,12 +11,14 @@ use Illuminate\Support\Str;
  * (flow_id 'first-start', run mode 'real', no subject), and the table first_start_runs is dropped.
  * What replaces it: flow_runs, read and written by App\Services\Flows\FlowRuns.
  *
- * flow_runs gets three columns, for every flow:
+ * flow_runs gets four columns, for every flow:
  *   variant     the variant of the flow the run follows (the first start: box | owner | person).
  *               The host of the flow sets it when the run is made (App\Services\Flows\FlowHost).
  *   claim_hash  only on a run the box holds before any account: the hash of the token of the one
  *               device that runs it (App\Services\Flows\BoxClaim). Null: no device has it yet.
  *   claimed_at  the last time that device used the run. An old claim may be taken by another device.
+ *   claim_outside  true when that device was outside the home network when it claimed or last used
+ *               the run: a device on the home network may then take the run at once.
  *
  * The rows are copied in bounded batches. A first-start row whose holder already has a first-start
  * row in flow_runs is passed over, so the migration is safe to run twice.
@@ -37,6 +39,9 @@ return new class extends Migration
             }
             if (! Schema::hasColumn('flow_runs', 'claimed_at')) {
                 $t->timestampTz('claimed_at')->nullable();
+            }
+            if (! Schema::hasColumn('flow_runs', 'claim_outside')) {
+                $t->boolean('claim_outside')->default(false);
             }
         });
         if (! Schema::hasTable('first_start_runs')) {
@@ -97,7 +102,7 @@ return new class extends Migration
             DB::table('flow_runs')->where('flow_id', 'first-start')->delete();
         }
         Schema::table('flow_runs', function (Blueprint $t) {
-            foreach (['variant', 'claim_hash', 'claimed_at'] as $c) {
+            foreach (['variant', 'claim_hash', 'claimed_at', 'claim_outside'] as $c) {
                 if (Schema::hasColumn('flow_runs', $c)) {
                     $t->dropColumn($c);
                 }
