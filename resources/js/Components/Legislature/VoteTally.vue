@@ -292,7 +292,7 @@ function cast(value) {
                 ></textarea>
                 <span class="field-hint">{{ t('c_institution_components.vote_tally.published_hint', 'Published with your vote · Art. II §2') }}</span>
             </div>
-            <div class="cluster">
+            <div class="vote-cast">
                 <Btn variant="primary" size="sm" icon="check" :disabled="casting" @click="cast('yes')">{{ t('c_institution_components.vote_tally.vote_yes', 'Vote yes') }}</Btn>
                 <Btn variant="danger" size="sm" icon="x" :disabled="casting" @click="cast('no')">{{ t('c_institution_components.vote_tally.vote_no', 'Vote no') }}</Btn>
                 <Btn variant="secondary" size="sm" :disabled="casting" @click="cast('abstain')">{{ t('c_institution_components.vote_tally.abstain', 'Abstain') }}</Btn>

@@ -42,6 +42,7 @@
 @import './cga/appearance-shapes.css' layer(components);
 @import './cga/first-start.css' layer(components);
 @import './cga/frame.css' layer(components);
+@import './cga/civic-devices.css' layer(components);
 
 /* Semantic governance tokens → Tailwind utilities (bg-gov-surface,
    text-gov-fg-muted, border-gov-border, text-status-danger, bg-adm-3 …).
