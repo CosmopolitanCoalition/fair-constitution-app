@@ -1,0 +1,66 @@
+{
+    "id": "ranked-ballot",
+    "version": 1,
+    "title": "rb_title",
+    "catalogue": "c_flow_civic_b",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-04"],
+    "space": "community",
+    "facts": ["mode"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-election",
+    "launch": [
+        { "surface": "elections/ranked-ballot", "label": "rb_launch" },
+        { "surface": "elections/open-ballot", "label": "rb_launch" }
+    ],
+    "done": "/",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "rb_what_h", "lede": "rb_what_lede", "say": "rb_what_say",
+            "cite": ["founding:II.2"], "handsFree": true },
+        { "id": "lower", "kind": "info", "chapter": "learn", "title": "rb_lower_h", "lede": "rb_lower_lede", "say": "rb_lower_say",
+            "handsFree": true },
+        { "id": "secret", "kind": "info", "chapter": "learn", "title": "rb_secret_h", "lede": "rb_secret_lede", "say": "rb_secret_say",
+            "cite": ["founding:II"], "handsFree": true },
+        { "id": "race", "kind": "own", "screen": "BallotRace", "chapter": "race", "say": "rb_race_say",
+            "read": { "service": "ballot.race" }, "valid": { "set": "answers.race.why" }, "cite": ["founding:I"] },
+        { "id": "closed", "kind": "info", "chapter": "race", "title": "rb_closed_h", "lede": "rb_closed_lede", "say": "rb_closed_say",
+            "when": { "ne": ["answers.race.why", "open"] } },
+        { "id": "rank", "kind": "own", "screen": "BallotRank", "chapter": "rank", "say": "rb_rank_say",
+            "when": { "eq": ["answers.race.why", "open"] },
+            "read": { "service": "ballot.race" }, "valid": { "eq": ["answers.rank.ready", true] } },
+        { "id": "cast", "kind": "act", "screen": "BallotCast", "chapter": "cast", "title": "rb_cast_h", "lede": "rb_cast_lede", "say": "rb_cast_say",
+            "when": { "eq": ["answers.race.why", "open"] },
+            "act": { "form": "F-IND-007", "payload": { "race_id": "answers.race.race_id", "jurisdiction_id": "answers.race.jurisdiction_id" },
+                "sealed": ["rankings"] },
+            "cite": ["founding:II.2"] },
+        { "id": "count", "kind": "own", "screen": "BallotCount", "chapter": "count", "say": "rb_count_say",
+            "when": { "eq": ["answers.race.why", "open"] } },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "rb_check_h", "lede": "rb_check_lede", "say": "rb_check_say",
+            "questions": [
+                { "id": "lower", "q": "rb_q_lower", "answer": "no",
+                    "options": [
+                        { "value": "no", "label": "rb_q_lower_no" },
+                        { "value": "yes", "label": "rb_q_lower_yes" }
+                    ] },
+                { "id": "how-many", "q": "rb_q_many", "answer": "any",
+                    "options": [
+                        { "value": "any", "label": "rb_q_many_any" },
+                        { "value": "seats", "label": "rb_q_many_seats" },
+                        { "value": "one", "label": "rb_q_many_one" }
+                    ] },
+                { "id": "kept", "q": "rb_q_kept", "answer": "voted",
+                    "options": [
+                        { "value": "voted", "label": "rb_q_kept_voted" },
+                        { "value": "ranking", "label": "rb_q_kept_ranking" }
+                    ] },
+                { "id": "surplus", "q": "rb_q_surplus", "answer": "move",
+                    "options": [
+                        { "value": "move", "label": "rb_q_surplus_move" },
+                        { "value": "lost", "label": "rb_q_surplus_lost" }
+                    ] }
+            ] }
+    ]
+}

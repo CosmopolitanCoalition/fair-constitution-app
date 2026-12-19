@@ -1,0 +1,35 @@
+{
+    "id": "sample-board",
+    "version": 1,
+    "cast": [
+        { "as": "owner-1", "name": "Sample owner member 1" },
+        { "as": "owner-2", "name": "Sample owner member 2" },
+        { "as": "owner-3", "name": "Sample owner member 3" },
+        { "as": "worker-2", "name": "Sample worker member" }
+    ],
+    "world": [
+        {
+            "make": "board",
+            "as": "board",
+            "with": {
+                "name": "Sample workshop",
+                "place": "Sample town",
+                "workers": 1050,
+                "owners": ["owner-1", "owner-2", "owner-3"],
+                "worker_side": ["holder", "worker-2"],
+                "orders": {
+                    "o1": ["owner-1", "worker-2"],
+                    "o2": ["owner-1", "owner-2"],
+                    "o3": ["worker-2", "owner-1"],
+                    "w2": ["worker-2", "owner-3"]
+                }
+            }
+        }
+    ],
+    "moves": [
+        { "after": "cast", "by": "owner-1", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.o1" } } },
+        { "after": "cast", "by": "owner-2", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.o2" } } },
+        { "after": "cast", "by": "owner-3", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.o3" } } },
+        { "after": "cast", "by": "worker-2", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.w2" } } }
+    ]
+}
