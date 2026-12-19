@@ -130,6 +130,33 @@ class FlowLaunchTest extends TestCase
         $this->assertNull($this->getJson('/api/flows')->json('flows.'.$flows->keys()->search('chamber-vote').'.practice_done'));
     }
 
+    /** Lane F29-W5: a run left open shows on its card as "Continue" at the chapter of its step. */
+    public function test_an_open_run_shows_where_to_continue(): void
+    {
+        $ann = $this->person('Ann');
+        $run = fn (string $flow, string $mode, ?string $at, $finished = null) => DB::table('flow_runs')->insert([
+            'id' => (string) Str::uuid(), 'flow_id' => $flow, 'flow_version' => 1, 'holder' => 'user:'.$ann->id, 'user_id' => $ann->id,
+            'mode' => $mode, 'subject_ref' => '', 'at' => $at, 'answers' => '{}', 'acts' => '{}', 'pass' => 1, 'variant' => null,
+            'finished_at' => $finished, 'created_at' => now(), 'updated_at' => now()]);
+        $run('add-task', 'real', 'title');
+        $run('chamber-vote', 'practice', 'floor');
+        $run('court-hearing', 'practice', 'docket', now());
+        $run('ranked-ballot', 'practice', null);
+        $this->actingAs($ann);
+        $flows = collect($this->getJson('/api/flows')->assertOk()->json('flows'))->keyBy('id');
+
+        $task = collect(app(FlowRegistry::class)->get('add-task')['steps'])->firstWhere('id', 'title');
+        $this->assertSame(['mode' => 'real', 'at' => 'title', 'chapter' => 'ch_'.$task['chapter'], 'href' => '/flows/add-task'], $flows['add-task']['open']);
+        $this->assertSame('practice', $flows['chamber-vote']['open']['mode']);
+        $this->assertSame('/flows/chamber-vote?mode=practice', $flows['chamber-vote']['open']['href']);
+        $this->assertNull($flows['court-hearing']['open'], 'a finished run is not open');
+        $this->assertNull($flows['ranked-ballot']['open'], 'a run with no step yet is not open');
+
+        // Another person's run is not theirs.
+        $this->actingAs($this->person('Bea'));
+        $this->assertNull(collect($this->getJson('/api/flows')->json('flows'))->keyBy('id')['add-task']['open']);
+    }
+
     public function test_a_guest_sees_practice_only_and_a_may_act_card_stays_hidden(): void
     {
         $flows = $this->getJson('/api/flows')->assertOk()->json('flows');

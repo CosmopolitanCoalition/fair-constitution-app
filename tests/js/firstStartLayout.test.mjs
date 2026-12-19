@@ -52,7 +52,7 @@ test('2: rows top / stage minmax(0, 1fr) / nav, and only the stage scrolls', () 
 });
 
 test('3: the nav always renders Next; a screen with its own buttons marks the one it presses', () => {
-    const nav = flow.slice(flow.indexOf('<footer class="fs-nav">'), flow.indexOf('</footer>'));
+    const nav = flow.slice(flow.indexOf('<footer class="fs-nav"'), flow.indexOf('</footer>'));
     assert.match(nav, /<button id="fs-next" type="button"/);
     assert.doesNotMatch(nav, /v-if="[^"]*"[^>]*id="fs-next"/, 'Next has no v-if');
     assert.match(flow, /querySelectorAll\('\[data-fs-next\]'\)/);
