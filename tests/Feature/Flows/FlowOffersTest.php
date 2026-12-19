@@ -396,7 +396,7 @@ class FlowOffersTest extends TestCase
         $jurors = [];
         foreach (['empaneled' => 'Jo', 'discharged' => 'Kai'] as $juryStatus => $name) {
             $jury = (string) Str::uuid();
-            DB::table('juries')->insert(['id' => $jury, 'case_id' => $decided, 'pool_size' => 12, 'eligible_jurisdiction_id' => $place,
+            DB::table('juries')->insert(['id' => $jury, 'case_id' => $case('heard'), 'pool_size' => 12, 'eligible_jurisdiction_id' => $place,
                 'draw_seed' => 'x', 'status' => $juryStatus]);
             $jurors[$juryStatus] = $this->person($name);
             DB::table('jury_members')->insert(['id' => (string) Str::uuid(), 'jury_id' => $jury, 'user_id' => $jurors[$juryStatus]->id,
