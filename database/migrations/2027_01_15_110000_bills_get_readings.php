@@ -101,6 +101,11 @@ return new class extends Migration
             return;
         }
         $past = ['on_floor', 'passed', 'failed', 'enacted', 'withdrawn'];
+        if (DB::getDriverName() === 'pgsql') {
+            $this->carryByPages($past);
+
+            return;
+        }
         $after = null;
         do {
             $bills = DB::table('bills')->when($after !== null, fn ($q) => $q->where('id', '>', $after))
@@ -118,6 +123,33 @@ return new class extends Migration
                 DB::table('bill_readings')->insertOrIgnore($rows);
             }
         } while ($bills->count() === self::CHUNK);
+    }
+
+    /**
+     * PostgreSQL: the bills are read in the order they lie on the disk, a range of table pages at a
+     * time, and each range is one insert that the database does by itself. An id is a random value,
+     * so a walk in id order reads one page from the disk for each bill; on a box with 2.7 million
+     * bills on a spinning disk that walk ran for hours (Defiant, 2026-12-19). Each range commits by
+     * itself and skips a reading already recorded, so a stop costs one range and a second run is safe.
+     */
+    private function carryByPages(array $past): void
+    {
+        $pages = (int) DB::selectOne("SELECT pg_relation_size('bills') / current_setting('block_size')::int AS p")->p;
+        $step = max(256, (int) env('BILL_READINGS_PAGES', 2048));
+        $list = "'".implode("','", $past)."'";
+        $started = microtime(true);
+        for ($from = 0; $from <= $pages; $from += $step) {
+            $to = $from + $step;
+            $n = DB::affectingStatement(
+                "INSERT INTO bill_readings (id, bill_id, reading_no, status, recorded_at, created_at, updated_at)
+                 SELECT gen_random_uuid(), b.id, n.no, 'carried', COALESCE(b.introduced_at, b.created_at, now()), now(), now()
+                   FROM bills b CROSS JOIN generate_series(1, 3) AS n(no)
+                  WHERE b.ctid >= '({$from},0)'::tid AND b.ctid < '({$to},0)'::tid
+                    AND (n.no = 1 OR b.status IN ({$list}))
+                 ON CONFLICT (bill_id, reading_no) DO NOTHING"
+            );
+            echo sprintf("  bill readings: pages %d to %d of %d, %d rows, %d s\n", $from, min($to, $pages), $pages, $n, (int) (microtime(true) - $started));
+        }
     }
 
     public function down(): void
