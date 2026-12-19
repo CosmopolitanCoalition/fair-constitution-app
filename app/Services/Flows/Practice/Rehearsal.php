@@ -58,6 +58,15 @@ final class Rehearsal
     /** The event dispatcher the connection listener is on (one per application). */
     private static ?\WeakReference $listeningOn = null;
 
+    /** Lane GF10: the ledger of `flows:prove-practice`, told of each transaction while it watches. */
+    private static ?Proof\RehearsalLedger $ledger = null;
+
+    /** Lane GF10: sets (or clears) the ledger that witnesses every rehearsal transaction. */
+    public static function witness(?Proof\RehearsalLedger $ledger): void
+    {
+        self::$ledger = $ledger;
+    }
+
     /** True while a rehearsal runs in this process. */
     public static function open(): bool
     {
@@ -110,6 +119,7 @@ final class Rehearsal
                 if (self::$open && ! array_key_exists($e->connectionName, self::$levels)) {
                     self::$levels[$e->connectionName] = $e->connection->transactionLevel();
                     $e->connection->beginTransaction();
+                    self::$ledger?->opened($e->connectionName, $e->connection, self::$levels[$e->connectionName]);
                 }
             });
         }
@@ -129,17 +139,20 @@ final class Rehearsal
                 if (! array_key_exists($name, self::$levels)) {
                     self::$levels[$name] = $c->transactionLevel();
                     $c->beginTransaction();
+                    self::$ledger?->opened($name, $c, self::$levels[$name]);
                 }
             }
             $value = $fn();
         } finally {
             self::$open = false;
             foreach (array_reverse(self::$levels, true) as $name => $level) {
+                self::$ledger?->closing($name, DB::connection($name));
                 try {
                     DB::connection($name)->rollBack($level);
                 } catch (\Throwable $e) {
                     report($e);
                 }
+                self::$ledger?->closed($name, DB::connection($name));
             }
             self::$levels = [];
             Queue::swap($saved['queue']);

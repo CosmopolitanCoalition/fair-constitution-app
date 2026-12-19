@@ -12,6 +12,7 @@ use App\Services\Flows\Practice\Worlds\SampleOffices;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -36,9 +37,13 @@ use Illuminate\Support\Testing\Fakes\QueueFake;
  * this box that the rehearsal holds (it writes one sample row inside a rehearsal and looks for it
  * after); the command refuses to walk when it does not.
  *
- * BOUNDED. No query here reads a whole table but the row counts, and those name only the tables
- * the sample worlds and their acts write (TABLES), one statement per table, each under a time
- * limit. A count that does not end in time is reported as not counted.
+ * BOUNDED (lane GF10). On PostgreSQL no query here reads a whole table. "No row stays" is proven
+ * from the database's own bookkeeping of each rehearsal transaction (Proof\RehearsalLedger,
+ * Proof\PgTransactionWitness): each was one outermost transaction from start to end, each ended
+ * aborted, and no writing statement ran outside one. The audit chain is checked by its head (one
+ * indexed read) and, when other use of the box moved it, by the transaction id (xmin) of each entry
+ * written meanwhile, read by seq range in pages. Row counts (counts(), TABLES) remain only for
+ * sqlite, the test bench: there they are cheap and PostgreSQL's bookkeeping does not exist.
  *
  * THE WALKS. A scenario file lists them under `prove`:
  *   [{ name, answers: { <step>: <answer> }, sealed: { <act step>: { <key>: <value> } }, expect: { <act step>: <status> } }]
@@ -74,6 +79,10 @@ final class PracticeProver
     private array $reported = [];
 
     private bool $listening = false;
+
+    private ?Proof\RehearsalLedger $ledger = null;
+
+    private bool $listeningToStatements = false;
 
     public function __construct(private readonly FlowRegistry $flows, private readonly FlowActs $acts, private readonly Scenarios $scenarios) {}
 
@@ -351,6 +360,60 @@ final class PracticeProver
     }
 
     /**
+     * Lane GF10: witnesses every rehearsal transaction and every statement from now until unwatch().
+     */
+    public function watch(Proof\RehearsalLedger $ledger): void
+    {
+        $this->ledger = $ledger;
+        Rehearsal::witness($ledger);
+        if (! $this->listeningToStatements) {
+            $this->listeningToStatements = true;
+            DB::listen(function (QueryExecuted $q) {
+                $this->ledger?->statement($q->sql, Rehearsal::open());
+            });
+        }
+    }
+
+    public function unwatch(): void
+    {
+        $this->ledger = null;
+        Rehearsal::witness(null);
+    }
+
+    /**
+     * Lane GF10: the audit entries written after seq $from up to seq $to (by other use of the box
+     * while the walk ran) whose transaction id is one of the rehearsals'. Read by seq range on its
+     * unique index, $page entries at a time. A rehearsal entry cannot stay (its transaction is
+     * aborted); this shows it from the side of the chain, entry by entry.
+     *
+     * @param  array<int, true>  $xmins
+     * @return array{read: int, rehearsal: list<int>}
+     */
+    public function auditBetween(int $from, int $to, array $xmins, int $page = 1000): array
+    {
+        $read = 0;
+        $hits = [];
+        $at = $from;
+        // xmin is a system column of PostgreSQL; the sqlite bench stands it in with a plain column.
+        $x = DB::connection()->getDriverName() === 'pgsql' ? 'xmin::text' : 'xmin';
+        while ($at < $to) {
+            $rows = DB::select('SELECT seq, '.$x.' AS x FROM audit_log WHERE seq > ? AND seq <= ? ORDER BY seq LIMIT '.max(1, $page), [$at, $to]);
+            if ($rows === []) {
+                break;
+            }
+            foreach ($rows as $r) {
+                $read++;
+                if (isset($xmins[(int) $r->x])) {
+                    $hits[] = (int) $r->seq;
+                }
+                $at = (int) $r->seq;
+            }
+        }
+
+        return ['read' => $read, 'rehearsal' => $hits];
+    }
+
+    /**
      * The head of the audit chain: its number and hash. One indexed read.
      *
      * @return array{0: int, 1: string}|null
@@ -368,6 +431,7 @@ final class PracticeProver
     /**
      * The row count of each named table: a number, null for a table this box does not have, or
      * the text of why it was not counted. One statement per table, each under the time limit.
+     * For sqlite (the test bench) only: on PostgreSQL the command proves through the ledger.
      *
      * @param  list<string>  $tables
      * @param  \Closure(string, int|string|null): void|null  $tell

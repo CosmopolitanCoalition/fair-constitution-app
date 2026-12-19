@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Models\User;
 use App\Services\Flows\FlowRuns;
 use App\Services\Flows\Practice\PracticeProver;
+use App\Services\Flows\Practice\Proof\PgTransactionWitness;
+use App\Services\Flows\Practice\Proof\RehearsalLedger;
 use App\Services\Flows\Practice\Scenarios;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -17,27 +19,32 @@ use Illuminate\Support\Str;
  * Safe on a live box by design (Practice/PracticeProver): every step runs inside the rehearsal
  * that practice itself uses, which always rolls back; the walk keeps its run in memory. The
  * command first proves that the rehearsal holds on this box and refuses to walk when it does not.
- * It then reads the head of the audit chain and the row counts of the tables the sample worlds
- * write, before and after, and compares them.
+ *
+ * THE PROOF THAT NOTHING STAYED (lane GF10). On PostgreSQL no table is scanned. The ledger
+ * (Practice/Proof/RehearsalLedger) reads the database's own bookkeeping of every rehearsal
+ * transaction: one outermost transaction from start to end, its id aborted after the rollback,
+ * the rows it wrote per table; and it sees every statement: none ended a transaction inside a
+ * rehearsal, none wrote outside one. A row written by an aborted transaction is never visible.
+ * The audit chain: the entries other use of the box wrote during the walk carry no rehearsal
+ * transaction id (read by seq range, in pages). On sqlite (the test bench) the command counts
+ * the rows of the tables the worlds write, before and after, as before.
  *
  * Usage:
  *   php artisan flows:prove-practice
  *   php artisan flows:prove-practice --flow=chamber-vote --flow=court-hearing
  *   php artisan flows:prove-practice --as=<user id or email>   # the person who practises
- *   php artisan flows:prove-practice --count-seconds=60        # the time limit of one row count
- *   php artisan flows:prove-practice --no-counts               # the chain head only
+ *   php artisan flows:prove-practice -v                        # the rows written per table
  *
  * Exit code 0: every step passed and nothing stayed. 1: a step failed, the rehearsal does not
- * hold, or a count or the chain head differs. On a box in use a count may differ because a
- * person wrote a row meanwhile: run it again at a quiet time to tell the two apart.
+ * hold, or the proof found a fault.
  */
 class FlowsProvePracticeCommand extends Command
 {
     protected $signature = 'flows:prove-practice
                             {--flow=* : Only these flows (default: every flow with a practice mode)}
                             {--as= : The person who practises: a user id or an email (default: an operator account, else any account)}
-                            {--count-seconds=30 : The time limit of the row count of one table}
-                            {--no-counts : Do not count rows; compare the audit chain head only}';
+                            {--count-seconds=30 : sqlite only: the time limit of the row count of one table}
+                            {--no-counts : sqlite only: do not count rows}';
 
     protected $description = 'Walk the practice of every guided flow on this database inside the rolled-back rehearsal; one line per step';
 
@@ -82,59 +89,50 @@ class FlowsProvePracticeCommand extends Command
         }
 
         $seconds = max(1, (int) $this->option('count-seconds'));
-        $count = ! $this->option('no-counts');
+        $pg = DB::connection()->getDriverName() === 'pgsql';
+        $count = ! $pg && ! $this->option('no-counts');
         $headBefore = $prover->chainHead();
         $this->line('Before: audit chain head '.self::head($headBefore).'.');
         $before = $count ? $this->count($prover, $seconds, 'before') : [];
+        $ledger = $pg ? new RehearsalLedger(new PgTransactionWitness) : null;
 
         $failed = 0;
         $steps = 0;
         $started = microtime(true);
         $builds = Scenarios::$builds;
         $n = 0;
-        foreach ($flows as $def) {
-            $n++;
-            $this->line(sprintf('-- flow %d of %d: %s', $n, count($flows), $def['id']));
-            $prover->flow($def, $person, function (array $l) use (&$failed, &$steps) {
-                $steps++;
-                $text = sprintf('%s  %-18s %-10s %-14s %-7s %6d ms  %s', $l['ok'] ? 'PASS' : 'FAIL', $l['flow'], $l['walk'], $l['step'], $l['kind'], $l['ms'], $l['note']);
-                if ($l['ok']) {
-                    $this->line($text);
-                } else {
-                    $failed++;
-                    $this->error($text);
-                }
-            });
+        if ($ledger !== null) {
+            $prover->watch($ledger);
+        }
+        try {
+            foreach ($flows as $def) {
+                $n++;
+                $flowStarted = microtime(true);
+                $flowFailed = $failed;
+                $flowSteps = $steps;
+                $prover->flow($def, $person, function (array $l) use (&$failed, &$steps) {
+                    $steps++;
+                    $text = sprintf('%s  %-18s %-10s %-14s %-7s %6d ms  %s', $l['ok'] ? 'PASS' : 'FAIL', $l['flow'], $l['walk'], $l['step'], $l['kind'], $l['ms'], $l['note']);
+                    if ($l['ok']) {
+                        $this->line($text);
+                    } else {
+                        $failed++;
+                        $this->error($text);
+                    }
+                });
+                $this->line(sprintf('-- flow %d of %d: %s, %d steps, %d failed, %.1f s', $n, count($flows), $def['id'],
+                    $steps - $flowSteps, $failed - $flowFailed, microtime(true) - $flowStarted));
+            }
+        } finally {
+            if ($ledger !== null) {
+                $prover->unwatch();
+            }
         }
         $this->line(sprintf('Walked %d steps in %.1f s; %d sample worlds were built and rolled back.', $steps, microtime(true) - $started, Scenarios::$builds - $builds));
 
         $headAfter = $prover->chainHead();
         $this->line('After:  audit chain head '.self::head($headAfter).'.');
-        $left = 0;
-        if ($headAfter !== $headBefore) {
-            $left++;
-            $this->error('CHAIN  the audit chain head changed during the walk. A rehearsal writes no entry that stays: an entry was written by other use of the box, or practice leaked one.');
-        } else {
-            $this->info('CHAIN  the audit chain head is unchanged.');
-        }
-        if ($count) {
-            $after = $this->count($prover, $seconds, 'after');
-            foreach ($before as $table => $was) {
-                $now = $after[$table] ?? null;
-                if ($was === null && $now === null) {
-                    continue;
-                }
-                if (! is_int($was) || ! is_int($now)) {
-                    $this->warn(sprintf('COUNT  %-24s not compared (%s)', $table, is_int($was) ? (string) $now : (string) $was));
-                } elseif ($was !== $now) {
-                    $left++;
-                    $this->error(sprintf('COUNT  %-24s %d before, %d after (%+d)', $table, $was, $now, $now - $was));
-                }
-            }
-            if ($left === 0) {
-                $this->info('COUNT  every counted table holds the same number of rows as before.');
-            }
-        }
+        $left = $ledger !== null ? $this->proveByLedger($prover, $ledger, $headBefore, $headAfter) : $this->proveByCounts($prover, $seconds, $count, $before, $headBefore, $headAfter);
 
         if ($failed === 0 && $left === 0) {
             $this->info('Practice is proven on this database: every step passed and nothing stayed.');
@@ -145,10 +143,85 @@ class FlowsProvePracticeCommand extends Command
             $this->error($failed.' step(s) failed.');
         }
         if ($left > 0) {
-            $this->error('Something differs after the walk. On a box in use, run the command again at a quiet time: a difference that comes back is a leak.');
+            $this->error('The proof found '.$left.' fault(s) after the walk.');
         }
 
         return self::FAILURE;
+    }
+
+    /** PostgreSQL: the transaction ledger and the audit entries by transaction id. The number of faults. */
+    private function proveByLedger(PracticeProver $prover, RehearsalLedger $ledger, ?array $headBefore, ?array $headAfter): int
+    {
+        $r = $ledger->report();
+        $left = 0;
+        foreach ($r['faults'] as $f) {
+            $left++;
+            $this->error('PROOF  '.$f);
+        }
+        $rows = [0, 0, 0];
+        foreach ($r['writes'] as $table => $w) {
+            $rows = [$rows[0] + $w[0], $rows[1] + $w[1], $rows[2] + $w[2]];
+            if ($this->output->isVerbose()) {
+                $this->line(sprintf('wrote  %-32s %6d inserted %6d updated %6d deleted', $table, ...$w));
+            }
+        }
+        if ($r['witnessed'] === 0) {
+            $left++;
+            $this->error('PROOF  no rehearsal transaction was witnessed.');
+        }
+        if ($left === 0) {
+            $this->info(sprintf('PROOF  %d rehearsal transactions, each one transaction from start to end and each aborted after it: no row they wrote can stay.', $r['witnessed']));
+        }
+        $this->line(sprintf('PROOF  inside them: %d rows inserted, %d updated, %d deleted in %d tables (-v lists them)%s.', $rows[0], $rows[1], $rows[2], count($r['writes']),
+            $r['unread'] > 0 ? '; '.$r['unread'].' transactions had a failed statement, their rows were not read (the aborted status still covers them)' : ''));
+        $audit = $r['writes']['audit_log'][0] ?? 0;
+        if ($headBefore === null || $headAfter === null || $headAfter === $headBefore) {
+            $this->info(sprintf('CHAIN  %d audit entries were written inside rehearsals, all aborted; the chain head is unchanged.', $audit));
+        } else {
+            $seen = $prover->auditBetween($headBefore[0], $headAfter[0], $ledger->xmins());
+            if ($seen['rehearsal'] !== []) {
+                $left++;
+                $this->error('CHAIN  audit entries that stayed carry a rehearsal transaction id: seq '.implode(', ', array_slice($seen['rehearsal'], 0, 20)).'.');
+            } else {
+                $this->info(sprintf('CHAIN  %d audit entries were written inside rehearsals, all aborted; the %d entries other use of the box wrote meanwhile carry no rehearsal transaction id.', $audit, $seen['read']));
+            }
+        }
+
+        return $left;
+    }
+
+    /** sqlite (the test bench): the row counts before and after, and the chain head. The number of differences. */
+    private function proveByCounts(PracticeProver $prover, int $seconds, bool $count, array $before, ?array $headBefore, ?array $headAfter): int
+    {
+        $left = 0;
+        if ($headAfter !== $headBefore) {
+            $left++;
+            $this->error('CHAIN  the audit chain head changed during the walk.');
+        } else {
+            $this->info('CHAIN  the audit chain head is unchanged.');
+        }
+        if ($count) {
+            $after = $this->count($prover, $seconds, 'after');
+            $diff = 0;
+            foreach ($before as $table => $was) {
+                $now = $after[$table] ?? null;
+                if ($was === null && $now === null) {
+                    continue;
+                }
+                if (! is_int($was) || ! is_int($now)) {
+                    $this->warn(sprintf('COUNT  %-24s not compared (%s)', $table, is_int($was) ? (string) $now : (string) $was));
+                } elseif ($was !== $now) {
+                    $diff++;
+                    $this->error(sprintf('COUNT  %-24s %d before, %d after (%+d)', $table, $was, $now, $now - $was));
+                }
+            }
+            if ($diff === 0) {
+                $this->info('COUNT  every counted table holds the same number of rows as before.');
+            }
+            $left += $diff;
+        }
+
+        return $left;
     }
 
     /** @return array<string, int|string|null> */

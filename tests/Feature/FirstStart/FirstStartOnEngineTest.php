@@ -390,6 +390,27 @@ class FirstStartOnEngineTest extends TestCase
         $this->assertSame(['Ann'], DB::table('users')->pluck('name')->all());
     }
 
+    // Lane GF10: a box run with answers and no claim (a finished run whose claim was cleared) is read by any device,
+    // from outside the home too. The read shows the position only, never an answer.
+    public function test_a_read_of_an_unclaimed_run_shows_the_step_and_no_answer(): void
+    {
+        $this->fsAnswer('look', ['theme' => 'dark'])->assertOk();
+        $this->fsAnswer('start', ['choice' => 'new'])->assertOk();
+        $this->fsAt('who')->assertOk();
+        DB::table('flow_runs')->where('holder', 'box')->update(['claim_hash' => null, 'claimed_at' => null, 'claim_outside' => false]);
+
+        $this->fsSecondDevice();
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']); // outside the home network
+        $res = $this->fsState()->assertOk();
+        $this->assertIsString($res->json('at'));
+        $this->assertSame([], (array) $res->json('answers'));
+        $this->assertSame([], (array) $res->json('acts'));
+        $this->assertStringNotContainsString('dark', (string) $res->getContent());
+        $this->get('/first-start')->assertOk()->assertInertia(fn (Assert $p) => $p->where('run.answers', []));
+        $this->assertNull($this->fsRun('box')->claim_hash, 'the read took nothing');
+        $this->assertSame('dark', FlowRuns::decode($this->fsRun('box')->answers)['look']['theme'], 'the answers stay on the box');
+    }
+
     public function test_two_devices_at_the_same_moment_and_only_one_takes_the_run(): void
     {
         $this->fsState()->assertOk();

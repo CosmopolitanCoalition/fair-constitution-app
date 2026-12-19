@@ -91,7 +91,7 @@ class FlowController extends Controller
 
         return Inertia::render('Flows/Run', [
             'definition' => $this->flows->forPage($def),
-            'run' => $this->runs->state($def, $row, $holder),
+            'run' => $this->runs->state($def, $holder->isPerson() ? $row : BoxClaim::shown($row), $holder),
             'signed_in' => $holder->isPerson(),
             'practice_built' => true,
             'citations' => (object) app(FlowCitations::class)->forFlow($def, (string) $row->subject_ref),
@@ -243,7 +243,8 @@ class FlowController extends Controller
             return response()->json(['message' => $e->getMessage()], $e->status);
         }
 
-        return response()->json($this->runs->state($def, $row, $holder));
+        // Lane GF10: a box-held run no device has claimed shows its position only (BoxClaim::shown).
+        return response()->json($this->runs->state($def, $holder->isPerson() ? $row : BoxClaim::shown($row), $holder));
     }
 
     /** @return array{0: array, 1: FlowHolder} */
