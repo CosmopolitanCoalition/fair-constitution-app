@@ -2,6 +2,7 @@
 
 namespace App\Services\Flows\Spoken;
 
+use App\Domain\Engine\ConfirmedBy;
 use App\Models\User;
 use App\Services\Assistant\Approvals;
 use App\Services\Assistant\VoiceCommands;
@@ -46,13 +47,19 @@ use Illuminate\Support\Facades\Schema;
  * ACTS
  *   practice  the act runs by voice after a spoken yes ("Say yes to do this: Cast my vote."). It is
  *             the same rehearsal as on the page: the same gates, and nothing is saved.
- *   real      an act that files a civic form, or whose step is not marked handsFree, is NOT done
- *             by a spoken yes. The runner puts a card on the person's screen through the approval
- *             path of the assistant (Approvals, high risk: a card of that risk is never approved
- *             by voice), says where to confirm, and performs the act only after the card was
- *             approved on a screen. A sealed act (a real ballot) ends on its own screen: the
- *             runner says so and opens the flow there. Whether a real civic act may be done by
- *             voice alone is an open question for the operator; until he rules, this is the rule.
+ *   real      rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19): any act and its
+ *             confirmation may be done by voice alone. The runner reads back what will be filed
+ *             (the act and every answer it sends) and asks for a yes. Only a clear yes of the
+ *             closed list (SpokenAnswers::actYes) to THAT read-back performs the act: the yes
+ *             must come with the token of the turn that read it back, for the same step and the
+ *             same pass, inside CONFIRM_SECONDS. A no, silence, "next", "okay" or any other
+ *             words file nothing. The same card as before goes to the person's screen through
+ *             the approval path of the assistant (Approvals), so a person at a screen approves
+ *             there. Both ways perform the act through the one owner of acts (FlowActs), so the
+ *             engine path and the record are the same. A filing confirmed by voice carries the
+ *             mark `_confirmed_by: voice` (App\Domain\Engine\ConfirmedBy), and its card is
+ *             closed as decided by voice. A sealed act (a real ballot) has no card and no mark:
+ *             its order is read back in a private turn only, and a clear yes casts it once.
  *
  * SEALED VALUES. A ballot's order is never kept by the box: not in the run, not in a table, not
  * in a cache, not in a log, not in the conversation record. It travels in the closed token of the
@@ -68,6 +75,9 @@ class SpokenFlows
 {
     /** The most characters of one spoken answer. */
     public const MAX_SPEECH = 3000;
+
+    /** Seconds a spoken yes counts after the read-back of a real act. After them the act is read back again. */
+    public const CONFIRM_SECONDS = 300;
 
     public function __construct(
         private readonly FlowRegistry $flows,
@@ -456,7 +466,7 @@ class SpokenFlows
 
                 return ['say' => $say, 'wants' => 'option'];
             case 'act':
-                return $this->askAct($user, $def, $row, $step, $state, $caption, $go);
+                return $this->askAct($user, $holder, $def, $row, $step, $state, $caption, $go);
         }
         // An own step: its spoken contract, or a screen.
         $screen = SpokenScreens::of($step);
@@ -499,9 +509,10 @@ class SpokenFlows
 
     /**
      * How the act of a step is done in this run.
-     *   voice    a spoken yes performs it (practice; or a real act that files no form on a handsFree step)
-     *   card     a real act: a card on the person's screen, approved there, then performed
-     *   screen   a real sealed act: only its own screen sends the sealed values
+     *   voice    a clear spoken yes performs it: practice; a real act that files no form on a handsFree
+     *            step; a real sealed act (a ballot), whose order is read back in a private turn only
+     *   confirm  a real act: it is read back, and a clear spoken yes to that read-back performs it.
+     *            A card on the person's screen, approved there, performs it too
      *   blocked  practice cannot hold this act (the step says so and goes on)
      */
     public function gate(array $def, object $row, array $step): string
@@ -511,17 +522,23 @@ class SpokenFlows
             return $this->acts->practiceBlock($act, $def) !== [] ? 'blocked' : 'voice';
         }
         if (((array) ($act['sealed'] ?? [])) !== []) {
-            return 'screen';
+            return 'voice';
         }
         $files = isset($act['form']) || ((array) (FlowActs::SERVICES[$act['service'] ?? '']['forms'] ?? [])) !== [];
         if (! $files && ! empty($step['handsFree'])) {
             return 'voice';
         }
 
-        return rescue(fn () => Schema::hasTable('assistant_approvals'), false, false) ? 'card' : 'screen';
+        return 'confirm';
     }
 
-    private function askAct(User $user, array $def, object $row, array $step, array &$state, string $caption, string $go): array
+    /** True when this box has the approval path, so a real act also gets its card on a screen. */
+    private function cards(): bool
+    {
+        return (bool) rescue(fn () => Schema::hasTable('assistant_approvals'), false, false);
+    }
+
+    private function askAct(User $user, FlowHolder $holder, array $def, object $row, array $step, array &$state, string $caption, string $go): array
     {
         $t = fn (?string $key, array $args = []) => $this->words->t($def, $key, $args);
         $id = (string) $step['id'];
@@ -533,24 +550,33 @@ class SpokenFlows
         switch ($this->gate($def, $row, $step)) {
             case 'blocked':
                 return ['say' => [$caption, $t('practice_unavailable'), $go], 'wants' => 'next'];
-            case 'screen':
-                return ['say' => [$caption, $this->handOver($user, $def, $row)], 'wants' => 'next', 'needs_screen' => true];
-            case 'card':
+            case 'confirm':
                 $card = $this->card($user, $state, $step, $row);
                 if ($card === 'approved') {
                     return ['say' => [$t('spoken_card_yes')], 'wants' => 'next'];
                 }
+                $review = $this->review($def, $row, $step);
                 if ($card !== 'pending') {
                     unset($state['card']);
-                    $made = app(Approvals::class)->create((string) $user->getKey(), [
+                    $made = $this->cards() ? app(Approvals::class)->create((string) $user->getKey(), [
                         'kind' => 'flow', 'risk' => 'high', 'minutes' => 30,
                         'title' => mb_substr(rtrim($t($def['title'] ?? null), '.').': '.$label, 0, 250),
-                        'detail' => mb_substr(implode(' ', array_filter([$t($step['title'] ?? null), implode('. ', $this->review($def, $row, $step))])), 0, 1000) ?: null,
-                    ]);
-                    $state['card'] = ['id' => (string) $made->id, 'step' => $id, 'pass' => (int) $row->pass];
+                        'detail' => mb_substr(implode(' ', array_filter([$t($step['title'] ?? null), implode('. ', $review)])), 0, 1000) ?: null,
+                    ]) : null;
+                    $state['card'] = ['id' => (string) ($made->id ?? ''), 'step' => $id, 'pass' => (int) $row->pass];
                 }
+                // The read-back: the act and every answer it sends. The yes that follows is a yes to these words.
+                $state['card']['read'] = now()->getTimestamp();
+                $say = [$caption, $t('spoken_real_act', ['label' => $label])];
+                if (($about = $this->subjectLine($def, $row, $holder, $step)) !== null) {
+                    $say[] = $about;
+                }
+                if ($review !== []) {
+                    $say[] = $t('spoken_have', ['text' => implode(', ', $review)]);
+                }
+                $say[] = $t(($state['card']['id'] ?? '') !== '' ? 'spoken_real_confirm_card' : 'spoken_real_confirm');
 
-                return ['say' => [$caption, $t('spoken_real_card', ['label' => $label])], 'wants' => 'next', 'needs_screen' => true];
+                return ['say' => $say, 'wants' => 'yes'];
         }
         // By voice after a spoken yes.
         $sealed = (array) ($step['act']['sealed'] ?? []);
@@ -566,6 +592,31 @@ class SpokenFlows
         $say[] = $t('spoken_confirm_act', ['label' => $label]);
 
         return ['say' => $say, 'wants' => 'yes', 'private' => $sealed !== []];
+    }
+
+    /**
+     * The thing a real act is about, in the words of the flow's own first read step ("The question:
+     * shall the bill ... pass?"). An act that names its thing by an id says this line in its
+     * read-back, because an id tells a listener nothing. Null when the act names no such thing.
+     */
+    private function subjectLine(array $def, object $row, FlowHolder $holder, array $step): ?string
+    {
+        if (! str_contains((string) json_encode($step['act']['payload'] ?? []), 'facts.subject.')) {
+            return null;
+        }
+        foreach ((array) $def['steps'] as $s) {
+            if (($s['kind'] ?? null) === 'info' && isset($s['read'])) {
+                try {
+                    $line = $this->words->facts($def, $this->acts->read($def, $row, $holder, (string) $s['id']))[0] ?? null;
+                } catch (\Throwable) {
+                    return null;
+                }
+
+                return is_string($line) && trim($line) !== '' ? trim($line) : null;
+            }
+        }
+
+        return null;
     }
 
     /** What the act will save, as the act screen lists it: an answer of a choice step shows its option's label. */
@@ -599,15 +650,24 @@ class SpokenFlows
         return $out;
     }
 
-    /** The state of the card of this step: 'none', 'pending', 'approved' or 'closed'. */
+    /**
+     * The state of the confirmation of this step: 'none', 'pending', 'approved' or 'closed'.
+     * 'pending' means the act was read back in this token, for this step and this pass, and waits
+     * for the person's yes: a spoken one, or one on the card. On a box with no approval path there
+     * is no card, and the token alone holds the read-back.
+     */
     private function card(User $user, array $state, array $step, object $row): string
     {
         $c = $state['card'] ?? null;
         if (! is_array($c) || ($c['step'] ?? null) !== $step['id'] || (int) ($c['pass'] ?? 0) !== (int) $row->pass) {
             return 'none';
         }
+        if ((string) ($c['id'] ?? '') === '') {
+            return $this->cards() ? 'none' : 'pending';
+        }
         $a = app(Approvals::class)->find((string) $user->getKey(), (string) ($c['id'] ?? ''));
-        // Only a yes given on a screen counts. A card of this risk is not approved by voice, and this is the second check.
+        // A card found approved here was approved on a screen. The runner's own spoken yes closes the card and performs
+        // the act in one turn, so an approval by voice seen here came from another path and had no read-back: it does not count.
         if ($a !== null && $a->status === 'approved') {
             return ($a->decided_via ?? null) === 'screen' ? 'approved' : 'closed';
         }
@@ -835,18 +895,46 @@ class SpokenFlows
         $yes = SpokenAnswers::yesNo($said);
         $label = rtrim($t($step['act']['label'] ?? null), '.');
         $sealedKeys = (array) ($step['act']['sealed'] ?? []);
-        if ($gate === 'screen') {
-            return $this->out($user, $state, $row, [$t('spoken_screen_wait')], $flags + ['wants' => 'next', 'needs_screen' => true]);
-        }
-        if ($gate === 'card') {
+        $byVoice = $row->mode !== 'practice' && $gate === 'voice';
+        if ($gate === 'confirm') {
             $card = $this->card($user, $state, $step, $row);
-            if ($card === 'pending' || $card === 'none') {
-                return $this->out($user, $state, $row, [$t($yes === true ? 'spoken_real_no_voice' : 'spoken_card_waits')], $flags + ['wants' => 'next', 'needs_screen' => true]);
+            $cardId = (string) ($state['card']['id'] ?? '');
+            $uid = (string) $user->getKey();
+            if ($card === 'none') {
+                // Nothing was read back in this token for this step: the act is read back now. No words file it before that.
+                return $this->present($user, $holder, $def, $row, $state, []);
             }
-            if ($card !== 'approved') {
+            if ($card === 'closed') {
                 unset($state['card']);
 
                 return $this->out($user, $state, $row, [$t('spoken_card_no')], $flags + ['wants' => 'next']);
+            }
+            if ($card === 'pending') {
+                if ($yes === false) {
+                    // A spoken no: the card is closed as refused by voice, and nothing is filed.
+                    if ($cardId !== '') {
+                        app(Approvals::class)->decide($uid, $cardId, false, 'voice');
+                    }
+                    unset($state['card']);
+
+                    return $this->out($user, $state, $row, [$t('spoken_real_no')], $flags + ['wants' => 'next']);
+                }
+                if (! SpokenAnswers::actYes($said)) {
+                    // "Next", "okay", a stray sound or any other words: not a yes. Nothing is filed.
+                    return $this->out($user, $state, $row, [$t('spoken_real_yes_or_no')], $flags + ['wants' => 'yes']);
+                }
+                if (now()->getTimestamp() - (int) ($state['card']['read'] ?? 0) > self::CONFIRM_SECONDS) {
+                    // The yes came long after the read-back: the act is read back again.
+                    return $this->present($user, $holder, $def, $row, $state, []);
+                }
+                // The clear yes of the person of this turn, to the read-back of this token. The card closes as approved
+                // by voice, once: a card decided elsewhere in the meantime performs nothing here.
+                if ($cardId !== '' && ! app(Approvals::class)->decide($uid, $cardId, true, 'voice')) {
+                    return $this->card($user, $state, $step, $row) === 'approved'
+                        ? $this->hearAct($user, $holder, $def, $row, $state, $step, 'next', 'next')
+                        : $this->out($user, array_diff_key($state, ['card' => true]), $row, [$t('spoken_card_no')], $flags + ['wants' => 'next']);
+                }
+                $byVoice = true;
             }
             unset($state['card']);
         } elseif ($gate === 'voice') {
@@ -866,7 +954,10 @@ class SpokenFlows
         }
         // The act, through the one owner of acts: the same gates as the button on the page.
         $sealed = $sealedKeys !== [] ? array_intersect_key((array) ($state['held'] ?? []), array_flip($sealedKeys)) : null;
-        $done = $this->acts->perform($def, $row, $holder, $id, $sealed);
+        $perform = fn () => $this->acts->perform($def, $row, $holder, $id, $sealed);
+        // A real act confirmed by a spoken yes is the same filing, marked as confirmed by voice. A ballot takes no mark:
+        // its record names the race and the envelope and nothing more.
+        $done = $byVoice && $sealedKeys === [] ? ConfirmedBy::voice($perform) : $perform();
         if ($sealedKeys !== []) {
             // The sealed values went to the act once. The token holds them no more.
             $state['held'] = $state['held_say'] = [];

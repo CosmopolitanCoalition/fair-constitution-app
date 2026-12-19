@@ -41,6 +41,9 @@ class AssistantFormToolsTest extends TestCase
     /** @var list<array{event: string, ref: ?string, actor: ?string, rejected: bool}> every audit entry, in order */
     private array $entries = [];
 
+    /** The payload of the newest audit entry of each form, by form id. */
+    private array $payloads = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -87,6 +90,7 @@ class AssistantFormToolsTest extends TestCase
         $audit = $this->createMock(AuditService::class);
         $audit->method('append')->willReturnCallback(function (...$args) {
             $this->entries[] = ['event' => (string) $args[1], 'ref' => $args[3] ?? null, 'actor' => $args[4] ?? null, 'rejected' => (bool) ($args[6] ?? false)];
+            $this->payloads[(string) ($args[3] ?? '')] = (array) ($args[2] ?? []);
 
             return (new AuditEntry)->forceFill(['seq' => count($this->entries)]);
         });
@@ -196,16 +200,76 @@ class AssistantFormToolsTest extends TestCase
         $this->assertStringContainsString('Form: Identity Verification Submission (F-IND-004)', (string) $asked['approval']['detail']);
         $this->assertStringContainsString('Community: '.$this->town, (string) $asked['approval']['detail']);
         $this->assertSame([], $this->filings(), 'Nothing is filed before the person approves.');
-        // A filing goes into the record. Its card is high risk, so a spoken word does not approve it.
+        // A filing goes into the record. Its card is high risk. Rulings of 2026-12-19: a spoken word alone does not approve it:
+        // the card is read back first, and nothing is filed by that.
         $this->assertSame('high', $asked['approval']['risk']);
-        $this->assertSame('That one is high risk. Approve it on the screen.', app(Approvals::class)->spoken($u->id, 'approve'));
+        $this->assertStringContainsString('Shall I do it?', (string) app(Approvals::class)->spoken($u->id, 'approve'));
         $this->assertSame(1, DB::table('assistant_approvals')->where('status', 'pending')->count());
+        $this->assertSame([], $this->filings());
 
         $ran = $this->decideWaiting($u->id, true);
         $this->assertStringContainsString('Filed: Identity Verification Submission', (string) $ran);
         $this->assertSame([['event' => 'individual.identity_attestation_requested', 'ref' => 'F-IND-004', 'actor' => $u->id, 'rejected' => false]], $this->filings());
         $this->assertNull(app(AssistantService::class)->runApproved($u->id, (string) DB::table('assistant_approvals')->value('id')), 'An approved request files once.');
         $this->assertCount(1, $this->filings());
+    }
+
+    /**
+     * Rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19): a filing made by the
+     * assistant tool is confirmed by voice alone. The card is read back, only a clear yes through
+     * the same voice key files it, and the record carries the mark that it was confirmed by voice.
+     */
+    public function test_a_filing_is_read_back_and_a_clear_spoken_yes_files_it_marked_as_confirmed_by_voice(): void
+    {
+        $u = $this->person('ann@example.test', true);
+        $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-IND-004', 'values' => ['jurisdiction_id' => $this->town]]);
+        $approvals = app(Approvals::class);
+        $id = (string) DB::table('assistant_approvals')->where('user_id', $u->id)->value('id');
+
+        // A yes before any read-back is an answer to nothing.
+        $this->assertNull($approvals->spoken($u->id, 'yes', 'key-one'));
+        // The read-back: the form by its name and every value line, then the question. No id is said.
+        $read = (string) $approvals->spoken($u->id, 'approve', 'key-one');
+        $this->assertStringContainsString('Form: Identity Verification Submission.', $read);
+        $this->assertStringContainsString('Filed by: you, in your own name.', $read);
+        $this->assertStringContainsString('Community: the item you named.', $read);
+        $this->assertStringEndsWith('Shall I do it?', $read);
+        $this->assertStringNotContainsString('F-IND-004', $read);
+        $this->assertStringNotContainsString($this->town, $read);
+        $this->assertDoesNotMatchRegularExpression('/\b(yes|confirm|approve)\b/i', $read, 'the question holds no word that answers it');
+
+        // Words that are not a clear yes, and a yes through another voice key, decide nothing.
+        foreach ([['okay', 'key-one'], ['sure', 'key-one'], ['yeah go ahead', 'key-one'], ['yes', 'key-two'], ['yes', '']] as [$words, $key]) {
+            $this->assertNull($approvals->spoken($u->id, $words, $key), $words.' / '.$key);
+        }
+        $this->assertSame('pending', DB::table('assistant_approvals')->where('id', $id)->value('status'));
+        $this->assertSame([], $this->filings(), 'Nothing is filed before the clear yes.');
+
+        // The clear yes of the same key: the card is approved by voice and the same tool files the form.
+        $this->assertSame('Approved.', $approvals->spoken($u->id, 'Yes.', 'key-one'));
+        $this->assertSame(['approved', 'voice'], [DB::table('assistant_approvals')->where('id', $id)->value('status'), DB::table('assistant_approvals')->where('id', $id)->value('decided_via')]);
+        $ran = app(AssistantService::class)->runApproved($u->id, $id);
+        $this->assertStringContainsString('Filed: Identity Verification Submission', (string) $ran);
+        $this->assertSame([['event' => 'individual.identity_attestation_requested', 'ref' => 'F-IND-004', 'actor' => $u->id, 'rejected' => false]], $this->filings());
+        $this->assertSame('voice', $this->payloads['F-IND-004']['_confirmed_by'] ?? null, 'the record says the filing was confirmed by voice');
+        // One read-back confirms one request, once.
+        $this->assertNull($approvals->spoken($u->id, 'yes', 'key-one'));
+        $this->assertCount(1, $this->filings());
+    }
+
+    public function test_a_spoken_no_after_the_read_back_rejects_and_a_filing_approved_on_a_screen_carries_no_voice_mark(): void
+    {
+        $u = $this->person('ann@example.test', true);
+        $args = ['form_id' => 'F-IND-004', 'values' => ['jurisdiction_id' => $this->town]];
+        $this->tool($u->id, FormTools::FILE_TOOL, $args);
+        $approvals = app(Approvals::class);
+        $approvals->spoken($u->id, 'approve', 'key-one');
+        $this->assertSame('Rejected.', $approvals->spoken($u->id, 'no', 'key-one'));
+        $this->assertSame([], $this->filings());
+
+        $this->tool($u->id, FormTools::FILE_TOOL, $args);
+        $this->assertStringContainsString('Filed:', (string) $this->decideWaiting($u->id, true));
+        $this->assertArrayNotHasKey('_confirmed_by', $this->payloads['F-IND-004']);
     }
 
     public function test_without_approval_nothing_is_filed(): void

@@ -7854,7 +7854,7 @@
   "lrn_g_speaker_may_1": "It is level S1: it hears and speaks. It opens no screen.",
   "lrn_g_speaker_may_2": "It answers as the person who owns its key, with that person's tools and limits.",
   "lrn_g_speaker_may_3": "After it asks for approval, a yes or no counts for a few seconds without the wake word.",
-  "lrn_g_speaker_maynot_1": "A high risk request is approved on a screen only, never by voice.",
+  "lrn_g_speaker_maynot_1": "A high risk request is read back first. Only a clear yes after that approves it by voice.",
   "lrn_g_speaker_maynot_2": "Your voice alone never opens your private items, a locked area, a payment or a vote.",
   "lrn_g_speaker_maynot_3": "When you remove the device under Apps and devices, its key stops working at once.",
   "lrn_g_phone_title": "Set up the phone channels",

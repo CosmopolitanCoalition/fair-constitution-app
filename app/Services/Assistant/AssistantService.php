@@ -801,7 +801,8 @@ class AssistantService
                 $lines[] = $k.': '.mb_substr(is_scalar($v) ? (string) $v : (string) json_encode($v), 0, 300);
             }
             // form-tools lane (W-0596): the card of a form filing shows the form and every value under its plain label.
-            // A filing goes into the record, so its card is high risk: it is approved on the screen, never by a spoken word.
+            // A filing goes into the record, so its card is high risk: it is approved on the screen, or by a clear spoken yes
+            // after the assistant read the card back (Voice\SpokenConfirmation, rulings of 2026-12-19).
             if ($toolId === 'frm_file_form') {
                 $lines = app(\App\Services\Assistant\Forms\FormTools::class)->cardLines($args);
             }
@@ -850,7 +851,10 @@ class AssistantService
             $text = $d['text'];
         } else {
             app(TurnResult::class)->reset();
-            $text = $this->tools->run($d['permit'], json_decode((string) $a->tool_args, true) ?: [])['text'];
+            $run = fn () => $this->tools->run($d['permit'], json_decode((string) $a->tool_args, true) ?: [])['text'];
+            // Ruling flow-voice-only-acts (2026-12-19): a request approved by a spoken yes runs the same tool on the same path.
+            // A filing it makes carries the mark that it was confirmed by voice.
+            $text = ($a->decided_via ?? null) === 'voice' ? \App\Domain\Engine\ConfirmedBy::voice($run) : $run();
             $this->audit($userId, (string) $a->tool);
         }
         DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => mb_substr($text, 0, 4000) ?: 'Done.', 'updated_at' => now()]);

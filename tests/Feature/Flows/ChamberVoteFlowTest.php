@@ -13,6 +13,8 @@ use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowValidator;
 use App\Services\Flows\Practice\RehearsalScan;
 use App\Services\Flows\Practice\Scenarios;
+use App\Services\Flows\Spoken\SpokenFlows;
+use App\Services\Flows\Spoken\SpokenLexicon;
 use App\Services\RoleService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -51,6 +53,7 @@ class ChamberVoteFlowTest extends TestCase
 
     protected function tearDown(): void
     {
+        SpokenLexicon::forget();
         $this->dropCivic();
         parent::tearDown();
     }
@@ -253,6 +256,56 @@ class ChamberVoteFlowTest extends TestCase
         // A real run ends with no check and no completion.
         $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => 'result'])->assertOk()->assertJsonPath('finished', true);
         $this->assertSame(0, DB::table('flow_completions')->count());
+    }
+
+    /**
+     * Rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19): a real floor vote by voice
+     * alone. The box reads the vote back, and only a clear yes files it. The record of the filing
+     * is the same record, with the mark that it was confirmed by voice.
+     */
+    public function test_a_real_floor_vote_is_read_back_and_filed_by_a_clear_spoken_yes_with_no_screen(): void
+    {
+        [$vote, $members] = $this->realChamber();
+        $bo = $members['bo'];
+        DB::table('audit_log')->insert(['id' => (string) Str::uuid(), 'module' => 'education', 'event' => 'education.training_completed', 'ref' => 'F-EDU-001',
+            'actor_user_id' => $bo->id, 'payload' => json_encode(['track_key' => 'legislature']),
+            'prev_hash' => str_repeat('0', 64), 'hash' => str_repeat('1', 64)]);
+        $q = '?subject=vote:'.$vote;
+        // The run is opened from the vote (a link, a notice). Every step after that is by voice.
+        $this->actingAs($bo);
+        $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => 'floor'])->assertOk()->assertJsonPath('at', 'quorum');
+        $carry = null;
+        $say = function (string $words) use ($bo, &$carry): array {
+            $out = app(SpokenFlows::class)->turn($bo, $words, $carry);
+            $carry = $out['carry'];
+            $this->assertSame([], $this->reported, $words.': '.json_encode($this->reported));
+
+            return $out;
+        };
+        $this->assertSame('quorum', $say('continue the guide')['step']);
+        $this->assertSame('threshold', $say('next')['step']);
+        $this->assertSame('value', $say('next')['step']);
+        $this->assertSame('why', $say('two')['step']);
+        $read = $say('skip');
+        $this->assertSame(['cast', 'yes', false], [$read['step'], $read['wants'], $read['needs_screen']]);
+        // The read-back names the question, the vote and asks for the yes.
+        $this->assertStringContainsString('Clean Water Act', $read['speech']);
+        $this->assertStringContainsString('I have: No.', $read['speech']);
+        $this->assertStringContainsString('Say yes to file it, or no to stop.', $read['speech']);
+
+        // Words that are not a clear yes file nothing.
+        foreach (['okay', 'next', 'sure'] as $words) {
+            $this->assertSame('cast', $say($words)['step'], $words);
+        }
+        $this->assertSame(0, DB::table('vote_casts')->count());
+        $this->assertSame(0, DB::table('audit_log')->where('ref', 'F-LEG-004')->count());
+
+        $done = $say('yes');
+        $this->assertSame('result', $done['step'], $done['speech']);
+        $this->assertSame('no', DB::table('vote_casts')->where('vote_id', $vote)->value('value'));
+        $entry = DB::table('audit_log')->where('ref', 'F-LEG-004')->sole();
+        $this->assertSame([(string) $bo->id, 0], [(string) $entry->actor_user_id, (int) $entry->rejected]);
+        $this->assertSame('voice', json_decode((string) $entry->payload, true)['_confirmed_by'] ?? null, 'the record says the filing was confirmed by voice');
     }
 
     public function test_a_real_run_with_no_vote_named_has_one_screen_that_offers_practice(): void

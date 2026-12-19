@@ -133,6 +133,63 @@ class VoiceLoopTest extends TestCase
         $this->assertSame('pending', $this->approvalStatus($high));
     }
 
+    /**
+     * Rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19): a form filing asked for by
+     * voice is read back, and a clear yes in the window of that session and key files it. "Okay" is
+     * not a clear yes. The card stays pending until the clear yes.
+     */
+    public function test_a_form_filing_is_read_back_and_only_a_clear_yes_of_the_same_session_and_key_approves_it(): void
+    {
+        $ann = $this->person('ann@example.test');
+        [$h] = $this->voiceKey($ann);
+        [$other] = $this->voiceKey($ann);
+        $make = function () use ($ann): string {
+            $id = (string) app(Approvals::class)->create($ann->id, ['kind' => 'tool', 'title' => 'Run: File a form', 'risk' => 'high',
+                'detail' => "Form: Petition Signature (F-IND-010)\nFiled by: you, in your own name.\nPetition: 0b6f8a52-3c1d-4e7f-9a10-5d2c7e8f9a01"])->id;
+            DB::table('assistant_approvals')->where('id', $id)->update(['tool' => 'frm_file_form', 'tool_args' => '{}']);
+
+            return $id;
+        };
+        $id = $make();
+        $this->mock(AssistantService::class, function ($m) use (&$id) {
+            $m->shouldReceive('reply')->andReturnUsing(fn () => [
+                'text' => 'That needs your approval. It is waiting on your screen. You can also say approve or reject.',
+                'mode' => 'model', 'tool' => 'frm_file_form', 'denied' => 'approval-pending',
+                'approval' => ['id' => $id, 'title' => 'Run: File a form', 'detail' => null, 'risk' => 'high', 'expires_at' => (string) now()->addMinutes(30)],
+            ]);
+            $m->shouldReceive('runApproved')->andReturn('Filed: Petition Signature.');
+        });
+
+        // The answer is the read-back, and the window opens for the yes.
+        $asked = $this->postJson('/api/v1/assistant/voice', ['message' => 'sign the library petition', 'session' => 'sess-one'], $h)->assertOk()->json();
+        $this->assertSame('I am ready to do this: File a form. Form: Petition Signature. Filed by: you, in your own name. Petition: the item you named. Shall I do it?', $asked['speech']);
+        $this->assertSame(8, $asked['approval_window']);
+        // The room falls quiet after the read-back. Then: another key, and a word that is not a clear yes.
+        $this->travel(12)->seconds();
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'yes', 'session' => 'sess-one', 'wakeless' => true], $other)->assertOk()->assertJson(['mode' => 'ignored']);
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'okay', 'session' => 'sess-one', 'wakeless' => true], $h)
+            ->assertOk()->assertJson(['speech' => 'I did not hear a clear answer for that one. Nothing was done.']);
+        $this->assertSame('pending', $this->approvalStatus($id));
+        // The clear yes, said to the box with the wake word: approved by voice, and the tool files.
+        $this->travel(10)->seconds();
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'Yes.', 'session' => 'sess-two'], $h)
+            ->assertOk()->assertJson(['mode' => 'decision', 'speech' => 'Approved. Filed: Petition Signature.']);
+        $this->assertSame(['approved', 'voice'], [$this->approvalStatus($id), DB::table('assistant_approvals')->where('id', $id)->value('decided_via')]);
+
+        // A second filing: the clear yes inside the window approves it with no wake word. A no rejects a third.
+        $id = $make();
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'sign the park petition', 'session' => 'sess-three'], $h)->assertOk()->assertJson(['approval_window' => 8]);
+        $this->travel(12)->seconds();
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'yes', 'session' => 'sess-three', 'wakeless' => true], $h)
+            ->assertOk()->assertJson(['mode' => 'decision', 'speech' => 'Approved. Filed: Petition Signature.']);
+        $this->assertSame('voice', DB::table('assistant_approvals')->where('id', $id)->value('decided_via'));
+        $id = $make();
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'sign the school petition', 'session' => 'sess-four'], $h)->assertOk();
+        $this->travel(12)->seconds();
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'no', 'session' => 'sess-four', 'wakeless' => true], $h)->assertOk()->assertJson(['speech' => 'Rejected.']);
+        $this->assertSame('rejected', $this->approvalStatus($id));
+    }
+
     public function test_words_from_another_session_another_key_or_after_the_window_are_ignored(): void
     {
         $ann = $this->person('ann@example.test');
