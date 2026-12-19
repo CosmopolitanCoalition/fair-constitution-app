@@ -66,6 +66,9 @@ class FlowActs
         'chamber.quorum' => ['writes' => false, 'fields' => [], 'sample_only' => true, 'reads_answers' => ['branch']],
         'chamber.threshold' => ['writes' => false, 'fields' => [], 'sample_only' => true, 'reads_answers' => ['branch']],
         'chamber.result' => ['writes' => false, 'fields' => [], 'sample_only' => true, 'reads_answers' => ['branch']],
+        // Lane B1 (ruling floor-vote-closing): a practice move only. The closing time of the sample vote
+        // passes and the sample Speaker closes the vote (F-SPK-012). Refused outside a rehearsal.
+        'chamber.closing' => ['writes' => true, 'fields' => ['vote_id'], 'class' => Civic\ChamberClosing::class, 'forms' => ['F-SPK-012']],
         'court.docket' => ['writes' => false, 'fields' => [], 'sample_only' => true, 'reads_answers' => []],
         'court.verdict' => ['writes' => true, 'fields' => ['case_id', 'outcome', 'panel_vote_for', 'panel_vote_against', 'summary']],
         // Lane GF3-B: the civic services of the ranked-ballot and board-chair-vote flows. `class`
@@ -93,7 +96,10 @@ class FlowActs
         'session.present' => ['writes' => true, 'fields' => ['legislature_id'], 'class' => Civic\SpeakerSessionFlow::class, 'forms' => ['F-LEG-002']],
         'speaker.count' => ['writes' => true, 'fields' => ['legislature_id'], 'class' => Civic\SpeakerSessionFlow::class, 'forms' => ['F-SPK-003']],
         'speaker.quorum' => ['writes' => false, 'fields' => [], 'class' => Civic\SpeakerSessionFlow::class, 'sample_only' => true, 'reads_answers' => []],
-        'speaker.question' => ['writes' => true, 'fields' => ['legislature_id', 'text'], 'class' => Civic\SpeakerSessionFlow::class, 'forms' => ['F-LEG-007']],
+        // Ruling speaker-puts-question (2026-12-19): a member moves a question that waits; the Speaker puts it to the vote.
+        'session.move' => ['writes' => true, 'fields' => ['legislature_id', 'text'], 'class' => Civic\SpeakerSessionFlow::class, 'forms' => ['F-LEG-007']],
+        'speaker.waiting' => ['writes' => false, 'fields' => [], 'class' => Civic\SpeakerSessionFlow::class, 'sample_only' => true, 'reads_answers' => []],
+        'speaker.put' => ['writes' => true, 'fields' => ['legislature_id'], 'class' => Civic\SpeakerSessionFlow::class, 'forms' => ['F-SPK-011']],
         'session.vote' => ['writes' => true, 'fields' => ['legislature_id', 'value'], 'class' => Civic\SpeakerSessionFlow::class, 'forms' => ['F-LEG-004']],
         'speaker.result' => ['writes' => false, 'fields' => [], 'class' => Civic\SpeakerSessionFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'speaker.tiebreak' => ['writes' => true, 'fields' => ['legislature_id', 'value'], 'class' => Civic\SpeakerSessionFlow::class, 'forms' => ['F-SPK-004']],
