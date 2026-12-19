@@ -55,3 +55,34 @@ export function deviceLanguages() {
     const list = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language]
     return list.filter(Boolean)
 }
+
+/**
+ * Lane F29-W5: the rest of the languages, after the short list, in the order the box gives them.
+ * The short list stays first when the person opens every language, so nothing moves under the focus.
+ */
+export function restList(locales, short) {
+    const inShort = new Set((short || []).map((l) => l.code))
+    return (locales || []).filter((l) => !inShort.has(l.code))
+}
+
+/**
+ * Lane F29-W5: type-ahead over a list of languages. A letter goes to the next language whose name
+ * starts with it, after the one at `from` and around to the top. Names compare by their base letters
+ * (case and accents aside). Returns the index, or -1 when no name starts with the letter.
+ *
+ * @param {Array<{code: string, name: string}>} list
+ * @param {number} from  the index that has the focus (-1: none)
+ * @param {string} letter
+ */
+export function typeAhead(list, from, letter) {
+    if (!Array.isArray(list) || !list.length || typeof letter !== 'string' || [...letter].length !== 1) return -1
+    const want = letter.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    if (!want.trim()) return -1
+    const n = list.length
+    for (let step = 1; step <= n; step++) {
+        const i = (((from < 0 ? -1 : from) + step) % n + n) % n
+        const name = String(list[i]?.name || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+        if (name.startsWith(want)) return i
+    }
+    return -1
+}

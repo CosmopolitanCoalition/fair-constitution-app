@@ -12,10 +12,12 @@ onMounted(() => btn.value?.focus())
 </script>
 
 <template>
-    <div class="fs-tap" role="dialog" aria-modal="true" aria-labelledby="fs-tap-word" @click.self="props.flow.begin()">
+    <!-- Lane F29-W5: the first screen of the flow, not a dialog. The flow page makes the rest of the page inert
+         while it shows (Run.vue), so Tab and the arrows of a remote reach only this button and the sound buttons. -->
+    <section class="fs-tap" aria-labelledby="fs-tap-word" @click.self="props.flow.begin()">
         <StatecraftLogo />
         <p id="fs-tap-word" class="word">{{ t('c_firststart.brand') }}</p>
         <button ref="btn" type="button" class="fs-btn fs-btn--primary" @click="props.flow.begin()">{{ t('c_firststart.tap_begin') }}</button>
         <p class="small">{{ props.flow.sound.all ? t('c_firststart.tap_note') : t('c_firststart.tap_note_silent') }}</p>
-    </div>
+    </section>
 </template>

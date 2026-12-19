@@ -101,7 +101,9 @@ test('FlowCard: the buttons are links, reached by touch, keyboard and TV remote 
     const template = src.slice(src.indexOf('<template>'));
     assert.doesNotMatch(template, /tabindex="-1"|<div[^>]*@click/, 'no click-only control');
     assert.match(template, /<a v-if="startShown" :href="card.href"/);
-    assert.match(template, /<a v-if="card.practice" :href="practiceHref"/);
+    // Lane F29-W5: an open practice run shows Continue in the place of the practice button.
+    assert.match(template, /<a v-if="card.practice && open\?\.mode !== 'practice'" :href="practiceHref"/);
+    assert.match(template, /<a v-if="open" :href="open.href"/);
 });
 
 test('every flow file has the words of its card in its catalogue, and its group has a name', () => {

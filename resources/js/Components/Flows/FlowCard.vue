@@ -30,7 +30,8 @@ const w = (key, args) => t('c_flow_launch.' + key, args || {});
 const name = computed(() => own(props.card.title));
 const learn = computed(() => own(props.card.learn));
 const label = computed(() => own(props.card.label));
-const startShown = computed(() => Boolean(props.card.real && props.card.may_act));
+// Lane F29-W5: an open real run shows Continue in the place of Start.
+const startShown = computed(() => Boolean(props.card.real && props.card.may_act && props.card.open?.mode !== 'real'));
 
 /* Why the real flow does not start now: the flow's own words first (why_<flow>_<why>), then the
  * general words of the reason, then the general line. */
@@ -58,6 +59,17 @@ const firstTry = computed(() => {
     return p && Number.isInteger(p.first_of) && p.first_of > 0 ? w('progress_first', { right: p.first_right, of: p.first_of }) : '';
 });
 const practiceHref = computed(() => props.card.practice_href + (done.value ? '&again=1' : ''));
+/* Lane F29-W5: a run left open (FlowLaunch `open`) continues where it stopped: "Continue: <chapter>".
+ * A real run open takes the place of Start; a practice run open takes the place of the practice button. */
+const open = computed(() => props.card.open || null);
+const continueText = computed(() => {
+    const o = open.value;
+    if (!o) return '';
+    const key = o.chapter ? (te(props.card.catalogue + '.' + o.chapter) ? props.card.catalogue + '.' + o.chapter : 'c_flow.' + o.chapter) : null;
+    const step = key && te(key) ? t(key) : '';
+    if (!step) return w('continue');
+    return w(o.mode === 'practice' ? 'continue_practice_at' : 'continue_at', { step });
+});
 const headingTag = computed(() => 'h' + Math.min(6, Math.max(2, props.level)));
 const headingId = computed(() => 'flow-card-' + props.card.id + (props.card.subject ? '-' + props.card.subject.replace(/[^a-z0-9]/gi, '') : ''));
 </script>
@@ -75,8 +87,9 @@ const headingId = computed(() => 'flow-card-' + props.card.id + (props.card.subj
         </p>
         <p v-if="why" class="flow-card-why" role="note">{{ why }}</p>
         <div class="frame-card-foot flow-card-foot">
-            <a v-if="startShown" :href="card.href" class="btn btn--primary btn--sm flow-card-start">{{ w('start') }}</a>
-            <a v-if="card.practice" :href="practiceHref" class="btn btn--secondary btn--sm flow-card-practice">{{ done ? w('practice_again') : w('practice_first') }}</a>
+            <a v-if="open" :href="open.href" class="btn btn--primary btn--sm flow-card-continue">{{ continueText }}</a>
+            <a v-if="startShown" :href="card.href" class="btn btn--sm flow-card-start" :class="open ? 'btn--secondary' : 'btn--primary'">{{ w('start') }}</a>
+            <a v-if="card.practice && open?.mode !== 'practice'" :href="practiceHref" class="btn btn--secondary btn--sm flow-card-practice">{{ done ? w('practice_again') : w('practice_first') }}</a>
         </div>
     </section>
 </template>
@@ -89,7 +102,8 @@ const headingId = computed(() => 'flow-card-' + props.card.id + (props.card.subj
 .flow-card-meta { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--text-sm, .875rem); color: var(--gov-fg-muted, inherit); }
 .flow-card-state.is-done { font-weight: 600; color: var(--gov-fg); }
 .flow-card-why { font-size: var(--text-sm, .875rem); }
-/* Touch and TV: the buttons keep a large target. */
+/* Touch and TV: the buttons keep a large target. A long label ("Continue: Cast your vote") wraps. */
+.flow-card-foot .btn { white-space: normal; text-align: center; }
 .flow-card-foot .btn { min-block-size: 2.75rem; }
 :root[data-screen='tv'] .flow-card-foot .btn { min-block-size: 3.5rem; font-size: 1.25rem; }
 </style>

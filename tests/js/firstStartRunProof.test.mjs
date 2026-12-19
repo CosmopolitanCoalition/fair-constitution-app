@@ -94,7 +94,9 @@ test('a device tag finds the language of the box', () => {
 
 test('the language screen uses the short list and offers every language', () => {
     const src = read('resources/js/Pages/FirstStart/steps/Language.vue');
-    assert.match(src, /shortList\(list, device, first\.value\)/);
+    assert.match(src, /shortList\(locales\.value, device, first\.value\)/);
+    // Lane F29-W5: every language keeps the short list first and adds the rest after it.
+    assert.match(src, /restList\(locales\.value, short\.value\)/);
     assert.match(src, /language_more/);
     assert.doesNotMatch(src, /slice\(0, tv\.value \? 5 : 11\)/, 'the old alphabetical cut is gone');
 });

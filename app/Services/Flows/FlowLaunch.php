@@ -23,6 +23,10 @@ use Illuminate\Support\Facades\DB;
  * read is the same one the flow shows on its first screen, and the act itself is the engine's.
  * A flow with no read before its first act (add a task) may be done by any signed-in person.
  * Cheap: real reads only. No run row and no practice world are made for a card.
+ *
+ * Lane F29-W5: `open` is the person's run of the flow that is not finished (the card's subject, real
+ * first, then practice): its mode, its step, the chapter key of that step and the address that opens
+ * it again. The card shows "Continue: <chapter>". One read of flow_runs per list.
  */
 final class FlowLaunch
 {
@@ -50,9 +54,10 @@ final class FlowLaunch
     public function all(?User $user): array
     {
         $done = $this->completions($user);
+        $open = $this->openRuns($user);
         $out = [];
         foreach ($this->visible() as $def) {
-            $out[] = $this->card($def, $user, null, '', $done);
+            $out[] = $this->card($def, $user, null, '', $done, $open);
         }
 
         return $out;
@@ -68,6 +73,7 @@ final class FlowLaunch
     public function forSurface(?User $user, string $surface, string $subject = ''): array
     {
         $done = null;
+        $open = null;
         $out = [];
         foreach ($this->visible() as $def) {
             foreach ((array) ($def['launch'] ?? []) as $launch) {
@@ -75,8 +81,9 @@ final class FlowLaunch
                     continue;
                 }
                 $done ??= $this->completions($user);
+                $open ??= $this->openRuns($user);
                 $sub = $this->subjectFor($launch, $subject);
-                $card = $this->card($def, $user, $launch, $sub, $done);
+                $card = $this->card($def, $user, $launch, $sub, $done, $open);
                 if (($launch['show'] ?? 'always') === 'may-act' && ! $card['may_act']) {
                     break;
                 }
@@ -112,7 +119,7 @@ final class FlowLaunch
         return $m[1].':'.strtolower($m[2]);
     }
 
-    private function card(array $def, ?User $user, ?array $launch, string $subject, array $done): array
+    private function card(array $def, ?User $user, ?array $launch, string $subject, array $done, array $open = []): array
     {
         $id = (string) $def['id'];
         $modes = (array) ($def['modes'] ?? ['real']);
@@ -137,6 +144,57 @@ final class FlowLaunch
             'practice' => in_array('practice', $modes, true),
             'practice_href' => '/flows/'.$id.'?mode=practice',
             'practice_done' => $done[$id] ?? null,
+            'open' => $this->openOf($def, $open, $subject, ! $practiceOnly && in_array('real', $modes, true), in_array('practice', $modes, true), $query),
+        ];
+    }
+
+    /**
+     * The person's runs that are not finished, by "flow|mode|subject", the latest first.
+     *
+     * @return array<string, object>
+     */
+    private function openRuns(?User $user): array
+    {
+        if ($user === null || ! FlowRuns::available()) {
+            return [];
+        }
+        $out = [];
+        $rows = DB::table(FlowRuns::TABLE)->where('user_id', (string) $user->getKey())->whereNull('finished_at')->whereNotNull('at')
+            ->orderByDesc('updated_at')->get(['flow_id', 'mode', 'subject_ref', 'at']);
+        foreach ($rows as $r) {
+            $out[$r->flow_id.'|'.$r->mode.'|'.(string) $r->subject_ref] ??= $r;
+        }
+
+        return $out;
+    }
+
+    /** The open run a card continues: the real run of the card's subject, else the practice run. */
+    private function openOf(array $def, array $open, string $subject, bool $real, bool $practice, string $query): ?array
+    {
+        $id = (string) $def['id'];
+        $row = null;
+        $mode = null;
+        if ($real && isset($open[$id.'|real|'.$subject])) {
+            [$row, $mode] = [$open[$id.'|real|'.$subject], 'real'];
+        } elseif ($practice && isset($open[$id.'|practice|'])) {
+            [$row, $mode] = [$open[$id.'|practice|'], 'practice'];
+        }
+        if ($row === null) {
+            return null;
+        }
+        $chapter = null;
+        foreach ((array) ($def['steps'] ?? []) as $step) {
+            if (is_array($step) && ($step['id'] ?? null) === $row->at) {
+                $chapter = is_string($step['chapter'] ?? null) ? 'ch_'.$step['chapter'] : null;
+                break;
+            }
+        }
+
+        return [
+            'mode' => $mode,
+            'at' => (string) $row->at,
+            'chapter' => $chapter,
+            'href' => '/flows/'.$id.($mode === 'practice' ? '?mode=practice' : $query),
         ];
     }
 

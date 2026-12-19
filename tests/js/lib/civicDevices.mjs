@@ -87,8 +87,19 @@ export const SPACE_DEFS = {
         ],
     },
 };
+/* THE FLOW SPACE (lane F29-W5). The guided-flow page, its screens, the first-start screens, the Learn page of
+   the flows and the flow cards. The two folders are read whole, so a new screen file (a sibling lane's `More…`
+   screens included) is covered with no change here. The shared components of the frame (Ui, Frame,
+   Community) are read with the spaces that own them. */
+SPACE_DEFS.flows = {
+    dirs: ['Flows', 'FirstStart'], skip: /^$/, pages: ['Learn/Flows'],
+    extra: ['Components/Flows/FlowCard', 'Components/Flows/FlowLaunchCards', 'Components/Flows/FlowOffers', 'Components/Flows/FlowOfferBadge'],
+    componentSkip: /resources\/js\/(Layouts\/|Components\/(Map|MapSources|Geodata|ShellV2|Demo|Community|Frame|Ui)\/)/,
+    sheets: ['tokens', 'components', 'components-v2', 'surface', 'device-modes', 'frame', 'civic-devices', 'first-start'],
+    ownSheets: /civic-devices|first-start/,
+};
 for (const [id, def] of Object.entries(SPACE_DEFS)) {
-    if (id === 'community') continue;
+    if (id === 'community' || id === 'flows') continue;
     def.componentSkip = SPACE_SKIP;
     def.sheets = SPACE_CSS;
     def.ownSheets = /civic-devices/;
@@ -109,8 +120,9 @@ function walkDir(rel, out = []) {
 /** The pages of one space, as paths from the repository root. */
 export function spacePages(space = 'community') {
     const def = SPACE_DEFS[space];
-    if (def.dirs) return def.dirs.flatMap((d) => walkDir('resources/js/Pages/' + d)).filter((p) => !def.skip.test(p)).sort();
-    return def.pages.map((p) => 'resources/js/Pages/' + p + '.vue').sort();
+    const fromDirs = def.dirs ? def.dirs.flatMap((d) => walkDir('resources/js/Pages/' + d)).filter((p) => !def.skip.test(p)) : [];
+    if (def.dirs && !def.pages) return fromDirs.sort();
+    return [...fromDirs, ...def.pages.map((p) => 'resources/js/Pages/' + p + '.vue'), ...(def.extra || []).map((p) => 'resources/js/' + p + '.vue')].sort();
 }
 /** The community pages, as paths from the repository root. */
 export const communityPages = () => spacePages('community');
@@ -190,7 +202,8 @@ const decls = (body) => body.split(';').map((d) => {
 
 const TOUCH_MIN = 2.75 * REM; // --target-min in tokens.css
 const SIZE_PROPS = ['min-block-size', 'min-height', 'block-size', 'height'];
-const gives = (value) => /--target-min|--frame-target/.test(value) || (px(value) ?? 0) >= TOUCH_MIN;
+/* --fs-target is the target of the flow page (first-start.css): 3rem, 3.25rem on a TV, 3.5rem on touch. */
+const gives = (value) => /--target-min|--frame-target|--fs-target/.test(value) || (px(value) ?? 0) >= TOUCH_MIN;
 
 /* Split at the top level only: commas or spaces inside ( ) and [ ] stay with their part. */
 function splitTop(text, isSep) {
@@ -434,7 +447,8 @@ function analyzeTemplate(rel, descriptor, src, ctx, faults) {
         if (ti !== null && Number(ti) > 0) add('remote_reach', 'positive_tabindex', n, describe(n));
         // Not a fault when the file moves its own cursor over the controls (a roving focus, the remote's cursor of the on-screen keyboard).
         if (ti === '-1' && (click || ctl === 'button') && !/roving|ArrowDown|ArrowRight|pickInDirection/.test(script)) add('remote_reach', 'control_out_of_order', n, describe(n));
-        if ((ctl && focusable(n)) && anc.some((a) => staticVal(a, 'aria-hidden') === 'true' || has(a, 'inert'))) add('remote_reach', 'control_in_hidden_part', n, describe(n));
+        // A bound `inert` (:inert="cond") holds a part only while another layer lies over it: not a fault.
+        if ((ctl && focusable(n)) && anc.some((a) => staticVal(a, 'aria-hidden') === 'true' || staticVal(a, 'inert') !== null)) add('remote_reach', 'control_in_hidden_part', n, describe(n));
         if (n.tagType === 0 && !listOption && !focusable(n) && classList(n).some((c) => ctx.scrollClasses.has(c) || localScroll.has(c)) && anyVal(n, 'tabindex') === null && !ctx.selfFocusScroll.has(classList(n).find((c) => ctx.scrollClasses.has(c) || localScroll.has(c)))) {
             // A box that scrolls by itself: the arrows scroll the page, not the box, unless the focus can stop on it or in it.
             if (!holdsControl(n)) add('remote_reach', 'scroll_box_no_stop', n, describe(n));

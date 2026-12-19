@@ -77,8 +77,8 @@ test('each space names real pages, and the Personal pages are each in one space'
     for (const space of ['me', 'household', 'box']) for (const p of spacePages(space)) if (p.includes('/Pages/Personal/')) listed.set(p, [...(listed.get(p) || []), space]);
     const personal = readdirSync(new URL('../../resources/js/Pages/Personal/', import.meta.url)).filter((f) => f.endsWith('.vue')).map((f) => 'resources/js/Pages/Personal/' + f);
     for (const p of personal) assert.equal((listed.get(p) || []).length, 1, `${p} is in exactly one space (it is in: ${(listed.get(p) || []).join(', ') || 'none'})`);
-    // The pages of sibling lanes and of the map are in no list.
-    for (const space of SPACE_NAMES) {
+    // The pages of the flow space (tests/js/flowDevices.test.mjs) and of the map are in no list of these four.
+    for (const space of SPACE_NAMES.filter((s) => s !== 'flows')) {
         for (const p of spacePages(space)) assert.doesNotMatch(p, /\/Pages\/(Flows|FirstStart|Learn)\/|Districts\.vue$|Step2_MapData|Step3_Districts|Coverage/, p);
     }
 });

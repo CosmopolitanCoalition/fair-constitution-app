@@ -33,6 +33,21 @@
  * Lane GF2: a practice run (?mode=practice) shows the practice banner on every screen; its acts
  * and reads are rehearsed on the server and nothing is saved. A finished practice run shows its
  * completion. The citations of the steps come resolved from the server (`citations`).
+ *
+ * Lane F29-W5: every screen class and every input (tests/js/flowDevices.test.mjs).
+ *   focus     after a step change: the chosen option, else the first option or field, else Next; never
+ *             a button of the screen, and on an act step or a step with its own go-on button the title,
+ *             where OK does nothing (flows/frameInput.js has the rule). A pointer gives the title.
+ *   Back      every Back key of a keyboard and a remote goes one step back; on the first step it does
+ *             nothing, so a remote never leaves the flow by Back.
+ *   reader    one live region says the step title (when the focus is not on it) and the assistant
+ *             line once per step; the practice banner is said once per run.
+ *   keyboard  an on-screen keyboard makes the frame as short as the part of the screen left above it,
+ *             so the bar with Back and Next stays in reach.
+ *   car       a step that needs a screen says that it waits until you are parked, and shows only on
+ *             "I am parked"; typing is replaced by "Say it", the voice button of this frame (the same
+ *             voice entry as the car bar, Layouts/carVoice.js); no video (first-start.css).
+ *   overlay   while the opening tap lies over the page, the rest of the page is inert.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -48,6 +63,8 @@ import { createNavigator } from '@/flows/navigator.js'
 import { createRunClient } from '@/flows/runClient.js'
 import { createFollower } from '@/flows/follow.js'
 import { flowView, screenName } from '@/flows/flowView.js'
+import { entryTarget, guardsGo, isBackKey } from '@/flows/frameInput.js'
+import { useDeviceMode } from '@/lib/deviceMode.js'
 
 defineOptions({ layout: null })
 
@@ -105,6 +122,9 @@ const heard = ref(false)
 // A flow with an overlay step waits under it: nothing is said and no key moves until the person begins.
 const started = ref(!overlayView)
 const signedIn = ref(props.signed_in)
+const frameEl = ref(null)
+const { mode: deviceMode } = useDeviceMode()
+const isCar = computed(() => deviceMode.value === 'car')
 
 const step = computed(() => props.definition.steps.find((s) => s.id === state.at) || null)
 const view = computed(() => componentFor(step.value))
@@ -197,11 +217,38 @@ function hear(voice, tempo) {
 
 sound.watchSpeech((s) => { orbState.value = s })
 
+/* The one live region of the page (lane F29-W5). A screen reader hears a step once: its title when the
+ * focus is not on the title, then the assistant line. The caption itself is not a live region. */
+const liveText = ref('')
+let liveTimer = null
+function announce(text) {
+    liveText.value = ''
+    clearTimeout(liveTimer)
+    if (text) liveTimer = setTimeout(() => { liveText.value = text }, 60)
+}
+let practiceSaid = false
+function announceStep() {
+    const titleEl = document.getElementById('fs-h') || stageEl.value?.querySelector?.('h1') || null
+    const onTitle = titleEl && document.activeElement === titleEl
+    const parts = []
+    if (practice.value && !practiceSaid) { practiceSaid = true; parts.push(t('practice_banner')) }
+    if (!onTitle && titleEl?.textContent) parts.push(titleEl.textContent.trim())
+    if (caption.value) parts.push(caption.value)
+    announce(parts.join(' '))
+}
+
 /* The caption shows first; sound follows when it may. Nothing on the page waits on sound. */
+let sayQuiet = false
+/* A step change says its caption aloud; the live region says it with the title (announceStep). */
+function sayStep(text) {
+    sayQuiet = true
+    try { say(text) } finally { sayQuiet = false }
+}
 function say(text) {
     if (!text) return
     caption.value = text
     capKey.value++
+    if (!sayQuiet) announce(text)
     try {
         if (voiceOn.value && heard.value) Promise.resolve(sound.speak(text, speechOpts.value)).catch(() => {})
         else sound.hush()
@@ -242,8 +289,8 @@ function begin() {
     heard.value = true
     if (soundState.value.all) sound.chime()
     // The greeting starts after the chime has rung out.
-    setTimeout(() => say(currentCaption()), soundState.value.all ? 1300 : 0)
-    nextTick(focusEntry)
+    setTimeout(() => sayStep(currentCaption()), soundState.value.all ? 1300 : 0)
+    nextTick(() => { focusEntry(); announceStep() })
 }
 
 /* A screen that shows a default (light or dark, colours, text size, voice, language) registers the
@@ -296,6 +343,7 @@ async function finish() {
     if (practice.value && state.completion) {
         // A practice run stays on screen to show its completion; the person leaves with Finish again.
         say(state.completion.passed ? t('practice_completed_pass') : t('practice_completed'))
+        if (state.completion.of) announce((state.completion.passed ? t('practice_completed_pass') : t('practice_completed')) + ' ' + t('check_score', { right: state.completion.right, of: state.completion.of }))
         if (!completionShown.value) { completionShown.value = true; return }
     }
     sound.silence()
@@ -339,20 +387,53 @@ function reveal(el) {
     else if (r.bottom > s.bottom) stage.scrollTop += Math.min(r.bottom - s.bottom + 16, r.top - s.top - 16)
 }
 
-const FOCUS = welcome ? 'input, .fs-opt, .fs-switch, .fs-btn, .btn' : 'input, textarea, .fs-opt, .fs-btn'
+/* Lane F29-W5: the focus rule is flows/frameInput.js (entryTarget). It never gives the focus to a button
+ * of the screen, so a second press of OK cannot do the act of the new step. */
 function focusEntry() {
     const stage = stageEl.value
     if (!stage || !started.value) return
-    const tv = document.documentElement.dataset.screen === 'tv'
-    if (tv || lastKeyboard.value) {
-        let el = stage.querySelector?.('[aria-checked="true"]') || null
-        if (!shown(el)) el = [...(stage.querySelectorAll?.(FOCUS) || [])].find(shown) || null
-        if (!el || step.value?.hero) el = document.getElementById('fs-next')
-        el?.focus({ preventScroll: true })
-        if (welcome) reveal(el)
-    } else {
-        document.getElementById('fs-h')?.focus({ preventScroll: true })
-    }
+    const remote = document.documentElement.dataset.screen === 'tv' || lastKeyboard.value
+    const el = entryTarget({ stage, step: step.value, remote, byId: (id) => document.getElementById(id), shown })
+    // A heading takes the focus by script only (no ring, no stop for Tab).
+    if (el && /^H[1-6]$/.test(el.tagName || '') && !el.hasAttribute?.('tabindex')) el.setAttribute?.('tabindex', '-1')
+    el?.focus?.({ preventScroll: true })
+    if (remote && el) reveal(el)
+}
+
+/* Lane F29-W5, the car. A step that needs a screen waits until the person says they are parked. A step
+ * with a text field takes words by voice: "Say it" is the voice button of this frame. */
+const parkedShown = ref(false)
+const parked = computed(() => isCar.value && step.value?.spoken === 'screen' && !parkedShown.value)
+const typing = ref(false)
+const TYPING = 'textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="button"]):not([type="submit"])'
+// An input step, or any screen that draws a text field (a new screen file is covered with no change here).
+function readTyping() {
+    typing.value = step.value?.kind === 'input' || Boolean(stageEl.value?.querySelector?.(TYPING))
+}
+const listening = ref(false)
+let carVoice = null
+async function sayIt() {
+    try {
+        if (!carVoice) {
+            const { useCarVoice } = await import('@/Layouts/carVoice.js')
+            carVoice = useCarVoice(computed(() => window.location.pathname), () => t('car_thinking'))
+            watch(carVoice.listening, (on) => { listening.value = on })
+            watch(carVoice.lastReply, (text) => { if (text) say(text) })
+        }
+        carVoice.talk()
+    } catch { say(t('car_no_voice')) }
+}
+
+/* Lane F29-W5, the on-screen keyboard. The frame is fixed to the screen; when a keyboard covers the lower
+ * part (the visual viewport is shorter than the window), the frame takes the height that is left, so
+ * the bar with Back and Next sits above the keyboard. */
+function fitViewport() {
+    const vv = window.visualViewport
+    const el = frameEl.value
+    if (!vv || !el?.style) return
+    const short = vv.height < window.innerHeight - 1
+    el.style.height = short ? vv.height + 'px' : ''
+    el.style.top = short ? vv.offsetTop + 'px' : ''
 }
 
 /*
@@ -372,17 +453,21 @@ const follower = createFollower({
 watch(() => state.at, async () => {
     const quiet = movedElsewhere
     movedElsewhere = false
+    parkedShown.value = false
     await nextTick()
     readOwnNext()
+    readTyping()
     if (stageEl.value) stageEl.value.scrollTop = 0
-    if (quiet || !started.value) { sound.hush(); caption.value = currentCaption(); capKey.value++ } else say(currentCaption())
+    if (quiet || !started.value) { sound.hush(); caption.value = currentCaption(); capKey.value++ } else sayStep(currentCaption())
     focusEntry()
+    if (started.value) announceStep()
 })
+watch(parkedShown, async () => { await nextTick(); readOwnNext(); readTyping(); focusEntry() })
 
 function onKey(e) {
     lastKeyboard.value = true
     const tag = e.target?.tagName
-    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+    const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
     if (!started.value) {
         // Under the overlay step: Enter or Space begins (the sound buttons keep their own keys).
         if ((e.key === 'Enter' || e.key === ' ') && !e.target?.closest?.('.fs-sound')) { e.preventDefault(); begin() }
@@ -390,14 +475,16 @@ function onKey(e) {
     }
     wake()
     if (e.defaultPrevented) return
-    if (e.key === 'Escape' || e.key === 'BrowserBack' || e.key === 'GoBack' || (e.key === 'Backspace' && !typing)) {
+    // Every Back key goes one step back. On the first step it does nothing: Back never leaves the flow.
+    if (isBackKey(e, inField)) {
         e.preventDefault()
         if (hasBack.value) goBack()
         return
     }
     if (e.key === 'Enter' && (e.target === document.body || e.target?.id === 'fs-h')) {
         e.preventDefault()
-        goNext()
+        // OK on the title of an act step does nothing: a second OK after a step change never acts.
+        if (!guardsGo(step.value)) goNext()
     }
 }
 const onPointer = () => { lastKeyboard.value = false; wake() }
@@ -415,13 +502,16 @@ onMounted(() => {
     }
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('pointerdown', onPointer, true)
-    if (stageEl.value && typeof MutationObserver !== 'undefined' && props.definition.steps.some((s) => s.ownButtons)) {
-        ownWatch = new MutationObserver(readOwnNext)
+    if (stageEl.value && typeof MutationObserver !== 'undefined') {
+        ownWatch = new MutationObserver(() => { readOwnNext(); readTyping() })
         ownWatch.observe(stageEl.value, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'data-fs-next'] })
     }
     readOwnNext()
+    readTyping()
     caption.value = currentCaption()
-    nextTick(focusEntry)
+    nextTick(() => { focusEntry(); if (started.value) announceStep() })
+    window.visualViewport?.addEventListener?.('resize', fitViewport)
+    window.visualViewport?.addEventListener?.('scroll', fitViewport)
     follower.start()
     if (!state.at) finish() // no step shows for this run: go on
 })
@@ -432,15 +522,20 @@ onBeforeUnmount(() => {
     window.removeEventListener('pointerdown', onPointer, true)
     if (welcome) window.removeEventListener('scroll', keepPageStill)
     ownWatch?.disconnect()
+    window.visualViewport?.removeEventListener?.('resize', fitViewport)
+    window.visualViewport?.removeEventListener?.('scroll', fitViewport)
+    clearTimeout(liveTimer)
     sound.silence()
 })
 </script>
 
 <template>
-    <div class="fs" :class="{ 'fs-flow': !welcome, 'fs-hero': welcome && step?.hero, 'fs-leaving': leaving, 'fs-flow--practice': practice }">
+    <div class="fs" ref="frameEl" :class="{ 'fs-flow': !welcome, 'fs-hero': welcome && step?.hero, 'fs-leaving': leaving, 'fs-flow--practice': practice, 'fs-car': isCar }">
         <div class="fs-aura" aria-hidden="true" />
+        <!-- Lane F29-W5: the one live region. A step is said once: its title (when the focus is elsewhere) and the assistant line. -->
+        <p class="visually-hidden" role="status" aria-atomic="true" data-fs-live>{{ liveText }}</p>
 
-        <header class="fs-top">
+        <header class="fs-top" :inert="!started">
             <div class="fs-brand">
                 <StatecraftLogo />
                 <span>{{ t(definition.title) }}</span>
@@ -474,7 +569,7 @@ onBeforeUnmount(() => {
             </button>
         </div>
 
-        <aside class="fs-asst" :aria-label="t('assistant')">
+        <aside class="fs-asst" :aria-label="t('assistant')" :inert="!started">
             <div class="fs-orb" :data-state="orbState" aria-hidden="true">
                 <svg viewBox="0 0 120 120">
                     <defs>
@@ -493,28 +588,41 @@ onBeforeUnmount(() => {
                 </svg>
             </div>
             <p class="fs-cap-who">{{ t('assistant') }}</p>
-            <p class="fs-cap" :class="{ off: !captionsOn }" aria-live="polite">
+            <p class="fs-cap" :class="{ off: !captionsOn }">
                 <span :key="capKey" class="fs-cap-txt fresh">{{ caption }}</span>
             </p>
             <button v-if="!welcome" type="button" class="fs-btn fs-btn--text" @click="say(caption)">{{ t('btn_repeat') }}</button>
         </aside>
 
-        <div class="fs-stage-wrap">
+        <div class="fs-stage-wrap" :inert="!started">
             <main ref="stageEl" class="fs-stage" @scroll.passive="keepStageStraight">
-                <!-- Polish lane three: one practice banner, at the top of the step area, in the width of the step. -->
-                <p v-if="practice" class="fs-screen fs-practice" role="status">{{ t('practice_banner') }}</p>
-                <p v-if="practice && completionShown && state.completion" class="fs-screen fs-h2" role="status">
+                <!-- Polish lane three: one practice banner, at the top of the step area, in the width of the step.
+                     Lane F29-W5: the live region says it once per run, not this line on each step. -->
+                <p v-if="practice" class="fs-screen fs-practice">{{ t('practice_banner') }}</p>
+                <p v-if="practice && completionShown && state.completion" class="fs-screen fs-h2">
                     {{ state.completion.passed ? t('practice_completed_pass') : t('practice_completed') }}
                     <template v-if="state.completion.of">{{ ' ' + t('check_score', { right: state.completion.right, of: state.completion.of }) }}</template>
                 </p>
-                <section v-if="view" :key="state.at" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
+                <!-- Lane F29-W5: in a car, a step that needs the screen waits until the person is parked. -->
+                <section v-if="view && parked" :key="state.at + '-parked'" class="fs-screen fs-parked" aria-labelledby="fs-h">
+                    <h1 id="fs-h" class="fs-h" tabindex="-1">{{ t('car_parked_title') }}</h1>
+                    <p class="fs-lede">{{ t('car_parked') }}</p>
+                    <div class="fs-row">
+                        <button type="button" class="fs-opt fs-opt--compact" @click="parkedShown = true">
+                            <span class="fs-opt-tx"><span class="fs-opt-t">{{ t('car_parked_show') }}</span></span>
+                        </button>
+                    </div>
+                </section>
+                <section v-else-if="view" :key="state.at" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
                     <component :is="view" :flow="flow" />
+                    <!-- Lane F29-W5: in a car the text fields hide (first-start.css); the words are said. -->
+                    <p v-if="isCar && typing" class="fs-note fs-car-say">{{ t('car_say_note') }}</p>
                     <p v-if="errorText" class="fs-error" role="alert">{{ errorText }}</p>
                 </section>
             </main>
         </div>
 
-        <footer class="fs-nav">
+        <footer class="fs-nav" :inert="!started">
             <button v-if="hasBack" type="button" class="fs-btn fs-btn--ghost" :aria-disabled="state.busy ? 'true' : 'false'" @click="goBack">
                 <FsIcon name="back" /><span>{{ t('btn_back') }}</span>
             </button>
@@ -522,6 +630,10 @@ onBeforeUnmount(() => {
             <span class="fs-spacer" />
             <button v-if="state.finished && !welcome" type="button" class="fs-btn fs-btn--text" @click="again">{{ t('btn_again') }}</button>
             <button v-if="step?.optional" type="button" class="fs-btn fs-btn--text" @click="skip">{{ t('btn_skip') }}</button>
+            <!-- Lane F29-W5: the voice button of this frame in a car ("Say it"); Ui/CarSayIt.vue finds it by .shell-menu-voice. -->
+            <button v-if="isCar" type="button" class="fs-btn fs-btn--ghost fs-say shell-menu-voice" :aria-pressed="listening ? 'true' : 'false'" @click="sayIt">
+                <FsIcon name="wave" /><span>{{ listening ? t('car_listening') : t('car_say') }}</span>
+            </button>
             <!-- Next is always here, on every screen; on a screen with its own buttons it presses the marked one. -->
             <button id="fs-next" type="button" class="fs-btn fs-btn--primary" :aria-disabled="!canNext || waiting ? 'true' : 'false'"
                     :aria-busy="waiting ? 'true' : 'false'" @click="goNext()">

@@ -33,7 +33,8 @@ onBeforeUnmount(() => {
             <div class="fs-brand"><StatecraftLogo /></div>
         </header>
         <div class="fs-stage-wrap">
-            <main class="fs-stage">
+            <!-- Lane F29-W5: the text may scroll on a small screen; the arrows of a remote and the keys stop on it. -->
+            <main class="fs-stage" tabindex="0" aria-labelledby="fs-h">
                 <section class="fs-screen" aria-labelledby="fs-h">
                     <h1 id="fs-h" class="fs-h" tabindex="-1">{{ t('c_flow.held_title') }}</h1>
                     <p class="fs-lede">{{ t('c_flow.held_lede') }}</p>

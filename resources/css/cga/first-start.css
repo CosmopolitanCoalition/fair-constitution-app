@@ -31,7 +31,7 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
   height: 100vh; height: 100dvh;
   display: grid;
   grid-template-areas: "top top" "asst stage" "asst nav";
-  grid-template-columns: minmax(16rem, 32%) minmax(0, 1fr);
+  grid-template-columns: minmax(min(16rem, 40%), 32%) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
   background: var(--gov-bg); color: var(--gov-fg);
@@ -252,6 +252,11 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
   .fs-opt { padding: .75rem 1rem; }
   .fs-nav { padding: .5rem 1rem calc(.5rem + env(safe-area-inset-bottom, 0px)); gap: .5rem; }
   .fs-btn { padding: 0 1em; font-size: 1rem; }
+  /* Lane F29-W5, 360 wide: the bar wraps before it scrolls sideways, and a long button label wraps
+     inside its button. Next keeps the end of the last row. */
+  .fs-nav { flex-wrap: wrap; }
+  .fs-nav .fs-btn { white-space: normal; max-width: 100%; text-align: center; line-height: 1.2; }
+  .fs-nav #fs-next { margin-inline-start: auto; }
   .fs.fs-hero .fs-asst { padding-top: 1rem; }
 }
 
@@ -270,7 +275,8 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
   .fs-opts { margin-top: .75rem; gap: .5rem; }
   .fs-opt { padding: .55rem .9rem; }
   .fs-nav { padding: .35rem 1rem calc(.35rem + env(safe-area-inset-bottom, 0px)); }
-  .fs-icon { width: 2.4rem; height: 2.4rem; }
+  /* Lane F29-W5: a phone held sideways is a touch screen; the sound buttons keep the touch size. */
+  .fs-icon { width: 2.75rem; height: 2.75rem; }
   .fs-sound { top: calc(.25rem + env(safe-area-inset-top, 0px)); }
   .fs.fs-hero .fs-asst { flex-direction: row; justify-content: center; padding-top: .5rem; }
   .fs.fs-hero .fs-orb { width: 4rem; height: 4rem; }
@@ -296,3 +302,20 @@ html.fs-on, html.fs-on body { height: 100%; overflow: hidden; overflow: clip; ov
 .fs { transition: opacity .45s ease-out; }
 .fs.fs-leaving { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .fs { transition: none; } }
+
+/* Lane F29-W5: the flow page on every screen class (tests/js/flowDevices.test.mjs).
+   Car: few, large controls. The target is the car size of device-modes.css. A text field hides and the
+   words are said ("Say it", the voice button of the frame). No video. The step title and the caption
+   stay; the brand words and the TV hint go. */
+:root[data-device='car'] .fs { --fs-target: var(--target-min, 4.5rem); }
+:root[data-device='car'] .fs-btn { font-size: 1.25rem; }
+:root[data-device='car'] .fs-brand span, :root[data-device='car'] .fs-hint-tv { display: none; }
+:root[data-device='car'] .fs-stage :is(textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden'], [type='button'], [type='submit'])) { display: none !important; }
+:root[data-device='car'] .fs-stage :is(.fs-field, label):has(> :is(textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden'], [type='button'], [type='submit']))) { display: none !important; }
+:root[data-device='car'] .fs video { display: none !important; }
+html:not([data-device='car']) .fs-say { display: none; }
+.fs-car-say { font-size: 1.125rem; color: var(--gov-fg); }
+/* A long option label wraps inside its tile at every width; a long word breaks rather than push the page sideways. */
+.fs-opt-t, .fs-opt-d { overflow-wrap: anywhere; }
+/* The language list: the short list, then the rest under its own line. */
+.fs-lang-rest { flex: 1 1 100%; margin: .75rem 0 0; font-size: .875rem; font-weight: 600; color: var(--gov-fg-muted); }
