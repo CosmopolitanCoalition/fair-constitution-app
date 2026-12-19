@@ -767,9 +767,7 @@ class JudicialSeatService
             }
         }
 
-        $legislature = Legislature::query()
-            ->where('jurisdiction_id', $judiciary->jurisdiction_id)
-            ->first();
+        $legislature = Legislature::ofPlace((string) $judiciary->jurisdiction_id);
 
         if ($legislature === null) {
             throw new ConstitutionalViolation(

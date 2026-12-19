@@ -196,15 +196,11 @@ class UnionService
         DB::table('jurisdictions')->whereIn('id', $applicants)->update(['lifecycle_status' => $lifecycle]);
 
         if ($unionId !== null) {
-            $next = (int) JurisdictionMap::query()->where('root_jurisdiction_id', $unionId)->max('version_no') + 1;
-            JurisdictionMap::create([
-                'root_jurisdiction_id' => $unionId,
+            // The version in force is archived first: a root holds one active version.
+            JurisdictionMap::openNextVersion((string) $unionId, [
                 'name' => 'Union '.$process->kind.' '.$process->id,
-                'status' => JurisdictionMap::STATUS_ACTIVE,
-                'version_no' => $next,
                 'origin' => 'union',
                 'origin_process_id' => (string) $process->id,
-                'effective_start' => now()->toDateString(),
             ]);
         }
 

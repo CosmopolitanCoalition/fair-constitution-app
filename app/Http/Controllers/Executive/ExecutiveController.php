@@ -454,10 +454,7 @@ class ExecutiveController extends Controller
         }
 
         $legislatureId = $sourceLegislature?->id
-            ?? Legislature::query()
-                ->where('jurisdiction_id', $executive->jurisdiction_id)
-                ->where('status', '!=', Legislature::STATUS_DISSOLVED)
-                ->value('id');
+            ?? Legislature::ofPlace((string) $executive->jurisdiction_id)?->id;
 
         $isLegislator = $legislatureId !== null && LegislatureMember::query()
             ->where('legislature_id', $legislatureId)

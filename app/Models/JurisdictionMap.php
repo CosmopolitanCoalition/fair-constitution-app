@@ -30,4 +30,35 @@ class JurisdictionMap extends Model
         'effective_start' => 'date',
         'effective_end' => 'date',
     ];
+
+    /**
+     * Opens the next ACTIVE version of a root's boundary plan: the one owner of this write.
+     *
+     * One active version per root (unique index jurisdiction_maps_one_active_per_root). The version
+     * in force is archived first, with its end date, and then the new one is written. Call it
+     * inside the transaction of the act that changes the boundary.
+     *
+     * @param  array<string, mixed>  $attributes  name, origin, origin_process_id, description
+     */
+    public static function openNextVersion(string $rootJurisdictionId, array $attributes): self
+    {
+        $today = now()->toDateString();
+
+        static::query()
+            ->where('root_jurisdiction_id', $rootJurisdictionId)
+            ->where('status', self::STATUS_ACTIVE)
+            ->lockForUpdate()
+            ->get()
+            ->each(fn (self $map) => $map->forceFill(['status' => self::STATUS_ARCHIVED, 'effective_end' => $today])->save());
+
+        // The highest version number of the root, the deleted versions included.
+        $next = (int) static::withTrashed()->where('root_jurisdiction_id', $rootJurisdictionId)->max('version_no') + 1;
+
+        return static::create([
+            'root_jurisdiction_id' => $rootJurisdictionId,
+            'status' => self::STATUS_ACTIVE,
+            'version_no' => $next,
+            'effective_start' => $today,
+        ] + $attributes);
+    }
 }
