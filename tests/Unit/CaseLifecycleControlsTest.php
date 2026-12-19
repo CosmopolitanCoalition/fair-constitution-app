@@ -393,18 +393,74 @@ final class CaseLifecycleControlsTest extends TestCase
         $judge = $this->judge(91, $this->id(2));
         $case = $this->makeCase(CourtCase::STATUS_HEARD, CourtCase::KIND_CRIMINAL, 3, [$judge]);
 
-        $this->controller()->ruling($this->req($judge, [
+        // Ruling 2026-12-19: a ruling names a motion or evidence filing of the case. None exists.
+        $this->refused(fn () => $this->controller()->ruling($this->req($judge, [
             'filing_kind' => 'motion', 'ruling' => 'granted', 'ruling_reason' => 'The motion is well founded.',
+        ]), $case->fresh()));
+        self::assertSame(0, CaseFiling::query()->where('case_id', (string) $case->id)->count());
+
+        $motion = $this->id(9100);
+        DB::table('case_filings')->insert(['id' => $motion, 'case_id' => (string) $case->id, 'filing_form' => 'F-ADV-002', 'filing_kind' => 'motion', 'title' => 'Motion to compel']);
+        // A filing of another case is not a filing of this case.
+        $this->refused(fn () => $this->controller()->ruling($this->req($judge, [
+            'filing_kind' => 'motion', 'ruling' => 'granted', 'ruling_reason' => 'x', 'references_filing_id' => $this->id(9999),
+        ]), $case->fresh()));
+
+        $this->controller()->ruling($this->req($judge, [
+            'filing_kind' => 'motion', 'ruling' => 'granted', 'ruling_reason' => 'The motion is well founded.', 'references_filing_id' => $motion,
         ]), $case->fresh());
 
-        $filing = CaseFiling::query()->where('case_id', (string) $case->id)->where('filing_kind', 'motion')->firstOrFail();
+        $filing = CaseFiling::query()->where('case_id', (string) $case->id)->where('filing_kind', 'motion')->whereNotNull('ruling')->firstOrFail();
         self::assertSame('granted', $filing->ruling);
         self::assertSame('The motion is well founded.', $filing->ruling_reason);
         self::assertSame('F-JDG-014', $filing->filing_form);
+        self::assertSame('Ruling on filing '.$motion, $filing->body);
 
         // An unknown ruling value is refused.
         $this->refused(fn () => $this->controller()->ruling($this->req($judge, [
             'filing_kind' => 'motion', 'ruling' => 'maybe', 'ruling_reason' => 'x',
         ]), $case->fresh()));
+    }
+
+    public function test_a_judge_of_the_court_who_is_not_on_the_panel_files_no_order_and_no_ruling(): void
+    {
+        // Operator ruling 2026-12-19 (rubric court-order-panel-seat).
+        $panelJudge = $this->judge(95, $this->id(2));
+        $offPanel = $this->judge(96, $this->id(2)); // seated on the court, NOT on this panel
+        $controller = $this->controller();
+        $refusedWithCitation = function (callable $action): void {
+            try {
+                $action();
+                self::fail('Expected a constitutional refusal.');
+            } catch (ConstitutionalViolation $e) {
+                self::assertStringContainsString('panel of THIS case (Art. IV §4)', $e->getMessage());
+            }
+        };
+
+        // F-JDG-011: the hearing order.
+        $case = $this->makeCase(CourtCase::STATUS_PANELED, CourtCase::KIND_CIVIL, 3, [$panelJudge]);
+        $refusedWithCitation(fn () => $controller->hearing($this->req($offPanel, []), $case->fresh()));
+        self::assertSame(CourtCase::STATUS_PANELED, $case->fresh()->status);
+        $controller->hearing($this->req($panelJudge, []), $case->fresh());
+        self::assertSame(CourtCase::STATUS_HEARD, $case->fresh()->status);
+
+        // F-JDG-014: the ruling on a motion of the case.
+        DB::table('case_filings')->insert(['id' => $this->id(9500), 'case_id' => (string) $case->id, 'filing_form' => 'F-ADV-002', 'filing_kind' => 'motion', 'title' => 'Motion']);
+        $ruling = ['filing_kind' => 'motion', 'ruling' => 'denied', 'ruling_reason' => 'No ground.', 'references_filing_id' => $this->id(9500)];
+        $refusedWithCitation(fn () => $controller->ruling($this->req($offPanel, $ruling), $case->fresh()));
+        self::assertSame(0, CaseFiling::query()->where('case_id', (string) $case->id)->whereNotNull('ruling')->count());
+        $controller->ruling($this->req($panelJudge, $ruling), $case->fresh());
+        self::assertSame(1, CaseFiling::query()->where('case_id', (string) $case->id)->whereNotNull('ruling')->count());
+
+        // F-JDG-012: the deliberation order.
+        $refusedWithCitation(fn () => $controller->deliberation($this->req($offPanel, []), $case->fresh()));
+        self::assertSame(CourtCase::STATUS_HEARD, $case->fresh()->status);
+        $controller->deliberation($this->req($panelJudge, []), $case->fresh());
+        self::assertSame(CourtCase::STATUS_DELIBERATION, $case->fresh()->status);
+
+        // The path that starts a case is unchanged: a seated judge of the court dismisses a filed case.
+        $filed = $this->makeCase(CourtCase::STATUS_FILED, CourtCase::KIND_CIVIL, 3, []);
+        $controller->dismissal($this->req($offPanel, ['reason' => 'Not justiciable.']), $filed->fresh());
+        self::assertSame(CourtCase::STATUS_DISMISSED, $filed->fresh()->status);
     }
 }

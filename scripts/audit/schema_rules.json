@@ -1530,6 +1530,21 @@
    ],
    "uniques": 2
   },
+  "case_advocate_joinders": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "advocate_id",
+    "advocate_user_id",
+    "case_id",
+    "id",
+    "opened_by_user_id",
+    "origin",
+    "status"
+   ],
+   "uniques": 1
+  },
   "case_filings": {
    "checks": 3,
    "closed_lists": {

@@ -59,6 +59,8 @@ const props = defineProps({
     /** { drawn, jurors, alternates, pool_size, pool_label, seed_audit_href } | null. */
     jury: { type: Object, default: null },
     /** Ruling 2026-12-19: { by_jury, size, cast, votes:[{ judge, is_presiding, outcome, reason }], on_panel, has_voted, can_vote }. */
+    /** Ruling 2026-12-19: { joined, pending, can_request, can_invite, options }: the advocates of the case. */
+    advocates: { type: Object, default: () => ({ joined: [], pending: [], can_request: false, can_invite: false, options: [] }) },
     judgment: { type: Object, default: () => ({ by_jury: false, size: 0, cast: 0, votes: [], on_panel: false, has_voted: false, can_vote: false }) },
     can: { type: Object, default: () => ({ orderCourt: false }) },
     /* Lane court-paths: { type:'executive_order'|'organization', label, title, status, in_force, struck_at, href } | null. */
@@ -106,11 +108,13 @@ const hasCourtAction = computed(
    wrong state — the engine re-asserts the legal ESM edge on every POST. A
    non-court viewer never sees them. */
 const isCourt = computed(() => props.can.orderCourt);
-const canAdvanceHearing = computed(() => isCourt.value && ['paneled', 'jury_empaneled'].includes(state.value));
-const canDeliberate = computed(() => isCourt.value && state.value === 'heard');
+/* Ruling 2026-12-19: a judge on the panel of the case files its orders and its rulings. */
+const onPanel = computed(() => props.judgment.on_panel === true);
+const canAdvanceHearing = computed(() => isCourt.value && onPanel.value && ['paneled', 'jury_empaneled'].includes(state.value));
+const canDeliberate = computed(() => isCourt.value && onPanel.value && state.value === 'heard');
 const canRecordVerdict = computed(() => isCourt.value && state.value === 'deliberation');
 const canDismiss = computed(() => isCourt.value && ['filed', 'accepted'].includes(state.value));
-const canRuleFilings = computed(() => isCourt.value && ['accepted', 'paneled', 'jury_empaneled', 'heard'].includes(state.value));
+const canRuleFilings = computed(() => isCourt.value && onPanel.value && ['accepted', 'paneled', 'jury_empaneled', 'heard'].includes(state.value));
 
 /* The kind/severity header badge tone (mockup case-detail.html header). */
 const SEVERITY_TONE = {
@@ -306,6 +310,22 @@ function submitVerdict() {
     });
 }
 
+/* The advocates of the case (ruling 2026-12-19): ask to join, invite, accept, decline. */
+const advocateBusy = ref(false);
+const advocateError = ref('');
+const inviteChoice = ref(props.advocates.options[0]?.id ?? '');
+function advocateAct(data) {
+    if (advocateBusy.value) {
+        return;
+    }
+    router.post(`/cases/${props.case.id}/advocates`, data, {
+        preserveScroll: true,
+        onStart: () => { advocateBusy.value = true; advocateError.value = ''; },
+        onFinish: () => { advocateBusy.value = false; },
+        onError: (errors) => { advocateError.value = Object.values(errors)[0] || t('c_civic_courts.cd_adv_error'); },
+    });
+}
+
 /* Motion / evidence rulings (F-JDG-014) — a single inline draft, targeted at
    the row being ruled (JudicialNominations' router.post pattern). */
 const rulingRow = ref(null);
@@ -436,7 +456,7 @@ function submitRuling() {
                                 <CivicChip v-if="row.ruling" :tone="RULING_TONE[row.ruling] ?? 'muted'" :icon="RULING_TONE[row.ruling] === 'ok' ? 'check' : 'x'">{{ RULING_LABEL[row.ruling] ?? t('c_civic_frame.stage_unknown') }}</CivicChip>
                                 <CivicChip v-else tone="muted" icon="clock">{{ t('c_institutions.case_detail.pending', 'pending') }}</CivicChip>
                                 <button
-                                    v-if="canRuleFilings && !row.ruling && (!rulingRow || rulingRow.key !== 'motion:' + (row.id ?? row.title))"
+                                    v-if="canRuleFilings && !row.ruling && !row.ruled && (!rulingRow || rulingRow.key !== 'motion:' + (row.id ?? row.title))"
                                     type="button"
                                     class="btn btn--ghost btn--sm"
                                     @click="openRuling(row, 'motion')"
@@ -444,7 +464,7 @@ function submitRuling() {
                             </span>
                         </div>
                         <!-- The court rules on this motion (appends a follow-up) -->
-                        <form v-if="canRuleFilings && !row.ruling && rulingRow && rulingRow.key === 'motion:' + (row.id ?? row.title)" class="cj-form" :aria-busy="rulingBusy" @submit.prevent="submitRuling">
+                        <form v-if="canRuleFilings && !row.ruling && !row.ruled && rulingRow && rulingRow.key === 'motion:' + (row.id ?? row.title)" class="cj-form" :aria-busy="rulingBusy" @submit.prevent="submitRuling">
                             <label :for="'motion-ruling-' + (row.id ?? row.title)">{{ t('c_institutions.case_detail.ruling_label', 'Ruling') }}</label>
                             <select :id="'motion-ruling-' + (row.id ?? row.title)" v-model="rulingChoice" class="select">
                                 <option value="granted">{{ t('c_institutions.case_detail.opt_grant', 'Grant') }}</option>
@@ -487,7 +507,7 @@ function submitRuling() {
                                 <CivicChip v-if="row.ruling" :tone="RULING_TONE[row.ruling] ?? 'muted'" :icon="RULING_TONE[row.ruling] === 'ok' ? 'check' : 'x'">{{ RULING_LABEL[row.ruling] ?? t('c_civic_frame.stage_unknown') }}</CivicChip>
                                 <CivicChip v-else tone="muted" icon="clock">{{ t('c_institutions.case_detail.pending', 'pending') }}</CivicChip>
                                 <button
-                                    v-if="canRuleFilings && !row.ruling && (!rulingRow || rulingRow.key !== 'evidence:' + (row.id ?? row.title))"
+                                    v-if="canRuleFilings && !row.ruling && !row.ruled && (!rulingRow || rulingRow.key !== 'evidence:' + (row.id ?? row.title))"
                                     type="button"
                                     class="btn btn--ghost btn--sm"
                                     @click="openRuling(row, 'evidence')"
@@ -495,7 +515,7 @@ function submitRuling() {
                             </span>
                         </div>
                         <!-- The court rules on this exhibit -->
-                        <form v-if="canRuleFilings && !row.ruling && rulingRow && rulingRow.key === 'evidence:' + (row.id ?? row.title)" class="cj-form" :aria-busy="rulingBusy" @submit.prevent="submitRuling">
+                        <form v-if="canRuleFilings && !row.ruling && !row.ruled && rulingRow && rulingRow.key === 'evidence:' + (row.id ?? row.title)" class="cj-form" :aria-busy="rulingBusy" @submit.prevent="submitRuling">
                             <label :for="'evidence-ruling-' + (row.id ?? row.title)">{{ t('c_institutions.case_detail.admissibility_label', 'Admissibility') }}</label>
                             <select :id="'evidence-ruling-' + (row.id ?? row.title)" v-model="rulingChoice" class="select">
                                 <option value="admitted">{{ t('c_institutions.case_detail.opt_admit', 'Admit') }}</option>
@@ -640,9 +660,45 @@ function submitRuling() {
             </template>
         </FrameCard>
 
+        <!-- ================= the advocates of the case (ruling 2026-12-19) === -->
+        <FrameCard :title="t('c_civic_courts.cd_adv_title')">
+            <p class="civ-note">{{ t('c_civic_courts.cd_adv_note') }}</p>
+            <ul v-if="advocates.joined.length" class="frame-list">
+                <li v-for="a in advocates.joined" :key="a.id" class="frame-row">
+                    <span class="frame-row-main"><span class="frame-row-t" data-no-i18n>{{ a.name }}</span></span>
+                    <span class="frame-row-end"><CivicChip tone="ok" icon="check">{{ t('c_civic_courts.cd_adv_joined') }}</CivicChip></span>
+                </li>
+            </ul>
+            <p v-else class="cj-reason">{{ t('c_civic_courts.cd_adv_none') }}</p>
+            <ul v-if="advocates.pending.length" class="frame-list frame-card-foot">
+                <li v-for="j in advocates.pending" :key="j.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t" data-no-i18n>{{ j.name }}</span>
+                        <span class="frame-row-s">{{ j.origin === 'invitation' ? t('c_civic_courts.cd_adv_invited') : t('c_civic_courts.cd_adv_asked') }}</span>
+                    </span>
+                    <span v-if="j.can_answer" class="frame-row-end">
+                        <button type="button" class="btn btn--primary btn--sm" :disabled="advocateBusy" @click="advocateAct({ action: 'accept', joinder_id: j.id })">{{ t('c_civic_courts.cd_adv_accept') }}</button>
+                        <button type="button" class="btn btn--ghost btn--sm" :disabled="advocateBusy" @click="advocateAct({ action: 'decline', joinder_id: j.id })">{{ t('c_civic_courts.cd_adv_decline') }}</button>
+                    </span>
+                </li>
+            </ul>
+            <p v-if="advocates.can_request" class="civ-actions frame-card-foot">
+                <button type="button" class="btn btn--primary btn--sm" :disabled="advocateBusy" @click="advocateAct({ action: 'request' })">{{ t('c_civic_courts.cd_adv_ask') }}</button>
+            </p>
+            <form v-if="advocates.can_invite && advocates.options.length" class="cj-form frame-card-foot" @submit.prevent="advocateAct({ action: 'invite', advocate_id: inviteChoice })">
+                <label for="cd-adv-invite">{{ t('c_civic_courts.cd_adv_invite_label') }}</label>
+                <select id="cd-adv-invite" v-model="inviteChoice" class="select">
+                    <option v-for="o in advocates.options" :key="o.id" :value="o.id" data-no-i18n>{{ o.name }}</option>
+                </select>
+                <button type="submit" class="btn btn--primary btn--sm" :disabled="advocateBusy || !inviteChoice">{{ t('c_civic_courts.cd_adv_invite') }}</button>
+            </form>
+            <p v-if="advocateError" class="cj-reason" role="alert">{{ advocateError }}</p>
+        </FrameCard>
+
         <!-- ================= the court moves the case (the court only) === -->
         <FrameCard v-if="isCourt" :title="t('c_institutions.case_detail.proceedings_title', 'Case proceedings')">
             <p class="civ-note">{{ t('c_civic_courts.cd_proceedings_note') }}</p>
+            <p v-if="!onPanel" class="civ-note" role="status">{{ t('c_civic_courts.cd_panel_only') }}</p>
             <div class="cd-stack frame-card-foot">
                 <!-- Open the hearing (paneled/jury seated → hearing) -->
                 <FormCard

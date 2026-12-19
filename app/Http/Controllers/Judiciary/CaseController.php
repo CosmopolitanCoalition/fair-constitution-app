@@ -148,6 +148,8 @@ class CaseController extends Controller
             'jury' => $this->juryProps($case),
             // Ruling 2026-12-19: the vote of each judge of the panel on the judgment.
             'judgment' => $this->judgmentProps($request->user(), $case),
+            // Ruling 2026-12-19: the advocates joined to the case, and the requests that wait.
+            'advocates' => $this->advocateProps($request->user(), $case),
             // Lane court-paths: the order or organization this case names, with its state.
             'subject' => app(\App\Http\Presenters\CourtPathPresenter::class)->caseSubject($case),
             'can' => [
@@ -362,6 +364,43 @@ class CaseController extends Controller
     }
 
     /**
+     * Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by
+     * request or by invitation. `action` is request (the advocate asks: F-ADV-005), invite (a
+     * party asks an advocate: F-IND-028), or accept / decline. The advocate answers an invitation
+     * (F-ADV-005); a party or a judge of the case answers a request (F-IND-028).
+     */
+    public function advocateJoinder(Request $request, CourtCase $case): RedirectResponse
+    {
+        $action = (string) $request->input('action', '');
+        $base = ['case_id' => (string) $case->id, 'action' => $action];
+
+        if ($action === 'request') {
+            $this->engine->file('F-ADV-005', $request->user(), $base + [
+                'party_id' => $request->filled('party_id') ? (string) $request->input('party_id') : null,
+            ]);
+
+            return back()->with('status', __('Your request to join the case is recorded. A party of the case or a judge of the case answers it (Art. IV §4).'));
+        }
+
+        if ($action === 'invite') {
+            $this->engine->file('F-IND-028', $request->user(), $base + ['advocate_id' => (string) $request->input('advocate_id', '')]);
+
+            return back()->with('status', __('Your invitation is recorded. The advocate answers it (Art. IV §4).'));
+        }
+
+        $joinder = \App\Models\CaseAdvocateJoinder::query()
+            ->whereKey((string) $request->input('joinder_id', ''))
+            ->where('case_id', (string) $case->id)
+            ->first();
+        $form = $joinder !== null && $joinder->origin === \App\Models\CaseAdvocateJoinder::ORIGIN_INVITATION ? 'F-ADV-005' : 'F-IND-028';
+        $this->engine->file($form, $request->user(), $base + ['joinder_id' => (string) $request->input('joinder_id', '')]);
+
+        return back()->with('status', $action === 'accept'
+            ? __('Accepted. The advocate is joined to the case (Art. IV §4).')
+            : __('Declined. The advocate is not joined to the case (Art. IV §4).'));
+    }
+
+    /**
      * F-JDG-015: the vote of one judge of the panel on the judgment (operator ruling 2026-12-19,
      * rubric panel-votes-per-judge). Each judge of the panel files one vote. The app counts the
      * votes, and when every seated judge has voted the judgment the majority carried is recorded
@@ -536,6 +575,13 @@ class CaseController extends Controller
      */
     private function filingRows(CourtCase $case, string $kind): array
     {
+        $ruled = CaseFiling::query()
+            ->where('case_id', (string) $case->id)
+            ->where('filing_kind', $kind)
+            ->whereNotNull('ruling')
+            ->pluck('body')
+            ->all();
+
         return CaseFiling::query()
             ->where('case_id', (string) $case->id)
             ->where('filing_kind', $kind)
@@ -547,9 +593,75 @@ class CaseController extends Controller
                 'filed_by' => $filing->filed_by_role ?? '—',
                 'ruling' => $filing->ruling,
                 'ruling_reason' => $filing->ruling_reason,
+                // A filing with a ruling on it takes no second ruling control on the page.
+                'ruled' => $filing->ruling === null && in_array(\App\Domain\Forms\Handlers\MotionEvidenceRuling::BODY.((string) $filing->id), $ruled, true),
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * The advocates of the case (operator ruling 2026-12-19): who is joined, which requests and
+     * invitations wait, and what the viewer may do. The list of advocates a party may invite is
+     * the first fifty registered with the court.
+     *
+     * @return array<string, mixed>
+     */
+    private function advocateProps(?User $user, CourtCase $case): array
+    {
+        $joinders = app(\App\Services\Judiciary\AdvocateJoinders::class);
+        $rows = \App\Models\CaseAdvocateJoinder::query()->where('case_id', (string) $case->id)->orderBy('created_at')->get();
+        $joinedIds = array_values(array_unique(array_filter([
+            $case->advocate_id !== null ? (string) $case->advocate_id : null,
+            ...CaseParty::query()->where('case_id', (string) $case->id)->where('status', CaseParty::STATUS_ACTIVE)
+                ->whereNotNull('represented_by_advocate_id')->pluck('represented_by_advocate_id')->map(fn ($id) => (string) $id)->all(),
+            ...$rows->where('status', \App\Models\CaseAdvocateJoinder::STATUS_ACCEPTED)->pluck('advocate_id')->map(fn ($id) => (string) $id)->all(),
+        ])));
+        $pending = $rows->where('status', \App\Models\CaseAdvocateJoinder::STATUS_PENDING)->values();
+        $ended = in_array($case->status, [CourtCase::STATUS_CLOSED, CourtCase::STATUS_DISMISSED], true);
+
+        $mine = $user === null ? null : \App\Models\Advocate::query()
+            ->where('user_id', (string) $user->getKey())
+            ->where('judiciary_id', (string) $case->judiciary_id)
+            ->where('status', \App\Models\Advocate::STATUS_REGISTERED)
+            ->whereNull('deleted_at')
+            ->first();
+        $isParty = $this->isPartyTo($user, $case);
+        $busy = [...$joinedIds, ...$pending->pluck('advocate_id')->map(fn ($id) => (string) $id)->all()];
+
+        $options = ! $isParty || $ended ? collect() : \App\Models\Advocate::query()
+            ->where('judiciary_id', (string) $case->judiciary_id)
+            ->where('status', \App\Models\Advocate::STATUS_REGISTERED)
+            ->whereNull('deleted_at')
+            ->whereNotIn('id', $busy)
+            ->orderBy('registered_at')
+            ->limit(50)
+            ->get(['id', 'user_id']);
+
+        $advocates = \App\Models\Advocate::query()
+            ->whereIn('id', array_values(array_unique([...$busy, ...$options->pluck('id')->map(fn ($id) => (string) $id)->all()])))
+            ->get(['id', 'user_id'])
+            ->keyBy(fn ($a) => (string) $a->id);
+        $names = User::query()->whereIn('id', $advocates->pluck('user_id')->filter()->all())->get(['id', 'name', 'display_name'])
+            ->keyBy(fn (User $u) => (string) $u->id);
+        $name = function (string $advocateId) use ($advocates, $names): string {
+            $u = $names->get((string) ($advocates->get($advocateId)?->user_id ?? ''));
+
+            return $u !== null ? (string) ($u->display_name ?: $u->name) : __('Advocate');
+        };
+
+        return [
+            'joined' => array_map(fn (string $id) => ['id' => $id, 'name' => $name($id)], $joinedIds),
+            'pending' => $pending->map(fn ($j) => [
+                'id' => (string) $j->id,
+                'origin' => (string) $j->origin,
+                'name' => $name((string) $j->advocate_id),
+                'can_answer' => $joinders->mayAnswer($j, $case, $user) !== null,
+            ])->all(),
+            'can_request' => $mine !== null && ! $ended && ! in_array((string) $mine->id, $busy, true),
+            'can_invite' => $isParty && ! $ended,
+            'options' => $options->map(fn ($a) => ['id' => (string) $a->id, 'name' => $name((string) $a->id)])->values()->all(),
+        ];
     }
 
     /**

@@ -8,7 +8,8 @@ use App\Models\User;
 /**
  * Shared docket logic for the advocate hearing filings (F-ADV-002 motion,
  * F-ADV-003 evidence, F-ADV-004 brief): resolve the case + the actor's
- * registered advocate, then append the filing under the attach-window gate.
+ * registered advocate, check that the advocate is joined to the case (operator
+ * ruling 2026-12-19), then append the filing under the attach-window gate.
  *
  * @property-read \App\Services\Judiciary\CaseFilingService $filings
  */
@@ -21,6 +22,8 @@ trait DocketsAdvocateFilings
     {
         $case = JudicialActor::case($payload, $formId);
         $advocate = JudicialActor::advocate($actor, (string) $case->judiciary_id, $formId);
+        // Operator ruling 2026-12-19: only an advocate joined to the case acts for a party in it.
+        app(\App\Services\Judiciary\AdvocateJoinders::class)->assertJoined($case, $advocate, $formId);
 
         $filing = $this->filings->docket($case, [
             'filing_form' => $formId,

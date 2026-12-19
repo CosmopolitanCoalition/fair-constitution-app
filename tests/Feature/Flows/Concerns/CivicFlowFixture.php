@@ -78,6 +78,11 @@ trait CivicFlowFixture
             Schema::dropIfExists('judgment_votes');
             (require base_path('database/migrations/2027_01_16_100000_create_judgment_votes_table.php'))->up();
         }
+        // Ruling 2026-12-19: the requests and invitations that join an advocate to a case.
+        if (in_array('cases', $tables, true)) {
+            Schema::dropIfExists('case_advocate_joinders');
+            (require base_path('database/migrations/2027_01_16_110000_create_case_advocate_joinders_table.php'))->up();
+        }
         // The two tables the training gate reads to know a training is published (TrainingGateService::hasLiveTraining).
         Schema::create('education_tracks', function ($t) {
             $t->uuid('id')->primary();

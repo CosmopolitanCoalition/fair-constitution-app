@@ -141,6 +141,8 @@ return [
         // Advocates.
         'F-ADV-001' => 'advocate', 'F-ADV-002' => 'advocate',
         'F-ADV-003' => 'advocate', 'F-ADV-004' => 'advocate',
+        // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
+        'F-ADV-005' => 'advocate',
     ],
 
     // ── The forms that are never gated, each with its reason ────────────

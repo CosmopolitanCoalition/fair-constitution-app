@@ -124,6 +124,8 @@ class FormRegistry
         // the actor is a party to the original. Criminal appeals affirm or
         // vacate only — no re-trial (Art. II §8).
         'F-IND-027' => ['name' => 'Appeal Filing',                              'roles' => ['R-03', 'R-21']],
+        // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
+        'F-IND-028' => ['name' => 'Advocate Joinder',                            'roles' => ['R-03', 'R-19', 'R-20', 'R-21']],
 
         // ── F-CAN — Candidate Forms (3) ─────────────────────────────────────
         'F-CAN-001' => ['name' => 'Campaign Profile Setup',                     'roles' => ['R-06']],
@@ -297,6 +299,8 @@ class FormRegistry
         'F-ADV-002' => ['name' => 'Motion Filing',                              'roles' => ['R-21']],
         'F-ADV-003' => ['name' => 'Evidence Submission',                        'roles' => ['R-21']],
         'F-ADV-004' => ['name' => 'Brief / Argument Filing',                    'roles' => ['R-21']],
+        // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
+        'F-ADV-005' => ['name' => 'Case Joinder Request',                        'roles' => ['R-21']],
 
         // ── F-SOC — Social / Civic-Commons Forms (Phase K-1) ────────────────
         // F-SOC-001 — the public commons is OPEN (Art. I; operator correction 2026-06-27): NO role gate.
@@ -551,6 +555,7 @@ class FormRegistry
         // F-IND-027 — Appeal Filing (IO-2): opens the appeal case + moves the
         // original decided|sentenced → appealed (CaseService::openAppeal).
         'F-IND-027' => Handlers\AppealFiling::class,
+        'F-IND-028' => Handlers\AdvocateJoinder::class, // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
         'F-IND-019' => Handlers\WorkApplication::class,
         'F-IND-020' => Handlers\ResidentAgreement::class,
         'F-IND-021' => Handlers\ShareTrade::class,
@@ -561,6 +566,7 @@ class FormRegistry
         'F-ADV-002' => Handlers\MotionFiling::class,
         'F-ADV-003' => Handlers\EvidenceSubmission::class,
         'F-ADV-004' => Handlers\BriefFiling::class,
+        'F-ADV-005' => Handlers\CaseJoinderRequest::class, // Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation.
         'F-JDG-001' => Handlers\CaseAcceptanceAndPanelAssignment::class,
         'F-JDG-002' => Handlers\JurySelectionOrder::class,
         'F-JDG-003' => Handlers\OpinionRulingFiling::class,

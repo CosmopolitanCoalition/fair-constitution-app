@@ -12,7 +12,7 @@ use App\Services\Judiciary\CaseService;
 /**
  * F-JDG-011 — Hearing Order (operator ruling 2026-09-13; case-lifecycle-controls-shape A).
  *
- * Actor R-19/R-20 (a SEATED judge of THIS court). Opens arguments: the case
+ * Actor R-19/R-20 (a judge seated on the PANEL of the case; operator ruling 2026-12-19). Opens arguments: the case
  * advances paneled/jury_empaneled → heard through CaseService::advanceToHearing.
  * The legal ESM edge is the repeated-submission check — a second hearing order
  * (heard → heard) is not in the transition table and CaseService refuses it.
@@ -48,7 +48,8 @@ class HearingOrder implements FormHandler
     public function handle(?User $actor, array $payload): array
     {
         $case = JudicialActor::case($payload, 'F-JDG-011');
-        JudicialActor::seat($actor, (string) $case->judiciary_id, 'F-JDG-011');
+        // Operator ruling 2026-12-19: a judge on the panel of the case files its orders.
+        JudicialActor::panelSeat($actor, $case, 'F-JDG-011');
 
         $this->cases->advanceToHearing($case);
 

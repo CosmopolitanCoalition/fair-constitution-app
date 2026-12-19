@@ -12,7 +12,7 @@ use App\Services\Judiciary\CaseService;
 /**
  * F-JDG-012 — Deliberation Order (operator ruling 2026-09-13; case-lifecycle-controls-shape A).
  *
- * Actor R-19/R-20 (a SEATED judge of THIS court). Closes arguments and opens
+ * Actor R-19/R-20 (a judge seated on the PANEL of the case; operator ruling 2026-12-19). Closes arguments and opens
  * the chambers / jury room: heard → deliberation through
  * CaseService::enterDeliberation. Deliberation is the only unrecorded space;
  * the order that opens it is the recorded court instrument. A second order
@@ -49,7 +49,8 @@ class DeliberationOrder implements FormHandler
     public function handle(?User $actor, array $payload): array
     {
         $case = JudicialActor::case($payload, 'F-JDG-012');
-        JudicialActor::seat($actor, (string) $case->judiciary_id, 'F-JDG-012');
+        // Operator ruling 2026-12-19: a judge on the panel of the case files its orders.
+        JudicialActor::panelSeat($actor, $case, 'F-JDG-012');
 
         $this->cases->enterDeliberation($case);
 

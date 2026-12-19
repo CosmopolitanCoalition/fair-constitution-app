@@ -3,7 +3,6 @@
 namespace Tests\Feature\Flows;
 
 use App\Domain\Engine\ConstitutionalEngine;
-use App\Domain\Engine\ConstitutionalViolation;
 use App\Models\User;
 use App\Services\Flows\Civic\CourtHearingGuide;
 use App\Services\RoleService;
@@ -197,7 +196,7 @@ class CourtHearingFlowTest extends TestCase
         $vote = function (User $who, string $outcome, ?string $reason = null) use ($case): array {
             try {
                 return app(ConstitutionalEngine::class)->file('F-JDG-015', $who, ['case_id' => $case, 'outcome' => $outcome, 'reason' => $reason])->recorded;
-            } catch (ConstitutionalViolation $e) {
+            } catch (\Throwable $e) {
                 return ['refused' => $e->getMessage()];
             }
         };

@@ -12,7 +12,10 @@ use App\Services\Judiciary\CaseFilingService;
 /**
  * F-JDG-014 — Motion or Evidence Ruling (operator ruling 2026-09-13; case-lifecycle-controls-shape A).
  *
- * Actor R-19/R-20 (a SEATED judge of THIS court). The docket is append-only,
+ * Actor R-19/R-20 (a judge seated on the PANEL of the case; operator ruling 2026-12-19).
+ * A ruling names one motion or evidence filing of the case (`references_filing_id`); with no
+ * name it takes the oldest filing of the kind that has no ruling. A case with no such filing
+ * takes no ruling. The docket is append-only,
  * so a ruling APPENDS a follow-up filing of the ruled kind (motion / evidence)
  * carrying `ruling` (granted / denied / admitted / excluded) and the written
  * `ruling_reason` — it never edits the original filing (Art. IV §4). The court
@@ -55,7 +58,8 @@ class MotionEvidenceRuling implements FormHandler
     public function handle(?User $actor, array $payload): array
     {
         $case = JudicialActor::case($payload, 'F-JDG-014');
-        $seat = JudicialActor::seat($actor, (string) $case->judiciary_id, 'F-JDG-014');
+        // Operator ruling 2026-12-19: a judge on the panel of the case files its rulings.
+        $seat = JudicialActor::panelSeat($actor, $case, 'F-JDG-014');
 
         $ruling = (string) ($payload['ruling'] ?? '');
 
@@ -103,6 +107,8 @@ class MotionEvidenceRuling implements FormHandler
             );
         }
 
+        $target = $this->target($case, $kind, $payload['references_filing_id'] ?? null);
+
         $title = trim((string) ($payload['title'] ?? ''));
 
         $filing = $this->filings->docket($case, [
@@ -111,7 +117,7 @@ class MotionEvidenceRuling implements FormHandler
             'filed_by_user_id' => (string) $actor->getKey(),
             'filed_by_role' => 'R-19',
             'title' => $title !== '' ? $title : ($kind === CaseFiling::KIND_EVIDENCE ? 'Admissibility ruling' : 'Motion ruling'),
-            'body' => isset($payload['references_filing_id']) ? 'Ruling on filing '.((string) $payload['references_filing_id']) : null,
+            'body' => self::BODY.((string) $target->id),
             'ruling' => $ruling,
             'ruling_reason' => $reason,
             'enforce_attach_window' => false,
@@ -131,8 +137,50 @@ class MotionEvidenceRuling implements FormHandler
             'case_id' => (string) $case->id,
             'filing_id' => (string) $filing->id,
             'filing_kind' => $kind,
+            'references_filing_id' => (string) $target->id,
             'ruling' => $ruling,
             'order_effect' => $orderEffect,
         ];
+    }
+
+    /** The text a ruling keeps of the filing it rules on (the docket is append-only). */
+    public const BODY = 'Ruling on filing ';
+
+    /**
+     * The motion or evidence filing of the case the ruling is on (operator ruling 2026-12-19).
+     * A named filing is a filing of this case, of the kind, and not itself a ruling. With no name
+     * the oldest filing of the kind that has no ruling is taken.
+     */
+    private function target(\App\Models\CourtCase $case, string $kind, mixed $named): CaseFiling
+    {
+        $open = CaseFiling::query()
+            ->where('case_id', (string) $case->id)
+            ->where('filing_kind', $kind)
+            ->whereNull('ruling')
+            ->orderBy('seq')
+            ->get();
+
+        if (is_string($named) && $named !== '') {
+            $target = $open->first(fn (CaseFiling $f) => (string) $f->id === $named);
+        } else {
+            $ruled = CaseFiling::query()
+                ->where('case_id', (string) $case->id)
+                ->where('filing_kind', $kind)
+                ->whereNotNull('ruling')
+                ->pluck('body')
+                ->all();
+            $target = $open->first(fn (CaseFiling $f) => ! in_array(self::BODY.((string) $f->id), $ruled, true));
+        }
+
+        if ($target === null) {
+            throw new ConstitutionalViolation(
+                $kind === CaseFiling::KIND_EVIDENCE
+                    ? 'A ruling names an evidence filing of this case. This case has none for this ruling.'
+                    : 'A ruling names a motion of this case. This case has none for this ruling.',
+                'Art. IV §4'
+            );
+        }
+
+        return $target;
     }
 }

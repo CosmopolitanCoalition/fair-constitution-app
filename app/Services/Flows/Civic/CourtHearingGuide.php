@@ -101,7 +101,7 @@ final class CourtHearingGuide
             $lines[] = $line('gate_practice');
         }
 
-        return $base + ['lines' => $lines, 'may_act' => $where !== 'none', 'on_panel' => $where === 'panel',
+        return $base + ['lines' => $lines, 'may_act' => $where === 'panel', 'on_panel' => $where === 'panel',
             'offer_practice' => $where === 'none', 'case_status' => (string) $case->status, 'panel_size' => $panel !== null ? (int) $panel->size : null];
     }
 
