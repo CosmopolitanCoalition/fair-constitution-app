@@ -66,6 +66,9 @@ class SecurityHiddenInstructionsTest extends TestCase
         'app/Services/Assistant/Approvals.php' => 'the class that writes the decision, and the spoken "approve" of the voice key',
         'app/Services/Assistant/BallotTools.php' => 'the ballot card on the signed-in screen (route assistant-ballot-cards.approve)',
         'app/Services/Assistant/Voice/ApprovalWindow.php' => 'the spoken yes inside the window of the voice key',
+        // Operator ruling 2026-12-19 (any act and any confirmation by voice): a guided flow files a real act on a
+        // clear spoken yes after the read-back. The route takes only the voice key of the owner (asserted below).
+        'app/Services/Flows/Spoken/SpokenFlows.php' => 'the spoken yes to a read-back act in a guided flow, by the voice key (route POST assistant/flows)',
         'app/Services/Routines/Routines.php' => 'the routines page of the signed-in person (route workspace.routines.decide)',
     ];
 
@@ -464,6 +467,12 @@ class SecurityHiddenInstructionsTest extends TestCase
         $voice = collect(app('router')->getRoutes()->getRoutes())->filter(fn ($r) => str_ends_with($r->uri(), 'assistant/voice') && in_array('POST', $r->methods(), true));
         $this->assertNotEmpty($voice->all());
         foreach ($voice as $r) {
+            $this->assertContains('api.key:assistant:voice', $r->gatherMiddleware());
+        }
+        // The spoken guided flows decide a card too: the same key and no other way in.
+        $spoken = collect(app('router')->getRoutes()->getRoutes())->filter(fn ($r) => str_ends_with($r->uri(), 'assistant/flows') && in_array('POST', $r->methods(), true));
+        $this->assertNotEmpty($spoken->all());
+        foreach ($spoken as $r) {
             $this->assertContains('api.key:assistant:voice', $r->gatherMiddleware());
         }
         foreach (app('router')->getRoutes()->getRoutes() as $r) {
