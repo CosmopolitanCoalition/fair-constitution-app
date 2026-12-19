@@ -198,18 +198,44 @@ class IndividualEndorsementTest extends TestCase
 
     // ── the refusals the handler owns ─────────────────────────────────────────
 
-    public function test_non_resident_is_refused_with_no_write(): void
+    // Operator ruling 2026-12-19 (rubric org-endorses-unchecked, endorsement-withdraw-late): any
+    // person endorses any candidate at any time, and withdraws at any time.
+
+    public function test_a_person_with_no_residency_endorses(): void
     {
         $this->user(20); // no residency confirmation
-        $this->refused(fn () => (new IndividualEndorsement)->handle(User::find($this->id(20)), ['candidacy_id' => $this->id(100)]), 'Art. I');
-        self::assertSame(0, Endorsement::count());
+        $made = (new IndividualEndorsement)->handle(User::find($this->id(20)), ['candidacy_id' => $this->id(100)]);
+        self::assertFalse($made['withdrawn']);
+        self::assertSame(1, Endorsement::query()->active()->count());
+        self::assertSame(['R-01'], (new IndividualEndorsement)->requiredRoles());
+        self::assertSame(['R-01'], (new IndividualEndorsementWithdrawal)->requiredRoles());
     }
 
-    public function test_candidacy_no_longer_standing_is_refused_with_no_write(): void
+    public function test_a_candidacy_the_election_board_has_not_checked_is_endorsed(): void
     {
+        // Status registered, bound to no race: the election board has not checked it.
+        DB::table('candidacies')->where('id', $this->id(100))->update(['status' => Candidacy::STATUS_REGISTERED, 'race_id' => null]);
+        $made = (new IndividualEndorsement)->handle(User::find($this->id(10)), ['candidacy_id' => $this->id(100)]);
+        self::assertFalse($made['withdrawn']);
+        self::assertSame(1, Endorsement::query()->active()->count());
+    }
+
+    public function test_an_endorsement_is_made_and_withdrawn_after_the_race_is_over(): void
+    {
+        (new IndividualEndorsement)->handle(User::find($this->id(10)), ['candidacy_id' => $this->id(100), 'is_public' => true]);
         DB::table('candidacies')->where('id', $this->id(100))->update(['status' => Candidacy::STATUS_ELECTED]);
-        $this->refused(fn () => (new IndividualEndorsement)->handle(User::find($this->id(10)), ['candidacy_id' => $this->id(100)]), 'no longer standing');
-        self::assertSame(0, Endorsement::count());
+
+        $gone = (new IndividualEndorsementWithdrawal)->handle(User::find($this->id(10)), ['candidacy_id' => $this->id(100)]);
+        self::assertTrue($gone['withdrawn']);
+        // The record keeps the endorsement with the date it was withdrawn.
+        $row = Endorsement::query()->firstOrFail();
+        self::assertNotNull($row->endorsed_at);
+        self::assertNotNull($row->withdrawn_at);
+        self::assertSame(1, Endorsement::count());
+
+        // And a new endorsement of the elected candidate is accepted.
+        (new IndividualEndorsement)->handle(User::find($this->id(10)), ['candidacy_id' => $this->id(100)]);
+        self::assertSame(1, Endorsement::query()->active()->count());
     }
 
     public function test_endorse_and_withdraw_succeed_in_any_election_status(): void
@@ -320,6 +346,11 @@ class IndividualEndorsementTest extends TestCase
         self::assertTrue($owner['isOwner']);
         self::assertFalse($owner['can']['endorse']);
         self::assertFalse($owner['can']['withdraw_endorsement']);
+
+        // A person with no residency in the race gets the control too (ruling 2026-12-19).
+        $this->user(21);
+        $away = $panel->for($this->candidate(), User::find($this->id(21)));
+        self::assertTrue($away['can']['endorse']);
 
         // A signed-out viewer gets no control and no viewer state.
         $guest = $panel->for($this->candidate(), null);

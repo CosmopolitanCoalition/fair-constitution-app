@@ -100,6 +100,25 @@ class RaceFootprint
             ->where('is_active', true);
     }
 
+    /** A race of residents (a public office). A board race of an organization is a race of owners or of workers. */
+    public static function isResidentsRace(ElectionRace $race): bool
+    {
+        return ($race->electorate_type ?? ElectionRace::ELECTORATE_RESIDENTS) === ElectionRace::ELECTORATE_RESIDENTS;
+    }
+
+    /**
+     * Whether the user takes part in ONE race: nominate, approve, vote. A race of residents reads
+     * the Art. I footprint. A board race of an organization reads the class of the race (owners or
+     * workers) and no residency of any kind (operator ruling 2026-12-19, rubric
+     * org-race-needs-residency). One owner for the approval and the ballot gates.
+     */
+    public static function userTakesPart(string $userId, ElectionRace $race): bool
+    {
+        return self::isResidentsRace($race)
+            ? self::userInFootprint($userId, $race)
+            : app(\App\Services\Organizations\OrgElectorateService::class)->isEligible($userId, $race);
+    }
+
     /** Whether the user holds an active association inside ONE race's footprint. */
     public static function userInFootprint(string $userId, ElectionRace $race): bool
     {

@@ -15,12 +15,11 @@ use App\Services\Civic\CivicEndorsements;
  * The endorser retracts their OWN individual endorsement. Ownership is
  * structural: the handler only ever addresses the row keyed by the actor's
  * own id, so it cannot touch another resident's endorsement or an
- * organization endorsement. The same standing gate binds withdrawal — the
- * candidacy must still stand. There is no election-phase window (operator
- * ruling 2026-09-13): a withdrawal can be filed at any time while the
- * candidacy stands. Setting withdrawn_at drops the row from
- * Endorsement::scopeActive; the endorser may later re-endorse the SAME
- * logical row (D-2, F-IND-025 sets withdrawn_at null again).
+ * organization endorsement. Operator ruling 2026-12-19 (rubric
+ * endorsement-withdraw-late): a withdrawal can be filed at any time, also
+ * after the race is over. The row stays with withdrawn_at set, so the record
+ * keeps the endorsement and the date it was withdrawn. The endorser may later
+ * re-endorse the SAME logical row (D-2, F-IND-025 sets withdrawn_at null again).
  */
 class IndividualEndorsementWithdrawal implements FormHandler
 {
@@ -36,7 +35,7 @@ class IndividualEndorsementWithdrawal implements FormHandler
 
     public function requiredRoles(): array
     {
-        return ['R-04'];
+        return ['R-01'];
     }
 
     public function systemOnly(): bool
@@ -79,8 +78,6 @@ class IndividualEndorsementWithdrawal implements FormHandler
                 'CGA Forms Catalog (F-IND-026)'
             );
         }
-
-        IndividualEndorsement::assertStanding($candidacy);
 
         $endorsement = Endorsement::recordFor($candidacy, Endorsement::ENDORSER_USER, $actorId, [
             'withdrawn_at' => now(),

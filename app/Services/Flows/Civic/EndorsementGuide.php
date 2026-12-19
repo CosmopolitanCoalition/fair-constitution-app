@@ -12,11 +12,11 @@ use Illuminate\Support\Str;
  * Lane GF12: the services of the flow `endorse-candidate` (resources/flows/endorse-candidate.json).
  * Two real paths endorse a candidate.
  *
- *   As a person (F-IND-025, withdrawn by F-IND-026): a resident whose place is in the race endorses
- *   a candidacy that the election board has checked (it is bound to its race). Private by default.
+ *   As a person (F-IND-025, withdrawn by F-IND-026): any person endorses any candidacy at any time
+ *   (operator ruling 2026-12-19). The election board check does not decide it. Private by default.
  *   A person cannot endorse their own candidacy.
- *   As an organization (F-ORG-002): the candidate asks the organization first (F-CAN-002); the
- *   organization's agent grants or declines the request. An organization's endorsement is public.
+ *   As an organization (F-ORG-002): the agent answers a request of the candidate (F-CAN-002), or
+ *   endorses unasked on the page of the candidate (action 'endorse'). An organization's endorsement is public.
  *
  *   endorse.candidacies  (read) the standing candidacies the person may look at: the run's subject
  *                        (a candidacy, or the sample election in practice), else the candidacies in
@@ -29,7 +29,7 @@ use Illuminate\Support\Str;
 final class EndorsementGuide
 {
     public const KEYS = [
-        'en_none', 'en_no_place', 'gate_practice', 'en_item', 'en_item_checked', 'en_item_unchecked', 'en_req_none', 'en_req_item',
+        'en_none', 'en_no_place2', 'gate_practice', 'en_item', 'en_item_checked', 'en_item_unchecked', 'en_req_none', 'en_req_item',
         'en_rec_none', 'en_rec_mine_public', 'en_rec_mine_private', 'en_rec_mine_none', 'en_rec_org', 'en_rec_org_none', 'en_rec_public',
         'en_rec_page',
     ];
@@ -67,7 +67,7 @@ final class EndorsementGuide
         } else {
             $places = DB::table('residency_confirmations')->where('user_id', $uid)->where('is_active', true)->pluck('jurisdiction_id')->all();
             if ($places === []) {
-                return $this->none('not_resident', 'en_no_place');
+                return $this->none('not_resident', 'en_no_place2');
             }
             $q->whereIn('e.jurisdiction_id', $places);
         }
@@ -83,7 +83,7 @@ final class EndorsementGuide
                 'keep' => ['checked' => $r->race_id !== null]];
         })->values()->all();
 
-        return ['status' => 'read', 'words' => '', 'who' => ['R-04'], 'found' => true, 'may_act' => true, 'open' => true, 'items' => $items, 'lines' => []];
+        return ['status' => 'read', 'words' => '', 'who' => ['R-01'], 'found' => true, 'may_act' => true, 'open' => true, 'items' => $items, 'lines' => []];
     }
 
     private function requests(FlowHolder $holder, array $subject): array
@@ -138,7 +138,7 @@ final class EndorsementGuide
 
     private function none(string $why, string $key): array
     {
-        return ['status' => 'read', 'words' => '', 'who' => ['R-04'], 'found' => false, 'may_act' => false, 'open' => false, 'offer_practice' => true,
+        return ['status' => 'read', 'words' => '', 'who' => ['R-01'], 'found' => false, 'may_act' => false, 'open' => false, 'offer_practice' => true,
             'why' => $why, 'items' => [], 'lines' => [self::line($key), self::line('gate_practice')]];
     }
 

@@ -122,8 +122,6 @@ onMounted(() => {
                     <Btn v-if="viewer.person.can_endorse" variant="primary" size="sm" :disabled="busy" @click="endorse()">{{ t('c_personal.cen_endorse') }}</Btn>
                     <Btn v-if="viewer.person.can_withdraw" variant="secondary" size="sm" :disabled="busy" @click="withdraw(viewer.person.active_on)">{{ t('c_personal.cen_withdraw') }}</Btn>
                 </div>
-                <p v-if="!viewer.person.resident && !viewer.person.can_withdraw" class="gloss">{{ t('c_personal.cen_not_resident') }}</p>
-                <p v-else-if="subject && !subject.open && !viewer.person.can_withdraw" class="gloss">{{ t('c_personal.cen_closed') }}</p>
                 <div v-for="org in viewer.organizations" :key="org.id" class="cluster" style="gap: var(--space-2)">
                     <span>{{ org.name }}</span>
                     <Btn v-if="org.can_endorse" variant="secondary" size="sm" :disabled="busy" @click="endorse(org.id)">{{ t('c_personal.cen_endorse_for', { name: org.name }) }}</Btn>

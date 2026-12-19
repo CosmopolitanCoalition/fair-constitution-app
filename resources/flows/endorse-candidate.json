@@ -1,6 +1,6 @@
 {
     "id": "endorse-candidate",
-    "version": 1,
+    "version": 2,
     "title": "en_title",
     "catalogue": "c_flow_org",
     "spoken_names": ["endorse a candidate", "endorse", "endorsement", "support a candidate"],
@@ -8,7 +8,7 @@
     "screens": "flows",
     "runs": "flow_runs",
     "holders": ["person"],
-    "audience": ["R-04", "R-23"],
+    "audience": ["person", "R-23"],
     "space": "community",
     "facts": ["mode", "subject"],
     "extra_answers": [],
@@ -26,14 +26,14 @@
     ],
     "done": "/",
     "steps": [
-        { "id": "what", "kind": "info", "chapter": "learn", "title": "en_what_h", "lede": "en_what_lede", "say": "en_what_say",
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "en_what_h", "lede": "en_what_lede2", "say": "en_what_say",
             "cite": ["founding:II.2"], "handsFree": true },
-        { "id": "checked", "kind": "info", "chapter": "learn", "title": "en_checked_h", "lede": "en_checked_lede", "say": "en_checked_say",
+        { "id": "checked", "kind": "info", "chapter": "learn", "title": "en_any_h", "lede": "en_any_lede", "say": "en_any_say",
             "cite": ["founding:II.2"], "handsFree": true },
         { "id": "as", "kind": "choice", "chapter": "who", "title": "en_as_h", "lede": "en_as_lede", "say": "en_as_say",
             "options": [
-                { "value": "me", "label": "en_as_me", "desc": "en_as_me_desc" },
-                { "value": "org", "label": "en_as_org", "desc": "en_as_org_desc" }
+                { "value": "me", "label": "en_as_me", "desc": "en_as_me_desc2" },
+                { "value": "org", "label": "en_as_org", "desc": "en_as_org_desc2" }
             ],
             "valid": { "set": "answers.as.value" }, "handsFree": true },
         { "id": "candidacy", "kind": "own", "screen": "Org2Pick", "spoken": "org-pick", "chapter": "candidate", "title": "en_candidacy_h",
@@ -51,7 +51,7 @@
             "act": { "service": "endorse.mine", "label": "en_endorse_button",
                 "payload": { "candidacy_id": "answers.candidacy.id", "seen": "answers.seen.value" } },
             "cite": ["founding:II.2"] },
-        { "id": "keep", "kind": "choice", "chapter": "endorse", "title": "en_keep_h", "lede": "en_keep_lede", "say": "en_keep_say",
+        { "id": "keep", "kind": "choice", "chapter": "endorse", "title": "en_keep_h", "lede": "en_keep_lede2", "say": "en_keep_say",
             "when": { "eq": ["answers.endorse.status", "accepted"] },
             "options": [
                 { "value": "keep", "label": "en_keep_keep" },
@@ -70,7 +70,7 @@
             "act": { "form": "F-ORG-002", "label": "en_grant_button", "payload": { "request_id": "answers.request.id" },
                 "fixed": { "action": "grant", "decision": "grant" } },
             "cite": ["founding:II.2"] },
-        { "id": "org-keep", "kind": "choice", "chapter": "endorse", "title": "en_keep_h", "lede": "en_org_keep_lede", "say": "en_keep_say",
+        { "id": "org-keep", "kind": "choice", "chapter": "endorse", "title": "en_keep_h", "lede": "en_org_keep_lede2", "say": "en_keep_say",
             "when": { "eq": ["answers.grant.status", "accepted"] },
             "options": [
                 { "value": "keep", "label": "en_keep_keep" },
@@ -86,7 +86,7 @@
             "screen": "ExoFacts", "read": { "service": "endorse.record" } },
         { "id": "check", "kind": "check", "chapter": "check", "title": "en_check_h", "lede": "en_check_lede", "say": "en_check_say",
             "questions": [
-                { "id": "board", "q": "en_q_board", "answer": "checked",
+                { "id": "board", "q": "en_q_board", "answer": "any",
                     "options": [
                         { "value": "checked", "label": "en_q_board_checked" },
                         { "value": "any", "label": "en_q_board_any" }
@@ -96,15 +96,15 @@
                         { "value": "public", "label": "en_q_seen_public" },
                         { "value": "private", "label": "en_q_seen_private" }
                     ] },
-                { "id": "org", "q": "en_q_org", "answer": "asked",
+                { "id": "org", "q": "en_q_org", "answer": "any",
                     "options": [
                         { "value": "any", "label": "en_q_org_any" },
                         { "value": "asked", "label": "en_q_org_asked" }
                     ] },
-                { "id": "who", "q": "en_q_who", "answer": "resident",
+                { "id": "who", "q": "en_q_who", "answer": "anyone",
                     "options": [
                         { "value": "anyone", "label": "en_q_who_anyone" },
-                        { "value": "resident", "label": "en_q_who_resident" }
+                        { "value": "resident", "label": "en_q_who_resident2" }
                     ] }
             ] }
     ]

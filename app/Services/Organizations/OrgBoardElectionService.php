@@ -24,9 +24,10 @@ use App\Services\SettingsResolver;
  * public office) — `election_board_id` stays NULL, `legislature_id`
  * NULL, `board_id` set (D-O8).
  *
- * Races carry electorate_type owners/workers; seats 1–9 per race (a
- * class needing >9 splits into grouped races of 5–9, the Art. II §8
- * grouping discipline — mockup max is 9).
+ * A race carries electorate_type owners or workers. ONE at-large race for
+ * each side of the board, whatever the number of seats, with the open
+ * period of a legislature election (operator ruling 2026-12-19, rubric
+ * org-board-ten-seats).
  */
 class OrgBoardElectionService
 {
@@ -110,27 +111,11 @@ class OrgBoardElectionService
         $dates      = $this->lifecycle->defaultDates($jurisdictionId);
         $multiplier = max(1, $this->settings->resolveInt($jurisdictionId, 'finalist_multiplier', 3));
 
-        // The OPEN NOMINATION WINDOW (operator v3.2 item 0d): an org-level
-        // dial — N days of nomination (approval phase) preceding ranking —
-        // read from the org's own settings, never a constitutional value.
-        // Absent = the jurisdiction's default schedule stands. Dev
-        // compression (config, never data) is respected: compressed
-        // schedules are already minutes-scale and are not stretched back
-        // out to days.
-        $org = $board->organization();
-
-        if ($org !== null && (int) config('cga.election_demo_compression', 0) === 0) {
-            $windowDays = app(OrgSettingsService::class)->get($org, 'board_nomination_window_days');
-
-            if ($windowDays !== null) {
-                $cutoff = $dates['approval_opens_at']->copy()->addDays((int) $windowDays);
-                $delta  = $cutoff->getTimestamp() - $dates['finalist_cutoff_at']->getTimestamp();
-
-                $dates['finalist_cutoff_at'] = $cutoff;
-                $dates['ranked_opens_at']    = $dates['ranked_opens_at']->copy()->addSeconds($delta);
-                $dates['ranked_closes_at']   = $dates['ranked_closes_at']->copy()->addSeconds($delta);
-            }
-        }
+        // Operator ruling 2026-12-19 (rubric org-board-ten-seats): a board
+        // election has the same open period as a legislature election. The
+        // dates above are the legislature schedule of the place, unchanged.
+        // The organization setting board_nomination_window_days no longer
+        // moves them.
 
         $election = Election::create([
             'jurisdiction_id'    => $jurisdictionId,
@@ -147,26 +132,21 @@ class OrgBoardElectionService
             'ranked_closes_at'   => $dates['ranked_closes_at'],
         ]);
 
-        // Grouped races of ≤ 9 (Art. II §8 grouping discipline — judicial
-        // precedent; mockup max is 9).
-        $races     = [];
-        $remaining = $seats;
-
-        while ($remaining > 0) {
-            $raceSeats = min(9, $remaining);
-            $remaining -= $raceSeats;
-
-            $races[] = ElectionRace::create([
-                'election_id'     => (string) $election->id,
-                'district_id'     => null,
-                'jurisdiction_id' => $jurisdictionId,
-                'seat_kind'       => ElectionRace::SEAT_KIND_TYPE_A, // generic at-large posture; election.kind disambiguates (§C.2 "add nothing")
-                'seats'           => $raceSeats,
-                'finalist_count'  => $multiplier * $raceSeats,
-                'electorate_type' => $electorate,
-                'status'          => Election::STATUS_SCHEDULED,
-            ]);
-        }
+        // Operator ruling 2026-12-19 (rubric org-board-ten-seats): ONE
+        // at-large ranked proportional race for this side of the board,
+        // whatever the number of seats. The 5 to 9 band is a rule of a
+        // legislature district. It does not bind a board race. The other
+        // side of the board has its own election and its own race.
+        $races = [ElectionRace::create([
+            'election_id'     => (string) $election->id,
+            'district_id'     => null,
+            'jurisdiction_id' => $jurisdictionId,
+            'seat_kind'       => ElectionRace::SEAT_KIND_TYPE_A, // generic at-large posture; election.kind disambiguates (§C.2 "add nothing")
+            'seats'           => $seats,
+            'finalist_count'  => $multiplier * $seats,
+            'electorate_type' => $electorate,
+            'status'          => Election::STATUS_SCHEDULED,
+        ])];
 
         $this->audit->append(
             module: 'organizations',

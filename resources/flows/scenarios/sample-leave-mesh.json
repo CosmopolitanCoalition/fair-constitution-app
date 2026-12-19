@@ -1,0 +1,36 @@
+{
+    "id": "sample-leave-mesh",
+    "version": 1,
+    "cast": [],
+    "world": [
+        {
+            "make": "box-peer-link",
+            "as": "link",
+            "with": {
+                "name": "Sample box"
+            }
+        }
+    ],
+    "moves": [],
+    "prove": [
+        {
+            "name": "ends-the-sample-link",
+            "answers": {
+                "box": {
+                    "box": "Sample box"
+                }
+            }
+        },
+        {
+            "name": "a-name-with-no-link",
+            "answers": {
+                "box": {
+                    "box": "Another box"
+                }
+            },
+            "expect": {
+                "end": "refused"
+            }
+        }
+    ]
+}

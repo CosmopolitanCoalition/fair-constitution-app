@@ -18,9 +18,9 @@ use Tests\TestCase;
  *
  *   - the flow file and its scenario are sound, and every line key of the guide has its words;
  *   - practice, three walks: the person endorses in public and withdraws; the person tries a
- *     candidacy the election board has not checked and the engine refuses; the agent grants for the
+ *     candidacy the election board has not checked and the engine accepts (ruling 2026-12-19); the agent grants for the
  *     sample party and withdraws. Then nothing stays;
- *   - real mode: an unchecked real candidacy is refused with the reason;
+ *   - real mode: an unchecked real candidacy is accepted;
  *   - a person who endorses for real still practises, and the practice adds nothing.
  */
 class EndorseCandidateFlowTest extends TestCase
@@ -54,7 +54,7 @@ class EndorseCandidateFlowTest extends TestCase
         $this->assertKeysHaveWords(EndorsementGuide::KEYS);
     }
 
-    public function test_practice_endorses_as_a_person_and_for_an_organization_refuses_an_unchecked_candidacy_and_nothing_stays(): void
+    public function test_practice_endorses_as_a_person_and_for_an_organization_also_an_unchecked_candidacy_and_nothing_stays(): void
     {
         $ann = $this->person('Ann');
         $this->actingAs($ann);
@@ -72,9 +72,9 @@ class EndorseCandidateFlowTest extends TestCase
 
         DB::table('flow_runs')->delete();
         $unchecked = $this->walkMore('endorse-candidate', self::P, ['as' => ['value' => 'me'], 'candidacy' => $this->pick('candidacy', 1),
-            'seen' => ['value' => 'private']], 'check');
-        $this->assertSame('refused', $unchecked['acts']['endorse']['status'], $this->told($unchecked['acts']['endorse']));
-        $this->assertStringContainsString('board validation', (string) $unchecked['acts']['endorse']['reason']);
+            'seen' => ['value' => 'private'], 'keep' => ['value' => 'keep']], 'check');
+        // Ruling 2026-12-19: the election board check does not decide an endorsement.
+        $this->assertSame('accepted', $unchecked['acts']['endorse']['status'], $this->told($unchecked['acts']['endorse']));
 
         DB::table('flow_runs')->delete();
         $org = $this->walkMore('endorse-candidate', self::P, ['as' => ['value' => 'org'], 'request' => $this->pick('request'),
@@ -87,7 +87,7 @@ class EndorseCandidateFlowTest extends TestCase
         $this->assertSame($head, $this->chainHead());
     }
 
-    public function test_real_mode_refuses_a_candidacy_the_election_board_has_not_checked_with_the_reason(): void
+    public function test_real_mode_accepts_a_candidacy_the_election_board_has_not_checked(): void
     {
         $ann = $this->person('Ann');
         $cy = $this->person('Cy');
@@ -95,12 +95,11 @@ class EndorseCandidateFlowTest extends TestCase
         $candidacy = $this->realCandidacy($place, $cy, false);
         $this->actingAs($ann);
         $walk = $this->walkMore('endorse-candidate', '?subject=candidacy:'.$candidacy, ['as' => ['value' => 'me'], 'candidacy' => $this->pick('candidacy'),
-            'seen' => ['value' => 'private']], 'record');
+            'seen' => ['value' => 'private'], 'keep' => ['value' => 'keep']], 'record');
         $this->assertContains('en_item_unchecked', array_column($walk['reads']['candidacy']['items'][0]['lines'], 'key'));
         $act = $walk['acts']['endorse'];
-        $this->assertSame('refused', $act['status'], $this->told($act));
-        $this->assertStringContainsString('board validation', (string) $act['reason']);
-        $this->assertSame(0, DB::table('endorsements')->count());
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame(1, DB::table('endorsements')->where('endorser_id', $ann->id)->where('is_active', true)->count());
     }
 
     public function test_a_person_who_endorses_for_real_still_practises_and_the_practice_adds_nothing(): void

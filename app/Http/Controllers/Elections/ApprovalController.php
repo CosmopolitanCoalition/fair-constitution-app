@@ -65,7 +65,7 @@ class ApprovalController extends Controller
         ] : $directory->page($request, $race, $user);
 
         $inFootprint = $user !== null && $race !== null
-            && RaceFootprint::userInFootprint((string) $user->getKey(), $race);
+            && RaceFootprint::userTakesPart((string) $user->getKey(), $race);
 
         return Inertia::render('Elections/OpenBallot', [
             'surface' => SurfaceMeta::for('elections/open-ballot'),
@@ -168,6 +168,22 @@ class ApprovalController extends Controller
                 'This candidacy is not yet bound to a race (awaiting board validation). Approvals open once it is in the pool.',
                 'Art. II §2 · CGA open-ballot spec'
             );
+        }
+
+        // A board race of an organization reads the class of the race, and no residency
+        // (operator ruling 2026-12-19, rubric org-race-needs-residency).
+        $race = ElectionRace::query()->find($candidacy->race_id);
+
+        if ($race !== null && ! RaceFootprint::isResidentsRace($race)) {
+            if ($user === null || ! RaceFootprint::userTakesPart((string) $user->getKey(), $race)) {
+                throw new ConstitutionalViolation(
+                    'no_class_membership: approving in this board race belongs to its '
+                    . ($race->electorate_type === ElectionRace::ELECTORATE_WORKERS ? 'worker' : 'owner') . ' class.',
+                    'Art. III §6'
+                );
+            }
+
+            return;
         }
 
         $inFootprint = $user !== null && RaceFootprint::bestRaceForUser(

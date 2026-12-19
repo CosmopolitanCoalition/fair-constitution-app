@@ -257,6 +257,18 @@ function submitEndorse() {
         onSuccess: () => { endorseNotice.value = endorsePublic.value ? t('c_gap_civic_social.person_profile.endorse_public_recorded', 'Public endorsement recorded.') : t('c_gap_civic_social.person_profile.endorse_private_recorded', 'Private endorsement recorded.'); },
     });
 }
+/* Ruling 2026-12-19: an organization endorses any candidate at any time, unasked (F-ORG-002 'endorse'). */
+const agentOrganizations = computed(() => props.candidacyPanel?.agentOrganizations ?? []);
+function submitOrgEndorse(organizationId) {
+    if (endorseBusy.value || !cand.value) return;
+    router.post(`/candidates/${cand.value.id}/organization-endorsement`, { organization_id: organizationId }, {
+        preserveScroll: true,
+        onStart: () => { endorseBusy.value = true; endorseError.value = ''; endorseNotice.value = ''; },
+        onFinish: () => { endorseBusy.value = false; },
+        onError: errs => { endorseError.value = Object.values(errs)[0] || t('c_gap_civic_social.person_profile.endorse_file_error', 'The endorsement could not be filed. Please retry.'); },
+        onSuccess: () => { endorseNotice.value = t('c_gap_civic_social.person_profile.endorse_public_recorded', 'Public endorsement recorded.'); },
+    });
+}
 function submitWithdrawEndorsement() {
     if (endorseBusy.value || !cand.value) return;
     router.post(`/candidates/${cand.value.id}/endorsement/withdraw`, {}, {
@@ -589,7 +601,7 @@ function submitWithdrawEndorsement() {
 
                             <div v-if="!signedIn" class="civ-actions" role="note">
                                 <Link href="/login" class="btn btn--secondary btn--sm">{{ t('c_civic_frame.rb_lesson_sign_in') }}</Link>
-                                <span class="civ-note">{{ t('c_gap_civic_social.person_profile.endorse_signin', 'Residents of this race can endorse this candidate. Sign in to add yours.') }}</span>
+                                <span class="civ-note">{{ t('c_gap_civic_social.person_profile.endorse_signin_anyone', 'Anyone can endorse this candidate at any time. Sign in to add yours.') }}</span>
                             </div>
 
                             <template v-else-if="endorsesNow">
@@ -599,7 +611,7 @@ function submitWithdrawEndorsement() {
                                 <button v-if="canWithdrawEndorsement" type="button" class="btn btn--secondary btn--sm" :disabled="endorseBusy" @click="submitWithdrawEndorsement">
                                     {{ endorseBusy ? t('c_gap_civic_social.person_profile.withdrawing', 'Withdrawing…') : t('c_gap_civic_social.person_profile.withdraw_my_endorsement', 'Withdraw my endorsement') }}
                                 </button>
-                                <p v-else class="civ-note">{{ t('c_gap_civic_social.person_profile.withdraw_window', 'You can withdraw this endorsement while the candidacy stands and you remain in this race.') }}</p>
+                                <p v-else class="civ-note">{{ t('c_gap_civic_social.person_profile.withdraw_any_time', 'You can withdraw this endorsement at any time.') }}</p>
                             </template>
 
                             <div v-else-if="canEndorse" class="endorse-choice civ-form">
@@ -614,7 +626,13 @@ function submitWithdrawEndorsement() {
                                 </div>
                             </div>
 
-                            <p v-else class="civ-note" role="note">{{ t('c_gap_civic_social.person_profile.endorse_requires', 'Endorsing requires an active association in this race, while the candidacy stands. You can endorse, withdraw and endorse again at any time.') }}</p>
+                            <p v-else class="civ-note" role="note">{{ t('c_gap_civic_social.person_profile.endorse_not_own', 'You cannot endorse your own candidacy.') }}</p>
+
+                            <div v-if="agentOrganizations.length" class="civ-actions">
+                                <button v-for="org in agentOrganizations" :key="org.id" type="button" class="btn btn--secondary btn--sm" :disabled="endorseBusy || org.endorses" @click="submitOrgEndorse(org.id)">
+                                    {{ t('c_personal.cen_endorse_for', { name: org.name }) }}
+                                </button>
+                            </div>
 
                             <p v-if="endorseNotice" class="civ-actions" role="status"><CivicChip tone="ok">{{ endorseNotice }}</CivicChip></p>
                             <p v-if="endorseError" class="civ-actions" role="alert"><CivicChip tone="bad">{{ t('c_civic_frame.rb_not_filed') }}</CivicChip><span>{{ endorseError }}</span></p>

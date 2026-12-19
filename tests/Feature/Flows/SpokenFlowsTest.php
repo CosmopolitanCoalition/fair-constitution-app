@@ -288,7 +288,7 @@ class SpokenFlowsTest extends TestCase
         $words = app(SpokenWords::class);
         $this->assertSame(['add-person', 'add-task', 'advocate-first-case', 'back-up-box', 'become-resident', 'board-chair-vote', 'board-election', 'budget-act', 'calendar-event', 'certify-election', 'chamber-vote',
             'committee-meeting', 'committee-preferences', 'connect-account', 'court-hearing', 'department-governors', 'department-report', 'emergency-powers', 'endorse-candidate',
-            'executive-order', 'file-appeal', 'file-case', 'first-start', 'invite-household', 'join-mesh', 'join-organization', 'judge-verdict', 'jury-service', 'make-agreement', 'make-routine', 'nominate-judge', 'pair-screen', 'propose-bill', 'ranked-ballot',
+            'executive-order', 'file-appeal', 'file-case', 'first-start', 'invite-household', 'join-mesh', 'join-organization', 'judge-verdict', 'jury-service', 'leave-mesh', 'make-agreement', 'make-routine', 'nominate-judge', 'pair-screen', 'propose-bill', 'ranked-ballot',
             'schedule-election', 'sign-petition', 'speaker-session', 'stand-for-office', 'start-organization', 'start-petition', 'voice-setup', 'vote-referendum', 'witness-testimony', 'worker-representation'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
         $this->assertSame(['one', [14]], SpokenAnswers::option('fifteen', array_fill(0, 15, 'x')), 'a list of fifteen guides is answered by number');
@@ -336,7 +336,7 @@ class SpokenFlowsTest extends TestCase
         $this->assertStringContainsString($this->t('c_flow', 'spoken_list'), $list['speech']);
         $this->assertStringContainsString('11: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
         $this->assertTrue($list['follow']);
-        $again = $this->on('44', null, 'option'); // a number past the 43 guides
+        $again = $this->on('45', null, 'option'); // a number past the 44 guides
         $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $again['speech']);
         $this->assertSame(0, DB::table('flow_runs')->count(), 'nothing started on an answer that fits nothing');
         $started = $this->on('eleven', 'floor'); // lanes GF11, GF12 and GF14: add-person, back-up-box, board-election and budget-act come before it

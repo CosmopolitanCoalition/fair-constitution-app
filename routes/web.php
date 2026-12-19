@@ -2434,6 +2434,8 @@ Route::middleware('auth')->group(function () {
     // EO-5 — a resident's own endorsement of a candidacy (default private) and its withdrawal.
     Route::post('/candidates/{candidacy}/endorsement', [CandidacyController::class, 'endorse'])
         ->whereUuid('candidacy')->name('candidates.endorsement.store');          // F-IND-025
+    Route::post('/candidates/{candidacy}/organization-endorsement', [CandidacyController::class, 'endorseForOrganization'])
+        ->whereUuid('candidacy')->name('candidates.organization-endorsement.store'); // F-ORG-002 'endorse'
     Route::post('/candidates/{candidacy}/endorsement/withdraw', [CandidacyController::class, 'withdrawEndorsement'])
         ->whereUuid('candidacy')->name('candidates.endorsement.withdraw');       // F-IND-026
     // Lane civic-endorse (W-0700): public endorsements of a bill, a law, a referendum, a petition or a chamber vote. Anyone reads; F-IND-025/026 write.
