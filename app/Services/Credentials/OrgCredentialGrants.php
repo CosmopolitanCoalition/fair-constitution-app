@@ -4,6 +4,8 @@ namespace App\Services\Credentials;
 
 use App\Domain\Organizations\StaffTask;
 use App\Models\User;
+use App\Services\AuditService;
+use App\Services\Organizations\OrgAuditRecord;
 use App\Services\Organizations\OrgDelegationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -65,7 +67,7 @@ class OrgCredentialGrants
     public function view(User $by, string $organizationId): array
     {
         $out = ['ready' => $this->ready(), 'may_grant' => false, 'is_agent' => false, 'uses' => CredentialAccess::USES, 'max_days' => self::MAX_DAYS,
-            'credentials' => [], 'grants' => [], 'members' => []];
+            'credentials' => [], 'grants' => [], 'members' => [], 'record' => []];
         if (! $out['ready'] || ! $this->mayGrant($by, $organizationId)) {
             return $out;
         }
@@ -90,6 +92,8 @@ class OrgCredentialGrants
                 'active' => $g->revoked_at === null && ($g->expires_at === null || now()->lessThan($g->expires_at)),
             ])->values()->all();
         }
+        // Wave V, W-0720: the organization's audit record of task grants and credential grants, newest first.
+        $out['record'] = app(OrgAuditRecord::class)->page($organizationId);
         $members = DB::table('org_memberships')->where('organization_id', $organizationId)->where('status', 'active')->whereNull('deleted_at')
             ->limit(self::LIST_LIMIT)->pluck('user_id')->map(fn ($v) => (string) $v)->unique()->values()->all();
         $names = $this->names($members);
@@ -134,7 +138,7 @@ class OrgCredentialGrants
             return 'Too many grants on this credential.';
         }
         $grantId = (string) Str::uuid();
-        DB::transaction(function () use ($where, $uses, $days, $by, $grantId) {
+        DB::transaction(function () use ($where, $uses, $days, $by, $grantId, $credential, $organizationId, $memberId) {
             // A new grant replaces the earlier grant to the same member. A share made for the assistant has its own end and stays.
             $earlier = DB::table('credential_grants')->where($where)->whereNull('revoked_at')->get(['id', 'uses'])
                 ->reject(fn ($g) => in_array(CredentialAccess::ASSISTANT, $this->uses($g->uses), true))->pluck('id')->all();
@@ -145,6 +149,7 @@ class OrgCredentialGrants
                 'id' => $grantId, 'uses' => json_encode($uses), 'expires_at' => now()->addDays($days),
                 'granted_by' => (string) $by->getKey(), 'created_at' => now(), 'updated_at' => now(),
             ]);
+            $this->record($by, $organizationId, $credential, OrgAuditRecord::CREDENTIAL_GRANTED, $memberId, $grantId, $uses);
         });
         $this->access->log($credential, (string) $by->getKey(), 'grant', 'ok', $grantId, $this->who($by, $organizationId));
 
@@ -162,10 +167,33 @@ class OrgCredentialGrants
         if ($credential === null) {
             return 'That grant is not in force.';
         }
-        DB::table('credential_grants')->where('id', $grant->id)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
+        DB::transaction(function () use ($grant, $by, $organizationId, $credential) {
+            $ended = DB::table('credential_grants')->where('id', $grant->id)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
+            if ($ended > 0) {
+                $this->record($by, $organizationId, $credential, OrgAuditRecord::CREDENTIAL_WITHDRAWN, (string) $grant->grantee_id, (string) $grant->id, []);
+            }
+        });
         $this->access->log($credential, (string) $by->getKey(), 'revoke', 'ok', (string) $grant->id, $this->who($by, $organizationId));
 
         return null;
+    }
+
+    /**
+     * Wave V, W-0720: each grant and each withdrawal is one entry of the audit chain, and is listed
+     * in the organization's audit record. The entry holds who, to whom, which credential by name
+     * and the named uses. It never holds the secret. It is written in the transaction of the act.
+     *
+     * @param  list<string>  $uses
+     */
+    private function record(User $by, string $organizationId, object $credential, string $event, string $memberId, string $grantId, array $uses): void
+    {
+        $who = $this->who($by, $organizationId);
+        $entry = app(AuditService::class)->append('organizations', 'organization.'.$event, [
+            'organization_id' => $organizationId, 'credential_id' => (string) $credential->id, 'credential' => (string) $credential->name,
+            'grant_id' => $grantId, 'member_id' => $memberId, 'uses' => $uses, 'by' => $who,
+        ], null, (string) $by->getKey());
+        app(OrgAuditRecord::class)->note($organizationId, $event, (string) $by->getKey(), $memberId,
+            ['credential' => (string) $credential->name, 'by' => $who] + ($uses !== [] ? ['uses' => $uses] : []), $entry);
     }
 
     /** The credentials of the organization that a grant can name. Domains, certificates and outside accounts are left out. */
