@@ -115,6 +115,18 @@ class FormFields
             'motion_id' => ['label' => 'Motion', 'needed_when' => ['action' => ['vote', 'close']]],
             'value' => ['label' => 'Your vote', 'needed_when' => ['action' => ['vote']]],
         ]],
+        // Work row W-0910: the market by typed and spoken words. The handler finds the currency of this world when none is named.
+        'F-IND-022' => ['note' => 'The market page shows what is offered and what each thing costs.', 'fields' => [
+            'action' => ['label' => 'What you do: list a thing for sale, order a thing, or settle an order as its seller'],
+            'currency_id' => ['required' => false, 'label' => 'Currency, when it is not the currency of this world'],
+            'title' => ['label' => 'Name of what you offer'],
+            'kind' => ['label' => 'Kind: good or service'],
+            'price' => ['label' => 'Price of one'],
+            'asset_id' => ['label' => 'Registered thing you sell'],
+            'quantity' => ['label' => 'How many'],
+            'listing_id' => ['label' => 'Listing you order from'],
+            'order_id' => ['label' => 'Order you settle'],
+        ]],
         'F-ADV-001' => ['drop' => ['filed_by_user_id']],
         'F-IND-017' => ['drop' => ['filed_by_user_id']],
     ];
