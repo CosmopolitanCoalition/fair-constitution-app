@@ -1,0 +1,25 @@
+{
+    "id": "sample-transcript",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "spoken-language",
+            "answers": {
+                "language": {
+                    "value": "spoken"
+                }
+            }
+        },
+        {
+            "name": "my-language",
+            "answers": {
+                "language": {
+                    "value": "mine"
+                }
+            }
+        }
+    ]
+}

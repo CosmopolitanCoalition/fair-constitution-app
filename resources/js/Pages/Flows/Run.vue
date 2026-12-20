@@ -76,7 +76,7 @@ import { flowView, screenName } from '@/flows/flowView.js'
 import { entryTarget, guardsGo, isBackKey } from '@/flows/frameInput.js'
 import { useDeviceMode } from '@/lib/deviceMode.js'
 import FlowTourBar from '@/Components/Flows/FlowTourBar.vue'
-import { createTourPlayer, readingMs, tourKey } from '@/flows/tourPlayer.js'
+import { createTourPlayer, readingMs, summaryText, tourKey, TOUR_CONTROLS } from '@/flows/tourPlayer.js'
 import { createTourListener } from '@/flows/tourListen.js'
 
 defineOptions({ layout: null })
@@ -138,7 +138,8 @@ const soundOn = ref(readSound())
 // Lane T1: a flow of the tour opens without a page load, so the touch that started the tour still counts.
 const heard = ref(Boolean(props.tour) && sound.unlocked())
 // A flow with an overlay step waits under it: nothing is said and no key moves until the person begins.
-const started = ref(!overlayView)
+// Lane T1: the tour starts with Play, so the opening screen of a flow does not show in it.
+const started = ref(!overlayView || Boolean(props.tour))
 const signedIn = ref(props.signed_in)
 const frameEl = ref(null)
 const { mode: deviceMode } = useDeviceMode()
@@ -180,6 +181,9 @@ const nextLabel = computed(() => {
     return isLast.value ? t(welcome ? 'btn_continue' : 'btn_finish') : t('btn_next')
 })
 const practice = computed(() => state.run.mode === 'practice')
+// Work row W-1028: a practice run of a flow with a host (the first start) shows each screen as a
+// sample. Its own controls change the real box or this device, so they do not work there.
+const sampleOnly = computed(() => practice.value && Boolean(props.definition.host))
 const completionShown = ref(false)
 const cite = (id) => props.citations?.[id] || null
 // Lane D1 (ruling flow-founding-text): the source note of the step on screen, or null.
@@ -301,6 +305,8 @@ if (welcome) {
     })
     // The language step changes the language of every screen and of the voice at once.
     watch(() => answers.value.language?.locale, async (code) => {
+        // Work row W-1028: a practice run changes nothing, the language of this device included.
+        if (practice.value) return
         if (!code || code === i18n.global.locale.value) return
         await appI18n.setLocale(code)
         document.documentElement.lang = code
@@ -371,7 +377,7 @@ async function skip() {
 }
 async function finish() {
     // Lane T1: a flow of the tour ends by opening the next one. A tour run records no completion.
-    if (player) { tourOpen(props.tour.next); return }
+    if (player) { tourOpen(tourNext()); return }
     const r = await nav.finish()
     if (!r) return
     if (practice.value && state.completion) {
@@ -413,24 +419,53 @@ const flow = computed(() => {
 /*
  * Lane T1: the grand tour. The player does the steps; this page gives it the voice, the screen and the way on.
  */
-const tourState = reactive({ status: 'paused', doing: '' })
+const tourState = reactive({ status: 'paused', doing: '', summary: '', held: false })
 const tourDraw = ref(0)
 const tourWatch = ref(readTourWatch())
 const tourListening = ref(false)
 function readTourWatch() {
     try { return localStorage.getItem('cga-tour-watch') === 'on' } catch { return false }
 }
-/* Opens a flow of the tour, or the door of the tour after the last one. No page load: the sound stays allowed. */
-async function tourOpen(flowId) {
+/* Opens a flow of the tour, or the door of the tour after the last one. No page load: the sound stays allowed.
+ * Work row W-1029: `stop` is a flow id, or { flow, walk } for one branch of a flow. */
+async function tourOpen(stop) {
     player?.stop()
     tourListener?.stop()
     sound.hush()
     leaving.value = true
-    const to = flowId ? '/tour/flows/' + encodeURIComponent(flowId) : '/tour/flows?end=1'
+    const flowId = typeof stop === 'string' ? stop : stop?.flow
+    const walk = typeof stop === 'string' ? null : stop?.walk
+    const to = flowId ? '/tour/flows/' + encodeURIComponent(flowId) + (walk ? '?walk=' + encodeURIComponent(walk) : '') : '/tour/flows?end=1'
     try {
         const { router } = await import('@inertiajs/vue3')
         router.visit(to)
     } catch { window.location.assign(to) }
+}
+/* The stop after this one: the next branch of this flow, then the next flow (work row W-1029). */
+function tourNext() {
+    return props.tour.next_stop !== undefined ? props.tour.next_stop : props.tour.next
+}
+/* The title of a flow of the tour, from its own catalogue (the chapters of the tour prop). */
+function tourFlowTitle(id) {
+    const f = (props.tour?.chapters || []).flatMap((c) => c.flows || []).find((x) => x.id === id)
+    return f ? tt(f.catalogue + '.' + f.title) : ''
+}
+/* Work row W-1022: the summary of this flow: its title, its branch, the acts the tour did, the stop after it. */
+function tourSummary() {
+    const w = (key, args) => tt('c_flow_tour.' + key, args || {})
+    const branchOf = (walk) => (props.tour.walks || []).length > 1 ? (props.tour.walks.find((b) => b.walk === walk)?.label || null) : null
+    const here = branchOf(props.tour.walk)
+    const acts = props.definition.steps.filter((s) => s.kind === 'act' && nav.actOf(s.id)).map((s) => t(s.title)).filter(Boolean)
+    const stop = tourNext()
+    const nextFlow = typeof stop === 'string' ? stop : stop?.flow || null
+    let next = nextFlow ? tourFlowTitle(nextFlow) : null
+    if (nextFlow && nextFlow === props.tour.flow && stop?.walk && branchOf(stop.walk)) next = next + ': ' + w(branchOf(stop.walk))
+    return summaryText({ title: t(props.definition.title), branch: here ? w(here) : null, acts, next, w })
+}
+/* Repeat: in the tour the player says the line again and stays on the step. */
+function sayAgain() {
+    if (player) player.repeat()
+    else say(caption.value)
 }
 const player = props.tour ? createTourPlayer({
     nav, script: props.tour.script || {}, tour: tourState,
@@ -445,12 +480,14 @@ const player = props.tour ? createTourPlayer({
         redraw: () => { tourDraw.value++ },
         watch: () => tourWatch.value,
         need: () => say(t('need_pick')),
-        ended: () => tourOpen(props.tour.next),
+        summary: () => tourSummary(),
+        speak: (text) => say(text),
+        ended: () => tourOpen(tourNext()),
     },
 }) : null
 const tourListener = props.tour ? createTourListener({
     lang: i18n.global.locale.value || 'en',
-    lists: Object.fromEntries(['next', 'back', 'pause', 'play', 'skip'].map((k) => [k, tt('c_flow_tour.words_' + k)])),
+    lists: Object.fromEntries(TOUR_CONTROLS.map((k) => [k, tt('c_flow_tour.words_' + k)])),
     onWord: (word) => player.command(word),
     onState: (on) => { tourListening.value = on },
 }) : null
@@ -697,7 +734,7 @@ onBeforeUnmount(() => {
                 <span :key="capKey" class="fs-cap-txt fresh">{{ caption }}</span>
             </p>
             <p v-if="noVoiceLine" class="fs-note fs-novoice" role="status" data-no-box-voice>{{ noVoiceLine }}</p>
-            <button v-if="!welcome" type="button" class="fs-btn fs-btn--text" @click="say(caption)">{{ t('btn_repeat') }}</button>
+            <button v-if="!welcome" type="button" class="fs-btn fs-btn--text" data-fs-repeat @click="sayAgain">{{ t('btn_repeat') }}</button>
         </aside>
 
         <div class="fs-stage-wrap" :inert="!started">
@@ -724,8 +761,18 @@ onBeforeUnmount(() => {
                         </button>
                     </div>
                 </section>
+                <!-- Work row W-1022: the summary of the guide that ended, before the next one opens. -->
+                <section v-else-if="tour && tourState.status === 'summary'" class="fs-screen ft-summary" data-tour="summary" aria-labelledby="fs-h">
+                    <h1 id="fs-h" class="fs-h" tabindex="-1">{{ tt('c_flow_tour.sum_h') }}</h1>
+                    <p class="fs-lede">{{ tourState.summary }}</p>
+                    <div class="fs-row">
+                        <button type="button" class="fs-btn fs-btn--primary" data-tour="summary-next" @click="player.nextStep()">{{ tt('c_flow_tour.sum_open_next') }}</button>
+                        <button type="button" class="fs-btn fs-btn--ghost" data-tour="summary-repeat" @click="player.repeat()">{{ t('btn_repeat') }}</button>
+                    </div>
+                </section>
                 <section v-else-if="view" :key="tour ? state.at + ':' + tourDraw : state.at" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
-                    <component :is="view" :flow="flow" />
+                    <p v-if="sampleOnly" class="fs-note" data-fs-sample>{{ t('practice_sample_screen') }}</p>
+                    <div :inert="sampleOnly"><component :is="view" :flow="flow" /></div>
                     <!-- Lane D1: the source note of the step, a small disclosure. Closed until the person opens it. -->
                     <details v-if="source" class="fs-why">
                         <summary>{{ t('why_open') }}</summary>
@@ -750,7 +797,7 @@ onBeforeUnmount(() => {
             <button v-if="step?.optional && !tour" type="button" class="fs-btn fs-btn--text" @click="skip">{{ t('btn_skip') }}</button>
             <!-- Lane T1: Play and Pause of the tour, always on screen. -->
             <button v-if="tour" id="ft-play" type="button" class="fs-btn fs-btn--ghost" @click="tourToggle">
-                <span>{{ tourState.status === 'playing' ? tt('c_flow_tour.pause') : tt('c_flow_tour.play') }}</span>
+                <span>{{ tourState.status === 'playing' || (tourState.status === 'summary' && !tourState.held) ? tt('c_flow_tour.pause') : tt('c_flow_tour.play') }}</span>
             </button>
             <!-- Lane F29-W5: the voice button of this frame in a car ("Say it"); Ui/CarSayIt.vue finds it by .shell-menu-voice. -->
             <button v-if="isCar" type="button" class="fs-btn fs-btn--ghost fs-say shell-menu-voice" :aria-pressed="listening ? 'true' : 'false'" @click="sayIt">

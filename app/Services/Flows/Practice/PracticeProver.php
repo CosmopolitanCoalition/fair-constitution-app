@@ -225,9 +225,10 @@ final class PracticeProver
     }
 
     /**
-     * Lane T1: plays one flow as the grand tour plays it (Tour/FlowTour): the first proof walk only,
-     * on a run with the subject of a tour run. One line per step. The walk is the script of the tour
-     * page, so a step that passes here is a step the tour can play.
+     * Lane T1: plays one flow as the grand tour plays it (Tour/FlowTour): every proof walk (work row
+     * W-1029: each walk is a branch of the flow and a stop of the tour), each on a run with the
+     * subject of its tour run. One line per step. A walk is the script of the tour page, so a step
+     * that passes here is a step the tour can play.
      *
      * @param  \Closure(array): void|null  $tell  called with each line as it is known
      * @return list<array{flow: string, walk: string, step: string, kind: string, ok: bool, note: string, ms: int}>
@@ -244,9 +245,10 @@ final class PracticeProver
                 $tell($line);
             }
         };
+        $plan = app(\App\Services\Flows\Tour\FlowTour::class);
         $scenario = is_string($def['practice'] ?? null) ? $this->scenarios->get($def['practice']) : null;
-        $walk = array_values(array_filter((array) ($scenario['prove'] ?? []), 'is_array'))[0] ?? null;
-        if ($scenario === null || $walk === null) {
+        $walks = $plan->walks($def);
+        if ($scenario === null || $walks === []) {
             $say('-', '-', 'flow', false, 'The scenario of this flow lists no proof walk (`prove`): the tour cannot play it.', microtime(true));
 
             return $lines;
@@ -257,7 +259,9 @@ final class PracticeProver
         $reached = [];
         $moved = [];
         try {
-            $this->walk($def, $scenario, $walk, (string) ($walk['name'] ?? 'walk 1'), FlowHolder::person($person), $say, $reached, $moved, \App\Services\Flows\Tour\FlowTour::SUBJECT);
+            foreach ($walks as $walk) {
+                $this->walk($def, $scenario, $walk, (string) $walk['name'], FlowHolder::person($person), $say, $reached, $moved, $plan->subject($def, (string) $walk['name']));
+            }
         } finally {
             config(['flows.practice.keep_reads' => $kept ?? true]);
         }
@@ -269,7 +273,9 @@ final class PracticeProver
     {
         $row = (object) ['id' => (string) Str::uuid(), 'flow_id' => (string) $def['id'], 'flow_version' => (int) ($def['version'] ?? 1),
             'holder' => $holder->key, 'user_id' => $holder->userId(), 'mode' => 'practice', 'subject_ref' => $subject, 'at' => null,
-            'answers' => '{}', 'acts' => '{}', 'pass' => 1, 'finished_at' => null];
+            'answers' => '{}', 'acts' => '{}', 'pass' => 1, 'finished_at' => null,
+            // A walk may name the variant of the flow it follows (the first start: the list of a new box).
+            'variant' => is_string($walk['variant'] ?? null) ? $walk['variant'] : null];
         $answers = [];
         $acts = [];
         $reads = [];

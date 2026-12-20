@@ -23,7 +23,7 @@ use App\Models\Jurisdiction;
  * What IS amendable: the currency's monetary levers (issuance rate, inflation
  * target) live in constitutional_settings behind the dual door (slice L-1).
  * What is NOT amendable through F-LEG-031: the currency's identity — name,
- * code, symbol — which changes through F-LEG-040, root-only, because free
+ * code, symbol — which changes through a currency definition act of the root, because free
  * text cannot satisfy the SETTING_BOUNDS contract and because renaming the
  * money is a constitutive act rather than a policy dial.
  */
@@ -32,7 +32,7 @@ class CurrencyService
     /**
      * Define the instance's currency. Root jurisdiction only.
      *
-     * @param  string|null  $actId  the enacting F-LEG-040 act; NULL only for
+     * @param  string|null  $actId  the enacting currency act; NULL only for
      *                              the founding currency written at setup,
      *                              which predates any legislature.
      */

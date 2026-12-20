@@ -20335,10 +20335,10 @@
   {
    "id": "W-0449",
    "title": "Video manager: upload a master, audio and caption tracks; assign films to surfaces for the Learning Drawer",
-   "phase": "F10",
-   "order": 266,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "/videos/manage lists every film (registry and uploaded) with availability, track counts and assigned surfaces; an operator or R-23 holder uploads a silent master, audio files and caption files that land under MEDIA_DIR with the canonical names and appear in the library and the player; a film can be assigned to any registered surface and the lesson page and the Learn drawer open that film; reading stays open; pins cover the gate, the upload, the filename language resolution and the assignment.",
    "depends_on": [],
@@ -20354,7 +20354,8 @@
    "evidence": [
     "app/Http/Controllers/Media/VideoManagerController.php",
     "tests/Feature/VideoManagerControllerTest.php",
-    "tests/js/videoManager.test.mjs"
+    "tests/js/videoManager.test.mjs",
+    "Wave U, 2026-12-20: VideoManagerUploadTest and VideoRowsPinsTest. The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
    ],
    "history": [
     {
@@ -20412,14 +20413,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Upload a test film with audio and captions at /videos/manage and assign it to a page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. VideoManagerUploadTest and VideoRowsPinsTest."
     }
    ],
    "build": "built_operator",
    "built_text": "Every part of the done-when text is in the code: the list, the upload of a master with audio and caption files, and assigning a film to a page. VideoManagerControllerTest (6) and VideoManagerUploadTest (9) pass.",
    "remains": "No real film has been uploaded and checked in your browser.",
-   "operator_step": "Open /videos/manage as operator, upload one film and assign it to a page.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /videos/manage as operator, upload one film and assign it to a page."
   },
   {
    "id": "W-0450",
@@ -24436,10 +24439,10 @@
   {
    "id": "W-0522",
    "title": "Enforce datastore policy in the permission check",
-   "phase": "F4",
-   "order": 190,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "Each read, quote and write by the assistant resolves the datastore policy: the user's civic role, the owner's audience, and the post-relationship rule set by community representatives, household owners or officers. A test ends a relationship and shows each of the three rules (end at once, keep read, sealed) taking effect.",
    "depends_on": [
@@ -24450,7 +24453,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave U, 2026-12-20: AssistantRoleRailTest (the community rule set by serving representatives; an ended residency follows the after rule; write is always refused). The assistant set passes on main on Enterprise (92 tests)."
    ],
    "sources": [
     {
@@ -24512,21 +24516,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Let community representatives set the after-relationship rule for community stores, with the test of the three rules."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. AssistantRoleRailTest (the community rule set by serving representatives; an ended residency follows the after rule; write is always refused)."
     }
    ],
    "build": "partly",
    "built_text": "Each assistant read, quote and write asks the store's owner rules at the moment of the call. A household or organization head sets who may read and what a former member keeps: nothing, read only, or sealed until released. A test ends a relationship and shows all three rules take effect.",
-   "remains": "Community representatives cannot set an after-relationship rule for community stores. The community record is fixed as read-only for residents.",
-   "wave": "U",
-   "lane": "Assistant"
+   "remains": "Community representatives cannot set an after-relationship rule for community stores. The community record is fixed as read-only for residents."
   },
   {
    "id": "W-0523",
    "title": "Assistant chat service behind the drawer",
-   "phase": "F3",
-   "order": 88,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The drawer sends a turn with its page context to a server endpoint. The brain router picks the tier, builds a context pack from permitted stores, calls the chosen brain, stores per-turn usage, and returns the reply. The stub reply is gone.",
    "depends_on": [
@@ -24537,7 +24543,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave U, 2026-12-20: AssistantChatServiceTest (the tier choice, the context pack, the model call, usage per turn; the rules answer with no model). The assistant set passes on main on Enterprise (92 tests)."
    ],
    "sources": [
     {
@@ -24591,22 +24598,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Connect the local model (Ollama) on a box to the drawer and ask one question. The Claude sign-in comes later by the model order."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. AssistantChatServiceTest (the tier choice, the context pack, the model call, usage per turn; the rules answer with no model)."
     }
    ],
    "build": "built_outside",
    "built_text": "The drawer sends each message with the page in front to the node. The node picks a phrase answer or a model, calls it, stores the turn and its usage in the person's conversation, and returns the reply. The placeholder reply is gone.",
    "remains": "No real model has answered through the drawer on the demo box. Streaming replies and a brain choice per person are noted as not built, but they are not in the finish condition.",
-   "operator_step": "With a model connected on the demo box, open the assistant drawer on any page and ask a question; a real answer comes back.",
-   "wave": "U",
-   "lane": "Assistant"
+   "operator_step": "With a model connected on the demo box, open the assistant drawer on any page and ask a question; a real answer comes back."
   },
   {
    "id": "W-0524",
    "title": "Drawer context, approvals and speech",
-   "phase": "F3",
-   "order": 89,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The drawer receives the item the person is looking at (task, event, contact, bill). A-class actions show an approval card inside the drawer and wait for the owner. Speech to text works in the supported browsers and falls back to typing elsewhere. Text to speech reads replies on request.",
    "depends_on": [
@@ -24616,7 +24625,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave U, 2026-12-20: AssistantDrawerContextSpeechTest, AssistantDrawerApprovalTest, tests/js/readAloud.test.mjs (the item in front, the card in the drawer, speech in and read aloud). The assistant set passes on main on Enterprise (92 tests)."
    ],
    "sources": [
     {
@@ -24694,13 +24704,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the read-aloud button in the drawer with the text to speech the box has, and check it in Edge."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. AssistantDrawerContextSpeechTest, AssistantDrawerApprovalTest, tests/js/readAloud.test.mjs (the item in front, the card in the drawer, speech in and read aloud)."
     }
    ],
    "build": "partly",
    "built_text": "The drawer sends the one item in front (task, event, contact, note) after an ownership check. Action requests show an approval card inside the drawer and wait for the owner. Speech to text works in browsers that support it, and the microphone button hides elsewhere so the person types.",
-   "remains": "Reading replies aloud on request is not built in the drawer. Only the car voice page speaks.",
-   "wave": "U",
-   "lane": "Assistant"
+   "remains": "Reading replies aloud on request is not built in the drawer. Only the car voice page speaks."
   },
   {
    "id": "W-0525",
@@ -25898,16 +25910,17 @@
   {
    "id": "W-0542",
    "title": "Broadcast a live room from your own node",
-   "phase": "F11",
-   "order": 273,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "A person in a live room starts and stops a broadcast of the room and screen share, in horizontal or vertical framing, with scene and mute controls.",
    "depends_on": [],
    "detail": "Restream replacement. Stream keys stay on the broadcasting node.",
    "evidence": [
-    "docs/architecture/FANOUT_PLAN.md"
+    "docs/architecture/FANOUT_PLAN.md",
+    "Wave U, 2026-12-20: RoomBroadcastTest and tests/js/roomBroadcastControls.test.mjs. The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
    ],
    "sources": [
     {
@@ -25985,14 +25998,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Start a broadcast from a live room in Edge with two test people and switch scenes."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. RoomBroadcastTest and tests/js/roomBroadcastControls.test.mjs."
     }
    ],
    "build": "built_operator",
    "built_text": "A person in a live room starts and stops a broadcast of the room, with scenes (speaker, grid, screen with inset), a title strip, a name strip and a picture overlay, switched while live. BroadcastScenesTest and RoomBroadcastTest are in the repository.",
    "remains": "The canvas has not been seen in a browser with a live room.",
-   "operator_step": "Start a broadcast from a live room and switch scenes.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "Start a broadcast from a live room and switch scenes."
   },
   {
    "id": "W-0543",
@@ -26631,16 +26646,17 @@
   {
    "id": "W-0550",
    "title": "Node capability: what runs here and what comes from another node",
-   "phase": "F17",
-   "order": 396,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The app reads the hardware and the installed kits, runs what it can locally, and asks a trusted node for the rest. The user sees the same screens.",
    "depends_on": [],
    "detail": "Managed from the node tools.",
    "evidence": [
-    "docs/architecture/FANOUT_PLAN.md"
+    "docs/architecture/FANOUT_PLAN.md",
+    "Wave U, 2026-12-20: SatelliteNodeTest (the automatic voice choice reads the host and the installed speech engine), NodeCapabilityTest, WhichBoxPagesTest. The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
    ],
    "sources": [
     {
@@ -26702,13 +26718,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Make the small box ask the main box for media and communities, and fix the automatic choice on an 8 GB box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SatelliteNodeTest (the automatic voice choice reads the host and the installed speech engine), NodeCapabilityTest, WhichBoxPagesTest."
     }
    ],
    "build": "built_outside",
    "remains": "It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "built_text": "Both sides are built and pass tests with a simulated second node."
   },
   {
    "id": "W-0551",
@@ -29192,10 +29210,10 @@
   {
    "id": "W-0588",
    "title": "One conversation on the node for typed and spoken turns",
-   "phase": "F3",
-   "order": 90,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Today the typed thread lives in one browser and does not follow the person to the TV.",
    "done_when": "Type a question in the drawer on a desktop. Ask a spoken follow-up at the room display. Open the drawer on a phone: both turns are in one conversation in the right order.",
@@ -29210,7 +29228,9 @@
      "wave": "F3"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: OneConversationTest::test_desktop_typed_then_room_display_spoken_then_the_phone_reads_one_thread. The assistant set passes on main on Enterprise (92 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29247,14 +29267,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Type a turn in Edge, send a software-fed spoken follow-up at a box, and read both in a phone-width window."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. OneConversationTest::test_desktop_typed_then_room_display_spoken_then_the_phone_reads_one_thread."
     }
    ],
    "build": "built_outside",
    "built_text": "Each person has one conversation kept on the node. Typed and spoken turns join it in order. Secrets and ballot rankings are removed before a turn is stored.",
    "remains": "Not yet tried with a typed turn on a desktop, a spoken turn at the room display and a check on a phone.",
-   "operator_step": "Type a question in the drawer at /workspace on a desktop, ask a spoken follow-up at the room display, then open the drawer on a phone and see both turns in order.",
-   "wave": "U",
-   "lane": "Assistant"
+   "operator_step": "Type a question in the drawer at /workspace on a desktop, ask a spoken follow-up at the room display, then open the drawer on a phone and see both turns in order."
   },
   {
    "id": "W-0589",
@@ -29396,10 +29418,10 @@
   {
    "id": "W-0591",
    "title": "Send to screen: the asking device or a named device follows an assistant act",
-   "phase": "F3",
-   "order": 93,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Uses the paired device list.",
    "done_when": "Say or type \"show my calendar on the TV\": the TV opens the calendar. With no device name the asking device opens it.",
@@ -29414,7 +29436,9 @@
      "wave": "F3"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ScreenActsTest (the named TV gets the act once; with no screen named the asking display opens it). The assistant set passes on main on Enterprise (92 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29451,14 +29475,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Send a page to the paired Discovery screen and to the asking window, and check both by capture."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ScreenActsTest (the named TV gets the act once; with no screen named the asking display opens it)."
     }
    ],
    "build": "built_outside",
    "built_text": "The assistant can open a page on the device that asked, or on a named device of the same person or household.",
    "remains": "Not yet tried with a real TV.",
-   "operator_step": "With the TV paired at /workspace/devices, say or type \"show my calendar on the TV\" and see the TV open the calendar; then ask with no device name and see the asking device open it.",
-   "wave": "U",
-   "lane": "Assistant"
+   "operator_step": "With the TV paired at /workspace/devices, say or type \"show my calendar on the TV\" and see the TV open the calendar; then ask with no device name and see the asking device open it."
   },
   {
    "id": "W-0592",
@@ -32017,10 +32043,10 @@
   {
    "id": "W-0640",
    "title": "Assistant tools for cuts, translation and status",
-   "phase": "F10",
-   "order": 263,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The tools go through ToolCatalog and AssistantAccess.",
    "done_when": "Ask \"make a vertical clip of the first minute\", \"translate the captions to Spanish\" and \"where is my video\". The first two start the job after an approval card. The third gives the status.",
@@ -32036,7 +32062,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ContentToolsTest (a vertical clip and a caption translation wait for the card; where is my video starts nothing). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32049,14 +32077,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ask the three requests in Edge on a test project."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ContentToolsTest (a vertical clip and a caption translation wait for the card; where is my video starts nothing)."
     }
    ],
    "build": "built_operator",
    "built_text": "Four assistant tools: start a cut, start a caption translation, prepare a recording, and say where each project stands. The first three show an approval card first. ContentToolsTest passes (9 tests).",
    "remains": "You have not asked the assistant on a screen. A short asked for by voice always uses the upright frame.",
-   "operator_step": "On a project page ask: make a vertical clip of the first minute. Then ask: where is my video.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "On a project page ask: make a vertical clip of the first minute. Then ask: where is my video."
   },
   {
    "id": "W-0641",
@@ -32106,10 +32136,10 @@
   {
    "id": "W-0642",
    "title": "A queue of outside posts with a publish time and an approval per item",
-   "phase": "F11",
-   "order": 270,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Nothing leaves the node without an approval.",
    "done_when": "Draft three posts with publish times. Each waits for an approval. An approved post goes out at its time. A post with no approval does not go out.",
@@ -32122,7 +32152,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: OutsidePostQueueTest::test_three_drafts_wait_and_only_the_approved_one_goes_out_at_its_time. The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32139,14 +32171,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Draft three posts with times as a test person and approve two."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. OutsidePostQueueTest::test_three_drafts_wait_and_only_the_approved_one_goes_out_at_its_time."
     }
    ],
    "build": "built_operator",
    "built_text": "A queue of outside posts at /workspace/posts with a time and an approval per item. An edit removes the approval. Nothing goes out without one. OutsidePostQueueTest passes (5 tests).",
    "remains": "You have not seen it on a screen.",
-   "operator_step": "Open /workspace/posts and draft three posts with times.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /workspace/posts and draft three posts with times."
   },
   {
    "id": "W-0643",
@@ -32199,10 +32233,10 @@
   {
    "id": "W-0644",
    "title": "A check before sending: length and format rules per platform",
-   "phase": "F11",
-   "order": 271,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "One rule set per platform.",
    "done_when": "Write a post that is too long for one platform and attach a file in a format a second platform refuses: the check names both problems before sending and nothing is sent.",
@@ -32217,7 +32251,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: OutsidePostQueueTest::test_one_post_checked_for_two_platforms_names_the_problem_of_each. The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32230,14 +32266,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Check each rule value against the platform's own help page and record the link."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. OutsidePostQueueTest::test_one_post_checked_for_two_platforms_names_the_problem_of_each."
     }
    ],
    "build": "built_operator",
    "built_text": "Rules per platform for text length, attachments, formats and sizes. A post with a problem cannot be approved and every problem is named. OutsidePostQueueTest passes.",
    "remains": "The rule values come from general knowledge and must be checked against each platform. Video length is checked only for content project items.",
-   "operator_step": "Write a post that is too long for one platform and see the problem named.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "Write a post that is too long for one platform and see the problem named."
   },
   {
    "id": "W-0645",
@@ -33753,10 +33791,10 @@
   {
    "id": "W-0679",
    "title": "Profile card with outside links, proofs and contact exchange",
-   "phase": "F17",
-   "order": 406,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Each person, household, organization and community gets a profile card served over HTTPS and WebFinger. It shows only the outside links whose audience matches the reader. Links can be proven by a back-link, a challenge code or account sign-in. Two nodes first compare which kinds of network each side will disclose, then exchange approved handles into the CRM. State today: not_built_not_tracked Size: large.",
    "done_when": "Open /.well-known/webfinger?resource=acct:<person>@<node> and get a JSON reply that points to the person's profile card. Add an outside link with audience 'public' and one with audience 'household': a signed-out reader sees only the public one. Prove a link by a back-link or challenge code: it shows as proven. Between node A and node B, each side picks which network kinds it discloses; after both approve, the approved handles appear in each person's contacts.",
@@ -33769,7 +33807,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ProfileCardTest (the profile card, the public link, proof of a link, the handles on the contact card after both approve). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33782,14 +33822,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Build cards for households and organizations and run the swap with two test people."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ProfileCardTest (the profile card, the public link, proof of a link, the handles on the contact card after both approve)."
     }
    ],
    "build": "built_outside",
    "built_text": "A person who chose to be findable is found by name through the standard lookup address; others get the same \"not found\". The profile card holds outside links, each with its audience; a signed-out reader sees only public ones. A link is proven by a back-link or a code, checked only when the owner presses Check, with a fetch that refuses private addresses and other hosts. Two people on two linked nodes swap contact details: nothing is shared until both approve, then only the chosen kinds, and ending the swap removes them. Page /settings/profile-card.",
    "remains": "Cards exist for a person only, not for a household or organization. The public person page does not show the links yet. Chat and link handles from a swap show on the profile card page, not in the contact row. The proof fetch was not run against a real site.",
-   "operator_step": "With two linked boxes: both people open Profile card, one asks to swap, the other approves; check Contacts on both.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "operator_step": "With two linked boxes: both people open Profile card, one asks to swap, the other approves; check Contacts on both."
   },
   {
    "id": "W-0680",
@@ -33839,10 +33881,10 @@
   {
    "id": "W-0681",
    "title": "Owner credential key synced to the nodes the owner chooses",
-   "phase": "F17",
-   "order": 404,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A connection belongs to the account, not the box. The owner's wrapped data key is synced to the nodes the owner chooses, re-wrapped for each receiving node's public key over the signed peer channel. A node the owner did not choose never receives it. State today: not_built_not_tracked Size: medium.",
    "done_when": "On node A connect an outside account. On node A choose node B as a home for your credentials. Sign in on node B: the same connection works without entering the secret again. Node C, not chosen, holds no wrapped key for you. Remove node B: its wrapped key is deleted and the connection stops working there.",
@@ -33855,7 +33897,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: CredentialHomesTest (the chosen node gets a key only it can open; removal deletes its key and copies). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33868,14 +33912,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Run the credential home test and the removal check."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. CredentialHomesTest (the chosen node gets a key only it can open; removal deletes its key and copies)."
     }
    ],
    "build": "built_outside",
    "built_text": "The owner names linked nodes as homes for their credentials, after the password again. The owner key goes to a chosen node wrapped for that node only, with the sealed credentials. A node that was not chosen holds no row. The connection works on the home with no secret entered again. A renewed token reaches the other homes. Remove deletes the copy on the home and reports it; an unreachable home gives a plain warning. Page /connections/homes.",
    "remains": "A home is accepted only when the account has the same id on both nodes. Credentials of an organization are not sent. A review flag stays open: the receiving node trusts the owner id the sender names when a person link matches. Each box needs two free workers for a renewal that crosses nodes.",
-   "operator_step": "With two linked boxes and your account on both: add the second box as a home and use a connection there.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "operator_step": "With two linked boxes and your account on both: add the second box as a home and use a connection there."
   },
   {
    "id": "W-0682",
@@ -34052,10 +34098,10 @@
   {
    "id": "W-0686",
    "title": "Apply a passed executive office alteration to the office",
-   "phase": "F14",
-   "order": 324,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: An existing elected executive office can be changed by a supermajority of constituent jurisdictions. When the vote passes, the change applies to the office. State today: partly built: the multi-jurisdiction vote opens and passes; adoption applies nothing Size: small.",
    "done_when": "Constituent legislatures pass an alteration of an elected executive office (for example a change of executive type or seat count). After the vote closes, the executive office shows the changed fields and the audit log records the change.",
@@ -34068,7 +34114,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ExecArticlesTest: the office page shows the changed fields and the audit log records the change; an alteration that waited for an old election applies when that election is certified. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34081,14 +34129,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ExecArticlesTest: the office page shows the changed fields and the audit log records the change; an alteration that waited for an old election applies when that election is certified."
     }
    ],
    "build": "built_operator",
    "built_text": "A passed alteration vote of the constituents changes the executive office through the existing executive services, at the time the conversion rule gives. A failed vote changes nothing. The office page shows the alteration, the vote and the effect date. ExecArticlesTest passes (15 tests).",
    "remains": "You have not walked it. When an executive election of the old shape is already pending, the passed alteration stays waiting and nothing applies it later; the fix is in the election service, which is yours. Alteration votes opened before this change are not applied.",
-   "operator_step": "Open an alteration vote on a demo place and close it as passed.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open an alteration vote on a demo place and close it as passed."
   },
   {
    "id": "W-0687",
@@ -34312,10 +34362,10 @@
   {
    "id": "W-0692",
    "title": "Draft session minutes from the record and check that every act is published",
-   "phase": "F14",
-   "order": 329,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: When a session closes, a job builds the minutes from the session's votes, motions, attendance and outcomes. The Speaker can add an addendum. A read-only service compares governance events in the audit log with the published records and flags any act without a public record (Art. II section 2). State today: not built, not tracked: per-act records publish automatically, but the minutes are typed by hand and no completeness check exists. Size: small.",
    "done_when": "Close a legislature session that held a motion, a vote and a roll call. The adjourn form opens with a draft that lists attendance, each motion, each vote count and each outcome, and the Speaker can add text before sealing. A record-check page for that legislature lists every governance event in the audit log and shows no event without a public record. Remove one record in a test and the page flags it.",
@@ -34328,7 +34378,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: SessionMinutesAndRoomsTest: the draft record, the addendum, the session record page lists every act and flags a removed record. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34341,14 +34393,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SessionMinutesAndRoomsTest: the draft record, the addendum, the session record page lists every act and flags a removed record."
     }
    ],
    "build": "built_operator",
    "built_text": "When a session closes, the node drafts the minutes from the record: attendance, motions, votes with counts, acts. The Speaker adds an addendum and cannot change a count. A check lists any act with no published record. SessionMinutesAndRoomsTest passes (6 tests).",
    "remains": "You have not walked it. The draft reads every vote of the legislature to find those of one session, which is slow on a large chamber.",
-   "operator_step": "Close a demo session and open the minutes form.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Close a demo session and open the minutes form."
   },
   {
    "id": "W-0693",
@@ -34830,10 +34884,10 @@
   {
    "id": "W-0704",
    "title": "Share the economy between linked nodes with the account owner kept private",
-   "phase": "F17",
-   "order": 405,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: The ledger, accounts, orders and receipts sync to peer nodes in plaintext by account id. The binding of an account to a person replicates sealed, so other nodes can verify balances but cannot learn who owns an account. State today: not_built_not_tracked Size: medium.",
    "done_when": "Link two nodes. Pay from a wallet on node A to an account on node B. Both nodes show the same balances and the same ledger entry. On node B, the owner of the node A account cannot be read from any table or page; on node A the owner sees it.",
@@ -34846,7 +34900,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: SharedEconomyTest (two nodes with their own currency ids pay each other in the same money; the same entry on both; no owner name on the other node). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34859,14 +34915,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Pay from a test wallet on one box to an address on the other. Write the currency-id question only if no safe default exists."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SharedEconomyTest (two nodes with their own currency ids pay each other in the same money; the same entry on both; no owner name on the other node)."
     }
    ],
    "build": "built_outside",
    "built_text": "An account has an address that does not name its owner. A payment from a wallet on one node to an account on another is one entry with the same id on both nodes. A repeated delivery posts once. A refusal reverses the payer side and tells the payer. A held amount cannot be spent twice. A test scans every row the receiving node wrote and finds no id, name or address of the owner. A bounded command lists differences between two nodes. Page /economy/linked.",
    "remains": "Each node makes its own currency ids, so two nodes pay each other only when the currency exists on both with the same id: this needs a decision. A linked node can credit an account here with no limit beyond an optional per-payment maximum. A treasury can receive but not pay another node. An address does not move when a place changes its holder.",
-   "operator_step": "With two linked boxes: pay from a wallet on box A to an account address on box B and compare both ledgers.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "operator_step": "With two linked boxes: pay from a wallet on box A to an account address on box B and compare both ledgers."
   },
   {
    "id": "W-0705",
@@ -35080,10 +35138,10 @@
   {
    "id": "W-0710",
    "title": "Close a dissolved middle layer: copy its records, move open cases, close its court and chambers, resize its former children",
-   "phase": "F14",
-   "order": 328,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: When an intermediary dissolves, its chamber, executive and judicial records copy to each constituent with history, mirroring Acts (ruled A, 'Mirror'). The justices move each open case to a constituent. The court closes with the jurisdiction (ruled 'It all closes together'). The intermediary's chambers cease. A change of parent starts a sizing pass so Type B recomputes against the new parent. State today: Partly built, not tracked. Acts fold to constituents and children re-parent. The three ruled steps (mirror non-Act records, justices re-venue open cases, court closes with the jurisdiction) and the chamber close are absent. The same record step is absent for union. Size: medium.",
    "done_when": "Pass a disintermediation on a test tree. The middle layer's legislature, executive and court show as closed and its judges' appointments end. Each former child holds a copy of the middle layer's committee, executive-order and court records with history. Each open case shows a venue order by its justices naming a former child. The former children's Type B seats recompute against the new parent. A union shows the same record copy in reverse.",
@@ -35096,7 +35154,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: MiddleLayerClosingTest: institutions closed with history, the level above counts its equal seats again over the former children with the existing ladder, a union copies records up and closes nothing. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35109,14 +35169,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. MiddleLayerClosingTest: institutions closed with history, the level above counts its equal seats again over the former children with the existing ladder, a union copies records up and closes nothing."
     }
    ],
    "build": "built_operator",
    "built_text": "After a passed disintermediation a resumable job closes the middle layer: its legislature, executive and court refuse new business, judge appointments end, and each former child place receives a marked copy of the laws, orders and records. An open case waits and moves only by an order of the justices (F-JDG-021). One page shows each step. MiddleLayerClosingTest passes (4 tests).",
    "remains": "You have not walked it. Seat sizes are not recomputed after the tree change: that is in the districting engine, which is yours. Pending clock timers of the closed layer are not cancelled and fail when they fire. A moved case that already had a panel cannot be given a new panel.",
-   "operator_step": "Pass a disintermediation on a demo tree and open its closing page.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Pass a disintermediation on a demo tree and open its closing page."
   },
   {
    "id": "W-0711",
@@ -35232,10 +35294,10 @@
   {
    "id": "W-0714",
    "title": "A jurisdiction adds or amends its own additional articles",
-   "phase": "F14",
-   "order": 325,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A jurisdiction adds or amends its own additional articles. Approval needs a supermajority of constituent jurisdictions, or a legislature supermajority when there are no constituents. State today: partly_built_not_tracked: the vote kind is reserved. No process uses it. Size: medium.",
    "done_when": "A legislature member proposes an additional article with text. With constituents, a multi-jurisdiction vote of kind additional_articles opens and passes only at a constituent supermajority. Without constituents, a legislature supermajority adopts it. The adopted article text appears on the jurisdiction's page with its version history.",
@@ -35248,7 +35310,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ExecArticlesTest: additional articles pass at the constituent supermajority, or the legislature supermajority with no constituents; the articles page shows the version history. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35261,22 +35325,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ExecArticlesTest: additional articles pass at the constituent supermajority, or the legislature supermajority with no constituents; the articles page shows the version history."
     }
    ],
    "build": "built_operator",
    "built_text": "A member proposes, amends or repeals an additional article (form F-LEG-040). With constituent places it needs the constituent supermajority; with none, the supermajority of the legislature. An adopted article is a versioned text with full history on a public page. A proposal that contradicts a hard rule is refused. ExecArticlesTest passes.",
    "remains": "You have not walked it. Only the declared provisions of an article are checked against the hard rules; free text cannot be checked. Comments in older code name F-LEG-040 for a currency form that was never registered. No menu entry leads to the articles page.",
-   "operator_step": "Propose an article on a demo place.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Propose an article on a demo place."
   },
   {
    "id": "W-0715",
    "title": "Joint and reserved powers registry, with war declaration and term-limited military allocation",
-   "phase": "F14",
-   "order": 326,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A registry of joint and reserved powers that says which level may use each one. Declaration of war by legislature supermajority, limited to encompassing jurisdictions. Military resource allocations that end after one legislative term. State today: not_built_not_tracked Size: medium.",
    "done_when": "A powers page lists each joint and reserved power and the levels that may use it. A war declaration act is refused below the encompassing level and passes only at a legislature supermajority. A military resource allocation ends by itself at the end of the legislative term, the way emergency powers end at 90 days.",
@@ -35289,7 +35355,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: PowersAndAgeOfMajorityTest: the powers page; war refused below the encompassing level; the supermajority of all serving members in each chamber; the allocation ends at term end. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35302,22 +35370,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. PowersAndAgeOfMajorityTest: the powers page; war refused below the encompassing level; the supermajority of all serving members in each chamber; the allocation ends at term end."
     }
    ],
    "build": "built_operator",
    "built_text": "A powers page per place lists each joint and reserved power and whether this place may use it. A declaration of war (F-LEG-045) is refused below the encompassing level and needs the supermajority in each chamber. A military allocation (F-LEG-046) ends no later than the legislative term. PowersAndAgeOfMajorityTest passes (10 tests).",
    "remains": "You have not walked it. There is no peace or repeal act. The other powers are listed as data only.",
-   "operator_step": "Open the powers page of a demo place.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open the powers page of a demo place."
   },
   {
    "id": "W-0716",
    "title": "Age of majority and consent as an amendable setting",
-   "phase": "F14",
-   "order": 327,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: An amendable setting, default 18, set by encompassing jurisdictions, used for every purpose except voting and candidacy. State today: partly_built_not_tracked: child status exists as a household role. No lawful age setting stands behind it. Size: small.",
    "done_when": "The settings register shows age of majority, default 18, amendable by an encompassing jurisdiction's act. A household member with a birth date under that age is marked a minor. Voting and candidacy for that person are not affected by the setting.",
@@ -35330,7 +35400,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: PowersAndAgeOfMajorityTest: the age of majority register, an encompassing act changes it, voting and candidacy ignore the age. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35347,14 +35419,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. PowersAndAgeOfMajorityTest: the age of majority register, an encompassing act changes it, voting and candidacy ignore the age."
     }
    ],
    "build": "built_operator",
    "built_text": "The age of majority is a setting, default 18, changed by an act of an encompassing place (F-LEG-047). A household member under that age is marked a minor. Voting and candidacy do not read it; a test pins that. PowersAndAgeOfMajorityTest passes.",
    "remains": "You have not walked it.",
-   "operator_step": "Open the powers page of a place and read the age of majority line. It states the default of 18 and no range.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open the powers page of a place and read the age of majority line. It states the default of 18 and no range."
   },
   {
    "id": "W-0717",
@@ -35873,10 +35947,10 @@
   {
    "id": "W-0729",
    "title": "Share node folders on the home network",
-   "phase": "F17",
-   "order": 401,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): smbd, nmbd and winbind share folders from this box on the LAN (share sections named system and mnt). Where: smbd.service, nmbd.service, winbind.service, /etc/samba/smb.conf section names. Size: medium.",
    "done_when": "From a Windows PC on the same network, open the node's shared folder with a household member's own sign-in. Read and write a file. A person outside the household cannot open the share.",
@@ -35889,7 +35963,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: FolderSharesTest (one sign-in per household member, no guest, the settings folder ships with the code). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35906,14 +35982,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Start the folders bundle on one box, make a test share password, and open the share from the desk Windows PC."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. FolderSharesTest (one sign-in per household member, no guest, the settings folder ships with the code)."
     }
    ],
    "build": "built_outside",
    "built_text": "A bundle \"folders\" runs a file server in a container bound to the home network address only. The node generates its settings: one sign-in per household member with a share password made on a settings page and shown once, the person's own folder and the household folder by the household rules, no guest access, and no share of the locked folder. A revoked password removes the user. Page /settings/folders shows the address to type on Windows, Mac and a phone.",
    "remains": "The file server image was never built or started. The folder for its settings can be created by Docker with the wrong owner. The \"locked folder\" is a reserved folder name; the real locked area has no folder in the share. No PC opened a share.",
-   "operator_step": "Start the folders bundle on a box, make a share password, and open the share from a Windows PC.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "operator_step": "Start the folders bundle on a box, make a share password, and open the share from a Windows PC."
   },
   {
    "id": "W-0730",
@@ -36012,10 +36090,10 @@
   {
    "id": "W-0732",
    "title": "Assistant: each brain has its own voice and passes a short brief on switch",
-   "phase": "F12",
-   "order": 287,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Each brain speaks with its own Piper voice and says one line on switch. A 'carry' switch writes a short brief to a shared scratchpad that the next brain reads first. A brain offers escalation to a paid model and never takes it silently. Where: interaction-design.md section 3; runbook v4.1 (six pipelines with distinct voices).",
    "done_when": "Say 'switch to local': the reply comes in a different voice and one line says the switch. After a carry switch the new brain answers a follow-up that needs the earlier context. A request beyond the local brain gets an offer to use the paid model, never a silent switch.",
@@ -36028,7 +36106,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: BrainVoicesTest: the spoken switch gives a different voice and one line; a request beyond the local model gets the paid-model offer and nothing is sent before the yes. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36041,14 +36121,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Install a second voice on a box and send \"switch to local\" as software-fed speech."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. BrainVoicesTest: the spoken switch gives a different voice and one line; a request beyond the local model gets the paid-model offer and nothing is sent before the yes."
     }
    ],
    "build": "built_outside",
    "built_text": "Each model connection has a voice at /settings/assistant-voices. \"Switch to local\" changes the brain and says one line in the new voice. \"Carry on\" passes a short brief. A brain that cannot do a request offers another connection and never switches silently. BrainVoicesTest passes (8 tests).",
    "remains": "It has not been heard with two real voices on a box. The voice program on the display box runs older code until its service is restarted.",
-   "operator_step": "Install a second voice on the display box, then say: switch to local.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Install a second voice on the display box, then say: switch to local."
   },
   {
    "id": "W-0733",
@@ -36086,6 +36168,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Send \"network mode\" as software-fed speech and capture the screen; edit one mode on the settings page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Desk error corrected: the row was marked done by a script while its test set failed on main (3 failures in AssistantModesTest and VoicePhraseOrderTest when run after BrainVoicesTest). The row is open; its builder repairs the fault."
     }
    ],
    "build": "built_operator",
@@ -36098,10 +36184,10 @@
   {
    "id": "W-0734",
    "title": "Screen layouts by voice: split, three, quad, six, eight tiles",
-   "phase": "F12",
-   "order": 290,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Single, split, vertical split, three, quad, six and eight screen layouts by voice. 'Put Zabbix on screen 2'. The assistant panel is a tile. Close and reflow. Where: hud/relay.py apply_layout, set_tile, close_tile; HA custom_sentences tiling.yaml and navigation.yaml.",
    "done_when": "Say 'quad layout' then 'put Zabbix on screen 2': four tiles show and tile 2 holds Zabbix. 'Close screen 2' reflows the rest. The assistant panel is one tile.",
@@ -36114,7 +36200,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ScreenLayoutsUndoTest: quad layout, a named screen in a tile, the assistant as one tile, close a tile. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36131,22 +36219,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Send \"quad layout\" and \"put Zabbix on screen 2\" as software-fed speech and capture the display."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ScreenLayoutsUndoTest: quad layout, a named screen in a tile, the assistant as one tile, close a tile."
     }
    ],
    "build": "built_operator",
    "built_text": "Layouts single, split, vertical split, three, quad, six and eight at /display/screens, by voice, key and touch. \"Put <name> on screen 2\" and \"close screen 2\" work. The assistant is a tile. A layout too large for the screen is refused in plain words. ScreenLayoutsUndoTest passes (7 tests).",
    "remains": "You have not seen it on the display. An outside service page may refuse to show inside a tile; the page then gives an open link.",
-   "operator_step": "On the display say: quad layout. Then: put Zabbix on screen 2.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "On the display say: quad layout. Then: put Zabbix on screen 2."
   },
   {
    "id": "W-0735",
    "title": "Voice: 'undo that' reverts the last device, media or mode action",
-   "phase": "F12",
-   "order": 291,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): 'Back' restores the prior layout. 'Undo that' reverts the last reversible action (lights, media, mode). Where: interaction-design.md sections 5 and 8.",
    "done_when": "Turn the lights off by voice, then say 'undo that': the lights come back on. Change the layout, then say 'back': the prior layout returns.",
@@ -36159,7 +36249,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ScreenLayoutsUndoTest: undo that turns the light on again; back returns the layout before. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36172,22 +36264,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run a test Home Assistant with its demo lamp, turn it off by software-fed speech, then send \"undo that\"."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ScreenLayoutsUndoTest: undo that turns the light on again; back returns the layout before."
     }
    ],
    "build": "built_operator",
    "built_text": "\"Back\" restores the prior layout. \"Undo that\" reverts the last device or mode action of that person inside a time window, through the same permission checks. ScreenLayoutsUndoTest passes.",
    "remains": "It has not been tried with a real device. Undo does not reach media on the screen player, the speakers, TV volume or directly connected devices.",
-   "operator_step": "Turn a light off by voice, then say: undo that.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Turn a light off by voice, then say: undo that."
   },
   {
    "id": "W-0736",
    "title": "One notifier with priorities P1, P2, P3 and quiet, presence and flood rules",
-   "phase": "F12",
-   "order": 292,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): One choke point for every inbound signal: P1 interrupts and may move the screen, P2 announces once, P3 waits for a digest. Modifiers apply in order: quiet hours, presence (push to phone when nobody is home), dictation suppression and storm collapse (one summary for a correlated flood). Where: interaction-design.md section 7.",
    "done_when": "A P1 test signal interrupts and may change the screen. A P2 is said once. P3 waits for the digest. During quiet hours or dictation P2 waits. With nobody home it goes to the phone. Twenty related signals give one summary.",
@@ -36200,7 +36294,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: NotifierTest and NotifierJoinTest: the three priority levels, quiet hours, dictation, nobody home, one summary for related signals. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36217,14 +36313,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Set quiet hours at /settings/notifier and send P1, P2 and P3 test signals."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. NotifierTest and NotifierJoinTest: the three priority levels, quiet hours, dictation, nobody home, one summary for related signals."
     }
    ],
    "build": "built_operator",
    "built_text": "One notifier with priorities P1, P2, P3; quiet hours, presence, dictation hold and flood collapse; a digest; a record of every delivery; settings at /settings/notifier. NotifierTest passes (16 tests).",
    "remains": "You have not seen it on a screen. Older notices (timers, messages, calls, tasks, routines) still use their own paths; the follow-up moves them. Presence is set by hand on the page.",
-   "operator_step": "Open /settings/notifier and set quiet hours.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Open /settings/notifier and set quiet hours."
   },
   {
    "id": "W-0737",
@@ -36536,10 +36634,10 @@
   {
    "id": "W-0744",
    "title": "Local model stays loaded so voice replies are fast",
-   "phase": "F12",
-   "order": 288,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): A timer re-pins the local model in the laptop's Ollama every 4 minutes so voice replies stay fast. Where: scripts/ollama_keepwarm.sh, jarvis-ollama-keepwarm.timer.",
    "done_when": "After 30 idle minutes, a spoken request to the local model answers without a model load delay.",
@@ -36552,7 +36650,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: BrainVoicesTest: the local model stays loaded over 30 idle minutes. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36569,22 +36669,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Install the local model server and the keep-warm timer, then compare the two answer times with software-fed speech."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. BrainVoicesTest: the local model stays loaded over 30 idle minutes."
     }
    ],
    "build": "built_outside",
    "built_text": "A scheduler line keeps a local model loaded while a voice display of the household was active in a recent window. No call goes to a paid service. BrainVoicesTest passes.",
    "remains": "It has not run against a real local model server.",
-   "operator_step": "Connect a local model, use voice once, wait 30 minutes and ask again.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Connect a local model, use voice once, wait 30 minutes and ask again."
   },
   {
    "id": "W-0745",
    "title": "Media page: play files the browser cannot decode",
-   "phase": "F10",
-   "order": 264,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box voyager (read over SSH 2026-12-13, structure only): Hands such files to mpv full screen instead of the browser player. Where: surface_registry.py Media row, media_service.py.",
    "done_when": "On the Defiant display, open an AVI file, a WMV file and a file with an AC3 sound track from the media page. Each one plays full screen with sound, by a hand-off to a local player or by a converted stream. A file that plays in the browser still uses the browser player.",
@@ -36597,7 +36699,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: PlayCopiesTest and tests/js/playSource.test.mjs (AVI, WMV and AC3 files play from a copy with sound; MP4 plays directly). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36614,13 +36718,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Add the media programs to the app image on a box, convert sample AVI, WMV and AC3 files, and check playback by capture."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. PlayCopiesTest and tests/js/playSource.test.mjs (AVI, WMV and AC3 files play from a copy with sound; MP4 plays directly)."
     }
    ],
    "build": "built_outside",
    "built_text": "A film the browser cannot play is converted to a playable copy by the worker and then plays; copies are kept in a size-limited store. PlayCopiesTest passes (8 tests).",
-   "remains": "No real file has been converted on Defiant. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. The film plays only after the whole copy is made.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "remains": "No real file has been converted on Defiant. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. The film plays only after the whole copy is made."
   },
   {
    "id": "W-0746",

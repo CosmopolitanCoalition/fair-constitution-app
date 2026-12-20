@@ -536,6 +536,11 @@ class CertificationService implements CertificationPipeline
             'term_ends_on'   => $window['ends_on']->toDateString(),
         ])->save();
 
+        // W-0686: an alteration that passed while an election of the old
+        // shape was pending waits for that election to end. It ends here, so
+        // the waiting alteration schedules its own election now.
+        app(\App\Services\Executive\ExecutiveAlterationService::class)->onOfficeElectionEnded($executive, $legislature, $election);
+
         $this->syncUpcomingOfficeCycle($legislature);
         $this->roles->flush();
 

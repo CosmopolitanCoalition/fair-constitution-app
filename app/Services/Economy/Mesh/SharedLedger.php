@@ -34,7 +34,8 @@ use Illuminate\Support\Str;
  *   - an entry id it already holds gets the answer it gave before, and nothing is posted again;
  *   - a new entry needs an active link that allows "economy" and a live grant of this node to the
  *     sender for "economy" (ConsentLedger). Then the account rules of this node: the address is
- *     known and open, the currency is the same, this node holds the account, and the amount is
+ *     known and open, the currency is the same (the same id, or the same issuer and code when
+ *     the ids of the two nodes differ), this node holds the account, and the amount is
  *     within the limit of this node;
  *   - an accepted entry posts one balanced posting: the settlement account with the sender
  *     (mesh_peers) to the account named. A refused entry is kept with its reason, so the same
@@ -72,6 +73,9 @@ class SharedLedger
     private const AMOUNT_PATTERN = '/^\d{1,15}(\.\d{1,6})?$/';
 
     private const TIME_PATTERN = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/';
+
+    /** A currency code as a message may carry it. */
+    private const CODE_PATTERN = '/^[A-Za-z0-9]{1,12}$/';
 
     private const LIST_LIMIT = 100;
 
@@ -259,7 +263,57 @@ class SharedLedger
             'currency' => (string) $row->currency_id,
             'amount' => self::trim(self::dec($row->amount)),
             'sent_at' => (string) $row->sent_at,
-        ];
+        ] + self::currencyIdentity((string) $row->currency_id);
+    }
+
+    /**
+     * The issuer and the code of a currency on this node, or nothing. Each node makes its own
+     * currency ids. A currency is issued only by the root place (Art. V §5, CurrencyService), and
+     * the map data, with its place ids, is the same on every node. So the root place and the code
+     * name the same money on two nodes whose ids differ.
+     *
+     * @return array{issuer?: string, code?: string}
+     */
+    public static function currencyIdentity(string $currencyId): array
+    {
+        if (! Str::isUuid($currencyId)) {
+            return [];
+        }
+        $c = DB::table('currencies')->where('id', $currencyId)->first(['jurisdiction_id', 'code']);
+        if ($c === null || ! Str::isUuid((string) $c->jurisdiction_id) || ! preg_match(self::CODE_PATTERN, (string) $c->code)) {
+            return [];
+        }
+
+        return ['issuer' => strtolower((string) $c->jurisdiction_id), 'code' => strtoupper((string) $c->code)];
+    }
+
+    /**
+     * The currency of this node that a message names: the same id when this node holds it, else
+     * the one currency with the same issuer and code. Null when this node has no such currency.
+     */
+    private function localCurrency(array $body): ?string
+    {
+        $id = strtolower((string) $body['currency']);
+        if (DB::table('currencies')->where('id', $id)->exists()) {
+            return $id;
+        }
+        $issuer = $body['issuer'] ?? null;
+        $code = $body['code'] ?? null;
+        if (! is_string($issuer) || ! is_string($code) || ! Str::isUuid($issuer) || ! preg_match(self::CODE_PATTERN, $code)) {
+            return null;
+        }
+        $matches = DB::table('currencies')->where('jurisdiction_id', strtolower($issuer))->whereRaw('upper(code) = ?', [strtoupper($code)])->limit(2)->pluck('id');
+
+        // Two currencies with the same issuer and code would be a guess. Only one match is taken.
+        return $matches->count() === 1 ? strtolower((string) $matches->first()) : null;
+    }
+
+    /** The key of a currency that both nodes read the same: issuer and code, or the id when this node does not hold it. */
+    public static function currencyKey(string $currencyId): string
+    {
+        $identity = self::currencyIdentity($currencyId);
+
+        return isset($identity['issuer']) ? $identity['code'].'@'.$identity['issuer'] : strtolower($currencyId);
     }
 
     /** The other node confirmed: the held amount moves to the settlement account with that node. */
@@ -359,15 +413,22 @@ class SharedLedger
             || ! preg_match(SharedAccounts::HANDLE_PATTERN, $body['to']) || $amount === null || ! preg_match(self::TIME_PATTERN, $body['sent_at'])) {
             return [422, ['state' => 'invalid']];
         }
+        foreach (['issuer', 'code'] as $field) {
+            if (isset($body[$field]) && ! is_string($body[$field])) {
+                return [422, ['state' => 'invalid']];
+            }
+        }
         $own = $this->addresses->ownServer();
         if ($own === null) {
             return [503, ['state' => 'not_ready']];
         }
+        // The currency as this node knows it. An unknown one keeps the id of the message and is refused below.
+        $currency = $this->localCurrency($body) ?? strtolower($body['currency']);
 
         // An entry this node already holds gets the answer it gave before. Nothing is posted again.
         $known = DB::table(self::TABLE)->where('id', $entry)->first();
         if ($known !== null) {
-            return $this->answerFor($known, $sender, $body, $amount);
+            return $this->answerFor($known, $sender, $body, $amount, $currency);
         }
 
         $link = DB::table('peer_links')->where('wire_id', $body['link'])->where('peer_server_id', $sender)->first();
@@ -381,7 +442,7 @@ class SharedLedger
         $row = [
             'id' => $entry, 'direction' => 'in', 'link_id' => $link->id, 'peer_server_id' => $sender,
             'from_server_id' => $sender, 'from_handle' => $body['from'], 'to_server_id' => $own, 'to_handle' => $body['to'],
-            'currency_id' => strtolower($body['currency']), 'amount' => $amount, 'sent_at' => $body['sent_at'],
+            'currency_id' => $currency, 'amount' => $amount, 'sent_at' => $body['sent_at'],
             'created_at' => now(), 'updated_at' => now(),
         ];
         $address = DB::table(SharedAccounts::TABLE)->where('handle', $body['to'])->first();
@@ -394,7 +455,7 @@ class SharedLedger
                 // The same message arrived twice at the same moment. One row stands.
                 $again = DB::table(self::TABLE)->where('id', $entry)->first();
 
-                return $again !== null ? $this->answerFor($again, $sender, $body, $amount) : [409, ['state' => 'refused', 'reason' => $reason]];
+                return $again !== null ? $this->answerFor($again, $sender, $body, $amount, $currency) : [409, ['state' => 'refused', 'reason' => $reason]];
             }
 
             return [409, ['state' => 'refused', 'reason' => $reason, 'entry' => $entry]];
@@ -422,7 +483,7 @@ class SharedLedger
         } catch (\Throwable $e) {
             $again = DB::table(self::TABLE)->where('id', $entry)->first();
             if ($again !== null) {
-                return $this->answerFor($again, $sender, $body, $amount);
+                return $this->answerFor($again, $sender, $body, $amount, $currency);
             }
             report($e);
 
@@ -433,11 +494,11 @@ class SharedLedger
     }
 
     /** The answer for an entry this node already holds. A changed message for the same id is a conflict. */
-    private function answerFor(object $known, string $sender, array $body, string $amount): array
+    private function answerFor(object $known, string $sender, array $body, string $amount, string $currency): array
     {
         $same = $known->direction === 'in' && strtolower((string) $known->peer_server_id) === $sender
             && (string) $known->from_handle === $body['from'] && (string) $known->to_handle === $body['to']
-            && strtolower((string) $known->currency_id) === strtolower($body['currency'])
+            && strtolower((string) $known->currency_id) === $currency
             && bccomp(self::dec($known->amount), $amount, 6) === 0 && (string) $known->sent_at === $body['sent_at'];
         if (! $same) {
             return [409, ['state' => 'conflict']];
@@ -589,7 +650,7 @@ class SharedLedger
             'entry' => strtolower((string) $r->id),
             'from' => SharedAccounts::addressText((string) $r->from_handle, (string) $r->from_server_id),
             'to' => SharedAccounts::addressText((string) $r->to_handle, (string) $r->to_server_id),
-            'currency' => strtolower((string) $r->currency_id),
+            'currency' => self::currencyKey((string) $r->currency_id),
             'amount' => self::trim(self::dec($r->amount)),
             'sent_at' => (string) $r->sent_at,
             'outcome' => $outcome,

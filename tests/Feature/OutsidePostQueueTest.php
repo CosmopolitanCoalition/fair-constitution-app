@@ -96,6 +96,8 @@ class OutsidePostQueueTest extends TestCase
             $t->softDeletesTz();
         });
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        // The work folder has no built front end: the page renders without the Vite manifest.
+        $this->withoutVite();
         Cache::flush();
         // No test reaches a real service.
         Http::preventStrayRequests();
@@ -308,6 +310,38 @@ class OutsidePostQueueTest extends TestCase
         $this->assertContains('The text has 300 characters. X takes at most 280.', json_decode($this->postRow($long)->problems, true));
         $this->assertSame('draft', $this->postRow($long)->state);
         $this->assertSame('draft', $this->postRow($png)->state);
+        $this->travelTo(now()->addHours(2));
+        $this->due();
+        $this->assertSame(0, $this->x->calls);
+        $this->assertSame(0, $this->instagram->calls);
+    }
+
+    /** W-0644 done-when: one post, too long for X, with a file Instagram refuses. The check names both and nothing is sent or saved. */
+    public function test_one_post_checked_for_two_platforms_names_the_problem_of_each(): void
+    {
+        $this->travelTo(now()->startOfMinute());
+        $ann = $this->person('ann@example.test');
+        $this->connect($ann, 'x');
+        $this->connect($ann, 'instagram');
+        $this->mediaFolder($ann);
+        $when = now()->addHour()->utc()->format('Y-m-d\TH:i:s\Z');
+
+        $out = $this->actingAs($ann)->postJson('/workspace/posts/check', [
+            'body' => str_repeat('c', 300), 'attachments' => [['source' => 'folder', 'path' => 'photo.png']], 'publish_at' => $when,
+            'targets' => [
+                ['platform' => 'x', 'account_kind' => 'connection', 'account_ref' => 'x'],
+                ['platform' => 'instagram', 'account_kind' => 'connection', 'account_ref' => 'instagram'],
+            ],
+        ])->assertOk()->json();
+        $this->assertContains('The text has 300 characters. X takes at most 280.', $out['problems']);
+        $this->assertContains('Instagram does not take the file format .png (photo.png). It takes: jpg, jpeg, mp4, mov.', $out['problems']);
+        $this->assertSame(['x', 'instagram'], array_column($out['targets'], 'platform'));
+        $this->assertContains('The text has 300 characters. X takes at most 280.', $out['targets'][0]['problems']);
+        $this->assertNotContains('Instagram does not take the file format .png (photo.png). It takes: jpg, jpeg, mp4, mov.', $out['targets'][0]['problems']);
+        $this->assertContains('Instagram does not take the file format .png (photo.png). It takes: jpg, jpeg, mp4, mov.', $out['targets'][1]['problems']);
+
+        // The check saves nothing and sends nothing.
+        $this->assertSame(0, DB::table('outside_posts')->count());
         $this->travelTo(now()->addHours(2));
         $this->due();
         $this->assertSame(0, $this->x->calls);

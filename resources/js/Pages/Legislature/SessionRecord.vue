@@ -86,6 +86,12 @@ const label = value => String(value ?? '').replaceAll('_', ' ');
                 <p role="status">{{ t('c_personal.mnr_check_summary', { acts: recordCheck.acts, missing: recordCheck.missing.length }) }}</p>
                 <p v-if="recordCheck.complete && !recordCheck.truncated">{{ t('c_personal.mnr_check_complete') }}</p>
                 <p v-if="recordCheck.truncated">{{ t('c_personal.mnr_check_partial') }}</p>
+                <!-- Every governance act of the session, each with how it is published. -->
+                <ul v-if="recordCheck.events && recordCheck.events.length" class="record-events">
+                    <li v-for="ev in recordCheck.events" :key="'ev-' + ev.seq">
+                        {{ t(ev.published ? (ev.via === 'minutes' ? 'c_personal.mnr_check_event_minutes' : 'c_personal.mnr_check_event_record') : 'c_personal.mnr_check_event_missing', { form: ev.form, name: ev.name, when: date(ev.at) }) }}
+                    </li>
+                </ul>
                 <ul v-if="recordCheck.missing.length">
                     <li v-for="miss in recordCheck.missing" :key="miss.seq">
                         {{ t('c_personal.mnr_check_missing_row', { form: miss.form, name: miss.name, when: date(miss.at) }) }}

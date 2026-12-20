@@ -289,9 +289,23 @@ class CommitteeService
         }
 
         $minutes = trim($minutesBody);
+        $votes = $this->votesOfMeeting($meeting);
 
-        if ($minutes === '') {
+        if ($minutes === '' && $votes === []) {
             throw new ConstitutionalViolation(__('Minutes carry text.'), 'Art. II §2');
+        }
+
+        // W-0940 (ruling committee-vote-needs-meeting): the minutes list each vote cast during the
+        // meeting with its result. The chair types none of it.
+        if ($votes !== []) {
+            $lines = [__('Votes cast in this meeting:')];
+            foreach ($votes as $v) {
+                $lines[] = '- '.__(':subject: :result (yes :yes, no :no, abstain :abstain)', [
+                    'subject' => $v['subject'], 'result' => $v['result'],
+                    'yes' => $v['yes'], 'no' => $v['no'], 'abstain' => $v['abstain'],
+                ]);
+            }
+            $minutes = trim($minutes."\n\n".implode("\n", $lines));
         }
 
         $committee   = $meeting->committee()->firstOrFail();
@@ -319,6 +333,75 @@ class CommitteeService
 
             return $meeting->refresh();
         });
+    }
+
+    /**
+     * The votes of the committee that had a cast during the meeting (from its opening to now),
+     * each with its result and its counts, in the order of the first cast. Reads only the votes
+     * of this one committee.
+     *
+     * @return list<array{vote_id: string, subject: string, result: string, yes: int, no: int, abstain: int}>
+     */
+    public function votesOfMeeting(CommitteeMeeting $meeting): array
+    {
+        $from = $meeting->opened_at ?? $meeting->created_at ?? now();
+        $until = $meeting->adjourned_at ?? now();
+        // A cast in the second an earlier meeting adjourned belongs to that meeting.
+        $before = CommitteeMeeting::query()->where('committee_id', $meeting->committee_id)
+            ->whereKeyNot($meeting->id)->whereNotNull('adjourned_at')->where('adjourned_at', '<=', $until)
+            ->max('adjourned_at');
+
+        $ids = DB::table('vote_casts')
+            ->join('chamber_votes', 'chamber_votes.id', '=', 'vote_casts.vote_id')
+            ->where('chamber_votes.body_type', ChamberVote::BODY_COMMITTEE)
+            ->where('chamber_votes.body_id', (string) $meeting->committee_id)
+            ->where('vote_casts.cast_at', '>=', $from)
+            ->where('vote_casts.cast_at', '<=', $until)
+            ->when($before !== null, fn ($q) => $q->where('vote_casts.cast_at', '>', $before))
+            ->groupBy('vote_casts.vote_id')
+            ->orderByRaw('MIN(vote_casts.cast_at)')
+            ->pluck('vote_casts.vote_id')
+            ->map(fn ($id) => (string) $id)
+            ->all();
+
+        $out = [];
+        foreach ($ids as $id) {
+            $vote = ChamberVote::query()->find($id);
+            if ($vote === null) {
+                continue;
+            }
+            $counts = DB::table('vote_casts')->where('vote_id', $id)->whereNotNull('value')
+                ->selectRaw('value, COUNT(*) AS n')->groupBy('value')->pluck('n', 'value');
+            $out[] = [
+                'vote_id' => $id,
+                'subject' => $this->voteSubject($vote),
+                'result'  => match (true) {
+                    $vote->status === ChamberVote::STATUS_CLOSED && $vote->outcome === ChamberVote::OUTCOME_ADOPTED => __('adopted'),
+                    $vote->status === ChamberVote::STATUS_CLOSED && $vote->outcome === 'tied' => __('tied'),
+                    $vote->status === ChamberVote::STATUS_CLOSED => __('failed'),
+                    $vote->status === 'void' => __('void'),
+                    default => __('still open'),
+                },
+                'yes'     => (int) ($counts['yes'] ?? 0),
+                'no'      => (int) ($counts['no'] ?? 0),
+                'abstain' => (int) ($counts['abstain'] ?? 0),
+            ];
+        }
+
+        return $out;
+    }
+
+    /** The plain name of what a vote decides: the bill title, else the kind of vote. */
+    private function voteSubject(ChamberVote $vote): string
+    {
+        if ($vote->votable_id !== null && str_contains(strtolower((string) $vote->votable_type), 'bill')) {
+            $title = DB::table('bills')->where('id', $vote->votable_id)->value('title');
+            if ($title !== null) {
+                return (string) $title;
+            }
+        }
+
+        return ucfirst(str_replace('_', ' ', (string) $vote->vote_type));
     }
 
     // =========================================================================
