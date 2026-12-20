@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-20 08:03 Eastern",
+ "updated_at": "2026-12-20 08:06 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Nothing runs. Waves T, U, V and W are prepared and wait for the order of the operator after his usage reset.",
-  "what": "Goal agreed 2026-12-20: at least 200 of the 235 rows of waves T to W are closed (T 55, U 55, V 55, W 35), so 138 or fewer rows are open after wave W. The brief of each wave is in docs/plans/ui/tools/waves/. The desk adds no row."
+  "name": "Wave T runs with 4 of its 10 lanes (operator order): guided flows, every device and voice acts, courts and legislature, rulings and tours.",
+  "what": "The other 6 lanes start when the operator says so, after his usage reset. Goal of wave T: at least 55 of 65 rows closed. Usage at the start: all models 93 percent, Mythos 96 percent."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
