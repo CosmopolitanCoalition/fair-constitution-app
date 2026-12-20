@@ -49465,10 +49465,10 @@
   {
    "id": "W-1048",
    "title": "Events on a node site: a public calendar, an event page, events for members only",
-   "phase": "F33",
-   "order": 466,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Both sites run The Events Calendar 6.18.6 and the members events add-on. The node has calendars. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
    "done_when": "A node site shows a calendar block and event pages from a calendar of its owner. An event can be for members of a level only. An import reads the events of a WordPress export.",
@@ -49483,23 +49483,27 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: SiteEventsTest :48, :115, :196, :256 (a calendar block and event pages; an event for the members of one level; events come in from a WordPress export). The first start and websites set passes on main on Enterprise (151 tests, 28 JS tests, the USB installer contract tests)."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. SiteEventsTest :48, :115, :196, :256 (a calendar block and event pages; an event for the members of one level; events come in from a WordPress export)."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1049",
    "title": "Forms on a node site: a contact form and a request form, with the entries kept for the owner",
-   "phase": "F33",
-   "order": 467,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The Party site runs Contact Form 7; the Coalition site has a request form in its own plugin and a folder of stored form entries. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
    "done_when": "A node site has a form block with fields the owner sets. Each entry is kept for the owner, with a notice. Spam limits apply. No entry is sent to an outside service unless the owner connects one.",
@@ -49512,15 +49516,19 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: SiteFormsTest :101, :141, :185, :217, :291, :309 (the owner sets the fields; an entry is kept for the owner with a notice and goes to no outside service; spam limits). The first start and websites set passes on main on Enterprise (151 tests, 28 JS tests, the USB installer contract tests)."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. SiteFormsTest :101, :141, :185, :217, :291, :309 (the owner sets the fields; an entry is kept for the owner with a notice and goes to no outside service; spam limits)."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1050",
@@ -49561,10 +49569,10 @@
   {
    "id": "W-1051",
    "title": "The helper plugin of both sites: a video player by subject, translation progress, a survey, date fields, a member profile",
-   "phase": "F33",
-   "order": 468,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Custom plugin \"JDSileo Helper Plugin\" (11 files, about 3,700 lines): shortcodes for a subject video player with saved settings, translation progress, a survey, the present date and a date difference, a member profile and a member directory. The node has a video library and a translations board. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
    "done_when": "Each shortcode is mapped to a node block or page, or to a reason it is dropped, in a table in this row. The video player block plays the library of the owner by subject.",
@@ -49577,15 +49585,19 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: SiteVideosTest :47, :125, :134 (the video block plays the library of the owner by subject). The table is docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 1: each function the row names maps to a node block or page, or to a reason it is dropped. The first start and websites set passes on main on Enterprise (151 tests, 28 JS tests, the USB installer contract tests)."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. SiteVideosTest :47, :125, :134 (the video block plays the library of the owner by subject). The table is docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 1: each function the row names maps to a node block or page, or to a reason it is dropped."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1052",
