@@ -28,7 +28,6 @@ const JS = path.join(ROOT, 'resources', 'js');
 const TABLES_APART = {
     'Components/ShellV2/DevClockControls.vue#1': 'No head row. Each line is a column of the database, its count and a note. There is no column name to press.',
     'Pages/Node/Health.vue#3': 'No head row. Two lists (containers, then services) of a name and a state share one body.',
-    'Components/Setup/ReviewIssuesSection.vue#0': 'The server loads the rows 50 at a time from the review queries over the jurisdictions of the planet (DataReviewService). A sort in the browser would order only the loaded part. The sort belongs in those queries, which are map data work.',
 };
 /* A Ui/DataTable with its sort turned off, and why. Key: the file, value: [the number of such tables, the reason]. */
 const DATATABLES_APART = {
@@ -358,4 +357,10 @@ test('the server sort reads its columns from a list of the table and never from 
     assert.match(signers, /TableSort::apply\(\$query, \$sort, self::sorts\(\), 'petition_signatures\.user_id'\)/);
     const page = readFileSync(path.join(JS, 'Pages', 'Civic', 'PetitionDetail.vue'), 'utf8');
     assert.match(page, /<DataTable[\s\S]*?remote[\s\S]*?@sort="signersSort"/, 'the list of signers is a table the server sorts');
+    // W-1083: the geodata review table asks the server, which holds each kind to its list.
+    const review = readFileSync(path.join(ROOT, 'app', 'Services', 'DataReviewService.php'), 'utf8');
+    assert.match(review, /TableSort::read\(\$sort, \$allowed\)/, 'the review queries read the sort through the list of their kind');
+    const reviewPage = readFileSync(path.join(JS, 'Components', 'Setup', 'ReviewIssuesSection.vue'), 'utf8');
+    assert.match(reviewPage, /<SortedRows[\s\S]*?remote[\s\S]*?@sort="\(text\) => changeSort\(cat, text\)"/, 'the review table is a table the server sorts');
+    assert.match(reviewPage, /qs\.set\('sort', sortText\.value\[cat\.key\]\)/, 'the review table sends its sort to the server');
 });

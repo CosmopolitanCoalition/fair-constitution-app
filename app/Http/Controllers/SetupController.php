@@ -4585,7 +4585,7 @@ class SetupController extends Controller
 
     /**
      * GET /api/setup/wizard/step4/review/orphans
-     *      ?adm_level=N&limit=50&offset=0     (adm_level optional)
+     *      ?adm_level=N&limit=50&offset=0&sort=name,-iso_code     (adm_level and sort optional; sort: DataReviewService::REVIEW_SORTS)
      */
     public function reviewOrphans(Request $request): JsonResponse
     {
@@ -4599,7 +4599,7 @@ class SetupController extends Controller
 
         return response()->json(
             app(\App\Services\DataReviewService::class)
-                ->orphanRows($admLevel, $limit, $offset)
+                ->orphanRows($admLevel, $limit, $offset, $request->query('sort'))
         );
     }
 
@@ -4619,7 +4619,7 @@ class SetupController extends Controller
 
         return response()->json(
             app(\App\Services\DataReviewService::class)
-                ->sovereignTerritoryRows($sovereign, $limit, $offset)
+                ->sovereignTerritoryRows($sovereign, $limit, $offset, $request->query('sort'))
         );
     }
 
@@ -4651,7 +4651,7 @@ class SetupController extends Controller
 
         return response()->json(
             app(\App\Services\DataReviewService::class)
-                ->parentAssignmentAuditRows($strategy, $limit, $offset)
+                ->parentAssignmentAuditRows($strategy, $limit, $offset, $request->query('sort'))
         );
     }
 
@@ -4673,7 +4673,7 @@ class SetupController extends Controller
 
         return response()->json(
             app(\App\Services\DataReviewService::class)
-                ->populationAssignmentAuditRows($source, $limit, $offset)
+                ->populationAssignmentAuditRows($source, $limit, $offset, $request->query('sort'))
         );
     }
 

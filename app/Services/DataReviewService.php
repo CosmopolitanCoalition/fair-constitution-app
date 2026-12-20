@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\DataReviewDecision;
+use App\Support\TableSort;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -336,8 +337,9 @@ class DataReviewService
      * Orphan jurisdictions (parent_id IS NULL, adm_level > 0).
      * Optional filter by adm_level — when null, returns all orphans.
      */
-    public function orphanRows(?int $admLevel, int $limit, int $offset): array
+    public function orphanRows(?int $admLevel, int $limit, int $offset, mixed $sort = null): array
     {
+        [$order, $applied] = self::reviewOrder('orphans', $sort);
         $where = 'j.deleted_at IS NULL AND j.parent_id IS NULL AND j.adm_level > 0';
         $params = ['lim' => $limit, 'off' => $offset];
         if ($admLevel !== null) {
@@ -357,13 +359,13 @@ class DataReviewService
                    ROUND((ST_Area(j.geom::geography) / 1000000)::numeric, 2) AS area_km2
             FROM jurisdictions j
             WHERE $where
-            ORDER BY j.adm_level, j.iso_code, j.name
+            ORDER BY $order
             LIMIT :lim OFFSET :off
             ",
             $params
         );
 
-        return $this->paginatedResponse($rows, $total, $offset, $limit);
+        return $this->sortedResponse('orphans', $applied, $this->paginatedResponse($rows, $total, $offset, $limit));
     }
 
     /**
@@ -372,7 +374,7 @@ class DataReviewService
      * known territory names. The operator can opt to load that territory's
      * separate WorldPop raster in Phase J to fill the gap.
      */
-    public function sovereignTerritoryRows(?string $sovereign, int $limit, int $offset): array
+    public function sovereignTerritoryRows(?string $sovereign, int $limit, int $offset, mixed $sort = null): array
     {
         $sovereigns = $sovereign !== null
             ? [strtoupper($sovereign)]
@@ -414,8 +416,24 @@ class DataReviewService
             $totalCount += count($sovRows);
         }
 
+        // W-1083: the rows of every sovereign are read in full (the iso_code index bounds each read
+        // to the rows of one sovereign), so the sort of the page orders all of them before the slice.
+        $applied = TableSort::read($sort, self::REVIEW_SORTS['sovereign_territories']);
+        if ($applied !== []) {
+            usort($rows, function ($a, $b) use ($applied) {
+                foreach ($applied as $s) {
+                    $c = self::compareValues($a->{$s['key']} ?? null, $b->{$s['key']} ?? null, $s['dir']);
+                    if ($c !== 0) {
+                        return $c;
+                    }
+                }
+
+                return strcmp((string) $a->id, (string) $b->id);
+            });
+        }
+
         $sliced = array_slice($rows, $offset, $limit);
-        return $this->paginatedResponse($sliced, $totalCount, $offset, $limit);
+        return $this->sortedResponse('sovereign_territories', $applied, $this->paginatedResponse($sliced, $totalCount, $offset, $limit));
     }
 
     // ─── Internal: summary builders ──────────────────────────────────────────
@@ -547,8 +565,9 @@ class DataReviewService
         ];
     }
 
-    public function parentAssignmentAuditRows(string $strategy, int $limit, int $offset): array
+    public function parentAssignmentAuditRows(string $strategy, int $limit, int $offset, mixed $sort = null): array
     {
+        [$order, $applied] = self::reviewOrder('parent_assignment_audit', $sort);
         $strategyParam = $strategy === 'orphan_or_pre_jk' ? null : $strategy;
 
         $where = "j.deleted_at IS NULL AND j.adm_level > 0";
@@ -576,13 +595,13 @@ class DataReviewService
             FROM jurisdictions j
             LEFT JOIN jurisdictions p ON p.id = j.parent_id
             WHERE $where
-            ORDER BY j.adm_level, j.iso_code, j.name
+            ORDER BY $order
             LIMIT :lim OFFSET :off
             ",
             $params
         );
 
-        return $this->paginatedResponse($rows, $total, $offset, $limit);
+        return $this->sortedResponse('parent_assignment_audit', $applied, $this->paginatedResponse($rows, $total, $offset, $limit));
     }
 
     /**
@@ -615,8 +634,9 @@ class DataReviewService
         ];
     }
 
-    public function populationAssignmentAuditRows(string $source, int $limit, int $offset): array
+    public function populationAssignmentAuditRows(string $source, int $limit, int $offset, mixed $sort = null): array
     {
+        [$order, $applied] = self::reviewOrder('population_assignment_audit', $sort);
         $sourceParam = $source === 'no_data_or_pre_jk' ? null : $source;
 
         $where = "j.deleted_at IS NULL";
@@ -641,13 +661,13 @@ class DataReviewService
                    ROUND((ST_Area(j.geom::geography) / 1000000)::numeric, 2) AS area_km2
             FROM jurisdictions j
             WHERE $where
-            ORDER BY j.adm_level, j.iso_code, j.name
+            ORDER BY $order
             LIMIT :lim OFFSET :off
             ",
             $params
         );
 
-        return $this->paginatedResponse($rows, $total, $offset, $limit);
+        return $this->sortedResponse('population_assignment_audit', $applied, $this->paginatedResponse($rows, $total, $offset, $limit));
     }
 
     private function sovereignTerritoryCandidatesSummary(): array
@@ -795,6 +815,75 @@ class DataReviewService
     /**
      * @param  array<int, object>  $rows
      */
+    /**
+     * W-1083: the columns each review kind sorts by on the server. A key of the request that is not
+     * in the list of its kind is left out (App\Support\TableSort). The values are columns written
+     * here, never text of the request.
+     *
+     * Each column is the first sort column of an index under the filter of its kind (migration
+     * 2027_01_22_100000_jurisdictions_review_sort_indexes), so a sorted page reads the index in
+     * order and stops after the page. Sovereign territories are read in full per sovereign through
+     * the iso_code index and sorted before the slice.
+     *
+     * Population gaps (by area) and aggregation discrepancies (by the size of the gap) are not in
+     * the list: their order is computed from each row, and no index can serve it. They keep their
+     * fixed order.
+     */
+    public const REVIEW_SORTS = [
+        'orphans' => ['name' => 'j.name', 'iso_code' => 'j.iso_code', 'adm_level' => 'j.adm_level'],
+        'sovereign_territories' => ['name' => 'j.name', 'iso_code' => 'j.iso_code', 'adm_level' => 'j.adm_level'],
+        'parent_assignment_audit' => ['name' => 'j.name', 'iso_code' => 'j.iso_code', 'adm_level' => 'j.adm_level'],
+        'population_assignment_audit' => ['name' => 'j.name', 'iso_code' => 'j.iso_code', 'adm_level' => 'j.adm_level'],
+    ];
+
+    /** The order of a review page with no sort. The first index of each kind serves it. */
+    public const REVIEW_DEFAULT_ORDER = 'j.adm_level, j.iso_code, j.name, j.id';
+
+    /**
+     * The ORDER BY of a review page and the sort that was applied.
+     *
+     * The tie column j.id ends every order, so two pages never show the same row and never skip
+     * one. It takes the direction of the last sort column: a sort in one direction then reads the
+     * index forward or backward with no sort step.
+     *
+     * @return array{0: string, 1: list<array{key: string, dir: 'asc'|'desc'}>}
+     */
+    public static function reviewOrder(string $kind, mixed $sort): array
+    {
+        $allowed = self::REVIEW_SORTS[$kind] ?? [];
+        $applied = TableSort::read($sort, $allowed);
+        if ($applied === []) {
+            return [self::REVIEW_DEFAULT_ORDER, []];
+        }
+        $parts = array_map(fn (array $s) => $allowed[$s['key']].($s['dir'] === 'desc' ? ' DESC' : ' ASC'), $applied);
+        $parts[] = 'j.id'.(end($applied)['dir'] === 'desc' ? ' DESC' : ' ASC');
+
+        return [implode(', ', $parts), $applied];
+    }
+
+    /** The order of two values of a column, empty values last in both directions. */
+    private static function compareValues(mixed $a, mixed $b, string $dir): int
+    {
+        if ($a === null || $a === '') {
+            return ($b === null || $b === '') ? 0 : 1;
+        }
+        if ($b === null || $b === '') {
+            return -1;
+        }
+        $c = is_numeric($a) && is_numeric($b) ? ($a <=> $b) : strcmp((string) $a, (string) $b);
+
+        return $dir === 'desc' ? -$c : $c;
+    }
+
+    /** A review page with the sort that was applied and the columns its kind sorts by. */
+    private function sortedResponse(string $kind, array $applied, array $page): array
+    {
+        $page['sort'] = TableSort::text($applied);
+        $page['sorts'] = array_keys(self::REVIEW_SORTS[$kind] ?? []);
+
+        return $page;
+    }
+
     private function paginatedResponse(array $rows, int $total, int $offset, int $limit): array
     {
         $nextOffset = ($offset + count($rows)) < $total
