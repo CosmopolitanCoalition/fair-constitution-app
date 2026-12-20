@@ -2722,5 +2722,47 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Write and run the Windows path on the laptop after W-1025."
+ },
+ "W-1027": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it in the PC browser at a phone width and at a desktop width."
+ },
+ "W-1028": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Give both flows a sample world and a walk, then run tour:prove."
+ },
+ "W-1029": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the branch list and the walks, then run tour:prove."
+ },
+ "W-1030": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the training rules, decide, fix and test."
+ },
+ "W-1031": {
+  "group": "none",
+  "thing": "Nothing from the operator. No device beyond the box.",
+  "step": "Nothing.",
+  "desk_can": "Run the tour and the page commands on the display of Voyager, capture the screen and record the sound output."
+ },
+ "W-1032": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Sign in to Voyager, find the cause, repair the sound server, and measure the answer time. A box step of the desk."
+ },
+ "W-1033": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the section from the code."
  }
 }
