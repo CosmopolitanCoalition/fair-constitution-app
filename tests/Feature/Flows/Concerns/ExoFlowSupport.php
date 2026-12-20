@@ -29,6 +29,8 @@ trait ExoFlowSupport
         'election_certifications', 'vacancies', 'clock_timers', 'legislature_district_maps', 'legislature_districts',
         'legislature_district_jurisdictions', 'org_ownership_stakes', 'org_contracts', 'org_document_packages',
         'bills', 'bill_versions', 'motions', 'chamber_votes', 'constitutional_settings', 'referendum_questions', 'petitions',
+        // Work row W-0878: the open sitting of the sample chamber, its votes and their tallies.
+        'legislature_sessions', 'session_attendance', 'chamber_vote_tallies', 'vote_casts',
     ];
 
     protected function bootExo(): void

@@ -200,10 +200,22 @@ final class ExoWorlds
             if ($key === 'holder') {
                 SampleOffices::trained($user, 'F-LEG-003');
             }
+            // Work row W-0878: every member moves and votes in the open sitting.
+            SampleOffices::trained($user, 'F-LEG-007');
+            SampleOffices::trained($user, 'F-LEG-004');
             SampleOffices::forget($user);
         }
+        // Work row W-0878: the chamber sits now, every member present, so a motion can be made.
+        $session = (string) Str::uuid();
+        DB::table('legislature_sessions')->insert(['id' => $session, 'legislature_id' => $legislature, 'session_no' => 1,
+            'status' => \App\Models\LegislatureSession::STATUS_OPEN, 'scheduled_for' => $now, 'opened_at' => $now, 'serving_at_open' => count($members),
+            'quorum_required' => intdiv(count($members), 2) + 1, 'agenda' => '[]', 'created_at' => $now, 'updated_at' => $now]);
+        foreach ($members as $memberId) {
+            DB::table('session_attendance')->insert(['id' => (string) Str::uuid(), 'session_id' => $session, 'member_id' => $memberId,
+                'status' => 'present', 'recorded_via_form' => 'F-LEG-002', 'recorded_at' => $now]);
+        }
 
-        return ['id' => $legislature, 'jurisdiction_id' => $place, 'member_id' => $members['holder']];
+        return ['id' => $legislature, 'jurisdiction_id' => $place, 'member_id' => $members['holder'], 'session_id' => $session];
     }
 
     /** A sample chamber of one house, active, with no member yet. */

@@ -222,7 +222,7 @@ class FlowPracticeProofTest extends TestCase
 
         // Every act and every scripted move of every flow ran (the walker says so when one did not), in each walk it is on.
         $acts = array_values(array_filter($lines, fn ($l) => $l['kind'] === 'act'));
-        $this->assertCount(39, $acts); // W-0876 1 (the audit of the certified election), W-0862 1 (the two-chamber cast), W-0863 1 (the acceptance that forms the panel), lane GF6-B 6 (an order, a candidacy decision and a certification, a founding and its board, a bill), 11, lane GF5-B 6 (two declarations of a home, two candidacies, a motion and evidence), lane GF5-A 13 (speaker-session 6, committee-meeting 6, sign-petition 1)
+        $this->assertCount(40, $acts); // W-0878 1 (the amendment of the bill), W-0876 1 (the audit of the certified election), W-0862 1 (the two-chamber cast), W-0863 1 (the acceptance that forms the panel), lane GF6-B 6 (an order, a candidacy decision and a certification, a founding and its board, a bill), 11, lane GF5-B 6 (two declarations of a home, two candidacies, a motion and evidence), lane GF5-A 13 (speaker-session 6, committee-meeting 6, sign-petition 1)
         $this->assertContains('accepted, 10 scripted moves', array_column($acts, 'note')); // the nine sample ballots and the count
         $this->assertSame($before, $this->everything(), 'A proof walk leaves no row.');
         $this->assertSame($head, $this->chainHead(), 'A proof walk leaves no audit entry.');
@@ -266,7 +266,7 @@ class FlowPracticeProofTest extends TestCase
         $head = $this->chainHead();
         $this->artisan('tour:prove', ['--flow' => ['chamber-vote', 'add-task']])
             ->expectsOutputToContain('GUARD  the rehearsal holds')
-            ->expectsOutputToContain('TOUR   13 chapters hold every flow file once; the tour plays 45 flows.')
+            ->expectsOutputToContain('TOUR   13 chapters hold every flow file once; the tour plays 46 flows.') // W-0875: speak-in-hall
             ->expectsOutputToContain('== chapter household')
             ->expectsOutputToContain('== chapter legislator')
             ->expectsOutputToContain('the audit chain head is unchanged')

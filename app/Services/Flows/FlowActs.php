@@ -177,6 +177,10 @@ class FlowActs
         'bill.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'bill.introduce' => ['writes' => true, 'fields' => ['legislature_id', 'title', 'law_text', 'act_type'], 'class' => Civic\BillProposalGuide::class, 'forms' => ['F-LEG-003']],
         'bill.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        // Work row W-0878: the member amends the bill (F-LEG-007, kind amendment); the practice carries it to a law.
+        'bill.amend' => ['writes' => true, 'fields' => ['legislature_id', 'amendment_text'], 'class' => Civic\BillProposalGuide::class, 'forms' => ['F-LEG-007']],
+        'bill.carry' => ['writes' => true, 'fields' => ['legislature_id'], 'class' => Civic\BillProposalGuide::class, 'forms' => ['F-LEG-007', 'F-LEG-004']],
+        'bill.law' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
         // Lane GF6-A: the court room guides (Civic/CourtRoomGuide): juror, witness, judge's verdict, appeal.
         'jury.summons' => ['writes' => false, 'fields' => [], 'class' => Civic\CourtRoomGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'jury.screening' => ['writes' => true, 'fields' => ['case_id', 'q1', 'q2', 'q3', 'q4', 'q5'], 'class' => Civic\CourtRoomGuide::class],

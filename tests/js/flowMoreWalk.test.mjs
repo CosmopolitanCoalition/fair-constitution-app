@@ -39,7 +39,7 @@ const GUIDES = {
 const keysOf = (file) => [...read(file).match(/KEYS = \[([\s\S]*?)\];/)[1].matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
 const SAMPLE = { place: 'Sampleton', n: 5, text: 'Shall the sample library open on Sundays?', date: '2027-03-01', need: 3, people: 5, pct: '5',
     title: 'Sample petition', link: '/civic/petitions/1', a: 3, b: 3, ca: 1, cb: 1, name: 'Sample committee', seats: 2, share: '1.3',
-    days: 14, label: 'Sample flood', yes: 4, no: 1, all: 3, vacant: 2, nominated: 1, seated: 0, years: 10 };
+    days: 14, label: 'Sample flood', yes: 4, no: 1, all: 3, vacant: 2, nominated: 1, seated: 0, years: 10, required: 4, cast: 5 }; // W-0873 the yes votes a supermajority needs
 const KEY_ARGS = { ps_mine_made: { kind: 'ps_kind_ordinary' }, em_power: { cause: 'em_cause_natural_disaster' } };
 const line = (key) => ({ key, args: { ...SAMPLE }, keys: KEY_ARGS[key] || {} });
 const FIRST = { 'rf.question': 'rf_none', 'ps.place': 'ps_none', 'cp.chamber': 'cp_none', 'em.chamber': 'em_none', 'gv.board': 'gv_none' };

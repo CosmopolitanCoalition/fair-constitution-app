@@ -30,7 +30,7 @@
     ],
     "practice": "sample-bill",
     "learn": "pb_learn",
-    "minutes": 7,
+    "minutes": 9,
     "group": "legislator",
     "launch": [
         {
@@ -167,6 +167,45 @@
             }
         },
         {
+            "id": "amendment",
+            "kind": "input",
+            "chapter": "amend",
+            "title": "pb_amendment_h",
+            "lede": "pb_amendment_lede",
+            "say": "pb_amendment_say",
+            "fields": [
+                {
+                    "name": "amendment_text",
+                    "type": "textarea",
+                    "label": "pb_amendment_text",
+                    "required": true,
+                    "max": 20000
+                }
+            ],
+            "valid": {
+                "set": "answers.amendment.amendment_text"
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "amend",
+            "kind": "act",
+            "chapter": "amend",
+            "title": "pb_amend_h",
+            "lede": "pb_amend_lede",
+            "say": "pb_amend_say",
+            "act": {
+                "service": "bill.amend",
+                "label": "pb_amend_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id",
+                    "amendment_text": "answers.amendment.amendment_text"
+                }
+            }
+        },
+        {
             "id": "readings",
             "kind": "info",
             "chapter": "path",
@@ -207,6 +246,18 @@
             "lede": "pb_law_lede",
             "say": "pb_law_say",
             "handsFree": true
+        },
+        {
+            "id": "enacted",
+            "kind": "info",
+            "chapter": "path",
+            "title": "pb_enacted_h",
+            "lede": "pb_enacted_lede",
+            "say": "pb_enacted_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bill.law"
+            }
         },
         {
             "id": "check",

@@ -37,6 +37,19 @@
     "subject": {
         "id": "world.chamber.id"
     },
+    "moves": [
+        {
+            "after": "amend",
+            "by": "member-a",
+            "label": "pb_move_carry",
+            "act": {
+                "service": "bill.carry",
+                "payload": {
+                    "legislature_id": "world.chamber.id"
+                }
+            }
+        }
+    ],
     "prove": [
         {
             "name": "introduce",
@@ -47,6 +60,9 @@
                 "draft": {
                     "title": "Sample bill on park hours",
                     "law_text": "Sample text. The parks of the sample town open at seven."
+                },
+                "amendment": {
+                    "amendment_text": "Sample text. The parks of the sample town open at seven and close at ten."
                 }
             }
         }

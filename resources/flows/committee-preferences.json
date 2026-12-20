@@ -15,7 +15,7 @@
     "modes": ["real", "practice"],
     "practice": "sample-committees",
     "learn": "cp_learn",
-    "minutes": 5,
+    "minutes": 6,
     "group": "legislator",
     "launch": [
         { "surface": "legislature.committees.preferences", "label": "cp_launch", "subject": "legislature" },

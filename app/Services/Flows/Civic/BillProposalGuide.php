@@ -4,7 +4,13 @@ namespace App\Services\Flows\Civic;
 
 use App\Models\Bill;
 use App\Models\Legislature;
+use App\Models\ChamberVote;
 use App\Models\LegislatureMember;
+use App\Models\LegislatureSession;
+use App\Models\Motion;
+use App\Services\ChamberVoteService;
+use App\Services\Flows\Practice\Rehearsal;
+use Illuminate\Support\Str;
 use App\Services\Flows\FlowHolder;
 use Illuminate\Support\Facades\DB;
 
@@ -23,6 +29,17 @@ use Illuminate\Support\Facades\DB;
  * (F-LEG-005), its chair sends a reported bill to the floor (F-CHR-003), and the floor votes
  * (F-LEG-004). A bill the floor adopts is enacted as a law with its first version
  * (EnactmentService). The flow names each and says where it happens.
+ *
+ * Work row W-0878, the amendment and the road to a law:
+ *   bill.amend      files F-LEG-007, kind amendment, in the newest open sitting of the chamber, on
+ *                   the newest bill the person sponsors there. The motion carries the new text; the
+ *                   chamber's vote on the motion decides it (an adopted amendment is the bill's next
+ *                   version). No open sitting, or no bill of the person: refused with the reason.
+ *   bill.carry      (practice move of a sample member) the sample chamber votes yes on the amendment,
+ *                   moves the bill straight to the floor (F-LEG-007, direct_to_floor) and votes yes
+ *                   on it there (F-LEG-004). Each vote closes by the real path; the adopted floor vote
+ *                   enacts the bill. Practice only.
+ *   bill.law        (read) the bill's versions and, once enacted, the law and its first version.
  */
 final class BillProposalGuide
 {
@@ -30,6 +47,7 @@ final class BillProposalGuide
     public const KEYS = [
         'pb_none', 'gate_practice', 'pb_place', 'pb_serving', 'pb_you_member', 'pb_you_no_seat', 'pb_bill_none', 'pb_bill_made',
         'pb_bill_state', 'pb_bill_version', 'pb_bill_record', 'pb_state_introduced', 'pb_state_moving', 'pb_state_enacted', 'pb_state_ended',
+        'pb_versions', 'pb_version_line', 'pb_law_none', 'pb_law_made', 'pb_law_version', 'pb_amend_waits',
     ];
 
     public const WHO = ['R-09'];
@@ -50,6 +68,9 @@ final class BillProposalGuide
                 'act_type' => self::ACT_TYPES[(string) ($payload['act_type'] ?? '')] ?? (string) ($payload['act_type'] ?? ''),
             ]),
             'bill.mine' => $this->mine($leg, $holder),
+            'bill.amend' => $this->amend($leg, $holder, $payload),
+            'bill.carry' => $this->carry($leg),
+            'bill.law' => $this->law($leg, $holder),
         };
     }
 
@@ -122,6 +143,129 @@ final class BillProposalGuide
         }
 
         return ['status' => 'read', 'bill_id' => (string) $bill->id, 'lines' => $lines];
+    }
+
+    /** The newest bill the person sponsors in the chamber, or null. */
+    private function newest(?Legislature $leg, FlowHolder $holder): ?Bill
+    {
+        $seat = $leg !== null ? $this->seat($leg, $holder) : null;
+
+        return $seat === null ? null : Bill::query()->where('legislature_id', $leg->id)->where('sponsor_member_id', $seat->id)
+            ->orderByDesc('introduced_at')->orderByDesc('created_at')->orderByDesc('id')->first();
+    }
+
+    private function amend(?Legislature $leg, FlowHolder $holder, array $payload): array
+    {
+        $bill = $this->newest($leg, $holder);
+        if ($bill === null) {
+            return ['status' => 'refused', 'reason' => __('You sponsor no bill in this chamber. Introduce a bill first.'), 'who' => self::WHO];
+        }
+        $session = LegislatureSession::query()->where('legislature_id', $leg->id)->where('status', LegislatureSession::STATUS_OPEN)
+            ->orderByDesc('opened_at')->orderByDesc('id')->first();
+        if ($session === null) {
+            return ['status' => 'refused', 'reason' => __('The chamber has no open sitting. A motion is made in an open sitting.'), 'who' => self::WHO];
+        }
+
+        return CivicFiling::file('F-LEG-007', $holder->user, ['session_id' => (string) $session->id, 'kind' => Motion::KIND_AMENDMENT,
+            'bill_id' => (string) $bill->id, 'text' => __('Amend the bill: :title', ['title' => (string) $bill->title]),
+            'amendment_text' => trim((string) ($payload['amendment_text'] ?? ''))]);
+    }
+
+    /** Practice: the sample chamber adopts the amendment, sends the bill to the floor and enacts it. */
+    private function carry(?Legislature $leg): array
+    {
+        if (! Rehearsal::open()) {
+            return ['status' => 'refused', 'reason' => __('This step runs only in practice.')];
+        }
+        $bill = $leg === null ? null : Bill::query()->where('legislature_id', $leg->id)->where('status', '!=', Bill::STATUS_ENACTED)
+            ->orderByDesc('introduced_at')->orderByDesc('created_at')->first();
+        if ($bill === null) {
+            return ['status' => 'refused', 'reason' => __('No sample bill waits in the chamber.')];
+        }
+        $members = LegislatureMember::query()->where('legislature_id', $leg->id)->whereIn('status', LegislatureMember::CURRENT_STATUSES)
+            ->orderBy('seat_no')->with('user')->get();
+        $all = function (?string $vote) use ($members): ?array {
+            $v = $vote !== null ? ChamberVote::query()->find($vote) : null;
+            if ($v === null) {
+                return ['status' => 'refused', 'reason' => __('No vote is open.')];
+            }
+            foreach ($members as $m) {
+                if ($m->user === null) {
+                    continue;
+                }
+                $cast = CivicFiling::file('F-LEG-004', $m->user, ['vote_id' => (string) $v->id, 'value' => 'yes']);
+                if ($cast['status'] !== 'accepted') {
+                    return $cast;
+                }
+            }
+            $v->refresh();
+            if ($v->status === ChamberVote::STATUS_OPEN) {
+                app(ChamberVoteService::class)->close($v);
+            }
+
+            return null;
+        };
+        // The open amendment motion: every member votes yes.
+        $amendment = Motion::query()->where('bill_id', $bill->id)->where('kind', Motion::KIND_AMENDMENT)->whereNotNull('vote_id')
+            ->orderByDesc('created_at')->first();
+        if ($amendment !== null && ($r = $all((string) $amendment->vote_id)) !== null) {
+            return $r;
+        }
+        // A member moves the bill straight to the floor; the chamber agrees.
+        $mover = $members->first(fn ($m) => $m->user !== null && $m->id !== $bill->sponsor_member_id);
+        $session = LegislatureSession::query()->where('legislature_id', $leg->id)->where('status', LegislatureSession::STATUS_OPEN)
+            ->orderByDesc('opened_at')->first();
+        if ($mover === null || $session === null) {
+            return ['status' => 'refused', 'reason' => __('The sample chamber has no other member or no open sitting.')];
+        }
+        $moved = CivicFiling::file('F-LEG-007', $mover->user, ['session_id' => (string) $session->id,
+            'kind' => Motion::KIND_DIRECT_TO_FLOOR, 'bill_id' => (string) $bill->id, 'text' => __('Send the bill to the floor.')]);
+        if ($moved['status'] !== 'accepted') {
+            return $moved;
+        }
+        $toFloor = Motion::query()->where('bill_id', $bill->id)->where('kind', Motion::KIND_DIRECT_TO_FLOOR)->orderByDesc('created_at')->value('vote_id');
+        if (($r = $all($toFloor !== null ? (string) $toFloor : null)) !== null) {
+            return $r;
+        }
+        // The floor vote on the bill: every member votes yes; the adopted vote enacts the bill.
+        $floor = ChamberVote::query()->where('votable_id', $bill->id)->where('stage', ChamberVote::STAGE_FLOOR)->orderByDesc('created_at')->value('id');
+        if (($r = $all($floor !== null ? (string) $floor : null)) !== null) {
+            return $r;
+        }
+
+        return ['status' => 'accepted', 'forms' => ['F-LEG-004', 'F-LEG-007'], 'bill' => (string) $bill->fresh()->status];
+    }
+
+    private function law(?Legislature $leg, FlowHolder $holder): array
+    {
+        $bill = $this->newest($leg, $holder);
+        if ($bill === null) {
+            return ['status' => 'read', 'enacted' => false, 'lines' => [self::line('pb_bill_none')]];
+        }
+        $versions = DB::table('bill_versions')->where('bill_id', $bill->id)->orderBy('version_no')->get(['version_no', 'change_kind', 'law_text']);
+        $lines = [self::line('pb_versions', ['n' => $versions->count()])];
+        foreach ($versions as $v) {
+            $lines[] = self::line('pb_version_line', ['n' => (int) $v->version_no, 'text' => Str::limit((string) $v->law_text, 160)]);
+        }
+        if (Motion::query()->where('bill_id', $bill->id)->where('kind', Motion::KIND_AMENDMENT)->whereNotIn('status', [Motion::STATUS_ADOPTED])
+            ->whereNotNull('vote_id')->exists() && $bill->status !== Bill::STATUS_ENACTED) {
+            $lines[] = self::line('pb_amend_waits');
+        }
+        $law = $bill->status === Bill::STATUS_ENACTED
+            ? DB::table('laws')->where('enacting_bill_id', $bill->id)->first(['id', 'title', 'current_version_no']) : null;
+        if ($law === null) {
+            $lines[] = self::line('pb_law_none');
+
+            return ['status' => 'read', 'enacted' => false, 'bill_versions' => $versions->count(), 'lines' => $lines];
+        }
+        $first = DB::table('law_versions')->where('law_id', $law->id)->orderBy('version_no')->first(['version_no', 'text']);
+        $lines[] = self::line('pb_law_made', ['title' => (string) $law->title]);
+        if ($first !== null) {
+            $lines[] = self::line('pb_law_version', ['n' => (int) $first->version_no, 'text' => Str::limit((string) $first->text, 160)]);
+        }
+
+        return ['status' => 'read', 'enacted' => true, 'law_id' => (string) $law->id, 'law_version' => $first !== null ? (int) $first->version_no : null,
+            'law_text' => $first !== null ? (string) $first->text : null, 'bill_versions' => $versions->count(), 'lines' => $lines];
     }
 
     private static function line(string $key, array $args = [], array $keys = []): array
