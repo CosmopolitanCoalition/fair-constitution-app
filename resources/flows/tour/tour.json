@@ -1,0 +1,23 @@
+{
+    "about": "Lane T1: the grand tour. The chapters of the tour of every guided flow, in the order a first-time viewer sees them. Every flow file of resources/flows is in exactly one chapter. The tour plays a flow in practice mode on its sample world; its script is the first `prove` walk of the flow's scenario. `cannot` names the flows the tour cannot play today and the catalogue key (c_flow_tour) of the reason. App\\Services\\Flows\\Tour\\FlowTour reads this file; tests/Feature/Flows/FlowTourTest.php holds the coverage.",
+    "version": 1,
+    "chapters": [
+        { "id": "box", "title": "ch_box", "flows": ["first-start", "voice-setup", "add-person", "connect-account", "back-up-box"] },
+        { "id": "household", "title": "ch_household", "flows": ["invite-household", "pair-screen", "add-task", "calendar-event", "make-routine"] },
+        { "id": "resident", "title": "ch_resident", "flows": ["become-resident", "first-live-room", "meeting-transcript", "sign-petition", "start-petition", "ranked-ballot", "vote-referendum", "endorse-candidate", "stand-for-office", "make-agreement"] },
+        { "id": "legislator", "title": "ch_legislator", "flows": ["chamber-vote", "propose-bill", "budget-act", "committee-preferences", "emergency-powers", "nominate-judge"] },
+        { "id": "speaker", "title": "ch_speaker", "flows": ["speaker-session", "committee-meeting"] },
+        { "id": "executive", "title": "ch_executive", "flows": ["executive-order", "department-report"] },
+        { "id": "governor", "title": "ch_governor", "flows": ["department-governors"] },
+        { "id": "elections", "title": "ch_elections", "flows": ["schedule-election", "certify-election"] },
+        { "id": "judge", "title": "ch_judge", "flows": ["court-hearing", "judge-verdict"] },
+        { "id": "advocate", "title": "ch_advocate", "flows": ["advocate-first-case", "file-case", "file-appeal"] },
+        { "id": "juror", "title": "ch_juror", "flows": ["jury-service", "witness-testimony"] },
+        { "id": "organizations", "title": "ch_organizations", "flows": ["start-organization", "join-organization", "board-election", "board-chair-vote", "worker-representation"] },
+        { "id": "mesh", "title": "ch_mesh", "flows": ["join-mesh", "leave-mesh"] }
+    ],
+    "cannot": {
+        "first-start": "why_first_start",
+        "meeting-transcript": "why_no_practice"
+    }
+}

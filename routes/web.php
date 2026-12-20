@@ -125,6 +125,10 @@ Route::get('/', function (Request $request) {
 // hub reachable signed-in too. No surface prop — cover pages, like Home.
 Route::get('/launchpad', fn () => Inertia::render('Launchpad'))->name('launchpad');
 Route::get('/tour', fn () => Inertia::render('Tour/Index'))->name('tour');
+// Lane T1: the grand tour of the guided flows (FlowTourController has the contract). The door is open to
+// everyone; a flow of the tour plays for a signed-in person (the tour resumes per person).
+Route::get('/tour/flows', [\App\Http\Controllers\Flows\FlowTourController::class, 'index'])->name('tour.flows');
+Route::get('/tour/flows/{flow}', [\App\Http\Controllers\Flows\FlowTourController::class, 'play'])->where('flow', '[a-z][a-z0-9-]{0,39}')->name('tour.flows.play');
 Route::get('/explore', \App\Http\Controllers\Civic\RoleExplorerController::class)->name('roles.explore');
 
 // Guest locale read-back (gap lane fix-guest-locale). A guest's header language

@@ -63,6 +63,10 @@ final class PracticeCompletions
         if ($row->mode !== 'practice' || ! $holder->isPerson() || ! self::available() || Rehearsal::open()) {
             return null;
         }
+        // Lane T1: a run of the grand tour records nothing. The tour may answer the check questions itself.
+        if (\App\Services\Flows\Tour\FlowTour::is($row)) {
+            return null;
+        }
         $score = self::score($def, $row, $holder);
         $uid = $holder->userId();
         $now = now();

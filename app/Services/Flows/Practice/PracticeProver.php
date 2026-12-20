@@ -224,10 +224,51 @@ final class PracticeProver
         return $lines;
     }
 
-    private function walk(array $def, array $scenario, array $walk, string $name, FlowHolder $holder, \Closure $say, array &$reached, array &$moved): void
+    /**
+     * Lane T1: plays one flow as the grand tour plays it (Tour/FlowTour): the first proof walk only,
+     * on a run with the subject of a tour run. One line per step. The walk is the script of the tour
+     * page, so a step that passes here is a step the tour can play.
+     *
+     * @param  \Closure(array): void|null  $tell  called with each line as it is known
+     * @return list<array{flow: string, walk: string, step: string, kind: string, ok: bool, note: string, ms: int}>
+     */
+    public function tour(array $def, User $person, ?\Closure $tell = null): array
+    {
+        $lines = [];
+        $flow = (string) $def['id'];
+        $say = function (string $walk, string $step, string $kind, bool $ok, string $note, float $from) use (&$lines, $flow, $tell) {
+            $line = ['flow' => $flow, 'walk' => $walk, 'step' => $step, 'kind' => $kind, 'ok' => $ok, 'note' => $note,
+                'ms' => (int) round((microtime(true) - $from) * 1000)];
+            $lines[] = $line;
+            if ($tell !== null) {
+                $tell($line);
+            }
+        };
+        $scenario = is_string($def['practice'] ?? null) ? $this->scenarios->get($def['practice']) : null;
+        $walk = array_values(array_filter((array) ($scenario['prove'] ?? []), 'is_array'))[0] ?? null;
+        if ($scenario === null || $walk === null) {
+            $say('-', '-', 'flow', false, 'The scenario of this flow lists no proof walk (`prove`): the tour cannot play it.', microtime(true));
+
+            return $lines;
+        }
+        $this->listen();
+        $kept = config('flows.practice.keep_reads');
+        config(['flows.practice.keep_reads' => false]);
+        $reached = [];
+        $moved = [];
+        try {
+            $this->walk($def, $scenario, $walk, (string) ($walk['name'] ?? 'walk 1'), FlowHolder::person($person), $say, $reached, $moved, \App\Services\Flows\Tour\FlowTour::SUBJECT);
+        } finally {
+            config(['flows.practice.keep_reads' => $kept ?? true]);
+        }
+
+        return $lines;
+    }
+
+    private function walk(array $def, array $scenario, array $walk, string $name, FlowHolder $holder, \Closure $say, array &$reached, array &$moved, string $subject = ''): void
     {
         $row = (object) ['id' => (string) Str::uuid(), 'flow_id' => (string) $def['id'], 'flow_version' => (int) ($def['version'] ?? 1),
-            'holder' => $holder->key, 'user_id' => $holder->userId(), 'mode' => 'practice', 'subject_ref' => '', 'at' => null,
+            'holder' => $holder->key, 'user_id' => $holder->userId(), 'mode' => 'practice', 'subject_ref' => $subject, 'at' => null,
             'answers' => '{}', 'acts' => '{}', 'pass' => 1, 'finished_at' => null];
         $answers = [];
         $acts = [];
