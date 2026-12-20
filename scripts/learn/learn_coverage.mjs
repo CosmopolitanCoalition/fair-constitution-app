@@ -11,6 +11,13 @@
 //     has an authored entry in resources/js/registry/education.js.
 // The Learn drawer (Components/ShellV2/LearnFlyout.vue) shows the same two sources in the same order.
 //
+// Wave W (W-0708): the reader also follows
+//   - a resolver address (/legislature/bills): the resolver sends the person to the page of one
+//     chamber, executive or court (/legislatures/{legislature}/bills), and that page has the text;
+//   - a surface id that a method hands to a helper of its own class (the live square and the halls);
+//   - a route written as a closure (Route::get('/tour', fn () => Inertia::render('Tour/Index')));
+//   - a method that renders nothing and sends the person to another page of this box (/setup).
+//
 // The script reads the route files and the controllers as text. It never runs PHP. A route it
 // cannot follow counts as "no Learn text", so the list can only be too long, never too short.
 // tests/js/learnCoverage.test.mjs pins the list of pages without Learn text.
@@ -47,6 +54,8 @@ export function readRoutes(rel) {
     const groups = [];
     const found = [];
     let depth = 0;
+    // A route written as a closure over several lines: the rows wait here for its Inertia::render line.
+    let closure = null;
     const noStrings = (line) => line.replace(/'(?:[^'\\]|\\.)*'/g, "''");
     for (const raw of text.split('\n')) {
         const line = raw.replace(/^\s*\/\/.*$/, '');
@@ -60,6 +69,11 @@ export function readRoutes(rel) {
         // An invokable controller: Route::get('/x', Foo::class).
         const invokable = get ? null : line.match(/Route::get\(\s*'[^']*'\s*,\s*(\$[A-Za-z0-9_]+|\\?[A-Za-z0-9_\\]+::class)\s*\)/);
         const bare = line.match(/Route::get\(\s*'([^']*)'/);
+        if (!bare && closure) {
+            const rendered = line.match(/Inertia::render\(\s*'([^']+)'/);
+            if (rendered) for (const row of closure) row.component ??= rendered[1];
+            if (/^\}\)/.test(line)) closure = null;
+        }
         if (bare) {
             const parts = [...groups.map((g) => g.prefix), bare[1]].filter(Boolean);
             const address = ('/' + parts.join('/')).replace(/\/+/g, '/').replace(/(.)\/$/, '$1');
@@ -70,9 +84,14 @@ export function readRoutes(rel) {
                 controller = named.startsWith('$') ? (vars[named.slice(1)] ?? null) : resolve(named.replace(/::class$/, ''));
                 method = get ? get[3] : '__invoke';
             }
-            found.push({ address, controller, method });
+            // A closure route names its page itself, on this line or on a later one.
+            const isClosure = !named && /Route::get\(\s*'[^']*'\s*,\s*(static\s+)?(fn|function)\b/.test(line);
+            const component = isClosure ? (line.match(/Inertia::render\(\s*'([^']+)'/)?.[1] ?? null) : null;
+            const rows = [{ address, controller, method, component }];
             // /legislature/{sub?} is also the page /legislature.
-            if (/\/\{[^}]+\?\}$/.test(address)) found.push({ address: address.replace(/\/\{[^}]+\?\}$/, '') || '/', controller, method });
+            if (/\/\{[^}]+\?\}$/.test(address)) rows.push({ address: address.replace(/\/\{[^}]+\?\}$/, '') || '/', controller, method, component, optional: address });
+            found.push(...rows);
+            closure = isClosure && !component && !/\);\s*$/.test(line) ? rows : null;
         }
         for (const ch of noStrings(line)) {
             if (ch === '{') depth++;
@@ -131,6 +150,8 @@ export function stepComponent(step) {
 /** What one route renders: the Inertia component and the surface id, when the method names them. */
 export function routeTarget(route, href = null) {
     const file = classFile(route.controller);
+    // A closure route: the route file names the page. A standalone page provides its surface id itself.
+    if (!file && route.component) return { component: route.component, surface: providedSurface(route.component), file: null };
     if (!file || !route.method) return { component: null, surface: null, file };
     const source = read(file);
     // The real page of one setup step: the handler of the step names the component.
@@ -138,18 +159,89 @@ export function routeTarget(route, href = null) {
         const step = pathOf(href).split('/').pop();
         return { component: stepComponent(step), surface: null, file };
     }
-    let body = methodBody(source, route.method) ?? '';
+    const own = methodBody(source, route.method) ?? '';
+    let body = own;
     // Follow the helpers of the same class that the method calls, one level deep.
-    for (const call of body.matchAll(/\$this->([A-Za-z0-9_]+)\(/g)) {
+    for (const call of own.matchAll(/\$this->([A-Za-z0-9_]+)\(/g)) {
         body += methodBody(source, call[1]) ?? '';
     }
-    const component = body.match(/Inertia::render\(\s*'([^']+)'/)?.[1] ?? null;
+    // A method that renders two pages itself (a guard page first, the real page at its end) shows the last one.
+    const ownRenders = [...own.matchAll(/Inertia::render\(\s*'([^']+)'/g)].map((m) => m[1]);
+    const component = ownRenders.length > 1 ? ownRenders[ownRenders.length - 1] : (body.match(/Inertia::render\(\s*'([^']+)'/)?.[1] ?? null);
     let surface = body.match(/SurfaceMeta::for\(\s*'([^']+)'/)?.[1] ?? null;
-    // A standalone page (the sign-in pages) provides its surface id itself.
-    if (!surface && component && existsSync(path.join(ROOT, 'resources/js/Pages', component + '.vue'))) {
-        surface = read('resources/js/Pages/' + component + '.vue').match(/provide\(\s*'cga:surface'\s*,\s*ref\(\s*\{\s*id:\s*'([^']+)'/)?.[1] ?? null;
+    // The method hands the surface id to a helper of its class: $this->render($request, $space, 'civic/commons-halls').
+    if (!surface && /SurfaceMeta::for\(\s*\$[A-Za-z0-9_]+\s*\)/.test(body)) {
+        surface = own.match(/\$this->[A-Za-z0-9_]+\([^;]*?'([a-z]+\/[a-z0-9-]+)'\s*\)/)?.[1] ?? null;
     }
+    // A standalone page (the sign-in pages) provides its surface id itself.
+    if (!surface && component) surface = providedSurface(component);
     return { component, surface, file };
+}
+
+/** The surface id a standalone page provides itself, or null. */
+function providedSurface(component) {
+    const rel = 'resources/js/Pages/' + component + '.vue';
+    if (!existsSync(path.join(ROOT, rel))) return null;
+    return read(rel).match(/provide\(\s*'cga:surface'\s*,\s*ref\(\s*\{\s*id:\s*'([^']+)'/)?.[1] ?? null;
+}
+
+/** The route whose address is the pattern with a parameter at each `*`, or null. */
+function routeLike(routes, pattern) {
+    const re = new RegExp('^' + pattern.split('/').map((part) => (part === '*' ? '\\{[^}?]+\\}' : part.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&'))).join('/') + '$');
+    for (const [address, route] of routes) {
+        if (re.test(address)) return route;
+    }
+    return null;
+}
+
+/**
+ * Wave W (W-0708): the page a resolver address opens. /legislature/{sub?} is one invokable
+ * resolver: it finds the chamber of the person and sends them to /legislatures/<id>/<segment>.
+ * The segment comes from the resolver's TARGETS list (a map names it; a plain list uses the sub
+ * itself). The bases are the first parts of the addresses the resolver builds. The first
+ * base that has a route for the segment gives the page. Returns the target of that route, or null.
+ */
+export function resolverTarget(routes, href) {
+    const parts = pathOf(href).split('/').filter(Boolean);
+    if (parts.length < 1 || parts.length > 2) return null;
+    const route = [...routes.values()].find((r) => r.optional && r.optional.startsWith('/' + parts[0] + '/{') && r.method === '__invoke');
+    const file = route ? classFile(route.controller) : null;
+    if (!file) return null;
+    const source = read(file);
+    const targets = source.match(/const\s+TARGETS\s*=\s*\[([\s\S]*?)\];/)?.[1];
+    if (targets === undefined) return null;
+    // /executive itself is the resolver with an empty sub.
+    const sub = parts[1] ?? '';
+    const mapped = targets.match(new RegExp("'" + sub.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&') + "'\\s*=>\\s*'([^']*)'"));
+    if (!mapped && !new RegExp("'" + sub + "'\\s*[,\\]]|'" + sub + "'\\s*$").test(targets.trim())) return null;
+    const segment = mapped ? mapped[1] : sub;
+    // Every address the resolver builds with an id in it ("/executives/{$executiveId}/..."), in the order of the file.
+    const bases = [...new Set([...source.matchAll(/"\/([a-z-]+)\/[a-z-]*\/?\{\$/g)].map((m) => m[1]))];
+    for (const base of bases) {
+        for (const pattern of segment === '' ? [`/${base}/*`] : [`/${base}/*/${segment}`, `/${base}/${segment}/*`]) {
+            const hit = routeLike(routes, pattern);
+            const target = hit ? routeTarget(hit) : null;
+            if (target?.component) return target;
+        }
+    }
+    return null;
+}
+
+/**
+ * Wave W (W-0708): a method that renders nothing and sends the person to another page of this box
+ * (/setup opens the step that is next). The first literal address that has a route with a page gives it.
+ */
+export function redirectTarget(routes, route) {
+    const file = classFile(route.controller);
+    if (!file || !route.method) return null;
+    const body = methodBody(read(file), route.method) ?? '';
+    if (/Inertia::render\(/.test(body)) return null;
+    for (const m of body.matchAll(/redirect\(\s*'(\/[a-z0-9\/-]+)'\s*\)/g)) {
+        const next = routes.get(m[1]);
+        const target = next && next !== route ? routeTarget(next, m[1]) : null;
+        if (target?.component) return target;
+    }
+    return null;
 }
 
 let routeCache = null;
@@ -184,11 +276,13 @@ export function routeForPattern(routes, address) {
 }
 
 /** One row per page of the registry that has an address: id, href, area, and where its Learn text comes from. */
-export function learnCoverage() {
+export function learnCoverage(pages = PAGES) {
     const routes = routesByAddress();
-    return PAGES.filter((page) => page.href && page.href.startsWith('/')).map((page) => {
+    return pages.filter((page) => page.href && page.href.startsWith('/')).map((page) => {
         const route = routes.get(pathOf(page.href)) ?? routeForPattern(routes, pathOf(page.href));
-        const target = route ? routeTarget(route, page.href) : { component: null, surface: null, file: null };
+        let target = route ? routeTarget(route, page.href) : { component: null, surface: null, file: null };
+        if (!route || (route.optional && !target.component)) target = resolverTarget(routes, page.href) ?? target;
+        else if (!target.component && !target.surface) target = redirectTarget(routes, route) ?? target;
         let source = null;
         if (PAGE_LEARN[page.id]) source = 'page';
         else if (target.surface && EDUCATION_BY_SURFACE[target.surface]) source = 'surface:' + target.surface;
@@ -206,8 +300,8 @@ export function learnCoverage() {
 }
 
 /** The ids of the pages without Learn text, sorted. */
-export function pagesWithoutLearn() {
-    return learnCoverage().filter((row) => !row.covered).map((row) => row.id).sort();
+export function pagesWithoutLearn(pages = PAGES) {
+    return learnCoverage(pages).filter((row) => !row.covered).map((row) => row.id).sort();
 }
 
 const invoked = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;

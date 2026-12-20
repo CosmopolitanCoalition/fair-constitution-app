@@ -1,8 +1,8 @@
 // node --test tests/js/learnCoverage.test.mjs
 //
 // Lane learn-text (W-0708, W-0520). THE LEARN TEXT PIN. Checks that:
-//   - the list of pages without Learn text is exactly the pinned list below. A new page needs
-//     Learn text. When a page gets Learn text, take it out of the list, so the number only goes down;
+//   - no page of the page registry is without Learn text. The pinned list below is empty since
+//     wave W. A new page row needs Learn text, or this file fails;
 //   - every row of registry/pageLearn.js is a registry page with an address, and its pages to go
 //     to and its set-up guide exist;
 //   - every Learn and guide key exists in the English catalogue, is not empty, and holds no dash
@@ -12,7 +12,7 @@
 //   - the set-up documents under docs/guides/assistant/ match the text of the app;
 //   - the Learn drawer finds a page row by its address, and the Learn page opens a set-up guide.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -28,16 +28,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
 const personal = JSON.parse(read('resources/js/i18n/locales/en/c_personal.json'));
 
-/* The pages that have no Learn text yet. The list may only get shorter. */
-const PINNED_WITHOUT_LEARN = [
-    'bills', 'commons-halls', 'commons-square', 'committees', 'department-reporting', 'departments',
-    'emergency-powers', 'executive-actions', 'executive-home', 'federation-console', 'first-start', 'front-door',
-    'judiciary-home', 'jurisdiction-browser', 'juror-view', 'launchpad', 'operator-node',
-    'operator-operations', 'org-mine', 'oversight', 'referendums', 'role-explorer', 'room-new', 'rooms',
-    'session-console', 'settings',
-    'setup-wizard', 'sign-in-forgot', 'sign-in-verify', 'simworld', 'speaker-tools',
-    'support-report', 'tour-index', 'video-manager',
-].sort();
+/* The pages that have no Learn text. Wave W (W-0708) wrote the last ones: the list is empty and stays
+   empty. A new page row in registry/surfaces.js with no Learn text fails the first test below. */
+const PINNED_WITHOUT_LEARN = [];
 
 /* The areas this lane wrote Learn text for. Every page of them has text. */
 const WRITTEN_AREAS = ['workspace', 'settings', 'mynode', 'screens'];
@@ -60,9 +53,9 @@ function englishCatalogue() {
             else out[prefix + k] = v;
         }
     };
-    for (const ns of ['c_personal', 'c_app', 'c_node', 'c_loading', 'c_setup', 'c_setupcard', 'c_setupstage8', 'c_setuppersonal', 'c_guestcall', 'c_frame']) {
-        const file = path.join(dir, ns + '.json');
-        if (existsSync(file)) flat(JSON.parse(readFileSync(file, 'utf8')), ns + '.');
+    // Every namespace: the community, operator and sign-in pages keep their labels in their own files.
+    for (const name of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+        flat(JSON.parse(readFileSync(path.join(dir, name), 'utf8')), name.slice(0, -5) + '.');
     }
     return out;
 }
@@ -83,6 +76,22 @@ function controlWords(key, source, catalogue) {
     if (typeof catalogue[key] === 'string') return catalogue[key];
     const esc = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return source.match(new RegExp("t\\(\\s*'" + esc + "'\\s*,\\s*'((?:[^'\\\\]|\\\\.)*)'"))?.[1] ?? null;
+}
+
+/**
+ * True when the page uses the control key. Either the whole key stands in the source, or the page
+ * builds it from a prefix it names and the rest: t('c_arrival.arrival_hub.' + key) with 'register',
+ * or tt('c_flow' + '.' + key) with 'btn_next'.
+ */
+function usesControl(source, key) {
+    if (source.includes(`'${key}'`)) return true;
+    const parts = key.split('.');
+    for (let i = 1; i < parts.length; i++) {
+        const prefix = parts.slice(0, i).join('.');
+        const rest = parts.slice(i).join('.');
+        if ((source.includes(`'${prefix}.'`) || source.includes(`'${prefix}'`)) && source.includes(`'${rest}'`)) return true;
+    }
+    return false;
 }
 
 test('the pages without Learn text are exactly the pinned list', () => {
@@ -146,7 +155,7 @@ test('every how-to step names a control label of its own page', () => {
         const source = pageSources(component);
         for (const [i, step] of pageLearnKeys(id).steps.entries()) {
             const n = i + 1;
-            assert.ok(source.includes(`'${step.control}'`), `${id} step ${n}: the page does not use ${step.control}`);
+            assert.ok(usesControl(source, step.control), `${id} step ${n}: the page does not use ${step.control}`);
             const words = controlWords(step.control, source, catalogue);
             assert.ok(words, `${id} step ${n}: ${step.control} has no English words`);
             const text = (personal[step.do.slice(11)] + ' ' + personal[step.detail.slice(11)]).toLowerCase();
@@ -244,4 +253,56 @@ test('a link on a page opens the Learn drawer (W-0788)', () => {
     const link = read('resources/js/Components/ShellV2/LearnLink.vue');
     assert.ok(link.includes('openLearnDrawer()'));
     assert.ok(read('resources/js/Pages/Setup/Steps/Stage8.vue').includes('<LearnLink'));
+});
+
+// Wave W (W-0708): the check lists every page row and fails when one has no Learn entry.
+test('the check lists every page row with an address, and a page with no Learn text is named', () => {
+    const withAddress = PAGES.filter((page) => page.href && page.href.startsWith('/'));
+    const rows = learnCoverage();
+    assert.deepEqual(rows.map((row) => row.id), withAddress.map((page) => page.id));
+    assert.ok(rows.length >= 240, 'the registry has only ' + rows.length + ' pages with an address');
+    assert.deepEqual(rows.filter((row) => !row.covered).map((row) => row.id), []);
+    // A page row somebody adds tomorrow with no Learn text: the check names it, so the first test of this file fails.
+    const added = [...PAGES, { id: 'made-up-page', label: 'Made up', href: '/made-up/page', area: 'workspace' }];
+    assert.deepEqual(pagesWithoutLearn(added), ['made-up-page']);
+    // A new page on a route the reader knows, still with no text of its own and no authored surface text.
+    const second = [...PAGES, { id: 'made-up-two', label: 'Made up two', href: '/launchpad', area: 'me' }];
+    assert.deepEqual(pagesWithoutLearn(second), ['made-up-two']);
+});
+
+test('the five named pages show text written for the page, with how-to steps (W-0708)', () => {
+    for (const id of ['workspace-calendar', 'household', 'node-home', 'settings-sharing', 'device-settings']) {
+        const keys = pageLearnKeys(id);
+        assert.ok(keys, id + ' has no Learn row');
+        assertPlain(keys.learn.slice(11), personal[keys.learn.slice(11)]);
+        assertPlain(keys.not.slice(11), personal[keys.not.slice(11)]);
+        assert.ok(keys.steps.length >= 1, id + ' has no how-to step');
+        for (const step of keys.steps) {
+            assertPlain(step.do.slice(11), personal[step.do.slice(11)]);
+            assertPlain(step.detail.slice(11), personal[step.detail.slice(11)]);
+        }
+        // The drawer finds the row by the address of the page.
+        assert.equal(pageForUrl(pageById(id).href, PAGES)?.id, id);
+    }
+});
+
+test('the reader follows a resolver address, a helper, a closure route and a redirect (W-0708)', () => {
+    const rows = Object.fromEntries(learnCoverage().map((row) => [row.id, row]));
+    // /legislature/bills is the resolver; the page is the bills page of one chamber.
+    assert.deepEqual([rows.bills.component, rows.bills.source], ['Legislature/Bills', 'surface:legislature/bills']);
+    assert.deepEqual([rows['speaker-tools'].component, rows['speaker-tools'].source], ['Legislature/SpeakerTools', 'surface:legislature/speaker-tools']);
+    assert.deepEqual([rows['executive-home'].component, rows['executive-home'].source], ['Executive/Home', 'surface:executive/executive-home']);
+    assert.deepEqual([rows['department-reporting'].component, rows['department-reporting'].source], ['Executive/DepartmentReporting', 'surface:executive/department-reporting']);
+    assert.deepEqual([rows['judiciary-home'].component, rows['judiciary-home'].source], ['Judiciary/Home', 'surface:judiciary/judiciary-home']);
+    assert.deepEqual([rows['juror-view'].component, rows['juror-view'].source], ['Judiciary/JurorView', 'surface:judiciary/juror-view']);
+    assert.equal(rows['legislature-home'].source, 'surface:legislature/legislature-home');
+    // The live square and the halls hand their surface id to one helper.
+    assert.equal(rows['commons-square'].source, 'surface:civic/commons-square');
+    assert.equal(rows['commons-halls'].source, 'surface:civic/commons-halls');
+    // Closure routes, a method with a guard page before its real page, and /setup.
+    assert.equal(rows['front-door'].component, 'Home');
+    assert.equal(rows.launchpad.component, 'Launchpad');
+    assert.equal(rows['tour-index'].component, 'Tour/Index');
+    assert.equal(rows['first-start'].component, 'Flows/Run');
+    assert.equal(rows['setup-wizard'].component, 'Setup/Bootstrap');
 });
