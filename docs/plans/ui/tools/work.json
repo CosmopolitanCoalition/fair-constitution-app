@@ -22470,7 +22470,7 @@
    "build": "partly",
    "built_text": "The operator can choose simulation or real community. Simulation shows a banner on civic pages. Real mode leaves out simulated people in some lists and counts.",
    "remains": "Many civic pages still show simulated people in real mode: results, vacancies, executive, judiciary and directories. In real mode the population used for petition and referendum limits changes, and this is not yet settled.",
-   "wave": "W",
+   "wave": "V",
    "lane": "Household, life areas and node setup"
   },
   {
@@ -22657,7 +22657,7 @@
    "built_text": "The node writes the name records for its own name. A child node's record appears when its join request is approved and goes away when the link ends. The records can be exported as a standard file and as a home name-lookup file, and there is a page to see them.",
    "remains": "No name server runs on the box, so no box serves its own names yet. No name has been looked up from the root down to a household box, and the demo tree has not been looked up on the demo box.",
    "operator_step": "Connect a domain account and a name server that serves the exported file from the page /node/zone, then look up a household name on the demo box.",
-   "wave": "W",
+   "wave": "V",
    "lane": "Mesh between nodes"
   },
   {
@@ -23578,7 +23578,7 @@
    "built_text": "The Interfaces page has install steps, keys, pairing by a short code, and a device list with rename, move and remove. Pairing was tested with a pretend device.",
    "remains": "No real device has paired.",
    "operator_step": "Open /settings/interfaces on Defiant, pair a real voice speaker or screen with the short code, and remove it from the list.",
-   "wave": "U",
+   "wave": "T",
    "lane": "Household, life areas and node setup"
   },
   {
@@ -26059,7 +26059,7 @@
    "order": 274,
    "kind": "feature",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "done_when": "A node with the repeater kit takes one stream from a permitted node and sends it to several providers.",
    "depends_on": [
     "W-0542"
@@ -26148,14 +26148,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Send a test stream into the repeater from a streaming program on the desk PC and fan it out to two local test receivers."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
    ],
    "build": "built_outside",
    "built_text": "The page /broadcasts/send starts a stream that comes from a streaming program or another node, shows the address and key once, and lists running and recent broadcasts. PushBroadcastTest is in the repository.",
    "remains": "It has not run with a streaming program or with several providers at once.",
-   "operator_step": "Send a stream from a streaming program to the address the page shows.",
-   "wave": "V",
-   "lane": "Media, content and workout"
+   "operator_step": "Send a stream from a streaming program to the address the page shows."
   },
   {
    "id": "W-0545",
@@ -26164,7 +26166,7 @@
    "order": 275,
    "kind": "feature",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "done_when": "Two developers in one room each broadcast it from their own node to their own accounts. The room shows who is live, and the host can refuse.",
    "depends_on": [
     "W-0542",
@@ -26250,14 +26252,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Two test people on Voyager and Vinculum each broadcast the room to a local test receiver; try the host refusal."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
    ],
    "build": "built_outside",
    "built_text": "Everyone in a room sees who broadcasts it and to which kind of place. Several people broadcast one room; ending one leaves the others. RoomBroadcastTest is in the repository.",
    "remains": "It has not run with two live people. The host refusal has not been tried.",
-   "operator_step": "With a second person in a room, each start a broadcast.",
-   "wave": "V",
-   "lane": "Media, content and workout"
+   "operator_step": "With a second person in a room, each start a broadcast."
   },
   {
    "id": "W-0546",
@@ -26914,7 +26918,7 @@
    "order": 232,
    "kind": "feature",
    "status": "open",
-   "blocker": "none",
+   "blocker": "device",
    "done_when": "Audio track choice, a full-screen player, Sonos output and music by voice work on the display.",
    "depends_on": [],
    "detail": "",
@@ -27018,14 +27022,16 @@
     {
      "date": "2026-12-20",
      "note": "Restored 2026-12-20. The full text holds work that no other row covers. The deletion as a duplicate was a desk fault."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs a device or voices of the household."
     }
    ],
    "build": "built_outside",
    "built_text": "Audio track choice, a full-screen player, sound to the screen or a speaker, and music by voice are built.",
    "remains": "No real speaker is connected, so Sonos output is not shown working.",
-   "operator_step": "Connect a Sonos speaker on Defiant and ask by voice for music to play on it.",
-   "wave": "T",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Connect a Sonos speaker on Defiant and ask by voice for music to play on it."
   },
   {
    "id": "W-0555",
@@ -30787,7 +30793,7 @@
    "built_text": "A new node is not known until the body it joins approves it. A household, an organization, a community or one person decides by its own rule. Owners can record a setting that accepts new nodes at once. The setting is on /settings/join-approval.",
    "remains": "No real second node has asked to join. Only tests prove it. Flag for the operator: approval by a household or one person trusts the node for the whole node, not only for that body. Open points: a refused node can ask again with no limit, and the handshake answer shows whether a named person exists.",
    "operator_step": "From a second machine, ask to join a household on Defiant. Approve it under the household's rule, then turn on accept-at-once at /settings/join-approval and check that the next node joins at once.",
-   "wave": "V",
+   "wave": "U",
    "lane": "Household, life areas and node setup"
   },
   {
@@ -31003,7 +31009,7 @@
    "built_text": "The page /settings/mesh-health lists each linked node, the last contact each way, the last error and the deliveries that wait. The operator can retry one node or all. A test stops a pretend second node, sees deliveries wait, then retries and sees them delivered.",
    "remains": "Nobody has opened the page in a browser, and the stop-and-retry steps have not been done with a real second node.",
    "operator_step": "With two linked boxes, open /settings/mesh-health, stop the second box, check that deliveries show as waiting, start it again and press Retry.",
-   "wave": "W",
+   "wave": "V",
    "lane": "Mesh between nodes"
   },
   {
@@ -31267,7 +31273,7 @@
    "built_text": "Tables for exercises, programs, days, sessions and sets. WorkoutModelTest passes (5 tests).",
    "remains": "You have not seen it on a screen.",
    "operator_step": "Open /workspace/workouts, write a program with one day and start it.",
-   "wave": "W",
+   "wave": "V",
    "lane": "Media, content and workout"
   },
   {
@@ -31910,7 +31916,7 @@
    "built_text": "Four assistant tools: start a cut, start a caption translation, prepare a recording, and say where each project stands. The first three show an approval card first. ContentToolsTest passes (9 tests).",
    "remains": "You have not asked the assistant on a screen. A short asked for by voice always uses the upright frame.",
    "operator_step": "On a project page ask: make a vertical clip of the first minute. Then ask: where is my video.",
-   "wave": "T",
+   "wave": "U",
    "lane": "Media, content and workout"
   },
   {
@@ -32097,7 +32103,7 @@
    "order": 272,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "Stream targets are held as owned credentials (W-0543).",
    "done_when": "Save two stream targets. Schedule a broadcast of a room to both for a set time. At that time the stream starts on both. It stops at the end time.",
    "depends_on": [
@@ -32128,14 +32134,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Save two stream targets that point at a local test receiver, schedule a broadcast, and keep a browser in the room."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
    ],
    "build": "built_outside",
    "built_text": "A schedule for a room broadcast with a start time, an end time and saved targets. It uses the same start and stop as the page. ScheduledBroadcastTest passes (7 tests).",
    "remains": "No real stream has started from a schedule. A browser must be in the room at the start time to supply the picture. The broadcast does not read an organization stream key yet.",
-   "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room."
   },
   {
    "id": "W-0646",
@@ -33115,7 +33123,7 @@
    "order": 400,
    "kind": "ops",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "Uses the replication built in W-0505.",
    "done_when": "Sealed copies of the box run on a schedule to a second node the operator owns. One restore drill brings a chosen item back and it matches the original.",
    "depends_on": [
@@ -33147,14 +33155,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Add file and chat backups to the copies, name Defiant as the copy home, and run one drill."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
    ],
    "build": "built_outside",
    "built_text": "The owner names a linked node as a copy home. A sealed backup goes there in bounded pieces on a schedule, resumes after a stop, and is checked by checksum. The copy home cannot open it and keeps a set number under a space limit. A restore drill fetches one chosen item from a copy, opens it with the key the owner enters, compares it with the original in a scratch space and reports a match or the difference. Nothing live changes.",
    "remains": "Copies carry the people backup only (tables). Files and chat server backups are not sent, so a drill restores a table or one person's rows, not a file.",
-   "operator_step": "With two boxes you own: name box B as the copy home, wait for the first copy, run one drill.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "operator_step": "With two boxes you own: name box B as the copy home, wait for the first copy, run one drill."
   },
   {
    "id": "W-0669",
@@ -33603,7 +33613,7 @@
    "built_text": "A person who chose to be findable is found by name through the standard lookup address; others get the same \"not found\". The profile card holds outside links, each with its audience; a signed-out reader sees only public ones. A link is proven by a back-link or a code, checked only when the owner presses Check, with a fetch that refuses private addresses and other hosts. Two people on two linked nodes swap contact details: nothing is shared until both approve, then only the chosen kinds, and ending the swap removes them. Page /settings/profile-card.",
    "remains": "Cards exist for a person only, not for a household or organization. The public person page does not show the links yet. Chat and link handles from a swap show on the profile card page, not in the contact row. The proof fetch was not run against a real site.",
    "operator_step": "With two linked boxes: both people open Profile card, one asks to swap, the other approves; check Contacts on both.",
-   "wave": "V",
+   "wave": "U",
    "lane": "Mesh between nodes"
   },
   {
@@ -34306,7 +34316,7 @@
    "built_text": "An officer of a legislature or a seated judge of a court adds, names, reorders and retires standing rooms (F-SPK-010). The rooms list shows them in that order. SessionMinutesAndRoomsTest passes.",
    "remains": "A custom room is listed and arranged only; it cannot be entered live yet. No court clerk office exists, so seated judges act for court rooms.",
    "operator_step": "Add a room to a demo legislature on the rooms page.",
-   "wave": "U",
+   "wave": "V",
    "lane": "Courts, legislature and public finance"
   },
   {
@@ -34439,7 +34449,7 @@
    "order": 341,
    "kind": "feature",
    "status": "open",
-   "blocker": "none",
+   "blocker": "operator_run",
    "detail": "Planned: An organization or a person publicly endorses a policy, bill or law, the same way they can endorse a candidate. The audit noted it needs new schema because endorsements are candidate-only. State today: dropped_by_ruling_unrecorded: parked for the operator, never put in the rubric. Size: small.",
    "done_when": "The rubric holds a question on policy endorsement with options, and the operator's answer is recorded in _ANS. If built, a person or an organization endorses a bill, the bill page lists public endorsements, and a withdrawal removes it.",
    "depends_on": [],
@@ -34464,13 +34474,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
     }
    ],
    "build": "built_operator",
    "remains": "A law has no page of its own, so its endorsements show on the page of the bill it came from. Only the agent of an organization can endorse for it. Board decisions of organizations cannot be endorsed. The assistant cannot endorse a bill yet. You have not walked it.",
-   "operator_step": "Open a bill of your place, press Endorse, see your name in the list, then withdraw.",
-   "wave": "W",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open a bill of your place, press Endorse, see your name in the list, then withdraw."
   },
   {
    "id": "W-0701",
@@ -34521,7 +34533,7 @@
    "order": 305,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "device",
    "detail": "Planned: The app hands out invite links as QR codes so a person with a phone can scan and join with no explanation. State today: not_built_not_tracked Size: small.",
    "done_when": "A phone camera scans the QR code on the Household invite page: the join page opens with the link. The same phone scans the code on the device pairing page: the approval page opens with the code filled in.",
    "depends_on": [],
@@ -34560,14 +34572,16 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The invite pages and the pairing page show a QR code, and the approval page fills the code from the link. The scan with a real phone camera is not proven. Former title: Show invite and pairing links as QR codes. Former done-when: The invite screen and the device pairing screen show a QR code. A phone camera scans it and opens the join or pairing page with the link filled in."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs a device or voices of the household."
     }
    ],
    "build": "built_outside",
    "built_text": "A QR code component made in the repository, with no outside library, on invite, pairing and share links. The encoder passes its 13 tests on the PC.",
    "remains": "No phone has scanned a code. Household invite links and the broadcast watch page have no code yet.",
-   "operator_step": "Open an invite link page and scan the code with a phone.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Open an invite link page and scan the code with a phone."
   },
   {
    "id": "W-0703",
@@ -34648,7 +34662,7 @@
    "built_text": "An account has an address that does not name its owner. A payment from a wallet on one node to an account on another is one entry with the same id on both nodes. A repeated delivery posts once. A refusal reverses the payer side and tells the payer. A held amount cannot be spent twice. A test scans every row the receiving node wrote and finds no id, name or address of the owner. A bounded command lists differences between two nodes. Page /economy/linked.",
    "remains": "Each node makes its own currency ids, so two nodes pay each other only when the currency exists on both with the same id: this needs a decision. A linked node can credit an account here with no limit beyond an optional per-payment maximum. A treasury can receive but not pay another node. An address does not move when a place changes its holder.",
    "operator_step": "With two linked boxes: pay from a wallet on box A to an account address on box B and compare both ledgers.",
-   "wave": "V",
+   "wave": "U",
    "lane": "Mesh between nodes"
   },
   {
@@ -34812,7 +34826,7 @@
    "built_text": "Learn text for the pages of the personal, settings, household, node and device areas, shown in the Learn drawer, with a pin that fails when a new page has none. The desk wrote the text for the three pages of this fleet. LearnTextTest passes (4 tests).",
    "remains": "You have not read it in the drawer. 38 community, legislature, executive, judiciary and setup pages have no Learn text; they are listed in the pin. Four standalone display and device pages have no drawer.",
    "operator_step": "Open a settings page and open the Learn drawer.",
-   "wave": "V",
+   "wave": "W",
    "lane": "Home, monitoring and single box"
   },
   {
@@ -34904,7 +34918,7 @@
    "order": 323,
    "kind": "feature",
    "status": "open",
-   "blocker": "none",
+   "blocker": "operator_run",
    "detail": "Planned: Operator ruling C2 (2026-08-04): each court, for example a court for one subject, may have its own district map built from the same geodata. The map list gets a scope (jurisdiction, institution that uses the map, purpose). That schema was to land now. Type A maps for courts were to be a registered option that is not built yet. State today: Not built and not tracked. The C2 ruling (2026-08-04) has no recorded drop. The bench rulings assume one court per jurisdiction, which conflicts with C2 and needs the operator's word. Size: medium.",
    "done_when": "The rubric holds a resolved question on subject courts. If kept: a jurisdiction can create a second court for one subject, the uniqueness index allows it, and that court can carry its own district map with a purpose field. If dropped: the ruling names C2 as replaced.",
    "depends_on": [],
@@ -34929,10 +34943,12 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ruling subject-courts is recorded. Build after the single-node and family work."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
     }
-   ],
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   ]
   },
   {
    "id": "W-0712",
@@ -34964,7 +34980,7 @@
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the amendment path for 0 and the refusal of a plain edit, with the sizing test."
     }
    ],
-   "wave": "V",
+   "wave": "W",
    "lane": "Courts, legislature and public finance"
   },
   {
@@ -35159,7 +35175,7 @@
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the next-map mark by the census rule and the switch at the next term, with the test."
     }
    ],
-   "wave": "V",
+   "wave": "W",
    "lane": "Courts, legislature and public finance"
   },
   {
@@ -35380,7 +35396,7 @@
    "order": 402,
    "kind": "feature",
    "status": "open",
-   "blocker": "none",
+   "blocker": "operator_run",
    "detail": "Planned: Several boxes of one household or one person work together. A car or travel box runs Statecraft as its full front end with voice. The plans do not say whether a 'light version' is a paired screen and voice satellite of the home node or a node with its own copy of the person's data. State today: Not planned in detail and not tracked. The shape of a travel or car box is an open operator decision. Size: large.",
    "done_when": "A rubric question records the operator's choice. Then: disconnect the car box from the home network, add a calendar event and a task on it, reconnect. Both items appear on the home node with no duplicate, and an edit made on both sides during the gap shows a clear result to the owner.",
    "depends_on": [],
@@ -35421,14 +35437,16 @@
     {
      "date": "2026-12-20",
      "note": "Restored 2026-12-20. The full text holds work that no other row covers. The deletion as a duplicate was a desk fault."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
     }
    ],
    "build": "built_outside",
    "built_text": "The rubric question \"travel-box-shape\" is open. The part both answers need is built: the same calendar event or task changed on two nodes of one person merges with no duplicate; different fields merge; the same field changed on both keeps both values and shows the owner a card to choose. Page /settings/own-sync.",
    "remains": "A satellite does not copy notes yet, only calendar and tasks. Media from the main node is a read grant only; no player streams across nodes yet. A join that is accepted automatically sets no grants. Sync starts only from the satellite. Only two real boxes can prove the network, the car out of reach and back, and the voice engines on a small board.",
-   "operator_step": "Open the box kind page and read what a satellite runs. The join and the catch-up need a second box.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "operator_step": "Open the box kind page and read what a satellite runs. The join and the catch-up need a second box."
   },
   {
    "id": "W-0724",
@@ -35560,7 +35578,7 @@
    "order": 265,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): Kodi add-ons fetch posters, plot, cast and artist data from online catalogues (TMDb movies and TV, universal album and artist scrapers, fanart.tv, TMDb helper). Where: ~/.kodi/addons metadata.themoviedb.org.python, metadata.tvshows.themoviedb.org.python, metadata.album.universal, metadata.artists.universal, metadata.common.fanart.tv, plugin.video.themoviedb.helper. Size: medium.",
    "done_when": "Add a film file with no art next to it. The media library then shows its poster, plot and cast from an online catalogue under the owner's own key. An album shows cover art and artist details. With no key set, the library works as before with local art only.",
    "depends_on": [],
@@ -35589,14 +35607,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Add album and artist details from a source that needs no key. The film catalogue key is not wanted."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
    ],
    "build": "built_outside",
    "built_text": "Film and show details and posters from an online catalogue with the owner's own key, at /workspace/media/details, with a wrong-match action. Art is stored in the owner folder. MediaDetailsTest passes (8 tests).",
    "remains": "It has not run against the real catalogue. Album cover art and artist details have no provider yet.",
-   "operator_step": "Enter your own catalogue key in the connections area, then start the details run.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "Enter your own catalogue key in the connections area, then start the details run."
   },
   {
    "id": "W-0728",
@@ -35800,7 +35820,7 @@
    "built_text": "Each model connection has a voice at /settings/assistant-voices. \"Switch to local\" changes the brain and says one line in the new voice. \"Carry on\" passes a short brief. A brain that cannot do a request offers another connection and never switches silently. BrainVoicesTest passes (8 tests).",
    "remains": "It has not been heard with two real voices on a box. The voice program on the display box runs older code until its service is restarted.",
    "operator_step": "Install a second voice on the display box, then say: switch to local.",
-   "wave": "T",
+   "wave": "U",
    "lane": "Home, monitoring and single box"
   },
   {
@@ -36021,7 +36041,7 @@
    "built_text": "\"Tell me when\" and \"tell me if\" make a watch that the node itself checks. \"List my watches\" and \"cancel that watch\" work. A list at /settings/watches. VoiceWatchesTest passes (9 tests).",
    "remains": "No watch has run against a real device or monitoring service. Only Home Assistant entities and Zabbix measures can be watched.",
    "operator_step": "With Home Assistant connected say: tell me when the front door opens.",
-   "wave": "U",
+   "wave": "V",
    "lane": "Home, monitoring and single box"
   },
   {
@@ -38776,7 +38796,7 @@
    "order": 419,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "operator_run",
    "detail": "One command on the development machine. For each box in a list it pulls the code, builds or fetches the interface assets, migrates, restarts what changed, and checks that the site answers. It prints the version and health of each box in one table. A box that fails stays on its former version. Uses SSH with the desk key. Builds on W-0650.",
    "done_when": "One run updates every listed box and prints one line per box with version, health and elapsed time. A forced failure on one box leaves that box on its former version.",
    "depends_on": [
@@ -38807,10 +38827,12 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run the fleet update on the four boxes, read one line per box, and force one failure on Discovery to see it stay on its version."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-0650, which waits for the operator."
     }
-   ],
-   "wave": "T",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-0796",
@@ -39126,7 +39148,7 @@
    "order": 428,
    "kind": "ops",
    "status": "open",
-   "blocker": "none",
+   "blocker": "operator_run",
    "detail": "On the operator's command. The join is by request and approval (W-0614, W-0615, W-0780). The copy of the old system is on the archive drive (vinculum-20261215).",
    "done_when": "The operator starts Vinculum from the installer card. It reaches home through the first start and shows on Voyager's mesh page as a node of the same household.",
    "depends_on": [
@@ -39164,10 +39186,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Rewritten to the snapshot the operator ordered on 2026-12-19: he reinstalls Vinculum from the Raspberry Pi installer as a live box. Former title: Vinculum wiped, installed, and joined to the household of Voyager. Former done-when: Vinculum shows on Voyager's mesh page as a node of the same household."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it is a step the operator does."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-0804",
@@ -39266,7 +39290,7 @@
    "order": 432,
    "kind": "ops",
    "status": "open",
-   "blocker": "none",
+   "blocker": "operator_run",
    "detail": "On the operator's command. A Pi 3B+ has 1 GB of memory. It runs the screen and the voice satellite. The database, the assistant and the map data come from Voyager (W-0550, W-0726).",
    "done_when": "The operator starts Discovery from the installer card. It shows the shell on its TV and sends speech to Voyager. Its memory use stays under its limit for one day.",
    "depends_on": [
@@ -39316,10 +39340,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Rewritten to the snapshot the operator ordered on 2026-12-19: he reinstalls Discovery from the Raspberry Pi installer as a live box. Former title: Discovery wiped and installed as the smallest box. Former done-when: Discovery shows the shell on its TV and sends speech to Voyager. Its memory use stays under its limit for one day."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it is a step the operator does."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-0807",
@@ -39573,7 +39599,7 @@
      "note": "Desk 2026-12-19: Rewritten to the snapshot the operator ordered on 2026-12-19: a Debian USB installer whose first screen is the Statecraft intro in the approved design, then the first start, then home, with the base, the communities and the maps. Former title: PC installer: one USB stick installs Linux, Statecraft and the map data with no questions. Former done-when: A blank PC started from the stick reaches the setup page with the map data loaded and no question asked."
     }
    ],
-   "wave": "W",
+   "wave": "V",
    "lane": "First start, installers and websites"
   },
   {
@@ -40903,7 +40929,7 @@
    "order": 294,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "device",
    "detail": "Ruling home-services-host (D, 2026-12-18): none of the four boxes hosts Home Assistant, Zabbix or UniFi. Statecraft takes in the parts it needs: from Home Assistant the control of smart devices, from Zabbix network monitoring (SNMP, an agent on a firewall, a network map, device watch, system logs). A connection to a Home Assistant elsewhere may stay. Test copies of the three may run on the operator laptop.",
    "done_when": "A box controls one smart device and watches one network device by SNMP with no Home Assistant and no Zabbix running, each with a test; a connection to an outside Home Assistant still works.",
    "depends_on": [],
@@ -40920,10 +40946,12 @@
     {
      "date": "2026-12-18",
      "note": "Desk 2026-12-18: added from the proposal of the day. Class a: the desk can do it now."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs a device or voices of the household."
     }
-   ],
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   ]
   },
   {
    "id": "W-0850",
@@ -44605,7 +44633,7 @@
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: a committee vote is refused with no open meeting, the chair opens a meeting for the vote from the page, and the page tells the member. Not built: the vote in the minutes. Minutes are text the chair types. The vote record holds no meeting. The tests are named from the code. This review ran no test. Former title: A committee vote needs an open meeting of that committee. Former done-when: A test casts F-LEG-005 when the committee has no open meeting. It is refused with a plain reason. The chair opens a meeting and the same cast is accepted. The vote is recorded in the minutes of that meeting. The page tells a member to ask the chair to open a meeting."
     }
    ],
-   "wave": "V",
+   "wave": "U",
    "lane": "Rulings of 12-19 and the tours"
   },
   {
@@ -46084,7 +46112,7 @@
    "order": 31,
    "kind": "design",
    "status": "open",
-   "blocker": "none",
+   "blocker": "device",
    "detail": "Operator, 2026-12-19: \"Research and development of something that is low compute cost that can distinguish voices for elevated purposes such as these may be in order.\" and, typed the same evening: with a voice print a vote may be confirmed by voice alone; without one the elevated act needs the screen. Code today: a shared household display refuses a vote by voice, because a voice does not sign a person in. A page for a person's voice print exists (/settings/voice-print). Size: M.",
    "done_when": "A written comparison of at least three speaker recognition methods that run on a Raspberry Pi 5 with no graphics card, with for each: memory, time for one check, false accept rate and false reject rate on recorded samples of at least four voices of one household, and the enrolment time. One method is named for the build with its threshold. The report says how a recording played back is refused. The screen stays the fallback when the check is not sure.",
    "depends_on": [],
@@ -46101,10 +46129,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. From the operator's words of 2026-12-19 on telling voices apart (rubric voice-shared-display)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs a device or voices of the household."
     }
-   ],
-   "wave": "V",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-0977",
@@ -48339,7 +48369,7 @@
      "note": "Desk 2026-12-19: added. His order: migrate the content of the Elementor sites."
     }
    ],
-   "wave": "T",
+   "wave": "U",
    "lane": "First start, installers and websites"
   },
   {
@@ -48368,7 +48398,7 @@
      "note": "Desk 2026-12-19: added. His order: migrate the functions of what the SEO does."
     }
    ],
-   "wave": "T",
+   "wave": "U",
    "lane": "First start, installers and websites"
   },
   {
@@ -48413,7 +48443,7 @@
    "order": 470,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "A node site is owned by a person or an organization (SiteOwners). The Foundation is a nonprofit organization; the Coalition is an informal organization that is a project of the Foundation until it becomes its own body. He sets up the organizations himself (snapshot order, 2026-12-19). Size: M. DESK READ 2026-12-19 and his word: the work starts with two sites only, the Coalition and the Party Foundation. His personal site and his business site come later, from a different session. The Coalition site answers on cosmopolitancoalition.org; the other names in its Apache file redirect to it (cosmopolitancoalition.com, afairconstitution.org and .com, anewcontract.com and .org, aseatforall.org and others, and every subdomain). The Party site answers on cosmopolitanparty.org; apathfor.us, apathforus.com, apathforus.org and every subdomain redirect to it. The node site must keep every one of these redirects.",
    "done_when": "On the live box: one site owned by him as a person, one owned by his business organization, one by the Foundation, one by the Coalition, each on its own domain with a certificate. The Coalition is recorded as a project of the Foundation. Each site shows its owner on the Sites page.",
    "depends_on": [
@@ -48437,10 +48467,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk: detail extended after the read of the website machine that the operator allowed for the two Cosmopolitan sites."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ],
-   "wave": "U",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1038",
@@ -48449,7 +48481,7 @@
    "order": 471,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "He plans a cloud box, owned by an organization, that hosts the sites and joins his mesh. It starts as a sister of the present machine and replaces it when the sites work. Size: L. DESK READ 2026-12-19 and his word: the present machine is named JDSileo, runs Ubuntu 26.04 with Apache 2.4.66, and serves both sites from one web server. The desk reaches it over his network. The new cloud box will be a fresh Debian machine, reached the same way; it goes out to the internet on its own path, so it is the first cloud example. He connects Azure, then Google Cloud and AWS, in a similar way when it is time.",
    "done_when": "A Statecraft box runs in his cloud account from the installer, owned by the organization he names, joined to the mesh by request and approval. The four sites answer from it on their domains. The old machine is turned off only on his word. The Status tab lists it as box six.",
    "depends_on": [
@@ -48472,10 +48504,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk: detail extended after the read of the website machine that the operator allowed for the two Cosmopolitan sites."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1039",
@@ -48484,7 +48518,7 @@
    "order": 461,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "Backups exist on a box (the Backups page). A backup kept on a box that an organization owns must be sealed so that only the household can read it. Size: M.",
    "done_when": "The household box can send its backup to the cloud box on a schedule. The copy is encrypted with a key the cloud box does not hold. A restore from the cloud copy onto a fresh box is run and recorded. The choice is off until he turns it on.",
    "depends_on": [
@@ -48503,10 +48537,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His words."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-1038, which waits for the operator."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1040",
@@ -48515,7 +48551,7 @@
    "order": 472,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "His real cloud box is on Azure. Size: M.",
    "done_when": "One documented and scripted path makes a Statecraft box on Azure from nothing to the first start screen. The desk runs it once in his account and records each step, its time and its monthly cost.",
    "depends_on": [],
@@ -48532,10 +48568,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1041",
@@ -48544,7 +48582,7 @@
    "order": 473,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "A template only; no live box. Size: M.",
    "done_when": "The same path for Google Cloud, run once and recorded.",
    "depends_on": [
@@ -48563,10 +48601,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1042",
@@ -48575,7 +48615,7 @@
    "order": 474,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "A template only; no live box. Size: M.",
    "done_when": "The same path for AWS, run once and recorded.",
    "depends_on": [
@@ -48594,10 +48634,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1043",
@@ -48695,7 +48737,7 @@
    "order": 475,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "Both sites have the donations add-on, the goal progress bar and variable pricing; the Coalition site has a donation summary chart from its own plugin. Money needs a payment account. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
    "done_when": "A node site has a donation block, a goal bar and a chart of gifts. Each gift is a record of the owning organization. A test gives with the payment provider's test mode.",
    "depends_on": [],
@@ -48712,10 +48754,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1047",
@@ -48776,7 +48820,7 @@
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
    ],
-   "wave": "U",
+   "wave": "V",
    "lane": "First start, installers and websites"
   },
   {
@@ -48805,7 +48849,7 @@
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
    ],
-   "wave": "U",
+   "wave": "V",
    "lane": "First start, installers and websites"
   },
   {
@@ -48815,7 +48859,7 @@
    "order": 476,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "Custom plugin \"Cosmopolitan Toolkit Request & Donation System\" (9 files, about 3,900 lines): shortcodes for a request form, a tracker, a summary, a public map and a donation chart; two tables (requests, donations); a scheduled job; calls to the TrepStar service for automatic fulfilment. Size: L.",
    "done_when": "The same functions exist on a node site of the Coalition: a person asks for a toolkit, sees the state of the request, and a public map shows requests by place with no personal data. Fulfilment calls the print service through a connection the owner makes. Old requests can be imported.",
    "depends_on": [
@@ -48835,10 +48879,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-1046, which waits for the operator."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1051",
@@ -48866,7 +48912,7 @@
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
    ],
-   "wave": "U",
+   "wave": "V",
    "lane": "First start, installers and websites"
   },
   {
@@ -48876,7 +48922,7 @@
    "order": 477,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "operator_run",
    "detail": "Custom plugin \"Civic Data Scraper\" (1 file, about 970 lines): loads United States zip code area data from a file and reads representatives from a civic information service into three tables. The node holds real jurisdictions and map data. Map data is the operator's alone: this row reports and proposes, it does not change map data. Size: M.",
    "done_when": "A written comparison in this row: what the plugin gives a visitor, what the node already gives through jurisdictions, and what is missing. Any change to map data waits for his word.",
    "depends_on": [],
@@ -48893,10 +48939,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1053",
@@ -48924,7 +48972,7 @@
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
    ],
-   "wave": "U",
+   "wave": "V",
    "lane": "First start, installers and websites"
   },
   {
@@ -48934,7 +48982,7 @@
    "order": 478,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "provider_account",
    "detail": "The upload folders hold 82 GB and 1.2 GB (desk read 2026-12-19). The Coalition folder holds video subjects, presentations and a staging preview. Row W-0448 covers video library ingestion. The move follows the pipeline laws: bounded pieces, resumable, visible, sized from the host. Size: L.",
    "done_when": "A resumable copy moves the media to the new box in pieces with a progress line and a count check at the end (files and bytes on both sides). A kill in the middle costs one piece. Nothing is deleted on the old machine.",
    "depends_on": [
@@ -48953,10 +49001,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-1038, which waits for the operator."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1055",
@@ -50014,7 +50064,7 @@
    "order": 480,
    "kind": "build",
    "status": "open",
-   "blocker": "none",
+   "blocker": "operator_run",
    "detail": "Needed to vouch. It is a privacy choice. Code: the vouch list on the Civic Residency page (ResidentVerification.php:233). Noted in the detail of question residency-who-verifies.",
    "done_when": "The operator's answer to residency-who-verifies is applied; if names stay visible, the page says who can see a pending home.",
    "depends_on": [],
@@ -50030,10 +50080,12 @@
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
     }
-   ],
-   "wave": "U",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1086",
