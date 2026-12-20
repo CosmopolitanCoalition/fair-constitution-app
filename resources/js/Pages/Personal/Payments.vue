@@ -266,6 +266,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                     </li>
                     <li>
                         <h4>{{ t('c_boxspace.pay_s2_t') }}</h4>
+                        <div class="wz-links"><a class="btn btn--ghost" href="/connections/setup/payment_account"><Icon name="list-checks" size="sm" />{{ t('c_boxspace.reach_guided') }}</a></div>
                         <form class="wz-form" @submit.prevent="saveAccount(p)">
                             <Field v-if="p.client_id" :label="t('c_personal.pay_client_id')">
                                 <template #control="{ id }"><input :id="id" v-model="formOf(p).client_id" class="field-input" autocomplete="off" spellcheck="false"></template>

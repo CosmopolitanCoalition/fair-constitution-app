@@ -311,6 +311,26 @@ class SetupRecipesTest extends TestCase
         $this->postJson('/connections/setup/mail_imap/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'no_credential']);
     }
 
+    /** W-0834: the backups, DNS and payments pages each have a wizard of their own. */
+    public function test_the_backup_dns_and_payment_setups_open_and_answer_in_plain_reasons(): void
+    {
+        foreach (['backup_target', 'dns_credential', 'payment_account'] as $id) {
+            $this->assertNotNull(SetupRecipes::node($id), $id);
+            $this->get("/connections/setup/$id")->assertOk()->assertInertia(fn (Assert $p) => $p->component('Personal/ServiceSetup')
+                ->where('family', 'node')->where('recipe', $id));
+        }
+        // The box settings are the operator's.
+        $this->postJson('/connections/setup/backup_target/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'operator_only']);
+        $this->postJson('/connections/setup/dns_credential/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'operator_only']);
+        // A person checks their own payment account. Nothing is saved in this fixture.
+        $this->postJson('/connections/setup/payment_account/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'not_saved']);
+
+        $check = app(SetupCheck::class);
+        $this->assertSame('not_saved', $check->node((string) $this->u->id, true, 'backup_target')['reason']);
+        $this->assertContains($check->node((string) $this->u->id, true, 'dns_credential')['reason'], ['not_saved', 'ok']);
+        $this->assertSame(['kind', 'destination', 'port', 'endpoint', 'region', 'prefix', 'access_key', 'secret'], SetupRecipes::nodeFormFields('backup_target'));
+    }
+
     /** A scripted mail server line: it answers in order and records what the node sent. */
     private function line(array $replies): MailLine
     {

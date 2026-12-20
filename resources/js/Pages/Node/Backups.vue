@@ -175,6 +175,7 @@ const kindIcon = k => ({ people: 'users', matrix: 'message-square', files: 'fold
                     <Btn v-if="state.target_set" variant="ghost" :disabled="busy" @click="remove">{{ t('c_personal.bkd_remove') }}</Btn>
                 </div>
                 <form v-else class="wz-form bx-edit" @submit.prevent="save">
+                    <div class="wz-links"><a class="btn btn--ghost" href="/connections/setup/backup_target"><Icon name="list-checks" size="sm" />{{ t('c_boxspace.reach_guided') }}</a></div>
                     <p class="field-label">{{ t('c_personal.bkd_kind') }}</p>
                     <ChoiceCards v-model="form.kind" :label="t('c_personal.bkd_kind')" :options="PLACES.map(([k, icon]) => ({ value: k, icon, label: t(`c_personal.bkd_target_${k}`) }))" />
                     <Field :label="t(`c_personal.bkd_destination_${form.kind}`)">

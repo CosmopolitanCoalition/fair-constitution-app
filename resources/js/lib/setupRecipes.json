@@ -1809,6 +1809,79 @@
                     "kind": "finish"
                 }
             ]
+        },
+        "backup_target": {
+            "page": "server_tools",
+            "tiles": [],
+            "operator_only": true,
+            "steps": [
+                {
+                    "kind": "need"
+                },
+                {
+                    "key": "enter",
+                    "kind": "open",
+                    "href": "/node/backups",
+                    "form": "backup_target",
+                    "fields": [
+                        "kind",
+                        "destination",
+                        "access_key",
+                        "secret"
+                    ]
+                },
+                {
+                    "kind": "check"
+                },
+                {
+                    "kind": "finish"
+                }
+            ]
+        },
+        "dns_credential": {
+            "page": "server_tools",
+            "tiles": [],
+            "operator_only": true,
+            "steps": [
+                {
+                    "kind": "need"
+                },
+                {
+                    "key": "enter",
+                    "kind": "open",
+                    "href": "/operator/dns",
+                    "form": "dns_credential",
+                    "fields": []
+                },
+                {
+                    "kind": "check"
+                },
+                {
+                    "kind": "finish"
+                }
+            ]
+        },
+        "payment_account": {
+            "page": "token",
+            "tiles": [],
+            "steps": [
+                {
+                    "kind": "need"
+                },
+                {
+                    "key": "enter",
+                    "kind": "open",
+                    "href": "/connections/payments",
+                    "form": "payment_account",
+                    "fields": []
+                },
+                {
+                    "kind": "check"
+                },
+                {
+                    "kind": "finish"
+                }
+            ]
         }
     }
 }

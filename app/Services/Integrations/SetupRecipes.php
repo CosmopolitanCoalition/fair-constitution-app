@@ -172,6 +172,8 @@ final class SetupRecipes
         return match ($form) {
             // PublicAccessController::save takes method, host and token.
             'public_access' => ['method', 'host', 'token'],
+            // W-0834. BackupsController::target takes these.
+            'backup_target' => ['kind', 'destination', 'port', 'endpoint', 'region', 'prefix', 'access_key', 'secret'],
             default => null,
         };
     }

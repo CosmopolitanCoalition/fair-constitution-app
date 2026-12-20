@@ -111,6 +111,7 @@ const NOT_BUILT = ['wildcard', 'moving', 'limits', 'providers'];
                 <form class="wz-form bx-sub" @submit.prevent="setCredential">
                     <h3 class="bx-h3">{{ t('c_boxpages.dns_add_title') }}</h3>
                     <p class="frame-row-s">{{ t('c_boxpages.dns_add_body') }}</p>
+                    <div class="wz-links"><a class="btn btn--ghost" href="/connections/setup/dns_credential"><Icon name="list-checks" size="sm" />{{ t('c_boxspace.reach_guided') }}</a></div>
                     <Field :label="t('c_boxpages.dns_domain_label')">
                         <template #control="{ id }"><input :id="id" v-model="credDomain" class="field-input" type="text" autocomplete="off" spellcheck="false" :placeholder="t('c_operator_pages.dns.cred_domain_ph', 'domain (example.org)')" /></template>
                     </Field>

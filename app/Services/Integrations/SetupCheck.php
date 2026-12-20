@@ -30,7 +30,8 @@ final class SetupCheck
     ];
 
     /** The node recipes this class checks. Each node recipe in setupRecipes.json is one of them. */
-    public const NODE = ['public_access', 'call_server', 'stream_server', 'chat_server', 'web_push', 'mail_imap', 'mail_smtp'];
+    public const NODE = ['public_access', 'call_server', 'stream_server', 'chat_server', 'web_push', 'mail_imap', 'mail_smtp',
+        'backup_target', 'dns_credential', 'payment_account'];
 
     public function __construct(private readonly Integrations $integrations) {}
 
@@ -85,6 +86,9 @@ final class SetupCheck
             'web_push' => $this->webPush($userId),
             'mail_imap' => $this->mailbox($userId, 'imap', (string) ($input['secret_id'] ?? '')),
             'mail_smtp' => $this->mailbox($userId, 'smtp', (string) ($input['secret_id'] ?? '')),
+            'backup_target' => $this->backupTarget($isOperator),
+            'dns_credential' => $this->dnsCredential($isOperator),
+            'payment_account' => $this->paymentAccount($userId),
             default => self::out(false, 'other', 'This setup has no check.'),
         };
     }
@@ -112,6 +116,42 @@ final class SetupCheck
         };
 
         return self::out($reason === 'ok', $reason, $detail !== '' ? $detail : 'The public address check ended with: '.$r['status'].'.');
+    }
+
+    /** W-0834: the place the box sends its backups to. The check reads that one is saved; the Backups page runs the delivery. */
+    private function backupTarget(bool $isOperator): array
+    {
+        if (! $isOperator) {
+            return self::out(false, 'operator_only', 'Only the operator of this box runs this check.');
+        }
+        $target = rescue(fn () => app(\App\Services\Backup\BackupDelivery::class)->target(), null, false);
+
+        return $target === null
+            ? self::out(false, 'not_saved', 'This box has no saved backup target.')
+            : self::out(true, 'ok', 'A backup target is saved on this box.');
+    }
+
+    /** W-0834: the key of the DNS provider, by domain. The check reads that one is stored; no request leaves the box. */
+    private function dnsCredential(bool $isOperator): array
+    {
+        if (! $isOperator) {
+            return self::out(false, 'operator_only', 'Only the operator of this box runs this check.');
+        }
+        $domains = (array) rescue(fn () => app(\App\Services\Federation\BrokerCredentialService::class)->domains(), [], false);
+
+        return $domains === []
+            ? self::out(false, 'not_saved', 'This box holds no DNS provider key.')
+            : self::out(true, 'ok', 'A DNS provider key is stored for '.count($domains).' domain(s).');
+    }
+
+    /** W-0834: the person's own payment provider account. The check reads that one is saved; no payment is made. */
+    private function paymentAccount(string $userId): array
+    {
+        $accounts = (array) rescue(fn () => app(\App\Services\Payments\PaymentAccounts::class)->forOwner('user', $userId), [], false);
+
+        return $accounts === []
+            ? self::out(false, 'not_saved', 'You have no saved payment provider account.')
+            : self::out(true, 'ok', 'Your payment provider account is saved.');
     }
 
     /** A program on the box: the last report of the host step and whether it answers on its port now. */

@@ -321,6 +321,10 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
                 </li>
             </ul>
             <h3 id="add-secret">{{ t('c_personal.save_secret') }}</h3>
+            <!-- W-0834: the guided setups that store a credential on this page. -->
+            <div class="wz-links">
+                <a v-for="rid in ['mail_imap', 'mail_smtp']" :key="rid" class="btn btn--ghost" :href="`/connections/setup/${rid}`"><Icon name="list-checks" size="sm" />{{ t(`c_personal.srp_${rid}_name`) }}</a>
+            </div>
             <form class="me-form" @submit.prevent="saveSecret">
                 <div class="me-form-pair">
                     <Field :label="t('c_personal.secret_name')"><template #control="{ id }"><input :id="id" v-model="secretForm.name" required maxlength="80" class="field-input"></template></Field>
