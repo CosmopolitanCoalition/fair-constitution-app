@@ -16,6 +16,10 @@ export const BLOCK_KINDS = {
     // Lane long-posts (W-0749): a quote, and the blog of the owner's public articles.
     quote: () => ({ text: '', source: '' }),
     blog: () => ({ title: '', count: 10 }),
+    // Wave V, lane 10: the calendar of the owner (W-1048), a form (W-1049), the video library by subject (W-1051).
+    events: () => ({ title: '', calendar: '', count: 10 }),
+    form: () => ({ title: '', intro: '', button: '', thanks: '', fields: [{ label: '', type: 'text', required: true, options: [] }] }),
+    videos: () => ({ title: '', subjects: [] }),
 };
 
 /* A new block of one kind. The node gives it an id when the page is saved. */

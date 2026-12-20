@@ -11,7 +11,11 @@ import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const block = defineModel('block', { type: Object, required: true });
-const props = defineProps({ files: { type: Array, default: () => [] }, pages: { type: Array, default: () => [] }, uid: { type: String, required: true } });
+const props = defineProps({
+    files: { type: Array, default: () => [] }, pages: { type: Array, default: () => [] }, uid: { type: String, required: true },
+    // Wave V, lane 10: the calendars of the owner (W-1048) and the subjects of the owner's video library (W-1051).
+    calendars: { type: Array, default: () => [] }, subjects: { type: Array, default: () => [] },
+});
 const { t } = useI18n();
 const d = computed(() => block.value.data);
 const id = (part) => `sit-${props.uid}-${part}`;
@@ -30,6 +34,21 @@ function toggleSet(fileId, on) {
     d.value.items = items;
 }
 const fileName = (fileId) => props.files.find((f) => f.id === fileId)?.name || '';
+
+/* W-1049: the fields of a form. A choice keeps its answers as lines of text while the owner writes. */
+const FIELD_TYPES = ['text', 'email', 'phone', 'long', 'choice'];
+const addField = () => { (d.value.fields ||= []).push({ label: '', type: 'text', required: false, options: [] }); };
+const removeField = (i) => { d.value.fields.splice(i, 1); };
+const optionLines = (f) => (f.options || []).join('\n');
+const setOptions = (f, text) => { f.options = String(text).split('\n').map((v) => v.trim()).filter((v) => v !== ''); };
+
+/* W-1051: the chosen subjects of the video block. None chosen means every subject. */
+const hasSubject = (sid) => (d.value.subjects || []).includes(sid);
+function toggleSubject(sid, on) {
+    const list = (d.value.subjects || []).filter((v) => v !== sid);
+    if (on) list.push(sid);
+    d.value.subjects = list;
+}
 </script>
 
 <template>
@@ -121,6 +140,46 @@ const fileName = (fileId) => props.files.find((f) => f.id === fileId)?.name || '
             <p class="muted">{{ t('c_personal.lpo_blog_note') }}</p>
             <Field :id="id('blog-title')" :label="t('c_personal.sit_f_block_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
             <Field :id="id('blog-count')" :label="t('c_personal.lpo_f_per_page')"><template #control="{ id: fid }"><input :id="fid" v-model.number="d.count" type="number" min="1" max="20" class="field-input"></template></Field>
+        </template>
+
+        <template v-else-if="block.kind === 'events'">
+            <p class="muted">{{ t('c_personal.sit5_events_note') }}</p>
+            <p v-if="calendars.length === 0" class="muted">{{ t('c_personal.sit5_no_calendar') }}</p>
+            <Field :id="id('events-title')" :label="t('c_personal.sit_f_block_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
+            <Field :id="id('events-calendar')" :label="t('c_personal.sit5_f_calendar')"><template #control="{ id: fid }"><select :id="fid" v-model="d.calendar" class="select">
+                <option value="">{{ t('c_personal.sit_choose') }}</option>
+                <option v-for="c in calendars" :key="c.id" :value="c.id">{{ c.name }}</option>
+            </select></template></Field>
+            <Field :id="id('events-count')" :label="t('c_personal.sit5_f_event_count')"><template #control="{ id: fid }"><input :id="fid" v-model.number="d.count" type="number" min="1" max="20" class="field-input"></template></Field>
+        </template>
+
+        <template v-else-if="block.kind === 'form'">
+            <p class="muted">{{ t('c_personal.sit5_form_note') }}</p>
+            <Field :id="id('form-title')" :label="t('c_personal.sit5_f_form_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
+            <Field :id="id('form-intro')" :label="t('c_personal.sit5_f_form_intro')"><template #control="{ id: fid }"><input :id="fid" v-model="d.intro" type="text" maxlength="300" class="field-input"></template></Field>
+            <fieldset v-for="(f, i) in d.fields || []" :key="i">
+                <legend>{{ t('c_personal.sit5_field_n', { n: i + 1 }) }}</legend>
+                <Field :id="id(`form-label-${i}`)" :label="t('c_personal.sit5_f_field_label')"><template #control="{ id: fid }"><input :id="fid" v-model="f.label" type="text" maxlength="80" class="field-input"></template></Field>
+                <Field :id="id(`form-type-${i}`)" :label="t('c_personal.sit5_f_field_type')"><template #control="{ id: fid }"><select :id="fid" v-model="f.type" class="select">
+                    <option v-for="k in FIELD_TYPES" :key="k" :value="k">{{ t(`c_personal.sit5_type_${k}`) }}</option>
+                </select></template></Field>
+                <Field v-if="f.type === 'choice'" :id="id(`form-options-${i}`)" :label="t('c_personal.sit5_f_field_options')" :hint="t('c_personal.sit5_options_hint')"><template #control="{ id: fid }"><textarea :id="fid" :value="optionLines(f)" rows="3" class="field-input" @change="setOptions(f, $event.target.value)"></textarea></template></Field>
+                <CheckboxField v-model="f.required">{{ t('c_personal.sit5_field_required') }}</CheckboxField>
+                <div><button type="button" class="btn btn--ghost btn--sm" @click="removeField(i)">{{ t('c_personal.sit5_field_remove') }}</button></div>
+            </fieldset>
+            <div><button type="button" class="btn btn--ghost btn--sm" :disabled="(d.fields || []).length >= 12" @click="addField">{{ t('c_personal.sit5_field_add') }}</button></div>
+            <Field :id="id('form-button')" :label="t('c_personal.sit5_f_form_button')"><template #control="{ id: fid }"><input :id="fid" v-model="d.button" type="text" maxlength="40" class="field-input"></template></Field>
+            <Field :id="id('form-thanks')" :label="t('c_personal.sit5_f_form_thanks')"><template #control="{ id: fid }"><input :id="fid" v-model="d.thanks" type="text" maxlength="200" class="field-input"></template></Field>
+        </template>
+
+        <template v-else-if="block.kind === 'videos'">
+            <p class="muted">{{ t('c_personal.sit5_videos_note') }}</p>
+            <Field :id="id('videos-title')" :label="t('c_personal.sit_f_block_title')"><template #control="{ id: fid }"><input :id="fid" v-model="d.title" type="text" maxlength="120" class="field-input"></template></Field>
+            <p v-if="subjects.length === 0" class="muted">{{ t('c_personal.sit5_no_subjects') }}</p>
+            <fieldset v-else>
+                <legend>{{ t('c_personal.sit5_f_subjects') }}</legend>
+                <CheckboxField v-for="s in subjects" :key="s.id" :model-value="hasSubject(s.id)" @update:model-value="toggleSubject(s.id, $event)">{{ s.name }}</CheckboxField>
+            </fieldset>
         </template>
     </div>
 </template>

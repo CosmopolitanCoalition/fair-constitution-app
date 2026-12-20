@@ -1,0 +1,17 @@
+# The Debian packages the stick carries and the first start installs with no network (W-0813).
+# One name per line. The first group is the list of get-started.sh (install_docker_apt).
+docker.io
+docker-compose
+docker-buildx
+git
+curl
+ca-certificates
+openssl
+python3
+# The map baseline files are zstd files. sudo: get-started.sh installs its host services with it.
+zstd
+sudo
+earlyoom
+# The screen of the box (scripts/install-kiosk-display.sh).
+cage
+chromium

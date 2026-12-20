@@ -1,0 +1,19 @@
+# The first start of a box that was installed from the Statecraft stick (W-0813).
+# It runs scripts/install/usb/firstboot.sh once. A run that did not finish runs again at the next
+# start of the box and goes on after its last finished step.
+[Unit]
+Description=Statecraft first start of this box
+After=local-fs.target systemd-user-sessions.service
+ConditionPathExists=!/var/lib/statecraft-firstboot/done
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/statecraft-usb/firstboot.sh
+StandardOutput=journal+console
+StandardError=journal+console
+TTYPath=/dev/tty1
+TimeoutStartSec=infinity
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

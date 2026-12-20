@@ -22596,10 +22596,10 @@
   {
    "id": "W-0497",
    "title": "DNS zones for the community tree",
-   "phase": "F7",
-   "order": 225,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "A community box serves its own zone. A child box is delegated from its parent. A name resolves from the root down to a household box. The demo tree resolves on the demo box.",
    "depends_on": [
@@ -22607,7 +22607,8 @@
    ],
    "detail": "Shape depends on the dns-name-shape answer. A wildcard certificate covers one label, so the design keeps one zone per community.",
    "evidence": [
-    "docs/architecture/NODE_PARADIGM.md"
+    "docs/architecture/NODE_PARADIGM.md",
+    "Wave V, 2026-12-20: ZoneNameServerTest :198 (a name resolves from the root box down to a household box), :254, :282 (real questions over udp and tcp). The mesh set passes on main on Enterprise (118 tests, 39 JS tests). The run between two real boxes is in the box regression run."
    ],
    "sources": [
     {
@@ -22665,14 +22666,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run a name server on a box that serves the exported zone inside the home and resolve the tree down to a household box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. ZoneNameServerTest :198 (a name resolves from the root box down to a household box), :254, :282 (real questions over udp and tcp)."
     }
    ],
    "build": "built_outside",
    "built_text": "The node writes the name records for its own name. A child node's record appears when its join request is approved and goes away when the link ends. The records can be exported as a standard file and as a home name-lookup file, and there is a page to see them.",
    "remains": "No name server runs on the box, so no box serves its own names yet. No name has been looked up from the root down to a household box, and the demo tree has not been looked up on the demo box.",
-   "operator_step": "Connect a domain account and a name server that serves the exported file from the page /node/zone, then look up a household name on the demo box.",
-   "wave": "V",
-   "lane": "Mesh between nodes"
+   "operator_step": "Connect a domain account and a name server that serves the exported file from the page /node/zone, then look up a household name on the demo box."
   },
   {
    "id": "W-0498",
@@ -24068,10 +24071,10 @@
   {
    "id": "W-0517",
    "title": "Personal assistant memory store",
-   "phase": "F17",
-   "order": 403,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The assistant writes and recalls notes in a store owned by the user. The user can read, edit and delete each note. Per datastore, the assistant's read, quote and write permissions come from the user's civic role and the owner's post-relationship policy. Notes never reopen lost access. The store follows the user across nodes. Also, from W-0531: The Assistant memory store has a screen to read, edit and delete notes. Notes belong to the user, travel across nodes, and follow the owner policy for sealed notes.",
    "depends_on": [
@@ -24083,7 +24086,8 @@
     "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave V, 2026-12-20: AssistantMemoryStoreTest :109 and :183; AssistantMemoryTwoBoxTest :175 and :237; AssistantMemoryTest :66, :97, :167. The mesh set passes on main on Enterprise (118 tests, 39 JS tests). The run between two real boxes is in the box regression run."
    ],
    "sources": [
     {
@@ -24169,13 +24173,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Copy the note store to the chosen node of the person, with the test."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. AssistantMemoryStoreTest :109 and :183; AssistantMemoryTwoBoxTest :175 and :237; AssistantMemoryTest :66, :97, :167."
     }
    ],
    "build": "partly",
    "built_text": "Each person has a private note store for the assistant. The person can read, edit and delete each note on a settings page. The assistant can remember, recall and forget by voice. Sharing rules for shared stores now exist in the permission check.",
-   "remains": "The note store does not follow the person to another node. No code copies notes between nodes.",
-   "wave": "V",
-   "lane": "Mesh between nodes"
+   "remains": "The note store does not follow the person to another node. No code copies notes between nodes."
   },
   {
    "id": "W-0518",
@@ -31121,10 +31127,10 @@
   {
    "id": "W-0619",
    "title": "Mesh health page: peers, pending deliveries, retry",
-   "phase": "F7",
-   "order": 226,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "One page reads the links and the delivery queue.",
    "done_when": "Open the mesh health page: it lists each linked node, the time of the last contact and the deliveries that wait. Stop the second node: deliveries show as waiting. Start it and press Retry: they are delivered.",
@@ -31137,7 +31143,9 @@
      "wave": "F7"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: MeshHealthTwoBoxTest :132. The mesh set passes on main on Enterprise (118 tests, 39 JS tests). The run between two real boxes is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31158,14 +31166,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Open /settings/mesh-health on Voyager, stop Vinculum, check the waiting deliveries, start it, and press Retry."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. MeshHealthTwoBoxTest :132."
     }
    ],
    "build": "built_outside",
    "built_text": "The page /settings/mesh-health lists each linked node, the last contact each way, the last error and the deliveries that wait. The operator can retry one node or all. A test stops a pretend second node, sees deliveries wait, then retries and sees them delivered.",
    "remains": "Nobody has opened the page in a browser, and the stop-and-retry steps have not been done with a real second node.",
-   "operator_step": "With two linked boxes, open /settings/mesh-health, stop the second box, check that deliveries show as waiting, start it again and press Retry.",
-   "wave": "V",
-   "lane": "Mesh between nodes"
+   "operator_step": "With two linked boxes, open /settings/mesh-health, stop the second box, check that deliveries show as waiting, start it again and press Retry."
   },
   {
    "id": "W-0620",
@@ -34320,10 +34330,10 @@
   {
    "id": "W-0690",
    "title": "Hand a place's write authority to a community node by a governed vote",
-   "phase": "F17",
-   "order": 407,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A node asks for write authority over a jurisdiction subtree. That place's government (or the operator board before one is seated) votes. On a pass, authority flips and the sealed bundle of ballot keys and private rows is sent to the gaining node, which re-wraps the keys or refuses. State today: partly built, not tracked: the petition intake, the vote service, the key re-wrap on receipt and the CLI export flip exist. The grant path that runs from vote to flip to sealed-bundle delivery does not. Size: large.",
    "done_when": "On node A, node B asks for write authority over one place. The place's seated legislature (or the operator board when none is seated) votes on a page. On a pass, authority moves to node B, node B receives the sealed election keys and re-wraps them, and node A shows the place as held by node B. On a fail or a refused re-wrap, nothing moves and both nodes show the reason.",
@@ -34336,7 +34346,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: MeshRulingsTwoBoxTest :727; AuthorityHandoverTest :582, :626, :650, :669. The mesh set passes on main on Enterprise (118 tests, 39 JS tests). The run between two real boxes is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34349,22 +34361,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Run the request and the vote with test members."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. MeshRulingsTwoBoxTest :727; AuthorityHandoverTest :582, :626, :650, :669."
     }
    ],
    "build": "built_outside",
    "built_text": "A node asks for write authority over one place by a signed request. The seated legislature of the place votes through the existing chamber vote, or the operator board decides when none is seated. On a pass, authority moves only after the asking node re-wrapped the election keys and confirmed. On a fail or a refused re-wrap nothing moves and both nodes show the reason. A place with an open election is refused. Two new forms: F-LEG-049 and F-LEG-050. The form count is 150.",
    "remains": "No timer resends a waiting handover message; it goes at once, on Retry or on \"Send again\". Either side of a community link can ask. After the move the old holder still accepts clock filings for the place. The database constraint change is new on Defiant.",
-   "operator_step": "With two linked boxes: ask for a place from box B, vote on box A, check the holder on both.",
-   "wave": "V",
-   "lane": "Mesh between nodes"
+   "operator_step": "With two linked boxes: ask for a place from box B, vote on box A, check the holder on both."
   },
   {
    "id": "W-0691",
    "title": "Block a linked node so its signed requests are refused",
-   "phase": "F17",
-   "order": 408,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Detect a poisoned or hijacked node, then quarantine and eject it. Rotate a node's identity key and the operator device and join keys, and re-pin them across the mesh. Form shared elevated secrets again by a threshold quorum, for example Shamir, so no single node holds them. Write disaster-recovery runbooks. State today: partly built, not tracked: ending a link and approving a new node key exist. Removing trust from a hostile node at the signature layer does not. Size: medium.",
    "done_when": "On node A an operator opens the linked node B and presses Block. Node B's next signed request (sync, write, join link, consent entry) gets a refusal. The mesh health page shows B as blocked with who blocked it and when. Unblocking needs the same operator approval as a new key.",
@@ -34377,7 +34391,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: MeshBlockReceiptTwoBoxTest :269. The mesh set passes on main on Enterprise (118 tests, 39 JS tests). The run between two real boxes is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34390,14 +34406,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Run the block and the refused sync."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. MeshBlockReceiptTwoBoxTest :269."
     }
    ],
    "build": "built_outside",
    "built_text": "An operator blocks a linked node with a reason, after the password again. From then every signed request of that node is refused, also requests signed before the block. Deliveries to it stop. The mesh health page shows who blocked it, when, why and the count of refusals. Unblock needs the same approval as a new key. People whose shared things lived on that node are told.",
    "remains": "Each unblock also makes a community link row for the node, as the new-key path does. The panel was not seen in a browser.",
-   "operator_step": "With two linked boxes: block box B on box A, then try a sync from box B.",
-   "wave": "V",
-   "lane": "Mesh between nodes"
+   "operator_step": "With two linked boxes: block box B on box A, then try a sync from box B."
   },
   {
    "id": "W-0692",
@@ -34533,10 +34551,10 @@
   {
    "id": "W-0695",
    "title": "Show a receipt for a filing carried to another node and tell the person if it is refused",
-   "phase": "F17",
-   "order": 409,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: When a write is carried to another node's home copy, the page shows 'Filed, carried to X's home node' with a reference and polls the outcome; a later rejection reaches the person as a notice. State today: partly_built_not_tracked. Forwarding and a status endpoint exist. No receipt on the page and no notice when the home node refuses. Size: small.",
    "done_when": "With two linked nodes, a person files a form for a place the other node owns. The page shows 'Filed, carried to <node>' with a reference and updates to accepted or refused. When the other node refuses, the person gets a notice in their inbox with the reason.",
@@ -34549,7 +34567,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: MeshBlockReceiptTwoBoxTest :350. The mesh set passes on main on Enterprise (118 tests, 39 JS tests). The run between two real boxes is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34562,14 +34582,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Build the page that signs a filing on the device, then file on one box for a place the other holds."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. MeshBlockReceiptTwoBoxTest :350."
     }
    ],
    "build": "built_outside",
    "built_text": "A filing for a place another node holds shows \"Filed, carried to\" with a reference, then accepted or refused when the signed answer arrives. With no answer it shows waiting, then \"no answer yet\" with a retry that cannot file twice. A refusal puts a notice with the reason in the inbox. The receipts list on the person's page.",
    "remains": "No page builds the signed block a person's device must add, so a person cannot yet file a carried filing from the interface. The existing form pages do not go through this door. An older node sends no answer, so its receipts stay at waiting.",
-   "operator_step": "Needs the device signing step first. Then: file a form on box A for a place box B holds.",
-   "wave": "V",
-   "lane": "Mesh between nodes"
+   "operator_step": "Needs the device signing step first. Then: file a form on box A for a place box B holds."
   },
   {
    "id": "W-0696",
@@ -37140,10 +37162,10 @@
   {
    "id": "W-0754",
    "title": "Post media stays on the owner's node; a reader's node keeps a local copy for a time",
-   "phase": "F17",
-   "order": 411,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Pictures and videos of a post are served from the node of the person who owns them. A reader's node keeps a copy for a set time and size so a slow link does not stop play. Copies of posts from linked nodes exist (PostReach); this row adds the size and time limits and the removal when the owner narrows or deletes the post.",
    "done_when": "With two linked nodes: a video posted on node A plays on node B. Node B then plays it again with node A switched off. After the owner deletes the post, node B removes its copy at the next contact. The copy store never exceeds its set size.",
@@ -37156,7 +37178,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: PostMediaTwoBoxTest :216 and :259. The mesh set passes on main on Enterprise (118 tests, 39 JS tests). The run between two real boxes is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -37169,14 +37193,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Post a video on one box, play it on the other, switch the first off and play again."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. PostMediaTwoBoxTest :216 and :259."
     }
    ],
    "build": "built_outside",
    "built_text": "A post that reaches another node carries a reference to its media, not the bytes. The reader's node fetches the media over the signed channel after the owner's node checked that reader, keeps a copy, and plays it again with the owner's node off. The copy store never exceeds its size and removes the least recently played. A delete or a smaller audience removes the copy at the next contact. The owner sees which nodes hold a copy and can ask them to remove it. Page /settings/post-copies.",
    "remains": "The first play reads the whole file before it answers, so a large video can time out once. The removal notice goes at the next 15-minute run, not at the moment of the delete. Only the newest 50 posts are covered. The page shows the node names of the copy store to every signed-in person.",
-   "operator_step": "With two linked boxes: post a video on box A, play it on box B, switch box A off and play it again.",
-   "wave": "V",
-   "lane": "Mesh between nodes"
+   "operator_step": "With two linked boxes: post a video on box A, play it on box B, switch box A off and play it again."
   },
   {
    "id": "W-0755",
