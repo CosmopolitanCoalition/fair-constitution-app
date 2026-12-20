@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-19 23:05 Eastern",
+ "updated_at": "2026-12-19 23:16 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -36,7 +36,7 @@
      "W-1010",
      "W-1018"
     ],
-    "state": "building"
+    "state": "built on its branch, waits for the join: the way an act was confirmed is kept and shown (never for a ballot); 35 tables sort, 5 stay apart with a listed reason. JS 1,794 tests, 0 failures. Two tests were changed to match the ruling voice-mark-public. Not checked in a browser. The full PHP run comes at the join"
    },
    {
     "name": "Transcripts of public bodies; service per level; the demo data boundary; four small follow-ups of wave Q",
