@@ -65,7 +65,7 @@ class RecordTranslationTest extends TestCase
             $t->timestampTz('created_at')->nullable();
         });
         (require base_path('database/migrations/2027_01_04_180000_create_record_translation_memory.php'))->up();
-        (require base_path('database/migrations/2027_01_25_110000_record_translation_backfill.php'))->up();
+        (require base_path('database/migrations/2027_01_26_100000_record_translation_backfill.php'))->up();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
 
         $audit = $this->createMock(AuditService::class);
