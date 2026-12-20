@@ -377,6 +377,10 @@
       "worker_activity.unknown",
       "worker_activity.waiting"
     ],
+    "c_setup_components.json": [
+      "review_issues_section.fixed_order_area",
+      "review_issues_section.fixed_order_gap"
+    ],
     "c_setupcard.json": [
       "card_progress",
       "card_steps",
