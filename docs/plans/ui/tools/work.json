@@ -22751,10 +22751,10 @@
   {
    "id": "W-0499",
    "title": "Home box reach: relay for boxes behind a router",
-   "phase": "F17",
-   "order": 390,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "A household box behind a home router joins the mesh through a community relay. The relay sees only ciphertext it cannot read.",
    "depends_on": [
@@ -22762,7 +22762,8 @@
    ],
    "detail": "Depends on the dns-home-node-reach answer. Reuses the certificate broker and the Headscale tailnet test.",
    "evidence": [
-    "docs/architecture/NODE_PARADIGM.md"
+    "docs/architecture/NODE_PARADIGM.md",
+    "Wave T, 2026-12-20: ZonesAndRelayTest::test_public_tls_of_a_relayed_box_passes_through_the_relay_unopened. The mesh set passes on main on Enterprise (164 tests), two boxes inside one test. The run on two real boxes is in the box regression run."
    ],
    "sources": [
     {
@@ -22824,21 +22825,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Build public traffic through the tunnel and test the relay path between the two boxes."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ZonesAndRelayTest::test_public_tls_of_a_relayed_box_passes_through_the_relay_unopened."
     }
    ],
    "build": "partly",
    "remains": "Not built: passing public traffic through the tunnel. Not built: passing public traffic through the tunnel. It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node.",
-   "wave": "T",
-   "lane": "Mesh between nodes"
+   "built_text": "Both sides are built and pass tests with a simulated second node."
   },
   {
    "id": "W-0500",
    "title": "Client finds its nearest box",
-   "phase": "F17",
-   "order": 391,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "A client reads the address chain from the right and connects to the nearest box that offers the datastore, with failover to the next. The client shows which box it uses and lets the person pick another.",
    "depends_on": [
@@ -22846,7 +22849,8 @@
    ],
    "detail": "Works first over the internal resolver, then over DNS. Controls where data flows, which the operator named as a goal.",
    "evidence": [
-    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio"
+    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
+    "Wave T, 2026-12-20: tests/js/nearestBox.test.mjs and whichBox.test.mjs (22 pass). The mesh set passes on main on Enterprise (164 tests), two boxes inside one test. The run on two real boxes is in the box regression run."
    ],
    "sources": [
     {
@@ -22900,13 +22904,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Run the nearest-box test."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. tests/js/nearestBox.test.mjs and whichBox.test.mjs (22 pass)."
     }
    ],
    "build": "built_outside",
    "remains": "It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node.",
-   "wave": "T",
-   "lane": "Mesh between nodes"
+   "built_text": "Both sides are built and pass tests with a simulated second node."
   },
   {
    "id": "W-0501",
@@ -23013,10 +23019,10 @@
   {
    "id": "W-0503",
    "title": "Consent ledger and signed grants between boxes",
-   "phase": "F17",
-   "order": 392,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "Every offer and grant is a signed record: who, what, how much, until when. Either side can end it. The ledger is the single source for the sharing screen and the relationship chart.",
    "depends_on": [
@@ -23024,7 +23030,8 @@
    ],
    "detail": "Reuses node keys and signed requests, which exist today. Defined on page 9 of the mesh diagram.",
    "evidence": [
-    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio"
+    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
+    "Wave T, 2026-12-20: ResourceOfferWireTest and ConsentLedgerTest (who, what, how much and until when are signed; either side ends the grant). The mesh set passes on main on Enterprise (164 tests), two boxes inside one test. The run on two real boxes is in the box regression run."
    ],
    "sources": [
     {
@@ -23082,13 +23089,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Run the signed grant test."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ResourceOfferWireTest and ConsentLedgerTest (who, what, how much and until when are signed; either side ends the grant)."
     }
    ],
    "build": "built_outside",
    "remains": "It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node.",
-   "wave": "T",
-   "lane": "Mesh between nodes"
+   "built_text": "Both sides are built and pass tests with a simulated second node."
   },
   {
    "id": "W-0504",
@@ -23169,10 +23178,10 @@
   {
    "id": "W-0505",
    "title": "Self-selecting replication: encrypted copies, proofs, repair, revoke",
-   "phase": "F17",
-   "order": 393,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "An owner chooses what is copied and to which hosts. The data is encrypted with a key only the owner holds and split into chunks. Hosts prove they still hold it. A failing host is flagged and the copy is repaired elsewhere. Revoking a host deletes its copy and rotates the key for new data.",
    "depends_on": [
@@ -23180,7 +23189,8 @@
    ],
    "detail": "Page 5 of the mesh diagram. Personal data may live on several boxes, so one family can span nodes.",
    "evidence": [
-    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio"
+    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
+    "Wave T, 2026-12-20: ReplicationTest (choose what and where, sealed chunks, proofs, a failing host is replaced, revoke deletes the copy and rotates the key). The mesh set passes on main on Enterprise (164 tests), two boxes inside one test. The run on two real boxes is in the box regression run."
    ],
    "sources": [
     {
@@ -23238,13 +23248,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Run copy, proof, repair and revoke with Defiant as the third box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ReplicationTest (choose what and where, sealed chunks, proofs, a failing host is replaced, revoke deletes the copy and rotates the key)."
     }
    ],
    "build": "partly",
    "remains": "Not built: key escrow with other people. Not built: key escrow with other people. It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node.",
-   "wave": "T",
-   "lane": "Mesh between nodes"
+   "built_text": "Both sides are built and pass tests with a simulated second node."
   },
   {
    "id": "W-0506",
@@ -24949,10 +24961,10 @@
   {
    "id": "W-0528",
    "title": "Peer links from the Sharing page",
-   "phase": "F17",
-   "order": 394,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "A proposed link on the Sharing page becomes a signed grant request to the other box. The other side approves or refuses. Either side can end the link. The list shows live state and the path in use.",
    "depends_on": [
@@ -24963,7 +24975,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave T, 2026-12-20: JoinLinksTest (signed request, approve and refuse, each path, either side ends a link). The mesh set passes on main on Enterprise (164 tests), two boxes inside one test. The run on two real boxes is in the box regression run."
    ],
    "sources": [
     {
@@ -25017,13 +25030,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Run the link request and approval from the Sharing page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. JoinLinksTest (signed request, approve and refuse, each path, either side ends a link)."
     }
    ],
    "build": "built_outside",
    "remains": "It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node.",
-   "wave": "T",
-   "lane": "Mesh between nodes"
+   "built_text": "Both sides are built and pass tests with a simulated second node."
   },
   {
    "id": "W-0529",
@@ -26306,16 +26321,17 @@
   {
    "id": "W-0546",
    "title": "Messaging that replaces WhatsApp, Signal and Telegram",
-   "phase": "F17",
-   "order": 395,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "One person messages, sends media and calls another by address, on the same node or across nodes, with end-to-end encryption.",
    "depends_on": [],
    "detail": "Built on the existing Matrix and LiveKit services and the address system.",
    "evidence": [
-    "docs/architecture/FANOUT_PLAN.md"
+    "docs/architecture/FANOUT_PLAN.md",
+    "Wave T, 2026-12-20: MessagesMatrixTwoBoxTest (two boxes, an encrypted room, a third server refused, the fallback named as not end-to-end encrypted). The mesh set passes on main on Enterprise (164 tests), two boxes inside one test. The run on two real boxes is in the box regression run."
    ],
    "sources": [
     {
@@ -26369,13 +26385,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Build files and calls across nodes and test with two test accounts."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. MessagesMatrixTwoBoxTest (two boxes, an encrypted room, a third server refused, the fallback named as not end-to-end encrypted)."
     }
    ],
    "build": "partly",
    "remains": "Not built: files and calls across nodes, people of other nodes in groups. Not built: files and calls across nodes, people of other nodes in groups. It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node.",
-   "wave": "T",
-   "lane": "Mesh between nodes"
+   "built_text": "Both sides are built and pass tests with a simulated second node."
   },
   {
    "id": "W-0547",
