@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-19 21:30 Eastern",
+ "updated_at": "2026-12-19 22:01 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -14,7 +14,7 @@
      "W-0997",
      "W-0998"
     ],
-    "state": "building"
+    "state": "built and tested on its branch with two test boxes in one test (PHP 1932 tests, 0 failures); not proven on two real boxes; being joined with the other three lanes"
    },
    {
     "name": "Votes and bodies: renewal limit, closing time for every vote, Speaker or chamber ends a vote, chair for the day, waiting questions",
@@ -27,7 +27,7 @@
      "W-1002",
      "W-1003"
     ],
-    "state": "built on its branch (2 new forms, 164 in total; 4 new settings). It now joins the courts and terms lanes on one branch and tests the three together"
+    "state": "built; joined on one branch (2,530 tests, 2 failures, both corrected); the last join with the mesh lane and one full test run are in progress"
    },
    {
     "name": "Terms and shares: rest of the term; a shareholder votes and stands",
@@ -36,7 +36,7 @@
      "W-1004",
      "W-1005"
     ],
-    "state": "built and tested on its branch (PHP 2138 tests, 0 failures; JS 1781, 0 failures); joins main at the wave close. Left: election board members, office staff and department officers still get a full term; a row follows at the close"
+    "state": "built; joined on one branch (2,530 tests, 2 failures, both corrected); the last join with the mesh lane and one full test run are in progress"
    },
    {
     "name": "Courts: appeal period floor, silent juror, jeopardy claim timing, \"verdict stands\"",
@@ -47,7 +47,7 @@
      "W-1008",
      "W-1009"
     ],
-    "state": "built and tested on its branch (PHP 1840 tests, 0 failures; JS 1784, 0 failures); joins main at the wave close"
+    "state": "built; joined on one branch (2,530 tests, 2 failures, both corrected); the last join with the mesh lane and one full test run are in progress"
    },
    {
     "name": "The list: close the wave P rows on evidence; rows for what wave P left open",
@@ -64,7 +64,7 @@
     "state": "done: 4 rows closed on evidence, 3 rewritten to what is left, 7 rows added (W-1027 to W-1033)"
    }
   ],
-  "close": "When the lanes report: merge, test the joined code with the constitutional set, update the boxes, run both proofs, update this tab."
+  "close": "When the joined branch passes one full run: merge to main, update the boxes, run both proofs, close the rows on evidence, update this tab."
  },
  "last_closed": {
   "name": "Wave P",
