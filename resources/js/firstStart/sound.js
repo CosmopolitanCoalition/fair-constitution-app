@@ -24,8 +24,16 @@ export function watchSpeech(fn) {
     onState = typeof fn === 'function' ? fn : () => {};
 }
 
+let unlockedOnce = false;
+
+/** True once unlockAudio() ran on this page load: the viewer has touched the page, so sound may play (lane T1). */
+export function unlocked() {
+    return unlockedOnce;
+}
+
 /** Call inside the tap or key handler: the browser allows audio from then on. */
 export function unlockAudio() {
+    unlockedOnce = true;
     if (!ac) {
         const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
         if (AC) {

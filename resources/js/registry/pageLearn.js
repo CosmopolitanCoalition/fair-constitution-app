@@ -116,6 +116,8 @@ export const PAGE_LEARN = {
     'setup-personal': { controls: ['c_personal.frs_kind_title', 'c_personal.frs_finish_button'], go: ['setup-stage', 'settings-home'] },
     'setup-stage': { controls: ['c_setupcard.stage_next', 'c_setupcard.card_skip', 'c_setupcard.stage_all'], go: ['workspace-home', 'setup-rehearsal'] },
     'setup-home': { controls: ['c_setupstage8.home_locate', 'c_setupstage8.home_search', 'c_setupstage8.home_declare'], go: ['residency'] },
+    /* Lane T1: the door of the grand tour of the guides (Pages/Tour/Flows.vue). */
+    'tour-flows': { controls: ['c_flow_tour.start', 'c_flow_tour.chapters_h'], go: ['learn-flows'] },
     'setup-walk': { controls: ['c_setupstage8.walk_next', 'c_setupstage8.walk_deeper', 'c_setupstage8.walk_finish'], go: ['tour-index', 'journeys'] },
     'setup-data': { controls: ['c_setupstage8.data_open', 'c_setupstage8.data_downloads'], go: ['setup-stage', 'learn'] },
     'setup-rules': { controls: ['c_setupstage8.rules_keep', 'c_setupstage8.rules_change', 'c_setupstage8.rules_save'], go: ['setup-stage', 'amendments'] },

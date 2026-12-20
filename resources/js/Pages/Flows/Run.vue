@@ -48,6 +48,16 @@
  *             "I am parked"; typing is replaced by "Say it", the voice button of this frame (the same
  *             voice entry as the car bar, Layouts/carVoice.js); no video (first-start.css).
  *   overlay   while the opening tap lies over the page, the rest of the page is inert.
+ *
+ * Lane T1: the grand tour plays a flow on this page (the prop `tour`, FlowTourController::play). The run is
+ * a practice run of the tour. A player (flows/tourPlayer.js) waits for the voice on each step, gives the
+ * sample answer of the script, does the act, and goes on; at the end the next flow of the tour opens.
+ *   controls  Play and Pause in the bar of the page; Back is one step back, Next is one step on; the tour
+ *             bar (Components/Flows/FlowTourBar.vue) has skip this guide, go to a guide, "watch" and the
+ *             microphone. The media keys of a remote and the spoken words next, back, pause, skip do the same.
+ *   sound     the tour starts by itself only after the viewer has touched the page (the Start of the door,
+ *             or Play here): a browser plays no sound before that.
+ *   a tour run records no completion, and its sample world rolls back as in every practice run.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -65,6 +75,9 @@ import { createFollower } from '@/flows/follow.js'
 import { flowView, screenName } from '@/flows/flowView.js'
 import { entryTarget, guardsGo, isBackKey } from '@/flows/frameInput.js'
 import { useDeviceMode } from '@/lib/deviceMode.js'
+import FlowTourBar from '@/Components/Flows/FlowTourBar.vue'
+import { createTourPlayer, readingMs, tourKey } from '@/flows/tourPlayer.js'
+import { createTourListener } from '@/flows/tourListen.js'
 
 defineOptions({ layout: null })
 
@@ -79,6 +92,8 @@ const props = defineProps({
     completion: { type: Object, default: null },
     // Lane GF7: the name of the box, from the host of the flow (the first start shows it).
     box_name: { type: String, default: null },
+    // Lane T1: the grand tour plays this flow: { flow, script, index, of, prev, next, chapter, chapters }. Null: no tour.
+    tour: { type: Object, default: null },
 })
 
 const { t: tt, te } = useI18n()
@@ -120,7 +135,8 @@ const stageEl = ref(null)
 const leaving = ref(false)
 const soundOn = ref(readSound())
 // A browser plays sound only after a touch, a click or a key: the voice starts at the first one.
-const heard = ref(false)
+// Lane T1: a flow of the tour opens without a page load, so the touch that started the tour still counts.
+const heard = ref(Boolean(props.tour) && sound.unlocked())
 // A flow with an overlay step waits under it: nothing is said and no key moves until the person begins.
 const started = ref(!overlayView)
 const signedIn = ref(props.signed_in)
@@ -317,6 +333,8 @@ async function keepShownDefault(id) {
 async function goNext(fromStep = false) {
     // A press while the step loads or moves does nothing: never "Choose or fill in first".
     if (nav.waiting()) return
+    // Lane T1: in the tour, Next is one step on: the tour does the step on screen and goes on.
+    if (player && fromStep !== true) { dir.value = 'next'; await player.nextStep(); return }
     const s = step.value
     if (s?.ownButtons && fromStep !== true) {
         if (!pressOwnNext()) say(t('need_pick'))
@@ -337,6 +355,8 @@ async function goNext(fromStep = false) {
 async function goBack() {
     if (state.busy) return
     dir.value = 'back'
+    // Lane T1: in the tour, Back is one step back, and the tour pauses there.
+    if (player) { await player.backStep(); return }
     await nav.back()
 }
 async function skip() {
@@ -345,6 +365,8 @@ async function skip() {
     if (r === 'finished') await finish()
 }
 async function finish() {
+    // Lane T1: a flow of the tour ends by opening the next one. A tour run records no completion.
+    if (player) { tourOpen(props.tour.next); return }
     const r = await nav.finish()
     if (!r) return
     if (practice.value && state.completion) {
@@ -382,6 +404,67 @@ const flow = computed(() => {
         },
     })
 })
+
+/*
+ * Lane T1: the grand tour. The player does the steps; this page gives it the voice, the screen and the way on.
+ */
+const tourState = reactive({ status: 'paused', doing: '' })
+const tourDraw = ref(0)
+const tourWatch = ref(readTourWatch())
+const tourListening = ref(false)
+function readTourWatch() {
+    try { return localStorage.getItem('cga-tour-watch') === 'on' } catch { return false }
+}
+/* Opens a flow of the tour, or the door of the tour after the last one. No page load: the sound stays allowed. */
+async function tourOpen(flowId) {
+    player?.stop()
+    tourListener?.stop()
+    sound.hush()
+    leaving.value = true
+    const to = flowId ? '/tour/flows/' + encodeURIComponent(flowId) : '/tour/flows?end=1'
+    try {
+        const { router } = await import('@inertiajs/vue3')
+        router.visit(to)
+    } catch { window.location.assign(to) }
+}
+const player = props.tour ? createTourPlayer({
+    nav, script: props.tour.script || {}, tour: tourState,
+    hooks: {
+        say: () => sayStep(currentCaption()),
+        hush: () => sound.hush(),
+        caption: () => caption.value,
+        voice: () => voiceOn.value && heard.value,
+        speaking: () => orbState.value === 'speaking',
+        // The time to read the step: by the length of the text of the step area.
+        readMs: () => readingMs(stageEl.value?.querySelector?.('.fs-screen:not(.ft-bar)')?.textContent?.length || 0, 18, 1200, 7000),
+        redraw: () => { tourDraw.value++ },
+        watch: () => tourWatch.value,
+        need: () => say(t('need_pick')),
+        ended: () => tourOpen(props.tour.next),
+    },
+}) : null
+const tourListener = props.tour ? createTourListener({
+    lang: i18n.global.locale.value || 'en',
+    lists: Object.fromEntries(['next', 'back', 'pause', 'play', 'skip'].map((k) => [k, tt('c_flow_tour.words_' + k)])),
+    onWord: (word) => player.command(word),
+    onState: (on) => { tourListening.value = on },
+}) : null
+/* Play or Pause. The press is the touch a browser needs before it plays sound. */
+function tourToggle() {
+    sound.unlockAudio()
+    heard.value = true
+    player.toggle()
+}
+function setTourWatch(on) {
+    tourWatch.value = on
+    try { localStorage.setItem('cga-tour-watch', on ? 'on' : 'off') } catch { /* no storage: this page only */ }
+    // The tour waited for the viewer at a check: in "watch" it answers and goes on.
+    if (on && tourState.status === 'waiting') player.play()
+}
+function setTourListen(on) {
+    if (on) tourListener.start()
+    else tourListener.stop()
+}
 
 const shown = (el) => el && el.getClientRects().length > 0
 
@@ -483,6 +566,11 @@ function onKey(e) {
     }
     wake()
     if (e.defaultPrevented) return
+    // Lane T1: the media keys of a remote, and Space with the focus on no control, move the tour.
+    if (player) {
+        const control = tourKey(e, e.target === document.body || e.target?.id === 'fs-h')
+        if (control) { e.preventDefault(); player.command(control); return }
+    }
     // Every Back key goes one step back. On the first step it does nothing: Back never leaves the flow.
     if (isBackKey(e, inField)) {
         e.preventDefault()
@@ -522,8 +610,12 @@ onMounted(() => {
     window.visualViewport?.addEventListener?.('scroll', fitViewport)
     follower.start()
     if (!state.at) finish() // no step shows for this run: go on
+    // Lane T1: the tour plays on by itself when the viewer has started it; after a page load it waits for Play.
+    else if (player && heard.value) nextTick(() => player.play())
 })
 onBeforeUnmount(() => {
+    player?.stop()
+    tourListener?.stop()
     follower.stop()
     document.documentElement.classList.remove('fs-on')
     window.removeEventListener('keydown', onKey, true)
@@ -606,7 +698,11 @@ onBeforeUnmount(() => {
             <main ref="stageEl" class="fs-stage" @scroll.passive="keepStageStraight">
                 <!-- Polish lane three: one practice banner, at the top of the step area, in the width of the step.
                      Lane F29-W5: the live region says it once per run, not this line on each step. -->
+                <FlowTourBar v-if="tour" :info="tour" :state="tourState" :watch="tourWatch" :can-listen="tourListener.supported"
+                             :listening="tourListening" :sound="heard" @skip="player.skipFlow()" @go="tourOpen" @watch="setTourWatch" @listen="setTourListen" />
+                <template v-else>
                 <p v-if="practice" class="fs-screen fs-practice">{{ t('practice_banner') }}</p>
+                </template>
                 <p v-if="practice && completionShown && state.completion" class="fs-screen fs-h2">
                     {{ state.completion.passed ? t('practice_completed_pass') : t('practice_completed') }}
                     <template v-if="state.completion.of">{{ ' ' + t('check_score', { right: state.completion.right, of: state.completion.of }) }}</template>
@@ -622,7 +718,7 @@ onBeforeUnmount(() => {
                         </button>
                     </div>
                 </section>
-                <section v-else-if="view" :key="state.at" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
+                <section v-else-if="view" :key="tour ? state.at + ':' + tourDraw : state.at" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
                     <component :is="view" :flow="flow" />
                     <!-- Lane D1: the source note of the step, a small disclosure. Closed until the person opens it. -->
                     <details v-if="source" class="fs-why">
@@ -644,14 +740,18 @@ onBeforeUnmount(() => {
             </button>
             <span class="fs-hint-tv" aria-hidden="true">{{ t('tv_hint') }}</span>
             <span class="fs-spacer" />
-            <button v-if="state.finished && !welcome" type="button" class="fs-btn fs-btn--text" @click="again">{{ t('btn_again') }}</button>
-            <button v-if="step?.optional" type="button" class="fs-btn fs-btn--text" @click="skip">{{ t('btn_skip') }}</button>
+            <button v-if="state.finished && !welcome && !tour" type="button" class="fs-btn fs-btn--text" @click="again">{{ t('btn_again') }}</button>
+            <button v-if="step?.optional && !tour" type="button" class="fs-btn fs-btn--text" @click="skip">{{ t('btn_skip') }}</button>
+            <!-- Lane T1: Play and Pause of the tour, always on screen. -->
+            <button v-if="tour" id="ft-play" type="button" class="fs-btn fs-btn--ghost" @click="tourToggle">
+                <span>{{ tourState.status === 'playing' ? tt('c_flow_tour.pause') : tt('c_flow_tour.play') }}</span>
+            </button>
             <!-- Lane F29-W5: the voice button of this frame in a car ("Say it"); Ui/CarSayIt.vue finds it by .shell-menu-voice. -->
             <button v-if="isCar" type="button" class="fs-btn fs-btn--ghost fs-say shell-menu-voice" :aria-pressed="listening ? 'true' : 'false'" @click="sayIt">
                 <FsIcon name="wave" /><span>{{ listening ? t('car_listening') : t('car_say') }}</span>
             </button>
             <!-- Next is always here, on every screen; on a screen with its own buttons it presses the marked one. -->
-            <button id="fs-next" type="button" class="fs-btn fs-btn--primary" :aria-disabled="!canNext || waiting ? 'true' : 'false'"
+            <button id="fs-next" type="button" class="fs-btn fs-btn--primary" :aria-disabled="(!tour && !canNext) || waiting ? 'true' : 'false'"
                     :aria-busy="waiting ? 'true' : 'false'" @click="goNext()">
                 <span>{{ nextLabel }}</span><FsIcon name="next" />
             </button>

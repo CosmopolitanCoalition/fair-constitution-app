@@ -258,6 +258,34 @@ class FlowPracticeProofTest extends TestCase
         $this->assertSame(0, DB::table('jurisdictions')->where('slug', 'like', 'sample-%')->count(), 'The guard left no sample row.');
     }
 
+    /** Lane T1: `tour:prove` plays the grand tour headless: the coverage, the flows in the order of the tour, the chain head. */
+    public function test_the_tour_command_plays_the_flows_in_the_order_of_the_tour_and_the_chain_head_is_unchanged(): void
+    {
+        $this->person('Ann');
+        $this->publishTraining('F-LEG-004');
+        $head = $this->chainHead();
+        $this->artisan('tour:prove', ['--flow' => ['chamber-vote', 'add-task']])
+            ->expectsOutputToContain('GUARD  the rehearsal holds')
+            ->expectsOutputToContain('TOUR   13 chapters hold every flow file once; the tour plays 45 flows.')
+            ->expectsOutputToContain('== chapter household')
+            ->expectsOutputToContain('== chapter legislator')
+            ->expectsOutputToContain('the audit chain head is unchanged')
+            ->expectsOutputToContain('2 of 2 flows covered')
+            ->expectsOutputToContain('2 flow(s) cannot be toured today: first-start (why_first_start), meeting-transcript (why_no_practice).')
+            ->expectsOutputToContain('TOUR   audit chain head unchanged')
+            ->expectsOutputToContain('Practice is proven on this database')
+            ->assertExitCode(0);
+        $this->assertSame($head, $this->chainHead());
+        $this->assertSame(0, DB::table('flow_runs')->count(), 'The headless tour keeps its runs in memory.');
+
+        // The walker of the tour: the first walk only, one line per step, every one passed.
+        $prover = app(PracticeProver::class);
+        $lines = $prover->tour(app(FlowRegistry::class)->get('chamber-vote'), User::query()->firstOrFail());
+        $this->assertSame([], array_values(array_filter($lines, fn ($l) => ! $l['ok'])));
+        $this->assertSame(['pass'], array_values(array_unique(array_column($lines, 'walk'))));
+        $this->assertSame($head, $this->chainHead());
+    }
+
     public function test_the_tables_the_command_counts_exist_in_the_baseline_and_leave_the_ballot_tables_alone(): void
     {
         $baseline = (string) file_get_contents(base_path('database/schema/pgsql-schema.sql'));

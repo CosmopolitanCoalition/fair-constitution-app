@@ -8,6 +8,7 @@ use App\Services\Flows\Practice\PracticeProver;
 use App\Services\Flows\Practice\Proof\PgTransactionWitness;
 use App\Services\Flows\Practice\Proof\RehearsalLedger;
 use App\Services\Flows\Practice\Scenarios;
+use App\Services\Flows\Tour\FlowTour;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -34,6 +35,13 @@ use Illuminate\Support\Str;
  *   php artisan flows:prove-practice --flow=chamber-vote --flow=court-hearing
  *   php artisan flows:prove-practice --as=<user id or email>   # the person who practises
  *   php artisan flows:prove-practice -v                        # the rows written per table
+ *   php artisan flows:prove-practice --tour                    # lane T1: the grand tour (the same as `php artisan tour:prove`)
+ *
+ * --tour (lane T1) plays the whole grand tour headless: the coverage of the tour file first (every
+ * flow in exactly one chapter, a walk for each or a reason), then the flows in the order of the
+ * tour, each as the tour page plays it (the first walk, on a tour run). The same guard, the same
+ * proof that nothing stayed and that the audit chain head is unchanged. Its last lines say the
+ * steps walked, the flows covered and the flows the tour cannot play.
  *
  * Exit code 0: every step passed and nothing stayed. 1: a step failed, the rehearsal does not
  * hold, or the proof found a fault.
@@ -42,6 +50,7 @@ class FlowsProvePracticeCommand extends Command
 {
     protected $signature = 'flows:prove-practice
                             {--flow=* : Only these flows (default: every flow with a practice mode)}
+                            {--tour : Lane T1: play the grand tour: the flows in the order of the tour, the first walk of each (Tour/FlowTour)}
                             {--as= : The person who practises: a user id or an email (default: an operator account, else any account)}
                             {--count-seconds=30 : sqlite only: the time limit of the row count of one table}
                             {--no-counts : sqlite only: do not count rows}';
@@ -75,7 +84,29 @@ class FlowsProvePracticeCommand extends Command
         }
         $this->info('GUARD  the rehearsal holds: a sample row written inside it is gone after it.');
 
+        $tour = (bool) $this->option('tour');
+        $plan = app(FlowTour::class);
         $flows = $prover->practiceFlows();
+        if ($tour) {
+            // The coverage of the tour file: every flow in one chapter, a walk for each or a reason.
+            $faults = $plan->faults();
+            foreach ($faults as $f) {
+                $this->error('TOUR   '.$f);
+            }
+            if ($faults !== []) {
+                $this->error('The tour file does not cover the flows. Nothing was walked.');
+
+                return self::FAILURE;
+            }
+            $ordered = [];
+            foreach ($plan->order() as $id) {
+                if (isset($flows[$id])) {
+                    $ordered[$id] = $flows[$id];
+                }
+            }
+            $flows = $ordered;
+            $this->info(sprintf('TOUR   %d chapters hold every flow file once; the tour plays %d flows.', count($plan->chapters()), count($flows)));
+        }
         $only = array_values(array_filter((array) $this->option('flow')));
         foreach ($only as $id) {
             if (! isset($flows[$id])) {
@@ -104,13 +135,19 @@ class FlowsProvePracticeCommand extends Command
         if ($ledger !== null) {
             $prover->watch($ledger);
         }
+        $covered = 0;
+        $chapter = null;
         try {
             foreach ($flows as $def) {
                 $n++;
+                if ($tour && ($c = $plan->chapterOf((string) $def['id'])) !== $chapter) {
+                    $chapter = $c;
+                    $this->line('== chapter '.$chapter);
+                }
                 $flowStarted = microtime(true);
                 $flowFailed = $failed;
                 $flowSteps = $steps;
-                $prover->flow($def, $person, function (array $l) use (&$failed, &$steps) {
+                $prover->{$tour ? 'tour' : 'flow'}($def, $person, function (array $l) use (&$failed, &$steps) {
                     $steps++;
                     $text = sprintf('%s  %-18s %-10s %-14s %-7s %6d ms  %s', $l['ok'] ? 'PASS' : 'FAIL', $l['flow'], $l['walk'], $l['step'], $l['kind'], $l['ms'], $l['note']);
                     if ($l['ok']) {
@@ -122,6 +159,7 @@ class FlowsProvePracticeCommand extends Command
                 });
                 $this->line(sprintf('-- flow %d of %d: %s, %d steps, %d failed, %.1f s', $n, count($flows), $def['id'],
                     $steps - $flowSteps, $failed - $flowFailed, microtime(true) - $flowStarted));
+                $covered += $failed === $flowFailed && $steps > $flowSteps ? 1 : 0;
             }
         } finally {
             if ($ledger !== null) {
@@ -134,6 +172,14 @@ class FlowsProvePracticeCommand extends Command
         $this->line('After:  audit chain head '.self::head($headAfter).'.');
         $left = $ledger !== null ? $this->proveByLedger($prover, $ledger, $headBefore, $headAfter) : $this->proveByCounts($prover, $seconds, $count, $before, $headBefore, $headAfter);
 
+        if ($tour) {
+            $cannot = $plan->cannot();
+            $this->line(sprintf('TOUR   %d steps walked; %d of %d flows covered%s.', $steps, $covered, count($flows),
+                $only !== [] ? ' (only the flows named with --flow)' : ''));
+            $this->line('TOUR   '.($cannot === [] ? 'every flow file is played.'
+                : count($cannot).' flow(s) cannot be toured today: '.implode(', ', array_map(fn ($id, $why) => $id.' ('.$why.')', array_keys($cannot), $cannot)).'.'));
+            $this->line('TOUR   audit chain head '.($headAfter === $headBefore ? 'unchanged' : 'moved by other use of the box (see CHAIN)').': '.self::head($headAfter).'.');
+        }
         if ($failed === 0 && $left === 0) {
             $this->info('Practice is proven on this database: every step passed and nothing stayed.');
 

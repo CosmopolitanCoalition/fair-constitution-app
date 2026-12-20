@@ -497,6 +497,82 @@ class FlowPracticeTest extends TestCase
         $this->assertSame(1, DB::table('flow_completions')->count());
     }
 
+    /**
+     * Lane T1: the grand tour plays a flow on a tour run: a practice run with the subject "tour",
+     * apart from the person's own practice run. The page gets the script (the first proof walk and
+     * the right answers of the check). The walk leaves nothing, records no completion, and the tour
+     * resumes where the viewer stopped.
+     */
+    public function test_the_tour_plays_a_flow_on_its_own_run_leaves_nothing_and_records_no_completion(): void
+    {
+        File::ensureDirectoryExists($this->dir.'/tour');
+        File::put($this->dir.'/tour/tour.json', json_encode(['chapters' => [
+            ['id' => 'household', 'title' => 'ch_household', 'flows' => ['add-task', 'sign-practice']],
+        ], 'cannot' => ['sign-practice' => 'why_no_practice']]));
+        $tour = app(\App\Services\Flows\Tour\FlowTour::class);
+        $this->assertSame([], $tour->faults());
+        $this->assertSame(['add-task'], $tour->order());
+
+        // A guest sees the door and signs in to play.
+        $this->get('/tour/flows')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Tour/Flows')->where('signed_in', false)
+            ->where('count', 1)->where('first', 'add-task')->where('resume', null)
+            ->where('chapters.0.flows.0.plays', true)->where('chapters.0.flows.1.plays', false)->where('chapters.0.flows.1.why', 'why_no_practice'));
+        $this->get('/tour/flows/add-task')->assertRedirect('/login');
+
+        $ann = $this->person('ann@example.test');
+        $this->mock(ConstitutionalEngine::class, fn (MockInterface $m) => $m->shouldNotReceive('file'));
+        $this->actingAs($ann);
+        $audit = DB::table('audit_log')->orderByDesc('seq')->first(['seq', 'hash']);
+
+        // A flow the tour cannot play opens the door.
+        $this->get('/tour/flows/sign-practice')->assertRedirect('/tour/flows');
+        $this->get('/tour/flows/no-such-flow')->assertNotFound();
+
+        $script = null;
+        $this->get('/tour/flows/add-task')->assertOk()->assertInertia(function (Assert $p) use (&$script) {
+            $p->component('Flows/Run')->where('run.mode', 'practice')->where('run.subject', 'tour')->where('run.at', 'title')
+                ->where('tour.flow', 'add-task')->where('tour.index', 0)->where('tour.of', 1)->where('tour.prev', null)->where('tour.next', null)
+                ->where('tour.chapter', 'household')->missing('definition.steps.6.questions.0.answer')
+                ->where('tour.script.checks.check', ['where' => 'own', 'practice' => 'nothing']);
+            $script = $p->toArray()['props']['tour']['script'];
+
+            return $p;
+        });
+        $this->assertSame(1, DB::table('flow_runs')->where('subject_ref', 'tour')->where('mode', 'practice')->count());
+        $before = $this->rows(); // with the tour run itself: the one row a tour keeps
+        $this->assertSame('add-task', $tour->resume(\App\Services\Flows\FlowHolder::person($ann)));
+
+        // The page plays the script through the flow API on the tour run.
+        $q = '?mode=practice&subject=tour';
+        $state = $this->getJson('/api/flows/add-task'.$q)->assertOk()->json();
+        for ($n = 0; ! $state['finished'] && $n < 20; $n++) {
+            $at = $state['at'];
+            $step = collect(app(FlowRegistry::class)->get('add-task')['steps'])->firstWhere('id', $at);
+            if ($step['kind'] === 'act') {
+                $this->postJson('/api/flows/add-task/acts/'.$at.$q)->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true);
+            } elseif ($step['kind'] === 'check') {
+                $this->putJson('/api/flows/add-task/answer'.$q, ['step' => $at, 'answer' => ['values' => $script['checks'][$at]]])->assertOk()->assertJsonPath('answers.'.$at.'.passed', true);
+            } elseif (isset($script['answers'][$at])) {
+                $this->putJson('/api/flows/add-task/answer'.$q, ['step' => $at, 'answer' => $script['answers'][$at]])->assertOk();
+            }
+            $state = $this->postJson('/api/flows/add-task/next'.$q, ['from' => $at])->assertOk()->json();
+        }
+        $this->assertTrue($state['finished']);
+        $this->postJson('/api/flows/add-task/finish'.$q)->assertOk()->assertJsonPath('completion', null)->assertJsonPath('training', []);
+
+        // Nothing stayed: the rows, the audit chain head, no completion. The person's own practice run was not touched.
+        $this->assertSame($before, $this->rows());
+        $this->assertEquals($audit, DB::table('audit_log')->orderByDesc('seq')->first(['seq', 'hash']));
+        $this->assertSame(0, DB::table('flow_completions')->count(), 'A tour run records no completion.');
+        $this->assertSame(0, DB::table('flow_runs')->where('subject_ref', '')->count());
+
+        // The viewer saw the last flow to its end: nothing to resume; the door marks it seen. A second play starts it again.
+        $this->assertNull($tour->resume(\App\Services\Flows\FlowHolder::person($ann)));
+        $this->get('/tour/flows')->assertOk()->assertInertia(fn (Assert $p) => $p->where('signed_in', true)->where('started', true)
+            ->where('resume', null)->where('chapters.0.flows.0.seen', true));
+        $this->get('/tour/flows/add-task')->assertOk()->assertInertia(fn (Assert $p) => $p->where('run.at', 'title')->where('run.finished', false)->where('run.pass', 2));
+    }
+
     public function test_the_shipped_scenario_and_flows_are_sound_and_scenario_names_are_samples(): void
     {
         $this->app->instance(RehearsalScan::class, new RehearsalScan);

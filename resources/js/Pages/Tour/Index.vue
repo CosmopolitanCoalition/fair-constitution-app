@@ -61,6 +61,8 @@ const actKey = (act) => 'c_tour.act.' + act.toLowerCase().replace(/[^a-z0-9]+/g,
                 {{ t('c_front.index.start_tour', 'Start the tour') }} <Icon name="arrow-right" size="sm" />
             </a>
             <Link href="/journeys" class="btn btn--ghost">{{ t('c_civic_frame.ra_rx_journeys') }}</Link>
+            <!-- Lane T1: the grand tour of the guides: every guide played one after another with a voice. -->
+            <Link href="/tour/flows" class="btn btn--ghost">{{ t('c_flow_tour.title') }}</Link>
         </template>
         <template #about>
             <p>{{ t('c_front.index.lr_note', 'The tour never traps you. Each screen is the real page, fully usable, with the Back / Next bar added on top. Leave the tour any time from the normal menu, or come back here for the full list.') }}</p>
