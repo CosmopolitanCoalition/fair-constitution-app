@@ -3087,7 +3087,7 @@
   "plf_remove": "Remove",
   "plf_remove_named": "Remove {name} from this list",
   "rrl_title": "Shared stores you manage",
-  "rrl_intro": "You are the head of a household or an officer of an organization. For each shared store, choose whose assistant may read it. Also choose what a person keeps after they leave. If you choose nothing, every current member is included, and a person who leaves keeps nothing.",
+  "rrl_intro": "You are the head of a household, an officer of an organization or a representative of a community. For each shared store, choose whose assistant may read it. Also choose what a person keeps after they leave. If you choose nothing, every current member is included, and a person who leaves keeps nothing.",
   "rrl_owner_household": "Household: {name}",
   "rrl_owner_organization": "Organization: {name}",
   "rrl_audience": "Whose assistant may read this store",
@@ -10262,5 +10262,12 @@
   "mrl_resync_title": "Resync with a box",
   "mrl_resync_intro": "Use this after a box was away. The two boxes prove their keys again, compare the records they keep of each other, and send what is missing.",
   "mrl_resync_never": "No resync yet.",
-  "mrl_resync_button": "Resync"
+  "mrl_resync_button": "Resync",
+  "asd_status_rule": "The assistant uses only what you may use.",
+  "asd_status_choose": "Choose the model",
+  "asd_aloud": "Read aloud",
+  "asd_aloud_stop": "Stop reading",
+  "rrl_owner_community": "Community: {name}",
+  "rrl_audience_representatives": "The representatives only",
+  "rrl_why_not_a_resident": "You are not a resident of that community."
 }
