@@ -5,11 +5,11 @@
  * `v-model` is the text of the field. A press starts listening and the spoken words are added
  * after the text. A second press stops. The button is a full-size target on touch and on a TV,
  * and a remote reaches it as it reaches any button. A browser with no speech recognition draws
- * nothing, so no dead control is shown.
+ * nothing, so no dead control is shown. It is a plain button with the .btn classes and no icon
+ * component, so a guide step that holds it loads with no other part of the interface.
  */
 import { onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Btn from '@/Components/Ui/Btn.vue';
 import { createDictation, dictationCtor } from '@/lib/dictation.js';
 
 const props = defineProps({
@@ -37,16 +37,15 @@ onBeforeUnmount(() => dictation.stop());
 
 <template>
     <span v-if="supported" class="dictate">
-        <Btn
-            variant="secondary"
-            icon="mic"
-            class="dictate__btn"
-            :pressed="listening"
+        <button
+            type="button"
+            class="btn btn--secondary dictate__btn"
+            :aria-pressed="String(listening)"
             :aria-label="field ? t('c_civic_components.dictate.label_field', { action: listening ? t('c_civic_components.dictate.stop') : t('c_civic_components.dictate.start'), field }) : undefined"
             @click="toggle"
         >
             {{ listening ? t('c_civic_components.dictate.stop') : t('c_civic_components.dictate.start') }}
-        </Btn>
+        </button>
         <span role="status" class="dictate__state">{{ listening ? t('c_civic_components.dictate.listening') : '' }}</span>
     </span>
 </template>
