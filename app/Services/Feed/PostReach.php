@@ -77,6 +77,8 @@ class PostReach
     /** The most copies one page of linked posts shows. */
     private const SHOWN = 100;
 
+    private const NO_ID = '00000000-0000-0000-0000-000000000000';
+
     private const JSON = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
 
     public function __construct(
@@ -344,12 +346,16 @@ class PostReach
         }
         $peer = $this->peerOf($link);
         if ($peer === null) {
+            $this->dropUnconfirmed((string) $link->id);
+
             return 'unknown_node';
         }
         $nonce = Str::random(32);
         try {
             $response = $this->client->get((string) $peer->url, self::PATH, ['link' => (string) $link->wire_id, 'nonce' => $nonce], $this->timeout());
         } catch (\Throwable) {
+            $this->dropUnconfirmed((string) $link->id);
+
             return 'unreachable';
         }
         $state = is_array($response->json()) ? ($response->json('state') ?? null) : null;
@@ -360,6 +366,8 @@ class PostReach
             return 'refused';
         }
         if (! $response->successful()) {
+            $this->dropUnconfirmed((string) $link->id);
+
             return 'unreachable';
         }
         if (strlen($response->body()) > self::MAX_BYTES) {
@@ -484,6 +492,22 @@ class PostReach
         app(\App\Services\Feed\Copies\PostMediaCopies::class)->dropMissing($linkId);
     }
 
+    /**
+     * A source that does not answer cannot confirm its posts. A copy the source last confirmed
+     * longer ago than the set number of days goes, with its kept media. A source that went away
+     * for good leaves no copy behind. Returns the number of copies removed.
+     */
+    public function dropUnconfirmed(string $linkId): int
+    {
+        $days = max(1, (int) config('posts.reach.unconfirmed_days', 30));
+        $gone = DB::table('feed_remote_posts')->where('link_id', $linkId)->where('fetched_at', '<', now()->subDays($days))->delete();
+        if ($gone > 0) {
+            app(\App\Services\Feed\Copies\PostMediaCopies::class)->dropMissing($linkId);
+        }
+
+        return $gone;
+    }
+
     /** Removes every copy kept under one link. */
     public function purge(string $linkId): void
     {
@@ -508,10 +532,14 @@ class PostReach
             return [];
         }
         $ids = array_column($this->links->nodeLinks($by), 'link_id');
-        if ($ids === []) {
+        $commons = $this->communityLinkIds();
+        if ($ids === [] && $commons === []) {
             return [];
         }
-        $rows = DB::table('feed_remote_posts')->whereIn('link_id', $ids)->orderByDesc('posted_at')->orderByDesc('id')->limit(self::SHOWN)->get();
+        $rows = DB::table('feed_remote_posts')
+            ->where(fn ($w) => $w->whereIn('link_id', $ids !== [] ? $ids : [self::NO_ID])
+                ->orWhere(fn ($c) => $c->where('scope', 'community')->whereIn('link_id', $commons !== [] ? $commons : [self::NO_ID])))
+            ->orderByDesc('posted_at')->orderByDesc('id')->limit(self::SHOWN)->get();
 
         return $rows->map(function ($r) {
             $files = json_decode((string) $r->files, true);
@@ -537,7 +565,7 @@ class PostReach
             return null;
         }
         $copy = DB::table('feed_remote_posts')->where('id', $copyId)->first();
-        if ($copy === null || ! in_array((string) $copy->link_id, array_column($this->links->nodeLinks($by), 'link_id'), true)) {
+        if ($copy === null || ! $this->readsCopy($by, $copy)) {
             return null;
         }
         $entry = null;
@@ -572,6 +600,32 @@ class PostReach
         }
 
         return ['body' => $body, 'mime' => (string) $entry['mime'], 'name' => (string) $entry['name']];
+    }
+
+    /**
+     * May this person read this copy? The people who stand on the link read every copy under it.
+     * A community post that came over a community link is read by every signed-in person of this
+     * node: this node joined that community, and the commons of a community is open to its people
+     * (the same rule as Posts::reads for a community post written here).
+     */
+    public function readsCopy(User $by, object $copy): bool
+    {
+        if (in_array((string) $copy->link_id, array_column($this->links->nodeLinks($by), 'link_id'), true)) {
+            return true;
+        }
+
+        return (string) $copy->scope === 'community' && in_array((string) $copy->link_id, $this->communityLinkIds(), true);
+    }
+
+    /**
+     * The active links between this node and a community on another node.
+     *
+     * @return list<string>
+     */
+    private function communityLinkIds(): array
+    {
+        return DB::table('peer_links')->where('status', 'active')->where('kind', 'community')->whereIn('direction', ['incoming', 'outgoing'])
+            ->whereNotNull('peer_server_id')->orderBy('created_at')->limit($this->maxLinks())->pluck('id')->map(fn ($v) => (string) $v)->all();
     }
 
     // ── Circles that name a person on another node ───────────────────────────────────────────

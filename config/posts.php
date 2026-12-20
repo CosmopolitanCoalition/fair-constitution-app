@@ -41,6 +41,15 @@ return [
         'remote_file_max_mb' => (int) env('POST_REACH_FILE_MAX_MB', 50),
         // The most linked nodes one pull asks.
         'max_links' => (int) env('POST_REACH_MAX_LINKS', 50),
+        // A source node that does not answer: a copy it last confirmed longer ago than this many days is removed.
+        'unconfirmed_days' => (int) env('POST_REACH_UNCONFIRMED_DAYS', 30),
+    ],
+    // W-0827: posts a person brings in from the export file of another platform.
+    'import' => [
+        // The largest export file, in megabytes.
+        'max_mb' => (int) env('POST_IMPORT_MAX_MB', 64),
+        // The most new posts one request from the posts page writes. The same file sent again goes on.
+        'posts_per_request' => (int) env('POST_IMPORT_POSTS_PER_REQUEST', 500),
     ],
     // Lane post-kinds (W-0751): the kinds of post the posts page shows in its views.
     'kinds' => [
