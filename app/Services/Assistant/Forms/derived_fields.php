@@ -60,6 +60,30 @@ return [
             ['name' => 'claim_id', 'type' => 'id', 'required' => false, 'label' => 'Claim', 'source' => 'in_front'],
         ],
     ],
+    'F-IND-030' => [
+        'place' => 'community',
+        'handler' => 'app/Domain/Forms/Handlers/ResidentVerificationAct.php',
+        'pages' => false,
+        'fields' => [
+            ['name' => 'person_id', 'type' => 'id', 'required' => true, 'label' => 'Person', 'source' => 'in_front'],
+        ],
+    ],
+    'F-IND-031' => [
+        'place' => 'community',
+        'handler' => 'app/Domain/Forms/Handlers/ResidencyVouch.php',
+        'pages' => false,
+        'fields' => [
+            ['name' => 'person_id', 'type' => 'id', 'required' => true, 'label' => 'Person', 'source' => 'in_front'],
+        ],
+    ],
+    'F-IND-032' => [
+        'place' => 'community',
+        'handler' => 'app/Domain/Forms/Handlers/ResidencyVouchWithdrawal.php',
+        'pages' => false,
+        'fields' => [
+            ['name' => 'person_id', 'type' => 'id', 'required' => true, 'label' => 'Person', 'source' => 'in_front'],
+        ],
+    ],
     'F-LEG-031' => [
         'place' => 'community',
         'handler' => 'app/Domain/Forms/Handlers/AmendableSettingChange.php',
@@ -545,7 +569,7 @@ return [
     'F-LEG-012' => [
         'place' => 'community',
         'handler' => 'app/Domain/Forms/Handlers/ElectionBoardCreationAct.php',
-        'pages' => false,
+        'pages' => true,
         'fields' => [
             ['name' => 'legislature_id', 'type' => 'id', 'required' => true, 'label' => 'Legislature', 'source' => 'in_front'],
             ['name' => 'jurisdiction_id', 'type' => 'id', 'required' => false, 'label' => 'Jurisdiction', 'source' => 'in_front'],

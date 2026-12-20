@@ -82,6 +82,9 @@ class SettingsBoundsTest extends TestCase
             'activation_tier_floor',
             'activation_tier_cap',
             'residency_confirmation_days',
+            // Work row W-1069 (desk, 2026-12-20, rubric residency-who-verifies): the verified residents
+            // who vouch for a person before the person is verified. 1 to 20, default 2.
+            'residency_vouchers_required',
             // Operator ruling mesh-handback-unreachable (2026-12-19, night): the wait for a node
             // that does not answer. A standing government of the community sets it for its place.
             'mesh_unreachable_wait_days',
@@ -200,6 +203,23 @@ class SettingsBoundsTest extends TestCase
                 } catch (ConstitutionalViolation $e) {
                     $this->addToAssertionCount(1);
                 }
+            }
+        }
+    }
+
+    /** Work row W-1069: the vouchers that verify a resident, one to twenty, default two. */
+    public function test_the_number_of_vouchers_is_bounded(): void
+    {
+        $this->assertSame(2, \App\Services\Residency\ResidentVerification::DEFAULT_VOUCHERS);
+        $this->change('residency_vouchers_required', 1);
+        $this->change('residency_vouchers_required', 20);
+
+        foreach ([0, 21] as $value) {
+            try {
+                $this->change('residency_vouchers_required', $value);
+                $this->fail("residency_vouchers_required={$value} was accepted");
+            } catch (ConstitutionalViolation $e) {
+                $this->addToAssertionCount(1);
             }
         }
     }

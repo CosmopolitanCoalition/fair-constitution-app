@@ -91,22 +91,71 @@ class ChamberActService
             ->where('jurisdiction_id', $jurisdictionId)
             ->where('is_bootstrap', false)
             ->whereIn('status', [ElectionBoard::STATUS_FORMING, ElectionBoard::STATUS_ACTIVE])
-            ->exists();
+            ->orderBy('created_at')
+            ->first();
 
-        if ($existingProper) {
+        if ($existingProper !== null && $existingProper->status === ElectionBoard::STATUS_ACTIVE) {
             throw new ConstitutionalViolation(
-                __('A proper election board already exists (forming or active) for this jurisdiction.'),
+                __('This place already has an election board of its own that runs the elections.'),
                 'WF-ELE-10'
             );
+        }
+
+        $nominees = array_values(array_unique(array_map('strval', $nominees)));
+        $payload = ['jurisdiction_id' => $jurisdictionId, 'nominees' => $nominees];
+
+        // Work row W-1072: a FORMING board exists (it opened at the population breakpoint, or an
+        // earlier act made it). The act then names members of that board: no second board is made.
+        if ($existingProper !== null) {
+            if ($nominees === []) {
+                throw new ConstitutionalViolation(
+                    __('The election board of this place is forming. This act names its members: name one person or more.'),
+                    'CGA Forms Catalog (F-LEG-012)'
+                );
+            }
+            $taken = $this->boardPeople((string) $existingProper->id);
+            foreach ($nominees as $userId) {
+                if (in_array($userId, $taken, true)) {
+                    throw new ConstitutionalViolation(
+                        __('A person you named is already a member of this board or is already named for it.'),
+                        'CGA Forms Catalog (F-LEG-012)'
+                    );
+                }
+            }
+            $open = ChamberVoteProposal::query()->where('legislature_id', $legislature->id)
+                ->where('proposal_kind', ChamberVoteProposal::KIND_ELECTION_BOARD_CREATION)
+                ->where('status', ChamberVoteProposal::STATUS_OPEN)->exists();
+            if ($open) {
+                throw new ConstitutionalViolation(
+                    __('An act that names members of the election board is open for a vote. Decide it first.'),
+                    'CGA Forms Catalog (F-LEG-012)'
+                );
+            }
+            $payload['board_id'] = (string) $existingProper->id;
         }
 
         return $this->propose(
             $legislature,
             $proposer,
             ChamberVoteProposal::KIND_ELECTION_BOARD_CREATION,
-            ['jurisdiction_id' => $jurisdictionId, 'nominees' => array_values(array_map('strval', $nominees))],
+            $payload,
             'committee_create', // supermajority class — registry gap, see class docblock
         );
+    }
+
+    /**
+     * The people of a forming board: its seated members and the people named for it whose
+     * consent vote is not decided.
+     *
+     * @return list<string>
+     */
+    public function boardPeople(string $boardId): array
+    {
+        $seated = DB::table('election_board_members')->where('election_board_id', $boardId)->where('status', 'seated')->pluck('user_id');
+        $named = Appointment::query()->where('appointable_type', 'election_boards')->where('appointable_id', $boardId)
+            ->whereIn('status', [Appointment::STATUS_NOMINATED, Appointment::STATUS_CONSENTED])->pluck('nominee_user_id');
+
+        return $seated->merge($named)->map(fn ($id) => (string) $id)->unique()->values()->all();
     }
 
     /**
@@ -567,7 +616,14 @@ class ChamberActService
             })(),
 
             ChamberVoteProposal::KIND_ELECTION_BOARD_CREATION => (function () use ($proposal, $legislature, $payload) {
-                $board = ElectionBoard::create([
+                // Work row W-1072: an act on a forming board names members of that board.
+                // An act filed before the board opened also lands on the forming board: never two boards.
+                $named = ElectionBoard::query()->where('status', ElectionBoard::STATUS_FORMING)->where('is_bootstrap', false)
+                    ->when(isset($payload['board_id']),
+                        fn ($q) => $q->whereKey((string) $payload['board_id']),
+                        fn ($q) => $q->where('jurisdiction_id', (string) $payload['jurisdiction_id']))
+                    ->orderBy('created_at')->first();
+                $board = $named ?? ElectionBoard::create([
                     'jurisdiction_id' => (string) $payload['jurisdiction_id'],
                     'legislature_id' => (string) $legislature->id,
                     'is_bootstrap' => false,
@@ -585,7 +641,7 @@ class ChamberActService
 
                 $this->records->publish(
                     kind: 'act',
-                    title: 'Proper election board constituted (forming)',
+                    title: $named !== null ? 'Members named for the forming election board' : 'Proper election board constituted (forming)',
                     body: sprintf(
                         'Board %s constituted by supermajority act of legislature %s; %d nominee(s) await '
                         .'consent. The bootstrap board retires when the proper board seats (WF-ELE-10).',

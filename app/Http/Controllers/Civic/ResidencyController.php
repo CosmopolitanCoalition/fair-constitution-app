@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Civic;
 use App\Domain\Engine\ConstitutionalEngine;
 use App\Http\Controllers\Controller;
 use App\Models\ResidencyClaim;
+use App\Services\Residency\ResidentVerification;
 use App\Services\ResidencyService;
 use App\Services\RoleService;
 use App\Support\SurfaceMeta;
@@ -38,6 +39,7 @@ class ResidencyController extends Controller
 
     public function show(Request $request): Response
     {
+        $verification = app(ResidentVerification::class);
         $user  = $request->user();
         $claim = $this->residency->openClaimFor($user);
 
@@ -91,7 +93,31 @@ class ResidencyController extends Controller
             'associations' => $this->roles->associationsFor($user),
             // The address field appears only when the node operator connected a lookup service.
             'addressLookup' => app(\App\Services\Integrations\AddressLookup::class)->available(),
+            // Work row W-1069: the person's own status line (verified and by what, or the wait and
+            // how to be verified), and the people this person may vouch for.
+            'verification' => $verification->status($user),
+            'neighbours' => $verification->neighbours($user),
         ]);
+    }
+
+    /** F-IND-031: a verified resident vouches for a person who claims a home in the same place. */
+    public function vouch(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['person_id' => ['required', 'uuid']]);
+        $result = $this->engine->file(ResidentVerification::FORM_VOUCH, $request->user(), ['person_id' => (string) $validated['person_id']]);
+
+        return back()->with('status', ($result->recorded['verified'] ?? false)
+            ? __('Your vouch is in the record. The vouchers reached the number and the person is verified.')
+            : __('Your vouch is in the record.'));
+    }
+
+    /** F-IND-032: the voucher takes the vouch back, until the vouchers reach the number. */
+    public function withdrawVouch(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['person_id' => ['required', 'uuid']]);
+        $this->engine->file(ResidentVerification::FORM_WITHDRAW, $request->user(), ['person_id' => (string) $validated['person_id']]);
+
+        return back()->with('status', __('Your vouch is taken back.'));
     }
 
     /**

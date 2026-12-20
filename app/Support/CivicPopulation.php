@@ -37,8 +37,10 @@ final class CivicPopulation
     public static function forDisplay(string $jurisdictionId): int
     {
         // A real community counts real people only (W-0494). The maintained counter holds
-        // everyone, so this mode reads its own cached count.
-        if (CommunityMode::realOnly()) {
+        // everyone. The two numbers differ only on a box that holds simulated people, so only
+        // such a box reads its own cached count. A real community with no simulated person
+        // (every live box since W-1023) reads the maintained counter, as a page must.
+        if (CommunityMode::realOnly() && self::holdsSimulatedPeople()) {
             return (int) \Illuminate\Support\Facades\Cache::flexible(
                 'civic_population.real.'.$jurisdictionId,
                 [600, 86400],
@@ -64,6 +66,22 @@ final class CivicPopulation
             [600, 86400],
             fn () => self::of($jurisdictionId),
         );
+    }
+
+    /**
+     * This box holds one simulated person or more (an account whose address ends in .invalid,
+     * not removed). One bounded read that stops at the first such account; the answer is kept
+     * for 10 minutes. A read that fails answers no: a box whose people table cannot be read
+     * shows the maintained counter, never a count over every row.
+     */
+    private static function holdsSimulatedPeople(): bool
+    {
+        try {
+            return (bool) \Illuminate\Support\Facades\Cache::remember('civic_population.holds_simulated', 600,
+                fn () => DB::table('users')->whereRaw("email LIKE '%.invalid'")->whereNull('deleted_at')->exists());
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     public static function of(string $jurisdictionId): int

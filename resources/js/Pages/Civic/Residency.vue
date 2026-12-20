@@ -57,6 +57,9 @@ const props = defineProps({
     panel: { type: String, default: 'undeclared' },
     associations: { type: Array, default: () => [] },
     addressLookup: { type: Boolean, default: false },
+    // Work row W-1069: the person's own verification status, and the people this person may vouch for.
+    verification: { type: Object, default: () => ({ mode: 'owner', verified: false, via: null, by: null, vouchers: 0, vouchers_required: 2, vouch_path: true, owner_path: true }) },
+    neighbours: { type: Array, default: () => [] },
 });
 
 const page = usePage();
@@ -68,6 +71,27 @@ const thresholdDays = computed(() => props.threshold ?? props.defaultThreshold);
 const qualifyingDays = computed(() => props.claim?.qualifying_days ?? 0);
 const isInstant = computed(() => thresholdDays.value === 0);
 const homeName = computed(() => props.claim?.jurisdiction?.name ?? null);
+
+/* Work row W-1069: the status line. A verification removes the wait and nothing else. */
+const waitDays = computed(() => Math.max(0, thresholdDays.value - (hasClaim.value ? qualifyingDays.value : 0)));
+const verifiedLine = computed(() => {
+    const v = props.verification;
+    if (v.via === 'owner') return v.by ? t('c_civic.residency.ver_by_owner_named', { name: v.by }) : t('c_civic.residency.ver_by_owner');
+    if (v.via === 'vouch') return t('c_civic.residency.ver_by_vouch');
+    if (v.via === 'first_start') return t('c_civic.residency.ver_by_first_start');
+    return t('c_civic.residency.ver_by_proof');
+});
+const howToVerify = computed(() => {
+    const v = props.verification;
+    if (v.vouch_path) return t('c_civic.residency.ver_how_owner_or_vouch', { needed: v.vouchers_required });
+    if (v.owner_path) return t('c_civic.residency.ver_how_owner');
+    return t('c_civic.residency.ver_how_nobody');
+});
+const vouchForm = useForm({ person_id: '' });
+function vouchFor(person, takeBack = false) {
+    vouchForm.person_id = person.id;
+    vouchForm.post(takeBack ? '/civic/residency/vouch/withdraw' : '/civic/residency/vouch', { preserveScroll: true });
+}
 const isUndeclared = computed(() => props.panel === 'undeclared');
 
 /* The claim's path in words (HomeController::claimMachine). A claim that was replaced
@@ -573,6 +597,35 @@ onBeforeUnmount(() => {
         </Banner>
         <Banner v-if="errors.claim" tone="warning">{{ errors.claim }}</Banner>
 
+        <!-- Work row W-1069: verified and by what, or the wait and how to be verified. -->
+        <Card as="section" class="res-gap-end" :title="t('c_civic.residency.ver_title')">
+            <p v-if="verification.verified">{{ verifiedLine }} {{ t('c_civic.residency.ver_at_once') }}</p>
+            <p v-else-if="panel === 'verified'">{{ t('c_civic.residency.ver_confirmed') }}</p>
+            <template v-else>
+                <p>{{ t('c_civic.residency.ver_waiting', { days: waitDays }) }}</p>
+                <p class="civ-note res-gap-s">{{ howToVerify }}</p>
+                <p v-if="verification.vouch_path && hasClaim" class="civ-note res-gap-s">
+                    {{ t('c_civic.residency.ver_vouchers', { n: verification.vouchers, needed: verification.vouchers_required }) }}
+                </p>
+            </template>
+            <p class="civ-note res-gap-s">{{ t('c_civic.residency.ver_right') }}</p>
+        </Card>
+
+        <!-- Work row W-1069: a verified resident vouches for a person who claims a home in the same place. -->
+        <Card v-if="neighbours.length" as="section" class="res-gap-end" :title="t('c_civic.residency.vouch_title')">
+            <p class="civ-note">{{ t('c_civic.residency.vouch_intro') }}</p>
+            <ul class="vouch-list res-gap-s">
+                <li v-for="n in neighbours" :key="n.id" class="vouch-row">
+                    <span class="vouch-who">
+                        <strong>{{ n.name }}</strong>
+                        <span class="civ-note">{{ n.place }} · {{ t('c_civic.residency.ver_vouchers', { n: n.vouchers, needed: n.vouchers_required }) }}</span>
+                    </span>
+                    <Btn v-if="n.vouched" variant="secondary" size="sm" :disabled="vouchForm.processing" @click="vouchFor(n, true)">{{ t('c_civic.residency.vouch_take_back') }}</Btn>
+                    <Btn v-else variant="primary" size="sm" icon="check" :disabled="vouchForm.processing" @click="vouchFor(n)">{{ t('c_civic.residency.vouch_button') }}</Btn>
+                </li>
+            </ul>
+        </Card>
+
         <!-- ═══════════════════ The one question for the current state ═══════════════════ -->
 
         <!-- Monitoring: show you live there -->
@@ -857,6 +910,9 @@ onBeforeUnmount(() => {
 .res-gap-end { margin-block-end: var(--space-3); }
 .res-coords { align-items: flex-end; }
 .res-coord { inline-size: 9rem; }
+.vouch-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.vouch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.vouch-who { display: grid; gap: var(--space-1); min-inline-size: 0; }
 .hero :deep(h2) {
     font-size: var(--text-2xl);
     line-height: var(--lh-2xl);

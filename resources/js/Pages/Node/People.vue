@@ -28,7 +28,9 @@ import { whenText } from '@/lib/boxPages.js';
 import GuestCallsOwnerPanel from '@/Components/Civic/Room/GuestCallsOwnerPanel.vue'; // lane guest (G8, G11): the guest seats of the box
 
 const props = defineProps({ people: { type: Array, default: () => [] }, total: Number, q: String, page: Number, more: Boolean, registration: String,
-    invites: { type: Array, default: () => [] } });
+    invites: { type: Array, default: () => [] },
+    // Work row W-1069: the owner verifies a person of this box (F-IND-030).
+    verification: { type: Object, default: () => ({ mode: 'owner', owner_path: false, days: 30 }) } });
 const { t, locale } = useI18n();
 const search = ref(props.q || '');
 const busy = ref(false), error = ref(''), link = ref(null);
@@ -58,6 +60,19 @@ async function sendInvite(method, path, body, done) {
 const invite = () => sendInvite('POST', '/node/people/invite', { name: add.value.name.trim(), email: add.value.email.trim() }, t('c_boxpages.pp_add_made'))
     .then((ok) => { if (ok) add.value = { name: '', email: '' }; });
 const cancelInvite = (l) => sendInvite('DELETE', `/node/people/invites/${l.id}`, null, t('c_boxpages.pp_invite_cancelled'));
+
+/* Work row W-1069: the owner verifies a person. The server files F-IND-030 and answers the reason when it refuses. */
+const verifying = ref(false), verifyError = ref(''), verifyNotice = ref('');
+async function verifyPerson(person) {
+    verifying.value = true; verifyError.value = ''; verifyNotice.value = '';
+    try {
+        const r = await csrfFetch(`/node/people/${person.id}/verify`, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' } });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.message || t('c_personal.failed'));
+        verifyNotice.value = t('c_boxpages.pp_verify_done', { name: person.name });
+        router.reload({ only: ['people'], preserveScroll: true });
+    } catch (e) { verifyError.value = e.message; } finally { verifying.value = false; }
+}
 
 async function resetLink(person, clear) {
     busy.value = true; error.value = ''; link.value = null;
@@ -111,6 +126,14 @@ async function resetLink(person, clear) {
             </template>
         </FrameCard>
 
+        <FrameCard :title="t('c_boxpages.pp_verify_title')" mark="shield" space="box">
+            <p class="frame-row-s">{{ t('c_boxpages.pp_verify_intro', { days: verification.days }) }}</p>
+            <p class="frame-row-s">{{ verification.owner_path ? t('c_boxpages.pp_verify_how') : t('c_boxpages.pp_verify_off') }}</p>
+            <p class="frame-row-s">{{ t('c_boxpages.pp_verify_right') }}</p>
+            <div v-if="verifyNotice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ verifyNotice }}</p></div>
+            <div v-if="verifyError" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ verifyError }}</p></div>
+        </FrameCard>
+
         <FrameCard :title="t('c_personal.people_title', { n: total })" mark="users" space="box">
             <p class="frame-row-s">{{ t('c_personal.people_registration') }}: <strong>{{ t(regKey(registration)) }}</strong></p>
             <form class="bx-search" role="search" @submit.prevent="go(1)">
@@ -141,6 +164,9 @@ async function resetLink(person, clear) {
                             {{ t('c_boxpages.pp_joined', { when: whenText(p.joined, '', locale) }) }}
                         </span>
                         <span class="frame-row-s">
+                            <StateChip :state="p.verified ? 'active' : ''">{{ p.verified ? t('c_boxpages.pp_verified_' + (['owner', 'vouch', 'first_start'].includes(p.verified_via) ? p.verified_via : 'proof')) : t('c_boxpages.pp_not_verified') }}</StateChip>
+                        </span>
+                        <span class="frame-row-s">
                             <Icon :name="p.two_factor ? 'lock' : 'minus'" size="sm" /> {{ p.two_factor ? t('c_personal.people_2fa_on') : t('c_personal.people_2fa_off') }}
                             · {{ t('c_personal.people_passkeys', { n: p.passkeys }) }} · {{ t('c_personal.people_linked', { n: p.linked }) }}
                         </span>
@@ -148,6 +174,7 @@ async function resetLink(person, clear) {
                         <span class="frame-row-s">{{ t('c_personal.people_seen') }}: {{ whenText(p.last_seen, t('c_personal.people_never'), locale) }}</span>
                     </span>
                     <span class="frame-row-end">
+                        <Btn v-if="p.can_verify" size="sm" variant="primary" :disabled="verifying" @click="verifyPerson(p)"><Icon name="shield" size="sm" />{{ t('c_boxpages.pp_verify_button') }}</Btn>
                         <Btn size="sm" variant="secondary" :disabled="busy" @click="resetLink(p, false)">{{ t('c_personal.people_reset') }}</Btn>
                         <Btn v-if="p.two_factor" size="sm" variant="secondary" :disabled="busy" @click="resetLink(p, true)">{{ t('c_personal.people_reset_2fa') }}</Btn>
                     </span>

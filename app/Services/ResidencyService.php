@@ -471,27 +471,23 @@ class ResidencyService implements ResidencyHandlerDelegate
         return $this->windowFor((string) $claim->jurisdiction_id);
     }
 
-    /** The proofs this box accepts: an outside identity check ('bridge') and an attestation in person. */
-    public const ACCEPTED_PROOFS = ['bridge', 'attestation'];
+    /**
+     * The proofs from outside this box: an outside identity check ('bridge') and an attestation in
+     * person. The proofs of this box (the owner, the vouchers, first start) and the mode that
+     * accepts them are in ResidentVerification, the one owner of who verifies a resident.
+     */
+    public const ACCEPTED_PROOFS = \App\Services\Residency\ResidentVerification::OUTSIDE_PROOFS;
 
     /**
      * Is the residency of this person verified. Verified means: the account carries an accepted
-     * identity proof (users.identity_verified_at with identity_verified_via one of ACCEPTED_PROOFS).
-     * A person with no proof is confirmed by the check-ins over the set days. A proof is never a
-     * condition of a right (Art. I): it changes the waiting time only.
+     * proof (users.identity_verified_at with identity_verified_via one of
+     * ResidentVerification::acceptedProofs()). A person with no proof is confirmed by the check-ins
+     * over the set days. A proof is never a condition of a right (Art. I): it changes the waiting
+     * time only.
      */
     public static function verifiedPerson(User|string|null $person): bool
     {
-        if ($person === null || $person === '') {
-            return false;
-        }
-        $row = $person instanceof User
-            ? $person
-            : rescue(fn () => DB::table('users')->where('id', $person)->first(['identity_verified_at', 'identity_verified_via']), null, false);
-
-        // A box whose users table has no proof columns holds no verified person.
-        return $row !== null && data_get($row, 'identity_verified_at') !== null
-            && in_array((string) data_get($row, 'identity_verified_via'), self::ACCEPTED_PROOFS, true);
+        return \App\Services\Residency\ResidentVerification::verified($person);
     }
 
     /**

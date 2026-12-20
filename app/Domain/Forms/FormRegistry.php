@@ -129,6 +129,13 @@ class FormRegistry
         'F-IND-028' => ['name' => 'Advocate Joinder',                            'roles' => ['R-03', 'R-19', 'R-20', 'R-21']],
         // Operator ruling 2026-12-19, typed (rubric double-jeopardy-claim): a party of a case, or an advocate joined to it, claims to the court that the case breaches double jeopardy.
         'F-IND-029' => ['name' => 'Double Jeopardy Claim',                       'roles' => ['R-03', 'R-21']],
+        // Work row W-1069 (rubric residency-who-verifies): a way to verify a resident. The owner
+        // of a box verifies a person of the box; a verified resident vouches for a person who
+        // claims a home in the same place, and takes the vouch back. A verification removes the
+        // wait for the confirmation of a home. It is never a condition of a right (Art. I).
+        'F-IND-030' => ['name' => 'Resident Verification',                       'roles' => ['R-01']],
+        'F-IND-031' => ['name' => 'Residency Vouch',                             'roles' => ['R-04']],
+        'F-IND-032' => ['name' => 'Residency Vouch Withdrawal',                  'roles' => ['R-01']],
 
         // ── F-CAN — Candidate Forms (3) ─────────────────────────────────────
         'F-CAN-001' => ['name' => 'Campaign Profile Setup',                     'roles' => ['R-06']],
@@ -410,6 +417,10 @@ class FormRegistry
         'F-IND-004' => Handlers\IdentityVerificationSubmission::class,
         'F-IND-005' => Handlers\GpsResidencyPing::class,
         'F-IND-006' => Handlers\ResidencyVerificationConfirmation::class,
+        // Work row W-1069: who verifies a resident (ResidentVerification).
+        'F-IND-030' => Handlers\ResidentVerificationAct::class,
+        'F-IND-031' => Handlers\ResidencyVouch::class,
+        'F-IND-032' => Handlers\ResidencyVouchWithdrawal::class,
         'F-LEG-031' => Handlers\AmendableSettingChange::class,
 
         // ── Phase B — elections (WI-B4) ─────────────────────────────────────

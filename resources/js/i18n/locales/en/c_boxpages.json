@@ -128,5 +128,17 @@
   "bn_status_waiting": "Waiting",
   "bn_status_running": "Running",
   "bn_status_done": "Done",
-  "bn_status_failed": "Failed"
+  "bn_status_failed": "Failed",
+  "pp_verify_title": "Verify a resident",
+  "pp_verify_intro": "A person who states a home waits {days} days of check-ins before the home is confirmed. A verified person is confirmed at once.",
+  "pp_verify_how": "You are the owner of this box. Verify a person of this box only when you know who the person is. The act is in the record with your name.",
+  "pp_verify_off": "On this box nobody verifies a resident. Every new resident waits the set days.",
+  "pp_verify_right": "A verification is never needed to vote or to stand for office. It only removes the wait.",
+  "pp_verify_button": "Verify",
+  "pp_verify_done": "{name} is verified. The act is in the record.",
+  "pp_verified_owner": "Verified by the owner",
+  "pp_verified_vouch": "Verified by vouchers",
+  "pp_verified_first_start": "Verified by first start",
+  "pp_verified_proof": "Verified by an identity proof",
+  "pp_not_verified": "Not verified"
 }

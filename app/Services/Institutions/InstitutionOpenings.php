@@ -378,7 +378,18 @@ class InstitutionOpenings
         }
         $minimum = InstitutionBreakpoints::boardMinimum((string) $legislature->jurisdiction_id, $this->settings);
 
-        return self::effect(self::CAUSE_POPULATION, $minimum, 'legislatures', (string) $legislature->id,
+        // Work row W-1072: the opening makes the forming board of the place, with no member. The
+        // legislature names the members by its act (F-LEG-012 on a forming board). The first board
+        // (the system) runs the elections until the seated members reach the minimum
+        // (ElectionBoardTransitionService).
+        $board = ElectionBoard::create([
+            'jurisdiction_id' => (string) $legislature->jurisdiction_id,
+            'legislature_id' => (string) $legislature->id,
+            'is_bootstrap' => false,
+            'status' => ElectionBoard::STATUS_FORMING,
+        ]);
+
+        return self::effect(self::CAUSE_POPULATION, $minimum, 'election_boards', (string) $board->id,
             sprintf('The place forms an election board of its own, of %d members or more. The legislature names the members by its act; a resident who will serve tells a member.', $minimum));
     }
 
@@ -445,13 +456,18 @@ class InstitutionOpenings
         if ($this->ready()) {
             $board = DB::table('institution_openings')->where('jurisdiction_id', $jurisdictionId)
                 ->where('institution', InstitutionBreakpoints::ELECTION_BOARD)->where('cause', self::CAUSE_POPULATION)->first();
-            $proper = $board === null ? null : ElectionBoard::query()->where('jurisdiction_id', $jurisdictionId)->where('is_bootstrap', false)
-                ->whereIn('status', [ElectionBoard::STATUS_FORMING, ElectionBoard::STATUS_ACTIVE])->exists();
-            if ($board !== null && ! $proper) {
+            $proper = ElectionBoard::query()->where('jurisdiction_id', $jurisdictionId)->where('is_bootstrap', false)
+                ->whereIn('status', [ElectionBoard::STATUS_FORMING, ElectionBoard::STATUS_ACTIVE])->orderBy('created_at')->first();
+            // Work row W-1072: the board that opened, or that an act made, is forming until its seated
+            // members reach the minimum. The row shows the seats still open and leads to the step that names the members.
+            if (($board !== null && $proper === null) || $proper?->status === ElectionBoard::STATUS_FORMING) {
+                $minimum = InstitutionBreakpoints::boardMinimum($jurisdictionId, $this->settings);
+                $seated = $proper === null ? 0 : (int) DB::table('election_board_members')
+                    ->where('election_board_id', (string) $proper->id)->where('status', 'seated')->count();
                 $rows[] = ['key' => InstitutionBreakpoints::ELECTION_BOARD, 'body' => __('Election board'),
-                    'seats' => InstitutionBreakpoints::boardMinimum($jurisdictionId, $this->settings),
-                    'how' => __('The legislature names the members of the election board. Tell a member that you will serve.'),
-                    'href' => null];
+                    'seats' => max(1, $minimum - $seated),
+                    'how' => __('The legislature names the members of the election board. Tell a member that you will serve. A member of the legislature opens this step to name them.'),
+                    'href' => '/legislatures/'.$legislature->id.'/election-board'];
             }
         }
 
