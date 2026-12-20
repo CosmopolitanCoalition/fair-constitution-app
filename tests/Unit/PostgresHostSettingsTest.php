@@ -116,6 +116,28 @@ class PostgresHostSettingsTest extends TestCase
         }
     }
 
+    /**
+     * Both stacks (the full stack and the light stack of a small board) start
+     * the database through the measuring start script, and neither names a
+     * fixed disk value, so the disk values always come from the host.
+     */
+    public function test_every_stack_derives_the_disk_values_at_start(): void
+    {
+        foreach (['docker-compose.yml', 'docker-compose.light.yml'] as $file) {
+            $yaml = (string) file_get_contents($this->repo().'/'.$file);
+            $this->assertNotSame('', $yaml, $file);
+            $this->assertMatchesRegularExpression(
+                '#entrypoint:\s*\["/bin/sh",\s*"/cga-pg/start\.sh"\]#',
+                $yaml,
+                "$file starts the database through docker/postgres/start.sh",
+            );
+            $this->assertStringContainsString('./docker/postgres:/cga-pg:ro', $yaml, "$file mounts the start script");
+            foreach (['random_page_cost=', 'effective_io_concurrency=', 'maintenance_io_concurrency='] as $fixed) {
+                $this->assertStringNotContainsString($fixed, $yaml, "$file names no fixed $fixed value");
+            }
+        }
+    }
+
     public function test_a_pinned_value_wins(): void
     {
         $this->needShell();
