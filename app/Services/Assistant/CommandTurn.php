@@ -28,10 +28,12 @@ class CommandTurn
 
     /**
      * Lane wl-assistant-faults: the steps a typed turn runs. They make or change the person's own records (tasks, timers,
-     * watches). Page words, device words, screen and player words of a typed turn stay with their tools (show_page,
+     * watches) and step through the person's own live workout. Page words, device words, screen and player words of a typed turn stay with their tools (show_page,
      * pac_device and the others), which give the typed answer, the drawer link and the approval card.
      */
-    public const TYPED_STEPS = ['watches', 'timers', 'tasks'];
+    // Work row W-0629: "done", "next" and "pause" typed in the drawer act on the person's own live workout. With no live
+    // workout the step passes and the words go on as before.
+    public const TYPED_STEPS = ['workout', 'watches', 'timers', 'tasks'];
 
     /**
      * Runs the commands on the words. Null when no command knows them: the turn then goes on to a brain.

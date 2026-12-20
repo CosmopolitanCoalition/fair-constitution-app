@@ -176,8 +176,9 @@ class WorkoutModeTest extends TestCase
 
         // Each step writes one row of kind "workout" to the change feed, so the other screen loads again.
         $rows = $this->actingAs($a)->getJson('/workspace/changes?since=0&kinds=workout')->assertOk()->json('rows');
-        $this->assertSame(['added', 'changed'], array_column($rows, 'act'));
-        $this->assertSame($live['session']['id'], $rows[1]['id']);
+        // The first row is the program written for this test (W-0627), then the start of the workout and the step.
+        $this->assertSame(['added', 'added', 'changed'], array_column($rows, 'act'));
+        $this->assertSame([$live['session']['id'], $live['session']['id']], [$rows[1]['id'], $rows[2]['id']]);
 
         // A screen that acts on an older view is told the workout changed. No second set is recorded.
         $this->step($a, 'done', ['rev' => $live['rev']])->assertStatus(409);
@@ -239,7 +240,7 @@ class WorkoutModeTest extends TestCase
         $this->assertSame('cancelled', DB::table('person_timers')->where('id', $timerId)->value('status'));
         $this->actingAs($a)->getJson('/workspace/workouts/live/state')->assertOk()->assertJsonPath('live', null);
         $rows = $this->actingAs($a)->getJson('/workspace/changes?since=0&kinds=workout')->assertOk()->json('rows');
-        $this->assertSame(['added', 'changed', 'changed'], array_column($rows, 'act'));
+        $this->assertSame(['added', 'added', 'changed', 'changed'], array_column($rows, 'act'));
     }
 
     public function test_the_steps_of_the_remote_keys_move_through_the_plan(): void
@@ -297,6 +298,92 @@ class WorkoutModeTest extends TestCase
         $this->assertSame('resume', Cache::get('jarvis:act:'.$a->id)['arg']);
     }
 
+    /** @return array<string, string> the request headers of a voice key of this person, as the room voice loop sends them */
+    private function voiceKey(User $u): array
+    {
+        return ['Authorization' => 'Bearer '.\App\Support\ApiKeys::issue($u->id, 'room', ['assistant:voice'])['key'], 'Accept' => 'application/json'];
+    }
+
+    public function test_done_next_and_pause_need_no_wake_word_during_a_live_workout_and_do_nothing_with_none(): void
+    {
+        // W-0629. The room voice loop sends words it heard without the wake word marked "wakeless".
+        $a = $this->person('ann@example.test');
+        $b = $this->person('bo@example.test');
+        $ha = $this->voiceKey($a);
+        $hb = $this->voiceKey($b);
+        $heard = fn (array $h, string $words) => $this->postJson('/api/v1/assistant/voice', ['message' => $words, 'session' => 'sess-w', 'wakeless' => true], $h)->assertOk();
+        $ignored = ['mode' => 'ignored', 'text' => '', 'speech' => ''];
+
+        // With no live workout the loop is told so, and the same words do nothing: no step, no player command, nothing said.
+        $this->getJson('/api/v1/assistant/workout', $ha)->assertOk()->assertExactJson(['live' => false]);
+        foreach (['Done.', 'next', 'Pause!', 'resume'] as $words) {
+            $heard($ha, $words)->assertJson($ignored);
+        }
+        $this->assertNull(Cache::get('jarvis:act:'.$a->id), 'No command reached the player.');
+        $this->assertSame(0, DB::table('workout_sets')->count());
+
+        // Ann starts a workout. The loop reads that one is live. Bo's loop reads none.
+        $live = $this->begin($a, $this->program($a));
+        $sid = $live['session']['id'];
+        $this->getJson('/api/v1/assistant/workout', $ha)->assertOk()->assertExactJson(['live' => true]);
+        $this->getJson('/api/v1/assistant/workout', $hb)->assertOk()->assertExactJson(['live' => false]);
+        $this->getJson('/api/v1/assistant/workout')->assertStatus(401);
+
+        // "done", "next" and "pause" each act, with no wake word. The words come as speech to text writes them.
+        $heard($ha, 'Done.')->assertJson(['mode' => 'command', 'speech' => 'Set done. Rest for 120 seconds.', 'follow' => false, 'approval_window' => 0]);
+        $this->assertSame(1, DB::table('workout_sets')->where('session_id', $sid)->count());
+        $heard($ha, 'Next!')->assertJson(['mode' => 'command', 'speech' => 'Next: Pull-up.']);
+        $this->assertSame(1, (int) DB::table('workout_sessions')->where('id', $sid)->value('live_index'));
+        $heard($ha, ' pause ')->assertJson(['mode' => 'command', 'speech' => 'Paused. Say resume to go on.']);
+        $this->assertNotNull(DB::table('workout_sessions')->where('id', $sid)->value('paused_at'));
+        $heard($ha, 'Resume.')->assertJson(['mode' => 'command', 'speech' => 'Going on.']);
+        $this->assertNull(DB::table('workout_sessions')->where('id', $sid)->value('paused_at'));
+        $this->assertNull(Cache::get('jarvis:act:'.$a->id), 'The player got no command.');
+
+        // Other words without the wake word stay ignored during the workout: talk in the room, and the steps that keep the wake word.
+        $rev = (int) DB::table('workout_sessions')->where('id', $sid)->value('live_rev');
+        foreach (['what time is it', 'end the workout', 'previous exercise', 'I am not done yet', 'play some music'] as $words) {
+            $heard($ha, $words)->assertJson($ignored);
+        }
+        $this->assertSame($rev, (int) DB::table('workout_sessions')->where('id', $sid)->value('live_rev'));
+        $this->assertSame('running', DB::table('workout_sessions')->where('id', $sid)->value('state'));
+
+        // Bo's room hears the same words. Bo has no workout: nothing happens, and Ann's workout does not move.
+        $heard($hb, 'done')->assertJson($ignored);
+        $heard($hb, 'next')->assertJson($ignored);
+        $this->assertSame($rev, (int) DB::table('workout_sessions')->where('id', $sid)->value('live_rev'));
+        $this->assertSame(1, DB::table('workout_sets')->count());
+
+        // After the workout ends the words do nothing again.
+        $this->step($a, 'end')->assertOk();
+        $this->getJson('/api/v1/assistant/workout', $ha)->assertOk()->assertExactJson(['live' => false]);
+        $heard($ha, 'done')->assertJson($ignored);
+        $this->assertSame(1, DB::table('workout_sets')->count());
+        // Nothing that was said is kept.
+        $this->assertSame(0, DB::table('assistant_messages')->count());
+    }
+
+    public function test_the_typed_words_step_the_live_workout_and_pass_with_none(): void
+    {
+        // W-0629: the typed assistant takes the same words. With no live workout they are not a command.
+        $a = $this->person('ann@example.test');
+        $typed = app(\App\Services\Assistant\CommandTurn::class);
+        $this->assertContains('workout', \App\Services\Assistant\CommandTurn::TYPED_STEPS);
+        foreach (['done', 'next', 'pause'] as $words) {
+            $this->assertNull($typed->typed($a->id, $words), $words);
+        }
+        $live = $this->begin($a, $this->program($a));
+        $this->assertSame('Set done. Rest for 120 seconds.', $typed->typed($a->id, 'done')['text']);
+        $out = $typed->typed($a->id, 'Next');
+        $this->assertSame(['Next: Pull-up.', 'command'], [$out['text'], $out['mode']]);
+        $this->assertSame('Paused. Say resume to go on.', $typed->typed($a->id, 'pause')['text']);
+        $row = DB::table('workout_sessions')->where('id', $live['session']['id'])->first();
+        $this->assertSame([1, 1], [(int) $row->live_index, DB::table('workout_sets')->where('session_id', $row->id)->count()]);
+        $this->assertNotNull($row->paused_at);
+        // Other typed words are not taken by the workout.
+        $this->assertNull($typed->typed($a->id, 'what is done today'));
+    }
+
     public function test_progress_after_three_workouts_lists_and_charts_weight_and_reps_by_date(): void
     {
         $a = $this->person('ann@example.test');
@@ -315,6 +402,9 @@ class WorkoutModeTest extends TestCase
         $this->assertCount(3, $out['points']);
         $this->assertSame([40.0, 42.5, 45.0], array_map('floatval', array_column($out['points'], 'top_weight_kg')), 'Oldest first.');
         $this->assertSame([16, 15, 12], array_column($out['points'], 'total_reps'));
+        // Each point carries the date of its workout, so the list and the chart read weight and repetitions by date (W-0630).
+        $this->assertSame(['2026-12-28', '2026-12-30', '2027-01-01'], array_map(fn ($p) => substr((string) $p['date'], 0, 10), $out['points']));
+        $this->assertSame([[8, 8], [8, 7], [6, 6]], array_map(fn ($p) => array_column($p['sets'], 'reps'), $out['points']));
         $this->assertCount(2, $out['points'][0]['sets']);
         $this->assertFalse($out['more']);
 

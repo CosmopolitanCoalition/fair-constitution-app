@@ -128,6 +128,16 @@ class VoiceAssistantApiController extends Controller
         $window = app(ApprovalWindow::class);
         $answered = $window->answer($uid, $session, $keyId, $data['message']);
         if ($answered === null && ! empty($data['wakeless'])) {
+            // Work row W-0629: during the speaker's own live workout "done", "next" and "pause" need no wake word.
+            // With no live workout the same words are ignored like every other word without the wake word. The words are not kept.
+            $step = rescue(fn () => app(\App\Services\Workouts\SpokenWorkout::class)->wakeless($uid, $data['message']), null, false);
+            if (is_string($step)) {
+                $step = $sealed($step);
+                OwnSpeech::remember($uid, $step);
+
+                return response()->json(['mode' => 'command', 'text' => $step, 'speech' => $step, 'follow' => false, 'approval_window' => 0, 'answered_by' => self::RULES] + $voice());
+            }
+
             return response()->json(['mode' => 'ignored', 'text' => '', 'speech' => '', 'follow' => false, 'approval_window' => 0]);
         }
         // Lane assistant-modes (W-0733): the mode of the display this key speaks through. A mode name changes the mode. In a

@@ -14,6 +14,7 @@ limits of the settings. Every failure is said and shown in one plain sentence (f
 No audio is stored. The log holds counts, and three lines for each request that the room proof reads
 (scripts/ops/room_proof.sh): "wake word heard", "transcript: <the words of the request>" and
 "answer sent to the speaker: <count> words". The words of a request go to the log of this box and nowhere else.
+While the owner of the voice key has a live workout, "done", "next" and "pause" need no wake word (workout.py).
 The recording, echo and silence rules come from the Voyager loop that ran on the living room TV box.
 """
 import collections
@@ -36,6 +37,7 @@ from .config import STATE_DIR, api_key, asset, settings
 from . import notices  # lane notifier (W-0736)
 from . import satellite  # lane voice-satellite (W-0726)
 from . import flows  # lane F29-W1: the guided flows by voice
+from . import workout  # work row W-0629: "done", "next" and "pause" with no wake word during a live workout
 
 RATE, CHUNK = 16000, 2048   # 1024 samples = 64 ms
 STATE = os.path.join(STATE_DIR, "loop.json")
@@ -756,6 +758,27 @@ def answer_out(ans, text, done):
     return {"follow": ans["follow"], "window": ans["window"], "fault": None}
 
 
+def workout_step(got):
+    """Work row W-0629: one workout step heard without the wake word during a live workout.
+    A full box sends the words to the node as words without the wake word. A satellite already has
+    the node's answer. The node acts only when the speaker has a live workout; else it ignores the
+    words and nothing is said. A failure is not said either: nobody asked the assistant anything."""
+    done = {"follow": False, "window": 0, "fault": None}
+    SESSION["id"] = uuid.uuid4().hex
+    try:
+        if "ans" in got:
+            ans, text = got["ans"], (got["ans"].get("heard") or "")
+        else:
+            text = got["text"]
+            ans = route(text, wakeless=True)
+        if ans.get("ignored") or ans.get("fault"):
+            return done
+        log("workout step heard without the wake word: %d words" % len(text.split()))
+        return answer_out(ans, text, done)
+    finally:
+        SESSION["id"] = ""
+
+
 def flow_silence(done):
     """Lane F29-W4: a step of a guided flow got no answer in flow_wait_s. The first time the step is
     asked again in one short sentence and the microphone stays open. The second time the flow is
@@ -910,6 +933,7 @@ def main():
     last_end = 0.0
     notices.start()   # lane notifier (W-0736): ask the node for lines to say
     flows.start()     # lane F29-W4: the names of the guides and the spoken words of the person's language
+    workout.start()   # work row W-0629: ask the node whether a workout is live
     watch = MicWatch()
     stale = False   # True while old sound is dropped: one log line for each time the loop falls behind
     while True:
@@ -952,6 +976,17 @@ def main():
         if not woke and not sp:
             for line in notices.due():
                 say(line)
+        # Work row W-0629: during a live workout "done", "next" and "pause" need no wake word. The wake word models were
+        # fed first, so the wake word works as before. With no live workout nothing is cut and nothing is written down.
+        if woke or sp or not workout.live():
+            workout.reset()
+        else:
+            workout.feed(c, r, thresholds(), chunk_s())
+            for got in workout.due():
+                try:
+                    workout_step(got)
+                except Exception as e:
+                    log("workout step error", type(e).__name__)
         if not woke or time.time() - last_end < 1.5:
             continue
         # room-behaviour lane (W-0563): an interruption keeps this room's turn. A new wake word asks

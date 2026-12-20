@@ -58,6 +58,11 @@ DEFAULTS = {
     "flow_timeout_s": 45.0,      # seconds one call to the flow address of the node may take
     "flow_names_ttl_s": 600.0,   # seconds the names of the guides read from the node are kept ("how do I pair a screen")
     "flow_names_timeout_s": 5.0, # seconds the read of those names may take
+    # Work row W-0629: during a live workout "done", "next" and "pause" need no wake word (workout.py).
+    "workout_words": True,       # False: the workout words need the wake word like every other word
+    "workout_poll_s": 5,         # seconds between two asks of the node whether a workout is live; 0 turns the asking off
+    "workout_max_s": 3.0,        # a longer run of sound is talk or music, not a workout word
+    "workout_gap_s": 1.0,        # the shortest wait between two runs of sound that are written down
     "wait_s": 6.0,               # wait for the first word after the wake word
     "mic": "",                   # PipeWire source name; empty = echo_cancel.source if present, else default
     "sink": "",                  # PipeWire sink name; empty = echo_cancel.sink if present, else default
