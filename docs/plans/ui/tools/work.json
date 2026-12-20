@@ -43355,10 +43355,10 @@
   {
    "id": "W-0904",
    "title": "The assistant files a floor vote against the real handler, typed and by voice",
-   "phase": "F29",
-   "order": 148,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The assistant files 20 of 150 forms (tests/fixtures/assistant_form_coverage.json, forms[].via). No member act has a tool: F-LEG-001 oath, F-LEG-002 attendance, F-LEG-004 floor vote, F-LEG-005 committee vote, F-LEG-006 statement, F-LEG-007 motion, F-LEG-010 committee preference ranking are via 'none'. The floor vote is cast only by POST /votes/{vote}/cast (routes/web.php:2586, SessionController.php:297) from the page. Area: chamber session and floor vote. Modes: speech, vehicle, tv. Size: M.",
    "done_when": "A test with the real form engine and the real floor vote handler, not a double: a member tells the assistant the vote in typed words and approves the card, and the vote row is equal to the row the page path writes. A second test does the same by voice: the box reads the vote back and a spoken yes files it once, with the mark that it was confirmed by voice. A person who is not a member is refused by the handler.",
@@ -43400,7 +43400,8 @@
     "scripts/assistant/derive_form_fields.mjs",
     "tests/fixtures/assistant_form_coverage.json: forms[].via and reasons",
     "tests/Feature/AssistantFormFamiliesTest.php::test_every_form_of_the_family_has_a_tool_or_a_written_reason",
-    "tests/Feature/AssistantFormFamiliesTest.php::test_a_form_is_asked_for_one_value_at_a_time_shown_on_the_card_and_filed_as_the_person (F-LEG-004, F-LEG-003)"
+    "tests/Feature/AssistantFormFamiliesTest.php::test_a_form_is_asked_for_one_value_at_a_time_shown_on_the_card_and_filed_as_the_person (F-LEG-004, F-LEG-003)",
+    "Wave T, 2026-12-20: Lane test set: AssistantFloorVoteTest, AssistantBillIntroductionTest, AssistantBoardMotionTest, JuryVoteByVoiceTest, AssistantMarketOrderTest, ScreenActsTest, RoomVoiceTest, AssistantCommsToolsTest, ToolCatalogTest, AssistantPermissionsTest. The device and voice lane set passes on main on Enterprise (140 tests)."
    ],
    "history": [
     {
@@ -43422,18 +43423,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: List pass L3: the floor vote filed by the assistant against the real handler is this row after its rewrite of today. No second row is added."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. Lane test set of the device and voice lane."
     }
-   ],
-   "wave": "T",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0905",
    "title": "Microphone on the bill text field; a real bill through the approval card",
-   "phase": "F29",
-   "order": 149,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "F-LEG-003 Bill Introduction and F-LEG-031 setting change have no assistant tool (assistant_form_coverage.json). No civic page has dictation: SpeechRecognition is used only in Jarvis, Voice, Notifier, AssistantModes, GuestJoin and setup files (grep over resources/js/Pages/{Legislature,Judiciary,Civic,Organizations,Executive,Jurisdictions,PublicFinance,Elections} finds none). Area: bill drafting. Modes: speech, phone, vehicle, tv. Size: M.",
    "done_when": "The bill text field on the Bills page and in the propose-bill guide offers the microphone on touch and TV. A test with the real form engine introduces a bill through the approval card and the bill row is equal to the row from Bills.vue.",
@@ -43462,7 +43465,8 @@
     "tests/fixtures/assistant_form_coverage.json: forms[].via and reasons",
     "tests/Feature/AssistantFormFamiliesTest.php::test_every_form_of_the_family_has_a_tool_or_a_written_reason",
     "app/Services/Assistant/Forms/FormFields.php:128: PUBLIC_KEYS",
-    "tests/Feature/AssistantFormFamiliesTest.php::test_a_derived_field_can_be_left_out_by_the_person_and_a_ranking_or_a_key_never_passes"
+    "tests/Feature/AssistantFormFamiliesTest.php::test_a_derived_field_can_be_left_out_by_the_person_and_a_ranking_or_a_key_never_passes",
+    "Wave T, 2026-12-20: Lane test set: AssistantFloorVoteTest, AssistantBillIntroductionTest, AssistantBoardMotionTest, JuryVoteByVoiceTest, AssistantMarketOrderTest, ScreenActsTest, RoomVoiceTest, AssistantCommsToolsTest, ToolCatalogTest, AssistantPermissionsTest. The device and voice lane set passes on main on Enterprise (140 tests)."
    ],
    "history": [
     {
@@ -43480,10 +43484,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The field list of every form is derived from its handler and the page that files it. On main 1a1bf35ca the pin holds 159 forms: 147 with a tool and 12 with a written reason. On branch build/yn-rulings 981ae1636 it holds 162 forms: 150 with a tool and the same 12 with a reason. The family test files through a double of the form engine; the gates of the real engine are tested in AssistantFormToolsTest. Built: F-LEG-003 (a bill) and F-LEG-031 (a setting change) have a field list, so both have a typed and a spoken path through the general tool. The assistant treats the field names setting_key, targets_setting_key, step_key, track_key and module_key as not secret; every other field whose name ends in key stays secret (FormFields::PUBLIC_KEYS, a technical choice of the desk, recorded in the rubric as assistant-key-names). Not built: the bill text field has no microphone (resources/js/Pages/Legislature/Bills.vue holds no dictation code). The test of the bill files through a double of the form engine. Read on main 1a1bf35ca. This review ran no test; the tests are named from the code. Former title: Microphone on the bill text field, and the setting change act by voice. Former done-when: The bill text field on the Bills page and in the propose-bill guide offers the microphone on touch and TV. F-LEG-031 has a spoken or typed path. A test introduces a real bill through the approval card and the bill row is equal to the row from Bills.vue."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. Lane test set of the device and voice lane."
     }
-   ],
-   "wave": "T",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0906",
@@ -43675,10 +43681,10 @@
   {
    "id": "W-0909",
    "title": "A member files a board motion by voice and confirms it by voice, against the real handler",
-   "phase": "F29",
-   "order": 150,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "F-ORG-001..008 and F-ORG-011..014 (profile, endorsement grant, board elections, ownership transfer, dissolution, share issuance, staff delegation, internal motion, internal meeting, internal dispute) are via 'none' (assistant_form_coverage.json). Only F-ORG-009 is 'general'. The my_organizations tool is 'partial' and read-only (ToolCatalog.php). Area: organization board vote. Modes: speech, phone, vehicle. Size: M.",
    "done_when": "A test with the real form engine and the real handler of the internal motion (F-ORG-012), not a double: a board member says the motion to the assistant, the box reads it back, and a spoken yes files it once with the mark that it was confirmed by voice. The motion row is equal to the row the board page writes. A spoken no files nothing. A person who is not on the board is refused by the handler.",
@@ -43711,7 +43717,8 @@
     "scripts/assistant/derive_form_fields.mjs",
     "tests/fixtures/assistant_form_coverage.json: forms[].via and reasons",
     "tests/Feature/AssistantFormFamiliesTest.php::test_every_form_of_the_family_has_a_tool_or_a_written_reason",
-    "tests/Feature/AssistantFormFamiliesTest.php::test_a_form_is_asked_for_one_value_at_a_time_shown_on_the_card_and_filed_as_the_person (F-ORG-012)"
+    "tests/Feature/AssistantFormFamiliesTest.php::test_a_form_is_asked_for_one_value_at_a_time_shown_on_the_card_and_filed_as_the_person (F-ORG-012)",
+    "Wave T, 2026-12-20: Lane test set: AssistantFloorVoteTest, AssistantBillIntroductionTest, AssistantBoardMotionTest, JuryVoteByVoiceTest, AssistantMarketOrderTest, ScreenActsTest, RoomVoiceTest, AssistantCommsToolsTest, ToolCatalogTest, AssistantPermissionsTest. The device and voice lane set passes on main on Enterprise (140 tests)."
    ],
    "history": [
     {
@@ -43733,18 +43740,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: List pass L3: the board motion confirmed by voice against the real handler is this row after its rewrite of today. No second row is added."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. Lane test set of the device and voice lane."
     }
-   ],
-   "wave": "T",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0910",
    "title": "Spoken and typed paths for the exchange, market and transfers",
-   "phase": "F29",
-   "order": 151,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "F-IND-021 Share Trade, F-IND-022 Marketplace Listing/Order, F-IND-023 Funds Transfer, F-IND-024 Asset Registration and F-ORG-008 share issuance have no tool (assistant_form_coverage.json). The only economy tool is community_balance, a read (AssistantTools.php:26). Area: share exchange and market. Modes: speech, vehicle. Size: M.",
    "done_when": "Each of these forms has a field list marked high risk, so ApprovalWindow refuses a spoken yes (ApprovalWindow.php:57) and the card is approved on a screen; a demo-mode test places a market order by typed words.",
@@ -43759,7 +43768,8 @@
    ],
    "evidence": [
     "app/Services/Assistant/Forms/FormFields.php: no field list for F-IND-021..024 or F-ORG-008.",
-    "tests/fixtures/assistant_form_coverage.json: the five forms are 'none'."
+    "tests/fixtures/assistant_form_coverage.json: the five forms are 'none'.",
+    "Wave T, 2026-12-20: AssistantMarketOrderTest: each economy form by voice after the read-back, built to the 2026-12-19 voice ruling. The device and voice lane set passes on main on Enterprise (140 tests)."
    ],
    "history": [
     {
@@ -43769,10 +43779,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched app/Services/Flows, resources/flows and FormFields for F-IND-021, 022, 023, 024 and F-ORG-008. No hit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. AssistantMarketOrderTest: each economy form by voice after the read-back, built to the 2026-12-19 voice ruling."
     }
-   ],
-   "wave": "T",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0911",
@@ -43870,10 +43882,10 @@
   {
    "id": "W-0913",
    "title": "Voice navigation to a named item",
-   "phase": "F29",
-   "order": 154,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "show_page finds registry pages only; 'An address is never a name' (ScreenPages.php:81) and no lookup resolves a named bill, case, election, organization or place. A person cannot say 'open the housing bill' or 'show the Smith case'. Area: map viewer and civic pages. Modes: speech, tv, vehicle. Size: M.",
    "done_when": "show_page (or a new tool) resolves a spoken item name to its page for bills, cases, elections, organizations and jurisdictions the person may read; a test opens a named bill.",
@@ -43888,7 +43900,8 @@
    ],
    "evidence": [
     "app/Services/Devices/ScreenPages.php: find() still refuses an address and matches registry pages only.",
-    "app/Services/Assistant/Community/BillStatus.php: finds a bill by title words and answers with its status. It does not open the page of the bill."
+    "app/Services/Assistant/Community/BillStatus.php: finds a bill by title words and answers with its status. It does not open the page of the bill.",
+    "Wave T, 2026-12-20: ScreenActsTest: a named item opens its page; the lookup reads only the places of the person. The device and voice lane set passes on main on Enterprise (140 tests)."
    ],
    "history": [
     {
@@ -43898,18 +43911,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched app/Services/Assistant for a lookup of a named item to a page. None found. BillStatus reads a named bill but does not navigate."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ScreenActsTest: a named item opens its page; the lookup reads only the places of the person."
     }
-   ],
-   "wave": "T",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0914",
    "title": "Spoken acts inside a live civic room",
-   "phase": "F29",
-   "order": 155,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Raise or lower a hand is a button only (LiveCivicRoom.vue:95,161). VoiceCommands::call() knows hang up, hold, resume, mute and answer for a phone call (VoiceCommands.php:689-696); it has no join a room, raise my hand, leave the room or start the broadcast. Area: live rooms and broadcast. Modes: speech, tv, vehicle. Size: M.",
    "done_when": "'Raise my hand', 'lower my hand', 'join the hearing', 'leave the room' and 'mute me' act in a civic room from the room loop and from the drawer; a test pins each phrase.",
@@ -43922,7 +43937,9 @@
      "wave": "W3 spoken navigation and room acts"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: Lane test set: AssistantFloorVoteTest, AssistantBillIntroductionTest, AssistantBoardMotionTest, JuryVoteByVoiceTest, AssistantMarketOrderTest, ScreenActsTest, RoomVoiceTest, AssistantCommsToolsTest, ToolCatalogTest, AssistantPermissionsTest. The device and voice lane set passes on main on Enterprise (140 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -43931,18 +43948,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched app/Services/Assistant/*.php and app/Services/Flows/Spoken for 'raise my hand', 'lower my hand', 'leave the room' and 'join the'. No hit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. Lane test set of the device and voice lane."
     }
-   ],
-   "wave": "T",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0915",
    "title": "Spoken mail send, texts and calls tools",
-   "phase": "F29",
-   "order": 156,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The catalog marks draft_mail, texts and phone as 'planned' (ToolCatalog.php:98-100). Mail reply by dictation and dial by name exist only as no-model commands (VoiceCommands.php:321,735); a model turn cannot send a text or place a call. Area: messages and calls. Modes: speech, vehicle. Size: M. Related row: W-0556 (this row is the part that row does not cover).",
    "done_when": "draft_mail, texts and phone have handlers in AssistantTools::HANDLERS with approval before send or dial; the catalog shows them 'built'.",
@@ -43956,7 +43975,8 @@
     }
    ],
    "evidence": [
-    "app/Services/Assistant/ToolCatalog.php: draft_mail, texts and phone still have state 'planned' (lines 98 to 100)."
+    "app/Services/Assistant/ToolCatalog.php: draft_mail, texts and phone still have state 'planned' (lines 98 to 100).",
+    "Wave T, 2026-12-20: Lane test set: AssistantFloorVoteTest, AssistantBillIntroductionTest, AssistantBoardMotionTest, JuryVoteByVoiceTest, AssistantMarketOrderTest, ScreenActsTest, RoomVoiceTest, AssistantCommsToolsTest, ToolCatalogTest, AssistantPermissionsTest. The device and voice lane set passes on main on Enterprise (140 tests)."
    ],
    "history": [
     {
@@ -43966,10 +43986,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched AssistantTools.php for handlers named draft_mail, texts or phone. No hit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. Lane test set of the device and voice lane."
     }
-   ],
-   "wave": "T",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0916",
@@ -46196,10 +46218,10 @@
   {
    "id": "W-0971",
    "title": "A seated juror records the jury vote by voice",
-   "phase": "F29",
-   "order": 152,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Count on 2026-12-19: main be4093ff8 has 154 forms, 25 with an assistant tool (23 through the general form tool, 2 with a tool of their own) and 129 without. With build/yc-courts the count is 159 forms, 25 with a tool and 134 without. Forms without a tool by family, with the five court forms of the day: legislator and legislature acts 47, judge 18, organization 13, resident 12, Speaker 10, election board 7, committee chair 6, executive 5, advocate 5, treasury 4, social 3, governors 2, education 2. No juror form is without a tool; a juror votes on a page. The 18 judge forms without a tool include the three of 2026-12-19: the vote of a judge on the judgment (F-JDG-015), the jury seating order (F-JDG-016) and the testimony record (F-JDG-017). F-JDG-015 is filed by a guide step; F-JDG-016 and F-JDG-017 appear in practice only. Size: M.",
    "done_when": "A seated juror with no screen records the vote on the verdict by voice in the jury-service guide. The box reads the vote back in a private turn and a spoken yes records it once. The record keeps that the juror voted and not how. A test covers a recorded vote, a changed vote and a spoken no. If the vote stays on the page, the row records the reason in plain words.",
@@ -46219,7 +46241,8 @@
     "scripts/assistant/derive_form_fields.mjs",
     "tests/fixtures/assistant_form_coverage.json: forms[].via and reasons",
     "tests/Feature/AssistantFormFamiliesTest.php::test_every_form_of_the_family_has_a_tool_or_a_written_reason",
-    "tests/Feature/AssistantFormFamiliesTest.php::test_a_form_is_asked_for_one_value_at_a_time_shown_on_the_card_and_filed_as_the_person (F-JDG-014, F-JDG-015, F-JDG-017)"
+    "tests/Feature/AssistantFormFamiliesTest.php::test_a_form_is_asked_for_one_value_at_a_time_shown_on_the_card_and_filed_as_the_person (F-JDG-014, F-JDG-015, F-JDG-017)",
+    "Wave T, 2026-12-20: Lane test set: AssistantFloorVoteTest, AssistantBillIntroductionTest, AssistantBoardMotionTest, JuryVoteByVoiceTest, AssistantMarketOrderTest, ScreenActsTest, RoomVoiceTest, AssistantCommsToolsTest, ToolCatalogTest, AssistantPermissionsTest. The device and voice lane set passes on main on Enterprise (140 tests)."
    ],
    "history": [
     {
@@ -46229,10 +46252,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The field list of every form is derived from its handler and the page that files it. On main 1a1bf35ca the pin holds 159 forms: 147 with a tool and 12 with a written reason. On branch build/yn-rulings 981ae1636 it holds 162 forms: 150 with a tool and the same 12 with a reason. The family test files through a double of the form engine; the gates of the real engine are tested in AssistantFormToolsTest. Built: each of the 18 judge forms of main (21 on build/yn-rulings) has a field list. A test files the vote of a judge (F-JDG-015), a testimony record (F-JDG-017) and a ruling on a motion (F-JDG-014) by typed words through the approval card. Not built: the vote of a seated juror by voice. A juror has no form; the juror votes on the jury page, and the jury-service guide has no spoken step (resources/flows/jury-service.json holds no spoken contract). Read on main 1a1bf35ca. This review ran no test; the tests are named from the code. Former title: Judge forms through the assistant: a field list, a guide step or a written refusal for each. Former done-when: Each of the 18 judge forms has a field list for the general form tool, a guided flow act that files it for real, or a written refusal with its reason. The coverage pin shows which of the three each has. A test files the vote of a judge and a testimony record by typed words through the approval card. A seated juror records the vote by voice, or the row records why that stays on the page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. Lane test set of the device and voice lane."
     }
-   ],
-   "wave": "T",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0972",
