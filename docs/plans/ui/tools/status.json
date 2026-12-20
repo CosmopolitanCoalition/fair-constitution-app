@@ -1,95 +1,66 @@
 {
- "updated_at": "2026-12-19 22:02 Eastern",
+ "updated_at": "2026-12-19 22:44 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Wave Q: the rulings in the code, part 1 (fleet F32)",
-  "started": "2026-12-19 20:35 Eastern",
+  "name": "Wave R: the rulings in the code, part 2 (fleet F32)",
+  "started": "2026-12-19 22:44 Eastern",
   "lanes": [
    {
-    "name": "Mesh: records copied at once; leave with no wait; resync when the other box is offline",
-    "branch": "build/yq-mesh",
+    "name": "Mesh faults found at the close of wave Q: records opened before the key check; a handover by vote during voting",
+    "branch": "build/yr-mesh-faults",
     "rows": [
-     "W-0996",
-     "W-0997",
-     "W-0998"
+     "W-1066",
+     "W-1067"
     ],
-    "state": "built and tested on its branch with two test boxes in one test (PHP 1932 tests, 0 failures); not proven on two real boxes; being joined with the other three lanes"
+    "state": "building"
    },
    {
-    "name": "Votes and bodies: renewal limit, closing time for every vote, Speaker or chamber ends a vote, chair for the day, waiting questions",
-    "branch": "build/yq-votes",
+    "name": "Institutions start at once and scale with the population; election demo shortening removed",
+    "branch": "build/yr-institutions",
     "rows": [
-     "W-0999",
-     "W-1000",
-     "W-0939",
-     "W-1001",
-     "W-1002",
-     "W-1003"
+     "W-1011",
+     "W-1012",
+     "W-1013",
+     "W-1014",
+     "W-1015",
+     "W-1016",
+     "W-1017"
     ],
-    "state": "built; joined on one branch (2,530 tests, 2 failures, both corrected); the last join with the mesh lane and one full test run are in progress"
+    "state": "building"
    },
    {
-    "name": "Terms and shares: rest of the term; a shareholder votes and stands",
-    "branch": "build/yq-terms",
+    "name": "How a record was confirmed is kept and shown; tables sort by any column",
+    "branch": "build/yr-trail-tables",
     "rows": [
-     "W-1004",
-     "W-1005"
+     "W-1010",
+     "W-1018"
     ],
-    "state": "built; joined on one branch (2,530 tests, 2 failures, both corrected); the last join with the mesh lane and one full test run are in progress"
+    "state": "building"
    },
    {
-    "name": "Courts: appeal period floor, silent juror, jeopardy claim timing, \"verdict stands\"",
-    "branch": "build/yq-courts",
+    "name": "Transcripts of public bodies; service per level; the demo data boundary; four small follow-ups of wave Q",
+    "branch": "build/yr-follow",
     "rows": [
-     "W-1006",
-     "W-1007",
-     "W-1008",
-     "W-1009"
+     "W-1019",
+     "W-1020",
+     "W-1023",
+     "W-1056",
+     "W-1057",
+     "W-1058",
+     "W-1059"
     ],
-    "state": "built; joined on one branch (2,530 tests, 2 failures, both corrected); the last join with the mesh lane and one full test run are in progress"
-   },
-   {
-    "name": "The list: close the wave P rows on evidence; rows for what wave P left open",
-    "branch": "main",
-    "rows": [
-     "W-1022",
-     "W-1024",
-     "W-0973",
-     "W-0962",
-     "W-0993",
-     "W-0994",
-     "W-0995"
-    ],
-    "state": "done: 4 rows closed on evidence, 3 rewritten to what is left, 7 rows added (W-1027 to W-1033)"
+    "state": "building"
    }
   ],
-  "close": "When the joined branch passes one full run: merge to main, update the boxes, run both proofs, close the rows on evidence, update this tab."
+  "close": "When the lanes report: join, one full test run with the constitutional set, update the boxes, run both proofs, close the rows on evidence, update this tab."
  },
  "last_closed": {
-  "name": "Wave P",
-  "when": "2026-12-19 20:25 Eastern",
-  "result": "On GitHub main 17dd54303. PHP 2,253 tests with the constitutional set, 0 failures. JS 1,784 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: full update, six pages answer 200, /tour/flows included. Not yet looked at on a real screen with sound. The rows of this wave are checked against the code by the list lane before they close."
+  "name": "Wave Q",
+  "when": "2026-12-19 22:44 Eastern",
+  "result": "On GitHub main 76f077b2d. One full run of the four joined lanes: PHP 2,724 tests, 0 failures. JS 1,784 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: 4 database changes in 15 seconds, six pages answer 200. 15 rows closed on evidence; 13 rows added for what is left. Not proven on two real boxes (W-1063) and not seen in a browser (W-1061, W-1062)."
  },
  "next": [
-  {
-   "name": "Wave R: the rulings in the code, part 2",
-   "what": "How a record was confirmed; institutions that scale with population; election demo shortening removed; tables sort; public transcript rule; service per level; the demo data boundary.",
-   "rows": [
-    "W-1010",
-    "W-1011",
-    "W-1012",
-    "W-1013",
-    "W-1014",
-    "W-1015",
-    "W-1016",
-    "W-1017",
-    "W-1018",
-    "W-1019",
-    "W-1020",
-    "W-1023"
-   ]
-  },
   {
    "name": "Wave S: first start and the design",
    "what": "The first-start walks in a browser and the open design rows that need nothing from the operator.",
@@ -137,33 +108,33 @@
   }
  ],
  "expect": [
-  "Now on every box: the Tour page at /tour/flows plays 45 flows; ordinary pages take voice commands on a box display. The device page error is gone: on Voyager the page now gets a fast answer and asks 3 times in 6 minutes, not 60. The volume control on Voyager shows \"unavailable\" until its sound server is repaired (W-1032). The desk has not yet looked at the tour on a real screen (W-1031).",
-  "After waves Q and R: the 24 rulings of the night are in the code, each row closed on evidence.",
-  "2 questions are open, both from the mesh copy of wave Q: #q-mesh-ballot-copy-hour and #q-mesh-copy-holder-can-read. The desk goes on with its recommendation until an answer comes."
+  "Now on every box: the rulings of the night for mesh, votes, terms, shares and courts are in the code. The Tour page at /tour/flows plays 45 flows.",
+  "After wave R: the other rulings of the night are in the code. Then wave S (first start and design) if usage remains.",
+  "2 questions are open, both from the mesh copy: #q-mesh-ballot-copy-hour and #q-mesh-copy-holder-can-read. The desk goes on with its recommendation until an answer comes."
  ],
  "boxes": [
   {
    "name": "Voyager",
    "role": "PC class",
-   "code": "17dd54303",
+   "code": "76f077b2d",
    "page": "this file"
   },
   {
    "name": "Vinculum",
    "role": "Raspberry Pi 5, test bench",
-   "code": "17dd54303",
+   "code": "76f077b2d",
    "page": "this file"
   },
   {
    "name": "Discovery",
    "role": "small Raspberry Pi",
-   "code": "17dd54303",
+   "code": "76f077b2d",
    "page": "repository only"
   },
   {
    "name": "Defiant",
    "role": "demo",
-   "code": "17dd54303",
+   "code": "76f077b2d",
    "page": "this file"
   },
   {
@@ -179,7 +150,7 @@
   }
  ],
  "timeline": {
-  "note": "Start is the first commit of a lane (a lane is launched some minutes before). End is the last lane merge into main; the update of the boxes follows it. Times are Eastern. Usage after the reset of 2026-12-19: four waves (B, C/D/E, N, P) and the list passes used about 55 points of the weekly Mythos limit and about 27 points of the all-models limit. That is about 14 Mythos points for one wave. At the close of wave P: Mythos 55% used, all models 72% used; reset 2026-12-22 11:00 Eastern. The rest is enough for about 3 waves.",
+  "note": "Start is the first commit of a lane (a lane is launched some minutes before). End is the last lane merge into main; the update of the boxes follows it. Times are Eastern. Usage after the reset of 2026-12-19: five waves (B, C/D/E, N, P, Q) and the list passes used 68 points of the weekly Mythos limit; wave Q alone used 13 Mythos points and 7 all-models points. At the close of wave Q: Mythos 68% used, all models 79% used; reset 2026-12-22 11:00 Eastern. The rest is enough for about 2 waves.",
   "waves": [
    {
     "name": "Guided flows 1",
@@ -245,6 +216,12 @@
     "name": "Wave Q",
     "lanes": 4,
     "start": "2026-12-19 20:35",
+    "end": "2026-12-19 22:25"
+   },
+   {
+    "name": "Wave R",
+    "lanes": 4,
+    "start": "2026-12-19 22:44",
     "end": "running"
    }
   ]
