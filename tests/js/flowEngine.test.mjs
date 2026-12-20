@@ -122,6 +122,24 @@ test('W-0856: the linter refuses a role that RoleService does not derive', () =>
     assert.deepEqual([...ROLES].sort(), derived);
 });
 
+test('W-0863: an act maps a kebab-case option value to the value the form takes', () => {
+    const base = json('resources/flows/court-hearing.json');
+    const env = envFor(base, 'court-hearing.json');
+    const at = base.steps.findIndex((s) => s.id === 'accept');
+    const broken = (mutate) => {
+        const d = structuredClone(base);
+        mutate(d);
+        return validate(d, env).join('\n');
+    };
+    assert.equal(broken(() => {}), '', 'the file as it is');
+    const severity = base.steps.find((s) => s.id === 'severity');
+    assert.deepEqual(severity.options.map((o) => o.value), ['minor', 'moderate', 'serious', 'constitutional-major']);
+    assert.deepEqual(base.steps[at].act.values, { court_severity: { 'constitutional-major': 'constitutional_major' } });
+    assert.match(broken((d) => { d.steps[at].act.values = { nothing: { 'a-b': 'a_b' } }; }), /values nothing: names a payload key/);
+    assert.match(broken((d) => { d.steps[at].act.values = { court_severity: { constitutional_major: 'x' } }; }), /maps a kebab-case option value/);
+    assert.match(broken((d) => { d.steps[at].act.values = ['court_severity']; }), /values is a map of payload keys/);
+});
+
 test('the proof flow: the branch, Back across it, resume', () => {
     const { steps } = json('resources/flows/add-task.json');
     const f = { mode: 'real', variant: null, signed_in: true };

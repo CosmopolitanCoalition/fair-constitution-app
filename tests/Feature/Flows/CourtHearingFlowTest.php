@@ -346,6 +346,29 @@ class CourtHearingFlowTest extends TestCase
         $this->assertContains('court_next_paneled', $this->keys($read));
     }
 
+    /**
+     * W-0863: the severity choice offers every severity F-JDG-001 takes. The option value
+     * constitutional-major is filed as constitutional_major, and the whole court sits (en banc):
+     * four seated judges give a bench of three, kept odd.
+     */
+    public function test_real_mode_a_constitutional_question_is_filed_as_constitutional_major_and_the_whole_court_sits(): void
+    {
+        [$case, $judges] = $this->realCourt('filed', false);
+        $q = '?subject=case:'.$case;
+        $this->actingAs($judges['ann']);
+        $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => 'case'])->assertOk()->assertJsonPath('at', 'intake');
+        $this->putJson('/api/flows/court-hearing/answer'.$q, ['step' => 'intake', 'answer' => ['value' => 'new']])->assertOk();
+        $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => 'intake'])->assertOk()->assertJsonPath('at', 'severity');
+        $this->putJson('/api/flows/court-hearing/answer'.$q, ['step' => 'severity', 'answer' => ['value' => 'constitutional-major']])->assertOk();
+        $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => 'severity'])->assertOk()->assertJsonPath('at', 'accept');
+        $act = $this->postJson('/api/flows/court-hearing/acts/accept'.$q)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame('constitutional_major', DB::table('cases')->where('id', $case)->value('court_severity'));
+        $panel = DB::table('panels')->where('case_id', $case)->first();
+        $this->assertSame(3, (int) $panel->size);
+        $this->assertTrue((bool) $panel->is_en_banc);
+    }
+
     private function realCourt(string $status, bool $withPanel = true): array
     {
         $place = (string) Str::uuid();

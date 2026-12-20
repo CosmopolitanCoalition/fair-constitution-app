@@ -785,6 +785,12 @@ class FlowActs
                     break;
                 }
             }
+            // values: an option value is kebab-case; the form may take another spelling
+            // (constitutional-major is filed as constitutional_major).
+            $map = $act['values'][$k] ?? null;
+            if (is_array($map) && is_string($v) && array_key_exists($v, $map)) {
+                $v = $map[$v];
+            }
             $out[$k] = $v;
         }
 

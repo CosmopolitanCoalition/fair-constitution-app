@@ -158,6 +158,11 @@
                     "value": "serious",
                     "label": "court_severity_serious",
                     "desc": "court_severity_serious_d"
+                },
+                {
+                    "value": "constitutional-major",
+                    "label": "court_severity_constitutional_major",
+                    "desc": "court_severity_constitutional_major_d"
                 }
             ],
             "valid": {
@@ -200,6 +205,11 @@
                 "payload": {
                     "case_id": "facts.subject.id",
                     "court_severity": "answers.severity.value"
+                },
+                "values": {
+                    "court_severity": {
+                        "constitutional-major": "constitutional_major"
+                    }
                 },
                 "fixed": {
                     "action": "accept"

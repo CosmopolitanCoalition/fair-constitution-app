@@ -592,6 +592,22 @@ class FlowValidator
         if (isset($a['fixed']) && (! is_array($a['fixed']) || array_is_list($a['fixed']))) {
             $fault($w.': fixed is a map of values.');
         }
+        // values: { payload key: { option value: the value the form takes } }.
+        if (isset($a['values'])) {
+            if (! is_array($a['values']) || array_is_list($a['values'])) {
+                $fault($w.': values is a map of payload keys.');
+            } else {
+                foreach ($a['values'] as $k => $map) {
+                    if (! array_key_exists($k, (array) ($a['payload'] ?? []))) {
+                        $fault($w.' values '.$k.': names a payload key.');
+                    }
+                    if (! is_array($map) || $map === [] || array_is_list($map)
+                        || array_filter($map, fn ($v, $o) => ! is_string($v) || $v === '' || ! preg_match(FlowRegistry::ID, (string) $o), ARRAY_FILTER_USE_BOTH) !== []) {
+                        $fault($w.' values '.$k.': maps a kebab-case option value to a text value.');
+                    }
+                }
+            }
+        }
         // Lane GF3-B: sealed keys come from the screen with the act request and are never kept.
         if (isset($a['sealed'])) {
             $sealed = $a['sealed'];

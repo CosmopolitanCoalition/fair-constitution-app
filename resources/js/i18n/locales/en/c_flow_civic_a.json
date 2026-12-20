@@ -141,6 +141,8 @@
     "court_severity_moderate_d": "A panel of three judges.",
     "court_severity_serious": "Serious",
     "court_severity_serious_d": "A panel of five judges, when the court has five seated judges.",
+    "court_severity_constitutional_major": "A constitutional question",
+    "court_severity_constitutional_major_d": "The whole court hears it. When the number of seated judges is even, one sits out.",
     "court_accept_h": "Accept the case",
     "court_accept_say": "I file the order that accepts the case. Then the app draws the panel from the seated judges.",
     "court_accept_lede": "The draw uses a published seed, so anyone can check it. The order goes on the docket.",
