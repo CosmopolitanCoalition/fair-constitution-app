@@ -156,6 +156,9 @@ class VoiceCommands
             // Lane V1 (W-0973): the controls of the page in front by their names ("press save", "go to the members tab",
             // "set name to Ann"). Only a name the page reported acts; other words go on.
             'page' => fn () => app(Voice\PageVoice::class)->handle($uid, $raw),
+            // Work row W-0914: with a live civic room in front, "raise my hand", "lower my hand", "join the hearing", "leave the room"
+            // and "mute me" act in that room (Voice\RoomVoice). With no room in front the words go on ("mute me" to a phone call).
+            'room' => fn () => app(Voice\RoomVoice::class)->spoken($uid, $raw),
             'lists' => fn () => $this->lists($uid, $t),
             'calendar' => fn () => $this->calendar($uid, $t),
             'player' => fn () => $this->player($uid, $t),

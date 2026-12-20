@@ -290,6 +290,11 @@ export function useAssistant() {
             if (data.confirm) slot.confirm = data.confirm;
             // Lane wi-voice-state-card: the record the turn made or changed, for the confirmation card.
             if (data.result) slot.result = data.result;
+            // Work row W-0914: a room act ("raise my hand", "mute me") goes to the live civic room page in front, which does it.
+            // The event is the spoken act "room" of lib/spokenAct.js; lib/roomActs.js lists the acts the page takes.
+            if (typeof data.room_act === 'string' && !data.denied && typeof window.dispatchEvent === 'function') {
+                window.dispatchEvent(new CustomEvent('jarvis:act', { detail: { act: 'room', arg: data.room_act } }));
+            }
             // Lane wj-typed-acts: an action no brain could do names the page where the person does it. Only a path of this node.
             if (typeof data.page?.link === 'string' && /^\/(?!\/)/.test(data.page.link)) slot.page = { title: String(data.page.title || data.page.link), link: data.page.link };
             // A tool that needs a yes: the request rides with the reply, and the drawer shows its card.

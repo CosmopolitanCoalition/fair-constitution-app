@@ -151,6 +151,13 @@ class AssistantService
             && ($command = rescue(fn () => app(CommandTurn::class)->typed($userId, $message), null)) !== null) {
             return $this->answered($command, Brain\BrainRoster::RULES);
         }
+        // Work row W-0914: in the drawer of a live civic room page, a room act ("raise my hand", "mute me") goes to that page.
+        // The page does the act with its own controls (resources/js/lib/roomActs.js). Words with no room in front go on.
+        if (($chat['commands'] ?? false) === true && $this->guest === null && $picture === null
+            && ($room = Voice\RoomVoice::inRoom(is_array($chat['screen'] ?? null) ? ($chat['screen']['path'] ?? null) : null)
+                ? app(Voice\RoomVoice::class)->typed($userId, $message, (string) $chat['screen']['path']) : null) !== null) {
+            return $this->answered($room, Brain\BrainRoster::RULES);
+        }
         // The brain for this turn (W-0564). The owner's coding agent answers when the owner chose it.
         // A guest turn never goes to it. A turn with a picture stays with the model: the agent takes no pictures.
         $choice = is_string($chat['brain'] ?? null) ? $chat['brain'] : null;

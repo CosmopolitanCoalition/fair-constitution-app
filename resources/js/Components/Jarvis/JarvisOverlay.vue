@@ -8,6 +8,7 @@ import CallCard from '@/Components/Jarvis/CallCard.vue';
 import { holdForPage, sayToPage } from '@/lib/spokenAct';
 import { runScreenAct } from '@/lib/screenActs';
 import { PAGE_ACT, pageVoiceNow } from '@/lib/pageVoice.js';
+import { ROOM_ACT } from '@/lib/roomActs.js';
 import { player } from '@/lib/player';
 import { csrfFetch } from '@/lib/csrf';
 import { wapi } from '@/lib/workspaceApi';
@@ -93,6 +94,8 @@ function follow(a) {
     else if (a.act === 'draft') onPage('/workspace/jarvis', 'draft', a.arg);
     // Lane V1 (W-0973): a spoken command for a control of the page in front. The shell runs it (Components/Shell/PageVoice.vue).
     else if (a.act === PAGE_ACT) sayToPage(PAGE_ACT, a.arg);
+    // Work row W-0914: a spoken act of the live civic room in front ("raise my hand", "mute me"). The room page does it.
+    else if (a.act === ROOM_ACT) sayToPage(ROOM_ACT, a.arg);
 }
 function take(j) {
     presence.value = j.presence; card.value = j.card; pending.value = j.pending; hasPhone.value = j.phone;
