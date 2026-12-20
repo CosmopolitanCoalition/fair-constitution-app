@@ -29,6 +29,13 @@ import GroupContactCard from '@/Components/Personal/GroupContactCard.vue';
 // Lane place-links: a household or organization page opens this page with ?source=<type>:<id>.
 const source = ref(new URLSearchParams(String(usePage().url || '').split('?')[1] || '').get('source') || 'all'), sources = ref([]);
 const sourceOf = c => c.source_type === 'household' || c.source_type === 'organization' ? c.source_name : '';
+// W-0679: the handles a contact exchange brought in (chat and outside links too). A list of {kind, label, value}.
+const handlesOf = c => {
+    let list = c?.handles;
+    if (typeof list === 'string') { try { list = JSON.parse(list); } catch { list = null; } }
+    return Array.isArray(list) ? list.filter(h => h && typeof h.value === 'string') : [];
+};
+const isWebAddress = v => /^https:\/\//i.test(v);
 const addTarget = () => sources.value.find(s => s.key === source.value && s.type !== 'mine' && s.can_edit) || null;
 // Lane place-links: a group list the person reads but does not change. A new contact made while it is
 // shown goes to the person's own list, and the page says so before and after the save.
@@ -171,6 +178,18 @@ useSpoken('list', cmd => {
             <div class="frame-card-head"><span class="avatar" aria-hidden="true">{{ initialsOf(open.contact.name) }}</span><h2 id="one-contact">{{ open.contact.name }}</h2></div>
             <p class="muted">{{ [open.contact.organization, open.contact.phone, open.contact.email].filter(Boolean).join(' · ') }}</p>
             <p v-if="open.contact.external_source && open.contact.user_id === me" class="muted">{{ t('c_personal.mac_from', { account: accountName(open.contact.external_source) }) }}</p>
+            <template v-if="handlesOf(open.contact).length">
+                <h3>{{ t('c_personal.crm_exchange_handles') }}</h3>
+                <ul class="frame-list">
+                    <li v-for="(h, i) in handlesOf(open.contact)" :key="i" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ h.label || h.kind }}</span>
+                            <a v-if="isWebAddress(h.value)" class="frame-row-s" :href="h.value" rel="noopener noreferrer nofollow" target="_blank">{{ h.value }}</a>
+                            <span v-else class="frame-row-s">{{ h.value }}</span>
+                        </span>
+                    </li>
+                </ul>
+            </template>
             <WhoCanSee v-if="open.contact.user_id === me" :key="open.contact.id" kind="contact" :id="open.contact.id" />
             <p v-else-if="!open.contact.household_id && !open.contact.organization_id" class="muted">{{ t('c_personal.aur_shared_card') }}</p>
             <!-- lane group-contacts (W-0682) -->

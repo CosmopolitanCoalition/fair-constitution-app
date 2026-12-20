@@ -97,6 +97,7 @@ class ProfileCardTest extends TestCase
             '2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_13_120000_create_households',
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_150000_create_addresses_and_credential_assets',
             '2027_01_03_130000_group_contact_lists', '2027_01_05_130000_create_peer_refusals', '2027_01_07_100000_create_profile_card_tables',
+            '2027_01_24_160600_crm_contacts_exchange_handles',
         ] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
@@ -401,6 +402,9 @@ class ProfileCardTest extends TestCase
         $contact = DB::table('crm_contacts')->where('user_id', $ann->id)->first();
         $this->assertSame(['Kim', 'kim@oak.example.test', null, 'from Kim', 'exchange'], [$contact->name, $contact->email, $contact->phone, $contact->copied_from_label, $contact->external_source]);
         $this->assertSame(['mail', 'link_website'], array_column(json_decode((string) DB::table('contact_exchanges')->where('id', $row->id)->value('received'), true), 'kind'));
+        // Every disclosed handle is on the contact card itself, the outside link too, not only mail and phone.
+        $this->assertSame([['kind' => 'mail', 'label' => 'Mail', 'value' => 'kim@oak.example.test'], ['kind' => 'link_website', 'label' => 'Kim site', 'value' => 'https://kim.example.test']],
+            json_decode((string) $contact->handles, true));
 
         // A newer set updates the card. An older set that arrives again changes nothing.
         $kim[0]['value'] = 'kim.new@oak.example.test';
@@ -443,6 +447,7 @@ class ProfileCardTest extends TestCase
         $this->deliver($oak, ['type' => 'approve', 'wire_id' => $mine->wire_id, 'kinds' => ['phone'],
             'sealed' => $this->sealedFor($mine->wire_id, 1, [['kind' => 'phone', 'label' => 'Phone', 'value' => '+44 20 1111']])])->assertOk()->assertJsonPath('state', 'active');
         $this->assertSame('+44 20 1111', DB::table('crm_contacts')->where('user_id', $ann->id)->value('phone'));
+        $this->assertSame([['kind' => 'phone', 'label' => 'Phone', 'value' => '+44 20 1111']], json_decode((string) DB::table('crm_contacts')->where('user_id', $ann->id)->value('handles'), true));
         app(ContactExchange::class)->resend();
         $handles = collect($this->sent())->last();
         $this->assertSame('handles', $handles['type']);

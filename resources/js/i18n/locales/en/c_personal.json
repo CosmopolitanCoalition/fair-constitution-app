@@ -84,6 +84,7 @@
   "crm_class_vip": "VIP",
   "crm_class_blocked": "Blocked",
   "crm_followups": "Follow-ups",
+  "crm_exchange_handles": "Shared contact details",
   "crm_followups_none": "No follow-ups waiting.",
   "crm_done": "Done",
   "crm_followup_what": "What to follow up",
