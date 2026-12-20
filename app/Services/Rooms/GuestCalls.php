@@ -191,8 +191,10 @@ class GuestCalls
             return null;
         }
 
-        return $this->ref('private', $id, (string) $space->title, $space->shortPath(), true,
-            $space->status === SocialSpace::STATUS_OPEN, app(PrivateRoomService::class)->roomFor($space), null);
+        // Work row W-1077: the household the owner named for the room, or null.
+        return ['household_id' => $space->household_id === null ? null : (string) $space->household_id]
+            + $this->ref('private', $id, (string) $space->title, $space->shortPath(), true,
+                $space->status === SocialSpace::STATUS_OPEN, app(PrivateRoomService::class)->roomFor($space), null);
     }
 
     private function matrixRoom(string $type, string $id): ?MatrixRoom

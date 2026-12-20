@@ -420,7 +420,10 @@
     "places.json": [
       "map_remote_enter",
       "map_remote_move",
-      "map_remote_zoom"
+      "map_remote_zoom",
+      "message_new.household_hint",
+      "message_new.household_label",
+      "message_new.household_none"
     ]
   }
 }
