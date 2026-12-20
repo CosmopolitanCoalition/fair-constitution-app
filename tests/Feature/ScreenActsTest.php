@@ -10,6 +10,7 @@ use App\Services\Assistant\AssistantTools;
 use App\Services\Assistant\ToolCatalog;
 use App\Services\Assistant\VoiceCommands;
 use App\Services\Devices\DevicePairing;
+use App\Services\Devices\NamedItems;
 use App\Services\Devices\ScreenActs;
 use App\Services\Devices\ScreenPages;
 use App\Services\Household\Households;
@@ -389,6 +390,97 @@ class ScreenActsTest extends TestCase
         $this->assertSame(ScreenActs::TOOL, $reply['tool']);
         $this->assertSame('switched-off', $reply['denied']);
         $this->assertSame(0, DB::table('screen_acts')->count());
+        $this->assertNull($this->takes($ann));
+    }
+
+    /** Work row W-0913: the tables of the items a person can name, with the columns the lookup reads. */
+    private function itemTables(): void
+    {
+        foreach (['bills', 'cases', 'organizations', 'elections', 'jurisdictions'] as $t) {
+            Schema::dropIfExists($t);
+        }
+        Schema::create('bills', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('title');
+            $t->timestampTz('introduced_at')->nullable();
+            $t->softDeletesTz();
+        });
+        Schema::create('cases', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('title');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('organizations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('slug');
+            $t->boolean('is_civic_active')->default(true);
+            $t->softDeletesTz();
+        });
+        Schema::create('elections', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+    }
+
+    public function test_a_named_item_of_the_public_record_opens_its_page(): void
+    {
+        // Work row W-0913: "open the housing bill" opens the page of that bill. A case, an election, an
+        // organization and a community are found the same way.
+        $this->itemTables();
+        $ann = $this->person('ann@example.test');
+        $bill = (string) Str::uuid();
+        DB::table('bills')->insert([['id' => $bill, 'title' => 'Housing', 'introduced_at' => now()],
+            ['id' => (string) Str::uuid(), 'title' => 'Park Act', 'introduced_at' => now()],
+            ['id' => (string) Str::uuid(), 'title' => 'Park Benches Act', 'introduced_at' => now()],
+            ['id' => (string) Str::uuid(), 'title' => 'Old Housing Rules', 'introduced_at' => now(), 'deleted_at' => now()]]);
+        $case = (string) Str::uuid();
+        DB::table('cases')->insert(['id' => $case, 'title' => 'Smith v. Riverton', 'created_at' => now()]);
+        $org = (string) Str::uuid();
+        DB::table('organizations')->insert(['id' => $org, 'name' => 'Riverside Club', 'created_at' => now()]);
+        $place = (string) Str::uuid();
+        DB::table('jurisdictions')->insert([['id' => $place, 'name' => 'Riverton', 'slug' => 'riverton', 'is_civic_active' => true],
+            ['id' => (string) Str::uuid(), 'name' => 'Hilltop', 'slug' => 'hilltop', 'is_civic_active' => false]]);
+        $election = (string) Str::uuid();
+        DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'created_at' => now()]);
+
+        // The words hold the kind of item and its name.
+        $this->assertSame(['kind' => 'bill', 'name' => 'housing', 'full' => 'housing'], NamedItems::parse('the housing bill'));
+        $this->assertSame(['kind' => 'community', 'name' => 'riverton', 'full' => 'riverton'], NamedItems::parse('the community of Riverton'));
+        $this->assertSame('park act', NamedItems::parse('the Park Act')['full']);
+        $this->assertNull(NamedItems::parse('my calendar'), 'words with no kind of item are not an item');
+        $this->assertNull(NamedItems::parse('/bills/'.$bill), 'an address is never a name');
+
+        // Each kind finds its page.
+        $this->assertSame('/bills/'.$bill, NamedItems::find('the housing bill')['page']['href']);
+        $this->assertSame('/cases/'.$case, NamedItems::find('the Smith case')['page']['href']);
+        $this->assertSame('/organizations/'.$org, NamedItems::find('the Riverside Club organization')['page']['href']);
+        $this->assertSame('/jurisdictions/riverton', NamedItems::find('the community of Riverton')['page']['href']);
+        $this->assertSame('/elections/'.$election, NamedItems::find('the Riverton election')['page']['href']);
+        // A name equal to the words wins over names that hold them. Two names that hold the words are both said.
+        $this->assertSame('Park Act', NamedItems::find('the park act')['page']['name']);
+        $this->assertEqualsCanonicalizing(['Park Act', 'Park Benches Act'], NamedItems::find('the park bill')['many']);
+        // An item that is not there, a deleted one, and a community with no civic institutions are not found.
+        $this->assertSame(['none' => 'bill'], NamedItems::find('the tax bill'));
+        $this->assertSame(['none' => 'bill'], NamedItems::find('the old housing rules bill'));
+        $this->assertSame(['none' => 'community'], NamedItems::find('the community of Hilltop'));
+
+        // The whole path: typed in the drawer, the page of the bill opens on the asking screen.
+        $reply = $this->says($ann, 'Open the housing bill');
+        $this->assertSame(ScreenActs::TOOL, $reply['tool'], json_encode($reply));
+        $this->assertNull($reply['denied'], json_encode($reply));
+        $this->assertSame('/bills/'.$bill, $this->takes($ann)['href']);
+        $this->assertSame('I found no bill with that name.', $this->says($ann, 'Open the tax bill')['text']);
+        $this->assertStringStartsWith('More than one fits: ', $this->says($ann, 'Open the park bill')['text']);
         $this->assertNull($this->takes($ann));
     }
 }
