@@ -42,7 +42,7 @@ export const PRECONDITIONS = [
 
 export const ACTORS = [
     { id: 'guest', role: 'Unauthenticated visitor', note: 'Reads every public page. No session, no writes. This is the only actor the dry-run drives.' },
-    { id: 'presenter', role: 'Signed-in demo operator', note: 'Registers on the beta box (instant residency, CGA_RESIDENCY_INSTANT), which opens a demo session. Every filing is a real write captured against the demo session and voided at logout. Never driven by this lane.' },
+    { id: 'presenter', role: 'Signed-in demo operator', note: 'Registers on the beta box (residency is confirmed at once for a person with an accepted identity proof), which opens a demo session. Every filing is a real write captured against the demo session and voided at logout. Never driven by this lane.' },
     { id: 'audience', role: 'Conference viewers', note: 'Watch the presenter. Not a software actor; present for narration only.' },
 ];
 
@@ -157,7 +157,7 @@ export const STEPS = [
       requiresDemoSession: false, opensDemoSession: true },
     { id: 'D1-27', phase: 'session', actor: 'presenter', mode: 'action', route: '/civic/residency/declare', name: 'residency.declare',
       title: 'Claim residency (instant on the beta box)',
-      expectNav: 'Declare then confirm; CGA_RESIDENCY_INSTANT confirms at once, unlocking voting and candidacy (absolute rights, Art. I).',
+      expectNav: 'Declare then confirm; a person with an accepted identity proof is confirmed at once, unlocking voting and candidacy (absolute rights, Art. I).',
       expectRefusal: 'Requires a demo session and a form submission; not implemented, refuses without a session.', form: 'F-IND-003',
       requiresDemoSession: true },
     { id: 'D1-28', phase: 'session', actor: 'presenter', mode: 'action', route: '/elections/{election}/approvals', name: 'elections.approvals.store',

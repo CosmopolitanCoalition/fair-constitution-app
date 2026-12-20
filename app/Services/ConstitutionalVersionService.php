@@ -93,6 +93,15 @@ class ConstitutionalVersionService
      *    the bound of one NEW setting, jury_vote_default_days (the days a jury has to vote when
      *    the judge sets no time). No existing bound, count or threshold moved, so every election
      *    counts as before.
+     *  - INSTITUTIONS (2026-12-19, night, operator ruling box-settings-constitutional): two changes.
+     *    (1) ConstitutionalValidator::SETTING_BOUNDS gained the bounds of six NEW settings (the five
+     *    population breakpoints of the institutions and election_board_min_members). No existing
+     *    bound moved. (2) ElectionLifecycleService no longer reads the box value that shortened
+     *    the phases of an election: the periods are the constitutional settings on every box. No
+     *    count, quota or threshold of an election moved, so every election counts as before.
+     *  - WAVE_R (2026-12-20, the join of wave R): the surface holds the steps JURY_TIME and
+     *    INSTITUTIONS together. Each was made on its own branch from WAVE_Q, so each has its
+     *    own mark, and both stay compatible.
      *
      * ElectionVersionCompatibilityTest proves each step: it reverses the named
      * lines and reproduces the fingerprint before them.
@@ -110,9 +119,11 @@ class ConstitutionalVersionService
     public const FINGERPRINT_MESH_WAIT = 'cv1.0f4dd58a9e41b2e5db8b1170dc1770cf';
     public const FINGERPRINT_WAVE_Q = 'cv1.69d806cf3b087492c1893e1f18be0c75';
     public const FINGERPRINT_JURY_TIME = 'cv1.d1525ce88a23a380ac32a51cc62bb6b7';
+    public const FINGERPRINT_INSTITUTIONS = 'cv1.80194be8d87bd1733d1a21c80c2b5aee';
+    public const FINGERPRINT_WAVE_R = 'cv1.PENDING';
 
     /** The reviewed fingerprint of the surface as it is now. */
-    public const FINGERPRINT_CURRENT = self::FINGERPRINT_JURY_TIME;
+    public const FINGERPRINT_CURRENT = self::FINGERPRINT_WAVE_R;
 
     /**
      * May an election pinned at $pinned certify under the current surface.
@@ -129,7 +140,7 @@ class ConstitutionalVersionService
         // D021 and the steps after it hold the same election rules as the
         // current surface: the later steps changed no count and no threshold.
         // An election that carries one of these earlier marks therefore certifies.
-        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE, self::FINGERPRINT_FLOOR_VOTE_HOURS, self::FINGERPRINT_ELECTION_LIFECYCLE, self::FINGERPRINT_APPEAL_PERIOD, self::FINGERPRINT_VOTES_AND_BODIES, self::FINGERPRINT_APPEAL_SHORTEST, self::FINGERPRINT_VOTES_BODIES_AND_APPEAL, self::FINGERPRINT_MESH_WAIT, self::FINGERPRINT_WAVE_Q], true)) { return true; }
+        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE, self::FINGERPRINT_FLOOR_VOTE_HOURS, self::FINGERPRINT_ELECTION_LIFECYCLE, self::FINGERPRINT_APPEAL_PERIOD, self::FINGERPRINT_VOTES_AND_BODIES, self::FINGERPRINT_APPEAL_SHORTEST, self::FINGERPRINT_VOTES_BODIES_AND_APPEAL, self::FINGERPRINT_MESH_WAIT, self::FINGERPRINT_WAVE_Q, self::FINGERPRINT_JURY_TIME, self::FINGERPRINT_INSTITUTIONS], true)) { return true; }
 
         // Across D021 itself only an STV general or special election is
         // unchanged (the tiny-chamber threshold is not part of its count).

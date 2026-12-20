@@ -86,7 +86,7 @@ class ResidencyController extends Controller
             'threshold'    => $threshold,
             // Code fallback shown before any claim exists (per-jurisdiction
             // constitutional_settings resolve once a boundary is declared).
-            'defaultThreshold' => config('cga.residency_instant', false) ? 0 : ResidencyService::DEFAULT_THRESHOLD_DAYS,
+            'defaultThreshold' => ResidencyService::verifiedPerson($user) ? 0 : ResidencyService::DEFAULT_THRESHOLD_DAYS,
             'panel'        => $panel,
             'associations' => $this->roles->associationsFor($user),
             // The address field appears only when the node operator connected a lookup service.
@@ -141,7 +141,7 @@ class ResidencyController extends Controller
         return response()->json([
             'found'        => true,
             // The check-in window of this place (setup step S8.4 shows it before the declare).
-            'rule'         => $this->residency->rule((string) $found->id),
+            'rule'         => $this->residency->rule((string) $found->id, $request->user()),
             'jurisdiction' => [
                 'id'        => (string) $found->id,
                 'name'      => $found->name,

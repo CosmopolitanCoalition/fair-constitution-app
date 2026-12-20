@@ -60,10 +60,10 @@ use RuntimeException;
  *      phase timers are FIRED through ClockService::fire — with --instant
  *      the queue runs sync so every handler job (FinalistCutoffJob,
  *      AdvanceElectionPhaseJob, TabulateElectionJob fan-out) executes
- *      inline, each still audited; without --instant the schedule is
- *      re-confirmed via F-ELB-001 under config('cga.election_demo_
- *      compression') (config, never data) and a poll loop runs the real
- *      EvaluateClocksJob sweep until each boundary passes;
+ *      inline, each still audited. The dates on the election are always
+ *      the constitutional ones (operator ruling 2026-12-19, night: no
+ *      value of the box shortens an election), so the demo always fires
+ *      the armed timers early and --instant is the one mode;
  *   6. every voter files F-IND-007 with randomized rankings over their
  *      race's finalists (+ write-ins of validated non-finalists where any
  *      exist — tabulated identically); receipts collected via the
@@ -92,9 +92,6 @@ class ElectionsDemoCommand extends Command
                             {--again : Supersede a consumed approval_open cycle / re-elect a seated chamber}';
 
     protected $description = 'Run a full demo election through the real constitutional engine (Phase B exit criterion)';
-
-    /** Compressed minutes per phase when --instant is off and no env value is set. */
-    private const DEFAULT_COMPRESSION_MINUTES = 2;
 
     /** Poll cadence + ceiling for the non-instant clock-driven walk. */
     private const POLL_SECONDS   = 10;
@@ -134,7 +131,9 @@ class ElectionsDemoCommand extends Command
 
         $startedAt = microtime(true);
 
-        $instant    = (bool) $this->option('instant');
+        // The one mode (operator ruling 2026-12-19, night): the dates are the constitutional
+        // ones and the armed timers are fired early. The option is kept so older calls run.
+        $instant    = true;
         $again      = (bool) $this->option('again');
         $voters     = max(1, (int) $this->option('voters'));
         $candidates = max(1, (int) $this->option('candidates'));
@@ -160,7 +159,7 @@ class ElectionsDemoCommand extends Command
             $jurisdiction->slug,
             $voters,
             $candidates,
-            $instant ? 'instant' : 'compressed-timer'
+            'instant'
         ));
 
         try {
@@ -395,7 +394,7 @@ class ElectionsDemoCommand extends Command
     /**
      * Confirm/refine an adopted open cycle through F-ELB-001 when needed:
      * a successor election starts with NULL phase dates (set at the next
-     * CLK-01 fire in real life); compressed mode rewrites the boundaries.
+     * CLK-01 fire in real life).
      * A fully-dated cycle with armed timers is adopted as-is in --instant
      * mode (timers are fired early — no date surgery required).
      */
@@ -438,19 +437,12 @@ class ElectionsDemoCommand extends Command
 
     /**
      * The demo schedule. --instant keeps the constitutional defaults (the
-     * armed timers are fired early — dates never lie about the law);
-     * without --instant the boundaries compress to N minutes via
-     * config('cga.election_demo_compression') — config, never data.
+     * armed timers are fired early — dates never lie about the law).
      *
      * @return array{approval_opens_at: \Illuminate\Support\Carbon, finalist_cutoff_at: \Illuminate\Support\Carbon, ranked_opens_at: \Illuminate\Support\Carbon, ranked_closes_at: \Illuminate\Support\Carbon}
      */
     private function demoDates(string $jurisdictionId, bool $instant, ?Election $election = null): array
     {
-        if (! $instant) {
-            $minutes = max(1, (int) config('cga.election_demo_compression') ?: self::DEFAULT_COMPRESSION_MINUTES);
-            config(['cga.election_demo_compression' => $minutes]);
-        }
-
         $dates = $this->lifecycle->defaultDates($jurisdictionId, $election?->approval_opens_at);
 
         if ($election?->approval_opens_at !== null) {
@@ -748,7 +740,7 @@ class ElectionsDemoCommand extends Command
      * Advance one phase boundary. --instant fires the armed timer through
      * ClockService::fire (armed → fired + chain entry + handler inline on
      * the sync queue); without --instant the real EvaluateClocksJob sweep
-     * is run every poll tick until the compressed fires_at passes.
+     * is run every poll tick until fires_at passes.
      */
     private function advance(Election $election, string $step, string $expectedStatus, bool $instant, bool $allowVotingClosed = false): void
     {

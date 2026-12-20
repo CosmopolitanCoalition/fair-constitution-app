@@ -87,6 +87,14 @@ class SettingsController extends Controller
         'activation_tier_exponent',
         'activation_tier_floor',
         'activation_tier_cap',
+        // Ruling 2026-12-19, night (box-settings-constitutional): the residents at which each
+        // institution opens by itself, and the smallest election board.
+        'breakpoint_committees',
+        'breakpoint_executive',
+        'breakpoint_court',
+        'breakpoint_departments',
+        'breakpoint_election_board',
+        'election_board_min_members',
         // Phase L (slice L-1) — the monetary levers. Until now the register
         // showed 17 keys and NONE of the economy dials, so a founder set a
         // currency and a stipend at setup and no screen ever showed them
@@ -146,6 +154,12 @@ class SettingsController extends Controller
         'activation_tier_exponent'          => __('activation curve exponent'),
         'activation_tier_floor'             => __('activation curve resident floor'),
         'activation_tier_cap'               => __('activation curve resident cap'),
+        'breakpoint_committees'             => __('confirmed residents at which the standing committees open, default 3,500'),
+        'breakpoint_executive'              => __('confirmed residents at which the executive opens, default 5,000'),
+        'breakpoint_court'                  => __('confirmed residents at which the court opens, default 5,000'),
+        'breakpoint_departments'            => __('confirmed residents at which the departments open, default 8,000'),
+        'breakpoint_election_board'         => __('confirmed residents at which the place forms an election board of its own, default 20,000'),
+        'election_board_min_members'        => __('smallest election board that takes over from the first board, default 3'),
         // Phase L — monetary levers. All dual-door: a chamber cannot vote
         // itself a raise without its constituents' consent.
         'stipend_enabled'                   => __('the civic stipend runs · dual-door'),

@@ -58,6 +58,7 @@ const props = defineProps({
     map_href: { type: String, required: true },
     boot: { type: Object, default: null },
     holder: { type: Object, default: null }, // lane authority-handover (W-0690)
+    open_seats: { type: Object, default: null }, // W-1013: {title, intro, rows: [{key, body, seats, how, href}]}, words from the server
     demo: { type: Object, default: null }, // W-0828: null unless the display demo is active and the place has no legislature
 });
 
@@ -143,6 +144,24 @@ const electionStage = computed(() => {
                 <div><dt>{{ reachPct ? t('c_gap_elections_jurisdictions.home.stat_confirmed', 'of people confirmed here') : t('c_gap_elections_jurisdictions.home.stat_reach_unmeasured', 'reach not measured yet') }}</dt><dd>{{ reachPct ?? noneWord() }}</dd></div>
             </dl>
             <p v-if="activation" class="frame-card-foot"><CivicChip :tone="activation.tone" :icon="activation.icon">{{ activation.label }}</CivicChip></p>
+        </FrameCard>
+
+        <!-- W-1013: every open seat of the place, with the way to stand for it -->
+        <FrameCard v-if="open_seats" :title="open_seats.title" data-test="open-seats">
+            <p class="frame-card-foot">{{ open_seats.intro }}</p>
+            <ul class="frame-list">
+                <li v-for="row in open_seats.rows" :key="row.key">
+                    <component :is="row.href ? Link : 'div'" :href="row.href || undefined" class="frame-row">
+                        <span class="civ-row-mark" aria-hidden="true"><Icon name="users" size="sm" /></span>
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ row.body }}</span>
+                            <span class="frame-row-s">{{ row.how }}</span>
+                        </span>
+                        <CivicChip tone="warn" icon="vote">{{ fmt(row.seats) }}</CivicChip>
+                        <Icon v-if="row.href" name="chevron-right" size="sm" class="civ-row-chev" />
+                    </component>
+                </li>
+            </ul>
         </FrameCard>
 
         <!-- W-0828: made-up data. Each band says so in its heading. -->

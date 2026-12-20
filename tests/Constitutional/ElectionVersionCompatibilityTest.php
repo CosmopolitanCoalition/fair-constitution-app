@@ -52,6 +52,14 @@ use Tests\TestCase;
  * 11. cv1.d1525ce8 (2026-12-20, work row W-1059): ConstitutionalValidator gained the bound of the new
  *     setting jury_vote_default_days. The second test takes the four bound lines out and
  *     reproduces the mark of step 10.
+ * 12. cv1.80194be8 (2026-12-19, night, operator ruling box-settings-constitutional):
+ *     ConstitutionalValidator gained the bounds of six new settings (five population breakpoints
+ *     and election_board_min_members), and ElectionLifecycleService no longer reads the box value
+ *     that shortened the phases of an election. The second test takes the bound lines out, puts
+ *     the earlier text of the lifecycle service back, and reproduces the mark of step 10.
+ * 13. The join of all lanes of wave R: the surface holds steps 11 and 12 together. The second
+ *     test reverses step 12 alone and reproduces the mark of step 11, reverses step 11 alone
+ *     and reproduces the mark of step 12, and reverses both and reproduces the mark of step 10.
  * No step changed an election rule. The second test proves it: it reverses exactly
  * those lines and reproduces each earlier fingerprint.
  */
@@ -74,7 +82,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         $votesBodiesAndAppeal = ConstitutionalVersionService::FINGERPRINT_VOTES_BODIES_AND_APPEAL;
         $meshWait = ConstitutionalVersionService::FINGERPRINT_MESH_WAIT;
         $waveQ = ConstitutionalVersionService::FINGERPRINT_WAVE_Q;
-        $new = ConstitutionalVersionService::FINGERPRINT_JURY_TIME;
+        $juryTime = ConstitutionalVersionService::FINGERPRINT_JURY_TIME;
+        $institutions = ConstitutionalVersionService::FINGERPRINT_INSTITUTIONS;
+        $new = ConstitutionalVersionService::FINGERPRINT_WAVE_R;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
@@ -87,7 +97,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         self::assertSame('cv1.5e43503712547a8da964a73444a87fcf', $votesBodiesAndAppeal);
         self::assertSame('cv1.0f4dd58a9e41b2e5db8b1170dc1770cf', $meshWait);
         self::assertSame('cv1.69d806cf3b087492c1893e1f18be0c75', $waveQ);
-        self::assertSame('cv1.d1525ce88a23a380ac32a51cc62bb6b7', $new);
+        self::assertSame('cv1.d1525ce88a23a380ac32a51cc62bb6b7', $juryTime);
+        self::assertSame('cv1.80194be8d87bd1733d1a21c80c2b5aee', $institutions);
+        self::assertSame('cv1.PENDING', $new);
         self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
 
         // The list names the service that exists, and every entry of the list exists.
@@ -112,14 +124,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -131,7 +143,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
-        self::assertSame(ConstitutionalVersionService::FINGERPRINT_JURY_TIME, $this->surface(false, false, false, false, false, false, false, false, false, false));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_WAVE_R, $this->surface(false, false, false, false, false, false, false, false, false, false, false));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_JURY_TIME, $this->surface(false, false, false, false, false, false, false, false, false, false, true));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_INSTITUTIONS, $this->surface(false, false, false, false, false, false, false, false, false, true, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_WAVE_Q, $this->surface(false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_VOTES_BODIES_AND_APPEAL, $this->surface(false, false, false, false, false, false, false, false, true));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_MESH_WAIT, $this->surface(false, false, false, false, false, false, true, true, false));
@@ -205,7 +219,26 @@ class ElectionVersionCompatibilityTest extends TestCase
         ."        // is the floor; one year is the ceiling. The Template names no number.\n"
         ."        'jury_vote_default_days' => ['min' => 1, 'max' => 365, 'citation' => 'Art. IV \u{A7}4 \u{B7} as implemented'],\n";
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true, bool $withoutJuryTime = true): string
+    /** The bounds of the six settings of the operator ruling box-settings-constitutional (2026-12-19, night), with their comment. */
+    private const INSTITUTION_BOUNDS = "        // Operator ruling 2026-12-19, night (rubric box-settings-constitutional): institutions start\n        // at once and scale with the real population. Each key is the count of confirmed residents at\n        // which the institution opens by itself (InstitutionBreakpoints holds the defaults; the sources\n        // are in docs/architecture/INSTITUTION_BREAKPOINTS.md). A legislature may create one earlier by\n        // an act. The last key is the smallest election board that takes over from the first board\n        // (default 3; a board is three people or more). The Template names no number.\n        'breakpoint_committees' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. II §2 · as implemented'],\n        'breakpoint_executive' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. III §1 · as implemented'],\n        'breakpoint_court' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. IV §1 · as implemented'],\n        'breakpoint_departments' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. II §9 · as implemented'],\n        'breakpoint_election_board' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. II §8 · as implemented'],\n        'election_board_min_members' => ['min' => 3, 'max' => 99, 'citation' => 'Art. II §8 · as implemented'],\n";
+
+    /** The same ruling in ElectionLifecycleService: each pair is the text now and the text before (the box value that shortened an election). */
+    private const NO_SHORT_ELECTION = [
+        [" * The periods of an election are the constitutional settings on every box\n * (operator ruling 2026-12-19, night, rubric box-settings-constitutional).\n * No value of the box shortens them. A practice world and a tour keep\n * their own clock inside their own boundary.\n",
+            " * Dev compression: config('cga.election_demo_compression') (minutes, > 0)\n * shrinks the default phase windows for demos — config, never data; the\n * approval_min_days floor is only ever bypassed via config.\n"],
+        ["     * cutoff ≥ opens + approval_min_days floor is always enforced.\n",
+            "     * cutoff ≥ opens + approval_min_days floor is enforced unless dev\n     * compression is configured.\n"],
+        ["     * the approval_min_days floor always binds.\n     */\n    private function applySchedule(Election \$election, array \$dates): void\n    {\n        \$jid         = \$election->jurisdiction_id;\n",
+            "     * the approval_min_days floor binds unless dev compression is\n     * configured (config, never data).\n     */\n    private function applySchedule(Election \$election, array \$dates): void\n    {\n        \$jid         = \$election->jurisdiction_id;\n        \$compression = (int) config('cga.election_demo_compression', 0);\n"],
+        ["        \$approvalMinDays = \$this->approvalMinDays(\$jid);\n\n        if (\$cutoff->lt(\$opens->copy()->addDays(\$approvalMinDays))) {\n            throw new ConstitutionalViolation(\n                __('Finalist cutoff must fall at least :approvalMinDays days after the approval phase opens.', ['approvalMinDays' => \$approvalMinDays]),\n                'Art. II §2 · CGA open-ballot spec'\n            );\n        }\n",
+            "        if (\$compression <= 0) {\n            \$approvalMinDays = \$this->approvalMinDays(\$jid);\n\n            if (\$cutoff->lt(\$opens->copy()->addDays(\$approvalMinDays))) {\n                throw new ConstitutionalViolation(\n                    __('Finalist cutoff must fall at least :approvalMinDays days after the approval phase opens.', ['approvalMinDays' => \$approvalMinDays]),\n                    'Art. II §2 · CGA open-ballot spec'\n                );\n            }\n        }\n"],
+        ["     * one-day gap and runs ranked_window_days.\n",
+            "     * one-day gap and runs ranked_window_days. Under dev compression every\n     * step is N minutes from now instead (config, never data).\n"],
+        ["        \$opens  = \$opensAt !== null ? Carbon::instance(\$opensAt) : now();\n        \$base   = \$opens->isFuture() ? \$opens->copy() : now();\n        \$cutoff = \$base->copy()->addDays(\$this->approvalMinDays(\$jurisdictionId));\n        \$rOpen  = \$cutoff->copy()->addDays(self::RANKED_GAP_DAYS);\n        \$rClose = \$rOpen->copy()->addDays(\$this->rankedWindowDays(\$jurisdictionId));\n",
+            "        \$compression = (int) config('cga.election_demo_compression', 0);\n        \$opens       = \$opensAt !== null ? Carbon::instance(\$opensAt) : now();\n\n        if (\$compression > 0) {\n            \$cutoff = now()->addMinutes(\$compression);\n            \$rOpen  = \$cutoff->copy()->addMinutes(\$compression);\n            \$rClose = \$rOpen->copy()->addMinutes(\$compression);\n        } else {\n            \$base   = \$opens->isFuture() ? \$opens->copy() : now();\n            \$cutoff = \$base->copy()->addDays(\$this->approvalMinDays(\$jurisdictionId));\n            \$rOpen  = \$cutoff->copy()->addDays(self::RANKED_GAP_DAYS);\n            \$rClose = \$rOpen->copy()->addDays(\$this->rankedWindowDays(\$jurisdictionId));\n        }\n"],
+    ];
+
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true, bool $withoutJuryTime = true, bool $withoutInstitutions = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
@@ -215,12 +248,28 @@ class ElectionVersionCompatibilityTest extends TestCase
                 continue;
             }
             $body = str_replace("\r\n", "\n", file_get_contents(base_path($file)));
+            if ($withoutInstitutions && $file === 'app/Services/ElectionLifecycleService.php') {
+                // The earlier text comes back: the box value that shortened an election. No other line.
+                foreach (self::NO_SHORT_ELECTION as [$now, $before]) {
+                    self::assertSame(1, substr_count($body, $now));
+                    $body = str_replace($now, $before, $body);
+                }
+                self::assertSame(3, substr_count($body, "config('cga.election_demo_compression'"));
+            }
             if ($file === 'app/Services/ConstitutionalValidator.php') {
                 if ($withoutJuryTime) {
                     // The bound of the new setting jury_vote_default_days: four lines, no other line.
                     self::assertSame(1, substr_count($body, self::JURY_TIME));
                     self::assertSame(1, substr_count($body, 'jury_vote_default_days'));
                     $body = str_replace(self::JURY_TIME, '', $body);
+                }
+                if ($withoutInstitutions) {
+                    // The bounds of the six new settings: twelve lines, no other line.
+                    self::assertSame(1, substr_count($body, self::INSTITUTION_BOUNDS));
+                    foreach (['breakpoint_committees', 'breakpoint_executive', 'breakpoint_court', 'breakpoint_departments', 'breakpoint_election_board', 'election_board_min_members'] as $key) {
+                        self::assertSame(1, substr_count($body, $key));
+                    }
+                    $body = str_replace(self::INSTITUTION_BOUNDS, '', $body);
                 }
                 if ($withoutMeshWait) {
                     // The bound of the new setting mesh_unreachable_wait_days: five lines, no other line.

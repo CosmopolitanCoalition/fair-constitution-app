@@ -216,7 +216,9 @@ class SetupStage8StepsTest extends TestCase
                 ->where('declares_here', true)
                 ->where('urls.locate', '/civic/residency/locate'));
 
-        config(['cga.residency_instant' => true]);
+        // Ruling 2026-12-19, night: the rule is instant for a person with an accepted identity proof only.
+        DB::table('users')->where('id', $later->id)->update(['identity_verified_at' => now(), 'identity_verified_via' => 'bridge']);
+        $later = $later->fresh();
         $this->actingAs($later)->get('/setup/walk/S8.4')->assertOk()
             ->assertInertia(fn (Assert $page) => $page->where('rule', ['instant' => true, 'days' => 0]));
 

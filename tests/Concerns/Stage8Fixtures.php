@@ -48,6 +48,8 @@ trait Stage8Fixtures
             $t->string('status')->default('registered');
             $t->boolean('is_operator')->default(false);
             $t->string('timezone')->default('UTC');
+            $t->timestampTz('identity_verified_at')->nullable(); // the accepted identity proof (ruling 2026-12-19, night)
+            $t->string('identity_verified_via')->nullable();
             $t->rememberToken();
             $t->timestampsTz();
             $t->softDeletesTz();
@@ -117,7 +119,6 @@ trait Stage8Fixtures
             $t->softDeletesTz();
         });
         (require base_path(self::PROGRESS_MIGRATION))->up();
-        config(['cga.residency_instant' => false]);
 
         $this->withoutVite();
         $this->withoutMiddleware([

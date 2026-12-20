@@ -116,7 +116,7 @@ function bootFixture(string $name, string $nonce, array &$deps): void
     $app->instance('config', new Illuminate\Config\Repository([
         'app' => ['key' => '', 'timezone' => 'UTC'],
         'cache' => ['default' => 'array'],
-        'cga' => ['demo_session_capture' => false, 'election_demo_compression' => 0],
+        'cga' => ['demo_session_capture' => false],
         'constitution' => [
             'vote_types' => require dirname(__DIR__, 2).'/config/constitution/vote_types.php',
         ],

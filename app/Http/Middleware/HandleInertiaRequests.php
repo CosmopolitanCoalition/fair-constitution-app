@@ -367,7 +367,8 @@ class HandleInertiaRequests extends Middleware
             'sandbox' => $gameMode === \App\Support\GameMode::SANDBOX,
             'gameMode' => $gameMode,
             'demo' => \App\Support\InstanceClass::isScaleDemo(),
-            'residencyInstant' => (bool) config('cga.residency_instant', false),
+            // True for a person whose residency is verified (ResidencyService::verifiedPerson).
+            'residencyInstant' => \App\Services\ResidencyService::verifiedPerson(request()->user()),
             'localTools' => app()->environment('local') && $gameMode === \App\Support\GameMode::SANDBOX,
         ];
     }

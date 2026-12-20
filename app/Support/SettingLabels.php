@@ -40,6 +40,12 @@ final class SettingLabels
         'waiting_question_minority_pct' => 'Members who can require a waiting question to be put (%)',
         'jury_vote_default_days' => 'Time a jury has to vote when the judge sets none (days)',
         'critical_population_threshold' => 'Residents a place needs to start',
+        'breakpoint_committees' => 'Residents at which the committees open',
+        'breakpoint_executive' => 'Residents at which the executive opens',
+        'breakpoint_court' => 'Residents at which the court opens',
+        'breakpoint_departments' => 'Residents at which the departments open',
+        'breakpoint_election_board' => 'Residents at which the place forms its own election board',
+        'election_board_min_members' => 'Smallest election board',
     ];
 
     /** The translated name of a setting; an unknown key reads as plain words. */

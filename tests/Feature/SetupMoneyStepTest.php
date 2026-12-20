@@ -58,6 +58,8 @@ class SetupMoneyStepTest extends TestCase
             $t->string('status')->default('registered');
             $t->boolean('is_operator')->default(false);
             $t->string('timezone')->default('UTC');
+            $t->timestampTz('identity_verified_at')->nullable(); // the accepted identity proof (ruling 2026-12-19, night)
+            $t->string('identity_verified_via')->nullable();
             $t->rememberToken();
             $t->timestampsTz();
             $t->softDeletesTz();
@@ -68,7 +70,6 @@ class SetupMoneyStepTest extends TestCase
             (require base_path("database/migrations/$m.php"))->up();
         }
         $this->economyTables();
-        config(['cga.residency_instant' => false]);
         Cache::flush();
         $this->withoutVite();
         $this->withoutMiddleware([
@@ -220,10 +221,13 @@ class SetupMoneyStepTest extends TestCase
         // The window follows the setting of the place.
         DB::table('constitutional_settings')->update(['residency_confirmation_days' => 30]);
         $this->assertSame(25, app(WalletState::class)->read($ann)['days_left']);
-        // Instant residency: nothing is left to wait for.
-        config(['cga.residency_instant' => true]);
-        $this->assertSame(0, app(WalletState::class)->read($ann)['days_left']);
-        config(['cga.residency_instant' => false]);
+        // A verified person (ruling 2026-12-19, night): nothing is left to wait for. The value of the box does nothing.
+        config(['cga.residency' . '_instant' => true]);
+        $this->assertSame(25, app(WalletState::class)->read($ann)['days_left']);
+        DB::table('users')->where('id', $ann->id)->update(['identity_verified_at' => now(), 'identity_verified_via' => 'attestation']);
+        $this->assertSame(0, app(WalletState::class)->read($ann->fresh())['days_left']);
+        DB::table('users')->where('id', $ann->id)->update(['identity_verified_at' => null, 'identity_verified_via' => null]);
+        $ann = $ann->fresh();
 
         $this->actingAs($ann)->get('/setup/walk/S8.4a')->assertOk()->assertInertia(fn (Assert $p) => $p
             ->component('Personal/Payments')

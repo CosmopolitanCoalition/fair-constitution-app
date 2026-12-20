@@ -304,6 +304,18 @@ class ConstitutionalValidator
         // time. The default is 7 (JuryVotes). The judge may set another time for a case. One day
         // is the floor; one year is the ceiling. The Template names no number.
         'jury_vote_default_days' => ['min' => 1, 'max' => 365, 'citation' => 'Art. IV §4 · as implemented'],
+        // Operator ruling 2026-12-19, night (rubric box-settings-constitutional): institutions start
+        // at once and scale with the real population. Each key is the count of confirmed residents at
+        // which the institution opens by itself (InstitutionBreakpoints holds the defaults; the sources
+        // are in docs/architecture/INSTITUTION_BREAKPOINTS.md). A legislature may create one earlier by
+        // an act. The last key is the smallest election board that takes over from the first board
+        // (default 3; a board is three people or more). The Template names no number.
+        'breakpoint_committees' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. II §2 · as implemented'],
+        'breakpoint_executive' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. III §1 · as implemented'],
+        'breakpoint_court' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. IV §1 · as implemented'],
+        'breakpoint_departments' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. II §9 · as implemented'],
+        'breakpoint_election_board' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. II §8 · as implemented'],
+        'election_board_min_members' => ['min' => 3, 'max' => 99, 'citation' => 'Art. II §8 · as implemented'],
         // ── Phase L (slice L-1) — the monetary levers ────────────────────
         // The Template is SILENT on basic income, on compensation for office,
         // and on every rate: no clause mandates, forbids or sizes any of it.

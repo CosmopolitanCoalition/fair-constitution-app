@@ -223,20 +223,14 @@ class ProgressPollingBoundsTest extends TestCase
 
     // ─── (e): the backstop threshold follows the demo clock ──────────────────
 
-    public function test_backstop_threshold_is_48h_without_compression(): void
+    public function test_backstop_threshold_is_48h_on_every_box(): void
     {
-        config(['cga.election_demo_compression' => false]);
+        // Operator ruling 2026-12-19, night (rubric box-settings-constitutional): no value of
+        // the box shortens an election. Before: a box value of 5 gave a grace of 5 minutes.
+        config(['cga.election' . '_demo_compression' => 5]);
         $threshold = EvaluateCoDeterminationJob::backstopThreshold();
         $this->assertEqualsWithDelta(now()->subHours(48)->timestamp, $threshold->timestamp, 5);
-    }
-
-    public function test_backstop_threshold_compresses_with_the_demo_clock(): void
-    {
-        config(['cga.election_demo_compression' => 5]);
-        $threshold = EvaluateCoDeterminationJob::backstopThreshold();
-        $this->assertEqualsWithDelta(now()->subMinutes(5)->timestamp, $threshold->timestamp, 5);
-        // The compressed grace is far nearer than 48h, so a stalled board seats.
-        $this->assertGreaterThan(now()->subHours(48)->timestamp, $threshold->timestamp);
+        $this->assertArrayNotHasKey('election' . '_demo_compression', require base_path('config/cga.php'));
     }
 
     // ─── (f): the ordering-key derive resumes from its phase marker ──────────

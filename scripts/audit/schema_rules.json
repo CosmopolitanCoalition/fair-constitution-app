@@ -5004,6 +5004,20 @@
    "required": [],
    "uniques": 2
   },
+  "institution_openings": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "cause",
+    "id",
+    "institution",
+    "jurisdiction_id",
+    "opened_at",
+    "residents"
+   ],
+   "uniques": 2
+  },
   "institution_rooms": {
    "checks": 0,
    "closed_lists": {},

@@ -7,15 +7,18 @@ use App\Models\Election;
 use App\Models\ElectionBoard;
 use App\Services\AuditService;
 use App\Services\PublicRecordService;
+use App\Services\Institutions\InstitutionBreakpoints;
 use App\Services\RoleService;
+use App\Services\SettingsResolver;
 use Illuminate\Support\Facades\DB;
 
 /**
  * WF-ELE-10 completion (chamber ops §E.2) — bootstrap board retirement.
  *
  * Readiness: the forming proper board has NO unresolved nominations AND
- * seated members ≥ config('cga.election_board_min_members', 3) — no
- * constitutional number exists ("as implemented", flagged).
+ * seated members ≥ the constitutional setting election_board_min_members
+ * (default 3, changed only by a valid act; operator ruling 2026-12-19, night,
+ * rubric box-settings-constitutional). No value of the box is read.
  *
  * The transition is ONE transaction (forced by the partial unique
  * election_boards_one_active): bootstrap → retired, proper → active,
@@ -80,7 +83,7 @@ class ElectionBoardTransitionService
             ->whereNotNull('user_id')
             ->count();
 
-        $minimum = (int) config('cga.election_board_min_members', 3);
+        $minimum = InstitutionBreakpoints::boardMinimum((string) $board->jurisdiction_id, app(SettingsResolver::class));
 
         if (! self::ready($unresolved, $seated, $minimum)) {
             return null;
