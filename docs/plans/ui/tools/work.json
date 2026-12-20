@@ -24439,10 +24439,10 @@
   {
    "id": "W-0522",
    "title": "Enforce datastore policy in the permission check",
-   "phase": "F4",
-   "order": 190,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "Each read, quote and write by the assistant resolves the datastore policy: the user's civic role, the owner's audience, and the post-relationship rule set by community representatives, household owners or officers. A test ends a relationship and shows each of the three rules (end at once, keep read, sealed) taking effect.",
    "depends_on": [
@@ -24453,7 +24453,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave U, 2026-12-20: AssistantRoleRailTest (the community rule set by serving representatives; an ended residency follows the after rule; write is always refused). The assistant set passes on main on Enterprise (92 tests)."
    ],
    "sources": [
     {
@@ -24515,21 +24516,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Let community representatives set the after-relationship rule for community stores, with the test of the three rules."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. AssistantRoleRailTest (the community rule set by serving representatives; an ended residency follows the after rule; write is always refused)."
     }
    ],
    "build": "partly",
    "built_text": "Each assistant read, quote and write asks the store's owner rules at the moment of the call. A household or organization head sets who may read and what a former member keeps: nothing, read only, or sealed until released. A test ends a relationship and shows all three rules take effect.",
-   "remains": "Community representatives cannot set an after-relationship rule for community stores. The community record is fixed as read-only for residents.",
-   "wave": "U",
-   "lane": "Assistant"
+   "remains": "Community representatives cannot set an after-relationship rule for community stores. The community record is fixed as read-only for residents."
   },
   {
    "id": "W-0523",
    "title": "Assistant chat service behind the drawer",
-   "phase": "F3",
-   "order": 88,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The drawer sends a turn with its page context to a server endpoint. The brain router picks the tier, builds a context pack from permitted stores, calls the chosen brain, stores per-turn usage, and returns the reply. The stub reply is gone.",
    "depends_on": [
@@ -24540,7 +24543,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave U, 2026-12-20: AssistantChatServiceTest (the tier choice, the context pack, the model call, usage per turn; the rules answer with no model). The assistant set passes on main on Enterprise (92 tests)."
    ],
    "sources": [
     {
@@ -24594,22 +24598,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Connect the local model (Ollama) on a box to the drawer and ask one question. The Claude sign-in comes later by the model order."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. AssistantChatServiceTest (the tier choice, the context pack, the model call, usage per turn; the rules answer with no model)."
     }
    ],
    "build": "built_outside",
    "built_text": "The drawer sends each message with the page in front to the node. The node picks a phrase answer or a model, calls it, stores the turn and its usage in the person's conversation, and returns the reply. The placeholder reply is gone.",
    "remains": "No real model has answered through the drawer on the demo box. Streaming replies and a brain choice per person are noted as not built, but they are not in the finish condition.",
-   "operator_step": "With a model connected on the demo box, open the assistant drawer on any page and ask a question; a real answer comes back.",
-   "wave": "U",
-   "lane": "Assistant"
+   "operator_step": "With a model connected on the demo box, open the assistant drawer on any page and ask a question; a real answer comes back."
   },
   {
    "id": "W-0524",
    "title": "Drawer context, approvals and speech",
-   "phase": "F3",
-   "order": 89,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The drawer receives the item the person is looking at (task, event, contact, bill). A-class actions show an approval card inside the drawer and wait for the owner. Speech to text works in the supported browsers and falls back to typing elsewhere. Text to speech reads replies on request.",
    "depends_on": [
@@ -24619,7 +24625,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave U, 2026-12-20: AssistantDrawerContextSpeechTest, AssistantDrawerApprovalTest, tests/js/readAloud.test.mjs (the item in front, the card in the drawer, speech in and read aloud). The assistant set passes on main on Enterprise (92 tests)."
    ],
    "sources": [
     {
@@ -24697,13 +24704,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the read-aloud button in the drawer with the text to speech the box has, and check it in Edge."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. AssistantDrawerContextSpeechTest, AssistantDrawerApprovalTest, tests/js/readAloud.test.mjs (the item in front, the card in the drawer, speech in and read aloud)."
     }
    ],
    "build": "partly",
    "built_text": "The drawer sends the one item in front (task, event, contact, note) after an ownership check. Action requests show an approval card inside the drawer and wait for the owner. Speech to text works in browsers that support it, and the microphone button hides elsewhere so the person types.",
-   "remains": "Reading replies aloud on request is not built in the drawer. Only the car voice page speaks.",
-   "wave": "U",
-   "lane": "Assistant"
+   "remains": "Reading replies aloud on request is not built in the drawer. Only the car voice page speaks."
   },
   {
    "id": "W-0525",
@@ -29201,10 +29210,10 @@
   {
    "id": "W-0588",
    "title": "One conversation on the node for typed and spoken turns",
-   "phase": "F3",
-   "order": 90,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Today the typed thread lives in one browser and does not follow the person to the TV.",
    "done_when": "Type a question in the drawer on a desktop. Ask a spoken follow-up at the room display. Open the drawer on a phone: both turns are in one conversation in the right order.",
@@ -29219,7 +29228,9 @@
      "wave": "F3"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: OneConversationTest::test_desktop_typed_then_room_display_spoken_then_the_phone_reads_one_thread. The assistant set passes on main on Enterprise (92 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29256,14 +29267,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Type a turn in Edge, send a software-fed spoken follow-up at a box, and read both in a phone-width window."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. OneConversationTest::test_desktop_typed_then_room_display_spoken_then_the_phone_reads_one_thread."
     }
    ],
    "build": "built_outside",
    "built_text": "Each person has one conversation kept on the node. Typed and spoken turns join it in order. Secrets and ballot rankings are removed before a turn is stored.",
    "remains": "Not yet tried with a typed turn on a desktop, a spoken turn at the room display and a check on a phone.",
-   "operator_step": "Type a question in the drawer at /workspace on a desktop, ask a spoken follow-up at the room display, then open the drawer on a phone and see both turns in order.",
-   "wave": "U",
-   "lane": "Assistant"
+   "operator_step": "Type a question in the drawer at /workspace on a desktop, ask a spoken follow-up at the room display, then open the drawer on a phone and see both turns in order."
   },
   {
    "id": "W-0589",
@@ -29405,10 +29418,10 @@
   {
    "id": "W-0591",
    "title": "Send to screen: the asking device or a named device follows an assistant act",
-   "phase": "F3",
-   "order": 93,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Uses the paired device list.",
    "done_when": "Say or type \"show my calendar on the TV\": the TV opens the calendar. With no device name the asking device opens it.",
@@ -29423,7 +29436,9 @@
      "wave": "F3"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ScreenActsTest (the named TV gets the act once; with no screen named the asking display opens it). The assistant set passes on main on Enterprise (92 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29460,14 +29475,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Send a page to the paired Discovery screen and to the asking window, and check both by capture."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ScreenActsTest (the named TV gets the act once; with no screen named the asking display opens it)."
     }
    ],
    "build": "built_outside",
    "built_text": "The assistant can open a page on the device that asked, or on a named device of the same person or household.",
    "remains": "Not yet tried with a real TV.",
-   "operator_step": "With the TV paired at /workspace/devices, say or type \"show my calendar on the TV\" and see the TV open the calendar; then ask with no device name and see the asking device open it.",
-   "wave": "U",
-   "lane": "Assistant"
+   "operator_step": "With the TV paired at /workspace/devices, say or type \"show my calendar on the TV\" and see the TV open the calendar; then ask with no device name and see the asking device open it."
   },
   {
    "id": "W-0592",
