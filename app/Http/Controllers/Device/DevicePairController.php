@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Device;
 
 use App\Http\Controllers\Controller;
+use App\Services\Devices\CarGlance;
 use App\Services\Devices\DeviceDisplay;
 use App\Services\Devices\DevicePairing;
 use Illuminate\Http\JsonResponse;
@@ -90,6 +91,14 @@ class DevicePairController extends Controller
     /** The home page of the car layout: the assistant and the large buttons. Any signed-in person can open it. */
     public function car(Request $request)
     {
-        return Inertia::render('Device/Car', ['car' => DeviceDisplay::carProps(), 'on_car_screen' => DeviceDisplay::isCar($request)]);
+        return Inertia::render('Device/Car', ['car' => DeviceDisplay::carProps(), 'on_car_screen' => DeviceDisplay::isCar($request),
+            // Work row W-0926: the glance cards. The next event, the unread count and the next civic deadline.
+            'glance' => app(CarGlance::class)->for($request->user())]);
+    }
+
+    /** Work row W-0926: the glance cards again, as data. The car reads them when the driver asks for one by voice. */
+    public function carData(Request $request, CarGlance $glance): JsonResponse
+    {
+        return response()->json(['glance' => $glance->for($request->user())]);
     }
 }

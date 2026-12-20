@@ -8,11 +8,27 @@ import { computed, ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import CarShell from '@/Layouts/CarShell.vue';
+import Btn from '@/Components/Ui/Btn.vue';
 import { useAssistant } from '@/composables/useAssistant';
+import { GLANCE_CARDS, glanceLine } from '@/lib/carGlance.js';
 
 defineOptions({ layout: CarShell });
-defineProps({ car: Object, on_car_screen: Boolean });
-const { t } = useI18n();
+const props = defineProps({ car: Object, on_car_screen: Boolean, glance: { type: Object, default: null } });
+const { t, locale } = useI18n();
+/* Work row W-0926: the glance cards. Each card shows its words in large type, and Read says the same words. */
+const TITLES = { event: 'c_personal.cgl_event_title', unread: 'c_personal.cgl_unread_title', deadline: 'c_personal.cgl_deadline_title' };
+const READS = { event: 'c_personal.cgl_event_read', unread: 'c_personal.cgl_unread_read', deadline: 'c_personal.cgl_deadline_read' };
+const cards = computed(() => (props.glance ? GLANCE_CARDS.map(id => ({ id, text: glanceLine(id, props.glance, t, { locale: locale.value }) })) : []));
+const navUrl = computed(() => props.glance?.event?.navigation_url || '');
+function read(text) {
+    try {
+        if (!text || !window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = document.documentElement.lang || 'en-US';
+        window.speechSynthesis.speak(u);
+    } catch { /* this browser does not read aloud */ }
+}
 const { thread, listening, send } = useAssistant();
 const text = ref('');
 const busy = ref(false);
@@ -33,6 +49,17 @@ async function ask(words) {
     <div class="carhome">
         <h1>{{ t('c_personal.dvs_car_title') }}</h1>
         <p v-if="!on_car_screen" class="carhome-note">{{ t('c_personal.dvs_car_preview') }}</p>
+
+        <section v-if="cards.length" class="carhome-glance" :aria-label="t('c_personal.cgl_label')">
+            <article v-for="c in cards" :key="c.id" class="carhome-card" :data-glance="c.id">
+                <h2>{{ t(TITLES[c.id]) }}</h2>
+                <p class="carhome-card-text">{{ c.text }}</p>
+                <div class="carhome-card-acts">
+                    <Btn class="carhome-card-btn" variant="secondary" @click="read(c.text)">{{ t(READS[c.id]) }}</Btn>
+                    <a v-if="c.id === 'event' && navUrl" class="btn btn--primary carhome-card-btn" :href="navUrl" :target="/^https?:/i.test(navUrl) ? '_blank' : undefined" rel="noopener noreferrer">{{ t('c_personal.cgl_event_go') }}</a>
+                </div>
+            </article>
+        </section>
 
         <ul v-if="recent.length" class="carhome-talk" aria-live="polite">
             <li v-for="m in recent" :key="m.id" :class="m.role === 'user' ? 'me' : 'it'">
@@ -65,6 +92,12 @@ async function ask(words) {
 .carhome-talk li { padding: 0.75rem 1rem; font-size: clamp(1.3rem, 2.6vw, 2rem); line-height: 1.35; border-radius: 1rem; border: 2px solid var(--gov-border, currentColor); background: var(--gov-surface, Canvas); }
 .carhome-talk li.me { opacity: 0.85; }
 .carhome-talk .who { display: block; font-size: 0.6em; font-weight: 700; }
+.carhome-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem; }
+.carhome-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.25rem; border-radius: 1rem; border: 2px solid var(--gov-border-strong, currentColor); background: var(--gov-surface, Canvas); }
+.carhome-card h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.carhome-card-text { margin: 0; flex: 1 1 auto; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.3; overflow-wrap: anywhere; }
+.carhome-card-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.carhome-card-btn { min-block-size: 4rem; padding-inline: 1.25rem; font-size: 1.2rem; align-items: center; justify-content: center; }
 .carhome-asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
 .carhome-big { min-block-size: 5rem; padding: 0.5rem 1.25rem; font: inherit; font-size: 1.3rem; font-weight: 600; cursor: pointer; border-radius: 1rem;
     border: 2px solid var(--gov-border-strong, currentColor); background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); }
