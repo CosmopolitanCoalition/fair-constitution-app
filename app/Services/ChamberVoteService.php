@@ -1725,6 +1725,8 @@ class ChamberVoteService
             'constituent_consent' => app(\App\Services\Executive\ExecutiveFormationService::class)->resolveConstituentConsentVote($vote, $outcome),
             'governor_removal'    => app(\App\Services\Executive\BoardGovernorService::class)->resolveRemovalVote($vote, $outcome),
             'policy_proposal'     => app(\App\Services\Executive\DepartmentService::class)->resolvePolicyVote($vote, $outcome),
+            // Work row W-1076: a committee or a public board decides on its transcript power.
+            'transcript_power_question' => app(\App\Services\Transcripts\TranscriptPower::class)->resolveVote($vote, $outcome),
             default  => null,
         };
     }
@@ -1745,6 +1747,7 @@ class ChamberVoteService
             \App\Models\ConstituentConsent::class      => 'constituent_consent',
             \App\Models\GovernorRemovalRequest::class  => 'governor_removal',
             \App\Models\PolicyProposal::class          => 'policy_proposal',
+            \App\Models\TranscriptPowerQuestion::class => 'transcript_power_question',
             default                                => str_replace('\\', '.', strtolower(class_basename($votable))),
         };
     }

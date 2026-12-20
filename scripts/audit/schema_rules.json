@@ -10610,6 +10610,39 @@
    ],
    "uniques": 1
   },
+  "transcript_power_questions": {
+   "checks": 2,
+   "closed_lists": {
+    "transcript_power_questions_body_check": {
+     "column": "body_kind",
+     "nullable": false,
+     "source": "2027_01_21_110000_transcript_power_questions.php",
+     "values": [
+      "committee",
+      "court",
+      "board"
+     ]
+    },
+    "transcript_power_questions_status_check": {
+     "column": "status",
+     "nullable": false,
+     "source": "2027_01_21_110000_transcript_power_questions.php",
+     "values": [
+      "open",
+      "adopted",
+      "failed"
+     ]
+    }
+   },
+   "partial_uniques": {},
+   "required": [
+    "body_id",
+    "body_kind",
+    "give",
+    "id"
+   ],
+   "uniques": 1
+  },
   "transcript_service_choices": {
    "checks": 0,
    "closed_lists": {},
