@@ -20,7 +20,7 @@ trait SitesFixture
 {
     protected function sitesTables(): void
     {
-        foreach (['site_redirects', 'site_imports', 'org_member_offers', 'org_member_levels', 'article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
+        foreach (['site_form_entries', 'site_event_rules', 'organization_files', 'organization_media_libraries', 'personal_events', 'personal_calendars', 'site_redirects', 'site_imports', 'org_member_offers', 'org_member_levels', 'article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
             'feed_reports', 'feed_hides', 'feed_reactions', 'feed_posts', 'feed_circle_members', 'feed_circles',
             'site_hosts', 'site_files', 'site_pages', 'sites', 'user_integrations', 'org_staff_grants', 'org_memberships', 'organizations', 'users'] as $table) {
             Schema::dropIfExists($table);
@@ -84,6 +84,56 @@ trait SitesFixture
             $t->timestampsTz();
             $t->unique(['user_id', 'provider']);
         });
+        // Wave V, lane 10: the calendars of an owner (W-1048) and the media libraries of an organization (W-1051),
+        // with every column the site code reads or writes.
+        Schema::create('personal_calendars', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id')->nullable();
+            $t->uuid('household_id')->nullable();
+            $t->uuid('organization_id')->nullable();
+            $t->string('name', 80);
+            $t->string('color', 9)->nullable();
+            $t->boolean('counts_as_busy')->default(true);
+            $t->string('source', 24)->default('native');
+            $t->timestampsTz();
+        });
+        Schema::create('personal_events', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id')->nullable();
+            $t->uuid('calendar_id');
+            $t->string('title', 200);
+            $t->timestampTz('starts_at');
+            $t->timestampTz('ends_at');
+            $t->boolean('all_day')->default(false);
+            $t->string('location', 200)->nullable();
+            $t->text('notes')->nullable();
+            $t->string('status', 12)->default('confirmed');
+            $t->text('attendees')->nullable();
+            $t->string('external_source', 24)->nullable();
+            $t->string('external_id', 200)->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('organization_media_libraries', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->string('name', 120);
+            $t->uuid('created_by')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('organization_files', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('library_id')->nullable();
+            $t->uuid('user_id')->nullable();
+            $t->string('name', 180);
+            $t->string('mime', 120);
+            $t->unsignedBigInteger('bytes');
+            $t->string('path', 255);
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
         foreach ($this->siteMigrations() as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
@@ -97,7 +147,7 @@ trait SitesFixture
     {
         return ['2026_12_18_140000_create_feed_posts', '2026_12_26_150000_create_post_files_and_reach', '2026_12_31_100000_create_sites',
             '2026_12_31_110000_create_long_posts', '2027_01_24_200000_site_imports_and_redirects', '2027_01_24_200100_site_search_fields',
-            '2027_01_24_200300_org_member_levels_and_offers'];
+            '2027_01_24_200300_org_member_levels_and_offers', '2027_01_25_210000_site_events_forms_edge'];
     }
 
     protected function person(string $email, ?string $display = null): User

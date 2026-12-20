@@ -1480,6 +1480,13 @@
                     </div><!-- end scrollable content area -->
                 </div><!-- end districts tab flex-col -->
 
+                <!-- Work row W-0931: the list way to move a child place between districts, with buttons and keys. -->
+                <details v-if="hasListEditor" class="lm-listedit lm-listedit--dark">
+                    <summary class="lm-listedit-open">{{ t('c_personal.dle_title') }}</summary>
+                    <DistrictListEditor dark :districts="districtsRef" :limits="props.constitutional" :busy="savingEdit"
+                                        @move="moveByList" @show="showListDistrict" />
+                </details>
+
             </aside>
 
             <!-- Read-only panel for a phone, a tablet, a television and a car screen:
@@ -1521,6 +1528,12 @@
                                  :open-label="t('c_personal.mro_open')"
                                  @focus="focusReadOnlyRow"
                                  @open="openReadOnlyRow" />
+                <!-- Work row W-0931: the same list editor on a tablet and a television. The node checks every move. -->
+                <details v-if="hasListEditor" class="lm-listedit">
+                    <summary class="lm-listedit-open">{{ t('c_personal.dle_title') }}</summary>
+                    <DistrictListEditor :districts="districtsRef" :limits="props.constitutional" :busy="savingEdit"
+                                        @move="moveByList" @show="showListDistrict" />
+                </details>
             </aside>
 
             <!-- ══ Right panel: map ════════════════════════════════════ -->
@@ -1567,7 +1580,8 @@
                      regardless of whether the wizard bar is showing above it. -->
                 <div class="lm-mapside flex-1 relative flex flex-col min-w-0 overflow-hidden">
 
-                <div id="legislature-map" class="w-full flex-1"></div>
+                <!-- Work row W-0932: the map is a named region. The name holds the place and the kind of map. -->
+                <div id="legislature-map" class="w-full flex-1" role="region" :aria-label="t('c_personal.dmap_districts', { place: scope.name })"></div>
                 <!-- Phase H — split-line draw hint (on the map, where the action is). -->
                 <div v-if="drawMode && drawMethod === 'split'"
                      class="absolute top-3 left-1/2 -translate-x-1/2 z-[900] pointer-events-none">
@@ -1731,7 +1745,7 @@
 
                 <!-- Status toast -->
                 <transition name="fade">
-                    <div v-if="statusMsg"
+                    <div v-if="statusMsg" role="status"
                          class="absolute bottom-10 left-1/2 -translate-x-1/2 z-[1001] px-4 py-2 rounded text-xs font-medium shadow-lg"
                          :class="statusMsg.type === 'error'
                              ? 'bg-red-900 border border-red-700 text-red-200'
@@ -1762,6 +1776,8 @@ import { useI18n } from 'vue-i18n'
 import { csrfHeaders } from '@/lib/csrf'
 import AppShellV2 from '@/Layouts/AppShellV2.vue'
 import ReadOnlyMapList from '@/Components/Legislature/ReadOnlyMapList.vue'
+import DistrictListEditor from '@/Components/Legislature/DistrictListEditor.vue'
+import { moveRequest } from '@/lib/districtMoves.js'
 import { mapToolsFor } from '@/Components/Legislature/mapTools'
 import { useDeviceMode } from '@/lib/deviceMode'
 import { fetchShapePages, shapeCanvasRenderer } from '@/lib/districtShapes'
@@ -5181,6 +5197,56 @@ async function createDistrictFromPending() {
     }
 }
 
+// ── Work row W-0931: the list way to move a child place between districts ─────
+// The list editor shows on a desktop, a tablet and a television. This decides what the page
+// SHOWS. The node checks who may change the map (the map.editor gate) and works out the seats.
+const hasListEditor = computed(() => mapTools.value.listEditor && props.can_draw !== false)
+
+// The list editor points at a district: mark it and move the map to it. Nothing is saved.
+function showListDistrict(districtId) {
+    selectedDistrictId.value = districtId
+    restyleAll()
+    panMapToDistrict(districtId)
+}
+
+// Files one move. It is the same act the desktop editor files when a place is added to a
+// district: the node takes the place out of its old district, checks the size of the new one,
+// and works out the seats of both. The page then reads the districts again from the node.
+async function moveByList({ placeId, fromId, toId }) {
+    if (savingEdit.value) return
+    const from  = districtsRef.value.find(d => d.id === fromId)
+    const place = from?.members?.find(m => m.id === placeId)
+    if (!place) return
+    const req = moveRequest(props.legislature.id, toId, placeId, { labelScopeId: effectiveScopeId.value, mapId: props.active_map?.id ?? null })
+    savingEdit.value = true
+    try {
+        const resp = await fetch(req.url, {
+            method:  req.method,
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...csrfHeaders() },
+            body:    JSON.stringify(req.body),
+            signal:  AbortSignal.timeout(60_000),
+        })
+        const data = await resp.json().catch(() => ({}))
+        if (!resp.ok) { showStatus('error', data.error ?? data.message ?? t('c_personal.dle_refused'), 8000); return }
+        const fromAfter = (data.affected_districts ?? []).find(a => a.id === fromId)
+        const toName    = data.district?.name ?? districtsRef.value.find(d => d.id === toId)?.name ?? ''
+        cancelEdit()
+        await reloadThenRepaint()
+        selectedDistrictId.value = toId
+        restyleAll()
+        showStatus('success', t('c_personal.dle_saved', {
+            place: place.name, from: from.name ?? '', fromSeats: fromAfter?.seats ?? '', to: toName, toSeats: data.district?.seats ?? '',
+        }), 8000)
+    } catch (e) {
+        console.error('moveByList:', e)
+        showStatus('error', e?.name === 'TimeoutError'
+            ? t('c_legislature_pages.districts.timed_out', 'Timed out — the server may be busy; refresh to see the current state.')
+            : t('c_legislature_pages.districts.net_error', 'Network error'))
+    } finally {
+        savingEdit.value = false
+    }
+}
+
 async function saveDistrictEdit(districtId) {
     if (savingEdit.value || !pendingValid.value) return
     const add    = [...pendingAdd.value]
@@ -6806,6 +6872,16 @@ watch([pendingAdd, editingDistrictId], refreshJursLabels, { flush: 'post' })
 .lm-readonly-map, .lm-readonly-note { margin: 0; font-size: var(--text-xs); color: var(--gov-fg-muted); }
 .lm-readonly-link { font-size: var(--text-sm); min-block-size: var(--target-min); display: inline-flex; align-items: center; }
 .lm-readonly-list { flex: 1 1 auto; min-block-size: 0; }
+/* Work row W-0931: the list way to move a place between districts. It opens below the list. */
+.lm-listedit { flex: 0 1 auto; min-block-size: var(--target-min, 2.75rem); max-block-size: 60%; overflow-y: auto;
+               border-block-start: 1px solid var(--gov-border); }
+.lm-listedit[open] { flex: 1 1 60%; }
+.lm-listedit-open { display: flex; align-items: center; min-block-size: var(--target-min, 2.75rem); padding: 0 var(--space-4);
+                    font-weight: var(--weight-semibold, 600); cursor: pointer; }
+.lm-listedit-open:focus-visible { outline: 3px solid var(--gov-focus, #1d4ed8); outline-offset: -3px; }
+.lm-listedit--dark { border-color: #1f2937; color: #e5e7eb; flex-shrink: 0; }
+.lm-listedit--dark .lm-listedit-open:focus-visible { outline-color: #fbbf24; }
+[data-device="tv"] .lm-listedit-open { font-size: 1.15rem; min-block-size: 3.5rem; }
 .lm-split--readonly .lm-mapwrap { min-block-size: 0; }
 .lm-split--readonly .lm-mapside { flex: 1 1 auto; min-block-size: 0; }
 

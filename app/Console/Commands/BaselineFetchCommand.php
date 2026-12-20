@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Federation\BaselineFiles;
 use App\Services\Node\BaselineBundle;
 use App\Services\Node\BaselineFetch;
 use Illuminate\Console\Command;
@@ -17,7 +18,8 @@ class BaselineFetchCommand extends Command
     protected $signature = 'baseline:fetch
         {server_id? : The node to fetch from. Leave it out to download the published bundle, or to start a stopped or failed load again}
         {--queue : Run the steps on the queue}
-        {--stop : Stop the running fetch or load}';
+        {--stop : Stop the running fetch or load}
+        {--state : Print the state of the fetch and the load as one line, and change nothing}';
 
     protected $description = 'Fetch the map baseline files from a linked node, check them and hand them to the load';
 
@@ -29,10 +31,18 @@ class BaselineFetchCommand extends Command
 
             return self::SUCCESS;
         }
+        // W-0813: the state as one line of JSON, for the first start of a box installed from a stick.
+        if ($this->option('state')) {
+            $state = $fetch->state();
+            $this->line((string) json_encode(['state' => $state['state'], 'error' => $state['error'] ?? null, 'error_file' => $state['error_file'] ?? null, 'manifest_sha256' => $state['manifest_sha256'] ?? null], JSON_UNESCAPED_SLASHES));
+
+            return self::SUCCESS;
+        }
         $serverId = (string) ($this->argument('server_id') ?? '');
         // Without a node: a load of the files already here starts again, or (W-0779) the published
-        // bundle is downloaded when its address is set.
-        if ($serverId === '' && ! $fetch->loadResumable() && ! BaselineBundle::configured()) {
+        // bundle is downloaded when its address is set, or (W-0813) the files a USB installer put
+        // in the baseline folder are handed to the load.
+        if ($serverId === '' && ! $fetch->loadResumable() && ! BaselineBundle::configured() && app(BaselineFiles::class)->summary() === null) {
             $this->error(__('Name the node to fetch from.'));
 
             return self::FAILURE;

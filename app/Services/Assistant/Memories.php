@@ -5,8 +5,10 @@ namespace App\Services\Assistant;
 use App\Services\Assistant\Memory\KeywordRecall;
 use App\Services\Assistant\Memory\MemoryRecall;
 use App\Services\Assistant\Memory\MemoryRules;
+use App\Services\Assistant\Memory\StoreTurn;
 use App\Support\CredentialVault;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -16,6 +18,17 @@ use Illuminate\Support\Str;
  * sealed with the person's vault key. A memory is kept in two ways: the person says "remember that
  * ...", or the assistant proposes one and the person confirms it. A proposal is never used in a
  * prompt. The person can switch memory off: then nothing new is kept and nothing is recalled.
+ *
+ * W-0517: a memory kept in a turn in which the assistant read a shared store (of a household, an
+ * organization or a community) names that store. It is shown and used only while the owner's
+ * policy lets the person read the store (StorePolicy). When the person lost that access the
+ * memory is closed: no text is shown, it joins no prompt, and the person can still delete it.
+ * So a memory never gives back what the person may no longer read. A store the owner sealed
+ * closes its memories until the owner releases it.
+ *
+ * The store follows the person to their other boxes (OwnSync, store "assistant_memory"). A
+ * memory deleted after it went to another box keeps a mark with no text, so the other box
+ * removes its copy too.
  * Every read here starts from the person's id on assistant_memories. The users table is never read.
  */
 class Memories
@@ -33,6 +46,31 @@ class Memories
 
     /** How long a proposal can be answered by voice or text ("yes, remember that"), in minutes. After that the page decides it. */
     public const ANSWER_MINUTES = 30;
+
+    /** The store name of the memories in the sync between a person's own boxes. */
+    public const SYNC_STORE = 'assistant_memory';
+
+    /** @var array<string, bool> the columns of a later database update that were found. Only a found column is kept. */
+    private array $found = [];
+
+    /** True when the table has the column. A column that is missing is asked for again on the next call. */
+    private function col(string $column): bool
+    {
+        $key = DB::getDefaultConnection().'.'.$column;
+        if (! isset($this->found[$key]) && Schema::hasColumn('assistant_memories', $column)) {
+            $this->found[$key] = true;
+        }
+
+        return isset($this->found[$key]);
+    }
+
+    /** The rows of one person that are not removed. */
+    private function mine(string $uid)
+    {
+        $q = DB::table('assistant_memories')->where('user_id', $uid);
+
+        return $this->col('deleted_at') ? $q->whereNull('deleted_at') : $q;
+    }
 
     /** Is memory on for this person? It is on until the person switches it off. */
     public function enabled(string $uid): bool
@@ -60,12 +98,17 @@ class Memories
      */
     public function all(string $uid, ?string $status = null, bool $withTurn = false): array
     {
-        $q = DB::table('assistant_memories')->where('user_id', $uid);
+        $q = $this->mine($uid);
         if ($status !== null) {
             $q->where('status', $status);
         }
+        // One answer of the store policy for each source store, for this one read.
+        $policy = [];
 
-        return $q->orderByDesc('pinned')->orderByDesc('created_at')->orderBy('id')->limit(self::MAX)->get()->map(fn ($r) => $this->present($r, $withTurn))->all();
+        return $q->orderByDesc('pinned')->orderByDesc('created_at')->orderBy('id')->limit(self::MAX)->get()
+            ->map(function ($r) use ($withTurn, &$policy) {
+                return $this->present($r, $withTurn, $policy);
+            })->all();
     }
 
     /**
@@ -138,7 +181,7 @@ class Memories
     /** The person confirms a proposal. True when one was confirmed. */
     public function confirm(string $uid, string $id): bool
     {
-        return DB::table('assistant_memories')->where('user_id', $uid)->where('id', $id)->where('status', 'proposed')
+        return $this->mine($uid)->where('id', $id)->where('status', 'proposed')
             ->update(['status' => 'kept', 'updated_at' => now()]) === 1;
     }
 
@@ -153,18 +196,26 @@ class Memories
      */
     public function update(string $uid, string $id, array $changes): ?array
     {
-        $row = DB::table('assistant_memories')->where('user_id', $uid)->where('id', $id)->first();
+        $row = $this->mine($uid)->where('id', $id)->first();
         if (! $row) {
             return null;
         }
         $set = ['updated_at' => now()];
+        $closed = $this->closedBy($uid, $row) !== null;
         if (array_key_exists('text', $changes)) {
             $text = $this->clean((string) $changes['text']);
             if ($text === '') {
                 throw new \DomainException('A memory needs some text.');
             }
-            if ($text !== CredentialVault::open($row)) {
+            if ($closed || $text !== CredentialVault::open($row)) {
                 $set += CredentialVault::seal('user', $uid, (string) $row->id, $text) + ['owner_type' => 'user', 'owner_id' => $uid, 'source' => 'owner', 'confidence' => 100];
+                // The new text is the person's own words. It came from no shared store, and the old source turn goes.
+                if ($this->col('from_stores')) {
+                    $set['from_stores'] = null;
+                }
+                if ($closed && Schema::hasColumn('assistant_memories', 'source_turn')) {
+                    $set += ['source_turn' => null, 'source_turn_key' => null];
+                }
             }
         }
         if (isset($changes['kind']) && in_array($changes['kind'], self::KINDS, true)) {
@@ -178,16 +229,53 @@ class Memories
         return $this->present(DB::table('assistant_memories')->where('id', $row->id)->first());
     }
 
-    /** Delete one memory of this person. The row is removed, not hidden. */
+    /**
+     * Delete one memory of this person. The row is removed, not hidden. A memory that went to
+     * another box of the person loses its text at once and keeps a mark, so the other box removes
+     * its copy at the next sync.
+     */
     public function delete(string $uid, string $id): bool
     {
-        return DB::table('assistant_memories')->where('user_id', $uid)->where('id', $id)->delete() === 1;
+        return $this->remove($uid, [$id]) === 1;
     }
 
     /** Delete every memory of this person. Returns how many were removed. */
     public function clear(string $uid): int
     {
-        return DB::table('assistant_memories')->where('user_id', $uid)->delete();
+        return $this->remove($uid, $this->mine($uid)->limit(self::MAX * 2)->pluck('id')->map(fn ($v) => (string) $v)->all());
+    }
+
+    /**
+     * Removes memories of one person by id. Returns how many were removed.
+     *
+     * @param  list<string>  $ids
+     */
+    private function remove(string $uid, array $ids): int
+    {
+        $ids = array_values(array_filter($ids, fn ($id) => Str::isUuid($id)));
+        if ($ids === []) {
+            return 0;
+        }
+        // The memories another box of the person holds: the sync has a clock for them.
+        $shared = [];
+        if ($this->col('deleted_at') && Schema::hasTable('own_sync_fields')) {
+            $shared = DB::table('own_sync_fields')->where('store', self::SYNC_STORE)->whereIn('item_id', $ids)->distinct()->pluck('item_id')
+                ->map(fn ($v) => strtolower((string) $v))->all();
+        }
+        $marked = 0;
+        if ($shared !== []) {
+            $set = ['ciphertext' => '', 'wrapped_key' => '', 'pinned' => false, 'deleted_at' => now(), 'updated_at' => now()];
+            if ($this->col('from_stores')) {
+                $set['from_stores'] = null;
+            }
+            if (Schema::hasColumn('assistant_memories', 'source_turn')) {
+                $set += ['source_turn' => null, 'source_turn_key' => null];
+            }
+            $marked = $this->mine($uid)->whereIn('id', $shared)->update($set);
+        }
+        $rest = array_values(array_filter($ids, fn ($id) => ! in_array(strtolower($id), $shared, true)));
+
+        return $marked + ($rest === [] ? 0 : $this->mine($uid)->whereIn('id', $rest)->delete());
     }
 
     /**
@@ -206,7 +294,7 @@ class Memories
         if ($hits === [] || count($hits) > 3) {
             return ['deleted' => [], 'matched' => count($hits)];
         }
-        DB::table('assistant_memories')->where('user_id', $uid)->whereIn('id', array_column($hits, 'id'))->delete();
+        $this->remove($uid, array_column($hits, 'id'));
 
         return ['deleted' => array_column($hits, 'text'), 'matched' => count($hits)];
     }
@@ -338,7 +426,7 @@ class Memories
             case 'decline':
                 // Only a proposal made a short time ago is answered by these words. An older one is decided on the page,
                 // so "keep it" said about something else does not confirm a proposal the person has not read.
-                $last = DB::table('assistant_memories')->where('user_id', $uid)->where('status', 'proposed')
+                $last = $this->mine($uid)->where('status', 'proposed')
                     ->where('created_at', '>=', now()->subMinutes(self::ANSWER_MINUTES))->orderByDesc('created_at')->first();
                 if (! $last) {
                     // Lane context-memory (W-0558): "forget that" with nothing waiting forgets the memory kept last, within the same time.
@@ -346,7 +434,7 @@ class Memories
                         if ($shared) {
                             return MemoryRules::SHARED;
                         }
-                        $newest = DB::table('assistant_memories')->where('user_id', $uid)->where('status', 'kept')
+                        $newest = $this->mine($uid)->where('status', 'kept')
                             ->where('created_at', '>=', now()->subMinutes(self::ANSWER_MINUTES))->orderByDesc('created_at')->first();
                         if (! $newest) {
                             return 'I kept nothing in the last half hour. To forget an older memory, say "forget that" and its words, or delete it under Settings, Memory.';
@@ -446,8 +534,16 @@ class Memories
             throw new \DomainException('The memory store is full. Delete some memories under Settings, Memory.');
         }
         $id = (string) Str::uuid();
+        // W-0517: the shared stores the assistant read in this turn. A memory the person wrote on the page has no turn and no source store.
+        $from = [];
+        if ($said !== null && $this->col('from_stores')) {
+            $marks = (array) rescue(fn () => app(StoreTurn::class)->marks(), [], false);
+            if ($marks !== []) {
+                $from = ['from_stores' => (string) json_encode($marks)];
+            }
+        }
         // Lane context-memory (W-0558): the source turn is sealed beside the memory when the box has its column.
-        DB::table('assistant_memories')->insert(CredentialVault::seal('user', $uid, $id, $text) + app(MemoryRules::class)->sealTurn($uid, $id, $said) + [
+        DB::table('assistant_memories')->insert(CredentialVault::seal('user', $uid, $id, $text) + app(MemoryRules::class)->sealTurn($uid, $id, $said) + $from + [
             'id' => $id, 'user_id' => $uid, 'owner_type' => 'user', 'owner_id' => $uid,
             'kind' => in_array($kind, self::KINDS, true) ? $kind : self::guessKind($text),
             'source' => $source, 'status' => $status, 'pinned' => false, 'confidence' => $confidence,
@@ -465,24 +561,64 @@ class Memories
         return $text === '' ? '' : mb_strtoupper(mb_substr($text, 0, 1)).mb_substr($text, 1);
     }
 
-    /** A stored row, opened for its owner. A row that cannot be opened shows no text and can still be deleted. */
-    private function present(object $row, bool $withTurn = false): array
+    /**
+     * Why a memory is closed to its own person now, or null when it is open. A memory that names
+     * a source store is open only while the owner's policy lets the person read that store.
+     * "sealed": the owner sealed the store and has not released it. "lost": the person may no
+     * longer read it. When the policy cannot be read, the memory is closed.
+     *
+     * @param  array<string, array<string, mixed>>  $policy  the answers already read in this call
+     */
+    private function closedBy(string $uid, object $row, array &$policy = []): ?string
+    {
+        $raw = property_exists($row, 'from_stores') ? $row->from_stores : null;
+        $list = is_string($raw) && $raw !== '' ? json_decode($raw, true) : null;
+        if (! is_array($list) || $list === []) {
+            return null;
+        }
+        foreach ($list as $from) {
+            $store = is_array($from) ? (string) ($from['store'] ?? '') : '';
+            $owner = is_array($from) ? (string) ($from['id'] ?? '') : '';
+            if ($store === '' || $owner === '') {
+                return 'lost';
+            }
+            $answer = $policy[$store.'|'.$owner] ??= (array) rescue(fn () => app(StorePolicy::class)->resolve($uid, $store, 'read', $owner), ['allowed' => false, 'after' => 'drop'], false);
+            if (empty($answer['allowed'])) {
+                return ($answer['after'] ?? 'drop') === 'sealed' ? 'sealed' : 'lost';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * A stored row, opened for its owner. A row that cannot be opened shows no text and can still be deleted.
+     * A row whose source store the person may not read now is closed: it shows no text and no source turn.
+     *
+     * @param  array<string, array<string, mixed>>  $policy
+     */
+    private function present(object $row, bool $withTurn = false, array &$policy = []): array
     {
         $text = null;
-        try {
-            $text = CredentialVault::open($row);
-        } catch (\Throwable) {
-            // The owner key is missing or the application key changed. The row stays listed.
+        $closed = $this->closedBy((string) $row->user_id, $row, $policy);
+        if ($closed === null) {
+            try {
+                $text = CredentialVault::open($row);
+            } catch (\Throwable) {
+                // The owner key is missing or the application key changed. The row stays listed.
+            }
         }
 
         return [
             'id' => (string) $row->id, 'text' => (string) ($text ?? ''), 'readable' => $text !== null,
+            // W-0517: null, or why the memory is closed (sealed | lost). A closed memory is never readable.
+            'closed' => $closed,
             'kind' => (string) $row->kind, 'source' => (string) $row->source, 'status' => (string) $row->status,
             'pinned' => (bool) $row->pinned, 'confidence' => (int) $row->confidence, 'used_count' => (int) $row->used_count,
             'last_used_at' => $row->last_used_at ? (string) $row->last_used_at : null,
             'created_at' => $row->created_at ? (string) $row->created_at : null,
             // Lane context-memory (W-0558): the words the memory came from, when they were kept.
-            'said' => $withTurn ? MemoryRules::openTurn($row) : null,
+            'said' => $withTurn && $closed === null ? MemoryRules::openTurn($row) : null,
         ];
     }
 

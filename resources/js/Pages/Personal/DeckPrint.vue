@@ -16,7 +16,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import DeckSlide from '@/Components/Media/DeckSlide.vue';
 
 defineOptions({ layout: null });
-const props = defineProps({ deck: Object });
+const props = defineProps({ deck: Object, no_file: Boolean });
 const { t } = useI18n();
 const slides = computed(() => props.deck?.slides || []);
 const back = computed(() => `/workspace/content/${props.deck.project.id}/decks/${props.deck.id}`);
@@ -33,9 +33,11 @@ function exportPdf() {
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="file-text" size="sm" /></span><h1>{{ deck.name }}</h1></div>
             <p>{{ t('c_personal.dck_print_intro') }}</p>
             <p>{{ t('c_personal.dck_print_how') }}</p>
+            <p v-if="no_file" role="status" class="settings-notice"><Icon name="info" size="sm" /> {{ t('c_personal.dck_pdf_file_none') }}</p>
             <p class="dck-print__count"><span class="frame-chip frame-chip--muted"><Icon name="image" size="sm" />{{ t('c_personal.dck_slide_count', { n: slides.length }) }}</span></p>
             <div class="frame-card-foot">
                 <Btn variant="primary" :disabled="!slides.length" @click="exportPdf"><Icon name="file-text" size="sm" />{{ t('c_personal.dck_export_pdf') }}</Btn>
+                <a v-if="slides.length && !no_file" :href="`${back}/pdf`" class="btn btn--ghost" download><Icon name="arrow-down" size="sm" />{{ t('c_personal.dck_pdf_file') }}</a>
                 <Link :href="back" class="btn btn--ghost"><Icon name="arrow-left" size="sm" />{{ t('c_personal.dck_back_to_deck') }}</Link>
             </div>
         </header>

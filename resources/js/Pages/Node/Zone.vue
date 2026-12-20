@@ -47,7 +47,7 @@ const offer = id => call('/relay/offer', { link_id: id }, t('c_personal.znr_offe
 const ask = id => call('/relay/ask', { link_id: id }, t('c_personal.znr_ask_done'));
 const end = id => call(`/relay/${id}/end`, null, t('c_personal.znr_end_done'));
 
-const groups = ['self', 'service', 'child', 'relay'];
+const groups = ['self', 'service', 'child', 'relay', 'tree'];
 const grouped = computed(() => groups.map(g => ({ id: g, rows: (state.value.records || []).filter(r => r.group === g) })).filter(g => g.rows.length));
 const types = ['A', 'AAAA', 'NS', 'MX', 'TXT', 'SRV', 'NAPTR'];
 const typeKey = v => (types.includes(v) ? v : 'other');

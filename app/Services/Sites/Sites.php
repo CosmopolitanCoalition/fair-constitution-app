@@ -311,6 +311,10 @@ class Sites
         ]);
         // W-1034: the old addresses the owner kept go live with the site.
         app(SiteRedirects::class)->publishAll((string) $site->id);
+        // W-1053: the edge cache of the owner drops its copies of the pages. A failure never stops the publish.
+        if (app(SiteEdgeCache::class)->wanted($site)) {
+            rescue(fn () => \App\Jobs\Sites\PurgeSiteEdge::dispatch((string) $site->id), null, false);
+        }
     }
 
     /** Takes the site off the web at once. The draft stays. */
@@ -328,6 +332,11 @@ class Sites
             DB::table('site_hosts')->where('site_id', $site->id)->delete();
             DB::table('site_files')->where('site_id', $site->id)->delete();
             DB::table('site_pages')->where('site_id', $site->id)->delete();
+            // Wave V: the form entries and the rules of events leave with the site.
+            app(SiteForms::class)->removeAll((string) $site->id);
+            if (SiteEvents::rulesReady()) {
+                DB::table('site_event_rules')->where('site_id', $site->id)->delete();
+            }
             DB::table('sites')->where('id', $site->id)->delete();
         });
         foreach ($files as $path) {

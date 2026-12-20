@@ -1,0 +1,341 @@
+#!/usr/bin/env bash
+#
+# test_usb_installer.sh - the Statecraft USB installer (W-0813).
+#
+# Runs the REAL files of scripts/install/usb (preseed.cfg, pick-disk.sh, late.sh, build-usb.sh,
+# firstboot.sh) and the REAL scripts/baseline/load_baseline.sh in temp folders. Every outside
+# program is a stub on PATH that logs its call (xorriso, docker, apt-get, systemctl, usermod,
+# runuser, chown, in-target, list-devices, mount). No installer runs, no disk is written, no
+# network is used, and no file outside the temp folders is touched.
+#
+#   (1) the answer file   every question of the Debian installer has its answer; no network and no
+#                         mirror; no password and no key; the disk comes from pick-disk.sh; the
+#                         last step is late.sh
+#   (2) the disk          the first disk that is not the stick; no disk gives nothing and exit 1
+#   (3) the last step     late.sh copies the files of the stick and arms the first start
+#   (4) the image         build-usb.sh refuses a Debian image that differs from its sha256 (3),
+#                         code with no built interface (4), a changed map baseline file (5) and
+#                         an image that is not on the box (6); a good run writes the files of the
+#                         stick with a checksum list that holds, never .env or storage/app, and
+#                         one xorriso call that keeps the boot records; a second run saves no
+#                         image again; --dry-run changes nothing
+#   (5) the first start   firstboot.sh refuses a changed file (5) before anything is installed;
+#                         a good run installs from the stick only, loads the images, puts the
+#                         code and the baseline in place, starts Statecraft with no update and no
+#                         build, loads the base and checks the row counts, sets up the screen,
+#                         and cleans up; a count that differs stops the run (4); a run that
+#                         stopped goes on after its last finished step
+#   (6) get-started.sh    CGA_INTERFACE_PREBUILT=1 with a built interface runs no build; without
+#                         a built interface the build runs
+#
+# Run from the repo:  bash tests/deploy/test_usb_installer.sh
+#
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "$HERE/../.." && pwd)"
+USB="$REPO/scripts/install/usb"
+
+FAILS=0
+pass() { echo "  PASS: $1"; }
+fail() { echo "  FAIL: $1" >&2; FAILS=$((FAILS + 1)); }
+assert_contains() { grep -Fq -- "$3" "$2" 2>/dev/null && pass "$1" || fail "$1 (missing: $3)"; }
+assert_absent()   { grep -Fq -- "$3" "$2" 2>/dev/null && fail "$1 (present but should be absent: $3)" || pass "$1"; }
+assert_eq()       { [[ "$2" == "$3" ]] && pass "$1" || fail "$1 (want '$3' got '$2')"; }
+assert_file()     { [[ -f "$2" ]] && pass "$1" || fail "$1 (no file $2)"; }
+assert_no_path()  { [[ ! -e "$2" ]] && pass "$1" || fail "$1 (present: $2)"; }
+sha() { sha256sum "$1" | cut -d' ' -f1; }
+line_of() { grep -n -F -- "$2" "$1" 2>/dev/null | head -n 1 | cut -d: -f1; }
+assert_before() {
+  local a b; a=$(line_of "$2" "$3"); b=$(line_of "$2" "$4")
+  [[ -n "$a" && -n "$b" && "$a" -lt "$b" ]] && pass "$1" || fail "$1 (line '$3' = ${a:-none}, line '$4' = ${b:-none})"
+}
+
+T="$(mktemp -d 2>/dev/null || mktemp -d -t usb)"
+trap 'rm -rf "$T"' EXIT
+REAL_PATH="$PATH"
+
+# stub <dir> <name> <body>: a program on PATH that logs its call to $STUB_LOG, then runs the body.
+stub() {
+  mkdir -p "$1"
+  { printf '#!/usr/bin/env bash\necho "%s $*" >> "$STUB_LOG"\n' "$2"; printf '%s\n' "$3"; } > "$1/$2"
+  chmod +x "$1/$2"
+}
+
+# ── (1) the answer file ────────────────────────────────────────────────────────────────────────
+echo "(1) the answer file"
+P="$USB/preseed.cfg"
+for key in 'debian-installer/locale string' 'keyboard-configuration/xkb-keymap select' 'netcfg/get_hostname string' \
+  'passwd/root-login boolean false' 'passwd/username string statecraft' 'clock-setup/utc boolean true' 'time/zone string' \
+  'partman-auto/method string regular' 'partman-auto/choose_recipe select atomic' 'partman-partitioning/confirm_write_new_label boolean true' \
+  'partman/choose_partition select finish' 'partman/confirm boolean true' 'partman/confirm_nooverwrite boolean true' \
+  'tasksel/first multiselect standard' 'popularity-contest/participate boolean false' 'grub-installer/only_debian boolean true' \
+  'grub-installer/bootdev string default' 'finish-install/reboot_in_progress note'; do
+  assert_contains "the answer is given: $key" "$P" "$key"
+done
+assert_contains "no network is set up during the install" "$P" 'd-i netcfg/enable boolean false'
+assert_contains "no package mirror is used" "$P" 'd-i apt-setup/use_mirror boolean false'
+assert_contains "no time server is asked" "$P" 'd-i clock-setup/ntp boolean false'
+assert_contains "the disk comes from pick-disk.sh" "$P" 'd-i partman/early_command string debconf-set partman-auto/disk "$(sh /cdrom/statecraft/pick-disk.sh)"'
+assert_contains "the last step is late.sh" "$P" 'd-i preseed/late_command string sh /cdrom/statecraft/late.sh'
+assert_contains "the account has a locked password" "$P" 'd-i passwd/user-password-crypted password !'
+pw=$(grep -E '^[^#].*password' "$P" | grep -vc 'user-password-crypted password !$\|allow-password-weak')
+assert_eq "no other password line is in the answer file" "$pw" "0"
+assert_absent "no key is in the answer file" "$P" 'ssh-'
+assert_absent "no line of the answer file has a Windows line end" "$P" $'\r'
+
+# ── (2) the disk ───────────────────────────────────────────────────────────────────────────────
+echo "(2) the disk"
+D="$T/disk"; export STUB_LOG="$D/log"; mkdir -p "$D"
+stub "$D/bin" list-devices 'printf "%s\n" $STUB_DISKS'
+stub "$D/bin" mount 'echo "$STUB_STICK on /cdrom type iso9660 (ro)"; echo "tmpfs on /run type tmpfs (rw)"'
+out=$(PATH="$D/bin:$REAL_PATH" STUB_DISKS="/dev/sda /dev/sdb" STUB_STICK=/dev/sda1 sh "$USB/pick-disk.sh"); rc=$?
+assert_eq "the stick is the first disk: the second disk is chosen" "$out" "/dev/sdb"
+out=$(PATH="$D/bin:$REAL_PATH" STUB_DISKS="/dev/nvme0n1 /dev/sda" STUB_STICK=/dev/sda sh "$USB/pick-disk.sh")
+assert_eq "the first disk that is not the stick is chosen" "$out" "/dev/nvme0n1"
+out=$(PATH="$D/bin:$REAL_PATH" STUB_DISKS="/dev/sda" STUB_STICK=/dev/sda1 sh "$USB/pick-disk.sh"); rc=$?
+assert_eq "a PC with no disk but the stick: nothing is chosen" "$out|$rc" "|1"
+
+# ── (3) the last step of the installer ─────────────────────────────────────────────────────────
+echo "(3) the last step of the installer"
+L="$T/late"; export STUB_LOG="$L/log"; mkdir -p "$L/cdrom/statecraft/images" "$L/target"
+cp "$USB/firstboot.sh" "$USB/statecraft-firstboot.service" "$L/cdrom/statecraft/"
+echo img > "$L/cdrom/statecraft/images/01-a.tar"
+stub "$L/bin" in-target 'exit 0'
+PATH="$L/bin:$REAL_PATH" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh"; rc=$?
+assert_eq "late.sh ends well" "$rc" "0"
+assert_file "the install script is on the disk" "$L/target/opt/statecraft-usb/firstboot.sh"
+assert_file "the files of the stick are on the disk" "$L/target/opt/statecraft-usb/images/01-a.tar"
+assert_file "the service of the first start is in place" "$L/target/etc/systemd/system/statecraft-firstboot.service"
+assert_contains "the first start is armed in the new system" "$L/log" "in-target systemctl enable statecraft-firstboot.service"
+rm -rf "$L/cdrom/statecraft"
+PATH="$L/bin:$REAL_PATH" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh" 2>/dev/null; rc=$?
+assert_eq "a stick with no Statecraft files stops the installer step" "$rc" "1"
+U="$USB/statecraft-firstboot.service"
+assert_contains "the service runs the install script" "$U" 'ExecStart=/bin/bash /opt/statecraft-usb/firstboot.sh'
+assert_contains "the service runs only until the first start is finished" "$U" 'ConditionPathExists=!/var/lib/statecraft-firstboot/done'
+assert_contains "the service has no time limit" "$U" 'TimeoutStartSec=infinity'
+assert_contains "the lines of the first start show on the first screen" "$U" 'TTYPath=/dev/tty1'
+
+# ── (4) the image ──────────────────────────────────────────────────────────────────────────────
+echo "(4) the image"
+B="$T/build"; export STUB_LOG="$B/log"; mkdir -p "$B/src/scripts/install" "$B/src/scripts/baseline" "$B/src/public/build" "$B/src/vendor" "$B/src/storage/app/secret" "$B/base"
+cp -R "$USB" "$B/src/scripts/install/usb"
+cp "$REPO/scripts/baseline/load_baseline.sh" "$B/src/scripts/baseline/"
+printf '01\tjurisdictions\t"id", "name"\tselect 1\n02\tlegislatures\t"id"\tselect 1\n' > "$B/base/baseline_spec.tsv"
+cp "$B/base/baseline_spec.tsv" "$B/src/scripts/baseline/baseline_spec.tsv"
+printf 'places' > "$B/base/01_jurisdictions.copy.zst"; printf 'chambers' > "$B/base/02_legislatures.copy.zst"
+{ printf '# map baseline, source code 0123456789abcdef0123456789abcdef01234567\n'
+  printf '01\tjurisdictions\t3\t6\t%s\n' "$(sha "$B/base/01_jurisdictions.copy.zst")"
+  printf '02\tlegislatures\t2\t8\t%s\n' "$(sha "$B/base/02_legislatures.copy.zst")"; } > "$B/base/MANIFEST.tsv"
+printf 'APP_KEY=\n' > "$B/src/.env.example"; printf 'DB_PASSWORD=not-for-the-stick\n' > "$B/src/.env"
+printf 'a private file\n' > "$B/src/storage/app/secret/file.txt"
+printf '<?php\n' > "$B/src/vendor/autoload.php"; printf 'hash\n' > "$B/src/vendor/.installed-hash"
+printf '#!/usr/bin/env bash\n' > "$B/src/get-started.sh"
+printf '.env\n/vendor/\n/public/build/\n/storage/app/\n/dist/\n' > "$B/src/.gitignore"
+( cd "$B/src" && git init -q . && git config core.autocrlf false && git add -A 2>/dev/null && git -c user.name=test -c user.email=test@example.org commit -q -m "test code" ) || fail "the test code folder could not be made"
+printf 'debian installer image\n' > "$B/debian.iso"
+stub "$B/bin" xorriso 'while [ $# -gt 0 ]; do [ "$1" = "-outdev" ] && { echo image > "$2"; }; shift; done; exit 0'
+stub "$B/bin" docker 'case "$1 $2" in
+  "compose config") printf "fc_app:local\nredis:7.4-alpine\n";;
+  "image inspect") case " ${STUB_MISSING_IMAGE:-} " in *" $3 "*) exit 1;; esac;;
+  "save -o") echo "image $4" > "$3";;
+  "run --rm") out=""; for a in "$@"; do case "$a" in *:/out) out="${a%:/out}";; esac; done; echo deb > "$out/docker.io_1_amd64.deb"; echo "Package: docker.io" > "$out/Packages";;
+esac; exit 0'
+build() { ( cd "$B/src" && PATH="$B/bin:$REAL_PATH" CGA_USB_SRC="$B/src" CGA_DEBIAN_ISO="$B/debian.iso" CGA_BASELINE_OUT="$B/base" \
+  CGA_USB_OUT="$B/out/statecraft-usb.iso" CGA_USB_STAGE="$B/stage" "$@" bash scripts/install/usb/build-usb.sh ${BUILD_ARGS:-} ) > "$B/out.txt" 2>&1; }
+GOOD_ISO="CGA_DEBIAN_ISO_SHA256=$(sha "$B/debian.iso")"
+
+build env "CGA_DEBIAN_ISO_SHA256=$(printf 'f%.0s' $(seq 64))"; rc=$?
+assert_eq "a Debian image that differs from its sha256 is refused (exit 3)" "$rc" "3"
+assert_no_path "nothing is written for a refused Debian image" "$B/stage"
+build env CGA_DEBIAN_ISO_SHA256=; rc=$?
+assert_eq "no sha256 of the Debian image is refused (exit 2)" "$rc" "2"
+build env "$GOOD_ISO"; rc=$?
+assert_eq "code with no built interface is refused (exit 4)" "$rc" "4"
+printf '{}\n' > "$B/src/public/build/manifest.json"
+printf 'changed' > "$B/base/02_legislatures.copy.zst"
+build env "$GOOD_ISO"; rc=$?
+assert_eq "a changed map baseline file is refused (exit 5)" "$rc" "5"
+assert_no_path "no image is written for a changed map baseline file" "$B/out/statecraft-usb.iso"
+printf 'chambers' > "$B/base/02_legislatures.copy.zst"
+build env "$GOOD_ISO" STUB_MISSING_IMAGE=redis:7.4-alpine; rc=$?
+assert_eq "a container image that is not on the box is refused (exit 6)" "$rc" "6"
+assert_contains "the missing image is named" "$B/out.txt" "redis:7.4-alpine"
+assert_contains "each container image is saved (the app, before the refusal)" "$B/log" "docker save -o $B/stage/statecraft/images/01-fc_app_local.tar.part fc_app:local"
+
+: > "$B/log"
+BUILD_ARGS=--dry-run build env "$GOOD_ISO" CGA_USB_STAGE="$B/dry-stage" CGA_USB_OUT="$B/dry-out/usb.iso"; rc=$?
+assert_eq "the dry run ends well" "$rc" "0"
+assert_no_path "the dry run writes no stick file" "$B/dry-stage/statecraft"
+assert_no_path "the dry run writes no image" "$B/dry-out"
+assert_absent "the dry run saves no container image" "$B/log" "docker save"
+assert_absent "the dry run starts no xorriso" "$B/log" "xorriso"
+assert_contains "the dry run prints the image step" "$B/out.txt" "[dry run] \$ xorriso"
+
+: > "$B/log"
+build env "$GOOD_ISO" CGA_USB_ACCOUNT=box CGA_USB_HOSTNAME=kitchen; rc=$?
+assert_eq "a good run ends well" "$rc" "0"
+S="$B/stage/statecraft"
+for f in preseed.cfg pick-disk.sh late.sh firstboot.sh statecraft-firstboot.service packages.list usb.conf PAYLOAD.sha256 \
+  code/statecraft-code.tar.gz images/images.list debs/Packages baseline/out/MANIFEST.tsv baseline/out/baseline_spec.tsv baseline/out/01_jurisdictions.copy.zst; do
+  assert_file "the stick holds $f" "$S/$f"
+done
+assert_contains "the answer file names the chosen account" "$S/preseed.cfg" "d-i passwd/username string box"
+assert_contains "the answer file names the chosen host name" "$S/preseed.cfg" "d-i netcfg/get_hostname string kitchen"
+assert_contains "the settings of the first start name the account" "$S/usb.conf" "ACCOUNT=box"
+( cd "$S" && sha256sum -c --quiet PAYLOAD.sha256 ) > /dev/null 2>&1 && pass "every file of the stick equals the checksum list" || fail "the checksum list does not hold"
+listed=$(grep -c . "$S/PAYLOAD.sha256"); onstick=$(find "$S" -type f ! -name PAYLOAD.sha256 | wc -l | tr -d ' ')
+assert_eq "the checksum list names every file of the stick" "$listed" "$onstick"
+tar -tzf "$S/code/statecraft-code.tar.gz" > "$B/code.list"
+assert_contains "the code holds the tracked files" "$B/code.list" "./get-started.sh"
+assert_contains "the code holds the libraries" "$B/code.list" "./vendor/.installed-hash"
+assert_contains "the code holds the built interface" "$B/code.list" "./public/build/manifest.json"
+grep -Eq '(^|/)\.env$' "$B/code.list" && fail "the settings file .env is on the stick" || pass "the settings file .env is not on the stick"
+assert_absent "nothing of storage/app is on the stick" "$B/code.list" "storage/app/secret"
+assert_absent "an image saved by the run before is not saved again" "$B/log" "fc_app:local"
+assert_file "the app image is on the stick" "$S/images/01-fc_app_local.tar"
+assert_contains "each container image is saved (the cache)" "$B/log" "docker save -o $S/images/02-redis_7.4-alpine.tar.part redis:7.4-alpine"
+assert_contains "the image list names each file" "$S/images/images.list" "02-redis_7.4-alpine.tar"
+assert_eq "one xorriso call writes the image" "$(grep -c '^xorriso ' "$B/log")" "1"
+assert_contains "the boot records of the Debian image are kept" "$B/log" "-boot_image any replay"
+assert_contains "the files of the stick go to /statecraft" "$B/log" "-map $S /statecraft"
+assert_contains "the boot menu of the image is replaced" "$B/log" "/boot/grub/grub.cfg"
+assert_contains "the boot menu says that the disk is erased" "$B/stage/boot/grub.cfg" "erases the first disk of this PC"
+assert_contains "the boot line reads the answer file with no question" "$B/stage/boot/grub.cfg" "auto=true priority=critical locale=en_US.UTF-8 keymap=us preseed/file=/cdrom/statecraft/preseed.cfg"
+assert_contains "the BIOS boot menu reads the answer file too" "$B/stage/boot/isolinux.cfg" "preseed/file=/cdrom/statecraft/preseed.cfg"
+assert_file "the image is written" "$B/out/statecraft-usb.iso"
+assert_file "the sha256 of the image is written" "$B/out/statecraft-usb.iso.sha256"
+
+: > "$B/log"
+build env "$GOOD_ISO" CGA_USB_ACCOUNT=box CGA_USB_HOSTNAME=kitchen; rc=$?
+assert_eq "a second run ends well" "$rc" "0"
+assert_absent "a second run saves no container image again" "$B/log" "docker save"
+assert_absent "a second run collects no package again" "$B/log" "docker run"
+( cd "$S" && sha256sum -c --quiet PAYLOAD.sha256 ) > /dev/null 2>&1 && pass "the checksum list holds after the second run" || fail "the checksum list does not hold after the second run"
+
+# ── (5) the first start of the box ─────────────────────────────────────────────────────────────
+echo "(5) the first start of the box"
+# new_box <name>: a root folder with the files of the stick from (4) at /opt/statecraft-usb, and the stubs.
+new_box() {
+  F="$T/$1"; export STUB_LOG="$F/log"
+  mkdir -p "$F/root/opt" "$F/bin"; : > "$F/log"
+  cp -R "$S" "$F/root/opt/statecraft-usb"
+  # The code file of (4) holds no screen script: the test puts a stub of it in the code folder.
+  mkdir -p "$F/root/srv/statecraft/app/scripts"
+  printf '#!/bin/sh\necho "kiosk KIOSK_YES=$KIOSK_YES KIOSK_USER=$KIOSK_USER" >> "$STUB_LOG"\n' > "$F/root/srv/statecraft/app/scripts/install-kiosk-display.sh"
+  stub "$F/bin" apt-get 'exit ${STUB_APT_RC:-0}'
+  stub "$F/bin" systemctl 'exit 0'
+  stub "$F/bin" usermod 'exit 0'
+  stub "$F/bin" chown 'exit 0'
+  stub "$F/bin" docker 'exit 0'
+  stub "$F/bin" sleep 'exit 0'
+  # runuser -u ACCOUNT -- CMD...: the load is carried out by the fake host step below.
+  stub "$F/bin" runuser 'app="$PWD"; marks="$app/storage/app/baseline/load"
+case "$*" in
+  *"baseline:fetch --state"*)
+    n=$(cat "$STUB_DIR/polls" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "$STUB_DIR/polls"
+    if [ ! -f "$STUB_DIR/started" ]; then echo "{\"state\":\"fetched\",\"error\":null}"
+    elif [ "$n" -lt 4 ]; then mkdir -p "$marks"; : > "$marks/jurisdictions.loaded"; echo "{\"state\":\"loading\",\"error\":null}"
+    else mkdir -p "$marks"; : > "$marks/legislatures.loaded"
+      printf "jurisdictions\t3\t3\nlegislatures\t2\t%s\n" "${STUB_COUNT:-2}" > "$marks/counts.tsv"
+      echo "{\"state\":\"${STUB_END:-loaded}\",\"error\":null}"; fi;;
+  *"baseline:fetch"*) : > "$STUB_DIR/started";;
+  *"get-started.sh"*) [ -f "$STUB_DIR/fail-start" ] && exit 1; echo "pwd=$PWD" >> "$STUB_LOG";;
+esac; exit 0'
+}
+first() { PATH="$F/bin:$REAL_PATH" STUB_DIR="$F" FIRSTBOOT_ROOT="$F/root" FIRSTBOOT_POLL_SECONDS=0 "$@" bash "$F/root/opt/statecraft-usb/firstboot.sh" > "$F/out.txt" 2>&1; }
+
+new_box changed
+printf 'other bytes' > "$F/root/opt/statecraft-usb/images/01-fc_app_local.tar"
+first env; rc=$?
+assert_eq "a changed file of the stick stops the first start (exit 5)" "$rc" "5"
+assert_contains "the changed file is named" "$F/out.txt" "a file of the stick changed: images/01-fc_app_local.tar"
+assert_absent "nothing is installed after a changed file" "$F/log" "apt-get"
+assert_absent "no image is loaded after a changed file" "$F/log" "docker load"
+assert_no_path "the first start is not marked finished" "$F/root/var/lib/statecraft-firstboot/done"
+
+new_box good
+first env; rc=$?
+assert_eq "a good first start ends well" "$rc" "0"
+A="$F/root/srv/statecraft/app"
+assert_contains "the packages come from the stick only" "$F/log" "Dir::Etc::sourcelist=$F/root/etc/apt/sources.list.d/statecraft-usb.list -o Dir::Etc::sourceparts=- "
+assert_eq "every apt-get call reads the stick only" "$(grep -c '^apt-get ' "$F/log")" "$(grep -c '^apt-get .*Dir::Etc::sourceparts=- ' "$F/log")"
+assert_contains "Docker and the screen programs are installed" "$F/log" "install -y --no-install-recommends docker.io docker-compose docker-buildx git curl ca-certificates openssl python3 zstd sudo earlyoom cage chromium"
+assert_contains "Docker is started" "$F/log" "systemctl enable --now docker"
+assert_contains "the account joins the docker group" "$F/log" "usermod -aG docker box"
+assert_contains "the app image is loaded" "$F/log" "docker load -i $F/root/opt/statecraft-usb/images/01-fc_app_local.tar"
+assert_contains "the cache image is loaded" "$F/log" "docker load -i $F/root/opt/statecraft-usb/images/02-redis_7.4-alpine.tar"
+assert_file "the code is in the code folder" "$A/get-started.sh"
+assert_file "the built interface is in the code folder" "$A/public/build/manifest.json"
+assert_file "the map baseline is in the baseline folder of the app" "$A/storage/app/baseline/out/MANIFEST.tsv"
+assert_file "the map baseline files are in the baseline folder of the app" "$A/storage/app/baseline/out/02_legislatures.copy.zst"
+assert_contains "Statecraft starts with no code update, no question and no interface build" "$F/log" "runuser -u box -- env CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_INTERFACE_PREBUILT=1 bash get-started.sh --no-pull"
+assert_contains "get-started.sh runs in the code folder" "$F/log" "pwd=$A"
+assert_contains "the base is handed to the load with no node named" "$F/log" "runuser -u box -- docker compose exec -T app php artisan baseline:fetch"
+assert_contains "the load is followed table by table" "$F/out.txt" "base: 1 of 2 tables loaded, state loading"
+assert_contains "the row counts are checked against the manifest" "$F/out.txt" "base loaded: 2 tables, every row count equals the manifest"
+assert_contains "the screen is set up with no question, as the account of the box" "$F/log" "kiosk KIOSK_YES=1 KIOSK_USER=box"
+assert_before "the packages are installed before an image is loaded" "$F/log" "apt-get " "docker load"
+assert_before "the images are loaded before Statecraft starts" "$F/log" "docker load" "get-started.sh --no-pull"
+assert_before "Statecraft starts before the base loads" "$F/log" "get-started.sh --no-pull" "artisan baseline:fetch"
+assert_before "the base loads before the screen opens" "$F/log" "artisan baseline:fetch" "kiosk KIOSK_YES=1"
+assert_file "the first start is marked finished" "$F/root/var/lib/statecraft-firstboot/done"
+assert_contains "the service of the first start is switched off" "$F/log" "systemctl disable statecraft-firstboot.service"
+assert_no_path "the files of the stick leave the disk" "$F/root/opt/statecraft-usb"
+assert_no_path "the sudo rule of the first start is removed" "$F/root/etc/sudoers.d/statecraft-firstboot"
+assert_no_path "the package source of the stick is removed" "$F/root/etc/apt/sources.list.d/statecraft-usb.list"
+assert_contains "the box gets its network by DHCP" "$F/root/etc/systemd/network/80-statecraft-dhcp.network" "DHCP=yes"
+assert_contains "every step line has its count and the time" "$F/out.txt" "[3/9] Loading container image 1 of 2: 01-fc_app_local.tar (0 min)"
+: > "$F/log"; cp -R "$S" "$F/root/opt/statecraft-usb"
+first env; rc=$?
+assert_eq "a start after the finished first start does nothing" "$rc|$(grep -c . "$F/log")" "0|0"
+
+new_box counts
+first env STUB_COUNT=1; rc=$?
+assert_eq "a row count that differs from the manifest stops the first start (exit 4)" "$rc" "4"
+assert_contains "the count that differs is reported" "$F/out.txt" "1 tables hold a row count that differs from the manifest"
+assert_absent "the screen is not set up over a base that is not whole" "$F/log" "kiosk KIOSK_YES"
+assert_no_path "the first start is not marked finished over a wrong count" "$F/root/var/lib/statecraft-firstboot/done"
+assert_no_path "the sudo rule is removed when the run stops" "$F/root/etc/sudoers.d/statecraft-firstboot"
+
+new_box failed
+first env STUB_END=failed; rc=$?
+assert_eq "a load that failed stops the first start (exit 4)" "$rc" "4"
+
+new_box resume
+: > "$F/fail-start"
+first env; rc=$?
+assert_eq "a start of Statecraft that fails stops the first start (exit 3)" "$rc" "3"
+assert_absent "the base is not loaded before Statecraft runs" "$F/log" "artisan baseline:fetch"
+rm -f "$F/fail-start"; : > "$F/log"
+first env; rc=$?
+assert_eq "the next start of the box goes on and ends well" "$rc" "0"
+assert_absent "a finished step does not run again: the packages" "$F/log" "apt-get"
+assert_absent "a finished step does not run again: the images" "$F/log" "docker load"
+assert_contains "the step that stopped runs again" "$F/log" "get-started.sh --no-pull"
+assert_file "the first start is marked finished after the second run" "$F/root/var/lib/statecraft-firstboot/done"
+
+# ── (6) get-started.sh: no interface build on a box that carries the built interface ───────────
+echo "(6) get-started.sh"
+G="$T/gs"; export STUB_LOG="$G/log"; mkdir -p "$G/public/build"; : > "$G/log"
+stub "$G/bin" docker 'exit 0'
+gs_build() { ( cd "$G" && PATH="$G/bin:$REAL_PATH" bash -c '
+  say() { printf "%s\n" "$*"; }; txt() { printf "%s" "$2"; }; get_env() { :; }; clamp() { echo "$1"; }; fail() { echo "FAIL $*"; exit 1; }
+  eval "$(sed -n "/^build_interface() {/,/^}/p" "$1")"; build_interface' _ "$REPO/get-started.sh" ) > "$G/out.txt" 2>&1; }
+printf '{}\n' > "$G/public/build/manifest.json"
+CGA_INTERFACE_PREBUILT=1 gs_build; rc=$?
+assert_eq "the step ends well" "$rc" "0"
+assert_absent "a box that carries the built interface runs no build" "$G/log" "docker compose run"
+assert_contains "the line says that no build runs" "$G/out.txt" "The interface on this box is already built. No build runs."
+rm -f "$G/public/build/manifest.json"; : > "$G/log"
+CGA_INTERFACE_PREBUILT=1 gs_build
+assert_contains "with no built interface the build runs" "$G/log" "docker compose run --rm --no-deps"
+printf '{}\n' > "$G/public/build/manifest.json"; : > "$G/log"
+gs_build
+assert_contains "without the setting the build runs as before" "$G/log" "docker compose run --rm --no-deps"
+assert_contains "the line is in the text file of the installers" "$REPO/scripts/install/setup_text.env" "S0_1_build_prebuilt=The interface on this box is already built. No build runs."
+
+echo
+if [[ "$FAILS" -eq 0 ]]; then echo "ALL PASS"; exit 0; fi
+echo "$FAILS FAILED"; exit 1

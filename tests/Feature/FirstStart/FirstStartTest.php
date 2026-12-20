@@ -128,6 +128,38 @@ class FirstStartTest extends TestCase
         $this->get('/flows/first-start')->assertRedirect('/first-start');
     }
 
+    /**
+     * W-0813: a box installed from the USB stick has no account. Its screen opens /pair
+     * (scripts/install-kiosk-display.sh). That address leads to the first start, and the first
+     * screen of the first start is the Statecraft intro (the welcome presentation).
+     */
+    public function test_the_screen_of_a_box_from_the_usb_installer_opens_on_the_statecraft_intro(): void
+    {
+        $this->assertStringContainsString('SCREEN_URL="$url/pair?', (string) file_get_contents(base_path('scripts/install-kiosk-display.sh')));
+        $pair = Request::create('/pair', 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/html']);
+        $this->assertTrue(FirstStart::forced($pair));
+        $this->assertFalse(FirstStart::openPath($pair));
+        // The page guard sends that address to the first start. The guard lets a console request
+        // pass, so for this one call the app answers as it does for a browser.
+        $flag = new \ReflectionProperty(app(), 'isRunningInConsole');
+        $before = $flag->getValue(app());
+        $flag->setValue(app(), false);
+        try {
+            $sent = (new RedirectIfSetupIncomplete)->handle($pair, fn () => response('the pairing page'));
+        } finally {
+            $flag->setValue(app(), $before);
+        }
+        $this->assertSame(302, $sent->getStatusCode());
+        $this->assertStringEndsWith(FirstStart::PATH, (string) $sent->headers->get('Location'));
+        $this->assertSame('/first-start', FirstStart::PATH);
+
+        $flow = json_decode((string) file_get_contents(resource_path('flows/first-start.json')), true);
+        $this->assertSame('welcome', $flow['presentation']);
+        $this->assertSame(['tap', 'welcome'], array_slice(array_column($flow['steps'], 'id'), 0, 2));
+        $this->get('/first-start')->assertOk()->assertInertia(fn (Assert $p) => $p
+            ->component('Flows/Run', false)->where('definition.presentation', 'welcome')->where('run.variant', 'box')->where('run.at', 'welcome'));
+    }
+
     public function test_a_box_with_an_owner_or_finished_setup_is_never_forced(): void
     {
         $this->person('owner@example.test', true);
