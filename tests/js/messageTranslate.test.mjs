@@ -1,7 +1,7 @@
 // node --test tests/js/messageTranslate.test.mjs
 //
 // Lane translate-button (W-0694). The translate control on messages: the language guess that
-// decides when the control shows, and that the control, the privacy line and the four pages that
+// decides when the control shows, and that the control, the privacy line and the six places that
 // carry them compile. The server rule is pinned in tests/Feature/MessageTranslationTest.php.
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -54,6 +54,8 @@ test('the control, the privacy line and the pages that carry them compile', () =
         'resources/js/Pages/Civic/' + 'PrivateRoom.vue',
         'resources/js/Pages/Civic/' + 'MatrixCommons.vue',
         'resources/js/Pages/Rooms/' + 'Institution.vue',
+        'resources/js/Pages/Legislature/' + 'LiveCivicRoom.vue',
+        'resources/js/Components/Shell/' + 'DockWindow.vue',
     ];
     for (const rel of files) {
         const { descriptor, errors } = parse(read(rel), { filename: rel });
@@ -75,4 +77,19 @@ test('every key the control uses is in the English catalogue', () => {
     const keys = [...src.matchAll(/c_personal\.(trb_[a-z0-9_]+)/g)].map(m => m[1]);
     assert.ok(keys.length > 10);
     for (const k of keys) assert.equal(typeof cat[k], 'string', k);
+});
+
+// Wave V, W-0694: in a private room the page says that the text is not sent to an outside service.
+test('a private room states that its text is never sent to an outside service', () => {
+    const cat = JSON.parse(read('resources/js/i18n/locales/en/c_personal.json'));
+    assert.match(cat.trb_rule_private, /never sent to an outside service/);
+    assert.match(cat.trb_private_none, /not available for private messages/);
+    // The privacy line picks the private sentence from the server's answer, and the control does the same when no engine on the node can translate.
+    const note = read('resources/js/Components/Messages/TranslateNote.vue');
+    assert.ok(note.includes("status.private ? t('c_personal.trb_rule_private')"));
+    const control = read('resources/js/Components/Messages/TranslateControl.vue');
+    assert.ok(control.includes("status.private ? t('c_personal.trb_private_none')"));
+    // The control asks the server only through the one translate route, which holds the privacy rule.
+    const lib = read('resources/js/lib/messageTranslate.js');
+    assert.ok(lib.includes('/message-translation'));
 });
