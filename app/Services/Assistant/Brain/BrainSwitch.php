@@ -113,12 +113,16 @@ class BrainSwitch
         return $reply;
     }
 
-    /** True when the answer says the brain could not do the request: an error, a spent limit, or the rules with no tool for the words. */
+    /**
+     * True when the answer says the brain could not do the request: an error, a spent limit, the rules with no tool for the
+     * words, or a model whose tool rounds ran out before it finished (W-0732: the request is beyond that model).
+     */
     public static function cannot(array $reply): bool
     {
         $mode = (string) ($reply['mode'] ?? '');
 
-        return in_array($mode, ['error', 'limit'], true) || ($mode === 'router' && ($reply['tool'] ?? null) === null && ($reply['denied'] ?? null) === null);
+        return in_array($mode, ['error', 'limit'], true) || ! empty($reply['beyond'])
+            || ($mode === 'router' && ($reply['tool'] ?? null) === null && ($reply['denied'] ?? null) === null);
     }
 
     /**
