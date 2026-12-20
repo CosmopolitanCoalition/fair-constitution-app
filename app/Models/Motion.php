@@ -60,7 +60,7 @@ class Motion extends Model
         self::KIND_TRANSCRIPT_POWER, self::KIND_TRANSCRIPT_POWER_END, self::KIND_TRANSCRIPT_SERVICE,
     ];
 
-    /** Kinds whose adoption is a decision of the body on its transcript. TranscriptPower and ServiceChoices own the effect. */
+    /** Kinds whose adoption is a decision of the body on its transcript. TranscriptPower and ServiceMotions own the effect. */
     public const TRANSCRIPT_KINDS = [self::KIND_TRANSCRIPT_POWER, self::KIND_TRANSCRIPT_POWER_END, self::KIND_TRANSCRIPT_SERVICE];
 
     /** Kinds whose adoption acts on a named open floor vote. */
@@ -95,7 +95,7 @@ class Motion extends Model
             // An adopted decision of the body on its transcript takes effect in the same save (W-1019, W-1020).
             if (in_array($motion->kind, self::TRANSCRIPT_KINDS, true) && $motion->wasChanged('status') && $motion->status === self::STATUS_ADOPTED) {
                 $motion->kind === self::KIND_TRANSCRIPT_SERVICE
-                    ? app(\App\Services\Transcripts\ServiceChoices::class)->decideByMotion($motion)
+                    ? app(\App\Services\Transcripts\ServiceMotions::class)->decide($motion)
                     : app(\App\Services\Transcripts\TranscriptPower::class)->decideByMotion($motion);
             }
         });

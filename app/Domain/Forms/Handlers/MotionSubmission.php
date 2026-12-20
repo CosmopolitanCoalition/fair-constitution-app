@@ -61,7 +61,7 @@ class MotionSubmission implements FormHandler
         $rule = null;
         if (($payload['kind'] ?? null) === \App\Models\Motion::KIND_TRANSCRIPT_SERVICE) {
             try {
-                $rule = app(\App\Services\Transcripts\ServiceChoices::class)->checkMotion((string) $session->legislature->jurisdiction_id, [
+                $rule = app(\App\Services\Transcripts\ServiceMotions::class)->check((string) $session->legislature->jurisdiction_id, [
                     'speech_offer_id' => $payload['speech_offer_id'] ?? null,
                     'translation_offer_id' => $payload['translation_offer_id'] ?? null,
                 ]);

@@ -2,7 +2,6 @@
 
 namespace App\Services\Transcripts;
 
-use App\Models\Motion;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -236,47 +235,15 @@ class ServiceChoices
     }
 
     /**
-     * The offers a service motion names, checked against the community of the chamber.
+     * The offers a service motion names, checked against the community of the chamber. ServiceMotions
+     * owns the motion path; this method is the same check for the callers of this class.
      *
      * @param  array{speech_offer_id?: ?string, translation_offer_id?: ?string}  $named
      * @return array{speech_offer_id: ?string, translation_offer_id: ?string}
      */
     public function checkMotion(string $jurisdictionId, array $named): array
     {
-        $out = [];
-        foreach (['speech_offer_id' => TranscriptAccounts::SPEECH, 'translation_offer_id' => TranscriptAccounts::TRANSLATION] as $key => $kind) {
-            $id = $named[$key] ?? null;
-            $id = $id === null || $id === '' ? null : (string) $id;
-            if ($id !== null && DB::table('transcript_service_offers')->where('id', $id)->where('jurisdiction_id', $jurisdictionId)->where('kind', $kind)->doesntExist()) {
-                throw new RuntimeException(__('This motion names an account that a volunteer offered to this community.'));
-            }
-            $out[$key] = $id;
-        }
-
-        return $out;
-    }
-
-    /** An adopted motion of the legislature of a community sets the services of its public bodies. */
-    public function decideByMotion(Motion $motion): void
-    {
-        $place = DB::table('legislature_sessions as s')->join('legislatures as l', 'l.id', '=', 's.legislature_id')->where('s.id', $motion->session_id)->value('l.jurisdiction_id');
-        if ($place === null) {
-            return;
-        }
-        $named = json_decode((string) $motion->rule_payload, true);
-        $named = is_array($named) ? $named : [];
-        $volunteer = fn (string $key, string $kind) => empty($named[$key]) ? null
-            : DB::table('transcript_service_offers')->where('id', $named[$key])->where('jurisdiction_id', $place)->where('kind', $kind)->value('user_id');
-        $speech = $volunteer('speech_offer_id', TranscriptAccounts::SPEECH);
-        $translation = $volunteer('translation_offer_id', TranscriptAccounts::TRANSLATION);
-        $this->write(self::COMMUNITY, (string) $place, [
-            'speech_means' => $speech === null ? self::BUILT_IN : self::PROVIDER,
-            'speech_account_user_id' => $speech,
-            'translation_means' => $translation === null ? self::BUILT_IN : self::PROVIDER,
-            'translation_account_user_id' => $translation,
-            'private_rooms_outside' => false, 'translate_incoming' => false,
-            'source_type' => 'motions', 'source_id' => (string) $motion->id, 'decided_by_user_id' => null, 'updated_at' => now(),
-        ]);
+        return (new ServiceMotions)->check($jurisdictionId, $named);
     }
 
     // =========================================================================

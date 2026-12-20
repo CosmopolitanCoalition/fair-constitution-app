@@ -563,7 +563,7 @@ class SessionService
             'amendment_text'     => $amendmentText,
             'target_vote_id'     => $targetVoteId,
             'target_closes_at'   => $targetClosesAt,
-            // Work row W-1020: the accounts a transcript service motion names (ServiceChoices checked them).
+            // Work row W-1020: the accounts a transcript service motion names (ServiceMotions checked them).
             'rule_payload'       => $kind === Motion::KIND_TRANSCRIPT_SERVICE ? json_encode($rule ?? []) : null,
             // A question that waits shows the day it expires (ruling waiting-question-timer).
             'expires_at'         => $openVote ? null : now()->addDays($this->waitingDays((string) $session->legislature->jurisdiction_id)),
