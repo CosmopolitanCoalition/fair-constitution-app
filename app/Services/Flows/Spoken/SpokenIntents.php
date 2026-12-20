@@ -40,7 +40,7 @@ final class SpokenIntents
     /**
      * The intent of words said outside a flow, or null.
      *
-     * @return array{kind: 'list'|'resume'|'start'|'act', name?: string, mode?: string, loose?: bool, flow?: string}|null
+     * @return array{kind: 'list'|'resume'|'start'|'act'|'ballot', name?: string, mode?: string, loose?: bool, flow?: string, word?: string}|null
      */
     public static function parse(string $said): ?array
     {
@@ -67,6 +67,11 @@ final class SpokenIntents
             if (preg_match('/'.$pattern.'/u', $t)) {
                 return ['kind' => 'act', 'flow' => $flow, 'mode' => 'real'];
             }
+        }
+        // Lane V1 (W-0962): the words of a ballot said outside the guide ("rank Maria first", "read my ballot").
+        // They open the ballot guide at its ranking step, so the order is said in a sealed turn.
+        if (($ballot = SpokenLexicon::current()->ballot($t)) !== null) {
+            return ['kind' => 'ballot', 'word' => $ballot['kind'], 'flow' => SpokenLexicon::ACTS['ballot'], 'mode' => 'real'];
         }
 
         return null;

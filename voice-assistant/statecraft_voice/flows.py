@@ -12,6 +12,11 @@ flow address of the node (assistant/flows) and not to the assistant (assistant/v
                      "continue the guide"                                  (the open run)
                      "how do I pair a screen", "help me make a routine"   (loose: a practice run,
                      only when the words after them are the whole name of a guide of the node)
+                     "I want to vote", "vote on the referendum",           (a civic act: its real guide,
+                     "endorse a candidate"                                  lane V1, the served list "acts")
+                     "rank Maria first", "read my ballot"                  (the words of a ballot, the served
+                                                                            list "ballot": the node opens the
+                                                                            ballot guide at its ranking step)
   inside a flow    every word: an option by name or number, yes, no, a short text, the names of
                    a ranking, and next, back, repeat, stop, skip, help, "show me", "start again".
 
@@ -37,6 +42,15 @@ act is decided by the node from its closed list (act_yes): anything else is aske
 SILENCE. A step that gets no answer is asked again once (the "reprompt" sentence of the node).
 The next silence parks the flow on this box ("parked"): the place stays on the node, and
 "continue the guide" takes it up.
+
+BALLOT WORDS (lane V1). "Rank Maria first" said outside a flow is a part of a ballot's order. The
+loop treats such words as sealed before the node answers (hides): they go to the flow address only,
+and they are in no log line, no screen update and no history.
+
+PAGE WORDS (lane V1). "Press save", "go to the members tab", "what can I say here" are words for the
+page in front (the served list "page"). They go to the assistant address, where the node acts on the
+page. The loop only knows them, so an answer that repeats the names it just read out is kept
+(page_word).
 
 SATELLITE. A box in satellite mode sends sound, not words. The node writes the words down and runs
 the same flow turn (SpokenSatellite.php). The satellite holds the token here, the same way, and
@@ -96,6 +110,8 @@ def compile_words(served):
         "language": str(served.get("language") or "en"),
         "list": _re(served.get("list")), "resume": _re(served.get("resume")),
         "start": pairs(served.get("start")), "loose": pairs(served.get("loose")),
+        # Lane V1: the sentences of a civic act with the guide each opens, the words of a ballot, the words for a page.
+        "acts": pairs(served.get("acts")), "ballot": pairs(served.get("ballot")), "page": pairs(served.get("page")),
         "control": [(k, p) for k, p in ((k, _re(v)) for k, v in control.items()) if p is not None],
         "yes": _re(served.get("yes")), "no": _re(served.get("no")), "act_yes": _re(served.get("act_yes")),
         "noise": _re(served.get("noise")), "number": _re(served.get("number")),
@@ -154,7 +170,45 @@ def intent(text, names=None, now=None):
         m = pattern.match(t)
         if m and m.group(1).strip() and names_a_guide(m.group(1).strip(), known_names(now) if names is None else names):
             return {"kind": "start", "name": m.group(1).strip(), "mode": mode, "loose": True}
+    # Lane V1 (W-0993): a free sentence that asks for a civic act opens the real guide of that act.
+    for pattern, flow in w["acts"]:
+        if pattern.match(t):
+            return {"kind": "act", "flow": flow, "mode": "real"}
+    # Lane V1 (W-0962): the words of a ballot. The node opens the ballot guide at its ranking step.
+    for pattern, kind in w["ballot"]:
+        if pattern.match(t):
+            return {"kind": "ballot", "word": kind}
     return None
+
+
+def ballot_word(text):
+    """The kind of ballot words these are ("rank", "read", "cast"), or None. Read from the words kept:
+    it is asked while a person speaks, so it never waits for the node."""
+    w = WORDS["w"]
+    if not w:
+        return None
+    t = norm(text, w)
+    for pattern, kind in w.get("ballot", []):
+        if pattern.match(t):
+            return kind
+    return None
+
+
+def page_word(text):
+    """The kind of page words these are ("press", "tab", "set", "help", ...), or None."""
+    w = WORDS["w"]
+    if not w:
+        return None
+    t = norm(text, w)
+    for pattern, kind in w.get("page", []):
+        if pattern.match(t):
+            return kind
+    return None
+
+
+def hides(text, now=None):
+    """These words are written nowhere: the step is sealed, or the words are a part of a ballot's order."""
+    return sealed(now) or ballot_word(text) == "rank"
 
 
 def short_answer(text, now=None):

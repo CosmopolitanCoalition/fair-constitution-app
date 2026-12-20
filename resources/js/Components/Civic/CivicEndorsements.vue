@@ -119,13 +119,13 @@ onMounted(() => {
                     </template>
                 </Field>
                 <div class="cluster" style="gap: var(--space-2)">
-                    <Btn v-if="viewer.person.can_endorse" variant="primary" size="sm" :disabled="busy" @click="endorse()">{{ t('c_personal.cen_endorse') }}</Btn>
-                    <Btn v-if="viewer.person.can_withdraw" variant="secondary" size="sm" :disabled="busy" @click="withdraw(viewer.person.active_on)">{{ t('c_personal.cen_withdraw') }}</Btn>
+                    <Btn v-if="viewer.person.can_endorse" variant="primary" size="sm" data-voice="act" :disabled="busy" @click="endorse()">{{ t('c_personal.cen_endorse') }}</Btn>
+                    <Btn v-if="viewer.person.can_withdraw" variant="secondary" size="sm" data-voice="act" :disabled="busy" @click="withdraw(viewer.person.active_on)">{{ t('c_personal.cen_withdraw') }}</Btn>
                 </div>
                 <div v-for="org in viewer.organizations" :key="org.id" class="cluster" style="gap: var(--space-2)">
                     <span>{{ org.name }}</span>
-                    <Btn v-if="org.can_endorse" variant="secondary" size="sm" :disabled="busy" @click="endorse(org.id)">{{ t('c_personal.cen_endorse_for', { name: org.name }) }}</Btn>
-                    <Btn v-if="org.can_withdraw" variant="ghost" size="sm" :disabled="busy" @click="withdraw(org.active_on, org.id)">{{ t('c_personal.cen_withdraw_for', { name: org.name }) }}</Btn>
+                    <Btn v-if="org.can_endorse" variant="secondary" size="sm" data-voice="act" :disabled="busy" @click="endorse(org.id)">{{ t('c_personal.cen_endorse_for', { name: org.name }) }}</Btn>
+                    <Btn v-if="org.can_withdraw" variant="ghost" size="sm" data-voice="act" :disabled="busy" @click="withdraw(org.active_on, org.id)">{{ t('c_personal.cen_withdraw_for', { name: org.name }) }}</Btn>
                 </div>
             </div>
             <p v-else-if="viewer" class="gloss">{{ t('c_personal.cen_sign_in') }}</p>

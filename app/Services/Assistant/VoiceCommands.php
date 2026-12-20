@@ -153,6 +153,9 @@ class VoiceCommands
             'texts' => fn () => app(SpokenTexts::class)->handle($uid, $t),
             'screen_words' => fn () => $this->screenWords($uid, $t),
             'navigate' => fn () => $this->navigate($uid, $t),
+            // Lane V1 (W-0973): the controls of the page in front by their names ("press save", "go to the members tab",
+            // "set name to Ann"). Only a name the page reported acts; other words go on.
+            'page' => fn () => app(Voice\PageVoice::class)->handle($uid, $raw),
             'lists' => fn () => $this->lists($uid, $t),
             'calendar' => fn () => $this->calendar($uid, $t),
             'player' => fn () => $this->player($uid, $t),
@@ -295,6 +298,10 @@ class VoiceCommands
             return null;
         }
         $ui = Cache::get('jarvis:ui:'.$uid);
+        // Lane V1: a page that shows a ballot is never read aloud here. The ballot guide reads it back in a private turn.
+        if (Voice\PageVoice::sealed(is_array($ui) ? $ui : null)) {
+            return app(Voice\PageVoice::class)->sealedLine($uid);
+        }
         if (! $ui || trim((string) ($ui['text'] ?? '')) === '') {
             return 'I cannot see a screen right now.';
         }

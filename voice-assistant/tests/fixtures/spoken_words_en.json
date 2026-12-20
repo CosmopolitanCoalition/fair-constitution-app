@@ -19,6 +19,17 @@
     "start_practice",
     "start_real",
     "loose",
+    "page_help",
+    "page_next",
+    "page_tab",
+    "page_press",
+    "page_open",
+    "page_set",
+    "page_focus",
+    "ballot_rank",
+    "ballot_read",
+    "ballot_cast",
+    "page_to",
     "numbers",
     "ordinals",
     "number_sounds",
@@ -89,5 +100,107 @@
     "reprompt": "I am still here. Say your answer, or say repeat.",
     "parked": "I paused the guide. Your place is kept. Say continue the guide when you are ready.",
     "act_yes_or_no": "Say yes to do it, or no to stop."
-  }
+  },
+  "acts": [
+    [
+      "^(?:(?:(?:i want to|i would like to|i am ready to|let me) )?vote (?:on|in) (?:the|a|my) (?:referendum|measure|ballot measure)(?: (?:now|today))?|(?:(?:i want to|i would like to|let me) )?(?:approve|reject) (?:the|a) (?:measure|ballot measure|referendum)|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? referendum(?: (?:ballot))?(?: (?:page))?)$",
+      "vote-referendum"
+    ],
+    [
+      "^(?:(?:(?:i want to|i would like to|let me) )?endorse(?: (?:a|the|my))? (?:candidate|someone|somebody)(?: (?:now|today))?|i want to endorse|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? (?:endorsement|endorsements)(?: (?:page))?)$",
+      "endorse-candidate"
+    ],
+    [
+      "^(?:(?:(?:i want to|i would like to|i am ready to|let me) )?(?:vote|cast my ballot|cast a ballot|rank my ballot|mark my ballot|fill in my ballot)(?: (?:in the election|in my election|in the race|in my race))?(?: (?:now|today))?|(?:bring up|pull up|show me|show|open)(?: (?:my|the))? ballot(?: (?:page))?)$",
+      "ranked-ballot"
+    ]
+  ],
+  "page": [
+    [
+      "^what can i say here$",
+      "help"
+    ],
+    [
+      "^what can i say on this (?:page|screen)$",
+      "help"
+    ],
+    [
+      "^what can i (?:press|do|use) (?:here|on this page|on this screen)$",
+      "help"
+    ],
+    [
+      "^what are the (?:buttons|controls|commands)(?: (?:here|on this page|on this screen))?$",
+      "help"
+    ],
+    [
+      "^(?:list|read|name) the (?:buttons|controls|commands)(?: (?:here|on this page|on this screen))?$",
+      "help"
+    ],
+    [
+      "^next page$",
+      "next"
+    ],
+    [
+      "^go to the next page$",
+      "next"
+    ],
+    [
+      "^(?:press|click|tap) next$",
+      "next"
+    ],
+    [
+      "^(?:go to|switch to|open|show|press|select)(?: (?:the))? (.+?) tab$",
+      "tab"
+    ],
+    [
+      "^(?:(?:the) )?(.+?) tab$",
+      "tab"
+    ],
+    [
+      "^(?:press|click|tap|push|hit|activate|choose|select|pick)(?: (?:on))?(?: (?:the))? (.+?)(?: (?:button|link|row|option|item))?$",
+      "press"
+    ],
+    [
+      "^(?:press|click|tap)(?: (?:on))?(?: (?:the))? (?:button|link|row|option) (.+?)$",
+      "press"
+    ],
+    [
+      "^(?:open|show|expand|view)(?: (?:the))? (.+?)(?: (?:row|link|section|item|card))?$",
+      "open"
+    ],
+    [
+      "^(?:set|change|fill in|fill)(?: (?:the))? (.+?)$",
+      "set"
+    ],
+    [
+      "^(?:focus on|focus|jump to|move to)(?: (?:the))? (.+?)(?: (?:field|box|button))?$",
+      "focus"
+    ]
+  ],
+  "ballot": [
+    [
+      "^(?:(?:i) )?rank (.+?)$",
+      "rank"
+    ],
+    [
+      "^my (?:order|ranking) is (.+?)$",
+      "rank"
+    ],
+    [
+      "^(?:read|read back|say|tell me)(?: (?:me))? my (?:ballot|order|ranking)(?: (?:again|back))?$",
+      "read"
+    ],
+    [
+      "^what is my (?:order|ranking|ballot)$",
+      "read"
+    ],
+    [
+      "^cast (?:my ballot|my vote|the ballot)(?: (?:now))?$",
+      "cast"
+    ],
+    [
+      "^(?:file|send|submit) my (?:ballot|vote)(?: (?:now))?$",
+      "cast"
+    ]
+  ]
 }

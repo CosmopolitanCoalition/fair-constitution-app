@@ -47,12 +47,36 @@ final class SpokenLexicon
      * Lane N1 (rulings of 2026-12-19): the civic acts a person asks for in a free sentence, with the guide
      * that does each one by voice: "I want to vote", "vote on the referendum", "endorse a candidate".
      * The sentences are the lists spoken_words_act_<kind> of the person's language, whole sentences with
-     * no {name}. They are read by the node only; the lists the room loop reads (served()) do not change.
+     * no {name}. Lane V1 (W-0993): the room loop is served them too (served(), "acts"), so it routes
+     * "I want to vote" to the flow address from its own lists.
      */
     public const ACTS = ['referendum' => 'vote-referendum', 'endorse' => 'endorse-candidate', 'ballot' => 'ranked-ballot'];
 
     /** @var array<string, string> flow id => anchored pattern of the sentences that ask for its act */
     private array $acts = [];
+
+    /**
+     * Lane V1 (W-0973): the words for the page in front, lists spoken_words_page_<kind>. A kind with
+     * {name} names a control of the page ("press {name}"); a kind without is a whole sentence. The
+     * node reads them (Assistant\Voice\PageVoice) and the room loop is served them ("page").
+     */
+    public const PAGE = ['help' => false, 'next' => false, 'tab' => true, 'press' => true, 'open' => true, 'set' => true, 'focus' => true];
+
+    /**
+     * Lane V1 (W-0962): the words of a ballot said outside the ballot guide, lists
+     * spoken_words_ballot_<kind>: "rank {name}", "read my ballot", "cast my ballot". They open the
+     * ballot guide at its ranking step, so the order is said in a sealed turn. Served as "ballot".
+     */
+    public const BALLOT = ['rank' => true, 'read' => false, 'cast' => false];
+
+    /** @var list<array{0: string, 1: string}> [anchored pattern, kind], in the order they are tried */
+    private array $page = [];
+
+    /** @var list<array{0: string, 1: string}> [anchored pattern, kind] */
+    private array $ballot = [];
+
+    /** @var list<string> the words between a field and its value, the longest first (list spoken_words_page_to) */
+    private array $joins = [];
 
     /** @var array<string, int> word => number */
     private array $numbers = [];
@@ -106,6 +130,17 @@ final class SpokenLexicon
             $entries = array_values(array_filter(array_map(fn ($e) => self::compile($e, false), self::entries($text))));
             $this->acts[$flow] = $entries === [] ? '^(?!)$' : '^(?:'.implode('|', $entries).')$';
         }
+        foreach (['page' => self::PAGE, 'ballot' => self::BALLOT] as $group => $kinds) {
+            foreach ($kinds as $kind => $named) {
+                foreach (self::entries($read($group.'_'.$kind)) as $e) {
+                    if (($p = self::compile($e, $named)) !== null) {
+                        $this->{$group}[] = ['^'.$p.'$', $kind];
+                    }
+                }
+            }
+        }
+        $this->joins = array_values(array_filter(array_map([self::class, 'plain'], self::entries($read('page_to')))));
+        usort($this->joins, fn ($a, $b) => strlen($b) <=> strlen($a));
         foreach (['numbers', 'ordinals'] as $kind) {
             foreach (self::entries($read($kind)) as $i => $e) {
                 foreach (self::alternatives($e) as $w) {
@@ -239,6 +274,50 @@ final class SpokenLexicon
     }
 
     /**
+     * Lane V1: every page command the normalized words may be, in the order the kinds are tried:
+     * the kind and, for a kind with a name, the words said in the place of {name}. "Open the
+     * members tab" is a tab named members and also a thing named "members tab": the caller takes
+     * the first that names a control of the page.
+     *
+     * @return list<array{kind: string, name: string}>
+     */
+    public function pages(string $norm): array
+    {
+        return self::allOf($this->page, $norm);
+    }
+
+    /** @return array{kind: string, name: string}|null the ballot words the normalized words are, or null */
+    public function ballot(string $norm): ?array
+    {
+        return self::allOf($this->ballot, $norm)[0] ?? null;
+    }
+
+    /** @return list<string> the words between a field and its value ("to", "as"), list spoken_words_page_to */
+    public function joins(): array
+    {
+        return $this->joins;
+    }
+
+    /**
+     * @param  list<array{0: string, 1: string}>  $pairs
+     * @return list<array{kind: string, name: string}>
+     */
+    private static function allOf(array $pairs, string $norm): array
+    {
+        $out = [];
+        foreach ($pairs as [$pattern, $kind]) {
+            if (preg_match('/'.$pattern.'/u', $norm, $m)) {
+                $name = trim((string) ($m[1] ?? ''));
+                if (! isset($m[1]) || $name !== '') {
+                    $out[] = ['kind' => $kind, 'name' => $name];
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * What the room voice loop reads (GET /api/v1/assistant/flows, "words"). Each pattern is anchored
      * and holds only words, spaces and groups, so it reads the same in PHP and in Python.
      *
@@ -256,7 +335,12 @@ final class SpokenLexicon
             'yes' => $this->re['yes'], 'no' => $this->re['no'], 'act_yes' => $this->re['act_yes'], 'noise' => $this->re['noise'],
             'number' => '^(?:'.implode('|', array_merge($numbers, ['\d{1,3}'])).')$',
             'lead' => $this->lead, 'tail' => $this->tail,
-        ] + $this->intents() + ['say' => $this->say];
+        ] + $this->intents() + ['say' => $this->say] + [
+            // Lane V1 (W-0993): the free sentences of a civic act, each with the guide it opens for real.
+            'acts' => array_map(fn ($flow) => [$this->acts[$flow], $flow], array_values(self::ACTS)),
+            // Lane V1 (W-0973, W-0962): the words for the page in front, and the words of a ballot.
+            'page' => $this->page, 'ballot' => $this->ballot,
+        ];
     }
 
     /** A sentence the loop says by itself in a flow: reprompt, parked, act_yes_or_no. */

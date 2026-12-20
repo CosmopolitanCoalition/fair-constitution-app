@@ -406,7 +406,7 @@ def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", wi
         # Lane wi-voice-state-card: the microphone closed. Until the words are written down the screen says so,
         # never "thinking". A phrase written down after this point shows under the same state.
         phrases.ended = True
-        publish("transcribing", "" if flows.sealed() else phrases.text())   # lane F29-W1: secret words are shown nowhere
+        publish("transcribing", "" if flows.hides(HEYJ.sub("", phrases.text())) else phrases.text())   # lane F29-W1: secret words are shown nowhere
     if seg is not None:
         phrases.add(bytes(buf[seg:]))
     text = clean(phrases.finish())
@@ -483,7 +483,7 @@ class Phrases:
                 continue
             self.words.append(text.strip())
             shown = (self.before.strip() + " " + HEYJ.sub("", self.text())).strip()
-            if shown and not flows.sealed():   # lane F29-W1: secret words (a ballot's order) are shown nowhere
+            if shown and not flows.hides(shown):   # lane F29-W1: secret words (a ballot's order) are shown nowhere
                 screen.show("dictating" if self.before else ("transcribing" if self.ended else "listening"), shown)
 
     def add(self, pcm):
@@ -664,7 +664,7 @@ def turn(mic, first, window=0):
     # (the node ends the flow and keeps the place). The words of a sealed step are a ballot's order: they
     # are written nowhere on this box, and they go to the flow address only.
     in_flow = not window and not dictating and flows.takes(text)
-    secret = in_flow and flows.sealed()
+    secret = in_flow and flows.hides(text)   # lane V1: "rank Maria first" outside a flow is a part of a ballot's order
     if not window and not dictating and not in_flow and (CANCEL.match(norm) or (len(norm.split()) == 1 and norm not in KEEP and difflib.get_close_matches(norm, ["stop", "cancel", "quiet", "hush", "enough"], n=1, cutoff=0.5))):
         log("cancel word: nothing sent")
         audio.stop_speech()
@@ -675,7 +675,8 @@ def turn(mic, first, window=0):
     quiet_wake = first and not audio.speaking()
     # An answer inside a flow may repeat the words of the step (the names of a list, in the same order).
     # The microphone opened after the speech ended, so those words are the person's.
-    own_answer = in_flow and not first
+    # Lane V1: words for the page in front may repeat the names the assistant just read out ("press save").
+    own_answer = (in_flow or flows.page_word(text) is not None) and not first
     if echo_of(text, spoke) and not quiet_wake and not own_answer and time.time() - INTR["t"] > 30:
         log("dropped: %d words sounded like my own voice" % len(text.split()))
         publish("idle")

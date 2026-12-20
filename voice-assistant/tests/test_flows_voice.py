@@ -81,6 +81,44 @@ class Intents(unittest.TestCase):
         for said in ("Continue the guide", "resume my practice", "Back to the guide.", "continue where I left off"):
             self.assertEqual(flows.intent(said), {"kind": "resume"}, said)
 
+    def test_the_sentences_of_a_civic_act_open_its_real_guide_from_the_served_lists(self):
+        """Lane V1 (W-0993): the node serves the sentences of each civic act with the guide each opens."""
+        for said, flow in (
+            ("I want to vote.", "ranked-ballot"),
+            ("Vote on the referendum.", "vote-referendum"),
+            ("Endorse a candidate", "endorse-candidate"),
+            ("Bring up my ballot", "ranked-ballot"),
+            ("please let me vote in the election today", "ranked-ballot"),
+        ):
+            self.assertEqual(flows.intent(said), {"kind": "act", "flow": flow, "mode": "real"}, said)
+            self.assertTrue(flows.takes(said), said)
+        # Words with the choices in them, and words for other things, are no act: the assistant answers them.
+        for said in ("Vote yes on the referendum.", "What is the vote count?", "Endorse Omar Diaz.", "I want to add a task."):
+            self.assertIsNone(flows.intent(said), said)
+
+    def test_the_words_of_a_ballot_go_to_the_flow_address_and_are_hidden(self):
+        """Lane V1 (W-0962): "rank Maria first" outside a flow is a part of a ballot's order."""
+        for said, word in (("Rank Vesna Okonkwo first.", "rank"), ("I rank Tariq second", "rank"), ("my order is Ines then Vesna", "rank"),
+                           ("Read my ballot.", "read"), ("what is my order", "read"), ("submit my vote now", "cast")):
+            self.assertEqual(flows.intent(said), {"kind": "ballot", "word": word}, said)
+            self.assertEqual(flows.ballot_word(said), word, said)
+        self.assertTrue(flows.hides("rank Vesna first"))
+        self.assertFalse(flows.hides("read my ballot"), "words that hold no choice are shown as before")
+        self.assertFalse(flows.hides("what is the ranking of the teams"))
+        for said in ("rank", "what rank is the team", "put the kettle on", "move the meeting to Friday"):
+            self.assertIsNone(flows.ballot_word(said), said)
+
+    def test_the_words_for_the_page_in_front_are_known_and_go_to_the_assistant(self):
+        """Lane V1 (W-0973): the node acts on the page; the loop only knows the words."""
+        for said, kind in (("Press save.", "press"), ("click the Add a comment button", "press"), ("Go to the members tab", "tab"),
+                           ("open the amendments tab", "tab"), ("Set name to Ann", "set"), ("What can I say here?", "help"),
+                           ("next page", "next"), ("focus on the comment field", "focus"), ("open amendment 3", "open")):
+            self.assertEqual(flows.page_word(said), kind, said)
+            self.assertIsNone(flows.intent(said), said)
+            self.assertFalse(flows.takes(said), said)
+        for said in ("What time is it", "next", "yes", "stop", "play some music", "turn on the kitchen lights"):
+            self.assertIsNone(flows.page_word(said), said)
+
     def test_other_words_go_to_the_assistant(self):
         for said in ("What time is it", "turn on the kitchen lights", "next", "yes", "stop", "add milk to the list",
                      "what is on my calendar", "start the dishwasher", "open my calendar", "play some music", "practice"):
@@ -366,6 +404,40 @@ class InTheLoop(Base):
         self.node = [{"mode": "flow", "speech": "Your order is set.", "follow": True, "active": True, "carry": "tok-2"}]
         self.run_turn()
         self.assertEqual(len(self.sent), 1)
+        self.assertNotIn("my own voice", self.log)
+
+    def test_i_want_to_vote_starts_the_real_ballot_guide(self):
+        """Lane V1 (W-0993): each of the three sentences goes to the flow address, and the guide the node starts is spoken."""
+        for said, flow in (("I want to vote.", "ranked-ballot"), ("Vote on the referendum.", "vote-referendum"), ("Endorse a candidate.", "endorse-candidate")):
+            flows.clear()
+            self.sent, self.said, self.routed = [], [], []
+            self.heard = [said]
+            self.node = [{"mode": "flow", "speech": "Starting the guide. Say next to go on.", "follow": True, "active": True, "carry": "tok-1", "flow": flow, "step": "what"}]
+            res = self.run_turn(first=True)
+            self.assertEqual(res, {"follow": True, "window": 0, "fault": None}, said)
+            self.assertEqual(self.sent, [{"message": said}], said)
+            self.assertEqual(self.routed, [], "the assistant was not asked")
+            self.assertEqual(flows.STATE["flow"], flow)
+
+    def test_a_ballot_order_said_outside_a_flow_is_written_nowhere_on_this_box(self):
+        """Lane V1 (W-0962): "rank ... first" with the ballot page in front. The node opens the ranking step and reads back in private."""
+        self.heard = ["Rank Vesna Okonkwo first, then Tariq Bellweather."]
+        self.node = [{"mode": "flow", "speech": READ_BACK, "follow": True, "active": True, "carry": "tok-2", "sealed": True, "private": True, "flow": "ranked-ballot"}]
+        self.run_turn(first=True)
+        self.assertEqual(self.sent, [{"message": "Rank Vesna Okonkwo first, then Tariq Bellweather."}], "the words went to the flow address only")
+        self.assertEqual(self.routed, [])
+        self.assertEqual(self.said, [READ_BACK], "the order is read back aloud")
+        written = self.everything_written()
+        for word in ("Vesna", "Okonkwo", "Tariq", "Bellweather"):
+            self.assertNotIn(word, written)
+        self.assertIn("not kept", self.log)
+
+    def test_a_page_command_that_repeats_the_names_just_read_out_is_not_dropped_as_an_echo(self):
+        """Lane V1 (W-0973): after "what can I say here" the names of the page were said. "Press add a comment" is the person."""
+        loop.SPOKE.update({"text": "On this page you can name: add a comment, amendments, votes.", "t": loop.time.time()})
+        self.heard = ["Press add a comment."]
+        self.run_turn()
+        self.assertEqual(self.routed, ["Press add a comment."], "the words reach the assistant address, where the node acts on the page")
         self.assertNotIn("my own voice", self.log)
 
     def test_words_the_node_passes_reach_the_assistant(self):
