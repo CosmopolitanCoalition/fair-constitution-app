@@ -2531,72 +2531,6 @@
   "step": "Nothing.",
   "desk_can": "Run the recorded sample on each box over the network and record the seconds for one piece. The three boxes must be on."
  },
- "W-1010": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Widen the mark, show it on the record pages, and test it."
- },
- "W-1011": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Research the sizes of real governing bodies of small places and write the table with sources."
- },
- "W-1012": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Move the values to the settings and remove the box keys."
- },
- "W-1013": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Remove the starting threshold, build the small forms and the list of open seats, and test it."
- },
- "W-1014": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build the breakpoint check on the clock and test it."
- },
- "W-1015": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Remove the key and its readers, and move the demo command to the tour boundary."
- },
- "W-1016": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Tie the instant path to a verification and test both paths."
- },
- "W-1017": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Move the value to the settings and test it."
- },
- "W-1018": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build sorting in the shared part, move the other tables to it, and check each page in the browser."
- },
- "W-1019": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Add the rule of the body and the reason, and test the three cases."
- },
- "W-1020": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build the three levels of choice and the personal choice for incoming text, and test them with the engine of the box."
- },
  "W-1021": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2608,12 +2542,6 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Build the runner on the practice parts and the speech parts that exist, and check it on a box screen by capture."
- },
- "W-1023": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build the boundary on the rehearsal transaction and test it."
  },
  "W-1024": {
   "group": "none",
@@ -2807,30 +2735,6 @@
   "step": "Either run a count command the desk gives and paste the output, or allow the desk to install the WordPress command tool on the machine.",
   "desk_can": "Give the exact read-only commands."
  },
- "W-1056": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Give the three seatings the carried end date and test each."
- },
- "W-1057": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Change the record line and test both cases."
- },
- "W-1058": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Derive the word at read time in one place and test it."
- },
- "W-1059": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Add the setting with its bound, apply it when deliberation opens, and test it."
- },
  "W-1060": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2866,18 +2770,6 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Make the sample, run the first copy, record the numbers."
- },
- "W-1066": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Place child rows by their parent, order the key proof before the opening, and test both."
- },
- "W-1067": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Remove the refusal, send the open hour, change the test."
  },
  "W-1068": {
   "group": "none",

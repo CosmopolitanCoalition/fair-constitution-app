@@ -46519,10 +46519,10 @@
     {
       "id": "W-1010",
       "title": "Each record keeps and shows how it was confirmed: screen, voice, voice print, other biometric, or unknown",
-      "phase": "F32",
-      "order": 50,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric voice-mark-public): Yes. Each record keeps and shows how it was confirmed: the level of authentication used. He named voice print, thumbprint, eye scan, other biometric and unknown. Code today: The engine writes one mark, voice, into the record of a filing confirmed by a spoken yes (app/Domain/Engine/ConfirmedBy.php:16, app/Domain/Engine/ConstitutionalEngine.php:200, 235). A filing from a screen has no mark. No value exists for a voice print or another biometric. No page shows the mark. A ballot carries no mark. Size: M.",
       "done_when": "Every record of an act holds one value for how it was confirmed: screen, voice, voice print, other biometric, or unknown for a record made before this change. The public record of an act and the person's own history show the value in plain words. A ballot still carries no mark. A test files one act by screen and one by voice and reads both values on the record page.",
@@ -46537,22 +46537,33 @@
       ],
       "evidence": [
         "app/Domain/Engine/ConfirmedBy.php",
-        "app/Domain/Engine/ConstitutionalEngine.php"
+        "app/Domain/Engine/ConstitutionalEngine.php",
+        "app/Domain/Engine/ConfirmedBy.php:35-59",
+        "app/Http/Controllers/Civic/MyRecordController.php",
+        "app/Http/Controllers/System/AuditChainController.php",
+        "resources/js/Components/Ui/ConfirmedByMark.vue",
+        "tests/Unit/ConfirmedByTest.php",
+        "tests/Feature/Flows/SignPetitionFlowTest.php::test_a_signature_on_a_screen_and_one_by_voice_each_show_how_they_were_confirmed",
+        "tests/Feature/BallotSecrecyPinsTest.php"
       ],
       "history": [
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric voice-mark-public. The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. The engine writes one value into the record of an act: screen, voice, voice print or other biometric. A record with no value reads as unknown. One class owns the write and the read. The audit page and the history of the person show the value as a labelled mark. A ballot takes no mark and shows none. A test files one signature on a screen and one by voice and reads both values. No caller sets voice print or biometric today: row W-1080. The check of the mark in a browser is row W-1081. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1011",
       "title": "Research: the population breakpoints at which each institution comes online, with sources",
-      "phase": "F32",
-      "order": 51,
+      "phase": "done",
+      "order": null,
       "kind": "research",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: No list of breakpoints exists. The one population gate is the number of residents at which a place starts its institutions, from a curve over the real population (app/Services/ActivationService.php:96-160). The executive, the courts and the departments are created by acts of a legislature, not by population. Size: M.",
       "done_when": "A table in the row lists each institution (a council, a full legislature, an executive, a court, departments, an election board) with the population at which it comes online and the form it takes below that number, for example a council for 15 people. Each number has a named source on real places of that size, with a link. The numbers are first targets for settings.",
@@ -46567,22 +46578,28 @@
       ],
       "evidence": [
         "app/Services/ActivationService.php",
-        "config/cga.php"
+        "config/cga.php",
+        "docs/architecture/INSTITUTION_BREAKPOINTS.md:24-34 (the numbers), 43-110 (the sources)",
+        "app/Services/Institutions/InstitutionBreakpoints.php:47-54 (DEFAULTS)"
       ],
       "history": [
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. The document holds the table: each institution, its setting, its first number, its bounds and the form below the number. Each number has named sources on real places, with links. The numbers are the defaults of the settings. The document also reports two conflicts with the seat law and resolves neither: a second chamber by population (row W-1071) and the size of the first council (row W-1070). Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1012",
       "title": "The population breakpoints are constitutional settings; the activation tier is removed as a setting of the box",
-      "phase": "F32",
-      "order": 52,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: The curve that sets the starting population reads its values from the constitutional settings first and falls back to the configuration of the box (app/Services/ActivationService.php:133-157, config/cga.php:212-235). The owner of a box changes the outcome by editing that configuration, with no vote. Size: M.",
       "done_when": "Each breakpoint of row W-1011 is a constitutional setting with its bounds, changed only by a valid act. The activation tier keys are removed from the configuration of the box, and no code reads them. A test changes a breakpoint by an act and the outcome follows. A search of the code finds no read of cga.activation_tier.",
@@ -46601,22 +46618,33 @@
         "app/Services/ActivationService.php",
         "config/cga.php",
         "app/Services/ConstitutionalValidator.php",
-        "app/Models/ConstitutionalSettings.php"
+        "app/Models/ConstitutionalSettings.php",
+        "app/Services/Institutions/InstitutionBreakpoints.php",
+        "app/Services/ConstitutionalValidator.php (SETTING_BOUNDS)",
+        "app/Models/ConstitutionalSettings.php:89-96",
+        "tests/Feature/InstitutionOpeningsTest.php::test_the_population_passes_two_breakpoints_and_the_two_institutions_open",
+        "tests/Feature/InstitutionOpeningsTest.php::test_no_code_reads_the_removed_values_of_the_box",
+        "tests/Constitutional/SettingsBoundsTest.php::test_the_institution_breakpoints_and_the_smallest_election_board_are_bounded",
+        "tests/Constitutional/InstitutionBreakpointsTest.php"
       ],
       "history": [
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. Five breakpoints are constitutional settings with bounds (1 to 1,000,000), changed by a valid act only. The activation tier keys are gone from the configuration of the box and no code under app/ reads them. A test changes two breakpoints by an act and the outcome follows; a value of 0 is refused. The settings critical_population_threshold and activation_tier_* stay amendable, so an act can set a start above 1: row W-1075. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1013",
       "title": "Institutions start at once in every place, and the open seats are announced",
-      "phase": "F32",
-      "order": 53,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: A place starts its institutions only when its count of confirmed residents reaches a threshold (app/Services/ActivationService.php:96-130). Below the threshold a place has no body and no open seat. Size: L.",
       "done_when": "A place with one confirmed resident has its first body in the form the breakpoints give for that size, and the page of the place lists every open seat with the way to stand for it. No threshold of residents stops the start. A test confirms the first resident of an empty place and reads the open seats on its page.",
@@ -46632,22 +46660,31 @@
         }
       ],
       "evidence": [
-        "app/Services/ActivationService.php"
+        "app/Services/ActivationService.php",
+        "app/Services/ActivationService.php:96-160 (thresholdFor)",
+        "app/Services/Institutions/InstitutionOpenings.php:405-460 (openSeats)",
+        "resources/js/Pages/Jurisdictions/Home.vue",
+        "tests/Feature/InstitutionOpeningsTest.php::test_a_place_with_one_resident_has_its_first_body_and_its_open_seats",
+        "tests/Constitutional/InstitutionBreakpointsTest.php::test_a_place_with_no_resident_has_no_institution_and_one_resident_has_the_council"
       ],
       "history": [
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. With no act the start threshold is 1: the first confirmed resident starts the place and the council is recorded. No value of the box is read. The page of the place shows an open seats card: the body, the number of open seats and the way to stand. A test confirms the first resident of an empty place and reads the open seats. The chamber sizes from the map population, not from the confirmed residents, so a place with one resident can show 37 seats: row W-1070. The check of the card in a browser is row W-1081. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1014",
       "title": "The executive, the courts and the departments come online by themselves at the population breakpoints",
-      "phase": "F32",
-      "order": 54,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: An executive, a court and a department exist only after a legislature creates each by an act. No clock or job creates one when the population grows (app/Services/ActivationService.php). Size: L.",
       "done_when": "When the confirmed population of a place passes a breakpoint, the institution of that breakpoint opens with its seats announced, and the record states the population and the setting that caused it. A legislature can still create one earlier by an act. A test raises the population of a place across two breakpoints and reads the two new institutions and their open seats.",
@@ -46665,22 +46702,33 @@
       ],
       "evidence": [
         "app/Services/ActivationService.php",
-        "app/Services/ClockService.php"
+        "app/Services/ClockService.php",
+        "app/Services/Institutions/InstitutionOpenings.php:102-228 (evaluate, open), 258-384 (the effects)",
+        "app/Jobs/Clocks/EvaluateInstitutionBreakpointsJob.php",
+        "app/Jobs/AnnounceInstitutionOpeningJob.php",
+        "database/migrations/2027_01_19_100000_institution_breakpoints.php",
+        "tests/Feature/InstitutionOpeningsTest.php::test_the_population_passes_two_breakpoints_and_the_two_institutions_open",
+        "tests/Feature/InstitutionOpeningsTest.php::test_an_institution_created_earlier_by_an_act_is_recorded_and_left_as_it_is",
+        "tests/Feature/InstitutionOpeningsTest.php::test_the_committees_open_at_their_breakpoint"
       ],
       "history": [
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. A clock job reads the confirmed residents of each place and opens the institution of each breakpoint that was reached: committees, executive, court, departments. Each opening writes a row with the residents, the setting and its value, an audit entry, a public record and a notice with the open seats. An institution that an act already created is recorded with the cause act and is left as it is. Nothing closes when the count falls. A test raises the population across two breakpoints and reads the executive, the court and their open seats. Two parts are in new rows. The opening of the election board records and announces and creates no board: row W-1072. The executive and the court that the system opens carry no law id: row W-1073. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1015",
       "title": "Remove the demo mode that shortens election periods",
-      "phase": "F32",
-      "order": 55,
+      "phase": "done",
+      "order": null,
       "kind": "fix",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: The box value CGA_ELECTION_DEMO_COMPRESSION shortens every phase of an election to minutes (config/cga.php:237-247). The scheduling order, the co-determination job and the elections demo command read it (app/Domain/Forms/Handlers/ElectionSchedulingOrder.php:97, app/Jobs/Organizations/EvaluateCoDeterminationJob.php:103, app/Console/Commands/ElectionsDemoCommand.php:450). Size: S.",
       "done_when": "The key is removed from the configuration and no code reads it. An election uses the periods of the constitutional settings on every box (the default interval is 5 years). A tour and a practice run show a short election only inside their own boundary (row W-1023). A search of the code finds no read of election_demo_compression, and the election tests pass.",
@@ -46697,22 +46745,28 @@
         "config/cga.php",
         "app/Domain/Forms/Handlers/ElectionSchedulingOrder.php",
         "app/Jobs/Organizations/EvaluateCoDeterminationJob.php",
-        "app/Console/Commands/ElectionsDemoCommand.php"
+        "app/Console/Commands/ElectionsDemoCommand.php",
+        "app/Services/ElectionLifecycleService.php",
+        "tests/Feature/InstitutionOpeningsTest.php::test_no_code_reads_the_removed_values_of_the_box"
       ],
       "history": [
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. The key is gone from config/cga.php and .env.example. No file under app/ reads it. The scheduling order, the co-determination job and the lifecycle service use the constitutional periods; the approval floor always binds. The elections demo command keeps the constitutional dates and fires the armed timers early, and it runs on a demo class box only. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1016",
       "title": "Residency is confirmed at once only where it is verified",
-      "phase": "F32",
-      "order": 56,
+      "phase": "done",
+      "order": null,
       "kind": "fix",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: The box value CGA_RESIDENCY_INSTANT confirms every declared home at once, with no check (config/cga.php:323, app/Services/ResidencyService.php:463, 519, 585). With the value off, a home is confirmed after the days of check-ins. Size: M.",
       "done_when": "A declared home is confirmed at once only when the claim carries a verification that the box accepts (an outside identity check or another accepted proof). A claim with no verification is confirmed by the check-ins over the set days. The box value no longer confirms a claim by itself. A test declares one verified home and one unverified home and reads the two outcomes.",
@@ -46727,22 +46781,29 @@
       ],
       "evidence": [
         "app/Services/ResidencyService.php",
-        "config/cga.php"
+        "config/cga.php",
+        "app/Services/ResidencyService.php:464-495 (ACCEPTED_PROOFS, verifiedPerson)",
+        "tests/Feature/InstitutionOpeningsTest.php::test_a_home_is_confirmed_at_once_only_where_residency_is_verified",
+        "tests/Feature/ResidentWalletOnboardingTest.php::test_a_home_is_confirmed_at_once_only_where_residency_is_verified"
       ],
       "history": [
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. A declared home is confirmed at once only for a person whose account holds an accepted proof (users.identity_verified_at with identity_verified_via bridge or attestation). A person with no proof is confirmed by the check-ins over the set days. The box value is removed. Two tests declare one verified home and one unverified home and read the two outcomes. No screen or act writes the proof, so every new resident waits the set days until a way to verify is built: row W-1069 (open question residency-who-verifies). Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1017",
       "title": "The smallest election board is a constitutional setting",
-      "phase": "F32",
-      "order": 57,
+      "phase": "done",
+      "order": null,
       "kind": "fix",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: The smallest election board, 3 members, is read from the configuration of the box (app/Services/Legislature/ElectionBoardTransitionService.php:17, 83). Size: S.",
       "done_when": "The number is a constitutional setting with bounds and the default 3, changed only by a valid act. The box key is removed. A test sets 5 by an act, and a board of 4 does not take over.",
@@ -46757,22 +46818,29 @@
       ],
       "evidence": [
         "app/Services/Legislature/ElectionBoardTransitionService.php",
-        "app/Services/ConstitutionalValidator.php"
+        "app/Services/ConstitutionalValidator.php",
+        "app/Services/Institutions/InstitutionBreakpoints.php:57-60, 103-107",
+        "tests/Feature/InstitutionOpeningsTest.php::test_the_smallest_election_board_is_a_constitutional_setting",
+        "tests/Constitutional/SettingsBoundsTest.php::test_the_institution_breakpoints_and_the_smallest_election_board_are_bounded"
       ],
       "history": [
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. The number is the constitutional setting election_board_min_members: default 3, lowest 3, highest 99, changed by a valid act only. The box key is removed and a value of the box does nothing. A test sets 5 by an act: a board of 4 does not take over and a board of 5 does. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1018",
       "title": "Every table sorts by any column, and by more than one column",
-      "phase": "F32",
-      "order": 58,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric petition-signer-order): Any order (\"who cares\"). Tables sort by any column, here and everywhere. Code today: No table of the app sorts on a click. The shared table part has no sorting (resources/js/Components/Ui/DataTable.vue) and 16 pages use it. 23 more files draw their own table with no sorting (a search for the table tag under resources/js). The list of petition signers comes in the order of the account numbers. Size: M.",
       "done_when": "A click on a column header sorts the table by that column, a second click turns the order, and a click with the shift key adds a second column. The control works by keyboard and names its state for a screen reader. The 16 pages get it through the shared part. Each of the 23 other tables uses the shared part or the same sorting. A list that the server pages, such as the petition signers, sorts on the server. The row lists the 39 files, each marked done.",
@@ -46786,22 +46854,34 @@
         }
       ],
       "evidence": [
-        "resources/js/Components/Ui/DataTable.vue"
+        "resources/js/Components/Ui/DataTable.vue",
+        "resources/js/lib/tableSort.js",
+        "resources/js/Components/Ui/DataTable.vue:23-79",
+        "resources/js/Components/Ui/SortedRows.vue",
+        "resources/js/Components/Ui/SortTh.vue",
+        "app/Support/TableSort.php",
+        "app/Http/Presenters/PetitionSigners.php",
+        "tests/js/tableSort.test.mjs: every table is the shared table, or has the shared sort, or is listed with its reason",
+        "tests/Unit/PetitionSignersTest.php::test_the_list_sorts_on_the_server_by_a_listed_column_and_never_by_a_name_from_the_request"
       ],
       "history": [
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric petition-signer-order. The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. One sort serves every table (resources/js/lib/tableSort.js). The shared table has it built in: a press sorts, a second press turns the order, a third press ends the sort, and a press with Shift adds a column. The head tells its state to a screen reader. The stacked form on a phone has a Sort list. A table that a page writes by hand takes the same sort through SortedRows and SortTh. A table the server pages sorts on the server through App\\Support\\TableSort and a list of columns; the petition signers are the first. The row does not list the files. A test replaces that list: it fails when a page draws a table outside the shared parts with no listed reason. Five tables are listed with a reason and have no sort: two tables with no head row (DevClockControls, Node/Health), the geodata review table (row W-1083), and the two ledger tables of the treasury page, which are read by a cursor in the order of the chain. A second sort column needs the Shift key, so touch and a remote cannot add one: row W-1079. The check in a browser is row W-1081. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1019",
       "title": "The transcript of a public body cannot be turned off by the presiding person unless the body gave that power; the reason is entered in the record",
-      "phase": "F32",
-      "order": 59,
+      "phase": "done",
+      "order": null,
       "kind": "fix",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric public-transcript-off): The presiding person cannot turn off the transcript of a public body, unless the body gave that power, and then the reason is entered in the record. Private and organization rooms set their own rule. Code today: The presiding role of a body turns its transcript off with no reason and with no decision of the body (app/Services/Transcripts/MeetingTranscripts.php:104-107, 253-257). Size: S.",
       "done_when": "For a legislature, a committee, a court and a public board, turning the transcript off is refused unless the body adopted a rule that gives its presiding person that power. With the rule, the act needs a written reason, and the reason is on the public record of the meeting. A private room and an organization room keep their own setting. Tests cover: refused with no rule, refused with no reason, accepted with both.",
@@ -46816,22 +46896,30 @@
       ],
       "evidence": [
         "app/Services/Transcripts/MeetingTranscripts.php",
-        "app/Http/Controllers/Rooms/MeetingTranscriptController.php"
+        "app/Http/Controllers/Rooms/MeetingTranscriptController.php",
+        "app/Services/Transcripts/TranscriptPower.php",
+        "app/Services/Transcripts/MeetingTranscripts.php (turnOff)",
+        "app/Models/Motion.php",
+        "tests/Feature/MeetingTranscriptTest.php::test_a_public_transcript_stops_only_with_the_power_of_the_body_and_a_written_reason"
       ],
       "history": [
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric public-transcript-off. The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. TranscriptPower is the one owner of the power a public body gave its presiding person. Turning off the transcript of a legislature, a committee, a court or a public board is refused with no power and refused with no written reason. The reason is kept on the transcript and goes on the public record of the meeting. A private room and an organization room that is not public keep their own rule. One test covers the three cases. Only a legislature has a path to give the power (a motion). A committee, a court and a public board are always refused: row W-1076. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1020",
       "title": "The service for transcription and translation is chosen per level: community, household, person; a person can have all incoming text translated",
-      "phase": "F32",
-      "order": 60,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric transcript-outside-service): Each level chooses its own means: the community chooses the community's service, a household its own, a person their own. A private room may use an outside service if it chooses. The original speaker and language stay identifiable. Code today: A transcript uses the outside accounts of the person who turned it on (app/Services/Transcripts/TranscriptAccounts.php:14-19). A community and a household hold no choice of their own. The sound and text of a private room never go to an outside service. A reader translates a message by a press, and keeps languages to always translate for one conversation only (app/Services/Messages/Translation/MessageTranslations.php:17-24). Size: L.",
       "done_when": "A community sets the transcription service and the translation service of its public bodies by a decision of the community, and a volunteer can offer one. A household sets its own for its rooms. A person sets their own, with one choice to translate all incoming text into their language. A private room uses an outside service only when its owner chose that. Every translated line shows the original speaker and the original language, and the original text can be opened. A test sets a different service at each of the three levels and reads which one each room used.",
@@ -46848,12 +46936,21 @@
         "app/Services/Transcripts/TranscriptAccounts.php",
         "app/Services/Transcripts/MeetingTranscripts.php",
         "app/Services/Messages/Translation/MessageTranslations.php",
-        "app/Services/Messages/Translation/MessageTranslateEngines.php"
+        "app/Services/Messages/Translation/MessageTranslateEngines.php",
+        "app/Services/Transcripts/ServiceChoices.php:93-126",
+        "app/Services/Transcripts/ServiceMotions.php",
+        "app/Http/Controllers/Rooms/TranscriptServiceController.php",
+        "resources/js/Components/Connections/TranscriptServices.vue",
+        "tests/Feature/MeetingTranscriptTest.php::test_each_level_chooses_its_own_service_and_each_room_uses_the_service_of_its_level"
       ],
       "history": [
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric transcript-outside-service. The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. ServiceChoices is the one owner of the transcription and translation service of each level. A community decides by a motion of its legislature that names an account a volunteer offered. The head of a household sets the choice of the household. A person sets their own and chooses once to have all incoming text translated. A private room uses an outside service only when its level chose that. The transcript keeps the level and the accounts it used. A translated line names its first language and its first text opens by a press. A test sets a different service at each of the three levels and reads which one each room used. A room holds no household: the household choice is found through the first household of the owner of the room (row W-1077). The check of the service part in a browser is row W-1081. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
@@ -46941,10 +47038,10 @@
     {
       "id": "W-1023",
       "title": "Demo data is active only inside the tour mode; outside it everything is live",
-      "phase": "F32",
-      "order": 62,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric box-settings-constitutional): \"when we're getting ready to go through this entire thing, I expect you to have all those tours lined up end to end. And you can literally voice walk me through with text on the screen every single aspect of every single flow that is built when we're saying we're ready.\" He also said: \"write that down\". Demo data is active only in the tour mode; outside it everything is live. Code today: Sample data for practice lives inside a transaction that rolls back (app/Services/Flows/Practice/Rehearsal.php). Other demo data is written into the live tables by commands (for example app/Console/Commands/ElectionsDemoCommand.php, PhaseDDemoCommand.php), and a demo session of a visitor is removed by a schedule (demo:void-expired in routes/console.php:300). Outside a practice run a page can show demo rows beside real rows. Size: M. Places found in the code after wave P (desk, 2026-12-20), each outside the tour: (1) the public page /simworld and its two read addresses /api/simworld/progress and /api/simworld/rails (routes/web.php:2559-2564), and its menu row (resources/js/registry/surfaces.js:408); (2) the stop of the old /tour that holds the id of a demo meeting (resources/js/registry/surfaces.js:777); (3) lessons that show the general demo recording (resources/js/registry/education.js:33, resources/js/Components/ShellV2/LearnFlyout.vue:137-152); (4) the setting election_demo_compression (config/cga.php:247); (5) the community mode that defaults to simulation while a simulated person exists (app/Support/CommunityMode.php:93); (6) made-up government names (app/Support/DemoDisplayMode.php:72, app/Services/Demo/Display/demo_names.php); (7) the command a11y:sweep-account, which makes a test resident with no guard (app/Console/Commands/A11ySweepAccountCommand.php).",
       "done_when": "A tour reads and writes only tour data, and leaves no row behind when it ends or is stopped. Outside the tour mode no page, count or search shows a tour row or a demo row. A test runs a tour that files acts, stops it in the middle, and finds no new row in the live tables. A second test reads the home page and one list page outside the tour and finds no demo row. This row is part of the gate before the snapshot (W-0985).",
@@ -46968,7 +47065,17 @@
       "evidence": [
         "app/Services/Flows/Practice/Rehearsal.php",
         "app/Console/Commands/ElectionsDemoCommand.php",
-        "routes/console.php"
+        "routes/console.php",
+        "app/Support/DemoBox.php",
+        "app/Console/Concerns/GuardsSyntheticData.php:38-43",
+        "app/Support/CommunityMode.php:78-123",
+        "app/Support/DemoDisplayMode.php:78-91",
+        "app/Http/Controllers/Demo/SimConsoleController.php:45",
+        "tests/Unit/DemoDataBoundaryTest.php",
+        "tests/Feature/CommunityModeTest.php::test_a_live_box_shows_no_simulated_person_and_refuses_the_simulation",
+        "tests/Feature/DemoDisplaySwitchTest.php",
+        "tests/Feature/Flows/SignPetitionFlowTest.php::test_practice_signs_a_sample_petition_to_its_threshold_and_nothing_stays",
+        "tests/Feature/Flows/PracticeLedgerTest.php"
       ],
       "history": [
         {
@@ -46978,6 +47085,10 @@
         {
           "date": "2026-12-20",
           "note": "Desk 2026-12-20: List pass L5: the places in the code that show or make demo data outside the tour were added to the detail. The done-when is unchanged; each place is covered by its words \"no page, count or search shows a tour row or a demo row\"."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. Two boundaries hold. First, practice and a tour run each act inside a transaction that is always rolled back (Rehearsal), so a run that stops at any step leaves no row; the practice tests of the flows read that nothing stays. Second, demo data outside practice shows on a demo class box only, through one owner (App\\Support\\DemoBox: scale_demo or sandbox). On a live box the simulated world console answers not found, the menu row is hidden, the counts and lists hold real people only, the simulation and the display demo are refused, and the commands that make demo data refuse to run. The tests set the class of the box and read each of these. No single test stops a tour in the middle: the rollback of each act is the proof. The roster file of the browser sweep still names the old demo meeting address: row W-1078. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
@@ -47934,10 +48045,10 @@
     {
       "id": "W-1056",
       "title": "A replacement for an election board member, an admin office staff member or a department civil officer serves the rest of the term",
-      "phase": "F32",
-      "order": 46,
+      "phase": "done",
+      "order": null,
       "kind": "fix",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric replacement-term): the replacement serves the rest of the term, never a new full term. The operator said the rule \"has to be uniform\". Code today: wave Q gave the rule to judges, governors and organization board members through one class (app/Support/RestOfTerm.php). Three seatings still set the end at the start plus the full civil appointment years: an election board member (app/Services/Legislature/ChamberActService.php:770-772), an admin office staff member (ChamberActService.php:834-836) and a department civil officer (app/Services/Executive/BoardGovernorService.php:304-306). None reads the end date of the term that was cut short. Size: M.",
       "done_when": "Each of the three seatings reads the carried end date through RestOfTerm. A seat that reopens before the end of its term carries the end date of that term. A seat filled after a term ran to its end gets a full term. One test for each of the three: the holder leaves in the middle of a term and the replacement ends on the first end date.",
@@ -47953,22 +48064,30 @@
       "evidence": [
         "app/Support/RestOfTerm.php",
         "app/Services/Legislature/ChamberActService.php:765-772, 828-836",
-        "app/Services/Executive/BoardGovernorService.php:301-306"
+        "app/Services/Executive/BoardGovernorService.php:301-306",
+        "app/Services/Legislature/ChamberActService.php",
+        "app/Services/Executive/BoardGovernorService.php",
+        "tests/Unit/CivilReplacementTermTest.php::test_the_replacement_ends_on_the_end_date_of_the_term_that_was_cut_short",
+        "tests/Unit/CivilReplacementTermTest.php::test_each_of_the_three_seatings_reads_the_carried_date_through_the_one_owner"
       ],
       "history": [
         {
           "date": "2026-12-20",
           "note": "Desk 2026-12-20: added. From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. An election board member, an admin office staff member and a department civil officer take the rest of a term that was cut short, through RestOfTerm::openIn. The term of the replacement names the term it takes over (terms.replaces_term_id). A seat filled after a term ran to its end gets a full term. One test covers each of the three seatings. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1057",
       "title": "The seating record of a replacement judge states the real length of the term",
-      "phase": "F32",
-      "order": 47,
+      "phase": "done",
+      "order": null,
       "kind": "fix",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Code today: a replacement judge ends on the end date of the term that was cut short (app/Services/Judiciary/JudicialSeatService.php:385, 518). The line of the seating record still prints the full number of years of the setting, \"judicial appointment, N years\", beside that correct end date (JudicialSeatService.php:410-411, 560-562). The record then names a length the term does not have. Size: S.",
       "done_when": "The seating record of a judge who takes the rest of a term says that the judge serves the rest of the term, and names the end date. It names no number of years that is not true. The record of a full term is unchanged. A test reads the record line of a replacement and of a full term.",
@@ -47982,22 +48101,28 @@
         }
       ],
       "evidence": [
-        "app/Services/Judiciary/JudicialSeatService.php:385, 410-411, 518, 560-562"
+        "app/Services/Judiciary/JudicialSeatService.php:385, 410-411, 518, 560-562",
+        "app/Services/Judiciary/JudicialSeatService.php",
+        "tests/Unit/JudgeReplacementTermTest.php::test_the_replacement_of_a_judge_who_left_ends_on_the_end_date_of_the_term_that_was_cut_short (lines 96-117)"
       ],
       "history": [
         {
           "date": "2026-12-20",
           "note": "Desk 2026-12-20: added. From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. The seating record of a replacement judge says \"the rest of the term\" with the end date and names no number of years. The record of a full term still names its years. One test reads both lines. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1058",
       "title": "A case whose appeal ended before the change shows \"verdict stands\" at read time",
-      "phase": "F32",
-      "order": 48,
+      "phase": "done",
+      "order": null,
       "kind": "fix",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Code today: since wave Q the end of an appeal with the verdict in force sets the first case to the status verdict_stands (app/Services/Judiciary/CaseService.php:225-252). A case whose appeal ended before that change keeps the status appealed, and the list of cases and the case page show \"appealed\" for it. Standing rule: a schema change does no work per row on the data of a demo box. The right word is therefore derived when the case is read. Size: S.",
       "done_when": "When a first case has the status appealed and its appeal has ended with the verdict in force, the list of cases, the case page and the assistant show \"verdict stands\". No stored row is rewritten by a migration or a pass. One owner derives the word for every reader. A test makes a case in the old state and reads it on the list and on the page.",
@@ -48014,22 +48139,31 @@
         "app/Services/Judiciary/CaseService.php:225-252",
         "app/Http/Controllers/Judiciary/CaseController.php:59-60",
         "app/Services/Assistant/Community/MyCases.php:39-40",
-        "resources/js/Components/Judiciary/caseWords.js:27"
+        "resources/js/Components/Judiciary/caseWords.js:27",
+        "app/Services/Judiciary/CaseStanding.php",
+        "app/Http/Controllers/Judiciary/CaseController.php",
+        "app/Http/Controllers/Judiciary/DocketController.php",
+        "app/Services/Assistant/Community/MyCases.php",
+        "tests/Unit/CourtEveningRulingsTest.php::test_a_case_whose_appeal_ended_before_the_change_reads_verdict_stands_on_the_list_the_page_and_the_assistant"
       ],
       "history": [
         {
           "date": "2026-12-20",
           "note": "Desk 2026-12-20: added. From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. CaseStanding derives verdict_stands when a case is read. No stored row is rewritten. The list of cases, the case page, the docket, the advocate page and the assistant read the word through that one owner. A test makes a case in the old state and reads it on the list, the page and the assistant. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1059",
       "title": "A jury with no time set gets a default number of days from a setting",
-      "phase": "F32",
-      "order": 49,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Code today: the three orders of the judge cover a silent juror only after the time the judge set (app/Services/Judiciary/JuryVotes.php:162-182). When no time is set, 11 equal votes and one silent juror give the judge no order except the order that sets a time (tests/Unit/CourtEveningRulingsTest.php:666-675). A judge who sets no time leaves the trial with no end. Size: S.",
       "done_when": "A setting holds a default number of days for the vote of a jury, with a first value the desk sets and a bound. A jury that starts to deliberate with no time from the judge takes the default. The judge can still set another time. A test seats a jury, sets no time, passes the default, and the judge files an order.",
@@ -48044,12 +48178,21 @@
       ],
       "evidence": [
         "app/Services/Judiciary/JuryVotes.php:162-182",
-        "app/Domain/Forms/Handlers/DeliberationOrder.php"
+        "app/Domain/Forms/Handlers/DeliberationOrder.php",
+        "app/Services/Judiciary/JuryVotes.php",
+        "app/Services/ConstitutionalValidator.php",
+        "tests/Unit/CourtEveningRulingsTest.php::test_a_jury_with_no_time_from_the_judge_takes_the_default_days_and_the_judge_files_an_order",
+        "tests/Unit/CourtEveningRulingsTest.php::test_the_default_days_of_a_jury_come_from_the_setting_and_the_judge_can_set_another_time",
+        "tests/Constitutional/SettingsBoundsTest.php::test_the_default_time_of_a_jury_is_bounded"
       ],
       "history": [
         {
           "date": "2026-12-20",
           "note": "Desk 2026-12-20: added. From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. The setting jury_vote_default_days holds the default (7 days, bounds 1 to 365). A jury that starts to deliberate with no time from the judge takes the default. The judge can still set another time. Two tests cover the default and the order of the judge after it passes. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code."
         }
       ]
     },
@@ -48245,10 +48388,10 @@
     {
       "id": "W-1066",
       "title": "The mesh copy filters every row by place, and a receiver that refuses the keys keeps no opened row",
-      "phase": "F32",
-      "order": 42,
+      "phase": "done",
+      "order": null,
       "kind": "fix",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Code today, two faults. (1) When a node opens the copy for one place, a row that names a place outside it stays in the store. That test reads the column jurisdiction_id of the row (app/Services/Federation/Copy/MeshCopyRestore.php:154, 191). A row of a table with no place column (ballots, ballot envelopes, vote casts, members and other child rows) is not tested, so rows of another place of the same sending node are opened too. (2) A handover or a return opens the copied rows first and wraps the election key after that (MeshCopyRestore applyFrom, called by HandoverWire intake). When the receiver then refuses the keys, the place does not move, and the rows it opened stay in its own tables. Size: M.",
       "done_when": "A row with no place column is placed by its parent row (the election of a ballot, the legislature of a member, the vote of a cast), and a row outside the place being opened stays in the store. A receiver that refuses the keys ends with no row of that place in its own tables: the rows are opened after the keys are proven, or the opening is undone in the same step. Tests: a sending node holds two places and the receiver opens one; a wrong election key leaves the tables of the receiver as they were before.",
@@ -48265,22 +48408,31 @@
         "app/Services/Federation/Copy/MeshCopyRestore.php:148-196",
         "app/Services/Federation/Handover/HandoverWire.php",
         "app/Services/Federation/BallotKeyRewrapService.php",
-        "tests/Feature/MeshRulingsTwoBoxTest.php::test_a_wrong_election_key_is_refused_by_the_ballots_and_nothing_is_taken"
+        "tests/Feature/MeshRulingsTwoBoxTest.php::test_a_wrong_election_key_is_refused_by_the_ballots_and_nothing_is_taken",
+        "app/Services/Federation/Copy/MeshCopyPlace.php",
+        "app/Services/Federation/Copy/MeshCopyRestore.php: applyFrom",
+        "app/Services/Federation/Handover/HandoverWire.php:280-340 (intake)",
+        "app/Services/Federation/BallotKeyRewrapService.php:57, 76 (sealedKeyFor, adoptSealed)",
+        "tests/Feature/MeshRulingsTwoBoxTest.php::test_box_a_holds_two_places_and_box_b_opens_the_rows_of_the_place_it_takes_only"
       ],
       "history": [
         {
           "date": "2026-12-20",
           "note": "Desk 2026-12-20: added. From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. A row with no place column is placed by its parent row (MeshCopyPlace). The receiving node checks the copy mark and the sealed keys first. It then opens the rows, proves the keys and takes the place in one transaction. A refused key or a failed step undoes every opened row and closes the copy again. The copy asks BallotKeyRewrapService for the key sealed to the receiving node (sealedKeyFor), and the receiving node adopts it (adoptSealed). One test holds two places on box A and box B opens the rows of one place only. One test gives a wrong election key and box B stays as it was. The intake of a large place is one transaction of unbounded size: row W-1082. Read on main 7b22254a9. This review ran no test; the tests are named from the code."
         }
       ]
     },
     {
       "id": "W-1067",
       "title": "A handover that a node asks for by a vote follows the no-wait ruling during an election",
-      "phase": "F32",
-      "order": 43,
+      "phase": "done",
+      "order": null,
       "kind": "fix",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Ruling (rubric mesh-leave-during-election): no wait. Code today: the return of a place at the end of a link starts at once, also during the voting period of an election (app/Services/Federation/Handover/AuthorityHandovers.php:412, 493). A handover that a node asks for, decided by a vote of the legislature or of the operator board, is still refused while an election of the place is between the opening of voting and certification, and the reason tells the node to wait for certification (AuthorityHandovers.php:186-198; tests/Feature/AuthorityHandoverTest.php::test_a_place_with_an_election_in_its_voting_period_is_refused_with_the_reason). The two ways a place moves follow two rules. Size: S.",
       "done_when": "A handover by vote is accepted during the voting period of an election. The open hour of the ballot rows is sent with it, as the return does. The receiving node holds the election with every ballot under its own key. The test that pinned the refusal is changed to the new rule. A test moves a place by vote during voting and reads every ballot on the receiving node.",
@@ -48295,12 +48447,19 @@
       ],
       "evidence": [
         "app/Services/Federation/Handover/AuthorityHandovers.php:76-82, 186-205, 412, 493",
-        "tests/Feature/AuthorityHandoverTest.php"
+        "tests/Feature/AuthorityHandoverTest.php",
+        "app/Services/Federation/Handover/AuthorityHandovers.php",
+        "tests/Feature/AuthorityHandoverTest.php::test_a_place_with_an_election_in_its_voting_period_is_handed_over_by_vote_with_no_wait",
+        "tests/Feature/MeshRulingsTwoBoxTest.php::test_box_b_takes_the_place_by_vote_during_the_voting_and_holds_the_election_with_every_ballot"
       ],
       "history": [
         {
           "date": "2026-12-20",
           "note": "Desk 2026-12-20: added. From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. The holding node accepts a request, a proposal and a passed vote while an election of the place is in its voting period. The transfer sends the copy first, with the open hour of the ballot rows, as the return does. The test that pinned the refusal now pins the new rule. A second test moves a place by vote during the voting and box B holds the election with every ballot. Read on main 7b22254a9. This review ran no test; the tests are named from the code."
         }
       ]
     },

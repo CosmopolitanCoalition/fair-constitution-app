@@ -2791,6 +2791,218 @@
      ]
     }
    }
+  },
+  {
+   "date": "2026-12-20",
+   "basis": "Desk review after wave R of 2026-12-20 (lane L7): build/yr-follow ebb58ee69 with yr-institutions, yr-trail-tables and the mesh key repair of main 7b22254a9. Each done-when was read against the code. This review ran no test; the tests are named from the code.",
+   "rows": {
+    "W-1066": {
+     "verdict": "done",
+     "note": "A row with no place column is placed by its parent row (MeshCopyPlace). The receiving node checks the copy mark and the sealed keys first. It then opens the rows, proves the keys and takes the place in one transaction. A refused key or a failed step undoes every opened row and closes the copy again. The copy asks BallotKeyRewrapService for the key sealed to the receiving node (sealedKeyFor), and the receiving node adopts it (adoptSealed). One test holds two places on box A and box B opens the rows of one place only. One test gives a wrong election key and box B stays as it was. The intake of a large place is one transaction of unbounded size: row W-1082. Read on main 7b22254a9. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Federation/Copy/MeshCopyPlace.php",
+      "app/Services/Federation/Copy/MeshCopyRestore.php: applyFrom",
+      "app/Services/Federation/Handover/HandoverWire.php:280-340 (intake)",
+      "app/Services/Federation/BallotKeyRewrapService.php:57, 76 (sealedKeyFor, adoptSealed)",
+      "tests/Feature/MeshRulingsTwoBoxTest.php::test_box_a_holds_two_places_and_box_b_opens_the_rows_of_the_place_it_takes_only",
+      "tests/Feature/MeshRulingsTwoBoxTest.php::test_a_wrong_election_key_is_refused_by_the_ballots_and_nothing_is_taken"
+     ]
+    },
+    "W-1067": {
+     "verdict": "done",
+     "note": "The holding node accepts a request, a proposal and a passed vote while an election of the place is in its voting period. The transfer sends the copy first, with the open hour of the ballot rows, as the return does. The test that pinned the refusal now pins the new rule. A second test moves a place by vote during the voting and box B holds the election with every ballot. Read on main 7b22254a9. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Federation/Handover/AuthorityHandovers.php",
+      "tests/Feature/AuthorityHandoverTest.php::test_a_place_with_an_election_in_its_voting_period_is_handed_over_by_vote_with_no_wait",
+      "tests/Feature/MeshRulingsTwoBoxTest.php::test_box_b_takes_the_place_by_vote_during_the_voting_and_holds_the_election_with_every_ballot"
+     ]
+    },
+    "W-1010": {
+     "verdict": "done",
+     "note": "The engine writes one value into the record of an act: screen, voice, voice print or other biometric. A record with no value reads as unknown. One class owns the write and the read. The audit page and the history of the person show the value as a labelled mark. A ballot takes no mark and shows none. A test files one signature on a screen and one by voice and reads both values. No caller sets voice print or biometric today: row W-1080. The check of the mark in a browser is row W-1081. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Domain/Engine/ConfirmedBy.php:35-59",
+      "app/Domain/Engine/ConstitutionalEngine.php",
+      "app/Http/Controllers/Civic/MyRecordController.php",
+      "app/Http/Controllers/System/AuditChainController.php",
+      "resources/js/Components/Ui/ConfirmedByMark.vue",
+      "tests/Unit/ConfirmedByTest.php",
+      "tests/Feature/Flows/SignPetitionFlowTest.php::test_a_signature_on_a_screen_and_one_by_voice_each_show_how_they_were_confirmed",
+      "tests/Feature/BallotSecrecyPinsTest.php"
+     ]
+    },
+    "W-1018": {
+     "verdict": "done",
+     "note": "One sort serves every table (resources/js/lib/tableSort.js). The shared table has it built in: a press sorts, a second press turns the order, a third press ends the sort, and a press with Shift adds a column. The head tells its state to a screen reader. The stacked form on a phone has a Sort list. A table that a page writes by hand takes the same sort through SortedRows and SortTh. A table the server pages sorts on the server through App\\Support\\TableSort and a list of columns; the petition signers are the first. The row does not list the files. A test replaces that list: it fails when a page draws a table outside the shared parts with no listed reason. Five tables are listed with a reason and have no sort: two tables with no head row (DevClockControls, Node/Health), the geodata review table (row W-1083), and the two ledger tables of the treasury page, which are read by a cursor in the order of the chain. A second sort column needs the Shift key, so touch and a remote cannot add one: row W-1079. The check in a browser is row W-1081. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "resources/js/lib/tableSort.js",
+      "resources/js/Components/Ui/DataTable.vue:23-79",
+      "resources/js/Components/Ui/SortedRows.vue",
+      "resources/js/Components/Ui/SortTh.vue",
+      "app/Support/TableSort.php",
+      "app/Http/Presenters/PetitionSigners.php",
+      "tests/js/tableSort.test.mjs: every table is the shared table, or has the shared sort, or is listed with its reason",
+      "tests/Unit/PetitionSignersTest.php::test_the_list_sorts_on_the_server_by_a_listed_column_and_never_by_a_name_from_the_request"
+     ]
+    },
+    "W-1011": {
+     "verdict": "done",
+     "note": "The document holds the table: each institution, its setting, its first number, its bounds and the form below the number. Each number has named sources on real places, with links. The numbers are the defaults of the settings. The document also reports two conflicts with the seat law and resolves neither: a second chamber by population (row W-1071) and the size of the first council (row W-1070). Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "docs/architecture/INSTITUTION_BREAKPOINTS.md:24-34 (the numbers), 43-110 (the sources)",
+      "app/Services/Institutions/InstitutionBreakpoints.php:47-54 (DEFAULTS)"
+     ]
+    },
+    "W-1012": {
+     "verdict": "done",
+     "note": "Five breakpoints are constitutional settings with bounds (1 to 1,000,000), changed by a valid act only. The activation tier keys are gone from the configuration of the box and no code under app/ reads them. A test changes two breakpoints by an act and the outcome follows; a value of 0 is refused. The settings critical_population_threshold and activation_tier_* stay amendable, so an act can set a start above 1: row W-1075. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Institutions/InstitutionBreakpoints.php",
+      "app/Services/ConstitutionalValidator.php (SETTING_BOUNDS)",
+      "app/Models/ConstitutionalSettings.php:89-96",
+      "tests/Feature/InstitutionOpeningsTest.php::test_the_population_passes_two_breakpoints_and_the_two_institutions_open",
+      "tests/Feature/InstitutionOpeningsTest.php::test_no_code_reads_the_removed_values_of_the_box",
+      "tests/Constitutional/SettingsBoundsTest.php::test_the_institution_breakpoints_and_the_smallest_election_board_are_bounded",
+      "tests/Constitutional/InstitutionBreakpointsTest.php"
+     ]
+    },
+    "W-1013": {
+     "verdict": "done",
+     "note": "With no act the start threshold is 1: the first confirmed resident starts the place and the council is recorded. No value of the box is read. The page of the place shows an open seats card: the body, the number of open seats and the way to stand. A test confirms the first resident of an empty place and reads the open seats. The chamber sizes from the map population, not from the confirmed residents, so a place with one resident can show 37 seats: row W-1070. The check of the card in a browser is row W-1081. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/ActivationService.php:96-160 (thresholdFor)",
+      "app/Services/Institutions/InstitutionOpenings.php:405-460 (openSeats)",
+      "resources/js/Pages/Jurisdictions/Home.vue",
+      "tests/Feature/InstitutionOpeningsTest.php::test_a_place_with_one_resident_has_its_first_body_and_its_open_seats",
+      "tests/Constitutional/InstitutionBreakpointsTest.php::test_a_place_with_no_resident_has_no_institution_and_one_resident_has_the_council"
+     ]
+    },
+    "W-1014": {
+     "verdict": "done",
+     "note": "A clock job reads the confirmed residents of each place and opens the institution of each breakpoint that was reached: committees, executive, court, departments. Each opening writes a row with the residents, the setting and its value, an audit entry, a public record and a notice with the open seats. An institution that an act already created is recorded with the cause act and is left as it is. Nothing closes when the count falls. A test raises the population across two breakpoints and reads the executive, the court and their open seats. Two parts are in new rows. The opening of the election board records and announces and creates no board: row W-1072. The executive and the court that the system opens carry no law id: row W-1073. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Institutions/InstitutionOpenings.php:102-228 (evaluate, open), 258-384 (the effects)",
+      "app/Jobs/Clocks/EvaluateInstitutionBreakpointsJob.php",
+      "app/Jobs/AnnounceInstitutionOpeningJob.php",
+      "database/migrations/2027_01_19_100000_institution_breakpoints.php",
+      "tests/Feature/InstitutionOpeningsTest.php::test_the_population_passes_two_breakpoints_and_the_two_institutions_open",
+      "tests/Feature/InstitutionOpeningsTest.php::test_an_institution_created_earlier_by_an_act_is_recorded_and_left_as_it_is",
+      "tests/Feature/InstitutionOpeningsTest.php::test_the_committees_open_at_their_breakpoint"
+     ]
+    },
+    "W-1015": {
+     "verdict": "done",
+     "note": "The key is gone from config/cga.php and .env.example. No file under app/ reads it. The scheduling order, the co-determination job and the lifecycle service use the constitutional periods; the approval floor always binds. The elections demo command keeps the constitutional dates and fires the armed timers early, and it runs on a demo class box only. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/ElectionLifecycleService.php",
+      "app/Domain/Forms/Handlers/ElectionSchedulingOrder.php",
+      "app/Jobs/Organizations/EvaluateCoDeterminationJob.php",
+      "app/Console/Commands/ElectionsDemoCommand.php",
+      "config/cga.php",
+      "tests/Feature/InstitutionOpeningsTest.php::test_no_code_reads_the_removed_values_of_the_box"
+     ]
+    },
+    "W-1016": {
+     "verdict": "done",
+     "note": "A declared home is confirmed at once only for a person whose account holds an accepted proof (users.identity_verified_at with identity_verified_via bridge or attestation). A person with no proof is confirmed by the check-ins over the set days. The box value is removed. Two tests declare one verified home and one unverified home and read the two outcomes. No screen or act writes the proof, so every new resident waits the set days until a way to verify is built: row W-1069 (open question residency-who-verifies). Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/ResidencyService.php:464-495 (ACCEPTED_PROOFS, verifiedPerson)",
+      "tests/Feature/InstitutionOpeningsTest.php::test_a_home_is_confirmed_at_once_only_where_residency_is_verified",
+      "tests/Feature/ResidentWalletOnboardingTest.php::test_a_home_is_confirmed_at_once_only_where_residency_is_verified"
+     ]
+    },
+    "W-1017": {
+     "verdict": "done",
+     "note": "The number is the constitutional setting election_board_min_members: default 3, lowest 3, highest 99, changed by a valid act only. The box key is removed and a value of the box does nothing. A test sets 5 by an act: a board of 4 does not take over and a board of 5 does. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Institutions/InstitutionBreakpoints.php:57-60, 103-107",
+      "app/Services/Legislature/ElectionBoardTransitionService.php",
+      "tests/Feature/InstitutionOpeningsTest.php::test_the_smallest_election_board_is_a_constitutional_setting",
+      "tests/Constitutional/SettingsBoundsTest.php::test_the_institution_breakpoints_and_the_smallest_election_board_are_bounded"
+     ]
+    },
+    "W-1019": {
+     "verdict": "done",
+     "note": "TranscriptPower is the one owner of the power a public body gave its presiding person. Turning off the transcript of a legislature, a committee, a court or a public board is refused with no power and refused with no written reason. The reason is kept on the transcript and goes on the public record of the meeting. A private room and an organization room that is not public keep their own rule. One test covers the three cases. Only a legislature has a path to give the power (a motion). A committee, a court and a public board are always refused: row W-1076. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Transcripts/TranscriptPower.php",
+      "app/Services/Transcripts/MeetingTranscripts.php (turnOff)",
+      "app/Models/Motion.php",
+      "tests/Feature/MeetingTranscriptTest.php::test_a_public_transcript_stops_only_with_the_power_of_the_body_and_a_written_reason"
+     ]
+    },
+    "W-1020": {
+     "verdict": "done",
+     "note": "ServiceChoices is the one owner of the transcription and translation service of each level. A community decides by a motion of its legislature that names an account a volunteer offered. The head of a household sets the choice of the household. A person sets their own and chooses once to have all incoming text translated. A private room uses an outside service only when its level chose that. The transcript keeps the level and the accounts it used. A translated line names its first language and its first text opens by a press. A test sets a different service at each of the three levels and reads which one each room used. A room holds no household: the household choice is found through the first household of the owner of the room (row W-1077). The check of the service part in a browser is row W-1081. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Transcripts/ServiceChoices.php:93-126",
+      "app/Services/Transcripts/ServiceMotions.php",
+      "app/Http/Controllers/Rooms/TranscriptServiceController.php",
+      "resources/js/Components/Connections/TranscriptServices.vue",
+      "app/Services/Messages/Translation/MessageTranslations.php",
+      "tests/Feature/MeetingTranscriptTest.php::test_each_level_chooses_its_own_service_and_each_room_uses_the_service_of_its_level"
+     ]
+    },
+    "W-1023": {
+     "verdict": "done",
+     "note": "Two boundaries hold. First, practice and a tour run each act inside a transaction that is always rolled back (Rehearsal), so a run that stops at any step leaves no row; the practice tests of the flows read that nothing stays. Second, demo data outside practice shows on a demo class box only, through one owner (App\\Support\\DemoBox: scale_demo or sandbox). On a live box the simulated world console answers not found, the menu row is hidden, the counts and lists hold real people only, the simulation and the display demo are refused, and the commands that make demo data refuse to run. The tests set the class of the box and read each of these. No single test stops a tour in the middle: the rollback of each act is the proof. The roster file of the browser sweep still names the old demo meeting address: row W-1078. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Support/DemoBox.php",
+      "app/Console/Concerns/GuardsSyntheticData.php:38-43",
+      "app/Support/CommunityMode.php:78-123",
+      "app/Support/DemoDisplayMode.php:78-91",
+      "app/Http/Controllers/Demo/SimConsoleController.php:45",
+      "app/Services/Flows/Practice/Rehearsal.php",
+      "tests/Unit/DemoDataBoundaryTest.php",
+      "tests/Feature/CommunityModeTest.php::test_a_live_box_shows_no_simulated_person_and_refuses_the_simulation",
+      "tests/Feature/DemoDisplaySwitchTest.php",
+      "tests/Feature/Flows/SignPetitionFlowTest.php::test_practice_signs_a_sample_petition_to_its_threshold_and_nothing_stays",
+      "tests/Feature/Flows/PracticeLedgerTest.php"
+     ]
+    },
+    "W-1056": {
+     "verdict": "done",
+     "note": "An election board member, an admin office staff member and a department civil officer take the rest of a term that was cut short, through RestOfTerm::openIn. The term of the replacement names the term it takes over (terms.replaces_term_id). A seat filled after a term ran to its end gets a full term. One test covers each of the three seatings. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Support/RestOfTerm.php",
+      "app/Services/Legislature/ChamberActService.php",
+      "app/Services/Executive/BoardGovernorService.php",
+      "tests/Unit/CivilReplacementTermTest.php::test_the_replacement_ends_on_the_end_date_of_the_term_that_was_cut_short",
+      "tests/Unit/CivilReplacementTermTest.php::test_each_of_the_three_seatings_reads_the_carried_date_through_the_one_owner"
+     ]
+    },
+    "W-1057": {
+     "verdict": "done",
+     "note": "The seating record of a replacement judge says \"the rest of the term\" with the end date and names no number of years. The record of a full term still names its years. One test reads both lines. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Judiciary/JudicialSeatService.php",
+      "tests/Unit/JudgeReplacementTermTest.php::test_the_replacement_of_a_judge_who_left_ends_on_the_end_date_of_the_term_that_was_cut_short (lines 96-117)"
+     ]
+    },
+    "W-1058": {
+     "verdict": "done",
+     "note": "CaseStanding derives verdict_stands when a case is read. No stored row is rewritten. The list of cases, the case page, the docket, the advocate page and the assistant read the word through that one owner. A test makes a case in the old state and reads it on the list, the page and the assistant. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Judiciary/CaseStanding.php",
+      "app/Http/Controllers/Judiciary/CaseController.php",
+      "app/Http/Controllers/Judiciary/DocketController.php",
+      "app/Services/Assistant/Community/MyCases.php",
+      "tests/Unit/CourtEveningRulingsTest.php::test_a_case_whose_appeal_ended_before_the_change_reads_verdict_stands_on_the_list_the_page_and_the_assistant"
+     ]
+    },
+    "W-1059": {
+     "verdict": "done",
+     "note": "The setting jury_vote_default_days holds the default (7 days, bounds 1 to 365). A jury that starts to deliberate with no time from the judge takes the default. The judge can still set another time. Two tests cover the default and the order of the judge after it passes. Read on build/yr-follow ebb58ee69. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Judiciary/JuryVotes.php",
+      "app/Domain/Forms/Handlers/DeliberationOrder.php",
+      "app/Services/ConstitutionalValidator.php",
+      "tests/Unit/CourtEveningRulingsTest.php::test_a_jury_with_no_time_from_the_judge_takes_the_default_days_and_the_judge_files_an_order",
+      "tests/Unit/CourtEveningRulingsTest.php::test_the_default_days_of_a_jury_come_from_the_setting_and_the_judge_can_set_another_time",
+      "tests/Constitutional/SettingsBoundsTest.php::test_the_default_time_of_a_jury_is_bounded"
+     ]
+    }
+   }
   }
  ]
 }
