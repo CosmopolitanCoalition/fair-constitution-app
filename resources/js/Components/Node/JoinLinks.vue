@@ -4,7 +4,7 @@
  * an organization or one person. The other side approves, refuses, or approves with less.
  * An approved request is a link. Either side ends it. The lists come from /node/links.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { csrfFetch } from '@/lib/csrf';
@@ -58,6 +58,20 @@ function end(l) {
     call(`/${l.id}/end`, 'POST', null, t('c_personal.jrq_ended_done'));
 }
 onMounted(() => call('', 'GET'));
+
+// W-0528: the list shows live state. It is read again while the page is in view and nothing is being changed.
+const LIVE_MS = 30000;
+let liveTimer = null;
+async function reread() {
+    if (busy.value || (typeof document !== 'undefined' && document.visibilityState !== 'visible')) return;
+    try {
+        const r = await fetch('/node/links', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        if (r.ok && !busy.value) state.value = await r.json();
+    } catch { /* The next read tries again. */ }
+}
+onMounted(() => { liveTimer = setInterval(reread, LIVE_MS); });
+onUnmounted(() => { if (liveTimer) clearInterval(liveTimer); });
+const pathText = l => (l.path === 'relay' ? t('c_personal.jrq_path_relay', { via: l.via || '' }) : t(`c_personal.jrq_path_${l.path}`));
 </script>
 
 <template>
@@ -108,6 +122,7 @@ onMounted(() => call('', 'GET'));
                         <StatusBadge :tone="tone(l.status)">{{ t(`c_personal.jrq_link_${l.status}`) }}</StatusBadge>
                     </p>
                     <p class="muted">{{ t('c_personal.jrq_allows', { scopes: scopeNames(l.scopes) }) }} · {{ t('c_personal.jrq_since', { day: day(l.since) }) }}</p>
+                    <p v-if="l.path" class="muted">{{ pathText(l) }}<span v-if="l.peer_state === 'departed' || l.peer_state === 'unknown'"> · {{ t('c_personal.jrq_peer_gone') }}</span></p>
                     <p v-if="l.status === 'ended'" class="muted">
                         {{ l.ended_side === l.my_side ? t('c_personal.jrq_ended_here', { day: day(l.ended_at) }) : t('c_personal.jrq_ended_there', { day: day(l.ended_at) }) }}
                         <span v-if="l.not_told"> {{ t('c_personal.jrq_not_told') }}</span>

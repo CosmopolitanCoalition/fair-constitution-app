@@ -54,7 +54,7 @@ const ownerName = o => (o.type === 'person' ? t('c_personal.rep_owner_me') : t('
 const boxName = b => (b.node ? `${b.node} (${b.target})` : b.target);
 const when = v => (v ? lf.dateTime(v) : t('c_personal.rep_never'));
 /* The health of a copy as a mark and a tone, never a colour alone. */
-const HEALTH = { good: ['check', 'ok'], sending: ['clock', 'info'], bad: ['alert-triangle', 'warn'], silent: ['alert-triangle', 'warn'], stopping: ['clock', 'muted'], stopped: ['minus', 'muted'] };
+const HEALTH = { good: ['check', 'ok'], sending: ['clock', 'info'], bad: ['alert-triangle', 'warn'], failing: ['alert-triangle', 'warn'], silent: ['alert-triangle', 'warn'], stopping: ['clock', 'muted'], stopped: ['minus', 'muted'] };
 const health = h => HEALTH[h] || ['minus', 'muted'];
 function size(bytes) {
     if (bytes >= 1073741824) return t('c_personal.rep_size_gb', { n: (bytes / 1073741824).toFixed(1) });

@@ -66,15 +66,20 @@ class ResourceOffersTest extends TestCase
         Schema::create('instance_settings', function ($t) {
             $t->uuid('id')->primary();
             $t->string('instance_name')->nullable();
+            $t->uuid('server_id')->nullable();
+            $t->text('public_key')->nullable();
+            $t->text('private_key_encrypted')->nullable();
+            $t->timestampTz('signing_key_generated_at')->nullable();
             $t->boolean('federation_enabled')->default(false);
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['resource_allotments', 'resource_offer_uses', 'resource_offers', 'node_measure_samples', 'join_link_events', 'peer_links', 'join_requests'] as $table) {
+        foreach (['resource_allotments', 'resource_offer_uses', 'resource_offers', 'node_measure_samples', 'join_link_events', 'peer_links', 'join_requests', 'consent_grants', 'consent_entries'] as $table) {
             Schema::dropIfExists($table);
         }
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_12_200000_create_user_sessions_table', '2026_12_13_120000_create_households',
-            '2026_12_17_160000_create_node_measure_samples', '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_120000_create_resource_offers'] as $m) {
+            '2026_12_17_160000_create_node_measure_samples', '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_120000_create_resource_offers',
+            '2026_12_18_110000_create_consent_ledger', '2027_01_23_100000_consent_grant_amount'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Elm node', 'created_at' => now(), 'updated_at' => now()]);

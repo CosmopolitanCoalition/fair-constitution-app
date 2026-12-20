@@ -119,7 +119,7 @@ class ResourceOfferWireTest extends TestCase
         foreach ([
             '2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_12_140000_owned_credentials',
             '2026_12_12_200000_create_user_sessions_table', '2026_12_13_120000_create_households', '2026_12_17_160000_create_node_measure_samples',
-            '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_110000_create_consent_ledger', '2026_12_18_120000_create_resource_offers',
+            '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_110000_create_consent_ledger', '2027_01_23_100000_consent_grant_amount', '2026_12_18_120000_create_resource_offers',
             '2026_12_18_130000_create_replication_tables', '2026_12_26_130000_create_resource_offer_wires_and_settings',
         ] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
@@ -220,6 +220,74 @@ class ResourceOfferWireTest extends TestCase
     }
 
     private function outRow(string $offerId): object
+    {
+        return DB::table('resource_offer_wires')->where('direction', 'out')->where('offer_id', $offerId)->orderByDesc('created_at')->first();
+    }
+
+    public function test_every_offer_is_a_signed_grant_with_how_much_and_the_ledger_feeds_the_sharing_screen_and_the_chart(): void
+    {
+        $op = $this->person('op@example.test', true);
+        $this->measured();
+        $oak = $this->otherNode('Oak node');
+        $link = $this->nodeLink($oak, 'incoming');
+        $first = $this->offerTo($op, 10 * self::GIB, [$link]);
+        $this->travel(2)->seconds();
+        $second = $this->offerTo($op, 2 * self::GIB, [$link]);
+        $this->assertNotSame($first, $second);
+        $own = app(\App\Services\Federation\InstanceIdentityService::class);
+        // The head entry of the one grant on the link, checked against the key of this node.
+        $head = function () use ($link, $own): array {
+            $g = DB::table('consent_grants')->where('link_id', $link)->where('what_id', 'storage')->first();
+            $entry = DB::table('consent_entries')->where('id', $g->head_entry_id)->first();
+            $this->assertTrue(\App\Services\Federation\InstanceIdentityService::verify($own->publicKey(), (string) $entry->body, (string) $entry->signature));
+
+            return [$g, json_decode((string) $entry->body, true)];
+        };
+
+        // The offer is a signed grant: who gives, who receives, what, how much and until when.
+        $this->actingAs($op)->postJson("/node/offers/$first/send", ['link_id' => $link])->assertOk();
+        [$g, $body] = $head();
+        $this->assertSame(['grant', 'node', $own->serverId(), 'node', $oak['server_id'], ['type' => 'kind', 'id' => 'storage'], 10 * self::GIB, null],
+            [$body['action'], $body['grantor']['type'], $body['grantor']['server'], $body['grantee']['type'], $body['grantee']['server'], $body['what'], $body['amount'], $body['expires_at']]);
+        $this->assertSame(10 * self::GIB, (int) $g->amount);
+        // The signed entry went to the other node.
+        Http::assertSent(fn (OutgoingRequest $r) => str_ends_with($r->url(), '/api/federation/consent-entry')
+            && json_decode((string) (json_decode($r->body(), true)['entry']['body'] ?? 'null'), true)['amount'] === 10 * self::GIB);
+
+        // A second offer on the link raises the amount with a signed change.
+        $this->actingAs($op)->postJson("/node/offers/$second/send", ['link_id' => $link])->assertOk();
+        [$g, $body] = $head();
+        $this->assertSame(['change', 12 * self::GIB], [$body['action'], $body['amount']]);
+        $this->assertSame(1, DB::table('consent_grants')->where('link_id', $link)->count());
+        // A changed amount in the row is found: the grant no longer counts.
+        DB::table('consent_grants')->where('id', $g->id)->update(['amount' => 99 * self::GIB]);
+        $this->assertFalse(app(\App\Services\Consent\ConsentLedger::class)->allowed(\App\Services\Consent\ConsentLedger::party('node', null, $oak['server_id']), 'storage', 'sync'));
+        DB::table('consent_grants')->where('id', $g->id)->update(['amount' => 12 * self::GIB]);
+        $this->assertTrue(app(\App\Services\Consent\ConsentLedger::class)->allowed(\App\Services\Consent\ConsentLedger::party('node', null, $oak['server_id']), 'storage', 'sync'));
+
+        // The sharing screen and the relationship chart read the same grant from the ledger.
+        $this->actingAs($op)->getJson('/settings/sharing/list')->assertOk()
+            ->assertJsonPath('given.0.id', (string) $g->id)->assertJsonPath('given.0.amount', 12 * self::GIB)->assertJsonPath('given.0.expires_at', null);
+        $this->actingAs($op)->getJson('/node/offers')->assertOk()
+            ->assertJsonPath('chart.nodes.0.grants.0.id', (string) $g->id)->assertJsonPath('chart.nodes.0.grants.0.amount', 12 * self::GIB)
+            ->assertJsonPath('chart.nodes.0.uses.0.resource', 'storage')->assertJsonPath('chart.nodes.0.uses.0.amount', 12 * self::GIB);
+
+        // The other side ends the first offer. The grant falls to what still stands, in a signed change.
+        $this->fromNode($oak, ['type' => 'end', 'wire_id' => $this->outRowOf($first)->wire_id])->assertOk();
+        [, $body] = $head();
+        $this->assertSame(['change', 2 * self::GIB], [$body['action'], $body['amount']]);
+        $this->actingAs($op)->getJson('/node/offers')->assertOk()->assertJsonPath('chart.nodes.0.uses.0.amount', 2 * self::GIB);
+
+        // This side ends the second. The grant is withdrawn with a signed entry. Both screens show that.
+        $this->actingAs($op)->postJson('/node/offers/wire/'.$this->outRowOf($second)->id.'/end')->assertOk();
+        [$g, $body] = $head();
+        $this->assertSame(['withdraw', 'withdrawn'], [$body['action'], $g->status]);
+        $this->actingAs($op)->getJson('/settings/sharing/list')->assertOk()->assertJsonPath('given.0.status', 'withdrawn');
+        $this->actingAs($op)->getJson('/node/offers')->assertOk()->assertJsonPath('chart.nodes.0.grants', [])->assertJsonPath('chart.nodes.0.uses', []);
+        $this->assertTrue(app(\App\Services\Consent\ConsentLedger::class)->verifyChain(\App\Services\Consent\ConsentLedger::chainKey(\App\Services\Consent\ConsentLedger::node($own->serverId())))['ok']);
+    }
+
+    private function outRowOf(string $offerId): object
     {
         return DB::table('resource_offer_wires')->where('direction', 'out')->where('offer_id', $offerId)->orderByDesc('created_at')->first();
     }

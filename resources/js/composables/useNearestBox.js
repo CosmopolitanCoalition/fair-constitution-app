@@ -3,7 +3,7 @@
    answer. The rules are in lib/nearestBox.js. This file adds the storage, the clock and the network. */
 import { computed, ref } from 'vue';
 import {
-    WELL_KNOWN_PATH, baseOf, currentBox, fetchOptionsFor, measure, mergeList, orderBoxes, readStore, tryBoxes, writeStore,
+    WELL_KNOWN_PATH, baseOf, currentBox, fetchOptionsFor, measure, mergeList, offering, orderBoxes, readStore, tryBoxes, writeStore,
 } from '@/lib/nearestBox.js';
 
 /** How long one box may take to answer a measurement, in milliseconds. */
@@ -62,10 +62,12 @@ export function useNearestBox(personId) {
     /**
      * Sends a request to the box in use and falls back to the next box when one does not answer.
      * The sign-in is sent only to a box on the list. A box that fails is marked, so the next
-     * request starts with a box that answers.
+     * request starts with a box that answers. With a datastore, only the boxes that offer it
+     * are asked, nearest first.
      */
-    async function boxFetch(path, options = {}) {
-        const result = await tryBoxes(ordered.value.filter(b => baseOf(b) !== null), async box => {
+    async function boxFetch(path, options = {}, store = null) {
+        const candidates = offering(ordered.value, store).filter(b => baseOf(b) !== null);
+        const result = await tryBoxes(candidates, async box => {
             const url = baseOf(box) + path;
             const r = await fetch(url, fetchOptionsFor(url, state.value.boxes, here(), options));
             if (r.status >= 500) throw new Error('box error');

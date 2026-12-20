@@ -26,8 +26,16 @@ use InvalidArgumentException;
  * "not reachable yet", and nothing is stored.
  *
  * How a conversation is protected is decided once, by MessagePrivacy, and kept on its row. An
- * encrypted Matrix room is read and written in the person's Matrix app. A sealed conversation is
- * read and written here: text, replies, read state and one file for each message.
+ * encrypted Matrix room is read and written in the person's Matrix app: text, files and calls,
+ * all end-to-end encrypted. A sealed conversation is read and written here: text, replies, read
+ * state and one file for each message.
+ *
+ * Across two nodes: when both nodes run Matrix, the node that starts the conversation asks the
+ * other node, over the signed link, for the Matrix name of the person. It makes an encrypted
+ * room and invites that name. The homeserver of the other node takes the invitation over Matrix
+ * federation. The other node is told the room, so the conversation is in both lists. When either
+ * node does not run Matrix, the conversation travels on the signed node link, and the page says
+ * that it is not end-to-end encrypted.
  *
  * Only a member reads a conversation. Every read asks mine() first, so an id that a person
  * guessed answers "not found". A block stops messages in both directions between two people.
@@ -196,6 +204,10 @@ class DirectMessages
         }
         if ($this->addressBlocked($uid, $text)) {
             return ['state' => 'blocked', 'problem' => 'You blocked this person. Unblock them to write to them.'];
+        }
+        $room = $this->remoteRoom($me, $route, $text, (string) ($found['address']['name'] ?? $text));
+        if ($room !== null) {
+            return ['state' => 'ready', 'id' => $room];
         }
 
         return ['state' => 'ready', 'id' => $this->remoteDirect($uid, $this->nameOf($me), $text, $route['server_id'], (string) ($found['address']['name'] ?? $text))];
@@ -549,14 +561,20 @@ class DirectMessages
             return ['missing' => true];
         }
         [$c] = $found;
+        $matrix = $c->mode === MessagePrivacy::MATRIX && $c->matrix_room_id !== null;
         if ($c->kind === 'direct') {
             $other = $this->other((string) $c->id, $uid);
-            if ($other === null || $other->user_id === null) {
-                return $this->no('A call to a person on another box is not ready yet.', 409);
+            if ($other === null || ($other->user_id === null && ! $matrix)) {
+                return $this->no('A call to a person on another box needs an encrypted conversation. Both boxes need Matrix.', 409);
             }
-            if ($this->iBlocked($uid, $other) || $this->blockedBy($uid, (string) $other->user_id)) {
+            if ($this->iBlocked($uid, $other) || ($other->user_id !== null && $this->blockedBy($uid, (string) $other->user_id))) {
                 return $this->no('A call is not possible with this person.', 403);
             }
+        }
+        // W-0546: the call of an encrypted room is made in the Matrix app, in that room. Its media
+        // is end-to-end encrypted with the keys of the room. This node has none of them.
+        if ($matrix) {
+            return ['matrix_link' => 'https://matrix.to/#/'.rawurlencode((string) $c->matrix_room_id), 'end_to_end' => true, 'title' => $this->detail($c, $found[1], $me)['title']];
         }
         if ($announce && $c->mode !== MessagePrivacy::MATRIX) {
             $this->append((string) $c->id, [
@@ -747,6 +765,108 @@ class DirectMessages
         return [200, ['state' => 'stored']];
     }
 
+    /**
+     * W-0546: the Matrix part of a conversation across two nodes. Another node asks for the
+     * Matrix name of a person here ("matrix_id"), or tells this node the encrypted room it made
+     * for a person here ("matrix_room"). Both need the same link as a message.
+     *
+     * @return array{0: int, 1: array<string, mixed>}
+     */
+    public function receiveMatrix(string $serverId, array $body): array
+    {
+        $serverId = strtolower($serverId);
+        $type = (string) ($body['type'] ?? '');
+        $from = strtolower(trim((string) ($body['from'] ?? '')));
+        $to = trim((string) ($body['to'] ?? ''));
+        if (! $this->ready() || ! in_array($type, ['matrix_id', 'matrix_room'], true) || ! Str::isUuid($serverId)
+            || $from === '' || strlen($from) > 320 || $to === '' || strlen($to) > 320) {
+            return [422, ['state' => 'invalid']];
+        }
+        try {
+            $owner = $this->book->resolve($to)['owner'];
+        } catch (InvalidArgumentException) {
+            $owner = null;
+        }
+        $person = $owner !== null && $owner['type'] === 'user' ? User::query()->find($owner['id']) : null;
+        if ($person === null) {
+            return [404, ['state' => 'unknown']];
+        }
+        $uid = (string) $person->id;
+        // The same answer for "no link" and "blocked", as for a message.
+        if (! $this->transport->accepts($person, $serverId) || $this->addressBlocked($uid, $from)) {
+            return [403, ['state' => 'refused']];
+        }
+        if ($this->privacy->wanted() !== MessagePrivacy::MATRIX) {
+            return [200, ['state' => 'sealed']];
+        }
+        if ($type === 'matrix_id') {
+            $mxid = $this->privacy->mxidOf($uid);
+
+            return $mxid !== null ? [200, ['state' => 'matrix', 'mxid' => $mxid]] : [200, ['state' => 'sealed']];
+        }
+
+        // The room must be on the homeserver of the node that made it.
+        $room = trim((string) ($body['room_id'] ?? ''));
+        $peer = \App\Models\FederationPeer::query()->where('server_id', $serverId)->first();
+        if ($peer === null || ! MessagePrivacy::onServer($room, (string) $peer->matrixServerName(), '!')) {
+            return [422, ['state' => 'invalid']];
+        }
+        $key = 'r:'.$uid.':'.$serverId.':'.sha1($from);
+        if (DB::table('dm_conversations')->where('direct_key', $key)->exists()) {
+            // A conversation of these two people stands here already. It keeps its mode.
+            return [200, ['state' => 'kept']];
+        }
+        $label = mb_substr(trim((string) ($body['from_label'] ?? '')), 0, 160);
+        $this->create('direct', null, $key, null, $uid, [
+            ['user_id' => $uid, 'label' => $this->nameOf($person), 'role' => 'owner'],
+            ['user_id' => null, 'label' => $label !== '' ? $label : $from, 'role' => 'member', 'remote_address' => $from, 'remote_server_id' => $serverId],
+        ], $room);
+
+        return [200, ['state' => 'stored']];
+    }
+
+    /**
+     * W-0546: a new conversation with a person of another node as an encrypted Matrix room, when
+     * both nodes run Matrix. Returns its id, or null when the conversation stays on the signed
+     * node link.
+     *
+     * @param  array{link_id: string, server_id: string}  $route
+     */
+    private function remoteRoom(User $me, array $route, string $address, string $label): ?string
+    {
+        $uid = (string) $me->id;
+        $key = 'r:'.$uid.':'.$route['server_id'].':'.sha1($address);
+        if (! $this->transport instanceof PeerQuestions || $this->privacy->wanted() !== MessagePrivacy::MATRIX
+            || DB::table('dm_conversations')->where('direct_key', $key)->exists()) {
+            return null;
+        }
+        $from = $this->myAddress($me);
+        if ($from === null) {
+            return null;
+        }
+        $envelope = ['from' => $from, 'from_label' => $this->nameOf($me), 'to' => $address];
+        $answer = $this->transport->ask($route, ['type' => 'matrix_id'] + $envelope);
+        $mxid = is_array($answer) && ($answer['state'] ?? null) === 'matrix' ? (string) ($answer['mxid'] ?? '') : '';
+        // Only a name on the homeserver of that node is invited. A node cannot bring in a third server.
+        $peer = \App\Models\FederationPeer::query()->where('server_id', $route['server_id'])->first();
+        if ($peer === null || ! MessagePrivacy::onServer($mxid, (string) $peer->matrixServerName(), '@')) {
+            return null;
+        }
+        $room = $this->privacy->openRoom(null, [$uid], true, [$mxid]);
+        if ($room === null) {
+            return null;
+        }
+        $id = $this->create('direct', null, $key, null, $uid, [
+            ['user_id' => $uid, 'label' => $this->nameOf($me), 'role' => 'owner'],
+            ['user_id' => null, 'label' => mb_substr($label, 0, 160), 'role' => 'member', 'remote_address' => $address, 'remote_server_id' => $route['server_id']],
+        ], $room);
+        // The other node is told the room, so the conversation shows in its list too. The invitation
+        // itself reaches the person through Matrix whether this message arrives or not.
+        $this->transport->ask($route, ['type' => 'matrix_room', 'room_id' => $room] + $envelope);
+
+        return $id;
+    }
+
     // ── Limits ───────────────────────────────────────────────────────────────────────────────
 
     /** The largest file of one message in megabytes, from the settings of this node. */
@@ -860,15 +980,16 @@ class DirectMessages
      * Matrix, the conversation is an encrypted room. When the room cannot be made, or a person is
      * on another node, the conversation is sealed storage, and its label says so.
      *
+     * W-0546: $room is an encrypted room that is already made, for a conversation across nodes.
+     *
      * @param  list<array<string, mixed>>  $members
      */
-    private function create(string $kind, ?string $title, ?string $key, ?string $householdId, string $by, array $members): string
+    private function create(string $kind, ?string $title, ?string $key, ?string $householdId, string $by, array $members, ?string $room = null): string
     {
         $id = (string) Str::uuid();
         $local = array_values(array_filter(array_map(fn ($m) => $m['user_id'] ?? null, $members)));
-        $mode = MessagePrivacy::SEALED;
-        $room = null;
-        if (count($local) === count($members) && $this->privacy->wanted() === MessagePrivacy::MATRIX) {
+        $mode = $room !== null ? MessagePrivacy::MATRIX : MessagePrivacy::SEALED;
+        if ($room === null && count($local) === count($members) && $this->privacy->wanted() === MessagePrivacy::MATRIX) {
             $room = $this->privacy->openRoom($title, $local, $kind === 'direct');
             $mode = $room !== null ? MessagePrivacy::MATRIX : MessagePrivacy::SEALED;
         }

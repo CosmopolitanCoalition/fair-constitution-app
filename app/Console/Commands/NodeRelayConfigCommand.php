@@ -11,6 +11,9 @@ use Illuminate\Console\Command;
  * The node operator runs it on the box. The web pages never write these files and never start
  * the tunnel service.
  *
+ * It also writes the settings file of the stream passer, which passes the public TLS of a
+ * relayed box through the tunnel unopened (W-0499). That file holds no secret.
+ *
  * With --refresh the command ends the relays of ended links, sends the "relay ended" messages
  * that are still owed, and writes again only the files that are already on the box.
  */
@@ -27,7 +30,7 @@ class NodeRelayConfigCommand extends Command
         $dir = storage_path(RelayPlan::CONFIG_DIR);
 
         if ($this->option('remove')) {
-            foreach (RelayPlan::FILES as $name) {
+            foreach ([...array_values(RelayPlan::FILES), RelayPlan::PASS_FILE] as $name) {
                 $file = $dir.DIRECTORY_SEPARATOR.$name;
                 if (is_file($file) && ! @unlink($file)) {
                     $this->error('The file could not be removed: '.$file);
@@ -93,6 +96,24 @@ class NodeRelayConfigCommand extends Command
             }
             $written++;
             $this->info('Written: '.$file);
+        }
+
+        // The stream passer: public TLS of relayed boxes passes through unopened. The file holds no secret.
+        $pass = $dir.DIRECTORY_SEPARATOR.RelayPlan::PASS_FILE;
+        $text = $relays->passthroughConfig();
+        if ($text === null) {
+            if (is_file($pass) && ! @unlink($pass)) {
+                $this->error('The file could not be removed: '.$pass);
+
+                return self::FAILURE;
+            }
+        } elseif ((! $refresh || is_file($pass)) && @file_get_contents($pass) !== $text) {
+            if ((! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) || @file_put_contents($pass, $text) === false) {
+                $this->error('The file could not be written: '.$pass);
+
+                return self::FAILURE;
+            }
+            $this->info('Written: '.$pass);
         }
 
         if ($refresh) {

@@ -39,9 +39,12 @@ class ConsentController extends Controller
             'verbs' => ['required', 'array', 'min:1', 'max:'.count(ConsentLedger::VERBS)],
             'verbs.*' => ['string', Rule::in(ConsentLedger::VERBS)],
             'days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            // W-0503: how much the grant allows. None means no limit.
+            'amount' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        return $this->answer($r, $this->ledger->grant($r->user(), $data['link_id'], $data['what_type'], $data['what_id'], $data['verbs'], isset($data['days']) ? (int) $data['days'] : null));
+        return $this->answer($r, $this->ledger->grant($r->user(), $data['link_id'], $data['what_type'], $data['what_id'], $data['verbs'],
+            isset($data['days']) ? (int) $data['days'] : null, isset($data['amount']) ? (int) $data['amount'] : null));
     }
 
     /** Changes what the other side may do, and until when. */
@@ -51,9 +54,12 @@ class ConsentController extends Controller
             'verbs' => ['required', 'array', 'min:1', 'max:'.count(ConsentLedger::VERBS)],
             'verbs.*' => ['string', Rule::in(ConsentLedger::VERBS)],
             'days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            'amount' => ['nullable', 'integer', 'min:0'],
         ]);
+        // An amount that is not sent keeps the amount of the grant.
+        $amount = $r->has('amount') ? (isset($data['amount']) ? (int) $data['amount'] : null) : false;
 
-        return $this->answer($r, $this->ledger->change($r->user(), $id, $data['verbs'], isset($data['days']) ? (int) $data['days'] : null));
+        return $this->answer($r, $this->ledger->change($r->user(), $id, $data['verbs'], isset($data['days']) ? (int) $data['days'] : null, $amount));
     }
 
     public function withdraw(Request $r, string $id): JsonResponse

@@ -105,7 +105,7 @@ class ConsentLedgerTest extends TestCase
         foreach (['consent_grants', 'consent_entries', 'join_link_events', 'peer_links', 'join_requests'] as $table) {
             Schema::dropIfExists($table);
         }
-        foreach (['2026_12_13_120000_create_households', '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_110000_create_consent_ledger'] as $m) {
+        foreach (['2026_12_13_120000_create_households', '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_110000_create_consent_ledger', '2027_01_23_100000_consent_grant_amount'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Elm node', 'map_mode' => 'physical_earth', 'time_mode' => 'real',
@@ -256,6 +256,49 @@ class ConsentLedgerTest extends TestCase
         $this->assertFalse($this->ledger()->allowed(ConsentLedger::person($bo->id), 'calendar', 'read'));
         $this->share($ann, $link, 'tasks')->assertStatus(422);
         $this->actingAs($ann)->getJson('/settings/sharing/list')->assertOk()->assertJsonPath('given.0.status', 'link_ended');
+    }
+
+    public function test_a_grant_signs_who_what_how_much_and_until_when_and_either_side_ends_it(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        $this->actingAs($bo)->postJson('/node/links/requests', ['kind' => 'person', 'target' => 'ann@example.test', 'scopes' => ['calendar', 'datastore']])->assertOk();
+        $request = (string) DB::table('join_requests')->value('id');
+        $this->actingAs($ann)->postJson("/node/links/requests/$request/decide", ['approve' => true, 'scopes' => null])->assertOk();
+        $link = (string) DB::table('peer_links')->value('id');
+        $base = ['link_id' => $link, 'what_type' => 'store', 'what_id' => 'calendar', 'verbs' => ['read']];
+
+        $this->actingAs($ann)->postJson('/settings/sharing', $base + ['days' => 30, 'amount' => -1])->assertStatus(422);
+        $this->actingAs($ann)->postJson('/settings/sharing', $base + ['days' => 30, 'amount' => 500])->assertOk()
+            ->assertJsonPath('given.0.amount', 500)->assertJsonPath('given.0.to', 'Bo');
+        $entry = DB::table('consent_entries')->first();
+        $body = json_decode((string) $entry->body, true);
+        $this->assertTrue(InstanceIdentityService::verify(app(InstanceIdentityService::class)->publicKey(), $entry->body, $entry->signature));
+        // Who gives, who receives, what, how much and until when are all inside the signed text.
+        $this->assertSame(['person', (string) $ann->id], [$body['grantor']['type'], $body['grantor']['id']]);
+        $this->assertSame(['person', (string) $bo->id], [$body['grantee']['type'], $body['grantee']['id']]);
+        $this->assertSame([['type' => 'store', 'id' => 'calendar'], 500], [$body['what'], $body['amount']]);
+        $this->assertSame(now()->addDays(30)->utc()->format('Y-m-d'), substr((string) $body['expires_at'], 0, 10));
+        $grant = $this->grantId('calendar');
+
+        // A change that sends no amount keeps it. A change with an amount is signed with it.
+        $this->actingAs($ann)->postJson("/settings/sharing/$grant", ['verbs' => ['read', 'sync']])->assertOk()->assertJsonPath('given.0.amount', 500);
+        $this->actingAs($ann)->postJson("/settings/sharing/$grant", ['verbs' => ['read'], 'amount' => 50])->assertOk()->assertJsonPath('given.0.amount', 50);
+        $last = json_decode((string) DB::table('consent_entries')->orderByDesc('seq')->value('body'), true);
+        $this->assertSame(['change', 50], [$last['action'], $last['amount']]);
+        $this->actingAs($bo)->getJson('/settings/sharing/list')->assertOk()->assertJsonPath('received.0.amount', 50);
+        $this->actingAs($bo)->getJson("/settings/sharing/$grant/history")->assertOk()->assertJsonPath('steps.2.amount', 50);
+
+        // The receiving side ends it. The giver sees it ended.
+        $this->actingAs($bo)->postJson("/settings/sharing/$grant/release")->assertOk()->assertJsonPath('received.0.status', 'released');
+        $this->actingAs($ann)->getJson('/settings/sharing/list')->assertOk()->assertJsonPath('given.0.status', 'released');
+        $this->assertFalse($this->ledger()->allowed(ConsentLedger::person($bo->id), 'calendar', 'read'));
+
+        // The giving side ends a new one.
+        $this->travel(2)->seconds();
+        $this->actingAs($ann)->postJson('/settings/sharing', $base)->assertOk()->assertJsonPath('given.0.amount', null);
+        $this->actingAs($ann)->postJson('/settings/sharing/'.$this->grantId('calendar').'/withdraw')->assertOk()->assertJsonPath('given.0.status', 'withdrawn');
+        $this->assertTrue($this->ledger()->verifyChain(ConsentLedger::chainKey(ConsentLedger::person($ann->id, $this->ownServer())))['ok']);
     }
 
     public function test_a_withdrawal_refuses_the_next_call(): void

@@ -87,13 +87,13 @@ class ReplicationTest extends TestCase
     }
 
     /** An approved link from this person to a target on the other box. Returns the link id. */
-    private function linkTo(User $by, array $scopes = ['storage'], string $status = 'active'): string
+    private function linkTo(User $by, array $scopes = ['storage'], string $status = 'active', ?string $server = null, string $name = 'Oak box'): string
     {
         $id = (string) Str::uuid();
         DB::table('peer_links')->insert([
             'id' => $id, 'wire_id' => (string) Str::uuid(), 'join_request_id' => (string) Str::uuid(), 'direction' => 'outgoing', 'kind' => 'person',
             'target_label' => 'Bo', 'requester_user_id' => (string) $by->id, 'requester_name' => $by->name,
-            'peer_server_id' => $this->holderServer, 'peer_name' => 'Oak box', 'scopes' => json_encode($scopes), 'status' => $status,
+            'peer_server_id' => $server ?? $this->holderServer, 'peer_name' => $name, 'scopes' => json_encode($scopes), 'status' => $status,
             'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -248,6 +248,78 @@ class ReplicationTest extends TestCase
         $this->assertSame(0, $silent['bad']);
         $this->assertSame(1, (int) DB::table('replication_copies')->where('id', $copyId)->value('no_answer'));
         $this->assertSame(0, (int) DB::table('replication_parts')->where('copy_id', $copyId)->where('state', 'bad')->count());
+    }
+
+    public function test_a_failing_box_is_flagged_and_the_copy_is_repaired_on_another_box(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->notes($ann, 1, 10);
+        $oak = $this->linkTo($ann);
+        $copyId = $this->copyOfNotes($ann, $oak);
+        $owner = app(ReplicationOwner::class);
+        $seal = app(CopySeal::class);
+        $owner->send($copyId);
+        $oldKey = (string) $seal->key($copyId);
+        // With only one box, a failing box is flagged and the copy stays where it is.
+        $this->wire->downServers = [$this->holderServer];
+        foreach ([1, 2, 3] as $round) {
+            $this->assertNotNull($owner->prove($copyId, 100)['error']);
+        }
+        $this->assertTrue($owner->failing($owner->copy($copyId)));
+        $this->actingAs($ann)->getJson('/settings/copies/data')->assertOk()->assertJsonPath('copies.0.health', 'failing');
+        $this->assertSame(['stopped' => 0, 'told' => 0, 'failing' => 1, 'moved' => 0], $owner->upkeep());
+        $this->assertStringContainsString('No other box', (string) $owner->copy($copyId)->last_error);
+        $this->assertSame('active', $owner->copy($copyId)->status);
+
+        // Ann asked a second box to hold copies. The next upkeep repairs the copy there.
+        $pine = (string) Str::uuid();
+        $pineLink = $this->linkTo($ann, ['storage'], 'active', $pine, 'Pine box');
+        $this->assertSame(['stopped' => 0, 'told' => 0, 'failing' => 1, 'moved' => 1], $owner->upkeep());
+        $moved = DB::table('replication_copies')->where('link_id', $pineLink)->first();
+        $this->assertSame(['active', $pine, 'notes'], [$moved->status, (string) $moved->holder_server_id, $moved->store]);
+        // The failing box's copy is stopped: its key is replaced, and the delete waits for the box to answer.
+        $old = $owner->copy($copyId);
+        $this->assertSame(['revoked', 'revoke', 2], [$old->status, $old->owed, (int) $old->key_version]);
+        $this->assertNotSame($oldKey, (string) $seal->key($copyId));
+        $this->assertStringContainsString('Pine box', (string) $old->last_error);
+        // The repaired copy is sent whole to the new box, sealed with its own key, and proves good there.
+        $sent = $owner->send((string) $moved->id);
+        $this->assertSame(5, $sent['sent']);
+        $this->assertTrue($sent['complete']);
+        $this->assertSame(['asked' => 5, 'good' => 5, 'bad' => 0], array_intersect_key($owner->prove((string) $moved->id, 100), ['asked' => 1, 'good' => 1, 'bad' => 1]));
+        $part = DB::table('replication_parts')->where('copy_id', $moved->id)->where('seq', 0)->first();
+        $this->assertNull($seal->open($oldKey, (string) $moved->id, (string) $part->id, 1, (string) file_get_contents($this->partFile((string) $moved->id, (string) $part->id))));
+        $view = $this->actingAs($ann)->getJson('/settings/copies/data')->assertOk()->json('copies');
+        $this->assertEqualsCanonicalizing(['good', 'stopping'], array_column($view, 'health'));
+
+        // The failing box answers again. The upkeep tells it, and it deletes its copy.
+        $this->wire->downServers = [];
+        $this->assertSame(1, $owner->upkeep()['told']);
+        $this->assertSame('deleted', DB::table('replication_holdings')->where('copy_wire_id', $copyId)->value('status'));
+    }
+
+    public function test_a_part_that_fails_its_proof_again_after_a_repair_flags_the_box(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->notes($ann, 1, 4);
+        $copyId = $this->copyOfNotes($ann);
+        $owner = app(ReplicationOwner::class);
+        $owner->send($copyId);
+        $victim = DB::table('replication_parts')->where('copy_id', $copyId)->where('seq', 1)->first();
+        $spoil = function () use ($copyId, $victim) {
+            $file = $this->partFile($copyId, (string) $victim->id);
+            $bytes = (string) file_get_contents($file);
+            $bytes[10] = chr(ord($bytes[10]) ^ 0x01);
+            file_put_contents($file, $bytes);
+        };
+        $spoil();
+        $this->assertSame(1, $owner->prove($copyId, 100)['bad']);
+        $this->assertFalse($owner->failing($owner->copy($copyId)), 'one bad part is repaired in place');
+        $this->assertSame(1, $owner->repair($copyId)['sent']);
+        $spoil();
+        $this->assertSame(1, $owner->prove($copyId, 100)['bad']);
+        $this->assertTrue($owner->failing($owner->copy($copyId)));
+        $this->actingAs($ann)->getJson('/settings/copies/data')->assertOk()->assertJsonPath('copies.0.health', 'failing');
     }
 
     public function test_a_part_with_no_questions_left_is_read_back_and_checked(): void
@@ -459,13 +531,16 @@ class LoopbackReplicationTransport implements ReplicationTransport
     /** True while the other box cannot be reached. */
     public bool $down = false;
 
+    /** @var list<string> the holder boxes that cannot be reached, by server id */
+    public array $downServers = [];
+
     public function __construct(private readonly ReplicationHolder $holder, private readonly string $ownerServer) {}
 
     public function send(string $serverId, array $message): ?array
     {
         $this->log[] = $message;
 
-        return $this->down ? null : $this->deliver($message);
+        return $this->down || in_array($serverId, $this->downServers, true) ? null : $this->deliver($message);
     }
 
     /** Delivers one message to the holder's side and returns its answer. */

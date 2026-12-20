@@ -360,6 +360,193 @@ class ZonesAndRelayTest extends TestCase
         $this->assertNull(app(RelayPlan::class)->configFor('relay'));
     }
 
+    public function test_public_tls_of_a_relayed_box_passes_through_the_relay_unopened(): void
+    {
+        Http::fake(['*' => Http::response(['state' => 'approved'], 200)]);
+        $op = $this->person('op@example.test', true);
+        $oak = $this->otherNode('Oak node', 'oak.elm.earth', 'https://oak.elm.earth.mesh.example.test');
+        $this->actingAs($op)->postJson('/node/zone', ['ipv4' => '198.51.100.7'])->assertOk();
+        $wire = $this->joins($oak, $op);
+        $this->assertNull(app(RelayPlan::class)->passthroughConfig(), 'no relay, no stream passer');
+        $this->actingAs($op)->postJson('/node/zone/relay/offer', ['link_id' => (string) DB::table('peer_links')->where('wire_id', $wire)->value('id')])->assertOk();
+        $this->fromNode($oak, self::RELAY_WIRE, ['type' => 'ask', 'wire_id' => $wire, 'public_key' => $this->tunnelKey(), 'name' => 'oak.elm.earth'])->assertOk()
+            ->assertJsonPath('client_address', '10.88.0.2');
+
+        // The relay carries the public name of the box and every name under it to the tunnel address of that box.
+        $host = 'oak.'.self::ORIGIN;
+        $plan = app(RelayPlan::class);
+        $this->assertSame([$host => '10.88.0.2:443'], $plan->passthroughRoutes());
+        $this->assertSame('10.88.0.2:443', $plan->routeFor($host));
+        $this->assertSame('10.88.0.2:443', $plan->routeFor('Mail.'.$host));
+        $this->assertNull($plan->routeFor('pine.'.self::ORIGIN));
+        $this->assertNull($plan->routeFor('x'.$host));
+
+        // The stream passer reads only the name in the opening of the stream. It holds no certificate and no key.
+        $config = (string) $plan->passthroughConfig();
+        foreach (['mode tcp', 'bind :8443', 'tcp-request content accept if { req.ssl_hello_type 1 }', 'use_backend box_1 if { req.ssl_sni -i '.$host.' }',
+            'use_backend box_1 if { req.ssl_sni -m end .'.$host.' }', 'server box_1 10.88.0.2:443', 'default_backend own_tls'] as $line) {
+            $this->assertStringContainsString($line, $config);
+        }
+        foreach (['crt', 'ssl-', ' ssl ', 'PrivateKey', 'mode http', 'BEGIN'] as $never) {
+            $this->assertStringNotContainsString($never, $config);
+        }
+        $private = (string) CredentialVault::open(DB::table('user_secrets')->where('provider', RelayPlan::PROVIDER)->first());
+        $this->assertStringNotContainsString($private, $config);
+
+        // A client opens TLS to the public name. The relay passes the bytes by that name only. The relayed box answers with its own certificate.
+        $seen = $this->throughRelay($host, fn (string $name) => $plan->routeFor($name), 'GET /private-words-of-the-household HTTP/1.1', 'the-answer-only-the-household-reads');
+        $this->assertSame('GET /private-words-of-the-household HTTP/1.1', $seen['box_read']);
+        $this->assertSame('the-answer-only-the-household-reads', $seen['client_read']);
+        $this->assertSame($host, $seen['routed_by']);
+        $this->assertGreaterThan(500, strlen($seen['relay_bytes']));
+        // The relay saw the name in the opening, and no word of the request or the answer.
+        $this->assertStringContainsString($host, $seen['relay_bytes']);
+        foreach (['private-words', 'GET /', 'the-answer-only', 'household'] as $word) {
+            $this->assertStringNotContainsString($word, $seen['relay_bytes']);
+        }
+
+        // The link ends. The name is no longer carried and no stream passer is left.
+        $this->fromNode($oak, self::LINK_WIRE, ['type' => 'end', 'wire_id' => $wire])->assertOk();
+        $this->assertSame([], $plan->passthroughRoutes());
+        $this->assertNull($plan->passthroughConfig());
+    }
+
+    /**
+     * One TLS session from a client to the relayed box through a relay that copies bytes. The
+     * relayed box holds a certificate made here. The relay holds none: it reads the server name
+     * from the opening of the stream, asks $route for the box, and copies what passes.
+     *
+     * @return array{box_read: string, client_read: string, routed_by: ?string, relay_bytes: string}
+     */
+    private function throughRelay(string $host, callable $route, string $request, string $answer): array
+    {
+        if (! extension_loaded('openssl')) {
+            $this->markTestSkipped('ext-openssl is needed for the TLS session.');
+        }
+        $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        $cert = openssl_csr_sign(openssl_csr_new(['commonName' => $host], $key, ['digest_alg' => 'sha256']), null, $key, 1, ['digest_alg' => 'sha256']);
+        $dir = sys_get_temp_dir().'/fc-relay-pass-'.Str::random(8);
+        mkdir($dir, 0700);
+        openssl_x509_export_to_file($cert, "$dir/box.crt");
+        openssl_pkey_export_to_file($key, "$dir/box.key");
+        try {
+            $box = stream_socket_server('tcp://127.0.0.1:0', $e1, $e2, STREAM_SERVER_BIND | STREAM_SERVER_LISTEN,
+                stream_context_create(['ssl' => ['local_cert' => "$dir/box.crt", 'local_pk' => "$dir/box.key"]]));
+            $relay = stream_socket_server('tcp://127.0.0.1:0', $e1, $e2);
+            $client = stream_socket_client('tcp://'.stream_socket_get_name($relay, false), $e1, $e2, 5, STREAM_CLIENT_CONNECT,
+                stream_context_create(['ssl' => ['peer_name' => $host, 'cafile' => "$dir/box.crt", 'verify_peer' => true, 'verify_peer_name' => true]]));
+            $in = stream_socket_accept($relay, 5);
+            foreach ([$client, $in] as $s) {
+                stream_set_blocking($s, false);
+            }
+            $bytes = '';
+            $pending = '';
+            $out = null;
+            $boxSide = null;
+            $routedBy = null;
+            $clientUp = $boxUp = false;
+            $sent = $replied = false;
+            $boxRead = $clientRead = '';
+            $until = microtime(true) + 10;
+            while (microtime(true) < $until && ($clientRead !== $answer)) {
+                if (! $clientUp) {
+                    $clientUp = stream_socket_enable_crypto($client, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) === true;
+                }
+                // The relay: bytes from the client.
+                $chunk = (string) @fread($in, 65536);
+                if ($chunk !== '') {
+                    $bytes .= $chunk;
+                    $pending .= $chunk;
+                }
+                if ($out === null && $pending !== '') {
+                    $name = self::serverName($pending);
+                    if ($name !== null) {
+                        $routedBy = $name;
+                        $target = $route($name);
+                        $this->assertSame('10.88.0.2:443', $target);
+                        // In the test the tunnel address of the box is the local listener.
+                        $out = stream_socket_client('tcp://'.stream_socket_get_name($box, false), $e1, $e2, 5);
+                        $boxSide = stream_socket_accept($box, 5);
+                        stream_set_blocking($out, false);
+                        stream_set_blocking($boxSide, false);
+                    }
+                }
+                if ($out !== null && $pending !== '') {
+                    fwrite($out, $pending);
+                    $pending = '';
+                }
+                if ($out !== null) {
+                    $back = (string) @fread($out, 65536);
+                    if ($back !== '') {
+                        $bytes .= $back;
+                        fwrite($in, $back);
+                    }
+                }
+                // The relayed box.
+                if ($boxSide !== null && ! $boxUp) {
+                    $boxUp = stream_socket_enable_crypto($boxSide, true, STREAM_CRYPTO_METHOD_TLS_SERVER) === true;
+                }
+                if ($clientUp && ! $sent) {
+                    fwrite($client, $request);
+                    $sent = true;
+                }
+                if ($boxUp) {
+                    $boxRead .= (string) @fread($boxSide, 65536);
+                    if (! $replied && $boxRead === $request) {
+                        fwrite($boxSide, $answer);
+                        $replied = true;
+                    }
+                }
+                if ($clientUp) {
+                    $clientRead .= (string) @fread($client, 65536);
+                }
+                usleep(2000);
+            }
+            foreach ([$client, $in, $out, $boxSide, $relay, $box] as $s) {
+                if (is_resource($s)) {
+                    fclose($s);
+                }
+            }
+        } finally {
+            @unlink("$dir/box.crt");
+            @unlink("$dir/box.key");
+            @rmdir($dir);
+        }
+
+        return ['box_read' => $boxRead, 'client_read' => $clientRead, 'routed_by' => $routedBy, 'relay_bytes' => $bytes];
+    }
+
+    /** The server name in a TLS ClientHello, or null while the opening is not complete. Only the plain opening is read. */
+    private static function serverName(string $data): ?string
+    {
+        if (strlen($data) < 5 || ord($data[0]) !== 0x16) {
+            return null;
+        }
+        $length = unpack('n', substr($data, 3, 2))[1];
+        if (strlen($data) < 5 + $length) {
+            return null;
+        }
+        $hello = substr($data, 5, $length);
+        $at = 4 + 2 + 32; // handshake header, version, random
+        $at += 1 + ord($hello[$at]); // session id
+        $at += 2 + unpack('n', substr($hello, $at, 2))[1]; // cipher suites
+        $at += 1 + ord($hello[$at]); // compression
+        $end = $at + 2 + unpack('n', substr($hello, $at, 2))[1];
+        $at += 2;
+        while ($at + 4 <= $end) {
+            $type = unpack('n', substr($hello, $at, 2))[1];
+            $size = unpack('n', substr($hello, $at + 2, 2))[1];
+            if ($type === 0) {
+                $nameLength = unpack('n', substr($hello, $at + 7, 2))[1];
+
+                return substr($hello, $at + 9, $nameLength);
+            }
+            $at += 4 + $size;
+        }
+
+        return null;
+    }
+
     public function test_a_box_behind_a_router_asks_and_its_private_key_never_leaves(): void
     {
         $op = $this->person('op@example.test', true);
@@ -428,6 +615,16 @@ class ZonesAndRelayTest extends TestCase
             $this->assertStringContainsString($line."\n", $config);
         }
 
+        // The streams that arrive through the tunnel go to the own TLS service of this box, which opens them with its own certificate.
+        $pass = (string) app(RelayPlan::class)->passthroughConfig();
+        foreach (['frontend tunnel_in', 'bind 10.88.0.2:443', 'server own tlsproxy:443'] as $line) {
+            $this->assertStringContainsString($line, $pass);
+        }
+        $this->assertStringNotContainsString('relayed_public', $pass);
+        $this->assertStringNotContainsString($private, $pass);
+        // The signed reach document gives the mesh the public name of this box, which the relay carries.
+        $this->assertSame(['transport' => 'https', 'url' => 'https://'.self::ORIGIN], app(\App\Services\Node\ReachDocument::class)->addresses()[0]);
+
         // A plan that would take a range this box serves is not accepted.
         $this->assertTrue(RelayPlan::overlaps('10.88.0.0/24', '10.88.0.128/25'));
         $this->assertFalse(RelayPlan::overlaps('10.88.0.0/24', '10.89.0.0/24'));
@@ -437,6 +634,8 @@ class ZonesAndRelayTest extends TestCase
         // The other node ends the link. The relay ends here, the key leaves the vault, and no file is made.
         $this->fromNode($oak, self::LINK_WIRE, ['type' => 'end', 'wire_id' => $wire])->assertOk();
         $this->assertNull(app(RelayPlan::class)->configFor('client'));
+        $this->assertNull(app(RelayPlan::class)->passthroughConfig());
+        $this->assertNotContains('https://'.self::ORIGIN, array_column(app(\App\Services\Node\ReachDocument::class)->addresses(), 'url'));
         $this->assertSame('ended', DB::table('node_relays')->value('status'));
         $this->assertSame(0, DB::table('user_secrets')->where('provider', RelayPlan::PROVIDER)->count());
     }

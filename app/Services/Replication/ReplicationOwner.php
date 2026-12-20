@@ -28,6 +28,10 @@ use Illuminate\Support\Str;
  * A revoke stops sending, replaces the key of the copy, and asks the holder to delete. The old
  * key is gone, so parts that a holder did not delete cannot be opened by anyone.
  *
+ * A holder that fails is flagged: it did not answer for several rounds, or a part failed its
+ * proof again after it was repaired. The upkeep then repairs the copy elsewhere: it starts the
+ * copy on another box the owner asked to hold copies, and stops the copy on the failing box.
+ *
  * Methods that change something return null when they succeed, or one plain sentence.
  */
 class ReplicationOwner
@@ -443,6 +447,69 @@ class ReplicationOwner
         return $error ?? $this->revoke($by, $copyId);
     }
 
+    /**
+     * True when the holder of an active copy fails: it did not answer for several rounds in a
+     * row, or a part failed its proof again after a repair.
+     */
+    public function failing(object $copy): bool
+    {
+        if ($copy->status !== 'active') {
+            return false;
+        }
+        if ((int) $copy->no_answer >= max(1, (int) config('replication.no_answer_rounds', 3))) {
+            return true;
+        }
+
+        return DB::table('replication_parts')->where('copy_id', $copy->id)
+            ->where('failures', '>=', max(2, (int) config('replication.failing_part_failures', 2)))->exists();
+    }
+
+    /**
+     * Repairs the copy of a failing holder elsewhere: the copy starts on another box that agreed
+     * to hold copies for the person who chose it, and the copy on the failing box is stopped (its
+     * key is replaced and the box is asked to delete). With no other box the copy stays, flagged.
+     */
+    public function repairElsewhere(string $copyId): ?string
+    {
+        $copy = $this->ready() ? $this->copy($copyId) : null;
+        if ($copy === null || ! $this->failing($copy)) {
+            return 'This copy is not failing.';
+        }
+        $by = User::query()->find((string) $copy->created_by_user_id);
+        if ($by === null || ! $this->mayManage($by, $copy)) {
+            return 'Nobody who may move this copy is left.';
+        }
+        // The boxes this person asked to hold copies, oldest link first, other than the failing one,
+        // and not already holding this store for this owner.
+        $taken = DB::table('replication_copies')->where('owner_type', $copy->owner_type)->where('owner_id', $copy->owner_id)
+            ->where('store', $copy->store)->where('status', 'active')->pluck('holder_server_id')->map(fn ($v) => (string) $v)->all();
+        $next = null;
+        foreach (DB::table('peer_links')->where('direction', 'outgoing')->where('requester_user_id', (string) $by->id)->where('status', 'active')
+            ->whereNotNull('peer_server_id')->orderBy('created_at')->orderBy('id')->limit(self::LIST_LIMIT)->get() as $link) {
+            if ((string) $link->peer_server_id !== (string) $copy->holder_server_id && ! in_array((string) $link->peer_server_id, $taken, true)
+                && $this->storageLink($by, (string) $link->id) !== null) {
+                $next = $link;
+                break;
+            }
+        }
+        if ($next === null) {
+            $problem = 'The box that holds this copy fails. No other box holds copies for you yet. Ask another box for storage on the Sharing page.';
+            DB::table('replication_copies')->where('id', $copy->id)->update(['last_error' => $problem, 'updated_at' => now()]);
+
+            return $problem;
+        }
+        $error = $this->choose($by, (string) $copy->owner_type, (string) $copy->owner_id, (string) $copy->store, (string) $next->id);
+        if ($error !== null) {
+            return $error;
+        }
+        $error = $this->revoke($by, (string) $copy->id);
+        DB::table('replication_copies')->where('id', $copy->id)->update([
+            'last_error' => mb_substr('The box failed. The copy was repaired on '.($next->peer_name ?: 'another box').'.', 0, 300), 'updated_at' => now(),
+        ]);
+
+        return $error;
+    }
+
     /** Asks the holder of a stopped copy to delete it. True when the holder confirmed. */
     private function tellRevoke(string $copyId): bool
     {
@@ -464,13 +531,14 @@ class ReplicationOwner
 
     /**
      * The upkeep of the owner's side, run by the scheduler: copies on links that have ended are
-     * stopped, and delete requests a holder has not confirmed are sent again.
+     * stopped, copies on a failing box are repaired elsewhere, and delete requests a holder has
+     * not confirmed are sent again.
      *
-     * @return array{stopped: int, told: int}
+     * @return array{stopped: int, told: int, failing: int, moved: int}
      */
     public function upkeep(int $limit = 200): array
     {
-        $out = ['stopped' => 0, 'told' => 0];
+        $out = ['stopped' => 0, 'told' => 0, 'failing' => 0, 'moved' => 0];
         if (! $this->ready()) {
             return $out;
         }
@@ -478,6 +546,14 @@ class ReplicationOwner
             $copy = $this->copy($id);
             if ($copy !== null && ! $this->links->allows((string) $copy->link_id, 'storage') && $this->revoke(null, $id) === null) {
                 $out['stopped']++;
+
+                continue;
+            }
+            if ($copy !== null && $this->failing($copy)) {
+                $out['failing']++;
+                if ($this->repairElsewhere($id) === null) {
+                    $out['moved']++;
+                }
             }
         }
         $owed = DB::table('replication_copies')->where('owed', 'revoke')->orderBy('updated_at')->limit(max(1, $limit))->pluck('id')->all();
@@ -617,6 +693,9 @@ class ReplicationOwner
     {
         if ($copy->status !== 'active') {
             return $copy->owed !== null ? 'stopping' : 'stopped';
+        }
+        if ($this->failing($copy)) {
+            return 'failing';
         }
         if ((int) $copy->parts_bad > 0) {
             return 'bad';

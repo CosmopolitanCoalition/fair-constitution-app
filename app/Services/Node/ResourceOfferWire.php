@@ -107,12 +107,11 @@ class ResourceOfferWire
         if ($open) {
             return 'This offer was already sent to that box.';
         }
-        // The consent ledger records that this node lends this resource to that node.
-        if (! $this->grantStands($link, $scope)) {
-            $problem = $this->ledger->grant($by, (string) $link->id, 'kind', $scope, ['sync'], null);
-            if ($problem !== null) {
-                return $problem;
-            }
+        // The consent ledger records that this node lends this resource to that node, and how
+        // much: the sum of the offers of this kind that stand on the link, this one included.
+        $problem = $this->ledger->settleNodeGrant($by, (string) $link->id, $scope, $this->offeredOn((string) $link->id, $scope) + (int) $offer->amount);
+        if ($problem !== null) {
+            return $problem;
         }
 
         $id = (string) Str::uuid();
@@ -147,6 +146,7 @@ class ResourceOfferWire
                 $this->offers->endUse((string) $row->use_id);
             }
             DB::table(self::TABLE)->where('id', $row->id)->update(['status' => 'withdrawn', 'owed' => 'withdraw', 'updated_at' => now()]);
+            $this->settleFor($row);
             $this->deliver((string) $row->id);
         }
     }
@@ -165,6 +165,7 @@ class ResourceOfferWire
             return;
         }
         DB::table(self::TABLE)->where('id', $row->id)->where('status', 'taken')->update(['status' => 'withdrawn', 'owed' => 'withdraw', 'updated_at' => now()]);
+        $this->settleFor($row);
         $this->deliver((string) $row->id);
     }
 
@@ -197,6 +198,9 @@ class ResourceOfferWire
         DB::table(self::TABLE)->where('id', $row->id)->update([
             'status' => $out ? 'withdrawn' : 'ended', 'owed' => $out ? 'withdraw' : 'end', 'updated_at' => now(),
         ]);
+        if ($out) {
+            $this->settleFor($row);
+        }
         $this->deliver((string) $row->id);
 
         return null;
@@ -355,6 +359,9 @@ class ResourceOfferWire
             DB::table(self::TABLE)->where('id', $row->id)->update([
                 'status' => $row->direction === 'out' ? 'ended' : 'withdrawn', 'owed' => null, 'updated_at' => now(),
             ]);
+            if ($row->direction === 'out') {
+                $this->settleFor($row);
+            }
         }
 
         return [200, ['state' => 'ended']];
@@ -560,6 +567,27 @@ class ResourceOfferWire
         $list = is_string($offer->audience_links) ? json_decode($offer->audience_links, true) : $offer->audience_links;
 
         return is_array($list) && in_array((string) $link->id, $list, true);
+    }
+
+    /** The amount of the offers of one kind that stand on a link and left this node. */
+    private function offeredOn(string $linkId, string $scope): int
+    {
+        $resources = array_keys(array_filter(ResourceOffers::RESOURCES, fn ($r) => $r['scope'] === $scope));
+
+        return (int) DB::table(self::TABLE)->where('direction', 'out')->where('link_id', $linkId)->whereIn('resource', $resources)
+            ->whereIn('status', ['offered', 'taken'])->sum('amount');
+    }
+
+    /** After an offer that left this node ended, the grant of its kind holds what still stands on the link. */
+    private function settleFor(object $row): void
+    {
+        try {
+            $scope = self::scopeOf((string) $row->resource);
+            $this->ledger->settleNodeGrant(null, (string) $row->link_id, $scope, $this->offeredOn((string) $row->link_id, $scope));
+        } catch (\Throwable $e) {
+            // The offer has ended on this box. The grant follows at the next change.
+            report($e);
+        }
     }
 
     /** Does a live grant of this node's resource to the node on the other end of the link stand? */

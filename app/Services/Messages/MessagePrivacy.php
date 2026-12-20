@@ -46,12 +46,16 @@ class MessagePrivacy
      * Makes the encrypted room of a conversation and invites its people. Returns the room id, or
      * null when the room could not be made.
      *
+     * W-0546: $moreMxids are people of other nodes. Their homeserver takes the invitation over
+     * Matrix federation.
+     *
      * @param  list<string>  $userIds
+     * @param  list<string>  $moreMxids
      */
-    public function openRoom(?string $title, array $userIds, bool $direct): ?string
+    public function openRoom(?string $title, array $userIds, bool $direct, array $moreMxids = []): ?string
     {
         try {
-            $mxids = array_values($this->posting->matrixUserIdsFor($userIds));
+            $mxids = array_values(array_unique([...array_values($this->posting->matrixUserIdsFor($userIds)), ...$moreMxids]));
             $made = $this->rooms->createEncryptedRoom($title, $mxids, $direct);
 
             return $made['room_id'] !== '' ? $made['room_id'] : null;
@@ -60,6 +64,29 @@ class MessagePrivacy
 
             return null;
         }
+    }
+
+    /** W-0546: the Matrix name of a person of this node, for another node that invites them. */
+    public function mxidOf(string $userId): ?string
+    {
+        try {
+            return $this->posting->matrixUserIdsFor([$userId])[$userId] ?? null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * W-0546: true when a Matrix name or room id belongs to this homeserver: the part after the
+     * first colon is the server name.
+     */
+    public static function onServer(string $id, string $serverName, string $sigil): bool
+    {
+        if ($serverName === '' || ! str_starts_with($id, $sigil) || strlen($id) > 255 || preg_match('/^.[^:\s]+:([A-Za-z0-9.\-]+(?::\d{1,5})?)$/', $id, $m) !== 1) {
+            return false;
+        }
+
+        return strtolower($m[1]) === strtolower($serverName);
     }
 
     /** Takes one person out of an encrypted room. True when the homeserver did it. */
