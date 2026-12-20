@@ -51,7 +51,9 @@ class BrainSwitch
             $carry = true;
             $t = trim((string) preg_replace(self::CARRY, '', $t));
         }
-        if (preg_match('/^(?:switch|change|go) back(?: to (?:the )?(?:last|previous|other|old) (?:one|model|brain))?$/', $t)) {
+        // W-0735: a bare "go back" is the page or layout back of the display, never a switch of the brain.
+        if (preg_match('/^(?:switch|change) back(?: to (?:the )?(?:last|previous|other|old) (?:one|model|brain))?$/', $t)
+            || preg_match('/^go back to (?:the )?(?:last|previous|other|old) (?:model|brain)$/', $t)) {
             return ['target' => 'back', 'carry' => $carry];
         }
         if (preg_match('/^(?:switch|change) (?:over )?to (?:the |my |our )?(.{2,60})$/', $t, $m)) {

@@ -170,6 +170,8 @@ class BrainVoicesTest extends TestCase
         $this->assertSame(['target' => 'local', 'carry' => false], BrainSwitch::parse('Switch to local.'));
         $this->assertSame(['target' => 'local', 'carry' => true], BrainSwitch::parse('switch to the local and carry on'));
         $this->assertSame(['target' => 'back', 'carry' => false], BrainSwitch::parse('Switch back'));
+        $this->assertSame(['target' => 'back', 'carry' => false], BrainSwitch::parse('go back to the previous model'));
+        $this->assertNull(BrainSwitch::parse('go back'), 'A bare "go back" is the back of the display (W-0735).');
         $this->assertNull(BrainSwitch::parse('What is on today'));
 
         $ann = $this->person('ann@example.test');
@@ -179,6 +181,8 @@ class BrainVoicesTest extends TestCase
         $this->assertTrue($switch->claims($ann->id, 'switch to the main model'));
         $this->assertTrue($switch->claims($ann->id, 'switch to the office model'), 'A model the person lacks is refused, not passed on.');
         $this->assertFalse($switch->claims($ann->id, 'switch to the calendar on the tv'), 'A page stays with the page commands.');
+        $this->assertFalse($switch->claims($ann->id, 'go back'), 'On a box with brains, "go back" stays the back of the display.');
+        $this->assertSame('', app(\App\Services\Assistant\VoiceCommands::class)->handle($ann->id, 'go back', 'UTC'));
     }
 
     public function test_a_spoken_switch_changes_the_voice_named_in_the_reply_and_says_one_line(): void
