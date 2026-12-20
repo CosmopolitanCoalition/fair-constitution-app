@@ -1,4 +1,0 @@
-# Lane home-shares (W-0729): this folder ships with the code, so it belongs to the user of the app.
-# When Docker made it instead, root owned it and the node could not write the share settings.
-*
-!.gitignore
