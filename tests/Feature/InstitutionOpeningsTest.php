@@ -47,7 +47,7 @@ class InstitutionOpeningsTest extends TestCase
 
         $this->place = (string) Str::uuid();
         $this->legislature = (string) Str::uuid();
-        DB::table('jurisdictions')->insert(['id' => $this->place, 'name' => 'Riverton', 'slug' => 'riverton-'.Str::random(6), 'population' => 150]);
+        DB::table('jurisdictions')->insert(['id' => $this->place, 'name' => 'Riverton', 'slug' => 'riverton-'.Str::random(6)]);
         // What the start of a place makes (ActivationService::activate): a forming legislature and the two forming shells.
         DB::table('legislatures')->insert(['id' => $this->legislature, 'jurisdiction_id' => $this->place, 'status' => 'forming',
             'total_seats' => 5, 'type_a_seats' => 5, 'type_b_seats' => 0]);
