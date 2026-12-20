@@ -1,11 +1,23 @@
 {
     "id": "sample-advocate-case",
-    "version": 1,
+    "version": 2,
     "cast": [
-        { "as": "judge-a", "name": "Sample judge A" },
-        { "as": "judge-b", "name": "Sample judge B" },
-        { "as": "judge-c", "name": "Sample judge C" },
-        { "as": "client", "name": "Sample client" }
+        {
+            "as": "judge-a",
+            "name": "Sample judge A"
+        },
+        {
+            "as": "judge-b",
+            "name": "Sample judge B"
+        },
+        {
+            "as": "judge-c",
+            "name": "Sample judge C"
+        },
+        {
+            "as": "client",
+            "name": "Sample client"
+        }
     ],
     "world": [
         {
@@ -14,22 +26,46 @@
             "with": {
                 "title": "Sample case about a shared wall",
                 "court": "Sample town court",
-                "judges": ["judge-a", "judge-b", "judge-c"],
+                "judges": [
+                    "judge-a",
+                    "judge-b",
+                    "judge-c"
+                ],
                 "client": "client"
             }
         }
     ],
-    "subject": { "id": "world.case.id" },
+    "subject": {
+        "judiciary_id": "world.case.judiciary_id",
+        "client_id": "world.case.client_id"
+    },
     "moves": [
+        {
+            "after": "client-case",
+            "by": "judge-a",
+            "label": "adv_other_accept",
+            "act": {
+                "service": "advocate.court",
+                "payload": {},
+                "fixed": {
+                    "do": "accept"
+                }
+            }
+        },
         {
             "after": "motion",
             "by": "judge-a",
             "label": "adv_other_motion",
             "act": {
-                "form": "F-JDG-014",
-                "payload": { "case_id": "world.case.id" },
-                "fixed": { "filing_kind": "motion", "ruling": "granted", "title": "Sample ruling on the motion",
-                    "ruling_reason": "Sample reason. The other party has time to answer, so no party is harmed." }
+                "service": "advocate.court",
+                "payload": {},
+                "fixed": {
+                    "do": "rule",
+                    "filing_kind": "motion",
+                    "ruling": "granted",
+                    "title": "Sample ruling on the motion",
+                    "ruling_reason": "Sample reason. The other party has time to answer, so no party is harmed."
+                }
             }
         },
         {
@@ -37,16 +73,39 @@
             "by": "judge-a",
             "label": "adv_other_evidence",
             "act": {
-                "form": "F-JDG-014",
-                "payload": { "case_id": "world.case.id" },
-                "fixed": { "filing_kind": "evidence", "ruling": "admitted", "title": "Sample ruling on the evidence",
-                    "ruling_reason": "Sample reason. The document bears on the claim." }
+                "service": "advocate.court",
+                "payload": {},
+                "fixed": {
+                    "do": "rule",
+                    "filing_kind": "evidence",
+                    "ruling": "admitted",
+                    "title": "Sample ruling on the evidence",
+                    "ruling_reason": "Sample reason. The document bears on the claim."
+                }
             }
         }
     ],
     "prove": [
-        { "name": "first-case", "answers": {
-            "motion-text": { "title": "Sample motion for more time", "body": "Sample motion. The client asks for two more weeks to find a document." },
-            "evidence-text": { "title": "Sample letter about the wall", "body": "Sample text of a sample letter." } } }
+        {
+            "name": "first-case",
+            "answers": {
+                "client-text": {
+                    "title": "Sample case about a shared wall",
+                    "claim": "Sample claim of a sample case. The sample client asks that the neighbour share the cost of a shared wall. It has no effect."
+                },
+                "motion-text": {
+                    "title": "Sample motion for more time",
+                    "body": "Sample motion. The client asks for two more weeks to find a document."
+                },
+                "evidence-text": {
+                    "title": "Sample letter about the wall",
+                    "body": "Sample text of a sample letter."
+                },
+                "brief-text": {
+                    "title": "Sample brief on the shared wall",
+                    "body": "Sample brief. The sample letter shows that both neighbours agreed to share the wall. The client asks the court to hold them to it."
+                }
+            }
+        }
     ]
 }
