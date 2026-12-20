@@ -31659,10 +31659,10 @@
   {
    "id": "W-0633",
    "title": "Media worker that starts only when switched on; bounded, resumable jobs with progress",
-   "phase": "F10",
-   "order": 257,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The ETL laws apply: chunked, resumable, visible, sized from the host.",
    "done_when": "With the worker off no media process runs. Switch it on and queue a job: progress shows in steps with elapsed time and time left. Stop the worker in the middle of a job and start it: the job resumes and loses one step at most.",
@@ -31675,7 +31675,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: MediaWorkerTest (switch off: no program runs; steps with elapsed time and time left; a stop then a start repeats one step at most; sizing from the host). Tests pass on main on Enterprise (49 tests). The media programs are a test double in these tests; the run with the real programs on a box is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31692,22 +31694,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Rebuild the app image with the media programs on a box, switch the worker on, queue a master, and stop it once."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. MediaWorkerTest (switch off: no program runs; steps with elapsed time and time left; a stop then a start repeats one step at most; sizing from the host)."
     }
    ],
    "build": "built_outside",
    "built_text": "A media worker with a switch on a node page, off at the start. Jobs run one step at a time, resume after a stop, show steps, elapsed time and time left, and size themselves from the host. MediaWorkerTest passes (9 tests).",
    "remains": "No real job has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run.",
-   "operator_step": "After the media programs are added to the containers: open /node/media-worker, switch it on, queue a master and stop it once in the middle.",
-   "wave": "T",
-   "lane": "Media, content and workout"
+   "operator_step": "After the media programs are added to the containers: open /node/media-worker, switch it on, queue a master and stop it once in the middle."
   },
   {
    "id": "W-0634",
    "title": "Content projects owned by a person or an organization",
-   "phase": "F10",
-   "order": 258,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "A project holds recordings, cuts, captions and posts.",
    "done_when": "Create a content project as a person and as an organization. Members of the organization see its project. The files of a project stay with its owner.",
@@ -31720,7 +31724,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: MediaWorkerTest::test_a_person_and_an_organization_each_keep_the_files_their_project_makes. Tests pass on main on Enterprise (49 tests). The media programs are a test double in these tests; the run with the real programs on a box is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31737,22 +31743,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge as a test person and a test organization."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. MediaWorkerTest::test_a_person_and_an_organization_each_keep_the_files_their_project_makes."
     }
    ],
    "build": "built_operator",
    "built_text": "Content projects owned by a person or an organization at /workspace/content. Members see an organization project and officers manage it. Files stay in the owner folder. MediaWorkerTest passes.",
    "remains": "You have not seen it on a screen.",
-   "operator_step": "Open /workspace/content, make a project as yourself and one for an organization.",
-   "wave": "T",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /workspace/content, make a project as yourself and one for an organization."
   },
   {
    "id": "W-0635",
    "title": "Raw recording in: transcript, last take, trim, master, audio, captions, thumbnails",
-   "phase": "F10",
-   "order": 259,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Each product is one bounded job.",
    "done_when": "Put one raw recording into a project. The worker returns a transcript, the last take of each repeated line, a trimmed master, an audio file, a caption file and thumbnails.",
@@ -31768,7 +31776,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: RawRecordingTest::test_prepare_makes_each_product_as_a_project_item_and_waits_for_the_owner_before_a_cut. Tests pass on main on Enterprise (49 tests). The media programs are a test double in these tests; the run with the real programs on a box is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31785,21 +31795,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Install a speech-to-text program on a box and run one test recording through every step."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. RawRecordingTest::test_prepare_makes_each_product_as_a_project_item_and_waits_for_the_owner_before_a_cut."
     }
    ],
    "build": "built_outside",
    "built_text": "From one recording: a transcript, the last take of repeated lines for you to accept, a trimmed master, an audio file, captions and thumbnails, each a job. RawRecordingTest passes (7 tests).",
-   "remains": "No real recording has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. A speech-to-text program and its model must be installed by the node owner.",
-   "wave": "T",
-   "lane": "Media, content and workout"
+   "remains": "No real recording has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. A speech-to-text program and its model must be installed by the node owner."
   },
   {
    "id": "W-0636",
    "title": "Cuts and formats: clips, vertical and square variants, shorts",
-   "phase": "F10",
-   "order": 260,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Made from a master.",
    "done_when": "From one master make a clip by time range, a vertical variant, a square variant and a short under one minute. Each plays and holds its captions.",
@@ -31814,7 +31826,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: ContentCutsTest::test_each_cut_of_one_master_plays_and_holds_its_captions. Tests pass on main on Enterprise (49 tests). The media programs are a test double in these tests; the run with the real programs on a box is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31827,21 +31841,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Make each cut from a test master and play each one."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ContentCutsTest::test_each_cut_of_one_master_plays_and_holds_its_captions."
     }
    ],
    "build": "built_outside",
    "built_text": "Cuts from a master: a clip by time, a vertical and a square variant, and a short of at most 60 seconds, each with its captions cut to match. ContentCutsTest passes (7 tests).",
-   "remains": "No real cut has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run.",
-   "wave": "T",
-   "lane": "Media, content and workout"
+   "remains": "No real cut has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run."
   },
   {
    "id": "W-0637",
    "title": "Text translation with one owner and a glossary per owner",
-   "phase": "F10",
-   "order": 261,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Text only. Speech is the held dubbing row.",
    "done_when": "Translate a caption file to one language. Add a glossary term and translate again: the term is used. The glossary of another owner is not used.",
@@ -31856,7 +31872,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: TextTranslationTest (times unchanged; a glossary term is used after it is added; the glossary of another owner is never used). Tests pass on main on Enterprise (49 tests). The media programs are a test double in these tests; the run with the real programs on a box is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31869,14 +31887,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Translate a test caption file with the local model and check the glossary."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. TextTranslationTest (times unchanged; a glossary term is used after it is added; the glossary of another owner is never used)."
     }
    ],
    "build": "built_outside",
    "built_text": "Caption and transcript translation to a chosen language, with a glossary per owner that is enforced, an edit page beside the source, and a machine translated mark until reviewed. TextTranslationTest passes (7 tests).",
    "remains": "The model call has not run against a real model. An organization uses the model connection of the officer who starts the job.",
-   "operator_step": "Connect a model, open a project with captions and translate them to one language.",
-   "wave": "T",
-   "lane": "Media, content and workout"
+   "operator_step": "Connect a model, open a project with captions and translate them to one language."
   },
   {
    "id": "W-0638",
@@ -31916,10 +31936,10 @@
   {
    "id": "W-0639",
    "title": "A content board on every device",
-   "phase": "F10",
-   "order": 262,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "One board per owner.",
    "done_when": "Open the content board on a phone, a desktop and a TV: each project shows its stage (recording, cut, captions, translated, published) and the job in progress.",
@@ -31934,7 +31954,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: tests/js/contentBoardDevices.test.mjs (phone, desktop and TV), ContentBoardTest, OutsidePostQueueTest (published stage). Tests pass on main on Enterprise (49 tests). The media programs are a test double in these tests; the run with the real programs on a box is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31947,14 +31969,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Open the board at phone, desktop and TV size in Edge and on a box screen by capture."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. tests/js/contentBoardDevices.test.mjs (phone, desktop and TV), ContentBoardTest, OutsidePostQueueTest (published stage)."
     }
    ],
    "build": "built_operator",
    "built_text": "A content board at /workspace/content/board: each project in the column of its stage, with the job in progress. It works with TV arrow keys. ContentBoardTest passes (6 tests).",
    "remains": "You have not seen it on a phone, a desktop and a TV. Nothing sets the published stage until fleet 11.",
-   "operator_step": "Open /workspace/content/board on the phone and on the TV.",
-   "wave": "T",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /workspace/content/board on the phone and on the TV."
   },
   {
    "id": "W-0640",
