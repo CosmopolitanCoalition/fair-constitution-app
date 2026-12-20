@@ -122,6 +122,8 @@ class AssistantPermissionsTest extends TestCase
             }
         });
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        // The page renders its full HTML view here. A checkout with no built assets (public/build is not in git) has no Vite manifest.
+        $this->withoutVite();
     }
 
     private function person(string $email): User

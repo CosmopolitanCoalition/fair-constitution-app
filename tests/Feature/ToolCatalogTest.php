@@ -57,6 +57,8 @@ class ToolCatalogTest extends TestCase
             (require base_path("database/migrations/$m.php"))->up();
         }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        // The page renders its full HTML view here. A checkout with no built assets (public/build is not in git) has no Vite manifest.
+        $this->withoutVite();
 
         // A pretend model. It records the tools it was offered. It calls one tool when the test names one.
         config(['assistant.endpoint' => 'http://model.example.test/v1', 'assistant.model' => 'test-model', 'assistant.api_key' => 'test']);
