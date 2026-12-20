@@ -1,75 +1,77 @@
 {
- "updated_at": "2026-12-20 01:01 Eastern",
+ "updated_at": "2026-12-20 01:35 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Wave P",
-  "started": "2026-12-19 night",
+  "name": "Wave Q: the rulings in the code, part 1 (fleet F32)",
+  "started": "2026-12-20 01:35 Eastern",
   "lanes": [
    {
-    "name": "The grand tour: one runner plays every flow with voice and text",
-    "branch": "build/yt-tour",
+    "name": "Mesh: records copied at once; leave with no wait; resync when the other box is offline",
+    "branch": "build/yq-mesh",
     "rows": [
-     "W-1022",
-     "W-1024"
-    ],
-    "state": "built and tested on its branch (PHP 1751 tests, 0 failures; JS 1760, 0 failures); plays 45 of 47 flows; not yet run on a real box; joins main at the wave close"
-   },
-   {
-    "name": "Every screen takes voice commands; the ballot and endorsement pages by voice",
-    "branch": "build/yv-screens",
-    "rows": [
-     "W-0973",
-     "W-0962",
-     "W-0993"
-    ],
-    "state": "built and tested on its branch (PHP 2009 tests, 0 failures; JS 1720, 0 failures); joins main at the wave close"
-   },
-   {
-    "name": "Two faults: the device page error and the unsteady JS test run",
-    "branch": "build/yp-faults",
-    "rows": [
-     "W-0994",
-     "W-0995"
+     "W-0996",
+     "W-0997",
+     "W-0998"
     ],
     "state": "building"
    },
    {
-    "name": "The list: 24 answers recorded, fleet F32 added, this Status tab",
-    "branch": "main",
-    "rows": [],
-    "state": "done"
+    "name": "Votes and bodies: renewal limit, closing time for every vote, Speaker or chamber ends a vote, chair for the day, waiting questions",
+    "branch": "build/yq-votes",
+    "rows": [
+     "W-0999",
+     "W-1000",
+     "W-0939",
+     "W-1001",
+     "W-1002",
+     "W-1003"
+    ],
+    "state": "building"
+   },
+   {
+    "name": "Terms and shares: rest of the term; a shareholder votes and stands",
+    "branch": "build/yq-terms",
+    "rows": [
+     "W-1004",
+     "W-1005"
+    ],
+    "state": "building"
+   },
+   {
+    "name": "Courts: appeal period floor, silent juror, jeopardy claim timing, \"verdict stands\"",
+    "branch": "build/yq-courts",
+    "rows": [
+     "W-1006",
+     "W-1007",
+     "W-1008",
+     "W-1009"
+    ],
+    "state": "building"
+   },
+   {
+    "name": "The list: close the wave P rows on evidence; rows for what wave P left open",
+    "branch": "build/yl-list5",
+    "rows": [
+     "W-1022",
+     "W-1024",
+     "W-0973",
+     "W-0962",
+     "W-0993",
+     "W-0994",
+     "W-0995"
+    ],
+    "state": "building"
    }
   ],
-  "close": "When the three lanes report: merge, test the joined code with the constitutional set, update the boxes, run the practice proof, update this tab."
+  "close": "When the lanes report: merge, test the joined code with the constitutional set, update the boxes, run both proofs, update this tab."
  },
  "last_closed": {
-  "name": "Wave N",
-  "when": "2026-12-19 evening",
-  "result": "On GitHub main. PHP 2,812 tests, 0 failures. JS 1702, 0 failures. Practice proof 618 steps on Voyager and Vinculum."
+  "name": "Wave P",
+  "when": "2026-12-20 01:35 Eastern",
+  "result": "On GitHub main 17dd54303. PHP 2,253 tests with the constitutional set, 0 failures. JS 1,784 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: full update, six pages answer 200, /tour/flows included. Not yet looked at on a real screen with sound. The rows of this wave are checked against the code by the list lane before they close."
  },
  "next": [
-  {
-   "name": "Wave Q: the rulings in the code, part 1",
-   "what": "Mesh copy at once and leaving; vote closing times; chair for the day; waiting questions; the renewal limit; rest of the term; a shareholder votes and stands; the four court choices.",
-   "rows": [
-    "W-0996",
-    "W-0997",
-    "W-0998",
-    "W-0999",
-    "W-1000",
-    "W-1001",
-    "W-1002",
-    "W-1003",
-    "W-0939",
-    "W-1004",
-    "W-1005",
-    "W-1006",
-    "W-1007",
-    "W-1008",
-    "W-1009"
-   ]
-  },
   {
    "name": "Wave R: the rulings in the code, part 2",
    "what": "How a record was confirmed; institutions that scale with population; election demo shortening removed; tables sort; public transcript rule; service per level; the demo data boundary.",
@@ -131,7 +133,7 @@
   }
  ],
  "expect": [
-  "After wave P: a Tour page that plays the built flows one after another; voice commands on ordinary pages; the device page error gone.",
+  "Now on every box: the Tour page at /tour/flows plays 45 flows; ordinary pages take voice commands on a box display; the device page error is gone. The desk has not yet looked at these on a real screen.",
   "After waves Q and R: the 24 rulings of the night are in the code, each row closed on evidence.",
   "No question is open. A new question appears on the Open Questions tab with a link, never in chat first."
  ],
@@ -139,25 +141,25 @@
   {
    "name": "Voyager",
    "role": "PC class",
-   "code": "30f8abc2c",
+   "code": "17dd54303",
    "page": "this file"
   },
   {
    "name": "Vinculum",
    "role": "Raspberry Pi 5, test bench",
-   "code": "30f8abc2c",
+   "code": "17dd54303",
    "page": "this file"
   },
   {
    "name": "Discovery",
    "role": "small Raspberry Pi",
-   "code": "30f8abc2c",
+   "code": "17dd54303",
    "page": "repository only"
   },
   {
    "name": "Defiant",
    "role": "demo",
-   "code": "30f8abc2c",
+   "code": "17dd54303",
    "page": "this file"
   },
   {
