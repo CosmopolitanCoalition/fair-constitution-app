@@ -365,6 +365,28 @@ class AtlasBootTest extends TestCase
         $this->getJson("/api/jurisdictions/$deep/boot-state")->assertJsonPath('state', 'ready');
     }
 
+    /**
+     * W-0721: PostgreSQL refuses a row lock on the nullable side of an outer join. The claim joins
+     * the place and the parent row with outer joins, so its lock names the pile row only.
+     */
+    public function test_the_claim_locks_the_pile_row_only_on_postgresql(): void
+    {
+        // The PostgreSQL grammar with no database behind it: the SQL text is built, nothing runs.
+        $pg = new \Illuminate\Database\PostgresConnection(fn () => throw new \RuntimeException('This test runs no query on PostgreSQL.'), 'none', '', []);
+        $sql = (new SubtreeBootService())->candidateQuery((string) Str::uuid(), now()->subMinutes(20), $pg)->toSql();
+
+        $this->assertStringContainsString('from "subtree_boot_items" as "b" left join "jurisdictions" as "j"', $sql);
+        $this->assertStringContainsString('left join "subtree_boot_items" as "p"', $sql);
+        $this->assertStringEndsWith('for update of b', $sql);
+        $this->assertSame(1, substr_count($sql, 'for update'));
+        // A place someone opened is taken first, the oldest stamp first, then depth and name.
+        $this->assertStringContainsString('order by case when b.boost_at is null then 1 else 0 end, "b"."boost_at" asc, "b"."depth" asc, "b"."slug" asc', $sql);
+
+        // No claim of the service uses the lock of all joined rows.
+        $source = (string) file_get_contents(app_path('Services/SubtreeBootService.php'));
+        $this->assertStringNotContainsString('->lockForUpdate()', $source);
+    }
+
     public function test_raised_places_are_taken_oldest_first_and_the_per_person_bound_holds(): void
     {
         $root = $this->place(null, 'root', 0);
