@@ -44944,10 +44944,10 @@
   {
    "id": "W-0938",
    "title": "The hours a legislature adopted bind the Speaker's closing time",
-   "phase": "F31",
-   "order": 23,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling (rubric floor-vote-closing): Yes. A floor vote closes at a set time. The time is reasonable and is set by the Speaker, or by the legislature in its rules if it votes on that. Code today: A chamber vote has a closes_at column and open() takes a closing time (app/Services/ChamberVoteService.php:98, 166). No caller passes one. No job or clock closes a vote at that time. A vote closes only when every member able to cast has cast (ChamberVoteService.php:318-330), or by an explicit close() call (ChamberVoteService.php:634). The explicit close is reached from closeActVote and the speaker ballot close (app/Services/Legislature/ChamberActService.php:335-338, app/Services/Legislature/SpeakerService.php:172-177). No setting holds a default length. Size: M.",
    "done_when": "When the legislature has adopted floor-vote hours, a closing time the Speaker asks for that is later than those hours is refused with a plain reason. A test adopts 12 hours, asks for 48 and is refused, then asks for 6 and is accepted.",
@@ -44971,7 +44971,8 @@
     "app/Jobs/Clocks/CloseDueChamberVotesJob.php:60-117: the sweep closes due votes",
     "tests/Feature/ChamberVoteRulingsTest.php::test_a_floor_vote_opens_with_the_default_closing_time",
     "tests/Feature/ChamberVoteRulingsTest.php::test_a_closing_time_asked_for_is_held_inside_the_range_of_the_setting",
-    "tests/Feature/ChamberVoteRulingsTest.php::test_the_clock_closes_a_due_vote_by_the_rule_of_all_serving_members"
+    "tests/Feature/ChamberVoteRulingsTest.php::test_the_clock_closes_a_due_vote_by_the_rule_of_all_serving_members",
+    "Wave U, 2026-12-20: ChamberVoteRulingsTest::test_the_hours_the_legislature_adopted_bind_the_closing_time_the_speaker_asks_for. The rulings and tours set passes on main on Enterprise (81 tests, 87 JS tests)."
    ],
    "history": [
     {
@@ -44981,10 +44982,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: every vote of the whole legislature gets a closing time. The default is 24 hours, the setting floor_vote_hours has the range 1 to 168 hours, the legislature changes it by a settings act, and the clock closes a due vote with silent members counted as not voting. A late cast is refused. Not built: the order of the sources. The code takes the time the Speaker asks for first, inside 1 to 168 hours, and the hours the legislature adopted do not bind it. Committee votes and board votes get no closing time (rubric question vote-closing-committee-board). The tests are named from the code. This review ran no test. Former title: A floor vote closes at a set time: a default, the Speaker's choice, or the chamber's rules. Former done-when: Every floor vote gets a closing time when it opens. The time comes from the chamber's adopted rules if they set one, else from the Speaker's choice, else from a default. At that time the scheduler closes the vote and computes the outcome with the members who did not vote counted as not voting. A test shows a vote with one silent member closes at the time."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ChamberVoteRulingsTest::test_the_hours_the_legislature_adopted_bind_the_closing_time_the_speaker_asks_for."
     }
-   ],
-   "wave": "U",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-0939",
@@ -45052,10 +45055,10 @@
   {
    "id": "W-0940",
    "title": "A committee vote appears in the minutes of the meeting it was cast in",
-   "phase": "F31",
-   "order": 24,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling (rubric committee-vote-needs-meeting): Yes. A committee vote needs an open meeting, even one opened only for that vote. Code today: The committee vote handler checks the vote is a committee vote, the filer holds a seat, and the roster. It checks no meeting (app/Domain/Forms/Handlers/CommitteeVoteCast.php:47-81). The cast code has no meeting check either (app/Services/ChamberVoteService.php:214-333). Meetings have their own open and adjourn acts and are not linked to votes (app/Services/Legislature/CommitteeService.php:65-80, 87-128). Size: S.",
    "done_when": "The minutes record of a committee meeting lists each vote cast during the meeting with its result, with no typing by the chair. A test opens a meeting, casts a vote, files the minutes and finds the vote in them.",
@@ -45078,7 +45081,8 @@
     "app/Services/Legislature/CommitteeService.php:88-114: a meeting opens for the vote",
     "resources/js/Pages/Legislature/CommitteeDetail.vue: the text for a vote that needs a meeting and the control that opens one",
     "tests/Feature/ChamberVoteRulingsTest.php::test_a_committee_vote_is_cast_only_while_a_meeting_of_the_committee_is_open",
-    "tests/Feature/ChamberVoteRulingsTest.php::test_a_meeting_that_was_called_opens_for_the_vote_and_a_closed_meeting_does_not_count"
+    "tests/Feature/ChamberVoteRulingsTest.php::test_a_meeting_that_was_called_opens_for_the_vote_and_a_closed_meeting_does_not_count",
+    "Wave U, 2026-12-20: ChamberVoteRulingsTest::test_the_minutes_of_a_committee_meeting_list_each_vote_cast_in_it_with_its_result. The rulings and tours set passes on main on Enterprise (81 tests, 87 JS tests)."
    ],
    "history": [
     {
@@ -45088,10 +45092,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: a committee vote is refused with no open meeting, the chair opens a meeting for the vote from the page, and the page tells the member. Not built: the vote in the minutes. Minutes are text the chair types. The vote record holds no meeting. The tests are named from the code. This review ran no test. Former title: A committee vote needs an open meeting of that committee. Former done-when: A test casts F-LEG-005 when the committee has no open meeting. It is refused with a plain reason. The chair opens a meeting and the same cast is accepted. The vote is recorded in the minutes of that meeting. The page tells a member to ask the chair to open a meeting."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ChamberVoteRulingsTest::test_the_minutes_of_a_committee_meeting_list_each_vote_cast_in_it_with_its_result."
     }
-   ],
-   "wave": "U",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-0941",
@@ -48362,10 +48368,10 @@
   {
    "id": "W-1022",
    "title": "Tour runner: the word repeat, and a short summary at the end of each guide before the next one opens",
-   "phase": "F32",
-   "order": 135,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling (rubric box-settings-constitutional): \"when we're getting ready to go through this entire thing, I expect you to have all those tours lined up end to end. And you can literally voice walk me through with text on the screen every single aspect of every single flow that is built when we're saying we're ready.\" He also said: \"write that down\". Demo data is active only in the tour mode; outside it everything is live. Code today: No tour mode exists. 47 guided flows are in resources/flows/ and 45 practice scenarios are in resources/flows/scenarios/. A practice run plays one flow on sample data inside one transaction that always rolls back (app/Services/Flows/Practice/Rehearsal.php). No part runs the flows one after another, and no part speaks each step and shows its text while it does the step. Size: L.",
    "done_when": "In the tour the viewer says or presses repeat. The line of the step on screen is said again and the tour stays on that step. When a guide ends, the screen shows and the voice says a short summary of what the guide did, and offers the next guide. The next guide opens on next, or after the time to read. A JS test covers the word repeat and the summary. This row is part of the gate before the snapshot (W-0985).",
@@ -48396,7 +48402,8 @@
     "resources/registry/pages.json:198: the spoken names of the tour",
     "resources/js/i18n/locales/en/c_flow_tour.json",
     "tests/js/flowTour.test.mjs",
-    "tests/Feature/Flows/FlowTourTest.php::test_the_script_of_a_flow_is_its_first_proof_walk_and_the_right_answers_of_its_checks"
+    "tests/Feature/Flows/FlowTourTest.php::test_the_script_of_a_flow_is_its_first_proof_walk_and_the_right_answers_of_its_checks",
+    "Wave U, 2026-12-20: tests/js/flowTour.test.mjs (the word repeat says the line again; a summary at the end of a guide, then the next guide). The rulings and tours set passes on main on Enterprise (81 tests, 87 JS tests)."
    ],
    "history": [
     {
@@ -48406,10 +48413,12 @@
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: partly built. The row is rewritten to what is left. Built: the grand tour. It opens from the menu (page row tour-flows, The grand tour) and by voice (the spoken names grand tour and tour flows of the page registry). The door page /tour/flows lists 13 chapters. A flow plays on the flow page as a practice run with the subject tour: each step is said by the voice and shown as text, the tour gives the sample answer, does the act in a rehearsal that rolls back, and goes on. The controls are Play, Pause, Back, Next and Skip, by a button, the media keys of a remote, and the spoken words next, back, pause, play and skip. At the end of a flow the next flow opens. A tour run records no completion and no training. The JS test plays every flow of the tour to its end from the script, and tests the spoken words and the microphone. The command tour:prove plays the whole tour with no screen. The desk reports that tour:prove walked 425 steps and 45 of 45 flows on Voyager and on Vinculum with the head of the audit chain unchanged. Not built: the word repeat (Play says the line again only from a pause), and a short summary at the end of a flow before the next one opens. The other gaps have their own rows: W-1028 (the 2 flows the tour cannot play), W-1029 (the other branches of a flow), W-1030 (the check answers in the script), W-1031 (the look on a box screen with sound). Read on main 1e53ac504. This review ran no test; the tests are named from the code. Former title: Tour runner: a tour mode that runs a built guided flow from start to end with voice and text on the screen. Former done-when: A tour mode opens from one place in the menu and by voice. In it a flow runs from its first step to its last: each step is spoken, the same words are on the screen, and the screen shows the real page of the step. The person says or presses next, back, repeat or stop. The tour of one flow ends on a short summary and offers the next flow. A test runs one flow in tour mode on a screen and by voice alone. This row is part of the gate before the snapshot (W-0985)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. tests/js/flowTour.test.mjs (the word repeat says the line again; a summary at the end of a guide, then the next guide)."
     }
-   ],
-   "wave": "U",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1023",
@@ -48676,10 +48685,10 @@
   {
    "id": "W-1030",
    "title": "The tour script sends the right answers of the check questions to the page, where a signed-in person can read them",
-   "phase": "F32",
-   "order": 139,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: The flow page gets a flow definition with the right answers of the check questions removed (app/Services/Flows/FlowRegistry.php:59-69). The tour sends them again: FlowTour::script puts the right answer of every check question of the flow into the tour data of the page (app/Services/Flows/Tour/FlowTour.php:233-248, key checks; app/Http/Controllers/Flows/FlowTourController.php:86). Any signed-in person who opens /tour/flows/{flow} can read them in the page data. The watch mode of the tour uses them to answer the checks. A tour run records no completion and no training. The practice run of the person on the same flow has the same questions, and a passed practice is recorded (app/Services/Flows/Practice/PracticeCompletions.php). Size: S.",
    "done_when": "The desk reads what a passed check gives a person (practice completion, training for an office) and records it in this row with the code. If it gives anything, the right answers are not in the page data of a tour: in watch mode the node answers the check step of a tour run itself, a test opens a tour page as a signed-in person and finds no right answer in the page data, and a second test plays a check step in watch mode to its end. If it gives nothing, a test pins that, and the row closes with that record. This row is part of the gate before the snapshot (W-0985).",
@@ -48697,16 +48706,19 @@
     "app/Services/Flows/FlowRegistry.php:59-69",
     "app/Http/Controllers/Flows/FlowTourController.php",
     "resources/js/flows/tourPlayer.js",
-    "app/Services/Flows/Practice/PracticeCompletions.php"
+    "app/Services/Flows/Practice/PracticeCompletions.php",
+    "Wave U, 2026-12-20: FlowPracticeTest, TourGateFlowsTest, FlowTourTest (no right answer in the tour page; a check plays in watch mode; refused on a practice run). The rulings and tours set passes on main on Enterprise (81 tests, 87 JS tests)."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. FlowPracticeTest, TourGateFlowsTest, FlowTourTest (no right answer in the tour page; a check plays in watch mode; refused on a practice run)."
     }
-   ],
-   "wave": "U",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1031",
