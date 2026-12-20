@@ -4,6 +4,7 @@ namespace App\Services\FirstStart\Steps;
 
 use App\Http\Middleware\SetLocale;
 use App\Models\InstanceSettings;
+use App\Services\Assistant\Voice\LanguageVoices;
 use App\Services\FirstStart\FirstStartContext;
 use App\Services\FirstStart\FirstStartStep;
 use App\Services\Node\FirstRun;
@@ -19,7 +20,8 @@ class LanguageStep implements FirstStartStep
 {
     public function data(FirstStartContext $ctx): array
     {
-        return ['locales' => S1_1::locales(), 'current' => $this->current($ctx)];
+        // W-0839: the languages the box's own voice speaks; the page says so in plain words for the rest.
+        return ['locales' => S1_1::locales(), 'current' => $this->current($ctx), 'box_voices' => LanguageVoices::languages()];
     }
 
     public function rules(FirstStartContext $ctx): array

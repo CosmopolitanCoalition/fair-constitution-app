@@ -473,5 +473,6 @@
   "done_home": "Your home",
   "done_where": "Where this box is",
   "done_where_skipped": "Not set yet. You can add it in Settings.",
-  "done_community": "Community part"
+  "done_community": "Community part",
+  "no_box_voice": "This box has no voice for {language}. The words stay on the screen, and your browser reads them aloud if it has a voice for {language}."
 }
