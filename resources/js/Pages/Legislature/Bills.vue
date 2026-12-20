@@ -25,6 +25,7 @@ import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import DictateButton from '@/Components/Speech/DictateButton.vue';
 import { settingLabel } from '@/lib/referenceLabels.js';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 
@@ -308,6 +309,7 @@ function boundsLabel(bounds) {
                     <Field :label="t('c_legislature_pages.bills.field_law_text', 'Law text')" :hint="t('c_civic_leg.bl_hint_text')" :error="form.errors.law_text" required>
                         <template #control="{ id, invalid, describedBy }">
                             <textarea :id="id" v-model="form.law_text" class="field-input" rows="5" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy"></textarea>
+                            <DictateButton v-model="form.law_text" :field="t('c_legislature_pages.bills.field_law_text', 'Law text')" />
                         </template>
                     </Field>
 

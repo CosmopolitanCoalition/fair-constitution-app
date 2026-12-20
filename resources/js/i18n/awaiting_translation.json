@@ -92,6 +92,10 @@
       "residency.vouch_title"
     ],
     "c_civic_components.json": [
+      "dictate.label_field",
+      "dictate.listening",
+      "dictate.start",
+      "dictate.stop",
       "invite_button.custom_hint",
       "invite_button.custom_label",
       "invite_button.custom_summary",
