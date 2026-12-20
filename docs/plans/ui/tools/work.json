@@ -22070,7 +22070,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your go to rotate the box secrets on every box. The desk does first: List every key and the file that holds it and write the steps; check the old values fail afterward."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0490",
@@ -22736,7 +22738,9 @@
    ],
    "build": "partly",
    "built_text": "A domain and a certificate can be saved as owned items, with renewal dates, grants to chosen boxes and a daily check, on the page /settings/domains. The node can read a domain's text records to check ownership.",
-   "remains": "No certificate is ever requested: the only certificate service in the code is a placeholder that refuses. A box does not yet serve a granted domain, and removing one record does not revoke it."
+   "remains": "No certificate is ever requested: the only certificate service in the code is a placeholder that refuses. A box does not yet serve a granted domain, and removing one record does not revoke it.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0499",
@@ -22952,7 +22956,9 @@
    "build": "built_outside",
    "built_text": "A mail bundle runs a mail server in a container that takes mail only for the domains of the node and is no open relay. Incoming mail lands in the native inbox of the person or the shared address. Outgoing mail passes the approval rules and is signed with a key that is an owned asset of the domain. The domain page shows the four records to publish, with a copy control and a check. One address form works on and off the mesh. Page /settings/mail.",
    "remains": "No mail has gone through a real domain. Incoming mail uses a self-made certificate. Phones cannot read mail with a mail app; mail is read in the inbox. Household and organization subdomains get no records in the zone. The mail log tables are not pruned.",
-   "operator_step": "On a real domain: publish the records, ask the provider to open port 25 and set the reverse name, then start the mail bundle."
+   "operator_step": "On a real domain: publish the records, ask the provider to open port 25 and set the reverse name, then start the mail bundle.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0502",
@@ -22994,7 +23000,9 @@
    ],
    "build": "partly",
    "built_text": "Calls can go through an outside phone service, and a call rule can send a call to an outside phone exchange address.",
-   "remains": "No phone exchange runs on the box itself, and no bought number routes into one."
+   "remains": "No phone exchange runs on the box itself, and no bought number routes into one.",
+   "wave": "X",
+   "lane": "Deferred by you"
   },
   {
    "id": "W-0503",
@@ -23449,7 +23457,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Deferred by the desk on 2026-12-13. Build when its wave starts."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Deferred by you"
   },
   {
    "id": "W-0509",
@@ -23678,7 +23688,9 @@
    "build": "built_outside",
    "built_text": "Hourly backups of real people's records, plus nightly chat-database and file backups, are built and scheduled. A delivery step sends them to a second box, and restore commands load them into a scratch area and count the rows. The people and chat backups were run on the demo box and passed their checks.",
    "remains": "No backup has reached a second box, because no second box is set as the target. The scheduler on the demo box could not start backups after 2026-12-12 and must be restarted. No restore into a scratch database has been compared against a real delivered copy.",
-   "operator_step": "Restart the scheduler on Defiant. Then open /node/backups, set the second box as the backup target, and wait for one hourly delivery to show there."
+   "operator_step": "Restart the scheduler on Defiant. Then open /node/backups, set the second box as the backup target, and wait for one hourly delivery to show there.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0512",
@@ -23819,7 +23831,9 @@
    ],
    "build": "partly",
    "built_text": "A command backs up the whole database table by table. It leaves out the simulated population and can resume after a stop. It has never been run.",
-   "remains": "No trial on the small chat database has been done, and the operator has not chosen among the four options. No schedule runs the whole-database backup. No restore command exists for it, so no monthly full restore test exists. No alert warns when a backup is stale."
+   "remains": "No trial on the small chat database has been done, and the operator has not chosen among the four options. No schedule runs the whole-database backup. No restore command exists for it, so no monthly full restore test exists. No alert warns when a backup is stale.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0514",
@@ -24916,7 +24930,9 @@
    "build": "built_outside",
    "built_text": "The services page shows each outside service as numbered steps. The key goes straight into the vault. A check confirms the connection. There are 33 service templates.",
    "remains": "No outside service has been connected with a real account yet.",
-   "operator_step": "Open /connections/services on Defiant, pick one service, follow its steps with a real account, and confirm the check shows it connected."
+   "operator_step": "Open /connections/services on Defiant, pick one service, follow its steps with a real account, and confirm the check shows it connected.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0528",
@@ -25259,7 +25275,9 @@
    ],
    "build": "partly",
    "built_text": "Screens and voice speakers pair with their own identity and level. A page goes to one screen at a time. A list shows which ways reach the assistant.",
-   "remains": "Alexa is listed as planned only, and phone calls reach the inbox, not the assistant tools."
+   "remains": "Alexa is listed as planned only, and phone calls reach the inbox, not the assistant tools.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0533",
@@ -25643,7 +25661,9 @@
    "build": "built_outside",
    "built_text": "Each person keeps their own place on a shared display. Guest mode keeps nothing. A person can enrol a voice print; a weak match asks who is speaking.",
    "remains": "The voice print was faked in tests and nobody has used it at the real display.",
-   "operator_step": "At the Defiant display, enrol a voice print at /settings/voice-print, then speak to check you are recognised and a guest sees nothing private."
+   "operator_step": "At the Defiant display, enrol a voice print at /settings/voice-print, then speak to check you are recognised and a guest sees nothing private.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0539",
@@ -25714,7 +25734,9 @@
    "build": "built_outside",
    "built_text": "A reach page gives plain steps for outside access. The tunnel token is sealed in the vault, a reach check exists, and a tunnel service is ready but switched off.",
    "remains": "No tunnel has been made. That needs the operator's Cloudflare account. The node has not been reached from outside the home, and the answer for phone access away from home is not yet recorded for Voyager.",
-   "operator_step": "Make a tunnel in your Cloudflare account, paste its token on Defiant at /node/reach, start the tunnel, then open the node from a phone away from home."
+   "operator_step": "Make a tunnel in your Cloudflare account, paste its token on Defiant at /node/reach, start the tunnel, then open the node from a phone away from home.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0540",
@@ -26050,7 +26072,9 @@
    "build": "built_outside",
    "built_text": "Stream targets hold an address and a key in the credential store. A Facebook sign-in connector with a Page id and a live-video start exists. Organization stream keys are read through the credential rail.",
    "remains": "No provider has received a stream. Each provider waits for your account and stream key.",
-   "operator_step": "Enter one stream key on the stream targets page and start a test broadcast."
+   "operator_step": "Enter one stream key on the stream targets page and start a test broadcast.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0544",
@@ -26157,7 +26181,9 @@
    "build": "built_outside",
    "built_text": "The page /broadcasts/send starts a stream that comes from a streaming program or another node, shows the address and key once, and lists running and recent broadcasts. PushBroadcastTest is in the repository.",
    "remains": "It has not run with a streaming program or with several providers at once.",
-   "operator_step": "Send a stream from a streaming program to the address the page shows."
+   "operator_step": "Send a stream from a streaming program to the address the page shows.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0545",
@@ -26261,7 +26287,9 @@
    "build": "built_outside",
    "built_text": "Everyone in a room sees who broadcasts it and to which kind of place. Several people broadcast one room; ending one leaves the others. RoomBroadcastTest is in the repository.",
    "remains": "It has not run with two live people. The host refusal has not been tried.",
-   "operator_step": "With a second person in a room, each start a broadcast."
+   "operator_step": "With a second person in a room, each start a broadcast.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0546",
@@ -26406,7 +26434,9 @@
    "build": "built_outside",
    "built_text": "Email and phone or text threads with people outside the network show in one list, and replies wait for approval. A Twilio connection exists for texts and calls.",
    "remains": "No phone service account is connected, so no call or text has gone out.",
-   "operator_step": "Enter a Twilio account under connected services, then open /outside on Defiant and reach a person by email and by phone."
+   "operator_step": "Enter a Twilio account under connected services, then open /outside on Defiant and reach a person by email and by phone.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0548",
@@ -26481,7 +26511,9 @@
    "build": "built_outside",
    "built_text": "The app can be installed on a phone, works offline with a fallback page, and has notification settings with quiet hours. An incoming call and a new message send a notification, and calls start from a conversation.",
    "remains": "No notification has reached a real phone, and no call or message has been placed or received on an installed phone app.",
-   "operator_step": "Install the app on a phone from the demo box, turn on notifications, then send a message and place a call to it from another account."
+   "operator_step": "Install the app on a phone from the demo box, turn on notifications, then send a message and place a call to it from another account.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0549",
@@ -26562,7 +26594,9 @@
    "build": "built_outside",
    "built_text": "A new screen can pair by showing a short code that the owner approves. An install script for a Linux box and a car layout with large buttons and a short set of pages exist.",
    "remains": "The install script has never run on a real Linux box, and no car touchscreen has run Statecraft with voice.",
-   "operator_step": "Run the install script on a spare Linux box and on the car screen, open the /pair page on each, approve the code, and speak a command."
+   "operator_step": "Run the install script on a spare Linux box and on the car screen, open the /pair page on each, approve the code, and speak a command.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0550",
@@ -26821,7 +26855,9 @@
    ],
    "build": "built_operator",
    "built_text": "Admin commands are a fixed list of named actions. A change action waits for the owner's approval on screen. Each run is recorded. The display and the public side are refused. Secret, disk and user actions are not on the list.",
-   "remains": "The swaynag approval click for a host-admin change action has not been seen on the box display."
+   "remains": "The swaynag approval click for a host-admin change action has not been seen on the box display.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0553",
@@ -27031,7 +27067,9 @@
    "build": "built_outside",
    "built_text": "Audio track choice, a full-screen player, sound to the screen or a speaker, and music by voice are built.",
    "remains": "No real speaker is connected, so Sonos output is not shown working.",
-   "operator_step": "Connect a Sonos speaker on Defiant and ask by voice for music to play on it."
+   "operator_step": "Connect a Sonos speaker on Defiant and ask by voice for music to play on it.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0555",
@@ -27634,7 +27672,9 @@
    "build": "built_outside",
    "built_text": "48 services have a step-by-step setup with a check step, and a test fails if any service has none.",
    "remains": "No setup was tried against a real account, so it is not known that a new person can finish each one alone.",
-   "operator_step": "Have a new person follow a setup page under connections with their own service account and see if they finish without help."
+   "operator_step": "Have a new person follow a setup page under connections with their own service account and see if they finish without help.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0562",
@@ -27743,7 +27783,9 @@
    "build": "built_outside",
    "built_text": "Rooms hold screens, microphones and speakers. Room sound is lowered while the assistant listens and is returned after. Speakers can be reached directly or through Home Assistant.",
    "remains": "No real TV or speaker has been tried.",
-   "operator_step": "With a real TV and Sonos connected on Defiant, say the wake word and check the TV gets quieter and comes back."
+   "operator_step": "With a real TV and Sonos connected on Defiant, say the wake word and check the TV gets quieter and comes back.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0563",
@@ -27882,7 +27924,9 @@
    "build": "built_outside",
    "built_text": "The lab can pass a request to a coding agent program that works only in the working copy and returns a proposal for your approval.",
    "remains": "No agent program has run. The agent is not sandboxed: it runs as the box user in the working copy. A read-only box command asked by the agent runs with no card. The agent is not a choice in the assistant brain list.",
-   "operator_step": "Install a coding agent program on the box and name its command in the lab settings."
+   "operator_step": "Install a coding agent program on the box and name its command in the lab settings.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0565",
@@ -28156,7 +28200,9 @@
    "build": "built_outside",
    "built_text": "A connected Microsoft or Google account copies the newest inbox messages every 30 minutes and on request. Drafts can be written in Statecraft. A test with pretend providers passes.",
    "remains": "No real mailbox has been connected. Plain mail servers (not Microsoft or Google) are not supported yet.",
-   "operator_step": "Connect a real Microsoft or Google account at /connections/services on Defiant, then open the mail page and read and draft a message."
+   "operator_step": "Connect a real Microsoft or Google account at /connections/services on Defiant, then open the mail page and read and draft a message.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0569",
@@ -28779,7 +28825,9 @@
    "build": "built_outside",
    "built_text": "In TV mode the arrow keys move between items on any page, Enter opens, Back closes, and the on-screen keyboard opens for a text box. This is part of the main frame, not only the paired kiosk.",
    "remains": "It has not been tried on a real TV browser with a remote.",
-   "operator_step": "Open the site in a TV's web browser, move through a page with the remote arrows only, and type in a text box with the on-screen keyboard."
+   "operator_step": "Open the site in a TV's web browser, move through a page with the remote arrows only, and type in a text box with the on-screen keyboard.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0583",
@@ -30288,7 +30336,9 @@
    "build": "built_outside",
    "built_text": "A person can hold several named accounts of one provider. Each copied item shows its account. Removing one account leaves the other working. Four tests passed on the demo box.",
    "remains": "Two real test accounts of one provider have not been connected. Accounts owned by an organization are not built, but that is outside this row.",
-   "operator_step": "At /connections/services on Defiant, connect two test accounts of the same provider and check mail, calendar and contacts show which account each item came from."
+   "operator_step": "At /connections/services on Defiant, connect two test accounts of the same provider and check mail, calendar and contacts show which account each item came from.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0607",
@@ -30518,7 +30568,9 @@
    "build": "built_outside",
    "built_text": "The first run no longer asks for a map-data folder. The What runs where page has a Map data section that lists three sources in order: this box, a linked node, the official public sources. It can record a request to copy the maps from a linked node.",
    "remains": "No install has been done on a clean machine. No copy has come from a real second node, because no second machine is linked. Flag for the operator: a map copied from a linked node is stamped as that node's mirror, not as this node's own.",
-   "operator_step": "Install on a clean second machine, link it to Defiant, open the What runs where page on the new machine, and ask for the map copy from Defiant."
+   "operator_step": "Install on a clean second machine, link it to Defiant, open the What runs where page on the new machine, and ask for the map copy from Defiant.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0611",
@@ -30569,7 +30621,9 @@
    "build": "built_operator",
    "built_text": "The /setup/flow page puts the steps in one order: review the geography, lock it, generate districts, see the maps. The lock records who and when. After the lock, the page offers no control that changes the geography. An operator can lift the lock with a recorded act.",
    "remains": "No district generation has been started through this flow, so the operator has not seen it run with progress to the maps. Open point: after a lift and a new lock, an older finished generation still counts as done.",
-   "operator_step": "On Defiant, open /setup/flow. Review and lock the geography, start generation, and watch it reach the maps."
+   "operator_step": "On Defiant, open /setup/flow. Review and lock the geography, start generation, and watch it reach the maps.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0612",
@@ -30848,7 +30902,9 @@
    "build": "built_outside",
    "built_text": "A plain owner guide with numbered steps is in the Learn area. It links to each page it names.",
    "remains": "No new person has installed a node and linked it with only the guide. That needs a new person, a fresh computer and a second node. Open point: the guide says the node starts the tunnel by itself, but the reach page still shows a terminal step.",
-   "operator_step": "Give a person new to the project the guide at /learn/guides and a fresh computer. Have them install a node and link it to Defiant, and file each step they could not do."
+   "operator_step": "Give a person new to the project the guide at /learn/guides and a fresh computer. Have them install a node and link it to Defiant, and file each step they could not do.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0617",
@@ -31150,7 +31206,9 @@
    "build": "built_outside",
    "built_text": "A Twilio connection sends and receives texts, places and receives calls, checks each incoming request, and has call rules per number.",
    "remains": "It was tested only with a pretend Twilio and needs a real Twilio account.",
-   "operator_step": "Enter a Twilio account on Defiant, call and text from /outside, then set a forward rule and call again."
+   "operator_step": "Enter a Twilio account on Defiant, call and text from /outside, then set a forward rule and call again.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0623",
@@ -31189,7 +31247,9 @@
    "build": "built_outside",
    "built_text": "Timers belong to one person, can be set by voice or on the timers page, ring on the display and send a push to the phone.",
    "remains": "No push has reached a real phone, and the count down has not been seen on the TV.",
-   "operator_step": "Say set a ten minute timer on Defiant and check it counts down and rings on the TV and on your phone."
+   "operator_step": "Say set a ten minute timer on Defiant and check it counts down and rings on the TV and on your phone.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0624",
@@ -31830,7 +31890,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your word to reopen dubbing. The desk does first: Nothing until the row reopens."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Deferred by you"
   },
   {
    "id": "W-0639",
@@ -31960,7 +32022,9 @@
    "build": "built_outside",
    "built_text": "An officer connects an outside account for the organization on the organization page. Officers and staff with a task use it. A person who leaves cannot. Each use is in a log. OrgAccountsTest passes (3 tests).",
    "remains": "No real account has been connected. If the officer who added the account is deleted as a user, the stored secret goes too.",
-   "operator_step": "Enter a developer registration for one service, then connect a test account on an organization page."
+   "operator_step": "Enter a developer registration for one service, then connect a test account on an organization page.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0642",
@@ -32051,7 +32115,9 @@
    "build": "built_outside",
    "built_text": "Twelve platform senders: YouTube, Facebook pages, Instagram, Threads, X, LinkedIn, Mastodon, TikTok, Reddit, Discord, Telegram, Twitch. Bluesky is left out. PlatformPostsTest passes (16 tests) against faked services.",
    "remains": "No sender has reached a real service; every address and field is unverified. Each platform needs your developer registration and a test account. Not built: TikTok photo posts, Reddit galleries and video, LinkedIn organization pages. Instagram and Threads need the node reachable from the internet.",
-   "operator_step": "Register an app with one platform, enter it on the node, connect a test account and send one test post."
+   "operator_step": "Register an app with one platform, enter it on the node, connect a test account and send one test post.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0644",
@@ -32143,7 +32209,9 @@
    "build": "built_outside",
    "built_text": "A schedule for a room broadcast with a start time, an end time and saved targets. It uses the same start and stop as the page. ScheduledBroadcastTest passes (7 tests).",
    "remains": "No real stream has started from a schedule. A browser must be in the room at the start time to supply the picture. The broadcast does not read an organization stream key yet.",
-   "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room."
+   "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0646",
@@ -32355,7 +32423,9 @@
    "build": "built_operator",
    "built_text": "Page /node/update for the owner: the running version, the newest version, what changed, Update with progress by steps, the result, Roll back with or without the data, and the history. The box service runs the steps with fixed commands: backup, fetch, verify by checksum list, switch, migrate, restart, check, and roll back by itself on a failed step. One update at a time. A release script makes the checksum list.",
    "remains": "No release exists yet, so Check reports none. Nothing ran on a real box. The box service on the display box does not update itself. Signed tags need your signing key.",
-   "operator_step": "Make a first release with scripts/release/make_release.py, then press Check on /node/update."
+   "operator_step": "Make a first release with scripts/release/make_release.py, then press Check on /node/update.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0651",
@@ -32437,7 +32507,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Pilot people, households, organizations and a small community, with consent to measure. The desk does first: File each stumble as a row the same day."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0653",
@@ -32474,7 +32546,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Pilot people, households, organizations and a small community, with consent to measure. The desk does first: Install their boxes and write the dated notes."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0654",
@@ -33038,7 +33112,9 @@
    "build": "built_operator",
    "built_text": "Commands under import: bring notes, contacts, calendar, tasks, media and documents, chat history and routines from a local folder into one named person's space. Each makes no network call, follows no link out of the folder, is bounded, resumes, has a dry run and does not duplicate on a second run. Page /settings/import lists the lines to run and the last runs; it starts nothing.",
    "remains": "It ran only on made-up files. A copied file with the same name and other content is overwritten inside the Imported folder. A resume after files were added to the source can skip files until a fresh run. A failed copy job in queued mode stays shown as running.",
-   "operator_step": "On the box, run one import line with --dry-run on a folder of your choice."
+   "operator_step": "On the box, run one import line with --dry-run on a folder of your choice.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0666",
@@ -33077,7 +33153,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your own account on Voyager and your service accounts. The desk does first: Run the install from the public code and set up the life areas."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0667",
@@ -33114,7 +33192,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command for each home device move. The desk does first: Keep the list with the seen date and the move date."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0668",
@@ -33164,7 +33244,9 @@
    "build": "built_outside",
    "built_text": "The owner names a linked node as a copy home. A sealed backup goes there in bounded pieces on a schedule, resumes after a stop, and is checked by checksum. The copy home cannot open it and keeps a set number under a space limit. A restore drill fetches one chosen item from a copy, opens it with the key the owner enters, compares it with the original in a scratch space and reports a match or the difference. Nothing live changes.",
    "remains": "Copies carry the people backup only (tables). Files and chat server backups are not sent, so a drill restores a table or one person's rows, not a file.",
-   "operator_step": "With two boxes you own: name box B as the copy home, wait for the first copy, run one drill."
+   "operator_step": "With two boxes you own: name box B as the copy home, wait for the first copy, run one drill.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0669",
@@ -33375,7 +33457,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your home router settings (a local name and port 443). The desk does first: Set up the certificate and port 443 on the node."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0674",
@@ -33538,7 +33622,9 @@
    "build": "built_outside",
    "built_text": "A set of routine templates and an importer on the routines pages. The importer reads an exported flow file of the outside program, maps its steps to routine steps, removes addresses, contacts and keys, and gives a report of every step it could not map. An imported routine is saved switched off. RoutinePackTest passes (6 tests).",
    "remains": "No real flow of yours was imported: your flows stay on your box and I did not read them. Test steps written as code come in as marked steps that you finish by hand. The pipelines page with the outside program switched off was not checked.",
-   "operator_step": "Export one flow from the outside program, bring it in on the routines page, and read the report."
+   "operator_step": "Export one flow from the outside program, bring it in on the routines page, and read the report.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0678",
@@ -33657,7 +33743,9 @@
    "build": "built_outside",
    "built_text": "A calendar and contact server on the node at /dav/ for phone and computer apps, with app passwords made at /settings/calendar-sync. Events and contacts go both ways. Shared household calendars are served by the same share rules; organization calendars are read-only. DavSyncTest passes (8 tests).",
    "remains": "No real phone or computer app has connected. The web server in front of the node has not been checked to pass the sync request kinds. Tasks are not served. A calendar cannot be made from the phone.",
-   "operator_step": "On /settings/calendar-sync make an app password and add the account on your phone."
+   "operator_step": "On /settings/calendar-sync make an app password and add the account on your phone.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0681",
@@ -33778,7 +33866,9 @@
    "build": "built_outside",
    "built_text": "The sign-in page has \"Forgot your password\". The person always sees the same sentence. A one-use link that ends by time goes by mail when the node can send mail and the address is confirmed. The link sets a new password, ends every session and is recorded. A new or changed address is confirmed by a link. A node that cannot send mail tells the person to ask the operator.",
    "remains": "It was not tried with real mail. A confirmed address answers more slowly than an unknown one, which can show that an account exists. The request table is not pruned.",
-   "operator_step": "After mail works on the node, ask for a reset link and open it."
+   "operator_step": "After mail works on the node, ask for a reset link and open it.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0684",
@@ -34482,7 +34572,9 @@
    ],
    "build": "built_operator",
    "remains": "A law has no page of its own, so its endorsements show on the page of the bill it came from. Only the agent of an organization can endorse for it. Board decisions of organizations cannot be endorsed. The assistant cannot endorse a bill yet. You have not walked it.",
-   "operator_step": "Open a bill of your place, press Endorse, see your name in the list, then withdraw."
+   "operator_step": "Open a bill of your place, press Endorse, see your name in the list, then withdraw.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0701",
@@ -34581,7 +34673,9 @@
    "build": "built_outside",
    "built_text": "A QR code component made in the repository, with no outside library, on invite, pairing and share links. The encoder passes its 13 tests on the PC.",
    "remains": "No phone has scanned a code. Household invite links and the broadcast watch page have no code yet.",
-   "operator_step": "Open an invite link page and scan the code with a phone."
+   "operator_step": "Open an invite link page and scan the code with a phone.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0703",
@@ -34948,7 +35042,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0712",
@@ -35016,7 +35112,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your decision on per-country map reload (you said 2026-12-17: not for now). The desk does first: Build the command and test it on a test box after the yes."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0714",
@@ -35446,7 +35544,9 @@
    "build": "built_outside",
    "built_text": "The rubric question \"travel-box-shape\" is open. The part both answers need is built: the same calendar event or task changed on two nodes of one person merges with no duplicate; different fields merge; the same field changed on both keeps both values and shows the owner a card to choose. Page /settings/own-sync.",
    "remains": "A satellite does not copy notes yet, only calendar and tasks. Media from the main node is a read grant only; no player streams across nodes yet. A join that is accepted automatically sets no grants. Sync starts only from the satellite. Only two real boxes can prove the network, the car out of reach and back, and the voice engines on a small board.",
-   "operator_step": "Open the box kind page and read what a satellite runs. The join and the catch-up need a second box."
+   "operator_step": "Open the box kind page and read what a satellite runs. The join and the catch-up need a second box.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0724",
@@ -35489,7 +35589,9 @@
    "build": "built_outside",
    "built_text": "Open Zabbix problems become an alert and one task for the owner; a resolved problem closes the task. UniFi devices show online or offline at /machines with a tree. MonitoringTest passes (10 tests).",
    "remains": "No real Zabbix or UniFi service has been read; every field name is unverified. Syslog is not built. A signal for an organization goes to its keeper only.",
-   "operator_step": "Connect your Zabbix in the connections area, then open /machines."
+   "operator_step": "Connect your Zabbix in the connections area, then open /machines.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0725",
@@ -35616,7 +35718,9 @@
    "build": "built_outside",
    "built_text": "Film and show details and posters from an online catalogue with the owner's own key, at /workspace/media/details, with a wrong-match action. Art is stored in the owner folder. MediaDetailsTest passes (8 tests).",
    "remains": "It has not run against the real catalogue. Album cover art and artist details have no provider yet.",
-   "operator_step": "Enter your own catalogue key in the connections area, then start the details run."
+   "operator_step": "Enter your own catalogue key in the connections area, then start the details run.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0728",
@@ -35735,7 +35839,9 @@
    "build": "built_outside",
    "built_text": "The player answers the play, pause, next and seek buttons of a headset or a keyboard. JS pin mediaSession passes (5).",
    "remains": "It has not been tried with a headset.",
-   "operator_step": "Pair a headset with the screen box, play a film and press pause on the headset."
+   "operator_step": "Pair a headset with the screen box, play a film and press pause on the headset.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0731",
@@ -36081,7 +36187,9 @@
    "build": "built_outside",
    "built_text": "Assistant tools: read open problems, acknowledge a problem in Zabbix after an approval card, graph a measure for an hour, a day or a week, and name the access point of a device. NetworkVoiceTest passes (9 tests).",
    "remains": "No real service has been used; the Zabbix and UniFi field names are unverified.",
-   "operator_step": "With Zabbix connected say: what problems are open."
+   "operator_step": "With Zabbix connected say: what problems are open.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0739",
@@ -36120,7 +36228,9 @@
    "build": "built_outside",
    "built_text": "A guided setup for a UniFi controller with a read-only key. An access point that goes offline, a WAN that goes down and an unknown client each raise a signal. A topology tree on /machines. MonitoringTest passes.",
    "remains": "No real controller has been read. The uplink field of the controller list is unverified, so the tree may be flat.",
-   "operator_step": "Connect your UniFi controller with a read-only key, then open /machines."
+   "operator_step": "Connect your UniFi controller with a read-only key, then open /machines.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0740",
@@ -36163,7 +36273,9 @@
    "build": "built_outside",
    "built_text": "In the display shell: a swipe from the top edge shows or hides the quick bar, from the bottom edge the navigation bar; a long press on an open app gives Close. JS pins pass.",
    "remains": "It has not been tried on a touch screen.",
-   "operator_step": "On the touch display swipe down from the top edge."
+   "operator_step": "On the touch display swipe down from the top edge.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0741",
@@ -36210,7 +36322,9 @@
    "build": "built_outside",
    "built_text": "A page /display/box and a box service: list, mount read-only and eject USB drives with a notice; scan, pair, connect and forget Bluetooth devices. A guest cannot pair. DisplayBoxTest passes (7 tests); the box service tests pass (10).",
    "remains": "The box service is not installed on any box. Only devices that pair with no PIN work. A drive shows as a list of folders; files do not open or play from it yet.",
-   "operator_step": "Install the device-control service on the display box with its unit file, then plug in a USB drive."
+   "operator_step": "Install the device-control service on the display box with its unit file, then plug in a USB drive.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0742",
@@ -36253,7 +36367,9 @@
    "build": "built_outside",
    "built_text": "The owner asks a linked node to watch this node; that node's operator approves. The watcher checks on a set interval and, after a set number of misses, sends one top-priority notice to the owner, and one more when the node is back with the time it was down. An announced shutdown or update raises none. Each side lists the watch. Page /settings/node-care.",
    "remains": "The watcher can notify only a person who has an account on the watching node. A router or an outside monitor as the watcher is named on the page and not built.",
-   "operator_step": "With two linked boxes: ask box B to watch box A, stop box A, wait for the notice on the phone."
+   "operator_step": "With two linked boxes: ask box B to watch box A, stop box A, wait for the notice on the phone.",
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0743",
@@ -36292,7 +36408,9 @@
    "build": "built_outside",
    "built_text": "The voice program takes a wake word model for the box name and a list of aliases; each model that loads wakes the box. A missing model is reported and the program keeps running. A guide tells how to train a model.",
    "remains": "No model for a box name exists; training is your step. Hey Jarvis keeps working as the alias.",
-   "operator_step": "Train a wake word model with the guide in the voice-assistant folder and place the file on the box."
+   "operator_step": "Train a wake word model with the guide in the voice-assistant folder and place the file on the box.",
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0744",
@@ -36590,7 +36708,9 @@
    "build": "built_outside",
    "built_text": "Payment handles with an audience, and Stripe and PayPal accounts with the owner's own key at /connections/payments. A pay button opens the provider's own checkout page. A signed notice from the provider records a payment report. No money passes through the node. PaymentConnectionsTest passes (4 tests).",
    "remains": "No real provider test account has been used; every address and field is unverified. Connection is by the owner's own key, not by an approval on the provider page, because that would make the node a middle party. Not built: PayPal recurring buttons, a paid subscription for writers, handles on a community page.",
-   "operator_step": "Add one payment handle. With a Stripe test account, enter its test key and make one pay button."
+   "operator_step": "Add one payment handle. With a Stripe test account, enter its test key and make one pay button.",
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0751",
@@ -36855,7 +36975,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A named ballot scheme reviewer (a cryptographer). The desk does first: Build the waiting pool and the mixer and the PostgreSQL test now."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0758",
@@ -36890,7 +37012,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your rulings on the ballot findings (you said 2026-12-17: not for now). The desk does first: Write the question when the fleet starts."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0759",
@@ -36925,7 +37049,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your rulings on the ballot findings (you said 2026-12-17: not for now). The desk does first: Write the question when the fleet starts, then build the hold."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0760",
@@ -36960,7 +37086,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A named ballot scheme reviewer (a cryptographer). The desk does first: Publish the grouped rankings with each result now, so a third party can recount a race."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0761",
@@ -37032,7 +37160,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your rulings on the ballot findings (you said 2026-12-17: not for now). The desk does first: Write the question when the fleet starts."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0763",
@@ -37104,7 +37234,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your rulings on the ballot findings (you said 2026-12-17: not for now). The desk does first: Write the question when the fleet starts."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0765",
@@ -37139,7 +37271,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A named ballot scheme reviewer (a cryptographer). The desk does first: Write the question once a scheme is proposed."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0766",
@@ -38745,7 +38879,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command to clear Voyager for a real first run. The desk does first: The Raspberry Pi OS half is proven on Vinculum (two installer runs, exit 0). Run the Debian half on the cleared Voyager."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0794",
@@ -38787,7 +38923,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command to clear Voyager for a real first run. The desk does first: Fetch the baseline from a linked node into the cleared Voyager, record the load time, stop it once in the middle."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0795",
@@ -38832,7 +38970,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-0650, which waits for the operator."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0796",
@@ -39062,7 +39202,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Cloudflare tunnel token (household account). The desk does first: Start the tunnel on Voyager, run the reach check and open the pages from a phone-width window over mobile data."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0801",
@@ -39191,7 +39333,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it is a step the operator does."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0804",
@@ -39345,7 +39489,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it is a step the operator does."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0807",
@@ -39411,7 +39557,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command to clear Defiant, after the live-rooms-by-voice condition. The desk does first: Ruling demo-home-after-defiant (C) is recorded. Keep the two demo copies (cloud and offline drive) and snapshot the templates before the clear."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0809",
@@ -39444,7 +39592,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command to clear Defiant, after the live-rooms-by-voice condition. The desk does first: Install Defiant from the script as a desktop box and join it to the mesh."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0810",
@@ -39674,7 +39824,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Rewritten to the snapshot the operator ordered on 2026-12-19: the same installer for the Raspberry Pi (ARM). Former title: Raspberry Pi image with Statecraft inside, for the Pi 5 and the Pi 3B+. Former done-when: A card written with the image brings a blank Pi to the setup page with no keyboard and no network build."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0816",
@@ -39707,7 +39859,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your word to publish the first release. The desk does first: Build the images and checksums and test the update page."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0817",
@@ -39776,7 +39930,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your personal data and accounts, by your hand. The desk does first: Keep the import tools ready. Never read the data."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0819",
@@ -39811,7 +39967,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: The Glendora box. The desk does first: Approve the join and check the mesh page."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "A second box"
   },
   {
    "id": "W-0820",
@@ -39879,7 +40037,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A network KVM and a switched power outlet. The desk does first: Set them up after they are connected."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0822",
@@ -39980,7 +40140,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Cloudflare API token for one domain. The desk does first: Make one limited key per node, the names and the certificates."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-0825",
@@ -40011,7 +40173,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: The Barcelona box. The desk does first: Set up its community chain and check it is closed to the other households."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "A second box"
   },
   {
    "id": "W-0826",
@@ -40042,7 +40206,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your ruling on the Biographer design (the desk writes it first). The desk does first: Write the design now."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0827",
@@ -40951,7 +41117,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs a device or voices of the household."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0850",
@@ -41353,7 +41521,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The review of 2026-12-19 removed the founding citations from the ranking steps of the ballot flow (tests/Feature/Flows/FlowCitationsTest.php:140-150), so the clause on Art. II section 2 no longer holds. Not built: the value in force of a setting in the panel. The tests are named from the code. This review ran no test. Former title: Citations: the value in force of a setting, and Art. II section 2 on the ranking step. Former done-when: the ranking step of ranked-ballot cites Art. II section 2, and the panel shows the election_interval_months value in force for the place with its default; a test pins both."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0860",
@@ -41731,7 +41901,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. A gained office offers its guide once and a role held before is not news; both are tested. The strip is on the personal home, not on the Community home. No flow file has an offer rule for R-11, R-17, R-28, R-29 or R-30. The operator answered rubric question flow-office-offer on 2026-12-19: A notification asks the person to complete the training. Opening the tools of the office first starts the training at once. The row waits on nothing from the operator now. Former title: Offer onboarding when a person first gains an office. Former done-when: a newly certified member sees the first-day card once at next sign-in; a member who was seated before the change sees no card. Also: A person seated in an office gets the matching role flow offered on the Community home and by the assistant; each role in rrl_my_seats has one flow."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0869",
@@ -43542,7 +43714,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: a referendum ballot goes through the ballot card, the seal and the path of the page, cast once, with no choice in the stored turns or the audit record. Not built: the board chair ballot (F-ORG-010) is still refused and no reason is recorded. The refusal lines for F-IND-007 and F-IND-008 refuse the general form tool only; their text does not say so. The tests are named from the code. This review ran no test. Former title: The assistant carries a referendum ballot the same way it carries an election ballot. Former done-when: A person tells the assistant a referendum choice. The assistant makes a sealed ballot card. After the person confirms, F-IND-008 is filed once as the person. The choice is in no conversation, memory, log or audit entry. A test shows the refusal row for F-IND-008 is gone and the choice is kept nowhere outside the seal. The board chair ballot F-ORG-010 follows the same rule, or the row records why not."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-0912",
@@ -44041,7 +44215,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Pages/Device/Car.vue, resources/js/Layouts/carVoice.js and CarShell.vue for moving, parked and speed. No hit. The row also needs the car box."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0926",
@@ -45834,7 +46010,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. Deferred by the operator on 2026-12-19 (rubric appeal-window-and-opinion). It needs research and a person who knows the judicial branch."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Deferred by you"
   },
   {
    "id": "W-0969",
@@ -45900,7 +46078,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. Deferred by the operator on 2026-12-19 (rubric one-constituent-conversion). A later task, not now."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Deferred by you"
   },
   {
    "id": "W-0971",
@@ -46134,7 +46314,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs a device or voices of the household."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your device"
   },
   {
    "id": "W-0977",
@@ -46392,7 +46574,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. From the operator's words of 2026-12-19 on the translation pass. Deferred with his condition as the reason."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Deferred by you"
   },
   {
    "id": "W-0984",
@@ -48472,7 +48656,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-1038",
@@ -48509,7 +48695,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-1039",
@@ -48542,7 +48730,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-1038, which waits for the operator."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-1040",
@@ -48573,7 +48763,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-1041",
@@ -48606,7 +48798,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-1042",
@@ -48639,7 +48833,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-1043",
@@ -48759,7 +48955,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-1047",
@@ -48884,7 +49082,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-1046, which waits for the operator."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-1051",
@@ -48944,7 +49144,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-1053",
@@ -49006,7 +49208,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-1038, which waits for the operator."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your account or key"
   },
   {
    "id": "W-1055",
@@ -50085,7 +50289,9 @@
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
     }
-   ]
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   },
   {
    "id": "W-1086",

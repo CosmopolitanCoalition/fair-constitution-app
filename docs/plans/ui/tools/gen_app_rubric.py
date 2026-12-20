@@ -1693,7 +1693,7 @@ function ctrlHTML(){
     const kinds=['all'].concat([...new Set(items.map(i=>i.kind))].sort());
     const stats=['all'].concat([...new Set(items.map(i=>i.status))].sort());
     const blks=['all'].concat([...new Set(items.filter(i=>showDone||isAct(i)).map(i=>i.blocker||''))].sort());
-    return sel('wave',flt.wave||'all',['all','T','U','V','W'],v=>'Wave '+v)+sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+sel('build',flt.build,['all','built_operator','built_outside','partly','none'],v=>BLB[v]||v)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
+    return sel('wave',flt.wave||'all',['all','T','U','V','W','X'],v=>'Wave '+v)+sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+sel('build',flt.build,['all','built_operator','built_outside','partly','none'],v=>BLB[v]||v)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
   }
   if(view==='questions'){return `<button class="chip" id="qres" aria-pressed="${qShowResolved}">Show resolved</button>`;}
   return '';
