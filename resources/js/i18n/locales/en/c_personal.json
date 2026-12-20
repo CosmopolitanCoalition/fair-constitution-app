@@ -8715,6 +8715,7 @@
   "rtr_count_failed": "Parts that could not be translated: {n}",
   "rtr_count_more": "more than {n}",
   "rtr_last_sweep": "Last run {at}: {filled} parts translated, {failed} failed, {left} waiting.",
+  "rtr_older_waiting": "Records published before a language was chosen are being queued, the newest first.",
   "rtr_no_sweep": "No run yet.",
   "rtr_manage_heading": "Choose",
   "rtr_use_node_model": "Let the shared model of this box translate public records",

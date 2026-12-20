@@ -65,6 +65,7 @@ class RecordTranslationTest extends TestCase
             $t->timestampTz('created_at')->nullable();
         });
         (require base_path('database/migrations/2027_01_04_180000_create_record_translation_memory.php'))->up();
+        (require base_path('database/migrations/2027_01_24_210000_record_translation_backfill.php'))->up();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
 
         $audit = $this->createMock(AuditService::class);
@@ -329,5 +330,129 @@ class RecordTranslationTest extends TestCase
         $this->actingAs($operator)->putJson('/settings/record-translation', ['languages' => ['es', 'en', 'xx'], 'use_node_model' => true])->assertOk()
             ->assertJsonPath('languages', ['es'])
             ->assertJsonPath('use_node_model', true);
+    }
+
+    /**
+     * W-0705: records published before a language was chosen are queued too. The sweep walks the
+     * older records from the newest to the oldest in bounded steps and keeps its place.
+     */
+    public function test_records_published_before_a_language_was_chosen_are_translated_by_later_sweeps(): void
+    {
+        $this->fakeEngine();
+        $old = $this->publish('Act 1 - Parks', 'The parks open at dawn.');
+        $older = $this->publish('Act 0 - Roads', 'Roads are kept open.');
+        $this->publish('Vote cast', 'Yes', 'vote');
+        $this->assertSame(0, $this->pending(), 'No language is chosen yet, so nothing is queued.');
+
+        $records = app(RecordTranslations::class);
+        $this->assertFalse($records->backfillOpen(), 'With no language there is nothing to walk.');
+        $this->languages(['es']);
+        $this->assertTrue($records->backfillOpen());
+        $this->assertTrue($records->summary(null)['older_records_waiting']);
+
+        // One record at a step, the newest first. A stop after one step keeps the place.
+        config(['record_translation.batch' => 1]);
+        $step = $records->backfillStep(1);
+        $this->assertSame(['records' => 1, 'queued' => 2, 'done' => false], $step);
+        $this->assertSame((int) $older->seq, (int) DB::table('record_translation_settings')->value('backfill_seq'), 'The per-member vote is skipped; the newest act is queued first.');
+        config(['record_translation.batch' => null]);
+
+        // One sweep finishes the walk and translates what it queued.
+        $this->sweepOnce();
+        $this->assertFalse($records->backfillOpen());
+        $this->assertSame(0, $this->pending());
+        foreach ([$old, $older] as $record) {
+            $page = $this->getJson("/records/{$record->seq}/read?lang=es")->assertOk()->json();
+            $this->assertTrue($page['complete']);
+            $this->assertSame('machine', $page['segments'][0]['state']);
+        }
+        // A finished walk reads no record again.
+        $this->calls = [];
+        $this->sweepOnce();
+        $this->assertSame([], $this->calls);
+
+        // A second language starts the walk again for that language only: Spanish is in the memory already.
+        $this->languages(['es', 'fr']);
+        $this->assertTrue($records->backfillOpen());
+        $this->assertNull(DB::table('record_translation_settings')->value('backfill_seq'));
+        $this->sweepOnce();
+        $this->assertFalse($records->backfillOpen());
+        $this->getJson("/records/{$old->seq}/read?lang=fr")->assertOk()->assertJsonPath('complete', true)->assertJsonPath('segments.1.text', '[fr] The parks open at dawn.');
+        $this->assertSame(4, DB::table('record_translation_memory')->where('target_lang', 'es')->count(), 'Nothing was queued twice.');
+        // Saving the same languages again does not start the walk.
+        $this->languages(['fr', 'es']);
+        $this->assertFalse($records->backfillOpen());
+    }
+
+    /** With no engine the walk does not run, so the memory does not fill with rows nobody translates. */
+    public function test_the_walk_over_older_records_waits_for_an_engine(): void
+    {
+        $this->publish('Act 1 - Parks', 'The parks open at dawn.');
+        $this->languages(['es']);
+        $this->sweepOnce();
+        $this->assertSame(0, $this->pending());
+        $this->assertTrue(app(RecordTranslations::class)->backfillOpen());
+    }
+
+    /**
+     * W-0705, the whole done-when with the node's shared model as the engine. The model is an outside
+     * program, so its HTTP answer is a double. Everything on this side of the call is the real code:
+     * the engine class, the request it sends, the sweep, the memory and the reader's page.
+     */
+    public function test_a_record_published_in_english_shows_in_the_second_language_after_one_sweep_through_the_node_model(): void
+    {
+        $sent = [];
+        \Illuminate\Support\Facades\Http::fake(function ($request) use (&$sent) {
+            $sent[] = $request;
+            $lines = json_decode((string) $request['messages'][1]['content'], true);
+
+            return \Illuminate\Support\Facades\Http::response(['choices' => [['message' => ['content' => json_encode(array_map(fn ($l) => 'ES: '.$l, $lines))]]]]);
+        });
+        $engine = new \App\Services\RecordTranslation\NodeModelRecordEngine(
+            ['endpoint' => 'https://model.example.org/v1', 'model' => 'test-model', 'key' => ''],
+            app(\App\Services\RecordTranslation\RecordSegmentTranslator::class),
+        );
+        $this->app->instance(RecordTranslationEngine::class, $engine);
+
+        // A node with two languages: English, the language of its records, and Spanish.
+        $this->languages(['es']);
+        $this->assertSame('en', app(RecordTranslations::class)->sourceLanguage());
+        $this->assertTrue(app(RecordTranslations::class)->promise()['active']);
+        $record = $this->publish('Act 7 - Markets', "The market opens on Friday.\n\nStalls are free for residents.");
+        $result = $this->sweepOnce();
+        $this->assertSame(3, $result['filled']);
+        $this->assertSame(0, $result['left']);
+
+        // One request went to the model: the address, the model, and the three parts as a list.
+        $this->assertCount(1, $sent);
+        $this->assertSame('https://model.example.org/v1/chat/completions', $sent[0]->url());
+        $this->assertSame('test-model', $sent[0]['model']);
+        $this->assertStringContainsString('public government records', $sent[0]['messages'][0]['content']);
+        $asked = json_decode($sent[0]['messages'][1]['content'], true);
+        sort($asked);
+        $this->assertSame(['Act 7 - Markets', 'Stalls are free for residents.', 'The market opens on Friday.'], $asked);
+
+        // A reader who chose Spanish sees the record in Spanish with the machine mark.
+        $reader = $this->person('ana@example.test', ['es']);
+        $page = $this->actingAs($reader)->getJson("/records/{$record->seq}/read")->assertOk()->json();
+        $this->assertSame('es', $page['language']);
+        $this->assertTrue($page['complete']);
+        $this->assertSame(['machine', 'machine', 'machine'], array_column($page['segments'], 'state'));
+        $this->assertSame('ES: The market opens on Friday.', $page['segments'][1]['text']);
+        $this->assertSame('node_model:test-model', DB::table('record_translation_memory')->value('engine'));
+        // The words of the two marks on the page.
+        $words = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_personal.json')), true);
+        $reading = (string) file_get_contents(resource_path('js/Pages/System/RecordReader.vue'));
+        $this->assertStringContainsString("s.state === 'machine') return { tone: 'info', icon: 'languages', label: t('c_personal.rtr_mark_machine') }", $reading);
+        $this->assertStringContainsString("s.state === 'reviewed') return { tone: 'ok', icon: 'check', label: t('c_personal.rtr_mark_reviewed') }", $reading);
+        $this->assertSame(['Machine translated', 'Reviewed'], [$words['rtr_mark_machine'], $words['rtr_mark_reviewed']]);
+
+        // A model that answers with a list of the wrong length translates nothing.
+        \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory);
+        \Illuminate\Support\Facades\Http::fake(fn () => \Illuminate\Support\Facades\Http::response(['choices' => [['message' => ['content' => '["only one"]']]]]));
+        $this->publish('Act 8 - Lamps', 'Lamps are lit at dusk.');
+        $bad = $this->sweepOnce();
+        $this->assertSame(0, $bad['filled']);
+        $this->assertSame(2, $this->pending('es'));
     }
 }
