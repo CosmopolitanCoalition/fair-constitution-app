@@ -366,6 +366,11 @@ class AssistantService
         if ($this->guest === null && SetupGuide::asks($norm)) {
             return ['tool' => 'setup_guide'] + $this->out(app(SetupGuide::class)->answer($userId), 'router');
         }
+        // W-0598: an act on the item in front ("sign this" with a petition open) files its form through the form tool.
+        // The tool asks for what is missing, then shows the approval card, which names the item.
+        if ($this->guest === null && ($act = \App\Services\Assistant\Forms\FormTools::actOn($message, $this->screen['this'] ?? null)) !== null) {
+            return $this->runTool($userId, 'frm_file_form', $act, 'router');
+        }
         $best = null;
         // Lane personal-acts (W-0600): the longest phrase of a tool that acts for the person, and where it starts in the words.
         $act = null;
@@ -772,6 +777,10 @@ class AssistantService
         if (in_array($toolId, CommsTools::TOOLS, true)) {
             $args = app(CommsTools::class)->prepared($userId, $toolId, $args);
         }
+        // W-0598: a form that takes the item in front gets its id when the call left it out. The card then names that item.
+        if ($toolId === 'frm_file_form') {
+            $args = app(\App\Services\Assistant\Forms\FormTools::class)->inFront($userId, $args, $this->screen);
+        }
         if (($need = $this->tools->missing($userId, $toolId, $args)) !== null) {
             // Lane N1: a form with a guided page names it, so the person can do the act there (an endorsement, a ranking).
             $page = $toolId === 'frm_file_form' ? \App\Services\Assistant\Forms\FormTools::page($args) : null;
@@ -845,6 +854,10 @@ class AssistantService
             // after the assistant read the card back (Voice\SpokenConfirmation, rulings of 2026-12-19).
             if ($toolId === 'frm_file_form') {
                 $lines = app(\App\Services\Assistant\Forms\FormTools::class)->cardLines($args);
+                // W-0598: a filing about the item in front names that item, on every brain and by voice.
+                if (($about = rescue(fn () => app(ThisItem::class)->sheet($userId, $args['about'] ?? null), null, false)) !== null) {
+                    $lines[] = 'This '.$about['word'].': '.$about['title'];
+                }
             }
             // Lane sec-injection (W-0657): the card says that the request came after outside text was read.
             if ($outside) {
@@ -1042,7 +1055,7 @@ When the person tells you a lasting fact about themselves that will help later, 
             'show_page' => ['page' => ['type' => 'string', 'description' => 'The page to open: calendar, tasks, notes, messages, home, media, or the id of a page'], 'device' => ['type' => 'string', 'description' => 'The name of a paired screen. Leave out to open the page on the screen the person asks from']],
             // form-tools lane (W-0596)
             'frm_forms_here' => ['place' => ['type' => 'string', 'enum' => ['community', 'organization', 'court', 'personal'], 'description' => 'Keep the list to the forms of what is in front of the person. Leave out for every form']],
-            'frm_file_form' => ['form_id' => ['type' => 'string', 'description' => 'The id of the form, for example F-IND-010'], 'values' => ['type' => 'object', 'description' => 'The field values by field name. Use only values the person gave or ids of the item on the page in front. Never a password, a key or a ballot choice'], 'leave_out' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Field names the person said to leave out, when the tool offered that for a field']],
+            'frm_file_form' => ['form_id' => ['type' => 'string', 'description' => 'The id of the form, for example F-IND-010'], 'values' => ['type' => 'object', 'description' => 'The field values by field name. Use only values the person gave or ids of the item on the page in front. The id of the one item in front may be left out: it is filled in. Never a password, a key or a ballot choice'], 'leave_out' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Field names the person said to leave out, when the tool offered that for a field']],
             // Lane this-context (W-0598): the kind and the id come from the item in front, as the screen lines give them.
             'this_item' => ['kind' => ['type' => 'string', 'enum' => ThisItem::KINDS], 'id' => ['type' => 'string', 'description' => 'The id of the item in front of the person']],
             'this_keep' => ['kind' => ['type' => 'string', 'enum' => ThisItem::KINDS], 'id' => ['type' => 'string', 'description' => 'The id of the item in front of the person']],
