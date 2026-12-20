@@ -37,6 +37,10 @@
 #                         on tty1 (a process above the install, or a person signed in there) the screen
 #                         is not started; a desktop login screen that is on or runs: not started, a
 #                         restart of the box is asked.
+#  (14) camera            the browser of the node page gets the camera and microphone options: no
+#                         question on the screen, sound with no press; an http address that is not
+#                         this box is named as the one trusted address; localhost and https are not
+#                         named; a second name gets none; an empty camera file and CAMERA=no turn it off.
 #
 # Run from the repo:  bash tests/deploy/test_kiosk_screen.sh
 #
@@ -461,6 +465,51 @@ assert_contains "it asks for a restart of the box"  "$WS/out" "Restart the box t
 rm -f "$WS/state/dm_active"
 run_install
 assert_contains "after the restart (no login screen runs): the screen is started" "$WS/log" "SYSTEMCTL start statecraft-kiosk.service"
+
+echo "(14) camera and microphone of the box"
+kiosk_run() { # kiosk_run NAME URLS-LINE [camera-file-content|-]
+  WS=$(make_ws 200 200)
+  mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/run"
+  printf '%s\n' "$2" | tr ' ' '\n' > "$WS/home/.config/statecraft-kiosk/urls.conf"
+  [[ "${3:--}" == "-" ]] || printf '%s' "${3#EMPTY}" > "$WS/home/.config/statecraft-kiosk/camera"
+  env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=3 sh "$KIOSK" "$1" 2> "$WS/err"
+}
+kiosk_run statecraft "statecraft=http://localhost:8080/workspace"
+assert_contains "the node page gets the camera with no question" "$WS/log" "--use-fake-ui-for-media-stream"
+assert_contains "the sound of a call plays with no press" "$WS/log" "--autoplay-policy=no-user-gesture-required"
+assert_absent "localhost is not named as a trusted address" "$WS/log" "--unsafely-treat-insecure-origin-as-secure"
+kiosk_run statecraft "statecraft=http://192.168.1.20:8080/workspace?x=1"
+assert_contains "an http home-network address is named, with no path" "$WS/log" "--unsafely-treat-insecure-origin-as-secure=http://192.168.1.20:8080 "
+kiosk_run statecraft "statecraft=https://node.example.org/workspace"
+assert_contains "an https address gets the camera" "$WS/log" "--use-fake-ui-for-media-stream"
+assert_absent "an https address is not named as a trusted address" "$WS/log" "--unsafely-treat-insecure-origin-as-secure"
+kiosk_run reference "statecraft=http://localhost:8080/workspace reference=http://192.168.1.30/page"
+assert_contains "the second name opens its page" "$WS/log" "BROWSER http://192.168.1.30/page"
+assert_absent "the second name gets no camera" "$WS/log" "--use-fake-ui-for-media-stream"
+assert_absent "the second name is not a trusted address" "$WS/log" "--unsafely-treat-insecure-origin-as-secure"
+kiosk_run reference "reference=http://192.168.1.30/page" "reference"
+assert_contains "a name in the camera file gets the camera" "$WS/log" "--unsafely-treat-insecure-origin-as-secure=http://192.168.1.30 "
+kiosk_run statecraft "statecraft=http://localhost:8080/workspace" "EMPTY"
+assert_absent "an empty camera file turns the camera off" "$WS/log" "--use-fake-ui-for-media-stream"
+# The start program of a box with no desktop reads the same function and the setting CAMERA.
+WS=$(make_ws 200 200)
+APP="$WS/app"; mkdir -p "$APP/scripts" "$APP/kiosk"
+cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/screen-wait.sh"
+printf 'APP_KEY=x\nNGINX_HOST_PORT=127.0.0.1:8181\n' > "$APP/.env"
+STAGE="$WS/stage"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1
+LAUNCH="$STAGE/usr/local/bin/statecraft-kiosk-browser"
+CONF="$STAGE/etc/statecraft-kiosk/kiosk.conf"
+sed -i 's#^NODE_URL=.*#NODE_URL=http://192.168.1.20:8181#' "$CONF"
+: > "$WS/log"; echo 0 > "$WS/codes.pos"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" STATECRAFT_KIOSK_CONF="$CONF" STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" KIOSK_ROUNDS=3 sh "$LAUNCH" 2> "$WS/err"
+assert_contains "the start program gives the pair page the camera" "$WS/log" "--use-fake-ui-for-media-stream"
+assert_contains "the start program names the http node address" "$WS/log" "--unsafely-treat-insecure-origin-as-secure=http://192.168.1.20:8181 "
+echo "CAMERA=no" >> "$CONF"
+: > "$WS/log"; echo 0 > "$WS/codes.pos"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" STATECRAFT_KIOSK_CONF="$CONF" STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" KIOSK_ROUNDS=3 sh "$LAUNCH" 2> "$WS/err"
+assert_contains "CAMERA=no: the page still opens" "$WS/log" "BROWSER http://192.168.1.20:8181/pair"
+assert_absent "CAMERA=no: no camera option" "$WS/log" "--use-fake-ui-for-media-stream"
 
 echo ""
 if [[ "$FAILS" -gt 0 ]]; then echo "$FAILS check(s) failed."; exit 1; fi
