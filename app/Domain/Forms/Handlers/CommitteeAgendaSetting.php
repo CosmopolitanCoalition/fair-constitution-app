@@ -30,8 +30,7 @@ class CommitteeAgendaSetting implements FormHandler
 
     public function requiredRoles(): array
     {
-        // R-11: the member who presides for the day (ruling committee-no-chair); chairActor checks.
-        return ['R-12', 'R-13', 'R-11'];
+        return ['R-12', 'R-13'];
     }
 
     public function systemOnly(): bool
