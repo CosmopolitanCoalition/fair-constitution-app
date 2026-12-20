@@ -334,6 +334,10 @@ class ReferendumService
             ->get();
 
         foreach ($questions as $question) {
+            // W-0761: the sorted fingerprint list and root go on the public record
+            // before the question is counted, so a receipt checks against it.
+            \App\Jobs\PublishBallotHashesJob::publishQuestion($question, $this->audit);
+
             $yes = 0;
             $no  = 0;
 

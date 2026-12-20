@@ -167,12 +167,17 @@ services:
       - "-c"
       - "wal_writer_delay=${PG_WAL_WRITER_DELAY:-200ms}"
       - "-c"
-      - "random_page_cost=1.1"
-      - "-c"
       - "statement_timeout=0"
+    # W-0671: the disk values (random_page_cost, effective_io_concurrency,
+    # maintenance_io_concurrency) follow the disk behind the data directory.
+    # docker/postgres/start.sh measures the host and passes the derived values
+    # first; the "-c" arguments above come after them and win, so only the
+    # values this list does not name are taken from the derivation.
+    entrypoint: ["/bin/sh", "/cga-pg/start.sh"]
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./docker/postgres:/cga-pg:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U fc_user -d fair_constitution"]
       interval: 10s

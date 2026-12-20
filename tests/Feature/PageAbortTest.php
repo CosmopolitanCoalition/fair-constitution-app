@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RaisePageLimit;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Support\ClientSocketProbe;
 use App\Support\PageAbort;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
@@ -155,6 +156,87 @@ class PageAbortTest extends TestCase
         $row = DB::table('page_stop_events')->first();
         $this->assertSame('client_gone', $row->kind);
         $this->assertSame('pgb.loop', $row->route_name);
+    }
+
+    /**
+     * W-0672 done-when: the browser leaves while the page still reads the database. PHP has
+     * written nothing, so connection_aborted() stays 0. The probe sees the closed FastCGI
+     * connection and the page's remaining statements do not run.
+     */
+    public function test_the_page_stops_its_database_work_when_the_web_server_closed_the_connection(): void
+    {
+        $this->app->instance(ClientSocketProbe::class, new class extends ClientSocketProbe
+        {
+            public function gone(): bool
+            {
+                // The web server closes the connection after the page's second step.
+                return PageAbortTest::$steps >= 2;
+            }
+        });
+        $statements = 0;
+        DB::listen(function ($q) use (&$statements) {
+            if ($q->sql === 'select 1') {
+                $statements++;
+            }
+        });
+
+        $this->get('/_pgb/loop')->assertStatus(503);
+
+        $this->assertSame(2, self::$steps, 'No step ran after the connection closed.');
+        $this->assertSame(2, $statements, 'The 18 remaining database statements never ran.');
+        $this->assertSame('client_gone', DB::table('page_stop_events')->value('kind'));
+    }
+
+    public function test_the_probe_reads_a_closed_fastcgi_connection_from_the_tcp_table(): void
+    {
+        $header = '  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode';
+        $listen = '   0: 00000000:2328 00000000:0000 0A 00000000:00000000 00:00000000 00000000    33        0 1001 1 0 100 0 0 10 0';
+        $open = '   1: 0300120A:2328 0400120A:9C40 01 00000000:00000000 00:00000000 00000000    33        0 1002 1 0 20 4 30 10 -1';
+        $closed = '   1: 0300120A:2328 0400120A:9C40 08 00000000:00000000 00:00000000 00000000    33        0 1002 1 0 20 4 30 10 -1';
+        $database = '   2: 0300120A:B2F0 0500120A:1538 08 00000000:00000000 00:00000000 00000000    33        0 1003 1 0 20 4 30 10 -1';
+        $other = '   3: 0300120A:2328 0600120A:9C41 08 00000000:00000000 00:00000000 00000000    33        0 2002 1 0 20 4 30 10 -1';
+
+        // The worker's connection to nginx is open: go on.
+        $this->assertFalse(ClientSocketProbe::closedFrom(['1001', '1002', '1003'], ["$header\n$listen\n$open"]));
+        // nginx closed it: stop.
+        $this->assertTrue(ClientSocketProbe::closedFrom(['1001', '1002'], ["$header\n$listen\n$closed"]));
+        // A closed database connection is not the browser: go on.
+        $this->assertFalse(ClientSocketProbe::closedFrom(['1001', '1002', '1003'], ["$header\n$listen\n$open\n$database"]));
+        // Another worker's closed connection on the same port is not this page: go on.
+        $this->assertFalse(ClientSocketProbe::closedFrom(['1001', '1002'], ["$header\n$listen\n$open\n$other"]));
+        // No listening socket among this process's sockets (a unix-socket pool): not known, go on.
+        $this->assertFalse(ClientSocketProbe::closedFrom(['1002'], ["$header\n$closed"]));
+    }
+
+    public function test_the_probe_reads_the_sockets_of_the_process_and_only_under_php_fpm(): void
+    {
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $this->markTestSkipped('Needs symbolic links.');
+        }
+        $root = sys_get_temp_dir().'/pgb_proc_'.bin2hex(random_bytes(4));
+        mkdir($root.'/self/fd', 0777, true);
+        mkdir($root.'/self/net', 0777, true);
+        symlink('socket:[1001]', $root.'/self/fd/0');
+        symlink('socket:[1002]', $root.'/self/fd/4');
+        symlink('/dev/null', $root.'/self/fd/1');
+        file_put_contents($root.'/self/net/tcp', implode("\n", [
+            '  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode',
+            '   0: 00000000:2328 00000000:0000 0A 00000000:00000000 00:00000000 00000000    33        0 1001 1 0 100 0 0 10 0',
+            '   1: 0300120A:2328 0400120A:9C40 08 00000000:00000000 00:00000000 00000000    33        0 1002 1 0 20 4 30 10 -1',
+        ]));
+        try {
+            $this->assertTrue((new ClientSocketProbe($root, 'fpm-fcgi'))->gone());
+            $this->assertFalse((new ClientSocketProbe($root, 'cli'))->gone(), 'Outside php-fpm the probe never stops a page.');
+            $this->assertFalse((new ClientSocketProbe($root.'/missing', 'fpm-fcgi'))->gone());
+        } finally {
+            foreach (['fd/0', 'fd/4', 'fd/1', 'net/tcp'] as $f) {
+                @unlink($root.'/self/'.$f);
+            }
+            @rmdir($root.'/self/fd');
+            @rmdir($root.'/self/net');
+            @rmdir($root.'/self');
+            @rmdir($root);
+        }
     }
 
     public function test_the_check_lets_a_page_with_its_browser_run_to_the_end(): void

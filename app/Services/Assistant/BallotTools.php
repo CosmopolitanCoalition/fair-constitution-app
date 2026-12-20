@@ -206,9 +206,14 @@ class BallotTools
         BallotSeal::sweep($userId);
         $out = [];
         $rows = DB::table('assistant_approvals')->where('user_id', $userId)->whereIn('tool', BallotSeal::TOOLS)->where('status', 'pending')
-            ->where('expires_at', '>', now())->whereNotNull('sealed')->orderBy('created_at')->limit(4)->get(['id', 'tool', 'sealed', 'expires_at']);
+            ->where('expires_at', '>', now())->orderBy('created_at')->limit(4)->get(['id', 'tool', 'expires_at']);
         foreach ($rows as $row) {
-            $choices = BallotSeal::open((string) $row->id, $userId, $row->sealed);
+            // W-0763: the seal is in the cache, never in the row. A card whose seal is gone shows nothing.
+            $sealed = BallotSeal::held((string) $row->id);
+            if ($sealed === null) {
+                continue;
+            }
+            $choices = BallotSeal::open((string) $row->id, $userId, $sealed);
             if ($row->tool === self::REFERENDUM) {
                 $question = $choices === null ? null : ReferendumQuestion::query()->find($choices['question_id'] ?? null);
                 $choice = (string) ($choices['choice'] ?? '');
@@ -275,8 +280,8 @@ class BallotTools
         // The card is taken and its seal destroyed in one step. A second yes finds nothing to take.
         $card = DB::transaction(function () use ($userId, $cardId) {
             $row = DB::table('assistant_approvals')->where('id', $cardId)->where('user_id', $userId)->whereIn('tool', BallotSeal::TOOLS)
-                ->where('status', 'pending')->where('expires_at', '>', now())->whereNotNull('sealed')->lockForUpdate()->first(['id', 'tool', 'sealed']);
-            if ($row === null) {
+                ->where('status', 'pending')->where('expires_at', '>', now())->lockForUpdate()->first(['id', 'tool']);
+            if ($row === null || BallotSeal::held($cardId) === null) {
                 return null;
             }
             $taken = DB::table('assistant_approvals')->where('id', $cardId)->where('user_id', $userId)->where('status', 'pending')
@@ -289,8 +294,10 @@ class BallotTools
 
             return $none;
         }
-        $choices = BallotSeal::open($cardId, $userId, $card->sealed);
-        $card->sealed = null;
+        // The seal leaves the cache as it is taken. A second yes finds nothing to open.
+        $sealed = BallotSeal::take($cardId);
+        $choices = BallotSeal::open($cardId, $userId, $sealed);
+        $sealed = null;
         $receipt = null;
         $ok = false;
         if ($choices === null) {
@@ -328,6 +335,9 @@ class BallotTools
         }
         $refused = DB::table('assistant_approvals')->where('id', $cardId)->where('user_id', $userId)->whereIn('tool', BallotSeal::TOOLS)->where('status', 'pending')
             ->update(['status' => 'rejected', 'decided_via' => 'screen', 'decided_at' => now(), 'sealed' => null, 'updated_at' => now()]) === 1;
+        if ($refused) {
+            BallotSeal::forget($cardId);
+        }
         BallotSeal::sweep($userId);
 
         return $refused;
@@ -549,8 +559,12 @@ class BallotTools
      */
     private function file(string $userId, string $toolId, array $race, array $ids): string
     {
+        $replaced = DB::table('assistant_approvals')->where('user_id', $userId)->where('tool', $toolId)->where('status', 'pending')->pluck('id')->all();
         DB::table('assistant_approvals')->where('user_id', $userId)->where('tool', $toolId)->where('status', 'pending')
             ->update(['status' => 'rejected', 'decided_via' => 'replaced', 'decided_at' => now(), 'sealed' => null, 'updated_at' => now()]);
+        foreach ($replaced as $old) {
+            BallotSeal::forget((string) $old);
+        }
         // High risk: the room voice does not approve it. The words of the request name the race and no candidate.
         $card = $this->approvals->create($userId, [
             'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES,
@@ -558,10 +572,10 @@ class BallotTools
             'detail' => 'Your choices are not shown here. Open the assistant on your own signed-in screen. The ballot card there shows every choice in order. Approve it there. A yes given here casts nothing.',
         ]);
         $id = (string) $card->id;
-        DB::table('assistant_approvals')->where('id', $id)->update([
-            'tool' => $toolId, 'tool_args' => json_encode(['card' => $id]),
-            'sealed' => BallotSeal::seal($id, $userId, ['election_id' => (string) $race['election']->id, 'race_id' => (string) $race['race']->id, 'choices' => array_values($ids)]),
-        ]);
+        DB::table('assistant_approvals')->where('id', $id)->update(['tool' => $toolId, 'tool_args' => json_encode(['card' => $id])]);
+        // W-0763: the ranking is sealed in the cache until the card ends, never in a row.
+        BallotSeal::keep($id, $userId, ['election_id' => (string) $race['election']->id, 'race_id' => (string) $race['race']->id, 'choices' => array_values($ids)],
+            Carbon::parse((string) $card->expires_at));
 
         return $id;
     }
@@ -612,8 +626,12 @@ class BallotTools
             // The person asked for the referendum ballot and gave no choice: the answer opens the person's own ballot page.
             return self::opens(self::REFERENDUM, 'The question is: '.$question['text'].' '.self::pageLine(self::REFERENDUM).' Or tell me yes or no. For example: vote yes on the referendum.');
         }
+        $replaced = DB::table('assistant_approvals')->where('user_id', $userId)->where('tool', self::REFERENDUM)->where('status', 'pending')->pluck('id')->all();
         DB::table('assistant_approvals')->where('user_id', $userId)->where('tool', self::REFERENDUM)->where('status', 'pending')
             ->update(['status' => 'rejected', 'decided_via' => 'replaced', 'decided_at' => now(), 'sealed' => null, 'updated_at' => now()]);
+        foreach ($replaced as $old) {
+            BallotSeal::forget((string) $old);
+        }
         // High risk: the room voice does not approve it. The words of the request name the place and no choice.
         $card = $this->approvals->create($userId, [
             'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES,
@@ -621,10 +639,9 @@ class BallotTools
             'detail' => 'Your choice is not shown here. Open the assistant on your own signed-in screen. The ballot card there shows the question and your choice. Approve it there. A yes given here casts nothing.',
         ]);
         $id = (string) $card->id;
-        DB::table('assistant_approvals')->where('id', $id)->update([
-            'tool' => self::REFERENDUM, 'tool_args' => json_encode(['card' => $id]),
-            'sealed' => BallotSeal::seal($id, $userId, ['question_id' => $question['id'], 'choice' => $choice]),
-        ]);
+        DB::table('assistant_approvals')->where('id', $id)->update(['tool' => self::REFERENDUM, 'tool_args' => json_encode(['card' => $id])]);
+        // W-0763: the choice is sealed in the cache until the card ends, never in a row.
+        BallotSeal::keep($id, $userId, ['question_id' => $question['id'], 'choice' => $choice], Carbon::parse((string) $card->expires_at));
 
         return self::opens(self::REFERENDUM, 'Your referendum card is ready. It shows the question and your choice. Check it and approve it there. Nothing is cast until you approve. '.self::pageLine(self::REFERENDUM));
     }

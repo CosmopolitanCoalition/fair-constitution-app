@@ -252,6 +252,9 @@ class BallotSecrecyPinsTest extends TestCase
             $t->uuid('jurisdiction_id')->nullable();
             $t->string('status')->default('scheduled');
             $t->text('question')->nullable();
+            $t->integer('yes_count')->nullable();
+            $t->integer('no_count')->nullable();
+            $t->integer('eligible_population')->nullable();
             $t->timestampsTz();
             $t->softDeletesTz();
         });
@@ -682,5 +685,60 @@ class BallotSecrecyPinsTest extends TestCase
         $this->assertSame('00:00', \Carbon\CarbonImmutable::parse($row->cast_bucket, 'UTC')->format('i:s'));
         $this->assertStringNotContainsString($ann->id, (string) json_encode($row));
         $this->assertSame(['yes'], iterator_to_array(app(BallotBox::class)->decryptReferendumForCount(ReferendumQuestion::query()->findOrFail($question)), false));
+    }
+    /**
+     * W-0761: each referendum question publishes its sorted fingerprint list and root before
+     * the tally, and a receipt checks against that public entry alone.
+     */
+    public function test_a_referendum_question_publishes_its_sorted_fingerprints_before_the_tally(): void
+    {
+        $e = $this->election();
+        $questions = [];
+        foreach (['Shall the park open later?', 'Shall the library open on Sunday?'] as $text) {
+            $id = (string) Str::uuid();
+            DB::table('referendum_questions')->insert(['id' => $id, 'election_id' => $e['election'], 'jurisdiction_id' => $e['place'], 'status' => 'scheduled',
+                'question' => $text, 'created_at' => now(), 'updated_at' => now()]);
+            $questions[] = $id;
+        }
+        $box = app(BallotBox::class);
+        $receipts = [];
+        foreach (['yes', 'no', 'yes'] as $i => $choice) {
+            $voter = $this->voter('Voter '.$i, $e['place']);
+            foreach ($questions as $q) {
+                [$receipt] = $box->commitReferendumForEngine($voter, ReferendumQuestion::query()->findOrFail($q), $choice);
+                $receipts[$q][] = $receipt;
+            }
+        }
+
+        $this->assertSame(2, app(\App\Services\ReferendumService::class)->tallyForElection(Election::query()->findOrFail($e['election'])));
+
+        $rows = DB::table('audit_log')->whereIn('event', [PublishBallotHashesJob::EVENT, 'referendum.tallied'])->orderBy('seq')->get();
+        foreach ($questions as $q) {
+            $entries = $rows->filter(fn ($r) => (json_decode((string) $r->payload, true)['referendum_question_id'] ?? json_decode((string) $r->payload, true)['question_id'] ?? null) === $q)->values();
+            $this->assertSame([PublishBallotHashesJob::EVENT, 'referendum.tallied'], $entries->pluck('event')->all(), 'The list is published before the question is counted.');
+            $published = json_decode((string) $entries[0]->payload, true);
+
+            $hashes = array_map(fn (BallotReceipt $r) => $r->ballotHash, $receipts[$q]);
+            sort($hashes, SORT_STRING);
+            $this->assertSame($hashes, $published['ballot_hashes'], 'The published list is the sorted fingerprints of this question alone.');
+            $this->assertSame(3, $published['ballot_count']);
+            $this->assertSame(PublishBallotHashesJob::rootHash($hashes), $published['root_hash']);
+            $this->assertSame(['election_id', 'referendum_question_id', 'ballot_count', 'root_hash', 'ballot_hashes'], array_keys($published), 'No voter, no choice.');
+
+            // A receipt checks against the public entry; a changed list or a foreign hash does not.
+            foreach ($receipts[$q] as $receipt) {
+                $this->assertTrue(PublishBallotHashesJob::checkReceipt($receipt->ballotHash, $published));
+            }
+            $other = $questions[0] === $q ? $questions[1] : $questions[0];
+            $this->assertFalse(PublishBallotHashesJob::checkReceipt($receipts[$other][0]->ballotHash, $published));
+            $tampered = $published;
+            $tampered['ballot_hashes'][0] = str_repeat('0', 64);
+            $this->assertFalse(PublishBallotHashesJob::checkReceipt($published['ballot_hashes'][1], $tampered));
+        }
+
+        // A second tally run publishes nothing twice.
+        DB::table('referendum_questions')->update(['status' => 'scheduled']);
+        app(\App\Services\ReferendumService::class)->tallyForElection(Election::query()->findOrFail($e['election']));
+        $this->assertSame(2, DB::table('audit_log')->where('event', PublishBallotHashesJob::EVENT)->count());
     }
 }
