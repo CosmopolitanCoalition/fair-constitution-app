@@ -2480,6 +2480,7 @@
   "dmx_send": "Send",
   "dmx_not_delivered": "The other box did not take the message. It is saved here. Use Send again later.",
   "dmx_matrix_how": "Read and write this conversation in a Matrix app that is signed in to this box. This page cannot open encrypted messages.",
+  "dmx_call_matrix": "Open the call in your Matrix app. It is end-to-end encrypted.",
   "dmx_matrix_open": "Open in a Matrix app",
   "dmx_blocks": "People you blocked",
   "dmx_blocks_hint": "No messages go between you and a blocked person. In a group you do not see their messages.",

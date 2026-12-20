@@ -92,6 +92,7 @@ async function moreRows() {
     if (j) { rows.value.push(...j.data); next.value = j.next; }
 }
 function show(j) {
+    if (current.value?.id !== j.conversation?.id) matrixCall.value = '';
     current.value = j.conversation;
     messages.value = j.messages;
     earlier.value = j.next_before;
@@ -121,6 +122,7 @@ async function refresh() {
     const oldest = j.messages.length ? j.messages[0].seq : Infinity;
     // A message that was taken back leaves the page. A delivery state that changed is shown.
     messages.value = messages.value.filter(m => m.seq < oldest || live.has(m.id)).map(m => live.get(m.id) || m).concat(fresh);
+    if (current.value?.id !== j.conversation?.id) matrixCall.value = '';
     current.value = j.conversation;
     if (fresh.length) markRead();
 }
@@ -201,10 +203,20 @@ async function leave() {
     const j = await act(() => api(`/${current.value.id}/leave`, 'POST'));
     if (j) { current.value = null; messages.value = []; reloadList(); }
 }
+/* W-0546: the call of an encrypted room is made in the Matrix app. The page gives the link. */
+const matrixCall = ref('');
 async function startCall(announce = true) {
     const c = current.value;
+    matrixCall.value = '';
+    // An encrypted room: the call opens in the Matrix app at once, inside the press, so no blocker stops it.
+    if (c.encryption?.end_to_end && c.matrix_link) {
+        matrixCall.value = c.matrix_link;
+        if (typeof window !== 'undefined') window.open(c.matrix_link, '_blank', 'noopener');
+        return;
+    }
     const j = announce ? await act(() => api(`/${c.id}/call`, 'POST')) : { room: `dm-${c.id}`, title: c.title, token_url: `/messages/${c.id}/call/token`, href: `/messages?open=${c.id}` };
     if (!j) return;
+    if (j.matrix_link) { matrixCall.value = j.matrix_link; return; }
     await call.startCall({ mode: 'url', tokenUrl: j.token_url, room: j.room, title: j.title, href: j.href });
     if (announce) refresh();
 }
@@ -309,10 +321,11 @@ onBeforeUnmount(() => clearInterval(timer));
                 <p class="frame-chip dmx-protect" role="note"><Icon name="lock" size="sm" />{{ current.protection === 'node_link' ? t('c_personal.mxa_enc_node_link') : protection(current.encryption) }}</p>
                 <p v-if="current.kind === 'group'" class="muted">{{ t('c_personal.dmx_people', { names: current.members.map(m => (m.me ? t('c_personal.dmx_you') : m.label)).join(', ') }) }}</p>
                 <p v-if="current.other_box" class="muted">{{ current.reachable ? t('c_personal.dmx_other_box', { address: current.address }) : t('c_personal.dmx_other_box_unreachable') }}</p>
+                <p v-if="matrixCall" role="status" class="car-hide"><a class="btn btn--primary" :href="matrixCall" target="_blank" rel="noopener noreferrer">{{ t('c_personal.dmx_call_matrix') }}<Icon name="external-link" size="sm" /></a></p>
                 <p v-if="current.blocked_by_me" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.dmx_you_blocked') }}</p>
 
                 <div class="me-seg dmx-tools">
-                    <Btn v-if="!current.other_box" variant="secondary" size="sm" :disabled="busy || !!current.blocked_by_me" @click="startCall(true)"><Icon name="users" size="sm" />{{ t('c_personal.dmx_call') }}</Btn>
+                    <Btn v-if="!current.other_box || current.encryption?.end_to_end" variant="secondary" size="sm" :disabled="busy || !!current.blocked_by_me" @click="startCall(true)"><Icon name="users" size="sm" />{{ t('c_personal.dmx_call') }}</Btn>
                     <Btn variant="ghost" size="sm" class="car-hide" :disabled="busy" :pressed="!!current.muted" @click="mute">{{ current.muted ? t('c_personal.dmx_unmute') : t('c_personal.dmx_mute') }}</Btn>
                     <Btn v-if="current.kind === 'direct' && !current.blocked_by_me" variant="ghost" size="sm" class="car-hide" :disabled="busy" @click="block()">{{ t('c_personal.dmx_block') }}</Btn>
                     <Btn variant="ghost" size="sm" class="car-hide" :disabled="busy" @click="reportFor = {}; reportText = ''">{{ t('c_personal.dmx_report') }}</Btn>

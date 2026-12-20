@@ -191,6 +191,10 @@ class DirectMessagesController extends Controller
     {
         DisplaySession::refuseGuestWrite($r);
         $result = $this->messages()->call($r->user(), $id);
+        if (isset($result['matrix_link'])) {
+            // W-0546: the call is made in the Matrix app, end-to-end encrypted.
+            return response()->json(['matrix_link' => $result['matrix_link'], 'end_to_end' => true, 'title' => $result['title']]);
+        }
         if (! isset($result['room'])) {
             return $this->answer($result);
         }
@@ -202,6 +206,9 @@ class DirectMessagesController extends Controller
     public function callToken(Request $r, string $id, LiveKitTokenService $tokens): JsonResponse
     {
         $result = $this->messages()->call($r->user(), $id, false);
+        if (isset($result['matrix_link'])) {
+            return response()->json(['message' => 'This call is made in your Matrix app.', 'matrix_link' => $result['matrix_link']], 409);
+        }
         if (! isset($result['room'])) {
             return $this->answer($result);
         }

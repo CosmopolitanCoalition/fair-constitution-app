@@ -32,6 +32,8 @@ class DirectMessageController extends Controller
         [$status, $answer] = match ($body['type'] ?? '') {
             'read' => $this->courier->receiveRead($server, $body),
             'report' => $this->courier->receiveReport($server, $body),
+            // W-0546: the Matrix name of a person, and the encrypted room made for them.
+            'matrix_id', 'matrix_room' => $this->messages->receiveMatrix($server, $body),
             default => $this->messages->receive($server, $body),
         };
 

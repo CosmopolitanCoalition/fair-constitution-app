@@ -18,7 +18,7 @@ use App\Services\Links\JoinLinks;
  * in the consent ledger (PeerMessageGate). Taking a message in needs the link only: what arrives
  * is data from the other node, stored as a marked copy.
  */
-class PeerLinkTransport implements DeliveryAnswer, MessageTransport
+class PeerLinkTransport implements DeliveryAnswer, MessageTransport, PeerQuestions
 {
     /** The path on the other node that takes one message. */
     public const WIRE_PATH = '/api/federation/direct-message';
@@ -75,6 +75,23 @@ class PeerLinkTransport implements DeliveryAnswer, MessageTransport
         } catch (\Throwable) {
             // The message stays on this node, marked as not delivered. It is sent again later.
             return false;
+        }
+    }
+
+    /** W-0546: one signed question to the other node, with its answer. */
+    public function ask(array $route, array $envelope): ?array
+    {
+        try {
+            $peer = FederationPeer::query()->where('server_id', $route['server_id'])->first();
+            if ($peer === null || ! $peer->isTrusted() || trim((string) $peer->url) === '') {
+                return null;
+            }
+            $response = $this->client->post((string) $peer->url, self::WIRE_PATH, $envelope);
+            $answer = $response->successful() ? $response->json() : null;
+
+            return is_array($answer) ? $answer : null;
+        } catch (\Throwable) {
+            return null;
         }
     }
 
