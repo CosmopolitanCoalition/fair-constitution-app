@@ -108,6 +108,9 @@ class ModelBrain implements AssistantBrain
             $read = true;
         }
 
-        return ['text' => 'I could not finish that. Please ask in a simpler way.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage];
+        // W-0732: the rounds ran out, so the request is beyond this model. "beyond" lets a switched conversation offer another
+        // of the person's connections (BrainSwitch::cannot). A turn that waits on a card or was refused is not beyond the model.
+        return ['text' => 'I could not finish that. Please ask in a simpler way.', 'mode' => 'model', 'tool' => $lastTool, 'denied' => $denied, 'approval' => $approval, 'usage' => $usage,
+            'beyond' => $denied === null && $approval === null];
     }
 }

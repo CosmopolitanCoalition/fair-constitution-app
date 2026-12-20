@@ -34052,10 +34052,10 @@
   {
    "id": "W-0686",
    "title": "Apply a passed executive office alteration to the office",
-   "phase": "F14",
-   "order": 324,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: An existing elected executive office can be changed by a supermajority of constituent jurisdictions. When the vote passes, the change applies to the office. State today: partly built: the multi-jurisdiction vote opens and passes; adoption applies nothing Size: small.",
    "done_when": "Constituent legislatures pass an alteration of an elected executive office (for example a change of executive type or seat count). After the vote closes, the executive office shows the changed fields and the audit log records the change.",
@@ -34068,7 +34068,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ExecArticlesTest: the office page shows the changed fields and the audit log records the change; an alteration that waited for an old election applies when that election is certified. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34081,14 +34083,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ExecArticlesTest: the office page shows the changed fields and the audit log records the change; an alteration that waited for an old election applies when that election is certified."
     }
    ],
    "build": "built_operator",
    "built_text": "A passed alteration vote of the constituents changes the executive office through the existing executive services, at the time the conversion rule gives. A failed vote changes nothing. The office page shows the alteration, the vote and the effect date. ExecArticlesTest passes (15 tests).",
    "remains": "You have not walked it. When an executive election of the old shape is already pending, the passed alteration stays waiting and nothing applies it later; the fix is in the election service, which is yours. Alteration votes opened before this change are not applied.",
-   "operator_step": "Open an alteration vote on a demo place and close it as passed.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open an alteration vote on a demo place and close it as passed."
   },
   {
    "id": "W-0687",
@@ -34312,10 +34316,10 @@
   {
    "id": "W-0692",
    "title": "Draft session minutes from the record and check that every act is published",
-   "phase": "F14",
-   "order": 329,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: When a session closes, a job builds the minutes from the session's votes, motions, attendance and outcomes. The Speaker can add an addendum. A read-only service compares governance events in the audit log with the published records and flags any act without a public record (Art. II section 2). State today: not built, not tracked: per-act records publish automatically, but the minutes are typed by hand and no completeness check exists. Size: small.",
    "done_when": "Close a legislature session that held a motion, a vote and a roll call. The adjourn form opens with a draft that lists attendance, each motion, each vote count and each outcome, and the Speaker can add text before sealing. A record-check page for that legislature lists every governance event in the audit log and shows no event without a public record. Remove one record in a test and the page flags it.",
@@ -34328,7 +34332,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: SessionMinutesAndRoomsTest: the draft record, the addendum, the session record page lists every act and flags a removed record. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34341,14 +34347,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SessionMinutesAndRoomsTest: the draft record, the addendum, the session record page lists every act and flags a removed record."
     }
    ],
    "build": "built_operator",
    "built_text": "When a session closes, the node drafts the minutes from the record: attendance, motions, votes with counts, acts. The Speaker adds an addendum and cannot change a count. A check lists any act with no published record. SessionMinutesAndRoomsTest passes (6 tests).",
    "remains": "You have not walked it. The draft reads every vote of the legislature to find those of one session, which is slow on a large chamber.",
-   "operator_step": "Close a demo session and open the minutes form.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Close a demo session and open the minutes form."
   },
   {
    "id": "W-0693",
@@ -35080,10 +35088,10 @@
   {
    "id": "W-0710",
    "title": "Close a dissolved middle layer: copy its records, move open cases, close its court and chambers, resize its former children",
-   "phase": "F14",
-   "order": 328,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: When an intermediary dissolves, its chamber, executive and judicial records copy to each constituent with history, mirroring Acts (ruled A, 'Mirror'). The justices move each open case to a constituent. The court closes with the jurisdiction (ruled 'It all closes together'). The intermediary's chambers cease. A change of parent starts a sizing pass so Type B recomputes against the new parent. State today: Partly built, not tracked. Acts fold to constituents and children re-parent. The three ruled steps (mirror non-Act records, justices re-venue open cases, court closes with the jurisdiction) and the chamber close are absent. The same record step is absent for union. Size: medium.",
    "done_when": "Pass a disintermediation on a test tree. The middle layer's legislature, executive and court show as closed and its judges' appointments end. Each former child holds a copy of the middle layer's committee, executive-order and court records with history. Each open case shows a venue order by its justices naming a former child. The former children's Type B seats recompute against the new parent. A union shows the same record copy in reverse.",
@@ -35096,7 +35104,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: MiddleLayerClosingTest: institutions closed with history, the level above counts its equal seats again over the former children with the existing ladder, a union copies records up and closes nothing. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35109,14 +35119,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. MiddleLayerClosingTest: institutions closed with history, the level above counts its equal seats again over the former children with the existing ladder, a union copies records up and closes nothing."
     }
    ],
    "build": "built_operator",
    "built_text": "After a passed disintermediation a resumable job closes the middle layer: its legislature, executive and court refuse new business, judge appointments end, and each former child place receives a marked copy of the laws, orders and records. An open case waits and moves only by an order of the justices (F-JDG-021). One page shows each step. MiddleLayerClosingTest passes (4 tests).",
    "remains": "You have not walked it. Seat sizes are not recomputed after the tree change: that is in the districting engine, which is yours. Pending clock timers of the closed layer are not cancelled and fail when they fire. A moved case that already had a panel cannot be given a new panel.",
-   "operator_step": "Pass a disintermediation on a demo tree and open its closing page.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Pass a disintermediation on a demo tree and open its closing page."
   },
   {
    "id": "W-0711",
@@ -35232,10 +35244,10 @@
   {
    "id": "W-0714",
    "title": "A jurisdiction adds or amends its own additional articles",
-   "phase": "F14",
-   "order": 325,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A jurisdiction adds or amends its own additional articles. Approval needs a supermajority of constituent jurisdictions, or a legislature supermajority when there are no constituents. State today: partly_built_not_tracked: the vote kind is reserved. No process uses it. Size: medium.",
    "done_when": "A legislature member proposes an additional article with text. With constituents, a multi-jurisdiction vote of kind additional_articles opens and passes only at a constituent supermajority. Without constituents, a legislature supermajority adopts it. The adopted article text appears on the jurisdiction's page with its version history.",
@@ -35248,7 +35260,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ExecArticlesTest: additional articles pass at the constituent supermajority, or the legislature supermajority with no constituents; the articles page shows the version history. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35261,22 +35275,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ExecArticlesTest: additional articles pass at the constituent supermajority, or the legislature supermajority with no constituents; the articles page shows the version history."
     }
    ],
    "build": "built_operator",
    "built_text": "A member proposes, amends or repeals an additional article (form F-LEG-040). With constituent places it needs the constituent supermajority; with none, the supermajority of the legislature. An adopted article is a versioned text with full history on a public page. A proposal that contradicts a hard rule is refused. ExecArticlesTest passes.",
    "remains": "You have not walked it. Only the declared provisions of an article are checked against the hard rules; free text cannot be checked. Comments in older code name F-LEG-040 for a currency form that was never registered. No menu entry leads to the articles page.",
-   "operator_step": "Propose an article on a demo place.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Propose an article on a demo place."
   },
   {
    "id": "W-0715",
    "title": "Joint and reserved powers registry, with war declaration and term-limited military allocation",
-   "phase": "F14",
-   "order": 326,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A registry of joint and reserved powers that says which level may use each one. Declaration of war by legislature supermajority, limited to encompassing jurisdictions. Military resource allocations that end after one legislative term. State today: not_built_not_tracked Size: medium.",
    "done_when": "A powers page lists each joint and reserved power and the levels that may use it. A war declaration act is refused below the encompassing level and passes only at a legislature supermajority. A military resource allocation ends by itself at the end of the legislative term, the way emergency powers end at 90 days.",
@@ -35289,7 +35305,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: PowersAndAgeOfMajorityTest: the powers page; war refused below the encompassing level; the supermajority of all serving members in each chamber; the allocation ends at term end. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35302,22 +35320,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. PowersAndAgeOfMajorityTest: the powers page; war refused below the encompassing level; the supermajority of all serving members in each chamber; the allocation ends at term end."
     }
    ],
    "build": "built_operator",
    "built_text": "A powers page per place lists each joint and reserved power and whether this place may use it. A declaration of war (F-LEG-045) is refused below the encompassing level and needs the supermajority in each chamber. A military allocation (F-LEG-046) ends no later than the legislative term. PowersAndAgeOfMajorityTest passes (10 tests).",
    "remains": "You have not walked it. There is no peace or repeal act. The other powers are listed as data only.",
-   "operator_step": "Open the powers page of a demo place.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open the powers page of a demo place."
   },
   {
    "id": "W-0716",
    "title": "Age of majority and consent as an amendable setting",
-   "phase": "F14",
-   "order": 327,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: An amendable setting, default 18, set by encompassing jurisdictions, used for every purpose except voting and candidacy. State today: partly_built_not_tracked: child status exists as a household role. No lawful age setting stands behind it. Size: small.",
    "done_when": "The settings register shows age of majority, default 18, amendable by an encompassing jurisdiction's act. A household member with a birth date under that age is marked a minor. Voting and candidacy for that person are not affected by the setting.",
@@ -35330,7 +35350,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: PowersAndAgeOfMajorityTest: the age of majority register, an encompassing act changes it, voting and candidacy ignore the age. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35347,14 +35369,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. PowersAndAgeOfMajorityTest: the age of majority register, an encompassing act changes it, voting and candidacy ignore the age."
     }
    ],
    "build": "built_operator",
    "built_text": "The age of majority is a setting, default 18, changed by an act of an encompassing place (F-LEG-047). A household member under that age is marked a minor. Voting and candidacy do not read it; a test pins that. PowersAndAgeOfMajorityTest passes.",
    "remains": "You have not walked it.",
-   "operator_step": "Open the powers page of a place and read the age of majority line. It states the default of 18 and no range.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open the powers page of a place and read the age of majority line. It states the default of 18 and no range."
   },
   {
    "id": "W-0717",
@@ -36012,10 +36036,10 @@
   {
    "id": "W-0732",
    "title": "Assistant: each brain has its own voice and passes a short brief on switch",
-   "phase": "F12",
-   "order": 287,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Each brain speaks with its own Piper voice and says one line on switch. A 'carry' switch writes a short brief to a shared scratchpad that the next brain reads first. A brain offers escalation to a paid model and never takes it silently. Where: interaction-design.md section 3; runbook v4.1 (six pipelines with distinct voices).",
    "done_when": "Say 'switch to local': the reply comes in a different voice and one line says the switch. After a carry switch the new brain answers a follow-up that needs the earlier context. A request beyond the local brain gets an offer to use the paid model, never a silent switch.",
@@ -36028,7 +36052,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: BrainVoicesTest: the spoken switch gives a different voice and one line; a request beyond the local model gets the paid-model offer and nothing is sent before the yes. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36041,14 +36067,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Install a second voice on a box and send \"switch to local\" as software-fed speech."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. BrainVoicesTest: the spoken switch gives a different voice and one line; a request beyond the local model gets the paid-model offer and nothing is sent before the yes."
     }
    ],
    "build": "built_outside",
    "built_text": "Each model connection has a voice at /settings/assistant-voices. \"Switch to local\" changes the brain and says one line in the new voice. \"Carry on\" passes a short brief. A brain that cannot do a request offers another connection and never switches silently. BrainVoicesTest passes (8 tests).",
    "remains": "It has not been heard with two real voices on a box. The voice program on the display box runs older code until its service is restarted.",
-   "operator_step": "Install a second voice on the display box, then say: switch to local.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Install a second voice on the display box, then say: switch to local."
   },
   {
    "id": "W-0733",
@@ -36086,6 +36114,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Send \"network mode\" as software-fed speech and capture the screen; edit one mode on the settings page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Desk error corrected: the row was marked done by a script while its test set failed on main (3 failures in AssistantModesTest and VoicePhraseOrderTest when run after BrainVoicesTest). The row is open; its builder repairs the fault."
     }
    ],
    "build": "built_operator",
@@ -36098,10 +36130,10 @@
   {
    "id": "W-0734",
    "title": "Screen layouts by voice: split, three, quad, six, eight tiles",
-   "phase": "F12",
-   "order": 290,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Single, split, vertical split, three, quad, six and eight screen layouts by voice. 'Put Zabbix on screen 2'. The assistant panel is a tile. Close and reflow. Where: hud/relay.py apply_layout, set_tile, close_tile; HA custom_sentences tiling.yaml and navigation.yaml.",
    "done_when": "Say 'quad layout' then 'put Zabbix on screen 2': four tiles show and tile 2 holds Zabbix. 'Close screen 2' reflows the rest. The assistant panel is one tile.",
@@ -36114,7 +36146,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ScreenLayoutsUndoTest: quad layout, a named screen in a tile, the assistant as one tile, close a tile. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36131,22 +36165,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Send \"quad layout\" and \"put Zabbix on screen 2\" as software-fed speech and capture the display."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ScreenLayoutsUndoTest: quad layout, a named screen in a tile, the assistant as one tile, close a tile."
     }
    ],
    "build": "built_operator",
    "built_text": "Layouts single, split, vertical split, three, quad, six and eight at /display/screens, by voice, key and touch. \"Put <name> on screen 2\" and \"close screen 2\" work. The assistant is a tile. A layout too large for the screen is refused in plain words. ScreenLayoutsUndoTest passes (7 tests).",
    "remains": "You have not seen it on the display. An outside service page may refuse to show inside a tile; the page then gives an open link.",
-   "operator_step": "On the display say: quad layout. Then: put Zabbix on screen 2.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "On the display say: quad layout. Then: put Zabbix on screen 2."
   },
   {
    "id": "W-0735",
    "title": "Voice: 'undo that' reverts the last device, media or mode action",
-   "phase": "F12",
-   "order": 291,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): 'Back' restores the prior layout. 'Undo that' reverts the last reversible action (lights, media, mode). Where: interaction-design.md sections 5 and 8.",
    "done_when": "Turn the lights off by voice, then say 'undo that': the lights come back on. Change the layout, then say 'back': the prior layout returns.",
@@ -36159,7 +36195,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ScreenLayoutsUndoTest: undo that turns the light on again; back returns the layout before. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36172,22 +36210,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run a test Home Assistant with its demo lamp, turn it off by software-fed speech, then send \"undo that\"."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ScreenLayoutsUndoTest: undo that turns the light on again; back returns the layout before."
     }
    ],
    "build": "built_operator",
    "built_text": "\"Back\" restores the prior layout. \"Undo that\" reverts the last device or mode action of that person inside a time window, through the same permission checks. ScreenLayoutsUndoTest passes.",
    "remains": "It has not been tried with a real device. Undo does not reach media on the screen player, the speakers, TV volume or directly connected devices.",
-   "operator_step": "Turn a light off by voice, then say: undo that.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Turn a light off by voice, then say: undo that."
   },
   {
    "id": "W-0736",
    "title": "One notifier with priorities P1, P2, P3 and quiet, presence and flood rules",
-   "phase": "F12",
-   "order": 292,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): One choke point for every inbound signal: P1 interrupts and may move the screen, P2 announces once, P3 waits for a digest. Modifiers apply in order: quiet hours, presence (push to phone when nobody is home), dictation suppression and storm collapse (one summary for a correlated flood). Where: interaction-design.md section 7.",
    "done_when": "A P1 test signal interrupts and may change the screen. A P2 is said once. P3 waits for the digest. During quiet hours or dictation P2 waits. With nobody home it goes to the phone. Twenty related signals give one summary.",
@@ -36200,7 +36240,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: NotifierTest and NotifierJoinTest: the three priority levels, quiet hours, dictation, nobody home, one summary for related signals. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36217,14 +36259,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Set quiet hours at /settings/notifier and send P1, P2 and P3 test signals."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. NotifierTest and NotifierJoinTest: the three priority levels, quiet hours, dictation, nobody home, one summary for related signals."
     }
    ],
    "build": "built_operator",
    "built_text": "One notifier with priorities P1, P2, P3; quiet hours, presence, dictation hold and flood collapse; a digest; a record of every delivery; settings at /settings/notifier. NotifierTest passes (16 tests).",
    "remains": "You have not seen it on a screen. Older notices (timers, messages, calls, tasks, routines) still use their own paths; the follow-up moves them. Presence is set by hand on the page.",
-   "operator_step": "Open /settings/notifier and set quiet hours.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Open /settings/notifier and set quiet hours."
   },
   {
    "id": "W-0737",
@@ -36536,10 +36580,10 @@
   {
    "id": "W-0744",
    "title": "Local model stays loaded so voice replies are fast",
-   "phase": "F12",
-   "order": 288,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): A timer re-pins the local model in the laptop's Ollama every 4 minutes so voice replies stay fast. Where: scripts/ollama_keepwarm.sh, jarvis-ollama-keepwarm.timer.",
    "done_when": "After 30 idle minutes, a spoken request to the local model answers without a model load delay.",
@@ -36552,7 +36596,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: BrainVoicesTest: the local model stays loaded over 30 idle minutes. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36569,14 +36615,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Install the local model server and the keep-warm timer, then compare the two answer times with software-fed speech."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. BrainVoicesTest: the local model stays loaded over 30 idle minutes."
     }
    ],
    "build": "built_outside",
    "built_text": "A scheduler line keeps a local model loaded while a voice display of the household was active in a recent window. No call goes to a paid service. BrainVoicesTest passes.",
    "remains": "It has not run against a real local model server.",
-   "operator_step": "Connect a local model, use voice once, wait 30 minutes and ask again.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Connect a local model, use voice once, wait 30 minutes and ask again."
   },
   {
    "id": "W-0745",
