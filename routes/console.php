@@ -93,6 +93,8 @@ Schedule::command('consent:resend')->everyFiveMinutes()->withoutOverlapping(5)->
 Schedule::command('offers:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Work row W-0967: pieces of meeting audio whose queue message was lost are queued again, and the transcripts of ended meetings close. Nothing waiting means two small queries.
 Schedule::command('transcripts:pump')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Work row W-0936: the files of docket attachments that left with a demo session are removed from the disk. Nothing to remove means one small query.
+Schedule::command('cases:purge-attachments')->hourly()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane GF8: one notice for each role a person gained, naming the guide for it. Only people with a notice device; bounded chunks.
 Schedule::command('flows:role-notices')->everyTenMinutes()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane posts-reach (W-0541): ask each linked node for the posts it offers now, so withdrawn and narrowed posts leave this node. No link means one small query.

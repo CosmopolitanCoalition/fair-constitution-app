@@ -275,6 +275,10 @@ return [
     // session end. Off = a scale_demo box behaves like production for filings.
     'demo_session_capture' => filter_var(env('CGA_DEMO_SESSION_CAPTURE', true), FILTER_VALIDATE_BOOL),
 
+    // Work row W-0936: the most megabytes of one photo or file an advocate attaches to evidence or a
+    // brief. Empty = 25. Never more than PHP takes in one upload (upload_max_filesize, post_max_size).
+    'filing_attachment_max_mb' => env('CGA_FILING_ATTACHMENT_MAX_MB'),
+
     /*
     | Peer-signature replay window in seconds (Phase F). A signed peer request
     | whose X-Federation-Timestamp is older/newer than this is rejected before

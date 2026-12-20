@@ -469,5 +469,19 @@
   "tr_who_bills": "A member of the legislature that made the law proposes the bill.",
   "tr_who_overrides": "A member of the legislature that made the law opens the override vote.",
   "tr_window_body": "The legislature has {days} days to change or remove the law, until {due}. It has {vetoDays} days to override the finding, until {vetoDue}.",
-  "tr_window_title": "The legislature's window is open. The override closes on {date}."
+  "tr_window_title": "The legislature's window is open. The override closes on {date}.",
+  "ff_list": "Files of this filing",
+  "ff_picture": "Picture: {name}",
+  "ff_size_kb": "{n} KB",
+  "ff_size_mb": "{n} MB",
+  "ff_briefs": "Briefs",
+  "ff_legend": "A photo or a file (not required)",
+  "ff_hint": "Add one picture, PDF or plain text file. The most this box takes is {mb} MB. The file goes on the public docket with the filing.",
+  "ff_take_photo": "Take a photo",
+  "ff_choose_file": "Choose a file",
+  "ff_chosen": "File: {name}",
+  "ff_remove": "Remove the file",
+  "ff_problem_empty": "The file is empty. Choose another file.",
+  "ff_problem_large": "The file is too large. The most this box takes is {mb} MB.",
+  "ff_problem_kind": "The docket takes a picture, a PDF or a plain text file."
 }

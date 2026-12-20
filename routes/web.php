@@ -3198,6 +3198,9 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('case')->name('judiciary.cases.warrants');                    // F-JDG-010
     Route::post('/cases/{case}/filings', [\App\Http\Controllers\Judiciary\CaseController::class, 'filing'])
         ->whereUuid('case')->name('judiciary.cases.filings.store');               // F-ADV-002/003/004
+    // Work row W-0936: one file of the docket. The docket of a case is public (Art. II §2), and so is a file on it.
+    Route::get('/cases/{case}/attachments/{attachment}', [\App\Http\Controllers\Judiciary\CaseController::class, 'attachment'])
+        ->whereUuid(['case', 'attachment'])->middleware('throttle:120,1,case-attachment')->name('judiciary.cases.attachments.show')->withoutMiddleware('auth');
     Route::post('/cases/{case}/hearing', [\App\Http\Controllers\Judiciary\CaseController::class, 'hearing'])
         ->whereUuid('case')->name('judiciary.cases.hearing');                     // F-JDG-011
     Route::post('/cases/{case}/deliberation', [\App\Http\Controllers\Judiciary\CaseController::class, 'deliberation'])

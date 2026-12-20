@@ -33,6 +33,7 @@ import FormCard from '@/Components/Surface/FormCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Field from '@/Components/Ui/Field.vue';
 import PanelTable from '@/Components/Judiciary/PanelTable.vue';
+import FilingFiles from '@/Components/Judiciary/FilingFiles.vue';
 // Lane GF4: the guided hearing, for a judge of this court (resources/flows/court-hearing.json launch).
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { useDemoMode } from '@/composables/useDemoMode';
@@ -56,6 +57,8 @@ const props = defineProps({
     motions: { type: Array, default: () => [] },
     /** [{ title, filed_by, ruling, ruling_reason }] — the evidence docket. */
     evidence: { type: Array, default: () => [] },
+    /** Work row W-0936: [{ id, title, filed_by, attachments }] — the briefs of the case, each with its file. */
+    briefs: { type: Array, default: () => [] },
     /** { drawn, jurors, alternates, pool_size, pool_label, seed_audit_href } | null. */
     jury: { type: Object, default: null },
     /** Ruling 2026-12-19: { by_jury, size, cast, votes:[{ judge, is_presiding, outcome, reason }], on_panel, has_voted, can_vote }. */
@@ -602,6 +605,8 @@ function submitRuling() {
                                 <span class="frame-row-t">{{ row.title }}</span>
                                 <span class="frame-row-s">{{ t('c_civic_courts.cd_submitted_by', { who: row.filed_by }) }}</span>
                                 <span v-if="row.ruling_reason" class="frame-row-s cj-measure">{{ row.ruling_reason }}</span>
+                                <!-- W-0936: the photo or the file of this exhibit. -->
+                                <FilingFiles :files="row.attachments ?? []" />
                             </span>
                             <span class="frame-row-end">
                                 <CivicChip v-if="row.ruling" :tone="RULING_TONE[row.ruling] ?? 'muted'" :icon="RULING_TONE[row.ruling] === 'ok' ? 'check' : 'x'">{{ RULING_LABEL[row.ruling] ?? t('c_civic_frame.stage_unknown') }}</CivicChip>
@@ -631,6 +636,21 @@ function submitRuling() {
                     </li>
                 </ul>
                 <EmptyState v-else icon="file-text" :title="t('c_civic_courts.cd_no_evidence')" :body="t('c_civic_courts.cd_no_evidence_body')" />
+                <!-- W-0936: the briefs of the case, each with the file its advocate attached. -->
+                <template v-if="briefs.length">
+                    <h3 class="frame-card-foot">{{ t('c_civic_courts.ff_briefs') }}</h3>
+                    <ul class="frame-list" :aria-label="t('c_civic_courts.ff_briefs')">
+                        <li v-for="row in briefs" :key="'b' + (row.id ?? row.title)" class="cj-block">
+                            <div class="frame-row">
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t">{{ row.title }}</span>
+                                    <span class="frame-row-s">{{ t('c_civic_courts.cd_submitted_by', { who: row.filed_by }) }}</span>
+                                    <FilingFiles :files="row.attachments ?? []" />
+                                </span>
+                            </div>
+                        </li>
+                    </ul>
+                </template>
                 <p v-if="rulingNotice" role="status" class="civ-note frame-card-foot">{{ rulingNotice }}</p>
                 <p v-if="rulingError" role="alert" class="frame-card-foot">{{ rulingError }}</p>
             </template>
