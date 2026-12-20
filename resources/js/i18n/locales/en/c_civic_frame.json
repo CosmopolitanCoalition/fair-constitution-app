@@ -425,7 +425,7 @@
   "ra_pd_review_stub_body": "This petition passed the review step under an earlier rule. The record shows how.",
   "ra_pd_review_wait_title": "The review has not started",
   "ra_pd_review_wait_body": "The review follows a passed signature audit. If the proposed law unjustly limits rights, the petition stops. If not, it goes on the next ballot of its place.",
-  "ra_pd_ballot_body": "This question is on an election ballot. It needs the share of votes that its kind of act needs. A person who does not vote counts as a no.",
+  "ra_pd_ballot_body": "This question is on an election ballot. It needs the share of the votes cast that its kind of act needs. A person who does not vote is not counted, as a yes or as a no.",
   "ra_pd_ballot_open": "Open the election",
   "ra_br_find": "Find a place",
   "ra_jy_learn": "Learn and help",
