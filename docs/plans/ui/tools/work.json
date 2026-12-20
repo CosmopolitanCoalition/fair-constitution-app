@@ -24996,10 +24996,10 @@
   {
    "id": "W-0530",
    "title": "Subkey issue and quota",
-   "phase": "F3",
-   "order": 97,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "done_when": "A household, organization or community issues a subkey. A request through the subkey relays to a model using the issuer's internal key. The quota per subkey relationship is enforced and shows counts only. Node operators who keep keys share the exit layer securely.",
    "depends_on": [
@@ -25064,6 +25064,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Issue a subkey from a test body that owns the local model and send one question through it from Vinculum. Fix the race that passes the limit by a few."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0518."
     }
    ],
    "build": "built_outside",
@@ -25206,10 +25210,10 @@
   {
    "id": "W-0533",
    "title": "Household kit switches the kits for real",
-   "phase": "F1",
-   "order": 83,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "done_when": "The kit switches on This node change what the box runs and what the menu shows. Individual stays locked on. A household of one exists for every person.",
    "depends_on": [
@@ -25288,6 +25292,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Block the access-key routes when a kit is off, then turn a kit off and on at /node as the test owner and check the menu and pages."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0493."
     }
    ],
    "build": "built_operator",
@@ -26826,10 +26834,10 @@
   {
    "id": "W-0554",
    "title": "Media and sound parity (J-0013, J-0064 to J-0068)",
-   "phase": "F8",
-   "order": 232,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "done_when": "Audio track choice, a full-screen player, Sonos output and music by voice work on the display.",
    "depends_on": [
@@ -26928,6 +26936,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Find the Sonos on the home network, connect it on a box, play a track and read its play state."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0621."
     }
    ],
    "build": "built_outside",
@@ -26938,10 +26950,10 @@
   {
    "id": "W-0555",
    "title": "Screens and navigation parity (J-0049 to J-0054, J-0073 to J-0079)",
-   "phase": "F2",
-   "order": 186,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "done_when": "Tab groups, an app launcher, an on-screen keyboard, system alerts and device control work on the display.",
    "depends_on": [
@@ -27004,6 +27016,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Connect a system event such as a finished backup to the display alerts, then check tab groups, launcher, keyboard, alerts and device panel on a box screen by capture."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0582."
     }
    ],
    "build": "partly",
@@ -27013,10 +27029,10 @@
   {
    "id": "W-0556",
    "title": "Mail, texts, contacts and calendar commands (J-0056 to J-0059)",
-   "phase": "F8",
-   "order": 240,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "provider_account",
    "done_when": "A live mailbox is connected, mail is read aloud, text replies are dictated and sent with a button.",
    "depends_on": [
@@ -27091,6 +27107,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Twilio account. The desk does first: Check the mail and text pages once a mailbox (W-0568) and Twilio are connected."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0915."
     }
    ],
    "build": "built_outside",
@@ -27184,10 +27204,10 @@
   {
    "id": "W-0558",
    "title": "Context awareness and memory (J-0019 to J-0023, J-0027 to J-0034)",
-   "phase": "F9",
-   "order": 255,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "done_when": "The assistant knows the current screen and recent navigation, and keeps a durable memory that the user can edit.",
    "depends_on": [
@@ -27270,6 +27290,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Treat the room voice loop as a shared display for memory, and hold a proposal from a tool result for a confirmation."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0517."
     }
    ],
    "build": "partly",
@@ -27279,10 +27303,10 @@
   {
    "id": "W-0559",
    "title": "Onboarding and setup for a fresh node (J-0126 to J-0133, J-0237)",
-   "phase": "F17",
-   "order": 412,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "done_when": "A new box is installed with one command, checks its hardware, and walks its owner through setup and credentials.",
    "depends_on": [],
@@ -27355,6 +27379,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command to clear Voyager for a real first run. The desk does first: Run the one-command install and watch the hardware check on the cleared box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0611."
     }
    ],
    "build": "built_outside",
@@ -27364,10 +27392,10 @@
   {
    "id": "W-0560",
    "title": "Screens, satellites and room hardware (J-0134 to J-0160)",
-   "phase": "F8",
-   "order": 237,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "done_when": "More than one screen and microphone work together in one home.",
    "depends_on": [
@@ -27406,6 +27434,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Pair the Discovery and Vinculum screens and microphones in two rooms and check each room answers on its own screen with software-fed speech."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0532."
     }
    ],
    "build": "built_outside",
@@ -28317,9 +28349,7 @@
    "blocker": "none",
    "detail": "Ruled 2026-12-13: every node is a community node. The community part may be dormant where the hardware cannot carry it.",
    "done_when": "Install on a clean machine: every part is on and no step asks for a node size. With no simulation running, watch the scheduler for ten minutes: no simulation job starts. Start a simulation: the jobs start again.",
-   "depends_on": [
-    "W-0533"
-   ],
+   "depends_on": [],
    "sources": [
     {
      "list": "grand_plan",
@@ -30328,8 +30358,7 @@
    "detail": "Ruled 2026-12-13 (gp-sim-data): map data is served from this box first, then from a node in the mesh, then from the official public sources when a host cannot store it. Today the installer asks for the map-data folder.",
    "done_when": "Install on a clean machine with no map data folder: the installer does not ask for one. The map data page shows three sources in order: this box, a linked node, the official public sources. With a linked node that holds the data, the copy comes from that node.",
    "depends_on": [
-    "W-0575",
-    "W-0559"
+    "W-0575"
    ],
    "sources": [
     {
@@ -30919,9 +30948,7 @@
    "blocker": "none",
    "detail": "Sound output to a speaker goes through the device connectors.",
    "done_when": "Search for a track, build a playlist and say \"play it in the kitchen\": the kitchen speaker plays it.",
-   "depends_on": [
-    "W-0554"
-   ],
+   "depends_on": [],
    "sources": [
     {
      "list": "grand_plan",
@@ -38271,10 +38298,10 @@
   {
    "id": "W-0791",
    "title": "Debian 13 answer file for a PC: an install with no questions",
-   "phase": "F20",
-   "order": 418,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "A preseed file for the Debian 13 installer. Whole disk, UEFI with Secure Boot, the wired network, time from the network. It creates one admin account with the desk's public key and no password to remember. It installs the SSH server. It places a first-boot unit that fetches and runs the install script. Voyager facts read 2026-12-16: UEFI, Secure Boot on, 4 cores, 8 GB memory, one 931 GB spinning disk, Intel graphics, Realtek network card. Files: scripts/install/os/debian-preseed.cfg, scripts/install/os/first-boot.sh, a guide row.",
    "done_when": "A blank PC started from the Debian installer with this file reaches a login over SSH with the desk key and no question on the screen.",
@@ -38300,6 +38327,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Prove the answer file in a virtual machine on the desk PC: a blank install that reaches SSH with no question. The real PC run is W-0798."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0813."
     }
    ]
   },
@@ -38712,10 +38743,10 @@
   {
    "id": "W-0801",
    "title": "Backups of Voyager run on a schedule",
-   "phase": "F21",
-   "order": 427,
+   "phase": "done",
+   "order": null,
    "kind": "ops",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "detail": "Tier 1 and tier 2 backups (W-0511, W-0513) run on Voyager to its own disk until a second node exists. One restore of one item is tried.",
    "done_when": "Seven days of backups exist with no gap. One item was restored and it matched.",
@@ -38744,16 +38775,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your choice of the backup target and method (you said 2026-12-17: not for now). The desk does first: Explain the choice in plain words when the fleet starts, then set the schedule and restore one item."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0511 and W-0513."
     }
    ]
   },
   {
    "id": "W-0802",
    "title": "Raspberry Pi OS first-boot file: the desk key and the install script",
-   "phase": "F22",
-   "order": 429,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "detail": "The files the Raspberry Pi Imager or a prepared card needs: the admin account with the desk key, the network, and a first-boot unit that runs the install script in its light form. Builds on W-0722.",
    "done_when": "A card written with these files brings a blank Pi to the setup page with no keyboard.",
@@ -38775,6 +38810,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command to clear Vinculum or Discovery for a blank Pi run. The desk does first: Write the first-boot files now and test them on the cleared card."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0815."
     }
    ]
   },
@@ -47856,10 +47895,10 @@
   {
    "id": "W-1036",
    "title": "The plugin list: each function of his WordPress plugins is built, replaced by a node function, or dropped",
-   "phase": "F33",
-   "order": 460,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "The desk does not know which plugins his sites use. Forms, analytics, caching, backups, security and consent banners are the usual ones. A Google Analytics measurement id is built (SiteAnalytics). Size: M after the list. DESK READ 2026-12-19 (plugin folders, both sites unless marked): All in One SEO 5.0.6.2; Basic User Avatars; Cloudflare 4.14.6; Elementor 4.4.3 with Essential Addons; Elementor Pro 4.4.0 (Coalition only); Contact Form 7 (Party only); Google Site Kit (Coalition only); Hide Admin Bar; Instant Images; LifterLMS 11.1.4; Paid Memberships Pro 3.9.4 with about 30 add-ons; Category and Taxonomy Terms Order; The Events Calendar 6.18.6; WordPress Importer; Smush 4.4.1. Custom: Cosmopolitan Toolkit Request and Donation System (Coalition), JDSileo Helper Plugin (both), Civic Data Scraper (Coalition), three must-use plugins (Coalition). Themes: Hello Elementor and one named ipsum. The function rows are W-1035 and W-1045 to W-1053. Which plugins are switched on is row W-1055.",
    "done_when": "One table in this row: each plugin, what it does on his sites, and the node function that does it or the reason it is dropped. Each missing function has its own row.",
@@ -47881,6 +47920,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk: detail extended after the read of the website machine that the operator allowed for the two Cosmopolitan sites."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-1045 to W-1053."
     }
    ]
   },
