@@ -448,4 +448,72 @@ class OrgProceedingsTest extends TestCase
         $this->actingAs($agent)->get("/rooms/board/$boardId")->assertOk()->assertInertia(fn ($p) => $p->where('canJoin', true));
         $this->actingAs($member)->getJson("/organizations/$org/proceedings")->assertOk()->assertJsonPath('can.read', true);
     }
+
+    /**
+     * W-0699: the result and each vote are on the organization's page and on the household's page,
+     * and a recorded meeting with an agenda runs with no constitutional clock.
+     */
+    public function test_the_result_and_the_votes_show_on_the_page_of_the_body_and_no_clock_is_used(): void
+    {
+        // No clock table exists on this fixture, and the clock service refuses every call.
+        $this->assertFalse(Schema::hasTable('clock_timers'));
+        $clocks = $this->createMock(\App\Services\ClockService::class);
+        $clocks->expects($this->never())->method($this->anything());
+        $this->app->instance(\App\Services\ClockService::class, $clocks);
+        $this->withoutVite();
+
+        $agent = $this->person('Ada');
+        [$bo, $cy] = [$this->person('Bo'), $this->person('Cy')];
+        [$org] = $this->organization($agent, [$bo, $cy]);
+        $this->setting($agent, $org, 'motion_rule', 'majority');
+        $this->orgAct($bo, $org, ['form' => 'meeting', 'action' => 'open', 'title' => 'Autumn meeting', 'agenda' => ['Boat', 'Dues']])->assertOk();
+        $meeting = (string) DB::table('body_meetings')->value('id');
+        $this->orgAct($bo, $org, ['form' => 'motion', 'action' => 'propose', 'text' => 'Buy a boat', 'meeting_id' => $meeting])->assertOk();
+        $id = $this->motionId('Buy a boat');
+        foreach ([[$agent, 'yes'], [$bo, 'yes'], [$cy, 'no']] as [$voter, $value]) {
+            $this->orgAct($voter, $org, ['form' => 'motion', 'action' => 'vote', 'motion_id' => $id, 'value' => $value])->assertOk();
+        }
+        $this->orgAct($bo, $org, ['form' => 'meeting', 'action' => 'close', 'meeting_id' => $meeting])->assertOk();
+
+        // The organization page links to the record, and the record page shows the result and each vote.
+        $this->assertStringContainsString('/organizations/${organization.id}/proceedings', (string) file_get_contents(resource_path('js/Pages/Organizations/OrgDetail.vue')));
+        $this->actingAs($cy)->get("/organizations/$org/proceedings")->assertOk()->assertInertia(fn ($p) => $p->component('Proceedings/Body')
+            ->where('backHref', "/organizations/$org")
+            ->where('proceedings.rule', 'majority')
+            ->where('proceedings.motions.0.text', 'Buy a boat')
+            ->where('proceedings.motions.0.status', 'adopted')
+            ->where('proceedings.motions.0.rule', 'majority')
+            ->where('proceedings.motions.0.yes', 2)->where('proceedings.motions.0.no', 1)->where('proceedings.motions.0.required_yes', 2)
+            ->where('proceedings.motions.0.votes', fn ($votes) => collect($votes)->sortBy('name')->values()->all()
+                === [['name' => 'Ada', 'value' => 'yes'], ['name' => 'Bo', 'value' => 'yes'], ['name' => 'Cy', 'value' => 'no']])
+            ->where('proceedings.meetings.0.title', 'Autumn meeting')
+            ->where('proceedings.meetings.0.agenda', ['Boat', 'Dues'])
+            ->where('proceedings.meetings.0.status', 'adjourned'));
+        $this->assertStringContainsString('Buy a boat', (string) DB::table('body_meetings')->where('id', $meeting)->value('minutes'));
+
+        // The same for a household: a motion, both adults vote, and a recorded meeting with an agenda.
+        $a = $this->person('Ann');
+        $b = $this->person('Ben');
+        $hid = app(Households::class)->home($a->id)->id;
+        DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $hid, 'user_id' => $b->id, 'role' => 'adult',
+            'status' => 'active', 'joined_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $act = fn (User $u, array $data) => $this->actingAs($u)->postJson("/household/$hid/proceedings", $data);
+        $act($a, ['form' => 'meeting', 'action' => 'open', 'title' => 'Sunday table', 'agenda' => ['Holiday']])->assertOk();
+        $home = (string) DB::table('body_meetings')->where('body_type', 'household')->value('id');
+        $act($b, ['form' => 'motion', 'action' => 'propose', 'text' => 'Go to the sea', 'meeting_id' => $home])->assertOk();
+        $hm = $this->motionId('Go to the sea');
+        $act($a, ['form' => 'motion', 'action' => 'vote', 'motion_id' => $hm, 'value' => 'yes'])->assertOk();
+        $act($b, ['form' => 'motion', 'action' => 'vote', 'motion_id' => $hm, 'value' => 'yes'])->assertOk();
+        $act($a, ['form' => 'meeting', 'action' => 'close', 'meeting_id' => $home])->assertOk();
+        $this->assertStringContainsString("/household/\${h.id}/proceedings", (string) file_get_contents(resource_path('js/Pages/Personal/Household.vue')));
+        $this->actingAs($b)->get("/household/$hid/proceedings")->assertOk()->assertInertia(fn ($p) => $p->component('Proceedings/Body')
+            ->where('backHref', '/household')
+            ->where('proceedings.motions.0.text', 'Go to the sea')
+            ->where('proceedings.motions.0.status', 'adopted')
+            ->where('proceedings.motions.0.votes', fn ($votes) => collect($votes)->sortBy('name')->values()->all()
+                === [['name' => 'Ann', 'value' => 'yes'], ['name' => 'Ben', 'value' => 'yes']])
+            ->where('proceedings.meetings.0.agenda', ['Holiday'])
+            ->where('proceedings.meetings.0.status', 'adjourned'));
+        $this->assertTrue(DB::table('audit_log')->where('ref', 'F-ORG-013')->where('rejected', false)->count() >= 4, 'Each meeting open and close is a recorded act.');
+    }
 }
