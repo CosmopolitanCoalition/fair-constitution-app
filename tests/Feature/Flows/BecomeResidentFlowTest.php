@@ -183,6 +183,10 @@ class BecomeResidentFlowTest extends TestCase
         $home = $this->getJson('/api/flows/become-resident/steps/home')->assertOk()->json();
         $this->assertSame('waiting', $home['state']);
         $this->assertContains('res_home_checkin', $this->keys($home));
+        // Work row W-0869: the screen says how many check-in days remain.
+        $waiting = $this->line($home, 'res_home_waiting')['args'];
+        $this->assertGreaterThan(0, $waiting['window']);
+        $this->assertSame(['n' => $waiting['window'] - $waiting['days']], (array) $this->line($home, 'res_home_days_left')['args']);
         $this->assertNotContains('res_home_practice', $this->keys($home));
         // No location was asked for and none is kept.
         $this->assertSame(0, DB::table('location_pings')->count());

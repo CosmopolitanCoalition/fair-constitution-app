@@ -143,6 +143,9 @@ final class ResidencyGuide
                 $days = (int) rescue(fn () => $this->residency->qualifyingDays($claim), $days, false);
             }
             $lines[] = $line('res_home_waiting', ['place' => $place, 'days' => $days, 'window' => $window]);
+            // Work row W-0869: under the check-in rule the screen says how many days remain.
+            $left = max(0, $window - $days);
+            $lines[] = $left > 0 ? $line('res_home_days_left', ['n' => $left]) : $line('res_home_days_met');
             $lines[] = $line('res_home_checkin');
         }
         $lines[] = $line('res_home_where');
