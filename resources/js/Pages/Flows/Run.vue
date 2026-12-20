@@ -243,21 +243,27 @@ function hear(voice, tempo) {
 }
 
 sound.watchSpeech((s) => { orbState.value = s })
-/* W-0839: the box has no voice for the language of the screens. The line says so in plain words,
- * under the caption, and the browser's own voice reads the captions when it has one. */
-const noVoiceLine = ref('')
-sound.watchNoVoice?.((code, message) => { noVoiceLine.value = message || '' })
-watch(() => i18n.global.locale.value, () => { noVoiceLine.value = '' })
-
 /* The one live region of the page (lane F29-W5). A screen reader hears a step once: its title when the
  * focus is not on the title, then the assistant line. The caption itself is not a live region. */
 const liveText = ref('')
 let liveTimer = null
-function announce(text) {
+function announce(text, said) {
     liveText.value = ''
     clearTimeout(liveTimer)
-    if (text) liveTimer = setTimeout(() => { liveText.value = text }, 60)
+    if (text) liveTimer = setTimeout(() => { liveText.value = text; said?.() }, 60)
 }
+/* W-0839: the box has no voice for the language of the screens. The line says so in plain words,
+ * under the caption, and the browser's own voice reads the captions when it has one. The line on the
+ * screen is no live region of its own: the one live region says it, once. A step that changes before
+ * the line was said carries the line with it. */
+const noVoiceLine = ref('')
+let noVoiceSaid = true
+sound.watchNoVoice?.((code, message) => {
+    noVoiceLine.value = message || ''
+    noVoiceSaid = !noVoiceLine.value
+    if (noVoiceLine.value) announce(noVoiceLine.value, () => { noVoiceSaid = true })
+})
+watch(() => i18n.global.locale.value, () => { noVoiceLine.value = ''; noVoiceSaid = true })
 let practiceSaid = false
 function announceStep() {
     const titleEl = document.getElementById('fs-h') || stageEl.value?.querySelector?.('h1') || null
@@ -266,7 +272,9 @@ function announceStep() {
     if (practice.value && !practiceSaid) { practiceSaid = true; parts.push(t('practice_banner')) }
     if (!onTitle && titleEl?.textContent) parts.push(titleEl.textContent.trim())
     if (caption.value) parts.push(caption.value)
-    announce(parts.join(' '))
+    const withNoVoice = !noVoiceSaid && !!noVoiceLine.value
+    if (withNoVoice) parts.push(noVoiceLine.value)
+    announce(parts.join(' '), withNoVoice ? () => { noVoiceSaid = true } : undefined)
 }
 
 /* The caption shows first; sound follows when it may. Nothing on the page waits on sound. */
@@ -733,7 +741,7 @@ onBeforeUnmount(() => {
             <p class="fs-cap" :class="{ off: !captionsOn }">
                 <span :key="capKey" class="fs-cap-txt fresh">{{ caption }}</span>
             </p>
-            <p v-if="noVoiceLine" class="fs-note fs-novoice" role="status" data-no-box-voice>{{ noVoiceLine }}</p>
+            <p v-if="noVoiceLine" class="fs-note fs-novoice" data-no-box-voice>{{ noVoiceLine }}</p>
             <button v-if="!welcome" type="button" class="fs-btn fs-btn--text" data-fs-repeat @click="sayAgain">{{ t('btn_repeat') }}</button>
         </aside>
 
