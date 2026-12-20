@@ -16,8 +16,9 @@ import AssistantStateBadge from '@/Components/Assistant/AssistantStateBadge.vue'
 import ResultCard from '@/Components/Assistant/ResultCard.vue';
 import { assistantState } from '@/lib/assistantResult';
 import { roomLoopState } from '@/composables/roomVoiceState';
+import { readAloud, stopReading } from '@/lib/readAloud.js'; // W-0524: read a reply aloud on request
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const page = usePage();
 /* Work row W-0867: a guide the typed chat started opens on this screen (useAssistant sends the event). */
 const openGuide = (e) => { const href = e?.detail?.href; if (typeof href === 'string' && /^\/(?!\/)/.test(href)) router.visit(href); };
@@ -114,6 +115,14 @@ watch([() => thread.value.length, isOpen], async () => {
     if (log.value) log.value.scrollTop = log.value.scrollHeight;
 });
 function onKey(e) { if (e.key === 'Escape') close(); }
+// W-0524: one reply is read aloud when the person presses its button. A second press stops it.
+const reading = ref(null);
+function aloud(m) {
+    if (reading.value === m.id) { stopReading(); reading.value = null; return; }
+    reading.value = m.id;
+    readAloud(m.text, { lang: locale.value, onState: s => { if (s === 'idle' && reading.value === m.id) reading.value = null; } });
+}
+onBeforeUnmount(() => { if (reading.value) stopReading(); });
 </script>
 
 <template>
@@ -135,6 +144,9 @@ function onKey(e) { if (e.key === 'Escape') close(); }
                 <span class="muted">{{ m.role === 'user' ? t('c_node.drawer.you', 'You') : t('c_node.drawer.assistant', 'Assistant') }}<template v-if="origin(m)"> · {{ origin(m) }}</template></span>
                 <p>{{ m.pending ? t('c_node.drawer.working', 'Working on it...') : m.text }}</p>
                 <p v-if="!m.pending && relayNote(m, t)" class="muted drawer-pictured" role="status">{{ relayNote(m, t) }}</p>
+                <Btn v-if="m.role === 'assistant' && !m.pending && m.text" variant="ghost" size="sm" class="drawer-aloud" :pressed="reading === m.id" @click="aloud(m)">
+                    {{ reading === m.id ? t('c_personal.asd_aloud_stop') : t('c_personal.asd_aloud') }}
+                </Btn>
                 <!-- A tool that needs a yes. The person decides here, and the tool's answer joins the thread. -->
                 <section v-if="m.approval" class="drawer-approval" :aria-label="t('c_personal.dra_card')">
                     <p class="drawer-approval-head">
@@ -227,6 +239,7 @@ function onKey(e) { if (e.key === 'Escape') close(); }
 .drawer-actions, .drawer-approval-row { flex-wrap: wrap; }
 .drawer-pictured { font-size: var(--text-sm); }
 .drawer-state { align-self: flex-start; }
+.drawer-aloud { align-self: flex-start; }
 .drawer-result { margin-block-start: var(--space-2); }
 .drawer-suggest { display: flex; flex-wrap: wrap; gap: .35rem; }
 .drawer-form textarea { inline-size: 100%; resize: vertical; }

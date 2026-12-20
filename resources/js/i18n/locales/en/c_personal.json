@@ -10256,5 +10256,7 @@
   "mrl_resync_never": "No resync yet.",
   "mrl_resync_button": "Resync",
   "asd_status_rule": "The assistant uses only what you may use.",
-  "asd_status_choose": "Choose the model"
+  "asd_status_choose": "Choose the model",
+  "asd_aloud": "Read aloud",
+  "asd_aloud_stop": "Stop reading"
 }
