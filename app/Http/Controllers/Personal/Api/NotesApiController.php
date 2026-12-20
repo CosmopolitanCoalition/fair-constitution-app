@@ -53,7 +53,9 @@ class NotesApiController extends Controller
         $id = (string) Str::uuid();
         DB::table('personal_notes')->insert($d + ['id' => $id, 'user_id' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
         // Tell the person's other screens that a note was added (ids only, W-0590).
-        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'note', $id, 'added');
+        // Every member of a household that owns the note sees it appear on their screens too.
+        $feed = app(\App\Services\Personal\ChangeFeed::class);
+        $feed->recordFor([$r->user()->id, ...$feed->householdMembers($d['household_id'] ?? null)], 'note', $id, 'added');
 
         return response()->json(['data' => DB::table('personal_notes')->find($id)], 201);
     }
@@ -64,7 +66,10 @@ class NotesApiController extends Controller
         $d = $this->rules($r, false);
         $this->checkHousehold($r, $d);
         DB::table('personal_notes')->where('id', $n->id)->update($d + ['updated_at' => now()]);
-        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $n->user_id], 'note', (string) $n->id, 'changed');
+        // The members of the household before and after the change both load the note again.
+        $feed = app(\App\Services\Personal\ChangeFeed::class);
+        $feed->recordFor([$r->user()->id, $n->user_id, ...$feed->householdMembers($n->household_id ?? null),
+            ...$feed->householdMembers(array_key_exists('household_id', $d) ? $d['household_id'] : null)], 'note', (string) $n->id, 'changed');
 
         return ['data' => DB::table('personal_notes')->find($n->id)];
     }
@@ -73,7 +78,8 @@ class NotesApiController extends Controller
     {
         $n = $this->own($r, $id);
         DB::table('personal_notes')->where('id', $n->id)->update(['deleted_at' => now()]);
-        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $n->user_id], 'note', (string) $n->id, 'removed');
+        $feed = app(\App\Services\Personal\ChangeFeed::class);
+        $feed->recordFor([$r->user()->id, $n->user_id, ...$feed->householdMembers($n->household_id ?? null)], 'note', (string) $n->id, 'removed');
 
         return response()->noContent();
     }

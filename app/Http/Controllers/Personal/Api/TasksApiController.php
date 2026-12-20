@@ -49,7 +49,7 @@ class TasksApiController extends Controller
         $id = (string) Str::uuid();
         DB::table('personal_tasks')->insert($d + ['id' => $id, 'user_id' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
         // Tell the person's other screens that a task was added (ids only, W-0590).
-        app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'task', $id, 'added');
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, ...$this->listMembers($d['project_id'] ?? null)], 'task', $id, 'added');
 
         return response()->json(['data' => DB::table('personal_tasks')->find($id)], 201);
     }
@@ -65,7 +65,8 @@ class TasksApiController extends Controller
             $d['completed_at'] = null;
         }
         DB::table('personal_tasks')->where('id', $t->id)->update($d + ['updated_at' => now()]);
-        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $t->user_id], 'task', (string) $t->id, 'changed');
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $t->user_id, ...$this->listMembers($t->project_id),
+            ...$this->listMembers(array_key_exists('project_id', $d) ? $d['project_id'] : null)], 'task', (string) $t->id, 'changed');
 
         return ['data' => DB::table('personal_tasks')->find($t->id)];
     }
@@ -75,7 +76,7 @@ class TasksApiController extends Controller
         $t = $this->own($r, $id);
         // The change time moves too, so the person's own boxes read the delete at the next sync (OwnSyncStores::after).
         DB::table('personal_tasks')->where('id', $t->id)->update(['deleted_at' => now(), 'updated_at' => now()]);
-        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $t->user_id], 'task', (string) $t->id, 'removed');
+        app(\App\Services\Personal\ChangeFeed::class)->recordFor([$r->user()->id, $t->user_id, ...$this->listMembers($t->project_id)], 'task', (string) $t->id, 'removed');
 
         return response()->noContent();
     }
@@ -100,6 +101,22 @@ class TasksApiController extends Controller
         app(\App\Services\Personal\ChangeFeed::class)->record((string) $r->user()->id, 'task', null, 'synced');
 
         return ['synced' => count($d['tasks'])];
+    }
+
+    /**
+     * W-0590: the members of the household that owns a task list, so a task on that list reaches
+     * the screens of every member. Empty for a list with no household.
+     *
+     * @return list<string>
+     */
+    private function listMembers(?string $projectId): array
+    {
+        if ($projectId === null || ! Str::isUuid($projectId)) {
+            return [];
+        }
+        $household = rescue(fn () => DB::table('task_projects')->where('id', $projectId)->value('household_id'), null, false);
+
+        return app(\App\Services\Personal\ChangeFeed::class)->householdMembers($household === null ? null : (string) $household);
     }
 
     private function rules(Request $r, bool $create): array
