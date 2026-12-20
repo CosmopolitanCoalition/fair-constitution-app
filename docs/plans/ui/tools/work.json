@@ -40791,10 +40791,10 @@
   {
    "id": "W-0837",
    "title": "Restore in the first start finishes the box setup, not only the sign-in",
-   "phase": "F28",
-   "order": 105,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Found 2026-12-18. A restore from a backup in the first start ends at the sign-in and leaves the box setup open.",
    "done_when": "After a restore in the first start the person signs in and the box setup shows as done for every step the backup holds. A test covers it.",
@@ -40810,7 +40810,8 @@
    "evidence": [
     "app/Services/FirstStart/FirstStart.php: restoredBox() ends the box run with restore.restored = true. It closes no setup step",
     "app/Services/FirstStart/SetupClosure.php: CLOSES and PROBED hold no entry for the restore step",
-    "tests/Feature/FirstStartStartPointTest.php::test_the_restore_start_point_walked_inside_the_first_start_ends_the_box_run: checks the run and the sign-in only, not the setup steps"
+    "tests/Feature/FirstStartStartPointTest.php::test_the_restore_start_point_walked_inside_the_first_start_ends_the_box_run: checks the run and the sign-in only, not the setup steps",
+    "Wave T, 2026-12-20: FirstStartStartPointTest::test_a_restore_in_the_first_start_finishes_the_box_setup_for_every_step_the_backup_holds. The first start set passes on main on Enterprise (154 tests)."
    ],
    "history": [
     {
@@ -40820,18 +40821,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched FirstStart.php, SetupClosure.php, RestoreBackupJob and PeopleRestore for a write to the setup progress after a restore. None found. No test reads the box setup after a restore."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. FirstStartStartPointTest::test_a_restore_in_the_first_start_finishes_the_box_setup_for_every_step_the_backup_holds."
     }
-   ],
-   "wave": "T",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-0838",
    "title": "First start: the employee-owned organization choice registers as employee-owned",
-   "phase": "F28",
-   "order": 106,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Found 2026-12-18. Choosing an employee-owned organization in the first start registers a stock company.",
    "done_when": "The employee-owned choice registers the employee-owned kind, and a test pins each organization choice against the kind it registers.",
@@ -40846,7 +40849,8 @@
    ],
    "evidence": [
     "app/Services/FirstStart/Steps/OrgStartStep.php: SHAPES line 32 maps 'esop' to business + stock, the same as 'trad'",
-    "app/Models/Organization.php: the structure list has no employee-owned kind (stock, partnership, equal_partnership, member_owned, worker_owned, nonprofit)"
+    "app/Models/Organization.php: the structure list has no employee-owned kind (stock, partnership, equal_partnership, member_owned, worker_owned, nonprofit)",
+    "Wave T, 2026-12-20: OrgStartShapeKindTest (each organization choice against the kind it registers); ShareIssuanceWorkflowTest::test_employee_owned_organization_can_issue_shares. The first start set passes on main on Enterprise (154 tests)."
    ],
    "history": [
     {
@@ -40856,18 +40860,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The employee-owned choice still registers a stock company. Searched tests for SHAPES and 'esop': no test pins a choice against its kind."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. OrgStartShapeKindTest (each organization choice against the kind it registers); ShareIssuanceWorkflowTest::test_employee_owned_organization_can_issue_shares."
     }
-   ],
-   "wave": "T",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-0839",
    "title": "The box's own voice speaks the chosen language in the first start",
-   "phase": "F28",
-   "order": 107,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Found 2026-12-18. The voice of the box speaks English only in the first start, whatever language the person chose.",
    "done_when": "In the first start the box voice speaks the language the person chose, for every language that has a voice on the box, and says in plain words when it has none.",
@@ -40881,7 +40887,8 @@
     }
    ],
    "evidence": [
-    "resources/js/firstStart/sound.js: boxSpeaks(lang) at line 148 is true for English only. Another language goes to the browser's own voice"
+    "resources/js/firstStart/sound.js: boxSpeaks(lang) at line 148 is true for English only. Another language goes to the browser's own voice",
+    "Wave T, 2026-12-20: FirstStartBoxVoiceLanguageTest and tests/js/firstStartBoxVoiceLanguage.test.mjs (the box voice of the chosen language; a plain sentence when the box has none). The first start set passes on main on Enterprise (154 tests)."
    ],
    "history": [
     {
@@ -40891,10 +40898,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The box voice speaks English only. Searched the first-start pages and c_firststart.json for a line that says the box has no voice for the language. None found."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. FirstStartBoxVoiceLanguageTest and tests/js/firstStartBoxVoiceLanguage.test.mjs (the box voice of the chosen language; a plain sentence when the box has none)."
     }
-   ],
-   "wave": "T",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-0840",
