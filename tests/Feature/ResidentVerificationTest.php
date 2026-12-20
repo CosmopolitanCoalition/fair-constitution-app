@@ -246,6 +246,37 @@ class ResidentVerificationTest extends TestCase
         $this->assertFalse(ResidencyService::verifiedPerson($paul->fresh()));
     }
 
+    public function test_a_voucher_who_leaves_the_place_before_the_number_is_reached_no_longer_counts(): void
+    {
+        // Work row W-1086.
+        $ann = $this->verifiedResident('Ann', $this->place);
+        $ben = $this->verifiedResident('Ben', $this->place);
+        $paul = $this->person('Paul');
+        $this->claims($paul, $this->place);
+        $verification = app(ResidentVerification::class);
+
+        $this->assertSame(1, $this->file('F-IND-031', $ann, $paul)->recorded['vouchers']);
+        $this->assertSame(1, $verification->status($paul->fresh())['vouchers']);
+
+        // Ann leaves the place before the number is reached. The count falls by one; the row stays.
+        DB::table('residency_confirmations')->where('user_id', $ann->id)->where('jurisdiction_id', $this->place)->update(['is_active' => false]);
+        $this->assertSame(0, $verification->status($paul->fresh())['vouchers']);
+        $this->assertSame(1, DB::table('residency_vouches')->where('subject_user_id', $paul->id)->whereNull('withdrawn_at')->count());
+
+        // One voucher who counts of two does not verify.
+        $second = $this->file('F-IND-031', $ben, $paul);
+        $this->assertSame(1, $second->recorded['vouchers']);
+        $this->assertFalse($second->recorded['verified']);
+        $this->assertFalse(ResidencyService::verifiedPerson($paul->fresh()));
+
+        // A third resident vouches: two vouchers count and the person is verified. Ann's vouch is not marked as counted.
+        $third = $this->file('F-IND-031', $this->verifiedResident('Cy', $this->place), $paul);
+        $this->assertSame(2, $third->recorded['vouchers']);
+        $this->assertTrue($third->recorded['verified']);
+        $this->assertNull(DB::table('residency_vouches')->where('voucher_user_id', $ann->id)->value('counted_at'));
+        $this->assertSame(2, DB::table('residency_vouches')->where('subject_user_id', $paul->id)->whereNotNull('counted_at')->count());
+    }
+
     public function test_the_number_of_vouchers_is_the_setting_of_the_place(): void
     {
         app(ConstitutionalValidator::class)->checkSettingChange(['setting_key' => 'residency_vouchers_required', 'value' => 3]);
