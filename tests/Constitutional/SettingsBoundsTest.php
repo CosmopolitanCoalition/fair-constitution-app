@@ -82,6 +82,9 @@ class SettingsBoundsTest extends TestCase
             'activation_tier_floor',
             'activation_tier_cap',
             'residency_confirmation_days',
+            // Operator ruling mesh-handback-unreachable (2026-12-19, night): the wait for a node
+            // that does not answer. A standing government of the community sets it for its place.
+            'mesh_unreachable_wait_days',
             'initiative_petition_threshold_pct',
             // Phase B (WI-B4) — open-ballot phase settings (migration B-12):
             'finalist_multiplier',

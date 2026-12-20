@@ -15,6 +15,7 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import NodeBlockPanel from '@/Components/Mesh/NodeBlockPanel.vue'; // lane node-block-receipts
+import MeshRulingsPanel from '@/Components/Mesh/MeshRulingsPanel.vue'; // work rows W-0996 and W-0998
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
@@ -119,6 +120,9 @@ onBeforeUnmount(() => clearInterval(timer));
             <!-- Lane node-block-receipts (W-0691): the block of this node, and Block or Unblock for the operator. -->
             <NodeBlockPanel :node="n" @changed="j => (state = j)" />
         </FrameCard>
+
+        <!-- Work rows W-0996 and W-0998: the copy of the community records, the wait for a box that does not answer, and the resync. -->
+        <MeshRulingsPanel v-if="state.ready && state.copy" :state="state" @changed="j => (state = j)" />
 
         <div v-if="state.ready" class="frame-grid">
             <!-- Lane sec-hostile-node (W-0658): the messages from other nodes that this node refused. -->

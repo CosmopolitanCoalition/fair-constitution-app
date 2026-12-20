@@ -38,6 +38,8 @@ class ConstitutionalSettings extends Model
         'judiciary_is_elected',
         'worker_rep_min_employees',
         'worker_rep_parity_employees',
+        // Ruling mesh-handback-unreachable (2026-12-19, night): days to wait for a node that does not answer. Empty = the value of the mesh.
+        'mesh_unreachable_wait_days',
         'residency_confirmation_days',
         'initiative_petition_threshold_pct',
         // Economy defaults (setup-wizard v2). The currency's existence is
@@ -98,6 +100,7 @@ class ConstitutionalSettings extends Model
         'worker_rep_min_employees' => 'integer',
         'worker_rep_parity_employees' => 'integer',
         'residency_confirmation_days' => 'integer',
+        'mesh_unreachable_wait_days' => 'integer',
         'initiative_petition_threshold_pct' => 'float',
         'civic_stipend_floor' => 'integer',
         'stipend_bump_cap' => 'integer',

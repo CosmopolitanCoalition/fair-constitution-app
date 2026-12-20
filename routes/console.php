@@ -81,6 +81,8 @@ Schedule::command('routines:run-due')->everyMinute()->withoutOverlapping(5)->run
 Schedule::command('timers:fire')->everyMinute()->withoutOverlapping(2)->runInBackground()->noWait()->onOneServer();
 // Join requests, decisions and link endings that another node has not received yet are sent again. Nothing owed means two small queries.
 Schedule::command('links:resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// Work rows W-0996 to W-0998: the community rows that wait are copied to the linked nodes, the handover and mesh-setting messages that wait are sent again, and a link whose return the other node did not confirm for the wait of the mesh ends. No linked node means a few small queries.
+Schedule::command('federation:copy:push')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane satellite-node (W-0723): an own box catches up with its main node by itself; each link waits its own time, longer after each failed try.
 Schedule::command('own-sync:catch-up')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Consent ledger entries that another node has not received yet are sent again. Nothing owed means one small query.

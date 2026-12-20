@@ -6725,6 +6725,61 @@
    ],
    "uniques": 1
   },
+  "mesh_copy_held": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "bucket",
+    "row_pk",
+    "table_name"
+   ],
+   "uniques": 1
+  },
+  "mesh_copy_journal": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "op",
+    "row_pk",
+    "table_name"
+   ],
+   "uniques": 0
+  },
+  "mesh_copy_peers": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "peer_server_id"
+   ],
+   "uniques": 2
+  },
+  "mesh_copy_rows": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "op",
+    "received_at",
+    "row_pk",
+    "source_server_id",
+    "table_name"
+   ],
+   "uniques": 1
+  },
+  "mesh_copy_sources": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "source_server_id"
+   ],
+   "uniques": 2
+  },
   "mesh_operator_identities": {
    "checks": 0,
    "closed_lists": {},
@@ -6780,6 +6835,51 @@
     "operator_account_id"
    ],
    "uniques": 2
+  },
+  "mesh_resyncs": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "peer_server_id",
+    "status"
+   ],
+   "uniques": 1
+  },
+  "mesh_setting_answers": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "server_id",
+    "wire_id"
+   ],
+   "uniques": 2
+  },
+  "mesh_setting_proposals": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "key",
+    "nodes",
+    "value",
+    "wire_id"
+   ],
+   "uniques": 2
+  },
+  "mesh_settings": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "key",
+    "value"
+   ],
+   "uniques": 1
   },
   "message_translate_choices": {
    "checks": 0,
