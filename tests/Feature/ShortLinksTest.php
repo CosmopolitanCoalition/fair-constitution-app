@@ -171,11 +171,52 @@ class ShortLinksTest extends TestCase
         }
     }
 
-    public function test_a_row_without_a_code_still_opens_at_the_old_address(): void
+    /** Wave V: a row made before the codes gets its code when its old address is first opened. No backfill run is needed. */
+    public function test_a_row_without_a_code_gets_one_at_its_first_opening_and_the_old_address_goes_on_to_it(): void
     {
         $this->standIn();
         $viewer = $this->person('bo@example.test');
-        $id = $this->row('bill');
+        foreach (self::PAGES as $kind => [, $base]) {
+            $id = $this->row($kind, $viewer);
+            $this->assertNull(ShortLinks::codeFor($kind, $id), $kind);
+
+            // The old long address: the row gets a code and the address bar goes on to the short form.
+            $first = $this->actingAs($viewer)->get($base.$id)->assertStatus(301);
+            $code = ShortLinks::codeFor($kind, $id);
+            $this->assertMatchesRegularExpression('/^'.ShortLinks::CODE_PATTERN.'$/', (string) $code, $kind);
+            $first->assertRedirect($base.$code);
+            $this->assertLessThan(36, strlen((string) $code));
+            // The short address opens the same row. The old address keeps the same code at every later opening.
+            $this->actingAs($viewer)->get($base.$code)->assertOk()->assertJsonPath('id', $id);
+            $this->actingAs($viewer)->get($base.$id)->assertStatus(301)->assertRedirect($base.$code);
+        }
+    }
+
+    /** An address with a long id of no row gives no code to anything and goes on to the page's own controller. */
+    public function test_a_long_id_of_no_row_makes_no_code(): void
+    {
+        $this->standIn();
+        $viewer = $this->person('bo@example.test');
+        $ghost = (string) Str::uuid();
+        $this->actingAs($viewer)->get('/live/'.$ghost)->assertOk()->assertJsonPath('id', $ghost);
+        $this->assertSame(0, DB::table('room_broadcasts')->whereNotNull(ShortLinks::COLUMN)->count());
+    }
+
+    /** A table without the code column, as on a box not yet updated, opens at the long address as before. */
+    public function test_without_the_code_column_the_old_address_opens_as_before(): void
+    {
+        $this->standIn();
+        $viewer = $this->person('bo@example.test');
+        Schema::dropIfExists('bills');
+        Schema::create('bills', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        ShortLinks::forget();
+        $id = (string) Str::uuid();
+        DB::table('bills')->insert(['id' => $id, 'name' => 'Bill one', 'created_at' => now(), 'updated_at' => now()]);
         $this->actingAs($viewer)->get('/bills/'.$id)->assertOk()->assertJsonPath('id', $id);
     }
 
