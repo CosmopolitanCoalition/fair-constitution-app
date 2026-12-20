@@ -3010,7 +3010,10 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('department')->name('executive.departments.removal');          // F-EXE-003
 
     // ── FE-D5 — DepartmentReporting ─────────────────────────────────────────
+    // Work row W-0963: the page where a governor files rules and reports starts the training of an untrained governor
+    // (office.training). A person with no seat on a department board, and a visitor, read the page as before.
     Route::get('/departments/{department}/reporting', [\App\Http\Controllers\Executive\DepartmentReportingController::class, 'show'])
+        ->middleware('office.training:board_of_governors')
         ->whereUuid('department')->name('departments.reporting')->withoutMiddleware('auth'); // public read (Art. II §2)
     Route::post('/departments/{department}/rules', [\App\Http\Controllers\Executive\DepartmentReportingController::class, 'fileRule'])
         ->whereUuid('department')->name('departments.rules');                      // F-BOG-001

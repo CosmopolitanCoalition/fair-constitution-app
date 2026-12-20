@@ -3561,5 +3561,6 @@
     "Vote open": "Vote open",
     "Rejected": "Rejected",
     "Not applied": "Not applied",
-    "This act passed its vote and was not applied. The office exists already. Change the name or the kind and propose it again.": "This act passed its vote and was not applied. The office exists already. Change the name or the kind and propose it again."
+    "This act passed its vote and was not applied. The office exists already. Change the name or the kind and propose it again.": "This act passed its vote and was not applied. The office exists already. Change the name or the kind and propose it again.",
+    "Open this notice to start the training.": "Open this notice to start the training."
 }

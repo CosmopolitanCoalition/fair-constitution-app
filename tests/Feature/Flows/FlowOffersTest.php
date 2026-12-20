@@ -651,6 +651,11 @@ class FlowOffersTest extends TestCase
         $this->assertSame('Complete the training of your new office', $sent[0][3]);
         $this->assertStringContainsString('It starts when you open the tools of the office.', $sent[0][4]);
         $this->assertStringStartsWith('office-training:legislature:', $sent[0][5]);
+        // Work row W-0963: the notice carries the address of the training, and says that a tap opens it.
+        $this->assertSame(['open' => '/flows/chamber-vote?mode=practice'], $sent[0][6]);
+        $this->assertSame('/flows/chamber-vote?mode=practice', app(\App\Services\Education\TrainingStart::class)->href($ann, 'legislature'));
+        $this->assertSame($sent[0][6]['open'], Notifier::localPath($sent[0][6]['open']), 'the notifier keeps the address: it is a page of this node');
+        $this->assertStringContainsString('Open this notice to start the training.', $sent[0][4]);
 
         // The office page: the first visit of the untrained member starts the training.
         $visit = function (User $user, \Illuminate\Contracts\Session\Session $session, string $track = 'legislature') {
@@ -674,6 +679,66 @@ class FlowOffersTest extends TestCase
         app(\App\Services\AuditService::class)->append('education', 'education.training_completed',
             ['track_key' => 'legislature', 'module_key' => 'floor', 'passed' => true], 'F-EDU-001', (string) $ann->id);
         $this->assertSame('page', $visit($ann, app('session')->driver('array'))->getContent());
+    }
+
+    /**
+     * Work row W-0963: the page where a governor files rules and reports (/departments/{department}/reporting) starts
+     * the training of an untrained governor, and the notice of the new seat carries the address of the training.
+     */
+    public function test_the_governors_tools_page_starts_the_training_of_an_untrained_governor(): void
+    {
+        $gia = $this->person('Gia');
+        $bo = $this->person('Bo');
+        $this->lessons(['board' => 'department-report'], 'board_of_governors');
+        $sent = [];
+        $this->mock(Notifier::class, function (MockInterface $m) use (&$sent) {
+            $m->shouldReceive('toPerson')->andReturnUsing(function (...$args) use (&$sent) {
+                $sent[] = $args;
+
+                return (string) Str::uuid();
+            });
+        });
+        $this->offers($gia);
+        // Gia takes a seat on the board of a department.
+        $department = (string) Str::uuid();
+        $board = (string) Str::uuid();
+        DB::table('boards')->insert(['id' => $board, 'boardable_type' => 'departments', 'boardable_id' => $department, 'owner_seats' => 3,
+            'worker_seats' => 0, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('board_seats')->insert(['id' => (string) Str::uuid(), 'board_id' => $board, 'seat_class' => 'governor', 'seat_no' => 1,
+            'holder_user_id' => $gia->id, 'status' => 'seated', 'created_at' => now(), 'updated_at' => now()]);
+        app(RoleService::class)->flush();
+        $this->assertContains('R-18', app(RoleService::class)->rolesFor($gia));
+        $this->offers($gia);
+        $this->assertCount(1, $sent, json_encode($sent));
+        $this->assertStringStartsWith('office-training:board_of_governors:', $sent[0][5]);
+        $this->assertSame(['open' => '/flows/department-report?mode=practice'], $sent[0][6]);
+
+        // The route of the page carries the start of the training for the governors' track.
+        $route = \Illuminate\Support\Facades\Route::getRoutes()->getByName('departments.reporting');
+        $this->assertSame('departments/{department}/reporting', $route->uri());
+        $this->assertContains('office.training:board_of_governors', $route->gatherMiddleware());
+        $this->assertContains('auth', $route->excludedMiddleware(), 'the page stays a public read');
+
+        $visit = function (?User $user, \Illuminate\Contracts\Session\Session $session) use ($department) {
+            app(RoleService::class)->flush();
+            $request = \Illuminate\Http\Request::create('/departments/'.$department.'/reporting', 'GET');
+            $request->setUserResolver(fn () => $user);
+            $request->setLaravelSession($session);
+
+            return app(StartOfficeTraining::class)->handle($request, fn () => new \Illuminate\Http\Response('page'), 'board_of_governors');
+        };
+        $session = app('session')->driver('array');
+        $first = $visit($gia, $session);
+        $this->assertSame(302, $first->getStatusCode());
+        $this->assertStringEndsWith('/flows/department-report?mode=practice', (string) $first->headers->get('Location'));
+        // The second visit of the session opens the page. A person with no seat and a visitor read the page.
+        $this->assertSame('page', $visit($gia, $session)->getContent());
+        $this->assertSame('page', $visit($bo, app('session')->driver('array'))->getContent());
+        $this->assertSame('page', $visit(null, app('session')->driver('array'))->getContent());
+        // A trained governor passes.
+        app(\App\Services\AuditService::class)->append('education', 'education.training_completed',
+            ['track_key' => 'board_of_governors', 'module_key' => 'board', 'passed' => true], 'F-EDU-001', (string) $gia->id);
+        $this->assertSame('page', $visit($gia, app('session')->driver('array'))->getContent());
     }
 
 
