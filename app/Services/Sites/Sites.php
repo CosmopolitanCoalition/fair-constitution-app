@@ -295,6 +295,8 @@ class Sites
             'published' => json_encode($this->build($site, $this->pages($site), $this->files($site))),
             'published_at' => now(), 'updated_at' => now(),
         ]);
+        // W-1034: the old addresses the owner kept go live with the site.
+        app(SiteRedirects::class)->publishAll((string) $site->id);
     }
 
     /** Takes the site off the web at once. The draft stays. */

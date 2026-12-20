@@ -104,6 +104,19 @@ class SitePublic
         return response($html, 200, $this->headers($nonce, $measurementId) + ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
+    /**
+     * W-1034: an old address of a published site. Answers a permanent redirect to where it goes
+     * now, or the plain "not found" page.
+     */
+    public function oldAddress(object $site, string $path, ?string $query, string $base): Response
+    {
+        $copy = json_decode((string) ($site->published ?? ''), true);
+        $to = is_array($copy) ? app(SiteRedirects::class)->target($site, $copy, $path, $query, $base) : null;
+
+        // The address stays relative, so a visitor on the owner's own host name stays on it.
+        return $to === null ? $this->missing() : new \Symfony\Component\HttpFoundation\RedirectResponse($to, 301, ['Cache-Control' => 'public, max-age=300']);
+    }
+
     /** One picture the published copy names, or the plain "not found" page. */
     public function file(object $site, string $fileId): Response
     {

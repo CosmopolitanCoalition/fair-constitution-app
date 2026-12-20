@@ -333,12 +333,20 @@ Route::middleware('throttle:120,1,sit-public')->prefix('site')->group(function (
     Route::get('/{slug}', [$sp, 'front'])->where('slug', '[a-z0-9-]{3,40}')->name('sites.public');
     Route::get('/{slug}/files/{file}', [$sp, 'file'])->where('slug', '[a-z0-9-]{3,40}')->whereUuid('file')->name('sites.public.file');
     Route::get('/{slug}/{page}', [$sp, 'page'])->where(['slug' => '[a-z0-9-]{3,40}', 'page' => '[a-z0-9-]{1,40}'])->name('sites.public.page');
+    // W-1034: an old address of the site, with any number of parts (a WordPress post or picture).
+    Route::get('/{slug}/{path}', [$sp, 'old'])->where(['slug' => '[a-z0-9-]{3,40}', 'path' => '.{1,255}'])->name('sites.public.old');
 });
 Route::middleware('auth')->prefix('settings/sites')->group(function () {
     $st = \App\Http\Controllers\Personal\SitesController::class;
     Route::get('/', [$st, 'index'])->name('sites.index');
     Route::get('/list', [$st, 'list'])->middleware('throttle:60,1,sit-list')->name('sites.list');
     Route::post('/', [$st, 'create'])->middleware('throttle:20,1,sit-create')->name('sites.create');
+    // W-1034 and W-1047: bring a WordPress site or a LifterLMS course in, as drafts.
+    $si = \App\Http\Controllers\Personal\SiteImportsController::class;
+    Route::post('/imports', [$si, 'start'])->middleware('throttle:10,1,sit-import')->name('sites.imports.start');
+    Route::get('/imports/{id}', [$si, 'show'])->whereUuid('id')->middleware('throttle:120,1,sit-import-show')->name('sites.imports.show');
+    Route::post('/imports/{id}/media', [$si, 'media'])->whereUuid('id')->middleware('throttle:600,1,sit-import-media')->name('sites.imports.media');
+    Route::post('/imports/{id}/run', [$si, 'run'])->whereUuid('id')->middleware('throttle:10,1,sit-import-run')->name('sites.imports.run');
     Route::get('/{id}', [$st, 'edit'])->whereUuid('id')->name('sites.edit');
     Route::get('/{id}/data', [$st, 'data'])->whereUuid('id')->middleware('throttle:60,1,sit-data')->name('sites.data');
     Route::put('/{id}', [$st, 'settings'])->whereUuid('id')->middleware('throttle:60,1,sit-save')->name('sites.settings');

@@ -52,16 +52,29 @@ class ServeSiteHost
         }
         $path = trim($request->path(), '/');
         if ($path === '') {
+            // W-1034: a WordPress address by number (/?p=12, /?page_id=3) goes where it is now.
+            $query = $request->getQueryString();
+            if ($query !== null && \App\Services\Sites\SiteRedirects::normalize('/?'.$query) !== null) {
+                $old = $public->oldAddress($site, '/', $query, '');
+                if ($old->getStatusCode() === 301) {
+                    return $old;
+                }
+            }
+
             return $public->page($site, null, '', true);
         }
         if (preg_match('#^files/([0-9a-fA-F-]{36})$#', $path, $m) === 1) {
             return $public->file($site, $m[1]);
         }
         if (preg_match(Sites::PAGE_SLUG, $path) === 1) {
-            return $public->page($site, $path, '', true);
+            $page = $public->page($site, $path, '', true);
+            if ($page->getStatusCode() !== 404) {
+                return $page;
+            }
         }
 
-        return $public->missing();
+        // W-1034: an old address of the site (a WordPress page, post or picture) goes where it is now.
+        return $public->oldAddress($site, '/'.$path, $request->getQueryString(), '');
     }
 
     /** This node's own names: they never serve a site, so they never read the table. */
