@@ -132,6 +132,18 @@ class AccountCloseExportTest extends TestCase
         return $this->actingAs($u)->postJson('/settings/my-data/close', $extra + ['password' => 'pw', 'confirm' => strtoupper($u->email)]);
     }
 
+    /** W-0651 done-when: the export and the close are done from a page, the My data page of Settings. */
+    public function test_the_my_data_page_holds_the_export_and_the_close(): void
+    {
+        $ann = $this->user('ann@example.test');
+        $this->actingAs($ann)->get('/settings/my-data')->assertOk()
+            ->assertInertia(fn (\Inertia\Testing\AssertableInertia $p) => $p->component('Personal/MyData'));
+        $page = (string) file_get_contents(resource_path('js/Pages/Personal/MyData.vue'));
+        foreach (["'/settings/my-data/exports', 'POST'", '/settings/my-data/exports/${e.id}/link', "'/settings/my-data/close', 'POST'"] as $call) {
+            $this->assertStringContainsString($call, $page, "The My data page calls $call.");
+        }
+    }
+
     public function test_the_export_holds_the_persons_rows_and_no_row_of_another_person_and_no_secret(): void
     {
         $ann = $this->user('ann@example.test');

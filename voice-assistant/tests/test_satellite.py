@@ -264,5 +264,36 @@ class AnsweredByTest(unittest.TestCase):
         self.assertEqual(satellite.took_line("route", 1.0, {}), "route took 1.0 s")
 
 
+class TheInstall(unittest.TestCase):
+    """W-0726 done-when: a board with no Docker and no speech model runs the loop after a documented install."""
+    HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def read(self, name):
+        with open(os.path.join(self.HERE, name), encoding="utf-8") as f:
+            return f.read()
+
+    def test_the_satellite_requirements_hold_the_wake_word_and_no_speech_model(self):
+        pkgs = [ln.split("==")[0].split(">=")[0].strip().lower() for ln in self.read("requirements-satellite.txt").splitlines()
+                if ln.strip() and not ln.lstrip().startswith("#")]
+        self.assertIn("pymicro-wakeword", pkgs)
+        for model in ("faster-whisper", "openai-whisper", "whisper", "piper-tts", "piper", "vosk", "torch", "ctranslate2", "onnxruntime"):
+            self.assertNotIn(model, pkgs, model)
+
+    def test_the_install_needs_no_docker_and_writes_satellite_mode(self):
+        script = self.read("install-satellite.sh")
+        # The comment lines say "no Docker". No command line names it.
+        commands = [ln for ln in script.lower().splitlines() if not ln.lstrip().startswith("#")]
+        self.assertFalse([ln for ln in commands if "docker" in ln])
+        self.assertIn('"mode": "satellite"', script)
+        self.assertIn("requirements-satellite.txt", script)
+        self.assertIn("statecraft-voice-satellite.service", script)
+
+    def test_the_install_is_documented(self):
+        readme = self.read("README.md")
+        self.assertIn("## Satellite mode: a small board with no Docker and no speech model", readme)
+        self.assertIn("sh install-satellite.sh", readme)
+        self.assertIn("python3 -m statecraft_voice.pair", readme)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -255,6 +255,51 @@ class DevicePairingTest extends TestCase
         $this->actingAs($ann)->getJson('/settings/interfaces/list')->assertJsonCount(0, 'keys');
     }
 
+    /**
+     * W-0510 done-when, in one walk on the one page: the page holds the install part, the key part and
+     * the pairing part; a scoped key is issued; a voice satellite is paired; both are listed and both
+     * are revoked from the same page.
+     */
+    public function test_the_interfaces_page_walks_install_a_scoped_key_and_a_voice_satellite_and_revokes_them(): void
+    {
+        $ann = $this->person('ann@example.test');
+        // The page offers each step: the scopes a key may carry and the voice choice of a pairing.
+        $this->actingAs($ann)->get('/settings/interfaces')->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->component('Personal/Interfaces')
+                ->where('allow', fn ($a) => in_array('voice', collect($a)->all(), true))
+                ->where('scopes', fn ($s) => in_array('assistant:voice', collect($s)->all(), true))
+                ->has('keys', 0)->has('devices', 0));
+        // The install part is on the page itself: the button and the steps per platform.
+        $page = (string) file_get_contents(resource_path('js/Pages/Personal/Interfaces.vue'));
+        foreach (['ifc_install_title', 'installApp', 'ifc_pair_title', 'ifc_keys_title', 'ifc_devices_title', 'ifc_key_revoke', 'ifc_device_remove'] as $part) {
+            $this->assertStringContainsString($part, $page, "The Interfaces page holds $part.");
+        }
+
+        // Issue a scoped key.
+        $made = $this->actingAs($ann)->postJson('/connections/keys', ['name' => 'Calendar sync', 'scopes' => ['calendar:read'], 'days' => 30])->assertStatus(201)->json();
+        $this->getJson('/api/v1/ping', $this->bearer($made['key']))->assertOk();
+
+        // Pair a Jarvis voice satellite. Its key carries the voice scope only.
+        $sat = $this->device('Kitchen satellite', 'voice');
+        $this->actingAs($ann)->postJson('/settings/interfaces/pair/check', ['code' => $sat['code']])->assertOk()->assertJsonPath('kind', 'voice');
+        $this->actingAs($ann)->postJson('/settings/interfaces/pair', ['code' => $sat['code'], 'allowed' => 'voice'])->assertStatus(201);
+        $voice = $this->postJson('/api/v1/devices/pair/poll', ['poll_token' => $sat['poll_token']])->assertOk()
+            ->assertJsonPath('scopes', ['assistant:voice'])->json('key');
+        $this->postJson('/api/v1/kiosk/ticket', [], $this->bearer($voice))->assertStatus(403);
+
+        // Both are listed on the page.
+        $list = $this->actingAs($ann)->getJson('/settings/interfaces/list')->assertOk()
+            ->assertJsonCount(1, 'keys')->assertJsonPath('keys.0.name', 'Calendar sync')->assertJsonPath('keys.0.scopes', ['calendar:read'])
+            ->assertJsonCount(1, 'devices')->assertJsonPath('devices.0.name', 'Kitchen satellite')->assertJsonPath('devices.0.allowed', 'voice')->json();
+
+        // Both are revoked from the page and stop at once.
+        $this->actingAs($ann)->deleteJson("/settings/interfaces/devices/{$list['devices'][0]['id']}")->assertOk()->assertJsonCount(0, 'devices');
+        $this->postJson('/api/v1/kiosk/ticket', [], $this->bearer($voice))->assertStatus(401);
+        $this->actingAs($ann)->deleteJson("/connections/keys/{$made['id']}")->assertNoContent();
+        $this->getJson('/api/v1/ping', $this->bearer($made['key']))->assertStatus(401);
+        $this->actingAs($ann)->getJson('/settings/interfaces/list')->assertJsonCount(0, 'keys')->assertJsonCount(0, 'devices');
+    }
+
     public function test_a_display_opened_with_a_pin_cannot_pair_a_device_or_change_a_key(): void
     {
         $ann = $this->person('ann@example.test');
