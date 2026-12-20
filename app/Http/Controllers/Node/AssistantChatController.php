@@ -133,4 +133,36 @@ class AssistantChatController extends Controller
 
         return $done($out);
     }
+
+    /** The longest reply the drawer reads aloud in one request. A longer reply is cut at a sentence end before this. */
+    public const SPEAK_MAX = 2000;
+
+    /**
+     * W-0524 - reads one reply aloud on request. Answers a WAV made by the box's speech service, in the
+     * voice of the language of the screens (FlowSpeech). A box with no speech service answers 503 and a
+     * language with no box voice answers 409: in both cases the drawer reads with the browser's own voice.
+     * Nothing is stored. The text is the reply the drawer already shows.
+     */
+    public function speak(Request $request): \Symfony\Component\HttpFoundation\Response
+    {
+        $d = $request->validate([
+            'text' => ['required', 'string', 'max:'.self::SPEAK_MAX],
+            'lang' => ['nullable', 'string', 'max:16'],
+        ]);
+        $text = trim((string) preg_replace('/\s+/', ' ', $d['text']));
+        if ($text === '') {
+            return response()->json(['message' => 'There is nothing to read.'], 422);
+        }
+        try {
+            $wav = app(\App\Services\Flows\FlowSpeech::class)->wav($text, false, null, $d['lang'] ?? null);
+        } catch (\App\Services\Assistant\Voice\NoBoxVoice $e) {
+            return response()->json(['no_voice' => true, 'lang' => $e->lang, 'message' => $e->plain()], 409);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => 'The speech service of this box did not answer.'], 503);
+        }
+
+        return response($wav, 200, ['Content-Type' => 'audio/wav', 'Cache-Control' => 'no-store']);
+    }
 }

@@ -4,8 +4,9 @@
  * when it has a `tour` prop (App\Http\Controllers\Flows\FlowTourController::play).
  *
  * The tour plays ONE flow on its practice run: for each step it waits until the assistant line is
- * said, does what a person would do, shows it, and goes on. The script is the first `prove` walk of
- * the flow's scenario (App\Services\Flows\Tour\FlowTour::script): no second script is written.
+ * said, does what a person would do, shows it, and goes on. The script is a `prove` walk of the
+ * flow's scenario (App\Services\Flows\Tour\FlowTour::script): no second script is written. A
+ * flow with more than one walk has one tour run per walk: each walk is a branch of the flow.
  *
  *   an info step, or an own step with no answer in the script   the tour goes on
  *   a choice, input or own step with an answer in the script     the tour keeps that answer, the
@@ -13,7 +14,9 @@
  *   an act step                                                  the tour does the act (rehearsed on the
  *                                                                server: nothing is saved), shows its answer, goes on
  *   a check step                                                 the tour waits for the viewer; in "watch"
- *                                                                it gives the right answers itself
+ *                                                                the node answers it (the page sends
+ *                                                                { watch: true }; the right answers
+ *                                                                never come to the page, work row W-1030)
  *
  * An answer of the script that is a text "read.<step>.<path>" is the value at that path in what the
  * step read (`*` takes every item of a list), as App\Services\Flows\Practice\PracticeProver::resolve
@@ -21,10 +24,13 @@
  *
  * createTourPlayer({ nav, script, tour, hooks, sleep })
  *   nav      the navigator of the page (flows/navigator.js)
- *   script   { answers, sealed, checks }
+ *   script   { answers, sealed }
  *   tour     an object to keep the state in (Run.vue passes a reactive one):
  *            status  'paused' | 'playing' | 'waiting' (the viewer answers a check) | 'stopped' (a step
- *                    did not go on) | 'ended' (the flow is over)
+ *                    did not go on) | 'summary' (the flow is over and its summary shows) | 'ended'
+ *                    (the next flow opens)
+ *            summary the text of the summary of the flow, while it shows
+ *            held    true when the viewer paused on the summary: the next flow waits for Next
  *            doing   '' | 'answer' | 'act' | 'check' | 'wait_check'   what the tour does on this step
  *   hooks    say()        says the assistant line of the step on screen again
  *            hush()       stops the voice
@@ -34,12 +40,33 @@
  *            readMs()     the time a viewer needs to read the screen, in ms
  *            redraw()     draws the screen of the step again (it then shows the kept answer)
  *            watch()      true in "watch": the tour answers the check questions
+ *            summary()    the short summary of what the flow did, and which flow is next (summaryText)
+ *            speak(text)  shows and says a text in the place of the assistant line
  *            ended(how)   the flow is over: 'finished' or 'skipped'
  *   sleep    (ms) => Promise   (a test passes one that does not wait)
  *
- * The controls: play(), pause(), nextStep(), backStep(), skipFlow(), command(word). Each one ends
- * the wait of the one before it, so a control never waits on the voice.
+ * The controls: play(), pause(), nextStep(), backStep(), repeat(), skipFlow(), command(word). Each one
+ * ends the wait of the one before it, so a control never waits on the voice.
+ *
+ * Work row W-1022. REPEAT says the line of the step on screen again; the tour stays on that step
+ * (a playing tour waits for the line again before it does the step). THE SUMMARY: when a flow ends,
+ * the screen shows and the voice says a short summary of what the flow did and which flow is next.
+ * The next flow opens on Next, or by itself after the time to read the summary. Repeat says the
+ * summary again; Pause holds it until Next or Play.
  */
+
+/**
+ * Work row W-1022: the summary of a flow of the tour, from what it did. `w(key, args)` gives the
+ * words (catalogue c_flow_tour). `title` the flow, `branch` the branch that played (or null),
+ * `acts` the titles of the acts the tour did, `next` the title of the next stop (or null: the last).
+ */
+export function summaryText({ title = '', branch = null, acts = [], next = null, w = (k) => k } = {}) {
+    const parts = [w('sum_done', { title })];
+    if (branch) parts.push(w('sum_branch', { branch }));
+    parts.push(acts.length ? w('sum_acts', { acts: acts.join('; ') }) : w('sum_no_acts'));
+    parts.push(next ? w('sum_next', { title: next }) : w('sum_last'));
+    return parts.filter(Boolean).join(' ');
+}
 
 /** The value of a script answer: a text "read.<step>.<path>" is read from what the steps read. */
 export function resolveRead(v, reads) {
@@ -69,6 +96,9 @@ export function readSteps(v, out = new Set()) {
     return out;
 }
 
+/** The spoken controls of the tour, each with its list of words (c_flow_tour, words_<control>). */
+export const TOUR_CONTROLS = ['next', 'back', 'pause', 'play', 'skip', 'repeat'];
+
 /** The words of the page with no marks, in lower case, single spaces. */
 export function plainWords(text) {
     return String(text || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
@@ -76,7 +106,7 @@ export function plainWords(text) {
 }
 
 /**
- * The control a viewer said: 'next' | 'back' | 'pause' | 'play' | 'skip' | null. `lists` holds the
+ * The control a viewer said: 'next' | 'back' | 'pause' | 'play' | 'skip' | 'repeat' | null. `lists` holds the
  * words of each control in the viewer's language (the catalogue c_flow_tour, keys words_*: one
  * list, commas between the words). Only a whole phrase that is one of the words counts, so a word
  * inside the line the voice itself says never moves the tour.
@@ -84,7 +114,7 @@ export function plainWords(text) {
 export function tourWord(said, lists) {
     const heard = plainWords(said);
     if (!heard) return null;
-    for (const control of ['next', 'back', 'pause', 'play', 'skip']) {
+    for (const control of TOUR_CONTROLS) {
         const words = String(lists?.[control] || '').split(',').map(plainWords).filter(Boolean);
         if (words.includes(heard)) return control;
     }
@@ -113,11 +143,11 @@ export function readingMs(chars, per = 45, min = 1500, max = 9000) {
 
 const ANSWERED = ['choice', 'input', 'check'];
 
+
 export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
     const state = nav.state;
     const answers = script.answers || {};
     const sealedOf = script.sealed || {};
-    const checks = script.checks || {};
     Object.assign(tour, { status: 'paused', doing: '' });
     // Each control starts a new turn: a wait of an older turn ends without doing anything more.
     let turn = 0;
@@ -134,8 +164,8 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
     }
 
     /* Until the assistant line is said, then the time to read the screen. With no voice: the time to read the line too. */
-    async function heard(mine) {
-        const line = readingMs(String(h('caption') || '').length, 55, 1800, 15000);
+    async function heard(mine, text = null) {
+        const line = readingMs(String(text ?? h('caption') ?? '').length, 55, 1800, 15000);
         if (!h('voice')) {
             await wait(line + (h('readMs') || 0), mine);
             return;
@@ -160,7 +190,9 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
 
     async function go(s) {
         const open = state.run.answers?.[s.id] === undefined;
-        const r = s.optional && open && ANSWERED.includes(s.kind) ? await nav.skip() : await nav.next({ decided: true });
+        // An optional step the script does not answer is passed with "Skip for now" (an own screen too:
+        // its rule may need an answer the tour does not give).
+        const r = s.optional && open && (ANSWERED.includes(s.kind) || s.kind === 'own') ? await nav.skip() : await nav.next({ decided: true });
         return r === 'finished' ? 'finished' : r === 'moved' ? 'moved' : 'stop';
     }
 
@@ -204,7 +236,8 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
                     return 'wait';
                 }
                 tour.doing = 'check';
-                if (!(await keep(s, { values: checks[id] || {} }, mine, linger))) return 'stop';
+                // The node answers the check of a tour run itself: no right answer is on the page.
+                if (!(await keep(s, { watch: true }, mine, linger))) return 'stop';
             }
         } else if (Object.prototype.hasOwnProperty.call(answers, id)) {
             tour.doing = 'answer';
@@ -222,10 +255,35 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
         return r;
     }
 
+    /* The flow is over: the next flow opens. */
+    function close(how) {
+        turn++;
+        tour.status = 'ended';
+        tour.doing = '';
+        tour.summary = '';
+        tour.held = false;
+        h('ended', how);
+    }
+
+    /* Work row W-1022: the summary shows and is said; after the time to read it the next flow opens. */
+    async function summaryWait(mine) {
+        await heard(mine, tour.summary);
+        if (alive(mine) && tour.status === 'summary' && !tour.held) close('finished');
+    }
+
+    function showSummary() {
+        const mine = ++turn;
+        tour.status = 'summary';
+        tour.doing = '';
+        tour.held = false;
+        tour.summary = String(h('summary') || '');
+        h('speak', tour.summary);
+        summaryWait(mine);
+    }
+
     function land(r) {
         if (r === 'finished') {
-            tour.status = 'ended';
-            h('ended', 'finished');
+            showSummary();
         } else if (r === 'wait') tour.status = 'waiting';
         else if (r === 'stop') tour.status = 'stopped';
         return r;
@@ -249,6 +307,12 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
         /** Plays from the step on screen. The line of the step is said again first. */
         play() {
             if (tour.status === 'ended') return;
+            if (tour.status === 'summary') {
+                // A held summary goes on: the next flow opens after the time to read it.
+                tour.held = false;
+                summaryWait(++turn);
+                return;
+            }
             const mine = ++turn;
             tour.status = 'playing';
             tour.doing = '';
@@ -257,13 +321,20 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
         },
         pause() {
             if (tour.status === 'ended') return;
+            if (tour.status === 'summary') {
+                // The summary stays on the screen; the next flow waits for Next or Play.
+                turn++;
+                tour.held = true;
+                h('hush');
+                return;
+            }
             turn++;
             tour.status = 'paused';
             tour.doing = '';
             h('hush');
         },
         toggle() {
-            if (tour.status === 'playing') player.pause();
+            if (tour.status === 'playing' || (tour.status === 'summary' && !tour.held)) player.pause();
             else player.play();
         },
         /**
@@ -272,6 +343,11 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
          */
         async nextStep() {
             if (tour.status === 'ended') return null;
+            // On the summary, Next opens the next flow now.
+            if (tour.status === 'summary') {
+                close('finished');
+                return 'finished';
+            }
             const was = tour.status;
             const mine = ++turn;
             const s = nav.step();
@@ -293,20 +369,39 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
         },
         /** One step back. The tour pauses there. */
         async backStep() {
-            if (tour.status === 'ended') return null;
+            if (tour.status === 'ended' || tour.status === 'summary') return null;
             turn++;
             tour.status = 'paused';
             tour.doing = '';
             h('hush');
             return nav.back();
         },
+        /**
+         * Work row W-1022: says the line of the step on screen again, and the tour stays on that step.
+         * A playing tour waits for the line again before it does the step; a paused or waiting tour
+         * stays as it is. On the summary, the summary is said again.
+         */
+        repeat() {
+            if (tour.status === 'ended') return;
+            if (tour.status === 'summary') {
+                const mine = ++turn;
+                h('hush');
+                h('speak', tour.summary);
+                if (!tour.held) summaryWait(mine);
+                return;
+            }
+            const mine = ++turn;
+            h('hush');
+            h('say');
+            if (tour.status === 'playing') {
+                tour.doing = '';
+                run(mine);
+            }
+        },
         /** Leaves this flow for the next one of the tour. */
         skipFlow() {
-            turn++;
-            tour.status = 'ended';
-            tour.doing = '';
             h('hush');
-            h('ended', 'skipped');
+            close('skipped');
         },
         /** A control by its name (a spoken word, a key of a remote). Answers true when it was one. */
         command(word) {
@@ -316,6 +411,7 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
             else if (word === 'pause') player.pause();
             else if (word === 'play') player.play();
             else if (word === 'skip') player.skipFlow();
+            else if (word === 'repeat') player.repeat();
             else return false;
             return true;
         },

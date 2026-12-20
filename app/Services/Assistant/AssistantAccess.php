@@ -496,6 +496,7 @@ class AssistantAccess
             $reason === 'vault-is-never-read' => 'The assistant never reads the secret vault.',
             // Lane role-rail: the reasons of the datastore policy (StorePolicy).
             $reason === 'not-an-org-member' => 'You are not a member of that organization.',
+            $reason === 'not-a-resident' => 'You are not a resident of that community.',
             $reason === 'owner-not-shared' => 'The owner of that store does not share it with you.',
             $reason === 'relationship-ended' => 'You are no longer a member there. Your access ended when you left.',
             $reason === 'sealed-until-released' => 'You are no longer a member there. That store is sealed until its owner releases it.',
@@ -611,7 +612,10 @@ class AssistantAccess
      */
     private function policyFor(string $userId, array $store, string $need, ?string $ownerId = null): ?array
     {
-        if ($this->policy === null || ! in_array(self::storeClass($store), ['household-shared', 'organization'], true)) {
+        $class = self::storeClass($store);
+        // W-0522: the record of one named community follows the policy its representatives set. The public record without a named community keeps its class rule.
+        $community = $ownerId !== null && in_array($class, ['public', 'community'], true);
+        if ($this->policy === null || (! $community && ! in_array($class, ['household-shared', 'organization'], true))) {
             return null;
         }
 

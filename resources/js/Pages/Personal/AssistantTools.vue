@@ -71,7 +71,7 @@ const why = x => {
 // The server gives a refusal as a reason code. The sentence shown is the translated one.
 const REASONS = ['switched-off', 'kit-off', 'role-not-held', 'not-a-member', 'guest-read-only', 'guest-not-shared', 'owner-policy-not-set', 'community-read-only', 'vault-is-never-read', 'not-built'];
 // The reasons of the datastore policy (W-0522).
-const POLICY_REASONS = ['not-an-org-member', 'owner-not-shared', 'relationship-ended', 'sealed-until-released', 'former-read-only'];
+const POLICY_REASONS = ['not-an-org-member', 'not-a-resident', 'owner-not-shared', 'relationship-ended', 'sealed-until-released', 'former-read-only'];
 const refusedWhy = reason => {
     if (POLICY_REASONS.includes(reason)) return t('c_personal.rrl_why_' + reason.replaceAll('-', '_'));
     if ((reason || '').startsWith('missing-right')) return t('c_personal.apm_why_missing_right');
@@ -199,7 +199,7 @@ async function flip(kind, id, on, box = null) {
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="folder" size="sm" /></span><h2 id="rrl-policy">{{ t('c_personal.rrl_title') }}</h2></div>
             <p class="frame-row-s">{{ t('c_personal.rrl_intro') }}</p>
             <div v-for="o in owners" :key="o.kind + o.id" class="at-owner">
-                <h3>{{ o.kind === 'household' ? t('c_personal.rrl_owner_household', { name: o.name }) : t('c_personal.rrl_owner_organization', { name: o.name }) }}</h3>
+                <h3>{{ t('c_personal.rrl_owner_' + (['household', 'community'].includes(o.kind) ? o.kind : 'organization'), { name: o.name }) }}</h3>
                 <ul class="frame-list">
                     <li v-for="s in o.stores" :key="s.id" class="frame-row at-store">
                         <span class="frame-row-main"><span class="frame-row-t">{{ s.name }}</span></span>
@@ -207,7 +207,7 @@ async function flip(kind, id, on, box = null) {
                             <Field :label="t('c_personal.rrl_audience')"><template #control="{ id }">
                                 <select :id="id" v-model="s.audience" :disabled="busy" class="select">
                                     <option value="members">{{ t('c_personal.rrl_audience_members') }}</option>
-                                    <option value="officers">{{ o.kind === 'household' ? t('c_personal.rrl_audience_head') : t('c_personal.rrl_audience_officers') }}</option>
+                                    <option value="officers">{{ o.kind === 'household' ? t('c_personal.rrl_audience_head') : (o.kind === 'community' ? t('c_personal.rrl_audience_representatives') : t('c_personal.rrl_audience_officers')) }}</option>
                                     <option value="nobody">{{ t('c_personal.rrl_audience_nobody') }}</option>
                                 </select>
                             </template></Field>

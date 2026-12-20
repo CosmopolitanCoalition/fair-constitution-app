@@ -1,6 +1,6 @@
 {
-    "about": "Lane T1: the grand tour. The chapters of the tour of every guided flow, in the order a first-time viewer sees them. Every flow file of resources/flows is in exactly one chapter. The tour plays a flow in practice mode on its sample world; its script is the first `prove` walk of the flow's scenario. `cannot` names the flows the tour cannot play today and the catalogue key (c_flow_tour) of the reason. App\\Services\\Flows\\Tour\\FlowTour reads this file; tests/Feature/Flows/FlowTourTest.php holds the coverage.",
-    "version": 1,
+    "about": "Lane T1: the grand tour. The chapters of the tour of every guided flow, in the order a first-time viewer sees them. Every flow file of resources/flows is in exactly one chapter. The tour plays a flow in practice mode on its sample world; its script is a `prove` walk of the flow's scenario, and the tour plays every walk of a flow (each walk is a branch; c_flow_tour names it, key walk_<flow>__<walk>). `cannot` names the flows the tour cannot play today and the catalogue key (c_flow_tour) of the reason. App\\Services\\Flows\\Tour\\FlowTour reads this file; tests/Feature/Flows/FlowTourTest.php holds the coverage.",
+    "version": 2,
     "chapters": [
         { "id": "box", "title": "ch_box", "flows": ["first-start", "voice-setup", "add-person", "connect-account", "back-up-box"] },
         { "id": "household", "title": "ch_household", "flows": ["invite-household", "pair-screen", "add-task", "calendar-event", "make-routine"] },
@@ -16,8 +16,5 @@
         { "id": "organizations", "title": "ch_organizations", "flows": ["start-organization", "join-organization", "board-election", "board-chair-vote", "worker-representation"] },
         { "id": "mesh", "title": "ch_mesh", "flows": ["join-mesh", "leave-mesh"] }
     ],
-    "cannot": {
-        "first-start": "why_first_start",
-        "meeting-transcript": "why_no_practice"
-    }
+    "cannot": {}
 }

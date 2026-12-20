@@ -1272,6 +1272,8 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::post('/assistant/chat', [\App\Http\Controllers\Node\AssistantChatController::class, 'chat'])
         // Lane voice-sounds (W-0731): a spoken turn on a display gets the confirm field (a sound, a sentence or both).
         ->middleware(['throttle:40,1', \App\Http\Middleware\AttachVoiceConfirm::class.':display'])->name('node.assistant.chat');
+    // W-0524: the drawer reads one reply aloud on request, in the box's own voice. The browser's voice reads when the box has none.
+    Route::post('/assistant/speak', [\App\Http\Controllers\Node\AssistantChatController::class, 'speak'])->middleware('throttle:60,1,jv-assistant-speak')->name('node.assistant.speak');
     // W-0519 - the assistant from the first login: the first-login step, and the model the operator shares with everyone.
     Route::get('/assistant/start', [\App\Http\Controllers\Node\NodeAssistantController::class, 'start'])->name('node.assistant.start');
     Route::post('/assistant/start/done', [\App\Http\Controllers\Node\NodeAssistantController::class, 'finish'])->middleware('throttle:20,1,jv-node-assistant-start')->name('node.assistant.start.done');

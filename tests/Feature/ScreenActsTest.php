@@ -227,6 +227,33 @@ class ScreenActsTest extends TestCase
         $this->assertSame('I do not know a screen called "garage". Your screens are: Living room TV.', $this->says($ann, 'Show my calendar on the garage')['text']);
     }
 
+    /**
+     * W-0591 done-when, spoken. The room voice loop hears "show my calendar on the TV": the TV opens the
+     * calendar. With no screen named, the asking device (the room's display) opens it.
+     */
+    public function test_said_aloud_the_named_tv_opens_the_calendar_and_unnamed_the_asking_display_does(): void
+    {
+        // The voice loop keeps the person's one conversation, so this test has its tables.
+        foreach (['2026_12_13_100000_conversation_role_usage_summary', '2026_12_22_100000_one_conversation_turns'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        $ann = $this->person('ann@example.org');
+        $tv = $this->screenOf($ann, 'Living room TV');
+        $this->assertNull($this->tvTakes($ann, $tv['key']), 'The TV polls and is online.');
+        $voice = ['Authorization' => 'Bearer '.ApiKeys::issue((string) $ann->id, 'room', ['assistant:voice'])['key'], 'Accept' => 'application/json'];
+
+        $said = $this->postJson('/api/v1/assistant/voice', ['message' => 'Show my calendar on the living room TV'], $voice)->assertOk()->json();
+        $this->assertSame('Opening Calendar on Living room TV.', $said['text']);
+        $act = $this->tvTakes($ann, $tv['key']);
+        $this->assertSame(['navigate', '/workspace/calendar'], [$act['kind'], $act['href']]);
+        $this->assertNull($this->tvTakes($ann, $tv['key']), 'The act is given once.');
+
+        // No screen named: the room's display, the device that asked, opens the page. The TV gets nothing.
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'Show my calendar'], $voice)->assertOk();
+        $this->assertSame(['nav', '/workspace/calendar'], [VoiceCommands::screenAct((string) $ann->id)['act'], VoiceCommands::screenAct((string) $ann->id)['arg']]);
+        $this->assertNull($this->tvTakes($ann, $tv['key']));
+    }
+
     public function test_a_screen_of_another_household_cannot_be_named(): void
     {
         $ann = $this->person('ann@example.test');

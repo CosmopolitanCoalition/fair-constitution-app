@@ -54,6 +54,7 @@ class AssistantFirstLoginTest extends TestCase
         if (! config('app.key')) {
             config(['app.key' => 'base64:'.base64_encode(str_repeat('k', 32))]);
         }
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
     }
 

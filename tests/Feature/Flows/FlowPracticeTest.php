@@ -499,8 +499,8 @@ class FlowPracticeTest extends TestCase
 
     /**
      * Lane T1: the grand tour plays a flow on a tour run: a practice run with the subject "tour",
-     * apart from the person's own practice run. The page gets the script (the first proof walk and
-     * the right answers of the check). The walk leaves nothing, records no completion, and the tour
+     * apart from the person's own practice run. The page gets the script (a proof walk; no right
+     * answer of a check, work row W-1030). Each branch of the flow is a run of its own (W-1029). The walk leaves nothing, records no completion, and the tour
      * resumes where the viewer stopped.
      */
     public function test_the_tour_plays_a_flow_on_its_own_run_leaves_nothing_and_records_no_completion(): void
@@ -516,6 +516,7 @@ class FlowPracticeTest extends TestCase
         // A guest sees the door and signs in to play.
         $this->get('/tour/flows')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Tour/Flows')->where('signed_in', false)
             ->where('count', 1)->where('first', 'add-task')->where('resume', null)
+            ->where('stops', 2)->where('chapters.0.flows.0.walks.1.walk', 'tomorrow')->where('chapters.0.flows.0.walks.1.label', 'walk_add_task__tomorrow')
             ->where('chapters.0.flows.0.plays', true)->where('chapters.0.flows.1.plays', false)->where('chapters.0.flows.1.why', 'why_no_practice'));
         $this->get('/tour/flows/add-task')->assertRedirect('/login');
 
@@ -533,8 +534,16 @@ class FlowPracticeTest extends TestCase
             $p->component('Flows/Run')->where('run.mode', 'practice')->where('run.subject', 'tour')->where('run.at', 'title')
                 ->where('tour.flow', 'add-task')->where('tour.index', 0)->where('tour.of', 1)->where('tour.prev', null)->where('tour.next', null)
                 ->where('tour.chapter', 'household')->missing('definition.steps.6.questions.0.answer')
-                ->where('tour.script.checks.check', ['where' => 'own', 'practice' => 'nothing']);
+                // Work row W-1029: the first branch plays; the stop after it is the second branch of the same flow.
+                ->where('tour.walk', 'no-day')->where('tour.walk_index', 0)->where('tour.walk_of', 2)
+                ->where('tour.walks.0.label', 'walk_add_task__no_day')->where('tour.next_stop', ['flow' => 'add-task', 'walk' => 'tomorrow'])
+                // Work row W-1030: the script names the check step and holds no right answer.
+                ->where('tour.script.checks', ['check']);
             $script = $p->toArray()['props']['tour']['script'];
+            // No right answer of a check question is anywhere in the page data of a tour.
+            $props = json_encode($p->toArray()['props']);
+            $this->assertStringNotContainsString('"answer":"own"', $props);
+            $this->assertStringNotContainsString('{"where":"own","practice":"nothing"}', $props);
 
             return $p;
         });
@@ -551,7 +560,11 @@ class FlowPracticeTest extends TestCase
             if ($step['kind'] === 'act') {
                 $this->postJson('/api/flows/add-task/acts/'.$at.$q)->assertOk()->assertJsonPath('act.status', 'accepted')->assertJsonPath('act.practice', true);
             } elseif ($step['kind'] === 'check') {
-                $this->putJson('/api/flows/add-task/answer'.$q, ['step' => $at, 'answer' => ['values' => $script['checks'][$at]]])->assertOk()->assertJsonPath('answers.'.$at.'.passed', true);
+                // Work row W-1030: in "watch" the node answers the check of a tour run. No option goes either way.
+                $this->assertContains($at, $script['checks']);
+                $kept = $this->putJson('/api/flows/add-task/answer'.$q, ['step' => $at, 'answer' => ['watch' => true]])->assertOk()
+                    ->assertJsonPath('answers.'.$at.'.passed', true)->assertJsonPath('answers.'.$at.'.watched', true)->json('answers.'.$at);
+                $this->assertSame([], (array) $kept['values'], 'the kept answer of a watched check holds no option');
             } elseif (isset($script['answers'][$at])) {
                 $this->putJson('/api/flows/add-task/answer'.$q, ['step' => $at, 'answer' => $script['answers'][$at]])->assertOk();
             }
@@ -566,11 +579,40 @@ class FlowPracticeTest extends TestCase
         $this->assertSame(0, DB::table('flow_completions')->count(), 'A tour run records no completion.');
         $this->assertSame(0, DB::table('flow_runs')->where('subject_ref', '')->count());
 
-        // The viewer saw the last flow to its end: nothing to resume; the door marks it seen. A second play starts it again.
-        $this->assertNull($tour->resume(\App\Services\Flows\FlowHolder::person($ann)));
+        // Work row W-1029: the first branch is seen; the tour resumes at the second branch of the same flow.
+        $holder = \App\Services\Flows\FlowHolder::person($ann);
+        $this->assertSame(['flow' => 'add-task', 'walk' => 'tomorrow', 'n' => 1, 'of' => 2], $tour->resumeStop($holder));
         $this->get('/tour/flows')->assertOk()->assertInertia(fn (Assert $p) => $p->where('signed_in', true)->where('started', true)
-            ->where('resume', null)->where('chapters.0.flows.0.seen', true));
+            ->where('resume', 'add-task')->where('resume_walk', 'tomorrow')->where('chapters.0.flows.0.seen', false)->where('chapters.0.flows.0.walks_seen', ['no-day']));
+        $this->get('/tour/flows/add-task?walk=no-such-walk')->assertRedirect('/tour/flows/add-task');
+        $this->get('/tour/flows/add-task?walk=tomorrow')->assertOk()->assertInertia(fn (Assert $p) => $p->where('run.subject', 'tour:tomorrow')->where('run.at', 'title')
+            ->where('tour.walk', 'tomorrow')->where('tour.walk_index', 1)->where('tour.next_stop', null)
+            ->where('tour.script.answers.day', ['value' => 'yes'])->where('tour.script.answers.which-day', ['value' => 'tomorrow']));
+        // The second branch is played to its end on its own run: the tour then has nothing to resume, and the door marks the flow seen.
+        $q2 = '?mode=practice&subject=tour:tomorrow';
+        $state = $this->getJson('/api/flows/add-task'.$q2)->assertOk()->json();
+        $script2 = (array) $tour->script(app(FlowRegistry::class)->get('add-task'), 'tomorrow');
+        for ($n = 0; ! $state['finished'] && $n < 20; $n++) {
+            $at = $state['at'];
+            $step = collect(app(FlowRegistry::class)->get('add-task')['steps'])->firstWhere('id', $at);
+            if ($step['kind'] === 'act') {
+                $this->postJson('/api/flows/add-task/acts/'.$at.$q2)->assertOk()->assertJsonPath('act.status', 'accepted');
+            } elseif ($step['kind'] === 'check') {
+                $this->putJson('/api/flows/add-task/answer'.$q2, ['step' => $at, 'answer' => ['watch' => true]])->assertOk();
+            } elseif (isset(((array) $script2['answers'])[$at])) {
+                $this->putJson('/api/flows/add-task/answer'.$q2, ['step' => $at, 'answer' => ((array) $script2['answers'])[$at]])->assertOk();
+            }
+            $state = $this->postJson('/api/flows/add-task/next'.$q2, ['from' => $at])->assertOk()->json();
+        }
+        $this->assertTrue($state['finished']);
+        $this->assertNull($tour->resume($holder));
+        $this->assertSame(0, DB::table('flow_completions')->count(), 'A tour run records no completion.');
+        $this->get('/tour/flows')->assertOk()->assertInertia(fn (Assert $p) => $p->where('resume', null)->where('chapters.0.flows.0.seen', true));
         $this->get('/tour/flows/add-task')->assertOk()->assertInertia(fn (Assert $p) => $p->where('run.at', 'title')->where('run.finished', false)->where('run.pass', 2));
+
+        // Work row W-1030: the node answers a check only on a tour run. On the person's own practice run it refuses.
+        $this->putJson('/api/flows/add-task/answer?mode=practice', ['step' => 'check', 'answer' => ['watch' => true]])->assertStatus(422);
+        $this->assertSame(0, DB::table('flow_completions')->count());
     }
 
     public function test_the_shipped_scenario_and_flows_are_sound_and_scenario_names_are_samples(): void

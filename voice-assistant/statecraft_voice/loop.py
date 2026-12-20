@@ -715,6 +715,22 @@ def turn(mic, first, window=0):
     return answer_out(ans, text, done)
 
 
+def after_answer(res, cfg, follow, dictating=False, flow_active=False):
+    """W-0551: what the microphone does after one answer was read out. Returns "window" (the answer asked
+    for approval: one short wait for a yes or no without the wake word), "follow" (the answer asked a
+    question: the microphone stays open for a follow-up) or "close" (the microphone closes; only the wake
+    word opens it again). An answer that asked nothing closes it. A dictation keeps it open until its end
+    words or a long quiet, and a guided flow keeps it open step after step (assistant-modes lane, F29-W1).
+    Follow-ups stop after max_followups, or at once when followup_s is 0."""
+    if res.get("window"):
+        return "window"
+    if not res.get("follow"):
+        return "close"
+    if not dictating and not flow_active and (float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"])):
+        return "close"
+    return "follow"
+
+
 def answer_out(ans, text, done):
     """Plays and says one answer of the node, and shows it. Used by a full box and by a satellite."""
     if ans["ignored"]:
@@ -982,13 +998,7 @@ def main():
                     SESSION["id"] = uuid.uuid4().hex
                     first, follow, window = True, 0, 0
                     continue
-                if window:   # the answer asked for approval: one short wait for a yes or no
-                    continue
-                if not res["follow"]:   # the answer asked nothing: the microphone closes
-                    break
-                # assistant-modes lane: a dictation keeps the microphone open until its end words or a long quiet.
-                # Lane F29-W1: a guided flow keeps the microphone open step after step. It closes on a step with no answer.
-                if not modes.dictating() and not flows.active() and (float(cfg["followup_s"]) <= 0 or follow > int(cfg["max_followups"])):
+                if after_answer(res, cfg, follow, modes.dictating(), flows.active()) == "close":
                     break
         finally:
             # The return step always runs: the room's sound comes back after the answer is read.

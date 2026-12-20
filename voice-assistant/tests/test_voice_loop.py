@@ -2,7 +2,8 @@
 
   python -m unittest discover -s voice-assistant/tests
 
-The end of a request, the failure sentences and the failure codes. Each runs on any box."""
+The end of a request, the failure sentences and the failure codes, and what the microphone does after
+an answer (W-0551). Each runs on any box."""
 import os
 import socket
 import sys
@@ -11,7 +12,7 @@ import urllib.error
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from statecraft_voice import failures, listening  # noqa: E402
+from statecraft_voice import failures, listening, loop  # noqa: E402
 
 CFG = {"silence_ms": 1400, "mid_sentence_ms": 2600, "listen_max_s": 60}
 
@@ -66,6 +67,37 @@ class Failures(unittest.TestCase):
             php = f.read()
         for code, text in failures.SENTENCES.items():
             self.assertIn("'%s' => '%s'" % (code, text), php, code)
+
+
+class AfterAnswer(unittest.TestCase):
+    """W-0551: the microphone closes after an answer that asked nothing."""
+    CFG = {"followup_s": 6, "max_followups": 2}
+
+    def test_an_answer_that_asks_nothing_closes_the_microphone(self):
+        self.assertEqual(loop.after_answer({"follow": False, "window": 0, "fault": None}, self.CFG, 1), "close")
+        # A failure asks nothing either.
+        self.assertEqual(loop.after_answer({"follow": False, "window": 0, "fault": "node_down"}, self.CFG, 1), "close")
+
+    def test_an_approval_question_waits_for_a_yes_or_no_without_the_wake_word(self):
+        self.assertEqual(loop.after_answer({"follow": False, "window": 8, "fault": None}, self.CFG, 1), "window")
+
+    def test_a_question_keeps_the_microphone_open_until_the_follow_ups_run_out(self):
+        asked = {"follow": True, "window": 0, "fault": None}
+        self.assertEqual(loop.after_answer(asked, self.CFG, 1), "follow")
+        self.assertEqual(loop.after_answer(asked, self.CFG, 2), "follow")
+        self.assertEqual(loop.after_answer(asked, self.CFG, 3), "close")
+        self.assertEqual(loop.after_answer(asked, {"followup_s": 0, "max_followups": 2}, 1), "close")
+
+    def test_a_dictation_or_a_guided_flow_keeps_it_open(self):
+        asked = {"follow": True, "window": 0, "fault": None}
+        self.assertEqual(loop.after_answer(asked, self.CFG, 9, dictating=True), "follow")
+        self.assertEqual(loop.after_answer(asked, self.CFG, 9, flow_active=True), "follow")
+        # Even then, an answer that asks nothing closes it.
+        self.assertEqual(loop.after_answer({"follow": False, "window": 0}, self.CFG, 1, dictating=True), "close")
+
+    def test_the_main_loop_uses_this_rule(self):
+        import inspect
+        self.assertIn("after_answer(res, cfg, follow", inspect.getsource(loop.main))
 
 
 if __name__ == "__main__":

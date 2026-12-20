@@ -52,7 +52,8 @@ test('a correction marks its line on the caption list and the list stays bounded
 test('the guide and the panel have their English words, and the room pages carry the panel', () => {
     const words = json('resources/js/i18n/locales/en/c_transcript.json');
     const flow = json('resources/flows/meeting-transcript.json');
-    assert.deepEqual(flow.modes, ['real']);
+    // Work row W-1028: the guide has a practice mode, so the tour plays it.
+    assert.deepEqual(flow.modes, ['real', 'practice']);
     assert.deepEqual(flow.steps.filter((s) => s.kind === 'act').map((s) => s.act.service), ['transcript.captions']);
     for (const step of flow.steps) for (const key of [step.title, step.lede, step.say]) assert.ok(words[key], step.id + ': ' + key);
     assert.ok(words[flow.title] && words[flow.learn] && words[flow.launch[0].label]);

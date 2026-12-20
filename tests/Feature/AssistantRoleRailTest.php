@@ -134,6 +134,8 @@ class AssistantRoleRailTest extends TestCase
             }
         });
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        // A work folder has no built front end. The page test reads the Inertia props only.
+        $this->withoutVite();
     }
 
     private function person(string $email): User
@@ -425,5 +427,92 @@ class AssistantRoleRailTest extends TestCase
             ->where('store_policies.0.stores.0.id', 'household_calendar')->where('store_policies.0.stores.0.audience', 'members')->where('store_policies.0.stores.0.after', 'drop')
             ->where('store_policies.0.stores.2.id', 'household_notes')->where('store_policies.0.stores.2.audience', 'officers')
             ->where('store_policies.0.stores.2.after', 'sealed')->where('store_policies.0.stores.2.released', true));
+    }
+
+    /**
+     * W-0522 for community data. The public community record stays open to everyone. The record of one
+     * named community follows the policy its serving representatives set: the audience, and the rule
+     * for a resident who moves away. A test ends a residency and shows each of the three rules
+     * (end at once, keep read, sealed) taking effect, for a read and a quote. The assistant never writes it.
+     */
+    public function test_a_representative_sets_the_community_rule_and_each_after_rule_takes_effect_when_a_residency_ends(): void
+    {
+        Schema::dropIfExists('residency_confirmations');
+        Schema::create('residency_confirmations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id');
+            $t->uuid('jurisdiction_id');
+            $t->boolean('is_active')->default(true);
+            $t->timestamp('deactivated_at')->nullable();
+            $t->timestamps();
+        });
+        $place = (string) Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $place, 'name' => 'Lakeside']);
+        $chamber = (string) Str::uuid();
+        DB::table('legislatures')->insert(['id' => $chamber, 'jurisdiction_id' => $place]);
+        $rep = $this->person('rosa@example.org');
+        DB::table('legislature_members')->insert(['id' => (string) Str::uuid(), 'legislature_id' => $chamber, 'user_id' => $rep->id, 'status' => 'seated', 'created_at' => now(), 'updated_at' => now()]);
+        $res = $this->person('cai@example.org');
+        DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $res->id, 'jurisdiction_id' => $place, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $outsider = $this->person('nia@example.org');
+        $access = app(AssistantAccess::class);
+        $policy = app(StorePolicy::class);
+        $decide = fn (User $u, string $need) => $access->decideStore($u->id, 'community_record', $need, $place);
+
+        // The public record, with no community named, is read and quoted by everyone and never written.
+        $this->assertTrue($access->decideStore($outsider->id, 'community_record', 'read')['allowed']);
+        $this->assertSame('community-read-only', $access->decideStore($outsider->id, 'community_record', 'write')['reason']);
+
+        // The civic role decides the named record: a resident and a representative read and quote it, a person with no tie does not.
+        $r = $decide($res, 'read');
+        $this->assertSame([true, 'ok', 'member', 'community', $place], [$r['allowed'], $r['reason'], $r['relation'], $r['owner_kind'], $r['owner_id']]);
+        $this->assertTrue($decide($res, 'quote')['allowed']);
+        $this->assertSame([true, 'officer'], [$decide($rep, 'read')['allowed'], $decide($rep, 'read')['relation']]);
+        $this->assertSame('not-a-resident', $decide($outsider, 'read')['reason']);
+        $this->assertNull($decide($outsider, 'read')['owner_id'], 'A refusal names no community the person has no tie to.');
+        $this->assertSame('community-read-only', $decide($rep, 'write')['reason']);
+
+        // Only a serving representative sets the rule. The audience is the first part: the representatives only.
+        $this->assertSame('Only a serving representative of the community sets this.', $policy->set($res->id, 'community', $place, 'community_record', 'officers', 'drop'));
+        $this->actingAs($rep)->postJson('/settings/tools/store-policy', ['owner_kind' => 'community', 'owner_id' => $place, 'store' => 'community_record', 'audience' => 'officers', 'after' => 'drop'])
+            ->assertOk()->assertJsonPath('store_policies.0.kind', 'community')->assertJsonPath('store_policies.0.name', 'Lakeside')
+            ->assertJsonPath('store_policies.0.stores.0.audience', 'officers');
+        $this->assertSame('owner-not-shared', $decide($res, 'read')['reason']);
+        $this->assertTrue($decide($rep, 'read')['allowed']);
+        $this->assertNull($policy->set($rep->id, 'community', $place, 'community_record', 'members', 'drop'));
+        $this->assertTrue($decide($res, 'read')['allowed']);
+
+        // The residency ends. End at once (the default): nothing is read or quoted.
+        DB::table('residency_confirmations')->where('user_id', $res->id)->update(['is_active' => false, 'deactivated_at' => now(), 'updated_at' => now()]);
+        $gone = $decide($res, 'read');
+        $this->assertSame([false, 'relationship-ended', 'former'], [$gone['allowed'], $gone['reason'], $gone['relation']]);
+        $this->assertSame('relationship-ended', $decide($res, 'quote')['reason']);
+
+        // Keep read: the former resident reads and quotes what existed when they left, and changes nothing.
+        $this->assertNull($policy->set($rep->id, 'community', $place, 'community_record', 'members', 'read_only'));
+        $kept = $decide($res, 'read');
+        $this->assertSame([true, 'former-keeps-read', 'read_only'], [$kept['allowed'], $kept['reason'], $kept['after']]);
+        $this->assertNotNull($kept['until'], 'The answer names when the residency ended.');
+        $this->assertTrue($decide($res, 'quote')['allowed']);
+        $this->assertSame('community-read-only', $decide($res, 'write')['reason']);
+
+        // Sealed: nothing until the representatives release it.
+        $this->assertNull($policy->set($rep->id, 'community', $place, 'community_record', 'members', 'sealed'));
+        $this->assertSame('sealed-until-released', $decide($res, 'read')['reason']);
+        $this->assertSame('sealed-until-released', $decide($res, 'quote')['reason']);
+        $this->assertNull($policy->set($rep->id, 'community', $place, 'community_record', 'members', 'sealed', true));
+        $this->assertSame('former-keeps-read', $decide($res, 'read')['reason']);
+
+        // Back to end at once. The release ends with the sealed rule.
+        $this->assertNull($policy->set($rep->id, 'community', $place, 'community_record', 'members', 'drop'));
+        $this->assertSame('relationship-ended', $decide($res, 'read')['reason']);
+        $this->assertNull(DB::table('store_policies')->where('owner_kind', 'community')->where('owner_id', $place)->value('released_at'));
+
+        // A representative whose term ended is a former representative: they no longer set the rule.
+        DB::table('legislature_members')->where('user_id', $rep->id)->update(['status' => 'term_ended', 'updated_at' => now()]);
+        $this->assertSame('former', $decide($rep, 'read')['relation']);
+        $this->assertSame('Only a serving representative of the community sets this.', $policy->set($rep->id, 'community', $place, 'community_record', 'members', 'read_only'));
+        // The refusal is told in a plain sentence.
+        $this->assertSame('You are not a resident of that community.', AssistantAccess::sentence('not-a-resident'));
     }
 }
