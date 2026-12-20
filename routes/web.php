@@ -2875,6 +2875,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/legislatures/{legislature}/priorities', [\App\Http\Controllers\Legislature\SpeakerController::class, 'storePriority'])
         ->whereUuid('legislature')->name('speaker.priorities');               // F-SPK-006
 
+    // Work row W-1072: the guided step that names the members of the election board (F-LEG-012 on the forming board).
+    Route::get('/legislatures/{legislature}/election-board', [\App\Http\Controllers\Legislature\ElectionBoardStepController::class, 'show'])
+        ->whereUuid('legislature')->name('election-board-step.show')->withoutMiddleware('auth');
+    Route::get('/legislatures/{legislature}/election-board/people', [\App\Http\Controllers\Legislature\ElectionBoardStepController::class, 'people'])
+        ->whereUuid('legislature')->middleware('throttle:60,1,election-board-people')->name('election-board-step.people');
+    Route::post('/legislatures/{legislature}/election-board', [\App\Http\Controllers\Legislature\ElectionBoardStepController::class, 'file'])
+        ->whereUuid('legislature')->name('election-board-step.file');                 // F-LEG-012
+
     // ── FE-C8 — Oversight (parallel batch) ──────────────────────────────────
     Route::get('/legislatures/{legislature}/oversight', [\App\Http\Controllers\Legislature\OversightController::class, 'show'])
         ->whereUuid('legislature')->name('oversight.show')->withoutMiddleware('auth'); // §10 A1 public read — oversight is a government proceeding (gallery)

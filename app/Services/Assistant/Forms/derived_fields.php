@@ -569,7 +569,7 @@ return [
     'F-LEG-012' => [
         'place' => 'community',
         'handler' => 'app/Domain/Forms/Handlers/ElectionBoardCreationAct.php',
-        'pages' => false,
+        'pages' => true,
         'fields' => [
             ['name' => 'legislature_id', 'type' => 'id', 'required' => true, 'label' => 'Legislature', 'source' => 'in_front'],
             ['name' => 'jurisdiction_id', 'type' => 'id', 'required' => false, 'label' => 'Jurisdiction', 'source' => 'in_front'],
