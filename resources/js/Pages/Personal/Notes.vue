@@ -153,7 +153,7 @@ useSpoken('list', cmd => {
         <section class="frame-card" aria-labelledby="list-note">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="file-text" size="sm" /></span><h2 id="list-note">{{ t('c_personal.notes_s_all') }}</h2></div>
             <!-- folders-books lane (W-0605) -->
-            <GroupingBar kind="note_folder" v-model="folder" v-model:groupings="folders" />
+            <GroupingBar kind="note_folder" v-model="folder" v-model:groupings="folders" @locked="load(); readLocked()" />
             <p v-if="lockedArea.exists && !lockedArea.open" class="frame-chip frame-chip--info nt-locked"><Icon name="lock" size="sm" />{{ t('c_personal.lck_notes_hidden') }} <a href="/settings/locked-area">{{ t('c_personal.lck_notes_unlock') }}</a></p>
             <EmptyState v-if="!notes.length" icon="file-text" :title="t('c_personal.notes_none')" :body="t('c_me.notes_none_body')">
                 <a href="#add-note" class="btn btn--ghost btn--sm">{{ t('c_personal.notes_add') }}</a>

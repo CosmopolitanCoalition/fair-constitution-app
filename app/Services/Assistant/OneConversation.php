@@ -148,6 +148,8 @@ class OneConversation
         $ballot = TurnRedactor::isBallot($said);
         // Lane locked-assistant (W-0608): a new turn starts with no mark that a locked item was read.
         rescue(fn () => app(\App\Services\Assistant\Locked\LockedAnswers::class)->start(), null, false);
+        // W-0517: a new turn starts with no mark that a shared store was read.
+        rescue(fn () => app(\App\Services\Assistant\Memory\StoreTurn::class)->start(), null, false);
         $turn = ['conversation' => null, 'history' => [], 'ballot' => $ballot, 'said' => $said, 'said_id' => null];
         $conversation = rescue(fn () => $this->open($userId), null, false);
         if ($conversation === null) {

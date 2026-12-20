@@ -31,3 +31,19 @@ LOCK_BROWSER=yes
 # yes = switch off the desktop login screen of the box, so the display owns the screen.
 # no  = leave it. Use no on a box that is also a desktop computer.
 REPLACE_DISPLAY_MANAGER=no
+
+# yes = the page of the node gets the camera and the microphone of the box with no question on the
+#       screen, so a call in a room works on a display with no keyboard. Only the node page gets them.
+# no  = the browser asks on the screen, as on a desktop computer.
+CAMERA=yes
+
+# The desk driver port. Empty = off. Leave it empty on a box that nobody tests from a desk.
+# A port number (1024 to 65535, for example 9222) starts the browser with its remote debugging port
+# on that number. The desk then presses the remote keys, moves the pointer, types, reads where the
+# focus is and measures the page, with no screen picture for each step (scripts/ops/fleet/kiosk_drive.mjs).
+# That port can read and steer the signed-in page. So it listens on 127.0.0.1 only, never on the
+# network. It is reached only through an SSH tunnel, by a person who already has the account of this
+# box: ssh -N -L 9222:127.0.0.1:9222 <box>. Only a port number is used here. An address, a host
+# name or any other text is refused and the port stays off.
+# Not checked on a real box yet: with LOCK_BROWSER=yes the rule "no developer tools" may refuse the driver.
+KIOSK_DRIVE_PORT=

@@ -423,9 +423,11 @@ class Notifier
         $rows = DB::table('notifier_deliveries as d')->join('notifier_signals as s', 's.id', '=', 'd.signal_id')->where('d.user_id', $userId)
             ->orderByDesc('d.created_at')->orderByDesc('d.id')->limit(max(1, min(200, $limit)))
             ->get(['d.id', 'd.channel', 'd.decision', 'd.reason', 'd.steps', 'd.priority', 'd.release_at', 'd.closed_at', 'd.spoken_at', 'd.created_at',
-                's.title', 's.source', 's.kind', 's.count']);
+                's.title', 's.source', 's.kind', 's.count', ...(self::routesReady() ? ['s.route'] : [])]);
 
         return $rows->map(fn ($r) => [
+            // Work row W-0963: the page of this node the signal names (W-0919), so a tap on the row opens it. Null with none.
+            'open' => self::localPath(self::routeOf($r)['open'] ?? null),
             'id' => (string) $r->id, 'title' => (string) $r->title, 'source' => (string) $r->source, 'kind' => (string) $r->kind,
             'count' => (int) $r->count, 'priority' => (int) $r->priority, 'channel' => (string) $r->channel, 'decision' => (string) $r->decision,
             'reason' => $r->reason !== null ? (string) $r->reason : null, 'steps' => self::stepsOf($r),

@@ -185,22 +185,22 @@ final class BillProposalGuide
         $members = LegislatureMember::query()->where('legislature_id', $leg->id)->whereIn('status', LegislatureMember::CURRENT_STATUSES)
             ->orderBy('seat_no')->with('user')->get();
         $all = function (?string $vote) use ($members): ?array {
-            $v = $vote !== null ? ChamberVote::query()->find($vote) : null;
-            if ($v === null) {
+            $openVote = $vote !== null ? ChamberVote::query()->find($vote) : null;
+            if ($openVote === null) {
                 return ['status' => 'refused', 'reason' => __('No vote is open.')];
             }
             foreach ($members as $m) {
                 if ($m->user === null) {
                     continue;
                 }
-                $cast = CivicFiling::file('F-LEG-004', $m->user, ['vote_id' => (string) $v->id, 'value' => 'yes']);
+                $cast = CivicFiling::file('F-LEG-004', $m->user, ['vote_id' => (string) $openVote->id, 'value' => 'yes']);
                 if ($cast['status'] !== 'accepted') {
                     return $cast;
                 }
             }
-            $v->refresh();
-            if ($v->status === ChamberVote::STATUS_OPEN) {
-                app(ChamberVoteService::class)->close($v);
+            $openVote->refresh();
+            if ($openVote->status === ChamberVote::STATUS_OPEN) {
+                app(ChamberVoteService::class)->close($openVote);
             }
 
             return null;

@@ -219,6 +219,20 @@ Route::middleware('auth')->prefix('settings/interfaces')->group(function () {
 Route::get('/pair', [\App\Http\Controllers\Device\DevicePairController::class, 'page'])->middleware('throttle:30,1,dvs-pair-page')->name('device.pair');
 Route::post('/pair/enter', [\App\Http\Controllers\Device\DevicePairController::class, 'enter'])->middleware('throttle:40,1,dvs-pair-enter')->name('device.pair.enter');
 Route::get('/car', [\App\Http\Controllers\Device\DevicePairController::class, 'car'])->middleware('auth')->name('device.car');
+// Work row W-0926: the glance cards of the car home as data, for the voice button of the car bar.
+Route::get('/car/data', [\App\Http\Controllers\Device\DevicePairController::class, 'carData'])->middleware(['auth', 'throttle:60,1,dvs-car-data'])->name('device.car.data');
+// Work row W-0930: the search of the frame. The page, and the same answer as data for the search field.
+Route::middleware('auth')->prefix('search')->group(function () {
+    $srch = \App\Http\Controllers\Frame\SearchController::class;
+    Route::get('/', [$srch, 'page'])->middleware('throttle:60,1,frm-search')->name('frame.search');
+    Route::get('/data', [$srch, 'data'])->middleware('throttle:120,1,frm-search-data')->name('frame.search.data');
+});
+// Work row W-0923: the phone as a remote and a keyboard for one of the person's own paired screens.
+Route::middleware('auth')->prefix('remote')->group(function () {
+    $rmt = \App\Http\Controllers\Device\RemoteController::class;
+    Route::get('/', [$rmt, 'page'])->name('device.remote');
+    Route::post('/{id}', [$rmt, 'send'])->whereUuid('id')->middleware('throttle:600,1,rmt-send')->name('device.remote.send');
+});
 // Assistant memory: the person reads, edits, pins and deletes what the assistant remembers about them, and switches memory on or off.
 Route::middleware('auth')->prefix('settings/memory')->group(function () {
     $m = \App\Http\Controllers\Personal\MemoryController::class;
@@ -333,6 +347,10 @@ Route::middleware('throttle:120,1,sit-public')->prefix('site')->group(function (
     Route::get('/{slug}', [$sp, 'front'])->where('slug', '[a-z0-9-]{3,40}')->name('sites.public');
     Route::get('/{slug}/files/{file}', [$sp, 'file'])->where('slug', '[a-z0-9-]{3,40}')->whereUuid('file')->name('sites.public.file');
     Route::get('/{slug}/{page}', [$sp, 'page'])->where(['slug' => '[a-z0-9-]{3,40}', 'page' => '[a-z0-9-]{1,40}'])->name('sites.public.page');
+    // Wave V, lane 10: an event page (W-1048), a form entry (W-1049) and a video of the owner's library (W-1051).
+    Route::get('/{slug}/events/{event}', [$sp, 'event'])->where('slug', '[a-z0-9-]{3,40}')->whereUuid('event')->name('sites.public.event');
+    Route::post('/{slug}/forms/{block}', [$sp, 'form'])->where('slug', '[a-z0-9-]{3,40}')->whereUuid('block')->middleware('throttle:30,1,sit-form')->name('sites.public.form');
+    Route::get('/{slug}/videos/{file}', [$sp, 'video'])->where('slug', '[a-z0-9-]{3,40}')->whereUuid('file')->name('sites.public.video');
     // W-1035: the sitemap and the robots file of a published site.
     Route::get('/{slug}/sitemap.xml', [$sp, 'sitemap'])->where('slug', '[a-z0-9-]{3,40}')->name('sites.public.sitemap');
     Route::get('/{slug}/robots.txt', [$sp, 'robots'])->where('slug', '[a-z0-9-]{3,40}')->name('sites.public.robots');
@@ -373,6 +391,11 @@ Route::middleware('auth')->prefix('settings/sites')->group(function () {
     Route::post('/{id}/redirects', [$st, 'addRedirect'])->whereUuid('id')->middleware('throttle:60,1,sit-redirect')->name('sites.redirects.add');
     Route::delete('/{id}/redirects/{redirect}', [$st, 'removeRedirect'])->whereUuid('id')->whereUuid('redirect')->name('sites.redirects.remove');
     Route::put('/{id}/analytics', [$st, 'analytics'])->whereUuid('id')->middleware('throttle:30,1,sit-analytics')->name('sites.analytics');
+    // Wave V, lane 10: who an event is for (W-1048), the form entries (W-1049) and the edge cache (W-1053).
+    Route::put('/{id}/events/{event}', [$st, 'eventRule'])->whereUuid('id')->whereUuid('event')->middleware('throttle:60,1,sit-event')->name('sites.events.rule');
+    Route::post('/{id}/entries', [$st, 'formEntries'])->whereUuid('id')->middleware('throttle:60,1,sit-entries')->name('sites.entries');
+    Route::delete('/{id}/entries/{entry}', [$st, 'removeFormEntry'])->whereUuid('id')->whereUuid('entry')->name('sites.entries.remove');
+    Route::put('/{id}/edge', [$st, 'edge'])->whereUuid('id')->middleware('throttle:30,1,sit-edge')->name('sites.edge');
 });
 // Lane long-posts (W-0749): articles. /articles/<name> is the article page, open signed out for a public article; /settings/articles is the writer's page.
 Route::middleware('throttle:120,1,lpo-public')->group(function () {
@@ -978,6 +1001,8 @@ Route::middleware('auth')->prefix('messages')->group(function () {
     Route::post('/{id}/read', [$d, 'read'])->whereUuid('id')->middleware('throttle:240,1,dmx-read')->name('messages.read');
     Route::post('/{id}/mute', [$d, 'mute'])->whereUuid('id')->middleware('throttle:30,1,dmx-mute')->name('messages.mute');
     Route::post('/{id}/leave', [$d, 'leave'])->whereUuid('id')->middleware('throttle:30,1,dmx-leave')->name('messages.leave');
+    // W-0504: an admin of a group sets who reads the earlier messages and who the admins are.
+    Route::post('/{id}/rules', [$d, 'rules'])->whereUuid('id')->middleware('throttle:30,1,dmx-rules')->name('messages.rules');
     Route::post('/{id}/block', [$d, 'block'])->whereUuid('id')->middleware('throttle:30,1,dmx-block')->name('messages.block');
     Route::post('/{id}/report', [$d, 'report'])->whereUuid('id')->middleware('throttle:10,1,dmx-report')->name('messages.report');
     Route::post('/{id}/call', [$d, 'call'])->whereUuid('id')->middleware('throttle:20,1,dmx-call')->name('messages.call');
@@ -1672,6 +1697,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/content/{id}/decks/{deck}/data', [$dk, 'data'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:120,1,dck-read')->name('workspace.content.decks.data');
     Route::get('/workspace/content/{id}/decks/{deck}/present', [$dk, 'present'])->whereUuid('id')->whereUuid('deck')->name('workspace.content.decks.present');
     Route::get('/workspace/content/{id}/decks/{deck}/print', [$dk, 'printView'])->whereUuid('id')->whereUuid('deck')->name('workspace.content.decks.print');
+    Route::get('/workspace/content/{id}/decks/{deck}/pdf', [$dk, 'pdf'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:30,1,dck-pdf')->name('workspace.content.decks.pdf');
     Route::patch('/workspace/content/{id}/decks/{deck}', [$dk, 'rename'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:60,1,dck-save')->name('workspace.content.decks.rename');
     Route::post('/workspace/content/{id}/decks/{deck}/slides', [$dk, 'addSlide'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:60,1,dck-save')->name('workspace.content.decks.slides.add');
     Route::post('/workspace/content/{id}/decks/{deck}/order', [$dk, 'reorder'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:60,1,dck-save')->name('workspace.content.decks.order');
@@ -3010,7 +3036,10 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('department')->name('executive.departments.removal');          // F-EXE-003
 
     // ── FE-D5 — DepartmentReporting ─────────────────────────────────────────
+    // Work row W-0963: the page where a governor files rules and reports starts the training of an untrained governor
+    // (office.training). A person with no seat on a department board, and a visitor, read the page as before.
     Route::get('/departments/{department}/reporting', [\App\Http\Controllers\Executive\DepartmentReportingController::class, 'show'])
+        ->middleware('office.training:board_of_governors')
         ->whereUuid('department')->name('departments.reporting')->withoutMiddleware('auth'); // public read (Art. II §2)
     Route::post('/departments/{department}/rules', [\App\Http\Controllers\Executive\DepartmentReportingController::class, 'fileRule'])
         ->whereUuid('department')->name('departments.rules');                      // F-BOG-001
@@ -3274,6 +3303,8 @@ Route::middleware('auth')->prefix('civic')->name('civic.')->group(function () {
     Route::get('/rooms', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'index'])->name('rooms.index');
     Route::post('/rooms', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'store'])->name('rooms.store');
     Route::get('/rooms/new', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'create'])->name('rooms.create');
+    // Work row W-0545: the person's own personal room. It is made on the first open. "mine" is no short code (a code has 8 to 10 marks).
+    Route::get('/rooms/mine', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'mine'])->middleware('throttle:30,1,personal-room')->name('rooms.mine');
     Route::get('/rooms/{space}', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'show'])
         // Lane qr-short-links (W-0698): the short code or the old long id opens the page. The member gate stays in the controller.
         ->where('space', \App\Support\ShortLinks::ROUTE_PATTERN)->middleware(\App\Http\Middleware\ShortLinkAddress::class.':room,space')->name('rooms.show');
@@ -3281,6 +3312,9 @@ Route::middleware('auth')->prefix('civic')->name('civic.')->group(function () {
         ->whereUuid('space')->name('rooms.post');
     Route::post('/rooms/{space}/leave', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'leave'])
         ->whereUuid('space')->name('rooms.leave');
+    // W-0504: an admin of the room sets who reads the earlier messages and who the admins are.
+    Route::post('/rooms/{space}/rules', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'rules'])
+        ->whereUuid('space')->middleware('throttle:30,1,room-rules')->name('rooms.rules');
     Route::post('/matrix/private-call-token', \App\Http\Controllers\Matrix\PrivateCallTokenController::class)
         ->name('matrix.private-call-token');
 

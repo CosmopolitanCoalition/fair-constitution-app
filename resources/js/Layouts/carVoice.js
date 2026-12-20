@@ -12,6 +12,11 @@ import { router } from '@inertiajs/vue3';
 import { useAssistant } from '@/composables/useAssistant';
 // Lane voice-join: the reply is confirmed the way the node says (a sound, a sentence or both).
 import { carApproval, confirmCarReply } from '@/lib/carReply.js';
+import { loadGlance, sayGlance, spokenGlance } from '@/lib/carGlance.js';
+import { i18n } from '@/i18n/index.js';
+
+/* The words of a glance card, from the catalogue of the language of the screens. */
+const glanceWords = (key, values) => i18n.global.t(key, values ?? {});
 
 /**
  * @param {import('vue').ComputedRef<string>} path  the address of the page, with no query
@@ -51,6 +56,9 @@ export function useCarVoice(path, thinking) {
         const said = heard.value.trim();
         if (now || !said) return;
         heard.value = '';
+        // Work row W-0926: a glance card asked for by voice is read from the node and said. It is not a turn of the assistant.
+        const card = spokenGlance(said);
+        if (card && await sayGlance(card, { load: () => loadGlance(), t: glanceWords, say: readAloud, locale: document.documentElement.lang || 'en' })) return;
         await send(said, { path: path.value });
         await confirmCarReply(thread.value, readAloud);
         // Work row W-0917: a card of normal risk waits for a spoken yes or no. The car listens once more, inside the window.

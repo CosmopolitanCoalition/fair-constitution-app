@@ -47,6 +47,9 @@ async function compiled(props, inlineTemplate = false, filename = 'Pages/Electio
         else if (name.endsWith('/useAnnounce')) values = { useAnnounce: () => ({ announce: text => announcements.push(text) }) };
         // Lane V1: the page declares that it shows a ballot (composables/usePageVoice.js). It changes no state of the page.
         else if (name.endsWith('/usePageVoice.js')) values = { usePageVoice: () => {} };
+        // Work row W-0962: the page takes a spoken mark from the drawer (lib/ballotVoice.js). tests/js/ballotVoice.test.mjs proves it.
+        else if (name.endsWith('/spokenAct.js')) values = { useSpoken: () => {} };
+        else if (name.endsWith('/ballotVoice.js')) values = { BALLOT_ACT: 'ballot', marksFromVoice: () => [] };
         else if (name.endsWith('/useJourneyNudge')) values = { useJourneyNudge: () => ({ show: Vue.ref(false), dismiss() {}, href: '/journey' }) };
         else values = stubFor(name) ?? { default: component(name.split('/').at(-1).replace('.vue', '')) };
         return new vm.SyntheticModule(Object.keys(values), function () {

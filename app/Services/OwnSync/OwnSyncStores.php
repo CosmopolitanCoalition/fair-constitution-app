@@ -2,14 +2,16 @@
 
 namespace App\Services\OwnSync;
 
+use App\Support\CredentialVault;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * Lane home-shares (W-0723): the two stores of a person that the person's own nodes keep in step,
- * the calendar and the task list, and how one item of each is read, checked and written.
+ * Lane home-shares (W-0723): the stores of a person that the person's own nodes keep in step,
+ * the calendar and the task list, and (W-0517) what the assistant remembers about the person,
+ * and how one item of each is read, checked and written.
  *
  * An item has the same id on every node of the person. That id is the item's stable id, so an
  * item that travels to another node and back is never doubled.
@@ -49,7 +51,23 @@ class OwnSyncStores
                 'completed_at' => ['time', 0, true], 'repeat_rule' => ['text', 60, true], 'deleted' => ['flag', 0, false],
             ],
         ],
+        // W-0517: what the assistant remembers about the person. The text is sealed with the key of the
+        // person on each node: it is opened to send and sealed again where it lands. "cards" false: a
+        // field changed on both nodes is settled by a fixed rule, so no open text waits in a card.
+        'assistant_memory' => [
+            'table' => 'assistant_memories', 'kind' => 'memory', 'scope' => 'datastore', 'container' => null, 'cards' => false,
+            'required' => ['text'],
+            'fields' => [
+                'text' => ['text', 500, false], 'kind' => ['pick', ['preference', 'person', 'place', 'routine', 'fact'], false],
+                'status' => ['pick', ['proposed', 'kept'], false], 'pinned' => ['flag', 0, false],
+                'source' => ['pick', ['owner', 'assistant'], false], 'confidence' => ['number', [0, 100], false],
+                'from_stores' => ['list', 4000, true], 'deleted' => ['flag', 0, false],
+            ],
+        ],
     ];
+
+    /** The store whose text is sealed at rest. */
+    public const SEALED = 'assistant_memory';
 
     /** @var array<string, bool> */
     private array $columns = [];
@@ -58,8 +76,12 @@ class OwnSyncStores
     public function has(string $store): bool
     {
         $def = self::STORES[$store] ?? null;
+        if ($def === null || ! Schema::hasTable($def['table'])) {
+            return false;
+        }
 
-        return $def !== null && Schema::hasTable($def['table']);
+        // The memories need the mark of a removed memory, from a later database update.
+        return $store !== self::SEALED || $this->column($def['table'], 'deleted_at');
     }
 
     /** The values of one stored row, in the one form. */
@@ -68,6 +90,11 @@ class OwnSyncStores
         $out = [];
         foreach (self::STORES[$store]['fields'] as $field => [$type]) {
             $raw = $field === 'deleted' ? ($row->deleted_at ?? null) !== null : ($row->{$field} ?? null);
+            if ($store === self::SEALED && $field === 'text') {
+                // A removed memory has no text. A text that cannot be opened here is sent as nothing,
+                // which the other node does not take, so its own text stays.
+                $raw = ($row->deleted_at ?? null) !== null ? '' : rescue(fn () => CredentialVault::open($row), null, false);
+            }
             $out[$field] = self::normal($type, $raw);
         }
 
@@ -93,6 +120,8 @@ class OwnSyncStores
 
         return match ($type) {
             'text' => is_string($value) && mb_strlen($value) <= $limit && ! str_contains($value, "\0") ? [true, $value] : [false, null],
+            // A JSON list kept as text.
+            'list' => is_string($value) && strlen($value) <= $limit && is_array($list = json_decode($value, true)) && array_is_list($list) ? [true, $value] : [false, null],
             'flag' => is_bool($value) ? [true, $value] : [false, null],
             'pick' => is_string($value) && in_array($value, $limit, true) ? [true, $value] : [false, null],
             'number' => is_int($value) && $value >= $limit[0] && $value <= $limit[1] ? [true, $value] : [false, null],
@@ -175,8 +204,36 @@ class OwnSyncStores
     public function update(string $store, string $itemId, array $values): void
     {
         $row = $this->columnsFor($store, $values);
+        if ($store === self::SEALED) {
+            $kept = DB::table(self::STORES[$store]['table'])->where('id', $itemId)->first(['user_id', 'deleted_at']);
+            if ($kept === null) {
+                return;
+            }
+            $removed = array_key_exists('deleted', $values) ? (bool) $values['deleted'] : $kept->deleted_at !== null;
+            $row = $this->sealed($row, (string) $kept->user_id, $itemId, $removed);
+        }
         $row['updated_at'] = now();
         DB::table(self::STORES[$store]['table'])->where('id', $itemId)->update($row);
+    }
+
+    /**
+     * The columns of a memory with its text sealed under the key of the person on this node.
+     * A removed memory keeps no text, no source turn and no source store.
+     */
+    private function sealed(array $row, string $ownerId, string $itemId, bool $removed): array
+    {
+        $text = array_key_exists('text', $row) ? (string) $row['text'] : null;
+        unset($row['text']);
+        if ($removed) {
+            $row = ['ciphertext' => '', 'wrapped_key' => '', 'from_stores' => null] + $row;
+            if ($this->column('assistant_memories', 'source_turn')) {
+                $row += ['source_turn' => null, 'source_turn_key' => null];
+            }
+        } elseif ($text !== null) {
+            $row = CredentialVault::seal('user', $ownerId, $itemId, $text) + ['owner_type' => 'user', 'owner_id' => $ownerId] + $row;
+        }
+
+        return $row;
     }
 
     /**
@@ -192,6 +249,9 @@ class OwnSyncStores
             }
         }
         $row = $this->columnsFor($store, $values) + ['id' => $itemId, 'user_id' => $ownerId, 'created_at' => now(), 'updated_at' => now()];
+        if ($store === self::SEALED) {
+            $row = $this->sealed($row, $ownerId, $itemId, ! empty($values['deleted'])) + ['owner_type' => 'user', 'owner_id' => $ownerId, 'ciphertext' => '', 'wrapped_key' => ''];
+        }
         if ($store === 'calendar') {
             $row['calendar_id'] = $this->ownCalendar($ownerId);
         }
@@ -237,6 +297,10 @@ class OwnSyncStores
     private function scoped(string $store, string $ownerId)
     {
         $def = self::STORES[$store];
+        if ($def['container'] === null) {
+            // A store with no lists: every row of the person takes part.
+            return DB::table($def['table'])->where('user_id', $ownerId);
+        }
         [$column, $parent] = $def['container'];
         $q = DB::table($def['table'])->where('user_id', $ownerId);
         if ($this->column($def['table'], 'external_source')) {
@@ -283,6 +347,7 @@ class OwnSyncStores
         return match ($type) {
             'flag' => (bool) $raw,
             'number' => (int) $raw,
+            'list' => (string) $raw === '' ? null : (string) $raw,
             'time' => self::time($raw),
             default => (string) $raw,
         };

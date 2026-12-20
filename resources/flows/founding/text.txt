@@ -1,0 +1,408 @@
+; The words of the founding text (A Fair Constitution), by article and section.
+; Copied from docs/Fair_Constitution_Labeled.docx by scripts/flows/founding_text.py. No word is changed here.
+; The founding text is advisory. The rules of the app and the laws in force are the ones in force.
+; A change of these words is made in the document, by the operator alone. Then the script is run again.
+
+@ I
+# Equal Treatment Under the Law
+“Individuals are recognized everywhere and treated equally under the law, without distinction to any characteristic, such as race, color, sex, language, religion, political or other opinion, national or social origin, property, birth or other status.”
+# Autonomy and Personal Decision-Making
+“Individuals can make decisions regarding their own life, body, health, and well-being, without coercion or interference.”
+# Freedom of Expression
+“Individuals can freely express their thoughts, opinions, and ideas through any medium without fear of censorship, retribution, or suppression in public spaces nor subjection to community standards in their private spaces.”
+# Freedom of Religion and Belief
+“Individuals can choose, practice, and manifest their religion or beliefs, Individually or in community with others, without fear of persecution or discrimination, to the extent this does not infringe on the rights of others.”
+# Fair Representation
+“Individuals are represented fairly and justly in the governing bodies of the Jurisdictions they reside in.”
+# Privacy and Security
+“Individuals are secure in their bodies, homes, property, and communications from both Government and private interference, including trespass, theft, warrantless or unreasonable searches, seizures, or surveillance.”
+# Freedom from Compelled Speech
+“Individuals are never compelled to speak for any reason except to testify to the truth of events in a court of law.”
+# Freedom from Self-Incrimination
+“Individuals are never compelled to make self-incriminating statements under any circumstances.”
+# Supremacy of Rights
+“Individuals are free from any law, contract, or agreement that attempts to disempower A Fair Constitution or their rights.”
+# Right to a Fair Trial
+“Individuals are entitled to fair and public trials Judged by an impartial tribunal.”
+# Right to Legal Representation
+“Individuals are entitled to competent advocates representing them in a court of law, timely hearings, and a presumption of innocence until otherwise proven beyond reasonable doubt.”
+# Freedom from Torture
+“Individuals are not subject to torture or to cruel, inhumane or degrading treatment under the law.”
+# Access to Information
+“Individuals have access to news and information and can report news freely without fear of censorship or interference.”
+# Right to Vote
+“Individuals can vote in any election or referendum and can participate in all other public decision-making processes regardless of any characteristic except jurisdictional association.”
+# Right to Stand for Office
+“Individuals can stand for any elected office or civil appointment, as well as participate in any other electoral process regardless of any characteristic except jurisdictional association.”
+# Freedom of Assembly and Association
+“Individuals can peacefully assemble and associate with any other individual without fear of warrantless or unreasonable intervention or repression.”
+# Economic Freedom
+“Individuals can engage in enterprise, commerce, and other economic activities freely, without warrantless or unreasonable restrictions.”
+# Freedom of Movement
+“Individuals can move within and between Jurisdictions, subject only to reasonable, justifiable, and temporary limitations that respect public safety and security.”
+# Free Movement of Capital and Goods
+“Individuals can move capital, goods, and services within and between Jurisdictions, subject only to reasonable regulations that promote economic cooperation and fairness.”
+# Access to Common Good Services
+“Individuals have equal access to goods and services of the Common Good regardless of any characteristic except jurisdictional association.”
+# Right to Reside
+“Individuals can reside in any Jurisdiction of their choosing, and are subject to the laws of the Jurisdiction they choose to reside in.”
+# Freedom to Contract
+“Individuals can freely form contracts and agreements with others to protect their rights and interests.”
+# Right to Petition and Protest
+“Individuals can create, petition, and protest Governments for redress of grievances.”
+# Right to Secure Rights
+“Individuals can do what is necessary and the laws of nature allow to secure their rights.”
+
+@ II
+
+@ II.1
+# Execution of Constituent Will and Preservation of Rights
+“Legislatures faithfully represent the will of all constituents in their respective Jurisdictions while preserving The Constitutional rights of all Individuals and upholding constitutional order. All Powers are granted to Legislatures by all Individuals associated with their respective Jurisdictions.”
+
+@ II.2
+# Adopt Rules of Order and Ethics
+“Legislatures adopt suitable rules of order and codes of ethics that apply to all elected officials and civil officers.”
+# Establish an Independent Administrative Office
+“Legislatures establish independent and politically neutral offices for administering parliamentary procedures, enforcing ethical codes, and for investigating any cases of suspected misconduct.”
+# Ensure the Right to Vote and Stand for Election
+“Legislatures ensure all individuals associated with their Jurisdiction have the right to vote for their representatives and have the right to be chosen as a representative for any office in their Jurisdiction.”
+# Ensure Election Security and Integrity
+“Legislatures ensure the security and integrity of the free and fair election process, secure the secret ballot for all individuals, and maintain public chains of custody for the counting of votes where all factions can observe and audit the election and ballot counting processes.”
+# Ensure Voting Accessibility
+“Legislatures ensure all individuals living in their respective Jurisdictions have the necessary time and resources required to cast their ballots in all elections.”
+# Maintain Population Records
+“Legislatures keep accurate and up to date records on the population of their residents for the purposes of apportioning taxes, resources, and legislative seats to any subdivisions that may exist in a Jurisdiction.”
+# Set Terms of Office and Election Intervals
+“Legislatures set the expiration of terms of office and set regular intervals for elections of elected offices. Unless otherwise amended, elections occur every five (5) years.”
+# Establish Independent Election Boards
+“Legislatures establish independent election boards responsible for ensuring that boundaries of subdivisions are drawn equally, contiguously, and fairly as well as for administrating a transparent and public election process. Unless otherwise amended, the Maximum number of Members a Legislature, or one of its subdivisions can have before it must split is nine (9).”
+# Establish Proportional Voting Systems
+“Legislatures establish voting systems where the factional makeup of an elected body is matched to the collective preferences of the voters. Unless otherwise amended, The Method of voting used in elections is Single Transferable Vote using the Droop Quota Method.”
+# Peg Quorum Requirement to Full Membership
+“Legislatures require the consent of a majority, or if explicitly stated Supermajority, of all serving members to pass bills, appointments, and other acts into law.”
+# Hold Regular Meetings
+“Legislatures meet regularly and compel the attendance of their members should it be necessary. Legislatures are required to meet at least once every Ninety (90) days.”
+# Publish Public Records
+“Legislatures publish a public and readily available record of statements made, bills presented, and votes cast with explanations for those decisions.”
+# Execute Legislative Priorities in Constitutional Order
+“Legislatures begin each day’s session by counting the members present in order to show a sufficient number of members are present to do business. Then Legislatures resolve any emergency powers outstanding, and any constitutional matters brought before them by A Fair Constitution or relevant Court of Law.”
+
+@ II.3
+# Role and Election of the Speaker
+“The Speaker of a Legislature is a politically neutral officer who presides as the chair of meetings, represents the whole of a Legislature, and ensures a Legislature operates smoothly. At the first meeting of a Legislature after an election, Speakers are elected by the Supermajority of a Legislature and serve until the next new Legislature. Speakers can be replaced by a Supermajority of The Legislature at any time.”
+# Tie-Breaking Vote
+“The Speaker of a Legislature does not vote on any act unless they need to break a tie.”
+# Facilitation of Member Priorities
+“The Speaker of a Legislature ensures that each member can communicate their priorities to The Legislature.”
+# Committee Assignments and Judicial Role
+“The Speaker of a Legislature makes sure Committee seat assignments are fairly distributed in accordance with constitutional procedures and serves as the Judge in all questions of impeachment, censure, and expulsion except their own.”
+
+@ II.4
+# Establishment of Committees
+“Legislatures, by Supermajority vote, establish Committees made of smaller numbers of members for the purposes of considering specific issues and organizing the flow of the legislative process.”
+# Factionally Proportional Committees
+“The factional makeup of Committee seats and Committees align with the factional makeup of the whole Legislature. Within each faction, Committee seats are distributed evenly between members.”
+# Committee Seat Assignment Process
+“At the first legislative meeting after a general election, each faction is awarded their respective committee seats based on the factional proportions. Then each member chooses their own Committee assignments in a ranked preference ballot. Committee assignments are assigned in order of preference first, then by procedurally resolving ties when the number of members with the same preference exceeds the number of seats available on a committee. Ties are broken by ranking each members own 1st choice vote performance in the prior election. If a tie remains for the final seat, subsequent rank choice vote performance is considered.”
+# Election of Committee Chairs and Alternates
+“The whole Legislature votes for the chair and their alternates of each Committee in a ranked choice vote.”
+# Handling Vacancies and New Committees
+“When a vacancy occurs or a new Committee is created, Committee members are elected in a ranked choice vote by the whole Legislature without violating factional proportion requirements.”
+
+@ II.5
+# Countback Procedure for Filling Vacancies
+“When vacancies occur for any elected office, the seat is filled first by using countback procedures from the prior election results to determine a new winner from the pool of candidates as if the vacated member was never a candidate in the election.”
+# Special Elections for Vacancies
+“If the result of a countback procedure fails to yield a replacement, then an election is called in the affected Jurisdiction at the designated Special Election interval. Unless otherwise amended, Special Elections occur Ninety (90) to One Hundred Eighty (180) days after the vacancy occurs.”
+
+@ II.6
+# Delegation of Legislative Authority to Referendum
+“Legislatures may, by Supermajority vote, delegate their legislative authority on specific issues directly to Individuals through questions of referendum.”
+# Creation of Laws by Petition
+“Individuals can create laws directly by submitting petitions signed by a threshold percentage of their jurisdiction’s population to the Election board. Initiatives are placed on the next Jurisdiction wide ballot after they are received. Petitions are invalidated if their proposed law is interpreted by a constitutional court to be unconstitutional, or if too many signatures have been invalidated through an independent and transparent audit.”
+# Majority and Supermajority Requirements for Referendums
+“Legislative acts that require a simple majority of legislators to agree, require a simple majority of the population to agree. Acts that require a Supermajority of legislators to agree require a Supermajority of the resident population to agree.”
+# Modification or Repeal of Referendum Acts
+“Legislatures, by supermajority vote, can modify or repeal acts passed through the referendum process during the same term unless a supermajority of the population approved the act. After a general election, all acts passed by the population in prior legislative sessions are treated as law passed by the legislature.”
+
+@ II.7
+# Invocation of Emergency Powers
+“In the event of natural disaster or actual invasion, Legislatures may, by Supermajority vote, invoke Emergency Powers for the purposes of preserving the lives, properties, boundaries, and Constitutional Order.”
+# Definition and Limits of Emergency Powers
+“The expected duration, not exceeding the maximum allowed, area of affect, not exceeding Jurisdictional authority, and specific enforcement methods, not breaching Constitutional Order, are defined when invoking Emergency Powers.”
+# Renewal of Emergency Powers
+“Legislatures, by Supermajority vote, may renew Emergency Powers for a time not to exceed the Maximum Duration.”
+# Maximum Duration of Emergency Powers
+“Unless otherwise amended, the Maximum Duration of Emergency Powers is Ninety (90) days.”
+# Non-Disruption of Civic Processes
+“Emergency Powers cannot disrupt the Legislative, Judicial, or Electoral process, nor disrupt any other civic process.”
+# Judicial Review of Emergency Powers
+“Emergency Powers are subject to Judicial review.”
+
+@ II.8
+# Subdivision of Legislatures
+“Legislatures cannot subdivide themselves as to select members from separate pools of voters unless the total number of representatives exceeds a defined maximum. When Legislatures exceed the maximum number of members, the population is subdivided into contiguous and equal groupings. Where there are subdivisions and an odd number of representatives, the boundaries are made in such a way as to keep the ratio of representatives to each subdivision’s population uniform.”
+# Non-Interference with Civic Obligations
+“Individuals cannot prevent any other Individual, Representative, or Civil Officer from voting, debating, or otherwise fulfilling their civic obligations. Individuals working on behalf of their Jurisdictions cannot prevent these same things by refusing to execute their own civic obligations.”
+# Prohibition of Retroactive and Punitive Acts
+“Acts cannot apply to actions that occurred prior to their enactment nor can any Act punitively target specific individuals or groups.”
+# Arrest Warrant Requirement
+“Individuals working on behalf of their Jurisdiction cannot arrest any other Individual except with a warrant from a court establishing the reason for the arrest and the maximum duration an Individual can be held.”
+# Prohibition of Servitude
+“Individuals cannot be held as property or compelled into servitude for any reason.”
+# Double Jeopardy and Judgement Overturn
+“Any Individual who has been prosecuted for a criminal act cannot be prosecuted for that same act again. All other Judgements can be overturned only by proven contradictions in law and errors found in the cases that cause invalid Judgements.”
+# Prohibition of Compulsory Payments for Civic Rights
+“Individuals cannot be compelled to pay taxes, fees, liens, or costs to exercise their Civic Rights and Obligations.”
+
+@ II.9
+# Creation of Chief Executive Departments
+“Legislatures create Chief Executive departments for the purpose of executing the laws and administrating the whole Jurisdiction.”
+# Creation of Treasury Departments
+“Legislatures create Treasury departments for the purpose of managing the capital and finances of their Common Good.”
+# Creation of Defense Departments
+“Legislatures create Defense departments for the purpose of protecting Individuals and the Common Good of their Jurisdiction.”
+# Creation of State Departments
+“Legislatures create State departments for managing their Jurisdictions’ internal and external relationships.”
+# Creation of Justice Departments and Judiciaries
+“Legislatures create Justice departments for enforcing the law, and Judiciaries for settling disputes of law and constitutional order.”
+# Creation of Other Necessary Departments
+“Legislatures create Other departments that are necessary for upholding constitutional order and executing the laws.”
+# Duration of Civil Appointments
+“Unless otherwise amended, Civil Appointments last for ten (10) years.”
+
+@ III
+
+@ III.1
+# Faithful Representation and Preservation of Rights
+“Governments faithfully execute the will of their constituents while preserving the rights of all Individuals and upholding constitutional order. Powers granted to Governments are granted to them by Individuals residing in the Jurisdiction where the authority of the Government applies. Legislatures establish operating Governments to execute the will of A Fair Constitution and laws enacted.”
+
+@ III.2
+# Delegation of Executive Authority to Committees
+“Legislatures may, by Supermajority vote, delegate portions their Executive authority to Executive Committees.”
+# Composition and Selection of Executive Committees
+“Executive Committees are composed of a Legislature’s members in the same kind of factional proportions and selected in the same manner as defined in the Constitution.”
+
+@ III.3
+# Delegation of Executive Authority to Elected Representatives
+“Legislatures may, by Supermajority vote, delegate portions of their Executive authority to Elected Executive Officers.”
+# Election and Term Length of Executive Officers
+“Elected Executive Officers are elected by the entire population in the same manner as the members of The Legislature and their terms last for the same length.”
+# Supermajority Agreement for Executive Office Creation or Alteration
+“Jurisdictions composed of Constituent Jurisdictions require a Supermajority of Jurisdictions to agree before for any Executive Office can be created or altered.”
+# Alternates and Advisors for Individual Executive Offices
+“If an Executive Office is modeled for an Individual, then at least the top four (4) runners up serve as alternates and advisors to the Executive Representative. If an Executive Office is modeled for a Committee, then the Committee must have at least five (5) Elected Representatives.”
+# Rights, Privileges, and Duties of Executive Representatives
+“Executive Representatives enjoy the same rights and privileges as members of The Legislature and are bound by the same ethical and legal duties, including the capacity to be removed from office by Supermajority vote.”
+
+@ III.4
+# Appointment and Role of Boards of Governors
+“Executive Representatives, with the consent of their Legislatures, appoint experts in relevant fields to Boards of Governors. Governors execute the charters, acts and rules of their departments. Members of the Board are politically neutral, and their term length is the same as all other civil officers.”
+# Powers and Oversight of Executive Representatives
+“Executive Representatives, have full and equal investigative and administrative power over their respective departments. They may propose changes to department policies and call for the removal of a Board Member if they believe in good faith that the Board Member has failed to execute their duties competently or ethically.”
+
+@ III.5
+# Creation and Oversight of Common Good Corporations
+“Legislatures create Common Good Corporations to provide goods and services to Individuals in a Jurisdiction. Legislatures establish Executive Committees or Elected Executive Offices to oversee Common Good Corporations.”
+# Equal Treatment of Public and Private Enterprises
+“Common Good Corporations and Private Enterprises are treated identically with regards to regulations of the same goods, services, and labor practices.”
+# Acquisition of Monopolistic or Available Private Enterprises
+“Legislatures may purchase Private Enterprises that gain monopolistic control over any good or service as well as Private Enterprises that are for sale on the Open Market.”
+# Fair Market Compensation and Board Transition
+“Shareholders of Private Enterprises are paid at least the fair market price for their shares upon conversion. The Board Members of Private Enterprises are given the option to join the founding Board of Governors for the Common Good Corporations that succeed the Private Enterprise.”
+# Reorganization or Dissolution of Common Good Corporations
+“Legislatures may reorganize, dissolve, or sell Common Good Corporations on the Open Market to Private Enterprises.”
+# Public Domain Status of Intellectual Property
+“All patents, Trade secrets, and copyrighted works created or owned by Common Good Corporations are universally and eternally in the public domain and can be used by any individual or organization.”
+
+@ III.6
+# Worker-Elected Representation on Boards of Governors
+“When an Executive Department, Common Good Corporation, or Private Enterprise has a certain minimum number of Individuals contracted to perform work, then at least one worker-elected representative is added to the Board of Governors.”
+# Scaling and Parity of Worker-Elected Representatives
+“The number of worker-elected representatives scales uniformly until a Maximum Number of Workers has been achieved. At that point and beyond the number of shareholder-elected and worker-elected members on the Board are equal. The chair is elected jointly by the entire Board.”
+# Minimum and Maximum Number of Employees for Representation
+“Unless otherwise Amended, The Minimum Number of Employees needed to get worker-elected representation is one hundred (100). The Maximum Number of Employees needed to achieve parity is two thousand (2000).”
+
+@ IV
+
+@ IV.1
+# Preservation of Rights and Maintenance of Constitutional Order
+“Judiciaries preserve the rights of all Individuals and maintain constitutional order. Powers granted to Judiciaries are granted to them by Individuals residing in the Jurisdiction where the authority of the Judiciary applies. Legislatures create Judiciaries to be independent and dispassionate handlers of all cases, controversies, and questions of Constitutional Law.”
+
+@ IV.2
+# Delegation of Judicial Authority to Appointed Judiciary
+“Legislatures may, by Supermajority vote, delegate Judicial authority to an appointed and politically neutral Judiciary whose members serve for a single fixed time period.”
+# Nomination of Judges by Constituent Jurisdictions
+“If a Judicial Jurisdiction contains Constituent Jurisdictions, then an equal number of Judges are nominated by each of the Constituent Jurisdictions.”
+# Nomination of Judges by Judicial Committee
+“For Jurisdictions without Constituent Jurisdictions, Legislatures may, by Supermajority vote, delegate Judicial authority to Judges nominated by a Judicial Committee.”
+
+@ IV.3
+# Delegation of Judicial Authority to Elected Representatives
+“Legislatures may, by Supermajority vote, delegate Judicial authority to representatives elected directly by the population of a Jurisdiction.”
+# Consent Requirement for Creation of Elected Judiciary
+“If a Jurisdiction is composed of Constituent Jurisdictions, then a Supermajority of Constituent Jurisdictions must also consent to the creation of an Elected Judiciary.”
+# Election and Term Length of Judges
+“Judges are elected in groups and are elected by the entire population in the same manner as the members of The Legislature and their terms last for the same length.”
+
+@ IV.4
+# Rights, Privileges, and Duties of Judges
+“Judges enjoy the same rights and privileges as members of Legislatures do and are bound by the same ethical and legal duties including the capacity to be removed from office by Supermajority vote.”
+# Number of Judges and Case Assignment
+“The number of Judges sat to a case should be at least three (3), Odd in number, and scale with the severity of the controversies, offenses, and punishments. Constitutional Questions of significant importance are heard by the entire court handing such matters. Accused Individuals are entitled to have their cases heard by a jury of their peers and be represented by zealous and competent advocates.”
+# Minimum Number of Judges Elected
+“Unless otherwise amended, The Minimum Number Of Judges elected in a single race is five (5).”
+# Duration of Judicial Appointments
+“Unless otherwise amended, Judicial Appointments last for ten (10) years.”
+
+@ IV.5
+# Right to Challenge Government Laws
+“All individuals who inhabit a Jurisdiction have the right to make claims against a Government if they believe a law is unjustly impeding their rights under a Fair Constitution or any other valid law.”
+# Judiciary Review and Recommendation of Remedies
+“If the Judiciary finds that any legislation passed by a Legislature is contradictory to other law or The Constitution, it informs The Legislature of what laws are in error and recommends a remedy.”
+# Legislature's Responsibility to Amend Laws
+“The Legislature modifies or removes the offending laws in a reasonable timeframe as outlined by the Judiciary.”
+# Legislature's Power to Overrule Judiciary
+“A Supermajority of The Legislature may disagree with the Judiciary and overrule its judgement within a set Judicial veto window.”
+# Judiciary's Authority to Amend Laws
+“If The Legislature does not modify the law nor override the Judiciary within the window, then the Judiciary applies its own remedy to the law directly to make the law non-contradictory and bring it in line with The Constitution.”
+# Role of Executive Officers
+“Executive Officers uphold constitutional order and the outcome of this process.”
+
+@ V
+
+@ V.1
+# Execution of Constituent Will and Preservation of Rights
+“Jurisdictions faithfully carryout the will of their constituents while also preserving the rights of all Individuals, respecting the boundaries of all Jurisdictions, and upholding Constitutional Order everywhere. Powers granted to Jurisdictions are granted to them by their population.”
+
+@ V.2
+# Co-Equal Self-Governance
+“Jurisdictions are co-equal self-governing containers of Individuals and other Jurisdictions.”
+# Management of the Common Good
+“Jurisdictions manage the Common Good in their boundaries.”
+# Promotion of Peace and Prosperity
+“Jurisdictions maintain relationships with other Jurisdictions to promote peace and prosperity for their respective constituents.”
+# Uniform Application of Law
+“Jurisdictions apply the law consistently and uniformly across all Constituent Jurisdictions.”
+# Control and Sharing of Resources
+“Jurisdictions control natural resources and other assets within their boundaries while jointly sharing resources that flow through or exist indivisibly between multiple Jurisdictions.”
+# Resolution of Disagreements
+“Jurisdictions resolve disagreements between each other or their constituents using Legislative and Judicial processes.”
+# Ensuring Compatibility and Interoperability
+“Jurisdictions ensure full compatibility and interoperability between each other and their constituents.”
+# Full Faith and Credit
+“Jurisdictions give Full Faith and Credit to every associated Jurisdiction’s public Acts, Records, and Judicial proceedings.”
+# Maintenance of Defensive Forces
+“Jurisdictions maintain defensive forces that preserve their boundaries, keep the peace, and uphold constitutional order.”
+# Respect for Jurisdictional Boundaries
+“Jurisdictions respect the boundaries of all other Jurisdictions and do not unilaterally change their boundaries. Two or more Jurisdictions may agree to new shared boundaries. If a Supermajority of the Population in the affected area agree then the new boundaries are adopted.”
+
+@ V.3
+# Representation in Bicameral Legislature
+“Individuals are represented in a bicameral Legislature when a Jurisdiction contains Constituent Jurisdictions.”
+# Apportionment of Representative Seats
+“A number of Representative Seats are apportioned out to the Constituent Jurisdictions by their relative populations and a number are apportioned out to the Jurisdictions equally.”
+# Election of Representatives
+“The Representatives in Seats being apportioned out equally are elected by the whole population in the same way and at the same as the Representatives in Seats apportioned out by relative population.”
+# Committee Composition
+“Members of both kinds sit on the same Committees. The proportion of each kind of seat on a committee is the same as the relative proportion of each kind of seat in the whole Legislature.”
+# Independent Agreement for Legislative Actions
+“Members of both kinds must agree independently for any act, appointment, proclamation, or other decision to pass Committee or enter general law. In all other ways, members work, debate, and vote together as one Legislature.”
+# Minimum and Maximum Number of Representative Seats
+“Unless otherwise amended, The Minimum number of Representative Seats in a Jurisdiction, or in any necessary subdivision is five (5) with the maximum being nine (9).”
+
+@ V.4
+# Establishment of Uniform Structures and Procedures
+“All Jurisdictions jointly and co-equally have the power to establish uniform structures and standard operating procedures for the administration of Executive Departments and Corporations of Common Good. Constituent Jurisdictions maintain control over the appointment of their local boards and other local personnel.”
+# Imposition and Collection of Taxes and Fees
+“Jurisdictions impose and collect taxes, fees, and charges to settle debts and ensure the overall safety and well-being of their Jurisdictions Population.”
+# Borrowing Funds
+“Jurisdictions borrow funds based on their credit.”
+# Mobilization of Defense Forces
+“Jurisdictions mobilize defense forces to uphold Constitutional Order, quell uprisings, and ward off attacks.”
+# Acquisition of Land and Capital for Infrastructure
+“Jurisdictions purchase the necessary lands and capital at a fair market value for the creation of any infrastructure that is necessary for the orderly operation of the Jurisdiction.”
+# Establishment of Official Language
+“Jurisdictions establish at least one official language for the purpose of standardizing official communication but cannot disallow the enactment of any other official language by any constituent Jurisdiction, nor deny the right of any Individual to speak or write in any language.”
+# Enactment of Laws
+“Jurisdictions enact laws to carry out their constitutional duties.”
+# Provision of Punishments for Crimes
+“Jurisdictions provide punishments for crimes against Individuals and their property.”
+# Promotion of Progress in Science and the Arts
+“Jurisdictions promote progress in science and the arts by offering creators and innovators exclusive rights to their works for designated durations.”
+# Resolution of Legal Questions
+“Jurisdictions resolve any questions of law that arise from the reading and interpretation of their Constitutions.”
+
+@ V.5
+# Currency Production and Regulation
+“The most encompassing Jurisdiction of A Fair Constitution reserves the power to produce and regulate currency, determine its worth, and define standards for measurements necessary for regulating industry and commerce.”
+# Oversight of Extra-Jurisdictional Trade and Relationships
+“Encompassing Jurisdictions can oversee extra-jurisdictional trade and relationships.”
+# Management of Mass-Destruction Weaponry
+“Encompassing Jurisdictions can authorize and oversee the possession and management of mass-destruction weaponry.”
+# Coordination of Military Units
+“Encompassing Jurisdictions can create standardized protocols for the coordination of military units.”
+# Allocation of Military Resources
+“Encompassing Jurisdictions can institute and allocate resources for military forces for a period not to exceed a regular Legislative term.”
+# Declaration of War
+“Encompassing Jurisdictions can, by Super Majority vote of their Legislature, declare war.”
+# Setting Age of Consent and Majority
+“Encompassing Jurisdictions can set a fixed and uniform universal age of consent and majority for all purposes except for voting or standing for office which cannot be denied to any age.”
+# Default Age of Consent and Majority
+“Unless otherwise amended, The Age of Consent and Majority is eighteen (18) years.”
+# Supremacy of Encompassing Constitutions
+“The Constitution of Encompassing Jurisdictions take priority over the Constitutions of Constituent Jurisdictions when there is a conflict.”
+
+@ V.6
+# Recognition of Cultural Institutions of State
+“Jurisdictions may, by Supermajority vote, recognize Cultural Institutions of State to represent the Essence of a Jurisdiction.”
+# Consent Requirement for Recognition
+“If a Jurisdiction is composed of Constituent Jurisdictions, then a Supermajority of Constituent Jurisdictions need to agree for a Cultural Institution of State to be recognized in the Jurisdiction.”
+# Limitation of Powers of Cultural Institutions
+“Cultural Institutions of State possess no Legislative, Executive, or Judicial Powers.”
+
+@ V.7
+# Formation of a Union
+“Two (2) or more Independent Jurisdictions can form a Union under A Fair Constitution by aligning their Internal Institutions to be compatible with A Fair Constitution and each other. The Governments that result from the institutional changes codify Amendable Variables and add any other Articles that are necessary to ratify The Unions Constitution.”
+# Joining an Existing Union
+“Independent Jurisdictions can join an existing Union under A Fair Constitution when they align their Internal Institutions to be compatible with The Constitution of the Union they are applying to join. Unions admit Applicant Jurisdictions in accordance with Unions Entrance and Exist Clauses.”
+# Consent Requirement for Union Membership Changes
+“Unless otherwise amended, A Supermajority of Individuals in an Applicant Jurisdiction, and a Supermajority of Constituent Jurisdictions in the Union, must agree before an Applicant Jurisdiction can be added to or leave a Union.”
+
+@ V.8
+# Dissolution of Intermediary Jurisdictions
+“If all Constituent Jurisdictions of an Intermediary Jurisdiction agree, and the Intermediary Jurisdictions Encompassing Jurisdiction agrees, then the Intermediary Jurisdiction dissolves with its Acts being incorporated into its former Constituent Jurisdictions.”
+
+@ VI
+
+@ VI.1
+# Embedding of A Fair Constitution
+“A Fair Constitution is embedded in nature and is therefore embedded in The Constitutions of all Jurisdictions.”
+
+@ VI.2
+# Activation Conditions
+“This article becomes active when any of the following conditions are met:”
+# Countermanding A Fair Constitution
+“A Government or occupying force, whether foreign or domestic, is countermanding A Fair Constitution.”
+# Capture or Disablement of Fair Government
+“A Fair Government has been captured or disabled for an extended period.”
+# Destruction of Fair Government
+“A Fair Government has been destroyed by an act of war or natural disaster.”
+
+@ VI.3
+# Election to Form New Legislature
+“Constituent Jurisdictions hold elections to form a new Legislature as soon as they can, and the new Legislature musters the forces to restore order.”
+# Elections Called by Encompassing Jurisdiction
+“If a Jurisdictions is not itself composed of Constituent Jurisdictions or an insufficient number of Constituent Jurisdictions are able to send members to The Legislature, then and encompassing Jurisdiction calls elections to replace the members as soon as they are able.”
+# Organization by Individuals
+“If neither Constituent Jurisdictions nor encompassing Jurisdictions can restore Constitutional Order, then Individuals gather however they can. Individuals organize themselves into new Jurisdictions using the prescriptions outlined in A Fair Constitution to create a new Legitimate Government.”
+# Protection by Defensive Forces
+“Defensive forces protect all Individuals, their rights and the most Legitimate Government when there is a conflict. These entities can be identified by how well they uphold the principles of a Fair Constitution.”
+
+@ VII
+# Entrenchment and Amendment Conditions
+“A Fair Constitution is fully entrenched and not subject to amendment except by that which can MINIMALLY VIOLATE CONSENT, UNIFORMLY BALANCE INTERESTS, and EFFECTIVILY GOVERN.”
+# Approval Requirement for Amending Additional Articles
+“Amending additional Articles to The Constitution requires the approval of a Supermajority of Constituent Jurisdictions or a Supermajority of The Legislature if there are no Constituent Jurisdictions.”
+# Protection of Proportional Representation and Supermajority Definition
+“The default voting method cannot be replaced with a voting method that decreases proportionality in representation regarding collective preferences. The definition of a Supermajority cannot be changed to be less than a majority and a majority cannot be less than half (1/2) plus one (1). Unless otherwise amended, A Supermajority is two thirds (2/3).”

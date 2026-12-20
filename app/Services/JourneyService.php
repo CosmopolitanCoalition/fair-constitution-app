@@ -38,6 +38,9 @@ class JourneyService
     /** Work row W-0850: the reason a hand mark is refused. */
     public const NOT_ON_RECORD = 'A step is marked from your record when the act is filed. Open the guided flow to do it.';
 
+    /** The module of the entry a public record adds to the chain (PublicRecordService). It is not a filing. */
+    private const RECORD_MODULE = 'records';
+
     public function __construct(
         private readonly AuditService $audit,
         private readonly AchievementService $achievements,
@@ -269,6 +272,10 @@ class JourneyService
      * The person's accepted filings of the given forms: form => list of filing times. A filing of a
      * voided (or voiding) demo session is left out.
      *
+     * Only the engine's own entry of a filing counts. A handler that publishes a public record adds a
+     * second entry with the same form and person (PublicRecordService: module `records`). That entry
+     * names no demo session, so it would keep a voided demo act on the record.
+     *
      * @param  list<string>  $forms
      * @return array<string, list<Carbon>>
      */
@@ -281,7 +288,9 @@ class JourneyService
             ->where('actor_user_id', (string) $user->id)
             ->where('rejected', false)
             ->whereIn('ref', $forms)
-            ->get(['ref', 'occurred_at', 'payload']);
+            ->get(['ref', 'module', 'occurred_at', 'payload'])
+            ->reject(fn ($row) => (string) $row->module === self::RECORD_MODULE)
+            ->values();
 
         $sessions = [];
         foreach ($rows as $row) {

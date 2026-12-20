@@ -151,6 +151,39 @@ const shareChoices = computed(() => [
 const analyticsChoice = ref(state.value.analytics?.current || '');
 const saveAnalytics = () => call('/analytics', 'PUT', { integration_id: analyticsChoice.value || null }, t('c_personal.sit_saved'));
 
+/* Wave V, lane 10. W-1048: who each event of the owner's calendar is for. */
+const setEventRule = (e, members) => call(`/events/${e.id}`, 'PUT', { members: members || null }, t('c_personal.sit_saved'));
+
+/* W-1049: the entries of the forms. They are read when the owner asks for them. */
+const entries = ref(null);
+async function entryCall(path, method, data) {
+    busy.value = true; error.value = '';
+    try {
+        const r = await csrfFetch(`${base.value}${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        return j;
+    } catch (e) { error.value = e.message; return null; } finally { busy.value = false; }
+}
+async function loadEntries() {
+    const j = await entryCall('/entries', 'POST', {});
+    if (j) { entries.value = j; state.value.form_entries_new = 0; }
+}
+async function moreEntries() {
+    const last = entries.value.entries[entries.value.entries.length - 1];
+    const j = await entryCall('/entries', 'POST', { before: last.id });
+    if (j) entries.value = { ...j, entries: [...entries.value.entries, ...j.entries] };
+}
+async function removeEntry(e) {
+    if (!window.confirm(t('c_personal.sit5_entry_remove_confirm'))) return;
+    const j = await entryCall(`/entries/${e.id}`, 'DELETE');
+    if (j) entries.value = j;
+}
+
+/* W-1053: the edge cache of the site, through one of the editor's own Cloudflare connections. */
+const edgeChoice = ref(state.value.edge?.current || '');
+const saveEdge = () => call('/edge', 'PUT', { integration_id: edgeChoice.value || null }, t('c_personal.sit_saved'));
+
 /* The whole site */
 async function removeSite() {
     if (!window.confirm(t('c_personal.sit_remove_confirm', { title: state.value.title }))) return;
@@ -219,7 +252,7 @@ async function removeSite() {
                                     <Btn size="sm" variant="secondary" @click="removeBlock(i)">{{ t('c_personal.sit_block_remove') }}</Btn>
                                 </span>
                             </div>
-                            <BlockForm v-model:block="editing.blocks[i]" :files="state.files" :pages="state.pages" :uid="`${editing.id}-${i}`" />
+                            <BlockForm v-model:block="editing.blocks[i]" :files="state.files" :pages="state.pages" :calendars="state.calendars || []" :subjects="state.video_subjects || []" :uid="`${editing.id}-${i}`" />
                         </li>
                     </ol>
 
@@ -372,6 +405,63 @@ async function removeSite() {
                 <p v-if="state.analytics.active" class="frame-chip frame-chip--ok sit-note"><Icon name="check" size="sm" />{{ t('c_personal.sit_analytics_active') }}</p>
             </section>
         </div>
+
+        <section v-if="state.event_members && (state.events || []).length > 0" class="frame-card" aria-labelledby="sit-events">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="calendar" size="sm" /></span><h2 id="sit-events">{{ t('c_personal.sit5_events_title') }}</h2></div>
+            <p class="muted">{{ t('c_personal.sit5_events_members_note') }}</p>
+            <ul class="frame-rows">
+                <li v-for="e in state.events" :key="e.id" class="frame-row">
+                    <div class="frame-row-main">
+                        <h3 class="frame-row-t">{{ e.title }}</h3>
+                        <p class="frame-row-d">{{ e.when }} · {{ e.calendar }}</p>
+                    </div>
+                    <Field :id="`sit-event-${e.id}`" :label="t('c_personal.sit5_event_for', { title: e.title })"><template #control="{ id }">
+                        <select :id="id" class="select" :value="e.members" :disabled="busy" @change="setEventRule(e, $event.target.value)">
+                            <option value="">{{ t('c_personal.sit5_for_everyone') }}</option>
+                            <option value="members">{{ t('c_personal.sit5_for_members') }}</option>
+                            <option v-for="l in state.event_levels" :key="l.id" :value="l.id">{{ t('c_personal.sit5_for_level', { level: l.name }) }}</option>
+                        </select>
+                    </template></Field>
+                </li>
+            </ul>
+        </section>
+
+        <section class="frame-card" aria-labelledby="sit-entries">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="mail" size="sm" /></span><h2 id="sit-entries">{{ t('c_personal.sit5_entries_title') }}</h2></div>
+            <p class="muted">{{ t('c_personal.sit5_entries_note') }}</p>
+            <p v-if="state.form_entries_new > 0" class="frame-chip frame-chip--ok sit-note">{{ t('c_personal.sit5_entries_new', { n: state.form_entries_new }) }}</p>
+            <div v-if="entries === null"><Btn variant="ghost" :disabled="busy" @click="loadEntries">{{ t('c_personal.sit5_entries_show') }}</Btn></div>
+            <p v-else-if="entries.entries.length === 0" class="muted">{{ t('c_personal.sit5_entries_none') }}</p>
+            <ul v-else class="frame-rows">
+                <li v-for="e in entries.entries" :key="e.id" class="frame-row">
+                    <div class="frame-row-main">
+                        <h3 class="frame-row-t">{{ e.form }}</h3>
+                        <p class="frame-row-d">{{ e.at }}</p>
+                        <dl>
+                            <template v-for="(a, i) in e.answers" :key="i"><dt>{{ a.label }}</dt><dd class="sit-entry-value">{{ a.value }}</dd></template>
+                        </dl>
+                    </div>
+                    <Btn variant="ghost" size="sm" :disabled="busy" @click="removeEntry(e)">{{ t('c_personal.sit5_entry_remove') }}</Btn>
+                </li>
+            </ul>
+            <div v-if="entries && entries.more"><Btn variant="ghost" :disabled="busy" @click="moreEntries">{{ t('c_personal.sit5_entries_more') }}</Btn></div>
+        </section>
+
+        <section v-if="state.edge && state.edge.ready" class="frame-card" aria-labelledby="sit-edge">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="sit-edge">{{ t('c_personal.sit5_edge_title') }}</h2></div>
+            <p class="muted">{{ t('c_personal.sit5_edge_note') }}</p>
+            <EmptyState v-if="state.edge.choices.length === 0" icon="globe" :title="t('c_personal.sit5_edge_none_t')" :body="t('c_personal.sit5_edge_none')">
+                <Link href="/connections/services/cloudflare/setup" class="btn btn--ghost btn--sm">{{ t('c_personal.sit_analytics_connect') }}</Link>
+            </EmptyState>
+            <form v-else class="me-form" @submit.prevent="saveEdge">
+                <Field id="sit-edge-pick" :label="t('c_personal.sit5_f_edge')"><template #control="{ id }"><select :id="id" v-model="edgeChoice" class="select">
+                    <option value="">{{ t('c_personal.sit5_edge_off') }}</option>
+                    <option v-for="c in state.edge.choices" :key="c.id" :value="c.id" :disabled="!c.valid">{{ c.valid ? c.label : t('c_personal.sit5_edge_invalid', { label: c.label }) }}</option>
+                </select></template></Field>
+                <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_save') }}</Btn></div>
+            </form>
+            <p v-if="state.edge.message" class="sit-note" :class="state.edge.ok ? 'frame-chip frame-chip--ok' : 'muted'" role="status">{{ state.edge.message }}</p>
+        </section>
 
         <section class="frame-card" aria-labelledby="sit-hosts">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="sit-hosts">{{ t('c_personal.sit_hosts_title') }}</h2></div>

@@ -18,6 +18,7 @@ use Illuminate\Validation\ValidationException;
  *   service  the service records the operator switched on
  *   child    one delegation for each box whose community join request this node approved
  *   relay    the public address of this box for each box it relays for
+ *   tree     the address of this box for every place below its name that no other box holds
  *
  * The child and relay groups are built from the approved links and the live relays every time
  * the zone is read. A record appears when the link is approved and is gone when the link ends.
@@ -285,7 +286,7 @@ class ZoneData
 
     /**
      * Every record of the zone. `name` is relative to the zone, and "@" is the zone itself.
-     * `group` is self, service, child or relay. `about` names the service or the child.
+     * `group` is self, service, child, relay or tree. `about` names the service or the child.
      *
      * @return list<array{name: string, type: string, value: string, group: string, about: string|null}>
      */
@@ -369,6 +370,10 @@ class ZoneData
             }
         }
 
+        // A box serves every place below its name that no child box holds (the rule of BoxResolver).
+        // The name of such a place answers with this box. A delegation or a relay above is more exact and wins.
+        $here('*', 'tree');
+
         return $out;
     }
 
@@ -433,7 +438,7 @@ class ZoneData
         if ($this->ipv4() === null && $this->ipv6() === null) {
             $lines[] = '; This box has no public address saved. The zone has no address records yet.';
         }
-        $titles = ['self' => 'This box', 'service' => 'Services', 'child' => 'Boxes below this one', 'relay' => 'Boxes this box relays for'];
+        $titles = ['self' => 'This box', 'service' => 'Services', 'child' => 'Boxes below this one', 'relay' => 'Boxes this box relays for', 'tree' => 'Places below this box that no other box holds'];
         $group = null;
         foreach ($this->records() as $record) {
             if ($record['group'] !== $group) {
@@ -464,7 +469,7 @@ class ZoneData
         $names = [$origin];
         foreach ($this->records() as $record) {
             if (in_array($record['group'], ['self', 'service', 'relay'], true) && in_array($record['type'], ['A', 'AAAA'], true)
-                && $record['name'] !== '@' && ! str_starts_with($record['name'], '*.')) {
+                && $record['name'] !== '@' && ! str_starts_with($record['name'], '*')) {
                 $names[] = $record['name'].'.'.$origin;
             }
         }

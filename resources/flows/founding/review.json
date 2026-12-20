@@ -1,0 +1,1225 @@
+{
+ "_about": "Work row W-0965: the review of every founding citation of the flow files (resources/flows/*.json, the `cite` entries that start with founding:). Each one is kept or removed, with the reason. Rule of the review (operator ruling 2026-12-19, rubric flow-founding-text): the founding text may be shown beside a step where it supports that step. It is not shown everywhere. A citation is kept where a clause of the cited section says what the step says or does; the reason names the clause. A citation is removed where the section does not say it, where the build went past the text (the open ballot, the count over the votes cast), where the step only shows or chooses an item, where the same words are cited on a step before, and where the citation names an article that has sections (it has no words of its own). `added` is a citation put in the place of a removed one, where another section says what the step says. No word of the founding text is changed by this review. A founding citation shows only when the setting flows.founding_citations is on; it is off by default. tests/Feature/Flows/FlowCitationsTest.php holds this file and the flow files in step: a new founding citation needs a row here.",
+ "reviewed": "2026-12-20",
+ "counts": {
+  "reviewed": 170,
+  "kept": 88,
+  "removed": 82,
+  "added": 3,
+  "in_the_flow_files_now": 91
+ },
+ "note_on_the_count": "Work row W-0965 was written when the flow files held 143 founding citations in 32 files. At the review they held 170 in 33 files, because later lanes added guides. Every one of them was reviewed.",
+ "rows": [
+  {
+   "flow": "advocate-first-case",
+   "step": "what",
+   "cite": "founding:IV.4",
+   "decision": "kept",
+   "reason": "Number of Judges and Case Assignment: an accused person is represented by zealous and competent advocates."
+  },
+  {
+   "flow": "advocate-first-case",
+   "step": "motion",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text names no motion in a case. The motion is a rule of the app."
+  },
+  {
+   "flow": "become-resident",
+   "step": "what",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to Reside."
+  },
+  {
+   "flow": "become-resident",
+   "step": "declare",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to Reside: the act of this step is the choice of a place to reside in."
+  },
+  {
+   "flow": "board-chair-vote",
+   "step": "what",
+   "cite": "founding:III.6",
+   "decision": "kept",
+   "reason": "Scaling and Parity of Worker-Elected Representatives: the chair is elected jointly by the entire Board."
+  },
+  {
+   "flow": "board-chair-vote",
+   "step": "board",
+   "cite": "founding:III.6",
+   "decision": "removed",
+   "reason": "The step only shows or chooses the item. The rule is cited at the step that states it."
+  },
+  {
+   "flow": "board-chair-vote",
+   "step": "cast",
+   "cite": "founding:III.6",
+   "decision": "kept",
+   "reason": "Scaling and Parity of Worker-Elected Representatives: the act of this step is the joint vote for the chair."
+  },
+  {
+   "flow": "board-election",
+   "step": "what",
+   "cite": "founding:III.6",
+   "decision": "kept",
+   "reason": "Worker-Elected Representation on Boards of Governors, and Scaling and Parity: the two sides of one board."
+  },
+  {
+   "flow": "board-election",
+   "step": "seats",
+   "cite": "founding:III.6",
+   "decision": "kept",
+   "reason": "Scaling and Parity, and Minimum and Maximum Number of Employees for Representation."
+  },
+  {
+   "flow": "board-election",
+   "step": "secret",
+   "cite": "founding:II",
+   "decision": "removed",
+   "reason": "An article with sections has no words of its own, so the citation names no rule. The text secures the secret ballot for public elections (II.2) and is silent on the ballot of a board."
+  },
+  {
+   "flow": "board-election",
+   "step": "seated",
+   "cite": "founding:III.6",
+   "decision": "removed",
+   "reason": "The text does not say who certifies a board election or how the seats are taken. These are rules of the app."
+  },
+  {
+   "flow": "budget-act",
+   "step": "what",
+   "cite": "founding:II.9",
+   "decision": "removed",
+   "reason": "II.9 creates the departments. It names no budget act."
+  },
+  {
+   "flow": "budget-act",
+   "step": "chamber",
+   "cite": "founding:II.9",
+   "decision": "removed",
+   "reason": "The step only shows or chooses the item. The rule is cited at the step that states it."
+  },
+  {
+   "flow": "budget-act",
+   "step": "draft",
+   "cite": "founding:II.9",
+   "decision": "removed",
+   "reason": "II.9 creates the departments. It names no budget act."
+  },
+  {
+   "flow": "budget-act",
+   "step": "enact",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Peg Quorum Requirement to Full Membership: an act passes with a majority of all serving members."
+  },
+  {
+   "flow": "budget-act",
+   "step": "enact",
+   "cite": "founding:II.9",
+   "decision": "removed",
+   "reason": "II.9 creates the departments. It names no budget act."
+  },
+  {
+   "flow": "budget-act",
+   "step": "vote",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Publish Public Records: the votes cast are public. Peg Quorum Requirement to Full Membership."
+  },
+  {
+   "flow": "budget-act",
+   "step": "spend",
+   "cite": "founding:II.9",
+   "decision": "kept",
+   "reason": "Creation of Treasury Departments: the department that manages the finances of the Common Good."
+  },
+  {
+   "flow": "budget-act",
+   "step": "spend",
+   "cite": "founding:III",
+   "decision": "removed",
+   "reason": "An article with sections has no words of its own, so the citation names no rule."
+  },
+  {
+   "flow": "certify-election",
+   "step": "what",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Establish Independent Election Boards."
+  },
+  {
+   "flow": "certify-election",
+   "step": "candidate",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to Stand for Office: no condition but to belong to the place."
+  },
+  {
+   "flow": "certify-election",
+   "step": "decide",
+   "cite": "founding:I",
+   "decision": "removed",
+   "reason": "The same words are cited on a step before this one in the same guide. They are not shown twice."
+  },
+  {
+   "flow": "certify-election",
+   "step": "count",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Ensure Election Security and Integrity, and Establish Proportional Voting Systems."
+  },
+  {
+   "flow": "certify-election",
+   "step": "audit",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Ensure Election Security and Integrity: the count can be observed and audited."
+  },
+  {
+   "flow": "chamber-vote",
+   "step": "floor",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "The step only shows or chooses the item. The rule is cited at the step that states it."
+  },
+  {
+   "flow": "chamber-vote",
+   "step": "quorum",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Peg Quorum Requirement to Full Membership, and Execute Legislative Priorities in Constitutional Order (the count of the members present)."
+  },
+  {
+   "flow": "chamber-vote",
+   "step": "threshold",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Peg Quorum Requirement to Full Membership."
+  },
+  {
+   "flow": "chamber-vote",
+   "step": "threshold",
+   "cite": "founding:V.3",
+   "decision": "kept",
+   "reason": "Independent Agreement for Legislative Actions."
+  },
+  {
+   "flow": "chamber-vote",
+   "step": "cast",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Publish Public Records: the votes cast are on the public record."
+  },
+  {
+   "flow": "chamber-vote",
+   "step": "cast-short",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Publish Public Records. This step is another form of the cast step; one run shows one of them."
+  },
+  {
+   "flow": "chamber-vote",
+   "step": "cast-split",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Publish Public Records. This step is another form of the cast step; one run shows one of them."
+  },
+  {
+   "flow": "chamber-vote",
+   "step": "cast-split",
+   "cite": "founding:V.3",
+   "decision": "kept",
+   "reason": "Independent Agreement for Legislative Actions: members of both kinds agree independently."
+  },
+  {
+   "flow": "chamber-vote",
+   "step": "result",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Peg Quorum Requirement to Full Membership: the count is against all serving members."
+  },
+  {
+   "flow": "committee-meeting",
+   "step": "room",
+   "cite": "founding:II.4",
+   "decision": "kept",
+   "reason": "Establishment of Committees."
+  },
+  {
+   "flow": "committee-meeting",
+   "step": "call",
+   "cite": "founding:II.4",
+   "decision": "removed",
+   "reason": "The text does not say how a committee meeting is called. It is a rule of the app."
+  },
+  {
+   "flow": "committee-meeting",
+   "step": "vote",
+   "cite": "founding:II.4",
+   "decision": "removed",
+   "reason": "II.4 names the seats and the chairs of committees. It does not name the vote in a committee."
+  },
+  {
+   "flow": "committee-meeting",
+   "step": "refer",
+   "cite": "founding:II.4",
+   "decision": "kept",
+   "reason": "Establishment of Committees: committees organize the flow of the legislative process."
+  },
+  {
+   "flow": "committee-preferences",
+   "step": "chamber",
+   "cite": "founding:V.3",
+   "decision": "removed",
+   "reason": "V.3 does not say what this step says (a committee waits for the assignment run of the Speaker)."
+  },
+  {
+   "flow": "committee-preferences",
+   "step": "oath",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "The text names no oath of office. The oath is a rule of the app."
+  },
+  {
+   "flow": "committee-preferences",
+   "step": "training",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "The text names no training. The training is a ruling of the operator, built in the app."
+  },
+  {
+   "flow": "court-hearing",
+   "step": "case",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The step only shows or chooses the item. The rule is cited at the step that states it."
+  },
+  {
+   "flow": "court-hearing",
+   "step": "accept",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text does not name the acceptance of a case. It is a rule of the app."
+  },
+  {
+   "flow": "court-hearing",
+   "step": "panel",
+   "cite": "founding:IV.4",
+   "decision": "kept",
+   "reason": "Number of Judges and Case Assignment: at least three judges, an odd number, more for a more serious case."
+  },
+  {
+   "flow": "court-hearing",
+   "step": "open",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text does not say how a hearing is opened. It is a rule of the app."
+  },
+  {
+   "flow": "court-hearing",
+   "step": "decide",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text does not say how the judges of a panel vote. It is a rule of the app."
+  },
+  {
+   "flow": "court-hearing",
+   "step": "jeopardy",
+   "cite": "founding:II.8",
+   "decision": "kept",
+   "reason": "Double Jeopardy and Judgement Overturn."
+  },
+  {
+   "flow": "court-hearing",
+   "step": "jury-split",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text gives an accused person a jury. It does not say what happens when the jury does not agree."
+  },
+  {
+   "flow": "department-governors",
+   "step": "what",
+   "cite": "founding:III.4",
+   "decision": "kept",
+   "reason": "Appointment and Role of Boards of Governors."
+  },
+  {
+   "flow": "department-governors",
+   "step": "board",
+   "cite": "founding:III.4",
+   "decision": "removed",
+   "reason": "The step only shows or chooses the item. The rule is cited at the step that states it."
+  },
+  {
+   "flow": "department-governors",
+   "step": "nominee",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to Stand for Office: any civil appointment, with no condition but to belong to the place."
+  },
+  {
+   "flow": "department-governors",
+   "step": "nominate",
+   "cite": "founding:III.4",
+   "decision": "kept",
+   "reason": "Appointment and Role of Boards of Governors: executive representatives appoint, with the consent of the legislature."
+  },
+  {
+   "flow": "department-governors",
+   "step": "consent",
+   "cite": "founding:III.4",
+   "decision": "kept",
+   "reason": "Appointment and Role of Boards of Governors: the consent of the legislature."
+  },
+  {
+   "flow": "department-governors",
+   "step": "consent",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Peg Quorum Requirement to Full Membership: an appointment passes with a majority of all serving members."
+  },
+  {
+   "flow": "department-governors",
+   "step": "term",
+   "cite": "founding:II.9",
+   "decision": "kept",
+   "reason": "Duration of Civil Appointments: ten years unless amended."
+  },
+  {
+   "flow": "department-governors",
+   "step": "term",
+   "cite": "founding:III.4",
+   "decision": "kept",
+   "reason": "Appointment and Role of Boards of Governors: the term is that of all other civil officers."
+  },
+  {
+   "flow": "department-report",
+   "step": "what",
+   "cite": "founding:III.4",
+   "decision": "removed",
+   "reason": "III.4 names the appointment, the role and the oversight of governors. It names no public report. The report is a rule of the app."
+  },
+  {
+   "flow": "department-report",
+   "step": "department",
+   "cite": "founding:III.4",
+   "decision": "removed",
+   "reason": "The step only shows or chooses the item. The rule is cited at the step that states it."
+  },
+  {
+   "flow": "department-report",
+   "step": "file",
+   "cite": "founding:III.4",
+   "decision": "removed",
+   "reason": "III.4 names no public report. The report is a rule of the app."
+  },
+  {
+   "flow": "emergency-powers",
+   "step": "what",
+   "cite": "founding:II.7",
+   "decision": "kept",
+   "reason": "Invocation of Emergency Powers."
+  },
+  {
+   "flow": "emergency-powers",
+   "step": "limits",
+   "cite": "founding:II.7",
+   "decision": "kept",
+   "reason": "Definition and Limits, Maximum Duration, and Non-Disruption of Civic Processes."
+  },
+  {
+   "flow": "emergency-powers",
+   "step": "chamber",
+   "cite": "founding:VII",
+   "decision": "kept",
+   "reason": "Protection of Proportional Representation and Supermajority Definition: the step states the supermajority of all serving members."
+  },
+  {
+   "flow": "emergency-powers",
+   "step": "cause",
+   "cite": "founding:II.7",
+   "decision": "kept",
+   "reason": "Invocation of Emergency Powers: natural disaster or actual invasion."
+  },
+  {
+   "flow": "emergency-powers",
+   "step": "declare",
+   "cite": "founding:II.7",
+   "decision": "kept",
+   "reason": "Invocation of Emergency Powers, and Definition and Limits of Emergency Powers."
+  },
+  {
+   "flow": "emergency-powers",
+   "step": "vote",
+   "cite": "founding:VII",
+   "decision": "removed",
+   "reason": "Article VII does not say that a vote is public. That is II.2, cited in the chamber vote guide."
+  },
+  {
+   "flow": "emergency-powers",
+   "step": "renew",
+   "cite": "founding:II.7",
+   "decision": "kept",
+   "reason": "Renewal of Emergency Powers."
+  },
+  {
+   "flow": "emergency-powers",
+   "step": "end",
+   "cite": "founding:II.7",
+   "decision": "kept",
+   "reason": "Maximum Duration of Emergency Powers, and Judicial Review of Emergency Powers."
+  },
+  {
+   "flow": "emergency-powers",
+   "step": "end",
+   "cite": "founding:IV",
+   "decision": "removed",
+   "reason": "An article with sections has no words of its own, so the citation names no rule. II.7 on the same step names the judicial review."
+  },
+  {
+   "flow": "executive-order",
+   "step": "what",
+   "cite": "founding:III.2",
+   "decision": "removed",
+   "reason": "The text delegates executive authority (III.2, III.3). It names no executive order. The order and its checks are rules of the app."
+  },
+  {
+   "flow": "executive-order",
+   "step": "reach",
+   "cite": "founding:III.2",
+   "decision": "removed",
+   "reason": "The text names no executive order. The reach of an order is a rule of the app."
+  },
+  {
+   "flow": "executive-order",
+   "step": "reach",
+   "cite": "founding:II.7",
+   "decision": "kept",
+   "reason": "Non-Disruption of Civic Processes: an order that rests on an emergency power cannot disrupt the legislative, judicial or electoral process."
+  },
+  {
+   "flow": "executive-order",
+   "step": "office",
+   "cite": "founding:III.3",
+   "decision": "kept",
+   "reason": "Alternates and Advisors for Individual Executive Offices: the runners up serve as advisors."
+  },
+  {
+   "flow": "executive-order",
+   "step": "domain",
+   "cite": "founding:II.7",
+   "decision": "removed",
+   "reason": "The same words are cited on a step before this one in the same guide. They are not shown twice."
+  },
+  {
+   "flow": "executive-order",
+   "step": "basis",
+   "cite": "founding:III.2",
+   "decision": "removed",
+   "reason": "The text names no executive order. What an order rests on is a rule of the app."
+  },
+  {
+   "flow": "executive-order",
+   "step": "scope",
+   "cite": "founding:III.2",
+   "decision": "removed",
+   "reason": "The text names no executive order. The checks are rules of the app."
+  },
+  {
+   "flow": "executive-order",
+   "step": "scope",
+   "cite": "founding:II.7",
+   "decision": "removed",
+   "reason": "The same words are cited on a step before this one in the same guide. They are not shown twice."
+  },
+  {
+   "flow": "executive-order",
+   "step": "issue",
+   "cite": "founding:III.2",
+   "decision": "removed",
+   "reason": "The text names no executive order. The issue of an order is a rule of the app."
+  },
+  {
+   "flow": "executive-order",
+   "step": "answer",
+   "cite": "founding:IV.5",
+   "decision": "removed",
+   "reason": "IV.5 names the challenge of a law of a legislature. It does not name the review of an executive order."
+  },
+  {
+   "flow": "file-appeal",
+   "step": "case",
+   "cite": "founding:II.8",
+   "decision": "removed",
+   "reason": "The step only shows or chooses the item. The rule is cited at the step that states it."
+  },
+  {
+   "flow": "file-appeal",
+   "step": "jeopardy",
+   "cite": "founding:II.8",
+   "decision": "kept",
+   "reason": "Double Jeopardy and Judgement Overturn: no second prosecution for the same act."
+  },
+  {
+   "flow": "file-appeal",
+   "step": "file",
+   "cite": "founding:II.8",
+   "decision": "kept",
+   "reason": "Double Jeopardy and Judgement Overturn: a judgement is overturned only by proven contradictions in law and errors."
+  },
+  {
+   "flow": "file-case",
+   "step": "what",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to a Fair Trial, and Right to Petition and Protest."
+  },
+  {
+   "flow": "file-case",
+   "step": "what",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "IV.4 names judges, juries and advocates. It does not say what this step says (no lawyer and no fee is needed)."
+  },
+  {
+   "flow": "file-case",
+   "step": "court",
+   "cite": "founding:IV.1",
+   "decision": "kept",
+   "reason": "Preservation of Rights and Maintenance of Constitutional Order: the judiciary handles all cases."
+  },
+  {
+   "flow": "file-case",
+   "step": "law",
+   "cite": "founding:IV.5",
+   "decision": "kept",
+   "reason": "Right to Challenge Government Laws."
+  },
+  {
+   "flow": "file-case",
+   "step": "file",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to a Fair Trial: the trial is public."
+  },
+  {
+   "flow": "file-case",
+   "step": "file",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "IV.4 does not name the docket of a court. It is a rule of the app."
+  },
+  {
+   "flow": "file-case",
+   "step": "challenge",
+   "cite": "founding:I",
+   "decision": "removed",
+   "reason": "IV.5 on the same step is the section of this act. Article I is cited on the first step of the guide."
+  },
+  {
+   "flow": "file-case",
+   "step": "challenge",
+   "cite": "founding:IV.5",
+   "decision": "kept",
+   "reason": "Right to Challenge Government Laws."
+  },
+  {
+   "flow": "file-case",
+   "step": "finding",
+   "cite": "founding:IV.5",
+   "decision": "kept",
+   "reason": "Judiciary Review and Recommendation of Remedies."
+  },
+  {
+   "flow": "file-case",
+   "step": "remedy",
+   "cite": "founding:IV.5",
+   "decision": "kept",
+   "reason": "Judiciary Review and Recommendation of Remedies, Legislature's Responsibility to Amend Laws, and Judiciary's Authority to Amend Laws."
+  },
+  {
+   "flow": "file-case",
+   "step": "override",
+   "cite": "founding:IV.5",
+   "decision": "kept",
+   "reason": "Legislature's Power to Overrule Judiciary."
+  },
+  {
+   "flow": "file-case",
+   "step": "after",
+   "cite": "founding:IV.1",
+   "decision": "removed",
+   "reason": "IV.1 is cited on the court step. This step is about the size of the panel (IV.4)."
+  },
+  {
+   "flow": "file-case",
+   "step": "after",
+   "cite": "founding:IV.4",
+   "decision": "kept",
+   "reason": "Number of Judges and Case Assignment: the number of judges scales with the severity."
+  },
+  {
+   "flow": "join-organization",
+   "step": "what",
+   "cite": "founding:III",
+   "decision": "removed",
+   "reason": "An article with sections has no words of its own, so the citation names no rule. The text of Article III does not name the joining of an organization."
+  },
+  {
+   "flow": "join-organization",
+   "step": "door",
+   "cite": "founding:III.6",
+   "decision": "removed",
+   "reason": "III.6 does not say that the structure of an organization sets the kind of member. It is a rule of the app."
+  },
+  {
+   "flow": "join-organization",
+   "step": "apply",
+   "cite": "founding:III",
+   "decision": "removed",
+   "reason": "An article with sections has no words of its own, so the citation names no rule."
+  },
+  {
+   "flow": "join-organization",
+   "step": "gives",
+   "cite": "founding:III.6",
+   "decision": "kept",
+   "reason": "Scaling and Parity of Worker-Elected Representatives: shareholder-elected and worker-elected members of one board."
+  },
+  {
+   "flow": "judge-verdict",
+   "step": "case",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The step only shows or chooses the item. The rule is cited at the step that states it."
+  },
+  {
+   "flow": "judge-verdict",
+   "step": "deliberate",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text names no order of deliberation. It is a rule of the app."
+  },
+  {
+   "flow": "judge-verdict",
+   "step": "decide",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text does not say how the judges of a panel vote. It is a rule of the app."
+  },
+  {
+   "flow": "jury-service",
+   "step": "what",
+   "cite": "founding:IV.4",
+   "decision": "kept",
+   "reason": "Number of Judges and Case Assignment: an accused person has the case heard by a jury of their peers."
+  },
+  {
+   "flow": "jury-service",
+   "step": "screen",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text does not name the screening of jurors. It is a rule of the app."
+  },
+  {
+   "flow": "jury-service",
+   "step": "no-agree",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text does not say what happens when a jury does not agree."
+  },
+  {
+   "flow": "jury-service",
+   "step": "cast",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text does not say how a jury votes. The rule that all jurors agree is a rule of the app."
+  },
+  {
+   "flow": "jury-service",
+   "step": "cast-split",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text does not say how a jury votes. The rule that all jurors agree is a rule of the app."
+  },
+  {
+   "flow": "jury-service",
+   "step": "stuck",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "The text does not say what happens when a jury does not agree."
+  },
+  {
+   "flow": "make-agreement",
+   "step": "what",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Freedom to Contract."
+  },
+  {
+   "flow": "make-agreement",
+   "step": "offer",
+   "cite": "founding:I",
+   "decision": "removed",
+   "reason": "The same words are cited on a step before this one in the same guide. They are not shown twice."
+  },
+  {
+   "flow": "make-agreement",
+   "step": "resolve",
+   "cite": "founding:I",
+   "decision": "removed",
+   "reason": "The same words are cited on a step before this one in the same guide. They are not shown twice."
+  },
+  {
+   "flow": "make-agreement",
+   "step": "sign",
+   "cite": "founding:I",
+   "decision": "removed",
+   "reason": "The same words are cited on a step before this one in the same guide. They are not shown twice."
+  },
+  {
+   "flow": "nominate-judge",
+   "step": "what",
+   "cite": "founding:IV.1",
+   "decision": "removed",
+   "reason": "IV.1 does not say what this step says. The equal nomination by the places below a court is IV.2, cited here in its place."
+  },
+  {
+   "flow": "nominate-judge",
+   "step": "what",
+   "cite": "founding:IV.2",
+   "decision": "added",
+   "reason": "Nomination of Judges by Constituent Jurisdictions: an equal number of judges from each of the places below. Put in the place of IV.1."
+  },
+  {
+   "flow": "nominate-judge",
+   "step": "court",
+   "cite": "founding:IV",
+   "decision": "removed",
+   "reason": "An article with sections has no words of its own, so the citation names no rule."
+  },
+  {
+   "flow": "nominate-judge",
+   "step": "nominee",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to Stand for Office: any civil appointment, with no condition but to belong to the place."
+  },
+  {
+   "flow": "nominate-judge",
+   "step": "propose",
+   "cite": "founding:IV",
+   "decision": "removed",
+   "reason": "An article with sections has no words of its own, so the citation names no rule. The proposal by a member and the vote that authorizes it are a ruling of the operator (2026-09-13), built in the app."
+  },
+  {
+   "flow": "nominate-judge",
+   "step": "vote",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "The text does not say when a vote closes. It is a rule of the app."
+  },
+  {
+   "flow": "nominate-judge",
+   "step": "consent",
+   "cite": "founding:IV",
+   "decision": "removed",
+   "reason": "An article with sections has no words of its own, so the citation names no rule."
+  },
+  {
+   "flow": "nominate-judge",
+   "step": "consent",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Peg Quorum Requirement to Full Membership: an appointment passes with a majority of all serving members."
+  },
+  {
+   "flow": "propose-bill",
+   "step": "what",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "The step introduces the guide. It states no rule of II.2."
+  },
+  {
+   "flow": "propose-bill",
+   "step": "kind",
+   "cite": "founding:VII",
+   "decision": "kept",
+   "reason": "Protection of Proportional Representation and Supermajority Definition."
+  },
+  {
+   "flow": "propose-bill",
+   "step": "introduce",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Publish Public Records: the bills presented are on the public record."
+  },
+  {
+   "flow": "propose-bill",
+   "step": "amendment",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "The text names no amendment procedure. It leaves it to the rules of order of the place."
+  },
+  {
+   "flow": "propose-bill",
+   "step": "readings",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "The text names no readings. It leaves them to the rules of order of the place."
+  },
+  {
+   "flow": "propose-bill",
+   "step": "floor",
+   "cite": "founding:V.3",
+   "decision": "kept",
+   "reason": "Independent Agreement for Legislative Actions: members of both kinds agree for an act to pass committee or enter law."
+  },
+  {
+   "flow": "ranked-ballot",
+   "step": "secret",
+   "cite": "founding:II",
+   "decision": "removed",
+   "reason": "An article with sections has no words of its own, so the citation names no rule. The secret ballot is II.2, cited here in its place."
+  },
+  {
+   "flow": "ranked-ballot",
+   "step": "secret",
+   "cite": "founding:II.2",
+   "decision": "added",
+   "reason": "Ensure Election Security and Integrity: the secret ballot for all individuals. Put in the place of II."
+  },
+  {
+   "flow": "ranked-ballot",
+   "step": "race",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to Vote."
+  },
+  {
+   "flow": "schedule-election",
+   "step": "what",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "The step states the approval phase and the finalist cutoff. The text has no open ballot; the build added it (a gap the operator named)."
+  },
+  {
+   "flow": "schedule-election",
+   "step": "election",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "The step only shows or chooses the item. The rule is cited at the step that states it."
+  },
+  {
+   "flow": "schedule-election",
+   "step": "order",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Establish Independent Election Boards, and Set Terms of Office and Election Intervals."
+  },
+  {
+   "flow": "sign-petition",
+   "step": "what",
+   "cite": "founding:II.6",
+   "decision": "kept",
+   "reason": "Creation of Laws by Petition."
+  },
+  {
+   "flow": "sign-petition",
+   "step": "what",
+   "cite": "founding:I",
+   "decision": "removed",
+   "reason": "Article I is cited on the sign step, where the person uses the right."
+  },
+  {
+   "flow": "sign-petition",
+   "step": "sign",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to Petition and Protest."
+  },
+  {
+   "flow": "sign-petition",
+   "step": "board",
+   "cite": "founding:II.6",
+   "decision": "kept",
+   "reason": "Creation of Laws by Petition: the audit of the signatures, and the ballot."
+  },
+  {
+   "flow": "speak-in-hall",
+   "step": "what",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Freedom of Expression."
+  },
+  {
+   "flow": "speak-in-hall",
+   "step": "what",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "II.2 is cited on the step that files the testimony."
+  },
+  {
+   "flow": "speak-in-hall",
+   "step": "hall",
+   "cite": "founding:I",
+   "decision": "removed",
+   "reason": "The step only shows or chooses the item. The rule is cited at the step that states it."
+  },
+  {
+   "flow": "speak-in-hall",
+   "step": "remove",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Freedom of Expression: no censorship or suppression in public spaces."
+  },
+  {
+   "flow": "speak-in-hall",
+   "step": "file",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Publish Public Records: a public record of statements made."
+  },
+  {
+   "flow": "speaker-session",
+   "step": "chamber",
+   "cite": "founding:II.3",
+   "decision": "kept",
+   "reason": "Role and Election of the Speaker, and Tie-Breaking Vote."
+  },
+  {
+   "flow": "speaker-session",
+   "step": "chamber",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "II.2 is cited on the step that counts the quorum."
+  },
+  {
+   "flow": "speaker-session",
+   "step": "open",
+   "cite": "founding:II.3",
+   "decision": "kept",
+   "reason": "Role and Election of the Speaker: the Speaker presides as the chair of meetings."
+  },
+  {
+   "flow": "speaker-session",
+   "step": "count",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Execute Legislative Priorities in Constitutional Order: the session begins with the count of the members present."
+  },
+  {
+   "flow": "speaker-session",
+   "step": "quorum",
+   "cite": "founding:II.2",
+   "decision": "removed",
+   "reason": "The same words are cited on a step before this one in the same guide. They are not shown twice."
+  },
+  {
+   "flow": "speaker-session",
+   "step": "question",
+   "cite": "founding:II.3",
+   "decision": "kept",
+   "reason": "Role and Election of the Speaker: a politically neutral officer."
+  },
+  {
+   "flow": "speaker-session",
+   "step": "put",
+   "cite": "founding:II.3",
+   "decision": "removed",
+   "reason": "The text does not say how a question is put or when its vote closes. These are rules of the app."
+  },
+  {
+   "flow": "speaker-session",
+   "step": "break",
+   "cite": "founding:II.3",
+   "decision": "kept",
+   "reason": "Tie-Breaking Vote."
+  },
+  {
+   "flow": "speaker-session",
+   "step": "close",
+   "cite": "founding:II.2",
+   "decision": "kept",
+   "reason": "Hold Regular Meetings: a meeting at least once every ninety days."
+  },
+  {
+   "flow": "stand-for-office",
+   "step": "what",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to Stand for Office."
+  },
+  {
+   "flow": "stand-for-office",
+   "step": "declare",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to Stand for Office: the act of this step uses the right."
+  },
+  {
+   "flow": "start-organization",
+   "step": "what",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Freedom of Assembly and Association, and Economic Freedom."
+  },
+  {
+   "flow": "start-organization",
+   "step": "kinds",
+   "cite": "founding:III.5",
+   "decision": "kept",
+   "reason": "Creation and Oversight of Common Good Corporations: only a legislature creates one."
+  },
+  {
+   "flow": "start-organization",
+   "step": "found",
+   "cite": "founding:I",
+   "decision": "removed",
+   "reason": "The same words are cited on a step before this one in the same guide. They are not shown twice."
+  },
+  {
+   "flow": "start-organization",
+   "step": "board",
+   "cite": "founding:III.6",
+   "decision": "removed",
+   "reason": "III.6 names the worker seats of a board. It does not say how a first board is made."
+  },
+  {
+   "flow": "start-organization",
+   "step": "codet",
+   "cite": "founding:III.6",
+   "decision": "kept",
+   "reason": "Worker-Elected Representation, Scaling and Parity, and Minimum and Maximum Number of Employees."
+  },
+  {
+   "flow": "start-petition",
+   "step": "what",
+   "cite": "founding:II.6",
+   "decision": "kept",
+   "reason": "Creation of Laws by Petition."
+  },
+  {
+   "flow": "start-petition",
+   "step": "place",
+   "cite": "founding:I",
+   "decision": "removed",
+   "reason": "Article I does not name the share of residents that must sign. That is II.6, cited on the steps beside this one."
+  },
+  {
+   "flow": "start-petition",
+   "step": "kind",
+   "cite": "founding:VII",
+   "decision": "removed",
+   "reason": "The share of residents that must say yes is II.6 (cited on the steps beside this one), not Article VII."
+  },
+  {
+   "flow": "start-petition",
+   "step": "file",
+   "cite": "founding:II.6",
+   "decision": "kept",
+   "reason": "Creation of Laws by Petition: a threshold percentage of the population of the place."
+  },
+  {
+   "flow": "start-petition",
+   "step": "next",
+   "cite": "founding:II.6",
+   "decision": "kept",
+   "reason": "Creation of Laws by Petition: the audit of signatures, the constitutional court, and the next ballot."
+  },
+  {
+   "flow": "start-petition",
+   "step": "next",
+   "cite": "founding:IV",
+   "decision": "removed",
+   "reason": "An article with sections has no words of its own, so the citation names no rule. II.6 on the same step names the court check."
+  },
+  {
+   "flow": "vote-referendum",
+   "step": "what",
+   "cite": "founding:II.6",
+   "decision": "kept",
+   "reason": "Delegation of Legislative Authority to Referendum, and Creation of Laws by Petition."
+  },
+  {
+   "flow": "vote-referendum",
+   "step": "question",
+   "cite": "founding:I",
+   "decision": "kept",
+   "reason": "Right to Vote: any election or referendum."
+  },
+  {
+   "flow": "vote-referendum",
+   "step": "secret",
+   "cite": "founding:II",
+   "decision": "removed",
+   "reason": "An article with sections has no words of its own, so the citation names no rule. The secret ballot is II.2, cited here in its place."
+  },
+  {
+   "flow": "vote-referendum",
+   "step": "secret",
+   "cite": "founding:II.2",
+   "decision": "added",
+   "reason": "Ensure Election Security and Integrity: the secret ballot for all individuals. Put in the place of II."
+  },
+  {
+   "flow": "vote-referendum",
+   "step": "vote",
+   "cite": "founding:II.6",
+   "decision": "removed",
+   "reason": "II.6 does not say that a cast vote cannot be changed. It is a rule of the app."
+  },
+  {
+   "flow": "vote-referendum",
+   "step": "result",
+   "cite": "founding:VII",
+   "decision": "removed",
+   "reason": "Article VII does not name the count or the certification of a referendum."
+  },
+  {
+   "flow": "vote-referendum",
+   "step": "law",
+   "cite": "founding:II.6",
+   "decision": "removed",
+   "reason": "The app counts the share over the votes cast (ruling 2026-12-19, referendum-non-voter). The words of II.6 say the population. The two differ, so the words are not cited on this step."
+  },
+  {
+   "flow": "witness-testimony",
+   "step": "what",
+   "cite": "founding:IV.4",
+   "decision": "removed",
+   "reason": "IV.4 does not name witnesses or who may speak in a court room. These are rules of the app."
+  },
+  {
+   "flow": "worker-representation",
+   "step": "what",
+   "cite": "founding:III.6",
+   "decision": "kept",
+   "reason": "Worker-Elected Representation on Boards of Governors, and Scaling and Parity."
+  },
+  {
+   "flow": "worker-representation",
+   "step": "seats",
+   "cite": "founding:III.6",
+   "decision": "kept",
+   "reason": "Minimum and Maximum Number of Employees for Representation: amendable, so the place sets it."
+  },
+  {
+   "flow": "worker-representation",
+   "step": "election",
+   "cite": "founding:III.6",
+   "decision": "kept",
+   "reason": "Worker-Elected Representation on Boards of Governors: the workers elect these seats."
+  },
+  {
+   "flow": "worker-representation",
+   "step": "stand",
+   "cite": "founding:III.6",
+   "decision": "removed",
+   "reason": "The same words are cited on a step before this one in the same guide. They are not shown twice."
+  }
+ ]
+}

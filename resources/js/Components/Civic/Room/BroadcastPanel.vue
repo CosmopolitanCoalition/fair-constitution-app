@@ -12,6 +12,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import BroadcastScenes from '@/Components/Civic/Room/BroadcastScenes.vue';
 import ScheduledBroadcasts from '@/Components/Civic/Room/ScheduledBroadcasts.vue'; // lane scheduled-stream (W-0645)
 import { broadcast, endBroadcast, listBroadcasts, startBroadcast, stopBroadcast } from '@/lib/roomBroadcast.js';
+import { useSpoken } from '@/lib/spokenAct';
+import { LIVE_PART, liveBroadcastChoice, liveBroadcastStep } from '@/lib/liveRoomActs.js';
 
 const props = defineProps({
     room: { type: String, required: true },
@@ -77,6 +79,24 @@ async function copy(text) {
     copied.value = true;
     setTimeout(() => { copied.value = false; }, 2000);
 }
+
+// Work row W-0545: "go live" and "stop the broadcast" by voice, in a person's own room. "Go live" sends the room to this
+// box and to every stream account the person connected, with the same start and the same checks as the button.
+// Said before the call is joined, it starts when the call is joined.
+let liveWaits = false;
+async function spokenLive(act) {
+    if (act === 'go_live') await load();
+    const step = liveBroadcastStep(act, { inCall: props.inCall, phase: broadcast.phase, ready: ready.value, mine: Boolean(mineHere.value) });
+    if (step === 'wait') { liveWaits = true; return; }
+    if (step === 'stop') { liveWaits = false; stop(); return; }
+    if (step !== 'start') return;
+    const choice = liveBroadcastChoice(accounts.value);
+    onNode.value = choice.onNode;
+    chosen.value = choice.accounts;
+    start();
+}
+useSpoken(LIVE_PART, spokenLive);
+watch(() => props.inCall, (now) => { if (now && liveWaits) { liveWaits = false; spokenLive('go_live'); } });
 
 // Leaving the call ends the broadcast: there is no picture to send.
 watch(() => props.inCall, (now) => { if (!now && mineHere.value && broadcast.phase === 'live') stop(); });

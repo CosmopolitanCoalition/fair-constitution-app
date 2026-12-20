@@ -87,7 +87,8 @@ const props = defineProps({
     signed_in: { type: Boolean, default: false },
     practice_built: { type: Boolean, default: false },
     citations: { type: Object, default: () => ({}) },
-    /* Lane D1: the source notes of the steps, step id => { article, section, name, line }. Empty when the box setting is off. */
+    /* Lane D1: the source notes of the steps, step id => { article, section, name, line, text }. Empty when the box setting is off.
+       Work row W-0965: text is the words of the section, a list of { heading, words }. */
     sources: { type: Object, default: () => ({}) },
     completion: { type: Object, default: null },
     // Lane GF7: the name of the box, from the host of the flow (the first start shows it).
@@ -786,7 +787,14 @@ onBeforeUnmount(() => {
                         <summary>{{ t('why_open') }}</summary>
                         <p>{{ t(source.line) }}</p>
                         <p>{{ sourceWhere }}</p>
-                        <p>{{ t('cite_advisory') }}</p>
+                        <!-- Work row W-0965: the words of the section, as the committed text file holds them. -->
+                        <div v-if="source.text?.length" class="fs-why-text" data-fs-source-text>
+                            <template v-for="c in source.text" :key="c.heading">
+                                <p class="fs-why-clause">{{ c.heading }}</p>
+                                <blockquote v-for="(para, i) in c.words.split('\n')" :key="i">{{ para }}</blockquote>
+                            </template>
+                        </div>
+                        <p data-fs-source-advisory>{{ t('cite_advisory') }}</p>
                     </details>
                     <!-- Lane F29-W5: in a car the text fields hide (first-start.css); the words are said. -->
                     <p v-if="isCar && typing" class="fs-note fs-car-say">{{ t('car_say_note') }}</p>

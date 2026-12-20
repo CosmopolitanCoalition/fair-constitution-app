@@ -41,6 +41,7 @@ final class JourneyFromRecordTest extends TestCase
             $t->uuid('id')->primary();
             $t->timestampTz('occurred_at');
             $t->uuid('actor_user_id')->nullable();
+            $t->string('module', 64)->default('individual');
             $t->string('ref', 24)->nullable();
             $t->text('payload')->nullable();
             $t->boolean('rejected')->default(false);
@@ -140,6 +141,11 @@ final class JourneyFromRecordTest extends TestCase
         $this->file($ann, 'F-IND-003', demo: $gone);
         $this->assertSame([], $service->recordedSteps($ann, self::ARC), 'the act left with its demo session');
 
+        // The public record of that act has its own entry (module records, same form, same person,
+        // no demo session). It is not a filing: it does not keep the voided act on the record.
+        $this->file($ann, 'F-IND-003', module: 'records');
+        $this->assertSame([], $service->recordedSteps($ann, self::ARC), 'the entry of the public record is not a filing');
+
         $this->file($ann, 'F-IND-001', demo: $live);
         $this->assertSame([0], $service->recordedSteps($ann, self::ARC), 'an open demo session counts');
 
@@ -207,12 +213,13 @@ final class JourneyFromRecordTest extends TestCase
         return $user;
     }
 
-    private function file(User $user, string $form, bool $rejected = false, ?string $demo = null): void
+    private function file(User $user, string $form, bool $rejected = false, ?string $demo = null, string $module = 'individual'): void
     {
         DB::table('audit_log')->insert([
             'id' => (string) Str::uuid(),
             'occurred_at' => now(),
             'actor_user_id' => (string) $user->id,
+            'module' => $module,
             'ref' => $form,
             'payload' => json_encode($demo !== null ? ['_demo' => ['session' => $demo, 'bypassed' => []]] : []),
             'rejected' => $rejected,

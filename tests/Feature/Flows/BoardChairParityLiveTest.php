@@ -36,7 +36,11 @@ class BoardChairParityLiveTest extends TestCase
     public function test_a_board_at_parity_elects_its_chair_through_the_flow(): void
     {
         $this->onLivePg(function (): void {
-            $place = (string) DB::table('jurisdictions')->whereNull('deleted_at')->orderBy('id')->value('id');
+            $place = DB::table('jurisdictions')->whereNull('deleted_at')->orderBy('id')->value('id');
+            if ($place === null) {
+                $this->markTestSkipped('The live box holds no place.');
+            }
+            $place = (string) $place;
             [$org, $board, $members] = $this->board($place, 2000);
 
             // The board screen shows the worker side equal to the owner side.
@@ -155,6 +159,11 @@ class BoardChairParityLiveTest extends TestCase
         $original = DB::getDefaultConnection();
         DB::setDefaultConnection(self::LIVE_CONNECTION);
         FlowRuns::forget();
+        if (! FlowRuns::available()) {
+            DB::setDefaultConnection($original);
+            FlowRuns::forget();
+            $this->markTestSkipped('The live box has not run its database update: it holds no table flow_runs.');
+        }
         app(RoleService::class)->flush();
         $conn->beginTransaction();
 

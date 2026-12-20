@@ -37,6 +37,8 @@ class CommunityModeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The work folder of a lane has no built front end.
+        $this->withoutVite();
         // Work row W-1023: the simulation and the display demo run on a demo class box only.
         \App\Support\InstanceClass::override(\App\Support\InstanceClass::SCALE_DEMO);
         Schema::dropIfExists('users');
@@ -336,5 +338,124 @@ class CommunityModeTest extends TestCase
         foreach ($queries as $sql) {
             $this->assertStringNotContainsString('users', $sql, 'the kit check read the users table');
         }
+    }
+
+    /**
+     * Wave V: the results, vacancy, executive, judiciary and advocate reads keep real people only
+     * in real mode. Each read is one that the page controller passes through CommunityMode::people().
+     */
+    public function test_results_vacancies_executive_judiciary_and_advocate_reads_keep_real_people_in_real_mode(): void
+    {
+        foreach (['executive_members' => 'executive_id', 'judicial_seats' => 'judiciary_id', 'advocates' => 'judiciary_id'] as $table => $holder) {
+            Schema::dropIfExists($table);
+            Schema::create($table, function ($t) use ($holder) {
+                $t->uuid('id')->primary();
+                $t->uuid($holder);
+                $t->uuid('user_id')->nullable();
+                $t->string('status')->default('seated');
+                $t->timestampsTz();
+                $t->softDeletesTz();
+            });
+        }
+        $this->profile(['individual', 'community'], ['community' => ['scope' => 'Our town', 'mode' => 'simulation']]);
+        $real = $this->person('rosa@example.test');
+        $sim = $this->person('sim-a@sim.invalid');
+        $body = (string) Str::uuid();
+        $race = (string) Str::uuid();
+        foreach ([$real, $sim] as $p) {
+            $this->enrol($p, $body, $race);
+            foreach (['executive_members' => 'executive_id', 'judicial_seats' => 'judiciary_id', 'advocates' => 'judiciary_id'] as $table => $holder) {
+                DB::table($table)->insert(['id' => (string) Str::uuid(), $holder => $body, 'user_id' => $p->id, 'status' => $table === 'advocates' ? 'registered' : 'seated', 'created_at' => now(), 'updated_at' => now()]);
+            }
+        }
+        $seat = (string) DB::table('legislature_members')->where('user_id', $sim->id)->value('id');
+        // The reads, written the way each page controller writes them.
+        $reads = fn () => [
+            'results' => CommunityMode::people(\App\Models\Candidacy::query())->where('race_id', $race)->count(),
+            'vacancy winner' => CommunityMode::people(\App\Models\Candidacy::query())->where('race_id', $race)->where('user_id', $sim->id)->count(),
+            'vacancy seat' => CommunityMode::people(\App\Models\LegislatureMember::query())->whereKey($seat)->count(),
+            'executive' => CommunityMode::people(\App\Models\ExecutiveMember::query())->where('executive_id', $body)->where('status', 'seated')->count(),
+            'judiciary' => CommunityMode::people(\App\Models\JudicialSeat::query())->where('judiciary_id', $body)->where('status', 'seated')->count(),
+            'advocates' => CommunityMode::people(\App\Models\Advocate::query())->where('judiciary_id', $body)->where('status', 'registered')->count(),
+        ];
+        $this->assertSame(['results' => 2, 'vacancy winner' => 1, 'vacancy seat' => 1, 'executive' => 2, 'judiciary' => 2, 'advocates' => 2], $reads());
+
+        $this->actingAs($this->person('op@example.test', true))->postJson('/node/community-mode', ['mode' => 'real'])->assertOk();
+        $this->assertSame(['results' => 1, 'vacancy winner' => 0, 'vacancy seat' => 0, 'executive' => 1, 'judiciary' => 1, 'advocates' => 1], $reads());
+
+        // Each page controller passes its read of people through the one rule.
+        $pins = [
+            'app/Http/Controllers/Elections/ResultsController.php' => ['CommunityMode::people(Candidacy::query())'],
+            'app/Http/Controllers/Elections/VacancyController.php' => ['CommunityMode::people(LegislatureMember::query())', 'CommunityMode::people(Candidacy::query())'],
+            'app/Http/Controllers/Executive/ExecutiveController.php' => ['CommunityMode::people(ExecutiveMember::query())'],
+            'app/Http/Controllers/Judiciary/JudiciaryController.php' => ['CommunityMode::people(JudicialSeat::query())'],
+            'app/Http/Controllers/Judiciary/CaseController.php' => ['CommunityMode::people(\App\Models\Advocate::query())'],
+        ];
+        foreach ($pins as $file => $calls) {
+            $source = (string) file_get_contents(base_path($file));
+            foreach ($calls as $call) {
+                $this->assertStringContainsString($call, $source, "$file reads people through the community mode");
+            }
+        }
+    }
+
+    /**
+     * Wave V: the switch shows in the node profile, a real community hosts its own members, and
+     * the switch reads and writes no map table, so no map is imported again.
+     */
+    public function test_the_switch_touches_no_map_table_and_a_real_community_hosts_its_own_members(): void
+    {
+        $maps = ['jurisdictions', 'jurisdiction_maps', 'legislature_district_maps', 'legislature_districts', 'geodata_runs', 'geodata_items'];
+        foreach ($maps as $table) {
+            Schema::dropIfExists($table);
+            Schema::create($table, function ($t) {
+                $t->uuid('id')->primary();
+                $t->string('name')->nullable();
+                $t->timestampsTz();
+            });
+            DB::table($table)->insert(['id' => (string) Str::uuid(), 'name' => 'Kept', 'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00']);
+        }
+        $before = [];
+        foreach ($maps as $table) {
+            $before[$table] = json_encode(DB::table($table)->get());
+        }
+        $this->profile(['individual', 'community'], ['community' => ['scope' => 'Our town', 'mode' => 'simulation']]);
+        $operator = $this->person('op@example.test', true);
+        $this->person('sim-a@sim.invalid');
+
+        $seen = [];
+        DB::listen(function ($query) use (&$seen) {
+            $seen[] = strtolower($query->sql);
+        });
+        $this->actingAs($operator)->postJson('/node/community-mode', ['mode' => 'real'])->assertOk()->assertJsonPath('community.mode', 'real');
+        $this->postJson('/node/community-mode', ['mode' => 'simulation'])->assertOk()->assertJsonPath('community.mode', 'simulation');
+        $this->postJson('/node/community-mode', ['mode' => 'real'])->assertOk();
+        $this->assertNotEmpty($seen);
+        foreach ($seen as $sql) {
+            foreach (['jurisdiction', 'district', 'geodata', 'geom', 'autoscale', 'baseline'] as $word) {
+                $this->assertStringNotContainsString($word, $sql, 'the switch ran a statement on map data');
+            }
+        }
+        foreach ($maps as $table) {
+            $this->assertSame($before[$table], json_encode(DB::table($table)->get()), "$table is as it was");
+        }
+
+        // The node profile shows the switch to everyone, and tells the operator that they may use it.
+        $this->get('/node')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Node/Home')
+            ->where('community.on', true)->where('community.mode', 'real')->where('community.simulated', false)->where('can_switch', true));
+        $page = (string) file_get_contents(resource_path('js/Pages/Node/Home.vue'));
+        foreach (['name="community-mode" value="simulation"', 'name="community-mode" value="real"', "csrfFetch('/node/community-mode'"] as $part) {
+            $this->assertStringContainsString($part, $page, 'the node profile page holds the switch');
+        }
+
+        // The real community hosts its own members: a person who joins after the switch is counted and listed.
+        $legislature = (string) Str::uuid();
+        $race = (string) Str::uuid();
+        $this->assertSame(0, CivicPopulation::of($this->place));
+        $rosa = $this->person('rosa@example.test');
+        $this->enrol($rosa, $legislature, $race);
+        $this->assertSame(1, CivicPopulation::of($this->place));
+        $this->assertSame(1, $this->seatedCount($legislature));
+        $this->assertSame(['Rosa'], $this->ballotNames($race));
     }
 }

@@ -41,9 +41,28 @@
 #   KIOSK_READY_CHECKS       answers in a row before the node page opens (2, lowest 1)
 #   KIOSK_FAILED_CHECKS      failed tries in a row before the starting page comes back (3, lowest 1)
 #   KIOSK_GATE               on (default) or off
+#   KIOSK_DRIVE_PORT         read by the callers, not here: see screen_drive_flags below
 #   KIOSK_ROUNDS             only for tests: stop after this many tries. Empty = never stop.
 
 SCREEN_T0=$(date +%s)
+# screen_media_flags URL: the browser options that let the page at URL use the camera and the
+# microphone of the box (a call in a room). Printed on one line, empty when KIOSK_CAMERA=off.
+#   --use-fake-ui-for-media-stream   the browser gives the page the real camera and microphone with
+#                                    no question on the screen. A screen with no keyboard cannot answer one.
+#   --autoplay-policy=...            the sound of the call plays when the call was joined by voice.
+#   --unsafely-treat-insecure-origin-as-secure=ORIGIN
+#                                    only for an http address that is not this box itself (localhost).
+#                                    A browser gives a camera only to an https page or a localhost page.
+#                                    The option names the one address of the node, no other.
+screen_media_flags() {
+  [ "${KIOSK_CAMERA:-on}" != off ] || return 0
+  printf '%s' '--use-fake-ui-for-media-stream --autoplay-policy=no-user-gesture-required'
+  case "$1" in
+    http://localhost|http://localhost[:/]*|http://127.0.0.1|http://127.0.0.1[:/]*|'http://[::1]'*) ;;
+    http://*) printf ' --unsafely-treat-insecure-origin-as-secure=%s' "$(printf '%s' "$1" | sed -E 's#^(http://[^/?]+).*#\1#')" ;;
+  esac
+}
+
 screen_log() { printf '[screen %ss] %s\n' "$(( $(date +%s) - SCREEN_T0 ))" "$*" >&2; }
 
 # screen_num NAME VALUE DEFAULT LOWEST: VALUE when it is a whole number not below LOWEST, else DEFAULT.
@@ -55,6 +74,22 @@ screen_num() {
   esac
   screen_log "$1=$2 is not a whole number of $4 or more; $3 is used"
   printf '%s' "$3"
+}
+
+# screen_drive_flags VALUE: the two browser flags of the desk driver port (KIOSK_DRIVE_PORT), or nothing.
+# The port lets a program read and steer the page, so it listens on 127.0.0.1 only. The address is
+# fixed here and no setting can change it: VALUE is used only when it is a whole number from 1024 to
+# 65535. Any other text (an address, a host name, a flag) is refused, a log line says so, and the
+# port stays off. Empty = off.
+screen_drive_flags() {
+  case "$1" in
+    '') return 0 ;;
+    *[!0-9]*) ;;
+    *) if [ "${#1}" -le 5 ] && [ "$1" -ge 1024 ] && [ "$1" -le 65535 ]; then
+         printf '%s' "--remote-debugging-address=127.0.0.1 --remote-debugging-port=$1"; return 0
+       fi ;;
+  esac
+  screen_log "KIOSK_DRIVE_PORT is not a whole number from 1024 to 65535; the desk driver port stays off"
 }
 
 SCREEN_POLL_MAX=$(screen_num KIOSK_POLL_MAX_SECONDS "${KIOSK_POLL_MAX_SECONDS:-}" 10 1)

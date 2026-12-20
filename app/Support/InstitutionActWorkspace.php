@@ -98,10 +98,29 @@ final class InstitutionActWorkspace
             $resultPath = ['executives' => '/executives/', 'departments' => '/departments/', 'judiciaries' => '/judiciaries/', 'organizations' => '/organizations/'][$proposal->result_type] ?? null;
 
             return ['id' => $proposal->id, 'name' => $payload['name'] ?? $payload['court_name'] ?? __($names[$proposal->proposal_kind]), 'action' => __($names[$proposal->proposal_kind]),
-                'status' => $proposal->status, 'filed_at' => $proposal->created_at?->toIso8601String(), 'details' => $details,
+                'status' => $proposal->status,
+                // Ruling 2026-12-19 (two-proposals-one-office): the status in plain words, and for an act
+                // that passed its vote and was not applied, the reason and what the proposer changes.
+                'status_label' => self::statusLabel((string) $proposal->status),
+                'not_applied_reason' => $proposal->status === ChamberVoteProposal::STATUS_NOT_APPLIED
+                    ? (string) ($payload['not_applied']['reason'] ?? __('This act passed its vote and was not applied. The office exists already. Change the name or the kind and propose it again.'))
+                    : null,
+                'filed_at' => $proposal->created_at?->toIso8601String(), 'details' => $details,
                 'result_href' => $resultPath && $proposal->result_id ? $resultPath.$proposal->result_id : null,
                 'vote' => $this->vote($votes->get($proposal->vote_id), $legislature, $member, 'chamber_vote_proposal', $proposal->id, $proposal->status === 'open')];
         })->all(), 'pagination' => $pagination];
+    }
+
+    /** The status of an act in plain words. An unknown status shows as it is stored. */
+    public static function statusLabel(string $status): string
+    {
+        return match ($status) {
+            ChamberVoteProposal::STATUS_OPEN => __('Vote open'),
+            ChamberVoteProposal::STATUS_ADOPTED => __('Adopted'),
+            ChamberVoteProposal::STATUS_REJECTED => __('Rejected'),
+            ChamberVoteProposal::STATUS_NOT_APPLIED => __('Not applied'),
+            default => $status,
+        };
     }
 
     public function processes(Request $request, Legislature $legislature): array

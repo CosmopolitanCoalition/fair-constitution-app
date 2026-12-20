@@ -69,6 +69,16 @@ final class SpokenLexicon
      */
     public const BALLOT = ['rank' => true, 'read' => false, 'cast' => false];
 
+    /**
+     * Work row W-0962: the words that mark or clear an approval on the open ballot page, lists
+     * spoken_words_mark_<kind>: "approve {name}", "clear {name}". They are read only for a turn
+     * of the drawer on the open ballot page (Assistant\Voice\BallotPageVoice). The loop is not served them.
+     */
+    public const MARKS = ['approve', 'clear'];
+
+    /** @var list<array{0: string, 1: string}> [anchored pattern, kind] */
+    private array $marks = [];
+
     /** @var list<array{0: string, 1: string}> [anchored pattern, kind], in the order they are tried */
     private array $page = [];
 
@@ -136,6 +146,15 @@ final class SpokenLexicon
                     if (($p = self::compile($e, $named)) !== null) {
                         $this->{$group}[] = ['^'.$p.'$', $kind];
                     }
+                }
+            }
+        }
+        foreach (self::MARKS as $kind) {
+            // Read apart from $read: these lists are no part of what the loop is served.
+            $text = (string) ($words->raw($this->locale, 'spoken_words_mark_'.$kind) ?? $words->raw('en', 'spoken_words_mark_'.$kind) ?? '');
+            foreach (self::entries($text) as $e) {
+                if (($p = self::compile($e, true)) !== null) {
+                    $this->marks[] = ['^'.$p.'$', $kind];
                 }
             }
         }
@@ -290,6 +309,16 @@ final class SpokenLexicon
     public function ballot(string $norm): ?array
     {
         return self::allOf($this->ballot, $norm)[0] ?? null;
+    }
+
+    /**
+     * Work row W-0962: the words that mark or clear an approval, with the name said.
+     *
+     * @return array{kind: string, name: string}|null
+     */
+    public function mark(string $norm): ?array
+    {
+        return self::allOf($this->marks, $norm)[0] ?? null;
     }
 
     /** @return list<string> the words between a field and its value ("to", "as"), list spoken_words_page_to */

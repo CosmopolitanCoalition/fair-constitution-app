@@ -77,10 +77,14 @@ const laneRoutes = readdirSync(path.join(root, 'routes/setup_v2')).filter((f) =>
 const NOT_PAGES = new Set([
     // Sign-in steps, redirects and one-time links. They send the person on and show no page of their own.
     '/oauth/authorize', '/continue', '/kiosk/enter', '/learn/guides', '/operator/console',
+    // Work row W-0545: the person's own personal room. The address makes the room on the first open and sends the person to its page.
+    '/civic/rooms/mine',
     // Merged pages. The old address sends the person to the page that now does the job.
     '/node/assistant/tools', '/node/assistant/surfaces',
     // Data reads of fleet 3: the person's one conversation and the change feed. No page of their own.
     '/assistant-conversation', '/workspace/changes',
+    // Data reads of wave U: the membership offers of a person and the hand-off link of a shared screen. No page of their own.
+    '/membership-offers', '/handoff/link',
     // Data read of fleet 5: the organization assets a person may see. No page of its own.
     '/organizations/assets/mine',
     // Data read of fleet 6: the join approval settings. No page of its own.

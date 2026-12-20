@@ -51,6 +51,23 @@ class ScreenActs
     /** A screen is online when its poll was seen within this many seconds. */
     public const ONLINE_SECONDS = 90;
 
+    /** Work row W-0930: the id of the search page in the page registry. */
+    public const SEARCH_PAGE = 'search';
+
+    /** Work row W-0923: the kinds of act a phone sends as a remote. A page is opened by the kind "navigate". */
+    public const REMOTE_KINDS = ['key', 'text'];
+
+    /** Work row W-0923: the keys of the remote. The screen runs each through the TV input layer. */
+    public const REMOTE_KEYS = ['up', 'down', 'left', 'right', 'enter', 'back', 'delete'];
+
+    /** The most characters one text act holds. */
+    public const REMOTE_TEXT_MAX = 200;
+
+    /** The most remote acts that wait for one screen, and the seconds they wait. */
+    public const REMOTE_QUEUE = 30;
+
+    public const REMOTE_SECONDS = 20;
+
     /** The session value that names one browser session as a screen. It holds no personal data. */
     public const SESSION_KEY = 'sts_screen';
 
@@ -82,6 +99,18 @@ class ScreenActs
             return self::refuse('Tell me which page to open. For example: show my calendar.', 'no-page');
         }
         $page = ScreenPages::find($said);
+        // Work row W-0930: the search page opens with the words the person searches for.
+        $query = is_scalar($args['query'] ?? null) ? mb_substr(trim((string) $args['query']), 0, 80) : '';
+        if ($page !== null && $page['id'] === self::SEARCH_PAGE && $query !== '') {
+            // The address fits the column of the act (200 characters). Long words are cut.
+            while (strlen($page['href'].'?q='.rawurlencode($query)) > 190) {
+                $query = mb_substr($query, 0, -1);
+            }
+            $page['href'] .= '?q='.rawurlencode($query);
+            $page['name'] = 'the search for '.$query;
+            // The address holds the words of the person. Only the person signed in on a screen gets it, and the act ends in a minute.
+            $page['private'] = true;
+        }
         if ($page === null && ($item = NamedItems::find($said, $userId)) !== null) {
             // Work row W-0913: the words name an item of the public record (a bill, a case, an election, an organization, a community).
             if (isset($item['many'])) {
@@ -148,6 +177,10 @@ class ScreenActs
      */
     public static function words(string $norm): array
     {
+        // Work row W-0930: "search for housing" opens the search page of the frame with those words.
+        if (($query = self::searchWords($norm)) !== null) {
+            return ['page' => self::SEARCH_PAGE, 'query' => $query];
+        }
         if (preg_match('/\b(?:take me to|navigate to|switch to|show|open|put|go to|bring up|display)(?: me)?(?: up)? (.+)$/', $norm, $m) !== 1) {
             return [];
         }
@@ -157,6 +190,20 @@ class ScreenActs
         }
 
         return ['page' => $rest];
+    }
+
+    /**
+     * Work row W-0930: the words a person searches for, or null when the words are not "search for ...".
+     * The words are already in lower case with no punctuation.
+     */
+    public static function searchWords(string $norm): ?string
+    {
+        if (preg_match('/^(?:please )?(?:search|look) for (.+)$/', trim($norm), $m) !== 1) {
+            return null;
+        }
+        $query = mb_substr(trim($m[1]), 0, 80);
+
+        return mb_strlen($query) >= 2 ? $query : null;
     }
 
     /**
@@ -216,6 +263,98 @@ class ScreenActs
         }
 
         return null;
+    }
+
+    /**
+     * Work row W-0923: the phone as a remote and a keyboard for a television. One act is a key or
+     * typed text for ONE paired screen of the person who sends it. The checks:
+     *  - the screen is the person's own paired screen (a screen of another member of the household is refused);
+     *  - the screen is online;
+     *  - the same person is signed in on it. A screen in guest mode, or a locked screen, takes nothing.
+     *
+     * The acts wait in the cache, in order, for REMOTE_SECONDS at most. Typed text is never written
+     * to the database or to a log. The screen takes them on the poll of its overlay and runs them
+     * through the TV input layer (lib/tvInput.js).
+     *
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    public function remote(string $userId, string $deviceId, string $kind, string $value): array
+    {
+        if (! in_array($kind, self::REMOTE_KINDS, true)) {
+            return self::refuse('A remote sends a key or text.', 'unknown-kind');
+        }
+        if ($kind === 'key' && ! in_array($value, self::REMOTE_KEYS, true)) {
+            return self::refuse('The screen does not know that key.', 'unknown-key');
+        }
+        if ($kind === 'text' && ($value === '' || mb_strlen($value) > self::REMOTE_TEXT_MAX || preg_match('/[\x00-\x08\x0B-\x1F\x7F]/', $value) === 1)) {
+            return self::refuse('Type up to '.self::REMOTE_TEXT_MAX.' characters.', 'bad-text');
+        }
+        $screen = null;
+        foreach ($this->screens($userId) as $s) {
+            if ($s['id'] === $deviceId && $s['own']) {
+                $screen = $s;
+            }
+        }
+        if ($screen === null) {
+            return self::refuse('That screen is not one of yours.', 'unknown-device');
+        }
+        $seen = Cache::get('sts:seen:'.$deviceId);
+        if (! self::fresh($seen)) {
+            return self::refuse($screen['name'].' is not online. Turn it on and try again.', 'device-offline');
+        }
+        if ((string) ($seen['who'] ?? '') !== self::who($userId)) {
+            return self::refuse('Sign in on '.$screen['name'].' first. The remote works on a screen where you are signed in.', 'needs-sign-in');
+        }
+        $act = ['n' => (string) Str::uuid(), 'kind' => $kind, 'who' => self::who($userId), 'at' => now()->getTimestamp()] + ($kind === 'key' ? ['key' => $value] : ['text' => $value]);
+        Cache::lock('sts:remote-lock:'.$deviceId, 5)->block(3, function () use ($deviceId, $act) {
+            $queue = self::waitingRemote(Cache::get('sts:remote:'.$deviceId));
+            $queue[] = $act;
+            // A screen that takes nothing does not grow the list: the oldest acts go.
+            Cache::put('sts:remote:'.$deviceId, array_slice($queue, -self::REMOTE_QUEUE), self::REMOTE_SECONDS);
+        });
+
+        return ['text' => 'Sent to '.$screen['name'].'.', 'data' => ['where' => $deviceId, 'device' => $screen['name'], 'kind' => $kind]];
+    }
+
+    /**
+     * Work row W-0923: the remote acts that wait for the paired screen behind this request, in the
+     * order they were sent. They are taken: each is given once. An act is given only while the
+     * person who sent it is the person signed in on the screen.
+     *
+     * @return list<array{n: string, kind: string, key?: string, text?: string}>
+     */
+    public function remoteNext(Request $request): array
+    {
+        if (! $request->hasSession() || $request->user() === null || DisplaySession::mode($request) !== null) {
+            return [];
+        }
+        $deviceId = $this->deviceOf($request);
+        if ($deviceId === null || ! Cache::has('sts:remote:'.$deviceId)) {
+            return [];
+        }
+        $taken = Cache::lock('sts:remote-lock:'.$deviceId, 5)->block(3, fn () => self::waitingRemote(Cache::pull('sts:remote:'.$deviceId)));
+        $who = self::who((string) $request->user()->getAuthIdentifier());
+        $out = [];
+        foreach ($taken as $act) {
+            if ($act['who'] === $who) {
+                $out[] = ['n' => $act['n'], 'kind' => $act['kind']] + ($act['kind'] === 'key' ? ['key' => $act['key']] : ['text' => $act['text']]);
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * The remote acts of a cache value that are still in time.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function waitingRemote(mixed $queue): array
+    {
+        $from = now()->getTimestamp() - self::REMOTE_SECONDS;
+
+        return array_values(array_filter(is_array($queue) ? $queue : [], fn ($a) => is_array($a) && (int) ($a['at'] ?? 0) >= $from
+            && in_array($a['kind'] ?? null, self::REMOTE_KINDS, true) && is_string($a['who'] ?? null) && is_string($a['n'] ?? null)));
     }
 
     /** Removes every waiting act a person filed. For an account that closes. */

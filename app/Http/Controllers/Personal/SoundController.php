@@ -110,6 +110,8 @@ class SoundController extends Controller
         abort_unless($root !== null, 409, 'Your media folder is not connected. Connect it under Connected services.');
         $file = $folder->resolve($root, (string) $data['path']);
         abort_unless($file !== null && is_file($file) && PersonalMediaFolder::kind($file) === 'audio', 422, 'A speaker plays sound files only.');
+        // W-0607: a file in a locked library plays only while the locked area is open in this session.
+        abort_if(app(\App\Services\Personal\Groupings::class)->mediaHidden($uid, (string) $data['path']), 404, 'File not found.');
         $said = $this->output->playMedia($uid, $id, $folder->outAddress($uid, trim((string) $data['path'], '/')), basename($file), (bool) ($data['queue'] ?? false));
 
         return response()->json(['ok' => $said === '', 'message' => $said], $said === '' ? 200 : 422);

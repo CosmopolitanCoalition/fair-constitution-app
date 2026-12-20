@@ -25,6 +25,8 @@ final class SiteContext
         public readonly array $fileIds = [],
         public readonly array $media = [],
         public readonly string $front = '',
+        /** Wave V: true in the editor's preview. A block for members shows there. */
+        public readonly bool $preview = false,
     ) {}
 
     public function hasFile(mixed $id): bool

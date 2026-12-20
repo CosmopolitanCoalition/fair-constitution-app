@@ -49,10 +49,7 @@
             "title": "wt_what_h",
             "lede": "wt_what_lede",
             "say": "wt_what_say",
-            "handsFree": true,
-            "cite": [
-                "founding:IV.4"
-            ]
+            "handsFree": true
         },
         {
             "id": "room",

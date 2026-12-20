@@ -18,8 +18,9 @@ use Illuminate\Support\Str;
  * is sealed in the audit chain with no actor.
  *
  * Two doors award:
- *  - afterCertification() and afterStipendRun(): called at the end of the existing flows
- *    (the F-ELB-004 handler and the civic stipend clock job), so the milestone appears at once.
+ *  - afterCertification(), afterStipendRun() and afterRevenueStream(): called at the end of the
+ *    existing flows (the F-ELB-004 handler, the civic stipend clock job, the enactment of a
+ *    revenue act), so the milestone appears at once.
  *  - PlaceMilestoneSweep: reads the small institutional tables in bounded batches. It is the
  *    backfill for past records and the repair for records written by other paths.
  *
@@ -188,6 +189,19 @@ class PlaceMilestones
         }
 
         return $this->award($jurisdictionId, 'ACH-JUR-024', $first->ran_at, 'ubi_disbursements', (string) $first->id);
+    }
+
+    /**
+     * The end of an enacted revenue act: the place's first revenue stream. Returns true when the
+     * milestone was written now.
+     */
+    public function afterRevenueStream(string $jurisdictionId, string $streamId): bool
+    {
+        if (! self::ready() || $jurisdictionId === '' || $this->held([$jurisdictionId], ['ACH-JUR-025']) !== []) {
+            return false;
+        }
+
+        return $this->award($jurisdictionId, 'ACH-JUR-025', null, 'revenue_streams', $streamId);
     }
 
     /**

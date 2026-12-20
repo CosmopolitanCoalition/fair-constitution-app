@@ -132,6 +132,8 @@ export const PAGE_LEARN = {
     'guest-call': { controls: ['c_guestcall.raise_hand', 'c_guestcall.send', 'c_guestcall.leave'], go: ['guest-call-after', 'onboarding'] },
     'guest-call-after': { controls: ['c_guestcall.after_yes', 'c_guestcall.after_no'], go: ['onboarding', 'front-door'] },
     'device-pair': { controls: ['c_personal.dvs_pair_step_2', 'c_personal.dvs_pair_step_3', 'c_personal.dvs_pair_again'], go: ['settings-interfaces'], guide: 'assistant-tv' },
+    'search': { controls: ['c_frame.search_go'], go: ['workspace-home'] },
+    'device-remote': { controls: ['c_personal.rmt_key_enter', 'c_personal.rmt_key_back', 'c_personal.rmt_type_send'], go: ['settings-interfaces'], guide: 'assistant-tv' },
     'device-car': { controls: ['c_personal.dvs_car_lead', 'c_personal.dvs_car_send'], go: ['settings-interfaces'], guide: 'assistant-app' },
     'settings-notifier': { controls: ['c_personal.ntf_save', 'c_personal.ntf_presence_mark_home', 'c_personal.ntf_record_refresh'], go: ['settings-watches', 'settings-notifications'] },
     'settings-watches': { controls: ['c_personal.wch_new_save', 'c_personal.wch_cancel', 'c_personal.wch_refresh'], go: ['settings-notifier'] },

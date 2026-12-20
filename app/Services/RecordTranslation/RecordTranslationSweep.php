@@ -17,6 +17,10 @@ use Illuminate\Support\Facades\DB;
  *     CGA_RECORD_TRANSLATION_SECONDS sets it) or when nothing is pending;
  *   - each batch reports what is done, what is left, the time used and the time still needed.
  *
+ * Records published before a language was chosen: when nothing is pending, the sweep queues the
+ * older records from the newest to the oldest, one batch of records at a step, and keeps its place
+ * on the settings row (RecordTranslations::backfillStep). The time budget bounds this walk too.
+ *
  * A batch the engine does not answer adds one attempt to each of its segments. A segment that
  * reaches the attempt limit is marked failed and shows in the original. The operator can send the
  * failed segments back to pending from the settings page. When a batch fails the run stops, so a
@@ -94,6 +98,13 @@ class RecordTranslationSweep
             $first = DB::table('record_translation_memory')->where('state', RecordTranslations::STATE_PENDING)
                 ->orderBy('created_at')->orderBy('id')->first(['source_lang', 'target_lang']);
             if ($first === null) {
+                // Nothing is pending. Queue one step of the records published before the languages
+                // were chosen, then go on. The step saves its place, so the walk ends.
+                if ($this->records->backfillOpen()) {
+                    $this->records->backfillStep($size);
+
+                    continue;
+                }
                 $note = 'Nothing is waiting.';
                 break;
             }

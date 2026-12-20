@@ -9,6 +9,7 @@
  * the ways as checkboxes, the record as rows with chips (icon and word), never colour alone.
  */
 import { ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
@@ -221,7 +222,9 @@ function when(value) {
             <ul v-else class="frame-list">
                 <li v-for="r in record" :key="r.id" class="frame-row">
                     <span class="frame-row-main">
-                        <span class="frame-row-t">{{ r.title }}</span>
+                        <!-- Work row W-0963: a signal that names a page of this node opens it on a tap (the training of a new office). -->
+                        <Link v-if="r.open" :href="r.open" class="frame-row-t" data-notice-open>{{ r.title }}</Link>
+                        <span v-else class="frame-row-t">{{ r.title }}</span>
                         <span class="frame-row-s">{{ t(CHANNEL_KEYS[r.channel] || CHANNEL_KEYS.none) }}<template v-if="r.reason && REASON_KEYS[r.reason]"> · {{ t(REASON_KEYS[r.reason]) }}</template></span>
                         <span class="frame-row-s">{{ when(r.at) }}<template v-if="r.decision === 'held' && !r.closed_at && r.release_at"> · {{ t('c_personal.ntf_record_until', { when: when(r.release_at) }) }}</template></span>
                     </span>

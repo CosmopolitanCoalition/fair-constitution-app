@@ -59,7 +59,8 @@ class VacancyController extends Controller
     public function show(Request $request, Vacancy $vacancy): Response
     {
         $member = $vacancy->seat_type === 'legislature_members'
-            ? LegislatureMember::query()->with('user:id,name,display_name')->find($vacancy->seat_id)
+            // W-0494: a real community shows real people only.
+            ? \App\Support\CommunityMode::people(LegislatureMember::query())->with('user:id,name,display_name')->find($vacancy->seat_id)
             : null;
 
         $tabulation = $vacancy->countback_tabulation_id !== null
@@ -283,7 +284,7 @@ class VacancyController extends Controller
             return null;
         }
 
-        return Candidacy::query()
+        return \App\Support\CommunityMode::people(Candidacy::query())
             ->where('race_id', (string) $tabulation->race_id)
             ->where('user_id', (string) $vacancy->filled_by_user_id)
             ->with('user:id,name,display_name')

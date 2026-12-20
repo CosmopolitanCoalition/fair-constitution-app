@@ -15,18 +15,27 @@
 /** The modes that get the editors. */
 export const EDITOR_MODES = ['desktop'];
 
+/**
+ * The modes that get the list way to change a map (work row W-0931): move a child place from one
+ * district to another with buttons and keys. It needs no pointer, so a tablet and a television get
+ * it beside the read-only list, and the desktop gets it in the editor panel.
+ */
+export const LIST_EDITOR_MODES = ['desktop', 'tablet', 'tv'];
+
 /** Where the read-only list sits for each mode that has one. */
 const LIST_PLACE = { phone: 'below', tablet: 'beside', tv: 'beside', car: 'below' };
 
 /**
  * @param {string} mode one of the five device modes; anything else is read as a mode with no editors
- * @returns {{editors:boolean, readOnlyList:boolean, listPlace:('beside'|'below'|null), arrowKeyList:boolean, touchMap:boolean}}
+ * @returns {{editors:boolean, listEditor:boolean, readOnlyList:boolean, listPlace:('beside'|'below'|null), arrowKeyList:boolean, touchMap:boolean}}
  */
 export function mapToolsFor(mode) {
     const editors = EDITOR_MODES.includes(mode);
     return {
         // Draw, split, merge, activate, composite, mass actions and drag handles.
         editors,
+        // The list way to move a child place between districts, with buttons and keys.
+        listEditor: LIST_EDITOR_MODES.includes(mode),
         // The plain list of districts or places that a person taps to move the map.
         readOnlyList: !editors,
         // Beside the map on a wide screen, below it on a narrow one.

@@ -3,8 +3,14 @@
    the on-screen keyboard for a text field. It acts only when the device mode is "tv". In the
    other four modes every function here returns at once and touches nothing.
 
+   A TEXT FIELD AND THE REMOTE (the operator's report from a box display, 2026-12-20). An arrow
+   that reaches a text field only gives it the focus. The keyboard stays closed, so the next
+   arrow moves on. OK (Enter) opens the keyboard. Back (Escape) closes it and the focus is still
+   in the field. The keyboard asks focusByRemote() when a field takes the focus.
+
    The value of a field is never read into a log and never leaves the field. */
 import { keyboardWanted } from './displayShell.js';
+import { HOLD_MS, askVoice, isVoiceKey } from './voiceKey.js';
 
 export const TV_DIRECTIONS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
 /* The message the on-screen keyboard listens for. `detail.kind` is open, close, move or press. */
@@ -223,6 +229,15 @@ function partBeside(el, active, layer) {
     return r && r.right > r.left && r.bottom > r.top ? plainBox(r) : null;
 }
 
+/* The control an arrow is giving the focus to right now. It is set only for the time of that one
+   focus call, so a focus by touch, by a page or by the Tab key is never taken for the remote. */
+let arriving = null;
+
+/** True while an arrow of the remote gives the focus to `el`. The on-screen keyboard stays closed then. */
+export function focusByRemote(el) {
+    return !!el && arriving === el;
+}
+
 function move(e, dir, doc, win) {
     const active = doc.activeElement;
     const tag = tagOf(active), type = typeOf(active);
@@ -252,7 +267,8 @@ function move(e, dir, doc, win) {
     }
     if (target) {
         e.preventDefault();
-        target.focus({ preventScroll: true });
+        arriving = target;
+        try { target.focus({ preventScroll: true }); } finally { arriving = null; }
         // This also scrolls every scrolling box around the control, so the control is in view.
         target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
         return 'move';
@@ -266,9 +282,55 @@ function move(e, dir, doc, win) {
     return null; // the browser scrolls the page
 }
 
+/* ---- A long press of Enter is the voice key of a remote that has none (work row W-0924).
+   Enter on a link or a button is held here: the control is pressed when the key comes up, and
+   the assistant opens when the key stays down for HOLD_MS. Enter with nothing in focus is held
+   the same way and presses nothing. Every other Enter acts at once, as before.
+   A device that sends no key-up message would never press a control. Two presses in a row with
+   no key-up between them show such a device: from then on Enter is left to the browser again. */
+const HELD_BY_ENTER = 'a[href], button, summary';
+let hold = null;      // { el, win, timer, fired, onUp } while Enter is down
+let noKeyUp = false;  // true on a device that sends no key-up message
+
+function endHold() {
+    if (!hold) return;
+    hold.win.clearTimeout(hold.timer);
+    hold.win.removeEventListener?.('keyup', hold.onUp, true);
+    hold = null;
+}
+
+function holdEnter(e, el, win) {
+    if (hold) {
+        if (e.repeat) { e.preventDefault(); return 'hold'; }
+        // A second press with no key-up before it: this device sends none.
+        endHold();
+        noKeyUp = true;
+    }
+    if (noKeyUp || e.repeat || typeof win.setTimeout !== 'function' || typeof win.addEventListener !== 'function') return null;
+    e.preventDefault();
+    const mine = { el, win, fired: false };
+    mine.onUp = up => {
+        if (up.key !== 'Enter' || hold !== mine) return;
+        endHold();
+        // A short press: the control is pressed now. After a long press the assistant already opened.
+        if (!mine.fired && mine.el && mine.el.isConnected !== false && !mine.el.disabled) mine.el.click();
+    };
+    mine.timer = win.setTimeout(() => {
+        if (hold !== mine) return;
+        mine.fired = true;
+        askVoice(win);
+    }, HOLD_MS);
+    win.addEventListener('keyup', mine.onUp, true);
+    hold = mine;
+    return 'hold';
+}
+
+/** For tests: forget a held Enter and what was learned about the device. */
+export function resetEnterHold() { endHold(); noKeyUp = false; }
+
 function activate(e, doc, win) {
     const el = doc.activeElement;
-    if (!el || el === doc.body) return null;
+    if (!el || el === doc.body) return holdEnter(e, null, win);
     const tag = tagOf(el), type = typeOf(el);
     if (keyboardWanted(true, el)) {
         // A page with no on-screen keyboard keeps its own Enter: the key is taken only when a keyboard opened.
@@ -286,7 +348,8 @@ function activate(e, doc, win) {
         try { if (typeof el.showPicker === 'function') el.showPicker(); else el.click(); } catch { el.click(); }
         return 'activate';
     }
-    return null; // a link and a button act on Enter by themselves
+    // A link and a button are pressed when the key comes up. Other controls act on Enter by themselves.
+    return el.matches?.(HELD_BY_ENTER) ? holdEnter(e, el, win) : null;
 }
 
 /** The page above this one: the address with its last part removed. Null on the home page. */
@@ -345,6 +408,12 @@ function back(e, doc, win) {
  * before it looks at the page.
  */
 export function tvKeydown(e, ctx = {}) {
+    // Work row W-0924: the voice or assistant key of a remote opens the assistant drawer, and it listens.
+    if (ctx.mode === 'tv' && isVoiceKey(e)) {
+        if (!askVoice(ctx.win || window)) return null;
+        e.preventDefault?.();
+        return 'voice';
+    }
     const intent = tvKeyIntent(ctx.mode, e);
     if (!intent) return null;
     const doc = ctx.doc || document, win = ctx.win || window;
@@ -372,4 +441,100 @@ export function tvClick(e, ctx = {}) {
     const doc = ctx.doc || document, win = ctx.win || window;
     if (!keyboardWanted(true, e.target) || e.target.closest?.(UNREACHABLE)) return false;
     return tellKeyboard(doc, win, { kind: 'open', field: e.target });
+}
+
+/* ------------------------------------------------------------------ the phone as a remote (W-0923) */
+
+/* The keys a phone sends as a remote, and the key of a television remote each one stands for. */
+export const REMOTE_KEY_NAMES = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', enter: 'Enter', back: 'BrowserBack' };
+const PRESSED_BY_ENTER = 'a[href], button, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="option"]';
+
+/* Write into a field the way typing does, so the page sees the change. */
+function writeField(el, value, caret, win) {
+    const proto = tagOf(el) === 'TEXTAREA' ? win.HTMLTextAreaElement?.prototype : win.HTMLInputElement?.prototype;
+    const set = proto ? Object.getOwnPropertyDescriptor(proto, 'value')?.set : null;
+    if (set) set.call(el, value); else el.value = value;
+    el.dispatchEvent(new win.Event('input', { bubbles: true }));
+    try { el.setSelectionRange(caret, caret); } catch { /* A number field has no caret to set. */ }
+}
+
+/* The text field that has the focus, or null. */
+function focusedField(doc) {
+    const el = doc.activeElement;
+    return el && keyboardWanted(true, el) && !el.closest?.('.osk') ? el : null;
+}
+
+function caretOf(el) {
+    const end = String(el.value ?? '').length;
+    try { return [el.selectionStart ?? end, el.selectionEnd ?? end]; } catch { return [end, end]; }
+}
+
+/**
+ * Typed text from a phone goes into the text field that has the focus on the television, at the
+ * place of the caret. The field keeps its own length limit. Returns 'text', or null when no text
+ * field has the focus. The text is not read into a log and is kept nowhere but in the field.
+ */
+export function tvRemoteText(text, ctx = {}) {
+    const doc = ctx.doc || document, win = ctx.win || window;
+    const el = focusedField(doc);
+    if (!el || typeof text !== 'string' || !text) return null;
+    const [start, end] = caretOf(el);
+    const now = String(el.value ?? '');
+    const room = el.maxLength > 0 ? Math.max(0, el.maxLength - (now.length - (end - start))) : Infinity;
+    const add = tagOf(el) === 'TEXTAREA' ? text : text.replace(/[\r\n]+/g, ' ');
+    const put = room === Infinity ? add : add.slice(0, room);
+    writeField(el, now.slice(0, start) + put + now.slice(end), start + put.length, win);
+    return 'text';
+}
+
+/**
+ * One key a phone sent as a remote. The key runs through tvKeydown, the one owner of the remote
+ * keys, as a key of a television remote does. Three things differ, because no real key was pressed:
+ *  - Enter on a link or a button presses it here (a real Enter is pressed by the browser).
+ *  - Enter in a text field sends its form, as the Enter of the phone keyboard does.
+ *  - An arrow with no control in that direction scrolls the page here.
+ * A part of the page that keeps its own keys hears the key as a keydown message.
+ * `delete` removes the character before the caret of the focused text field.
+ * Returns what was done, or null.
+ */
+export function tvRemoteKey(name, ctx = {}) {
+    const doc = ctx.doc || document, win = ctx.win || window;
+    if (name === 'delete') {
+        const el = focusedField(doc);
+        if (!el) return null;
+        const [start, end] = caretOf(el);
+        const now = String(el.value ?? '');
+        if (start === end && start === 0) return null;
+        const from = start === end ? start - 1 : start;
+        writeField(el, now.slice(0, from) + now.slice(end), from, win);
+        return 'text';
+    }
+    const key = REMOTE_KEY_NAMES[name];
+    if (!key) return null;
+    const active = doc.activeElement;
+    if (name === 'enter' && focusedField(doc) && !keyboardOpen(doc)) {
+        const heard = active.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+        if (heard && active.form) active.form.requestSubmit?.();
+        return 'submit';
+    }
+    const e = { key, isTrusted: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    let did = tvKeydown(e, { mode: 'tv', doc, win });
+    // A key from a phone is a whole press, never a long one: a held Enter is let go at once.
+    if (did === 'hold') { endHold(); did = null; }
+    if (did !== null) return did;
+    // The engine left the key to the page and the browser. No browser pressed a key, so the rest is done here.
+    const target = active && active.isConnected !== false ? active : doc.body;
+    const heard = target.dispatchEvent(new win.KeyboardEvent('keydown', { key: key === 'BrowserBack' ? 'Escape' : key, code: key === 'BrowserBack' ? 'Escape' : key, bubbles: true, cancelable: true }));
+    if (!heard) return 'page';
+    if (name === 'enter') {
+        if (active && active !== doc.body && active.matches?.(PRESSED_BY_ENTER) && canFocus(active, win)) {
+            active.click();
+            return 'activate';
+        }
+        return null;
+    }
+    if (TV_DIRECTIONS[key] && !active?.closest?.(OWN_KEYS)) {
+        return scrollToward(active && active !== doc.body ? active : null, TV_DIRECTIONS[key], doc, win) ? 'scroll' : null;
+    }
+    return null;
 }

@@ -282,6 +282,142 @@ class FormTools
     }
 
     /**
+     * W-0598: the field of a form that takes the item in front of the person, by the kind of that item.
+     * The kinds are the seven of ThisItem.
+     */
+    public const FRONT_FIELDS = [
+        'election' => 'election_id', 'race' => 'race_id', 'bill' => 'bill_id', 'petition' => 'petition_id',
+        'case' => 'case_id', 'organization' => 'organization_id', 'place' => 'jurisdiction_id',
+    ];
+
+    /**
+     * W-0598: an act on "this", read from the words of a turn with no model. The words name an act of the
+     * kind of item in front ("sign this" with a petition in front). The answer is the form and the values the
+     * words gave. The id of the item is not set here: inFront() fills it. Null when the words are no such act,
+     * or when the item in front is of another kind. Every pattern takes the whole words, so other words go on.
+     *
+     * @param  array{kind: string, id: string}|null  $front  the item in front, as ThisItem::admit gives it
+     * @return array{form_id: string, values: array<string, mixed>}|null
+     */
+    public static function actOn(string $message, ?array $front): ?array
+    {
+        $kind = is_array($front) && is_string($front['kind'] ?? null) ? $front['kind'] : null;
+        if ($kind === null || ! isset(self::FRONT_FIELDS[$kind])) {
+            return null;
+        }
+        $said = trim((string) preg_replace('/\s+/', ' ', rtrim(trim($message), '.!?')));
+        $norm = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{N}\s]/u', ' ', mb_strtolower($said))));
+        $norm = (string) preg_replace('/^please /', '', $norm);
+        $one = fn (string $word): string => '(?:this|it|this one|this '.$word.')';
+        switch ($kind) {
+            case 'petition':
+                if (preg_match('/^sign '.$one('petition').'$/', $norm)) {
+                    return ['form_id' => 'F-IND-010', 'values' => []];
+                }
+                if (preg_match('/^(?:take back|withdraw|remove) my signature(?: (?:on|from) '.$one('petition').')?$/', $norm)) {
+                    return ['form_id' => 'F-IND-010', 'values' => ['revoke' => true]];
+                }
+
+                return null;
+            case 'organization':
+                return preg_match('/^(?:join|apply to join|ask to join) '.$one('organi[sz]ation').'$/', $norm)
+                    ? ['form_id' => 'F-IND-013', 'values' => []] : null;
+            case 'election':
+            case 'race':
+                // The person confirms the residency in their own words. Without those words the tool asks for them.
+                if (preg_match('/^(?:(i live here) )?(?:register me as a candidate|make me a candidate|i want to be a candidate|i want to run)(?: (?:in|for) '.$one('(?:election|race)').'| here)?( i live here)?$/', $norm, $m)) {
+                    return ['form_id' => 'F-IND-011', 'values' => (($m[1] ?? '') !== '' || ($m[2] ?? '') !== '') ? ['residency_attested' => true] : []];
+                }
+
+                return null;
+            case 'case':
+                // The grounds keep the person's own letters and signs.
+                if (preg_match('/^(?:please\s+)?appeal\s+(?:this(?:\s+one|\s+court\s+case|\s+case)?|it)(?:\s*[,:]?\s*(?:because|on\s+the\s+grounds\s+that|the\s+grounds\s+are(?:\s+that)?)\s+(.+))?$/iu', $said, $m)) {
+                    return ['form_id' => 'F-IND-027', 'values' => trim((string) ($m[1] ?? '')) !== '' ? ['grounds' => trim((string) $m[1])] : []];
+                }
+
+                return null;
+            case 'place':
+                // The consent to the location check is given in the person's own words. Without them the tool asks for it.
+                if (preg_match('/^declare my residency (?:here|in '.$one('(?:place|community)').')( (?:and )?i agree to the location check)?$/', $norm, $m)) {
+                    return ['form_id' => 'F-IND-003', 'values' => ($m[1] ?? '') !== '' ? ['ping_consent' => true] : []];
+                }
+
+                return null;
+            case 'bill':
+                if (preg_match('/^(read|move past|object to moving past) the next reading of '.$one('bill').'$/', $norm, $m)) {
+                    return ['form_id' => 'F-LEG-052', 'values' => ['action' => ['read' => 'read', 'move past' => 'pass', 'object to moving past' => 'object'][$m[1]]]];
+                }
+
+                return null;
+        }
+
+        return null;
+    }
+
+    /**
+     * W-0598: fills the id of the item in front into the form's field for it, when the call left that field
+     * empty. A field is filled only when the form lists it with the source "in_front", and only when the
+     * assistant may read that item for this person (ThisItem::sheet reads the one row). A race in front gives
+     * its election to a form that takes an election and no race. A value the call gave is never replaced.
+     * The call then carries "about": the kind and the id of the item, so the approval card names it.
+     *
+     * @param  array<string, mixed>  $args
+     * @param  array<string, mixed>|null  $screen  the screen of the turn (ScreenContext::current)
+     * @return array<string, mixed>
+     */
+    public function inFront(string $userId, array $args, ?array $screen): array
+    {
+        unset($args['about']);
+        $front = \App\Services\Assistant\ThisItem::admit(is_array($screen) ? ($screen['this'] ?? null) : null);
+        $raw = trim((string) (is_scalar($args['form_id'] ?? null) ? $args['form_id'] : ''));
+        if ($front === null || $raw === '' || ! FormRegistry::exists($raw)) {
+            return $args;
+        }
+        $id = FormRegistry::canonical($raw);
+        $entry = FormFields::refusal($id) === null ? FormFields::for($id) : null;
+        if ($entry === null) {
+            return $args;
+        }
+        $given = $this->given($args);
+        $open = function (string $name) use ($entry, $given): bool {
+            $f = collect($entry['fields'])->firstWhere('name', $name);
+
+            return $f !== null && $f['source'] === 'in_front' && self::belongs($f, $given)
+                && (! array_key_exists($name, $given) || self::blank($given[$name]));
+        };
+        $field = self::FRONT_FIELDS[$front['kind']];
+        $value = $front['id'];
+        $names = array_column($entry['fields'], 'name');
+        if ($front['kind'] === 'race' && ! in_array('race_id', $names, true)) {
+            // The form takes the election of the race.
+            $field = 'election_id';
+            $value = null;
+        }
+        if (! $open($field)) {
+            return $args;
+        }
+        try {
+            if (app(\App\Services\Assistant\ThisItem::class)->sheet($userId, $front) === null) {
+                return $args;
+            }
+            if ($value === null) {
+                $value = DB::table('election_races')->where('id', $front['id'])->whereNull('deleted_at')->value('election_id');
+                if (! is_string($value) || ! Str::isUuid($value)) {
+                    return $args;
+                }
+                $value = strtolower($value);
+            }
+        } catch (\Throwable) {
+            return $args;
+        }
+        $args['values'] = [$field => $value] + $given;
+        $args['about'] = $front;
+
+        return $args;
+    }
+
+    /**
      * Lane place-links: F-JDG-021 (Case Venue Order) has no role at the engine. The seat of its filer
      * ended when the court closed, so no role names that person. The handler (CaseVenue::mayOrder)
      * checks the closing's record of the ended seat, and the list below reads the same record.

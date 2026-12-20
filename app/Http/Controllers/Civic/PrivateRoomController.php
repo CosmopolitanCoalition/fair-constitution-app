@@ -56,7 +56,7 @@ class PrivateRoomController extends Controller
         $myMxid = $this->posting->matrixUserId($user);
         $matrixDown = false;
         $asRow = function (SocialSpace $s) use ($user, $myMxid, &$matrixDown): array {
-            [$preview, $lastAt] = $this->latestPreview($s, $myMxid, $matrixDown);
+            [$preview, $lastAt] = $this->latestPreview($s, $myMxid, $matrixDown, $this->rooms->sinceMs($s, $user));
 
             return [
                 'id'          => (string) $s->id,
@@ -116,6 +116,20 @@ class PrivateRoomController extends Controller
             ->with('status', __('Your conversation is ready. Share a link to bring people in.'));
     }
 
+    /**
+     * GET /civic/rooms/mine (work row W-0545): the person's own personal room. It is made on the first
+     * open. The same room opens by the words "start my personal room".
+     */
+    public function mine(Request $request, \App\Services\Social\PersonalRooms $personal): RedirectResponse
+    {
+        $room = $personal->open($request->user());
+        if ($room === null) {
+            return redirect('/civic/rooms')->with('status', __('Personal rooms are not set up on this box yet. Update the box, then try again.'));
+        }
+
+        return redirect($room->shortPath());
+    }
+
     /** GET /civic/rooms/{space} — member-gated room view (timeline + call + invite). */
     public function show(Request $request, SocialSpace $space): Response
     {
@@ -138,7 +152,8 @@ class PrivateRoomController extends Controller
         if ($room !== null) {
             try {
                 $page = $this->client->getMessages($room->matrix_room_id, 'b', null, 40);
-                $messages = $this->mapMessages((array) ($page['chunk'] ?? []));
+                // W-0504: under the rule "from joining" a member reads from the time that member joined.
+                $messages = PrivateRoomService::since($this->mapMessages((array) ($page['chunk'] ?? [])), $this->rooms->sinceMs($space, $user));
             } catch (Throwable $e) {
                 $reachable = false;
             }
@@ -147,7 +162,7 @@ class PrivateRoomController extends Controller
         $members = SocialMembership::query()
             ->where('space_id', (string) $space->id)
             ->whereNull('deleted_at')
-            ->get(['user_id', 'role']);
+            ->get(['id', 'user_id', 'role']);
         $memberUsers = User::query()->whereIn('id', $members->pluck('user_id'))->get()->keyBy('id');
 
         return Inertia::render('Civic/PrivateRoom', [
@@ -176,10 +191,14 @@ class PrivateRoomController extends Controller
                     // Pseudonym only — never a legal name (Art. I).
                     'handle' => $u !== null ? $this->posting->localpartFor($u) : 'member',
                     'role'   => $m->role,
+                    // W-0504: the key by which an admin of the room names a person as an admin.
+                    'member_id' => (string) $m->id,
                 ];
             })->values()->all(),
             'myMxid'     => $this->posting->matrixUserId($user),  // the player's own @u-<handle>
             'myUserId'   => (string) $user->getKey(),
+            // W-0504: who reads the earlier messages, who the admins are, and whether this person sets it.
+            'rules'      => $this->rooms->rules($space, $user),
         ]);
     }
 
@@ -202,6 +221,23 @@ class PrivateRoomController extends Controller
         return back()->with('status', __('Posted.'));
     }
 
+    /** POST /civic/rooms/{space}/rules — an admin of the room sets its history rule and its admins (W-0504). */
+    public function rules(Request $request, SocialSpace $space): \Illuminate\Http\JsonResponse
+    {
+        \App\Support\DisplaySession::refuseGuestWrite($request);
+        $data = $request->validate([
+            'history' => ['nullable', 'string', 'max:8'],
+            'admins' => ['nullable', 'string', 'max:8'],
+            'admin_members' => ['nullable', 'array', 'max:'.\App\Services\Rooms\RoomRules::MAX_FEW],
+            'admin_members.*' => ['uuid'],
+        ]);
+        $result = $this->rooms->setRules($space, $request->user(), $data);
+        if (isset($result['problem'])) {
+            return response()->json(['message' => $result['problem']], (int) $result['status']);
+        }
+        return response()->json(['rules' => $this->rooms->rules($space, $request->user())]);
+    }
+
     /** POST /civic/rooms/{space}/leave — a member leaves (the owner stays). */
     public function leave(Request $request, SocialSpace $space): RedirectResponse
     {
@@ -218,7 +254,7 @@ class PrivateRoomController extends Controller
      *
      * @return array{0: ?string, 1: ?string} [preview text, that message's ISO-8601 time]
      */
-    private function latestPreview(SocialSpace $space, string $myMxid, bool &$matrixDown): array
+    private function latestPreview(SocialSpace $space, string $myMxid, bool &$matrixDown, ?int $sinceMs = null): array
     {
         if ($matrixDown) {
             return [null, null];
@@ -238,7 +274,7 @@ class PrivateRoomController extends Controller
             return [null, null];
         }
 
-        $messages = $this->mapMessages((array) ($page['chunk'] ?? [])); // oldest-first
+        $messages = PrivateRoomService::since($this->mapMessages((array) ($page['chunk'] ?? [])), $sinceMs); // oldest-first
         $last = end($messages) ?: null;
         if ($last === null || ($last['body'] ?? '') === '') {
             return [null, null];

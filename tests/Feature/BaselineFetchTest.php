@@ -630,6 +630,48 @@ class BaselineFetchTest extends TestCase
         $this->artisan('baseline:host', ['step' => 'status', 'id' => 'not-an-id'])->assertExitCode(1);
     }
 
+    /** W-0813: a box installed from a USB stick holds the files and no run. The command hands them to the load with no node and no network. */
+    public function test_the_files_a_usb_installer_put_on_the_box_are_handed_to_the_load_with_no_node(): void
+    {
+        Http::fake(fn () => throw new \RuntimeException('The first start of a box from a stick asks no other computer.'));
+        // No file and no node: the command names what it needs.
+        $this->artisan('baseline:fetch')->assertExitCode(1);
+        $this->artisan('baseline:fetch', ['--state' => true])
+            ->expectsOutput(json_encode(['state' => 'absent', 'error' => null, 'error_file' => null, 'manifest_sha256' => null]))->assertExitCode(0);
+
+        // The stick put the files, the manifest and the spec in the baseline folder.
+        $stick = $this->node('Stick', true, false);
+        @mkdir(BaselineFiles::outDir(), 0775, true);
+        foreach ($stick['files'] as $name => $bytes) {
+            file_put_contents(BaselineFiles::outDir().'/'.$name, $bytes);
+        }
+        file_put_contents(BaselineFiles::outDir().'/baseline_spec.tsv', self::SPEC);
+        file_put_contents(BaselineFiles::outDir().'/MANIFEST.tsv', $this->manifest($stick));
+        $sha = hash('sha256', $this->manifest($stick));
+
+        $this->artisan('baseline:fetch')->assertExitCode(0);
+        $run = app(BaselineFetch::class)->running();
+        $this->assertSame(['fetched', $sha, 3, null], [$run['state'], $run['manifest_sha256'], $run['files_total'], $run['source_node']]);
+        $this->artisan('baseline:fetch', ['--state' => true])
+            ->expectsOutput(json_encode(['state' => 'fetched', 'error' => null, 'error_file' => null, 'manifest_sha256' => $sha]))->assertExitCode(0);
+
+        // The host step loads them: the map is accepted and one audit entry names the manifest.
+        $accept = \Mockery::mock(MapAcceptanceService::class);
+        $accept->shouldReceive('accept')->once()->andReturn(new MapAcceptanceResult(MapAcceptanceResult::ACCEPTED));
+        $this->app->instance(MapAcceptanceService::class, $accept);
+        $audit = \Mockery::mock(AuditService::class);
+        $audit->shouldReceive('append')->once()->withArgs(fn ($module, $event, $payload) => $event === 'baseline.loaded' && $payload['manifest_sha256'] === $sha)
+            ->andReturn(new AuditEntry);
+        $this->app->instance(AuditService::class, $audit);
+        $this->artisan('baseline:host', ['step' => 'claim'])->expectsOutput(json_encode(['id' => $run['id'], 'action' => 'baseline_load']))->assertExitCode(0);
+        $this->artisan('baseline:fetch', ['--state' => true])
+            ->expectsOutput(json_encode(['state' => 'loading', 'error' => null, 'error_file' => null, 'manifest_sha256' => $sha]))->assertExitCode(0);
+        $this->artisan('baseline:host', ['step' => 'report', 'id' => $run['id'], '--message' => 'Loaded.'])->assertExitCode(0);
+        $this->artisan('baseline:fetch', ['--state' => true])
+            ->expectsOutput(json_encode(['state' => 'loaded', 'error' => null, 'error_file' => null, 'manifest_sha256' => $sha]))->assertExitCode(0);
+        Http::assertNothingSent();
+    }
+
     public function test_the_eta_comes_from_the_measured_rate(): void
     {
         $id = (string) Str::uuid();

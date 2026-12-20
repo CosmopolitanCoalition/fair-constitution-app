@@ -183,14 +183,18 @@ final class FlowOffers
         $owed = rescue(fn () => app(\App\Services\Education\SeatedMemberTrainingService::class)->owedTracks($user, $gained), [], false);
         foreach ($gained as $role) {
             if (isset($owed[$role])) {
-                $flow = app(\App\Services\Education\TrainingStart::class)->flow($user, $owed[$role]);
+                $start = app(\App\Services\Education\TrainingStart::class);
+                $flow = $start->flow($user, $owed[$role]);
                 $def = $flow !== null ? $this->flows->get($flow) : null;
                 $body = __('The training is a short guide of the tools of the office, followed by a few questions. It starts when you open the tools of the office.');
                 if ($def !== null) {
                     $body .= ' '.__('You can also start it now in Learn: :title.', ['title' => $this->words->t($def, $def['title'] ?? null)]);
                 }
+                // Work row W-0963: the notice carries the address of the training (the guide the lesson names, in
+                // practice mode; with none, the lesson page of the track). A tap on the notice opens it.
+                $body .= ' '.__('Open this notice to start the training.');
                 app(Notifier::class)->toPerson($uid, 'learn', 2, __('Complete the training of your new office'), $body,
-                    'office-training:'.$owed[$role].':'.now()->format('YmdHis'));
+                    'office-training:'.$owed[$role].':'.now()->format('YmdHis'), ['open' => $start->href($user, $owed[$role])]);
                 $sent[] = $role;
 
                 continue;

@@ -132,6 +132,11 @@ class OwnSync
                 }
                 $answer = $response->json();
                 if (! $response->successful() || ! is_array($answer) || ($answer['state'] ?? null) !== 'ok') {
+                    // W-0517: a link approved before the memories took part has no grant for them on the
+                    // other box. The memories then wait, and the calendar and the tasks are not held up.
+                    if ($store === OwnSyncStores::SEALED && is_array($answer) && ($answer['state'] ?? null) === 'not_covered') {
+                        continue 2;
+                    }
                     $problem = is_array($answer) && ($answer['state'] ?? null) === 'not_covered'
                         ? 'Your other box does not allow this yet. On that box, allow sync for your '.$store.'.'
                         : 'Your other box refused the sync. Check the link on both boxes.';
@@ -416,6 +421,20 @@ class OwnSync
                         }
                         break;
                     case FieldMerge::CONFLICT:
+                        if ((OwnSyncStores::STORES[$store]['cards'] ?? true) === false) {
+                            // A store with no cards: both nodes settle the field by the same fixed rule. A
+                            // removal wins. Else the value with the larger hash wins. The clock that has seen
+                            // both histories is kept, so the two nodes end with the same value.
+                            $remoteWins = $field === 'deleted' ? $r['value'] === true : strcmp($r['hash'], $local['hash']) > 0;
+                            $joined = FieldMerge::join($local['clock'], $r['clock']);
+                            if ($remoteWins) {
+                                $take[$field] = $r['value'];
+                                $this->saveField($store, $ownerId, $id, $field, $r['hash'], $joined);
+                            } else {
+                                $this->saveField($store, $ownerId, $id, $field, $local['hash'], FieldMerge::bump($joined, $this->self()));
+                            }
+                            break;
+                        }
                         if ($this->openCard($store, $ownerId, $id, $field, $local, $r, $fromServer, $fromName)) {
                             $conflicts++;
                         }

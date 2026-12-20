@@ -7,8 +7,10 @@ import { router, usePage } from '@inertiajs/vue3';
 import CallCard from '@/Components/Jarvis/CallCard.vue';
 import { holdForPage, sayToPage } from '@/lib/spokenAct';
 import { runScreenAct } from '@/lib/screenActs';
+import { runRemoteActs } from '@/lib/remoteActs';
 import { PAGE_ACT, pageVoiceNow } from '@/lib/pageVoice.js';
 import { ROOM_ACT } from '@/lib/roomActs.js';
+import { followLiveAct } from '@/lib/liveRoomActs.js';
 import { player } from '@/lib/player';
 import { csrfFetch } from '@/lib/csrf';
 import { approveWithPasskey, passkeysSupported } from '@/lib/passkeys';
@@ -97,7 +99,12 @@ function follow(a) {
     else if (a.act === PAGE_ACT) sayToPage(PAGE_ACT, a.arg);
     // Work row W-0914: a spoken act of the live civic room in front ("raise my hand", "mute me"). The room page does it.
     else if (a.act === ROOM_ACT) sayToPage(ROOM_ACT, a.arg);
+    // Work row W-0545: "start my personal room" opens the room page and starts its call; the acts of a private room in front
+    // ("go live", "turn on my camera", "invite a guest") go to that page (lib/liveRoomActs.js).
+    else followLiveAct(a, { currentPath: page.url, visit: (path) => router.visit(path) });
 }
+const ranRemote = new Set();
+let remoteUntil = 0;
 function take(j) {
     presence.value = j.presence; card.value = j.card; pending.value = j.pending; hasPhone.value = j.phone;
     if ('voice' in j) voice.value = j.voice; // Lane voice-loop (W-0551): an answer without it keeps the state shown
@@ -108,6 +115,8 @@ function take(j) {
     follow(j.act);
     // W-0591: a page sent to this screen by name, or asked from this screen. It runs once.
     runScreenAct(j.screen_act, { visit: href => router.visit(href), here: () => page.url });
+    // Work row W-0923: keys and text a phone sent to this screen as a remote. They run through the TV input layer, in order, once.
+    if (j.screen_keys?.length && runRemoteActs(j.screen_keys, { doc: document, win: window, ran: ranRemote }).length) remoteUntil = Date.now() + 15000;
 }
 async function poll() {
     try {
@@ -115,7 +124,8 @@ async function poll() {
         if (r.ok) take(await r.json());
     } catch { /* keep what is shown */ }
     now.value = Date.now();
-    if (alive) timer = setTimeout(poll, active.value ? 600 : 1500);
+    // While a phone is used as a remote the screen asks more often, so a key is not felt as late.
+    if (alive) timer = setTimeout(poll, Date.now() < remoteUntil ? 250 : active.value ? 600 : 1500);
 }
 async function run(fn) {
     if (busy.value) return;

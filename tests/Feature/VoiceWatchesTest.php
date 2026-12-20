@@ -257,6 +257,39 @@ class VoiceWatchesTest extends TestCase
         $this->assertSame([], $this->signals($ann));
     }
 
+    /** Wave V, W-0737: the four sentences of the done-when in one walk, by voice only. */
+    public function test_the_whole_walk_by_voice_make_list_hear_it_and_cancel(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->connect($ann, 'zabbix', 'http://zabbix.example.test/zabbix');
+        $this->latency('0.042');
+
+        // "Tell me if WAN latency tops 80 ms": a watch is created.
+        $this->assertStringContainsString('Watch set.', (string) $this->say($ann, 'tell me if WAN latency tops 80 ms every time'));
+        $this->assertSame('active', $this->watch($ann)->status);
+
+        // "List my watches" names it.
+        $this->assertStringContainsString('WAN latency', (string) $this->say($ann, 'list my watches'));
+
+        // Exceed the limit: the assistant says so. The room voice loop takes the line once and speaks it.
+        $this->assertSame([], app(Notifier::class)->unspoken((string) $ann->id));
+        $this->latency('0.095');
+        $this->poll();
+        $spoken = app(Notifier::class)->unspoken((string) $ann->id);
+        $this->assertSame(['WAN latency is above 80 ms'], array_column($spoken, 'said'));
+        $this->assertSame([], app(Notifier::class)->unspoken((string) $ann->id), 'the line is spoken once');
+
+        // "Cancel that watch" removes it.
+        $this->assertSame('The WAN latency watch is cancelled.', $this->say($ann, 'cancel that watch'));
+        $this->assertSame('cancelled', $this->watch($ann)->status);
+        $this->assertSame('You have no watches.', $this->say($ann, 'list my watches'));
+        $this->latency('0.010');
+        $this->poll();
+        $this->latency('0.300');
+        $this->poll();
+        $this->assertSame([], app(Notifier::class)->unspoken((string) $ann->id));
+    }
+
     public function test_a_source_the_person_did_not_open_to_the_assistant_is_refused(): void
     {
         $ann = $this->person('ann@example.test');

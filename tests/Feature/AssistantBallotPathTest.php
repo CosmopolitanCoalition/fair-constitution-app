@@ -594,6 +594,46 @@ class AssistantBallotPathTest extends TestCase
         $this->assertNoChoiceIn($this->kept(), $e, 'A store or the log');
     }
 
+    /**
+     * Work row W-0962: "approve <name>" said in the drawer of the person's own open ballot page. The answer of the turn
+     * carries the mark for that page, and the page sets it with the request a tap on the switch makes. The conversation,
+     * the audit log and the log file keep no part of the choice.
+     */
+    public function test_an_approval_said_on_the_open_ballot_page_is_marked_by_that_page_and_the_conversation_keeps_no_choice(): void
+    {
+        $e = $this->election('approval_open', 'validated');
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $e['place']);
+        $page = fn (string $words, string $channel = 'spoken') => $this->actingAs($ann)->postJson('/node/assistant/chat', ['message' => $words, 'channel' => $channel,
+            'device' => ['id' => 'b-phone1', 'kind' => 'phone'], 'screen' => ['path' => "/elections/{$e['election']}/open-ballot", 'title' => 'Open ballot']]);
+        $mine = fn () => DB::table('approvals')->where('user_id', $ann->id)->whereNull('revoked_at')->pluck('candidacy_id')->all();
+
+        $reply = $page("Approve {$e['names'][1]}.")->assertOk()->assertJsonPath('tool', \App\Services\Assistant\Voice\BallotPageVoice::TOOL)
+            ->assertJsonPath('ballot_page.kind', 'open')->assertJsonPath('ballot_page.election', $e['election'])->assertJsonPath('ballot_page.race', $e['race'])
+            ->assertJsonPath('ballot_page.marks', [['id' => $e['ids'][1], 'on' => true]]);
+        $this->assertNoChoiceIn((string) $reply->json('text'), $e, 'The answer text');
+        $this->assertSame([], $mine(), 'The node records nothing in the turn: the page sets the mark.');
+        $this->assertNull($this->card($ann), 'No card: the mark is set on the page in front.');
+
+        // The page sets the mark with the request of its switch (resources/js/Pages/Elections/OpenBallot.vue, toggleApprove).
+        $this->actingAs($ann)->post("/elections/{$e['election']}/approvals", ['candidacy_id' => $reply->json('ballot_page.marks.0.id')])->assertRedirect();
+        $this->assertSame([$e['ids'][1]], $mine());
+
+        // "Clear <name>" typed in the same drawer: the mark to clear, and the request of the switch clears it.
+        $clear = $page("clear {$e['names'][1]}", 'typed')->assertOk()->assertJsonPath('ballot_page.marks', [['id' => $e['ids'][1], 'on' => false]]);
+        $this->assertNoChoiceIn((string) $clear->json('text'), $e, 'The answer text');
+        $this->actingAs($ann)->delete("/elections/{$e['election']}/approvals/{$e['ids'][1]}")->assertRedirect();
+        $this->assertSame([], $mine());
+
+        // Both turns are in the one conversation as the fixed sentence. No store and no log holds a name or an id.
+        $lines = DB::table('assistant_messages')->where('user_id', $ann->id)->pluck('body')->all();
+        $this->assertCount(4, $lines);
+        $this->assertSame([TurnRedactor::BALLOT], array_values(array_unique($lines)));
+        $this->assertSame(0, DB::table('audit_log')->where('module', 'elections')->count());
+        $this->assertNoChoiceIn($this->kept(), $e, 'A store or the log');
+        \App\Services\Flows\Spoken\SpokenLexicon::forget();
+    }
+
     /** The referendum table with the columns the vote path reads, and one question on an open ballot of a place. */
     private function openQuestion(string $place): array
     {

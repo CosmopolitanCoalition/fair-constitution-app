@@ -25,7 +25,7 @@
     ],
     "done": "/elections",
     "steps": [
-        { "id": "what", "source": { "article": "I", "line": "src_stand" }, "kind": "info", "chapter": "learn", "title": "cand_what_h", "lede": "cand_what_lede", "say": "cand_what_say",
+        { "id": "what", "source": { "article": "I", "line": "src_stand", "clause": "Right to Stand for Office" }, "kind": "info", "chapter": "learn", "title": "cand_what_h", "lede": "cand_what_lede", "say": "cand_what_say",
             "cite": ["founding:I"], "handsFree": true },
         { "id": "office", "kind": "own", "screen": "CitOffice", "chapter": "office", "say": "cand_office_say",
             "read": { "service": "candidacy.open" }, "valid": { "set": "answers.office.why" }, "spoken": "candidacy-office" },
