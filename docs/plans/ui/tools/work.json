@@ -34638,10 +34638,10 @@
   {
    "id": "W-0696",
    "title": "Let an institution add, name and arrange its own standing rooms",
-   "phase": "F14",
-   "order": 330,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: An institution such as a court or legislature can add and arrange its own standing rooms (many courtrooms in one courthouse, committee rooms), and counts stop being formula-only once people govern. State today: not_built_not_tracked Size: medium.",
    "done_when": "A court clerk or legislature officer opens the institution page, adds a second courtroom or a committee room with a name and category, and reorders the rooms. /rooms lists the new room under that institution. A person without that role cannot add a room.",
@@ -34654,7 +34654,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: SessionMinutesAndRoomsTest :311 (a judge adds, names and arranges a second courtroom). The courts, legislature and public finance set passes on main on Enterprise (144 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34667,22 +34669,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. SessionMinutesAndRoomsTest :311 (a judge adds, names and arranges a second courtroom)."
     }
    ],
    "build": "built_operator",
    "built_text": "An officer of a legislature or a seated judge of a court adds, names, reorders and retires standing rooms (F-SPK-010). The rooms list shows them in that order. SessionMinutesAndRoomsTest passes.",
    "remains": "A custom room is listed and arranged only; it cannot be entered live yet. No court clerk office exists, so seated judges act for court rooms.",
-   "operator_step": "Add a room to a demo legislature on the rooms page.",
-   "wave": "V",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Add a room to a demo legislature on the rooms page."
   },
   {
    "id": "W-0697",
    "title": "Organization setting: board and group meetings public or private",
-   "phase": "F14",
-   "order": 331,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Government proceedings are public. A private organization sets its own board, organization and group meeting visibility. State today: partly_built_not_tracked. Private default built; the organization's choice is not. Size: small.",
    "done_when": "An organization officer sets 'Meetings are public' in the organization settings. A signed-out visitor can then open the board room and its record. When the officer sets it back to private, the visitor is refused and members still enter.",
@@ -34695,7 +34699,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: OrgProceedingsTest :412 (the setting opens and closes the board room for a visitor). The courts, legislature and public finance set passes on main on Enterprise (144 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34708,14 +34714,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. OrgProceedingsTest :412 (the setting opens and closes the board room for a visitor)."
     }
    ],
    "build": "built_operator",
    "built_text": "An organization sets its board and group meetings public or private, default private, by a recorded act. Public lets a signed-out visitor open the board room and its record. OrgProceedingsTest passes (7 tests).",
    "remains": "You have not walked it. A household that chose public is readable by signed-in people only.",
-   "operator_step": "Set a demo organization to public and open its board room signed out.",
-   "wave": "V",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Set a demo organization to public and open its board room signed out."
   },
   {
    "id": "W-0698",
@@ -34765,10 +34773,10 @@
   {
    "id": "W-0699",
    "title": "Organizations and households decide motions and hold recorded meetings with the existing engines",
-   "phase": "F14",
-   "order": 332,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Any organization or group can run its own proceedings with the built engines at any time: a vote on a motion, a committee session, a dispute case, without waiting on constitutional clocks. State today: not_built_not_tracked; partly touched by W-0615 for join decisions only. Size: medium.",
    "done_when": "A member of an organization proposes a motion. Members vote under the organization's decision rule (majority, supermajority or unanimity). The result and the vote are recorded on the organization page. The same works for a household. A recorded meeting with an agenda can be held without a constitutional clock.",
@@ -34781,7 +34789,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: OrgProceedingsTest :456 (an organization and a household decide a motion in a recorded meeting; no clock is used). The courts, legislature and public finance set passes on main on Enterprise (144 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34794,14 +34804,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. OrgProceedingsTest :456 (an organization and a household decide a motion in a recorded meeting; no clock is used)."
     }
    ],
    "build": "built_operator",
    "built_text": "An organization or a household decides motions and holds recorded meetings under its own rule: majority, supermajority or unanimity (F-ORG-012, 013, 014). A dispute between members is heard by members the body names; the page says it is not a court. OrgProceedingsTest passes.",
    "remains": "You have not walked it. A refused filing writes the motion or dispute text into the audit row. Under two household presets any one adult can change the proceeding rules alone. No menu entry leads to the page.",
-   "operator_step": "Propose a motion in a demo organization.",
-   "wave": "V",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Propose a motion in a demo organization."
   },
   {
    "id": "W-0700",
@@ -35041,10 +35053,10 @@
   {
    "id": "W-0705",
    "title": "Translate public records into the reader's chosen languages, or remove the promise",
-   "phase": "F14",
-   "order": 333,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Each public record is published with a pending translation map for every enabled language. A sweep fills a normalized translation memory, and the read path merges it, so the 'Records are translated per your selection' promise is true. State today: not_built_not_tracked Size: medium.",
    "done_when": "Publish a public record in English on a node with two languages enabled. Within one sweep the record shows in the second language for a reader who chose it, with a 'machine translated' or 'reviewed' mark. If the operator rules it out, the registration and My record pages no longer say records are translated.",
@@ -35057,7 +35069,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: RecordTranslationTest :339, :388, :402 (records published before a language was chosen are translated by a bounded walk; a reader sees the second language). The courts, legislature and public finance set passes on main on Enterprise (144 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35070,22 +35084,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. RecordTranslationTest :339, :388, :402 (records published before a language was chosen are translated by a bounded walk; a reader sees the second language)."
     }
    ],
    "build": "built_outside",
    "built_text": "A translation memory for public records. A published record is queued for each chosen language; a resumable job fills it part by part; the reader sees the translation with a machine translated or reviewed mark and a show original control. The original is always the legal text. The operator page is /settings/record-translation. RecordTranslationTest passes (10 tests).",
    "remains": "No translation engine is connected, so nothing is translated yet and the page says so. Records published before a language was chosen are not queued.",
-   "operator_step": "Connect a model for translation, choose languages at /settings/record-translation.",
-   "wave": "V",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Connect a model for translation, choose languages at /settings/record-translation."
   },
   {
    "id": "W-0706",
    "title": "Place milestones and economy achievements: award them and show them on the milestone wall",
-   "phase": "F14",
-   "order": 334,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Places earn public milestones (first resident, first election certified, first budget, first stipend run, reach milestones and so on), published with no user id and above the k-anonymity floor. Economy actions earn personal achievements once the economy screens exist. State today: partly_built_not_tracked Size: small.",
    "done_when": "Certify the first election in a jurisdiction: the milestone ACH-JUR for that place appears on the public milestone wall with no user id. Run a stipend for a jurisdiction: its first-stipend milestone appears. File a tax return: the personal economy achievement is earned. No catalog entry still carries awaiting_ui = true for a page that exists.",
@@ -35098,7 +35114,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: PlaceMilestonesTest :149, :202, :331, :379, :411, :425; PublicFinanceTest :802. The courts, legislature and public finance set passes on main on Enterprise (144 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35111,14 +35129,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. PlaceMilestonesTest :149, :202, :331, :379, :411, :425; PublicFinanceTest :802."
     }
    ],
    "build": "built_operator",
    "built_text": "Place milestones are awarded once per place with a date and no person, and shown on a milestone wall. Personal economy achievements are private unless the person shows one. A resumable sweep awards past milestones. PlaceMilestonesTest passes (7 tests).",
    "remains": "You have not seen the wall. Four achievements are listed as earnable but nothing awards them yet. The nightly sweep reads its source tables in full, which may be slow on Defiant. No link leads to the wall from the place page.",
-   "operator_step": "Open the milestone wall of a demo place.",
-   "wave": "V",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open the milestone wall of a demo place."
   },
   {
    "id": "W-0707",
@@ -35209,10 +35229,10 @@
   {
    "id": "W-0709",
    "title": "Make parent setting changes reach child jurisdictions that have no setting of their own",
-   "phase": "F14",
-   "order": 335,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A setting amended at the root or a parent applies to the descendants that have no setting of their own, as the setup wizard says. State today: not_built_not_tracked Size: small.",
    "done_when": "Amend civic_stipend_floor at the planet root by legislative act. A child jurisdiction that never amended it resolves the new value, and its stipend run pays the new floor. A child that amended its own value keeps it.",
@@ -35225,7 +35245,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: SettingReachTest :171, :205, :357, :381; TableReadyChecksTest :144. The courts, legislature and public finance set passes on main on Enterprise (144 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35238,14 +35260,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. SettingReachTest :171, :205, :357, :381; TableReadyChecksTest :144."
     }
    ],
    "build": "built_operator",
    "built_text": "A child place that never amended a setting now reads the value of its nearest ancestor that did. No child row is rewritten. The settings page shows own or from the ancestor. The stipend run pays the reached floor. SettingReachTest passes (8 tests).",
    "remains": "You have not walked it. Defiant has no past setting changes, so its backfill has nothing to do. The seat band settings read through an older path still use the own row.",
-   "operator_step": "Amend a setting at a demo root and open the settings page of a child.",
-   "wave": "V",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Amend a setting at a demo root and open the settings page of a child."
   },
   {
    "id": "W-0710",
