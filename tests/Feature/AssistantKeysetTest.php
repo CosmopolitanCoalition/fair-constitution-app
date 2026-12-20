@@ -334,7 +334,8 @@ class AssistantKeysetTest extends TestCase
         // W-0518: the third issuer is the community of this box, through its operator, to any account on the box.
         $this->actingAs($op)->getJson('/assistant-keys/list')->assertOk()->assertJsonPath('can_issue.as.0', ['type' => 'operator', 'id' => null, 'label' => 'The community of this box']);
         $this->share($op, $cy, $this->keep($op, 'community key', self::ISSUER_KEY))->assertCreated();
-        $this->actingAs($cy)->getJson('/assistant-keys/list')->assertOk()->assertJsonPath('received.1.issuer', 'the community of this box');
+        // The order of the received shares depends on the second they were made in, so the test reads the set.
+        $this->assertContains('the community of this box', array_column($this->actingAs($cy)->getJson('/assistant-keys/list')->assertOk()->json('received'), 'issuer'));
         // A share lends compute only: its grant carries the one use "assistant".
         foreach (DB::table('assistant_subkeys')->pluck('grant_id') as $grant) {
             $this->assertSame([CredentialAccess::ASSISTANT], json_decode((string) DB::table('credential_grants')->where('id', $grant)->value('uses'), true));
