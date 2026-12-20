@@ -61,6 +61,8 @@ class AssistantPermissionsTest extends TestCase
         'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode',
         // Lane routine-pack (W-0677).
         'rpk_routines',
+        // Work row W-0867.
+        'flw_guide',
     ];
 
     protected function setUp(): void

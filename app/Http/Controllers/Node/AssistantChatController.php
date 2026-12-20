@@ -92,7 +92,10 @@ class AssistantChatController extends Controller
 
             // Work row W-0867: typed words that name a guide start it, and a running guide takes the next typed answer.
             // Only on the person's own screen: a shared display and a locked display run no guide.
-            if ($display === null && $keeps && ($guide = rescue(fn () => app(\App\Services\Flows\Spoken\TypedGuides::class)->turn($request->user(), $data['message'], $data['guide'] ?? null), null)) !== null) {
+            // The guide tool (flw_guide) follows the switches of the tool catalog like every other tool.
+            if ($display === null && $keeps
+                && rescue(fn () => (bool) app(\App\Services\Assistant\AssistantAccess::class)->decide((string) $request->user()->getKey(), \App\Services\Flows\Spoken\TypedGuides::TOOL)['allowed'], false, false)
+                && ($guide = rescue(fn () => app(\App\Services\Flows\Spoken\TypedGuides::class)->turn($request->user(), $data['message'], $data['guide'] ?? null), null)) !== null) {
                 return $done($guide);
             }
 

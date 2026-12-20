@@ -814,6 +814,16 @@ class SpokenFlowsTest extends TestCase
         $this->assertSame($this->t('c_flow', 'typed_ballot_page'), $ballot['text']);
         $this->assertNull($ballot['guide']);
         $this->assertSame('/flows/ranked-ballot?mode=practice', $ballot['open']);
+
+        // The tool name of the answer is in the tool catalog, built, with a handler that runs the same code.
+        $tool = \App\Services\Assistant\ToolCatalog::find(\App\Services\Flows\Spoken\TypedGuides::TOOL);
+        $this->assertNotNull($tool, 'flw_guide is in the tool catalog');
+        $this->assertSame(['built', 'guides', 'W'], [$tool['status'], $tool['toolkit'], $tool['class']]);
+        $this->assertTrue(\App\Services\Assistant\AssistantTools::has('flw_guide'));
+        $permit = new \App\Services\Assistant\Permit((string) $this->ann->id, 'flw_guide', 'write', [], [], false, \App\Services\Assistant\Locked\LockedView::sealed(null));
+        $run = app(\App\Services\Assistant\AssistantTools::class)->run($permit, ['words' => 'Practice adding a task.']);
+        $this->assertSame(['add-task', '/flows/add-task?mode=practice'], [$run['data']['flow'], $run['data']['open']]);
+        $this->assertSame('Those words name no guide. Say for example: practice voting.', app(\App\Services\Assistant\AssistantTools::class)->run($permit, ['words' => 'what is the weather'])['text']);
     }
 
     public function test_a_clear_spoken_yes_does_a_real_act_with_no_screen_and_closes_its_card_as_decided_by_voice(): void

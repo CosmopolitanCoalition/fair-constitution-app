@@ -79,6 +79,8 @@ class ToolCatalog
         'network' => ['name' => 'Machines and network', 'note' => 'Reads the open Zabbix problems, acknowledges one after you approve it, graphs a measure and finds the access point of a device.'],
         // Lane routine-pack (W-0677).
         'routines' => ['name' => 'Routines', 'note' => 'Lists your routines with how each one starts, and starts one by its name.'],
+        // Work row W-0867.
+        'guides' => ['name' => 'Guides', 'note' => 'Starts a guide, for practice or for real, and reads its steps. A real act shows a card, and nothing is filed before you approve that card.'],
     ];
 
     /**
@@ -168,6 +170,8 @@ class ToolCatalog
         ['id' => 'vcj_undo', 'name' => 'Undo the last action', 'toolkit' => 'screens', 'does' => 'Set back your last device, media or mode action on this screen, within a short time after it. A message, a post or a purchase cannot be undone.', 'reads' => 'Your last action on this screen.', 'writes' => 'The state your last action replaced.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
         ['id' => 'vcj_mode', 'name' => 'Change the mode', 'toolkit' => 'screens', 'does' => 'Change the assistant mode of this room screen, for example Home, Network, Media or Dictation. Give the name of the mode.', 'reads' => 'The modes you and your household have.', 'writes' => 'The mode of this room screen.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
         // Lane routine-pack (W-0677). The logic is in App\Services\Routines\Pack\RoutineStarter. Each step of a started routine that changes something still asks first.
+        // Work row W-0867. The logic is in App\Services\Flows\Spoken\TypedGuides, the same code as typed words to the assistant.
+        ['id' => 'flw_guide', 'name' => 'Guides', 'toolkit' => 'guides', 'does' => 'Start a guide from the person\'s words, for example practice voting or teach me to add a task, and read its next step. Give the person\'s words in text. A real act shows a card first, and a secret ballot opens its own page.', 'reads' => 'The guides open to you and the steps of the guide you run.', 'writes' => 'Your own run of a guide. A real act is filed only after you approve its card.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
         ['id' => 'rpk_routines', 'name' => 'Routines', 'toolkit' => 'routines', 'does' => 'List your routines and how each one starts: by button, at a time of day, by repeat or by its words. Or start one of your routines by its name. Give the action (list or start) and the name.', 'reads' => 'The names, times and words of your own routines.', 'writes' => 'One run of one of your routines. Each step of it that changes something asks you first.', 'class' => 'W', 'min_surface' => 'S2', 'phrases' => [], 'store' => null, 'state' => 'built'],
     ];
 
