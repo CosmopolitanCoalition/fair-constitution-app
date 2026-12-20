@@ -749,7 +749,7 @@ return [
         'fields' => [
             ['name' => 'type', 'type' => 'choice', 'required' => true, 'label' => 'Type', 'source' => 'choice', 'choices' => ['political_party', 'business', 'nonprofit', 'informal', 'household']],
             ['name' => 'name', 'type' => 'text', 'required' => true, 'label' => 'Name', 'source' => 'typed'],
-            ['name' => 'structure', 'type' => 'choice', 'required' => false, 'label' => 'Structure', 'source' => 'choice', 'choices' => ['stock', 'partnership', 'equal_partnership', 'member_owned', 'worker_owned', 'nonprofit']],
+            ['name' => 'structure', 'type' => 'choice', 'required' => false, 'label' => 'Structure', 'source' => 'choice', 'choices' => ['stock', 'partnership', 'equal_partnership', 'member_owned', 'worker_owned', 'nonprofit', 'employee_owned']],
             ['name' => 'jurisdiction_id', 'type' => 'id', 'required' => false, 'label' => 'Jurisdiction', 'source' => 'typed'],
             ['name' => 'purpose', 'type' => 'longtext', 'required' => false, 'label' => 'Purpose', 'source' => 'typed'],
             ['name' => 'description', 'type' => 'longtext', 'required' => false, 'label' => 'Description', 'source' => 'typed'],

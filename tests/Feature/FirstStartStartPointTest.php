@@ -554,6 +554,73 @@ class FirstStartStartPointTest extends TestCase
         $this->assertEquals($taken, DB::table('flow_runs')->where('holder', 'person:'.$ann->id)->first());
     }
 
+    /**
+     * W-0837: a restore in the first start finishes the box setup, not only the sign-in. The person
+     * halves of the setup steps travel in the backup; the box half (kind, owner, ready) is what the
+     * restore makes. The restored owner signs in with the earlier password, and the setup shows done
+     * for every step the backup holds.
+     */
+    public function test_a_restore_in_the_first_start_finishes_the_box_setup_for_every_step_the_backup_holds(): void
+    {
+        Schema::dropIfExists('setup_progress');
+        (require base_path('database/migrations/2026_12_16_120000_create_setup_progress.php'))->up();
+        // The end of the setup writes its notes (FirstRun::finish).
+        Schema::table('instance_settings', fn ($t) => $t->text('setup_completion_notes')->nullable());
+        // Person steps whose state is the stored row: the backup holds their answer.
+        $held = ['S1.1', 'S1.5', 'S8.4a', 'S8.6'];
+        $old = [];
+        foreach (['ann@example.test' => true, 'bo@example.test' => false] as $email => $operator) {
+            $old[$email] = $this->person($email, $operator);
+            foreach ($operator ? $held : ['S1.1'] as $step) {
+                DB::table('setup_progress')->insert(['id' => (string) Str::uuid(), 'scope' => 'person', 'subject' => $old[$email]->id,
+                    'step_id' => $step, 'state' => 'done', 'summary' => 'old box', 'run_count' => 1, 'done_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+            }
+        }
+        $dir = $this->tmp.'/drive/old-box/20270101T000000Z';
+        $manifest = app(PeopleBackup::class)->dump($dir);
+        $this->assertSame(5, $manifest['tables']['setup_progress']['rows'], 'the backup holds the person halves of the setup');
+        DB::table('setup_progress')->delete();
+        DB::table('users')->delete();
+        $this->assertNull(DB::table('instance_settings')->value('setup_completed_at'));
+
+        Http::fake();
+        $this->fsAnswer('start', ['choice' => 'restore'])->assertOk();
+        $this->fsAt('restore')->assertOk();
+        $id = $this->getJson(self::BASE.'/backups?place=folder')->assertOk()->json('backups.0.id');
+        $run = (string) $this->postJson(self::BASE.'/restore', ['backup' => $id])->assertStatus(202)->json('run');
+        $this->assertSame('done', $this->getJson(self::BASE."/restore/$run")->assertOk()->json('state.state'));
+
+        // The box setup is finished: the kind, the owner (the restored operator) and the end of the setup.
+        $settings = \App\Models\InstanceSettings::current();
+        $this->assertTrue($settings->isSetupComplete());
+        $this->assertSame($old['ann@example.test']->id, (string) $settings->first_run_owner_id);
+        $record = \App\Services\Node\FirstRun::record($settings);
+        $this->assertNotEmpty($record['kind_at']);
+        $this->assertNotEmpty($record['restored_at']);
+        $this->assertNotEmpty($record['finished_at']);
+        $this->assertSame(5, DB::table('setup_progress')->where('scope', 'person')->count(), 'the person halves came back');
+
+        // The restored owner signs in with the earlier password.
+        auth()->logout();
+        $this->post('/login', ['email' => 'ann@example.test', 'password' => 'pw']);
+        $this->assertAuthenticatedAs(User::query()->where('email', 'ann@example.test')->firstOrFail());
+        $ann = User::query()->where('email', 'ann@example.test')->firstOrFail();
+        $this->assertFalse(\App\Services\FirstStart\FirstStart::forced(Request::create('/workspace')));
+
+        // The box setup shows done for every step the backup holds, and for the box half the restore made.
+        $progress = app(\App\Services\Setup\SetupProgress::class);
+        foreach (['S1.2', 'S1.3', 'S1.4', ...$held] as $step) {
+            $this->assertSame('done', $progress->state($step, $ann), $step);
+        }
+        $bo = User::query()->where('email', 'bo@example.test')->firstOrFail();
+        $this->assertSame('done', $progress->state('S1.1', $bo), 'the second person: their half came back too');
+
+        // Safe twice: a second call changes nothing.
+        $before = DB::table('instance_settings')->first();
+        app(\App\Services\FirstStart\FirstStart::class)->restoredBox();
+        $this->assertEquals($before, DB::table('instance_settings')->first());
+    }
+
     public function test_the_caller_address_comes_from_the_device_on_the_home_network(): void
     {
         $r = Request::create('/', 'GET', server: ['REMOTE_ADDR' => '172.18.0.5', 'HTTP_X_FORWARDED_FOR' => '192.168.7.30']);

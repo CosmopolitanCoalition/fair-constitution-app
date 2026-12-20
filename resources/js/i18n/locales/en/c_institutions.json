@@ -1203,5 +1203,6 @@
   "transfers_conversions.transfer_title": "Mutual transfer: both consents required",
   "transfers_conversions.transfers_caption": "Ownership transfers",
   "transfers_conversions.unknown_org": "unknown organization",
-  "transfers_conversions.yours_on_it": "· yours is on it"
+  "transfers_conversions.yours_on_it": "· yours is on it",
+  "transfers_conversions.opt_employee_owned": "Employee-owned"
 }

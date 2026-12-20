@@ -46,6 +46,11 @@ class JudiciaryResolverController extends Controller
         $judiciaryId = $this->seatedJudiciaryIds($user)->first() ?? $this->publicReadJudiciaryId($user);
 
         if ($judiciaryId === null) {
+            // W-0828: with the display demo on, the made-up court of the node's own place.
+            if (($demo = \App\Services\Demo\Display\DemoDisplayPages::detailHref('court')) !== null) {
+                return redirect($demo);
+            }
+
             return redirect('/civic')->with(
                 'status',
                 __('No court in your association chain yet. Judiciaries form when a legislature creates one.')

@@ -20,8 +20,9 @@ use Illuminate\Validation\Rule;
  * The shapes and the registration they make:
  *   trad   owners, with workers on the board   business, stock (co-determination seats come with size)
  *   coop   worker co-operative                 business, worker_owned
- *   esop   employee owned                      business, stock; the staff get shares on the
- *                                              organization's share page after it starts
+ *   esop   employee owned                      business, employee_owned; a share company, the
+ *                                              founder holds the founding stake and gives the
+ *                                              staff shares on the share page after it starts
  *   civic  civic or nonprofit                  nonprofit, nonprofit
  */
 class OrgStartStep implements FirstStartStep
@@ -29,7 +30,7 @@ class OrgStartStep implements FirstStartStep
     public const SHAPES = [
         'trad' => [Organization::TYPE_BUSINESS, Organization::STRUCTURE_STOCK],
         'coop' => [Organization::TYPE_BUSINESS, Organization::STRUCTURE_WORKER_OWNED],
-        'esop' => [Organization::TYPE_BUSINESS, Organization::STRUCTURE_STOCK],
+        'esop' => [Organization::TYPE_BUSINESS, Organization::STRUCTURE_EMPLOYEE_OWNED],
         'civic' => [Organization::TYPE_NONPROFIT, Organization::STRUCTURE_NONPROFIT],
     ];
 

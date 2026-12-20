@@ -35,7 +35,7 @@ final class OrgShareDirectory
                 ])->all()
                 : $lookup->pluck('name', 'id')->all();
         }
-        $issuable = (string) $org->structure === Organization::STRUCTURE_STOCK;
+        $issuable = Organization::hasShares($org->structure);
 
         return [
             'issued' => $rows->isNotEmpty() || ($cursor !== null && $query->exists()),

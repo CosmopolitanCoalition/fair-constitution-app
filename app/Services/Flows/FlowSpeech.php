@@ -2,6 +2,8 @@
 
 namespace App\Services\Flows;
 
+use App\Services\Assistant\Voice\LanguageVoices;
+use App\Services\Assistant\Voice\NoBoxVoice;
 use App\Services\Assistant\Voice\SpeechStyle;
 use App\Services\Assistant\Voice\Synthesizer;
 use App\Services\Assistant\Voice\WavFile;
@@ -23,16 +25,33 @@ class FlowSpeech
             'text' => ['required_without:sample', 'nullable', 'string', 'max:'.self::MAX_TEXT],
             'sample' => ['sometimes', 'boolean'],
             'voice' => ['nullable', \Illuminate\Validation\Rule::in(SpeechStyle::voiceNames())],
+            'lang' => ['nullable', 'string', 'max:16'],
         ];
     }
 
-    /** The WAV of a caption, or of the voice sample. */
-    public function wav(?string $text, bool $sample, ?string $voice): string
+    /**
+     * The WAV of a caption, or of the voice sample.
+     *
+     * W-0839: $lang is the language of the screens. English keeps the person's voice or the box's
+     * own voice. Another language is said with the box voice of that language (LanguageVoices);
+     * a language with no box voice throws NoBoxVoice, and the caller says so in plain words.
+     */
+    public function wav(?string $text, bool $sample, ?string $voice, ?string $lang = null): string
     {
         if ($sample) {
             return app(SpeechStyle::class)->hear($voice);
         }
+        if (! LanguageVoices::english($lang)) {
+            if (! LanguageVoices::has($lang)) {
+                throw new NoBoxVoice(LanguageVoices::code($lang));
+            }
+            $voice = LanguageVoices::voiceFor($lang);
+        }
         $tts = app()->bound(Synthesizer::class) ? app(Synthesizer::class) : new WyomingSpeech;
+        if ($voice !== null && ! method_exists($tts, 'synthesizeVoice') && ! LanguageVoices::english($lang)) {
+            // A speech service that cannot take a named voice would say the words in English.
+            throw new NoBoxVoice(LanguageVoices::code($lang));
+        }
         $text = trim((string) $text);
         $out = $voice !== null && method_exists($tts, 'synthesizeVoice') ? $tts->synthesizeVoice($text, $voice) : $tts->synthesize($text);
 

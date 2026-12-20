@@ -239,6 +239,11 @@ function hear(voice, tempo) {
 }
 
 sound.watchSpeech((s) => { orbState.value = s })
+/* W-0839: the box has no voice for the language of the screens. The line says so in plain words,
+ * under the caption, and the browser's own voice reads the captions when it has one. */
+const noVoiceLine = ref('')
+sound.watchNoVoice?.((code, message) => { noVoiceLine.value = message || '' })
+watch(() => i18n.global.locale.value, () => { noVoiceLine.value = '' })
 
 /* The one live region of the page (lane F29-W5). A screen reader hears a step once: its title when the
  * focus is not on the title, then the assistant line. The caption itself is not a live region. */
@@ -691,6 +696,7 @@ onBeforeUnmount(() => {
             <p class="fs-cap" :class="{ off: !captionsOn }">
                 <span :key="capKey" class="fs-cap-txt fresh">{{ caption }}</span>
             </p>
+            <p v-if="noVoiceLine" class="fs-note fs-novoice" role="status" data-no-box-voice>{{ noVoiceLine }}</p>
             <button v-if="!welcome" type="button" class="fs-btn fs-btn--text" @click="say(caption)">{{ t('btn_repeat') }}</button>
         </aside>
 

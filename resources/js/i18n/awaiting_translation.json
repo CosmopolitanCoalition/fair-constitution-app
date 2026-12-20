@@ -162,6 +162,7 @@
       "nav.node"
     ],
     "c_institution_components.json": [
+      "ownership_panel.rule_employee_owned",
       "vote_tally.closes_at",
       "vote_tally.closing_passed",
       "vote_tally.kind_right_majority",
@@ -192,7 +193,8 @@
       "registry.start_join_plan_waits",
       "registry.start_join_plans",
       "registry.start_join_start",
-      "registry.start_join_title"
+      "registry.start_join_title",
+      "transfers_conversions.opt_employee_owned"
     ],
     "c_journeys.json": [
       "community-walk.earn",

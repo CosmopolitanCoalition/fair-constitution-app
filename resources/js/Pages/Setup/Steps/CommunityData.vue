@@ -43,6 +43,8 @@ const props = defineProps({
     baseline: { type: Object, default: null },
     copy: { type: Object, default: null },
     download_bytes: { type: Number, default: null },
+    // W-0779: the published community data bundle, {url, bytes, files, manifest_sha256, commit}, or null.
+    bundle: { type: Object, default: null },
     sizes_are_samples: { type: Boolean, default: false },
     build_url: { type: String, default: '/setup/step/2' },
     // What a copy from a linked box left out: { from, absent, build_url, build_step }, or null.

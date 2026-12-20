@@ -4,10 +4,10 @@
  *
  * The node sends `demo` only while the display-only demo is active and the place has no real
  * legislature. Every band says in its heading that the data is made up, so a screen reader hears
- * it too. The bands hold no link to a legislature, executive or court page: the made-up offices
- * have no such page, and a real page for a place with no chamber is a 404 or an empty roster.
- * So the bands stand alone: the full member and district lists open with a "show all" button,
- * the executive lists its departments and the court lists its judges.
+ * it too. The made-up offices have no real legislature, executive or court page. W-0828: their
+ * detail pages are /demo/legislature, /demo/executive and /demo/court (Pages/Demo/Institution.vue),
+ * which show one band each through the `only` prop. The full member and district lists open with
+ * a "show all" button, the executive lists its departments and the court lists its judges.
  * Colours come from the theme tokens, so the bands read in both themes.
  */
 import { computed, ref } from 'vue';
@@ -18,7 +18,10 @@ import { activityLine, daysAgoText, demoText, districtsLeftOut, listView, moreTe
 
 const props = defineProps({
     demo: { type: Object, required: true },
+    /** W-0828: null shows every band; 'legislature', 'executive' or 'court' shows that band only. */
+    only: { type: String, default: null },
 });
+const shows = (band) => !props.only || props.only === band;
 
 const { t } = useI18n({ useScope: 'global' });
 const localeFmt = useLocaleFormat();
@@ -42,14 +45,14 @@ const flag = computed(() => t('c_demo.demo_label_band_made_up'));
 <template>
     <div class="stack demo-bands" data-demo-display-bands>
         <!-- people -->
-        <Card as="section" class="demo-band">
+        <Card v-if="shows('people')" as="section" class="demo-band">
             <template #title><h2>{{ t('c_demo.demo_title_people') }} <span class="demo-flag">({{ flag }})</span></h2></template>
             <p v-if="residents !== null" class="demo-figure">{{ t('c_demo.demo_label_residents', { n: num(residents) }) }}</p>
             <p v-else class="gloss">{{ t('c_demo.demo_note_population_not_measured') }}</p>
         </Card>
 
         <!-- chamber -->
-        <Card as="section" class="demo-band">
+        <Card v-if="shows('legislature')" as="section" class="demo-band" data-demo-band="legislature">
             <template #title><h2>{{ t('c_demo.demo_title_legislature') }} <span class="demo-flag">({{ flag }})</span></h2></template>
             <p class="demo-figure">{{ leg.district_count === 1 ? t('c_demo.demo_label_chamber_one', { seats: num(leg.seats) }) : t('c_demo.demo_label_chamber', { seats: num(leg.seats), districts: num(leg.district_count) }) }}</p>
             <div class="grid-2 demo-lists">
@@ -72,9 +75,9 @@ const flag = computed(() => t('c_demo.demo_label_band_made_up'));
             </div>
         </Card>
 
-        <div class="grid-2">
+        <div :class="{ 'grid-2': !only }">
             <!-- executive -->
-            <Card as="section" class="demo-band">
+            <Card v-if="shows('executive')" as="section" class="demo-band" data-demo-band="executive">
                 <template #title><h2>{{ t('c_demo.demo_title_executive') }} <span class="demo-flag">({{ flag }})</span></h2></template>
                 <dl v-if="head" class="demo-facts">
                     <dt>{{ demoText(t, head.role_key) }}</dt><dd>{{ head.name }}</dd>
@@ -86,7 +89,7 @@ const flag = computed(() => t('c_demo.demo_label_band_made_up'));
             </Card>
 
             <!-- court -->
-            <Card as="section" class="demo-band">
+            <Card v-if="shows('court')" as="section" class="demo-band" data-demo-band="court">
                 <template #title><h2>{{ t('c_demo.demo_title_court') }} <span class="demo-flag">({{ flag }})</span></h2></template>
                 <p class="demo-figure">{{ t('c_demo.demo_label_judges', { n: num(judges.length) }) }}</p>
                 <ul class="demo-list">
@@ -95,7 +98,7 @@ const flag = computed(() => t('c_demo.demo_label_band_made_up'));
             </Card>
 
             <!-- organizations -->
-            <Card as="section" class="demo-band">
+            <Card v-if="shows('organizations')" as="section" class="demo-band">
                 <template #title><h2>{{ t('c_demo.demo_title_organizations') }} <span class="demo-flag">({{ flag }})</span></h2></template>
                 <ul class="demo-list">
                     <li v-for="(o, i) in organizations" :key="`o-${i}`">{{ organizationName(o, t) }} <span class="gloss">{{ organizationType(o, t) }}</span></li>
@@ -103,7 +106,7 @@ const flag = computed(() => t('c_demo.demo_label_band_made_up'));
             </Card>
 
             <!-- activity -->
-            <Card as="section" class="demo-band">
+            <Card v-if="shows('activity')" as="section" class="demo-band">
                 <template #title><h2>{{ t('c_demo.demo_title_activity') }} <span class="demo-flag">({{ flag }})</span></h2></template>
                 <ul class="demo-list">
                     <li v-for="(a, i) in activity" :key="`a-${i}`">{{ activityLine(a, t, num) }} <span class="gloss">{{ daysAgoText(a.days_ago, t, num) }}</span></li>
@@ -112,7 +115,7 @@ const flag = computed(() => t('c_demo.demo_label_band_made_up'));
         </div>
 
         <!-- notes -->
-        <Card v-if="notes.length" as="section" class="demo-band">
+        <Card v-if="notes.length && shows('notes')" as="section" class="demo-band">
             <template #title><h2>{{ t('c_demo.demo_title_notes') }} <span class="demo-flag">({{ flag }})</span></h2></template>
             <ul class="demo-list">
                 <li v-for="k in notes" :key="k">{{ demoText(t, k) }}</li>

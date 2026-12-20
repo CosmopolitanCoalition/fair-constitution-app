@@ -3,9 +3,11 @@
  *
  *   chime(), blip(), ambient on/off   made in the browser (Web Audio), as in the approved design
  *   speak(text)                       the box's own local voice: POST /api/flows/<id>/speak returns a WAV
- *                                     made by the box's speech service. A box with no speech service
- *                                     (503) or a language the box voice does not speak: the browser's
- *                                     own speech. Sound off or voice off: nothing.
+ *                                     made by the box's speech service, in the voice of the language
+ *                                     of the screens (W-0839, LanguageVoices on the server). A box with
+ *                                     no speech service (503) or a language the box has no voice for
+ *                                     (409, no_voice): the browser's own speech, and watchNoVoice tells
+ *                                     the page so it says so in plain words. Sound off or voice off: nothing.
  *   hear(voice, tempo)                the voice sample of the voice step: POST /settings/voice-sounds/hear
  *                                     for a signed-in person, POST /api/flows/<id>/speak {sample} before.
  *
@@ -18,6 +20,9 @@ let amb = null;
 let current = null; // the playing Audio element of the box voice
 let boxVoiceWorks = true;
 let onState = () => {};
+let onNoVoice = () => {};
+/** W-0839: the languages the box answered it has no voice for, with its plain line. */
+const noVoice = new Map();
 
 /** state: 'speaking' | 'idle'. The page moves the orb with it. */
 export function watchSpeech(fn) {
@@ -25,6 +30,18 @@ export function watchSpeech(fn) {
 }
 
 let unlockedOnce = false;
+
+/** W-0839: fn(lang, message) runs once per language the box has no voice for. */
+export function watchNoVoice(fn) {
+    onNoVoice = typeof fn === 'function' ? fn : () => {};
+}
+
+/** The language code of a locale, as the server reads it: 'pt-BR' is 'pt', 'zh-Hans' stays itself. */
+export function langCode(lang) {
+    const l = String(lang || 'en').trim();
+    if (/^zh/i.test(l)) return 'zh-Hans';
+    return (l.split(/[-_]/)[0] || 'en').toLowerCase();
+}
 
 /** True once unlockAudio() ran on this page load: the viewer has touched the page, so sound may play (lane T1). */
 export function unlocked() {
@@ -142,19 +159,31 @@ function browserSpeak(text, { lang = 'en', tempo = 1, volume = 100 } = {}) {
     setTimeout(() => { try { synth.speak(u); } catch { /* no voice */ } }, 60);
 }
 
+class NoVoice extends Error {
+    constructor(message) { super(message || 'no voice'); this.noVoice = true; }
+}
+
 async function postWav(url, body) {
     const r = await fetch(url, {
         method: 'POST', credentials: 'same-origin',
         headers: { Accept: 'audio/wav', 'Content-Type': 'application/json', ...csrfHeaders() },
         body: JSON.stringify(body),
     });
+    if (r.status === 409) {
+        let d = {};
+        try { d = await r.json(); } catch { d = {}; }
+        if (d && d.no_voice) throw new NoVoice(d.message);
+    }
     if (!r.ok) throw new Error('speech ' + r.status);
     return r.blob();
 }
 
-/** True when the box voice (English Piper voices) can say text in this language. */
+/**
+ * W-0839: true while the box voice may say text in this language. Every language is asked of the
+ * box once; a language the box answered it has no voice for goes to the browser's voice from then on.
+ */
 export function boxSpeaks(lang) {
-    return /^en\b/i.test(String(lang || 'en'));
+    return !noVoice.has(langCode(lang));
 }
 
 /** The speak address of the first start (lane GF7: the flow API). A flow page passes its own. */
@@ -173,12 +202,20 @@ export async function speak(text, opts = {}) {
     if (boxVoiceWorks && boxSpeaks(opts.lang)) {
         try {
             // Lane GF1: a guided flow passes its own speak address (/api/flows/<id>/speak).
-            const blob = await postWav(opts.url || SPEAK_URL, { text, voice: opts.voice || null });
+            // W-0839: the language of the screens picks the box voice of that language.
+            const blob = await postWav(opts.url || SPEAK_URL, { text, voice: opts.voice || null, lang: langCode(opts.lang) });
             if (mine !== ticket) return; // a newer caption came first
             await playWav(blob, opts);
             return;
-        } catch {
-            boxVoiceWorks = false; // no speech service on this box: the browser voice from now on
+        } catch (e) {
+            if (e && e.noVoice) {
+                // No box voice for this language: say so once, then the browser voice reads.
+                const code = langCode(opts.lang);
+                noVoice.set(code, e.message);
+                try { onNoVoice(code, e.message); } catch { /* the page keeps going */ }
+            } else {
+                boxVoiceWorks = false; // no speech service on this box: the browser voice from now on
+            }
             if (mine !== ticket) return;
         }
     }

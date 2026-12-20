@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Node\BaselineBundle;
 use App\Services\Node\BaselineFetch;
 use Illuminate\Console\Command;
 
@@ -14,7 +15,7 @@ use Illuminate\Console\Command;
 class BaselineFetchCommand extends Command
 {
     protected $signature = 'baseline:fetch
-        {server_id? : The node to fetch from. Leave it out to start a stopped or failed load again}
+        {server_id? : The node to fetch from. Leave it out to download the published bundle, or to start a stopped or failed load again}
         {--queue : Run the steps on the queue}
         {--stop : Stop the running fetch or load}';
 
@@ -29,8 +30,9 @@ class BaselineFetchCommand extends Command
             return self::SUCCESS;
         }
         $serverId = (string) ($this->argument('server_id') ?? '');
-        // Without a node, only a load of the files already here starts again.
-        if ($serverId === '' && ! $fetch->loadResumable()) {
+        // Without a node: a load of the files already here starts again, or (W-0779) the published
+        // bundle is downloaded when its address is set.
+        if ($serverId === '' && ! $fetch->loadResumable() && ! BaselineBundle::configured()) {
             $this->error(__('Name the node to fetch from.'));
 
             return self::FAILURE;

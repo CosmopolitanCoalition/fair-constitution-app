@@ -453,5 +453,6 @@
   "vote_tally.vote_no": "Vote no",
   "vote_tally.vote_open": "Vote open",
   "vote_tally.vote_yes": "Vote yes",
-  "vote_tally.votes_in_favor": "Votes in favor"
+  "vote_tally.votes_in_favor": "Votes in favor",
+  "ownership_panel.rule_employee_owned": "Employee-owned. The staff hold the shares, and the share register decides."
 }

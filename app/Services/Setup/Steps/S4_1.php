@@ -5,6 +5,7 @@ namespace App\Services\Setup\Steps;
 use App\Http\Controllers\SetupController;
 use App\Models\InstanceSettings;
 use App\Models\User;
+use App\Services\Node\BaselineBundle;
 use App\Services\Node\BaselineFetch;
 use App\Services\Node\FirstRun;
 use App\Services\Node\FirstRunCheck;
@@ -100,7 +101,13 @@ class S4_1 extends BaseStepPage
         $room = rescue(fn () => S3_4::roomForCommunity(app(FirstRunCheck::class)->report()), null, false);
         $baseline = is_array($state['baseline'] ?? null) ? $state['baseline'] : null;
 
-        return ['gap' => self::copyGap()] + $this->shape($record, $state['here'] ?? null, $baseline, $latest, $linked, $room, $state, false);
+        // W-0779: before a download starts, the size on the step is the measured size of the
+        // published bundle (BUNDLE.json). Once a run exists, the run's own list gives it.
+        $bundle = $baseline === null || ($baseline['state'] ?? null) === 'absent'
+            ? rescue(fn () => app(BaselineBundle::class)->describe(), null, false)
+            : null;
+
+        return ['gap' => self::copyGap(), 'bundle' => $bundle] + $this->shape($record, $state['here'] ?? null, $baseline, $latest, $linked, $room, $state, false, $bundle);
     }
 
     private function stepSample(array $ctx): array
@@ -117,7 +124,7 @@ class S4_1 extends BaseStepPage
             'yes',
             [],
             true,
-        ) + ['gap' => null];
+        ) + ['gap' => null, 'bundle' => null];
     }
 
     public function rules(Request $request, array $ctx): array
@@ -285,6 +292,7 @@ class S4_1 extends BaseStepPage
             'link_first' => __('The linked box names another box that holds the community data files. Link this box to that box first. The map data page in Settings shows its address.'),
             'silent' => __('The linked box did not answer. Try again later.'),
             'list_failed' => __('The list of files from the linked box failed its check. Nothing was downloaded.'),
+            'bundle_failed' => __('The published community data did not answer, or its list failed its check. Nothing was downloaded. Try again later.'),
             'no_space' => __('This box does not have enough free disk space for the community data files.'),
             default => __('The download could not start. Try again later.'),
         };
@@ -424,7 +432,7 @@ class S4_1 extends BaseStepPage
     }
 
     /** The props of the data part. */
-    private function shape(array $record, ?array $here, ?array $baseline, ?array $copy, array $linked, ?string $room, array $state, bool $sample): array
+    private function shape(array $record, ?array $here, ?array $baseline, ?array $copy, array $linked, ?string $room, array $state, bool $sample, ?array $bundle = null): array
     {
         $recommended = $room === 'no' && $linked !== [] ? 'copy' : 'download';
 
@@ -440,7 +448,9 @@ class S4_1 extends BaseStepPage
             'recommended' => $recommended,
             // Measured sizes only. The download size comes from the published bundle; none is
             // guessed here. In the rehearsal the size is a sample and the page says so.
-            'download_bytes' => isset($baseline['bytes_total']) ? (int) $baseline['bytes_total'] : null,
+            'download_bytes' => isset($baseline['bytes_total']) && (int) $baseline['bytes_total'] > 0
+                ? (int) $baseline['bytes_total']
+                : (isset($bundle['bytes']) ? (int) $bundle['bytes'] : null),
             'sizes_are_samples' => $sample,
             'build_url' => self::BUILD_URL,
             // The first answer of the Downloads card; the card then polls the same address.

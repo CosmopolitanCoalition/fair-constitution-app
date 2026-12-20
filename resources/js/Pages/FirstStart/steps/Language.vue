@@ -22,6 +22,8 @@ const current = ref(props.flow.mine?.locale || null)
 const query = ref('')
 const more = ref(false)
 const loading = ref(true)
+// W-0839: the languages the box's own voice speaks (LanguageVoices). Null until the data comes.
+const boxVoices = ref(null)
 // The short list keeps its order while the person picks, so a pick never moves the list under the finger.
 const first = ref(null)
 // Next with no change keeps the language the screen shows (the summary lists it).
@@ -31,6 +33,7 @@ onMounted(async () => {
     try {
         const d = await props.flow.data()
         locales.value = d.locales || []
+        boxVoices.value = Array.isArray(d.box_voices) ? d.box_voices : null
         if (!current.value && d.current) await pick(d.current, true)
         first.value = current.value
     } finally {
@@ -46,6 +49,13 @@ const found = computed(() => {
     return q ? locales.value.filter((l) => l.name.toLowerCase().includes(q) || l.code.toLowerCase().startsWith(q)) : null
 })
 const shown = computed(() => found.value || short.value)
+/* W-0839: the plain line when the box has no voice for the chosen language. */
+const voiceCode = (code) => (/^zh/i.test(String(code || '')) ? 'zh-Hans' : String(code || 'en').split(/[-_]/)[0].toLowerCase())
+const noBoxVoice = computed(() => {
+    if (!current.value || !boxVoices.value) return null
+    if (boxVoices.value.includes(voiceCode(current.value))) return null
+    return locales.value.find((l) => l.code === current.value)?.name || current.value
+})
 const listEl = ref(null)
 const focusCode = (code) => {
     const el = listEl.value?.querySelector?.(`[data-code="${code}"]`)
@@ -101,4 +111,5 @@ async function pick(code, quiet = false) {
         </template>
     </div>
     <p v-if="query && !shown.length" class="fs-note">{{ t('c_firststart.language_none') }}</p>
+    <p v-if="noBoxVoice" class="fs-note" role="status" data-no-box-voice>{{ t('c_firststart.no_box_voice', { language: noBoxVoice }) }}</p>
 </template>

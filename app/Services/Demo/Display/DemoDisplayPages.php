@@ -18,6 +18,15 @@ final class DemoDisplayPages
     /** The page that shows the node's geography and says when map data is missing. */
     public const LOAD_PLACE_HREF = '/setup/flow';
 
+    /** W-0828: the detail pages of the demo: /demo/<kind> (DemoInstitutionController). */
+    public const KINDS = ['legislature', 'executive', 'court'];
+
+    /** The demo detail page of a kind, or null when the demo is not active. The menu resolvers open it. */
+    public static function detailHref(string $kind): ?string
+    {
+        return in_array($kind, self::KINDS, true) && DemoDisplayMode::active() ? '/demo/'.$kind : null;
+    }
+
     private function __construct() {}
 
     /**

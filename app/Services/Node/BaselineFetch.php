@@ -29,6 +29,10 @@ use Illuminate\Support\Str;
  * the served folder (manifest last), the state is `fetched`, and the host step loads them
  * (BaselineLoad).
  *
+ * W-0779: a fresh box with no linked box downloads the published community data bundle
+ * (BaselineBundle, CGA_BASELINE_BUNDLE_URL) the same way: the checked list first, then pages with a
+ * byte cursor, each file checked against the manifest. The run keeps the address (source_url).
+ *
  * Stop is an escape hatch: it always works, whatever state the run is in.
  */
 class BaselineFetch
@@ -142,6 +146,10 @@ class BaselineFetch
 
             return [['ok' => true, 'reason' => null, 'fetch' => $this->find($id)], null];
         }
+        // W-0779: no node named and a published bundle is set: the download comes from the bundle.
+        if (! Str::isUuid($serverId) && BaselineBundle::configured() && self::bundleReady()) {
+            return $this->startFromBundle($by);
+        }
         if (! Str::isUuid($serverId) || ! $this->isLinked($by, $serverId)) {
             return $no('not_linked');
         }
@@ -204,6 +212,52 @@ class BaselineFetch
         $this->writeProgress($id, $files);
 
         return [['ok' => true, 'reason' => null, 'fetch' => $this->find($id)], $id];
+    }
+
+    /**
+     * W-0779: starts a download of the published community data bundle, with the lock of the
+     * baseline folder held. The list is checked (BaselineBundle::listing) before any file page.
+     *
+     * @return array{0: array{ok: bool, reason: string|null, fetch: array<string, mixed>|null}, 1: string|null}
+     */
+    private function startFromBundle(?User $by): array
+    {
+        $url = (string) BaselineBundle::url();
+        $listing = app(BaselineBundle::class)->listing();
+        if ($listing === null) {
+            $id = $this->insert($by, null, null, self::FAILED, ['source_url' => $url, 'error' => 'bundle_failed', 'finished_at' => now()]);
+
+            return [['ok' => false, 'reason' => 'bundle_failed', 'fetch' => $this->find($id)], null];
+        }
+        $this->stage($listing);
+        $files = $listing['parsed']['files'];
+        if (! $this->fits($files)) {
+            $id = $this->insert($by, null, null, self::FAILED, ['source_url' => $url, 'error' => 'no_space', 'finished_at' => now(),
+                'manifest_sha256' => $listing['manifest_sha256'], 'files_total' => count($files),
+                'bytes_total' => array_sum(array_column($files, 'bytes'))]);
+
+            return [['ok' => false, 'reason' => 'no_space', 'fetch' => $this->find($id)], null];
+        }
+        $id = $this->insert($by, null, null, self::LISTED, [
+            'source_url' => $url,
+            'manifest_sha256' => $listing['manifest_sha256'],
+            'commit' => $listing['parsed']['commit'],
+            'files_total' => count($files),
+            'bytes_total' => array_sum(array_column($files, 'bytes')),
+        ]);
+        $this->writeProgress($id, $files);
+
+        return [['ok' => true, 'reason' => null, 'fetch' => $this->find($id)], $id];
+    }
+
+    /** True when the table keeps the address of a bundle download (migration 2027_01_23_200000). */
+    public static function bundleReady(): bool
+    {
+        try {
+            return Schema::hasColumn(self::TABLE, 'source_url');
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**
@@ -282,11 +336,22 @@ class BaselineFetch
         if ($row === null || ! in_array($row->state, [self::LISTED, self::FETCHING], true)) {
             return false;
         }
-        $peer = $this->trustedPeer((string) $row->server_id);
-        if ($peer === null) {
-            $this->fail($id, 'not_trusted');
+        // W-0779: a bundle download has an address and no node. The address must still be the one set.
+        $bundleUrl = isset($row->source_url) && $row->source_url !== null ? (string) $row->source_url : null;
+        $peer = null;
+        if ($bundleUrl !== null) {
+            if (BaselineBundle::url() !== $bundleUrl) {
+                $this->fail($id, 'bundle_changed');
 
-            return false;
+                return false;
+            }
+        } else {
+            $peer = $this->trustedPeer((string) $row->server_id);
+            if ($peer === null) {
+                $this->fail($id, 'not_trusted');
+
+                return false;
+            }
         }
         $manifestText = @file_get_contents(BaselineFiles::incomingDir().'/'.BaselineFiles::MANIFEST);
         $parsed = is_string($manifestText) ? BaselineFiles::parseManifest($manifestText) : null;
@@ -352,22 +417,25 @@ class BaselineFetch
                     // A page is at most the asked length and never passes the size of the list.
                     $max = min($page, $file['bytes'] - $have);
                     try {
-                        $response = $this->client->get((string) $peer->url, self::FILE_PATH, [
-                            'name' => $file['name'], 'offset' => $have, 'len' => $page,
-                        ], $timeout, ['stream' => true]);
+                        $response = $bundleUrl !== null
+                            ? app(BaselineBundle::class)->page($file['name'], $have, $max, $timeout)
+                            : $this->client->get((string) $peer->url, self::FILE_PATH, [
+                                'name' => $file['name'], 'offset' => $have, 'len' => $page,
+                            ], $timeout, ['stream' => true]);
                     } catch (\Throwable) {
                         $this->fail($id, 'unreachable', $file['name']);
 
                         return false;
                     }
-                    if (! $response->successful()) {
+                    // A bundle host answers a range (206), or the whole file from its first byte (200).
+                    if (! $response->successful() || ($bundleUrl !== null && $response->status() !== 206 && ! ($response->status() === 200 && $have === 0))) {
                         $this->fail($id, 'page_refused', $file['name']);
 
                         return false;
                     }
+                    $total = $bundleUrl !== null ? BaselineBundle::totalOf($response) : (int) $response->header('X-Baseline-Total-Bytes');
                     $chunk = self::readAtMost($response, $max + 1);
-                    if ($chunk === null || $chunk === '' || strlen($chunk) > $max
-                        || (int) $response->header('X-Baseline-Total-Bytes') !== $file['bytes']) {
+                    if ($chunk === null || $chunk === '' || strlen($chunk) > $max || $total !== $file['bytes']) {
                         $this->fail($id, 'page_invalid', $file['name']);
 
                         return false;
@@ -466,7 +534,7 @@ class BaselineFetch
             'id' => null, 'state' => $state,
             'files_total' => $summary['files'] ?? 0, 'files_done' => $summary['files'] ?? 0,
             'bytes_total' => $summary['bytes'] ?? 0, 'bytes_done' => $summary['bytes'] ?? 0,
-            'started_at' => null, 'eta_seconds' => null, 'source_node' => null, 'error' => null, 'error_file' => null,
+            'started_at' => null, 'eta_seconds' => null, 'source_node' => null, 'source_url' => null, 'error' => null, 'error_file' => null,
             'link_first' => [], 'manifest_sha256' => $summary['manifest_sha256'] ?? null, 'load' => null, 'resumable' => false,
         ];
     }
@@ -807,6 +875,8 @@ class BaselineFetch
             'started_at' => $row->started_at !== null ? (string) $row->started_at : null,
             'eta_seconds' => $eta,
             'source_node' => $row->server_id === null ? null : ['server_id' => (string) $row->server_id, 'name' => $row->node_name],
+            // W-0779: the address of the published bundle, for a download from it.
+            'source_url' => isset($row->source_url) ? $row->source_url : null,
             'error' => $row->error,
             'error_file' => $row->error_file,
             'link_first' => is_array($linkFirst) ? $linkFirst : [],

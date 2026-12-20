@@ -52,4 +52,13 @@ return [
     // The disk space a fetch leaves free, in bytes, beyond the files it still has to write.
     // Empty = one twentieth of the disk that holds the baseline folder (BaselineFetch::reserveBytes).
     'free_reserve_bytes' => env('CGA_BASELINE_FREE_RESERVE_BYTES'),
+
+    // W-0779: the address of a published community data bundle (a folder that holds BUNDLE.json,
+    // MANIFEST.tsv, baseline_spec.tsv and the files, written by `php artisan baseline:publish`).
+    // https only. A fresh box with no linked box downloads from it. Empty = no published bundle.
+    'bundle_url' => env('CGA_BASELINE_BUNDLE_URL'),
+
+    // W-0779: the sha256 of the manifest of that bundle. When set, a bundle with another manifest
+    // is refused. Empty = the sha256 that BUNDLE.json names (every file is still checked against it).
+    'bundle_manifest_sha256' => env('CGA_BASELINE_BUNDLE_SHA256'),
 ];

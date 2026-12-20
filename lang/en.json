@@ -3512,5 +3512,15 @@
     "your courts": "your courts",
     "your jurisdiction": "your jurisdiction",
     "≥3, odd, severity-scaled · Art. IV §4": "≥3, odd, severity-scaled · Art. IV §4",
-    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4"
+    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4",
+    "Employee-owned; the staff hold the shares.": "Employee-owned; the staff hold the shares.",
+    "This box has no voice for :language. The words stay on the screen, and your browser reads them aloud if it has a voice for :language.": "This box has no voice for :language. The words stay on the screen, and your browser reads them aloud if it has a voice for :language.",
+    "The published community data did not answer, or its list failed its check. Nothing was downloaded. Try again later.": "The published community data did not answer, or its list failed its check. Nothing was downloaded. Try again later.",
+    "This box holds no complete community data files. Export them first (scripts/baseline/export_baseline.sh).": "This box holds no complete community data files. Export them first (scripts/baseline/export_baseline.sh).",
+    "The folder of the community data has no spec file.": "The folder of the community data has no spec file.",
+    "A file has another size than its manifest line: :file": "A file has another size than its manifest line: :file",
+    "A file has another sha256 than its manifest line: :file": "A file has another sha256 than its manifest line: :file",
+    "The bundle was not written.": "The bundle was not written.",
+    "Bundle written: :files files, :bytes bytes (:gb GB), manifest sha256 :sha.": "Bundle written: :files files, :bytes bytes (:gb GB), manifest sha256 :sha.",
+    "Copy the folder :dir to a web host that answers byte ranges. Set its address as CGA_BASELINE_BUNDLE_URL on the boxes that download it.": "Copy the folder :dir to a web host that answers byte ranges. Set its address as CGA_BASELINE_BUNDLE_URL on the boxes that download it."
 }

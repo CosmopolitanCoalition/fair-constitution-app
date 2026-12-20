@@ -410,7 +410,7 @@ class EconomyController extends Controller
             ->join('organizations as o', 'o.id', '=', 's.organization_id')
             ->where('s.holder_type', 'users')->where('s.holder_id', $myId)
             ->whereNull('s.ended_at')->whereNull('o.deleted_at')
-            ->where('o.structure', Organization::STRUCTURE_STOCK)
+            ->whereIn('o.structure', Organization::SHARE_STRUCTURES)
             ->groupBy('o.id', 'o.name')
             ->orderByRaw('sum(s.units) desc')
             ->get(['o.id', 'o.name', DB::raw('sum(s.units) as units')])

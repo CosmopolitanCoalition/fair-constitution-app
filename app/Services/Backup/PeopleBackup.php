@@ -28,6 +28,9 @@ class PeopleBackup
     private const PARENTS = [
         'households' => ['through', 'household_members', 'household_id'],
         'credential_owner_keys' => ['owner', 'owner_type', 'user', 'owner_id'],
+        // W-0837: each person's half of the box setup (scope 'person', subject the user id). A restore
+        // brings it back, so the setup shows done for every step the backup holds.
+        'setup_progress' => ['owner', 'scope', 'person', 'subject'],
     ];
 
     /** @return array{included: list<string>, left_out: list<string>} */

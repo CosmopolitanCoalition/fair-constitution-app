@@ -81,5 +81,23 @@ On a node whose baseline was exported to `$HOME/statecraft-baseline/out`, the fi
 is moved or copied to `<application folder>/storage/app/baseline/out`, or once the export runs with
 `B=<application folder>/storage/app/baseline`.
 
-Not built: a relay of the files through the box's own node when the box is not linked to the holder, and a
-public place to download the baseline from.
+## The published bundle (W-0779)
+
+A box with no linked box downloads a published bundle instead.
+
+1. On a box that holds the baseline in `out/`: `docker compose exec app php artisan baseline:publish`. It checks
+   every file against the manifest, measures the bytes on disk and writes `BUNDLE.json` beside the files (the
+   manifest sha256, the number of files, the measured bytes, the source commit).
+2. Copy the whole `out/` folder to a web host that answers byte ranges (HTTP 206). The folder holds map tables
+   only, no person data.
+3. On the fresh box set `CGA_BASELINE_BUNDLE_URL=https://data.example.org/community` (https only). Set
+   `CGA_BASELINE_BUNDLE_SHA256` to the manifest sha256 that `baseline:publish` printed, so a changed bundle is
+   refused.
+
+The download card of the first start (step S4.1) then shows the measured size, and "Download" starts the
+download when no linked box holds the files. The command is `php artisan baseline:fetch` with no node. The
+download runs in pages with a byte cursor, the same as a fetch from a linked node: a stop costs one page, each
+file is checked against the manifest, and the spec must equal this repository's own. The load and the map
+acceptance are the same as above.
+
+Not built: a relay of the files through the box's own node when the box is not linked to the holder.
