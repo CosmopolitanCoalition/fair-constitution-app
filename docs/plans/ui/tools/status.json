@@ -1,12 +1,10 @@
 {
- "updated_at": "2026-12-20 07:54 Eastern",
+ "updated_at": "2026-12-20 08:03 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Nothing runs. The operator stopped wave T on 2026-12-20; nothing was merged. The rubric is restored to its state after wave S. The desk adds no row and starts no wave without his order.",
-  "started": "2026-12-20 07:28 Eastern",
-  "lanes": [],
-  "close": ""
+  "name": "Nothing runs. Waves T, U, V and W are prepared and wait for the order of the operator after his usage reset.",
+  "what": "Goal agreed 2026-12-20: at least 200 of the 235 rows of waves T to W are closed (T 55, U 55, V 55, W 35), so 138 or fewer rows are open after wave W. The brief of each wave is in docs/plans/ui/tools/waves/. The desk adds no row."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
