@@ -93,6 +93,7 @@ class ContentCutsTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         Storage::fake('local');
         Queue::fake();
@@ -429,6 +430,55 @@ class ContentCutsTest extends TestCase
         $this->assertStringStartsWith('text/vtt', (string) $res->headers->get('Content-Type'));
         $this->assertSame("WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nAcross the start\n\n00:00:05.000 --> 00:00:08.500\nInside\nsecond line\n\n00:00:09.000 --> 00:00:10.000\nAcross the end\n", $res->getContent());
         $this->get("/workspace/content/$pid/items/{$cut->id}/captions.vtt")->assertNotFound();
+    }
+
+    /**
+     * W-0636 done-when: from one master, a clip by time range, a vertical variant, a square variant and
+     * a short under one minute. Each plays and holds its captions.
+     */
+    public function test_each_cut_of_one_master_plays_and_holds_its_captions(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $root = $this->mediaFolder($ann);
+        [$pid, $mid] = $this->projectWithMaster($ann, $root, 120.0);
+        $srt = "1\n00:00:02,000 --> 00:00:04,000\nOpening line\n\n2\n00:00:31,000 --> 00:00:33,000\nMiddle line\n\n3\n00:01:05,000 --> 00:01:07,000\nLate line\n";
+        $this->captionItem($pid, $root, $mid, 'captions', 'en', 'talk master.en.srt', $srt);
+        $this->programs(120.0);
+        app(MediaWorkerSwitch::class)->set(true, null);
+
+        $cases = [
+            // kind, input, the shape, the length, the caption line that falls inside the range
+            ['cut_clip', ['start' => 0, 'end' => 10], 'original', 10.0, 'Opening line'],
+            ['cut_vertical', ['start' => 30, 'end' => 40], 'vertical', 10.0, 'Middle line'],
+            ['cut_square', ['start' => 25, 'end' => 35], 'square', 10.0, 'Middle line'],
+            ['cut_short', ['start' => '1:00', 'end' => '1:50', 'frame' => 'vertical'], 'vertical', 50.0, 'Late line'],
+        ];
+        foreach ($cases as [$kind, $input, $shape, $seconds, $line]) {
+            $jid = $this->actingAs($ann)->queueCut($pid, $kind, ['item_id' => $mid] + $input)->assertOk()->json('job_id');
+            $this->assertSame('done', last($this->runAll($jid)), "$kind ends done");
+
+            $cut = DB::table('media_project_items')->where('job_id', $jid)->where('kind', 'cut')->first();
+            $this->assertNotNull($cut, "$kind makes a cut");
+            $facts = json_decode((string) $cut->facts, true);
+            $this->assertSame($shape, $facts['shape'], "$kind: the shape");
+            $this->assertEqualsWithDelta($seconds, (float) ($facts['end'] - $facts['start']), 0.001, "$kind: the length of the range");
+            if ($kind === 'cut_short') {
+                $this->assertLessThan(60.0, (float) ($facts['end'] - $facts['start']), 'A short is under one minute.');
+            }
+
+            // The cut plays: the file route gives it to the owner.
+            $this->get("/workspace/content/$pid/items/{$cut->id}/file")->assertOk();
+
+            // The cut holds its captions: a caption file of the cut, served as WebVTT, with the line of its range at its own times.
+            $captions = DB::table('media_project_items')->where('job_id', $jid)->where('kind', 'captions')->first();
+            $this->assertNotNull($captions, "$kind holds its captions");
+            $this->assertSame($cut->id, $captions->source_item_id);
+            $vtt = $this->get("/workspace/content/$pid/items/{$captions->id}/captions.vtt")->assertOk()->getContent();
+            $this->assertStringStartsWith("WEBVTT\n\n", $vtt);
+            $this->assertStringContainsString($line, $vtt, "$kind: the caption of its range");
+            $this->assertSame(1, substr_count($vtt, '-->'), "$kind: only the line inside its range");
+        }
+        $this->assertSame(4, DB::table('media_project_items')->where('project_id', $pid)->where('kind', 'cut')->count());
     }
 
     public function test_a_caption_cut_keeps_only_the_range(): void

@@ -480,4 +480,67 @@ class MediaWorkerTest extends TestCase
         $this->assertNull($folder->resolve($root, '../secret.mp4'));
         $this->assertSame($root.DIRECTORY_SEPARATOR.'Projects'.DIRECTORY_SEPARATOR.'x.mp4', $folder->target($root, 'Projects/x.mp4'));
     }
+
+    /**
+     * W-0634 done-when: a project as a person and as an organization; a member sees the organization's
+     * project; the files of each project stay with its owner. The worker makes a master for each, and
+     * every program call and every file it makes stays in the folder of that project's owner.
+     */
+    public function test_a_person_and_an_organization_each_keep_the_files_their_project_makes(): void
+    {
+        $op = $this->person('op@example.test', true);
+        $ann = $this->person('ann@example.test');
+        $mo = $this->person('mo@example.test');
+        $annRoot = $this->mediaFolder($ann);
+        $org = $this->organization('Film Club', $ann);
+        $this->join($org, $mo);
+        $this->programs(150.0);
+
+        // The person's project, with a master job.
+        [$personPid, $personJob] = $this->queuedMaster($ann);
+
+        // The organization's project, made by its officer, with a file of the organization's library.
+        $orgPid = $this->actingAs($ann)->postJson('/workspace/content', ['name' => 'Club film', 'organization_id' => $org])->assertOk()->json('id');
+        $library = (string) Str::uuid();
+        DB::table('organization_media_libraries')->insert(['id' => $library, 'organization_id' => $org, 'name' => 'Footage', 'created_by' => $ann->id, 'created_at' => now(), 'updated_at' => now()]);
+        $fileId = (string) Str::uuid();
+        Storage::disk('local')->put("organizations/$org/$fileId", str_repeat("\x00", 32));
+        DB::table('organization_files')->insert(['id' => $fileId, 'organization_id' => $org, 'library_id' => $library, 'user_id' => $ann->id, 'name' => 'rehearsal.mp4',
+            'mime' => 'video/mp4', 'bytes' => 32, 'path' => "organizations/$org/$fileId", 'created_at' => now(), 'updated_at' => now()]);
+        $this->postJson("/workspace/content/$orgPid/items/library", ['choice' => $fileId])->assertOk();
+        $orgItem = DB::table('media_project_items')->where('project_id', $orgPid)->value('id');
+        $orgJob = $this->postJson("/workspace/content/$orgPid/jobs", ['kind' => 'master', 'input' => ['item_id' => $orgItem]])->assertOk()->json('job_id');
+        $this->assertSame(['person', (string) $ann->id], [$this->job($personJob)->owner_kind, (string) $this->job($personJob)->owner_id]);
+        $this->assertSame(['organization', $org], [$this->job($orgJob)->owner_kind, (string) $this->job($orgJob)->owner_id]);
+
+        // The member sees the organization's project and not the person's.
+        $this->actingAs($mo)->getJson("/workspace/content/$orgPid/data")->assertOk()->assertJsonPath('project.organization.name', 'Film Club');
+        $this->getJson("/workspace/content/$personPid/data")->assertNotFound();
+        $this->assertSame([$orgPid], array_column($this->getJson('/workspace/content/list')->assertOk()->json('projects'), 'id'));
+
+        $this->actingAs($op)->postJson('/node/media-worker/switch', ['on' => true])->assertOk();
+        $orgRoot = (string) realpath(Storage::disk('local')->path("organizations/$org"));
+        $worker = app(MediaWorker::class);
+        foreach ([[$personJob, $annRoot], [$orgJob, $orgRoot]] as [$jid, $root]) {
+            $this->fake->calls = [];
+            for ($i = 0; $i < 20 && $this->job($jid)->state === 'running'; $i++) {
+                $worker->step($jid);
+            }
+            $this->assertSame('done', $this->job($jid)->state, (string) $this->job($jid)->error);
+            $this->assertNotEmpty($this->fake->calls);
+            foreach ($this->fake->calls as $call) {
+                $this->assertStringStartsWith($root.DIRECTORY_SEPARATOR, $call['folder'], 'Every program runs inside the folder of the job owner.');
+            }
+        }
+
+        $personMaster = DB::table('media_project_items')->where('project_id', $personPid)->where('kind', 'master')->first();
+        $orgMaster = DB::table('media_project_items')->where('project_id', $orgPid)->where('kind', 'master')->first();
+        $this->assertFileExists($annRoot.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $personMaster->path));
+        $this->assertFileExists($orgRoot.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $orgMaster->path));
+        // The organization's master is not in the officer's own folder, and the person's is not in the organization's.
+        $this->assertFileDoesNotExist($annRoot.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $orgMaster->path));
+        $this->assertFileDoesNotExist($orgRoot.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $personMaster->path));
+        // The member reads the organization's master through the file route.
+        $this->actingAs($mo)->get("/workspace/content/$orgPid/items/{$orgMaster->id}/file")->assertOk();
+    }
 }
