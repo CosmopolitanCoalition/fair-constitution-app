@@ -69,6 +69,25 @@ class Confirmations(unittest.TestCase):
         self.assertIsNone(sounds.path("not_a_sound"))
         self.assertEqual(set(sounds.NAMES), set(make_sounds.NAMES))
 
+    def test_error_acknowledgement_notice_and_dictation_each_play_their_own_sound(self):
+        # W-0731 done-when: each event plays its own sound, and no two events share a file.
+        events = {
+            "error": heard({"speech": "", "fault": None, "confirm": {"sound": "error", "say": False, "text": "", "sounds": True, "speak_confirmations": False}}),
+            "notice": heard({"speech": "", "fault": None, "confirm": {"sound": "notice", "say": False, "text": "", "sounds": True, "speak_confirmations": False}}),
+        }
+        for name in ("acknowledge", "dictation_start", "dictation_end"):
+            out = []
+            sound, text = sounds.local(name, "")
+            sounds.deliver(sound, text, lambda n: out.append(("sound", n)), lambda t: out.append(("say", t)))
+            events[name] = out
+        for name, out in events.items():
+            self.assertEqual(out, [("sound", name)], name)
+        files = {}
+        for name in ("done", "error", "acknowledge", "notice", "dictation_start", "dictation_end"):
+            with open(sounds.path(name), "rb") as f:
+                files[name] = f.read()
+        self.assertEqual(len(set(files.values())), len(files), "each sound has its own content")
+
     def test_the_committed_sounds_are_the_output_of_the_generator(self):
         tmp = tempfile.mkdtemp()
         try:
