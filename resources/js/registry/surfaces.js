@@ -332,6 +332,8 @@ const PAGE_ROWS = [
     { id: 'learn', label: 'Learn & help', icon: 'graduation-cap', href: '/learn', area: 'help', contract: 'learn/learn-home.html' },
     /* Lane GF4: Learn by doing, every guided flow grouped by role (Pages/Learn/Flows.vue). */
     { id: 'learn-flows', label: 'Learn by doing', icon: 'play', href: '/learn/flows', area: 'help', contract: null },
+    /* Lane T1: the grand tour plays every guided flow one after another, with a voice (Pages/Tour/Flows.vue). */
+    { id: 'tour-flows', label: 'The grand tour', icon: 'play', href: '/tour/flows', area: 'help', contract: null, labelKey: 'c_flow_tour.title' },
     /* R-23 (authoring body's agent) files F-EDU-002 here. Role-gated, so MenuNav shows it live to holders and dead-with-hint to others; the page itself stays readable (read-everywhere) and the engine is the real gate on publish. No mockup rel yet, so contract: null. */
     { id: 'material-manager', label: 'Manage training material', icon: 'file-text', href: '/learn/manage', area: 'help', contract: null, roles: ['R-23'] },
     /* W-0449 — the video manager. Video publication is an OPERATOR tool, temporary during development (operator ruling 2026-09-16): the row carries NO roles key (the operator-only idiom, like operator/home and system/translations), the page reads for everyone (read-everywhere), and the controller gates upload/assign on is_operator. No mockup rel, so contract: null. */
