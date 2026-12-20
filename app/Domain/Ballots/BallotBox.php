@@ -469,6 +469,23 @@ class BallotBox
 
     // ── The copy to the mesh (operator ruling 2026-12-19, night; work row W-0996) ────────────────
 
+    /**
+     * The ballot proof of a key: opens every ballot of one race or one referendum question under
+     * the election key this node holds now, re-verifies each commitment on the way, and returns
+     * how many opened. No ballot content leaves this class. A ballot that does not open throws.
+     * The re-wrap of an election key (BallotKeyRewrapService) asks for this number when a race
+     * has no certified count yet.
+     */
+    public function openedCount(ElectionRace|ReferendumQuestion $of): int
+    {
+        $n = 0;
+        foreach ($of instanceof ElectionRace ? $this->decryptForCount($of) : $this->decryptReferendumForCount($of) as $ignored) {
+            $n++;
+        }
+
+        return $n;
+    }
+
     /** The two secrecy tables, as the mesh copy names them. */
     public const MESH_COPY_TABLES = ['ballot_envelopes', 'ballots'];
 

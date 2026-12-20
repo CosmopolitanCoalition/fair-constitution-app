@@ -3,9 +3,9 @@
 namespace App\Services\Federation\Copy;
 
 use App\Domain\Ballots\BallotBox;
-use App\Domain\Ballots\BallotCrypto;
 use App\Jobs\Federation\MeshCopyPushJob;
 use App\Models\FederationPeer;
+use App\Services\Federation\BallotKeyRewrapService;
 use App\Services\Federation\FederationClient;
 use App\Services\Federation\Handover\AuthorityHandovers;
 use App\Services\Federation\InstanceIdentityService;
@@ -25,8 +25,8 @@ use Illuminate\Support\Str;
  * cga.mesh_copy.tables) are copied to each node this box has an approved community link with.
  *
  * WHAT TRAVELS. Each message is one bounded chunk of rows, signed on the peer channel. A public
- * row travels as plain text. Every other row is sealed to the receiving node. The raw election
- * key rides inside the sealed election row. The receiving node keeps the rows in its store
+ * row travels as plain text. Every other row is sealed to the receiving node. The election key,
+ * sealed to the receiving node by BallotKeyRewrapService, rides inside the sealed election row. The receiving node keeps the rows in its store
  * (MeshCopyStore) and opens them only when it takes the community (MeshCopyRestore).
  *
  * THREE STREAMS, each with its own mark per receiving node (mesh_copy_peers):
@@ -417,7 +417,7 @@ class MeshCopy
 
                 continue;
             }
-            $json = $this->encode($table, $conf, $data);
+            $json = $this->encode($table, $conf, $data, $peer);
             if ($json === null || strlen($json) > $rowMax) {
                 DB::table('mesh_copy_peers')->where('peer_server_id', (string) $peer->server_id)->update([
                     'last_error' => mb_substr("A row of $table is too large to copy, or cannot be written as text: $id", 0, 500), 'last_error_at' => now()]);
@@ -441,19 +441,21 @@ class MeshCopy
         return [$out, $last];
     }
 
-    /** One row as text: only the copied columns, and the raw election key in place of the stored one. */
-    private function encode(string $table, array $conf, array $data): ?string
+    /**
+     * One row as text: only the copied columns. In place of the stored election key the row
+     * carries the key sealed to the receiving node. BallotKeyRewrapService makes that value; this
+     * class never holds the raw key.
+     */
+    private function encode(string $table, array $conf, array $data, FederationPeer $peer): ?string
     {
-        if ($table === 'elections' && ($data['ballot_key_wrapped'] ?? null) !== null) {
+        if ($table === 'elections' && ($data['ballot_key_wrapped'] ?? null) !== null && $peer->public_key !== null) {
             try {
-                $raw = BallotCrypto::unwrapDataKey((string) $data['ballot_key_wrapped'], BallotCrypto::kekFromAppKey((string) config('app.key')));
-                $data['_k_e'] = base64_encode($raw);
-                sodium_memzero($raw);
+                $data['_k_s'] = app(BallotKeyRewrapService::class)->sealedKeyFor((string) $data['ballot_key_wrapped'], (string) $peer->public_key);
             } catch (\Throwable $e) {
                 report($e);
             }
         }
-        $data = self::copied($conf, $data, ['_k_e']);
+        $data = self::copied($conf, $data, ['_k_s']);
         foreach ($data as $k => $v) {
             if (is_resource($v)) {
                 unset($data[$k]);

@@ -3,7 +3,6 @@
 namespace App\Services\Federation\Copy;
 
 use App\Domain\Ballots\BallotBox;
-use App\Domain\Ballots\BallotCrypto;
 use App\Jobs\Federation\MeshCopyApplyJob;
 use App\Models\Election;
 use App\Models\User;
@@ -81,7 +80,7 @@ class MeshCopyRestore
         $budget = $chunks ?? max(1, (int) config('cga.mesh_copy.chunks_per_run', 40));
         $inside = $rootId !== null ? array_flip(array_map('strtolower', $this->partition->descendants($rootId))) : null;
         $tables = $this->capture->tables();
-        $keys = []; // store row id => [election id, raw key]
+        $keys = []; // store row id => [election id, key sealed to this node]
         $this->places = new MeshCopyPlace;
 
         foreach ([false, true] as $again) {
@@ -162,9 +161,9 @@ class MeshCopyRestore
 
             return 'applied';
         }
-        $rawKey = $table === 'elections' && is_string($data['_k_e'] ?? null) ? $data['_k_e'] : null;
+        $sealedKey = $table === 'elections' && is_string($data['_k_s'] ?? null) ? $data['_k_s'] : null;
         $clean = array_intersect_key(MeshCopy::copied($conf, $data), array_flip($this->columnsOf($table)));
-        unset($clean['_k_e']);
+        unset($clean['_k_s']);
         if ($table === 'users') {
             return $this->person($clean, $serverId);
         }
@@ -180,8 +179,8 @@ class MeshCopyRestore
             unset($clean['id']);
             DB::table($table)->where('id', $pk)->update($clean);
         }
-        if ($rawKey !== null) {
-            $keys[(int) $row->id] = [$pk, $rawKey];
+        if ($sealedKey !== null) {
+            $keys[(int) $row->id] = [$pk, $sealedKey];
 
             return 'wait';
         }
@@ -266,27 +265,17 @@ class MeshCopyRestore
         return 'applied';
     }
 
-    /** Wraps one election key under this node's key. True when the key stands. */
-    private function takeKey(string $electionId, string $rawB64, string $serverId): bool
+    /**
+     * Hands one sealed election key to the holder of the keys (BallotKeyRewrapService), which
+     * wraps it under this node's key and proves it against the ballots. True when the key stands.
+     * This class never holds the raw key.
+     */
+    private function takeKey(string $electionId, string $sealedKey, string $serverId): bool
     {
         try {
-            $raw = base64_decode($rawB64, true);
             $election = Election::query()->find($electionId);
-            if ($election === null || $raw === false || strlen($raw) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
-                return false;
-            }
-            if ($election->ballot_key_wrapped !== null) {
-                try {
-                    if (hash_equals($raw, BallotCrypto::unwrapDataKey((string) $election->ballot_key_wrapped, BallotCrypto::kekFromAppKey((string) config('app.key'))))) {
-                        return true; // this node already holds this key
-                    }
-                } catch (\Throwable) {
-                    // The stored key is wrapped for another node. The re-wrap below replaces it.
-                }
-            }
-            app(BallotKeyRewrapService::class)->adopt($election, $raw, null, $serverId);
 
-            return true;
+            return $election !== null && app(BallotKeyRewrapService::class)->adoptSealed($election, $sealedKey, $serverId);
         } catch (\Throwable $e) {
             report($e);
 
