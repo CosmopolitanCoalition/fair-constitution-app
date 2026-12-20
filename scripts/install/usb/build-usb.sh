@@ -31,11 +31,15 @@
 #   CGA_USB_APP_DIR         the code folder on the box (default /srv/statecraft/app)
 #   CGA_USB_SUDO            firstboot (default) or keep: see firstboot.sh
 #   CGA_USB_ARCH_DIR        the installer folder of the Debian image (default install.amd)
+#   CGA_USB_LIVE            1: make the live system first (build-live.sh). The live system is added
+#                           to the image whenever its files are in <stage>/live, with a second
+#                           line in the boot menu: "Try Statecraft (no change to this PC)" (W-0814)
 #
 # The image holds no password, no key and no settings file of this box: .env and storage/app are
 # never copied. Exit codes: 2 a setting or a program is missing, 3 the Debian image differs from
 # its sha256, 4 the code is not ready (no built interface or no libraries), 5 a map baseline file
-# differs from the manifest, 6 a container image is not on this box.
+# differs from the manifest, 6 a container image is not on this box, 7 the live system could not be
+# made or differs from its checksum list.
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -170,6 +174,24 @@ elif [ "$DRY" = 1 ] || [ ! -f "$P/debs/Packages" ]; then
     || die 2 "the Debian packages could not be collected"
 fi
 
+# -- the live system (W-0814) -------------------------------------------------------------------
+LIVE="$STAGE/live"
+if [ "${CGA_USB_LIVE:-0}" = 1 ]; then
+  if [ "$DRY" = 1 ]; then
+    CGA_USB_STAGE="$STAGE" CGA_USB_ACCOUNT="$ACCOUNT" bash "$HERE/build-live.sh" --dry-run || die 7 "the live system could not be made"
+  else
+    CGA_USB_STAGE="$STAGE" CGA_USB_ACCOUNT="$ACCOUNT" bash "$HERE/build-live.sh" || die 7 "the live system could not be made"
+  fi
+fi
+HAS_LIVE=0
+if [ -f "$LIVE/filesystem.squashfs" ] && [ -f "$LIVE/vmlinuz" ] && [ -f "$LIVE/initrd.img" ] && [ -f "$LIVE/LIVE.sha256" ]; then
+  if [ "$DRY" = 1 ] || ( cd "$LIVE" && sha256sum -c --quiet LIVE.sha256 ) >/dev/null 2>&1; then
+    HAS_LIVE=1
+  else
+    die 7 "a file of the live system differs from its checksum list: refused. Remove $LIVE and run build-live.sh again"
+  fi
+fi
+
 # -- 7. the checksum list and the image ---------------------------------------------------------
 step 7 "Writing the checksum list and the image"
 if [ "$DRY" != 1 ]; then
@@ -182,17 +204,35 @@ if [ "$DRY" != 1 ]; then
   TITLE="Install Statecraft (erases the first disk of this PC)"
   printf "set default=0\nset timeout=10\nmenuentry '%s' {\n    linux /%s/vmlinuz %s --- quiet\n    initrd /%s/initrd.gz\n}\n" "$TITLE" "$ARCH_DIR" "$LINE" "$ARCH_DIR" > "$STAGE/boot/grub.cfg"
   printf 'default statecraft\nprompt 0\ntimeout 100\nlabel statecraft\n  menu label %s\n  kernel /%s/vmlinuz\n  append %s initrd=/%s/initrd.gz --- quiet\n' "$TITLE" "$ARCH_DIR" "$LINE" "$ARCH_DIR" > "$STAGE/boot/isolinux.cfg"
+  if [ "$HAS_LIVE" = 1 ]; then
+    # Live mode (W-0814): the system runs in memory. No saved state on a disk, no swap area of a
+    # disk, no partition of a disk mounted by itself.
+    LIVE_LINE="boot=live live-media-path=/live nopersistence noswap systemd.swap=0 systemd.gpt_auto=0"
+    LIVE_TITLE="Try Statecraft (no change to this PC)"
+    printf "menuentry '%s' {\n    linux /live/vmlinuz %s quiet\n    initrd /live/initrd.img\n}\n" "$LIVE_TITLE" "$LIVE_LINE" >> "$STAGE/boot/grub.cfg"
+    printf 'label live\n  menu label %s\n  kernel /live/vmlinuz\n  append %s initrd=/live/initrd.img quiet\n' "$LIVE_TITLE" "$LIVE_LINE" >> "$STAGE/boot/isolinux.cfg"
+    printf 'label install\n  menu label %s\n  kernel /%s/vmlinuz\n  append %s initrd=/%s/initrd.gz --- quiet\n' "$TITLE" "$ARCH_DIR" "$LINE" "$ARCH_DIR" >> "$STAGE/boot/isolinux.cfg"
+    # With two lines, the line that changes nothing is the one that starts by itself (after 30
+    # seconds). The install line erases a disk, so the person chooses it.
+    sed -i -e 's/^set default=0$/set default=1/' -e 's/^set timeout=10$/set timeout=30/' "$STAGE/boot/grub.cfg"
+    sed -i -e 's/^default statecraft$/default live/' -e 's/^prompt 0$/prompt 1/' -e 's/^timeout 100$/timeout 300/' "$STAGE/boot/isolinux.cfg"
+    printf 'say Statecraft: press Enter to try Statecraft with no change to this PC.\nsay To install, type the word install and press Enter. The install erases the first disk of this PC.\n' >> "$STAGE/boot/isolinux.cfg"
+  fi
 fi
 [ "$DRY" = 1 ] || rm -f "$OUT"
 # The boot records of the Debian image are kept as they are (replay); only files are added.
+LIVE_MAP=()
+[ "$HAS_LIVE" = 1 ] && LIVE_MAP=(-map "$LIVE" /live)
 run xorriso -indev "$ISO" -outdev "$OUT" -boot_image any replay -volid STATECRAFT \
   -map "$P" /statecraft \
   -map "$STAGE/boot/grub.cfg" /boot/grub/grub.cfg \
   -map "$STAGE/boot/isolinux.cfg" /isolinux/isolinux.cfg \
+  ${LIVE_MAP[@]+"${LIVE_MAP[@]}"} \
   || die 2 "the image could not be written (xorriso)"
 if [ "$DRY" != 1 ]; then
   [ -f "$OUT" ] && printf '%s  %s\n' "$(sha "$OUT")" "$(basename "$OUT")" > "$OUT.sha256"
   say "The image is at $OUT. Write it to a stick, or start a virtual machine from it."
   say "A PC started from it erases its first disk and installs Statecraft with no question."
+  [ "$HAS_LIVE" = 1 ] && say "The boot menu also has the line \"Try Statecraft (no change to this PC)\": Statecraft runs in memory and no disk is written."
 fi
 exit 0
