@@ -2,6 +2,8 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link, router, usePage } from '@inertiajs/vue3';
+// Work row W-0921: on a shared display the ballot and the vote are marked on the person's own phone.
+import OwnPhoneCard from '@/Components/Frame/OwnPhoneCard.vue';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
 import CivicSteps from '@/Components/Community/CivicSteps.vue';
@@ -19,6 +21,9 @@ import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { useAnnounce } from '@/composables/useAnnounce';
 import { useJourneyNudge } from '@/composables/useJourneyNudge';
 import { usePageVoice } from '@/composables/usePageVoice.js';
+
+// The prop ownPhone ({ url, note }) is set on a TV kiosk session only (App\Support\OwnPhone).
+const ownPhone = computed(() => { const own = usePage().props?.ownPhone; return own && typeof own.url === 'string' && own.url !== '' ? own : null; });
 
 defineOptions({ layout: AppShellV2 });
 const props = defineProps({
@@ -174,6 +179,7 @@ function loadEndorsements(candidateId, url = null) {
                     :body="t('c_elections.open.no_races_body', 'The election board has not finished preparing this election\'s races.')">
             <Link href="/elections" class="btn btn--ghost btn--sm">{{ t('c_frame.pg_civ_elections') }}</Link>
         </EmptyState>
+        <OwnPhoneCard v-else-if="ownPhone" :card="ownPhone" />
         <template v-else>
             <FrameCard :title="t('c_civic_frame.el_where')">
                 <CivicSteps :steps="stageSteps" :current="stageNow" :label="t('c_civic_frame.el_steps_label')" />

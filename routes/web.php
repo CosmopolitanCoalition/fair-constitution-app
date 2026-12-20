@@ -977,6 +977,9 @@ Route::middleware('auth')->prefix('drafts')->group(function () {
     Route::delete('/', [$df, 'destroy'])->middleware('throttle:90,1,jv-drf-clear')->name('drafts.destroy');
 });
 
+// Work row W-0922: the QR hand-off. The address of the page in front, at the address a phone reaches.
+Route::get('/handoff/link', \App\Http\Controllers\Node\PhoneHandoffController::class)->middleware(['auth', 'throttle:60,1,jv-handoff'])->name('handoff.link');
+
 // Locked area (W-0607, lane locked-area): mark items locked, set the PIN, and the second unlock of this session.
 Route::middleware('auth')->group(function () {
     $lk = \App\Http\Controllers\Personal\LockedAreaController::class;

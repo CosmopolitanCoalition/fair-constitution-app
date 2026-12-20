@@ -232,5 +232,14 @@
   "car_say_hint": "Press, then say what to do. For example: {example}",
   "scroll_box": "Scrolling text. The arrow keys move through it.",
   "move_up": "Up",
-  "move_down": "Down"
+  "move_down": "Down",
+  "own_phone_title": "Mark this on your own phone",
+  "own_phone_body": "This is a shared screen. A ballot and a vote are marked on your own phone, signed in as you. Scan the code to open this page there.",
+  "own_phone_qr_label": "QR code of this page",
+  "own_phone_above": "Mark this question on your own phone. Scan the code above.",
+  "handoff_button": "Continue on my phone",
+  "handoff_title": "Continue on your phone",
+  "handoff_body": "Scan the code with your phone, signed in as you. This page opens there with what you typed.",
+  "handoff_qr_label": "QR code of this page",
+  "handoff_none": "This page cannot be opened on another device."
 }

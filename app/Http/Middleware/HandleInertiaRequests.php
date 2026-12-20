@@ -80,6 +80,8 @@ class HandleInertiaRequests extends Middleware
             'frame' => fn () => self::frameProps($request, $user),
             'jarvis' => fn () => $request->hasSession() && (bool) ($request->session()->get('kiosk') || $request->session()->get('jarvis_shell')),
             'kiosk' => fn () => $request->hasSession() && (bool) $request->session()->get('kiosk'),
+            // Work row W-0921: on a shared display a ballot or a vote is marked on the person's own phone. The card's address.
+            'ownPhone' => fn () => \App\Support\OwnPhone::card($request),
             // W-0994: the speaker, microphone and camera controls are drawn only in the browser on the box itself.
             'roomControls' => fn () => $user !== null && $request->hasSession() && (bool) $request->session()->get('kiosk')
                 && app(\App\Services\Assistant\RoomDevices::class)->allowed((string) $user->getKey())

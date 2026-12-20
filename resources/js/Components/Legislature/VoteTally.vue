@@ -17,12 +17,14 @@
  *
  * Casting is emit-only: the page owns the POST /votes/{vote}/cast.
  */
-import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue';
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
+// Work row W-0921: on a shared display a chamber vote is cast on the member's own phone.
+import OwnPhoneCard from '@/Components/Frame/OwnPhoneCard.vue';
 
 const { t, locale } = useI18n();
 
@@ -58,6 +60,11 @@ const props = defineProps({
     /** ISO time at which an open vote closes (the server sets it), or null. */
     closesAt: { type: String, default: null },
 });
+
+// Work row W-0921: the card of a shared display, or null (App\Support\OwnPhone). Read from the page Inertia
+// keeps on the app ($page), so this component needs no import of its own for it.
+const appProps = getCurrentInstance()?.appContext?.config?.globalProperties;
+const ownPhone = computed(() => { const own = appProps?.$page?.props?.ownPhone; return own && typeof own.url === 'string' && own.url !== '' ? own : null; });
 
 /* The closing time of an open vote and the time left. The server closes the vote; this is display only. */
 /* The app locale for the closing time (en-XA is the test locale: it reads as en). */
@@ -317,7 +324,8 @@ function cast(value) {
         </details>
 
         <!-- ================================================= CASTING ==== -->
-        <div v-if="canCast && outcome === 'pending'" class="stack" style="gap: var(--space-2)">
+        <OwnPhoneCard v-if="canCast && outcome === 'pending' && ownPhone" :card="ownPhone" />
+        <div v-else-if="canCast && outcome === 'pending'" class="stack" style="gap: var(--space-2)">
             <div class="field">
                 <label class="field-label" :for="explanationId">{{ t('c_institution_components.vote_tally.explanation_label', 'Explanation (optional)') }}</label>
                 <textarea
