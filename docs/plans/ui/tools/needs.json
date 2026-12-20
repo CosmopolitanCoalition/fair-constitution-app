@@ -1,6 +1,9 @@
 {
  "W-0533": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Block the access-key routes when a kit is off, then turn a kit off and on at /node as the test owner and check the menu and pages."
  },
  "W-0549": {
   "group": "device",
@@ -9,16 +12,28 @@
   "desk_can": "The desktop half runs: Discovery and Vinculum show the shell full screen. Prepare the car layout and voice for the car box."
  },
  "W-0555": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Connect a system event such as a finished backup to the display alerts, then check tab groups, launcher, keyboard, alerts and device panel on a box screen by capture."
  },
  "W-0524": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the read-aloud button in the drawer with the text to speech the box has, and check it in Edge."
  },
  "W-0518": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Connect the local model (Ollama) on a box, issue a subkey from a test household, and ask through each brain source."
  },
  "W-0566": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Install a local picture model on Voyager and ask what is on a box screen. The Claude sign-in comes later by the model order."
  },
  "W-0527": {
   "group": "account",
@@ -39,7 +54,10 @@
   "desk_can": "Check the source account on mail, calendar and contacts and remove one account."
  },
  "W-0519": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Set the local model as the node key, make a new test account, and check that the assistant greets it."
  },
  "W-0539": {
   "group": "account",
@@ -66,7 +84,10 @@
   "desk_can": "Send a message and place a call to the phone from a second test account."
  },
  "W-0497": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run a name server on a box that serves the exported zone inside the home and resolve the tree down to a household box."
  },
  "W-0498": {
   "group": "account",
@@ -75,7 +96,10 @@
   "desk_can": "Build the certificate request with a free certificate service, then serve the domain and test the revoke."
  },
  "W-0563": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Send the same software-fed wake word to two boxes at once and fix the late report that opens a second turn."
  },
  "W-0562": {
   "group": "other",
@@ -84,10 +108,16 @@
   "desk_can": "Connect the TV and the Sonos through Home Assistant or a direct connector and read their state."
  },
  "W-0554": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Find the Sonos on the home network, connect it on a box, play a track and read its play state."
  },
  "W-0621": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build a playlist at /workspace/music, connect each Sonos to its room, and read the play state after a play-in-room request."
  },
  "W-0547": {
   "group": "account",
@@ -108,7 +138,10 @@
   "desk_can": "Call, text, set a forward rule and call again from /outside. Incoming calls also need the tunnel (W-0539)."
  },
  "W-0510": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "A display paired on 2026-12-17 (Discovery). Pair a voice satellite by code from Vinculum, list it, and revoke it in Edge."
  },
  "W-0532": {
   "group": "account",
@@ -123,13 +156,22 @@
   "desk_can": "Open the enrolment on a box screen; enrol and check a guest turn shows nothing private."
  },
  "W-0560": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Pair the Discovery and Vinculum screens and microphones in two rooms and check each room answers on its own screen with software-fed speech."
  },
  "W-0745": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the media programs to the app image on a box, convert sample AVI, WMV and AC3 files, and check playback by capture."
  },
  "W-0727": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add album and artist details from a source that needs no key. The film catalogue key is not wanted."
  },
  "W-0730": {
   "group": "device",
@@ -156,7 +198,10 @@
   "desk_can": "Keep the queue and drafts working with no platform registration."
  },
  "W-0645": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Save two stream targets that point at a local test receiver, schedule a broadcast, and keep a browser in the room."
  },
  "W-0543": {
   "group": "account",
@@ -165,10 +210,16 @@
   "desk_can": "Start the test broadcast and check the provider receives it once the key is stored."
  },
  "W-0544": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Send a test stream into the repeater from a streaming program on the desk PC and fan it out to two local test receivers."
  },
  "W-0545": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Two test people on Voyager and Vinculum each broadcast the room to a local test receiver; try the host refusal."
  },
  "W-0750": {
   "group": "account",
@@ -177,16 +228,28 @@
   "desk_can": "Make the pay button and check the test payment shows as received."
  },
  "W-0744": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Install the local model server and the keep-warm timer, then compare the two answer times with software-fed speech."
  },
  "W-0734": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Send \"quad layout\" and \"put Zabbix on screen 2\" as software-fed speech and capture the display."
  },
  "W-0735": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run a test Home Assistant with its demo lamp, turn it off by software-fed speech, then send \"undo that\"."
  },
  "W-0737": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run a test Home Assistant with its demo door sensor and make, list and cancel a watch."
  },
  "W-0724": {
   "group": "account",
@@ -237,7 +300,10 @@
   "desk_can": "Make the app password and check the web server passes the sync requests first."
  },
  "W-0702": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add codes to the household invite and broadcast watch pages, capture an invite page, and decode the code from the capture."
  },
  "W-0564": {
   "group": "account",
@@ -246,7 +312,10 @@
   "desk_can": "Add the agent to the brain list and test a typed and a spoken request after the sign-in."
  },
  "W-0718": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Choose a web map service with no account, make the three other map pages follow the choice, and check in Edge."
  },
  "W-0713": {
   "group": "other",
@@ -291,7 +360,10 @@
   "desk_can": "Close the known gaps of this row first (W-0848), then run its section of docs/operations/SECURITY_RUN.md with test accounts after the go."
  },
  "W-0661": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the checksum to the certificate tool download, pin the packages and images, and have a second desk reader read the installer."
  },
  "W-0662": {
   "group": "other",
@@ -372,7 +444,10 @@
   "desk_can": "Run the Linux and Pi installs on the cleared boxes; check each node in a browser."
  },
  "W-0453": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Check if Voyager or Vinculum has a second disk and open the map data sources page there."
  },
  "W-0722": {
   "group": "other",
@@ -381,7 +456,10 @@
   "desk_can": "Build the ARM images and interface files and write the size-bound question if it has no safe default."
  },
  "W-0726": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Discovery runs the satellite voice loop (2026-12-17). Prove the wake word, the node text and the spoken reply with software-fed speech, and refuse an unpaired device."
  },
  "W-0683": {
   "group": "account",
@@ -390,7 +468,10 @@
   "desk_can": "Test the reset link after mail works."
  },
  "W-0725": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the running features on Discovery and Vinculum over SSH and add them to the parity page with no personal data."
  },
  "W-0663": {
   "group": "account",
@@ -441,25 +522,46 @@
   "desk_can": "Run the daily check and open a row for each fault."
  },
  "W-0499": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Build public traffic through the tunnel and test the relay path between the two boxes."
  },
  "W-0500": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Run the nearest-box test."
  },
  "W-0503": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Run the signed grant test."
  },
  "W-0505": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Run copy, proof, repair and revoke with Defiant as the third box."
  },
  "W-0528": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Run the link request and approval from the Sharing page."
  },
  "W-0546": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Build files and calls across nodes and test with two test accounts."
  },
  "W-0550": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Make the small box ask the main box for media and communities, and fix the automatic choice on an 8 GB box."
  },
  "W-0559": {
   "group": "other",
@@ -468,16 +570,28 @@
   "desk_can": "Run the one-command install and watch the hardware check on the cleared box."
  },
  "W-0617": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Run the share and end-grant test with test accounts."
  },
  "W-0618": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Run the two-approval household rule test with test members."
  },
  "W-0620": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Run mesh:two-node-check against Vinculum and record the result on each second-box row."
  },
  "W-0668": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Add file and chat backups to the copies, name Defiant as the copy home, and run one drill."
  },
  "W-0742": {
   "group": "device",
@@ -486,28 +600,52 @@
   "desk_can": "Set Vinculum to watch Voyager and stop Voyager for the test."
  },
  "W-0729": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Start the folders bundle on one box, make a test share password, and open the share from the desk Windows PC."
  },
  "W-0723": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Ruling travel-box-shape (B) is recorded. Build the satellite node shape and test the catch-up by cutting Vinculum off the network by a firewall rule."
  },
  "W-0681": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Run the credential home test and the removal check."
  },
  "W-0704": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Pay from a test wallet on one box to an address on the other. Write the currency-id question only if no safe default exists."
  },
  "W-0679": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Build cards for households and organizations and run the swap with two test people."
  },
  "W-0690": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Run the request and the vote with test members."
  },
  "W-0691": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Run the block and the refused sync."
  },
  "W-0695": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Build the page that signs a filing on the device, then file on one box for a place the other holds."
  },
  "W-0652": {
   "group": "other",
@@ -528,10 +666,16 @@
   "desk_can": "Run both measure tools and fill the table."
  },
  "W-0514": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run the measure command and the host measure script on Voyager over SSH and replace the table."
  },
  "W-0754": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Post a video on one box, play it on the other, switch the first off and play again."
  },
  "W-0756": {
   "group": "other",
@@ -618,7 +762,10 @@
   "desk_can": "Approve the join and check the mesh page."
  },
  "W-0820": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the isolation tests and run them now between two test households on Voyager and Vinculum; repeat with Glendora when it joins."
  },
  "W-0821": {
   "group": "device",
@@ -639,22 +786,40 @@
   "desk_can": "Write the design now."
  },
  "W-0446": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Export one language at /system/translations as the test owner and import it back."
  },
  "W-0449": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Upload a test film with audio and captions at /videos/manage and assign it to a page."
  },
  "W-0491": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Sign in as a new test person and open Household; the first start home step makes the household of one."
  },
  "W-0492": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Invite a test person at /settings/relationships, name the relationship, and check the membership."
  },
  "W-0493": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk /household in Edge as a test head of household: preset, successor, shared file, business toolkit."
  },
  "W-0494": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Make the results, vacancies, executive, judiciary and directory pages read real people in real mode, and check both modes in Edge."
  },
  "W-0501": {
   "group": "account",
@@ -663,46 +828,88 @@
   "desk_can": "Publish the records and start the mail bundle."
  },
  "W-0502": {
-  "group": "none"
+  "group": "account",
+  "thing": "Twilio account",
+  "step": "Enter the Twilio account on the box under connected services.",
+  "desk_can": "Held. A carrier number routes into a box PBX when the row reopens."
  },
  "W-0504": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open mail, files and room messages to circles, make the household calendar look use the check, and finish the proof page."
  },
  "W-0506": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Show which box holds each copy and why on the chart, then try an offer between Voyager and Vinculum."
  },
  "W-0508": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Deferred by the desk on 2026-12-13. Build when its wave starts."
  },
  "W-0509": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge as a test person and record the result."
  },
  "W-0515": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Give the workspace, messenger, node profile, sharing and resources screens their keys in every language after the space redesign, and pass the raw-string scan."
  },
  "W-0517": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Copy the note store to the chosen node of the person, with the test."
  },
  "W-0520": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the document for each assistant module."
  },
  "W-0522": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Let community representatives set the after-relationship rule for community stores, with the test of the three rules."
  },
  "W-0523": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Connect the local model (Ollama) on a box to the drawer and ask one question. The Claude sign-in comes later by the model order."
  },
  "W-0525": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the dry run on the tools page and the inactive draft that waits for the owner."
  },
  "W-0526": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Install bundle_supervisor.py on a box over SSH, add one bundle at /node/bundles, and fix the two-copies close."
  },
  "W-0530": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Issue a subkey from a test body that owns the local model and send one question through it from Vinculum. Fix the race that passes the limit by a few."
  },
  "W-0535": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Give the c_node namespace its keys in every language after the box redesign, and pass the raw-string scan."
  },
  "W-0536": {
   "group": "other",
@@ -711,13 +918,22 @@
   "desk_can": "Build the import once the file format is known."
  },
  "W-0541": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Post with each privacy choice on Voyager and check who sees it on Vinculum, with test people."
  },
  "W-0542": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Start a broadcast from a live room in Edge with two test people and switch scenes."
  },
  "W-0551": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Copy the new voice program to each box, restart the service, and measure speech accuracy with software-fed samples."
  },
  "W-0552": {
   "group": "other",
@@ -726,13 +942,22 @@
   "desk_can": "Start one host-admin change action from the page and capture the prompt."
  },
  "W-0553": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run the lab on the host through the host bridge (built 2026-12-17) and make one change with the owner approval."
  },
  "W-0557": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the dashboards, add the routines menu entry, and read a scheduled run aloud in the room by the box voice."
  },
  "W-0558": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Treat the room voice loop as a shared display for memory, and hold a proposal from a tool result for a confirmation."
  },
  "W-0561": {
   "group": "other",
@@ -741,13 +966,22 @@
   "desk_can": "The one provider wizard of W-0834 replaces the per-service recipes; walk each wizard as a test person first."
  },
  "W-0574": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "On Defiant: run the remove step for the old failed jobs, move room creation out of the page load, bound the chat dock read, and read one full day of logs."
  },
  "W-0575": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Make a clean install keep every part on, then watch the scheduler for ten minutes on a box with no simulation."
  },
  "W-0579": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Merge the private rooms list into Messages and the remaining start and sharing pages, with redirects; the space redesign rows (W-0830 to W-0834) carry the page layout."
  },
  "W-0582": {
   "group": "device",
@@ -756,64 +990,124 @@
   "desk_can": "Check arrow-key focus and the on-screen keyboard in Edge with the TV screen class first."
  },
  "W-0587": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open a district map at the phone, tablet and TV screen classes in Edge and on the box screens by capture; check the editors on a desktop."
  },
  "W-0588": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Type a turn in Edge, send a software-fed spoken follow-up at a box, and read both in a phone-width window."
  },
  "W-0589": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Make pages report the item in front and offer the open draft in the Continue card; check with two Edge windows."
  },
  "W-0590": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open /workspace/tasks as one test person in two Edge windows and add a task in one."
  },
  "W-0591": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Send a page to the paired Discovery screen and to the asking window, and check both by capture."
  },
  "W-0592": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run the draft, ballot ranking and key value checks with two Edge windows as one test person."
  },
  "W-0594": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Play a test film to the middle in one Edge window and resume in a second; dismiss an alert in one and check the other."
  },
  "W-0596": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Ask the assistant in Edge as a test resident what can be filed, file one form, approve the card, and read the record."
  },
  "W-0597": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Ask to open my tasks in Edge at phone and desktop size and on the Discovery screen; ask for a page whose part is off."
  },
  "W-0598": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "With the local model connected, ask what is this on one item of each kind and check the card names the item."
  },
  "W-0599": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Ask the six questions in Edge as a test resident of a place with data and compare each answer with its page."
  },
  "W-0600": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Ask for the five acts in Edge as a test person, approve each card, and check each result."
  },
  "W-0601": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build a routine with one personal and one community read step as a test person and run it by button and by time."
  },
  "W-0602": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Carry one ranking for a demo race through the assistant in Edge as a test voter and search the stores for it."
  },
  "W-0603": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge as a test officer, a test member and a test person who left."
  },
  "W-0604": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge as a test person and narrow the media label view by library."
  },
  "W-0605": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge as a test person."
  },
  "W-0607": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the lock for a whole folder or library that hides the notes inside, and walk it in Edge."
  },
  "W-0608": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "After W-0607: ask the shared screen and the room voice about a locked note, and fix the shared-and-locked case."
  },
  "W-0609": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add locked items to the leak test set and walk each place by hand in Edge."
  },
  "W-0610": {
   "group": "other",
@@ -828,13 +1122,22 @@
   "desk_can": "Walk the review and the lock in Edge; start the generation after the go."
  },
  "W-0612": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read /.well-known/cga-reach on Voyager and check that it gives the name chosen in the first run."
  },
  "W-0613": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Save an outside address on Voyager and check that Vinculum sends its next delivery there."
  },
  "W-0615": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Ask from Vinculum to join a test household on Voyager, approve under its rule, then switch to accept at once."
  },
  "W-0616": {
   "group": "other",
@@ -843,7 +1146,10 @@
   "desk_can": "Walk the guide first and fix the terminal step on the reach page."
  },
  "W-0619": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open /settings/mesh-health on Voyager, stop Vinculum, check the waiting deliveries, start it, and press Retry."
  },
  "W-0623": {
   "group": "device",
@@ -852,67 +1158,130 @@
   "desk_can": "Start a software-fed timer at a box and capture the TV count down; the phone ring needs the phone."
  },
  "W-0625": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge as a test person and record the result."
  },
  "W-0626": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge as a test person and record the result."
  },
  "W-0627": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge as a test person and record the result."
  },
  "W-0628": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Make the left and right keys move between buttons, then step through one workout on a box screen with a keyboard and capture it."
  },
  "W-0629": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Restart the voice service and send done, next and pause as software-fed speech during a test workout."
  },
  "W-0630": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge as a test person and record the result."
  },
  "W-0631": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge as a test person and record the result."
  },
  "W-0632": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge as a test person and record the result."
  },
  "W-0633": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Rebuild the app image with the media programs on a box, switch the worker on, queue a master, and stop it once."
  },
  "W-0634": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge as a test person and a test organization."
  },
  "W-0635": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Install a speech-to-text program on a box and run one test recording through every step."
  },
  "W-0636": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Make each cut from a test master and play each one."
  },
  "W-0637": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Translate a test caption file with the local model and check the glossary."
  },
  "W-0638": {
-  "group": "none"
+  "group": "other",
+  "thing": "Your word to reopen dubbing",
+  "step": "Say when dubbing returns.",
+  "desk_can": "Nothing until the row reopens."
  },
  "W-0639": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open the board at phone, desktop and TV size in Edge and on a box screen by capture."
  },
  "W-0640": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Ask the three requests in Edge on a test project."
  },
  "W-0642": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Draft three posts with times as a test person and approve two."
  },
  "W-0644": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Check each rule value against the platform's own help page and record the link."
  },
  "W-0646": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build a deck from a few lines in Edge and export the PDF."
  },
  "W-0647": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Ask for a deck and draft posts in Edge with the local model and read \"in 2 hours\"."
  },
  "W-0648": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "List every node-to-node route with its checks and send a call with no signature, a wrong signature and an ended link to each."
  },
  "W-0650": {
   "group": "other",
@@ -921,127 +1290,250 @@
   "desk_can": "Make the release and press Check on /node/update."
  },
  "W-0651": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Export and close a test account at /settings/my-data in Edge."
  },
  "W-0670": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Time the Brazil, India and Earth districts pages on Defiant before and after, cold cache."
  },
  "W-0671": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the derived database settings on Voyager (solid-state) and Vinculum after the installer; Defiant follows at its next full update."
  },
  "W-0672": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Leave a heavy districts page on a box and read the stop record; prune the record table."
  },
  "W-0678": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the parent row and the first study rows from the repository history."
  },
  "W-0682": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge with two test household members and one outsider."
  },
  "W-0684": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0685": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0686": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0687": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0688": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0692": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0693": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0694": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Connect a local translation engine or the local model and press Translate on a test message."
  },
  "W-0696": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0697": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0698": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run the backfill on a box when it is quiet and give bills, rooms and streams a short address."
  },
  "W-0699": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0700": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0701": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Ruling committee-zero-side (A) is recorded. Build it: the larger chamber gives up one seat."
  },
  "W-0703": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0705": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0706": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0707": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0708": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write Learn text for the 38 pages listed in the pin and open the drawer in Edge."
  },
  "W-0709": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0710": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0711": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Ruling subject-courts is recorded. Build after the single-node and family work."
  },
  "W-0712": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the amendment path for 0 and the refusal of a plain edit, with the sizing test."
  },
  "W-0714": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0715": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0716": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0717": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the next-map mark by the census rule and the switch at the next term, with the test."
  },
  "W-0719": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge with two test adults."
  },
  "W-0720": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it in Edge with a test agent and a test staff member."
  },
  "W-0721": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
  },
  "W-0731": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Restart the voice service on a box and send \"lights off\" as software-fed speech; read the sound log."
  },
  "W-0732": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Install a second voice on a box and send \"switch to local\" as software-fed speech."
  },
  "W-0733": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Send \"network mode\" as software-fed speech and capture the screen; edit one mode on the settings page."
  },
  "W-0736": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Set quiet hours at /settings/notifier and send P1, P2 and P3 test signals."
  },
  "W-0747": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add a bundle at /node/bundles in Edge and read the check; show the held note."
  },
  "W-0748": {
   "group": "account",
@@ -1050,136 +1542,172 @@
   "desk_can": "Build and publish a two-page site at /settings/sites and open it signed out; the own domain follows."
  },
  "W-0749": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write and publish an article in Edge; a follower who chose mail gets it in the native inbox."
  },
  "W-0751": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open /posts at phone and TV size and switch to Short videos."
  },
  "W-0752": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Pick one source and two in Edge, and filter posts copied from linked nodes by source."
  },
  "W-0755": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Make a routine in the editor in Edge and select Test run."
  },
  "W-0761": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Publish each referendum question fingerprint list and root before the tally, with the receipt check."
  },
  "W-0763": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Keep the waiting ballot card ranking out of any row that names the person, with the table check."
  },
  "W-0767": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0769": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0770": {
-  "group": "operator_run",
-  "thing": "The snapshot and the real installs",
-  "step": "Each part is a wipe, an install or a release that happens on your command.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0771": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0772": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0773": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0774": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0775": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0776": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0777": {
-  "group": "operator_run",
-  "thing": "Things you try with your own voice, TV, phone and camera",
-  "step": "Each part needs you or a device of yours in the room.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0778": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0779": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0780": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0781": {
-  "group": "operator_run",
-  "thing": "Accounts you connect",
-  "step": "Each part needs an account that only you can create or sign in to. Streaming and Matrix calls are first.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0782": {
-  "group": "operator_run",
-  "thing": "Things you try with your own voice, TV, phone and camera",
-  "step": "Each part needs you or a device of yours in the room.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0784": {
-  "group": "operator_run",
-  "thing": "Things you try with your own voice, TV, phone and camera",
-  "step": "Each part needs you or a device of yours in the room.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0785": {
-  "group": "operator_run",
-  "thing": "Things you try with your own voice, TV, phone and camera",
-  "step": "Each part needs you or a device of yours in the room.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0787": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0788": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0789": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0790": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk this step in Edge on Voyager as the test owner through the rehearsal (W-0767), record the result in this row, and fix each defect. The empty-box run of the first start is pinned by tests/Feature/FirstStart/FirstStartTrueRunTest.php (merge 69fc7851)."
  },
  "W-0791": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Prove the answer file in a virtual machine on the desk PC: a blank install that reaches SSH with no question. The real PC run is W-0798."
  },
  "W-0793": {
   "group": "other",
@@ -1194,7 +1722,10 @@
   "desk_can": "Fetch the baseline from a linked node into the cleared Voyager, record the load time, stop it once in the middle."
  },
  "W-0795": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run the fleet update on the four boxes, read one line per box, and force one failure on Discovery to see it stay on its version."
  },
  "W-0796": {
   "group": "other",
@@ -1203,10 +1734,10 @@
   "desk_can": "Prove the installer in a virtual machine first; follow the first start on Voyager and fix each defect."
  },
  "W-0799": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Walk each built row of F1 to F16 on Voyager in Edge as the test owner and write the dated result on each row."
  },
  "W-0801": {
   "group": "other",
@@ -1221,10 +1752,16 @@
   "desk_can": "Write the first-boot files now and test them on the cleared card."
  },
  "W-0807": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run node:measure and the host measure script on the four boxes over SSH and write the table in this row."
  },
  "W-0810": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Voyager and Vinculum are linked (2026-12-17). Run each open F17 row on them with test accounts and record the dated result."
  },
  "W-0811": {
   "group": "other",
@@ -1239,10 +1776,16 @@
   "desk_can": "Run each security row on the mesh with test accounts after the go."
  },
  "W-0813": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the USB installer and prove it in a virtual machine on the desk PC."
  },
  "W-0814": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the live mode and prove it in a virtual machine: the shell shows and the disk is unchanged."
  },
  "W-0815": {
   "group": "other",
@@ -1251,19 +1794,28 @@
   "desk_can": "Build the image now; write it to the cleared card and start the Pi."
  },
  "W-0822": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Play media from each box in Edge and send a software-fed voice command at Discovery that Voyager answers."
  },
  "W-0823": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Ruling helper-box-sign-in (B) is recorded. Build the owner-opened sign-in steps and test sign-in, sign-out and switch user with two test people on each box."
  },
  "W-0827": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the importer for one platform export format with a sample export file and check the dates in the feed."
  },
  "W-0828": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the demo to the legislature, executive and court detail pages, check it on a light theme screen, and give the new keys their locale pass."
  },
  "W-0829": {
   "group": "other",
@@ -1272,49 +1824,88 @@
   "desk_can": "The voice code runs on Discovery. Prove the path with software-fed speech first; his spoken turn in a quiet room closes it."
  },
  "W-0830": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Finish the lane on build/wr-space-me, merge, install on the four boxes, and capture each page on the four screens."
  },
  "W-0831": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Finish the lane on build/wr-space-household, merge, install, and capture each page on the four screens."
  },
  "W-0832": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Finish the lane on build/wr-space-orgs, merge, install, and capture each page on the four screens."
  },
  "W-0833": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Finish the lane on build/wr-space-community, merge, install, and capture each page on the four screens."
  },
  "W-0834": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Finish the lane on build/wr-space-box, merge, install, and capture each page on the four screens."
  },
  "W-0835": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the look and sound answers to the summary with a pin."
  },
  "W-0836": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the screen size and input of the paired display and choose the class from them; capture the three box screens."
  },
  "W-0837": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Close the setup steps the restored backup covers, with a test."
  },
  "W-0838": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Map the choice to the right kind and pin every choice."
  },
  "W-0839": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Pick the voice by the chosen language and add the plain fallback line."
  },
  "W-0840": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Install and start the voice loop on Vinculum and prove it with software-fed speech."
  },
  "W-0841": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "List each failing test, fix the code or the test, and record the result."
  },
  "W-0842": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Group the failures by cause, fix the code or the test, and record the result."
  },
  "W-0843": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run the locale pass for the three catalogues."
  },
  "W-0844": {
   "group": "other",
@@ -1341,190 +1932,376 @@
   "desk_can": "Report only. Measure the tile on Voyager and Defiant with the time of each zoom."
  },
  "W-0848": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Fix each listed gap with a test, one commit per rail."
  },
  "W-0849": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build device control and SNMP watch in Statecraft and test them against simulated devices and a test agent."
  },
  "W-0850": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0854": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build to the answer of 2026-12-19 (rubric flow-voice-only-acts)."
  },
  "W-0855": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0856": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0858": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0859": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build to the answer of 2026-12-19 (rubric flow-founding-text)."
  },
  "W-0860": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build to the answer of 2026-12-19 (rubric flow-practice-training)."
  },
  "W-0862": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0863": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0864": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0866": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0867": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0868": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build to the answer of 2026-12-19 (rubric flow-office-offer)."
  },
  "W-0869": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0870": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0872": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0873": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0874": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0875": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0876": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0877": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0878": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0879": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0880": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0881": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0882": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0883": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0884": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0885": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0886": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0888": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0889": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0890": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0891": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0892": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0894": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0895": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0896": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0897": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0898": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test, in demo mode first."
  },
  "W-0901": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Report only: the desk states the flag and changes no constitutional rule."
  },
  "W-0902": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Report only: the desk states the flag and changes no constitutional rule."
  },
  "W-0904": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0905": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0909": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0910": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0911": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build to the answer of 2026-12-19 (rubric voice-ballot-kinds)."
  },
  "W-0912": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0913": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0914": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0915": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0916": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0917": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0918": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0919": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0920": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0921": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0922": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0923": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0924": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0925": {
   "group": "device",
@@ -1533,73 +2310,142 @@
   "desk_can": "Build the driving rule and prove it with a simulated moving state first."
  },
  "W-0926": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0927": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0928": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0929": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0930": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0931": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0932": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0933": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0934": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0935": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0936": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it with its test and check it on the screen classes in Edge and on the box screens."
  },
  "W-0938": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0940": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0941": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0947": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0955": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0962": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0963": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0965": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0968": {
-  "group": "none"
+  "group": "other",
+  "thing": "A person who knows the judicial branch, and your approval of the design",
+  "step": "Name the person, or give your word to start the research.",
+  "desk_can": "Nothing until then."
  },
  "W-0969": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0970": {
-  "group": "none"
+  "group": "other",
+  "thing": "Your word to run a pass over the map data",
+  "step": "Say when.",
+  "desk_can": "Nothing until then."
  },
  "W-0971": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0974": {
   "group": "device",
@@ -1608,22 +2454,40 @@
   "desk_can": "Prepare the list of pages and keys, and repeat the made-key tests before the walk."
  },
  "W-0975": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0976": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0977": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0983": {
-  "group": "none"
+  "group": "other",
+  "thing": "Your word to start the translation pass",
+  "step": "Say go when your household and your organizations are live on the mesh and the rows before the multi-household launch are done.",
+  "desk_can": "Keep the hardcoded-string check green on every wave (row W-0984)."
  },
  "W-0984": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0985": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0986": {
   "group": "account",
@@ -1638,7 +2502,10 @@
   "desk_can": "Watch the run, fix each defect and record the result."
  },
  "W-0988": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it."
  },
  "W-0989": {
   "group": "device",
@@ -1659,16 +2526,28 @@
   "desk_can": "Run the check of the card, hold a short public meeting with a second caption language and record the result."
  },
  "W-0992": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Run the recorded sample on each box over the network and record the seconds for one piece. The three boxes must be on."
  },
  "W-1021": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Wait for the research on telling voices apart (W-0976), then build it."
  },
  "W-1022": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the runner on the practice parts and the speech parts that exist, and check it on a box screen by capture."
  },
  "W-1024": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the list and the check, then run every tour in order and record each result."
  },
  "W-1025": {
   "group": "operator_run",
@@ -1677,37 +2556,70 @@
   "desk_can": "Start the stack, update the database and the interface, add the laptop to the wave close."
  },
  "W-1026": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write and run the Windows path on the laptop after W-1025."
  },
  "W-1027": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it in the PC browser at a phone width and at a desktop width."
  },
  "W-1028": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Give both flows a sample world and a walk, then run tour:prove."
  },
  "W-1029": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the branch list and the walks, then run tour:prove."
  },
  "W-1030": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the training rules, decide, fix and test."
  },
  "W-1031": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator. No device beyond the box.",
+  "step": "Nothing.",
+  "desk_can": "Run the tour and the page commands on the display of Voyager, capture the screen and record the sound output."
  },
  "W-1032": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Sign in to Voyager, find the cause, repair the sound server, and measure the answer time. A box step of the desk."
  },
  "W-1033": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the section from the code."
  },
  "W-1034": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build and test with a sample export the desk makes. His real export comes later and stays off the demo box."
  },
  "W-1035": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build all of it."
  },
  "W-1036": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing. He allowed the read on 2026-12-19.",
+  "desk_can": "Keep the table current as each function row closes."
  },
  "W-1037": {
   "group": "provider_account",
@@ -1722,7 +2634,10 @@
   "desk_can": "Install, join the mesh, move the sites, check each one."
  },
  "W-1039": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build and test between two test boxes."
  },
  "W-1040": {
   "group": "provider_account",
@@ -1743,13 +2658,22 @@
   "desk_can": "Write the template and the steps."
  },
  "W-1043": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the seed and the test. The text about each organization comes from his public pages."
  },
  "W-1044": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it in the rubric tools."
  },
  "W-1045": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
  },
  "W-1046": {
   "group": "provider_account",
@@ -1758,13 +2682,22 @@
   "desk_can": "Build with the provider's test mode."
  },
  "W-1047": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
  },
  "W-1048": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
  },
  "W-1049": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
  },
  "W-1050": {
   "group": "provider_account",
@@ -1773,7 +2706,10 @@
   "desk_can": "Read the plugin code in full, write the design, build with a fake service."
  },
  "W-1051": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
  },
  "W-1052": {
   "group": "operator_run",
@@ -1782,7 +2718,10 @@
   "desk_can": "Write the comparison."
  },
  "W-1053": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
  },
  "W-1054": {
   "group": "operator_run",
@@ -1797,25 +2736,46 @@
   "desk_can": "Give the exact read-only commands."
  },
  "W-1060": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Choose the smaller change that keeps the record true, build it and test it."
  },
  "W-1061": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open the two pages in the signed-in browser, use each control, keep the screenshots."
  },
  "W-1062": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open the page in the signed-in browser, use each control, keep the screenshot."
  },
  "W-1063": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Update the two boxes, link them, run the four steps and record the numbers. A box step of the desk."
  },
  "W-1064": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the test on the guarded PostgreSQL connection and run it on the development box."
  },
  "W-1065": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Make the sample, run the first copy, record the numbers."
  },
  "W-1068": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Translate the line in the next translation pass."
  },
  "W-1070": {
   "group": "operator_run",
@@ -1824,58 +2784,106 @@
   "desk_can": "Write the report with the example and the two rulings."
  },
  "W-1071": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Nothing now. Keep the note."
  },
  "W-1073": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "List the readers of the two law ids, give each the opening record, and test it."
  },
  "W-1074": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Compare the counts of the first real community with the defaults and write the result."
  },
  "W-1075": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the callers, choose by the ruling, and pin the outcome with a test."
  },
  "W-1076": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the three paths on the acts each body already has, and test each."
  },
  "W-1077": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the link, read it in ServiceChoices, and test it."
  },
  "W-1078": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Change the roster entry and its source."
  },
  "W-1079": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the control to the shared parts and test it."
  },
  "W-1080": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Set the two levels at the two callers and test them."
  },
  "W-1081": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open each part in the browser, one page at a time, and keep the pictures."
  },
  "W-1082": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Measure the intake of a large place on a test box, then bound it or record the proof."
  },
  "W-1083": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the server sort to the review queries with a bounded plan, and test it."
  },
  "W-1085": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Apply the answer and write the page text."
  },
  "W-1086": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the rule and the test."
  },
  "W-1087": {
-  "group": "operator_run",
-  "thing": "You sign in on Voyager and Vinculum, then the desk walks first start",
-  "step": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
-  "desk_can": "The desk does its part after your step."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Press the Verify button for both test owners on their boxes."
  },
  "W-1088": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "See each page in his Edge on a box and take a capture."
  },
  "W-1089": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the bounded search."
  },
  "W-1090": {
   "group": "none",
@@ -1884,6 +2892,9 @@
   "desk_can": "Do the 11 walks on Voyager or Vinculum."
  },
  "W-1091": {
-  "group": "none"
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Measure the cold read twice on Defiant and bound the query if needed."
  }
 }
