@@ -78,6 +78,9 @@ class PersonalMediaFolder
         if ($root === null || $want === '') {
             return [];
         }
+        // W-0607: a file or a folder in a locked library is never found while the locked area is closed.
+        // When the lock cannot be read, every path is treated as locked.
+        $locked = rescue(fn () => app(\App\Services\Personal\Groupings::class)->mediaHiddenCheck($userId), fn () => fn (string $path): bool => true, false);
         $best = null; // [score, relative path, is a folder]
         $read = 0;
         $queue = [['', 0]];
@@ -100,6 +103,9 @@ class PersonalMediaFolder
                 $isDir = is_dir($full);
                 $child = ltrim($rel.'/'.$name, '/');
                 if (! $isDir && ! in_array(self::kind($name), $kinds, true)) {
+                    continue;
+                }
+                if ($locked($child)) {
                     continue;
                 }
                 $have = self::words($isDir ? $name : pathinfo($name, PATHINFO_FILENAME));
@@ -128,6 +134,9 @@ class PersonalMediaFolder
         foreach (array_slice($names, 0, 1000) as $name) {
             $full = $dir.DIRECTORY_SEPARATOR.$name;
             if ($name[0] === '.' || is_link($full) || ! is_file($full) || ! in_array(self::kind($name), $kinds, true)) {
+                continue;
+            }
+            if ($locked($best[1].'/'.$name)) {
                 continue;
             }
             $out[] = ['path' => $best[1].'/'.$name, 'name' => $name, 'kind' => (string) self::kind($name)];

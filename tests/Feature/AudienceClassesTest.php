@@ -425,4 +425,130 @@ class AudienceClassesTest extends TestCase
         DB::table('household_files')->where('id', $file)->update(['deleted_at' => now()]);
         $this->assertFalse($aud->may($a->id, 'file', $file));
     }
+
+    /**
+     * Page 8 of the mesh diagram (docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio, "8 Who sees what"):
+     * the most each audience may get of each class. "none" is never opened. The audience "peers I chose"
+     * is the named-people ring; its cell on the page is an encrypted copy and is not part of this table.
+     */
+    private const PAGE_8 = [
+        'notes' => ['household' => 'full', 'organization' => 'none', 'community' => 'none', 'public' => 'none'],
+        'tasks' => ['household' => 'full', 'organization' => 'none', 'community' => 'none', 'public' => 'none'],
+        'calendar' => ['household' => 'full', 'organization' => 'summary', 'community' => 'none', 'public' => 'none'],
+        'free_busy' => ['household' => 'full', 'organization' => 'full', 'community' => 'summary', 'public' => 'none'],
+        'contacts' => ['household' => 'full', 'organization' => 'summary', 'community' => 'none', 'public' => 'none'],
+        'mail' => ['household' => 'none', 'organization' => 'none', 'community' => 'none', 'public' => 'none'],
+        'files' => ['household' => 'full', 'organization' => 'full', 'community' => 'summary', 'public' => 'full'],
+        'room_messages' => ['household' => 'full', 'organization' => 'full', 'community' => 'full', 'public' => 'none'],
+        'profile' => ['household' => 'full', 'organization' => 'full', 'community' => 'full', 'public' => 'full'],
+    ];
+
+    /** Wave V: one pin for each class on page 8. No class opens past its row, and each class starts at none. */
+    public function test_each_class_on_page_8_starts_at_none_and_never_opens_past_its_row(): void
+    {
+        $a = $this->person('ann@example.test');
+        $b = $this->person('bo@example.test');
+        $h = $this->household($a);
+        $this->join($h, $b, 'adult');
+        $org = $this->organization('River Cooperative', $a, $b);
+        $aud = app(Audience::class);
+        // The test saves more often in one minute than a person does.
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $ringOf = fn (string $audience) => match ($audience) {
+            'household' => ['ring' => 'household', 'ring_id' => $h],
+            'organization' => ['ring' => 'organization', 'ring_id' => $org],
+            default => ['ring' => $audience],
+        };
+
+        // Every data class of the page has a class in the code.
+        $this->assertSame([], array_values(array_diff(array_keys(self::PAGE_8), array_keys(Audience::CLASSES))));
+        foreach (self::PAGE_8 as $class => $row) {
+            // The default outside "me" is none: a member of the same household and organization sees nothing.
+            $this->assertTrue($aud->mayClass($a->id, $a->id, $class), "$class: me, always");
+            $this->assertFalse($aud->mayClass($b->id, $a->id, $class), "$class: none by default");
+            $this->assertFalse($aud->mayClass(null, $a->id, $class), "$class: none by default for a person who is not signed in");
+            foreach ($row as $audience => $most) {
+                $said = $this->open($a, $class, [$ringOf($audience)]);
+                if ($most === 'none') {
+                    // A cell that says "none" is refused, and a row that got there another way opens nothing.
+                    $said->assertStatus(422);
+                    DB::table('item_audiences')->insert(['id' => (string) Str::uuid(), 'kind' => 'data_class', 'item_id' => Audience::classKey($a->id, $class), 'owner_user_id' => $a->id,
+                        'ring' => $ringOf($audience)['ring'], 'ring_id' => $ringOf($audience)['ring_id'] ?? null, 'guests' => false, 'created_at' => now(), 'updated_at' => now()]);
+                    $this->assertFalse($aud->mayClass($b->id, $a->id, $class), "$class to $audience: page 8 says none");
+                    $this->assertFalse($aud->mayClass(null, $a->id, $class), "$class to $audience: page 8 says none");
+                    DB::table('item_audiences')->where('item_id', Audience::classKey($a->id, $class))->delete();
+
+                    continue;
+                }
+                // A ring the code offers is one the page allows. A ring the code does not offer stays closed.
+                $offered = in_array($ringOf($audience)['ring'], Audience::CLASSES[$class]['rings'], true);
+                $said->assertStatus($offered ? 200 : 422);
+                if ($offered) {
+                    // Bo is a member of the household and of the organization. Bo holds no resident role here, so
+                    // the community ring opens nothing to Bo (AudienceRingsTest covers a resident).
+                    $this->assertSame($audience !== 'community', $aud->mayClass($b->id, $a->id, $class), "$class to $audience: opened by its owner");
+                    // The owner lowers it again.
+                    $this->open($a, $class, [])->assertOk();
+                }
+                $this->assertFalse($aud->mayClass($b->id, $a->id, $class), "$class: closed again");
+            }
+        }
+        $this->assertSame(0, DB::table('item_audiences')->count());
+
+        // "Summary" for the calendar to an organization is the busy times: start and end, no title.
+        [$cal] = $this->event($a, 'Dentist', 60, 30);
+        $this->open($a, 'free_busy', [$ringOf('organization')])->assertOk();
+        $busy = $this->actingAs($b)->getJson("/settings/audience/person/{$a->id}/busy")->assertOk();
+        $this->assertCount(1, $busy->json('data'));
+        $this->assertSame(['starts_at', 'ends_at'], array_keys($busy->json('data.0')));
+        $this->assertStringNotContainsString('Dentist', $busy->getContent());
+        $this->assertFalse($aud->may($b->id, 'calendar', $cal), 'the organization gets no calendar details');
+        $this->assertStringNotContainsString('Dentist', $this->getJson('/workspace/api/events')->assertOk()->getContent());
+
+        // Mail: the list of one person never holds the mail of another, whatever is opened elsewhere.
+        DB::table('mail_messages')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'account' => 'home', 'external_id' => 'x-1', 'subject' => 'Bank letter',
+            'received_at' => now(), 'is_read' => false, 'is_flagged' => false, 'created_at' => now(), 'updated_at' => now()]);
+        foreach (['notes', 'tasks', 'calendar', 'contacts', 'profile'] as $class) {
+            $this->open($a, $class, [$ringOf('household')])->assertOk();
+        }
+        $this->assertStringNotContainsString('Bank letter', $this->actingAs($b)->getJson('/workspace/api/mail/messages')->assertOk()->getContent());
+        $this->assertStringContainsString('Bank letter', $this->actingAs($a)->getJson('/workspace/api/mail/messages')->assertOk()->getContent());
+
+        // Mail, files and room messages are not a kind of item a ring can be put on, so no single item opens them either.
+        foreach (['mail', 'mail_message', 'room_message', 'message'] as $kind) {
+            $this->assertNotContains($kind, Audience::KINDS);
+            $this->actingAs($a)->putJson('/settings/audience/item', ['kind' => $kind, 'id' => (string) Str::uuid(), 'rings' => [['ring' => 'public']]])->assertStatus(422);
+        }
+    }
+
+    /** Wave V: the line of facts the assistant is given ("right now") names shared calendars and lists through the audience check. */
+    public function test_the_right_now_line_of_the_assistant_asks_the_audience_class(): void
+    {
+        $source = (string) file_get_contents(app_path('Services/Assistant/AssistantService.php'));
+        $start = (int) strpos($source, 'private function rightNow(');
+        $body = substr($source, $start, (int) strpos($source, 'private function guide(') - $start);
+        $this->assertStringContainsString("->readable(\$userId, 'calendar', \$agenda['households'])", $body);
+        $this->assertStringContainsString("->readable(\$userId, 'task_list', \$tasks['households'])", $body);
+        $this->assertStringNotContainsString("DB::table('personal_calendars')", $body, 'the line no longer reads household rows past the audience check');
+        $this->assertStringNotContainsString("DB::table('task_projects')", $body);
+
+        // The read it uses: a calendar Ann opened to the household is named for Bo. One she did not open is not. After Bo leaves, none is.
+        Carbon::setTestNow(Carbon::parse('2026-12-24 12:00:00', 'UTC'));
+        $a = $this->person('ann@example.test');
+        $b = $this->person('bo@example.test');
+        $h = $this->household($a);
+        $this->join($h, $b, 'adult');
+        [$open] = $this->event($a, 'Dentist', 60, 30);
+        [$private] = $this->event($a, 'Surprise party', 90, 30);
+        $list = $this->taskList($a, 'Chores', 'Take out the bins');
+        $aud = app(Audience::class);
+        $this->assertNull($aud->set($a->id, 'calendar', $open, [['ring' => 'household', 'ring_id' => $h]]));
+        $this->assertNull($aud->set($a->id, 'task_list', $list, [['ring' => 'household', 'ring_id' => $h]]));
+        $this->assertSame([$open], $aud->readable($b->id, 'calendar', [$h]));
+        $this->assertSame([$list], $aud->readable($b->id, 'task_list', [$h]));
+        $this->assertNotContains($private, $aud->readable($b->id, 'calendar', [$h]));
+        DB::table('household_members')->where('user_id', $b->id)->update(['status' => 'left']);
+        $this->assertSame([], $aud->readable($b->id, 'calendar', [$h]));
+        $this->assertSame([], $aud->readable($b->id, 'task_list', [$h]));
+    }
 }

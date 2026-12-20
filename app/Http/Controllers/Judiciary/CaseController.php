@@ -761,7 +761,8 @@ class CaseController extends Controller
         $isParty = $this->isPartyTo($user, $case);
         $busy = [...$joinedIds, ...$pending->pluck('advocate_id')->map(fn ($id) => (string) $id)->all()];
 
-        $options = ! $isParty || $ended ? collect() : \App\Models\Advocate::query()
+        // W-0494: a real community offers real people only.
+        $options = ! $isParty || $ended ? collect() : \App\Support\CommunityMode::people(\App\Models\Advocate::query())
             ->where('judiciary_id', (string) $case->judiciary_id)
             ->where('status', \App\Models\Advocate::STATUS_REGISTERED)
             ->whereNull('deleted_at')

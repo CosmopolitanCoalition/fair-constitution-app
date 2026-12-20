@@ -39,6 +39,15 @@ class LockedArea
     /** Kinds this class can check the owner of: the table, and whether its rows are soft-deleted. */
     private const OWNED = ['note' => ['personal_notes', true]];
 
+    /**
+     * Container kinds that are a grouping of the person (W-0605): the kind of the row in
+     * personal_groupings. A locked note folder covers every note in it. A locked media library
+     * covers every file and folder placed in it.
+     */
+    public const GROUPINGS = ['folder' => 'note_folder', 'library' => 'media_library'];
+
+    private const GROUPING_TABLE = 'personal_groupings';
+
     private const SESSION = 'locked_area';
 
     /** Wrong PIN tries before the PIN is refused for a time, and the length of that time. */
@@ -91,7 +100,61 @@ class LockedArea
             return false;
         }
 
-        return DB::table('locked_areas')->where('user_id', $ownerId)->where('kind', $kind)->where('item_id', $id)->exists();
+        if (DB::table('locked_areas')->where('user_id', $ownerId)->where('kind', $kind)->where('item_id', $id)->exists()) {
+            return true;
+        }
+
+        // A note in a locked folder of its owner is locked too.
+        return $kind === 'note' && self::foldersReady()
+            && DB::table('locked_areas')->where('user_id', $ownerId)->where('kind', 'folder')
+                ->whereIn('item_id', fn ($note) => $note->select('grouping_id')->from('personal_notes')->where('id', $id)->where('user_id', $ownerId)->whereNotNull('grouping_id'))
+                ->exists();
+    }
+
+    /**
+     * True when notes can name a folder on this node (the column personal_notes.grouping_id and
+     * the table of groupings exist). Only "yes" is kept, so a node that gets the tables later
+     * starts to check folders without a restart.
+     */
+    public static function foldersReady(): bool
+    {
+        $app = app();
+        if ($app->bound('locked_area.folders')) {
+            return true;
+        }
+        if (! Schema::hasTable(self::GROUPING_TABLE) || ! Schema::hasColumn('personal_notes', 'grouping_id')) {
+            return false;
+        }
+        $app->instance('locked_area.folders', true);
+
+        return true;
+    }
+
+    /**
+     * True when the area is closed for the request that runs now. Code with no request of its own
+     * (a service, a job, the assistant) asks this: with no session the area is always closed.
+     */
+    public static function closedNow(string $userId, bool $use = false): bool
+    {
+        $request = request();
+        $viewer = $request->user();
+
+        return ! ($viewer && (string) $viewer->id === $userId && self::isOpen($request, $use));
+    }
+
+    /**
+     * The ids of the groupings of one kind (folder or library) this person locked. At most MAX_LOCKS.
+     *
+     * @return list<string>
+     */
+    public static function lockedGroupings(string $userId, string $kind): array
+    {
+        if ($userId === '' || ! isset(self::GROUPINGS[$kind]) || ! self::ready()) {
+            return [];
+        }
+
+        return DB::table('locked_areas')->where('user_id', $userId)->where('kind', $kind)->limit(self::MAX_LOCKS)->pluck('item_id')
+            ->map(fn ($id) => strtolower((string) $id))->all();
     }
 
     /**
@@ -152,13 +215,29 @@ class LockedArea
         }
         $open = $request !== null && self::isOpen($request);
 
-        return $query->whereNotExists(function ($lock) use ($open, $viewerId, $kind, $idColumn, $ownerColumn) {
+        $query->whereNotExists(function ($lock) use ($open, $viewerId, $kind, $idColumn, $ownerColumn) {
             $lock->select(DB::raw('1'))->from('locked_areas')
                 ->where('locked_areas.kind', $kind)
                 ->whereColumn('locked_areas.item_id', $idColumn)
                 ->whereColumn('locked_areas.user_id', $ownerColumn);
             if ($open) {
                 $lock->where('locked_areas.user_id', '!=', $viewerId);
+            }
+        });
+        if ($kind !== 'note' || ! self::foldersReady()) {
+            return $query;
+        }
+        // A note in a locked folder of its owner is left out the same way. The folder column is
+        // read from the same table as the id column.
+        $folderColumn = (str_contains($idColumn, '.') ? substr($idColumn, 0, (int) strrpos($idColumn, '.') + 1) : '').'grouping_id';
+
+        return $query->whereNotExists(function ($lock) use ($open, $viewerId, $folderColumn, $ownerColumn) {
+            $lock->select(DB::raw('1'))->from('locked_areas as locked_folders')
+                ->where('locked_folders.kind', 'folder')
+                ->whereColumn('locked_folders.item_id', $folderColumn)
+                ->whereColumn('locked_folders.user_id', $ownerColumn);
+            if ($open) {
+                $lock->where('locked_folders.user_id', '!=', $viewerId);
             }
         });
     }
@@ -209,7 +288,15 @@ class LockedArea
                 return 'You can lock only your own items.';
             }
         }
-        if (self::isLocked($userId, $kind, $id)) {
+        if (isset(self::GROUPINGS[$kind])) {
+            // A folder or a library is one of the person's own groupings (W-0605).
+            $mine = Schema::hasTable(self::GROUPING_TABLE) && DB::table(self::GROUPING_TABLE)->where('id', $id)->where('user_id', $userId)
+                ->where('kind', self::GROUPINGS[$kind])->exists();
+            if (! $mine) {
+                return 'You can lock only your own items.';
+            }
+        }
+        if (DB::table('locked_areas')->where('user_id', $userId)->where('kind', $kind)->where('item_id', $id)->exists()) {
             return null;
         }
         if (DB::table('locked_areas')->where('user_id', $userId)->count() >= self::MAX_LOCKS) {
@@ -243,11 +330,18 @@ class LockedArea
         $titles = $noteIds === [] || ! Schema::hasTable('personal_notes') ? collect()
             : DB::table('personal_notes')->where('user_id', $userId)->whereIn('id', $noteIds)->get(['id', 'title', 'body'])->keyBy('id');
 
-        return $rows->map(function ($row) use ($titles) {
-            $note = $row->kind === 'note' ? $titles->get($row->item_id) : null;
+        $groupIds = $rows->whereIn('kind', array_keys(self::GROUPINGS))->pluck('item_id')->all();
+        $names = $groupIds === [] || ! Schema::hasTable(self::GROUPING_TABLE) ? collect()
+            : DB::table(self::GROUPING_TABLE)->where('user_id', $userId)->whereIn('id', $groupIds)->pluck('name', 'id');
 
-            return ['kind' => (string) $row->kind, 'id' => (string) $row->item_id,
-                'title' => $note ? (trim((string) $note->title) !== '' ? (string) $note->title : Str::limit((string) $note->body, 60)) : null];
+        return $rows->map(function ($row) use ($titles, $names) {
+            $note = $row->kind === 'note' ? $titles->get($row->item_id) : null;
+            $title = $note ? (trim((string) $note->title) !== '' ? (string) $note->title : Str::limit((string) $note->body, 60)) : null;
+            if (isset(self::GROUPINGS[$row->kind]) && $names->has($row->item_id)) {
+                $title = (string) $names->get($row->item_id);
+            }
+
+            return ['kind' => (string) $row->kind, 'id' => (string) $row->item_id, 'title' => $title];
         })->values()->all();
     }
 

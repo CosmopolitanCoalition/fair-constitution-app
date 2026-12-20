@@ -40,7 +40,7 @@ class LabelsProjectsTest extends TestCase
         foreach ([
             '2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table',
             '2026_12_13_120000_create_households', '2026_12_22_120000_create_person_change_feed',
-            '2026_12_24_110000_create_labels',
+            '2026_12_24_110000_create_labels', '2026_12_24_120000_create_personal_groupings',
         ] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
@@ -290,5 +290,40 @@ class LabelsProjectsTest extends TestCase
         $this->getJson('/labels/list')->assertStatus(401);
         $this->postJson('/labels', ['kind' => 'tag', 'name' => 'X'])->assertStatus(401);
         $this->postJson('/labels/lookup', ['kind' => 'note', 'keys' => []])->assertStatus(401);
+    }
+
+    /** Wave V: on the media page the label view is narrowed by the library the list shows. */
+    public function test_the_media_label_view_is_narrowed_by_library(): void
+    {
+        $a = $this->person('ann@example.test');
+        $label = $this->label($a, 'Trip');
+        foreach (['Films/Trip.mp4', 'Clips/Beach.mp4', 'Loose.mp4'] as $path) {
+            $this->postJson("/labels/$label/items", ['kind' => 'media', 'key' => $path])->assertOk();
+        }
+        $films = $this->postJson('/workspace/groupings/media_library', ['name' => 'Films'])->assertCreated()->json('data.id');
+        $clips = $this->postJson('/workspace/groupings/media_library', ['name' => 'Clips'])->assertCreated()->json('data.id');
+        $this->postJson('/workspace/groupings/media_library/move', ['item' => 'Films', 'grouping' => $films])->assertOk();
+        $this->postJson('/workspace/groupings/media_library/move', ['item' => 'Clips/Beach.mp4', 'grouping' => $clips])->assertOk();
+
+        $paths = function (string $query) use ($label): array {
+            $found = array_column($this->getJson("/workspace/media/browse?label_id=$label$query")->assertOk()->json('items'), 'path');
+            sort($found);
+
+            return $found;
+        };
+        // No library and "all" show every labelled film. One library shows its labelled films only.
+        $this->assertSame(['Clips/Beach.mp4', 'Films/Trip.mp4', 'Loose.mp4'], $paths(''));
+        $this->assertSame(['Clips/Beach.mp4', 'Films/Trip.mp4', 'Loose.mp4'], $paths('&library=all'));
+        $this->assertSame(['Films/Trip.mp4'], $paths("&library=$films"));
+        $this->assertSame(['Clips/Beach.mp4'], $paths("&library=$clips"));
+        $this->assertSame(['Loose.mp4'], $paths('&library=default'));
+        // With "all" each film says which library holds it.
+        $all = collect($this->getJson("/workspace/media/browse?label_id=$label&library=all")->assertOk()->json('items'))->pluck('library', 'path')->all();
+        $this->assertSame($films, $all['Films/Trip.mp4']);
+        $this->assertNull($all['Loose.mp4']);
+        // The library of another person is refused.
+        $b = $this->person('bo@example.test');
+        $theirs = $this->actingAs($b)->postJson('/workspace/groupings/media_library', ['name' => 'Bo'])->assertCreated()->json('data.id');
+        $this->actingAs($a)->getJson("/workspace/media/browse?label_id=$label&library=$theirs")->assertNotFound();
     }
 }

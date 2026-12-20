@@ -355,8 +355,12 @@ class Labels
             return [];
         }
 
+        // W-0607: a file in a locked library is left out while the locked area is closed.
+        $locked = app(\App\Services\Personal\Groupings::class)->mediaHiddenCheck($userId);
+
         return DB::table('label_items')->where('label_id', $label->id)->where('item_kind', 'media')->where('added_by', $userId)
             ->orderBy('item_path')->limit(max(1, min($limit, 500)))->pluck('item_path')
+            ->reject(fn ($path) => $locked((string) $path))->values()
             ->map(fn ($path) => $this->mediaItem((string) $path))->all();
     }
 
@@ -380,6 +384,8 @@ class Labels
         return [
             'notes' => $under('note')->join('personal_notes as n', 'n.id', '=', 'li.item_id')->whereNull('n.deleted_at')
                 ->where(fn ($w) => $w->where('n.user_id', $userId)->orWhereIn('n.household_id', $households)->orWhereIn('n.id', $openNotes))
+                // W-0607: a locked note, or a note in a locked folder, is left out while the locked area is closed.
+                ->tap(fn ($q) => \App\Support\LockedArea::exclude($q, request(), $userId, 'note', 'n.id', 'n.user_id'))
                 ->orderByDesc('n.updated_at')->limit($perKind)->get(['n.id', 'n.title', 'n.body', 'n.section', 'n.status', 'n.updated_at'])->all(),
             'tasks' => $under('task')->join('personal_tasks as t', 't.id', '=', 'li.item_id')->whereNull('t.deleted_at')
                 ->where(fn ($w) => $w->where('t.user_id', $userId)->orWhereIn('t.project_id', $openLists))
