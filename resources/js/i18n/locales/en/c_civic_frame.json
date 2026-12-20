@@ -72,6 +72,8 @@
   "rb_ref_secret": "Your answer is secret. It is sealed apart from your name when you commit it.",
   "rb_ref_commit": "Commit my answer",
   "rb_ref_done": "Referendum answer committed. Your choice is sealed.",
+  "rb_voice_order": "Your ranking now holds {n} names in the order you said. Check the list.",
+  "rb_voice_cast": "Your ballot was cast by voice.",
   "rb_ref_closed": "Voting on this question opens with the ranked round.",
   "rb_projection": "This is a projection. The full count, with every transfer, is on the",
   "rs_reaffirmed": "Result confirmed",
