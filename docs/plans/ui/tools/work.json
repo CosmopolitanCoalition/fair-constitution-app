@@ -23862,10 +23862,10 @@
   {
    "id": "W-0515",
    "title": "Translations for the new screens",
-   "phase": "F28",
-   "order": 112,
+   "phase": "done",
+   "order": null,
    "kind": "content",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "done_when": "The workspace, messenger, node profile, sharing and resources screens are in every enabled language and pass the raw-string scan.",
    "depends_on": [
@@ -23902,6 +23902,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The workspace, messenger, sharing and box screens read c_personal and the c_me, c_box catalogues, which have no translated copy. Compared the en folder with es and de."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0983 (the translation pass)."
     }
    ]
   },
@@ -25339,15 +25343,13 @@
   {
    "id": "W-0535",
    "title": "Translations for the node surfaces",
-   "phase": "F28",
-   "order": 113,
+   "phase": "done",
+   "order": null,
    "kind": "content",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "done_when": "The c_node namespace exists in English and every enabled language and passes the raw-string scan.",
-   "depends_on": [
-    "W-0515"
-   ],
+   "depends_on": [],
    "detail": "Pages call t() with English defaults so they run before any catalog exists. Deferred by the operator until interfaces are finished.",
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
@@ -25379,6 +25381,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. No c_node.json exists in any locale folder, English included. Searched resources/js/i18n and lang for the c_node namespace."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0983 (the translation pass)."
     }
    ]
   },
@@ -28238,10 +28244,10 @@
   {
    "id": "W-0574",
    "title": "Demo box repairs: chat poll, chat room errors, video list, reach document, worker memory, old failed jobs",
-   "phase": "F1",
-   "order": 80,
+   "phase": "done",
+   "order": null,
    "kind": "ops",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "From the demo box web log: the chat dock poll took 15 seconds a call and stalled other pages; about 150 chat room creation errors a day; a slow video list; a slow reach document; web workers at the memory limit; 7,019 old failed jobs.",
    "done_when": "On the demo box: the chat dock poll answers in under one second. One day of logs holds no chat room creation error. The video list and the reach document answer in under one second. No web worker is stopped for memory in one day. The failed jobs list holds no job older than one week.",
@@ -28291,6 +28297,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: On Defiant: run the remove step for the old failed jobs, move room creation out of the page load, bound the chat dock read, and read one full day of logs."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A note, a study, a pointer or a repair of the demo box. Not a feature to build."
     }
    ],
    "build": "partly",
@@ -32754,10 +32764,10 @@
   {
    "id": "W-0664",
    "title": "Own box: close the gaps the walk finds",
-   "phase": "F16",
-   "order": 383,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "detail": "One work row per gap.",
    "done_when": "Each row marked not seen in the walk has a work row. Each of those rows is done or holds a dated reason.",
@@ -32783,6 +32793,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: The results of your parity walk. The desk does first: Open one work row per gap after the walk."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A note, a study, a pointer or a repair of the demo box. Not a feature to build."
     }
    ]
   },
@@ -33322,10 +33336,10 @@
   {
    "id": "W-0678",
    "title": "Open-source feature studies: one row per project with source, licence, features and what was built",
-   "phase": "F13",
-   "order": 301,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Planned: After the homebrew list, study open-source projects one feature at a time and build in-house versions. Each study is one work row with the source, licence, feature list and what was built. State today: Not built and not tracked. No study row and no licence record exist. Size: medium.",
    "done_when": "work.json holds a parent row for the study process and at least one study row that names the project, its licence, the feature list taken, and the Statecraft files or pages built from it. The rubric page shows these rows.",
@@ -33347,6 +33361,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Write the parent row and the first study rows from the repository history."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A note, a study, a pointer or a repair of the demo box. Not a feature to build."
     }
    ]
   },
@@ -33747,10 +33765,10 @@
   {
    "id": "W-0689",
    "title": "Ballot scheme review before real community pilots",
-   "phase": "F15",
-   "order": 359,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "detail": "Planned: Before production, a cryptographer reviews the ballot scheme. The review covers receipt-freeness and coercion resistance, threshold custody of the ballot wrap key, a mixnet or homomorphic tally, end-to-end verifiability of the count, and the heap-order channel. State today: not built, not tracked Size: medium.",
    "done_when": "A named reviewer reports on receipt-freeness and coercion, custody of the ballot wrap key, tally verifiability and the heap-order channel. Each finding is a work row, and the review is closed before a pilot with a real community holds a binding vote.",
@@ -33780,6 +33798,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A named ballot scheme reviewer (a cryptographer). The desk does first: Prepare the review package and the findings rows."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A note, a study, a pointer or a repair of the demo box. Not a feature to build."
     }
    ],
    "build": "built_operator",
@@ -35030,10 +35052,10 @@
   {
    "id": "W-0722",
    "title": "Light install for a Raspberry Pi: prebuilt ARM images and interface assets, no build on the box",
-   "phase": "F16",
-   "order": 378,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "detail": "Planned: A Pi or small mini PC runs a node with the personal, household and talk parts, and without the simulation or the large queues. The community part stays installed but dormant where the hardware cannot carry it. A lighter Matrix server was meant to be the Pi default. State today: Service shape is tracked by W-0575, W-0526, W-0514 and W-0533. The missing piece is an install that needs no on-box build: prebuilt ARM images and built interface assets, plus a named smallest supported host. Size: large. Facts read 2026-12-13: the Pi 3 has about 900 MB of memory, no Docker, and Kodi owns the screen. It needs a role with no database and no map data: a screen and a voice satellite that use another node. The Pi 5 has 8 GB; ports 80, 443 and 8080 are in use there by other programs, and the interface must be built off the box. Changed 2026-12-13: the old media program is removed from the small box, so the Statecraft screen owns the display.",
    "done_when": "On a blank Raspberry Pi 3B (1 GB) and a Raspberry Pi 5, run the installer from the public code. It downloads prebuilt ARM images and built interface assets and builds nothing on the box. The node answers in a browser, the personal and household parts work, the community part shows as dormant, and the ETL and large queue containers are not running.",
@@ -35063,6 +35085,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your word to publish the first release. The desk does first: Build the ARM images and interface files and write the size-bound question if it has no safe default."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0815."
     }
    ],
    "build": "built_outside",
@@ -35163,10 +35189,10 @@
   {
    "id": "W-0725",
    "title": "Inventory the features on Discovery and Vinculum and add them to the parity page",
-   "phase": "F16",
-   "order": 375,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Planned: Vinculum gets its own touch-screen design after the cutover. The parity method (registry rows marked seen or not seen) is defined only for Voyager. State today: Not inventoried and not tracked. Size: medium.",
    "done_when": "The parity page (W-0632) shows a section for Discovery and one for Vinculum. Each lists the feature names running on that box today, marked seen or not seen on the node, with no personal data copied. Vinculum's touch-screen layout has its own work row.",
@@ -35192,6 +35218,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Read the running features on Discovery and Vinculum over SSH and add them to the parity page with no personal data."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A note, a study, a pointer or a repair of the demo box. Not a feature to build."
     }
    ]
   },
@@ -36056,10 +36086,10 @@
   {
    "id": "W-0747",
    "title": "Install and removal check for node bundles and host packages",
-   "phase": "F16",
-   "order": 372,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Seen on the box voyager (read over SSH 2026-12-13, structure only): Plan for two gates that question a package before install and before removal, with a score. Where: ~/jarvis-plan/INSTALL_AUDITOR_DESIGN.md, /srv/assistant/auditor (install_check.sh, removal_check.sh).",
    "done_when": "Before a bundle or a host package is added, the node shows a check with a score: source, signature or checksum, permissions asked, ports opened, what depends on it. Before a removal it shows what breaks and what data stays. A person can stop at the check. A test with a package of known bad source shows a low score and is held until the owner confirms.",
@@ -36085,6 +36115,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Add a bundle at /node/bundles in Edge and read the check; show the held note."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0526."
     }
    ],
    "build": "built_operator",
@@ -36095,10 +36129,10 @@
   {
    "id": "W-0748",
    "title": "Websites on a node: a page builder and a public front door",
-   "phase": "F11",
-   "order": 284,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "provider_account",
    "detail": "A person, an organization or a community builds a simple public site on the node: pages made from blocks, a front page, a menu, the owner's own domain. It uses the posts and media that the node already holds. It is a small site tool, not a full outside site program. Ruled 2026-12-13: a site extends the owner's standard profile. It lives only on a node the owner controls (person, household, organization or community). The owner uses a CNAME or their own DNS, may keep the domain private or give it to the community tree, and may connect their own analytics.",
    "done_when": "A person makes a site with two pages and a menu from blocks, with no code. A signed-out visitor opens it at the site address. An organization does the same for its own site. The owner's own domain opens the same site. The owner connects an analytics account in the connections area and the site then loads that owner's analytics tag and no other.",
@@ -36128,6 +36162,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: One domain of yours pointed at the box. The desk does first: Build and publish a two-page site at /settings/sites and open it signed out; the own domain follows."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-1034."
     }
    ],
    "build": "built_operator",
@@ -36453,9 +36491,7 @@
    "blocker": "operator_run",
    "detail": "The record of who voted and the ballot are written in one step. A person with read access to the database during the voting period can join them by the write order. A backup made in that period keeps the link. Change: ballots go to a waiting pool and a mixer moves them in shuffled batches of a set minimum size.",
    "done_when": "During an open election no query joins a voter record to a ballot by write order or position. A test proves it on PostgreSQL. A named reviewer agrees.",
-   "depends_on": [
-    "W-0689"
-   ],
+   "depends_on": [],
    "sources": [
     {
      "list": "fleet 15",
@@ -36560,9 +36596,7 @@
    "blocker": "operator_run",
    "detail": "Only ballot fingerprints are published. Nobody outside can recount. First step: publish the grouped rankings with the result. Full proof needs a verifiable shuffle, for the reviewer.",
    "done_when": "The published record lets a third party recount a race. A named reviewer states what is still not proven.",
-   "depends_on": [
-    "W-0689"
-   ],
+   "depends_on": [],
    "sources": [
     {
      "list": "fleet 15",
@@ -36737,9 +36771,7 @@
    "blocker": "operator_run",
    "detail": "Approvals are rows with the person and the candidate. Their secrecy depends on row access only. A scheme that keeps approvals revocable and unlinked is work for the reviewer.",
    "done_when": "A named reviewer proposes a scheme. A rubric question records the choice.",
-   "depends_on": [
-    "W-0689"
-   ],
+   "depends_on": [],
    "sources": [
     {
      "list": "fleet 15",
@@ -36824,10 +36856,10 @@
   {
    "id": "W-0767",
    "title": "Walk the setup rehearsal in a browser as the owner",
-   "phase": "F19",
-   "order": 1,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Rehearsal core: route group /setup/rehearsal, owner gate, a page per step with sample props, a 'not built yet' card for steps with no page, one check address that validates and writes nothing, the top bar, the step reducer (next, back, jump, reset), and the zero-write test. Why: It is the tool that tunes the rest. Verified: a finished box redirects every setup page to / (SetupController.php:74-76, PersonalFirstRunController.php:49-51), so no first-run page can be looked at today. The 'not built yet' card lets the owner judge words and order before the pages are coded. Size: medium. Files: routes/web.php; new app/Http/Controllers/Setup/RehearsalController.php; new app/Services/Setup/Rehearsal/SampleAnswers.php; new resources/js/Pages/Setup/Rehearsal.vue; new resources/js/Components/Setup/RehearsalBar.vue; new resources/js/lib/setupRehearsal.js; new tests/js/setupRehearsal.test.mjs; new tests/Feature/SetupRehearsalTest.php",
    "done_when": "The owner opens /setup/rehearsal on a box in a browser, steps through every stage with Next, Back, jump and Reset, and the result is recorded in the row. Each defect found is fixed.",
@@ -36876,6 +36908,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Every clause is in code with tests. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 2: Rehearsal core. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
@@ -36938,10 +36974,10 @@
   {
    "id": "W-0769",
    "title": "Run the rehearsal tools once on a box",
-   "phase": "F19",
-   "order": 2,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Rehearsal tools: variant and layout overrides (secure address, device layout, box kind, light install, online state, role, model key), the fast clock for long tasks, the notes drawer with 'Copy feedback', the desk script that reads a pasted block, the all-steps page, the screenshot script with a contact sheet. Why: Verified: the secure-address check reads the browser directly and the layout choice writes localStorage. Both would make the rehearsal change or misreport the real device. Size: medium. Files: resources/js/lib/installedApp.js (line 25); resources/js/lib/deviceMode.js (lines 83-90); new resources/js/lib/rehearsalClock.js; new tests/js/rehearsalClock.test.mjs; new resources/js/Components/Setup/RehearsalNotes.vue; new docs/plans/ui/tools/apply_setup_feedback.py; new resources/js/Pages/Setup/RehearsalSheet.vue; new tests/browser/setupRehearsal.mjs",
    "done_when": "The screenshot script tests/browser/setupRehearsal.mjs runs against a box and writes its contact sheet. One feedback block copied from the notes drawer in a browser is read by scripts/setup/apply_setup_feedback.py. Both results are recorded in the row.",
@@ -36990,16 +37026,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Every tool is in code with tests. No record shows the screenshot script was run on a box or that a feedback block went through the desk script from a real walk. Former title: Setup flow 4: Rehearsal tools. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0770",
    "title": "Run the Windows installer on a blank Windows machine",
-   "phase": "F19",
-   "order": 3,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Make the full installers work on a blank machine: Docker install question on Linux and Pi plus a Docker guide row, random DB_PASSWORD, key:generate when APP_KEY is empty, LAN addresses printed beside localhost, a light branch for get-started.ps1, light-install prints /setup. The terminal text sits in one file the step list reads. Why: From final.json item 1. The VM test cannot begin until this lands. The rehearsal does not need it, so it follows the rehearsal. Size: small. Files: get-started.sh, get-started.ps1, deploy.sh, scripts/install/light-install.sh, a Learn guide row",
    "done_when": "get-started.ps1 runs on a blank Windows machine, once full and once with -Light. Each run ends with the /setup address on localhost and on the home network address, and the result is recorded in the row.",
@@ -37049,16 +37089,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The code is complete and the row history records a real install on a blank Debian machine (Voyager). No record shows the Windows installer with the light branch on a blank Windows machine. Former title: Setup flow 5: Make the full installers work on a blank machine. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0771",
    "title": "Confirm the two host services run on a box",
-   "phase": "F19",
-   "order": 4,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Install the host program runner and the device-control service as optional boot units; the runner also runs matrix:setup for the S7.4 chat and calls row. Why: From final.json item 2. Tunnel start, server programs and the update check wait forever without them. Calls, and so guest calls, stay off until matrix:setup runs. Size: medium. Files: get-started.sh, scripts/ops/bundle_supervisor.py, device-control/statecraft-device.service, app/Console/Commands/MatrixSetupCommand.php, app/Services/Node/BundlePrograms.php",
    "done_when": "On one installed box both units are active after a restart of the box, and turning on chat and calls in the app makes the runner run matrix:setup with no terminal step. The result is recorded in the row.",
@@ -37103,16 +37147,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The code and its tests are complete. The row history does not record that both units ran on a box and that the runner made the chat and calls program work. Former title: Setup flow 6: Install the host program runner and the device-control service as optional boot units; the runner also runs ma. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0772",
    "title": "Walk the kind-of-box step on a fresh box and run it again",
-   "phase": "F19",
-   "order": 5,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Every kit on at first run; split box kind from presets; merge the check page into the kind page; read LightInstall and NodeKind there and store the S3.4 answer for satellite and light boxes. Make FirstRun::choose safe to call twice. Why: From final.json item 3. Verified: choose writes only the ticked kits and rewrites kits and setup_mode on each call (FirstRun.php:122-140), which breaks 'Run this stage again'. Size: small. Files: app/Services/Node/FirstRun.php, PersonalFirstRunController.php, resources/js/Pages/Setup/PersonalFirstRun.vue",
    "done_when": "On a box with no account, the kind of box is chosen in a browser and every kit is on afterwards. 'Run this stage again' for that step leaves the kits and the mode unchanged. The result is recorded in the row.",
@@ -37158,16 +37206,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built and tested. The first start now runs on the guided flow (resources/flows/first-start.json) and feeds these steps through app/Services/FirstStart/SetupClosure.php. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 7: Every kit on at first run; split box kind from presets; merge the check page into the kind page; read LightIns. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0773",
    "title": "Walk the first-run pages on a fresh box in a browser",
-   "phase": "F19",
-   "order": 6,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "First-run spine pages: language first, one page with an account half and a box half, node key on at that page, personal finish to /workspace, one account form on every path (owner, /register, the in-call panel), instance name asked once, passkey link only at a secure address. Why: From final.json item 4. The account half is person step P2 and is reused by every later person and by a call guest who registers. Size: medium. Files: FirstRun.php STEPS, PersonalFirstRunController, FirstRunLinks.php, SetupController (operator profile, Step 0), Register.vue:82",
    "done_when": "On a box with no account the language, account and box pages are walked in a browser to the home page, at a plain address and at a secure address. The passkey link shows only at the secure address. The result is recorded in the row.",
@@ -37214,16 +37266,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built and tested. A fresh box now enters through /first-start (the guided flow); /setup/personal still exists beside it. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 8: First-run spine pages. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0774",
    "title": "See the Finish card and the setup row in a browser",
-   "phase": "F19",
-   "order": 7,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Server progress and the Finish card: setup_progress table (box rows and person rows), a state probe per step, GET /api/setup/steps, the card on /workspace and the 'Setup' tile on Settings home, the second completion stamp for the community part, setup lock entries for node and settings. Two journeys ('set-up-your-node', 'get-started') hold only the medals. Why: From final.json item 5, changed. Verified: a completed journey cannot be unticked (JourneyService.php:95-96), so the journey cannot be the store for steps that are run again. Size: medium. Files: new migration (real-dated); new app/Services/Setup/SetupProgress.php; new app/Http/Controllers/Setup/SetupStepsController.php; routes/web.php; resources/js/Pages/Personal/Home.vue; config/cga/journeys.php; resources/js/registry/journeys.js; RedirectIfSetupIncomplete.php; SetupController",
    "done_when": "On a box the Finish card on the Box setup page, the setup row on the home and the Setup tile on Settings are seen in a browser as the owner and as a later person, with true counts. The result is recorded in the row.",
@@ -37274,16 +37330,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The store, probes, API and medals are built and tested. After the redesign the full card is on the Box setup page (/spaces/box/setup) and the home shows one setup row, not the full card. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 9: Server progress and the Finish card. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0775",
    "title": "Run a stage again in a browser on a finished box",
-   "phase": "F19",
-   "order": 8,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Run a stage again: /setup/stage/{id} stays open after setup; repeat rule per step (yes, set once, long task); each save safe to call twice; a long task shows Resume or 'Check for newer data' and never starts a second copy. Why: Both setup controllers close on a finished box today. A real person must be able to repeat a stage, not only rehearse it. Size: medium. Files: routes/web.php; app/Http/Controllers/SetupController.php:74-76; app/Http/Controllers/Setup/PersonalFirstRunController.php:49-51; Settings home tile",
    "done_when": "On a finished box the owner opens a stage from the setup checklist, saves one step a second time, and sees Resume on a running long task. No second copy of the task starts. The result is recorded in the row.",
@@ -37331,16 +37391,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Every clause is in code with tests. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 10: Run a stage again. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0776",
    "title": "Translate the get-to-know examples and walk the step",
-   "phase": "F19",
-   "order": 10,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Assistant get-to-know step: fix offersFirstStep, send the owner there, a no-model question script that writes memories, guide notes and quiet hours, translated examples, the seven help tiles kept as a memory and as step state, a 'Finish getting started' bar on an invite landing page, fewer questions for a child. Why: From final.json item 6, extended. Verified: the step is never offered on a fresh box, and an invite destination replaces it (redirect()->intended). Size: medium. Files: app/Services/Assistant/NodeAssistant.php:248, NodeAssistantController.php, AssistantStart.vue, Memories.php, new interview service, app/Http/Controllers/Auth/RegisteredUserController.php:105-112",
    "done_when": "The c_setuppersonal texts exist in the enabled languages. A new person walks the get-to-know step in a browser, and the memories, quiet hours and help tiles are seen saved. The result is recorded in the row.",
@@ -37388,16 +37452,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built and tested. The step text (c_setuppersonal) exists in English only, so the examples are not translated. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 11: Assistant get-to-know step. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0983 (the translation pass)."
     }
    ]
   },
   {
    "id": "W-0777",
    "title": "Open a handed-out link from a second device",
-   "phase": "F19",
-   "order": 9,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Stable box address for handed-out links: invite links, guest links and QR codes from the reach or LAN address, with a note when the page is at localhost; reach writes the self URL. Why: From final.json item 9, moved earlier. Household links, organization links and guest links all depend on it. Size: small. Files: app/Services/Household/Households.php:749, InviteService, PublicAccess.php, a new box-address helper",
    "done_when": "An invite link and a guest link made on a page opened at localhost on a box start with the home network or reach address, and each opens from a phone on the same network. The result is recorded in the row.",
@@ -37444,16 +37512,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built and tested. No record shows a handed-out link or QR code opened from a second device. Former title: Setup flow 12: Stable box address for handed-out links. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0778",
    "title": "Walk the later-person flow with a second account",
-   "phase": "F19",
-   "order": 11,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "The later-person flow: the 'who is asked' filter on the step list, P7 cards ordered by the help tiles, operator-only recipes hidden from other people, Bluesky hidden, the owner shown on each saved card, the cover page names the community and the registration mode, a sign-up from the cover page goes to 'Find your home' first, invite kind 'organization', a notice when an existing account is invited, the child role filter with a head switch, the QR hand-off on a shared screen, the 'house guest', 'screen guest', 'call guest' wording. Why: The owner order: every person who joins any box walks the person steps. Verified: no organization invite kind exists, and the cover page names no community. Size: large. Files: resources/js/lib/setupRecipes.json; app/Services/Integrations/SetupRecipes.php; resources/js/Pages/Personal/ServiceSetup.vue, Services.vue; resources/js/Pages/Home.vue; routes/web.php:115; app/Support/RegistrationGate.php; app/Models/Invite.php; app/Services/Invites/InviteService.php; app/Services/Organizations/OrgMembershipService.php; app/Services/Household/Households.php; Auth/Concerns/RedeemsPendingInvite.php",
    "done_when": "A second person joins a box from the cover page and from an invite link in a browser, sees only the person steps, and the QR hand-off moves them from a shared screen to a phone. The result is recorded in the row.",
@@ -37504,6 +37576,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Every clause I checked is in code with tests. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 13: The later-person flow. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
@@ -37569,10 +37645,10 @@
   {
    "id": "W-0780",
    "title": "Run the joining steps between two real boxes",
-   "phase": "F19",
-   "order": 13,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Household, organization and community joining in the flow: same-box household approval writes a member, connect plus join request in one guided page, organization start-or-join card with the money tiles, satellite pairing inside the flow, community search page over front door, directory and LAN sweep, tree name suggestion, plain text for the 'Payments between the two boxes' switch. Why: From final.json item 8, with the payments switch and the money tiles added. Size: large. Files: JoinLinks.php, Households.php, NodeConnect.php, OrganizationController, SatelliteController, OwnBox.php, FederationDiscoveryService.php, config/cga.php, NearestNodeService, ZoneData.php, ReachDocument.php",
    "done_when": "Between two boxes: a household join request is sent and approved in the guided page, a satellite pairs with its main box inside the flow, and the community search finds the other box. The results are recorded in the row.",
@@ -37621,16 +37697,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built and tested with a faked peer. The connect, join request, satellite pairing and community search need two real boxes, and the row history records no such run. Former title: Setup flow 15: Household, organization and community joining in the flow. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0781",
    "title": "Walk stages 5 to 7 on a box with a real network",
-   "phase": "F19",
-   "order": 14,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Merged pages for stages 5 to 7: Connect page (no-account cards, secure-address marks on install, notifications and passkeys, display PIN step, token cards, provider-app page), defaults page reading live values with the guest line and the money line, registration mode control, features panel, folders network field, chat and calls row, opt-in network scan. Why: From final.json item 10. The same pages serve the owner and, filtered, every later person. Size: large. Files: Integrations.php, ConnectorTemplates, ServiceSetup.vue, installedApp.js, DisplayController, SecurityController, RegistrationGate.php, SettingsController, Bundles.php, BundlePrograms.php, config/folders.php, new discovery service",
    "done_when": "The owner walks the Connect, defaults and features pages in a browser on a box. The opt-in network scan lists a real device, and the secure-address marks read true at a secure address and false at a plain one. The result is recorded in the row.",
@@ -37676,16 +37756,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built and tested. The network scan and the install, notification and passkey marks need a real network and a secure address. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 16: Merged pages for stages 5 to 7. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0782",
    "title": "One real guest call on a box",
-   "phase": "F19",
-   "order": 15,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Guest seat core: the guest seat table and model, invite kind 'guest_call' with mint rules per room type and the admit switch, the guest call service and session helper (join, state, admit, refuse, remove, stop, sweep, link to a new account), public and host routes with throttles, the guest pass (one room, 15 minutes, publish right as a parameter). Why: Verified: every call pass is made for a signed-in user and always grants publish (LiveKitTokenService.php:40-99). No invite kind admits a person with no account (Invite.php:21-28). Size: large. Files: new real-dated migration; new app/Models/GuestCallSeat.php; app/Models/Invite.php; app/Services/Invites/InviteService.php; app/Http/Controllers/Invites/InviteController.php; new app/Services/Rooms/GuestCalls.php; new app/Support/GuestCallSession.php; new app/Http/Controllers/Rooms/GuestCallController.php, GuestHostController.php; app/Services/Matrix/LiveKitTokenService.php; routes/web.php; routes/console.php",
    "done_when": "On a box with the call server on, a host makes a guest link, a person with no account joins from a second device with a typed name, is admitted, is heard, and is removed. The result is recorded in the row.",
@@ -37730,6 +37814,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Every clause is in code with tests. No record shows a guest in a live call on a box with a call server. The migration is dated 2027-01-09, which is after today. Former title: Setup flow 17: Guest seat core. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
@@ -37786,10 +37874,10 @@
   {
    "id": "W-0784",
    "title": "Guest call pages seen in a browser with a real camera and microphone",
-   "phase": "F19",
-   "order": 16,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Guest client: the join page with the name field and device check, the waiting state, the call client accepting a guest pass, the guest bar and the 'This needs an account' lines, the host panel (link, QR, life, admit switch, waiting list, Remove, Stop new guests, Remove all), guest names in the roster and chat, guest hand and chat on the existing floor, the after-call page, the S7.4a card. Why: The person-facing half of guest calls. The roster word 'guest' for a signed-in person with no seat becomes 'visitor' (RoomParticipantRoster.php:79). Size: large. Files: resources/js/Pages/Invite/Landing.vue; new Invite/GuestJoin.vue, Invite/GuestAfter.vue; resources/js/lib/callSession.js; resources/js/composables/useVoiceRoom.js; resources/js/Components/Civic/Room/*; new GuestHostPanel.vue; resources/js/Pages/Rooms/Institution.vue; Legislature/LiveCivicRoom.vue; Civic/PrivateRoom.vue; app/Services/Rooms/PublicRoomNames.php, RoomParticipantRoster.php, RoomFloorService.php; LiveRoomController.php; InstitutionRoomController.php; app/Services/Matrix/MatrixClientService.php",
    "done_when": "A guest opens a guest link on a phone, passes the device check, waits, is admitted and sees the guest bar. The host sees the waiting list, the QR code and the Remove controls. After the call the guest sees the after-call page. The result is recorded in the row.",
@@ -37833,16 +37921,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The server side of each client part is tested. The join page device check, the waiting state and the call client with a guest pass need a camera, a microphone and a live call. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 19: Guest client. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0785",
    "title": "Register during a real guest call",
-   "phase": "F19",
-   "order": 17,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Register during the call with the seat kept (inline panel, name filled in, invite recorded), and the 'Join as a guest' and 'Sign in' buttons on public room pages behind a box setting that is off until the owner decides. Why: The owner order: the offer to register is prominent and never required. Size: medium. Files: app/Http/Controllers/Auth/RegisteredUserController.php; new resources/js/Components/Civic/Room/GuestRegisterPanel.vue; resources/js/Pages/Auth/Register.vue; resources/js/Pages/Rooms/Institution.vue line 70; Legislature/LiveCivicRoom.vue lines 155-159",
    "done_when": "A guest in a live call opens the register panel, sees the typed name filled in, makes an account and stays in the call. With the box setting on, a public room page shows 'Join as a guest' and 'Sign in'; with it off, neither shows. The result is recorded in the row.",
@@ -37888,6 +37980,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Every clause is in code with tests. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 20: Register during the call with the seat kept (inline panel, name filled in, invite recorded), and the 'Join as . Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
@@ -37946,10 +38042,10 @@
   {
    "id": "W-0787",
    "title": "See the money page in a browser",
-   "phase": "F19",
-   "order": 18,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Money and the market: the P10 page with four cards and three wallet states (ready, waiting for a confirmed home with days left, no community money on this box), payment handles moved into the flow, the pay line for a linked box, the Finish card for an organization that reads its money tiles. Why: Verified: a wallet opens only with a currency at the root place and an active residency there (ResidentWalletService.php:13-35), so the card needs a state for each missing part. Size: medium. Files: new page under resources/js/Pages/Personal; app/Http/Controllers/Personal/PaymentsController.php; app/Services/Economy/ResidentWalletService.php; OrganizationController.php; OrgEconomyController.php; resources/js/registry/pageLearn.js",
    "done_when": "A person opens the money step in a browser on a box and sees the four cards and the wallet card in its true state. An organization manager sees the money tiles on the organization Finish card. The result is recorded in the row.",
@@ -37992,16 +38088,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built and tested. tests/Feature/SetupMoneyStepTest.php asserts the three wallet states (WAITING, NO_MONEY, READY at lines 206, 253, 262). The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 22: Money and the market. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0788",
    "title": "Walk stage 8 and the community walk in a browser",
-   "phase": "F19",
-   "order": 19,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Stage 8 host steps and community walk: founding roles and channels moved into S8.3, residency rule and check-in days shown at S8.4 with a Finish card row, tour subset from the person's place, walk progress on the server, Learn tracks seeded, Learn rows for setup pages, a link that opens the Learn drawer, the guest invite on walk page 2. Why: From final.json item 11. Walk progress now lives in setup_progress. Size: medium. Files: SetupController::establishFoundingRoles, OperatorSetup.vue parts, ResidencyController, ResidencyService, surfaces.js TOUR, useTour.js, TourBar.vue, education:seed or bundle, pageLearn.js, tests/js/learnCoverage.test.mjs, CmdBar.vue",
    "done_when": "On a box with community data the owner walks the founding rules, roles and channels, home and check-in days, and the community walk to its end in a browser. The walk medal shows afterwards. The result is recorded in the row.",
@@ -38048,16 +38148,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Every clause is in code with tests. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 23: Stage 8 host steps and community walk. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0789",
    "title": "Add a person with no email and claim the record in a browser",
-   "phase": "F19",
-   "order": 20,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "A household member with no email: the owned, claimable person record, added by the head by name and claimed later by link. Why: Ruling 2026-10-16. Verified in maps.json: no such record exists and a child needs an email account today. It is large and nothing else waits on it, so it comes late. Size: large. Files: app/Services/Household/Households.php; new person record tables (real-dated migration); app/Http/Controllers/Personal/HouseholdController.php",
    "done_when": "The household head adds a person by name on the Household page in a browser. The person opens the claim link on a second device, makes an account and appears as a member. The result is recorded in the row.",
@@ -38098,16 +38202,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Every clause is in code with tests. The pages were not walked in a browser on a box. The row history records no such walk. The migration is dated 2027-01-09, which is after today. Former title: Setup flow 24: A household member with no email. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0790",
    "title": "Translate the setup flow texts into all 76 languages",
-   "phase": "F19",
-   "order": 21,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Translation keys for 76 languages, a Learn text row and a registry id for every new page (rehearsal, stage page, guest join, guest after, money, cover page), and sample answers in the rehearsal for each step added by items 13 to 24. Why: The standing rule for every page. The rehearsal stays complete only if each new step adds its sample row. Size: small. Files: resources/js/i18n locale sources; resources/js/registry/pageLearn.js; resources/js/registry/surfaces.js; tests/js/learnCoverage.test.mjs; app/Services/Setup/Rehearsal/SampleAnswers.php",
    "done_when": "Each of c_rehearsal, c_setupflow, c_setupcard, c_setupstage8, c_boxaddress (these five are in 7 languages now), c_guestcall, c_setuppersonal, c_setupjoin, c_setupconnect, c_setupdata and c_setuppeople exists in all 76 language folders, none of them is in resources/js/i18n/awaiting_translation.json, and the i18n coverage test passes.",
@@ -38153,6 +38261,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Registry ids, Learn rows and sample answers are built. The translations are not: ten setup text files are in 1 or 7 of the 76 languages. Former title: Setup flow 25: Translation keys for 76 languages, a Learn text row and a registry id for every new page (rehearsal, stage pag. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0983 (the translation pass)."
     }
    ]
   },
@@ -38243,10 +38355,7 @@
    "blocker": "operator_run",
    "detail": "One script for a blank Debian 13 or Raspberry Pi OS machine. It installs Docker, fetches Statecraft, writes a random database password, makes the application key, starts every part, installs the optional host units, and prints the address of the setup page on the home network. It reads the processor type and takes the matching container builds. It asks no question. Builds on W-0770 and W-0771.",
    "done_when": "The script runs to the end on a blank Debian 13 PC and on a blank Raspberry Pi OS box with no input, and the setup page opens from another device.",
-   "depends_on": [
-    "W-0770",
-    "W-0771"
-   ],
+   "depends_on": [],
    "sources": [
     {
      "list": "operator order",
@@ -38381,13 +38490,7 @@
    "detail": "The desk walks the setup flow on Voyager from the first page to the Finish card. Each defect is fixed in code on the development machine, pushed, and the stage is run again. No repair by hand on the box outside the flow.",
    "done_when": "The operator starts Voyager from the USB stick. Voyager shows the Statecraft intro, the first start and the Finish card with no repair by hand. Each defect found has a commit. The list of hand repairs is empty.",
    "depends_on": [
-    "W-0766",
-    "W-0767",
-    "W-0772",
-    "W-0773",
-    "W-0774",
-    "W-0775",
-    "W-0777"
+    "W-0766"
    ],
    "sources": [
     {
@@ -38654,9 +38757,7 @@
    "blocker": "operator_run",
    "detail": "The files the Raspberry Pi Imager or a prepared card needs: the admin account with the desk key, the network, and a first-boot unit that runs the install script in its light form. Builds on W-0722.",
    "done_when": "A card written with these files brings a blank Pi to the setup page with no keyboard.",
-   "depends_on": [
-    "W-0722"
-   ],
+   "depends_on": [],
    "sources": [
     {
      "list": "operator order",
@@ -38689,8 +38790,7 @@
    "done_when": "The operator starts Vinculum from the installer card. It reaches home through the first start and shows on Voyager's mesh page as a node of the same household.",
    "depends_on": [
     "W-0614",
-    "W-0615",
-    "W-0780"
+    "W-0615"
    ],
    "sources": [
     {
@@ -39661,10 +39761,10 @@
   {
    "id": "W-0829",
    "title": "Discovery: voice satellite that sends its speech to Voyager",
-   "phase": "F23",
-   "order": 433,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "detail": "Discovery (Raspberry Pi 3, 0.9 GB) shows Voyager on its screen as a paired display since 2026-12-17. Its microphone is not in use. The small box cannot run speech to text. The voice loop on Discovery must send its sound to the speech services of Voyager and play the answer.",
    "done_when": "A person says the wake word at Discovery and hears the answer from Discovery. Speech to text and text to speech run on Voyager. Discovery stays under its memory.",
@@ -39702,6 +39802,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your voice and ear at a box: one spoken request, one answer heard. The desk does first: The voice code runs on Discovery. Prove the path with software-fed speech first; his spoken turn in a quiet room closes it."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0726."
     }
    ]
   },
@@ -40228,10 +40332,10 @@
   {
    "id": "W-0843",
    "title": "Translated copies of the new catalogues c_frame, c_firststart and c_reachcheck",
-   "phase": "F28",
-   "order": 111,
+   "phase": "done",
+   "order": null,
    "kind": "content",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Found 2026-12-18. The new English catalogues of the frame, the first start and the reach check have no copy in the other 75 languages.",
    "done_when": "Each of the three catalogues exists in every enabled language and passes the raw-string scan.",
@@ -40256,6 +40360,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The three catalogues exist in English only. git ls-files finds no copy in any of the other 75 locale folders."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0983 (the translation pass)."
     }
    ]
   },
@@ -40616,10 +40724,10 @@
   {
    "id": "W-0854",
    "title": "Speech for flows: the run on the real voice device",
-   "phase": "F30",
-   "order": 76,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "detail": "REFACTOR. The caption voice is POST /api/first-start/speak (app/Http/Controllers/FirstStart/FirstStartController.php:126-151) behind the first-start context check (153-159). Generalise it to the flow API. Add a speech-only driver: each step declares spoken choices; the transcriber (app/Services/Assistant/Voice/Transcriber.php) maps the answer to an option; Next/Back/Repeat by voice. OneConversation knows the car as a device kind (app/Services/Assistant/OneConversation.php:40). A step flag handsFree marks what may run with no screen. Read-only and practice steps may; a ballot may not (a ballot is approved only on its own card, app/Services/Assistant/Approvals.php:48-49). Calls: SpeechStyle, Transcriber, OneConversation. Size: M. Space: all.",
    "done_when": "on the voice device the sign-petition practice completes by voice alone, and the real ballot flow stops at the card on a screen; the result is recorded.",
@@ -40649,16 +40757,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The code and tests are built: sign-petition practice finishes by voice and a real ballot goes to a card on a screen. No run on the real voice device is recorded. The 2026-12-19 answer on acts by voice may change the ballot clause. The operator answered rubric question flow-voice-only-acts on 2026-12-19: Any act may be done by voice. A confirmation may be given by voice. The row waits on nothing from the operator now. Former title: Speech for every flow, including speech-only and the car. Former done-when: the resident \"sign a petition\" practice flow completes by voice alone on the voice device; the ballot flow stops at the card on a screen."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A walk or a run to check built work. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0855",
    "title": "Flow text in the other 75 languages",
-   "phase": "F30",
-   "order": 39,
+   "phase": "done",
+   "order": null,
    "kind": "content",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "REUSE. Flow text keys follow the c_firststart.json pattern (steps.js:56). One catalogue per flow family (c_flow_civic.json, c_flow_court.json) goes through the existing 76-language toolchain and lazy locales. Flow files hold keys only, never English text. Calls: i18n catalogue. Size: S. Space: all.",
    "done_when": "Every c_flow catalogue exists in each of the 76 languages; the ballot flow (ranked-ballot) shows in Spanish with no English line.",
@@ -40685,6 +40797,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The missing key check is built. The flow catalogues exist in English only. Former title: Translations for flow text. Former done-when: a flow file with a missing key fails the catalogue check; the ballot flow shows in Spanish with no English fallback."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0983 (the translation pass)."
     }
    ]
   },
@@ -40766,10 +40882,10 @@
   {
    "id": "W-0858",
    "title": "Practice scenarios: the 2 second limit is proved",
-   "phase": "F30",
-   "order": 41,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "NEW, reusing the demo persona code (app/Services/Demo/PersonaFactory.php, SimElectorate.php, SimBoardService.php, SimChairService.php). A scenario file per institution builds, inside the rehearsal transaction, a small place, a 5-seat chamber or a 5-judge panel, an open vote, a case, and scripted acts of the simulated others (members cast, a speaker recognises, a judge rules). Scenarios are data beside the flow files. Calls: PersonaFactory, SimElectorate, SimBoardService, SimChairService. Size: L. Space: community.",
    "done_when": "A test or a recorded run of flows:prove-practice shows that each of the four scenarios (election, chamber vote, hearing, board vote) builds and rolls back in under 2 s on the test box.",
@@ -40796,6 +40912,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The four scenarios build and roll back. No test or record holds the 2 second limit. Former title: Practice scenarios: the other participants are simulated. Former done-when: four scenarios (election, chamber vote, hearing, board vote) build and tear down inside one rolled-back transaction in under 2 s on the test box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A test of a built guide. Not a feature to build."
     }
    ]
   },
@@ -40846,10 +40966,10 @@
   {
    "id": "W-0860",
    "title": "One test: practice with its checks opens the gate, with the real engine",
-   "phase": "F30",
-   "order": 78,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "detail": "REFACTOR. The gate reads only accepted F-EDU-001 chain entries (TrainingGateService.php:61-71). F-EDU-001 needs a published module of a live track and a score (app/Domain/Forms/Handlers/TrainingCompletion.php:84-121). tracks_by_role maps R-08..R-21 to six tracks (config/cga/education.php:45-58). Proposal: a practice flow can be registered as a module of its track with check questions on its last screens; passing files the real F-EDU-001 (an F-EDU act is never gated, education.php:23-36). Without a ruling, practice flows stay decoration and the existing quiz stays the only door. Calls: F-EDU-001, TrainingGateService, TrainingCompletion. Size: M. Space: community.",
    "done_when": "A test with the real engine refuses a gated act, walks the practice flow with a wrong then a right check answer, finds an accepted training record, and the same act is then accepted. No lesson quiz is used.",
@@ -40894,6 +41014,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: a practice with every check answer right files the training of its track, a wrong answer is asked again, and the refusal of the gate carries the link that starts the training. Not built: one test with the real engine. The filing test puts a stand-in in place of the engine, so the real training form and the opened gate are not shown in one run. The tests are named from the code. This review ran no test. Former title: The role tutorial with its check questions is the training and unlocks the acts of the role. Former done-when: A person finishes the guided tutorial of a role in practice. A wrong check answer keeps the person on that question until the answer is right. On the last right answer the box files F-EDU-001 for the role's track. A test shows the gated act is refused before and accepted after, with no separate lesson quiz."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A test of a built guide. Not a feature to build."
     }
    ]
   },
@@ -41568,10 +41692,10 @@
   {
    "id": "W-0879",
    "title": "Speaker flow: a test holds a real accepted sitting",
-   "phase": "F30",
-   "order": 56,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Steps: call and open (F-SPK-001, SessionService::call 51 / open 94), publish the quorum count (F-SPK-003, 225), agenda (F-SPK-002, 307), recognise speakers from the queue (LiveFloorService::recognize 71, not a form), put the question (ChamberVoteService::open 89), tie-break (F-SPK-004, tiebreak 741), compel attendance (F-SPK-008), adjourn with minutes (SessionService::adjourn 521, F-SPK-009). 90-day meeting clock explained (resetMeetingClock 610). Pages: SessionConsole.vue, SpeakerTools.vue. Cite Art. II §3. Calls: F-SPK-001, F-SPK-003, F-SPK-002, LiveFloorService::recognize, F-SPK-004, F-SPK-008, F-SPK-009. Role: R-10. Size: L. Space: community.",
    "done_when": "A test opens and adjourns a real sitting through the speaker flow as the Speaker, and the engine accepts both acts.",
@@ -41598,16 +41722,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Practice runs a sitting from opening to closing through the real handlers. The real-mode test holds only the refusal for a person who is not the Speaker. Former title: Speaker: open a sitting, quorum, agenda, recognise, put the question, adjourn. Former done-when: a speaker runs a full practice sitting with simulated members; a real sitting opens and closes through the flow."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A test of a built guide. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0880",
    "title": "Committee flow: a test holds a real accepted meeting",
-   "phase": "F30",
-   "order": 57,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Converts journey committee-session (journeys.php:152-205). Steps: call (F-CHR-001), open (F-CHR-005), agenda (F-CHR-002), committee vote (F-LEG-005, members), report (F-CHR-004), refer to the floor (F-CHR-003), adjourn (F-CHR-006). Note: F-CHR-005/006 are not in the gated list while F-CHR-001..004 are (education.php:85-86). Practice: 5-member committee. Calls: F-CHR-001, F-CHR-005, F-CHR-002, F-LEG-005, F-CHR-004, F-CHR-003, F-CHR-006. Role: R-12. Size: M. Space: community.",
    "done_when": "A test runs a real committee meeting from call to adjournment through the flow as the chair, and the engine accepts each act.",
@@ -41634,6 +41762,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Practice walks the real handlers from the call to the minutes. The real-mode test holds only the refusal for a person who does not chair. Former title: Committee chair and member: the meeting lifecycle. Former done-when: a chair runs a real meeting from call to adjournment through the flow."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A test of a built guide. Not a feature to build."
     }
    ]
   },
@@ -41712,10 +41844,10 @@
   {
    "id": "W-0883",
    "title": "Executive order guide: a test of a real order issued through the flow",
-   "phase": "F30",
-   "order": 60,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Steps: executive order with pre-issuance scope validation (F-EXE-005, Handlers\\ExecutiveOrder; validation at the validator stage, ExecutiveOrder.php:14-22), revoke, board of governors nomination (F-EXE-001) and its consent vote, department policy (F-EXE-002). Cite Art. III §1-§4. Gated by the executive track. Practice: an out-of-scope order is refused with its citation. Calls: F-EXE-005, F-EXE-001, F-EXE-002. Role: R-14. Size: M. Space: community.",
    "done_when": "a test shows a seated executive issue a real in-scope order through the executive-order flow in real mode, with one issued row in executive_orders.",
@@ -41744,16 +41876,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The practice refusal of an out-of-scope order is built and tested. A real order is tested only from the Actions page; in the flow the real mode is tested for the refusal and the card only. Former title: Executive: issue an order within scope, nominate governors. Former done-when: an executive issues a real in-scope order through the flow; the practice out-of-scope order shows the refusal."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A test of a built guide. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0884",
    "title": "Department report guide: a test of a real report filed by a governor",
-   "phase": "F30",
-   "order": 61,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Steps: department rule (F-BOG-001), department report (F-BOG-002), 10-year term explained. Gated by board_of_governors track. Calls: F-BOG-001, F-BOG-002. Role: R-18. Size: S. Space: community.",
    "done_when": "a test shows a seated governor file a real report through the department-report flow in real mode, with one row in department_reports.",
@@ -41781,6 +41917,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The flow is built with real and practice modes. The tests show a practice report and a real refusal. No test shows a governor file a real report through the flow. The department rule (F-BOG-001) is not a step. Former title: Board of governors: department rules and reports. Former done-when: a governor files a real department report through the flow."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A test of a built guide. Not a feature to build."
     }
    ]
   },
@@ -42176,10 +42316,10 @@
   {
    "id": "W-0896",
    "title": "Agreement guide: a test of two people who agree for real",
-   "phase": "F30",
-   "order": 71,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Steps: draft a resident agreement (F-IND-020), clause redlines (app/Services/Redlines/), sign. Ungated. Multi-party but asynchronous. Phone, monitor. Calls: F-IND-020. Role: R-01. Size: S. Space: organizations.",
    "done_when": "a test shows one person offer a real agreement through make-agreement and the other party sign it from their own run, with the agreement in force.",
@@ -42206,6 +42346,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The flow is built for offer, changes and signing. The tests cover practice and one real refusal. No test shows two people agree a real agreement, each from their own run. Former title: Agreements between people. Former done-when: two people agree a real agreement through the flow, each from their own run."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A test of a built guide. Not a feature to build."
     }
    ]
   },
@@ -42365,10 +42509,10 @@
   {
    "id": "W-0901",
    "title": "FLAG: the form count in the registry comment is stale",
-   "phase": "F30",
-   "order": 74,
+   "phase": "done",
+   "order": null,
    "kind": "debt",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "The FormRegistry header says 133 forms (app/Domain/Forms/FormRegistry.php:8 and :55); FORMS holds 150 keys, AuditChainSmokeTest pins 150 (tests/Feature/AuditChainSmokeTest.php:190) and the assistant coverage pin says total_forms 150 (tests/fixtures/assistant_form_coverage.json). Documentation debt only. Size: S. Space: all.",
    "done_when": "the header states the count that FORMS holds.",
@@ -42397,16 +42541,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Checked against main be4093ff8. Still open. The numbers moved: the registry comment says 133 (app/Domain/Forms/FormRegistry.php:8, 55); the pin is 154 on main (tests/Feature/AuditChainSmokeTest.php:197) and 159 on build/yc-courts."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A note, a study, a pointer or a repair of the demo box. Not a feature to build."
     }
    ]
   },
   {
    "id": "W-0902",
    "title": "Committee meeting guide: say which acts need the training",
-   "phase": "F30",
-   "order": 75,
+   "phase": "done",
+   "order": null,
    "kind": "debt",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "F-CHR-001..004 are gated by the legislature track (config/cga/education.php:85-86); F-CHR-005 and F-CHR-006 (added later) are not. The gate is a per-id map, so new forms need explicit entries (the same note is written for F-JDG-011..014 at lines 108-109). Calls: F-CHR-005, F-CHR-006. Size: S. Space: community.",
    "done_when": "a step of the committee-meeting flow names the acts that need the legislature training; a test checks the line against the gate list.",
@@ -42432,6 +42580,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The fix lists both forms. The committee meeting guide does not say which of its acts need training; the person learns it only from a refusal. Former title: FLAG: committee meeting open and adjourn are not in the training gate. Former done-when: a ruling or a fix lists both; the chair flow states which acts need training."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A note, a study, a pointer or a repair of the demo box. Not a feature to build."
     }
    ]
   },
@@ -42941,10 +43093,10 @@
   {
    "id": "W-0912",
    "title": "Voice navigation to community and organization pages without a model",
-   "phase": "F29",
-   "order": 153,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "The no-model navigate() only knows VoiceCommands::PAGES (VoiceCommands.php:18-31, all /workspace or /node pages) and the Launcher spoken names, which reach /organizations and /civic hubs only (Launcher.php:40-41). Bills, ballots, chamber, committees, courts and petitions need the model's show_page tool. Area: map viewer and civic pages. Modes: speech, tv, vehicle. Size: S.",
    "done_when": "On a box with no brain, 'open bills', 'open my ballot', 'open the court docket' and 'open petitions' each navigate the screen; a test pins the word list against the page registry.",
@@ -42969,6 +43121,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched VoiceCommands and Launcher for bills, ballot, docket and petitions. No word list for community pages and no test that pins one."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0597."
     }
    ]
   },
@@ -43445,10 +43601,10 @@
   {
    "id": "W-0927",
    "title": "Civic drafts follow the person",
-   "phase": "F29",
-   "order": 168,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Drafts keep only message, post and mail (drafts.js:23, used by Inbox, Messages, Posts). 63 textareas on 33 civic pages (Legislature, Judiciary, Civic, Organizations, Executive, Jurisdictions, PublicFinance) keep no draft; a bill text, brief, testimony or board motion is lost on a reload or a change of device. Area: bill drafting. Modes: cross-device, phone, touch. Size: M. Related row: W-0592 (this row is the part that row does not cover).",
    "done_when": "DRAFT_KINDS adds bill, motion, testimony, brief, petition and board_motion; those fields use useDraft; DraftRules still refuses ballot and vote names; a test reloads a bill draft on a second session.",
@@ -43472,6 +43628,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The draft kinds are unchanged."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0592."
     }
    ]
   },
@@ -45746,10 +45906,10 @@
   {
    "id": "W-0985",
    "title": "Snapshot gate: every remaining open row needs an account or a device from the operator",
-   "phase": "F26",
-   "order": 444,
+   "phase": "done",
+   "order": null,
    "kind": "ops",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Operator order 2026-12-19: the snapshot starts when every remaining row needs an account or a device from him. The Work tab counts the open rows that need nothing from him; the snapshot starts when that count has only the installer rows left. Size: S.",
    "done_when": "First the tours gate: rows W-1022, W-1024 and W-1023 are done, and the desk has run every tour end to end. Then the desk records in this row the count of open rows that need nothing from the operator. When each such row is an installer row of fleet F26 or is deferred, the desk tags the commit as the snapshot, records the hash here, and starts rows W-0813 and W-0815.",
@@ -45777,6 +45937,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: The operator said on 2026-12-19, night, that the tours come before he walks the whole app. The tours (W-1022, W-1024, W-1023) are a gate before the snapshot. Former title: Snapshot gate: every remaining open row needs an account or a device from the operator. Former done-when: The desk records in this row the count of open rows that need nothing from the operator. When each such row is an installer row of this fleet or is deferred, the desk tags the commit as the snapshot, records the hash here, and starts rows W-0813 and W-0815."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A note, a study, a pointer or a repair of the demo box. Not a feature to build."
     }
    ]
   },
@@ -47169,10 +47333,10 @@
   {
    "id": "W-1021",
    "title": "Later: several microphones in one room give one line per spoken sentence, and a line carries the name of the speaker by voice",
-   "phase": "F32",
-   "order": 147,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "deferred",
+   "status": "moot",
    "blocker": "none",
    "detail": "Ruling (rubric transcript-shared-device): Accept for now. Deduplication and voice recognition come later, with voice print. Code today: Each device sends the sound of its own microphone, and each line is written under the name the device is signed in with. Members who share one device are written under the name of the room. Two devices in one room write the same sentence twice. Size: M.",
    "done_when": "Two devices in one room produce one line for one spoken sentence. A line from a shared device carries the name of the member whose voice print matches, or the name of the room when no print matches. A test plays one recording into two devices and reads one line.",
@@ -47194,6 +47358,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric transcript-shared-device. The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0563."
     }
    ]
   },
@@ -47761,8 +47929,7 @@
    "detail": "He plans a cloud box, owned by an organization, that hosts the sites and joins his mesh. It starts as a sister of the present machine and replaces it when the sites work. Size: L. DESK READ 2026-12-19 and his word: the present machine is named JDSileo, runs Ubuntu 26.04 with Apache 2.4.66, and serves both sites from one web server. The desk reaches it over his network. The new cloud box will be a fresh Debian machine, reached the same way; it goes out to the internet on its own path, so it is the first cloud example. He connects Azure, then Google Cloud and AWS, in a similar way when it is time.",
    "done_when": "A Statecraft box runs in his cloud account from the installer, owned by the organization he names, joined to the mesh by request and approval. The four sites answer from it on their domains. The old machine is turned off only on his word. The Status tab lists it as box six.",
    "depends_on": [
-    "W-1037",
-    "W-0985"
+    "W-1037"
    ],
    "sources": [
     {
@@ -47823,9 +47990,7 @@
    "blocker": "none",
    "detail": "His real cloud box is on Azure. Size: M.",
    "done_when": "One documented and scripted path makes a Statecraft box on Azure from nothing to the first start screen. The desk runs it once in his account and records each step, its time and its monthly cost.",
-   "depends_on": [
-    "W-0985"
-   ],
+   "depends_on": [],
    "sources": [
     {
      "list": "operator",
@@ -47910,9 +48075,7 @@
    "blocker": "none",
    "detail": "Every node starts with every part (ruling 2026-12-13). He wants the two organizations present in each template, so a box that joins the community finds them, and a household or organization box still carries the constitutional parts. Size: M.",
    "done_when": "A box made from any template (PC, Raspberry Pi, cloud) shows the Cosmopolitan Party Foundation and the Cosmopolitan Coalition of United Earth as organizations from the first start, marked as carried by the template, with no made-up members. The constitutional engine is present on a box used only for a household or an organization. A test makes a fresh box and reads both.",
-   "depends_on": [
-    "W-0985"
-   ],
+   "depends_on": [],
    "sources": [
     {
      "list": "operator",
@@ -47932,10 +48095,10 @@
   {
    "id": "W-1044",
    "title": "A running timeline of the work: when each wave and fleet started, ended and last changed",
-   "phase": "F33",
-   "order": 463,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Today the Status tab shows the last ten waves with start (first commit of a lane), end (last merge) and lane count, computed once by the desk from git. Nothing computes it at page generation, and the history before 2026-12-18 is not laid out. Size: M.",
    "done_when": "The rubric page computes at generation time, from git, for each wave and each fleet: first commit, last merge, last change, lanes, rows closed. A Timeline tab shows the whole history of the repository by month and phase, the time before these waves included. Usage per wave is recorded by the desk at each wave close.",
@@ -47953,6 +48116,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A note, a study, a pointer or a repair of the demo box. Not a feature to build."
     }
    ]
   },
@@ -48238,10 +48405,10 @@
   {
    "id": "W-1055",
    "title": "Which plugins are switched on, and how many pages, posts, members and courses each site holds",
-   "phase": "F33",
-   "order": 479,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "The desk read folder names only. Which plugins are active and the counts are in the WordPress database. The machine has no WordPress command tool, and the desk did not read the configuration file that holds the database password. Size: S.",
    "done_when": "A table in this row: active plugins per site and counts of pages, posts, media items, members by level, courses and events. The read uses a tool the operator allows and prints no personal data.",
@@ -48259,6 +48426,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A note, a study, a pointer or a repair of the demo box. Not a feature to build."
     }
    ]
   },
@@ -48706,10 +48877,10 @@
   {
    "id": "W-1068",
    "title": "The translations of the flow line court_split_say follow the new English text",
-   "phase": "F32",
-   "order": 145,
+   "phase": "done",
+   "order": null,
    "kind": "content",
-   "status": "deferred",
+   "status": "moot",
    "blocker": "none",
    "detail": "Code today: wave Q changed the English text of the line court_split_say of the court hearing flow: it now says that the judge can set a time for the jury and that a silent juror after that time opens the orders (resources/js/i18n/locales/en/c_flow_civic_a.json:223; resources/flows/court-hearing.json). The other languages keep the former sentence. Deferred: the line is done with the next translation pass over all languages. Size: S.",
    "done_when": "Every language holds a translation of the present English text of court_split_say. The translation check reports no stale line for this key.",
@@ -48730,6 +48901,10 @@
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0983 (the translation pass)."
     }
    ]
   },
