@@ -396,62 +396,87 @@ class ScreenActsTest extends TestCase
     /** Work row W-0913: the tables of the items a person can name, with the columns the lookup reads. */
     private function itemTables(): void
     {
-        foreach (['bills', 'cases', 'organizations', 'elections', 'jurisdictions'] as $t) {
+        foreach (['bills', 'cases', 'organizations', 'elections', 'legislatures', 'residency_confirmations', 'jurisdictions'] as $t) {
             Schema::dropIfExists($t);
         }
-        Schema::create('bills', function ($t) {
-            $t->uuid('id')->primary();
-            $t->string('title');
-            $t->timestampTz('introduced_at')->nullable();
-            $t->softDeletesTz();
-        });
-        Schema::create('cases', function ($t) {
-            $t->uuid('id')->primary();
-            $t->string('title');
-            $t->timestampsTz();
-            $t->softDeletesTz();
-        });
-        Schema::create('organizations', function ($t) {
-            $t->uuid('id')->primary();
-            $t->string('name');
-            $t->timestampsTz();
-            $t->softDeletesTz();
-        });
         Schema::create('jurisdictions', function ($t) {
             $t->uuid('id')->primary();
+            $t->uuid('parent_id')->nullable()->index();
             $t->string('name');
             $t->string('slug');
             $t->boolean('is_civic_active')->default(true);
             $t->softDeletesTz();
         });
+        Schema::create('residency_confirmations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id')->index();
+            $t->uuid('jurisdiction_id');
+            $t->boolean('is_active')->default(true);
+        });
+        Schema::create('legislatures', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id')->index();
+            $t->softDeletesTz();
+        });
+        Schema::create('bills', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('legislature_id')->index();
+            $t->string('title');
+            $t->timestampTz('introduced_at')->nullable();
+            $t->softDeletesTz();
+        });
+        foreach (['cases' => 'title', 'organizations' => 'name'] as $table => $column) {
+            Schema::create($table, function ($t) use ($column) {
+                $t->uuid('id')->primary();
+                $t->uuid('jurisdiction_id')->index();
+                $t->string($column);
+                $t->timestampsTz();
+                $t->softDeletesTz();
+            });
+        }
         Schema::create('elections', function ($t) {
             $t->uuid('id')->primary();
-            $t->uuid('jurisdiction_id');
+            $t->uuid('jurisdiction_id')->index();
             $t->timestampsTz();
             $t->softDeletesTz();
         });
     }
 
+    /** One row of a place. */
+    private function place(string $name, ?string $parent, bool $civic = true): string
+    {
+        $id = (string) Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $id, 'parent_id' => $parent, 'name' => $name, 'slug' => strtolower($name), 'is_civic_active' => $civic]);
+
+        return $id;
+    }
+
     public function test_a_named_item_of_the_public_record_opens_its_page(): void
     {
         // Work row W-0913: "open the housing bill" opens the page of that bill. A case, an election, an
-        // organization and a community are found the same way.
+        // organization and a community are found the same way, among the places of the person.
         $this->itemTables();
         $ann = $this->person('ann@example.test');
+        $country = $this->place('Riverland', null);
+        $place = $this->place('Riverton', $country);
+        $this->place('Hilltop', $country, false);
+        $far = $this->place('Faraway', null);
+        DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'jurisdiction_id' => $place, 'is_active' => true]);
+        $leg = (string) Str::uuid();
+        $farLeg = (string) Str::uuid();
+        DB::table('legislatures')->insert([['id' => $leg, 'jurisdiction_id' => $country], ['id' => $farLeg, 'jurisdiction_id' => $far]]);
         $bill = (string) Str::uuid();
-        DB::table('bills')->insert([['id' => $bill, 'title' => 'Housing', 'introduced_at' => now()],
-            ['id' => (string) Str::uuid(), 'title' => 'Park Act', 'introduced_at' => now()],
-            ['id' => (string) Str::uuid(), 'title' => 'Park Benches Act', 'introduced_at' => now()],
-            ['id' => (string) Str::uuid(), 'title' => 'Old Housing Rules', 'introduced_at' => now(), 'deleted_at' => now()]]);
+        foreach ([[$bill, $leg, 'Housing'], [(string) Str::uuid(), $leg, 'Park Act'], [(string) Str::uuid(), $leg, 'Park Benches Act'], [(string) Str::uuid(), $farLeg, 'Tax Act']] as [$id, $l, $title]) {
+            DB::table('bills')->insert(['id' => $id, 'legislature_id' => $l, 'title' => $title, 'introduced_at' => now()]);
+        }
+        DB::table('bills')->insert(['id' => (string) Str::uuid(), 'legislature_id' => $leg, 'title' => 'Old Housing Rules', 'introduced_at' => now(), 'deleted_at' => now()]);
         $case = (string) Str::uuid();
-        DB::table('cases')->insert(['id' => $case, 'title' => 'Smith v. Riverton', 'created_at' => now()]);
+        DB::table('cases')->insert(['id' => $case, 'jurisdiction_id' => $place, 'title' => 'Smith v. Riverton', 'created_at' => now()]);
         $org = (string) Str::uuid();
-        DB::table('organizations')->insert(['id' => $org, 'name' => 'Riverside Club', 'created_at' => now()]);
-        $place = (string) Str::uuid();
-        DB::table('jurisdictions')->insert([['id' => $place, 'name' => 'Riverton', 'slug' => 'riverton', 'is_civic_active' => true],
-            ['id' => (string) Str::uuid(), 'name' => 'Hilltop', 'slug' => 'hilltop', 'is_civic_active' => false]]);
+        DB::table('organizations')->insert(['id' => $org, 'jurisdiction_id' => $country, 'name' => 'Riverside Club', 'created_at' => now()]);
         $election = (string) Str::uuid();
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'created_at' => now()]);
+        $uid = (string) $ann->id;
 
         // The words hold the kind of item and its name.
         $this->assertSame(['kind' => 'bill', 'name' => 'housing', 'full' => 'housing'], NamedItems::parse('the housing bill'));
@@ -460,26 +485,45 @@ class ScreenActsTest extends TestCase
         $this->assertNull(NamedItems::parse('my calendar'), 'words with no kind of item are not an item');
         $this->assertNull(NamedItems::parse('/bills/'.$bill), 'an address is never a name');
 
+        // The places of the person: the place of residence and its ancestor.
+        $this->assertEqualsCanonicalizing([$place, $country], NamedItems::places($uid));
+
         // Each kind finds its page.
-        $this->assertSame('/bills/'.$bill, NamedItems::find('the housing bill')['page']['href']);
-        $this->assertSame('/cases/'.$case, NamedItems::find('the Smith case')['page']['href']);
-        $this->assertSame('/organizations/'.$org, NamedItems::find('the Riverside Club organization')['page']['href']);
-        $this->assertSame('/jurisdictions/riverton', NamedItems::find('the community of Riverton')['page']['href']);
-        $this->assertSame('/elections/'.$election, NamedItems::find('the Riverton election')['page']['href']);
+        $this->assertSame('/bills/'.$bill, NamedItems::find('the housing bill', $uid)['page']['href']);
+        $this->assertSame('/cases/'.$case, NamedItems::find('the Smith case', $uid)['page']['href']);
+        $this->assertSame('/organizations/'.$org, NamedItems::find('the Riverside Club organization', $uid)['page']['href']);
+        $this->assertSame('/jurisdictions/riverton', NamedItems::find('the community of Riverton', $uid)['page']['href']);
+        $this->assertSame('/elections/'.$election, NamedItems::find('the Riverton election', $uid)['page']['href']);
         // A name equal to the words wins over names that hold them. Two names that hold the words are both said.
-        $this->assertSame('Park Act', NamedItems::find('the park act')['page']['name']);
-        $this->assertEqualsCanonicalizing(['Park Act', 'Park Benches Act'], NamedItems::find('the park bill')['many']);
-        // An item that is not there, a deleted one, and a community with no civic institutions are not found.
-        $this->assertSame(['none' => 'bill'], NamedItems::find('the tax bill'));
-        $this->assertSame(['none' => 'bill'], NamedItems::find('the old housing rules bill'));
-        $this->assertSame(['none' => 'community'], NamedItems::find('the community of Hilltop'));
+        $this->assertSame('Park Act', NamedItems::find('the park act', $uid)['page']['name']);
+        $this->assertEqualsCanonicalizing(['Park Act', 'Park Benches Act'], NamedItems::find('the park bill', $uid)['many']);
+        // An item that is not there, a deleted one, a community with no civic institutions, an item of a place
+        // that is not the person's, and a person with no place: nothing is found.
+        $this->assertSame(['none' => 'bill'], NamedItems::find('the zoning bill', $uid));
+        $this->assertSame(['none' => 'bill'], NamedItems::find('the old housing rules bill', $uid));
+        $this->assertSame(['none' => 'community'], NamedItems::find('the community of Hilltop', $uid));
+        $this->assertSame(['none' => 'bill'], NamedItems::find('the tax act', $uid));
+        $this->assertSame(['none' => 'community'], NamedItems::find('the community of Faraway', $uid));
+        $this->assertSame(['none' => 'bill'], NamedItems::find('the housing bill', null));
+
+        // The bound: every read of the places table names its rows by id or by parent_id. No read of it scans by name alone.
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        NamedItems::find('the community of Riverton', $uid);
+        NamedItems::find('the Riverton election', $uid);
+        $reads = array_values(array_filter(DB::getQueryLog(), fn ($q) => preg_match('/from "jurisdictions"/', $q['query']) === 1));
+        DB::disableQueryLog();
+        $this->assertNotEmpty($reads);
+        foreach ($reads as $q) {
+            $this->assertMatchesRegularExpression('/"id" in \(|"parent_id" in \(/', $q['query'], $q['query']);
+        }
 
         // The whole path: typed in the drawer, the page of the bill opens on the asking screen.
         $reply = $this->says($ann, 'Open the housing bill');
         $this->assertSame(ScreenActs::TOOL, $reply['tool'], json_encode($reply));
         $this->assertNull($reply['denied'], json_encode($reply));
         $this->assertSame('/bills/'.$bill, $this->takes($ann)['href']);
-        $this->assertSame('I found no bill with that name.', $this->says($ann, 'Open the tax bill')['text']);
+        $this->assertSame('I found no bill with that name.', $this->says($ann, 'Open the zoning bill')['text']);
         $this->assertStringStartsWith('More than one fits: ', $this->says($ann, 'Open the park bill')['text']);
         $this->assertNull($this->takes($ann));
     }

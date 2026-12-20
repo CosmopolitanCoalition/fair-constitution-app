@@ -82,7 +82,7 @@ class ScreenActs
             return self::refuse('Tell me which page to open. For example: show my calendar.', 'no-page');
         }
         $page = ScreenPages::find($said);
-        if ($page === null && ($item = NamedItems::find($said)) !== null) {
+        if ($page === null && ($item = NamedItems::find($said, $userId)) !== null) {
             // Work row W-0913: the words name an item of the public record (a bill, a case, an election, an organization, a community).
             if (isset($item['many'])) {
                 return self::refuse('More than one fits: '.Str::limit(implode(', ', $item['many']), 300, '').'. Say the full name of one.', 'many-items');

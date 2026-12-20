@@ -12,18 +12,29 @@ use Illuminate\Support\Facades\Schema;
  * The words must hold the kind of item (bill, case, election, organization, community). Words
  * with no kind are not an item: the caller keeps its answer for an unknown page.
  *
- * Only items of the public record are found. A bill, a case of the public docket, an election, an
- * organization and a community are public reads (the routes of their pages ask for no sign-in or
- * for no role). The page of the item makes its own checks when it opens.
+ * Only items of the public record are found: a bill, a case of the public docket, an election, an
+ * organization and a community. The page of the item makes its own checks when it opens.
  *
- * Each lookup is bounded: one kind, one table, at most LIMIT rows. A community is looked for among
- * the communities with civic institutions only (the indexed mark is_civic_active), by its full name,
- * so the table of every place is never read from end to end.
+ * EVERY LOOKUP IS BOUNDED BY THE PLACES OF THE PERSON (places()): the places the person is an
+ * active resident of, and their ancestors. These are read by indexed keys (residency_confirmations
+ * by user_id, jurisdictions by id), a fixed number of rows. Then:
+ *   - a community is one of those places or a direct child of one (jurisdictions by id or by the
+ *     indexed parent_id), by its full name;
+ *   - a bill is of a legislature of those places (legislatures by jurisdiction_id, bills by
+ *     legislature_id); a case, an election and an organization are of those places (each by its
+ *     indexed jurisdiction_id).
+ * The name test runs only on the rows those keys give. No table is read from end to end. A person
+ * with no place finds no item. One kind, one table, at most LIMIT rows a lookup.
  */
 class NamedItems
 {
     /** The most rows one lookup reads. */
     private const LIMIT = 4;
+
+    /** The most places of residence read, and the most steps up the tree from each. */
+    private const PLACE_CAP = 50;
+
+    private const DEPTH = 16;
 
     /** The word of each kind, as a person says it at the start or at the end of the name. */
     private const KIND_WORDS = [
@@ -82,14 +93,15 @@ class NamedItems
      *
      * @return array{page?: array{id: string, href: string, name: string, private: bool, kit: string, operator: bool}, many?: list<string>, none?: string}|null
      */
-    public static function find(string $said): ?array
+    public static function find(string $said, ?string $userId): ?array
     {
         $asked = self::parse($said);
         if ($asked === null) {
             return null;
         }
         try {
-            $rows = self::rows($asked['kind'], array_values(array_unique([$asked['full'], $asked['name']])));
+            $places = $userId === null ? [] : self::places($userId);
+            $rows = $places === [] ? [] : self::rows($asked['kind'], array_values(array_unique([$asked['full'], $asked['name']])), $places);
         } catch (\Throwable) {
             // A box whose tables for this kind are absent knows no item of the kind.
             $rows = [];
@@ -114,16 +126,16 @@ class NamedItems
      * @param  list<string>  $names  in lower case
      * @return list<array{name: string, href: string}>
      */
-    private static function rows(string $kind, array $names): array
+    private static function rows(string $kind, array $names, array $places): array
     {
         foreach ($names as $name) {
             foreach ([true, false] as $exact) {
                 $rows = match ($kind) {
-                    'bill' => self::byName('bills', 'title', '/bills/', $name, $exact, 'introduced_at'),
-                    'case' => self::byName('cases', 'title', '/cases/', $name, $exact, 'created_at'),
-                    'organization' => self::byName('organizations', 'name', '/organizations/', $name, $exact, 'created_at'),
-                    'election' => self::elections($name, $exact),
-                    default => self::communities($name, $exact),
+                    'bill' => self::bills($name, $exact, $places),
+                    'case' => self::byName('cases', 'title', '/cases/', $name, $exact, 'created_at', 'jurisdiction_id', $places),
+                    'organization' => self::byName('organizations', 'name', '/organizations/', $name, $exact, 'created_at', 'jurisdiction_id', $places),
+                    'election' => self::elections($name, $exact, $places),
+                    default => self::communities($name, $exact, $places),
                 };
                 if ($rows !== []) {
                     return $rows;
@@ -135,44 +147,84 @@ class NamedItems
     }
 
     /** @return list<array{name: string, href: string}> */
-    private static function byName(string $table, string $column, string $prefix, string $name, bool $exact, string $newest): array
+    private static function byName(string $table, string $column, string $prefix, string $name, bool $exact, string $newest, string $key, array $ids): array
     {
-        if (! Schema::hasTable($table)) {
+        if (! Schema::hasTable($table) || $ids === []) {
             return [];
         }
-        $q = DB::table($table)->whereNull('deleted_at');
+        $q = DB::table($table)->whereIn($key, $ids)->whereNull('deleted_at');
         self::whereName($q, $column, $name, $exact);
 
         return $q->orderByDesc($newest)->limit(self::LIMIT)->get(['id', $column])
             ->map(fn ($r) => ['name' => (string) $r->{$column}, 'href' => $prefix.$r->id])->all();
     }
 
-    /** The communities with civic institutions that carry the name. A community is found by its full name only. */
-    private static function communityRows(string $name): \Illuminate\Support\Collection
+    /** The bills of the legislatures of the places. @return list<array{name: string, href: string}> */
+    private static function bills(string $name, bool $exact, array $places): array
     {
-        if (! Schema::hasTable('jurisdictions')) {
+        if (! Schema::hasTable('legislatures')) {
+            return [];
+        }
+        $legislatures = DB::table('legislatures')->whereIn('jurisdiction_id', $places)->whereNull('deleted_at')->limit(self::PLACE_CAP * 4)
+            ->pluck('id')->map(fn ($id) => (string) $id)->all();
+
+        return self::byName('bills', 'title', '/bills/', $name, $exact, 'introduced_at', 'legislature_id', $legislatures);
+    }
+
+    /**
+     * The places of the person: the places of active residence and their ancestors, by indexed keys.
+     *
+     * @return list<string>
+     */
+    public static function places(string $userId): array
+    {
+        if (! Schema::hasTable('residency_confirmations') || ! Schema::hasTable('jurisdictions')) {
+            return [];
+        }
+        $seen = [];
+        $step = DB::table('residency_confirmations')->where('user_id', $userId)->where('is_active', true)->limit(self::PLACE_CAP)
+            ->pluck('jurisdiction_id')->map(fn ($id) => (string) $id)->all();
+        for ($depth = 0; $step !== [] && $depth < self::DEPTH; $depth++) {
+            foreach ($step as $id) {
+                $seen[$id] = true;
+            }
+            $step = DB::table('jurisdictions')->whereIn('id', $step)->whereNotNull('parent_id')->pluck('parent_id')
+                ->map(fn ($id) => (string) $id)->reject(fn ($id) => isset($seen[$id]))->unique()->values()->all();
+        }
+
+        return array_keys($seen);
+    }
+
+    /**
+     * The communities with civic institutions that carry the full name: one of the places, or a direct
+     * child of one. The query is bounded by id and by the indexed parent_id.
+     */
+    private static function communityRows(string $name, array $places): \Illuminate\Support\Collection
+    {
+        if (! Schema::hasTable('jurisdictions') || $places === []) {
             return collect();
         }
-        $q = DB::table('jurisdictions')->whereNull('deleted_at')->where('is_civic_active', true);
+        $q = DB::table('jurisdictions')->where(fn ($w) => $w->whereIn('id', $places)->orWhereIn('parent_id', $places))
+            ->whereNull('deleted_at')->where('is_civic_active', true);
         self::whereName($q, 'name', $name, true);
 
         return $q->limit(self::LIMIT)->get(['id', 'name', 'slug']);
     }
 
     /** @return list<array{name: string, href: string}> */
-    private static function communities(string $name, bool $exact): array
+    private static function communities(string $name, bool $exact, array $places): array
     {
-        return $exact ? self::communityRows($name)->map(fn ($r) => ['name' => (string) $r->name, 'href' => '/jurisdictions/'.$r->slug])->all() : [];
+        return $exact ? self::communityRows($name, $places)->map(fn ($r) => ['name' => (string) $r->name, 'href' => '/jurisdictions/'.$r->slug])->all() : [];
     }
 
     /** The newest election of the community with that name. @return list<array{name: string, href: string}> */
-    private static function elections(string $name, bool $exact): array
+    private static function elections(string $name, bool $exact, array $places): array
     {
         if (! $exact || ! Schema::hasTable('elections')) {
             return [];
         }
         $out = [];
-        foreach (self::communityRows($name) as $place) {
+        foreach (self::communityRows($name, $places) as $place) {
             $id = DB::table('elections')->where('jurisdiction_id', $place->id)->whereNull('deleted_at')->orderByDesc('created_at')->value('id');
             if ($id !== null) {
                 $out[] = ['name' => $place->name.' election', 'href' => '/elections/'.$id];
