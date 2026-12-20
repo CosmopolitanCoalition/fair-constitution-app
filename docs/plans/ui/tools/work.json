@@ -49424,10 +49424,10 @@
   {
    "id": "W-1060",
    "title": "Committee presence names who confirmed it, or the page states that it is the own mark of the member",
-   "phase": "F32",
-   "order": 123,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: a member marks the own presence at a committee for the day with form F-LEG-002 (app/Domain/Forms/Handlers/AttendanceRegistration.php). The count of members present reads those marks (app/Services/Legislature/CommitteeService.php:145-151). Nobody confirms a mark. A majority of marks lets the next member in rank order open a meeting as chair for the day, so absent members who mark themselves present can open a meeting. The committee page shows the count and does not say where it comes from (resources/js/Pages/Legislature/CommitteeDetail.vue:274-278). Size: S.",
    "done_when": "One of the two is built and the row states which. Either the record of each presence mark names a second member who confirmed it, and only confirmed marks count for the chair for the day. Or the page and the meeting record state that presence is the own mark of each member and name the members who marked. A test covers the chosen rule.",
@@ -49443,16 +49443,19 @@
    "evidence": [
     "app/Domain/Forms/Handlers/AttendanceRegistration.php",
     "app/Services/Legislature/CommitteeService.php:145-151",
-    "resources/js/Pages/Legislature/CommitteeDetail.vue:274-278"
+    "resources/js/Pages/Legislature/CommitteeDetail.vue:274-278",
+    "Wave T, 2026-12-20: VotesAndBodiesRulingsTest::test_presence_is_the_own_mark_of_each_member_and_the_page_and_the_meeting_record_name_who_marked. Built: the page and the meeting record state the own mark and name who marked. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. VotesAndBodiesRulingsTest::test_presence_is_the_own_mark_of_each_member_and_the_page_and_the_meeting_record_name_who_marked. Built: the page and the meeting record state the own mark and name who marked."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1061",
@@ -49885,10 +49888,10 @@
   {
    "id": "W-1073",
    "title": "The executive and the court that the system opens at a breakpoint carry no law id",
-   "phase": "F32",
-   "order": 128,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: an executive or a court that a legislature creates by an act carries the id of that law. The executive opened at a breakpoint is set to delegated with no delegation_law_id (app/Services/Institutions/InstitutionOpenings.php:258-295), and the court is set to creating with no law (InstitutionOpenings.php:297-345). The cause is in the table institution_openings and in the audit entry only. A reader or a later act that asks for the law of the institution finds none. Size: S.",
    "done_when": "Each reader of the law of an executive or of a court gives a plain answer for an institution that the system opened: the opening record with its setting and its count of residents. No page and no act fails on the missing law id. A test opens both at a breakpoint and reads the page of each and one later act on each.",
@@ -49904,16 +49907,19 @@
    "evidence": [
     "app/Services/Institutions/InstitutionOpenings.php:258-345",
     "app/Services/Executive/ExecutiveFormationService.php",
-    "app/Services/Judiciary/JudiciaryFormationService.php"
+    "app/Services/Judiciary/JudiciaryFormationService.php",
+    "Wave T, 2026-12-20: InstitutionOpeningsTest::test_an_executive_and_a_court_opened_at_a_breakpoint_read_their_opening_and_act_with_no_law_id. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. InstitutionOpeningsTest::test_an_executive_and_a_court_opened_at_a_breakpoint_read_their_opening_and_act_with_no_law_id."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1074",
@@ -49988,10 +49994,10 @@
   {
    "id": "W-1076",
    "title": "A committee, a court and a public board have a path to give the presiding person the power to stop the transcript",
-   "phase": "F32",
-   "order": 133,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: the transcript of a public body stops only when the body gave that power (app/Services/Transcripts/TranscriptPower.php). A legislature gives or takes back the power by a motion (kinds transcript_power and transcript_power_end). A committee, a court and a public board have no act that writes the power, so their transcript can never be turned off. Size: M.",
    "done_when": "A committee decides by a vote of the committee, a court by an order of its presiding judge or its panel, and a public board by a vote of the board. Each decision writes the power through TranscriptPower with the act that decided it. The power can be taken back the same way. One test for each of the three bodies gives the power, stops the transcript with a reason, and takes the power back.",
@@ -50007,24 +50013,27 @@
    "evidence": [
     "app/Services/Transcripts/TranscriptPower.php:17-24",
     "app/Models/Motion.php",
-    "app/Services/Transcripts/MeetingTranscripts.php"
+    "app/Services/Transcripts/MeetingTranscripts.php",
+    "Wave T, 2026-12-20: TranscriptPowerBodiesTest: one test each for a committee, a court and a public board. Form F-CHR-007; form count 168. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. TranscriptPowerBodiesTest: one test each for a committee, a court and a public board. Form F-CHR-007; form count 168."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1077",
    "title": "A call room names the household it belongs to",
-   "phase": "F32",
-   "order": 134,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: a room holds no household. The transcript service of a private room is found through its owner: the first household of the owner that holds a choice, by the day the owner joined (app/Services/Transcripts/ServiceChoices.php:93-126). A person in two households cannot say which household a call belongs to, and a call of a household that another member starts can take another choice. Size: M.",
    "done_when": "A person who opens a private room can name one of their households for it, and the room keeps that link. The transcript service of the room is the choice of that household. A room with no link works as today. A test gives one person two households with two services, opens one room for each, and reads which service each room used.",
@@ -50038,16 +50047,19 @@
     }
    ],
    "evidence": [
-    "app/Services/Transcripts/ServiceChoices.php:93-126"
+    "app/Services/Transcripts/ServiceChoices.php:93-126",
+    "Wave T, 2026-12-20: MeetingTranscriptTest::test_a_room_that_names_its_household_uses_the_service_of_that_household. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. MeetingTranscriptTest::test_a_room_that_names_its_household_uses_the_service_of_that_household."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1078",
@@ -50086,10 +50098,10 @@
   {
    "id": "W-1079",
    "title": "A second sort column can be added by touch and by a remote",
-   "phase": "F32",
-   "order": 131,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: a press with the Shift key adds a second sort column (resources/js/Components/Ui/DataTable.vue:25-27, 77). The Sort list of the phone form holds one column in one direction (DataTable.vue:82-84). A finger and the OK key of a remote have no Shift key, so a phone, a tablet and a TV sort by one column only. Size: S.",
    "done_when": "A control that needs no keyboard adds a second sort column and removes it, in the shared table and in SortedRows. It works by touch, by the OK key of a remote and by a screen reader. A test adds a second column with no Shift key and reads the order of the rows.",
@@ -50105,24 +50117,27 @@
    "evidence": [
     "resources/js/Components/Ui/DataTable.vue:25-27, 77, 82-84",
     "resources/js/Components/Ui/SortedRows.vue",
-    "resources/js/lib/tableSort.js"
+    "resources/js/lib/tableSort.js",
+    "Wave T, 2026-12-20: tests/js/tableSort.test.mjs: the Then by list adds and removes a second sort column with no Shift key, in DataTable and SortedRows. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. tests/js/tableSort.test.mjs: the Then by list adds and removes a second sort column with no Shift key, in DataTable and SortedRows."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1080",
    "title": "A caller sets the confirmation levels voice print and other biometric",
-   "phase": "F32",
-   "order": 125,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: the record of an act can hold the levels voice_print and biometric (app/Domain/Engine/ConfirmedBy.php:35-59). No caller sets either. A spoken yes is always recorded as voice, also when the voice of the person was matched to a stored voice print (app/Services/Display/VoicePrints.php). A passkey that checks the person on the device is recorded as screen. Size: M.",
    "done_when": "A spoken yes whose voice matched the stored voice print of the person is recorded as voice print. An act confirmed by a device check of the person (a passkey with user verification) is recorded as other biometric. A spoken yes with no match stays voice. A test files one act for each of the two levels and reads the value on the record page.",
@@ -50138,16 +50153,19 @@
    "evidence": [
     "app/Domain/Engine/ConfirmedBy.php:35-59",
     "app/Services/Display/VoicePrints.php",
-    "app/Http/Controllers/Auth/PasskeySignInController.php"
+    "app/Http/Controllers/Auth/PasskeySignInController.php",
+    "Wave T, 2026-12-20: ConfirmationLevelsTest (a spoken yes with a matched voice print, a passkey with a device check) and Unit/ConfirmedByTest. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ConfirmationLevelsTest (a spoken yes with a matched voice print, a passkey with a device check) and Unit/ConfirmedByTest."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1081",
@@ -50189,10 +50207,10 @@
   {
    "id": "W-1082",
    "title": "The intake of a handover is bounded for a large place, or proven on a real box",
-   "phase": "F32",
-   "order": 122,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: the receiving node opens every copied row of the place, proves the keys and takes the place in one transaction (app/Services/Federation/Handover/HandoverWire.php:327-340; applyFrom is called with no limit on the chunks). That gives the rule of row W-1066: a refused key leaves no opened row. For a large place the one transaction has no bound on its size or its time. Standing rule (CLAUDE.md, the ETL paradigm): bulk work is done in bounded, committed, resumable pieces with visible progress. Size: M.",
    "done_when": "One of two outcomes. Either the intake runs in bounded steps that can resume, shows its progress, and a refused key still leaves no opened row of the place. Or the one transaction is kept and is proven on a real box with a place of the largest size a node holds, with the time and the memory recorded in this row. The proof on two real boxes is row W-1063.",
@@ -50207,16 +50225,19 @@
    ],
    "evidence": [
     "app/Services/Federation/Handover/HandoverWire.php:280-340",
-    "app/Services/Federation/Copy/MeshCopyRestore.php:74-110"
+    "app/Services/Federation/Copy/MeshCopyRestore.php:74-110",
+    "Wave T, 2026-12-20: MeshRulingsTwoBoxTest: the intake runs in committed parts with progress; a wrong key after several parts takes back every opened row. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. MeshRulingsTwoBoxTest: the intake runs in committed parts with progress; a wrong key after several parts takes back every opened row."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1083",
@@ -50320,10 +50341,10 @@
   {
    "id": "W-1086",
    "title": "A vouch still counts when the voucher later loses standing",
-   "phase": "F32",
-   "order": 481,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "ResidentVerification.php: the count reads vouches as recorded. Decide and build: a vouch of a person who is no longer a resident of the place does not count before the number is reached.",
    "done_when": "A test: a voucher leaves before the count is reached and the count falls by one.",
@@ -50335,15 +50356,19 @@
      "title": "A vouch still counts when the voucher later loses standing"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: ResidentVerificationTest::test_a_voucher_who_leaves_the_place_before_the_number_is_reached_no_longer_counts. Tests pass on the laptop."
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ResidentVerificationTest::test_a_voucher_who_leaves_the_place_before_the_number_is_reached_no_longer_counts."
     }
-   ],
-   "wave": "U",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1087",
