@@ -50,6 +50,8 @@ class ElectionBoardStepTest extends TestCase
             'chamber_vote_proposals', 'appointments', 'terms', 'legislature_sessions', 'session_attendance']);
         Schema::dropIfExists('institution_openings');
         (require base_path('database/migrations/2027_01_19_100000_institution_breakpoints.php'))->up();
+        // The term a replacement takes over (a column of a later migration; the seating of a board member reads it).
+        (require base_path('database/migrations/2027_01_19_100000_rest_of_term_for_civil_seats_and_jury_default_days.php'))->up();
         $this->app->instance(SettingsResolver::class, new class extends SettingsResolver
         {
             public function warm(string $jurisdictionId, array $columns): void {}

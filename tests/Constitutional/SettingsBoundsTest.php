@@ -82,6 +82,9 @@ class SettingsBoundsTest extends TestCase
             'activation_tier_floor',
             'activation_tier_cap',
             'residency_confirmation_days',
+            // Work row W-1069 (desk, 2026-12-20, rubric residency-who-verifies): the verified residents
+            // who vouch for a person before the person is verified. 1 to 20, default 2.
+            'residency_vouchers_required',
             // Operator ruling mesh-handback-unreachable (2026-12-19, night): the wait for a node
             // that does not answer. A standing government of the community sets it for its place.
             'mesh_unreachable_wait_days',
@@ -106,9 +109,6 @@ class SettingsBoundsTest extends TestCase
             // Work row W-1059 (desk, 2026-12-20): a jury with no time from the judge takes a default
             // number of days, so a silent juror always has a time. 1 to 365, default 7.
             'jury_vote_default_days',
-            // Work row W-1069 (desk, 2026-12-20, rubric residency-who-verifies): the verified residents
-            // who vouch for a person before the person is verified. 1 to 20, default 2.
-            'residency_vouchers_required',
             // Operator ruling 2026-12-19, night (rubric box-settings-constitutional): "All four are
             // constitutional questions. Institutions start at once and scale with the real population;
             // branches come online at population breakpoints." The five breakpoints and the smallest
