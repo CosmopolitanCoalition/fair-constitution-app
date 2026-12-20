@@ -3303,6 +3303,8 @@ Route::middleware('auth')->prefix('civic')->name('civic.')->group(function () {
     Route::get('/rooms', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'index'])->name('rooms.index');
     Route::post('/rooms', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'store'])->name('rooms.store');
     Route::get('/rooms/new', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'create'])->name('rooms.create');
+    // W-0579: the rooms of the person as data. The Messages page (/messages) shows them; GET /civic/rooms redirects there.
+    Route::get('/rooms/list', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'list'])->middleware('throttle:60,1,prm-list')->name('rooms.list');
     // Work row W-0545: the person's own personal room. It is made on the first open. "mine" is no short code (a code has 8 to 10 marks).
     Route::get('/rooms/mine', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'mine'])->middleware('throttle:30,1,personal-room')->name('rooms.mine');
     Route::get('/rooms/{space}', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'show'])

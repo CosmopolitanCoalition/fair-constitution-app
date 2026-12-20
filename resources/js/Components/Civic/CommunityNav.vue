@@ -21,7 +21,7 @@ const links = computed(() => [
     { label: text('public', 'Public discussions'), path: '/civic/square', href: liveHref('/civic/square') },
     { label: text('governance', 'Governance discussions'), path: '/civic/halls', href: liveHref('/civic/halls') },
     { label: text('live_rooms', 'Live rooms'), path: '/rooms', href: liveHref('/rooms') },
-    { label: text('messages', 'Messages'), path: '/civic/rooms', href: '/civic/rooms' },
+    { label: text('messages', 'Messages'), path: '/civic/rooms', href: '/messages' },
 ]);
 const active = (path) => current.value === path || (path === '/civic/rooms' && current.value.startsWith(path + '/'));
 </script>

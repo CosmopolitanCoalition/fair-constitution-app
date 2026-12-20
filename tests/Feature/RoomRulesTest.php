@@ -252,7 +252,8 @@ class RoomRulesTest extends TestCase
         // messenger list. The list that was kept before the change of the rule is not used.
         $this->assertSame([], $this->texts($di));
         $this->assertSame([], $this->dock($di));
-        $inbox = fn (User $who) => $this->actingAs($who)->withHeaders(['X-Inertia' => 'true'])->get('/civic/rooms')->assertOk()->json('props.rooms.0.preview');
+        // W-0579: the rooms list is data for the Messages page. The old page address redirects there.
+        $inbox = fn (User $who) => $this->actingAs($who)->getJson('/civic/rooms/list')->assertOk()->json('rooms.0.preview');
         $this->assertNull($inbox($di));
         $this->assertNotNull($inbox($this->cy));
         $this->assertNull($this->actingAs($di)->getJson('/messenger/conversations')->assertOk()->json('rows.0.preview'));
@@ -320,5 +321,38 @@ class RoomRulesTest extends TestCase
         $rules = $this->page($this->ann)['rules'];
         $this->assertSame(['all', false], [$rules['history'], $rules['can_set']]);
         $this->assertSame(['early word', 'late word'], $this->texts($this->cy));
+    }
+    /** W-0579: the rooms list has no page of its own. The old address redirects to Messages, and the rows are data for that page. */
+    public function test_the_old_rooms_page_redirects_to_messages_and_the_list_is_data_for_members_only(): void
+    {
+        // The old address sends the person to the one Messages page, for a page visit and with the share step of a new room.
+        $this->actingAs($this->ann)->get('/civic/rooms')->assertRedirect('/messages');
+        $this->actingAs($this->ann)->get('/civic/rooms?created='.$this->space)->assertRedirect('/messages?created='.$this->space);
+        // A value that is not an id is dropped, so no outside text reaches the next address.
+        $this->actingAs($this->ann)->get('/civic/rooms?created=https://example.org')->assertRedirect('/messages');
+        // The status line of the step before (a room was left, a room was made) is kept for the page that remains.
+        $this->actingAs($this->ann)->withSession(['status' => 'You left the room.', '_flash' => ['old' => ['status'], 'new' => []]])
+            ->get('/civic/rooms')->assertRedirect('/messages')->assertSessionHas('status', 'You left the room.');
+
+        // The list: a member gets the room with its real fields. The owner mark follows the person.
+        $rows = $this->actingAs($this->ann)->getJson('/civic/rooms/list?created='.$this->space)->assertOk()
+            ->assertJsonPath('rooms.0.id', $this->space)->assertJsonPath('rooms.0.title', 'Family')
+            ->assertJsonPath('rooms.0.is_owner', true)->assertJsonPath('rooms.0.memberCount', 3)
+            ->assertJsonPath('created.id', $this->space)->json('rooms');
+        $this->assertCount(1, $rows);
+        $this->assertStringContainsString('late word', (string) $rows[0]['preview']);
+        $this->actingAs($this->bo)->getJson('/civic/rooms/list')->assertOk()->assertJsonPath('rooms.0.is_owner', false)->assertJsonPath('created', null);
+
+        // A person outside gets no row, and the share step never names a room the person is not in.
+        $zed = $this->person('zed');
+        $this->actingAs($zed)->getJson('/civic/rooms/list?created='.$this->space)->assertOk()->assertExactJson(['rooms' => [], 'created' => null]);
+        // A guest is sent to sign in.
+        auth()->logout();
+        $this->getJson('/civic/rooms/list')->assertStatus(401);
+
+        // The route of the old page holds no page any more, and the page file is gone.
+        $this->assertStringContainsString('PrivateRoomController@index', (string) \Illuminate\Support\Facades\Route::getRoutes()->getByName('civic.rooms.index')->getActionName());
+        $this->assertFileDoesNotExist(resource_path('js/Pages/Civic/PrivateRooms.vue'));
+        $this->assertStringContainsString('<RoomsList', (string) file_get_contents(resource_path('js/Pages/Personal/Messages.vue')));
     }
 }

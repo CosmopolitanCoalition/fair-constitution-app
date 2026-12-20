@@ -33,19 +33,16 @@ class MessagesInboxTest extends TestCase
             $owner = $this->aUser('Inbox Owner');
             $space = $this->aPrivateSpace($owner, 'Saturday crew');
 
-            $this->actingAs($owner)
-                ->get('/civic/rooms')
-                ->assertOk()
-                ->assertInertia(fn (Assert $page) => $page
-                    ->component('Civic/PrivateRooms')
-                    ->where('surface.title', 'Messages')
-                    ->has('rooms', 1)
-                    ->where('rooms.0.id', (string) $space->id)
-                    ->where('rooms.0.title', 'Saturday crew')
-                    ->where('rooms.0.is_owner', true)
-                    ->where('rooms.0.memberCount', 1)
-                    ->has('rooms.0.openedAt')
-                    ->where('created', null));
+            // W-0579: the rooms list is data for the one Messages page; the old page address redirects there.
+            $this->actingAs($owner)->get('/civic/rooms')->assertRedirect('/messages');
+            $rows = $this->actingAs($owner)->getJson('/civic/rooms/list')->assertOk()
+                ->assertJsonCount(1, 'rooms')
+                ->assertJsonPath('rooms.0.id', (string) $space->id)
+                ->assertJsonPath('rooms.0.title', 'Saturday crew')
+                ->assertJsonPath('rooms.0.is_owner', true)
+                ->assertJsonPath('rooms.0.memberCount', 1)
+                ->assertJsonPath('created', null)->json('rooms');
+            $this->assertArrayHasKey('openedAt', $rows[0]);
         });
     }
 
@@ -77,13 +74,10 @@ class MessagesInboxTest extends TestCase
             $response->assertRedirect('/civic/rooms?created='.$space->id);
 
             // And the inbox surfaces the just-created room to its owner.
-            $this->actingAs($owner)
-                ->get('/civic/rooms?created='.$space->id)
-                ->assertOk()
-                ->assertInertia(fn (Assert $page) => $page
-                    ->component('Civic/PrivateRooms')
-                    ->where('created.id', (string) $space->id)
-                    ->where('created.title', $title));
+            $this->actingAs($owner)->get('/civic/rooms?created='.$space->id)->assertRedirect('/messages?created='.$space->id);
+            $this->actingAs($owner)->getJson('/civic/rooms/list?created='.$space->id)->assertOk()
+                ->assertJsonPath('created.id', (string) $space->id)
+                ->assertJsonPath('created.title', $title);
         });
     }
 
@@ -126,19 +120,14 @@ class MessagesInboxTest extends TestCase
             $owner = $this->aUser('Preview Owner');
             $this->aPrivateSpace($owner, 'Quiet room'); // no Matrix room provisioned → no live channel
 
-            $this->actingAs($owner)
-                ->get('/civic/rooms')
-                ->assertOk()
-                ->assertInertia(fn (Assert $page) => $page
-                    ->component('Civic/PrivateRooms')
-                    ->has('rooms', 1)
-                    // The preview is a REAL server read: null here (no live channel), never a faked string.
-                    ->where('rooms.0.preview', null)
-                    ->where('rooms.0.lastAt', null)
-                    // Honest-empty — no source table exists for these, so the row NEVER carries them.
-                    ->missing('rooms.0.unread')
-                    ->missing('rooms.0.live')
-                    ->missing('rooms.0.kind'));
+            $rows = $this->actingAs($owner)->getJson('/civic/rooms/list')->assertOk()->assertJsonCount(1, 'rooms')->json('rooms');
+            // The preview is a REAL server read: null here (no live channel), never a faked string.
+            $this->assertNull($rows[0]['preview']);
+            $this->assertNull($rows[0]['lastAt']);
+            // Honest-empty — no source table exists for these, so the row NEVER carries them.
+            foreach (['unread', 'live', 'kind'] as $absent) {
+                $this->assertArrayNotHasKey($absent, $rows[0]);
+            }
         });
     }
 

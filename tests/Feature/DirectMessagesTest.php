@@ -789,4 +789,18 @@ class DirectMessagesTest extends TestCase
         $this->actingAs($ann)->postJson("/messages/{$trip['id']}/rules", ['history' => 'joined'])->assertOk();
         Http::assertSent(fn ($request) => $request->method() === 'PUT' && ($request->data()['history_visibility'] ?? null) === 'joined');
     }
+    /** W-0579: the Messages page is the one page of the conversations and the private rooms. It carries the id of a room just made. */
+    public function test_the_messages_page_carries_the_room_just_made_for_its_rooms_list(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $room = (string) Str::uuid();
+        $page = fn (string $query) => $this->actingAs($ann)->withHeaders(['X-Inertia' => 'true'])->get('/messages'.$query)->assertOk()->json();
+
+        $this->assertSame('Personal/Messages', $page('')['component']);
+        $this->assertNull($page('')['props']['created_room']);
+        $this->assertSame($room, $page('?created='.strtoupper($room))['props']['created_room']);
+        // A value that is not an id is not passed on to the page.
+        $this->assertNull($page('?created=<script>')['props']['created_room']);
+        $this->assertNull($page('?created[]=x')['props']['created_room']);
+    }
 }

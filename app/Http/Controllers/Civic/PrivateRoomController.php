@@ -30,8 +30,24 @@ class PrivateRoomController extends Controller
         private readonly MatrixPostingGateService $posting,
     ) {}
 
-    /** GET /civic/rooms — the Messages inbox: the player's own + joined direct & group messages. */
-    public function index(Request $request): Response
+    /**
+     * GET /civic/rooms — W-0579: the rooms list is part of the one Messages page (/messages). This
+     * old address sends the person there. The share step of a new room (?created=<id>) and the
+     * one-time status line go with them.
+     */
+    public function index(Request $request): RedirectResponse
+    {
+        $request->session()->reflash();
+        $created = (string) $request->query('created', '');
+
+        return redirect('/messages'.(\Illuminate\Support\Str::isUuid($created) ? '?created='.strtolower($created) : ''));
+    }
+
+    /**
+     * GET /civic/rooms/list — the person's own and joined private rooms, as data for the Messages
+     * page. `created` is the room just made, taken only from the person's own rows.
+     */
+    public function list(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
 
@@ -78,11 +94,7 @@ class PrivateRoomController extends Controller
         $createdId = (string) $request->query('created', '');
         $created = $createdId !== '' ? $rows->firstWhere('id', $createdId) : null;
 
-        return Inertia::render('Civic/PrivateRooms', [
-            'surface' => ['title' => __('Messages'), 'nav' => 'rooms'],
-            'rooms'   => $rows->all(),
-            'created' => $created,
-        ]);
+        return response()->json(['rooms' => $rows->all(), 'created' => $created]);
     }
 
     /**
