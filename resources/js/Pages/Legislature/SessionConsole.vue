@@ -249,7 +249,7 @@ function joinQuestions() {
     arrange({ join: joinPicked.value });
 }
 function moveFirst(motionId) {
-    const waiting = props.motions.filter((m) => m.waiting).map((m) => m.id);
+    const waiting = props.motions.filter((m) => m.demands_needed != null).map((m) => m.id);
     arrange({ order: [motionId, ...waiting.filter((id) => id !== motionId)] });
 }
 const closingVote = ref(null);
