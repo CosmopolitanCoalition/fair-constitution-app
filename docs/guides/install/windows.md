@@ -1,0 +1,93 @@
+# Install Statecraft on a Windows PC
+
+Last changed: 2026-12-20.
+
+This is the one path from a Windows PC with nothing on it to the first start screen of Statecraft.
+One script does the steps and writes the time of each step: `scripts/install/windows/install-windows.ps1`
+(W-1026). The script was made from the laptop that runs as the fifth box.
+
+## What the PC needs
+
+| Part | Needed | How the script checks it |
+|---|---|---|
+| Windows | Windows 10 build 19041 or later, or Windows 11, 64 bit | Step 1 |
+| Disk | 20 GB free or more on the disk of the install folder | Step 2 |
+| WSL 2 | The Windows part that runs Linux programs. Docker Desktop uses it. | Step 3 |
+| Docker Desktop | Installed, with its engine running | Step 4 |
+| Git for Windows | Installed. The app gets its updates with it. | Step 5 |
+
+A missing part stops the script with one line that names the part and the command that installs it.
+With the switch `-InstallMissing` the script installs Docker Desktop and Git with `winget`.
+
+## The steps
+
+1. Open **Windows PowerShell** (the Start menu, type `powershell`).
+2. Get the script. Read it before the run (nothing from the network is piped into a shell):
+
+   ```powershell
+   irm https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/scripts/install/windows/install-windows.ps1 -OutFile install-windows.ps1
+   notepad install-windows.ps1
+   ```
+
+3. Check the PC. This changes nothing:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -CheckOnly
+   ```
+
+4. If a line says that WSL is missing: open PowerShell as administrator, run `wsl --install`, and
+   restart the PC.
+5. If a line says that Docker Desktop or Git is missing: run the command of that line, or run the
+   script with `-InstallMissing`. After the install of Docker Desktop, sign out of Windows and sign
+   in again. Open Docker Desktop one time and accept its terms.
+6. Install:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\install-windows.ps1
+   ```
+
+   The app goes to the folder `statecraft` in your user folder. Another folder: `-Folder D:\statecraft`.
+   The first run downloads and builds every part. That is the long step (step 9).
+7. The script ends with the address of the first start screen: `http://localhost:8080/first-start`.
+   Open it in the browser. The first start asks for your language, your account and your choices.
+
+The time of each step is in the file `<folder name>-install-steps.tsv` beside the install folder
+(for the default folder: `statecraft-install-steps.tsv`; the script prints the path). A run that
+stopped goes on in the same folder: run the same command again.
+
+## A second Statecraft on the same PC
+
+A PC that already runs Statecraft uses the container names `fc_...` and the port 8080. A second
+install in a clean folder takes other names and ports:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Folder D:\statecraft-test -Prefix fct -Port 8090
+```
+
+The database port and the interface port move by the same distance as the web port. This is the
+run the desk does on the laptop to record the step times.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Done. The first start screen answers. |
+| 2 | The PC lacks a part. The line names it and the command that installs it. |
+| 3 | The folder holds other files, or the port is in use. |
+| 4 | The code could not be put in the folder. |
+| 5 | The app did not start. The lines of `get-started.ps1` are above the stop line. |
+| 6 | The first start screen did not answer in time. |
+
+## What a blank Windows machine still has to prove
+
+The contract test (`tests/deploy/test_install_windows.ps1`) runs the script with every outside
+program replaced by a stub. The run on the laptop in a clean folder proves steps 6 to 10 with the
+real programs. These points need a Windows machine with nothing installed:
+
+1. Step 3 on a PC where WSL was never switched on: `wsl --install`, the restart, and the second run.
+2. Step 4 with `-InstallMissing`: the install of Docker Desktop with `winget`, the sign-out, the
+   first start of Docker Desktop and its terms page.
+3. Step 5 with `-InstallMissing`: the install of Git with `winget` and the new PowerShell window.
+4. The time of step 9 with no container image and no build cache on the PC.
+5. A PC with virtualization switched off in its firmware: the line Docker Desktop shows, and what
+   the script says.
