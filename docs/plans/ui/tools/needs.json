@@ -2764,5 +2764,71 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Write the section from the code."
+ },
+ "W-1034": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build and test with a sample export the desk makes. His real export comes later and stays off the demo box."
+ },
+ "W-1035": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build all of it."
+ },
+ "W-1036": {
+  "group": "operator_run",
+  "thing": "The list of plugins on his WordPress sites",
+  "step": "Export or read out the plugin list of each site (names only).",
+  "desk_can": "Map each plugin to a node function and write the rows."
+ },
+ "W-1037": {
+  "group": "provider_account",
+  "thing": "His domains and their DNS, and the organizations he creates on the live box",
+  "step": "Create the organizations on the live box. Point each domain at the box when the site is ready.",
+  "desk_can": "Build the \"project of\" link between two organizations if the code does not have it, and the checks."
+ },
+ "W-1038": {
+  "group": "provider_account",
+  "thing": "His cloud account and his word on the owner organization",
+  "step": "Give access to a new machine in the cloud account, or create it and give the address.",
+  "desk_can": "Install, join the mesh, move the sites, check each one."
+ },
+ "W-1039": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build and test between two test boxes."
+ },
+ "W-1040": {
+  "group": "provider_account",
+  "thing": "Access to his Azure account for one test machine",
+  "step": "Give access, or run the script himself and paste the output.",
+  "desk_can": "Write the template and the steps."
+ },
+ "W-1041": {
+  "group": "provider_account",
+  "thing": "A Google Cloud account for one test machine",
+  "step": "Give access for one test run.",
+  "desk_can": "Write the template and the steps."
+ },
+ "W-1042": {
+  "group": "provider_account",
+  "thing": "An AWS account for one test machine",
+  "step": "Give access for one test run.",
+  "desk_can": "Write the template and the steps."
+ },
+ "W-1043": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the seed and the test. The text about each organization comes from his public pages."
+ },
+ "W-1044": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it in the rubric tools."
  }
 }

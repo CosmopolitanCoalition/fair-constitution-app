@@ -1775,6 +1775,7 @@ function statusView(){
     h+='</ol>';}
   if(S.expect&&S.expect.length)h+='<h3>What to expect</h3><ul>'+S.expect.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
   if(S.boxes&&S.boxes.length){h+='<h3>The boxes</h3><div class="tblwrap"><table class="wtable"><thead><tr><th>Box</th><th>Role</th><th>Code</th></tr></thead><tbody>'+S.boxes.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.role||'')}</td><td class="mono">${esc(b.code||'')}</td></tr>`).join('')+'</tbody></table></div>';}
+  const T=S.timeline;if(T&&T.waves){h+='<h3>Timeline of the recent waves</h3><div class="tblwrap"><table class="wtable"><thead><tr><th>Wave</th><th>Lanes</th><th>Start</th><th>End</th></tr></thead><tbody>'+T.waves.map(w=>`<tr><td>${esc(w.name)}</td><td>${esc(String(w.lanes))}</td><td class="mono">${esc(w.start)}</td><td class="mono">${esc(w.end)}</td></tr>`).join('')+`</tbody></table></div><p class="stamp">${esc(T.note||'')}</p>`;}
   const run={};((n||{}).lanes||[]).forEach(l=>{if(l.state!=='done')(l.rows||[]).forEach(r=>{if(F[r])run[F[r]]=1;});});
   const order=[];(D.stages||[]).forEach(s=>s.fleets.forEach(f=>order.push([f,s.name])));
   h+='<h3>Every fleet, in the order of the stages</h3><div class="tblwrap"><table class="wtable"><thead><tr><th>Fleet</th><th>Stage</th><th>State</th><th>Closed</th><th>Open</th><th>Need nothing</th><th>Wait for the operator</th><th>Deferred</th></tr></thead><tbody>';

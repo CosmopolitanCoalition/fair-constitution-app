@@ -3210,6 +3210,347 @@
      }
     }
    ]
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "The operator described the sixth box (a cloud box that hosts his websites), the four sites, the cloud templates, the preloaded organizations and a timeline of the work (spoken, 2026-12-19, night). The code was read first: websites on a node exist (app/Services/Sites, public /site/<name>, the editor /settings/sites, own host names, a Google Analytics measurement id); row W-0748 in fleet F11 holds what is open there.",
+   "stage": {
+    "id": "SU",
+    "name": "Later: the cloud box, websites and cloud templates",
+    "fleets": [
+     "F33"
+    ],
+    "after": "S7"
+   },
+   "fleet": {
+    "id": "F33",
+    "name": "F33 The cloud box: websites, organizations, cloud templates",
+    "stage": "SU",
+    "goal": "The operator hosts his four websites on a Statecraft box in the cloud in place of his WordPress machine. The box belongs to an organization, joins the mesh, and can hold a backup of the household. The same install exists as a template for Azure, Google Cloud and AWS.",
+    "needs": "His WordPress export and plugin list, his domains, and a cloud account for each template. The building rows need nothing from him.",
+    "lanes": [
+     "Websites: what the WordPress sites do today, done by the node.",
+     "The four sites and their owners.",
+     "The sixth box in the cloud.",
+     "Cloud templates.",
+     "The timeline of the work."
+    ]
+   },
+   "rows": [
+    {
+     "id": "W-1034",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Bring a WordPress site into a node site: pages, posts, media, menus and old addresses",
+     "kind": "build",
+     "status": "open",
+     "detail": "Websites on a node are built (row W-0748): a block page builder, a public front door, own host names. Nothing reads a WordPress export today. Elementor pages are stored as layout data inside WordPress; the import maps them to the node's block kinds and reports what it could not map. Size: L.",
+     "done_when": "A command and a page take a WordPress export file and its media folder and make a draft node site: every page and post, the media, the menus, and a redirect for each old address. A report lists each page with what was mapped and what was not. A test imports a sample export with Elementor layouts. Nothing is published without the owner.",
+     "why": "His order: migrate the content of the Elementor sites.",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"what I'm going to do for a 6th box is, when we go live, is I am going to try to host my websites, which are right now all Elementor pages ... on WordPress, and basically migrating the content and the functions of what the SEO does, and the analytics and the Google Analytics and all the plugins\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Build and test with a sample export the desk makes. His real export comes later and stays off the demo box."
+     }
+    },
+    {
+     "id": "W-1035",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Search engine functions on a node site: titles, descriptions, sitemap, robots file, redirects, share cards, structured data",
+     "kind": "build",
+     "status": "open",
+     "detail": "Read first what the Sites code gives today (app/Services/Sites, resources/views/sites). The WordPress sites use a plugin for these functions. Size: M.",
+     "done_when": "Each page of a node site has a title and description the owner can set, a share card, and structured data for its kind. The site serves a sitemap and a robots file. Old addresses redirect. A test reads each of these from a sample site. The row lists what existed before and what was added.",
+     "why": "His order: migrate the functions of what the SEO does.",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"what I'm going to do for a 6th box is, when we go live, is I am going to try to host my websites, which are right now all Elementor pages ... on WordPress, and basically migrating the content and the functions of what the SEO does, and the analytics and the Google Analytics and all the plugins\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Build all of it."
+     }
+    },
+    {
+     "id": "W-1036",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "The plugin list: each function of his WordPress plugins is built, replaced by a node function, or dropped",
+     "kind": "build",
+     "status": "open",
+     "detail": "The desk does not know which plugins his sites use. Forms, analytics, caching, backups, security and consent banners are the usual ones. A Google Analytics measurement id is built (SiteAnalytics). Size: M after the list.",
+     "done_when": "One table in this row: each plugin, what it does on his sites, and the node function that does it or the reason it is dropped. Each missing function has its own row.",
+     "why": "His order: \"all the plugins that I can take down\".",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"what I'm going to do for a 6th box is, when we go live, is I am going to try to host my websites, which are right now all Elementor pages ... on WordPress, and basically migrating the content and the functions of what the SEO does, and the analytics and the Google Analytics and all the plugins\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "operator_run",
+      "thing": "The list of plugins on his WordPress sites",
+      "step": "Export or read out the plugin list of each site (names only).",
+      "desk_can": "Map each plugin to a node function and write the rows."
+     }
+    },
+    {
+     "id": "W-1037",
+     "fleet": "F33",
+     "lane": 2,
+     "title": "Four sites with their owners: his personal site, his business, the Cosmopolitan Party Foundation, the Cosmopolitan Coalition of United Earth",
+     "kind": "build",
+     "status": "open",
+     "detail": "A node site is owned by a person or an organization (SiteOwners). The Foundation is a nonprofit organization; the Coalition is an informal organization that is a project of the Foundation until it becomes its own body. He sets up the organizations himself (snapshot order, 2026-12-19). Size: M.",
+     "done_when": "On the live box: one site owned by him as a person, one owned by his business organization, one by the Foundation, one by the Coalition, each on its own domain with a certificate. The Coalition is recorded as a project of the Foundation. Each site shows its owner on the Sites page.",
+     "why": "His order.",
+     "depends_on": [
+      "W-1034",
+      "W-1035"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"Incorporating my personal site for me as an individual. Incorporating an organization site for me as a business person ... another organization for the Cosmopolitan Party Foundation ... 501c3, and then one for the Cosmopolitan Coalition of United Earth, which is sort of an informal organization as a project of the Cosmopolitan Party Foundation\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "His domains and their DNS, and the organizations he creates on the live box",
+      "step": "Create the organizations on the live box. Point each domain at the box when the site is ready.",
+      "desk_can": "Build the \"project of\" link between two organizations if the code does not have it, and the checks."
+     }
+    },
+    {
+     "id": "W-1038",
+     "fleet": "F33",
+     "lane": 3,
+     "title": "The sixth box: a Statecraft box in the cloud beside his present website machine, then in its place",
+     "kind": "build",
+     "status": "open",
+     "detail": "He plans a cloud box, owned by an organization, that hosts the sites and joins his mesh. It starts as a sister of the present machine and replaces it when the sites work. Size: L.",
+     "done_when": "A Statecraft box runs in his cloud account from the installer, owned by the organization he names, joined to the mesh by request and approval. The four sites answer from it on their domains. The old machine is turned off only on his word. The Status tab lists it as box six.",
+     "why": "His order.",
+     "depends_on": [
+      "W-1037",
+      "W-0985"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"what I'm going to do for a 6th box is, when we go live, is I am going to try to host my websites, which are right now all Elementor pages ... on WordPress, and basically migrating the content and the functions of what the SEO does, and the analytics and the Google Analytics and all the plugins\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "His cloud account and his word on the owner organization",
+      "step": "Give access to a new machine in the cloud account, or create it and give the address.",
+      "desk_can": "Install, join the mesh, move the sites, check each one."
+     }
+    },
+    {
+     "id": "W-1039",
+     "fleet": "F33",
+     "lane": 3,
+     "title": "The cloud box holds a backup of the household, if he chooses",
+     "kind": "build",
+     "status": "open",
+     "detail": "Backups exist on a box (the Backups page). A backup kept on a box that an organization owns must be sealed so that only the household can read it. Size: M.",
+     "done_when": "The household box can send its backup to the cloud box on a schedule. The copy is encrypted with a key the cloud box does not hold. A restore from the cloud copy onto a fresh box is run and recorded. The choice is off until he turns it on.",
+     "why": "His words.",
+     "depends_on": [
+      "W-1038"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"it would serve as a cloud backup for my entire household once that's online. If I so choose to use it\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Build and test between two test boxes."
+     }
+    },
+    {
+     "id": "W-1040",
+     "fleet": "F33",
+     "lane": 4,
+     "title": "A cloud template for Azure",
+     "kind": "build",
+     "status": "open",
+     "detail": "His real cloud box is on Azure. Size: M.",
+     "done_when": "One documented and scripted path makes a Statecraft box on Azure from nothing to the first start screen. The desk runs it once in his account and records each step, its time and its monthly cost.",
+     "why": "His order.",
+     "depends_on": [
+      "W-0985"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"I would also be able to make a template for Azure, because that's mine. And then I can also at some point make one for the GCP ... And then I'll make one for AWS.\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "Access to his Azure account for one test machine",
+      "step": "Give access, or run the script himself and paste the output.",
+      "desk_can": "Write the template and the steps."
+     }
+    },
+    {
+     "id": "W-1041",
+     "fleet": "F33",
+     "lane": 4,
+     "title": "A cloud template for Google Cloud",
+     "kind": "build",
+     "status": "open",
+     "detail": "A template only; no live box. Size: M.",
+     "done_when": "The same path for Google Cloud, run once and recorded.",
+     "why": "His order.",
+     "depends_on": [
+      "W-1040"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"I would also be able to make a template for Azure, because that's mine. And then I can also at some point make one for the GCP ... And then I'll make one for AWS.\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "A Google Cloud account for one test machine",
+      "step": "Give access for one test run.",
+      "desk_can": "Write the template and the steps."
+     }
+    },
+    {
+     "id": "W-1042",
+     "fleet": "F33",
+     "lane": 4,
+     "title": "A cloud template for AWS",
+     "kind": "build",
+     "status": "open",
+     "detail": "A template only; no live box. Size: M.",
+     "done_when": "The same path for AWS, run once and recorded.",
+     "why": "His order.",
+     "depends_on": [
+      "W-1040"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"I would also be able to make a template for Azure, because that's mine. And then I can also at some point make one for the GCP ... And then I'll make one for AWS.\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "An AWS account for one test machine",
+      "step": "Give access for one test run.",
+      "desk_can": "Write the template and the steps."
+     }
+    },
+    {
+     "id": "W-1043",
+     "fleet": "F33",
+     "lane": 4,
+     "title": "Templates carry the Coalition and the Foundation as community organizations, with the constitutional parts",
+     "kind": "build",
+     "status": "open",
+     "detail": "Every node starts with every part (ruling 2026-12-13). He wants the two organizations present in each template, so a box that joins the community finds them, and a household or organization box still carries the constitutional parts. Size: M.",
+     "done_when": "A box made from any template (PC, Raspberry Pi, cloud) shows the Cosmopolitan Party Foundation and the Cosmopolitan Coalition of United Earth as organizations from the first start, marked as carried by the template, with no made-up members. The constitutional engine is present on a box used only for a household or an organization. A test makes a fresh box and reads both.",
+     "why": "His words.",
+     "depends_on": [
+      "W-0985"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"I might preload the Cosmopolitan Coalition stuff and the Cosmopolitan Party Foundation stuff in the templates themselves ... As like community organizations. So if they join the community, then they're kind of like already present ... the constitutional bits would always be like embedded in there\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Build the seed and the test. The text about each organization comes from his public pages."
+     }
+    },
+    {
+     "id": "W-1044",
+     "fleet": "F33",
+     "lane": 5,
+     "title": "A running timeline of the work: when each wave and fleet started, ended and last changed",
+     "kind": "build",
+     "status": "open",
+     "detail": "Today the Status tab shows the last ten waves with start (first commit of a lane), end (last merge) and lane count, computed once by the desk from git. Nothing computes it at page generation, and the history before 2026-12-18 is not laid out. Size: M.",
+     "done_when": "The rubric page computes at generation time, from git, for each wave and each fleet: first commit, last merge, last change, lanes, rows closed. A Timeline tab shows the whole history of the repository by month and phase, the time before these waves included. Usage per wave is recorded by the desk at each wave close.",
+     "why": "His order.",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"maybe you can give me just the timestamps on when like a fleet started and then when like the main fleet ended, and then the latest action on that fleet ... the long-term version is actually kind of the overall Git history ... making sure we're keeping a timeline, a running timeline of how this has been going down over time.\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Build it in the rubric tools."
+     }
+    }
+   ]
   }
  ]
 }

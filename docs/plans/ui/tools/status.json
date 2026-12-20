@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-19 20:45 Eastern",
+ "updated_at": "2026-12-19 20:48 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -171,6 +171,82 @@
    "role": "fifth box; writes the code; app not running yet (W-1025)",
    "code": "always the newest",
    "page": "this file"
+  },
+  {
+   "name": "Cloud box (planned)",
+   "role": "sixth box: hosts the websites, owned by an organization (W-1038)",
+   "code": "not made yet"
   }
- ]
+ ],
+ "timeline": {
+  "note": "Start is the first commit of a lane (a lane is launched some minutes before). End is the last lane merge into main; the update of the boxes follows it. Times are Eastern. Usage after the reset of 2026-12-19: four waves (B, C/D/E, N, P) and the list passes used about 55 points of the weekly Mythos limit and about 27 points of the all-models limit. That is about 14 Mythos points for one wave. At the close of wave P: Mythos 55% used, all models 72% used; reset 2026-12-22 11:00 Eastern. The rest is enough for about 3 waves.",
+  "waves": [
+   {
+    "name": "Guided flows 1",
+    "lanes": 6,
+    "start": "2026-12-18 20:39",
+    "end": "2026-12-18 23:09"
+   },
+   {
+    "name": "Guided flows 2",
+    "lanes": 4,
+    "start": "2026-12-18 23:51",
+    "end": "2026-12-19 00:37"
+   },
+   {
+    "name": "Guided flows 3",
+    "lanes": 5,
+    "start": "2026-12-19 01:12",
+    "end": "2026-12-19 02:24"
+   },
+   {
+    "name": "Guided flows 4",
+    "lanes": 4,
+    "start": "2026-12-19 03:06",
+    "end": "2026-12-19 03:31"
+   },
+   {
+    "name": "Guided flows 5",
+    "lanes": 6,
+    "start": "2026-12-19 04:00",
+    "end": "2026-12-19 05:43"
+   },
+   {
+    "name": "Guided flows 6",
+    "lanes": 4,
+    "start": "2026-12-19 06:27",
+    "end": "2026-12-19 07:36"
+   },
+   {
+    "name": "Wave B",
+    "lanes": 4,
+    "start": "2026-12-19 09:52",
+    "end": "2026-12-19 11:02"
+   },
+   {
+    "name": "Wave C/D/E",
+    "lanes": 4,
+    "start": "2026-12-19 15:04",
+    "end": "2026-12-19 16:03"
+   },
+   {
+    "name": "Wave N",
+    "lanes": 4,
+    "start": "2026-12-19 16:30",
+    "end": "2026-12-19 17:30"
+   },
+   {
+    "name": "Wave P",
+    "lanes": 3,
+    "start": "2026-12-19 19:14",
+    "end": "2026-12-19 20:10"
+   },
+   {
+    "name": "Wave Q",
+    "lanes": 4,
+    "start": "2026-12-19 20:35",
+    "end": "running"
+   }
+  ]
+ }
 }
