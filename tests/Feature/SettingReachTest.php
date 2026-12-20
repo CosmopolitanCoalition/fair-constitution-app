@@ -195,7 +195,6 @@ class SettingReachTest extends TestCase
 
     public function test_the_residency_window_of_a_child_follows_the_root(): void
     {
-        config(['cga.residency_instant' => false]);
         $this->amend(self::ROOT, 'residency_confirmation_days', 14);
 
         $service = (new \ReflectionClass(ResidencyService::class))->newInstanceWithoutConstructor();

@@ -117,7 +117,6 @@ trait Stage8Fixtures
             $t->softDeletesTz();
         });
         (require base_path(self::PROGRESS_MIGRATION))->up();
-        config(['cga.residency_instant' => false]);
 
         $this->withoutVite();
         $this->withoutMiddleware([

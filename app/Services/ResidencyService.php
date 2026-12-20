@@ -456,15 +456,37 @@ class ResidencyService implements ResidencyHandlerDelegate
      */
     public function thresholdDays(ResidencyClaim $claim): int
     {
-        // BETA POSTURE (operator ruling 2026-09-10): an instant confirmation window. Every
-        // reader of the threshold (the confirm gate, the home/record/relocation cards, the
-        // dev grant) comes through here, so this is the one place the posture applies. The
-        // constitutional setting is not changed; it rules again when the flag is off.
-        if ((bool) config('cga.residency_instant', false)) {
+        // Operator ruling 2026-12-19, night (rubric box-settings-constitutional): a home is
+        // confirmed at once only where residency is verified. Every reader of the threshold
+        // (the confirm gate, the home, record and relocation cards) comes through here, so
+        // this is the one place the rule applies. No value of the box confirms a claim.
+        if (self::verifiedPerson((string) $claim->user_id)) {
             return 0;
         }
 
         return $this->windowFor((string) $claim->jurisdiction_id);
+    }
+
+    /** The proofs this box accepts: an outside identity check ('bridge') and an attestation in person. */
+    public const ACCEPTED_PROOFS = ['bridge', 'attestation'];
+
+    /**
+     * Is the residency of this person verified. Verified means: the account carries an accepted
+     * identity proof (users.identity_verified_at with identity_verified_via one of ACCEPTED_PROOFS).
+     * A person with no proof is confirmed by the check-ins over the set days. A proof is never a
+     * condition of a right (Art. I): it changes the waiting time only.
+     */
+    public static function verifiedPerson(User|string|null $person): bool
+    {
+        if ($person === null || $person === '') {
+            return false;
+        }
+        $row = $person instanceof User
+            ? $person
+            : rescue(fn () => DB::table('users')->where('id', $person)->first(['identity_verified_at', 'identity_verified_via']), null, false);
+
+        return $row !== null && $row->identity_verified_at !== null
+            && in_array((string) $row->identity_verified_via, self::ACCEPTED_PROOFS, true);
     }
 
     /**
@@ -506,7 +528,7 @@ class ResidencyService implements ResidencyHandlerDelegate
 
     /**
      * Setup flow S8.4 (W-0788): the confirmation rule of this box, before any claim exists.
-     * instant: true when CGA_RESIDENCY_INSTANT is on (a home is confirmed at once).
+     * instant: true when the person carries an accepted identity proof (a home is confirmed at once).
      * days: the stored check-in window (0 when instant), read the way thresholdDays() reads it:
      * the given place, else the planet row, else the code default. Without a place this is the
      * window of the root place, the value S8.2 shows and edits. A place that amended its own
@@ -514,9 +536,9 @@ class ResidencyService implements ResidencyHandlerDelegate
      *
      * @return array{instant: bool, days: int}
      */
-    public function rule(?string $jurisdictionId = null): array
+    public function rule(?string $jurisdictionId = null, ?User $person = null): array
     {
-        $instant = (bool) config('cga.residency_instant', false);
+        $instant = self::verifiedPerson($person);
         if ($instant) {
             return ['instant' => true, 'days' => 0];
         }
@@ -541,7 +563,7 @@ class ResidencyService implements ResidencyHandlerDelegate
      */
     public function checkIn(User $user): array
     {
-        $rule = $this->rule();
+        $rule = $this->rule(null, $user);
         $claim = $this->openClaimFor($user);
         if ($claim === null) {
             return ['state' => 'none', 'place' => null, 'days' => 0, 'window' => $rule['days'], 'days_left' => $rule['days'], 'instant' => $rule['instant']];
@@ -582,9 +604,9 @@ class ResidencyService implements ResidencyHandlerDelegate
             'ping_consent' => true,
         ]);
 
-        // INSTANT POSTURE (operator ruling 2026-09-10, CGA_RESIDENCY_INSTANT): a threshold of 0
-        // days is met the moment the claim exists, so the confirmation (F-IND-006, the same
-        // verify() the button and the CLK-05 sweep use) files right here.
+        // A verified person (operator ruling 2026-12-19, night): a threshold of 0 days is met
+        // the moment the claim exists, so the confirmation (F-IND-006, the same verify() the
+        // button and the CLK-05 sweep use) files right here.
         $claim = $this->openClaimFor($user);
         if ($claim !== null && $claim->isMonitoring() && $this->thresholdDays($claim) === 0) {
             $this->verify($claim);

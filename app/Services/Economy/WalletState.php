@@ -41,7 +41,7 @@ class WalletState
     public function read(User $user): array
     {
         $out = ['state' => self::NO_MONEY, 'open' => false, 'currency' => null, 'declared' => false, 'days_left' => null, 'window_days' => null,
-            'instant' => (bool) config('cga.residency_instant', false)];
+            'instant' => ResidencyService::verifiedPerson($user)];
         $currency = rescue(fn () => Schema::hasTable('currencies') ? $this->wallets->currency() : null, null, false);
         if ($currency === null) {
             return $out;

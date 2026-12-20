@@ -29,7 +29,6 @@ class BecomeResidentFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['cga.residency_instant' => false]);
         $this->bootCivic(['constitutional_settings', 'location_pings']);
     }
 

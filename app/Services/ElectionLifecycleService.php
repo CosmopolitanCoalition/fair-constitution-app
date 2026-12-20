@@ -59,9 +59,10 @@ use Illuminate\Support\Facades\DB;
  * column) and FROZEN into election_races.finalist_count — later amendments
  * never move a published cutoff.
  *
- * Dev compression: config('cga.election_demo_compression') (minutes, > 0)
- * shrinks the default phase windows for demos — config, never data; the
- * approval_min_days floor is only ever bypassed via config.
+ * The periods of an election are the constitutional settings on every box
+ * (operator ruling 2026-12-19, night, rubric box-settings-constitutional).
+ * No value of the box shortens them. A practice world and a tour keep
+ * their own clock inside their own boundary.
  *
  * Implements WI-B4's ElectionSchedulingDelegate seam (the F-ELB-001
  * handler delegates map-derived race generation + phase-timer arming
@@ -130,8 +131,7 @@ class ElectionLifecycleService implements ElectionSchedulingDelegate
      * $dates may carry approval_opens_at / finalist_cutoff_at /
      * ranked_opens_at / ranked_closes_at overrides (the F-ELB-001
      * refine-within-bounds path). Ordering is enforced here; the
-     * cutoff ≥ opens + approval_min_days floor is enforced unless dev
-     * compression is configured.
+     * cutoff ≥ opens + approval_min_days floor is always enforced.
      */
     public function scheduleGeneral(Legislature $legislature, ?ClockTimer $timer = null, array $dates = [], ?array $plan = null): Election
     {
@@ -1397,13 +1397,11 @@ class ElectionLifecycleService implements ElectionSchedulingDelegate
      * Set/confirm the CLK-18 window + schedule on the election row.
      * Defaults come from defaultDates(); explicit overrides (the
      * F-ELB-001 refine-within-bounds path) must keep strict ordering, and
-     * the approval_min_days floor binds unless dev compression is
-     * configured (config, never data).
+     * the approval_min_days floor always binds.
      */
     private function applySchedule(Election $election, array $dates): void
     {
         $jid         = $election->jurisdiction_id;
-        $compression = (int) config('cga.election_demo_compression', 0);
 
         $opens = $this->asTime($dates['approval_opens_at'] ?? null)
             ?? $election->approval_opens_at
@@ -1421,15 +1419,13 @@ class ElectionLifecycleService implements ElectionSchedulingDelegate
             ?? $election->ranked_closes_at
             ?? $defaults['ranked_closes_at'];
 
-        if ($compression <= 0) {
-            $approvalMinDays = $this->approvalMinDays($jid);
+        $approvalMinDays = $this->approvalMinDays($jid);
 
-            if ($cutoff->lt($opens->copy()->addDays($approvalMinDays))) {
-                throw new ConstitutionalViolation(
-                    __('Finalist cutoff must fall at least :approvalMinDays days after the approval phase opens.', ['approvalMinDays' => $approvalMinDays]),
-                    'Art. II §2 · CGA open-ballot spec'
-                );
-            }
+        if ($cutoff->lt($opens->copy()->addDays($approvalMinDays))) {
+            throw new ConstitutionalViolation(
+                __('Finalist cutoff must fall at least :approvalMinDays days after the approval phase opens.', ['approvalMinDays' => $approvalMinDays]),
+                'Art. II §2 · CGA open-ballot spec'
+            );
         }
 
         if (! ($opens->lt($cutoff) && $cutoff->lt($rOpen) && $rOpen->lt($rClose))) {
@@ -1450,26 +1446,17 @@ class ElectionLifecycleService implements ElectionSchedulingDelegate
     /**
      * The default CLK-18 window + schedule for a jurisdiction: cutoff =
      * max(opens, now) + approval_min_days, ranked window opens after a
-     * one-day gap and runs ranked_window_days. Under dev compression every
-     * step is N minutes from now instead (config, never data).
+     * one-day gap and runs ranked_window_days.
      *
      * @return array{approval_opens_at: Carbon, finalist_cutoff_at: Carbon, ranked_opens_at: Carbon, ranked_closes_at: Carbon}
      */
     public function defaultDates(string $jurisdictionId, ?CarbonInterface $opensAt = null): array
     {
-        $compression = (int) config('cga.election_demo_compression', 0);
-        $opens       = $opensAt !== null ? Carbon::instance($opensAt) : now();
-
-        if ($compression > 0) {
-            $cutoff = now()->addMinutes($compression);
-            $rOpen  = $cutoff->copy()->addMinutes($compression);
-            $rClose = $rOpen->copy()->addMinutes($compression);
-        } else {
-            $base   = $opens->isFuture() ? $opens->copy() : now();
-            $cutoff = $base->copy()->addDays($this->approvalMinDays($jurisdictionId));
-            $rOpen  = $cutoff->copy()->addDays(self::RANKED_GAP_DAYS);
-            $rClose = $rOpen->copy()->addDays($this->rankedWindowDays($jurisdictionId));
-        }
+        $opens  = $opensAt !== null ? Carbon::instance($opensAt) : now();
+        $base   = $opens->isFuture() ? $opens->copy() : now();
+        $cutoff = $base->copy()->addDays($this->approvalMinDays($jurisdictionId));
+        $rOpen  = $cutoff->copy()->addDays(self::RANKED_GAP_DAYS);
+        $rClose = $rOpen->copy()->addDays($this->rankedWindowDays($jurisdictionId));
 
         return [
             'approval_opens_at'  => $opens,

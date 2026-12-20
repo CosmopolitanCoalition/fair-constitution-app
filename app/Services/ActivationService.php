@@ -49,9 +49,8 @@ use RuntimeException;
  *         was retired 2026-07-19; the chamber keeps its size and awaits
  *         line-split districting;
  *      d. system-file F-ELB-001 scheduling the first general election
- *         (engine seam → ElectionLifecycleService; dates compressed only
- *         via config('cga.election_demo_compression') — config, never
- *         data). A §B.4-blocked chamber records the rejected chain entry
+ *         (engine seam → ElectionLifecycleService; the dates are the
+ *         constitutional periods on every box). A §B.4-blocked chamber records the rejected chain entry
  *         and activation continues.
  *   4. → self_governing (legislature row exists).
  *
@@ -795,8 +794,7 @@ class ActivationService
      * F-ELB-001 through the ConstitutionalEngine (null actor = the
      * bootstrap board acting as the system; design §B.3.2). Dates come
      * from ElectionLifecycleService::defaultDates — constitutional
-     * windows unless config('cga.election_demo_compression') is set
-     * (config, never data). An existing open-cycle election is adopted
+     * windows on every box. An existing open-cycle election is adopted
      * (idempotent). A §B.4-blocked plan is recorded by the engine as a
      * rejected chain entry with citation; activation proceeds.
      */

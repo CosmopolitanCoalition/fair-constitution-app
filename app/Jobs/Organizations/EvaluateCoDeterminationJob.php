@@ -66,12 +66,7 @@ class EvaluateCoDeterminationJob implements ShouldQueue
         }
 
         // ── 2. auto-certify backstop (48h after voting closed) ──────────
-        // The grace threshold follows the SAME clock the elections use: under
-        // a compressed demo (config cga.election_demo_compression = N minutes,
-        // read by ElectionLifecycleService::defaultDates) the 48h wall grace
-        // compresses to N minutes, so worker boards seat inside a short demo
-        // instead of never appearing. False (production) keeps the 48h wall
-        // clock exactly. See backstopThreshold().
+        // The grace is 48 hours of wall clock on every box. See backstopThreshold().
         $stalled = Election::query()
             ->whereIn('kind', [Election::KIND_ORG_BOARD_OWNER, Election::KIND_ORG_BOARD_WORKER])
             ->whereIn('status', [Election::STATUS_VOTING_CLOSED, Election::STATUS_TABULATING])
@@ -92,18 +87,11 @@ class EvaluateCoDeterminationJob implements ShouldQueue
      * The auto-certify grace threshold. An election whose voting closed at or
      * before this instant has stalled long enough for the backstop to seat it.
      *
-     * Reads the same dial the elections consult (cga.election_demo_compression):
-     *   - false / 0  → 48h wall-clock grace (production, unchanged).
-     *   - N minutes  → N-minute grace, so a compressed demo whose phase windows
-     *                  are N minutes apart also seats stalled worker boards
-     *                  after one such window, not after two real days.
+     * 48 hours of wall clock on every box (operator ruling 2026-12-19, night,
+     * rubric box-settings-constitutional: no value of the box shortens an election).
      */
     public static function backstopThreshold(): CarbonInterface
     {
-        $compression = (int) config('cga.election_demo_compression', 0);
-
-        return $compression > 0
-            ? now()->subMinutes($compression)
-            : now()->subHours(48);
+        return now()->subHours(48);
     }
 }

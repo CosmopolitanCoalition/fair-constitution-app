@@ -89,6 +89,6 @@ class WalkController extends Controller
     {
         $residency = app(ResidencyService::class);
 
-        return response()->json($residency->checkIn($request->user()) + ['rule' => $residency->rule()]);
+        return response()->json($residency->checkIn($request->user()) + ['rule' => $residency->rule(null, $request->user())]);
     }
 }

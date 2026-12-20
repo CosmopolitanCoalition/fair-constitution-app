@@ -10,7 +10,7 @@ const localeFmt = useLocaleFormat();
  *   locked (monitoring)   → "Now show you live there."      (check in, F-IND-005)
  *   pending_confirmation  → "Is this your home?"            (confirm, F-IND-006)
  *   verified              → "You live in X."                (the map + every place you belong to)
- * On an INSTANT posture (threshold 0, CGA_RESIDENCY_INSTANT) the check-in
+ * On an INSTANT posture (threshold 0, a person with an accepted identity proof) the check-in
  * step does not exist: declaring confirms at once.
  *
  * Everything technical — the claim state machine, form ids, roles,

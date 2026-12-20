@@ -24,8 +24,8 @@ use Illuminate\Support\Str;
  * coordinates are stored.
  *
  * The first fixed place is the home. Its residency is filed through the one residency path,
- * ResidencyService::declareHome (F-IND-003, and F-IND-006 at once when CGA_RESIDENCY_INSTANT gives
- * a window of 0 days). A home that already holds the person's open claim is not filed again.
+ * ResidencyService::declareHome (F-IND-003, and F-IND-006 at once when the person carries an accepted
+ * identity proof, a window of 0 days). A home that already holds the person's open claim is not filed again.
  * When the person is the box owner, the first place is also where the box is (first_run.box_place).
  */
 class PersonPlaces
