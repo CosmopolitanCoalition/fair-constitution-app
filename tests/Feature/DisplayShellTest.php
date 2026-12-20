@@ -59,6 +59,8 @@ class DisplayShellTest extends TestCase
             (require base_path("database/migrations/$m.php"))->up();
         }
         config(['assistant.endpoint' => null, 'assistant.model' => null]);
+        // The page shell reads the build manifest. A test box may have no build.
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
     }
 

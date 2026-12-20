@@ -41,6 +41,8 @@ class BackupPeopleCommand extends Command
         // Lane P1: the state the Backups page shows. Running now; done or failed at the end.
         $requests = app(BackupRequests::class);
         $event = $requests->running($this->option('request') ? (string) $this->option('request') : null);
+        // Work row W-0555: the owner asked for this backup when the row of the request was found.
+        $asked = $event !== null && $event === (string) $this->option('request');
         try {
             $m = $backup->dump($dir, fn (string $table, int $rows) => $this->line(sprintf('  %-44s %8d rows  %5.1fs', $table, $rows, microtime(true) - $started)));
             $this->info("Wrote $dir: {$m['people']} people, ".count($m['tables']).' tables, '.count($m['left_out']).' left out.');
@@ -50,7 +52,7 @@ class BackupPeopleCommand extends Command
 
             throw $e;
         }
-        $requests->finished($event, basename($dir), is_dir($dir) ? app(BackupStore::class)->bytes($dir) : 0, $problems);
+        $requests->finished($event, basename($dir), is_dir($dir) ? app(BackupStore::class)->bytes($dir) : 0, $problems, $asked);
         $code = $this->report($problems);
         if ($code === self::SUCCESS) {
             $gone = $backup->prune($root, (int) ($this->option('keep') ?: env('BACKUP_PEOPLE_KEEP', 48)));
