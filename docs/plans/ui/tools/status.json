@@ -1,48 +1,36 @@
 {
- "updated_at": "2026-12-20 02:23 Eastern",
+ "updated_at": "2026-12-20 04:34 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Wave S (reduced, 2 lanes): a way to verify a resident; first start",
-  "started": "2026-12-20 00:59 Eastern",
+  "name": "No wave runs. The desk holds new waves until the usage reset (2026-12-22 11:00 Eastern) and does desk work on the boxes.",
+  "started": "2026-12-20 04:34 Eastern",
   "lanes": [
    {
-    "name": "A way to verify a resident (the desk recommendation of question residency-who-verifies); a guided step to name the election board; the wave-close test set as a file",
-    "branch": "build/ys-verify",
+    "name": "Desk work on the boxes, no agents",
+    "branch": "main",
     "rows": [
-     "W-1069",
-     "W-1072",
-     "W-1084"
+     "W-1087",
+     "W-1088",
+     "W-1061",
+     "W-1062",
+     "W-1081",
+     "W-1063",
+     "W-1031",
+     "W-1032",
+     "W-1090"
     ],
-    "state": "built on its branch; the join with the first-start lane and one full test run are in progress. The owner of a box verifies its people; a verified resident vouches (2 vouchers, a setting from 1 to 20); first start verifies the first owner. Verification only removes the wait, it is never a condition to vote or stand. The opening of an election board now makes a forming board and a step for the legislature to name its members. FOUND ON MAIN: one test about the resident counter fails since wave R; the lane repairs it"
-   },
-   {
-    "name": "First start and install: the rows of fleet F19 that need nothing from the operator (result: all that is left is walks on a box)",
-    "branch": "build/ys-first-start",
-    "rows": [],
-    "state": "done on its branch, waits for the join (PHP 2,448 tests, 0 failures). Finding: fleet F19 has 22 open rows and no code left to build without a box: 19 rows are a walk on a box screen or real hardware (desk work), 2 wait for the translation pass, 1 is a design choice (W-0828). Built: the first-start step \"Your places\" states the confirmation rule and shows the status the server gives"
+    "state": "next: the test owners verify their own account (W-1087), then the browser checks one page at a time"
    }
   ],
-  "close": "When the lanes report: join, one full test run from the wave-close test set, update the boxes, run both proofs, close the rows on evidence, update this tab. Then the desk stops new waves until the usage reset, unless the operator says otherwise."
+  "close": "Each desk step is reported with its result and this tab is updated."
  },
  "last_closed": {
-  "name": "Wave R",
-  "when": "2026-12-20 00:59 Eastern",
-  "result": "On GitHub main 3bafca276. One full run of the joined lanes: PHP 3,360 tests, 0 failures, with the ballot, secrecy, election and navigation tests. JS 1,795 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: 3 database changes in 2 seconds, six pages answer 200. The simulation page on Defiant ran into the 60 second limit once when cold (disk load 83 percent), then answered in 17 seconds and in 0.15 seconds. 18 rows closed on evidence; 16 rows added. Not seen in a browser (W-1081). The election key fault of wave Q is repaired."
+  "name": "Wave S (reduced)",
+  "when": "2026-12-20 04:34 Eastern",
+  "result": "On GitHub main 69d465c0e. One full run of the joined lanes: PHP 2,729 tests, 0 failures, 0 errors. JS 1,802 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: 1 database change in 2 seconds, six pages answer 200. Built: a way to verify a resident, a step to name the election board, the wave-close test set as a file. Repaired: a resident counter fault that wave R put on main. Finding: fleet F19 has only box walks left. Not seen in a browser (W-1088)."
  },
  "next": [
-  {
-   "name": "Desk work on the boxes (no agents)",
-   "what": "Browser checks of the new pages (W-1061, W-1062, W-1081); the mesh copy proven on Voyager and Vinculum (W-1063); the tour and page voice on a real screen (W-1031); the sound server of Voyager (W-1032).",
-   "rows": [
-    "W-1061",
-    "W-1062",
-    "W-1081",
-    "W-1063",
-    "W-1031",
-    "W-1032"
-   ]
-  },
   {
    "name": "Wave T: every device and the guided flows",
    "what": "The open rows of the two fleets that need nothing from the operator.",
@@ -82,33 +70,33 @@
   }
  ],
  "expect": [
-  "Now on every box: all rulings of the night of 2026-12-19 are in the code. Institutions open by the count of confirmed residents. Demo people and places show only on a demo box. Tables sort. The audit view shows how an act was confirmed.",
-  "A new resident waits 30 days until a way to verify a person is built (wave S, lane 1).",
-  "4 questions are open: #q-chamber-size-few-residents (new), #q-residency-who-verifies, #q-mesh-ballot-copy-hour, #q-mesh-copy-holder-can-read. The desk goes on with its recommendation, except for the council size, which is yours."
+  "Now on every box: the owner of a box verifies its people; a verified resident vouches; first start verifies the first owner. A new unverified resident waits 30 days.",
+  "Until the reset: desk checks on the boxes, no new code waves.",
+  "4 questions are open: #q-chamber-size-few-residents (yours), #q-residency-who-verifies, #q-mesh-ballot-copy-hour, #q-mesh-copy-holder-can-read."
  ],
  "boxes": [
   {
    "name": "Voyager",
    "role": "PC class",
-   "code": "3bafca276",
+   "code": "69d465c0e",
    "page": "this file"
   },
   {
    "name": "Vinculum",
    "role": "Raspberry Pi 5, test bench",
-   "code": "3bafca276",
+   "code": "69d465c0e",
    "page": "this file"
   },
   {
    "name": "Discovery",
    "role": "small Raspberry Pi",
-   "code": "3bafca276",
+   "code": "69d465c0e",
    "page": "repository only"
   },
   {
    "name": "Defiant",
    "role": "demo",
-   "code": "3bafca276",
+   "code": "69d465c0e",
    "page": "this file"
   },
   {
@@ -202,7 +190,7 @@
     "name": "Wave S (reduced)",
     "lanes": 2,
     "start": "2026-12-20 00:59",
-    "end": "running"
+    "end": "2026-12-20 04:34"
    }
   ]
  }

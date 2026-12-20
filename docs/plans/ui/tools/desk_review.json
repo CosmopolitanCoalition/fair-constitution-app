@@ -3003,6 +3003,24 @@
      ]
     }
    }
+  },
+  {
+   "date": "2026-12-20",
+   "basis": "Desk review after wave S of 2026-12-20: main 69d465c0e (build/ys-verify 9af8e1e34 with ys-first-start). The joined bench run passed: 2,729 tests, 0 failures, 0 errors.",
+   "rows": {
+    "W-1069": {
+     "verdict": "done",
+     "note": "app/Services/Residency/ResidentVerification.php: the owner of a box verifies a person (F-IND-030), a verified resident vouches for a pending home in the same place (F-IND-031, withdraw F-IND-032), first start verifies the first owner as a recorded act (FirstRun.php:246). Setting residency_vouchers_required, 1 to 20, default 2. No vote or candidacy gate reads the verification. The first-start step Your places states the rule. Operator may still choose another option in question residency-who-verifies; the mode is one config value. What is left is in W-1085 to W-1088."
+    },
+    "W-1072": {
+     "verdict": "done",
+     "note": "InstitutionOpenings.php:372 makes a forming election board; the open seats card links to /legislatures/{id}/election-board (ElectionBoardStepController, ElectionBoardStep.vue); F-LEG-012 names members onto the forming board. tests/Feature/ElectionBoardStepTest.php."
+    },
+    "W-1084": {
+     "verdict": "done",
+     "note": "scripts/test/wave_close_filter.txt, scripts/test/README.md, tests/js/waveCloseFilter.test.mjs (fails when a required word is removed)."
+    }
+   }
   }
  ]
 }

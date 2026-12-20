@@ -4665,6 +4665,166 @@
      }
     }
    ]
+  },
+  {
+   "date": "2026-12-20",
+   "basis": "Desk list pass after wave S of 2026-12-20: what the two lanes left open.",
+   "rows": [
+    {
+     "id": "W-1085",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "build",
+     "status": "open",
+     "title": "Verified residents see the names of people with a pending home in their place",
+     "detail": "Needed to vouch. It is a privacy choice. Code: the vouch list on the Civic Residency page (ResidentVerification.php:233). Noted in the detail of question residency-who-verifies.",
+     "done_when": "The operator's answer to residency-who-verifies is applied; if names stay visible, the page says who can see a pending home.",
+     "need": {
+      "desk_can": "Apply the answer and write the page text."
+     },
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-8-2026-12-20",
+       "title": "Verified residents see the names of people with a pending home in their place"
+      }
+     ],
+     "evidence": [],
+     "why": "From the desk list pass after wave S (main 69d465c0e)."
+    },
+    {
+     "id": "W-1086",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "build",
+     "status": "open",
+     "title": "A vouch still counts when the voucher later loses standing",
+     "detail": "ResidentVerification.php: the count reads vouches as recorded. Decide and build: a vouch of a person who is no longer a resident of the place does not count before the number is reached.",
+     "done_when": "A test: a voucher leaves before the count is reached and the count falls by one.",
+     "need": {
+      "desk_can": "Build the rule and the test."
+     },
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-8-2026-12-20",
+       "title": "A vouch still counts when the voucher later loses standing"
+      }
+     ],
+     "evidence": [],
+     "why": "From the desk list pass after wave S (main 69d465c0e)."
+    },
+    {
+     "id": "W-1087",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "build",
+     "status": "open",
+     "title": "The owners of the boxes made before the verification code verify their own account",
+     "detail": "Voyager and Vinculum test owners: the Verify button on the People page. Desk work on the boxes.",
+     "done_when": "Both test owners read as verified on their box.",
+     "need": {
+      "desk_can": "Press the Verify button for both test owners on their boxes."
+     },
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-8-2026-12-20",
+       "title": "The owners of the boxes made before the verification code verify their own account"
+      }
+     ],
+     "evidence": [],
+     "why": "From the desk list pass after wave S (main 69d465c0e)."
+    },
+    {
+     "id": "W-1088",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "build",
+     "status": "open",
+     "title": "The verification card, the vouch list, the election board step and the first-start rule line checked in a browser by the desk",
+     "detail": "Nothing of wave S was seen on a real screen.",
+     "done_when": "Each page is seen in his Edge on a box, in both themes, with a capture.",
+     "need": {
+      "desk_can": "See each page in his Edge on a box and take a capture."
+     },
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-8-2026-12-20",
+       "title": "The verification card, the vouch list, the election board step and the first-start rule line checked in a browser by the desk"
+      }
+     ],
+     "evidence": [],
+     "why": "From the desk list pass after wave S (main 69d465c0e)."
+    },
+    {
+     "id": "W-1089",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "build",
+     "status": "open",
+     "title": "The resident search of the election board step finds a person by the start of a name only",
+     "detail": "ElectionBoardStepController: prefix search over confirmed residents.",
+     "done_when": "A search by any part of the name, bounded, finds the person.",
+     "need": {
+      "desk_can": "Build the bounded search."
+     },
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-8-2026-12-20",
+       "title": "The resident search of the election board step finds a person by the start of a name only"
+      }
+     ],
+     "evidence": [],
+     "why": "From the desk list pass after wave S (main 69d465c0e)."
+    },
+    {
+     "id": "W-1090",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "build",
+     "status": "open",
+     "title": "Fleet F19 (first start): 11 rows are browser walks on a box for the desk; 8 need hardware",
+     "detail": "Finding of lane build/ys-first-start: no code is left in F19 without a box. Desk walks: W-0767, W-0769, W-0771 to W-0775, W-0778, W-0787, W-0788, W-0789. Hardware: W-0770 (blank Windows machine), W-0777, W-0780 (second device or two boxes), W-0779 (a box with the map data), W-0781 (real secure address), W-0782, W-0784, W-0785 (live call, camera, microphone).",
+     "done_when": "The 11 walks are done on Voyager or Vinculum with captures and each row is closed or rewritten.",
+     "need": {
+      "desk_can": "Do the 11 walks on Voyager or Vinculum."
+     },
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-8-2026-12-20",
+       "title": "Fleet F19 (first start): 11 rows are browser walks on a box for the desk; 8 need hardware"
+      }
+     ],
+     "evidence": [],
+     "why": "From the desk list pass after wave S (main 69d465c0e)."
+    },
+    {
+     "id": "W-1091",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "build",
+     "status": "open",
+     "title": "The simulation page of Defiant ran into the 60 second limit when cold",
+     "detail": "Seen once at the wave R close with the disk at 83 percent load; then 17 s and 0.15 s. Not compared with the time before the update. Page: /simworld (SimConsoleController).",
+     "done_when": "The cold read is measured twice on Defiant with the disk at rest; if over 30 seconds, the query is bounded or cached.",
+     "need": {
+      "desk_can": "Measure the cold read twice on Defiant and bound the query if needed."
+     },
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-8-2026-12-20",
+       "title": "The simulation page of Defiant ran into the 60 second limit when cold"
+      }
+     ],
+     "evidence": [],
+     "why": "From the desk list pass after wave S (main 69d465c0e)."
+    }
+   ]
   }
  ]
 }

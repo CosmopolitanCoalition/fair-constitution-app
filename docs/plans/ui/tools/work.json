@@ -48512,10 +48512,10 @@
     {
       "id": "W-1069",
       "title": "A way to verify a resident: the owner of a box verifies its people, and verified residents vouch",
-      "phase": "F32",
-      "order": 126,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Open question (rubric residency-who-verifies). The question says that the desk builds its first option unless the operator chooses another: the owner of a box verifies the people of that box, a verified resident can vouch for another person, and the number of vouchers is a setting. Code today: a home is confirmed at once only for a person whose account holds an accepted proof (app/Services/ResidencyService.php:464-495; the proofs are bridge and attestation). No screen and no act writes that proof. Until this row is built every new resident waits the set days (30 by default), the owner of a new box included, and the first council seat opens only after that. First start does not say this. A different answer to the question changes this row. Size: M.",
       "done_when": "The owner of a box verifies a person of that box by one act, and the act is in the record. A verified resident vouches for another person, and the person is verified when the number of vouchers reaches a setting with bounds. A verified person who declares a home is a resident at once. A person with no verification waits the set days. First start and the residency page state in plain words how long a new resident waits and how to be verified. Tests: the owner verifies one person; vouchers below the number do not verify; vouchers at the number do.",
@@ -48536,6 +48536,10 @@
         {
           "date": "2026-12-20",
           "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. app/Services/Residency/ResidentVerification.php: the owner of a box verifies a person (F-IND-030), a verified resident vouches for a pending home in the same place (F-IND-031, withdraw F-IND-032), first start verifies the first owner as a recorded act (FirstRun.php:246). Setting residency_vouchers_required, 1 to 20, default 2. No vote or candidacy gate reads the verification. The first-start step Your places states the rule. Operator may still choose another option in question residency-who-verifies; the mode is one config value. What is left is in W-1085 to W-1088."
         }
       ]
     },
@@ -48603,10 +48607,10 @@
     {
       "id": "W-1072",
       "title": "The election board that opens at its breakpoint gets a board and a guided step for the legislature to name its members",
-      "phase": "F32",
-      "order": 127,
+      "phase": "done",
+      "order": null,
       "kind": "build",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Code today: when the residents reach breakpoint_election_board, the opening is recorded and announced with the smallest number of members, and no board row is created (app/Services/Institutions/InstitutionOpenings.php:372-383). The note tells the legislature to name the members by its act. The page gives no step for that. The first board (the system) keeps running the elections. Size: M.",
       "done_when": "At the breakpoint a forming election board of the place exists. A member of the legislature opens a guided step from the open seats card, names the members, and the legislature adopts them by its act. When the seated members reach election_board_min_members the board takes over from the first board. A test passes the breakpoint, names the members through the step and reads the board that took over.",
@@ -48628,6 +48632,10 @@
         {
           "date": "2026-12-20",
           "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. InstitutionOpenings.php:372 makes a forming election board; the open seats card links to /legislatures/{id}/election-board (ElectionBoardStepController, ElectionBoardStep.vue); F-LEG-012 names members onto the forming board. tests/Feature/ElectionBoardStepTest.php."
         }
       ]
     },
@@ -48973,10 +48981,10 @@
     {
       "id": "W-1084",
       "title": "Every wave close runs the ballot secrecy, election and navigation tests from one file the desk reads",
-      "phase": "F32",
-      "order": 143,
+      "phase": "done",
+      "order": null,
       "kind": "ops",
-      "status": "open",
+      "status": "done",
       "blocker": "none",
       "detail": "Two wave closes missed a failing test (desk, 2026-12-20). The test filter of a close is chosen for each close. Code today: no file names the tests that every close runs (scripts/test holds run_js_tests.mjs and js_test_probe.mjs only). Size: S.",
       "done_when": "A file (scripts/test/wave_close_filter.txt or a like name) lists the tests that every wave close runs: the ballot secrecy pins, the election tests and the navigation tests. The desk reads the file at each close and adds the tests of the changed parts to it. The file states the time the list took at its last run. A close that leaves the list out is not a close.",
@@ -48997,6 +49005,192 @@
         {
           "date": "2026-12-20",
           "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: closed on evidence in the code. scripts/test/wave_close_filter.txt, scripts/test/README.md, tests/js/waveCloseFilter.test.mjs (fails when a required word is removed)."
+        }
+      ]
+    },
+    {
+      "id": "W-1085",
+      "title": "Verified residents see the names of people with a pending home in their place",
+      "phase": "F32",
+      "order": 480,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Needed to vouch. It is a privacy choice. Code: the vouch list on the Civic Residency page (ResidentVerification.php:233). Noted in the detail of question residency-who-verifies.",
+      "done_when": "The operator's answer to residency-who-verifies is applied; if names stay visible, the page says who can see a pending home.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "desk",
+          "ref": "list-pass-8-2026-12-20",
+          "title": "Verified residents see the names of people with a pending home in their place"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
+        }
+      ]
+    },
+    {
+      "id": "W-1086",
+      "title": "A vouch still counts when the voucher later loses standing",
+      "phase": "F32",
+      "order": 481,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "ResidentVerification.php: the count reads vouches as recorded. Decide and build: a vouch of a person who is no longer a resident of the place does not count before the number is reached.",
+      "done_when": "A test: a voucher leaves before the count is reached and the count falls by one.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "desk",
+          "ref": "list-pass-8-2026-12-20",
+          "title": "A vouch still counts when the voucher later loses standing"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
+        }
+      ]
+    },
+    {
+      "id": "W-1087",
+      "title": "The owners of the boxes made before the verification code verify their own account",
+      "phase": "F32",
+      "order": 482,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Voyager and Vinculum test owners: the Verify button on the People page. Desk work on the boxes.",
+      "done_when": "Both test owners read as verified on their box.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "desk",
+          "ref": "list-pass-8-2026-12-20",
+          "title": "The owners of the boxes made before the verification code verify their own account"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
+        }
+      ]
+    },
+    {
+      "id": "W-1088",
+      "title": "The verification card, the vouch list, the election board step and the first-start rule line checked in a browser by the desk",
+      "phase": "F32",
+      "order": 483,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Nothing of wave S was seen on a real screen.",
+      "done_when": "Each page is seen in his Edge on a box, in both themes, with a capture.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "desk",
+          "ref": "list-pass-8-2026-12-20",
+          "title": "The verification card, the vouch list, the election board step and the first-start rule line checked in a browser by the desk"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
+        }
+      ]
+    },
+    {
+      "id": "W-1089",
+      "title": "The resident search of the election board step finds a person by the start of a name only",
+      "phase": "F32",
+      "order": 484,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "ElectionBoardStepController: prefix search over confirmed residents.",
+      "done_when": "A search by any part of the name, bounded, finds the person.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "desk",
+          "ref": "list-pass-8-2026-12-20",
+          "title": "The resident search of the election board step finds a person by the start of a name only"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
+        }
+      ]
+    },
+    {
+      "id": "W-1090",
+      "title": "Fleet F19 (first start): 11 rows are browser walks on a box for the desk; 8 need hardware",
+      "phase": "F32",
+      "order": 485,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Finding of lane build/ys-first-start: no code is left in F19 without a box. Desk walks: W-0767, W-0769, W-0771 to W-0775, W-0778, W-0787, W-0788, W-0789. Hardware: W-0770 (blank Windows machine), W-0777, W-0780 (second device or two boxes), W-0779 (a box with the map data), W-0781 (real secure address), W-0782, W-0784, W-0785 (live call, camera, microphone).",
+      "done_when": "The 11 walks are done on Voyager or Vinculum with captures and each row is closed or rewritten.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "desk",
+          "ref": "list-pass-8-2026-12-20",
+          "title": "Fleet F19 (first start): 11 rows are browser walks on a box for the desk; 8 need hardware"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
+        }
+      ]
+    },
+    {
+      "id": "W-1091",
+      "title": "The simulation page of Defiant ran into the 60 second limit when cold",
+      "phase": "F32",
+      "order": 486,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Seen once at the wave R close with the disk at 83 percent load; then 17 s and 0.15 s. Not compared with the time before the update. Page: /simworld (SimConsoleController).",
+      "done_when": "The cold read is measured twice on Defiant with the disk at rest; if over 30 seconds, the query is bounded or cached.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "desk",
+          "ref": "list-pass-8-2026-12-20",
+          "title": "The simulation page of Defiant ran into the 60 second limit when cold"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
         }
       ]
     }

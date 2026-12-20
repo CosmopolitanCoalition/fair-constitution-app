@@ -2777,12 +2777,6 @@
   "step": "Nothing.",
   "desk_can": "Translate the line in the next translation pass."
  },
- "W-1069": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build the owner act, the voucher act and the setting, and the plain text in first start. Change the row if the operator chooses another option."
- },
  "W-1070": {
   "group": "operator_run",
   "thing": "His decision on the seat count of a place with few confirmed residents (the seat law is his)",
@@ -2794,12 +2788,6 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Nothing now. Keep the note."
- },
- "W-1072": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Create the forming board at the opening, build the guided step and test it."
  },
  "W-1073": {
   "group": "none",
@@ -2867,10 +2855,46 @@
   "step": "Nothing.",
   "desk_can": "Add the server sort to the review queries with a bounded plan, and test it."
  },
- "W-1084": {
+ "W-1085": {
   "group": "none",
   "thing": "Nothing from the operator",
   "step": "Nothing.",
-  "desk_can": "Write the file from the test names in the code, time one run, and use it at the next close."
+  "desk_can": "Apply the answer and write the page text."
+ },
+ "W-1086": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the rule and the test."
+ },
+ "W-1087": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Press the Verify button for both test owners on their boxes."
+ },
+ "W-1088": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "See each page in his Edge on a box and take a capture."
+ },
+ "W-1089": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the bounded search."
+ },
+ "W-1090": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Do the 11 walks on Voyager or Vinculum."
+ },
+ "W-1091": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Measure the cold read twice on Defiant and bound the query if needed."
  }
 }
