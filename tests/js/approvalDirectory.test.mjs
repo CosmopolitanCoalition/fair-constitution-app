@@ -45,6 +45,8 @@ async function compiled(props, inlineTemplate = false, filename = 'Pages/Electio
         if (name === 'vue') values = Vue;
         else if (name === '@inertiajs/vue3') values = { router, usePage: () => page, Link: component('Link') };
         else if (name.endsWith('/useAnnounce')) values = { useAnnounce: () => ({ announce: text => announcements.push(text) }) };
+        // Lane V1: the page declares that it shows a ballot (composables/usePageVoice.js). It changes no state of the page.
+        else if (name.endsWith('/usePageVoice.js')) values = { usePageVoice: () => {} };
         else if (name.endsWith('/useJourneyNudge')) values = { useJourneyNudge: () => ({ show: Vue.ref(false), dismiss() {}, href: '/journey' }) };
         else values = stubFor(name) ?? { default: component(name.split('/').at(-1).replace('.vue', '')) };
         return new vm.SyntheticModule(Object.keys(values), function () {

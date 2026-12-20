@@ -62,7 +62,8 @@ test('each labelled control gives an entry of a name and a kind', () => {
         [el('div', { 'data-voice-row': 'Ann Lee' }, 'Ann Lee, member since 2024'), { name: 'ann lee', kind: 'row' }],
         // A control that files: a submit button, the main or the danger button of a page, a control a page marked.
         [el('button', { type: 'submit' }, 'Search'), { name: 'search', kind: 'act' }],
-        [el('button', {}, 'Send'), { name: 'send', kind: 'act' }],
+        [el('button', {}, 'Send'), { name: 'send', kind: 'button' }],
+        [el('button', {}, 'Send'), { name: 'send', kind: 'act' }, ['form']],
         [el('button', { type: 'button', class: 'btn btn--primary' }, 'File the petition'), { name: 'file the petition', kind: 'act' }],
         [el('button', { type: 'button', class: 'btn btn--danger btn--sm' }, 'Withdraw'), { name: 'withdraw', kind: 'act' }],
         [el('button', { type: 'button', class: 'btn btn--secondary', 'data-voice': 'act' }, 'Endorse for the Tenants Union'), { name: 'endorse for the tenants union', kind: 'act' }],
@@ -70,7 +71,11 @@ test('each labelled control gives an entry of a name and a kind', () => {
         // A link moves to a page. It files nothing, whatever it looks like.
         [el('a', { href: '/register', class: 'btn btn--primary' }, 'Register'), { name: 'register', kind: 'link' }],
     ];
-    for (const [node, want] of cases) assert.deepEqual(entryOf(factsOf(node)), want, node.textContent || JSON.stringify(node.attrs));
+    for (const [node, want, within] of cases) {
+        // The third part names what the control stands inside (a form).
+        if (within) node.closest = (sel) => (within.some((w) => sel === w) ? {} : null);
+        assert.deepEqual(entryOf(factsOf(node)), want, node.textContent || JSON.stringify(node.attrs));
+    }
     assert.ok(KINDS.includes('secret') && KINDS.every((k) => typeof k === 'string'));
 });
 

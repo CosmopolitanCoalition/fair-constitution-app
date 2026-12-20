@@ -130,8 +130,9 @@ export function entryOf(f) {
         kind = 'link';
         named.push(f.text, f.title);
     } else if (tag === 'button' || tag === 'summary' || role === 'button' || role === 'menuitem' || tag === 'a') {
-        // A control that files: a submit button, a button a page marked, the main or the danger button of a page.
-        const files = f.voice === 'act' || (tag === 'button' && type === 'submit') || FILING_CLASS.test(String(f.classes ?? ''));
+        // A control that files: a submit button, a button of a form with no type (the browser submits the form),
+        // a button a page marked, the main or the danger button of a page.
+        const files = f.voice === 'act' || (tag === 'button' && (type === 'submit' || (type === '' && f.inForm))) || FILING_CLASS.test(String(f.classes ?? ''));
         kind = files && tag !== 'a' ? 'act' : 'button';
         named.push(f.text, f.title);
     } else if (f.voiceName) {
@@ -157,7 +158,7 @@ const textOf = node => String(node?.textContent ?? '').replace(/\s+/g, ' ').trim
  */
 export function factsOf(el, doc = null) {
     const tag = String(el.tagName ?? '').toLowerCase();
-    const type = attr(el, 'type') ?? (tag === 'button' ? 'submit' : '');
+    const type = attr(el, 'type') ?? '';
     const closest = sel => (typeof el.closest === 'function' ? el.closest(sel) : null);
     const labelledBy = String(attr(el, 'aria-labelledby') ?? '').split(/\s+/).filter(Boolean)
         .map(id => textOf(doc?.getElementById?.(id))).filter(Boolean).join(' ');
@@ -174,7 +175,7 @@ export function factsOf(el, doc = null) {
         // The words on a button are its name. The words typed into a field are never read.
         value: isButtonInput ? (attr(el, 'value') ?? '') : '',
         text: ['input', 'select', 'textarea'].includes(tag) ? '' : textOf(el),
-        classes: String(attr(el, 'class') ?? ''),
+        classes: String(attr(el, 'class') ?? ''), inForm: !!closest('form'),
         row: attr(el, 'data-voice-row') !== null, rowName: attr(el, 'data-voice-row') || textOf(firstCell),
         relNext: String(attr(el, 'rel') ?? '').split(/\s+/).includes('next'),
         disabled: el.disabled === true || attr(el, 'aria-disabled') === 'true',
