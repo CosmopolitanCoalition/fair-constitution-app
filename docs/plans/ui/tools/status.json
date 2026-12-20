@@ -1,72 +1,46 @@
 {
- "updated_at": "2026-12-20 00:20 Eastern",
+ "updated_at": "2026-12-20 00:59 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Wave R: the rulings in the code, part 2 (fleet F32)",
-  "started": "2026-12-19 22:44 Eastern",
+  "name": "Wave S (reduced, 2 lanes): a way to verify a resident; first start",
+  "started": "2026-12-20 00:59 Eastern",
   "lanes": [
    {
-    "name": "Mesh faults found at the close of wave Q: records opened before the key check; a handover by vote during voting",
-    "branch": "main",
+    "name": "A way to verify a resident (the desk recommendation of question residency-who-verifies); a guided step to name the election board; the wave-close test set as a file",
+    "branch": "build/ys-verify",
     "rows": [
-     "W-1066",
-     "W-1067"
+     "W-1069",
+     "W-1072",
+     "W-1084"
     ],
-    "state": "done and on main: the election key is opened only by the four allowed files again, the ballot secrecy test passes unchanged (one full run: PHP 1,610 tests, 0 failures); both rows built. The rows close in the list pass at the wave close"
+    "state": "building"
    },
    {
-    "name": "Institutions start at once and scale with the population; election demo shortening removed",
-    "branch": "build/yr-institutions",
-    "rows": [
-     "W-1011",
-     "W-1012",
-     "W-1013",
-     "W-1014",
-     "W-1015",
-     "W-1016",
-     "W-1017"
-    ],
-    "state": "built on its branch, waits for the join (PHP 2,240 tests, 0 failures). Breakpoints by confirmed residents, each a setting: council from the first resident, committees 3,500, executive 5,000, court 5,000, departments 8,000, election board 20,000; sources in docs/architecture/INSTITUTION_BREAKPOINTS.md. Nothing closes when the population falls. Election demo shortening and the instant residency box setting are removed. Reported, not changed: a second chamber by population conflicts with the seat law; a chamber sizes from the map population, not from residents"
-   },
-   {
-    "name": "How a record was confirmed is kept and shown; tables sort by any column",
-    "branch": "build/yr-trail-tables",
-    "rows": [
-     "W-1010",
-     "W-1018"
-    ],
-    "state": "built on its branch, waits for the join: the way an act was confirmed is kept and shown (never for a ballot); 35 tables sort, 5 stay apart with a listed reason. JS 1,794 tests, 0 failures. Two tests were changed to match the ruling voice-mark-public. Not checked in a browser. The full PHP run comes at the join"
-   },
-   {
-    "name": "Transcripts of public bodies; service per level; the demo data boundary; four small follow-ups of wave Q",
-    "branch": "build/yr-follow",
-    "rows": [
-     "W-1019",
-     "W-1020",
-     "W-1023",
-     "W-1056",
-     "W-1057",
-     "W-1058",
-     "W-1059"
-    ],
-    "state": "built on its branch (PHP 2,590 tests, 0 failures); the join of the three lanes and one full test run are in progress. A public body transcript stops only with the power of the body and a written reason; each level chooses its service; demo people and places show only on a demo box; rest of the term for civil seats; a default time for a jury vote"
+    "name": "First start and install: the rows of fleet F19 that need nothing from the operator",
+    "branch": "build/ys-first-start",
+    "rows": [],
+    "state": "building"
    }
   ],
-  "close": "When the lanes report: join, one full test run with the constitutional set, update the boxes, run both proofs, close the rows on evidence, update this tab."
+  "close": "When the lanes report: join, one full test run from the wave-close test set, update the boxes, run both proofs, close the rows on evidence, update this tab. Then the desk stops new waves until the usage reset, unless the operator says otherwise."
  },
  "last_closed": {
-  "name": "Wave Q",
-  "when": "2026-12-19 22:44 Eastern",
-  "result": "On GitHub main 76f077b2d. One full run of the four joined lanes: PHP 2,724 tests, 0 failures. JS 1,784 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: 4 database changes in 15 seconds, six pages answer 200. 15 rows closed on evidence; 13 rows added for what is left. Not proven on two real boxes (W-1063) and not seen in a browser (W-1061, W-1062). CORRECTION: the close did not run the ballot secrecy test. That test fails on main since wave Q (two new files open an election key). The repair is in wave R, lane 1."
+  "name": "Wave R",
+  "when": "2026-12-20 00:59 Eastern",
+  "result": "On GitHub main 3bafca276. One full run of the joined lanes: PHP 3,360 tests, 0 failures, with the ballot, secrecy, election and navigation tests. JS 1,795 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: 3 database changes in 2 seconds, six pages answer 200. The simulation page on Defiant ran into the 60 second limit once when cold (disk load 83 percent), then answered in 17 seconds and in 0.15 seconds. 18 rows closed on evidence; 16 rows added. Not seen in a browser (W-1081). The election key fault of wave Q is repaired."
  },
  "next": [
   {
-   "name": "Wave S: first start and the design",
-   "what": "The first-start walks in a browser and the open design rows that need nothing from the operator.",
-   "fleets": [
-    "F19",
-    "F28"
+   "name": "Desk work on the boxes (no agents)",
+   "what": "Browser checks of the new pages (W-1061, W-1062, W-1081); the mesh copy proven on Voyager and Vinculum (W-1063); the tour and page voice on a real screen (W-1031); the sound server of Voyager (W-1032).",
+   "rows": [
+    "W-1061",
+    "W-1062",
+    "W-1081",
+    "W-1063",
+    "W-1031",
+    "W-1032"
    ]
   },
   {
@@ -108,33 +82,33 @@
   }
  ],
  "expect": [
-  "Now on every box: the rulings of the night for mesh, votes, terms, shares and courts are in the code. The Tour page at /tour/flows plays 45 flows.",
-  "After wave R: the other rulings of the night are in the code. Then wave S (first start and design) if usage remains.",
-  "3 questions are open: #q-residency-who-verifies (new: who may verify a resident), #q-mesh-ballot-copy-hour and #q-mesh-copy-holder-can-read. The desk goes on with its recommendation until an answer comes."
+  "Now on every box: all rulings of the night of 2026-12-19 are in the code. Institutions open by the count of confirmed residents. Demo people and places show only on a demo box. Tables sort. The audit view shows how an act was confirmed.",
+  "A new resident waits 30 days until a way to verify a person is built (wave S, lane 1).",
+  "4 questions are open: #q-chamber-size-few-residents (new), #q-residency-who-verifies, #q-mesh-ballot-copy-hour, #q-mesh-copy-holder-can-read. The desk goes on with its recommendation, except for the council size, which is yours."
  ],
  "boxes": [
   {
    "name": "Voyager",
    "role": "PC class",
-   "code": "76f077b2d",
+   "code": "3bafca276",
    "page": "this file"
   },
   {
    "name": "Vinculum",
    "role": "Raspberry Pi 5, test bench",
-   "code": "76f077b2d",
+   "code": "3bafca276",
    "page": "this file"
   },
   {
    "name": "Discovery",
    "role": "small Raspberry Pi",
-   "code": "76f077b2d",
+   "code": "3bafca276",
    "page": "repository only"
   },
   {
    "name": "Defiant",
    "role": "demo",
-   "code": "76f077b2d",
+   "code": "3bafca276",
    "page": "this file"
   },
   {
@@ -150,7 +124,7 @@
   }
  ],
  "timeline": {
-  "note": "Start is the first commit of a lane (a lane is launched some minutes before). End is the last lane merge into main; the update of the boxes follows it. Times are Eastern. Usage after the reset of 2026-12-19: five waves (B, C/D/E, N, P, Q) and the list passes used 68 points of the weekly Mythos limit; wave Q alone used 13 Mythos points and 7 all-models points. At the close of wave Q: Mythos 68% used, all models 79% used; reset 2026-12-22 11:00 Eastern. The rest is enough for about 2 waves.",
+  "note": "Start is the first commit of a lane. End is the last lane merge into main; the update of the boxes follows it. Times are Eastern. Usage at the close of wave R: Mythos 81% used, all models 85% used; reset 2026-12-22 11:00 Eastern. Wave Q used 13 Mythos points, wave R used 13. A full wave does not fit with a reserve, so wave S has 2 lanes. After it the desk holds new waves until the reset and does desk work on the boxes (browser checks, the two-box mesh proof).",
   "waves": [
    {
     "name": "Guided flows 1",
@@ -222,6 +196,12 @@
     "name": "Wave R",
     "lanes": 4,
     "start": "2026-12-19 22:44",
+    "end": "2026-12-20 00:59"
+   },
+   {
+    "name": "Wave S (reduced)",
+    "lanes": 2,
+    "start": "2026-12-20 00:59",
     "end": "running"
    }
   ]
