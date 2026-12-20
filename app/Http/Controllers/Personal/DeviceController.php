@@ -8,7 +8,8 @@ use Illuminate\Http\Request;
 
 /**
  * Speaker volume, microphone mute and camera on/off for the box that has the local display.
- * It needs a TV kiosk session of the person the box is set up for.
+ * It needs a TV kiosk session of the person the box is set up for, in the browser on the box itself.
+ * A screen or a PC elsewhere gets 403 at once and no call to the device service is made (W-0994).
  */
 class DeviceController extends Controller
 {
@@ -16,14 +17,19 @@ class DeviceController extends Controller
 
     private function gate(Request $r): void
     {
-        abort_unless($r->hasSession() && $r->session()->get('kiosk') && $this->room->allowed((string) $r->user()->id), 403, 'Only the local display can use these controls.');
+        abort_unless($r->hasSession() && $r->session()->get('kiosk') && $this->room->allowed((string) $r->user()->id) && $this->room->local($r), 403, 'Only the local display can use these controls.');
     }
 
     public function state(Request $r)
     {
         $this->gate($r);
-        $s = $this->room->state();
-        abort_if($s === null, 502, 'The room device service did not answer.');
+        $s = $this->room->polled();
+        // W-0994: a plain answer at once, with the seconds to wait. The page asks again after that time.
+        if ($s === null) {
+            $wait = $this->room->downSeconds();
+
+            return response()->json(['message' => 'The room device service did not answer.', 'retry_seconds' => $wait], 503, ['Retry-After' => (string) $wait]);
+        }
 
         return $s;
     }

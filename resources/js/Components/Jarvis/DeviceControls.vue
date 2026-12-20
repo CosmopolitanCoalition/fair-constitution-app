@@ -1,22 +1,27 @@
 <script setup>
 /* Speaker volume and mute, microphone mute, camera on/off for the room this display is in.
-   Shown only in a TV kiosk session. The server refuses everyone else. */
+   Shown only in the browser on the box itself (the shared prop roomControls). The server refuses everyone else. */
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf';
 import Glyph from '@/Components/Jarvis/Glyph.vue';
+import { devicePoller } from '@/lib/devicePoll';
 
 const { t } = useI18n();
 const st = ref(null), error = ref(''), busy = ref(false);
-let timer = null;
-
-async function load() {
-    try {
+// W-0994: one read at a time; a refused read ends the reads for good and hides the controls; a failed
+// read waits longer each time (lib/devicePoll.js). Before, every screen asked every 6 seconds for ever.
+const poll = devicePoller({
+    async read() {
         const r = await fetch('/workspace/device', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
-        if (!r.ok) throw new Error();
-        st.value = await r.json(); error.value = '';
-    } catch { error.value = t('c_personal.dev_unavailable'); }
-}
+        let body = null;
+        try { body = await r.json(); } catch { /* an answer with no JSON body */ }
+        return { status: r.status, body };
+    },
+    onState(body) { st.value = body; error.value = ''; },
+    onError() { st.value = null; error.value = t('c_personal.dev_unavailable'); },
+    onRefused() { st.value = null; error.value = ''; },
+});
 async function act(action, value) {
     busy.value = true;
     try {
@@ -25,8 +30,8 @@ async function act(action, value) {
         st.value = await r.json(); error.value = '';
     } catch { error.value = t('c_personal.dev_unavailable'); } finally { busy.value = false; }
 }
-onMounted(() => { load(); timer = setInterval(load, 6000); });
-onBeforeUnmount(() => clearInterval(timer));
+onMounted(() => poll.start());
+onBeforeUnmount(() => poll.stop());
 const vol = d => act('volume', Math.max(0, Math.min(100, (st.value?.speaker.volume ?? 0) + d)));
 </script>
 

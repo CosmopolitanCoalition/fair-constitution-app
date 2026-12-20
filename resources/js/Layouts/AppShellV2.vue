@@ -484,7 +484,7 @@ onBeforeUnmount(() => {
                                         <option v-if="locale === 'en-XA'" value="en-XA" data-no-i18n>Pseudo (en-XA)</option>
                                     </select>
                                 </label>
-                                <DeviceControls v-if="page.props.kiosk" />
+                                <DeviceControls v-if="page.props.roomControls" />
                                 <!-- The mode of a shared display (Jarvis/ModeChip) is drawn here, not over the page. -->
                                 <div id="frame-mode-slot" class="frame-mode-slot"></div>
                                 <Btn as="a" href="/settings" variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="sliders">
