@@ -10528,5 +10528,9 @@
   "rso_copy_why_given": "Why: {from} lends storage to {to} under the link.",
   "rso_copy_why_none": "No permission stands for this copy now. No new part is accepted.",
   "rso_copy_grant": "Permission number {id}",
-  "rso_grant_end_sure": "Press again to end this"
+  "rso_grant_end_sure": "Press again to end this",
+  "mrl_batch_intro": "A ballot is copied at once, closed. The other box cannot read it. The key for a group of ballots goes out at {n} ballots or after {m} minutes.",
+  "mrl_batch_closed": "{n} ballot copies from {node} are closed. Their key has not arrived yet.",
+  "mrl_batch_lost": "{n} people voted on {node} in the hour of {at} and their ballots cannot be opened, because {node} was lost before the key went out. Ask them to vote again.",
+  "mrl_batch_person": "A person this box does not know"
 }

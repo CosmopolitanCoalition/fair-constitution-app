@@ -10,7 +10,6 @@ use App\Services\Federation\FederationClient;
 use App\Services\Federation\Handover\AuthorityHandovers;
 use App\Services\Federation\InstanceIdentityService;
 use App\Services\Mesh\PeerBlocks;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -32,9 +31,11 @@ use Illuminate\Support\Str;
  * THREE STREAMS, each with its own mark per receiving node (mesh_copy_peers):
  *   first copy   the rows that existed before the capture started, table by table, by row id.
  *   journal      the rows changed since, in the order of the journal (MeshCopyCapture).
- *   ballot rows  the two ballot tables. They wait until the hour of the write has closed, and
- *                travel in the order of their random ids (see BallotBox::meshCopyRows). A handover
- *                or a return sends the open hour too (flush), because the place moves then.
+ *   ballot rows  the two ballot tables (work row W-1092, MeshCopyBatches). A ballot travels at
+ *                once under the key of its batch, so the other node cannot read it. The record
+ *                that a person voted travels at once in its own row. The key of a batch goes out
+ *                at the set number of ballots or after one hour. A handover or a return sends
+ *                the key of the open batch too (flush), because the place moves then.
  *
  * THE ETL PARADIGM. Every chunk is bounded by rows and by bytes, the mark is committed after each
  * chunk the other node took, and a stop costs one chunk. A run sends at most chunks_per_run
@@ -47,13 +48,11 @@ class MeshCopy
 
     private const JSON = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE;
 
-    /** The place in the open hour of the ballot rows during one flush, per node. */
-    private array $flushPos = [];
-
     public function __construct(
         private readonly MeshCopyCapture $capture,
         private readonly FederationClient $client,
         private readonly BallotBox $ballots,
+        private readonly MeshCopyBatches $batches,
     ) {}
 
     /**
@@ -149,6 +148,9 @@ class MeshCopy
             if ($row === null) {
                 DB::table('mesh_copy_peers')->insert(['id' => (string) Str::uuid(), 'peer_server_id' => $server, 'active' => true,
                     'journal_seq' => $this->head(), 'created_at' => now(), 'updated_at' => now()]);
+                if (MeshCopyBatches::ready()) {
+                    $this->batches->enqueueFor($server);
+                }
             } elseif (! $row->active) {
                 $this->restart($server);
             }
@@ -156,6 +158,9 @@ class MeshCopy
         foreach ($rows as $server => $row) {
             if ($row->active && ! isset($partners[$server])) {
                 DB::table('mesh_copy_peers')->where('id', $row->id)->update(['active' => false, 'updated_at' => now()]);
+                if (MeshCopyBatches::ready()) {
+                    $this->batches->forget((string) $server);
+                }
             }
         }
         if ($partners === [] && $rows->isNotEmpty() && $this->capture->installed()) {
@@ -174,12 +179,15 @@ class MeshCopy
             'active' => true, 'journal_seq' => $this->head(), 'baseline_table' => null, 'baseline_pk' => null, 'baseline_done_at' => null,
             'held_bucket' => null, 'held_table' => null, 'held_pk' => null, 'updated_at' => now(),
         ]);
+        if (MeshCopyBatches::ready()) {
+            $this->batches->enqueueFor($serverId);
+        }
     }
 
     // ── Sending ──────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Sends what waits, to one node or to all. With $flush the open hour of the ballot rows is
+     * Sends what waits, to one node or to all. With $flush the key of the open ballot batch is
      * sent too.
      *
      * @return array<string, array{sent: int, chunks: int, drained: bool, through: int, error: ?string}> per server id
@@ -190,7 +198,12 @@ class MeshCopy
             return [];
         }
         $out = [];
-        foreach ($this->syncPartners() as $server => $peer) {
+        $partners = $this->syncPartners();
+        if ($partners !== [] && MeshCopyBatches::ready()) {
+            // The new ballot rows join their batch. A handover or a return sends the key of the open batch too.
+            $this->batches->assign(array_map('strval', array_keys($partners)), $flush);
+        }
+        foreach ($partners as $server => $peer) {
             if ($serverId !== null && $server !== $serverId) {
                 continue;
             }
@@ -202,7 +215,7 @@ class MeshCopy
     }
 
     /**
-     * Sends everything that waits for one node now, the open hour of the ballot rows included. A
+     * Sends everything that waits for one node now, the key of the open ballot batch included. A
      * handover and a return call this before the place moves.
      *
      * @return array{ready: bool, drained: bool, through: int}
@@ -226,7 +239,6 @@ class MeshCopy
         $chunks = 0;
         $drained = false;
         $error = null;
-        unset($this->flushPos[$server]);
         while ($budget-- > 0) {
             $row = DB::table('mesh_copy_peers')->where('peer_server_id', $server)->first();
             if ($row === null) {
@@ -246,8 +258,8 @@ class MeshCopy
             DB::table('mesh_copy_peers')->where('id', $row->id)->update($batch['advance'] + [
                 'rows_sent' => (int) $row->rows_sent + count($batch['rows']), 'last_sent_at' => now(), 'last_error' => null, 'last_error_at' => null, 'updated_at' => now(),
             ]);
-            if (isset($batch['flush_pos'])) {
-                $this->flushPos[$server] = $batch['flush_pos'];
+            if (isset($batch['lines'])) {
+                $this->batches->sent($server, $batch['lines']);
             }
             $sent += count($batch['rows']);
             $chunks++;
@@ -292,7 +304,16 @@ class MeshCopy
                 if ($ids === []) {
                     continue;
                 }
-                [$rows, $last] = $this->wireRows($peer, $table, $tables[$table], $ids, false);
+                if (! empty($tables[$table]['held']) && MeshCopyBatches::ready()) {
+                    // A ballot row of a batch whose key is still here travels under that key, not in the first copy.
+                    $wait = array_flip($this->batches->waitingIds($table, $ids));
+                    $send = array_values(array_filter($ids, fn ($id) => ! isset($wait[$id])));
+                    [$rows] = $send === [] ? [[]] : $this->wireRows($peer, $table, $tables[$table], $send, false, true);
+                    $rows = array_values($rows);
+                    $last = end($ids);
+                } else {
+                    [$rows, $last] = $this->wireRows($peer, $table, $tables[$table], $ids, false);
+                }
 
                 return ['phase' => 'baseline', 'rows' => $rows, 'through' => $through, 'baseline_done' => false,
                     'advance' => ['baseline_table' => $table, 'baseline_pk' => $last]];
@@ -334,52 +355,81 @@ class MeshCopy
             return ['phase' => 'journal', 'rows' => $rows, 'through' => $last, 'baseline_done' => true, 'advance' => ['journal_seq' => $last]];
         }
 
-        // 3. The ballot rows of the hours that have closed.
-        $hour = Carbon::now('UTC')->startOfHour(); // bound in the date format of the database
-        $held = $this->heldAfter($row->held_bucket, $row->held_table, $row->held_pk, '<', $hour, $limit);
-        if ($held !== []) {
-            $rows = $this->heldRows($peer, $tables, $held);
-            $last = end($held);
+        // 3. The ballot rows, at once: a ballot under the key of its batch, the record that a person
+        //    voted sealed to the other node, and the key of a batch after every row of that batch.
+        if (MeshCopyBatches::ready()) {
+            $lines = $this->batches->next((string) $row->peer_server_id, $limit);
+            if ($lines !== []) {
+                [$rows, $keys, $taken] = $this->heldWire($peer, $tables, $lines);
 
-            return ['phase' => 'held', 'rows' => $rows, 'through' => $through, 'baseline_done' => true,
-                'advance' => ['held_bucket' => $last->bucket, 'held_table' => $last->table_name, 'held_pk' => $last->row_pk]];
-        }
-
-        // 4. A handover or a return: the open hour too. The mark of the closed hours does not move.
-        if ($flush) {
-            $pos = $this->flushPos[(string) $row->peer_server_id] ?? [null, null, null];
-            $held = $this->heldAfter($pos[0], $pos[1], $pos[2], '>=', $hour, $limit);
-            if ($held !== []) {
-                $last = end($held);
-
-                return ['phase' => 'held', 'rows' => $this->heldRows($peer, $tables, $held), 'through' => $through, 'baseline_done' => true,
-                    'advance' => [], 'flush_pos' => [$last->bucket, $last->table_name, $last->row_pk]];
+                return ['phase' => 'held', 'rows' => $rows, 'keys' => $keys, 'lines' => $taken, 'through' => $through, 'baseline_done' => true, 'advance' => []];
             }
         }
 
         return null;
     }
 
-    /** The next lines of the ballot table list after a place, in the order of the hour, the table and the random id. */
-    private function heldAfter(mixed $bucket, ?string $table, ?string $pk, string $side, Carbon $hour, int $limit): array
-    {
-        return DB::table('mesh_copy_held')->where('bucket', $side, $hour)
-            ->when($bucket !== null, fn ($q) => $q->where(fn ($w) => $w->where('bucket', '>', $bucket)
-                ->orWhere(fn ($x) => $x->where('bucket', $bucket)->where('table_name', '>', (string) $table))
-                ->orWhere(fn ($x) => $x->where('bucket', $bucket)->where('table_name', (string) $table)->where('row_pk', '>', (string) $pk))))
-            ->orderBy('bucket')->orderBy('table_name')->orderBy('row_pk')->limit($limit)->get()->all();
-    }
-
-    private function heldRows(FederationPeer $peer, array $tables, array $held): array
+    /**
+     * The waiting ballot lines as they travel. A line that does not fit this chunk stays for the next.
+     *
+     * @return array{0: list<array>, 1: list<array>, 2: list<object>} the rows, the batch keys, the lines this chunk carries
+     */
+    private function heldWire(FederationPeer $peer, array $tables, array $lines): array
     {
         $rows = [];
-        foreach (collect($held)->groupBy('table_name') as $table => $group) {
-            if (isset($tables[$table]) && ! empty($tables[$table]['held'])) {
-                array_push($rows, ...$this->wireRows($peer, (string) $table, $tables[$table], $group->pluck('row_pk')->map(fn ($k) => (string) $k)->all(), false)[0]);
+        $keys = [];
+        $taken = [];
+        $bytes = 0;
+        $max = $this->chunkBytes();
+        foreach (collect($lines)->groupBy('table_name') as $table => $group) {
+            if ($table === MeshCopyBatches::KEY_ROW) {
+                foreach ($group as $line) {
+                    $sealed = $this->batches->keyFor((string) $line->batch_id, (string) $peer->public_key);
+                    if ($sealed !== null) {
+                        $keys[] = ['b' => (string) $line->batch_id, 'k' => $sealed];
+                    }
+                    $taken[] = $line;
+                }
+
+                continue;
+            }
+            $conf = $tables[$table] ?? null;
+            if ($conf === null || empty($conf['held'])) {
+                array_push($taken, ...$group->all());
+
+                continue;
+            }
+            $found = [];
+            foreach ($this->ballots->meshCopyRows((string) $table, $group->pluck('row_pk')->map(fn ($k) => (string) $k)->all()) as $r) {
+                $found[(string) $r['id']] = $r;
+            }
+            foreach ($group as $line) {
+                $data = $found[(string) $line->row_pk] ?? null;
+                $json = $data === null ? null : $this->encode((string) $table, $conf, $data, $peer);
+                if ($json === null) {
+                    $taken[] = $line;
+
+                    continue;
+                }
+                $batch = ! empty($conf['batch']);
+                $d = $batch ? $this->batches->seal((string) $line->batch_id, $json) : InstanceIdentityService::sealTo((string) $peer->public_key, $json);
+                if ($d === null) {
+                    $taken[] = $line;
+
+                    continue;
+                }
+                $size = strlen($d) + 250;
+                if ($rows !== [] && $bytes + $size > $max) {
+                    break 2;
+                }
+                $rows[] = ['t' => (string) $table, 'k' => (string) $line->row_pk, 'op' => 'U', 's' => $batch ? MeshCopyBatches::BATCH_SEAL : 1, 'd' => $d, 'at' => null,
+                    'b' => (string) $line->batch_id];
+                $bytes += $size;
+                $taken[] = $line;
             }
         }
 
-        return $rows;
+        return [$rows, $keys, $taken];
     }
 
     /**
@@ -485,7 +535,7 @@ class MeshCopy
         try {
             $response = $this->client->post((string) $peer->url, self::WIRE_PATH, [
                 'type' => 'rows', 'phase' => $batch['phase'], 'through_seq' => $batch['through'], 'baseline_done' => $batch['baseline_done'],
-                'apply' => $apply, 'rows' => $batch['rows'],
+                'apply' => $apply, 'rows' => $batch['rows'], 'batch_keys' => $batch['keys'] ?? [],
             ]);
         } catch (\Throwable $e) {
             return 'The other node did not answer.';
@@ -517,13 +567,13 @@ class MeshCopy
     /** Removes the journal lines and the ballot lines that every receiving node has. One bounded delete per run. */
     private function prune(): void
     {
-        $active = DB::table('mesh_copy_peers')->where('active', true)->get(['journal_seq', 'baseline_done_at', 'held_bucket']);
+        $active = DB::table('mesh_copy_peers')->where('active', true)->get(['journal_seq']);
         if ($active->isEmpty()) {
             return;
         }
         DB::table('mesh_copy_journal')->where('seq', '<=', (int) $active->min('journal_seq'))->delete();
-        if ($active->every(fn ($r) => $r->held_bucket !== null)) {
-            DB::table('mesh_copy_held')->where('bucket', '<', $active->min('held_bucket'))->delete();
+        if (MeshCopyBatches::ready()) {
+            $this->batches->prune();
         }
     }
 
@@ -544,7 +594,8 @@ class MeshCopy
      */
     public function view(): array
     {
-        $out = ['ready' => self::ready(), 'target_seconds' => (int) config('cga.mesh_copy.target_seconds', 5), 'to' => [], 'from' => []];
+        $out = ['ready' => self::ready(), 'target_seconds' => (int) config('cga.mesh_copy.target_seconds', 5), 'to' => [], 'from' => [],
+            'ballot_batch' => ['size' => MeshCopyBatches::size(), 'minutes' => MeshCopyBatches::minutes()]];
         if (! $out['ready']) {
             return $out;
         }
@@ -566,6 +617,9 @@ class MeshCopy
                 $out['from'][] = [
                     'server_id' => $server, 'node' => $names[$server] ?? $server, 'rows_received' => (int) $r->rows_received,
                     'first_copy_done' => (bool) $r->baseline_done, 'last_received_at' => $r->last_received_at, 'opened_at' => $r->opened_at,
+                    // Work row W-1092: the ballot batches with no key here. The people are named only after this box opened the place.
+                    'closed_batches' => MeshCopyBatches::ready() ? $this->batches->closed($server) : [],
+                    'vote_again' => MeshCopyBatches::ready() && $r->opened_at !== null ? $this->batches->lost($server) : [],
                 ];
             }
         }

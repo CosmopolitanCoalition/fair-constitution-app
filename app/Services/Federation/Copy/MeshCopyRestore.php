@@ -57,6 +57,9 @@ class MeshCopyRestore
     /** The mark of a row that names a place outside the place being opened. It stays in the store. */
     private const OUTSIDE = 'outside the place';
 
+    /** Work row W-1092: the record that a person voted in a ballot batch whose key never arrived. It is not opened, so the person can vote again. */
+    public const NO_KEY = 'The key of this ballot batch did not arrive. The person can vote again.';
+
     /** The reason of a row whose parent row is not open on this box. The row stays in the store and is tried again. */
     private const NO_PARENT = 'The record this row belongs to is not open on this box.';
 
@@ -113,7 +116,7 @@ class MeshCopyRestore
                         break 3;
                     }
                     $rows = DB::table('mesh_copy_rows')->where('source_server_id', $serverId)->whereNull('applied_at')->where('table_name', $table)
-                        ->where('id', '>', $after)->when($again, fn ($q) => $q->whereNotNull('error')->where('error', '<>', self::OUTSIDE), fn ($q) => $q->whereNull('error'))
+                        ->where('id', '>', $after)->when($again, fn ($q) => $q->whereNotNull('error')->whereNotIn('error', [self::OUTSIDE, self::NO_KEY]), fn ($q) => $q->where(fn ($w) => $w->whereNull('error')->orWhere('error', self::NO_KEY)))
                         ->orderBy('id')->limit($this->chunk())->get();
                     if ($rows->isEmpty()) {
                         break;
@@ -136,6 +139,12 @@ class MeshCopyRestore
                                 if ($this->undoFor !== null) {
                                     DB::table('mesh_copy_rows')->where('id', $row->id)->update(['error' => self::WAITS]);
                                 }
+
+                                continue;
+                            }
+                            if ($result === 'no_key') {
+                                DB::table('mesh_copy_rows')->where('id', $row->id)->update(['error' => self::NO_KEY]);
+                                $out['kept']++;
 
                                 continue;
                             }
@@ -167,7 +176,7 @@ class MeshCopyRestore
             }
         }
         $out['failed'] = (int) DB::table('mesh_copy_rows')->where('source_server_id', $serverId)->whereNull('applied_at')->whereNotNull('error')
-            ->where('error', '<>', self::OUTSIDE)->count();
+            ->whereNotIn('error', [self::OUTSIDE, self::NO_KEY])->count();
         $out['left'] = (int) DB::table('mesh_copy_rows')->where('source_server_id', $serverId)->whereNull('applied_at')->whereNull('error')->count();
 
         return $out;
@@ -189,6 +198,9 @@ class MeshCopyRestore
             return 'outside';
         }
         if (! empty($conf['held'])) {
+            if (($row->batch_id ?? null) !== null && ! app(MeshCopyBatches::class)->hasKey($serverId, (string) $row->batch_id)) {
+                return 'no_key';
+            }
             if ($this->ballots->meshCopyRestore($table, [$data]) > 0) {
                 $this->note($row, $table, $pk, 'I');
             }

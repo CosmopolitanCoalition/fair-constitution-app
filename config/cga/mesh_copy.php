@@ -17,10 +17,15 @@
 |            community.
 |   only     the columns that are copied. Without it every column is copied.
 |   except   columns that are never copied.
-|   held     true: a ballot table. Its rows wait until the hour of the write
-|            has closed and then travel together, in the order of their random
-|            ids, so the receiving node cannot pair a voter with a ballot by
-|            the time of arrival. They are read and written only by BallotBox.
+|   held     true: a ballot table. Its rows are read and written only by
+|            BallotBox and travel at once (operator ruling 2026-12-20, work row
+|            W-1092). The record that a person voted is sealed to the receiving
+|            node, in its own row.
+|   batch    true: the ballot itself. It travels under the key of its batch,
+|            which the receiving node does not have. The key goes out when the
+|            batch holds ballot_batch_size ballots or is ballot_batch_minutes
+|            old, whichever is first. The receiving node then opens the copies
+|            of the batch together.
 |
 | The election key is never copied as stored. The sending node adds the raw
 | key to the sealed row, and the receiving node wraps it under its own key.
@@ -35,6 +40,9 @@ return [
     'chunk_rows' => (int) env('CGA_MESH_COPY_CHUNK_ROWS', 500),
     // One run of the job sends at most this many messages to one node, then the next run continues.
     'chunks_per_run' => (int) env('CGA_MESH_COPY_CHUNKS_PER_RUN', 40),
+    // The key of a ballot batch goes out at this many ballots, or when the batch is this many minutes old.
+    'ballot_batch_size' => (int) env('CGA_MESH_COPY_BALLOT_BATCH_SIZE', 20),
+    'ballot_batch_minutes' => (int) env('CGA_MESH_COPY_BALLOT_BATCH_MINUTES', 60),
     // One row larger than this is not copied. Its id and table are recorded as the last error.
     'row_max_bytes' => (int) env('CGA_MESH_COPY_ROW_MAX_BYTES', 262144),
 
@@ -91,7 +99,7 @@ return [
         'approvals' => [],
         'approval_standings' => ['public' => true],
         'ballot_envelopes' => ['held' => true],
-        'ballots' => ['held' => true],
+        'ballots' => ['held' => true, 'batch' => true],
         'tabulations' => ['public' => true],
         'tabulation_rounds' => ['public' => true],
         'race_results' => ['public' => true],

@@ -13,8 +13,10 @@ use App\Models\PublicRecord;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\Federation\Copy\MeshCopy;
+use App\Services\Federation\Copy\MeshCopyBatches;
 use App\Services\Federation\Copy\MeshCopyCapture;
 use App\Services\Federation\Copy\MeshCopyRestore;
+use App\Services\Federation\Copy\MeshCopyStore;
 use App\Services\Federation\FederationSyncService;
 use App\Services\Federation\Handover\AuthorityHandovers;
 use App\Services\Federation\Handover\HandoverDecisions;
@@ -161,7 +163,7 @@ class MeshRulingsTwoBoxTest extends TestCase
         DB::setDefaultConnection("box_$box");
         $this->app->forgetInstance('encrypter');
         Crypt::clearResolvedInstance('encrypter');
-        foreach ([InstanceIdentityService::class, SettingsResolver::class, MeshCopy::class, MeshCopyRestore::class, MeshCopyCapture::class,
+        foreach ([InstanceIdentityService::class, SettingsResolver::class, MeshCopy::class, MeshCopyRestore::class, MeshCopyCapture::class, MeshCopyBatches::class, MeshCopyStore::class,
             AuthorityHandovers::class, HandoverWire::class, JoinLinks::class, MeshSettings::class, MeshResync::class, BallotBox::class] as $service) {
             $this->app->forgetInstance($service);
         }
@@ -403,7 +405,7 @@ class MeshRulingsTwoBoxTest extends TestCase
         $this->assertStringContainsString('MeshCopy::kick()', (string) file_get_contents(app_path('Domain/Engine/ConstitutionalEngine.php')),
             'the form engine starts the copy after each filing commits');
 
-        // A ballot cast now waits until its hour has closed, so its arrival cannot be paired with a voter.
+        // A ballot cast now goes at once, closed under the key of its batch. Box B opens it when the key arrives (W-1092).
         $cast[] = $this->castBallot($race, $key, [$c[0]]);
         app(MeshCopy::class)->run();
         $this->assertSame(3, $this->on('b', fn () => DB::table('mesh_copy_rows')->where('table_name', 'ballots')->count()));
@@ -463,6 +465,160 @@ class MeshRulingsTwoBoxTest extends TestCase
         $this->assertSame(0, $this->on('b', fn () => DB::table('mesh_copy_rows')->count()));
     }
 
+    // ── W-1092: a ballot copy goes at once, closed, and one key opens its batch ──────────────
+
+    public function test_a_ballot_copy_is_on_box_b_at_once_closed_and_the_key_of_its_batch_goes_at_the_set_number_or_after_one_hour(): void
+    {
+        config(['cga.mesh_copy.ballot_batch_size' => 3]);
+        $this->boxAHoldsThePlace();
+        $c = $this->candidates(3);
+        [$election, $race, $key] = $this->openElection();
+        app(MeshCopy::class)->run();
+        $a = $this->ids['a']['server_id'];
+
+        // One ballot. Its copy and the record that a person voted are on box B at once, in two separate stores.
+        $this->castBallot($race, $key, [$c[0], $c[1]]);
+        $ballot = (string) DB::table('ballots')->value('id');
+        $hash = (string) DB::table('ballots')->value('ballot_hash');
+        $voter = (string) DB::table('ballot_envelopes')->value('user_id');
+        $run = app(MeshCopy::class)->run()[$this->ids['b']['server_id']];
+        $this->assertNull($run['error']);
+        $keyOnA = base64_decode(Crypt::decryptString((string) DB::table('mesh_copy_batches_out')->value('key_wrapped')));
+        $this->assertNull(DB::table('mesh_copy_batches_out')->value('released_at'), 'the key of the batch is still on box A only');
+        $this->on('b', function () use ($a, $ballot, $hash, $voter, $keyOnA) {
+            $this->assertSame(1, DB::table('mesh_copy_sealed')->count(), 'the ballot copy is on box B at once');
+            $this->assertSame(0, DB::table('mesh_copy_rows')->where('table_name', 'ballots')->count());
+            $this->assertSame(1, DB::table('mesh_copy_rows')->where('table_name', 'ballot_envelopes')->count(), 'the record that a person voted is on box B at once, apart from the ballot');
+            $copy = DB::table('mesh_copy_sealed')->first();
+            $this->assertSame($ballot, (string) $copy->row_pk);
+            // Box B cannot read the copy: it is not sealed to box B, and box B holds no key of the batch.
+            try {
+                app(InstanceIdentityService::class)->openSealed((string) $copy->payload);
+                $this->fail('Box B must not open a ballot copy before the key of the batch.');
+            } catch (\Throwable $e) {
+                $this->assertNotInstanceOf(\PHPUnit\Framework\AssertionFailedError::class, $e);
+            }
+            $this->assertStringNotContainsString($hash, (string) $copy->payload);
+            $this->assertStringNotContainsString($hash, (string) base64_decode((string) $copy->payload));
+            $batch = DB::table('mesh_copy_batches')->first();
+            $this->assertNull($batch->key_sealed);
+            $this->assertNull($batch->opened_at);
+            foreach (['mesh_copy_sealed', 'mesh_copy_batches', 'mesh_copy_rows', 'mesh_copy_sources'] as $table) {
+                $all = (string) json_encode(DB::table($table)->get());
+                $this->assertStringNotContainsString(base64_encode($keyOnA), $all);
+            }
+            // Box B cannot tie the ballot to the voter: the store of the closed copies has no time and
+            // no sequence, and no row of box B holds both the voter and the ballot.
+            $this->assertSame(['source_server_id', 'table_name', 'row_pk', 'batch_id', 'payload'], Schema::getColumnListing('mesh_copy_sealed'));
+            foreach (['mesh_copy_sealed', 'mesh_copy_batches', 'mesh_copy_rows'] as $table) {
+                foreach (DB::table($table)->get() as $row) {
+                    $text = (string) json_encode($row);
+                    $this->assertFalse(str_contains($text, $voter) && str_contains($text, $ballot), "a row of $table names the voter and the ballot");
+                }
+            }
+            $this->assertSame([['batch_id' => (string) $batch->batch_id, 'hour' => (string) $batch->first_hour, 'ballots' => 1, 'people' => 1]],
+                app(MeshCopyBatches::class)->closed($a));
+        });
+        // On box A the list of the copy has no time and no sequence either: a row carries its batch and its hour.
+        $this->assertSame(['bucket', 'table_name', 'row_pk', 'batch_id'], Schema::getColumnListing('mesh_copy_held'));
+        $this->assertSame(['peer_server_id', 'table_name', 'row_pk', 'batch_id'], Schema::getColumnListing('mesh_copy_held_out'));
+
+        // The second ballot: still closed. The third ballot fills the batch, and the key goes out.
+        $this->castBallot($race, $key, [$c[1]]);
+        app(MeshCopy::class)->run();
+        $this->assertSame([2, 0], $this->on('b', fn () => [DB::table('mesh_copy_sealed')->count(), DB::table('mesh_copy_rows')->where('table_name', 'ballots')->count()]));
+        $this->castBallot($race, $key, [$c[2], $c[0]]);
+        app(MeshCopy::class)->run();
+        $this->on('b', function () {
+            $this->assertSame(0, DB::table('mesh_copy_sealed')->count());
+            $this->assertNotNull(DB::table('mesh_copy_batches')->value('opened_at'));
+            $rows = DB::table('mesh_copy_rows')->where('table_name', 'ballots')->orderBy('id')->get();
+            $this->assertCount(3, $rows);
+            // The three copies were opened together, in the order of their random ids.
+            $ids = $rows->pluck('row_pk')->all();
+            $sorted = $ids;
+            sort($sorted);
+            $this->assertSame($sorted, $ids);
+            $this->assertCount(1, $rows->pluck('received_at')->unique());
+            // An opened copy is sealed to box B, like every private row, and is a ballot of the election.
+            $data = json_decode(app(InstanceIdentityService::class)->openSealed((string) $rows[0]->payload), true);
+            $this->assertSame($rows[0]->row_pk, $data['id']);
+            $this->assertArrayNotHasKey('user_id', $data);
+        });
+        // Box A keeps the key no longer than needed.
+        $this->assertSame(0, DB::table('mesh_copy_batches_out')->count());
+        $this->assertSame(0, DB::table('mesh_copy_held')->count());
+        $this->assertSame(0, DB::table('mesh_copy_held_out')->count());
+
+        // A fourth ballot starts a new batch. It stays closed for one hour, then its key goes out.
+        $this->castBallot($race, $key, [$c[0]]);
+        app(MeshCopy::class)->run();
+        $this->travel(59)->minutes();
+        app(MeshCopy::class)->run();
+        $this->assertSame(1, $this->on('b', fn () => DB::table('mesh_copy_sealed')->count()));
+        $this->travel(2)->minutes();
+        app(MeshCopy::class)->run();
+        $this->assertSame([0, 4, 4], $this->on('b', fn () => [DB::table('mesh_copy_sealed')->count(),
+            DB::table('mesh_copy_rows')->where('table_name', 'ballots')->count(), DB::table('mesh_copy_rows')->where('table_name', 'ballot_envelopes')->count()]));
+    }
+
+    public function test_box_a_is_lost_before_the_key_of_a_batch_went_out_and_box_b_lists_who_voted_in_that_batch(): void
+    {
+        config(['cga.mesh_copy.ballot_batch_size' => 2]);
+        $this->boxAHoldsThePlace();
+        $c = $this->candidates(3);
+        [$election, $race, $key] = $this->openElection();
+        app(MeshCopy::class)->run();
+        // The first batch is full and its key went out.
+        $cast = [$this->castBallot($race, $key, [$c[0], $c[1]]), $this->castBallot($race, $key, [$c[1]])];
+        app(MeshCopy::class)->run();
+        $first = DB::table('ballot_envelopes')->pluck('user_id')->map(fn ($u) => (string) $u)->all();
+        // Two more people vote. The key of their batch has not gone out when box A is lost.
+        config(['cga.mesh_copy.ballot_batch_size' => 20]);
+        $this->castBallot($race, $key, [$c[2]]);
+        $this->castBallot($race, $key, [$c[0]]);
+        app(MeshCopy::class)->run();
+        $late = DB::table('ballot_envelopes')->whereNotIn('user_id', $first)->pluck('user_id')->map(fn ($u) => (string) $u)->all();
+        $names = DB::table('users')->whereIn('id', $late)->orderBy('name')->pluck('name')->all();
+        $this->assertCount(2, $late);
+        $a = $this->ids['a']['server_id'];
+
+        $this->down['a'] = true;
+        $this->useBox('b');
+        $this->assertSame(2, DB::table('mesh_copy_sealed')->count());
+        // Before box B opens the place it shows the number only. No name is opened.
+        $view = app(MeshCopy::class)->view()['from'][0];
+        $this->assertSame(2, $view['closed_batches'][0]['ballots']);
+        $this->assertSame(2, $view['closed_batches'][0]['people']);
+        $this->assertSame([], $view['vote_again']);
+
+        $operator = $this->person('Operator of Birch', true);
+        $this->travel(8)->days();
+        [$why, $done] = app(MeshCopyRestore::class)->open($operator, $a, $this->place);
+        $this->assertNull($why);
+        $this->assertStringContainsString('This box holds Riverside now', (string) $done);
+
+        // The ballots of the first batch count on box B. The ballots of the second batch cannot be opened by anybody.
+        $this->assertSame($this->sorted($cast), $this->opened($race));
+        $this->assertSame(2, DB::table('ballots')->count());
+        $this->assertSame(2, DB::table('mesh_copy_sealed')->count());
+        // The people of the second batch are listed, and the record that they voted is not opened, so each can vote again.
+        $again = app(MeshCopy::class)->view()['from'][0]['vote_again'];
+        $this->assertCount(1, $again);
+        $people = collect($again[0]['people'])->sortBy('name')->values();
+        $this->assertSame($names, $people->pluck('name')->all());
+        $listed = $people->pluck('user_id')->all();
+        sort($listed);
+        sort($late);
+        $this->assertSame($late, $listed);
+        $this->assertSame([$race], $people->pluck('race_id')->unique()->values()->all());
+        $voted = DB::table('ballot_envelopes')->pluck('user_id')->map(fn ($u) => (string) $u)->all();
+        sort($voted);
+        sort($first);
+        $this->assertSame($first, $voted, 'only the people of the opened batch are marked as voted on box B');
+        $this->assertSame(2, DB::table('mesh_copy_rows')->where('table_name', 'ballot_envelopes')->where('error', MeshCopyRestore::NO_KEY)->count());
+    }
+
     // ── W-0997: a box leaves the mesh during an election with no wait ────────────────────────
 
     public function test_the_owner_of_box_a_ends_the_link_during_the_voting_and_box_b_holds_the_election_with_every_ballot(): void
@@ -472,7 +628,7 @@ class MeshRulingsTwoBoxTest extends TestCase
         [$election, $race, $key] = $this->openElection();
         $cast = [$this->castBallot($race, $key, [$c[0], $c[3]]), $this->castBallot($race, $key, [$c[1], $c[0]]), $this->castBallot($race, $key, [$c[2]])];
         app(MeshCopy::class)->run();
-        // Two more ballots in the hour that is still open. They wait on box A.
+        // Two more ballots. Their copies are on box B, closed: the key of their batch is still on box A.
         $cast[] = $this->castBallot($race, $key, [$c[3], $c[2], $c[1]]);
         $cast[] = $this->castBallot($race, $key, [$c[0]]);
         app(MeshCopy::class)->run();
@@ -687,7 +843,7 @@ class MeshRulingsTwoBoxTest extends TestCase
         [$election, $race, $key] = $this->openElection();
         $cast = [$this->castBallot($race, $key, [$c[0], $c[3]]), $this->castBallot($race, $key, [$c[1], $c[0]]), $this->castBallot($race, $key, [$c[2]])];
         app(MeshCopy::class)->run();
-        // Two more ballots in the hour that is still open. They wait on box A.
+        // Two more ballots. Their copies are on box B, closed: the key of their batch is still on box A.
         $cast[] = $this->castBallot($race, $key, [$c[3], $c[2], $c[1]]);
         $cast[] = $this->castBallot($race, $key, [$c[0]]);
         app(MeshCopy::class)->run();
@@ -699,7 +855,7 @@ class MeshRulingsTwoBoxTest extends TestCase
         $this->assertSame('confirmed', $this->boxBTakesByVote($this->place, $operatorA, $operatorB));
         $this->assertSame($this->ids['b']['server_id'], DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
 
-        // Box B holds the place and the election. The open hour of the ballot rows came with the transfer.
+        // Box B holds the place and the election. The key of the open ballot batch came with the transfer.
         $this->useBox('b');
         $this->assertSame('held', DB::table('authority_handovers')->where('side', 'seeker')->value('status'));
         $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
@@ -1218,7 +1374,7 @@ class MeshRulingsTwoBoxTest extends TestCase
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_110000_create_consent_ledger', '2026_12_18_130000_create_replication_tables',
             '2026_12_25_150000_create_node_connections', '2026_12_25_160000_join_approval', '2026_12_26_120000_peer_contact_times',
             '2027_01_05_130000_create_peer_refusals', '2027_01_07_120000_create_authority_handovers', '2027_01_07_120100_allow_authority_handover_proposal_kind',
-            '2027_01_18_100000_mesh_copy_and_mesh_settings', '2027_01_21_100000_handover_intake_parts',
+            '2027_01_18_100000_mesh_copy_and_mesh_settings', '2027_01_21_100000_handover_intake_parts', '2027_01_28_110000_mesh_copy_ballot_batches',
         ] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
