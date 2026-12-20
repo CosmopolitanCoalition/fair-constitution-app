@@ -615,6 +615,8 @@ Route::middleware('auth')->prefix('posts/sources')->group(function () {
 // Lane posts-reach (W-0541): files of a post read only by its audience, and posts kept from linked nodes.
 Route::middleware('auth')->prefix('posts')->group(function () {
     $pr = \App\Http\Controllers\Personal\PostReachController::class;
+    // W-0827: a person brings their own posts in from the export file of another platform, at the original dates.
+    Route::post('/import', [\App\Http\Controllers\Personal\PostImportController::class, 'store'])->middleware('throttle:6,1,jv-post-import')->name('posts.import');
     Route::get('/linked', [$pr, 'linked'])->name('posts.linked');
     Route::post('/linked/pull', [$pr, 'pull'])->middleware('throttle:10,1,jv-prc-pull')->name('posts.linked.pull');
     Route::get('/linked/{copy}/files/{file}', [$pr, 'linkedFile'])->whereUuid(['copy', 'file'])->middleware('throttle:120,1,jv-prc-linked-file')->name('posts.linked.file');

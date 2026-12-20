@@ -20,6 +20,7 @@ class ImportTools
         ['kind' => 'tasks', 'command' => 'import:tasks', 'endings' => ['.txt', '.md', '.todo', '.ics'], 'source' => '/path/to/tasks-folder'],
         ['kind' => 'media', 'command' => 'import:media', 'endings' => [], 'source' => '/path/to/photos-folder'],
         ['kind' => 'chat', 'command' => 'import:chat', 'endings' => ['.jsonl'], 'source' => '/path/to/history.jsonl'],
+        ['kind' => 'posts', 'command' => 'import:posts', 'endings' => ['.json'], 'source' => '/path/to/outbox.json'],
         ['kind' => 'routines', 'command' => 'import:routines', 'endings' => ['.json'], 'source' => '/path/to/routines-folder'],
     ];
 

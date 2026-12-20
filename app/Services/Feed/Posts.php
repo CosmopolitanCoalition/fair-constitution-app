@@ -40,6 +40,9 @@ class Posts
 
     public const PAGE = 20;
 
+    /** The longest text of one post. */
+    public const MAX_BODY = 20000;
+
     private const MAX_CIRCLES = 50;
 
     private const MAX_CIRCLE_MEMBERS = 500;
@@ -111,6 +114,32 @@ class Posts
         }
 
         return ['id' => $this->insert($userId, null, $scope, $ref, $body, $civic)];
+    }
+
+    /**
+     * W-0827: writes a post the person wrote on another platform, with the date of the original
+     * post. The audience is only the person, or everyone on this box. No other audience is taken:
+     * a household, an organization, a circle or a community did not see the post when it was written.
+     * Answers ['id' => id] or ['problem' => sentence].
+     */
+    public function bringIn(User $by, string $body, \DateTimeInterface $postedAt, string $scope = 'me'): array
+    {
+        $body = mb_substr(trim($body), 0, self::MAX_BODY);
+        if ($body === '') {
+            return ['problem' => 'The post has no text.'];
+        }
+        if (! in_array($scope, ['me', 'public'], true)) {
+            return ['problem' => 'A post from another platform is for only you, or for everyone on this box.'];
+        }
+        $at = Carbon::instance($postedAt)->utc();
+        if ($at->isFuture()) {
+            return ['problem' => 'The date of the post is in the future.'];
+        }
+        $id = $this->insert((string) $by->getKey(), null, $scope, null, $body, ['thread_id' => null, 'post_id' => null, 'author_display' => null]);
+        // The feed orders by created_at. The post stands at its original date.
+        DB::table('feed_posts')->where('id', $id)->update(['created_at' => $at, 'updated_at' => $at]);
+
+        return ['id' => $id];
     }
 
     /**
