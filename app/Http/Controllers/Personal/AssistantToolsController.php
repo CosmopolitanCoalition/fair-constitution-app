@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Personal;
 use App\Http\Controllers\Controller;
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Assistant\ToolCatalog;
+use App\Services\Assistant\ToolDrafts;
+use App\Services\Assistant\ToolDryRun;
+use App\Services\Routines\RoutineTools;
 use App\Services\Household\Households;
 use App\Services\Node\NodeKits;
 use App\Support\DisplaySession;
@@ -63,12 +66,70 @@ class AssistantToolsController extends Controller
         return $this->view($r);
     }
 
+    /**
+     * Work row W-0525: the dry run of one tool, for the signed-in person. It runs the permission
+     * check and the check of the values. A tool that only reads is run and its answer is shown.
+     * A tool that changes something is not run, and no approval card is filed.
+     */
+    public function dry(Request $r, ToolDryRun $dry)
+    {
+        $d = $r->validate(['id' => 'required|string|max:40', 'values' => 'nullable|array|max:'.RoutineTools::MAX_VALUES]);
+        $result = $dry->run((string) $r->user()->id, $d['id'], $d['values'] ?? []);
+        abort_if($result === null, 404);
+
+        return ['dry' => $result];
+    }
+
+    /** Work row W-0525: the person drafts a tool that starts one of their own routines. It is inactive. */
+    public function draft(Request $r, ToolDrafts $drafts)
+    {
+        DisplaySession::refuseGuestWrite($r);
+        $d = $r->validate(['name' => 'required|string|max:60', 'does' => 'required|string|max:200', 'routine_id' => 'required|uuid',
+            'phrases' => 'required|array|min:1|max:'.ToolDrafts::MAX_PHRASES, 'phrases.*' => 'required|string|max:80']);
+        $made = $drafts->draft((string) $r->user()->id, $d);
+        if (is_string($made)) {
+            abort(422, $made);
+        }
+
+        return $this->view($r) + ['drafted' => $made['id']];
+    }
+
+    /** Work row W-0525: asks the owner to publish their draft. The approval card decides. Nothing is published here. */
+    public function publish(Request $r, ToolDrafts $drafts, string $id)
+    {
+        DisplaySession::refuseGuestWrite($r);
+        $card = $drafts->askPublish((string) $r->user()->id, $id);
+        abort_if($card === null, 404);
+
+        return $this->view($r) + ['approval' => $card];
+    }
+
+    /** Work row W-0525: the owner makes a published tool inactive, or removes a draft. */
+    public function withdraw(Request $r, ToolDrafts $drafts, string $id)
+    {
+        DisplaySession::refuseGuestWrite($r);
+        abort_unless($drafts->withdraw((string) $r->user()->id, $id), 404);
+
+        return $this->view($r);
+    }
+
     /** What the page shows: every tool and toolkit, the state of each switch, and what this person may switch. */
     private function view(Request $r): array
     {
         $uid = (string) $r->user()->id;
+        $listing = $this->catalog->listing($uid, $this->headed($uid));
+        // Work row W-0525: the values a dry run of each tool takes. Null means the tool takes no listed values.
+        foreach ($listing['tools'] as $i => $tool) {
+            $listing['tools'][$i]['args'] = RoutineTools::ARGS[$tool['id']] ?? null;
+        }
 
-        return $this->catalog->listing($uid, $this->headed($uid)) + ['can_node' => DisplaySession::operator($r)] + $this->rightNow($uid);
+        return $listing + ['can_node' => DisplaySession::operator($r)] + $this->rightNow($uid) + [
+            // Work row W-0525: the drafted tools of the person, and the routines a new draft can start.
+            'drafts' => rescue(fn () => app(ToolDrafts::class)->list($uid), [], false),
+            'draft_routines' => rescue(fn () => DB::table('routines')->where('user_id', $uid)->whereNull('deleted_at')->orderBy('name')->limit(50)->get(['id', 'name'])
+                ->map(fn ($x) => ['id' => (string) $x->id, 'name' => (string) $x->name])->all(), [], false),
+            'draft_max_phrases' => ToolDrafts::MAX_PHRASES,
+        ];
     }
 
     /**

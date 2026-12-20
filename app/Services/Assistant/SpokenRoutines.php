@@ -45,6 +45,13 @@ class SpokenRoutines
             return null;
         }
 
-        return $r ? $this->routines->run($uid, (string) $r->id, 'voice', $tz) : null;
+        if ($r) {
+            return $this->routines->run($uid, (string) $r->id, 'voice', $tz);
+        }
+        // Work row W-0525: a published drafted tool of the person starts its routine with its own phrases.
+        // A tool that is drafted, waits for the owner's approval or was withdrawn starts nothing.
+        $routineId = rescue(fn () => app(ToolDrafts::class)->match($uid, $t), null, false);
+
+        return $routineId !== null ? $this->routines->run($uid, $routineId, 'voice', $tz) : null;
     }
 }

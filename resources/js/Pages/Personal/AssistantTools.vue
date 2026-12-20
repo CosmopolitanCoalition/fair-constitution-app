@@ -21,6 +21,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { draftChip, draftPhrases, dryView } from '@/lib/toolDrafts.js'; // work row W-0525: the dry run and the drafted tools
 const lf = useLocaleFormat(); // dates and numbers in the app language
 
 const props = defineProps({
@@ -33,6 +34,10 @@ const props = defineProps({
     refusals: { type: Array, default: () => [] },
     // The shared stores this person sets the policy of, as a household head or an organization officer (W-0522).
     store_policies: { type: Array, default: () => [] },
+    // Work row W-0525: the drafted tools of the person, the routines a draft can start, and the most phrases of a draft.
+    drafts: { type: Array, default: () => [] },
+    draft_routines: { type: Array, default: () => [] },
+    draft_max_phrases: { type: Number, default: 5 },
 });
 const { t } = useI18n();
 const state = ref({ toolkits: props.toolkits, tools: props.tools, households: props.households, access: props.access, held_toolkits: props.held_toolkits, refusals: props.refusals });
@@ -100,6 +105,45 @@ async function savePolicy(owner, s) {
         notice.value = t('c_personal.tcs_saved');
     } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
+
+// Work row W-0525: the dry run of one tool. It shows what the tool would do now. It changes nothing and files no card.
+const trying = ref(''), tryValues = ref({}), tried = ref(null);
+function openTry(x) {
+    tried.value = null;
+    if (trying.value === x.id) { trying.value = ''; return; }
+    trying.value = x.id;
+    tryValues.value = Object.fromEntries((x.args || []).map(a => [a.name, a.type === 'flag' ? false : '']));
+}
+async function dryRun(x) {
+    busy.value = true; error.value = ''; notice.value = ''; tried.value = null;
+    try {
+        const values = Object.fromEntries(Object.entries(tryValues.value).filter(([, v]) => v !== '' && v !== false && v !== null));
+        const r = await csrfFetch('/settings/tools/dry', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ id: x.id, values }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        tried.value = dryView(j.dry);
+    } catch (e) { error.value = e.message; } finally { busy.value = false; }
+}
+
+// Work row W-0525: the drafted tools. A draft is inactive until the owner approves the request to publish it.
+const drafts = ref(props.drafts);
+const draftForm = ref({ name: '', does: '', routine_id: '', phrases: '' });
+async function draftCall(url, method, body = null) {
+    busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const r = await csrfFetch(url, { method, headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+        drafts.value = j.drafts || [];
+        return j;
+    } catch (e) { error.value = e.message; return null; } finally { busy.value = false; }
+}
+async function saveDraft() {
+    const j = await draftCall('/settings/tools/drafts', 'POST', { ...draftForm.value, phrases: draftPhrases(draftForm.value.phrases, props.draft_max_phrases) });
+    if (j) { draftForm.value = { name: '', does: '', routine_id: '', phrases: '' }; notice.value = t('c_personal.tdr_drafted'); }
+}
+async function askPublish(d) { if (await draftCall(`/settings/tools/drafts/${d.id}/publish`, 'POST')) notice.value = t('c_personal.tdr_asked'); }
+async function withdraw(d) { if (await draftCall(`/settings/tools/drafts/${d.id}`, 'DELETE')) notice.value = t('c_personal.tcs_saved'); }
 
 // A refused or failed switch puts the checkbox back, so the page never shows a state that was not saved.
 async function flip(kind, id, on, box = null) {
@@ -170,8 +214,68 @@ async function flip(kind, id, on, box = null) {
                     </dl>
                     <p v-if="now(x) && !now(x).allowed" class="at-why frame-row-s" role="note">{{ refusedWhy(now(x).reason) }}</p>
                     <p v-else-if="!now(x) && why(x)" class="at-why frame-row-s" role="note">{{ why(x) }}</p>
+                    <!-- Work row W-0525: the dry run of this tool, for the person's own assistant. -->
+                    <div v-if="scope === 'me'" class="at-try">
+                        <Btn variant="ghost" size="sm" :disabled="busy" :aria-expanded="trying === x.id" @click="openTry(x)">{{ t('c_personal.tdr_try', { name: x.name }) }}</Btn>
+                        <form v-if="trying === x.id" class="me-form at-try-form" @submit.prevent="dryRun(x)">
+                            <p class="frame-row-s">{{ t('c_personal.tdr_try_note') }}</p>
+                            <template v-for="a in (x.args || [])" :key="a.name">
+                                <CheckboxField v-if="a.type === 'flag'" v-model="tryValues[a.name]" :disabled="busy">{{ a.label }}</CheckboxField>
+                                <Field v-else :label="a.label"><template #control="{ id }">
+                                    <select v-if="a.type === 'choice'" :id="id" v-model="tryValues[a.name]" :disabled="busy" class="select">
+                                        <option value="">{{ t('c_personal.tdr_no_value') }}</option>
+                                        <option v-for="o in a.options" :key="o" :value="o">{{ o }}</option>
+                                    </select>
+                                    <input v-else :id="id" v-model="tryValues[a.name]" :type="a.type === 'integer' ? 'number' : 'text'" :min="a.min" :max="a.max" :disabled="busy" class="input" autocomplete="off">
+                                </template></Field>
+                            </template>
+                            <Btn variant="primary" size="sm" type="submit" :disabled="busy">{{ t('c_personal.tdr_run') }}</Btn>
+                            <div v-if="tried && tried.tool === x.id" class="at-tried" role="status">
+                                <span class="frame-chip" :class="'frame-chip--' + tried.tone"><Icon :name="tried.icon" size="sm" />{{ t('c_personal.tdr_out_' + tried.outcome) }}</span>
+                                <p v-if="tried.outcome === 'would_change'">{{ tried.asksFirst ? t('c_personal.tdr_would_ask') : t('c_personal.tdr_would_act') }}</p>
+                                <p v-if="tried.said" class="at-said">{{ tried.said }}</p>
+                                <p v-if="tried.values.length" class="frame-row-s">{{ t('c_personal.tdr_values', { values: tried.values.join(', ') }) }}</p>
+                            </div>
+                        </form>
+                    </div>
                 </li>
             </ul>
+        </section>
+
+        <!-- Work row W-0525: the drafted tools of the person. A draft is inactive until the owner approves it. -->
+        <section v-if="scope === 'me'" class="frame-card" aria-labelledby="tdr-title">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="sparkles" size="sm" /></span><h2 id="tdr-title">{{ t('c_personal.tdr_title') }}</h2></div>
+            <p class="frame-row-s">{{ t('c_personal.tdr_intro') }}</p>
+            <EmptyState v-if="!drafts.length" icon="sparkles" :title="t('c_personal.tdr_none')" />
+            <ul v-else class="frame-list">
+                <li v-for="d in drafts" :key="d.id" class="frame-row at-tool" :data-draft-state="d.state">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ d.name }}</span>
+                        <span class="frame-row-s">{{ d.does }}</span>
+                        <span class="frame-row-s">{{ d.routine ? t('c_personal.tdr_starts', { routine: d.routine }) : t('c_personal.tdr_routine_gone') }} · {{ t('c_personal.tdr_phrases', { phrases: d.phrases.join(', ') }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="'frame-chip--' + draftChip(d.state).tone"><Icon :name="draftChip(d.state).icon" size="sm" />{{ t('c_personal.tdr_state_' + draftChip(d.state).state) }}</span>
+                        <Btn v-if="d.state === 'inactive' || d.state === 'withdrawn'" variant="primary" size="sm" :disabled="busy || !d.routine" @click="askPublish(d)">{{ t('c_personal.tdr_publish', { name: d.name }) }}</Btn>
+                        <Btn variant="ghost" size="sm" :disabled="busy" @click="withdraw(d)">{{ d.state === 'active' ? t('c_personal.tdr_withdraw', { name: d.name }) : t('c_personal.tdr_remove', { name: d.name }) }}</Btn>
+                    </span>
+                    <p v-if="d.state === 'waiting'" class="at-why frame-row-s" role="note">{{ t('c_personal.tdr_waiting_note') }}</p>
+                </li>
+            </ul>
+            <h3>{{ t('c_personal.tdr_new') }}</h3>
+            <p v-if="!draft_routines.length" class="frame-row-s">{{ t('c_personal.tdr_need_routine') }}</p>
+            <form v-else class="me-form" @submit.prevent="saveDraft">
+                <Field :label="t('c_personal.tdr_f_name')"><template #control="{ id }"><input :id="id" v-model="draftForm.name" class="input" maxlength="60" required :disabled="busy" autocomplete="off"></template></Field>
+                <Field :label="t('c_personal.tdr_f_does')"><template #control="{ id }"><input :id="id" v-model="draftForm.does" class="input" maxlength="200" required :disabled="busy" autocomplete="off"></template></Field>
+                <Field :label="t('c_personal.tdr_f_routine')"><template #control="{ id }">
+                    <select :id="id" v-model="draftForm.routine_id" class="select" required :disabled="busy">
+                        <option value="" disabled>{{ t('c_personal.tdr_f_pick') }}</option>
+                        <option v-for="r in draft_routines" :key="r.id" :value="r.id">{{ r.name }}</option>
+                    </select>
+                </template></Field>
+                <Field :label="t('c_personal.tdr_f_phrases', { n: draft_max_phrases })"><template #control="{ id }"><input :id="id" v-model="draftForm.phrases" class="input" maxlength="420" required :disabled="busy" autocomplete="off"></template></Field>
+                <Btn variant="primary" size="sm" type="submit" :disabled="busy">{{ t('c_personal.tdr_save') }}</Btn>
+            </form>
         </section>
 
         <section class="frame-card" aria-labelledby="tcs-now">
@@ -233,7 +337,11 @@ async function flip(kind, id, on, box = null) {
 <style scoped>
 /* A tool row: the switch and its chips on one line, then what it reads and changes, then why it does not run. */
 .at-tool, .at-store { flex-wrap: wrap; }
-.at-facts, .at-why, .at-store-form { flex-basis: 100%; margin: 0; }
+.at-facts, .at-why, .at-store-form, .at-try { flex-basis: 100%; margin: 0; }
+.at-try-form { margin-block-start: var(--space-2); }
+.at-tried { display: grid; gap: var(--space-1); }
+.at-tried p { margin: 0; }
+.at-said { overflow-wrap: anywhere; white-space: pre-line; }
 .at-facts { display: grid; gap: var(--space-1) var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); font-size: var(--text-sm); }
 .at-facts dt { font-weight: 600; }
 .at-facts dd { margin: 0; color: var(--gov-fg-muted); overflow-wrap: anywhere; }

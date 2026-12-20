@@ -67,6 +67,11 @@ Route::middleware('api.key:assistant:chat')->group(function () {
     Route::post('/questions/{id}/answer', [QuestionsApiController::class, 'answer']);
 });
 
+// Work row W-0525: the tool registry for an automation workflow. It is the list the tools page shows.
+// A workflow reads it with a key of the person, and may draft a tool: the draft is inactive until the owner approves it.
+Route::middleware(['api.key:assistant:chat', 'throttle:60,1,tcs-api-catalog'])->get('/assistant/tool-catalog', [\App\Http\Controllers\Personal\Api\ToolCatalogApiController::class, 'index']);
+Route::middleware(['api.key:approvals:request', 'throttle:20,1,tcs-api-draft'])->post('/assistant/tool-catalog/drafts', [\App\Http\Controllers\Personal\Api\ToolCatalogApiController::class, 'draft']);
+
 Route::middleware('api.key:services:use')->prefix('svc')->group(function () {
     Route::get('/workflows', [ServicesApiController::class, 'workflows']);
     Route::get('/executions', [ServicesApiController::class, 'executions']);

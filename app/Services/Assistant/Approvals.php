@@ -20,7 +20,7 @@ class Approvals
 
     /** Work row W-0916: the words of the phone signal for a card that names no tool, by the kind of the card. */
     public const KIND_NAMES = ['page' => 'a control of a page', 'admin' => 'a maintenance action', 'routine' => 'a routine',
-        'ballot' => 'a ballot', 'flow' => 'a guided step', 'tool' => 'an assistant tool', 'action' => 'an action'];
+        'ballot' => 'a ballot', 'flow' => 'a guided step', 'tool' => 'an assistant tool', 'tool_draft' => 'a new assistant tool', 'action' => 'an action'];
 
     /**
      * Files a card. $d: kind, title, detail, risk, minutes, and tool (the catalog tool the card runs, when the
