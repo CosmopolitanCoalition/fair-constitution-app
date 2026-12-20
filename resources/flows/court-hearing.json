@@ -36,7 +36,7 @@
     ],
     "practice": "sample-court-case",
     "learn": "court_learn",
-    "minutes": 14,
+    "minutes": 15,
     "group": "judge",
     "launch": [
         {
@@ -308,6 +308,45 @@
                         }
                     }
                 ]
+            }
+        },
+        {
+            "id": "stand-room",
+            "kind": "info",
+            "chapter": "hearing",
+            "title": "court_stand_room_h",
+            "say": "court_stand_room_say",
+            "lede": "court_stand_room_lede",
+            "screen": "CourtFacts",
+            "read": {
+                "service": "court.floor"
+            },
+            "when": {
+                "eq": [
+                    "answers.open.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "call-stand",
+            "kind": "act",
+            "chapter": "hearing",
+            "title": "court_call_h",
+            "say": "court_call_say",
+            "lede": "court_call_lede",
+            "when": {
+                "eq": [
+                    "answers.open.status",
+                    "accepted"
+                ]
+            },
+            "act": {
+                "service": "court.call",
+                "label": "court_call_button",
+                "payload": {
+                    "case_id": "facts.subject.id"
+                }
             }
         },
         {
