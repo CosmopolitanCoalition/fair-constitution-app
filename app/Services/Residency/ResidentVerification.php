@@ -113,12 +113,13 @@ class ResidentVerification
     }
 
     /** Is this person verified. The one reader of the proof; ResidencyService asks here. */
-    public static function verified(User|string|null $person): bool
+    public static function verified(User|\stdClass|string|null $person): bool
     {
         if ($person === null || $person === '') {
             return false;
         }
-        $row = $person instanceof User
+        // A model or a row that holds the two proof columns is read as it is; an id is looked up.
+        $row = is_object($person)
             ? $person
             : rescue(fn () => DB::table('users')->where('id', $person)->first(['identity_verified_at', 'identity_verified_via']), null, false);
 
