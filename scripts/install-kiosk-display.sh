@@ -303,9 +303,12 @@ mkdir -p "$profile"
 # CAMERA=no in the settings file: the page does not get the camera and microphone of the box.
 [ "$(setting CAMERA)" != no ] || KIOSK_CAMERA=off
 . "$lib"
+# The desk driver port (KIOSK_DRIVE_PORT, off by default): 127.0.0.1 only, a port number only.
+drive_flags=$(screen_drive_flags "$(setting KIOSK_DRIVE_PORT)")
 screen_target() { SCREEN_URL="$url/pair?name=$name&layout=$layout&kind=tv"; }
 screen_browser() {
-  exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" \
+  # $drive_flags is empty, or the two fixed flags of the desk driver port. It is not quoted on purpose.
+  exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" $drive_flags \
     --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
     --disable-session-crashed-bubble --overscroll-history-navigation=0 $(screen_media_flags "$url") "$1"
 }

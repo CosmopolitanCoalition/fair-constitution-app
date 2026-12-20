@@ -392,6 +392,23 @@ class BallotTools
         return array_map('strval', array_keys($at));
     }
 
+    /**
+     * Work row W-0962: the race of an election the open ballot page shows the person, with the people
+     * the person may approve there. Null when the person takes part in no race of the election.
+     *
+     * @return array{race_id: string, people: list<array{id: string, name: string}>}|null
+     */
+    public function approvablePeople(string $userId, string $electionId): ?array
+    {
+        $best = RaceFootprint::bestRaceForUser($userId, $electionId);
+        $race = $best === null ? null : ElectionRace::query()->find((string) $best->race_id);
+        if ($race === null || (string) $race->election_id !== $electionId) {
+            return null;
+        }
+
+        return ['race_id' => (string) $race->id, 'people' => $this->candidates($race, self::APPROVE)];
+    }
+
     /** A failure message with every id taken out, so a result never holds a part of a ballot. */
     public static function safe(string $message): string
     {

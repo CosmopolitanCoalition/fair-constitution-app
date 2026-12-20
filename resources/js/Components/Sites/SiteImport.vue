@@ -10,6 +10,7 @@ import { ref, computed, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfHeaders } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
+import DataTable from '@/Components/Ui/DataTable.vue';
 import Field from '@/Components/Ui/Field.vue';
 
 const props = defineProps({ owner: Object, kind: { type: String, default: 'wordpress' }, withSlug: Boolean });
@@ -77,10 +78,31 @@ function poll(id) {
 }
 onBeforeUnmount(() => clearTimeout(timer));
 
-const items = computed(() => view.value?.report?.items || []);
-/* W-1048: the events of the export: each went into a calendar of the owner, or was left out with a reason. */
-const events = computed(() => view.value?.report?.events || []);
 const mappedText = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${k}`).join(', ') || t('c_personal.imp_nothing');
+/** The report as rows of the shared table: one row for each page, lesson or other item. */
+const rows = computed(() => (view.value?.report?.items || []).map((it) => ({
+    key: `${it.type}-${it.id}`,
+    title: it.title,
+    new: it.new || '',
+    mapped: mappedText(it.mapped),
+    not_mapped: it.not_mapped || [],
+})));
+/* W-1048: the events of the export: each went into a calendar of the owner, or was left out with a reason. */
+const eventRows = computed(() => (view.value?.report?.events || []).map((e, i) => ({
+    key: i,
+    title: e.title,
+    result: e.to === 'calendar' ? t('c_personal.sit5_imp_event_kept') : e.why,
+})));
+const eventColumns = computed(() => [
+    { key: 'title', label: t('c_personal.imp_col_item') },
+    { key: 'result', label: t('c_personal.sit5_imp_events_result') },
+]);
+const columns = computed(() => [
+    { key: 'title', label: t('c_personal.imp_col_item') },
+    { key: 'new', label: t('c_personal.imp_col_new') },
+    { key: 'mapped', label: t('c_personal.imp_col_mapped') },
+    { key: 'not_mapped', label: t('c_personal.imp_col_not_mapped'), sortValue: (row) => row.not_mapped.length },
+]);
 </script>
 
 <template>
@@ -101,35 +123,22 @@ const mappedText = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${k}`).j
         <p v-if="busy" role="status">{{ step }}<span v-if="toSend"> {{ t('c_personal.imp_sent', { sent, total: toSend }) }}</span><span v-if="view && view.total"> {{ t('c_personal.imp_progress', { done: view.done, total: view.total }) }}</span></p>
         <template v-if="view && view.state === 'done'">
             <p role="status">{{ t('c_personal.imp_done') }}</p>
-            <table class="imp-report">
-                <caption>{{ t('c_personal.imp_report') }}</caption>
-                <thead><tr><th scope="col">{{ t('c_personal.imp_col_item') }}</th><th scope="col">{{ t('c_personal.imp_col_new') }}</th><th scope="col">{{ t('c_personal.imp_col_mapped') }}</th><th scope="col">{{ t('c_personal.imp_col_not_mapped') }}</th></tr></thead>
-                <tbody>
-                    <tr v-for="it in items" :key="`${it.type}-${it.id}`">
-                        <td>{{ it.title }}</td>
-                        <td>{{ it.new || '' }}</td>
-                        <td>{{ mappedText(it.mapped) }}</td>
-                        <td><span v-if="!(it.not_mapped || []).length">{{ t('c_personal.imp_nothing') }}</span><ul v-else><li v-for="n in it.not_mapped" :key="n">{{ n }}</li></ul></td>
-                    </tr>
-                </tbody>
-            </table>
-            <table v-if="events.length > 0" class="imp-report">
-                <caption>{{ t('c_personal.sit5_imp_events') }}</caption>
-                <thead><tr><th scope="col">{{ t('c_personal.imp_col_item') }}</th><th scope="col">{{ t('c_personal.sit5_imp_events_result') }}</th></tr></thead>
-                <tbody>
-                    <tr v-for="(e, i) in events" :key="i">
-                        <td>{{ e.title }}</td>
-                        <td>{{ e.to === 'calendar' ? t('c_personal.sit5_imp_event_kept') : e.why }}</td>
-                    </tr>
-                </tbody>
-            </table>
+            <h4>{{ t('c_personal.imp_report') }}</h4>
+            <DataTable :columns="columns" :rows="rows" row-key="key" :caption="t('c_personal.imp_report')">
+                <template #cell-not_mapped="{ row }">
+                    <span v-if="!row.not_mapped.length">{{ t('c_personal.imp_nothing') }}</span>
+                    <ul v-else class="imp-list"><li v-for="n in row.not_mapped" :key="n">{{ n }}</li></ul>
+                </template>
+            </DataTable>
+            <template v-if="eventRows.length > 0">
+                <h4>{{ t('c_personal.sit5_imp_events') }}</h4>
+                <DataTable :columns="eventColumns" :rows="eventRows" row-key="key" :caption="t('c_personal.sit5_imp_events')" />
+            </template>
         </template>
         <p v-if="view && view.state === 'failed'" role="alert" class="field-error">{{ view.message }}</p>
     </form>
 </template>
 
 <style scoped>
-.imp-report { width: 100%; border-collapse: collapse; font-size: var(--gov-fs-sm, 0.875rem); }
-.imp-report th, .imp-report td { text-align: start; vertical-align: top; padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--gov-border); }
-.imp-report ul { margin: 0; padding-inline-start: 1rem; }
+.imp-list { margin: 0; padding-inline-start: 1rem; }
 </style>

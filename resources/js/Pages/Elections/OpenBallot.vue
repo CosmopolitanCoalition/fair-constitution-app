@@ -21,6 +21,8 @@ import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { useAnnounce } from '@/composables/useAnnounce';
 import { useJourneyNudge } from '@/composables/useJourneyNudge';
 import { usePageVoice } from '@/composables/usePageVoice.js';
+import { useSpoken } from '@/lib/spokenAct.js';
+import { BALLOT_ACT, marksFromVoice } from '@/lib/ballotVoice.js';
 
 // The prop ownPhone ({ url, note }) is set on a TV kiosk session only (App\Support\OwnPhone).
 const ownPhone = computed(() => { const own = usePage().props?.ownPhone; return own && typeof own.url === 'string' && own.url !== '' ? own : null; });
@@ -99,6 +101,22 @@ function toggleApprove(candidacyId, next) {
     if (next) router.post(`/elections/${props.race.election_id}/approvals`, { candidacy_id: candidacyId }, options);
     else router.delete(`/elections/${props.race.election_id}/approvals/${candidacyId}`, options);
 }
+
+/* Work row W-0962: "approve Maria" or "clear Maria" said or typed in the assistant drawer of this page.
+   The node finds the name among the people of this race and answers with the mark. The page sets each
+   mark through toggleApprove, the request a tap on the switch makes, one after the other. */
+const voiceMarks = ref([]);
+function nextVoiceMark() {
+    if (busy.value || !props.approvable) return;
+    const mark = voiceMarks.value.shift();
+    if (mark) toggleApprove(mark.id, mark.on);
+}
+watch(saving, (now) => { if (!now) nextVoiceMark(); });
+useSpoken(BALLOT_ACT, (arg) => {
+    if (!props.race || !props.approvable || ownPhone.value) return;
+    voiceMarks.value.push(...marksFromVoice(arg, { electionId: props.race.election_id, raceId: props.race.id }));
+    nextVoiceMark();
+});
 
 const defaults = { q: '', organization: '', endorser: 'any', incumbents: false, approved: false };
 const filters = reactive({ ...defaults });

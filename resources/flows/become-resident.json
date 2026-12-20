@@ -26,7 +26,7 @@
     ],
     "done": "/residency",
     "steps": [
-        { "id": "what", "source": { "article": "I", "line": "src_reside" }, "kind": "info", "chapter": "learn", "title": "res_what_h", "lede": "res_what_lede", "say": "res_what_say",
+        { "id": "what", "source": { "article": "I", "line": "src_reside", "clause": "Right to Reside" }, "kind": "info", "chapter": "learn", "title": "res_what_h", "lede": "res_what_lede", "say": "res_what_say",
             "cite": ["founding:I"], "handsFree": true },
         { "id": "private", "kind": "info", "chapter": "learn", "title": "res_private_h", "lede": "res_private_lede", "say": "res_private_say",
             "handsFree": true },

@@ -415,12 +415,13 @@ async function removeSite() {
                         <h3 class="frame-row-t">{{ e.title }}</h3>
                         <p class="frame-row-d">{{ e.when }} · {{ e.calendar }}</p>
                     </div>
-                    <label class="visually-hidden" :for="`sit-event-${e.id}`">{{ t('c_personal.sit5_event_for', { title: e.title }) }}</label>
-                    <select :id="`sit-event-${e.id}`" class="select" :value="e.members" :disabled="busy" @change="setEventRule(e, $event.target.value)">
-                        <option value="">{{ t('c_personal.sit5_for_everyone') }}</option>
-                        <option value="members">{{ t('c_personal.sit5_for_members') }}</option>
-                        <option v-for="l in state.event_levels" :key="l.id" :value="l.id">{{ t('c_personal.sit5_for_level', { level: l.name }) }}</option>
-                    </select>
+                    <Field :id="`sit-event-${e.id}`" :label="t('c_personal.sit5_event_for', { title: e.title })"><template #control="{ id }">
+                        <select :id="id" class="select" :value="e.members" :disabled="busy" @change="setEventRule(e, $event.target.value)">
+                            <option value="">{{ t('c_personal.sit5_for_everyone') }}</option>
+                            <option value="members">{{ t('c_personal.sit5_for_members') }}</option>
+                            <option v-for="l in state.event_levels" :key="l.id" :value="l.id">{{ t('c_personal.sit5_for_level', { level: l.name }) }}</option>
+                        </select>
+                    </template></Field>
                 </li>
             </ul>
         </section>

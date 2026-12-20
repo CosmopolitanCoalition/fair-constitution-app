@@ -16,10 +16,18 @@ use Illuminate\Support\Str;
  *   founding:<n>   an article (II) or section (II.2) of the founding text. Shown ONLY when the
  *                  setting flows.founding_citations is on (off by default), and then only the number
  *                  and the name, with the line that the app's rules are the ones in force. The
- *                  founding text is advisory and behind the code; its text is never shown here.
+ *                  founding text is advisory and behind the code.
  *
- * A step may also hold one SOURCE NOTE (`source`: { article, line }): the article and one plain line,
- * shown as a small "Why" disclosure and said on the word "why". It follows the same setting.
+ * A step may also hold one SOURCE NOTE (`source`: { article, line, clause? }): the article and one plain
+ * line, shown as a small "Why" disclosure and said on the word "why". It follows the same setting.
+ * Work row W-0965: with the setting on, the note also carries the WORDS of the section, read from the
+ * committed text file resources/flows/founding/text.txt (a copy of the document, made by
+ * scripts/flows/founding_text.py; no word is changed there or here). `clause` names one clause heading of
+ * the section, or a list of them; then only the words of those clauses show. The page shows the words
+ * beside the line that the app's rules are the ones in force.
+ *
+ * Each founding citation of the flow files was reviewed (kept or removed, with the reason):
+ * resources/flows/founding/review.json. tests/Feature/Flows/FlowCitationsTest.php holds the two in step.
  *
  * The code and the laws in force are the authority; a founding citation is a pointer for reading.
  */
@@ -36,6 +44,9 @@ final class FlowCitations
     public const MAX_PER_KIND = 3;
 
     private ?array $articles = null;
+
+    /** @var array<string, list<array{heading: string, words: string}>>|null the clauses of each article and section */
+    private ?array $text = null;
 
     /** The fault of a citation id, or null when it is sound. */
     public function fault(mixed $id): ?string
@@ -114,7 +125,74 @@ final class FlowCitations
         [$article, $section] = array_pad(explode('.', $src['article'], 2), 2, null);
 
         return ['article' => $article, 'section' => $section !== null ? (int) $section : null,
-            'name' => $this->articles()[$src['article']], 'line' => $src['line']];
+            'name' => $this->articles()[$src['article']], 'line' => $src['line'],
+            // Work row W-0965: the words of the section (or of the clauses the note names), from the committed text file.
+            'text' => $this->words($src['article'], $src['clause'] ?? null)];
+    }
+
+    /**
+     * Work row W-0965: the words of one article or section of the founding text, clause by clause, as the
+     * committed text file holds them. With `$clause` (one heading or a list), only those clauses. An
+     * article that has sections holds no words of its own: the list is empty.
+     *
+     * @return list<array{heading: string, words: string}>
+     */
+    public function words(string $key, mixed $clause = null): array
+    {
+        $all = $this->text()[$key] ?? [];
+        $named = array_values(array_filter((array) $clause, 'is_string'));
+
+        return $named === [] ? $all : array_values(array_filter($all, fn (array $c) => in_array($c['heading'], $named, true)));
+    }
+
+    /** The fault of the `clause` of a source note, or null: each name is a clause heading of that article or section. */
+    public function clauseFault(string $key, mixed $clause): ?string
+    {
+        $names = is_string($clause) ? [$clause] : (is_array($clause) && array_is_list($clause) && $clause !== [] ? $clause : null);
+        if ($names === null) {
+            return 'clause is one clause heading or a list of them.';
+        }
+        $known = array_column($this->text()[$key] ?? [], 'heading');
+        foreach ($names as $n) {
+            if (! is_string($n) || ! in_array($n, $known, true)) {
+                return 'clause '.(is_scalar($n) ? $n : json_encode($n)).' is no clause heading of '.$key.' in resources/flows/founding/text.txt.';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The committed text file, read once: "@ <key>" opens an article or section, "# <heading>" a clause,
+     * every other line is one paragraph of the words of that clause. A line that starts with ";" is a note.
+     *
+     * @return array<string, list<array{heading: string, words: string}>>
+     */
+    public function text(): array
+    {
+        if ($this->text !== null) {
+            return $this->text;
+        }
+        $out = [];
+        $key = null;
+        foreach (preg_split('/\R/u', (string) @file_get_contents(resource_path('flows/founding/text.txt'))) ?: [] as $line) {
+            if ($line === '' || $line[0] === ';') {
+                continue;
+            }
+            if (str_starts_with($line, '@ ')) {
+                $key = trim(substr($line, 2));
+                $out[$key] = [];
+            } elseif ($key === null) {
+                continue;
+            } elseif (str_starts_with($line, '# ')) {
+                $out[$key][] = ['heading' => substr($line, 2), 'words' => ''];
+            } elseif ($out[$key] !== []) {
+                $last = count($out[$key]) - 1;
+                $out[$key][$last]['words'] .= ($out[$key][$last]['words'] === '' ? '' : "\n").$line;
+            }
+        }
+
+        return $this->text = $out;
     }
 
     /** @return list<array<string, mixed>> */

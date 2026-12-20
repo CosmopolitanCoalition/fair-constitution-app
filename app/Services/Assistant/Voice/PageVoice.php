@@ -113,9 +113,40 @@ class PageVoice
         return is_array($ui) && (! empty($ui['voice']['sealed']) || preg_match(self::BALLOT_PATH, (string) ($ui['path'] ?? '')) === 1);
     }
 
+    /**
+     * Work row W-0962: the ballot page the drawer of THIS request is open on, by person. It is held in the
+     * memory of the request only (BallotPageVoice sets it for one turn and clears it).
+     *
+     * @var array<string, string> person id => election id
+     */
+    private static array $here = [];
+
+    /** Work row W-0962: names (or, with null, forgets) the election of the ballot page the drawer of this request is on. */
+    public static function ballotHere(string $uid, ?string $election): void
+    {
+        if ($election === null) {
+            unset(self::$here[$uid]);
+        } else {
+            self::$here[$uid] = strtolower($election);
+        }
+    }
+
+    /**
+     * Work row W-0962: the election and the kind of a ballot page address, or null for any other address.
+     *
+     * @return array{election: string, page: 'ranked-ballot'|'open-ballot'}|null
+     */
+    public static function ballotPage(string $path): ?array
+    {
+        return preg_match(self::BALLOT_PATH, (string) strtok($path, '?'), $m) === 1 ? ['election' => strtolower($m[1]), 'page' => strtolower($m[2])] : null;
+    }
+
     /** The election of the ballot page a display of the person shows now, or null. */
     public static function ballotInFront(string $uid): ?string
     {
+        if (isset(self::$here[$uid])) {
+            return self::$here[$uid];
+        }
         $ui = Cache::get('jarvis:ui:'.$uid);
 
         return is_array($ui) && preg_match(self::BALLOT_PATH, (string) ($ui['path'] ?? ''), $m) ? strtolower($m[1]) : null;

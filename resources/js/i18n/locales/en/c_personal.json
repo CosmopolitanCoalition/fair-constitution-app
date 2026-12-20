@@ -3003,6 +3003,7 @@
   "shm_mode_car": "Car",
   "shm_reply": "What the assistant heard and said",
   "tvi_kb_hint": "Use the arrows to pick a key. Press OK to type it. Press Back to close the keyboard.",
+  "tvi_field_ready": "Text field. Press OK to type. Use the arrows to move on.",
   "lth_title": "Light or dark",
   "lth_body": "Choose how the app looks. Your choice is saved to your account. It is the same on every device you sign in on.",
   "lth_device": "Same as this device",

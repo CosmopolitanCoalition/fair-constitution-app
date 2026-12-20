@@ -19,6 +19,14 @@
 # line) gives its page the camera and the microphone of the box with no question on the screen, so
 # a call in a room works on a display with no keyboard. With no such file the name "statecraft" has
 # it and no other name. An empty file turns it off for every name. See screen_media_flags in screen-wait.sh.
+#
+# The desk driver port (KIOSK_DRIVE_PORT, off by default). A line KIOSK_DRIVE_PORT=9222 in
+# ~/.config/statecraft-kiosk/kiosk.conf, or in /etc/statecraft-kiosk/kiosk.conf, starts the browser
+# of the name "statecraft" with its remote debugging port on that number, on 127.0.0.1 only. The
+# desk then moves the focus, presses keys and measures the page as a person with a remote does
+# (scripts/ops/fleet/kiosk_drive.mjs). The port can read and steer the signed-in page, so it never
+# listens on the network: it is reached only through an SSH tunnel, by a person who already has the
+# account of this box. Only a port number can be set. The address is fixed (kiosk/screen-wait.sh).
 name="$1"
 [ -n "$name" ] || { echo "usage: kiosk.sh <name>" >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)
@@ -31,6 +39,16 @@ if [ -r "$conf/gate-off" ] && tr -d '\r' < "$conf/gate-off" | grep -qxF -- "$nam
 if [ -e "$conf/camera" ]; then camera_names=$(tr -d '\r' < "$conf/camera"); else camera_names=statecraft; fi
 if printf '%s\n' "$camera_names" | grep -qxF -- "$name"; then KIOSK_CAMERA=on; else KIOSK_CAMERA=off; fi
 . "$here/screen-wait.sh"
+# The desk driver port: the name "statecraft" only (two browsers cannot share one port).
+drive_flags=""
+if [ "$name" = statecraft ]; then
+  drive_port="${KIOSK_DRIVE_PORT:-}"
+  for f in "$conf/kiosk.conf" /etc/statecraft-kiosk/kiosk.conf; do
+    [ -z "$drive_port" ] || break
+    [ -r "$f" ] && drive_port=$(sed -n 's/^[[:space:]]*KIOSK_DRIVE_PORT[[:space:]]*=[[:space:]]*//p' "$f" | tail -n 1 | tr -d '\r' | sed 's/[[:space:]]*$//')
+  done
+  drive_flags=$(screen_drive_flags "$drive_port")
+fi
 
 # One screen per name. The one before stops first, with its browser.
 pidfile="${XDG_RUNTIME_DIR:-$conf}/statecraft-kiosk-$name.pid"
@@ -64,7 +82,8 @@ screen_target() {
   fi
 }
 screen_browser() {
-  exec chromium --ozone-platform=wayland --class="$name" --user-data-dir="$profile" \
+  # $drive_flags is empty, or the two fixed flags of the desk driver port. It is not quoted on purpose.
+  exec chromium --ozone-platform=wayland --class="$name" --user-data-dir="$profile" $drive_flags \
     --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
     --disable-session-crashed-bubble --overscroll-history-navigation=0 $(screen_media_flags "$url") "$1"
 }

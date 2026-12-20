@@ -93,7 +93,7 @@ class FlowCitationsTest extends TestCase
         $this->assertSame('Individuals', $c->resolve('founding:I')[0]['name']);
         $this->assertNull($c->resolve('founding:I')[0]['section']);
 
-        // The data path holds numbers and names only: no article text anywhere in it.
+        // The list of names holds numbers and names only. The words are in the text file (W-0965), and only a source note shows them.
         $raw = json_decode((string) file_get_contents(resource_path('flows/founding/articles.json')), true);
         $this->assertSame(['_about', 'source', 'articles'], array_keys($raw));
         foreach ($raw['articles'] as $ref => $name) {
@@ -116,8 +116,10 @@ class FlowCitationsTest extends TestCase
         $this->assertFalse(FlowCitations::foundingShown(), 'off by default');
         $this->assertSame([], $c->sources($def));
         config(['flows.founding_citations' => true]);
-        $this->assertSame(['threshold' => ['article' => 'II', 'section' => 2, 'name' => 'Legislatures: Basic Duties', 'line' => 'src_threshold']], $c->sources($def));
-        $this->assertSame(['article' => 'I', 'section' => null, 'name' => 'Individuals', 'line' => 'src_stand'], $c->sources($flows->get('stand-for-office'))['what']);
+        $threshold = $c->sources($def);
+        $this->assertSame(['threshold'], array_keys($threshold));
+        $this->assertSame(['article' => 'II', 'section' => 2, 'name' => 'Legislatures: Basic Duties', 'line' => 'src_threshold'], array_diff_key($threshold['threshold'], ['text' => true]));
+        $this->assertSame(['article' => 'I', 'section' => null, 'name' => 'Individuals', 'line' => 'src_stand'], array_diff_key($c->sources($flows->get('stand-for-office'))['what'], ['text' => true]));
         $this->assertNull($c->source(['id' => 'a', 'source' => ['article' => 'IX', 'line' => 'x']]), 'no such article');
         $this->assertNull($c->source(['id' => 'a']));
 
@@ -154,6 +156,183 @@ class FlowCitationsTest extends TestCase
             }
         }
         $this->assertSame(6, $n);
+    }
+
+    /**
+     * Work row W-0965, sentence 1: with the setting on, a step with a source shows the words of the section
+     * from the committed text file, and the line that the app's rules are the ones in force.
+     */
+    public function test_with_the_setting_on_a_source_note_carries_the_words_of_its_section_from_the_text_file(): void
+    {
+        $c = app(FlowCitations::class);
+        $flows = app(\App\Services\Flows\FlowRegistry::class);
+        $this->assertFalse(FlowCitations::foundingShown(), 'the setting is off by default');
+        $this->assertFalse((bool) (require base_path('config/flows.php'))['founding_citations'], 'the committed default is off');
+        $this->assertStringContainsString("'founding_citations' => (bool) env('CGA_FLOW_FOUNDING_CITATIONS', false)", (string) file_get_contents(base_path('config/flows.php')));
+        $this->assertNull($c->source($flows->get('chamber-vote')['steps'][array_search('threshold', array_column($flows->get('chamber-vote')['steps'], 'id'), true)]), 'off: no note and no words');
+
+        config(['flows.founding_citations' => true]);
+        $file = (string) file_get_contents(resource_path('flows/founding/text.txt'));
+        // The step names one clause: the words of that clause, as the file holds them.
+        $note = $c->sources($flows->get('chamber-vote'))['threshold'];
+        $this->assertSame('Peg Quorum Requirement to Full Membership', $note['text'][0]['heading']);
+        $this->assertCount(1, $note['text']);
+        $this->assertSame('“Legislatures require the consent of a majority, or if explicitly stated Supermajority, of all serving members to pass bills, appointments, and other acts into law.”', $note['text'][0]['words']);
+        $this->assertStringContainsString("# Peg Quorum Requirement to Full Membership\n".$note['text'][0]['words']."\n", $file);
+        // Two clauses named: both, in the order of the text.
+        $limits = $c->sources($flows->get('emergency-powers'))['limits']['text'];
+        $this->assertSame(['Definition and Limits of Emergency Powers', 'Maximum Duration of Emergency Powers'], array_column($limits, 'heading'));
+        $this->assertSame('“Unless otherwise amended, the Maximum Duration of Emergency Powers is Ninety (90) days.”', $limits[1]['words']);
+        // No clause named: every clause of the section.
+        $whole = $c->source(['id' => 'a', 'source' => ['article' => 'II.5', 'line' => 'x']])['text'];
+        $this->assertSame(['Countback Procedure for Filling Vacancies', 'Special Elections for Vacancies'], array_column($whole, 'heading'));
+        // Every source note of every flow shows words, and each word of them is in the file.
+        $notes = 0;
+        foreach ($flows->all() as $one) {
+            foreach ($c->sources($one) as $step => $src) {
+                $notes++;
+                $this->assertNotSame([], $src['text'], $one['id'].'/'.$step.' shows no words');
+                foreach ($src['text'] as $clause) {
+                    $this->assertStringContainsString('# '.$clause['heading']."\n".$clause['words']."\n", $file, $one['id'].'/'.$step);
+                }
+                $this->assertSame([], app(\App\Services\Flows\FlowValidator::class)->validate($one), $one['id']);
+            }
+        }
+        $this->assertSame(6, $notes);
+
+        // The linter: a clause is a heading of that section, and a note names a section that has words.
+        $v = app(\App\Services\Flows\FlowValidator::class);
+        $bad = $flows->get('chamber-vote');
+        $bad['steps'][0]['source'] = ['article' => 'II.2', 'line' => 'src_threshold', 'clause' => 'No such clause'];
+        $this->assertMatchesRegularExpression('/clause No such clause is no clause heading of II\.2/', implode(' ', $v->validate($bad)));
+        $bad['steps'][0]['source'] = ['article' => 'II', 'line' => 'src_threshold'];
+        $this->assertMatchesRegularExpression('/source II has no words of its own/', implode(' ', $v->validate($bad)));
+
+        // The page: the words, then the line that the app's rules are the ones in force.
+        $page = (string) file_get_contents(resource_path('js/Pages/Flows/Run.vue'));
+        $at = strpos($page, '<details v-if="source" class="fs-why">');
+        $this->assertNotFalse($at);
+        $block = substr($page, $at, (int) strpos($page, '</details>', $at) - $at);
+        $this->assertStringContainsString('v-for="c in source.text"', $block);
+        $this->assertStringContainsString('{{ c.heading }}', $block);
+        $this->assertStringContainsString("c.words.split('\\n')", $block);
+        $this->assertGreaterThan(strpos($block, 'source.text'), strpos($block, "t('cite_advisory')"), 'the line comes after the words');
+        $en = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_flow.json')), true);
+        $this->assertSame("The app's rules are the ones in force.", $en['cite_advisory']);
+    }
+
+    /**
+     * Work row W-0965: the text file is a copy of the document. No word differs. (A change of the words is the
+     * operator's alone, made in the document; then scripts/flows/founding_text.py writes the file again.)
+     */
+    public function test_the_text_file_holds_the_words_of_the_document_unchanged(): void
+    {
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open(base_path('docs/Fair_Constitution_Labeled.docx')));
+        $xml = (string) $zip->getFromName('word/document.xml');
+        $zip->close();
+        $doc = [];
+        preg_match_all('/<w:p[ >].*?<\/w:p>/su', $xml, $paras);
+        foreach ($paras[0] as $p) {
+            $p = (string) preg_replace('/<w:(tab|br|cr)\b[^>]*\/>/u', ' ', $p);
+            preg_match_all('/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/u', $p, $runs);
+            $line = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(implode('', $runs[1]), ENT_QUOTES | ENT_XML1, 'UTF-8')));
+            if ($line !== '') {
+                $doc[] = $line;
+            }
+        }
+        // From the first article on, without the headings of the articles and the sections (the file writes them as keys).
+        $start = array_search('Individuals - Article I', $doc, true);
+        $this->assertNotFalse($start);
+        $body = array_values(array_filter(array_slice($doc, $start),
+            fn (string $l) => ! preg_match('/ - Article [IVX]+$/u', $l) && ! preg_match('/^Article [IVX]+ \S+ Section \d+ - /u', $l)));
+
+        $file = [];
+        $keys = [];
+        foreach (preg_split('/\R/u', (string) file_get_contents(resource_path('flows/founding/text.txt'))) as $line) {
+            if ($line === '' || $line[0] === ';') {
+                continue;
+            }
+            if (str_starts_with($line, '@ ')) {
+                $keys[] = substr($line, 2);
+
+                continue;
+            }
+            $file[] = str_starts_with($line, '# ') ? substr($line, 2) : $line;
+        }
+        $this->assertSame($body, $file, 'the text file and the document differ');
+        $this->assertGreaterThan(300, count($file));
+        // The keys of the file are the articles and sections of the list of names, in its order.
+        $this->assertSame(array_keys(app(FlowCitations::class)->articles()), $keys);
+        // Every section has words. An article with sections has none of its own.
+        $text = app(FlowCitations::class)->text();
+        foreach ($keys as $k) {
+            $hasSections = (bool) array_filter($keys, fn ($o) => str_starts_with($o, $k.'.'));
+            $this->assertSame(! $hasSections, $text[$k] !== [], $k);
+            foreach ($text[$k] as $clause) {
+                $this->assertNotSame('', $clause['words'], $k.' / '.$clause['heading']);
+            }
+        }
+    }
+
+    /**
+     * Work row W-0965, sentence 2: each founding citation of the flow files is kept or removed with a recorded
+     * reason (resources/flows/founding/review.json). The record and the flow files are in step.
+     */
+    public function test_each_founding_citation_of_the_flow_files_is_kept_or_removed_with_a_recorded_reason(): void
+    {
+        $review = json_decode((string) file_get_contents(resource_path('flows/founding/review.json')), true);
+        $rows = $review['rows'];
+        $now = [];
+        foreach (glob(resource_path('flows/*.json')) as $path) {
+            $def = json_decode((string) file_get_contents($path), true);
+            foreach ($def['steps'] ?? [] as $s) {
+                foreach ((array) ($s['cite'] ?? []) as $cite) {
+                    if (str_starts_with($cite, 'founding:')) {
+                        $now[] = basename($path, '.json').'|'.$s['id'].'|'.$cite;
+                    }
+                }
+            }
+        }
+        $by = ['kept' => [], 'removed' => [], 'added' => []];
+        $seen = [];
+        $c = app(FlowCitations::class);
+        foreach ($rows as $r) {
+            $this->assertSame(['flow', 'step', 'cite', 'decision', 'reason'], array_keys($r));
+            $this->assertArrayHasKey($r['decision'], $by, json_encode($r));
+            $this->assertGreaterThan(10, mb_strlen(trim($r['reason'])), 'a reason in words: '.json_encode($r));
+            $this->assertNull($c->fault($r['cite']), $r['cite']);
+            $id = $r['flow'].'|'.$r['step'].'|'.$r['cite'];
+            $this->assertArrayNotHasKey($id, $seen, 'one row for each citation: '.$id);
+            $seen[$id] = true;
+            $by[$r['decision']][] = $id;
+        }
+        // Every citation in the flow files has a row that keeps it, and every removed one is gone.
+        sort($now);
+        $stay = array_merge($by['kept'], $by['added']);
+        sort($stay);
+        $this->assertSame($stay, $now, 'a founding citation of a flow file has no row in resources/flows/founding/review.json, or a kept row is not in its flow');
+        $this->assertSame([], array_values(array_intersect($by['removed'], $now)));
+        // The count of the review: all that the flow files held on the day of the review.
+        $this->assertSame(['reviewed' => count($by['kept']) + count($by['removed']), 'kept' => count($by['kept']), 'removed' => count($by['removed']),
+            'added' => count($by['added']), 'in_the_flow_files_now' => count($now)], $review['counts']);
+        $this->assertSame(170, $review['counts']['reviewed']);
+        $this->assertGreaterThanOrEqual(143, $review['counts']['reviewed'], 'the row named 143 citations; no citation was left out');
+        // A kept citation names a section or an article that has words: its reason names the clause.
+        $text = $c->text();
+        foreach (array_merge($by['kept'], $by['added']) as $id) {
+            $key = substr(explode('|', $id)[2], strlen('founding:'));
+            $this->assertNotSame([], $text[$key] ?? [], $id.' is kept and names no words');
+        }
+        foreach ($rows as $r) {
+            if ($r['decision'] === 'removed') {
+                continue;
+            }
+            $key = substr($r['cite'], strlen('founding:'));
+            $named = array_filter(array_column($text[$key], 'heading'), fn (string $h) => str_contains($r['reason'], $h)
+                || str_contains($r['reason'], (string) preg_replace('/ (of|for|on) .*$/', '', $h)));
+            $this->assertNotSame([], $named, 'the reason of a kept citation names a clause of '.$key.': '.json_encode($r));
+        }
     }
 
     public function test_a_bad_id_is_a_fault_and_resolves_to_nothing(): void

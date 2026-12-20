@@ -761,4 +761,132 @@ class RankedBallotFlowTest extends TestCase
         $this->assertSame($e['race'], $race['race_id']);
         $this->getJson(self::FLOW.'/steps/which')->assertStatus(409);
     }
+
+    /**
+     * Work row W-0962: the words of a ballot said in the drawer of the person's own ranked ballot page.
+     * The answer carries the order that waits, for the page that sent the words; the answer text and the
+     * run hold no part of it; a typed yes casts nothing; a clear spoken yes casts once through the cast
+     * step of the guide (form F-IND-007, the form the Commit button files).
+     */
+    public function test_a_ranking_said_on_the_ranked_ballot_page_goes_back_to_that_page_and_a_spoken_yes_casts_once(): void
+    {
+        $e = $this->election();
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $e['place']);
+        $typed = app(\App\Services\Flows\Spoken\TypedGuides::class);
+        $screen = ['path' => '/elections/'.$e['election'].'/ranked-ballot', 'title' => 'Ranked ballot'];
+        $guide = null;
+        $say = function (string $words, bool $spoken = true) use ($typed, $ann, $screen, &$guide, $e): array {
+            $out = $typed->turn($ann, $words, $guide, $screen, $spoken);
+            $this->assertIsArray($out, $words);
+            $guide = $out['guide'];
+            $this->assertSame(\App\Services\Assistant\Voice\BallotPageVoice::TOOL, $out['tool'], $words);
+            // No answer names a candidate or holds an id outside ballot_page.
+            foreach (array_merge($e['ids'], $e['names']) as $part) {
+                $this->assertStringNotContainsString($part, json_encode(array_diff_key($out, ['ballot_page' => true, 'guide' => true])), $words);
+            }
+            $this->assertArrayNotHasKey('open', $out, 'the guide page does not open over the ballot page');
+
+            return $out;
+        };
+
+        // One ranking, said on the page. The page gets the same order the read-back of the guide says.
+        $first = $say('Rank '.$e['names'][2].' first, then '.$e['names'][0].'.');
+        $this->assertSame(['kind' => 'ranked', 'election' => $e['election'], 'race' => $e['race'], 'state' => 'ranking', 'order' => [$e['ids'][2], $e['ids'][0]]], $first['ballot_page']);
+        $held = \App\Services\Flows\Spoken\SpokenCarry::open((string) $ann->id, $guide);
+        $this->assertSame($first['ballot_page']['order'], $held['pending']['order'], 'the page order is the order the token holds for the read-back');
+        $this->assertStringContainsString('Your ballot page shows the order now', $first['text']);
+
+        // A spoken change: the page gets the new order.
+        $moved = $say('Rank '.$e['names'][0].' first.');
+        $this->assertSame([$e['ids'][0], $e['ids'][2]], $moved['ballot_page']['order']);
+        // Words that were not understood take the waiting order off (as with no screen). The page shows that: it gets the empty order.
+        $again = $say('Rank Nobodyatall first.');
+        $this->assertSame(['ranking', []], [$again['ballot_page']['state'], $again['ballot_page']['order']]);
+        $this->assertStringContainsString('was taken off', $again['text']);
+        $this->assertSame([], (array) (\App\Services\Flows\Spoken\SpokenCarry::open((string) $ann->id, $guide)['pending']['order'] ?? []), 'the token holds no order either');
+        // The same words with no order waiting change nothing on the page: a ranking made by hand stays.
+        $none = $say('Rank Nobodyatall first.');
+        $this->assertSame(['other', []], [$none['ballot_page']['state'], $none['ballot_page']['order']]);
+        $this->assertStringContainsString('Nothing changed', $none['text']);
+        $back = $say('Rank '.$e['names'][0].' first, then '.$e['names'][2].'.');
+        $this->assertSame([$e['ids'][0], $e['ids'][2]], $back['ballot_page']['order']);
+
+        // The order is in the answer and the closed token only: no table and no cache holds it.
+        $this->assertSame(0, DB::table('ballot_envelopes')->count());
+        $run = DB::table('flow_runs')->where('flow_id', 'ranked-ballot')->sole();
+        foreach (array_merge($e['ids'], $e['names']) as $part) {
+            $this->assertStringNotContainsString($part, json_encode($run), 'the run holds a part of the ballot');
+        }
+        $this->assertNull(\Illuminate\Support\Facades\Cache::get('jarvis:act:'.$ann->id), 'nothing is sent to a room display');
+        $this->assertNull(\Illuminate\Support\Facades\Cache::get(\App\Services\Assistant\Voice\PageVoice::DRAWER.$ann->id));
+        $this->assertNull(\App\Services\Assistant\Voice\PageVoice::ballotInFront((string) $ann->id), 'the page of the request is forgotten after the turn');
+        // The stored conversation keeps the fixed sentence in place of both lines of such a turn.
+        $this->assertTrue(\App\Services\Assistant\TurnRedactor::isBallot('', \App\Services\Assistant\Voice\BallotPageVoice::TOOL));
+
+        // "Cast my ballot": the page opens its review card with the order. Nothing is cast yet.
+        $review = $say('Cast my ballot.');
+        $this->assertSame(['review', [$e['ids'][0], $e['ids'][2]]], [$review['ballot_page']['state'], $review['ballot_page']['order']]);
+        $this->assertSame(0, DB::table('ballot_envelopes')->count());
+        // A typed yes casts nothing; "okay" by voice casts nothing.
+        $hand = $say('yes', false);
+        $this->assertStringContainsString('A typed yes casts nothing', $hand['text']);
+        $this->assertSame('review', $hand['ballot_page']['state']);
+        $this->assertSame('review', $say('okay')['ballot_page']['state']);
+        $this->assertSame(0, DB::table('ballot_envelopes')->count());
+
+        // A clear spoken yes casts it once, through the cast step of the guide. The page is told to read its state again.
+        $done = $say('yes');
+        $this->assertSame(['cast', []], [$done['ballot_page']['state'], $done['ballot_page']['order']]);
+        $this->assertSame(1, DB::table('ballot_envelopes')->where('user_id', $ann->id)->where('race_id', $e['race'])->count());
+        $store = iterator_to_array(app(BallotBox::class)->decryptForCount(ElectionRace::query()->findOrFail($e['race'])), false);
+        $this->assertSame([[$e['ids'][0], $e['ids'][2]]], $store, 'the ballot store holds the order that was shown and read back');
+        $this->assertSame(1, DB::table('audit_log')->where('ref', 'F-IND-007')->where('rejected', false)->count(), 'one filing of the form the Commit button files');
+        // The same words now cast nothing more: the person has voted.
+        $guide = null;
+        $this->assertNull($typed->turn($ann, 'Rank '.$e['names'][1].' first.', null, $screen, true));
+        $this->assertSame(1, DB::table('ballot_envelopes')->count());
+
+        // Other words on the ballot page are no ballot words: they go on. Another page gets nothing of this.
+        $bo = $this->person('Bo');
+        $this->livesIn($bo, $e['place']);
+        $this->assertNull($typed->turn($bo, 'What is the weather?', null, $screen, true));
+        \App\Services\Flows\Spoken\SpokenLexicon::forget();
+    }
+
+    /**
+     * Work row W-0962: "approve <name>" and "clear <name>" said in the drawer of the open ballot page. The
+     * answer carries the mark for the page, which sets it through its own switch. Nothing is recorded here.
+     */
+    public function test_an_approval_said_on_the_open_ballot_page_goes_back_to_that_page_as_a_mark(): void
+    {
+        $e = $this->election();
+        DB::table('elections')->where('id', $e['election'])->update(['status' => 'approval_open']);
+        DB::table('candidacies')->where('election_id', $e['election'])->update(['status' => 'validated']);
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $e['place']);
+        $typed = app(\App\Services\Flows\Spoken\TypedGuides::class);
+        $screen = ['path' => '/elections/'.$e['election'].'/open-ballot'];
+
+        $mark = $typed->turn($ann, 'Approve '.$e['names'][1].'.', null, $screen, true);
+        $this->assertSame(['kind' => 'open', 'election' => $e['election'], 'race' => $e['race'], 'marks' => [['id' => $e['ids'][1], 'on' => true]]], $mark['ballot_page']);
+        $this->assertSame(\App\Services\Assistant\Voice\BallotPageVoice::TOOL, $mark['tool']);
+        $this->assertStringNotContainsString($e['names'][1], $mark['text']);
+        $this->assertStringContainsString('marks your approval', $mark['text']);
+
+        $clear = $typed->turn($ann, 'Take back my approval of '.$e['names'][1], null, $screen, false);
+        $this->assertSame([['id' => $e['ids'][1], 'on' => false]], $clear['ballot_page']['marks']);
+        $two = $typed->turn($ann, 'approve '.$e['names'][0].' and '.$e['names'][2], null, $screen, true);
+        $this->assertSame([['id' => $e['ids'][0], 'on' => true], ['id' => $e['ids'][2], 'on' => true]], $two['ballot_page']['marks']);
+
+        // Words that name nobody of the race are a control of the page or a question: they go on.
+        $this->assertNull($typed->turn($ann, 'Clear filters', null, $screen, true));
+        $this->assertNull($typed->turn($ann, 'What is an approval?', null, $screen, true));
+        // The same words on another page are not the words of this page.
+        $this->assertNull(app(\App\Services\Assistant\Voice\BallotPageVoice::class)->turn($ann, 'Approve '.$e['names'][1], null, ['path' => '/workspace/tasks'], true));
+        // A person outside the race gets no mark.
+        $out = $this->person('Out');
+        $this->assertNull($typed->turn($out, 'Approve '.$e['names'][1], null, $screen, true));
+        \App\Services\Flows\Spoken\SpokenLexicon::forget();
+    }
 }

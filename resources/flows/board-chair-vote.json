@@ -31,7 +31,7 @@
         { "id": "public", "kind": "info", "chapter": "learn", "title": "bc_public_h", "lede": "bc_public_lede", "say": "bc_public_say",
             "handsFree": true },
         { "id": "board", "kind": "own", "screen": "BoardSeats", "spoken": "board-seats", "chapter": "board", "say": "bc_board_say",
-            "read": { "service": "board.seats" }, "valid": { "set": "answers.board.why" }, "cite": ["founding:III.6"] },
+            "read": { "service": "board.seats" }, "valid": { "set": "answers.board.why" } },
         { "id": "closed", "kind": "info", "chapter": "board", "title": "bc_closed_h", "lede": "bc_closed_lede", "say": "bc_closed_say",
             "when": { "ne": ["answers.board.why", "open"] } },
         { "id": "open-ballot", "kind": "act", "screen": "BoardAct", "chapter": "cast", "title": "bc_open_h", "lede": "bc_open_lede", "say": "bc_open_say",

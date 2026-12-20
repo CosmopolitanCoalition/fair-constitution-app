@@ -58,10 +58,7 @@
             "screen": "Crt2Facts",
             "read": {
                 "service": "verdict.case"
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "close",
@@ -88,10 +85,7 @@
                 "payload": {
                     "case_id": "facts.subject.id"
                 }
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "private",
@@ -194,10 +188,7 @@
                     "outcome": "answers.outcome.value",
                     "reason": "answers.finding.summary"
                 }
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "decided",

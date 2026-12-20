@@ -54,10 +54,7 @@
             "title": "hl_what_h",
             "lede": "hl_what_lede",
             "say": "hl_what_say",
-            "cite": [
-                "founding:I",
-                "founding:II.2"
-            ],
+            "cite": ["founding:I"],
             "handsFree": true
         },
         {
@@ -70,10 +67,7 @@
             "screen": "ExoFacts",
             "read": {
                 "service": "hall.open"
-            },
-            "cite": [
-                "founding:I"
-            ]
+            }
         },
         {
             "id": "remove",
