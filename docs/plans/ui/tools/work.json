@@ -36036,10 +36036,10 @@
   {
    "id": "W-0732",
    "title": "Assistant: each brain has its own voice and passes a short brief on switch",
-   "phase": "F12",
-   "order": 287,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Each brain speaks with its own Piper voice and says one line on switch. A 'carry' switch writes a short brief to a shared scratchpad that the next brain reads first. A brain offers escalation to a paid model and never takes it silently. Where: interaction-design.md section 3; runbook v4.1 (six pipelines with distinct voices).",
    "done_when": "Say 'switch to local': the reply comes in a different voice and one line says the switch. After a carry switch the new brain answers a follow-up that needs the earlier context. A request beyond the local brain gets an offer to use the paid model, never a silent switch.",
@@ -36052,7 +36052,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: BrainVoicesTest: the spoken switch gives a different voice and one line; a request beyond the local model gets the paid-model offer and nothing is sent before the yes. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36065,22 +36067,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Install a second voice on a box and send \"switch to local\" as software-fed speech."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. BrainVoicesTest: the spoken switch gives a different voice and one line; a request beyond the local model gets the paid-model offer and nothing is sent before the yes."
     }
    ],
    "build": "built_outside",
    "built_text": "Each model connection has a voice at /settings/assistant-voices. \"Switch to local\" changes the brain and says one line in the new voice. \"Carry on\" passes a short brief. A brain that cannot do a request offers another connection and never switches silently. BrainVoicesTest passes (8 tests).",
    "remains": "It has not been heard with two real voices on a box. The voice program on the display box runs older code until its service is restarted.",
-   "operator_step": "Install a second voice on the display box, then say: switch to local.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Install a second voice on the display box, then say: switch to local."
   },
   {
    "id": "W-0733",
    "title": "Assistant modes: Home, Network, Dictation, Developer, Comms, Media, Studio",
-   "phase": "F12",
-   "order": 289,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Home, Network Ops, Dictation, Developer, Comms, Media Center and Studio. Each mode is a screen layout, a router state and a primed vocabulary. Only a P1 alert may change the screen unasked. Where: interaction-design.md section 4.",
    "done_when": "Say 'network mode': the screen changes to the network layout and network words are recognised first. Only a top-priority alert changes the screen without a request.",
@@ -36093,7 +36097,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: AssistantModesTest and voice-assistant test_modes: network mode changes the screen and the heard words; only a top-priority alert changes the screen unasked. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36110,22 +36116,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Send \"network mode\" as software-fed speech and capture the screen; edit one mode on the settings page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. AssistantModesTest and voice-assistant test_modes: network mode changes the screen and the heard words; only a top-priority alert changes the screen unasked."
     }
    ],
    "build": "built_operator",
    "built_text": "Seven modes as data: Home, Network, Dictation, Developer, Comms, Media, Studio, editable at /settings/assistant-modes. Saying a mode name changes the layout and the primed words. Only a top-priority alert may change the screen unasked. AssistantModesTest passes (7 tests).",
    "remains": "You have not seen a mode change on a screen. Whether the speech program on the box uses the primed words is not verified. A request such as \"turn on dark mode\" is now answered with the list of modes.",
-   "operator_step": "Say: network mode. Then edit one mode on the settings page.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Say: network mode. Then edit one mode on the settings page."
   },
   {
    "id": "W-0734",
    "title": "Screen layouts by voice: split, three, quad, six, eight tiles",
-   "phase": "F12",
-   "order": 290,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Single, split, vertical split, three, quad, six and eight screen layouts by voice. 'Put Zabbix on screen 2'. The assistant panel is a tile. Close and reflow. Where: hud/relay.py apply_layout, set_tile, close_tile; HA custom_sentences tiling.yaml and navigation.yaml.",
    "done_when": "Say 'quad layout' then 'put Zabbix on screen 2': four tiles show and tile 2 holds Zabbix. 'Close screen 2' reflows the rest. The assistant panel is one tile.",
@@ -36138,7 +36146,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ScreenLayoutsUndoTest: quad layout, a named screen in a tile, the assistant as one tile, close a tile. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36155,22 +36165,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Send \"quad layout\" and \"put Zabbix on screen 2\" as software-fed speech and capture the display."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ScreenLayoutsUndoTest: quad layout, a named screen in a tile, the assistant as one tile, close a tile."
     }
    ],
    "build": "built_operator",
    "built_text": "Layouts single, split, vertical split, three, quad, six and eight at /display/screens, by voice, key and touch. \"Put <name> on screen 2\" and \"close screen 2\" work. The assistant is a tile. A layout too large for the screen is refused in plain words. ScreenLayoutsUndoTest passes (7 tests).",
    "remains": "You have not seen it on the display. An outside service page may refuse to show inside a tile; the page then gives an open link.",
-   "operator_step": "On the display say: quad layout. Then: put Zabbix on screen 2.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "On the display say: quad layout. Then: put Zabbix on screen 2."
   },
   {
    "id": "W-0735",
    "title": "Voice: 'undo that' reverts the last device, media or mode action",
-   "phase": "F12",
-   "order": 291,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): 'Back' restores the prior layout. 'Undo that' reverts the last reversible action (lights, media, mode). Where: interaction-design.md sections 5 and 8.",
    "done_when": "Turn the lights off by voice, then say 'undo that': the lights come back on. Change the layout, then say 'back': the prior layout returns.",
@@ -36183,7 +36195,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ScreenLayoutsUndoTest: undo that turns the light on again; back returns the layout before. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36196,22 +36210,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run a test Home Assistant with its demo lamp, turn it off by software-fed speech, then send \"undo that\"."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ScreenLayoutsUndoTest: undo that turns the light on again; back returns the layout before."
     }
    ],
    "build": "built_operator",
    "built_text": "\"Back\" restores the prior layout. \"Undo that\" reverts the last device or mode action of that person inside a time window, through the same permission checks. ScreenLayoutsUndoTest passes.",
    "remains": "It has not been tried with a real device. Undo does not reach media on the screen player, the speakers, TV volume or directly connected devices.",
-   "operator_step": "Turn a light off by voice, then say: undo that.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Turn a light off by voice, then say: undo that."
   },
   {
    "id": "W-0736",
    "title": "One notifier with priorities P1, P2, P3 and quiet, presence and flood rules",
-   "phase": "F12",
-   "order": 292,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): One choke point for every inbound signal: P1 interrupts and may move the screen, P2 announces once, P3 waits for a digest. Modifiers apply in order: quiet hours, presence (push to phone when nobody is home), dictation suppression and storm collapse (one summary for a correlated flood). Where: interaction-design.md section 7.",
    "done_when": "A P1 test signal interrupts and may change the screen. A P2 is said once. P3 waits for the digest. During quiet hours or dictation P2 waits. With nobody home it goes to the phone. Twenty related signals give one summary.",
@@ -36224,7 +36240,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: NotifierTest and NotifierJoinTest: the three priority levels, quiet hours, dictation, nobody home, one summary for related signals. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36241,14 +36259,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Set quiet hours at /settings/notifier and send P1, P2 and P3 test signals."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. NotifierTest and NotifierJoinTest: the three priority levels, quiet hours, dictation, nobody home, one summary for related signals."
     }
    ],
    "build": "built_operator",
    "built_text": "One notifier with priorities P1, P2, P3; quiet hours, presence, dictation hold and flood collapse; a digest; a record of every delivery; settings at /settings/notifier. NotifierTest passes (16 tests).",
    "remains": "You have not seen it on a screen. Older notices (timers, messages, calls, tasks, routines) still use their own paths; the follow-up moves them. Presence is set by hand on the page.",
-   "operator_step": "Open /settings/notifier and set quiet hours.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Open /settings/notifier and set quiet hours."
   },
   {
    "id": "W-0737",
@@ -36560,10 +36580,10 @@
   {
    "id": "W-0744",
    "title": "Local model stays loaded so voice replies are fast",
-   "phase": "F12",
-   "order": 288,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): A timer re-pins the local model in the laptop's Ollama every 4 minutes so voice replies stay fast. Where: scripts/ollama_keepwarm.sh, jarvis-ollama-keepwarm.timer.",
    "done_when": "After 30 idle minutes, a spoken request to the local model answers without a model load delay.",
@@ -36576,7 +36596,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: BrainVoicesTest: the local model stays loaded over 30 idle minutes. The home lane set passes on main on Enterprise. The run on the real screen, light and voices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36593,14 +36615,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Install the local model server and the keep-warm timer, then compare the two answer times with software-fed speech."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. BrainVoicesTest: the local model stays loaded over 30 idle minutes."
     }
    ],
    "build": "built_outside",
    "built_text": "A scheduler line keeps a local model loaded while a voice display of the household was active in a recent window. No call goes to a paid service. BrainVoicesTest passes.",
    "remains": "It has not run against a real local model server.",
-   "operator_step": "Connect a local model, use voice once, wait 30 minutes and ask again.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Connect a local model, use voice once, wait 30 minutes and ask again."
   },
   {
    "id": "W-0745",

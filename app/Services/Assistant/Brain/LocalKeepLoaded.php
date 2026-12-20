@@ -68,7 +68,8 @@ class LocalKeepLoaded
         }
         $interval = $this->interval($row);
         $last = Cache::get(self::lastKey($userId));
-        if (is_int($last) && time() - $last < $interval) {
+        // The times are read from the app clock (now()), the same clock as the cache and the display report.
+        if (is_int($last) && now()->getTimestamp() - $last < $interval) {
             return false;
         }
         $c = rescue(fn () => $this->integrations->load($userId, 'local_model'), null, false);
@@ -88,7 +89,7 @@ class LocalKeepLoaded
         } catch (\Throwable) {
             return false;
         }
-        Cache::put(self::lastKey($userId), time(), $interval * 2 + 60);
+        Cache::put(self::lastKey($userId), now()->getTimestamp(), $interval * 2 + 60);
         if ($res->successful()) {
             $this->learn($userId, $base, $model, $timeout);
         }
@@ -172,8 +173,8 @@ class LocalKeepLoaded
                 continue;
             }
             $until = strtotime((string) ($m['expires_at'] ?? ''));
-            if ($until !== false && $until > time()) {
-                $this->roster->learnUnload($userId, $until - time());
+            if ($until !== false && $until > now()->getTimestamp()) {
+                $this->roster->learnUnload($userId, $until - now()->getTimestamp());
             }
 
             return;
