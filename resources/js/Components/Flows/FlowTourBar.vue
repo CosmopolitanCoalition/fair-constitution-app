@@ -39,6 +39,8 @@ const status = computed(() => {
     const s = props.state
     if (s.status === 'playing' && s.doing) return w('st_' + s.doing)
     if (s.status === 'waiting') return w('st_wait_check')
+    // Work row W-1022: the summary of the guide shows; the next guide opens on Next or after the time to read.
+    if (s.status === 'summary') return w(s.held ? 'st_summary_held' : 'st_summary')
     if (s.status === 'paused' && !props.sound) return w('st_sound')
     return w('st_' + (s.status || 'paused'))
 })

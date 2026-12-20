@@ -19,7 +19,7 @@ import { createLoader, mount, settle } from './lib/sfcMount.mjs';
 import { englishCatalogue } from './lib/enI18nStub.mjs';
 import * as engine from '../../resources/js/flows/engine.js';
 import { createNavigator } from '../../resources/js/flows/navigator.js';
-import { createTourPlayer, readSteps, readingMs, resolveRead, tourKey, tourWord } from '../../resources/js/flows/tourPlayer.js';
+import { createTourPlayer, readSteps, readingMs, resolveRead, summaryText, tourKey, tourWord, TOUR_CONTROLS } from '../../resources/js/flows/tourPlayer.js';
 import { createTourListener } from '../../resources/js/flows/tourListen.js';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
@@ -242,7 +242,10 @@ test('a check step waits for the viewer; Next goes on when the viewer has answer
     // The viewer answers on the screen (the Check screen keeps the picks), then Next.
     await p.nav.answer({ values: rightOf(def).check });
     assert.equal(await p.player.nextStep(), 'finished');
-    assert.equal(p.tour.status, 'ended');
+    // Work row W-1022: the summary of the guide shows first; the next guide opens after the time to read it.
+    assert.equal(p.tour.status, 'summary');
+    await until(() => p.tour.status === 'ended');
+    assert.deepEqual(p.seen.ended, ['finished']);
 
     // In "watch" the same flow ends with no viewer.
     const w = playerOf(def, { watch: true });
@@ -302,6 +305,94 @@ test('pause, one step back, one step on, skip this guide', async () => {
     assert.deepEqual(q.seen.ended, ['skipped']);
     assert.deepEqual(q.srv.calls.acts, []);
     assert.equal(q.player.command('sing'), false);
+});
+
+test('W-1022: the word repeat says the line of the step again and the tour stays on that step', async () => {
+    const lists = Object.fromEntries(TOUR_CONTROLS.map((k) => [k, WORDS['words_' + k]]));
+    assert.equal(tourWord('Repeat', lists), 'repeat');
+    assert.equal(tourWord('say that again', lists), 'repeat');
+    assert.equal(tourWord('please repeat the bill', lists), null, 'only a whole phrase counts');
+
+    // The voice speaks and does not end: the tour waits on the first step.
+    let voice = true;
+    const p = playerOf(defOf('chamber-vote'), { hooks: { voice: () => voice, speaking: () => voice }, sleep: () => new Promise((r) => setTimeout(r, 2)) });
+    p.player.play();
+    await tick();
+    assert.equal(p.nav.state.at, 'floor');
+    assert.equal(p.seen.said, 1);
+
+    // Said: repeat. The line is said again, the tour plays on and stays on the step.
+    const hushed = p.seen.hushed;
+    assert.equal(p.player.command('repeat'), true);
+    assert.equal(p.seen.said, 2, 'the line of the step is said again');
+    assert.ok(p.seen.hushed > hushed, 'the line that was being said stops first');
+    assert.equal(p.tour.status, 'playing');
+    for (let i = 0; i < 50; i++) await tick();
+    assert.equal(p.nav.state.at, 'floor', 'the tour stays on that step while the line is said');
+    assert.deepEqual(p.srv.calls.answers, []);
+
+    // Paused: repeat says the line again and the tour stays paused on the step.
+    p.player.pause();
+    p.player.repeat();
+    assert.equal(p.seen.said, 3);
+    assert.equal(p.tour.status, 'paused');
+    for (let i = 0; i < 20; i++) await tick();
+    assert.equal(p.nav.state.at, 'floor');
+
+    // The voice ends: the tour goes on from the same step, to the end.
+    voice = false;
+    p.player.play();
+    await until(() => p.tour.status === 'ended', 200000);
+    assert.deepEqual(p.seen.ended, ['finished']);
+});
+
+test('W-1022: when a guide ends the screen shows and the voice says a short summary, then the next guide opens', async () => {
+    // The words of the summary: what the guide did, the branch, and the guide that comes next.
+    const w = (k, a = {}) => WORDS[k].replace(/\{(\w+)\}/g, (_, n) => a[n]);
+    const text = summaryText({ title: 'A vote of the chamber', branch: WORDS.walk_chamber_vote__pass, acts: ['Open the vote', 'Cast the votes'], next: 'Add a task', w });
+    assert.ok(text.includes('You saw the guide A vote of the chamber.'));
+    assert.ok(text.includes(WORDS.walk_chamber_vote__pass));
+    assert.ok(text.includes('Open the vote; Cast the votes'));
+    assert.ok(text.includes('Nothing was saved.'));
+    assert.ok(text.includes('Next: Add a task.'));
+    assert.ok(summaryText({ title: 'X', w }).includes(WORDS.sum_last), 'the last guide says the tour is over');
+    assert.ok(summaryText({ title: 'X', w }).includes(WORDS.sum_no_acts));
+
+    // The guide ends: status summary, the summary is shown and said, then the next guide opens by itself.
+    const spoken = [];
+    const p = playerOf(defOf('add-task'), { hooks: { summary: () => 'The summary.', speak: (t) => spoken.push(t) }, sleep: () => new Promise((r) => setTimeout(r, 1)) });
+    p.player.play();
+    assert.ok(await until(() => p.tour.status === 'summary', 200000));
+    assert.equal(p.tour.summary, 'The summary.');
+    assert.deepEqual(spoken, ['The summary.']);
+    assert.deepEqual(p.seen.ended, [], 'the next guide waits for the time to read');
+    assert.ok(await until(() => p.tour.status === 'ended', 200000));
+    assert.deepEqual(p.seen.ended, ['finished'], 'after the time to read, the next guide opens');
+
+    // Repeat on the summary says it again. Pause holds it. Next opens the next guide at once.
+    let voice = true;
+    const q = playerOf(defOf('add-task'), { hooks: { summary: () => 'The summary.', speak: (t) => spoken.push(t), voice: () => voice, speaking: () => voice },
+        sleep: () => new Promise((r) => setTimeout(r, 2)) });
+    voice = false;
+    q.player.play();
+    await until(() => q.tour.status === 'summary', 200000);
+    voice = true;
+    q.player.repeat();
+    assert.equal(spoken.filter((t) => t === 'The summary.').length, 3, 'repeat says the summary again');
+    q.player.pause();
+    assert.equal(q.tour.held, true);
+    voice = false;
+    for (let i = 0; i < 50; i++) await tick();
+    assert.equal(q.tour.status, 'summary', 'a held summary waits for Next');
+    assert.equal(q.player.command('next'), true);
+    assert.equal(q.tour.status, 'ended', 'Next opens the next guide at once');
+    assert.deepEqual(q.seen.ended, ['finished']);
+
+    // Skip leaves the guide with no summary.
+    const r = playerOf(defOf('add-task'));
+    r.player.command('skip');
+    assert.equal(r.tour.status, 'ended');
+    assert.deepEqual(r.seen.ended, ['skipped']);
 });
 
 test('a step that does not go on stops the tour; it never loops', async () => {
@@ -457,10 +548,17 @@ test('the page says the tour words in English with no raw key, and the door stat
     for (const key of [...door.matchAll(/\bw\('([a-z_]+)'/g), ...bar.matchAll(/\bw\('([a-z_]+)'/g)].map((x) => x[1])) {
         if (!key.endsWith('_')) assert.ok(WORDS[key], 'c_flow_tour.' + key);
     }
-    for (const s of ['paused', 'playing', 'answer', 'act', 'check', 'wait_check', 'stopped', 'ended', 'sound']) assert.ok(WORDS['st_' + s], 'st_' + s);
+    for (const s of ['paused', 'playing', 'answer', 'act', 'check', 'wait_check', 'stopped', 'ended', 'sound', 'summary', 'summary_held']) assert.ok(WORDS['st_' + s], 'st_' + s);
+    for (const k of ['sum_h', 'sum_open_next', 'sum_done', 'sum_branch', 'sum_acts', 'sum_no_acts', 'sum_next', 'sum_last', 'words_repeat']) assert.ok(WORDS[k], k);
     const run = read('resources/js/Pages/Flows/Run.vue');
     assert.match(run, /if \(player\) \{ tourOpen\(tourNext\(\)\); return \}/, 'a flow of the tour ends by opening the next stop');
     assert.match(run, /'\?walk=' \+ encodeURIComponent\(walk\)/, 'the next branch of a flow opens by its name');
+    // Work row W-1022: the page shows the summary, says it, offers the next guide, and Repeat goes to the player.
+    assert.match(run, /tourState\.status === 'summary'/, 'the summary shows in the step area');
+    assert.match(run, /summary: \(\) => tourSummary\(\),\s*speak: \(text\) => say\(text\)/, 'the summary is made from the flow and said');
+    assert.match(run, /data-tour="summary-next" @click="player\.nextStep\(\)"/, 'the summary offers the next guide');
+    assert.match(run, /function sayAgain\(\) \{\s*if \(player\) player\.repeat\(\)/, 'Say it again in the tour is the repeat of the player');
+    assert.match(run, /TOUR_CONTROLS\.map\(\(k\) => \[k, tt\('c_flow_tour\.words_' \+ k\)\]\)/, 'the microphone hears the word repeat');
     assert.match(door, /w\('branch_place'/, 'the door lists the branches of a guide');
     assert.match(run, /const heard = ref\(Boolean\(props\.tour\) && sound\.unlocked\(\)\)/, 'the tour plays by itself only after a touch');
 });

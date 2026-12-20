@@ -76,7 +76,7 @@ import { flowView, screenName } from '@/flows/flowView.js'
 import { entryTarget, guardsGo, isBackKey } from '@/flows/frameInput.js'
 import { useDeviceMode } from '@/lib/deviceMode.js'
 import FlowTourBar from '@/Components/Flows/FlowTourBar.vue'
-import { createTourPlayer, readingMs, tourKey } from '@/flows/tourPlayer.js'
+import { createTourPlayer, readingMs, summaryText, tourKey, TOUR_CONTROLS } from '@/flows/tourPlayer.js'
 import { createTourListener } from '@/flows/tourListen.js'
 
 defineOptions({ layout: null })
@@ -419,7 +419,7 @@ const flow = computed(() => {
 /*
  * Lane T1: the grand tour. The player does the steps; this page gives it the voice, the screen and the way on.
  */
-const tourState = reactive({ status: 'paused', doing: '' })
+const tourState = reactive({ status: 'paused', doing: '', summary: '', held: false })
 const tourDraw = ref(0)
 const tourWatch = ref(readTourWatch())
 const tourListening = ref(false)
@@ -445,6 +445,28 @@ async function tourOpen(stop) {
 function tourNext() {
     return props.tour.next_stop !== undefined ? props.tour.next_stop : props.tour.next
 }
+/* The title of a flow of the tour, from its own catalogue (the chapters of the tour prop). */
+function tourFlowTitle(id) {
+    const f = (props.tour?.chapters || []).flatMap((c) => c.flows || []).find((x) => x.id === id)
+    return f ? tt(f.catalogue + '.' + f.title) : ''
+}
+/* Work row W-1022: the summary of this flow: its title, its branch, the acts the tour did, the stop after it. */
+function tourSummary() {
+    const w = (key, args) => tt('c_flow_tour.' + key, args || {})
+    const branchOf = (walk) => (props.tour.walks || []).length > 1 ? (props.tour.walks.find((b) => b.walk === walk)?.label || null) : null
+    const here = branchOf(props.tour.walk)
+    const acts = props.definition.steps.filter((s) => s.kind === 'act' && nav.actOf(s.id)).map((s) => t(s.title)).filter(Boolean)
+    const stop = tourNext()
+    const nextFlow = typeof stop === 'string' ? stop : stop?.flow || null
+    let next = nextFlow ? tourFlowTitle(nextFlow) : null
+    if (nextFlow && nextFlow === props.tour.flow && stop?.walk && branchOf(stop.walk)) next = next + ': ' + w(branchOf(stop.walk))
+    return summaryText({ title: t(props.definition.title), branch: here ? w(here) : null, acts, next, w })
+}
+/* Repeat: in the tour the player says the line again and stays on the step. */
+function sayAgain() {
+    if (player) player.repeat()
+    else say(caption.value)
+}
 const player = props.tour ? createTourPlayer({
     nav, script: props.tour.script || {}, tour: tourState,
     hooks: {
@@ -458,12 +480,14 @@ const player = props.tour ? createTourPlayer({
         redraw: () => { tourDraw.value++ },
         watch: () => tourWatch.value,
         need: () => say(t('need_pick')),
+        summary: () => tourSummary(),
+        speak: (text) => say(text),
         ended: () => tourOpen(tourNext()),
     },
 }) : null
 const tourListener = props.tour ? createTourListener({
     lang: i18n.global.locale.value || 'en',
-    lists: Object.fromEntries(['next', 'back', 'pause', 'play', 'skip'].map((k) => [k, tt('c_flow_tour.words_' + k)])),
+    lists: Object.fromEntries(TOUR_CONTROLS.map((k) => [k, tt('c_flow_tour.words_' + k)])),
     onWord: (word) => player.command(word),
     onState: (on) => { tourListening.value = on },
 }) : null
@@ -710,7 +734,7 @@ onBeforeUnmount(() => {
                 <span :key="capKey" class="fs-cap-txt fresh">{{ caption }}</span>
             </p>
             <p v-if="noVoiceLine" class="fs-note fs-novoice" role="status" data-no-box-voice>{{ noVoiceLine }}</p>
-            <button v-if="!welcome" type="button" class="fs-btn fs-btn--text" @click="say(caption)">{{ t('btn_repeat') }}</button>
+            <button v-if="!welcome" type="button" class="fs-btn fs-btn--text" data-fs-repeat @click="sayAgain">{{ t('btn_repeat') }}</button>
         </aside>
 
         <div class="fs-stage-wrap" :inert="!started">
@@ -735,6 +759,15 @@ onBeforeUnmount(() => {
                         <button type="button" class="fs-opt fs-opt--compact" @click="parkedShown = true">
                             <span class="fs-opt-tx"><span class="fs-opt-t">{{ t('car_parked_show') }}</span></span>
                         </button>
+                    </div>
+                </section>
+                <!-- Work row W-1022: the summary of the guide that ended, before the next one opens. -->
+                <section v-else-if="tour && tourState.status === 'summary'" class="fs-screen ft-summary" data-tour="summary" aria-labelledby="fs-h">
+                    <h1 id="fs-h" class="fs-h" tabindex="-1">{{ tt('c_flow_tour.sum_h') }}</h1>
+                    <p class="fs-lede">{{ tourState.summary }}</p>
+                    <div class="fs-row">
+                        <button type="button" class="fs-btn fs-btn--primary" data-tour="summary-next" @click="player.nextStep()">{{ tt('c_flow_tour.sum_open_next') }}</button>
+                        <button type="button" class="fs-btn fs-btn--ghost" data-tour="summary-repeat" @click="player.repeat()">{{ t('btn_repeat') }}</button>
                     </div>
                 </section>
                 <section v-else-if="view" :key="tour ? state.at + ':' + tourDraw : state.at" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
@@ -764,7 +797,7 @@ onBeforeUnmount(() => {
             <button v-if="step?.optional && !tour" type="button" class="fs-btn fs-btn--text" @click="skip">{{ t('btn_skip') }}</button>
             <!-- Lane T1: Play and Pause of the tour, always on screen. -->
             <button v-if="tour" id="ft-play" type="button" class="fs-btn fs-btn--ghost" @click="tourToggle">
-                <span>{{ tourState.status === 'playing' ? tt('c_flow_tour.pause') : tt('c_flow_tour.play') }}</span>
+                <span>{{ tourState.status === 'playing' || (tourState.status === 'summary' && !tourState.held) ? tt('c_flow_tour.pause') : tt('c_flow_tour.play') }}</span>
             </button>
             <!-- Lane F29-W5: the voice button of this frame in a car ("Say it"); Ui/CarSayIt.vue finds it by .shell-menu-voice. -->
             <button v-if="isCar" type="button" class="fs-btn fs-btn--ghost fs-say shell-menu-voice" :aria-pressed="listening ? 'true' : 'false'" @click="sayIt">
