@@ -199,6 +199,45 @@ class OrgProceedingsTest extends TestCase
         return (string) DB::table('body_motions')->where('text', $text)->value('id');
     }
 
+    /**
+     * The board room page reads the chat homeserver and the live floor. Those are outside programs,
+     * so each is a double here. The access decision (BoardRoomAccess and the controller) is the real one.
+     */
+    private function boardRoomDoubles(): void
+    {
+        Schema::dropIfExists('matrix_rooms');
+        Schema::create('matrix_rooms', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('entity_type')->nullable();
+            $t->uuid('entity_id')->nullable();
+            $t->string('space_type')->nullable();
+            $t->string('room_type')->nullable();
+            $t->string('matrix_room_id')->nullable();
+            $t->boolean('is_public')->default(false);
+            $t->boolean('is_encrypted')->default(false);
+            $t->timestampTz('tombstoned_at')->nullable();
+            $t->timestamps();
+            $t->softDeletes();
+        });
+        \Illuminate\Support\Facades\Bus::fake();
+        $posting = $this->createMock(\App\Services\Matrix\MatrixPostingGateService::class);
+        $posting->method('matrixUserIdsFor')->willReturn([]);
+        $posting->method('matrixUserId')->willReturn('@member:example.org');
+        $this->app->instance(\App\Services\Matrix\MatrixPostingGateService::class, $posting);
+        $names = $this->createMock(\App\Services\Rooms\PublicRoomNames::class);
+        $names->method('forUsers')->willReturn([]);
+        $names->method('forHandles')->willReturn([]);
+        $this->app->instance(\App\Services\Rooms\PublicRoomNames::class, $names);
+        $floor = $this->createMock(\App\Services\Rooms\RoomFloorService::class);
+        $floor->method('view')->willReturn(['queue' => [], 'floorHolder' => null, 'activeWitness' => null, 'canRequest' => false,
+            'canPreside' => false, 'myHandRaised' => false, 'displayNames' => []]);
+        $this->app->instance(\App\Services\Rooms\RoomFloorService::class, $floor);
+        foreach ([\App\Services\Matrix\SocialTopologyReconcilerService::class, \App\Services\Matrix\MatrixClientService::class,
+            \App\Services\Rooms\LiveFloorService::class, \App\Services\Matrix\PublicVoiceRoomAccess::class] as $class) {
+            $this->app->instance($class, $this->createMock($class));
+        }
+    }
+
     private function asGuest(): void
     {
         app('auth')->forgetGuards();
@@ -362,5 +401,51 @@ class OrgProceedingsTest extends TestCase
         $this->assertSame('Both keep a key', $row->outcome);
         $this->assertSame(0, DB::table('cases')->count(), 'An internal dispute is not a court case.');
         $this->assertTrue(DB::table('audit_log')->where('ref', 'F-ORG-014')->where('rejected', false)->count() >= 3);
+    }
+
+    /**
+     * W-0697 through the pages a person uses. The officer saves 'Meetings are public' with the request
+     * the proceedings page sends to the organization settings. A signed-out visitor then opens the
+     * board room itself and its record. Set back to private, the visitor is refused at both, and a
+     * seated member still enters both.
+     */
+    public function test_the_settings_request_of_the_page_opens_and_closes_the_board_room_for_a_visitor(): void
+    {
+        $this->boardRoomDoubles();
+        $agent = $this->person('Ada');
+        $member = $this->person('Bo');
+        [$org, $boardId] = $this->organization($agent, [$member]);
+        $this->withoutVite();
+
+        // The label the officer sees, and the request it sends.
+        $catalog = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_personal.json')), true);
+        $this->assertSame('Meetings are public', $catalog['opr_public_label']);
+        $page = (string) file_get_contents(resource_path('js/Pages/Proceedings/Body.vue'));
+        $this->assertStringContainsString("['meetings_public', rules.value.is_public ? '1' : '0']", $page);
+        $this->actingAs($agent)->get("/organizations/$org/proceedings")->assertOk()
+            ->assertInertia(fn ($p) => $p->component('Proceedings/Body')->where('settingsHref', "/organizations/$org/settings")->where('proceedings.can.officer', true));
+
+        // A member who is no officer cannot change it.
+        $this->actingAs($member)->postJson("/organizations/$org/settings", ['key' => 'meetings_public', 'value' => '1'])->assertStatus(422);
+        $this->asGuest();
+        $this->get("/rooms/board/$boardId")->assertForbidden();
+
+        $this->actingAs($agent)->post("/organizations/$org/settings", ['key' => 'meetings_public', 'value' => '1'])->assertRedirect();
+        $this->asGuest();
+        // The visitor opens the board room. The page names the record, and the visitor opens that too.
+        $this->get("/rooms/board/$boardId")->assertOk()->assertInertia(fn ($p) => $p->component('Rooms/Institution')
+            ->where('variant', 'board')->where('canJoin', false)->where('recordHref', "/organizations/$org/proceedings"));
+        $this->get("/organizations/$org/proceedings")->assertOk()
+            ->assertInertia(fn ($p) => $p->component('Proceedings/Body')->where('proceedings.public', true)->where('proceedings.can.read', true));
+        // A visitor reads. A visitor never speaks or joins the call.
+        $this->postJson("/rooms/board/$boardId/call-token")->assertStatus(401);
+
+        $this->actingAs($agent)->post("/organizations/$org/settings", ['key' => 'meetings_public', 'value' => '0'])->assertRedirect();
+        $this->asGuest();
+        $this->get("/rooms/board/$boardId")->assertForbidden();
+        $this->get("/organizations/$org/proceedings")->assertForbidden();
+        // Members still enter: the seated board member enters the board room, and a member reads the record.
+        $this->actingAs($agent)->get("/rooms/board/$boardId")->assertOk()->assertInertia(fn ($p) => $p->where('canJoin', true));
+        $this->actingAs($member)->getJson("/organizations/$org/proceedings")->assertOk()->assertJsonPath('can.read', true);
     }
 }
