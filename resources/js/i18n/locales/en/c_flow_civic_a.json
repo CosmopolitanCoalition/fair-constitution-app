@@ -133,6 +133,7 @@
     "court_state_closed": "Stage: closed.",
     "court_state_dismissed": "Stage: dismissed.",
     "court_state_appealed": "Stage: appealed.",
+    "court_state_verdict_stands": "Stage: the appeal ended. The verdict stands.",
     "court_panel": "A panel of {n} judges hears the case.",
     "court_panel_none": "The case has no panel.",
     "court_docket_count": "The docket has {n} entries. The last entries follow.",

@@ -386,7 +386,12 @@ final class CourtRoomGuide
         $open = in_array($case->status, CaseService::APPEALABLE_STATUSES, true) && ! $ended;
         $lines[] = $ended
             ? self::line('cr_ap_time_ended', ['date' => $last->toDateString(), 'days' => (int) $period->daysFor($case)])
-            : self::line($open ? 'cr_ap_open' : ($case->status === CourtCase::STATUS_APPEALED ? 'cr_ap_appealed' : 'cr_ap_closed'));
+            : self::line($open ? 'cr_ap_open' : match ($case->status) {
+                CourtCase::STATUS_APPEALED => 'cr_ap_appealed',
+                // Row W-1009: the appeal ended and the verdict is in force.
+                CourtCase::STATUS_VERDICT_STANDS => 'cr_ap_stands',
+                default => 'cr_ap_closed',
+            });
         if ($open && $last !== null) {
             $lines[] = self::line('cr_ap_last_day', ['date' => $last->toDateString(), 'days' => (int) $period->daysFor($case)]);
         }

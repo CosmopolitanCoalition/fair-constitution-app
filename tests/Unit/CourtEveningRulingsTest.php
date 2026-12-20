@@ -54,6 +54,9 @@ use Tests\TestCase;
  *   W-0981  the three orders for a jury that does not agree.
  *   W-0980  a judge who leaves the court is replaced before a vote; with no other judge the
  *           panel does not vote.
+ *   W-1008  (night) a double jeopardy claim is taken before the close, also after the verdict,
+ *           on each kind of case that can punish a person; the panel decides.
+ *   W-1009  (night) a barred appeal, or one that affirms, sets the first case to verdict stands.
  *   W-1007  (night) the three orders also cover a juror who has not voted after the time the
  *           judge set.
  */
@@ -417,6 +420,126 @@ final class CourtEveningRulingsTest extends TestCase
         $opinion('affirm');
         self::assertSame(1, Opinion::query()->count());
         self::assertTrue((bool) $original->fresh()->double_jeopardy_locked, 'Double jeopardy is never lifted.');
+    }
+
+    // ------------------------------------------------------------------ W-1008 a claim at any time before the close
+
+    public function test_a_claim_is_filed_after_the_verdict_and_the_panel_votes_on_it(): void
+    {
+        [$case, $accused, $judges] = $this->criminalWithPanel(CourtCase::STATUS_DECIDED);
+        Verdict::create(['id' => $this->id($this->nextId++), 'case_id' => (string) $case->id, 'decided_by' => 'panel', 'outcome' => 'guilty', 'double_jeopardy_flag' => true]);
+        $case->forceFill(['double_jeopardy_locked' => true])->save();
+
+        $this->controller()->doubleJeopardyClaim($this->req($accused, ['reason' => 'The court judged this act in case 2025-7.']), $case->fresh());
+        $claim = DoubleJeopardyClaim::query()->where('case_id', (string) $case->id)->firstOrFail();
+        self::assertSame('pending', $claim->status, 'The code fixes no outcome: the claim waits for the panel.');
+
+        // While the claim waits the case is not closed and not sentenced.
+        $why = $this->refused(fn () => $this->cases->close($case->fresh()));
+        self::assertStringContainsString('double jeopardy claim', $why);
+        self::assertSame(CourtCase::STATUS_DECIDED, $case->fresh()->status);
+
+        // The panel refuses it: the case goes on as it was, with its verdict.
+        foreach ($judges as $judge) {
+            $this->controller()->doubleJeopardyVote($this->req($judge, ['decision' => 'refuse']), $case->fresh());
+        }
+        self::assertSame('refused', $claim->fresh()->status);
+        self::assertSame(CourtCase::STATUS_DECIDED, $case->fresh()->status);
+        self::assertSame('guilty', Verdict::query()->where('case_id', (string) $case->id)->value('outcome'));
+
+        // A second claim, and the panel sustains it: the case ends, and no verdict row is edited.
+        $this->controller()->doubleJeopardyClaim($this->req($accused, ['reason' => 'The earlier judgment is on the record of this court.']), $case->fresh());
+        foreach ($judges as $judge) {
+            $this->controller()->doubleJeopardyVote($this->req($judge, ['decision' => 'sustain']), $case->fresh());
+        }
+        self::assertSame(CourtCase::STATUS_DISMISSED, $case->fresh()->status);
+        self::assertSame('guilty', Verdict::query()->where('case_id', (string) $case->id)->value('outcome'), 'The verdict row stays on file.');
+        self::assertTrue(PublicRecord::query()->where('title', 'like', 'Case ended after its verdict, barred by double jeopardy%')->exists());
+    }
+
+    public function test_a_claim_on_a_closed_case_is_refused_with_a_plain_reason(): void
+    {
+        [$case, $accused] = $this->criminalWithPanel(CourtCase::STATUS_CLOSED);
+
+        $why = $this->refused(fn () => $this->controller()->doubleJeopardyClaim($this->req($accused, ['reason' => 'This is a second trial.']), $case));
+
+        self::assertStringContainsString('before the case closes', $why);
+        self::assertStringContainsString('closed', $why);
+        self::assertSame(0, DoubleJeopardyClaim::query()->count(), 'A refused claim writes nothing.');
+    }
+
+    public function test_a_claim_is_taken_on_each_kind_of_case_that_can_punish_a_person(): void
+    {
+        foreach ([CourtCase::KIND_CIVIL, CourtCase::KIND_ADMINISTRATIVE, CourtCase::KIND_ORG_DISSOLUTION] as $i => $kind) {
+            $party = $this->user(90 + $i);
+            $case = $this->kase(CourtCase::STATUS_SENTENCED, $kind, [$party]);
+            $this->controller()->doubleJeopardyClaim($this->req($party, ['reason' => 'A court judged this act before.']), $case);
+            self::assertSame(1, DoubleJeopardyClaim::query()->where('case_id', (string) $case->id)->count(), $kind);
+        }
+
+        // A case that judges a law or an order takes no claim.
+        foreach ([CourtCase::KIND_CONSTITUTIONAL, CourtCase::KIND_ORDER_REVIEW] as $i => $kind) {
+            $party = $this->user(95 + $i);
+            $case = $this->kase(CourtCase::STATUS_HEARD, $kind, [$party]);
+            $why = $this->refused(fn () => $this->controller()->doubleJeopardyClaim($this->req($party, ['reason' => 'A court judged this before.']), $case));
+            self::assertStringContainsString('penalty for a person', $why);
+        }
+    }
+
+    // ------------------------------------------------------------------ W-1009 the verdict stands
+
+    public function test_a_barred_appeal_sets_the_first_case_to_verdict_stands(): void
+    {
+        $accused = $this->user(101);
+        $judges = [$this->judge(102), $this->judge(103), $this->judge(104)];
+        $original = $this->kase(CourtCase::STATUS_APPEALED, CourtCase::KIND_CRIMINAL, [$accused], ['double_jeopardy_locked' => true]);
+        Verdict::create(['id' => $this->id($this->nextId++), 'case_id' => (string) $original->id, 'decided_by' => 'panel',
+            'outcome' => 'not_guilty', 'double_jeopardy_flag' => true]);
+        $appeal = $this->kase(CourtCase::STATUS_HEARD, CourtCase::KIND_CRIMINAL, [$accused], ['appeal_of_case_id' => (string) $original->id]);
+        $this->panel($appeal, $judges);
+
+        $this->controller()->doubleJeopardyClaim($this->req($accused, ['reason' => 'The court acquitted me. This appeal tries me again.']), $appeal->fresh());
+        foreach ($judges as $judge) {
+            $this->controller()->doubleJeopardyVote($this->req($judge, ['decision' => 'sustain']), $appeal->fresh());
+        }
+
+        self::assertSame(CourtCase::STATUS_DISMISSED, $appeal->fresh()->status, 'The barred appeal has ended.');
+        self::assertSame(CourtCase::STATUS_VERDICT_STANDS, $original->fresh()->status, 'The first case shows that its verdict stands, not appealed.');
+        self::assertSame('Verdict stands', \App\Support\StatusWords::word(CourtCase::STATUS_VERDICT_STANDS));
+        self::assertTrue(PublicRecord::query()->where('subject_id', (string) $original->id)
+            ->where('title', 'like', 'Appeal ended, barred by double jeopardy; the verdict stands%')->exists(), 'The record keeps the line about the appeal.');
+        self::assertSame('not_guilty', Verdict::query()->where('case_id', (string) $original->id)->value('outcome'));
+        // The case page reads the new status.
+        self::assertContains(CourtCase::STATUS_VERDICT_STANDS, CourtCase::TERMINAL_STATUSES);
+    }
+
+    public function test_an_appeal_that_affirms_sets_the_first_case_to_verdict_stands_and_another_result_does_not(): void
+    {
+        $judge = $this->judge(111);
+        $party = $this->user(112);
+        $make = function () use ($party): array {
+            $original = $this->kase(CourtCase::STATUS_APPEALED, CourtCase::KIND_CIVIL, [$party]);
+            Verdict::create(['id' => $this->id($this->nextId++), 'case_id' => (string) $original->id, 'decided_by' => 'panel', 'outcome' => 'liable', 'double_jeopardy_flag' => false]);
+            $appeal = $this->kase(CourtCase::STATUS_DECIDED, CourtCase::KIND_CIVIL, [$party], ['appeal_of_case_id' => (string) $original->id]);
+            $panel = Panel::create(['id' => $this->id($this->nextId++), 'case_id' => (string) $appeal->id, 'judiciary_id' => $this->id(2),
+                'size' => 3, 'is_en_banc' => false, 'status' => 'seated']);
+            $appeal->forceFill(['panel_id' => (string) $panel->id])->save();
+
+            return [$original, $appeal];
+        };
+        $opinion = fn (CourtCase $appeal, string $outcome) => $this->controller()->opinion($this->req($judge, [
+            'kind' => 'majority', 'title' => 'Appellate opinion', 'body' => 'Reasoning on the appeal.', 'appeal_outcome' => $outcome,
+        ]), $appeal->fresh());
+
+        [$original, $appeal] = $make();
+        $opinion($appeal, 'affirm');
+        self::assertSame(CourtCase::STATUS_CLOSED, $appeal->fresh()->status);
+        self::assertSame(CourtCase::STATUS_VERDICT_STANDS, $original->fresh()->status);
+        self::assertTrue(PublicRecord::query()->where('subject_id', (string) $original->id)->where('title', 'like', 'Verdict affirmed%')->exists());
+
+        [$reversed, $second] = $make();
+        $opinion($second, 'reverse');
+        self::assertSame(CourtCase::STATUS_APPEALED, $reversed->fresh()->status, 'A reversed verdict does not stand.');
     }
 
     // ------------------------------------------------------------------ W-0981 a jury that does not agree

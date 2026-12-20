@@ -63,6 +63,13 @@ class CourtCase extends Model
 
     public const STATUS_APPEALED = 'appealed';
 
+    /**
+     * Operator answer 2026-12-19, night (rubric barred-appeal-record, row W-1009): the first
+     * case when its appeal ended with the verdict in force (the appeal was barred, or it
+     * affirmed the verdict). The case is finished.
+     */
+    public const STATUS_VERDICT_STANDS = 'verdict_stands';
+
     /** Severity values a court may classify a case at (drives panel size). */
     public const SEVERITY_MINOR = 'minor';
 
@@ -72,8 +79,8 @@ class CourtCase extends Model
 
     public const SEVERITY_CONSTITUTIONAL_MAJOR = 'constitutional_major';
 
-    /** Terminal states — a closed/dismissed case is finished. */
-    public const TERMINAL_STATUSES = [self::STATUS_CLOSED, self::STATUS_DISMISSED];
+    /** Terminal states: a closed or dismissed case, or a case whose verdict stands after its appeal, is finished. */
+    public const TERMINAL_STATUSES = [self::STATUS_CLOSED, self::STATUS_DISMISSED, self::STATUS_VERDICT_STANDS];
 
     protected $fillable = [
         'id',

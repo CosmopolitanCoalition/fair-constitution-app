@@ -57,6 +57,7 @@ class CaseController extends Controller
         CourtCase::STATUS_CLOSED => 10,
         CourtCase::STATUS_DISMISSED => 2,
         CourtCase::STATUS_APPEALED => 10,
+        CourtCase::STATUS_VERDICT_STANDS => 10,
     ];
 
     /** Case status → the Case-ESM state the StateStrip highlights (1-based stage). */
@@ -747,7 +748,7 @@ class CaseController extends Controller
             ...$rows->where('status', \App\Models\CaseAdvocateJoinder::STATUS_ACCEPTED)->pluck('advocate_id')->map(fn ($id) => (string) $id)->all(),
         ])));
         $pending = $rows->where('status', \App\Models\CaseAdvocateJoinder::STATUS_PENDING)->values();
-        $ended = in_array($case->status, [CourtCase::STATUS_CLOSED, CourtCase::STATUS_DISMISSED], true);
+        $ended = in_array($case->status, CourtCase::TERMINAL_STATUSES, true);
 
         $mine = $user === null ? null : \App\Models\Advocate::query()
             ->where('user_id', (string) $user->getKey())
@@ -887,7 +888,7 @@ class CaseController extends Controller
                     'size' => $count['size'] ?? null,
                     'has_voted' => $pending && $seat !== null && in_array((string) $seat->id, $count['seats'], true),
                     'can_vote' => $pending && $onPanel && ! in_array((string) $seat->id, $count['seats'], true)
-                        && in_array($case->status, CaseService::OPEN_STATUSES, true),
+                        && in_array($case->status, CaseService::CLAIM_STATUSES, true),
                 ];
             })->all(),
         ];

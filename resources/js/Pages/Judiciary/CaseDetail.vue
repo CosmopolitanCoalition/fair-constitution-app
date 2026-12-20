@@ -167,8 +167,9 @@ const caseSteps = computed(() => {
     if (showAppealStep.value) rows.push({ key: 'appeal', label: t('c_civic_courts.cp_appeal') });
     return rows;
 });
-const stepCurrent = computed(() => (['appealed', 'closed'].includes(state.value) && showAppealStep.value && !isDemo.value ? 'appeal' : String(activeStage.value)));
-const stepFinished = computed(() => state.value === 'closed' && !showAppealStep.value && !isDemo.value);
+const stepCurrent = computed(() => (['appealed', 'closed', 'verdict_stands'].includes(state.value) && showAppealStep.value && !isDemo.value ? 'appeal' : String(activeStage.value)));
+/* Row W-1009: a case whose appeal ended with the verdict in force is finished. */
+const stepFinished = computed(() => ((state.value === 'closed' && !showAppealStep.value) || state.value === 'verdict_stands') && !isDemo.value);
 const stageTitle = computed(() => props.stages.find((s) => s.index === activeStage.value)?.title ?? '');
 
 /* The case state as a chip with a word and a shape. */
@@ -184,6 +185,7 @@ const CASE_STATE = {
     closed: ['ok', 'check', () => t('c_civic_courts.cs_closed')],
     dismissed: ['muted', 'x', () => t('c_civic_courts.cs_dismissed')],
     appealed: ['warn', 'flag', () => t('c_civic_courts.cs_appealed')],
+    verdict_stands: ['ok', 'scale', () => t('c_civic_courts.cs_verdict_stands')],
 };
 function caseState(s) {
     const e = CASE_STATE[s];
@@ -794,6 +796,7 @@ function submitRuling() {
                         </Link>
                     </li>
                 </ul>
+                <p v-if="state === 'verdict_stands'" class="cj-reason" role="status" data-testid="verdict-stands">{{ t('c_civic_courts.cd_verdict_stands_note') }}</p>
             </template>
         </FrameCard>
 
