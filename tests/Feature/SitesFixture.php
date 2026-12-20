@@ -96,7 +96,7 @@ trait SitesFixture
     protected function siteMigrations(): array
     {
         return ['2026_12_18_140000_create_feed_posts', '2026_12_26_150000_create_post_files_and_reach', '2026_12_31_100000_create_sites',
-            '2026_12_31_110000_create_long_posts', '2027_01_24_150000_site_imports_and_redirects'];
+            '2026_12_31_110000_create_long_posts', '2027_01_24_150000_site_imports_and_redirects', '2027_01_24_160000_site_search_fields'];
     }
 
     protected function person(string $email, ?string $display = null): User

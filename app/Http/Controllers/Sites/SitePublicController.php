@@ -37,6 +37,22 @@ class SitePublicController extends Controller
         return $out->getStatusCode() === 404 ? $this->public->oldAddress($site, '/'.$page, $request->getQueryString(), Sites::address($slug)) : $out;
     }
 
+    /** W-1035: the sitemap of the site. */
+    public function sitemap(string $slug): Response
+    {
+        $site = $this->public->bySlug($slug);
+
+        return $site === null ? $this->public->missing() : $this->public->sitemap($site, Sites::address($slug));
+    }
+
+    /** W-1035: the robots file of the site. */
+    public function robots(string $slug): Response
+    {
+        $site = $this->public->bySlug($slug);
+
+        return $site === null ? $this->public->missing() : $this->public->robots($site, Sites::address($slug));
+    }
+
     /** W-1034: an old address of the site goes where it is now. */
     public function old(Request $request, string $slug, string $path): Response
     {

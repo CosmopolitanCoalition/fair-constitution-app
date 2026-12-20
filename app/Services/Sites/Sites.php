@@ -167,7 +167,14 @@ class Sites
             'pages' => $pages->map(fn ($p) => [
                 'id' => (string) $p->id, 'slug' => (string) $p->slug, 'title' => (string) $p->title,
                 'blocks' => json_decode((string) $p->blocks, true) ?: [],
+                'seo' => SiteSearch::ofPage($p), // W-1035
             ])->values()->all(),
+            // W-1035: the share card of the site, the search engine choice, the old addresses.
+            'share_file_id' => (string) ($site->share_file_id ?? ''),
+            'search_hidden' => (bool) ($site->search_hidden ?? false),
+            'search_ready' => SiteSearch::ready(),
+            'page_kinds' => SiteSearch::KINDS,
+            'redirects' => app(SiteRedirects::class)->list((string) $site->id),
             'files' => $files->map(fn ($f) => [
                 'id' => (string) $f->id, 'name' => (string) $f->name, 'bytes' => (int) $f->bytes, 'in_media' => (bool) $f->in_media,
                 'url' => '/settings/sites/'.$site->id.'/preview/files/'.$f->id,
@@ -195,6 +202,8 @@ class Sites
             'description' => $this->text((string) (array_key_exists('description', $d) ? $d['description'] : $site->description), 300) ?: null,
             'theme' => $theme, 'accent' => $accent, 'updated_at' => now(),
         ];
+        // W-1035: the share card picture and the search engine choice.
+        $update += SiteSearch::cleanSite($d, $this->files($site)->pluck('id')->map(fn ($v) => (string) $v)->all());
         if (isset($d['slug']) && $d['slug'] !== $site->slug) {
             $update['slug'] = $this->siteSlug((string) $d['slug']);
         }
@@ -248,7 +257,7 @@ class Sites
             : (json_decode((string) $page->blocks, true) ?: []);
         DB::table('site_pages')->where('id', $page->id)->update([
             'title' => $title, 'slug' => $slug, 'blocks' => json_encode($blocks), 'updated_at' => now(),
-        ]);
+        ] + SiteSearch::cleanPage($d, $this->files($site)->pluck('id')->map(fn ($v) => (string) $v)->all())); // W-1035
     }
 
     /** Removes a page. The last page stays. The front page moves to the first page of the menu. */
@@ -402,9 +411,16 @@ class Sites
     {
         $byId = [];
         $out = [];
+        $named = [];
         foreach ($pages as $p) {
             $byId[(string) $p->id] = $p;
             $out[(string) $p->slug] = ['title' => (string) $p->title, 'blocks' => json_decode((string) $p->blocks, true) ?: []];
+            if (SiteSearch::ready()) {
+                $out[(string) $p->slug]['seo'] = SiteSearch::ofPage($p); // W-1035
+                if ($out[(string) $p->slug]['seo']['share'] !== '') {
+                    $named[] = $out[(string) $p->slug]['seo']['share'];
+                }
+            }
         }
         $menu = [];
         foreach ($this->menuIds($site) as $id) {
@@ -414,7 +430,9 @@ class Sites
         }
         $front = isset($byId[(string) $site->front_page_id]) ? (string) $byId[(string) $site->front_page_id]->slug : (string) (array_key_first($out) ?? '');
         $have = $files->pluck('id')->map(fn ($v) => (string) $v)->all();
-        $named = [];
+        if (! empty($site->share_file_id)) {
+            $named[] = (string) $site->share_file_id;
+        }
         foreach ($out as $page) {
             foreach ($this->blocks->filesOf($page['blocks']) as $id) {
                 $named[] = $id;
@@ -433,14 +451,18 @@ class Sites
             'pages' => $out,
             'files' => array_values(array_unique(array_merge(array_values(array_intersect($named, $have)), array_column($media, 'id')))),
             'media' => $media,
-        ];
+        ] + (SiteSearch::ready() ? [
+            // W-1035: the share card picture of the site and the search engine choice.
+            'share' => (string) ($site->share_file_id ?? ''),
+            'search_hidden' => (bool) ($site->search_hidden ?? false),
+        ] : []);
     }
 
     /** The pages of a site in order. */
     public function pages(object $site)
     {
         return DB::table('site_pages')->where('site_id', $site->id)->orderBy('position')->orderBy('created_at')
-            ->limit(self::MAX_PAGES * 2)->get(['id', 'slug', 'title', 'blocks', 'position']);
+            ->limit(self::MAX_PAGES * 2)->get(array_merge(['id', 'slug', 'title', 'blocks', 'position'], SiteSearch::pageColumns()));
     }
 
     /** The pictures of a site, oldest first. */

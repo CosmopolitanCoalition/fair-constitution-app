@@ -86,7 +86,11 @@ class SitePublic
         $nonce = base64_encode(random_bytes(16));
         $measurementId = $preview ? null : SiteAnalytics::validId($measurementId);
 
+        // W-1035: the title, description, share card, canonical address and structured data.
+        $head = app(SiteSearch::class)->head($site, $copy, $slug, $page, $ctx, request()->getSchemeAndHttpHost(), $preview);
+
         $html = view('sites.page', [
+            'head' => $head,
             'siteTitle' => (string) ($copy['title'] ?? ''),
             'description' => (string) ($copy['description'] ?? ''),
             'pageTitle' => (string) ($page['title'] ?? ''),
@@ -115,6 +119,32 @@ class SitePublic
 
         // The address stays relative, so a visitor on the owner's own host name stays on it.
         return $to === null ? $this->missing() : new \Symfony\Component\HttpFoundation\RedirectResponse($to, 301, ['Cache-Control' => 'public, max-age=300']);
+    }
+
+    /** W-1035: the sitemap of a published site. */
+    public function sitemap(object $site, string $base): Response
+    {
+        $copy = json_decode((string) ($site->published ?? ''), true);
+        if (! is_array($copy)) {
+            return $this->missing();
+        }
+
+        return response(app(SiteSearch::class)->sitemap($site, $copy, request()->getSchemeAndHttpHost(), $base), 200, [
+            'Content-Type' => 'application/xml; charset=UTF-8', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=300',
+        ]);
+    }
+
+    /** W-1035: the robots file of a published site. */
+    public function robots(object $site, string $base): Response
+    {
+        $copy = json_decode((string) ($site->published ?? ''), true);
+        if (! is_array($copy)) {
+            return $this->missing();
+        }
+
+        return response(app(SiteSearch::class)->robots($copy, request()->getSchemeAndHttpHost(), $base), 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=300',
+        ]);
     }
 
     /** One picture the published copy names, or the plain "not found" page. */

@@ -21,17 +21,22 @@ class SiteRedirects
     /** The most redirects one site keeps. */
     public const MAX = 5000;
 
-    private ?bool $ready = null;
+    /** The key of the true answer in the container: it lives as long as the app does. */
+    private const READY_KEY = 'sites.redirects.ready';
 
     public function ready(): bool
     {
         // Only a true answer is kept: a box that gets the table later sees it without a restart.
-        if ($this->ready === true) {
+        $app = app();
+        if ($app->bound(self::READY_KEY)) {
             return true;
         }
-        $have = Schema::hasTable('site_redirects');
+        $ok = Schema::hasTable('site_redirects');
+        if ($ok) {
+            $app->instance(self::READY_KEY, true);
+        }
 
-        return $have ? ($this->ready = true) : false;
+        return $ok;
     }
 
     /** The one form of an old address, or null when it is not a path a site can hold. */

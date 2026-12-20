@@ -63,6 +63,13 @@ class ServeSiteHost
 
             return $public->page($site, null, '', true);
         }
+        // W-1035: the sitemap and the robots file at the root of the owner's own host name.
+        if ($path === 'sitemap.xml') {
+            return $public->sitemap($site, '');
+        }
+        if ($path === 'robots.txt') {
+            return $public->robots($site, '');
+        }
         if (preg_match('#^files/([0-9a-fA-F-]{36})$#', $path, $m) === 1) {
             return $public->file($site, $m[1]);
         }

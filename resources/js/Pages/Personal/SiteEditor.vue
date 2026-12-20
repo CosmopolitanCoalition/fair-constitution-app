@@ -41,7 +41,15 @@ async function call(path, method, data, done, isForm = false) {
 }
 
 /* Settings */
-const settings = ref({ title: state.value.title, description: state.value.description, slug: state.value.slug, theme: state.value.theme, accent: state.value.accent });
+const settings = ref({ title: state.value.title, description: state.value.description, slug: state.value.slug, theme: state.value.theme, accent: state.value.accent,
+    ...(state.value.search_ready ? { share_file_id: state.value.share_file_id || null, search_hidden: !!state.value.search_hidden } : {}) });
+/* W-1035: the old addresses the owner keeps. They go live at the next publish. */
+const redirect = ref({ from: '', to: '' });
+async function addRedirect() {
+    const j = await call('/redirects', 'POST', redirect.value, t('c_personal.sit_saved'));
+    if (j) redirect.value = { from: '', to: '' };
+}
+const removeRedirect = (r) => call(`/redirects/${r.id}`, 'DELETE', null, t('c_personal.sit_saved'));
 const saveSettings = () => call('', 'PUT', settings.value, t('c_personal.sit_saved'));
 
 /* Publishing */
@@ -93,7 +101,8 @@ function moveBlock(i, by) {
 const removeBlock = (i) => { if (window.confirm(t('c_personal.sit_block_remove_confirm'))) editing.value.blocks.splice(i, 1); };
 async function savePage() {
     const p = editing.value;
-    const j = await call(`/pages/${p.id}`, 'PUT', { title: p.title, slug: p.slug, blocks: p.blocks }, t('c_personal.sit_page_saved'));
+    const seo = state.value.search_ready && p.seo ? { seo_title: p.seo.title, seo_description: p.seo.description, share_file_id: p.seo.share || null, page_kind: p.seo.kind } : {};
+    const j = await call(`/pages/${p.id}`, 'PUT', { title: p.title, slug: p.slug, blocks: p.blocks, ...seo }, t('c_personal.sit_page_saved'));
     if (j) pick(p.id);
 }
 async function removePage() {
@@ -177,6 +186,21 @@ async function removeSite() {
                         <Field id="sit-p-title" :label="t('c_personal.sit_f_page_title')"><template #control="{ id }"><input :id="id" v-model="editing.title" class="field-input" type="text" maxlength="120" required></template></Field>
                         <Field id="sit-p-slug" :label="t('c_personal.sit_f_page_slug')" :hint="t('c_personal.sit_page_slug_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="editing.slug" class="field-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" required :aria-describedby="describedBy"></template></Field>
                     </div>
+                    <!-- W-1035: what a search engine and a link preview show for this page. -->
+                    <details v-if="state.search_ready && editing.seo" class="sit-gap">
+                        <summary>{{ t('c_personal.seo_page_title') }}</summary>
+                        <Field id="sit-p-seo-title" :label="t('c_personal.seo_f_title')" :hint="t('c_personal.seo_title_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="editing.seo.title" class="field-input" type="text" maxlength="120" :aria-describedby="describedBy"></template></Field>
+                        <Field id="sit-p-seo-desc" :label="t('c_personal.seo_f_description')" :hint="t('c_personal.seo_description_hint')"><template #control="{ id, describedBy }"><textarea :id="id" v-model="editing.seo.description" class="field-input" rows="2" maxlength="300" :aria-describedby="describedBy"></textarea></template></Field>
+                        <div class="me-form-pair">
+                            <Field id="sit-p-seo-share" :label="t('c_personal.seo_f_share')"><template #control="{ id }"><select :id="id" v-model="editing.seo.share" class="select">
+                                <option value="">{{ t('c_personal.seo_share_none') }}</option>
+                                <option v-for="f in state.files" :key="f.id" :value="f.id">{{ f.name }}</option>
+                            </select></template></Field>
+                            <Field id="sit-p-seo-kind" :label="t('c_personal.seo_f_kind')"><template #control="{ id }"><select :id="id" v-model="editing.seo.kind" class="select">
+                                <option v-for="k in state.page_kinds" :key="k" :value="k">{{ t(`c_personal.seo_kind_${k}`) }}</option>
+                            </select></template></Field>
+                        </div>
+                    </details>
 
                     <p v-if="editing.blocks.length === 0" class="muted">{{ t('c_personal.sit_no_blocks') }}</p>
                     <ol v-else class="sit-blocks">
@@ -293,7 +317,36 @@ async function removeSite() {
                             <option v-for="a in state.accents" :key="a" :value="a">{{ t(`c_personal.sit_accent_${a}`) }}</option>
                         </select></template></Field>
                     </div>
+                    <template v-if="state.search_ready">
+                        <Field id="sit-s-share" :label="t('c_personal.seo_f_site_share')" :hint="t('c_personal.seo_site_share_hint')"><template #control="{ id, describedBy }"><select :id="id" v-model="settings.share_file_id" class="select" :aria-describedby="describedBy">
+                            <option :value="null">{{ t('c_personal.seo_share_none') }}</option>
+                            <option v-for="f in state.files" :key="f.id" :value="f.id">{{ f.name }}</option>
+                        </select></template></Field>
+                        <CheckboxField v-model="settings.search_hidden">{{ t('c_personal.seo_hidden') }}</CheckboxField>
+                    </template>
                     <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_save') }}</Btn></div>
+                </form>
+            </section>
+
+            <!-- W-1035: old addresses. A visitor to an old address goes to the page it names. -->
+            <section v-if="state.search_ready" class="frame-card" aria-labelledby="sit-redirects">
+                <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="link" size="sm" /></span><h2 id="sit-redirects">{{ t('c_personal.seo_redirects_title') }}</h2></div>
+                <p class="muted">{{ t('c_personal.seo_redirects_note') }}</p>
+                <ul v-if="(state.redirects || []).length" class="frame-list">
+                    <li v-for="r in state.redirects" :key="r.id" class="frame-row sit-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ r.from }}</span><span class="frame-row-s">{{ r.to }}</span></span>
+                        <span class="frame-row-end">
+                            <span v-if="!r.live" class="frame-chip frame-chip--muted">{{ t('c_personal.sit_state_draft') }}</span>
+                            <Btn size="sm" variant="ghost" :disabled="busy" @click="removeRedirect(r)">{{ t('c_personal.seo_redirect_remove') }}</Btn>
+                        </span>
+                    </li>
+                </ul>
+                <form class="me-form sit-gap" @submit.prevent="addRedirect">
+                    <div class="me-form-pair">
+                        <Field id="sit-r-from" :label="t('c_personal.seo_f_from')"><template #control="{ id }"><input :id="id" v-model="redirect.from" class="field-input" type="text" maxlength="255" autocomplete="off" spellcheck="false" required></template></Field>
+                        <Field id="sit-r-to" :label="t('c_personal.seo_f_to')" :hint="t('c_personal.seo_to_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="redirect.to" class="field-input" type="text" maxlength="255" autocomplete="off" spellcheck="false" required :aria-describedby="describedBy"></template></Field>
+                    </div>
+                    <div><Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.seo_redirect_add') }}</Btn></div>
                 </form>
             </section>
 
