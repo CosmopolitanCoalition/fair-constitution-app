@@ -48,6 +48,10 @@
     "done": "/judiciary",
     "offer": [
         {
+            "work": "jury-vote",
+            "reason": "jy_offer_work"
+        },
+        {
             "role": "R-22",
             "reason": "jy_offer_role"
         }
@@ -283,6 +287,7 @@
             "title": "jy_vote_h",
             "lede": "jy_vote_lede",
             "say": "jy_vote_say",
+            "private": true,
             "when": {
                 "set": "facts.subject.named"
             },
@@ -309,6 +314,7 @@
             "title": "jy_cast_h",
             "lede": "jy_cast_lede",
             "say": "jy_cast_say",
+            "private": true,
             "when": {
                 "set": "facts.subject.named"
             },

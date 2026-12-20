@@ -83,6 +83,9 @@
  *               shown only when the setting flows.founding_citations is on; off by default)
  *   closes      the setup steps it closes (SetupClosure vocabulary), a list
  *   handsFree   true: the step may run with no screen (speech only). Never on a step that files a form.
+ *   private     true (work row W-0971), on a choice or an act step: the answer is given in confidence
+ *               (a juror's vote). By voice it is heard as a sealed turn and said back in a private turn;
+ *               the card of the act names the act and not the answer.
  *   choice:     options [{ value, label, desc? }], many: true for more than one
  *   input:      fields [{ name, type: text|textarea|number|date|time, label, required?, max? }]
  *               time: a time of day, kept as HH:MM (24 hours); the page shows a native time picker
@@ -370,6 +373,7 @@ export function validate(def, env = {}) {
             if (s.handsFree) fault(w + ': a check step ends on a screen; it is never hands-free.');
         }
         if (s.handsFree !== undefined && typeof s.handsFree !== 'boolean') fault(w + ': handsFree is true or false.');
+        if (s.private !== undefined && !(typeof s.private === 'boolean' && ['choice', 'act'].includes(s.kind))) fault(w + ': private is true or false, on a choice or an act step.');
         before.add(s.id);
     }
     return out;

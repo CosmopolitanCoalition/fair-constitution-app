@@ -74,6 +74,7 @@ final class OfferFacts
                 'open-election' => $this->election($uid, [Election::STATUS_APPROVAL_OPEN, Election::STATUS_RANKED_OPEN], false),
                 'candidacy-open' => $this->election($uid, [Election::STATUS_APPROVAL_OPEN], true),
                 'appealable-case' => $this->appealableCase($uid),
+                'jury-vote' => $this->juryVote($uid),
                 default => null,
             }, null);
         }
@@ -320,6 +321,22 @@ final class OfferFacts
         $e = $q->orderByDesc('e.updated_at')->first(['e.id', 'j.name as place', 'e.updated_at as since']);
 
         return $e === null ? null : ['subject' => '', 'place' => self::text($e->place), 'since' => self::text($e->since)];
+    }
+
+    /**
+     * Work row W-0971: a case in deliberation where the person holds a seat as a juror (seated, not an
+     * alternate). Reads the person's own jury rows by their index. It says nothing of a vote.
+     */
+    private function juryVote(string $uid): ?array
+    {
+        $c = DB::table('jury_members as m')->join('juries as y', 'y.id', '=', 'm.jury_id')->join('cases as c', 'c.id', '=', 'y.case_id')
+            ->leftJoin('judiciaries as ju', 'ju.id', '=', 'c.judiciary_id')
+            ->where('m.user_id', $uid)->where('m.seat_kind', \App\Models\JuryMember::SEAT_JUROR)
+            ->where('m.screening_status', \App\Models\JuryMember::SCREENING_EMPANELED)->whereNull('m.deleted_at')->whereNull('y.deleted_at')
+            ->where('c.status', \App\Models\CourtCase::STATUS_DELIBERATION)->whereNull('c.deleted_at')
+            ->orderByDesc('c.updated_at')->first(['c.id', 'ju.court_name as place', 'c.updated_at as since']);
+
+        return $c === null ? null : ['subject' => 'case:'.strtolower((string) $c->id), 'place' => self::text($c->place), 'since' => self::text($c->since)];
     }
 
     /**

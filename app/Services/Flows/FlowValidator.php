@@ -373,6 +373,10 @@ class FlowValidator
             if (isset($s['handsFree']) && ! is_bool($s['handsFree'])) {
                 $fault($w.': handsFree is true or false.');
             }
+            // Work row W-0971: a private step (a juror's vote) is answered and read back by voice in private turns only.
+            if (isset($s['private']) && ! (is_bool($s['private']) && in_array($kind, ['choice', 'act'], true))) {
+                $fault($w.': private is true or false, on a choice or an act step.');
+            }
             if (! empty($s['server']) && ($host === null || ! is_string($id) || ! $host->serves($def, $id))) {
                 $fault($w.': a server step needs a host that serves it (the first start: a class in FirstStart::HANDLERS).');
             }

@@ -29,6 +29,8 @@ final class OfferRules
         'open-election' => 'an election open for votes in a place where the person lives',
         'candidacy-open' => 'an election open for candidates in a place where the person lives',
         'appealable-case' => 'a case where the person is an active party, with a verdict and an appeal open now',
+        // Work row W-0971: names the case, so a juror who starts the guide by voice votes on it.
+        'jury-vote' => 'a seat as a juror on a jury whose case is in deliberation now',
     ];
 
     /** The tools a rule may name as not used yet. */
