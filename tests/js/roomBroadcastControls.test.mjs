@@ -1,0 +1,55 @@
+// node --experimental-vm-modules --test tests/js/roomBroadcastControls.test.mjs
+//
+// W-0542: a person in a live room starts and stops a broadcast of the room and the shared screen,
+// in a wide or a tall picture, with scene and sound-off controls. These pins hold the picture math
+// for the shared screen in both shapes and the controls of the panel. The server side (start, stop,
+// the wide and tall sizes) is pinned in tests/Feature/RoomBroadcastTest.php.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { broadcast, tiles } from '../../resources/js/lib/roomBroadcast.js';
+
+const root = new URL('../../resources/js/', import.meta.url);
+const inside = (b, W, H) => b.x >= 0 && b.y >= 0 && b.x + b.w <= W && b.y + b.h <= H && b.w > 0 && b.h > 0;
+
+test('a shared screen is the large tile, with the people in a strip, in a wide and in a tall picture', () => {
+    for (const [W, H] of [[1280, 720], [720, 1280]]) {
+        const boxes = tiles(4, W, H, 'grid', true);
+        assert.equal(boxes.length, 4);
+        for (const b of boxes) assert.ok(inside(b, W, H), `${W}x${H}`);
+        const [big, ...strip] = boxes;
+        for (const s of strip) assert.ok(big.w * big.h > s.w * s.h * 4, `${W}x${H}: the screen is large`);
+        // Wide: the strip runs along the bottom. Tall: along the top.
+        if (W > H) assert.ok(strip.every((s) => s.y > big.y + big.h - 1));
+        else assert.ok(strip.every((s) => s.y + s.h <= big.y));
+    }
+    // With no shared screen, the grid gives everyone the same size.
+    const grid = tiles(4, 1280, 720, 'grid', false);
+    assert.equal(new Set(grid.map((b) => `${b.w}x${b.h}`)).size, 1);
+});
+
+test('the broadcast state starts idle with the sound on', () => {
+    assert.equal(broadcast.phase, 'idle');
+    assert.equal(broadcast.muted, false);
+});
+
+test('the shared screen and its sound go into the broadcast, and sound off silences the mix only', async () => {
+    const engine = await readFile(new URL('lib/roomBroadcast.js', root), 'utf8');
+    assert.match(engine, /p\.screenAudioTrack/);
+    assert.match(engine, /people\.find\(\(p\) => p\.screenTrack\)/);
+    assert.match(engine, /mix\.gain\.value = broadcast\.muted \? 0 : 1/);
+    assert.match(engine, /export async function stopBroadcast\(/);
+});
+
+test('the panel has start, stop, the two shapes, the scene and picture choice and sound off', async () => {
+    const panel = await readFile(new URL('Components/Civic/Room/BroadcastPanel.vue', root), 'utf8');
+    assert.match(panel, /startBroadcast\(\{[\s\S]*framing: framing\.value/);
+    assert.match(panel, /@click="stop"/);
+    assert.match(panel, /type="radio" value="landscape"/);
+    assert.match(panel, /type="radio" value="portrait"/);
+    assert.match(panel, /v-model="broadcast\.layout"/);
+    assert.match(panel, /<option value="screen">/);
+    assert.match(panel, /v-model="broadcast\.muted" type="checkbox"/);
+    assert.match(panel, /<BroadcastScenes\b/);
+    assert.doesNotMatch(panel, /type="password"/);
+});
