@@ -1,29 +1,55 @@
 {
- "updated_at": "2026-12-20 04:36 Eastern",
+ "updated_at": "2026-12-20 06:40 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "No wave runs. The desk holds new waves until the usage reset (2026-12-22 11:00 Eastern) and does desk work on the boxes.",
-  "started": "2026-12-20 04:34 Eastern",
+  "name": "Wave T: design, devices, guided flows, and the left-overs of the rulings",
+  "started": "2026-12-20 06:40 Eastern",
   "lanes": [
    {
-    "name": "Desk work on the boxes, no agents",
-    "branch": "main",
+    "name": "One design on every screen (fleet F28): the rows that need nothing from the operator",
+    "branch": "build/yt-design",
+    "rows": [],
+    "state": "building"
+   },
+   {
+    "name": "Every device and every way to use it (fleet F29): the rows that need nothing",
+    "branch": "build/yt-devices",
+    "rows": [],
+    "state": "building"
+   },
+   {
+    "name": "Guided flows and tours (fleet F30, and the tour rows W-1024, W-1028 to W-1030)",
+    "branch": "build/yt-flows",
     "rows": [
-     "W-1087",
-     "W-1088",
-     "W-1061",
-     "W-1062",
-     "W-1081",
-     "W-1063",
-     "W-1031",
-     "W-1032",
-     "W-1090"
+     "W-1024",
+     "W-1028",
+     "W-1029",
+     "W-1030"
     ],
-    "state": "Seen in his Edge on Defiant: the audit chain page shows the mark \"Confirmed: unknown\" on old records (part of W-1081). Voyager and Vinculum: his Edge is not signed in there, and the desk does not type a password, so the browser checks on those two boxes wait for a sign-in by the operator. Usage at this point: Mythos 86%, all models 88%. The desk stops here until the operator speaks or the usage resets"
+    "state": "building"
+   },
+   {
+    "name": "Left-overs of the rulings (fleet F32)",
+    "branch": "build/yt-rulings",
+    "rows": [
+     "W-1073",
+     "W-1075",
+     "W-1076",
+     "W-1077",
+     "W-1078",
+     "W-1079",
+     "W-1080",
+     "W-1082",
+     "W-1083",
+     "W-1086",
+     "W-1089",
+     "W-1091"
+    ],
+    "state": "building"
    }
   ],
-  "close": "Each desk step is reported with its result and this tab is updated."
+  "close": "When the lanes report: join, one full test run from the wave-close test set, update the boxes, run both proofs, close the rows on evidence, update this tab."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
@@ -71,7 +97,7 @@
  ],
  "expect": [
   "Now on every box: the owner of a box verifies its people; a verified resident vouches; first start verifies the first owner. A new unverified resident waits 30 days.",
-  "Until the reset: desk checks on the boxes, no new code waves.",
+  "The operator cleared the desk to go on with waves (2026-12-20 morning). Wave T runs.",
   "4 questions are open: #q-chamber-size-few-residents (yours), #q-residency-who-verifies, #q-mesh-ballot-copy-hour, #q-mesh-copy-holder-can-read."
  ],
  "boxes": [
@@ -112,7 +138,7 @@
   }
  ],
  "timeline": {
-  "note": "Start is the first commit of a lane. End is the last lane merge into main; the update of the boxes follows it. Times are Eastern. Usage at the close of wave S: Mythos 86% used, all models 88% used; reset 2026-12-22 11:00 Eastern. Waves Q and R used 13 Mythos points each, the reduced wave S used 5.",
+  "note": "Start is the first commit of a lane. End is the last lane merge into main; the update of the boxes follows it. Times are Eastern. Usage at the close of wave S: Mythos 86% used, all models 88% used; reset 2026-12-22 11:00 Eastern. Waves Q and R used 13 Mythos points each, the reduced wave S used 5. 2026-12-20 morning: the operator cleared the desk to go on; he holds one usage reset.",
   "waves": [
    {
     "name": "Guided flows 1",
@@ -191,6 +217,12 @@
     "lanes": 2,
     "start": "2026-12-20 00:59",
     "end": "2026-12-20 04:34"
+   },
+   {
+    "name": "Wave T",
+    "lanes": 4,
+    "start": "2026-12-20 06:40",
+    "end": "running"
    }
   ]
  }
