@@ -54,6 +54,8 @@ use Tests\TestCase;
  *   W-0981  the three orders for a jury that does not agree.
  *   W-0980  a judge who leaves the court is replaced before a vote; with no other judge the
  *           panel does not vote.
+ *   W-1007  (night) the three orders also cover a juror who has not voted after the time the
+ *           judge set.
  */
 final class CourtEveningRulingsTest extends TestCase
 {
@@ -509,6 +511,129 @@ final class CourtEveningRulingsTest extends TestCase
 
         self::assertSame(CourtCase::STATUS_DELIBERATION, $case->fresh()->status);
         self::assertCount(0, $this->juryOrders());
+    }
+
+    // ------------------------------------------------------------------ W-1007 a juror who does not vote
+
+    /**
+     * A criminal jury case in deliberation with twelve seated jurors; the first `$voted` of them
+     * voted guilty.
+     *
+     * @return array{0: CourtCase, 1: list<User>, 2: Jury}
+     */
+    private function twelveJurors(int $voted): array
+    {
+        [$case, , $judges] = $this->criminalWithPanel(CourtCase::STATUS_DELIBERATION);
+        $jury = Jury::create(['id' => $this->id($this->nextId++), 'case_id' => (string) $case->id, 'pool_size' => 40,
+            'eligible_jurisdiction_id' => $this->id(1), 'seats' => 12, 'alternates' => 0, 'draw_seed' => 'seed', 'status' => Jury::STATUS_DELIBERATING]);
+        for ($i = 0; $i < 12; $i++) {
+            $juror = $this->user(600 + $i);
+            $member = JuryMember::create(['id' => $this->id($this->nextId++), 'jury_id' => (string) $jury->id, 'user_id' => (string) $juror->getKey(),
+                'seat_kind' => JuryMember::SEAT_JUROR, 'seat_no' => $i + 1, 'screening_status' => JuryMember::SCREENING_EMPANELED]);
+            if ($i < $voted) {
+                JuryVote::create(['id' => $this->id($this->nextId++), 'jury_id' => (string) $jury->id, 'case_id' => (string) $case->id,
+                    'jury_member_id' => (string) $member->id, 'user_id' => (string) $juror->getKey(), 'outcome' => 'guilty', 'voted_at' => now()]);
+            }
+        }
+        $case->forceFill(['jury_id' => (string) $jury->id, 'jury_entitled' => true, 'jury_waived' => false])->save();
+
+        return [$case->refresh(), $judges, $jury];
+    }
+
+    public function test_after_the_time_a_juror_who_has_not_voted_opens_the_three_orders(): void
+    {
+        [$case, $judges, $jury] = $this->twelveJurors(11);
+        $votes = app(\App\Services\Judiciary\JuryVotes::class);
+
+        // No time is set: eleven equal votes and one silent juror are not a jury that disagrees.
+        $why = $this->refused(fn () => $this->controller()->juryDisagreement($this->req($judges[0], ['action' => 'end']), $case));
+        self::assertStringContainsString('set a time for the jury', $why);
+
+        // The judge sets the time: three days.
+        $this->controller()->juryDisagreement($this->req($judges[0], ['action' => 'more_time', 'jury_vote_days' => 3]), $case->fresh());
+        self::assertSame(now()->addDays(3)->toDateString(), \Illuminate\Support\Carbon::parse($jury->fresh()->vote_due_at)->toDateString());
+        self::assertStringContainsString('the court sets a time for the jury', (string) $this->juryOrders()[0]->title);
+
+        // Before the time each order is refused, and the reason names the last day.
+        foreach (['more_time', 'new_jury', 'end'] as $action) {
+            $why = $this->refused(fn () => $this->controller()->juryDisagreement($this->req($judges[0], ['action' => $action]), $case->fresh()));
+            self::assertStringContainsString(now()->addDays(3)->toDateString(), $why);
+        }
+        self::assertFalse($votes->count($jury->fresh())['not_agreed']);
+        self::assertCount(1, $this->juryOrders());
+
+        // The time passes.
+        $this->travel(4)->days();
+        $count = $votes->count($jury->fresh());
+        self::assertFalse($count['split'], 'No two votes differ.');
+        self::assertTrue($count['time_passed']);
+        self::assertTrue($count['not_agreed'], 'A seated juror with no vote after the time: the jury counts as not in agreement.');
+
+        // More time needs a new time.
+        $this->refused(fn () => $this->controller()->juryDisagreement($this->req($judges[0], ['action' => 'more_time']), $case->fresh()));
+        $this->controller()->juryDisagreement($this->req($judges[0], ['action' => 'more_time', 'jury_vote_days' => 2]), $case->fresh());
+        self::assertFalse($votes->count($jury->fresh())['not_agreed'], 'The jury has a new time.');
+        $order = $this->juryOrders()->last();
+        self::assertStringContainsString('a juror has not voted by the time the court set', (string) $order->title);
+        self::assertStringContainsString('11 of 12 jurors had voted', (string) $order->title);
+        self::assertStringNotContainsString('guilty', (string) $order->title.(string) $order->body, 'The order does not say how a juror voted.');
+
+        // The new time passes too: the judge ends the trial with no verdict.
+        $this->travel(3)->days();
+        $this->controller()->juryDisagreement($this->req($judges[1], ['action' => 'end']), $case->fresh());
+
+        $case->refresh();
+        self::assertSame(CourtCase::STATUS_DISMISSED, $case->status);
+        self::assertSame(0, Verdict::query()->where('case_id', (string) $case->id)->count());
+        self::assertFalse((bool) $case->double_jeopardy_locked);
+        self::assertStringContainsString('ends the trial', (string) $this->juryOrders()->last()->title);
+        self::assertCount(3, $this->juryOrders());
+    }
+
+    public function test_after_the_time_the_judge_orders_a_new_jury_for_a_silent_juror(): void
+    {
+        [$case, $judges, $jury] = $this->twelveJurors(11);
+        $jury->forceFill(['vote_due_at' => now()->subDay()])->save();
+        $former = JuryMember::query()->where('jury_id', (string) $jury->id)->pluck('user_id')->map(fn ($id) => (string) $id)->all();
+        foreach ([...$former, ...array_map(fn (int $n) => $this->id(700 + $n), range(1, 12))] as $resident) {
+            DB::table('residency_confirmations')->insert(['user_id' => $resident, 'jurisdiction_id' => $this->id(1), 'is_active' => true]);
+        }
+
+        $this->controller()->juryDisagreement($this->req($judges[0], ['action' => 'new_jury']), $case);
+
+        $case->refresh();
+        self::assertNotSame((string) $jury->id, (string) $case->jury_id);
+        self::assertNull(Jury::query()->findOrFail((string) $case->jury_id)->vote_due_at, 'The new jury has no time until a judge sets one.');
+        self::assertStringContainsString('a juror has not voted', (string) $this->juryOrders()[0]->title);
+    }
+
+    public function test_the_deliberation_order_sets_the_time_for_the_jury(): void
+    {
+        [$case, $judges, $jury] = $this->twelveJurors(0);
+        $case->forceFill(['status' => CourtCase::STATUS_HEARD])->save();
+
+        $this->controller()->deliberation($this->req($judges[0], ['jury_vote_days' => 5]), $case->fresh());
+
+        self::assertSame(CourtCase::STATUS_DELIBERATION, $case->fresh()->status);
+        self::assertSame(now()->addDays(5)->toDateString(), \Illuminate\Support\Carbon::parse($jury->fresh()->vote_due_at)->toDateString());
+        // A time that is not a whole number of days, one or more, is refused.
+        $this->refused(fn () => \App\Services\Judiciary\JuryVotes::daysIn(['jury_vote_days' => 0]));
+        $this->refused(fn () => \App\Services\Judiciary\JuryVotes::daysIn(['jury_vote_days' => '1.5']));
+        self::assertNull(\App\Services\Judiciary\JuryVotes::daysIn([]));
+    }
+
+    public function test_a_full_jury_that_agrees_after_the_time_still_gives_its_verdict(): void
+    {
+        [$case, , $jury] = $this->twelveJurors(11);
+        $jury->forceFill(['vote_due_at' => now()->subDay()])->save();
+        $last = JuryMember::query()->where('jury_id', (string) $jury->id)->orderByDesc('seat_no')->get()
+            ->first(fn (JuryMember $m) => ! JuryVote::query()->where('jury_member_id', (string) $m->id)->exists());
+        $juror = User::query()->findOrFail((string) $last->user_id);
+
+        $result = app(\App\Services\Judiciary\JuryVotes::class)->cast($last, $juror, 'guilty');
+
+        self::assertTrue($result['decided'], 'The silent juror may still vote; twelve equal votes are the verdict.');
+        self::assertSame(CourtCase::STATUS_DECIDED, $case->fresh()->status);
     }
 
     // ------------------------------------------------------------------ W-0980 the panel is odd

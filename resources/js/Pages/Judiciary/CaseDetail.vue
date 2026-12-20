@@ -252,7 +252,8 @@ function submitHearing() {
     hearingForm.post(`/cases/${props.case.id}/hearing`, { preserveScroll: true });
 }
 
-const deliberationForm = useForm({});
+/* Row W-1007: in a jury case the judge may give the jury a time to vote, in days. */
+const deliberationForm = useForm({ jury_vote_days: '' });
 function submitDeliberation() {
     deliberationForm.post(`/cases/${props.case.id}/deliberation`, { preserveScroll: true });
 }
@@ -344,18 +345,29 @@ function juryAct(data) {
 /* The judge tools for a jury that does not agree (ruling 2026-12-19, typed; F-JDG-018):
    more time, a new jury, or the end of the trial with no verdict. */
 const jurySplit = computed(() => Boolean(props.jury?.split));
+/* Row W-1007: the three orders also cover a juror who has not voted after the time the judge set.
+   `not_agreed` is true for votes that differ and for that juror. With no time set, a judge of the
+   panel sets the first time with the order for more time. */
+const juryNotAgreed = computed(() => Boolean(props.jury?.not_agreed));
+const jurySilent = computed(() => juryNotAgreed.value && !jurySplit.value);
+const juryCanSetTime = computed(() => Boolean(props.jury?.can_set_time));
 const juryOrderBusy = ref(false);
 const juryOrderError = ref('');
 const juryOrderReason = ref('');
+const juryOrderDays = ref('');
 function juryOrder(action) {
     if (juryOrderBusy.value) {
         return;
     }
-    router.post(`/cases/${props.case.id}/jury-disagreement`, { action, reason: juryOrderReason.value }, {
+    const data = { action, reason: juryOrderReason.value };
+    if (action === 'more_time' && String(juryOrderDays.value).trim() !== '') {
+        data.jury_vote_days = juryOrderDays.value;
+    }
+    router.post(`/cases/${props.case.id}/jury-disagreement`, data, {
         preserveScroll: true,
         onStart: () => { juryOrderBusy.value = true; juryOrderError.value = ''; },
         onFinish: () => { juryOrderBusy.value = false; },
-        onSuccess: () => { juryOrderReason.value = ''; },
+        onSuccess: () => { juryOrderReason.value = ''; juryOrderDays.value = ''; },
         onError: (errors) => { juryOrderError.value = Object.values(errors)[0] || t('c_civic_courts.cd_adv_error'); },
     });
 }
@@ -913,6 +925,11 @@ function submitRuling() {
                     @submit="submitDeliberation"
                 >
                     <p class="cj-reason">{{ t('c_civic_courts.cd_deliberation_note') }}</p>
+                    <Field v-if="jury" :label="t('c_civic_courts.cd_jtime_days_label')" :hint="t('c_civic_courts.cd_jtime_days_hint')" :error="deliberationForm.errors.jury_vote_days">
+                        <template #control="{ id, describedBy }">
+                            <input :id="id" v-model="deliberationForm.jury_vote_days" type="number" min="1" step="1" inputmode="numeric" class="input" :aria-describedby="describedBy" :disabled="!canDeliberate" />
+                        </template>
+                    </Field>
                     <p v-if="!canDeliberate" class="cj-reason" role="status">{{ t('c_institutions.case_detail.send_deliberation_gloss', 'Available once the hearing is under way.') }}</p>
                 </FormCard>
 
@@ -949,16 +966,36 @@ function submitRuling() {
                         <p v-else-if="isCourt" class="cj-reason" role="status">{{ t('c_civic_courts.cd_vote_not_panel') }}</p>
                     </template>
                     <!-- Ruling 2026-12-19, typed (jury-not-agree): the judge tools for a jury that does not agree -->
-                    <div v-if="judgment.by_jury && jurySplit" class="cj-form frame-card-foot" data-testid="jury-not-agree">
-                        <p class="cj-reason" role="status">{{ t('c_civic_courts.cd_jsplit_note', { cast: jury.votes_cast, n: jury.seated }) }}</p>
+                    <p v-if="judgment.by_jury && jury && jury.vote_due_at && !juryNotAgreed && state === 'deliberation'" class="cj-reason" role="status" data-testid="jury-time">{{ t('c_civic_courts.cd_jtime_until', { date: longDate(jury.vote_due_at), cast: jury.votes_cast, n: jury.seated }) }}</p>
+                    <!-- Row W-1007: a jury with no time. A judge of the panel sets the first time. -->
+                    <div v-if="judgment.by_jury && juryCanSetTime && onPanel" class="cj-form frame-card-foot" data-testid="jury-set-time">
+                        <p class="cj-reason">{{ t('c_civic_courts.cd_jtime_none') }}</p>
+                        <Field :label="t('c_civic_courts.cd_jtime_days_label')" :hint="t('c_civic_courts.cd_jtime_days_hint')">
+                            <template #control="{ id, describedBy }">
+                                <input :id="id" v-model="juryOrderDays" type="number" min="1" step="1" inputmode="numeric" class="input" :aria-describedby="describedBy" />
+                            </template>
+                        </Field>
+                        <div class="civ-actions">
+                            <button type="button" class="btn btn--primary btn--sm" :disabled="juryOrderBusy || !String(juryOrderDays).trim()" @click="juryOrder('more_time')">{{ t('c_civic_courts.cd_jtime_set') }}</button>
+                        </div>
+                        <p v-if="juryOrderError" class="cj-reason" role="alert">{{ juryOrderError }}</p>
+                    </div>
+                    <div v-if="judgment.by_jury && juryNotAgreed" class="cj-form frame-card-foot" data-testid="jury-not-agree">
+                        <p v-if="jurySilent" class="cj-reason" role="status">{{ t('c_civic_courts.cd_jsilent_note', { cast: jury.votes_cast, n: jury.seated, date: longDate(jury.vote_due_at) }) }}</p>
+                        <p v-else class="cj-reason" role="status">{{ t('c_civic_courts.cd_jsplit_note', { cast: jury.votes_cast, n: jury.seated }) }}</p>
                         <template v-if="onPanel">
+                            <Field :label="t('c_civic_courts.cd_jtime_days_label')" :hint="jurySilent ? t('c_civic_courts.cd_jtime_days_needed') : t('c_civic_courts.cd_jtime_days_hint')">
+                                <template #control="{ id, describedBy }">
+                                    <input :id="id" v-model="juryOrderDays" type="number" min="1" step="1" inputmode="numeric" class="input" :aria-describedby="describedBy" />
+                                </template>
+                            </Field>
                             <Field :label="t('c_civic_courts.cd_jsplit_reason_label')">
                                 <template #control="{ id, describedBy }">
                                     <textarea :id="id" v-model="juryOrderReason" class="field-input" rows="2" :aria-describedby="describedBy" />
                                 </template>
                             </Field>
                             <div class="civ-actions">
-                                <button type="button" class="btn btn--primary btn--sm" :disabled="juryOrderBusy" @click="juryOrder('more_time')">{{ t('c_civic_courts.cd_jsplit_more_time') }}</button>
+                                <button type="button" class="btn btn--primary btn--sm" :disabled="juryOrderBusy || (jurySilent && !String(juryOrderDays).trim())" @click="juryOrder('more_time')">{{ t('c_civic_courts.cd_jsplit_more_time') }}</button>
                                 <button type="button" class="btn btn--secondary btn--sm" :disabled="juryOrderBusy" @click="juryOrder('new_jury')">{{ t('c_civic_courts.cd_jsplit_new_jury') }}</button>
                                 <button type="button" class="btn btn--ghost btn--sm" :disabled="juryOrderBusy" @click="juryOrder('end')">{{ t('c_civic_courts.cd_jsplit_end') }}</button>
                             </div>

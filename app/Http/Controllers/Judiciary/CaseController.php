@@ -340,6 +340,8 @@ class CaseController extends Controller
         $this->engine->file('F-JDG-012', $request->user(), [
             'case_id' => (string) $case->id,
             'judiciary_id' => (string) $case->judiciary_id,
+            // Row W-1007: the time the judge gives the jury to vote, in days (a jury case only).
+            'jury_vote_days' => $request->filled('jury_vote_days') ? $request->input('jury_vote_days') : null,
         ]);
 
         return back()->with('status', __('Case submitted to deliberation, the only unrecorded space; the verdict is recorded (Art. IV §4).'));
@@ -422,6 +424,8 @@ class CaseController extends Controller
             'case_id' => (string) $case->id,
             'action' => $action,
             'reason' => $request->filled('reason') ? (string) $request->input('reason') : null,
+            // Row W-1007: with more time, the new time for the jury, in days.
+            'jury_vote_days' => $request->filled('jury_vote_days') ? $request->input('jury_vote_days') : null,
         ]);
 
         return back()->with('status', match ($action) {
@@ -929,6 +933,12 @@ class CaseController extends Controller
             'votes_cast' => $votes['votes_cast'],
             // Ruling 2026-12-19, typed (jury-not-agree): the votes cast differ. No word on how a juror voted.
             'split' => $case->status === CourtCase::STATUS_DELIBERATION && $votes['split'],
+            // Row W-1007: the time the judge set for the jury, and the state the three orders are for
+            // (votes that differ, or a juror with no vote after the time).
+            'vote_due_at' => $votes['due_at']?->toDateString(),
+            'time_passed' => $votes['time_passed'],
+            'not_agreed' => $case->status === CourtCase::STATUS_DELIBERATION && $votes['not_agreed'],
+            'can_set_time' => $case->status === CourtCase::STATUS_DELIBERATION && $votes['due_at'] === null && ! $votes['not_agreed'],
             'members' => $members->map(fn ($m) => [
                 'id' => (string) $m->id,
                 'name' => (string) ($m->user?->display_name ?: $m->user?->name ?: __('Juror')),

@@ -1495,6 +1495,7 @@ return [
         'pages' => true,
         'fields' => [
             ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case', 'source' => 'in_front'],
+            ['name' => 'jury_vote_days', 'type' => 'number', 'required' => false, 'label' => 'Jury vote days', 'source' => 'typed'],
         ],
     ],
     'F-JDG-013' => [
@@ -1550,6 +1551,7 @@ return [
             ['name' => 'action', 'type' => 'choice', 'required' => true, 'label' => 'Action', 'source' => 'choice', 'choices' => ['more_time', 'new_jury', 'end']],
             ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case', 'source' => 'in_front'],
             ['name' => 'reason', 'type' => 'longtext', 'required' => false, 'label' => 'Reason', 'source' => 'typed'],
+            ['name' => 'jury_vote_days', 'type' => 'number', 'required' => false, 'label' => 'Jury vote days', 'source' => 'typed'],
         ],
     ],
     'F-JDG-019' => [

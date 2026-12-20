@@ -219,7 +219,7 @@
     "court_jeopardy_say": "A party can claim that the case tries a person two times for the same act. Each judge of the panel votes on the claim on the case page.",
     "court_split_h": "A jury that does not agree",
     "court_split_lede": "You can give the jury more time, order a new jury, or end the trial with no verdict. Each choice is an order on the record.",
-    "court_split_say": "In a jury case the jurors vote, not the panel. When their votes differ, the case page tells you. Then you choose how to go on.",
+    "court_split_say": "In a jury case the jurors vote, not the panel. You can set a time for the jury. When their votes differ, or a juror has not voted after that time, the case page tells you. Then you choose how to go on.",
     "court_decided_h": "Your vote is recorded",
     "court_decided_lede": "This is the case now.",
     "court_decided_say": "Your vote is recorded. This is the case now, with its next step.",
