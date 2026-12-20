@@ -23421,10 +23421,10 @@
   {
    "id": "W-0509",
    "title": "Port the remaining Jarvis features: assistant chat and connectors",
-   "phase": "F9",
-   "order": 254,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "done_when": "The assistant chat and the connectors to outside services work in Statecraft through the per-user vault and scoped keys. Each outside service is shown in /connections with its scopes.",
    "depends_on": [],
@@ -23460,6 +23460,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge as a test person and record the result."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0523 (chat service) and W-0527 (connections). The rest was held on the old assistant, which no longer runs."
     }
    ],
    "build": "built_operator",
@@ -24104,9 +24108,7 @@
    "status": "open",
    "blocker": "none",
    "done_when": "The user picks a brain source per assistant: own model, own cloud key in the vault, or a subkey issued by a household, organization or community. A subkey relays to models through its issuer's internal keys, with a quota per subkey relationship. Node operators share their key layer securely. The user can switch at any time. A key lends compute only.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Ruled 2026-11-03: a household, organization or community has an interface to share compute. Keys propagate as subkeys that relay requests to models through the holder's internal keys. Node operators who keep keys share their layer securely between them. The quota belongs to each subkey relationship.",
    "evidence": [
     "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio"
@@ -24268,7 +24270,6 @@
    "blocker": "none",
    "done_when": "The app chat with browser speech to text and voice capture, the TV, the speaker and satellites, and phone channels each have a documented setup. Documentation ships with each module as it is built.",
    "depends_on": [
-    "W-0509",
     "W-0510"
    ],
    "detail": "Surface levels S1 to S3 keep their permission limits. Multimodal input follows the user's permission and the chosen brain.",
@@ -24446,7 +24447,6 @@
    "blocker": "none",
    "done_when": "The drawer sends a turn with its page context to a server endpoint. The brain router picks the tier, builds a context pack from permitted stores, calls the chosen brain, stores per-turn usage, and returns the reply. The stub reply is gone.",
    "depends_on": [
-    "W-0509",
     "W-0516",
     "W-0518"
    ],
@@ -24625,7 +24625,6 @@
    "blocker": "none",
    "done_when": "The tool list on the Assistant tools page comes from a registry the n8n tool-catalog workflow also reads. Per-owner on and off switches save. Dry-run works from the page. A drafted tool appears inactive and publishes only after the owner approves.",
    "depends_on": [
-    "W-0509",
     "W-0521"
    ],
    "detail": "Catalog today is static data in app/Support/NodeCatalog.php, ported from the Jarvis tool design (safety class R, W, A and lowest surface level).",
@@ -25399,15 +25398,13 @@
   {
    "id": "W-0536",
    "title": "Data-free feature package from Voyager: import into the demo",
-   "phase": "F9",
-   "order": 256,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "done_when": "Statecraft imports the Voyager feature package (service, tab, voice intent, workflow list) with no Voyager credentials, media, transcripts or memory.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Voyager row N-pkg and N-import. Voyager writes the package list. Defiant imports it.",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md"
@@ -25436,6 +25433,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: The Voyager feature package file from the General Assistant session (you relay it). The desk does first: Build the import once the file format is known."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Obsolete. Voyager no longer runs the old assistant."
     }
    ],
    "build": "partly",
@@ -25445,10 +25446,10 @@
   {
    "id": "W-0537",
    "title": "Voyager signs in as a Defiant client",
-   "phase": "F16",
-   "order": 386,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "provider_account",
    "done_when": "Voyager signs in to the node through its OIDC provider with one login. The Statecraft-derived assistant is onboarded as its Defiant-side brain. No Jarvis data is synced.",
    "depends_on": [
@@ -25483,6 +25484,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your own account on Voyager and your service accounts. The desk does first: Keep the node sign-in ready."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Obsolete. Voyager is a Statecraft box now."
     }
    ]
   },
@@ -26573,9 +26578,7 @@
    "status": "open",
    "blocker": "none",
    "done_when": "Long listening, approval without the wake word, microphone closes after an answer, failures say why, and speech accuracy is measured.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Partly built: phrase-by-phrase transcription, spoken approve and reject.",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
@@ -26673,9 +26676,7 @@
    "status": "open",
    "blocker": "operator_run",
    "done_when": "The owner approves each command on screen. A never list refuses secrets, disks and users. Nothing on the public side can reach it.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Operator approved 2026-12-09 with owner-only, on-screen approval and no public access.",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
@@ -26752,9 +26753,7 @@
    "status": "open",
    "blocker": "none",
    "done_when": "The assistant stages a change, checks it, and deploys it only after the owner approves, with backup and rollback.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Operator approved 2026-12-09. Depends on admin command mode.",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
@@ -26840,9 +26839,7 @@
    "status": "moot",
    "blocker": "none",
    "done_when": "Audio track choice, a full-screen player, Sonos output and music by voice work on the display.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
@@ -26956,9 +26953,7 @@
    "status": "moot",
    "blocker": "none",
    "done_when": "Tab groups, an app launcher, an on-screen keyboard, system alerts and device control work on the display.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
@@ -27035,9 +27030,7 @@
    "status": "moot",
    "blocker": "provider_account",
    "done_when": "A live mailbox is connected, mail is read aloud, text replies are dictated and sent with a button.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
@@ -27127,9 +27120,7 @@
    "status": "open",
    "blocker": "none",
    "done_when": "One task system, a local calendar, a routine catalogue and dashboards work from Statecraft data.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Features only. No personal data.",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
@@ -27210,9 +27201,7 @@
    "status": "moot",
    "blocker": "none",
    "done_when": "The assistant knows the current screen and recent navigation, and keeps a durable memory that the user can edit.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Partly built: the current screen can be read out.",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
@@ -27398,9 +27387,7 @@
    "status": "moot",
    "blocker": "none",
    "done_when": "More than one screen and microphone work together in one home.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
@@ -27454,9 +27441,7 @@
    "status": "open",
    "blocker": "operator_run",
    "done_when": "A person new to the project finishes the setup of each connected service they have an account for, with no help, and each step that did not match the provider's real screen is corrected or is a row.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Format: resources/js/lib/setupRecipes.js. Home Assistant is the first recipe, built 2026-12-09, not yet run against a real Home Assistant. Operator ruling 2026-12-09: no direct device control of TVs or speakers. Devices are reached through Home Assistant. Connected tools get guided setup like the civic role flows.",
    "evidence": [
     "docs/architecture/JARVIS_MERGE_PLAN.md",
@@ -27557,15 +27542,13 @@
   {
    "id": "W-0562",
    "title": "Room behaviour through Home Assistant",
-   "phase": "F8",
-   "order": 238,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "done_when": "The TV volume lowers while the assistant listens and returns after. Speakers, including Sonos, play through Home Assistant.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Replaces the direct TV and Sonos code in Voyager. Operator ruling 2026-12-09: no direct device control of TVs or speakers. Devices are reached through Home Assistant. Connected tools get guided setup like the civic role flows.",
    "evidence": [
     "docs/architecture/JARVIS_MERGE_PLAN.md"
@@ -27650,6 +27633,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your ear in the room with the Voyager TV and the Sonos during one spoken request. The desk does first: Connect the TV and the Sonos through Home Assistant or a direct connector and read their state."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Replaced by W-0849. The ruling of 2026-12-18 says no box hosts Home Assistant."
     }
    ],
    "build": "built_outside",
@@ -27666,9 +27653,7 @@
    "status": "open",
    "blocker": "none",
    "done_when": "Two microphones that hear the wake word give one answer.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Not a device setting. Voyager rows J-0141, J-0142. Operator ruling 2026-12-09: no direct device control of TVs or speakers. Devices are reached through Home Assistant. Connected tools get guided setup like the civic role flows.",
    "evidence": [
     "docs/architecture/JARVIS_MERGE_PLAN.md"
@@ -27716,9 +27701,7 @@
    "status": "open",
    "blocker": "provider_account",
    "done_when": "With a coding agent signed in on the box, a spoken request can act on the screen and run approved commands.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Uses host-admin/box_admin.py. The operator installs and signs in the agent.",
    "evidence": [
     "docs/architecture/JARVIS_MERGE_PLAN.md"
@@ -27807,9 +27790,7 @@
    "status": "done",
    "blocker": "none",
    "done_when": "Each chat keeps its own role and model, shows its use, and long chats are summarised.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "",
    "evidence": [
     "docs/architecture/JARVIS_MERGE_PLAN.md"
@@ -27858,9 +27839,7 @@
    "status": "open",
    "blocker": "none",
    "done_when": "The assistant can describe what is on the display, including other apps, when asked.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Needs a model that reads images.",
    "evidence": [
     "docs/architecture/JARVIS_MERGE_PLAN.md"
@@ -27937,9 +27916,7 @@
    "status": "done",
    "blocker": "none",
    "done_when": "Short requests follow the screen in front, and improve with use.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Counts only.",
    "evidence": [
     "docs/architecture/JARVIS_MERGE_PLAN.md"
@@ -27988,9 +27965,7 @@
    "status": "open",
    "blocker": "provider_account",
    "done_when": "A person connects a mailbox and reads and drafts mail in Statecraft.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Depends on the mail server question for a node of its own.",
    "evidence": [
     "docs/architecture/JARVIS_MERGE_PLAN.md"
@@ -28087,9 +28062,7 @@
    "status": "done",
    "blocker": "none",
    "done_when": "A body owns a credential, grants its use to others without showing it, and reads a log of use.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "detail": "Design: docs/architecture/PACKAGES_AND_CREDENTIALS.md.",
    "evidence": [
     "docs/architecture/JARVIS_MERGE_PLAN.md"
@@ -31400,9 +31373,7 @@
    "blocker": "none",
    "detail": "Feature names only. No data of the home assistant is read.",
    "done_when": "Open the parity page: each feature name from the home assistant's registry is a row marked seen or not seen with a date. No row holds personal data.",
-   "depends_on": [
-    "W-0509"
-   ],
+   "depends_on": [],
    "sources": [
     {
      "list": "grand_plan",
@@ -35126,10 +35097,10 @@
   {
    "id": "W-0723",
    "title": "Decide and build the travel box shape: a screen of the home node, or its own node that syncs back after time away",
-   "phase": "F17",
-   "order": 402,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Planned: Several boxes of one household or one person work together. A car or travel box runs Statecraft as its full front end with voice. The plans do not say whether a 'light version' is a paired screen and voice satellite of the home node or a node with its own copy of the person's data. State today: Not planned in detail and not tracked. The shape of a travel or car box is an open operator decision. Size: large.",
    "done_when": "A rubric question records the operator's choice. Then: disconnect the car box from the home network, add a calendar event and a task on it, reconnect. Both items appear on the home node with no duplicate, and an edit made on both sides during the gap shows a clear result to the owner.",
@@ -35163,6 +35134,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ruling travel-box-shape (B) is recorded. Build the satellite node shape and test the catch-up by cutting Vinculum off the network by a firewall rule."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0549 (the car box)."
     }
    ],
    "build": "built_outside",
@@ -38876,7 +38851,6 @@
    "detail": "The three stay outside services that the node connects to, as ruled 2026-12-13. Their data returns from the archive, which is on a drive only the operator connects. Alerts and device state reach the node (W-0562, W-0724, W-0739).",
    "done_when": "Each of the three runs on Vinculum with its former data. One device command and one alert pass through Statecraft.",
    "depends_on": [
-    "W-0562",
     "W-0724",
     "W-0739"
    ],
