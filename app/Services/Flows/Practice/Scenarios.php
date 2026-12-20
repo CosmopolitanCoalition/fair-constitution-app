@@ -59,7 +59,7 @@ final class Scenarios
             'casts' => ['owners', 'worker_side']],
         // Lane GF5-B (Worlds\CitizenWorlds): a sample town, an election in its approval phase, an advocate's case.
         'town' => ['with' => ['town', 'region'], 'names' => ['town', 'region']],
-        'open-election' => ['with' => ['place'], 'names' => ['place']],
+        'open-election' => ['with' => ['place', 'board'], 'names' => ['place']],
         'advocate-case' => ['with' => ['title', 'court', 'judges', 'client'], 'names' => ['title', 'court']],
         // Lane GF5-A (Worlds/LegislatureWorlds): a chamber with its Speaker, a committee with its chair, a petition.
         'leg-session' => ['with' => ['members'], 'names' => []],

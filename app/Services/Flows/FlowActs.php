@@ -87,6 +87,7 @@ class FlowActs
         'candidacy.open' => ['writes' => false, 'fields' => [], 'class' => Civic\CandidacyGuide::class],
         'candidacy.declare' => ['writes' => true, 'fields' => ['office', 'office_name', 'attest', 'platform_statement'], 'class' => Civic\CandidacyGuide::class, 'forms' => ['F-IND-011']],
         'candidacy.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\CandidacyGuide::class],
+        'candidacy.board' => ['writes' => true, 'fields' => [], 'class' => Civic\CandidacyGuide::class, 'forms' => ['F-ELB-002']],
         'advocate.gate' => ['writes' => false, 'fields' => [], 'class' => Civic\AdvocateGuide::class],
         'advocate.case' => ['writes' => false, 'fields' => [], 'class' => Civic\AdvocateGuide::class, 'sample_only' => true, 'reads_answers' => []],
         // Lane GF5-A: the speaker-session, committee-meeting and sign-petition flows (Civic/SpeakerSessionFlow, CommitteeMeetingFlow, PetitionFlow).

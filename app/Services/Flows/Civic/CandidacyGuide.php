@@ -24,6 +24,8 @@ use Illuminate\Support\Facades\DB;
  *                      election, the residency attestation as the person gave it (yes is true, any
  *                      other answer is false, and the engine refuses it with its reason), and the
  *                      statement. No rule is added here and none is skipped.
+ *   candidacy.board    (write, a scripted move of practice only; work row W-0872) the sample election
+ *                      board validates the waiting candidacies through the real F-ELB-002.
  *   candidacy.mine     (read) the person's newest candidacy: its stage in plain words, the phase of
  *                      the election, and the address of the candidate page (a real run only).
  *
@@ -45,7 +47,34 @@ final class CandidacyGuide
             'candidacy.open' => $this->open($holder),
             'candidacy.declare' => $this->declare($holder, $payload),
             'candidacy.mine' => $this->mine($holder),
+            'candidacy.board' => $this->board($holder),
         };
+    }
+
+    /**
+     * Work row W-0872: the sample election board validates the candidacies waiting in the sample
+     * election, each through the real F-ELB-002 (the board member is the filer, every gate stands).
+     * A scripted move of the practice world only: a real board validates on the board console or in
+     * the flow certify-election.
+     */
+    private function board(FlowHolder $holder): array
+    {
+        $base = ['form' => 'F-ELB-002', 'name' => FormRegistry::meta('F-ELB-002')['name'], 'who' => ['R-08']];
+        if (! Rehearsal::open()) {
+            return $base + ['status' => 'refused', 'reason' => 'A real election board validates a candidacy on its own console.', 'citation' => null];
+        }
+        $waiting = Candidacy::query()->whereIn('election_id', CitizenWorlds::practiceElections())
+            ->where('status', Candidacy::STATUS_REGISTERED)->orderBy('created_at')->pluck('id');
+        $out = ['status' => 'accepted', 'validated' => 0];
+        foreach ($waiting as $id) {
+            $r = CivicFiling::file('F-ELB-002', $holder->user, ['candidacy_id' => (string) $id, 'decision' => 'validate']);
+            if ($r['status'] !== 'accepted') {
+                return $base + $r;
+            }
+            $out['validated']++;
+        }
+
+        return $base + $out;
     }
 
     private function open(FlowHolder $holder): array

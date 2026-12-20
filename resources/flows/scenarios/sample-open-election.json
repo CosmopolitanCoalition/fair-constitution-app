@@ -1,14 +1,64 @@
 {
     "id": "sample-open-election",
     "version": 1,
-    "cast": [],
+    "cast": [
+        {
+            "as": "board-a",
+            "name": "Sample election board member"
+        }
+    ],
     "world": [
-        { "make": "open-election", "as": "election", "with": { "place": "Sample town" } }
+        {
+            "make": "open-election",
+            "as": "election",
+            "with": {
+                "place": "Sample town",
+                "board": "board-a"
+            }
+        }
     ],
     "prove": [
-        { "name": "stand", "answers": { "office": { "why": "open", "election_id": "read.office.offices.0.election_id", "place": "read.office.offices.0.place" },
-            "attest": { "value": "yes" }, "statement": { "platform_statement": "Sample statement of a sample candidate." } } },
-        { "name": "no-attestation", "answers": { "office": { "why": "open", "election_id": "read.office.offices.0.election_id", "place": "read.office.offices.0.place" },
-            "attest": { "value": "no" } }, "expect": { "declare": "refused" } }
+        {
+            "name": "stand",
+            "answers": {
+                "office": {
+                    "why": "open",
+                    "election_id": "read.office.offices.0.election_id",
+                    "place": "read.office.offices.0.place"
+                },
+                "attest": {
+                    "value": "yes"
+                },
+                "statement": {
+                    "platform_statement": "Sample statement of a sample candidate."
+                }
+            }
+        },
+        {
+            "name": "no-attestation",
+            "answers": {
+                "office": {
+                    "why": "open",
+                    "election_id": "read.office.offices.0.election_id",
+                    "place": "read.office.offices.0.place"
+                },
+                "attest": {
+                    "value": "no"
+                }
+            },
+            "expect": {
+                "declare": "refused"
+            }
+        }
+    ],
+    "moves": [
+        {
+            "after": "declare",
+            "by": "board-a",
+            "label": "cand_board_validated",
+            "act": {
+                "service": "candidacy.board"
+            }
+        }
     ]
 }

@@ -32,7 +32,13 @@ class StandForOfficeFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->bootCivic(['election_races']);
+        $this->bootCivic(['election_races', 'legislature_district_jurisdictions']);
+        // The board's validation reads the race footprint (RaceFootprint::bestRaceForUser), which joins the panel table of a later migration.
+        \Illuminate\Support\Facades\Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
+        \Illuminate\Support\Facades\Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
+            $t->uuid('panel_id');
+            $t->uuid('jurisdiction_id');
+        });
     }
 
     protected function tearDown(): void
@@ -67,13 +73,17 @@ class StandForOfficeFlowTest extends TestCase
         $act = $this->postJson('/api/flows/stand-for-office/acts/declare'.self::P)->assertOk()->json('act');
         $this->assertSame('accepted', $act['status'], $this->told($act));
         $this->assertSame('F-IND-011', $act['form']);
+        // Work row W-0872: the sample election board validates the candidacy through the real F-ELB-002.
+        $this->assertSame(['accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
+        $this->assertSame(['Sample election board member'], array_column($act['others'], 'by'));
+        $this->assertSame(['F-ELB-002', 1, 'cand_board_validated'], [$act['others'][0]['form'], $act['others'][0]['validated'], $act['others'][0]['label']]);
 
         $next('declare', 'phases');
         $next('phases', 'endorse');
         $next('endorse', 'page');
         $page = $this->getJson('/api/flows/stand-for-office/steps/page'.self::P)->assertOk()->json();
-        $this->assertSame('registered', $page['stage']);
-        $this->assertSame(['place' => 'Sample town'], $this->line($page, 'cand_mine_registered')['args']);
+        $this->assertSame('validated', $page['stage']);
+        $this->assertSame(['place' => 'Sample town'], $this->line($page, 'cand_mine_validated')['args']);
         $this->assertContains('cand_phase_approval', $this->keys($page));
         $this->assertContains('cand_mine_practice', $this->keys($page));
         $this->assertSame([], $page['links']);
@@ -90,6 +100,15 @@ class StandForOfficeFlowTest extends TestCase
         $this->assertSame(0, DB::table('candidacies')->count());
         $this->assertSame(0, DB::table('elections')->count());
         $this->assertSame(0, DB::table('residency_confirmations')->count());
+        $this->assertSame(0, DB::table('election_boards')->count());
+    }
+
+    /** Work row W-0872: the board's validation move belongs to a practice world only. */
+    public function test_the_board_move_is_refused_outside_a_practice_world(): void
+    {
+        $out = app(CandidacyGuide::class)->run('candidacy.board', FlowHolder::person($this->person('Ann')), []);
+        $this->assertSame('refused', $out['status']);
+        $this->assertSame(0, DB::table('audit_log')->where('ref', 'F-ELB-002')->count());
     }
 
     public function test_real_mode_tells_a_person_with_no_residency_and_the_engine_refuses_with_the_reason(): void
@@ -134,6 +153,10 @@ class StandForOfficeFlowTest extends TestCase
         $this->assertSame('accepted', $act['status'], $this->told($act));
         $candidacy = DB::table('candidacies')->where('user_id', $ann->id)->sole();
         $this->assertSame([$election, 'registered'], [(string) $candidacy->election_id, (string) $candidacy->status]);
+        // Work row W-0872: the real candidacy filed through the flow derives the candidate role.
+        app(\App\Services\RoleService::class)->flush();
+        $this->assertContains('R-06', app(\App\Services\RoleService::class)->rolesFor($ann->fresh()));
+        $this->assertSame(1, DB::table('audit_log')->where('ref', 'F-IND-011')->where('rejected', false)->where('actor_user_id', $ann->id)->count());
         $page = $this->getJson('/api/flows/stand-for-office/steps/page')->assertOk()->json();
         $this->assertSame([['key' => 'cand_link_page', 'href' => '/candidates/'.$candidacy->id]], $page['links']);
         // The election is declared: the first screen now says so.

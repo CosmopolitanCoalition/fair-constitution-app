@@ -259,5 +259,6 @@
   "res_offer_empty": "You have not said where you live yet. Living in a place gives you the vote there.",
   "cand_offer_work": "Candidates may stand in {place} now.",
   "src_reside": "A person can reside in any place of their choosing, under the laws of that place.",
-  "src_stand": "A person can stand for any elected office. The only condition is to belong to the place."
+  "src_stand": "A person can stand for any elected office. The only condition is to belong to the place.",
+  "cand_board_validated": "{by} of the election board checked that you live in the place and validated your candidacy."
 }
