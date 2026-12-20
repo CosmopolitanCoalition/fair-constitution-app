@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  * A person and a household have no video library on the node, so the block is not offered there.
  *
  * A visitor gets the bytes of a video file only while the published copy holds a video block that
- * names the library of that file.
+ * names the library of that file, on a page that visitor may read.
  */
 class SiteVideos
 {
@@ -114,12 +114,12 @@ class SiteVideos
     }
 
     /** One video file of a library the published copy names, with byte ranges. Null when the copy does not name it. */
-    public function send(object $site, array $copy, string $fileId): ?Response
+    public function send(object $site, array $copy, string $fileId, ?callable $mayRead = null): ?Response
     {
         if ((string) $site->owner_type !== 'organization' || ! Str::isUuid($fileId) || ! Schema::hasTable('organization_files')) {
             return null;
         }
-        $named = $this->publishedLibraries($site, $copy);
+        $named = $this->publishedLibraries($site, $copy, $mayRead);
         $file = $named === [] ? null : DB::table('organization_files')->where('organization_id', $site->owner_id)->where('id', strtolower($fileId))
             ->whereNull('deleted_at')->first(['id', 'name', 'mime', 'path', 'library_id']);
         if ($file === null || $file->library_id === null || ! in_array((string) $file->library_id, $named, true) || PersonalMediaFolder::kind((string) $file->name) !== 'video') {
@@ -140,15 +140,19 @@ class SiteVideos
     }
 
     /**
-     * The libraries the video blocks of the published copy show.
+     * The libraries the video blocks of the published copy show to this visitor.
      *
      * @return list<string>
      */
-    private function publishedLibraries(object $site, array $copy): array
+    private function publishedLibraries(object $site, array $copy, ?callable $mayRead = null): array
     {
         $out = [];
         $all = false;
         foreach ((array) ($copy['pages'] ?? []) as $page) {
+            // W-1045: a video block on a page for members counts for those members only.
+            if ($mayRead !== null && ! $mayRead((string) ($page['members'] ?? ''))) {
+                continue;
+            }
             foreach ((array) ($page['blocks'] ?? []) as $b) {
                 if (is_array($b) && ($b['kind'] ?? '') === 'videos') {
                     $chosen = array_values(array_filter((array) ($b['data']['subjects'] ?? []), 'is_string'));

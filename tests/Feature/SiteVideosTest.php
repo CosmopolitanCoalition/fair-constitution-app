@@ -111,6 +111,17 @@ class SiteVideosTest extends TestCase
         // The preview lists the films and loads no player.
         $this->actingAs($agent)->get("/settings/sites/{$site['id']}/preview")->assertOk()->assertSee('Sowing beans')->assertDontSee('<video', false);
 
+        // The page becomes a page for members: the films are for the members only.
+        DB::table('site_pages')->where('id', $front)->update(['members_only' => 'members']);
+        $this->publishMade($agent, $site);
+        $member = $this->person('member@example.test');
+        $this->memberOf($org, $member);
+        $this->signOut();
+        $this->get("/site/bean-club/videos/$pruning")->assertNotFound();
+        $this->actingAs($member)->get("/site/bean-club/videos/$pruning")->assertOk();
+        DB::table('site_pages')->where('id', $front)->update(['members_only' => null]);
+        $this->publishMade($agent, $site);
+
         // The officer removes a file from the library: the site follows at the next visit.
         DB::table('organization_files')->where('id', $sowing)->update(['deleted_at' => now()]);
         $this->signOut();

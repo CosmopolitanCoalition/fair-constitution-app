@@ -219,7 +219,7 @@ class SitePublic
     {
         $copy = json_decode((string) ($site->published ?? ''), true);
 
-        return ($site->published_at !== null && is_array($copy) ? app(SiteVideos::class)->send($site, $copy, $fileId) : null) ?? $this->missing();
+        return ($site->published_at !== null && is_array($copy) ? app(SiteVideos::class)->send($site, $copy, $fileId, $this->memberReader($site, false)) : null) ?? $this->missing();
     }
 
     /**
