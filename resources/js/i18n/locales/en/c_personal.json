@@ -2343,6 +2343,8 @@
   "znr_group_child_note": "Each of these boxes keeps its own list of names. These lines send a question about such a box to that box.",
   "znr_group_relay": "Boxes this box relays for",
   "znr_group_relay_note": "These boxes cannot be reached from outside. Their names point at this box, and this box passes the traffic on.",
+  "znr_group_tree": "Places below this box",
+  "znr_group_tree_note": "A place below the name of this box that no other box holds answers with this box.",
   "znr_type_A": "is at the address",
   "znr_type_AAAA": "is at the newer kind of address",
   "znr_type_NS": "has its own list of names, kept by",
