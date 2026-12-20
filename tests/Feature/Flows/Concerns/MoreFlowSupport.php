@@ -35,6 +35,8 @@ trait MoreFlowSupport
         'petition_signatures', 'election_races', 'ballot_envelopes', 'ballots', 'clock_timers', 'committee_preferences', 'chamber_votes',
         'chamber_vote_tallies', 'chamber_vote_proposals', 'vote_casts', 'legislature_sessions', 'session_attendance',
         'governor_removal_requests', 'constitutional_settings', 'executive_orders',
+        // Work row W-0875: the public hall of speak-in-hall.
+        'social_spaces', 'social_subforums', 'social_threads', 'social_posts', 'social_profiles',
     ];
 
     protected function bootMore(): void

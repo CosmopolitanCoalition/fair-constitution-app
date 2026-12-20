@@ -108,6 +108,7 @@ final class ExoWorlds
         DB::table('election_board_members')->insert(['id' => $member, 'election_board_id' => $board, 'user_id' => (string) $holder->getKey(),
             'status' => 'seated', 'term_starts_on' => $now->toDateString(), 'created_at' => $now, 'updated_at' => $now]);
         SampleOffices::trained($holder, 'F-ELB-004');
+        SampleOffices::trained($holder, 'F-ELB-006');
         SampleOffices::forget($holder);
 
         // Everyone in the world lives in the place: the voters, the candidates and the applicant.
@@ -151,6 +152,10 @@ final class ExoWorlds
         $lifecycle->closeRanked($model);
         $lifecycle->markTabulating($model);
         app()->call([new TabulateRaceJob($race), 'handle']);
+        // Work row W-0876: the count finished when the vote closed, before this request. An audit the
+        // person orders now compares its re-run with a count that is earlier than the order
+        // (TabulateRaceJob::resolveAudit reads the prior count as one completed before the order).
+        DB::table('tabulations')->where('race_id', $race)->update(['completed_at' => $now->copy()->subSeconds(30)]);
 
         // The next election takes candidacies: one waits for the board.
         $next = (string) Str::uuid();

@@ -71,7 +71,7 @@
                     "voter-1": "a_b",
                     "voter-2": "a_b",
                     "voter-3": "b_a",
-                    "voter-4": "c_b",
+                    "voter-4": "a_b",
                     "cand-a": "a_c",
                     "cand-b": "b_a",
                     "cand-c": "c_b"

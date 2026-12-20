@@ -24,7 +24,7 @@ class MoreFlowsProofTest extends TestCase
     use MoreFlowSupport;
     use SpokenWalk;
 
-    public const WALKS = ['committee-preferences', 'department-governors', 'emergency-powers', 'start-petition', 'vote-referendum'];
+    public const WALKS = ['committee-preferences', 'department-governors', 'emergency-powers', 'speak-in-hall', 'start-petition', 'vote-referendum'];
 
     protected function setUp(): void
     {

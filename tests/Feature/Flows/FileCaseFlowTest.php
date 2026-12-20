@@ -28,16 +28,6 @@ class FileCaseFlowTest extends TestCase
     {
         parent::setUp();
         $this->bootRole();
-        // Work row W-0874: the tables of a constitutional challenge, its finding, its remedy and the override vote.
-        $this->pgTables(['constitutional_challenges', 'constitutional_findings', 'remedy_recommendations', 'finding_offending_laws']);
-        (require base_path('database/migrations/2027_01_04_120000_court_chain_multi_law_findings.php'))->up();
-        // The remedy arms CLK-12 and then writes its days on the timer; the double hands back a timer that saves nowhere.
-        $this->mock(\App\Services\ClockService::class, fn ($m) => $m->shouldReceive('arm')->andReturnUsing(function () {
-            $timer = new \App\Models\ClockTimer;
-            $timer->exists = true;
-
-            return $timer;
-        }));
     }
 
     protected function tearDown(): void

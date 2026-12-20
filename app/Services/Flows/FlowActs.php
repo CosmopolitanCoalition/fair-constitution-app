@@ -166,6 +166,9 @@ class FlowActs
         'cert.count' => ['writes' => false, 'fields' => [], 'class' => Civic\CertifyElectionGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'cert.certify' => ['writes' => true, 'fields' => ['board_id'], 'class' => Civic\CertifyElectionGuide::class, 'forms' => ['F-ELB-004']],
         'cert.seated' => ['writes' => false, 'fields' => [], 'class' => Civic\CertifyElectionGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        // Work row W-0876: the board orders an audit re-run (F-ELB-006) and reads the count again.
+        'cert.audit' => ['writes' => true, 'fields' => ['board_id', 'cause'], 'class' => Civic\CertifyElectionGuide::class, 'forms' => ['F-ELB-006']],
+        'cert.recount' => ['writes' => false, 'fields' => [], 'class' => Civic\CertifyElectionGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'org.place' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
         'org.found' => ['writes' => true, 'fields' => ['subject', 'name', 'type', 'structure', 'purpose'], 'class' => Civic\OrganizationFoundingGuide::class, 'forms' => ['F-IND-012']],
         'org.made' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],

@@ -36,7 +36,6 @@ class SpeakInHallFlowTest extends TestCase
     {
         parent::setUp();
         $this->bootMore();
-        $this->pgTables(['social_spaces', 'social_subforums', 'social_threads', 'social_posts', 'social_profiles', 'public_records']);
     }
 
     protected function tearDown(): void

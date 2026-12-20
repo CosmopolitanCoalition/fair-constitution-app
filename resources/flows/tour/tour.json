@@ -4,7 +4,7 @@
     "chapters": [
         { "id": "box", "title": "ch_box", "flows": ["first-start", "voice-setup", "add-person", "connect-account", "back-up-box"] },
         { "id": "household", "title": "ch_household", "flows": ["invite-household", "pair-screen", "add-task", "calendar-event", "make-routine"] },
-        { "id": "resident", "title": "ch_resident", "flows": ["become-resident", "first-live-room", "meeting-transcript", "sign-petition", "start-petition", "ranked-ballot", "vote-referendum", "endorse-candidate", "stand-for-office", "make-agreement", "speak-in-hall"] },
+        { "id": "resident", "title": "ch_resident", "flows": ["become-resident", "first-live-room", "meeting-transcript", "speak-in-hall", "sign-petition", "start-petition", "ranked-ballot", "vote-referendum", "endorse-candidate", "stand-for-office", "make-agreement"] },
         { "id": "legislator", "title": "ch_legislator", "flows": ["chamber-vote", "propose-bill", "budget-act", "committee-preferences", "emergency-powers", "nominate-judge"] },
         { "id": "speaker", "title": "ch_speaker", "flows": ["speaker-session", "committee-meeting"] },
         { "id": "executive", "title": "ch_executive", "flows": ["executive-order", "department-report"] },

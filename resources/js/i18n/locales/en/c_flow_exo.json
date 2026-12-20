@@ -325,5 +325,18 @@
     "pb_q_law_replace": "The old text is deleted.",
     "eo_offer_role": "You hold a seat on the executive of {place}.",
     "cert_offer_role": "You hold a seat on the election board of {place}.",
-    "pb_offer_role": "You hold a seat in the chamber of {place}. This guide helps you propose a bill."
+    "pb_offer_role": "You hold a seat in the chamber of {place}. This guide helps you propose a bill.",
+    "cert_audit_h": "Order an audit",
+    "cert_audit_lede": "After a result is certified, the board may order an audit with a stated cause. The stored ballots are counted again by the same counting engine. Nobody counts by hand.",
+    "cert_audit_say": "Order an audit of the certified election when you are ready.",
+    "cert_audit_button": "Order the audit",
+    "cert_recount_h": "The count again",
+    "cert_recount_lede": "This is the count of the audit. If it matches, the result stands. If it differs, the board certifies the corrected result.",
+    "cert_recount_say": "Here is the count of the audit.",
+    "cert_audit_none": "No audit has been ordered for this board.",
+    "cert_audit_cause": "The cause of the audit: {cause}",
+    "cert_audit_pending": "The audit count is not finished yet.",
+    "cert_audit_reaffirmed": "The audit count matches the certified count. The result stands.",
+    "cert_audit_corrected": "The audit count differs. The board must certify the corrected result.",
+    "ch_audit": "Audit"
 }
