@@ -383,6 +383,94 @@ class JoinLinksTest extends TestCase
         Http::assertSent($this->sentToNode('end', $row->wire_id));
     }
 
+    public function test_a_link_proposed_on_the_sharing_page_is_a_signed_request_and_the_list_shows_live_state_and_path(): void
+    {
+        foreach (['node_relays', 'node_zone'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        (require base_path('database/migrations/2026_12_18_170000_create_node_zone_and_relays.php'))->up();
+        $oak = $this->otherNode('Oak node');
+        $pine = $this->otherNode('Pine node');
+        $home = $this->otherNode('Home node');
+        DB::table('federation_peers')->where('id', $home['id'])->update(['url' => 'http://192.168.1.20:8080']);
+        $bo = $this->person('bo@example.test');
+        $ann = $this->person('ann@example.test');
+        Http::fake(['*' => Http::response(['state' => 'pending'], 200)]);
+        // The Sharing page holds the form that proposes a link.
+        $this->assertStringContainsString('JoinLinks', (string) file_get_contents(resource_path('js/Pages/Node/Sharing.vue')));
+        $propose = function (array $node, string $target) use ($bo) {
+            $this->actingAs($bo)->postJson('/node/links/requests', ['kind' => 'person', 'peer_id' => $node['id'], 'target' => $target, 'scopes' => ['calendar']])->assertOk();
+
+            return DB::table('join_requests')->where('peer_server_id', $node['server_id'])->first();
+        };
+
+        // Each proposal leaves as a signed request to the other box.
+        $toOak = $propose($oak, 'kim@oak.example.test');
+        $toPine = $propose($pine, 'lee@pine.example.test');
+        $toHome = $propose($home, 'mo@home.example.test');
+        foreach ([$toOak, $toPine, $toHome] as $row) {
+            Http::assertSent($this->sentToNode('request', (string) $row->wire_id));
+        }
+        $this->actingAs($bo)->getJson('/node/links')->assertOk()->assertJsonCount(3, 'requests')->assertJsonPath('requests.0.status', 'pending')->assertJsonCount(0, 'links');
+        app('auth')->forgetGuards();
+
+        // Pine refuses. Oak and Home approve.
+        $this->fromNode($pine, ['type' => 'decision', 'wire_id' => $toPine->wire_id, 'decision' => 'refused', 'decided_by_name' => 'Lee'])->assertOk()->assertJsonPath('state', 'refused');
+        $this->fromNode($oak, ['type' => 'decision', 'wire_id' => $toOak->wire_id, 'decision' => 'approved', 'scopes' => ['calendar'], 'decided_by_name' => 'Kim'])->assertOk();
+        $this->fromNode($home, ['type' => 'decision', 'wire_id' => $toHome->wire_id, 'decision' => 'approved', 'scopes' => ['calendar'], 'decided_by_name' => 'Mo'])->assertOk();
+        $this->assertSame('refused', $this->statusOf($toPine->id));
+        $this->assertSame(0, DB::table('peer_links')->where('peer_server_id', $pine['server_id'])->count());
+        // A link on this box between two people.
+        $this->actingAs($ann)->postJson('/node/links/requests', ['kind' => 'person', 'target' => 'bo@example.test', 'scopes' => ['calendar']])->assertOk();
+        $this->answer($bo, (string) DB::table('join_requests')->where('requester_user_id', $ann->id)->value('id'), true)->assertOk();
+
+        // The list shows each link with its state and the path it uses.
+        $paths = function () use ($bo): array {
+            $out = [];
+            foreach ($this->actingAs($bo)->getJson('/node/links')->assertOk()->json('links') as $l) {
+                $out[$l['node'] ?? 'this box'] = [$l['status'], $l['path'], $l['via'], $l['peer_state']];
+            }
+            ksort($out);
+
+            return $out;
+        };
+        $this->assertSame([
+            'Home node' => ['active', 'lan', null, 'trust_established'],
+            'Oak node' => ['active', 'direct', null, 'trust_established'],
+            'this box' => ['active', 'same_box', null, null],
+        ], $paths());
+
+        // Oak carries traffic for this box through its relay. The list says so and names the relaying box.
+        $oakLink = DB::table('peer_links')->where('peer_server_id', $oak['server_id'])->first();
+        DB::table('node_relays')->insert(['id' => (string) Str::uuid(), 'wire_id' => $oakLink->wire_id, 'link_id' => $oakLink->id, 'role' => 'client',
+            'peer_server_id' => $oak['server_id'], 'peer_name' => 'Oak node', 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame(['active', 'relay', 'Oak node', 'trust_established'], $paths()['Oak node']);
+        // This box relays for Home. The list says that path passes this box.
+        DB::table('node_relays')->delete();
+        $homeLink = DB::table('peer_links')->where('peer_server_id', $home['server_id'])->first();
+        DB::table('node_relays')->insert(['id' => (string) Str::uuid(), 'wire_id' => $homeLink->wire_id, 'link_id' => $homeLink->id, 'role' => 'relay',
+            'peer_server_id' => $home['server_id'], 'peer_name' => 'Home node', 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame(['active', 'relay', 'Elm node', 'trust_established'], $paths()['Home node']);
+        $this->assertSame(['active', 'direct', null, 'trust_established'], $paths()['Oak node']);
+        // A box this node no longer trusts shows as gone.
+        DB::table('federation_peers')->where('id', $oak['id'])->update(['status' => 'departed']);
+        $this->assertSame('departed', $paths()['Oak node'][3]);
+        // A box that is not trusted cannot speak for the link.
+        app('auth')->forgetGuards();
+        $this->fromNode($oak, ['type' => 'end', 'wire_id' => $toOak->wire_id])->assertStatus(401);
+        DB::table('federation_peers')->where('id', $oak['id'])->update(['status' => 'trust_established']);
+
+        // The other side ends one link. This side ends the other. The list shows both ended, with no path.
+        $this->fromNode($oak, ['type' => 'end', 'wire_id' => $toOak->wire_id])->assertOk();
+        $this->actingAs($bo)->postJson("/node/links/{$homeLink->id}/end")->assertOk();
+        Http::assertSent($this->sentToNode('end', (string) $toHome->wire_id));
+        $after = $paths();
+        $this->assertSame(['ended', null, null, null], $after['Oak node']);
+        $this->assertSame(['ended', null, null, null], $after['Home node']);
+        $this->assertFalse(app(JoinLinks::class)->allows((string) $oakLink->id, 'calendar'));
+        $this->assertFalse(app(JoinLinks::class)->allows((string) $homeLink->id, 'calendar'));
+    }
+
     public function test_a_request_from_another_node_waits_for_the_approver_and_arrives_once(): void
     {
         $oak = $this->otherNode('Oak node');

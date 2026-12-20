@@ -475,7 +475,8 @@ class JoinLinks
         $out['waiting'] = $waiting->map(fn ($r) => $this->shapeRequest($r, $s))->values()->all();
         $out['requests'] = $mine->map(fn ($r) => $this->shapeRequest($r, $s))->values()->all();
         $handovers = app(\App\Services\Federation\Handover\AuthorityHandovers::class);
-        $out['links'] = $links->map(fn ($l) => $this->transitionOf($l, $handovers) + [
+        $paths = $this->pathFacts($links);
+        $out['links'] = $links->map(fn ($l) => $this->transitionOf($l, $handovers) + $this->pathOf($l, $paths) + [
             'id' => $l->id, 'kind' => $l->kind, 'direction' => $l->direction,
             'who' => $l->requester_name, 'target' => $l->target_label, 'node' => $l->peer_name,
             'scopes' => $this->listOf($l->scopes), 'status' => $l->status,
@@ -486,6 +487,71 @@ class JoinLinks
         ])->values()->all();
 
         return $out;
+    }
+
+    /**
+     * W-0528: what the path of each link reads from, read once for the whole list: the live
+     * relays of this box and the known nodes.
+     *
+     * @return array{uplink: ?object, relayed: array<string, true>, peers: array<string, object>}
+     */
+    private function pathFacts(\Illuminate\Support\Collection $links): array
+    {
+        $out = ['uplink' => null, 'relayed' => [], 'peers' => []];
+        $servers = $links->pluck('peer_server_id')->filter()->map(fn ($v) => (string) $v)->unique()->values()->all();
+        if ($servers !== [] && Schema::hasTable('federation_peers')) {
+            foreach (DB::table('federation_peers')->whereIn('server_id', $servers)->whereNull('deleted_at')->get(['server_id', 'url', 'status']) as $p) {
+                $out['peers'][(string) $p->server_id] = $p;
+            }
+        }
+        if (Schema::hasTable('node_relays')) {
+            $out['uplink'] = DB::table('node_relays')->where('role', 'client')->where('status', 'active')->first(['peer_name', 'peer_server_id']);
+            foreach (DB::table('node_relays')->where('role', 'relay')->where('status', 'active')->limit(2000)->pluck('peer_server_id') as $server) {
+                $out['relayed'][(string) $server] = true;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * W-0528: the path a link uses now, and the state of the other node, for the list.
+     *   same_box  both sides are on this box
+     *   relay     the traffic passes a community relay; `via` names the relaying box
+     *   lan       the other box is on the same network
+     *   direct    the boxes reach each other over the internet
+     *   none      the other box has no address this box can use
+     *
+     * @param  array{uplink: ?object, relayed: array<string, true>, peers: array<string, object>}  $facts
+     * @return array{path: ?string, via: ?string, peer_state: ?string}
+     */
+    private function pathOf(object $l, array $facts): array
+    {
+        if ($l->status !== 'active') {
+            return ['path' => null, 'via' => null, 'peer_state' => null];
+        }
+        if ($l->direction === 'local' || $l->peer_server_id === null) {
+            return ['path' => 'same_box', 'via' => null, 'peer_state' => null];
+        }
+        $server = (string) $l->peer_server_id;
+        $peer = $facts['peers'][$server] ?? null;
+        $state = $peer !== null ? (string) $peer->status : 'unknown';
+        if (isset($facts['relayed'][$server])) {
+            return ['path' => 'relay', 'via' => $this->nodeName(), 'peer_state' => $state];
+        }
+        if ($facts['uplink'] !== null) {
+            return ['path' => 'relay', 'via' => (string) ($facts['uplink']->peer_name ?: $facts['uplink']->peer_server_id), 'peer_state' => $state];
+        }
+        $host = $peer !== null ? parse_url((string) $peer->url, PHP_URL_HOST) : null;
+        $host = is_string($host) ? strtolower(trim($host, '[]')) : '';
+        if ($host === '') {
+            return ['path' => 'none', 'via' => null, 'peer_state' => $state];
+        }
+        $private = filter_var($host, FILTER_VALIDATE_IP) !== false
+            ? filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false
+            : (! str_contains($host, '.') || preg_match('/\.(local|lan|home|internal|home\.arpa)$/', $host) === 1);
+
+        return ['path' => $private ? 'lan' : 'direct', 'via' => null, 'peer_state' => $state];
     }
 
     /**
