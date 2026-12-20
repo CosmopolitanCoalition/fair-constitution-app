@@ -198,7 +198,8 @@ test('each flow: audience, group, learn, minutes, launch, an act label on every 
         assert.equal(def.modes.includes('practice') && typeof def.practice, 'string', id);
     }
     const acts = (id) => json('resources/flows/' + id + '.json').steps.filter((s) => s.kind === 'act').map((s) => s.act.form || s.act.service);
-    assert.deepEqual(acts('jury-service'), ['jury.screening', 'jury.vote']);
+    // Work row W-0863: the practice branch where one juror votes differently records the vote in its own step.
+    assert.deepEqual(acts('jury-service'), ['jury.screening', 'jury.vote', 'jury.vote']);
     assert.deepEqual(acts('witness-testimony'), ['witness.hand']);
     assert.deepEqual(acts('judge-verdict'), ['F-JDG-012', 'F-JDG-015']);
     assert.deepEqual(acts('file-appeal'), ['F-IND-027']);

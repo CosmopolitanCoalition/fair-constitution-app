@@ -94,6 +94,8 @@
  *               act button's words ("Cast my vote"; required, lane GF4),
  *               payload: { key: ref | [ref, ref, ...] } (refs into answers/facts; a list takes the
  *               first ref that holds a value), fixed: { key: value },
+ *               values: { key: { "option-value": "form_value" } } (a kebab-case option value filed in
+ *               the spelling the form takes),
  *               sealed: [key, ...] (lane GF3-B) payload keys the step's own `screen` sends with the
  *               act request (flow.act({ key: value })); the run never keeps them (a ballot's rankings)
  *   own:        may also read: { service } like an info step (lane GF3-B)
@@ -135,6 +137,9 @@ export const FIELD_TYPES = Object.freeze(['text', 'textarea', 'number', 'date', 
 export const ID = /^[a-z][a-z0-9-]{0,39}$/;
 const KEY = /^[a-z0-9_]+$/;
 const ROLE = /^R-\d{2}$/;
+/** Work row W-0856: the role ids App\Services\RoleService::derive can give (RoleService::derivableRoles).
+ *  tests/js/flowEngine.test.mjs reads RoleService.php and holds the two lists equal. */
+export const ROLES = Object.freeze(Array.from({ length: 31 }, (_, i) => 'R-' + String(i + 1).padStart(2, '0')));
 const AUDIENCE = ['anyone', 'person', 'box'];
 const FORM = /^F-[A-Z]{3}-\d{3}$/;
 
@@ -171,6 +176,7 @@ export function validate(def, env = {}) {
     if (def.presentation !== undefined && !PRESENTATIONS.includes(def.presentation)) fault('presentation must be one of ' + PRESENTATIONS.join(', ') + '.');
     if (def.listed !== undefined && typeof def.listed !== 'boolean') fault('listed is true or false.');
     if (!list(def.audience) || !def.audience.length || def.audience.some((a) => !AUDIENCE.includes(a) && !ROLE.test(a))) fault('audience must list anyone, person, box or role ids.');
+    if (list(def.audience)) for (const a of def.audience) if (ROLE.test(a) && !ROLES.includes(a)) fault('audience: ' + a + ' is not a role RoleService derives.');
     if (typeof def.space !== 'string' || def.space === '') fault('space is required.');
     if (def.variants !== undefined && !list(def.variants)) fault('variants must be a list of names.');
     if (!list(def.facts ?? [])) fault('facts must be a list of names.');
@@ -196,6 +202,7 @@ export function validate(def, env = {}) {
         if (!Array.isArray(def.offer)) fault('offer is a list of rules.');
         else def.offer.forEach((r, i) => {
             for (const m of offerFaults(r)) fault('offer ' + (i + 1) + ': ' + m);
+            if (r && typeof r.role === 'string' && ROLE.test(r.role) && !ROLES.includes(r.role)) fault('offer ' + (i + 1) + ': ' + r.role + ' is not a role RoleService derives.');
             if (r && typeof r === 'object') key(r.reason, 'offer ' + (i + 1) + ' reason');
         });
         if ((def.runs ?? 'flow_runs') !== 'flow_runs') fault('offer is for a flow of the flow page.');
@@ -335,6 +342,15 @@ export function validate(def, env = {}) {
                     }
                 }
                 if (a.fixed !== undefined && (!a.fixed || typeof a.fixed !== 'object' || Array.isArray(a.fixed))) fault(w + ': fixed is a map of values.');
+                // values: { payload key: { option value: the value the form takes } }.
+                if (a.values !== undefined) {
+                    if (!a.values || typeof a.values !== 'object' || Array.isArray(a.values)) fault(w + ': values is a map of payload keys.');
+                    else for (const [k, m] of Object.entries(a.values)) {
+                        if (!Object.prototype.hasOwnProperty.call(a.payload || {}, k)) fault(w + ' values ' + k + ': names a payload key.');
+                        if (!m || typeof m !== 'object' || Array.isArray(m) || Object.keys(m).length === 0
+                            || Object.entries(m).some(([o, v]) => typeof v !== 'string' || v === '' || !ID.test(o))) fault(w + ' values ' + k + ': maps a kebab-case option value to a text value.');
+                    }
+                }
                 if (a.sealed !== undefined) {
                     const taken = new Set([...Object.keys(a.payload || {}), ...Object.keys(a.fixed || {})]);
                     if (!Array.isArray(a.sealed) || a.sealed.length === 0 || a.sealed.some((k) => typeof k !== 'string' || !/^[a-z][a-z0-9_]{0,39}$/.test(k))) fault(w + ': sealed is a list of payload key names.');

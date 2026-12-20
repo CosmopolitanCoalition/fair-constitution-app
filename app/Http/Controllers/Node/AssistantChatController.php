@@ -49,6 +49,8 @@ class AssistantChatController extends Controller
             'device' => ['nullable', 'array'],
             'device.id' => ['nullable', 'string', 'max:64'],
             'device.kind' => ['nullable', 'string', 'max:16'],
+            // Work row W-0867: the closed token of the guide the typed chat runs (TypedGuides). Never stored.
+            'guide' => ['nullable', 'string', 'max:24000'],
         ]);
         $sent = $data['picture'] ?? null;
 
@@ -87,6 +89,15 @@ class AssistantChatController extends Controller
         if ($sent === null) {
             // A member who took a shared display over keeps their own assistant. The household's tool switches for the display apply too.
             $display = DisplaySession::isKiosk($request) ? rescue(fn () => app(SharedDisplay::class)->household($request), null, false) : null;
+
+            // Work row W-0867: typed words that name a guide start it, and a running guide takes the next typed answer.
+            // Only on the person's own screen: a shared display and a locked display run no guide.
+            // The guide tool (flw_guide) follows the switches of the tool catalog like every other tool.
+            if ($display === null && $keeps
+                && rescue(fn () => (bool) app(\App\Services\Assistant\AssistantAccess::class)->decide((string) $request->user()->getKey(), \App\Services\Flows\Spoken\TypedGuides::TOOL)['allowed'], false, false)
+                && ($guide = rescue(fn () => app(\App\Services\Flows\Spoken\TypedGuides::class)->turn($request->user(), $data['message'], $data['guide'] ?? null), null)) !== null) {
+                return $done($guide);
+            }
 
             // W-0598 - "what is this?" and "save this" about the election, bill, petition, case, organization or place in front.
             $front = app(ThisItem::class);

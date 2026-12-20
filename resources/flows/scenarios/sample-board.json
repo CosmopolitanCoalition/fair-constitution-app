@@ -5,7 +5,8 @@
         { "as": "owner-1", "name": "Sample owner member 1" },
         { "as": "owner-2", "name": "Sample owner member 2" },
         { "as": "owner-3", "name": "Sample owner member 3" },
-        { "as": "worker-2", "name": "Sample worker member" }
+        { "as": "worker-2", "name": "Sample worker member" },
+        { "as": "worker-3", "name": "Sample worker member 3" }
     ],
     "world": [
         {
@@ -14,14 +15,15 @@
             "with": {
                 "name": "Sample workshop",
                 "place": "Sample town",
-                "workers": 1050,
+                "workers": 2000,
                 "owners": ["owner-1", "owner-2", "owner-3"],
-                "worker_side": ["holder", "worker-2"],
+                "worker_side": ["holder", "worker-2", "worker-3"],
                 "orders": {
                     "o1": ["owner-1", "worker-2"],
                     "o2": ["owner-1", "owner-2"],
                     "o3": ["worker-2", "owner-1"],
-                    "w2": ["worker-2", "owner-3"]
+                    "w2": ["worker-2", "owner-3"],
+                    "w3": ["owner-1", "worker-3"]
                 }
             }
         }
@@ -30,7 +32,8 @@
         { "after": "cast", "by": "owner-1", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.o1" } } },
         { "after": "cast", "by": "owner-2", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.o2" } } },
         { "after": "cast", "by": "owner-3", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.o3" } } },
-        { "after": "cast", "by": "worker-2", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.w2" } } }
+        { "after": "cast", "by": "worker-2", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.w2" } } },
+        { "after": "cast", "by": "worker-3", "act": { "service": "board.cast", "payload": { "organization_id": "world.board.organization_id", "rankings": "world.board.orders.w3" } } }
     ],
     "prove": [
         {"name": "chair", "answers": {"board": {"why": "open", "organization_id": "read.board.organization_id", "vote_open": false}, "rank": {"rankings": ["read.rank.members.0.id", "read.rank.members.3.id"], "names": ["read.rank.members.0.name", "read.rank.members.3.name"]}}}

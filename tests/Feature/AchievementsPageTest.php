@@ -76,13 +76,12 @@ class AchievementsPageTest extends TestCase
     {
         $this->onLivePg(function () {
             $user = $this->aUser('Decorated Browser');
-            $steps = count(config('cga.journeys.'.self::LIVE_JOURNEY.'.steps'));
 
-            foreach (range(0, $steps - 1) as $step) {
-                $this->actingAs($user)
-                    ->post('/journeys/'.self::LIVE_JOURNEY.'/steps', ['step' => $step])
-                    ->assertRedirect();
-            }
+            // Work row W-0850: the steps come from the filed record (JourneysTest::recordTheArc).
+            JourneysTest::recordTheArc($user, self::LIVE_JOURNEY);
+            $this->actingAs($user)
+                ->post('/journeys/'.self::LIVE_JOURNEY.'/steps')
+                ->assertRedirect();
 
             $this->actingAs($user)
                 ->get('/achievements')

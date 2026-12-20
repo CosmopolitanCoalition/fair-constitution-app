@@ -76,6 +76,16 @@ const conversation = ref(loadConversation());
 const syncing = ref(false);
 /* The last words the microphone heard, so a turn sent from them is marked as spoken. */
 let lastHeard = null;
+/* Work row W-0867: the closed token of the guide the typed chat runs (App\Services\Flows\Spoken\TypedGuides).
+   It lives in this tab's memory only: never in the stored thread, never in the browser's storage. */
+let guideToken = null;
+/* A web address of this node the answer opens on this screen (the guide a typed turn started). */
+const openHere = (href) => {
+    if (typeof href !== 'string' || !/^\/(?!\/)/.test(href) || typeof window === 'undefined') return;
+    // The drawer (Components/Node/AssistantDrawer.vue) visits it with the Inertia router.
+    const Ev = window.CustomEvent;
+    if (typeof window.dispatchEvent === 'function' && typeof Ev === 'function') window.dispatchEvent(new Ev('assistant:open', { detail: { href } }));
+};
 
 function loadConversation() {
     try {
@@ -264,7 +274,11 @@ export function useAssistant() {
         const slot = thread.value[thread.value.length - 1];
         try {
             const { data } = await window.axios.post('/node/assistant/chat', { message: body, history, screen: screenNow(), channel, device: deviceNow(),
+                ...(guideToken ? { guide: guideToken } : {}),
                 ...(picture ? { picture: { data: picture.data, type: picture.type, consent: true, keep: !!picture.keep } } : {}) });
+            // Work row W-0867: a guide answered. Its token goes with the next turn; the guide it started opens on this screen.
+            guideToken = data.tool === 'flw_guide' && typeof data.guide === 'string' && data.guide ? data.guide : null;
+            if (data.tool === 'flw_guide' && data.open) openHere(data.open);
             // The node stored both lines. They take the node's ids, so the next read matches them to these lines.
             if (data.conversation?.id) {
                 if (data.conversation.said) mine.id = data.conversation.said;

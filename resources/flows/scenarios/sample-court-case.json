@@ -27,7 +27,8 @@
                     "judge-b",
                     "judge-c"
                 ],
-                "advocate": "advocate"
+                "advocate": "advocate",
+                "stage": "filed"
             }
         }
     ],
@@ -83,6 +84,9 @@
         {
             "name": "ruling",
             "answers": {
+                "severity": {
+                    "value": "minor"
+                },
                 "motion-now": {
                     "value": "rule"
                 },

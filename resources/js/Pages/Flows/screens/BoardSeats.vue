@@ -55,6 +55,7 @@ onMounted(async () => {
         </section>
         <p class="fs-lede">{{ w('bc_board_why', { workers: num(r.workers), min: num(r.first_worker_seat_at), par: num(r.parity_at) }) }}</p>
         <p class="fs-note">{{ w('bc_board_rule', { n: r.worker_seats_by_rule }) }}</p>
+        <p v-if="r.owner_seats > 0 && r.worker_seats_by_rule >= r.owner_seats" class="fs-note">{{ w('bc_board_parity', { n: r.owner_seats }) }}</p>
         <p v-if="r.next_worker_seat_at" class="fs-note">{{ w('bc_board_next', { n: num(r.next_worker_seat_at) }) }}</p>
         <div v-if="r.why === 'chair' || r.why === 'voted'" role="status">
             <p class="fs-h2">{{ r.why === 'chair' ? w('bc_board_chair_h') : w('bc_board_voted_h') }}</p>

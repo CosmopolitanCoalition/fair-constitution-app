@@ -18,8 +18,11 @@ use Inertia\Response;
  *
  * GET  /journeys           — every journey merged with the user's progress
  * GET  /journeys/{id}      — one journey's arc + progress + medal (if earned)
- * POST /journeys/{id}/steps    {step} — mark a step done
- * DELETE /journeys/{id}/steps  {step} — un-mark (only while not completed)
+ * POST /journeys/{id}/steps    — bring the steps up to the filed record (W-0850)
+ * DELETE /journeys/{id}/steps  — refused: a step is never un-marked by hand (W-0850)
+ *
+ * Work row W-0850: a live arc opens its guided flow (`flow`, page /flows/<id>). A step is done
+ * when the person's filed record holds it (JourneyService::recordedSteps), never by a hand tick.
  *
  * Soft-gate rule: journeys nudge, they never block. A medal never changes
  * a vote, a seat, or what you are allowed to do.
@@ -51,6 +54,7 @@ class JourneysController extends Controller
                     'steps_total' => count($journey['steps']),
                     'steps_done'  => count($progress->steps_done ?? []),
                     'completed'   => $progress?->completed_at !== null,
+                    'flow'        => $journey['flow'] ?? null,
                 ];
             })
             ->values()
@@ -69,6 +73,13 @@ class JourneysController extends Controller
 
         $user     = $request->user();
         $progress = $user === null ? null : $this->journeys->progress($user, $id);
+        // Work row W-0850: the steps come from the filed record. A completed arc is frozen on the
+        // ledger; otherwise the page shows what the record holds now (a read, no write).
+        $stepsDone = $progress?->completed_at !== null
+            ? array_values(array_map('intval', $progress->steps_done ?? []))
+            : ($user === null ? [] : $this->journeys->recordedSteps($user, $id));
+        $flowId = is_string($journey['flow'] ?? null) ? $journey['flow'] : null;
+        $flowDef = $flowId !== null ? app(\App\Services\Flows\FlowRegistry::class)->get($flowId) : null;
 
         $achievement = $user === null ? null : Achievement::query()
             ->where('user_id', (string) $user->id)
@@ -103,10 +114,16 @@ class JourneysController extends Controller
                 ),
                 'status' => $journey['status'],
                 'cls'    => $journey['cls'],
+                // The guided flow the arc opens: real, and practice when the flow has it.
+                'flow'   => $flowDef === null ? null : [
+                    'id'       => $flowId,
+                    'href'     => '/flows/'.$flowId,
+                    'practice' => in_array('practice', (array) ($flowDef['modes'] ?? []), true) ? '/flows/'.$flowId.'?mode=practice' : null,
+                ],
             ],
             'learn' => $learn,
             'progress' => [
-                'stepsDone'   => array_values(array_map('intval', $progress->steps_done ?? [])),
+                'stepsDone'   => $stepsDone,
                 'completedAt' => $progress?->completed_at?->toIso8601String(),
             ],
             'achievement' => $achievement === null ? null : [
@@ -117,17 +134,24 @@ class JourneysController extends Controller
         ]);
     }
 
-    /** Mark a 0-based step done (completion earns the medal in-service). */
+    /**
+     * Work row W-0850: brings the arc's steps up to the person's filed record. The step index of the
+     * request, when sent, must be on the record (JourneyService::markStep refuses it otherwise).
+     */
     public function step(Request $request, string $id): RedirectResponse
     {
-        $validated = $request->validate(['step' => ['required', 'integer', 'min:0']]);
+        $validated = $request->validate(['step' => ['nullable', 'integer', 'min:0']]);
 
-        $this->journeys->markStep($request->user(), $id, (int) $validated['step']);
+        if (isset($validated['step'])) {
+            $this->journeys->markStep($request->user(), $id, (int) $validated['step']);
+        } else {
+            $this->journeys->syncFromRecord($request->user(), $id);
+        }
 
         return back();
     }
 
-    /** Un-mark a step — rejected once the journey is complete (frozen). */
+    /** Work row W-0850: refused. A step is never un-marked by hand. */
     public function unstep(Request $request, string $id): RedirectResponse
     {
         $validated = $request->validate(['step' => ['required', 'integer', 'min:0']]);

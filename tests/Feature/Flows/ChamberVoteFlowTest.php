@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\BillService;
 use App\Services\Flows\Civic\ChamberVoteGuide;
 use App\Services\Flows\Civic\CourtHearingGuide;
+use App\Services\Flows\Offers\OfficeWork;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowValidator;
 use App\Services\Flows\Practice\RehearsalScan;
@@ -18,6 +19,7 @@ use App\Services\Flows\Spoken\SpokenLexicon;
 use App\Services\RoleService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Feature\Flows\Concerns\CivicFlowFixture;
 use Tests\TestCase;
 
@@ -194,6 +196,54 @@ class ChamberVoteFlowTest extends TestCase
         $this->assertSame([], $this->reported);
     }
 
+    /**
+     * Work row W-0862: the practice branch with two chambers. Chamber A (the person practising and two
+     * sample members) adopts the bill; chamber B (two sample members) votes no. Each chamber passes on
+     * its own, so the act fails, and the result screen says so.
+     */
+    public function test_practice_shows_two_chambers_that_do_not_agree_and_the_act_fails(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $before = $this->everything();
+
+        foreach (['floor', 'quorum', 'threshold'] as $from) {
+            $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => $from])->assertOk();
+        }
+        $this->putJson('/api/flows/chamber-vote/answer'.self::P, ['step' => 'branch', 'answer' => ['value' => 'split']])->assertOk();
+        // After the choice the screens read the vote of the legislature of two chambers.
+        $threshold = $this->getJson('/api/flows/chamber-vote/steps/threshold'.self::P)->assertOk()->json();
+        $this->assertContains('leg_lane_a', $this->keys($threshold));
+        $this->assertContains('leg_lane_b', $this->keys($threshold));
+        $this->assertContains('leg_t_two', $this->keys($threshold));
+
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'branch'])->assertOk()->assertJsonPath('at', 'value');
+        $this->putJson('/api/flows/chamber-vote/answer'.self::P, ['step' => 'value', 'answer' => ['value' => 'yes']])->assertOk();
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'value'])->assertOk()->assertJsonPath('at', 'why');
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'why'])->assertOk()->assertJsonPath('at', 'cast-split');
+
+        $act = $this->postJson('/api/flows/chamber-vote/acts/cast-split'.self::P)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame(['accepted', 'accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
+        $this->assertSame(['leg_other_yes', 'leg_other_yes', 'leg_other_no', 'leg_other_no'], array_column($act['others'], 'label'));
+
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'cast-split'])->assertOk()->assertJsonPath('at', 'result');
+        $result = $this->getJson('/api/flows/chamber-vote/steps/result'.self::P)->assertOk()->json();
+        $this->assertSame('failed', $result['outcome']);
+        $keys = $this->keys($result);
+        // Chamber A: three yes of three. Chamber B: two no of two.
+        $tallies = array_values(array_map(fn ($l) => (array) $l['args'], array_filter($result['lines'], fn ($l) => $l['key'] === 'leg_r_tally')));
+        $this->assertSame([['yes' => 3, 'no' => 0, 'abstain' => 0], ['yes' => 0, 'no' => 2, 'abstain' => 0]], $tallies);
+        $this->assertContains('leg_r_lane_passed', $keys);
+        $this->assertContains('leg_r_lane_failed', $keys);
+        $this->assertContains('leg_r_split', $keys, 'the result screen says the act fails');
+        $this->assertContains('leg_r_bill_failed', $keys);
+        $this->assertNotContains('leg_r_adopted', $keys);
+
+        $this->assertSame($before, $this->everything());
+        $this->assertSame([], $this->reported);
+    }
+
     public function test_real_mode_tells_a_person_with_no_seat_and_the_engine_refuses_with_the_reason(): void
     {
         [$vote, $members] = $this->realChamber();
@@ -320,6 +370,42 @@ class ChamberVoteFlowTest extends TestCase
         $this->assertSame(['leg_floor_none', 'gate_practice'], $this->keys($floor));
         $this->assertTrue($floor['offer_practice']);
         $this->postJson('/api/flows/chamber-vote/next', ['from' => 'floor'])->assertOk()->assertJsonPath('finished', true);
+    }
+
+    /**
+     * Work row W-0866: the office card of a member with an open floor vote has one row. It names the
+     * bill and opens the chamber-vote flow on that vote at the step where the member chooses the vote.
+     * After the member casts, the row is gone. A person with no seat has no row.
+     */
+    public function test_the_office_card_names_the_open_vote_and_opens_the_flow_at_the_vote_step(): void
+    {
+        [$vote, $members] = $this->realChamber();
+        $work = app(OfficeWork::class)->for($members['bo']);
+        $this->assertSame(['R-09'], array_keys($work));
+        $this->assertCount(1, $work['R-09']);
+        $row = $work['R-09'][0];
+        $this->assertSame(['open-vote', strtolower($vote), 'Clean Water Act', 'bill', 'Riverton'],
+            [$row['kind'], $row['vote_id'], $row['title'], $row['votable'], $row['place']]);
+        $this->assertSame('/flows/chamber-vote?subject='.rawurlencode('vote:'.strtolower($vote)).'&at=value', $row['href']);
+        $this->assertSame([], app(OfficeWork::class)->for($this->person('Zed')));
+
+        // The link opens the real run on the vote at the step where the member chooses the vote.
+        $this->actingAs($members['bo']);
+        $this->get($row['href'])->assertOk()->assertInertia(fn (Assert $p) => $p->component('Flows/Run', false)
+            ->where('run.mode', 'real')->where('run.subject', 'vote:'.strtolower($vote))->where('run.at', 'value'));
+        // A step that is not on the path now is ignored: the run stays where it stands.
+        $this->get('/flows/chamber-vote?subject='.rawurlencode('vote:'.strtolower($vote)).'&at=cast-split')->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->where('run.at', 'value'));
+
+        // The member votes through the flow; the row is gone.
+        $q = '?subject=vote:'.$vote;
+        $this->putJson('/api/flows/chamber-vote/answer'.$q, ['step' => 'value', 'answer' => ['value' => 'yes']])->assertOk();
+        foreach (['value', 'why'] as $from) {
+            $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => $from])->assertOk();
+        }
+        $act = $this->postJson('/api/flows/chamber-vote/acts/cast'.$q)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame([], app(OfficeWork::class)->for($members['bo']));
     }
 
     /**

@@ -65,6 +65,8 @@
   "res_home_chain": "You are a resident of each of these places: {places}.",
   "res_home_rights": "You may vote and stand for office in each of them. Nothing more is asked.",
   "res_home_waiting": "Your home in {place} waits for check-ins. It has {days} of {window} days so far.",
+  "res_home_days_left": "Check-in days still needed: {n}.",
+  "res_home_days_met": "The check-in days are met. Confirm your home on the residency page.",
   "res_home_checkin": "Check in from home on the residency page. When the days are met, confirm your home there.",
   "res_home_where": "Your residency page shows your record. The community page of your place shows its ballots, its chambers and its courts.",
   "res_home_practice": "This was practice. Nothing was saved. Your real record did not change.",

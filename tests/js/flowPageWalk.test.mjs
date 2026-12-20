@@ -77,9 +77,14 @@ function facts(service, mode, subject) {
     switch (service) {
         case 'ballot.race': return { service, ...race, open: true, many: false, candidates: [{ id: 'c1', name: 'Ada' }, { id: 'c2', name: 'Bo' }] };
         case 'ballot.races': return { service, status: 'read', races: [race, { ...race, race_id: 'race-2', place: 'Otherton' }], ...tag };
-        case 'board.seats': return { service, status: 'read', organization_id: 'org-1', organization: 'Sample Works', board_id: 'b-1', my_side: 'owner',
-            owner_seats: 2, workers: 150, first_worker_seat_at: 100, parity_at: 2000, worker_seats_by_rule: 1, next_worker_seat_at: 500,
-            members, open: true, vote_open: true, ...tag };
+        // Work row W-0864: the practice board is at parity (2,000 workers, 3 owner seats, 3 worker seats).
+        case 'board.seats': return mode === 'practice'
+            ? { service, status: 'read', organization_id: 'org-1', organization: 'Sample Works', board_id: 'b-1', my_side: 'worker',
+                owner_seats: 3, workers: 2000, first_worker_seat_at: 100, parity_at: 2000, worker_seats_by_rule: 3, next_worker_seat_at: null,
+                members, open: true, vote_open: true, ...tag }
+            : { service, status: 'read', organization_id: 'org-1', organization: 'Sample Works', board_id: 'b-1', my_side: 'owner',
+                owner_seats: 2, workers: 150, first_worker_seat_at: 100, parity_at: 2000, worker_seats_by_rule: 1, next_worker_seat_at: 500,
+                members, open: true, vote_open: true, ...tag };
         case 'board.result': return { service, status: 'read', cast: 3, serving: 3, state: 'closed', outcome: 'adopted', winner: 'Ada', count, ...tag };
         default: throw new Error('no shape for ' + service);
     }
@@ -180,6 +185,29 @@ for (const id of FLOWS) {
         });
     }
 }
+
+test('W-0864: the practice board at 2,000 workers shows the worker side equal to the owner side', async () => {
+    const def = json('resources/flows/board-chair-vote.json');
+    const sample = json('resources/flows/scenarios/sample-board.json').world[0].with;
+    assert.ok(sample.workers >= 2000, 'the sample workforce is at the parity threshold');
+    assert.equal(sample.worker_side.length, sample.owners.length, 'the sample board seats as many workers as owners');
+    for (const [mode, parity] of [['practice', true], ['real', false]]) {
+        const run = runOf('board-chair-vote', 'board', mode);
+        const net = network(def, run);
+        const P = await page(net);
+        const m = mount(P, { definition: def, run: { ...run } });
+        await settle(12);
+        const text = m.text();
+        if (parity) {
+            assert.match(text, /The board is at parity: the worker side and the owner side each hold 3 seats\./);
+            assert.match(text, /By that rule this board has 3 worker seats\./);
+            assert.doesNotMatch(text, /The next worker seat comes at/);
+        } else {
+            assert.doesNotMatch(text, /The board is at parity/);
+        }
+        m.unmount();
+    }
+});
 
 test('the page reads a step once: no second read on mount, none when sound is toggled', async () => {
     const def = json('resources/flows/chamber-vote.json');

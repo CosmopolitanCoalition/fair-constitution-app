@@ -186,6 +186,34 @@
                     "outcome": "answers.vote.value"
                 }
             }
+        },
+        {
+            "after": "cast-split",
+            "by": "juror-b",
+            "label": "jy_other_vote",
+            "act": {
+                "service": "jury.vote",
+                "payload": {
+                    "case_id": "world.case.id"
+                },
+                "fixed": {
+                    "outcome": "not-guilty"
+                }
+            }
+        },
+        {
+            "after": "cast-split",
+            "by": "juror-c",
+            "label": "jy_other_vote",
+            "act": {
+                "service": "jury.vote",
+                "payload": {
+                    "case_id": "world.case.id"
+                },
+                "fixed": {
+                    "outcome": "guilty"
+                }
+            }
         }
     ],
     "prove": [
@@ -206,6 +234,35 @@
                 },
                 "q5": {
                     "value": "no"
+                },
+                "jury-branch": {
+                    "value": "agree"
+                },
+                "vote": {
+                    "value": "not-guilty"
+                }
+            }
+        },
+        {
+            "name": "split",
+            "answers": {
+                "q1": {
+                    "value": "no"
+                },
+                "q2": {
+                    "value": "no"
+                },
+                "q3": {
+                    "value": "no"
+                },
+                "q4": {
+                    "value": "no"
+                },
+                "q5": {
+                    "value": "no"
+                },
+                "jury-branch": {
+                    "value": "split"
                 },
                 "vote": {
                     "value": "not-guilty"

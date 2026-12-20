@@ -84,11 +84,11 @@ class JourneysTest extends TestCase
             $user  = $this->aUser('Journey Finisher');
             $steps = count(config('cga.journeys.' . self::LIVE_JOURNEY . '.steps'));
 
-            foreach (range(0, $steps - 1) as $step) {
-                $this->actingAs($user)
-                    ->post('/journeys/' . self::LIVE_JOURNEY . '/steps', ['step' => $step])
-                    ->assertRedirect();
-            }
+            // Work row W-0850: the steps come from the filed record, then the page saves them.
+            self::recordTheArc($user);
+            $this->actingAs($user)
+                ->post('/journeys/' . self::LIVE_JOURNEY . '/steps')
+                ->assertRedirect();
 
             $progress = DB::table('journey_progress')
                 ->where('user_id', (string) $user->id)
@@ -106,7 +106,7 @@ class JourneysTest extends TestCase
 
             $this->assertSame(1, $medals(), 'exactly ONE achievement row');
 
-            // Idempotent: re-posting the final step never mints a second medal.
+            // Idempotent: re-posting a step never mints a second medal.
             $this->actingAs($user)
                 ->post('/journeys/' . self::LIVE_JOURNEY . '/steps', ['step' => $steps - 1])
                 ->assertRedirect();
@@ -138,10 +138,8 @@ class JourneysTest extends TestCase
             $user  = $this->aUser('Frozen Finisher');
             $steps = count(config('cga.journeys.' . self::LIVE_JOURNEY . '.steps'));
 
-            foreach (range(0, $steps - 1) as $step) {
-                $this->actingAs($user)
-                    ->post('/journeys/' . self::LIVE_JOURNEY . '/steps', ['step' => $step]);
-            }
+            self::recordTheArc($user);
+            $this->actingAs($user)->post('/journeys/' . self::LIVE_JOURNEY . '/steps');
 
             // Completion is a ledger event — undo is rejected (422).
             $this->actingAs($user)
@@ -158,25 +156,21 @@ class JourneysTest extends TestCase
         });
     }
 
-    public function test_unmarking_before_completion_works(): void
+    public function test_a_step_is_never_marked_or_unmarked_by_hand(): void
     {
         $this->onLivePg(function () {
-            $user = $this->aUser('Undoing Learner');
+            $user = $this->aUser('Hand Ticker');
 
+            // Work row W-0850: nothing on the record, so no hand mark is taken.
             $this->actingAs($user)
-                ->post('/journeys/' . self::LIVE_JOURNEY . '/steps', ['step' => 0])
-                ->assertRedirect();
+                ->postJson('/journeys/' . self::LIVE_JOURNEY . '/steps', ['step' => 0])
+                ->assertStatus(422)
+                ->assertJsonPath('errors.step.0', \App\Services\JourneyService::NOT_ON_RECORD);
             $this->actingAs($user)
                 ->deleteJson('/journeys/' . self::LIVE_JOURNEY . '/steps', ['step' => 0])
-                ->assertRedirect();
+                ->assertStatus(422);
 
-            $progress = DB::table('journey_progress')
-                ->where('user_id', (string) $user->id)
-                ->where('journey_id', self::LIVE_JOURNEY)
-                ->first();
-
-            $this->assertSame([], json_decode($progress->steps_done, true));
-            $this->assertNull($progress->completed_at);
+            $this->assertSame(0, DB::table('journey_progress')->where('user_id', (string) $user->id)->count());
         });
     }
 
@@ -220,12 +214,9 @@ class JourneysTest extends TestCase
     {
         $this->onLivePg(function () {
             $user  = $this->aUser('Decorated Player');
-            $steps = count(config('cga.journeys.' . self::LIVE_JOURNEY . '.steps'));
 
-            foreach (range(0, $steps - 1) as $step) {
-                $this->actingAs($user)
-                    ->post('/journeys/' . self::LIVE_JOURNEY . '/steps', ['step' => $step]);
-            }
+            self::recordTheArc($user);
+            $this->actingAs($user)->post('/journeys/' . self::LIVE_JOURNEY . '/steps');
 
             $this->actingAs($user)
                 ->get('/civic/record?tab=achievements')
@@ -277,6 +268,26 @@ class JourneysTest extends TestCase
     }
 
     // ── helpers (the MyProfileTabsTest live-pg posture) ──────────────────────
+
+    /**
+     * Work row W-0850: the filed record of the whole arc. The person's accepted filings of the step
+     * forms and of the guided flow's form, and a finished real run of the flow with its act accepted.
+     */
+    public static function recordTheArc(User $user, string $journeyId = self::LIVE_JOURNEY): void
+    {
+        $audit = app(\App\Services\AuditService::class);
+        $flow = (string) config("cga.journeys.{$journeyId}.flow");
+        $forms = array_filter(array_map(fn ($step) => $step['form'] ?? null, config("cga.journeys.{$journeyId}.steps")));
+        foreach (array_unique(array_merge($forms, \App\Services\JourneyService::flowForms($flow))) as $form) {
+            $audit->append(module: 'test', event: 'journey.record', payload: [], ref: $form, actorId: (string) $user->id);
+        }
+        DB::table('flow_runs')->insert([
+            'id' => (string) Str::uuid(), 'flow_id' => $flow, 'flow_version' => 1, 'holder' => 'person:' . $user->id,
+            'user_id' => (string) $user->id, 'mode' => 'real', 'subject_ref' => '', 'answers' => '{}',
+            'acts' => json_encode(['act' => ['status' => 'accepted', 'pass' => 1]]), 'pass' => 1,
+            'finished_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
 
     private function aUser(string $name): User
     {

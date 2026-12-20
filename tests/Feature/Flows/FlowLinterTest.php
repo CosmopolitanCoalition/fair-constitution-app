@@ -46,6 +46,51 @@ class FlowLinterTest extends TestCase
         $this->assertEqualsCanonicalizing($ids, app(FlowRegistry::class)->ids(), 'the registry loads every file');
     }
 
+    /**
+     * Work row W-0856: a role id in the audience or in an offer rule names a role RoleService
+     * derives. R-99 is refused; R-31 (the last derived role) is accepted. The list is derive() itself.
+     */
+    public function test_a_role_that_role_service_does_not_derive_is_refused(): void
+    {
+        $base = $this->def('chamber-vote');
+        $v = app(FlowValidator::class);
+        $broken = function (callable $mutate) use ($base, $v): string {
+            $d = $base;
+            $mutate($d);
+
+            return implode("\n", $v->validate($d));
+        };
+        $this->assertSame('', $broken(function (&$d) {}), 'the file as it is');
+        $this->assertMatchesRegularExpression('/audience: R-99 is not a role RoleService derives/', $broken(function (&$d) { $d['audience'] = ['R-99']; }));
+        $this->assertMatchesRegularExpression('/offer 1: R-99 is not a role RoleService derives/', $broken(function (&$d) { $d['offer'] = [['role' => 'R-99', 'reason' => $d['offer'][0]['reason']]]; }));
+        $this->assertSame('', $broken(function (&$d) { $d['audience'] = ['R-31']; }), 'R-31 is derived');
+        $this->assertSame(array_map(fn ($n) => sprintf('R-%02d', $n), range(1, 31)), \App\Services\RoleService::derivableRoles());
+    }
+
+    public function test_an_act_maps_a_kebab_option_value_to_the_value_the_form_takes(): void
+    {
+        $base = $this->def('court-hearing');
+        $v = app(FlowValidator::class);
+        $at = array_search('accept', array_column($base['steps'], 'id'), true);
+        $broken = function (callable $mutate) use ($base, $v): string {
+            $d = $base;
+            $mutate($d);
+
+            return implode("\n", $v->validate($d));
+        };
+        $this->assertSame('', $broken(function (&$d) {}), 'the file as it is');
+        $sev = $base['steps'][array_search('severity', array_column($base['steps'], 'id'), true)];
+        $this->assertSame(['minor', 'moderate', 'serious', 'constitutional-major'], array_column($sev['options'], 'value'));
+        $this->assertMatchesRegularExpression('/values nothing: names a payload key/', $broken(function (&$d) use ($at) { $d['steps'][$at]['act']['values'] = ['nothing' => ['a-b' => 'a_b']]; }));
+        $this->assertMatchesRegularExpression('/maps a kebab-case option value/', $broken(function (&$d) use ($at) { $d['steps'][$at]['act']['values'] = ['court_severity' => ['constitutional_major' => 'x']]; }));
+
+        // The payload files the form's spelling; a value with no entry passes unchanged.
+        $acts = app(\App\Services\Flows\FlowActs::class);
+        $facts = ['subject' => ['id' => 'case-1']];
+        $this->assertSame('constitutional_major', $acts->payload($base['steps'][$at]['act'], ['severity' => ['value' => 'constitutional-major']], $facts)['court_severity']);
+        $this->assertSame('serious', $acts->payload($base['steps'][$at]['act'], ['severity' => ['value' => 'serious']], $facts)['court_severity']);
+    }
+
     public function test_a_broken_definition_is_refused_with_the_reason(): void
     {
         $base = $this->def('add-task');

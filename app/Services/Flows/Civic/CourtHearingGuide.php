@@ -89,7 +89,7 @@ final class CourtHearingGuide
             $votes = app(JudgmentVotes::class)->count($case);
             $lines[] = $line('court_votes_cast', ['cast' => $votes['cast'], 'n' => $votes['size']]);
         }
-        $next = ['paneled' => 'court_next_paneled', 'jury_empaneled' => 'court_next_paneled', 'heard' => 'court_next_heard',
+        $next = ['filed' => 'court_next_filed', 'paneled' => 'court_next_paneled', 'jury_empaneled' => 'court_next_paneled', 'heard' => 'court_next_heard',
             'deliberation' => 'court_next_deliberation', 'decided' => 'court_next_decided'][$case->status] ?? null;
         if ($next !== null) {
             $lines[] = $line($next);
@@ -101,7 +101,11 @@ final class CourtHearingGuide
             $lines[] = $line('gate_practice');
         }
 
-        return $base + ['lines' => $lines, 'may_act' => $where === 'panel', 'on_panel' => $where === 'panel',
+        // Work row W-0863: a filed case waits for a judge of its court to accept it and form its panel
+        // (F-JDG-001). A judge of the court may act on it before any panel exists.
+        $mayAct = $where === 'panel' || ($where === 'court' && $case->status === CourtCase::STATUS_FILED);
+
+        return $base + ['lines' => $lines, 'may_act' => $mayAct, 'on_panel' => $where === 'panel',
             'offer_practice' => $where === 'none', 'case_status' => (string) $case->status, 'panel_size' => $panel !== null ? (int) $panel->size : null];
     }
 

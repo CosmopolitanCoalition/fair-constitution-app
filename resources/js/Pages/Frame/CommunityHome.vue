@@ -3,7 +3,8 @@
  * Frame/CommunityHome — the Community space home (lane F1, GET /spaces/community).
  * The person's places from the neighbourhood to the planet, their offices (the derived roles,
  * read now and never stored) with the pages each office works on, and the open elections in
- * their places. A person with no confirmed home sees the step that sets it.
+ * their places. Work row W-0866: an office card lists the open work of the office first (an open
+ * floor vote names its bill and opens the chamber-vote flow at the step where the member votes). A person with no confirmed home sees the step that sets it.
  */
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -25,6 +26,8 @@ const props = defineProps({
     places: { type: Object, default: () => ({ current: null, chain: [] }) },
     offices: { type: Array, default: () => [] },
     elections: { type: Array, default: () => [] },
+    /* Work row W-0866: the open work of each office, by office id (OfficeWork). */
+    work: { type: Object, default: () => ({}) },
 });
 const { t } = useI18n({ useScope: 'global' });
 
@@ -36,7 +39,10 @@ const officeCards = computed(() => props.offices.map((id) => ({
     /* The office name in plain words from the catalogue (c_references.role.*); an unknown id reads as a civic role, never the code. */
     label: referenceLabel(id, { translate: (key, fallback) => t(key, fallback) }),
     pages: PAGES.filter((p) => p.href && !p.href.startsWith('tour:') && Array.isArray(p.roles) && p.roles.includes(id)).slice(0, 6),
+    work: Array.isArray(props.work?.[id]) ? props.work[id] : [],
 })));
+/* One open work row in plain words: the bill by its title, a vote with no bill title as a floor vote. */
+const workText = (row) => (row.title ? t('c_frame.civ_work_vote_bill', { title: row.title }) : t('c_frame.civ_work_vote'));
 const fmt = (iso) => (iso ? lf.date(iso, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 </script>
 
@@ -62,6 +68,17 @@ const fmt = (iso) => (iso ? lf.date(iso, { day: 'numeric', month: 'short', year:
             <h2 class="frame-card-head">{{ t('c_frame.civ_offices') }}</h2>
             <div v-if="officeCards.length" class="frame-grid">
                 <FrameCard v-for="o in officeCards" :key="o.id" :title="o.label">
+                    <ul v-if="o.work.length" class="frame-list" :aria-label="t('c_frame.civ_work')">
+                        <li v-for="row in o.work" :key="row.vote_id">
+                            <Link :href="row.href" class="frame-row">
+                                <span class="frame-row-main">
+                                    <span class="frame-row-t">{{ workText(row) }}</span>
+                                    <span class="frame-row-s">{{ row.place ? t('c_frame.civ_work_cast_in', { place: row.place }) : t('c_frame.civ_work_cast') }}</span>
+                                </span>
+                                <Icon name="chevron-right" size="sm" />
+                            </Link>
+                        </li>
+                    </ul>
                     <ul v-if="o.pages.length" class="frame-list">
                         <li v-for="p in o.pages" :key="p.id">
                             <Link :href="p.href" class="frame-row"><span class="frame-row-t">{{ t(p.labelKey, p.label) }}</span><Icon name="chevron-right" size="sm" /></Link>

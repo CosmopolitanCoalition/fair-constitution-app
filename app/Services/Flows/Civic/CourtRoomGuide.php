@@ -30,7 +30,9 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
  *
  * Reads (each takes the run's subject, a case):
  *   jury.summons   the person's summons on the case's jury: the draw, the person's screening stage,
- *                  the stage of the case, the deliberation room, the jury's verdict. With no case
+ *                  the stage of the case, the deliberation room, the jury's verdict, or when the
+ *                  jurors do not agree, that no verdict is recorded and the three orders of a judge
+ *                  (F-JDG-018, work row W-0863). With no case
  *                  named: the person's open summonses, each with a link that starts this guide.
  *   witness.room   the court room of the case: open or closed, the person's hand, the witness stand.
  *   verdict.case   the case for a judge: its stage, where the person sits, the verdict and its
@@ -183,6 +185,13 @@ final class CourtRoomGuide
             $lines[] = self::line('cr_jy_votes', ['cast' => $count['votes_cast'], 'n' => $count['seated']]);
             if ($mayVote) {
                 $lines[] = self::line($votes->voteOf($member) === null ? 'cr_jy_vote_open' : 'cr_jy_voted');
+            }
+            // Work row W-0863 (row W-0981): a jury that does not agree. No verdict is recorded, the
+            // count says how many voted and never how each voted, and the three orders of a judge of
+            // the panel (F-JDG-018: more time, a new jury, an end with no verdict) are named.
+            if ($count['not_agreed']) {
+                array_push($lines, self::line('cr_jy_not_agreed'), self::line('cr_jy_orders'),
+                    self::line('cr_jy_order_more_time'), self::line('cr_jy_order_new_jury'), self::line('cr_jy_order_end'));
             }
         }
         array_push($lines, ...$this->verdictLines($case));

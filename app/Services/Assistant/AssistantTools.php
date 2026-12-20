@@ -48,6 +48,8 @@ class AssistantTools
         'rpk_routines',
         // Work row W-0915: mail, a text and a phone call. Each runs only after its approval card.
         'draft_mail', 'texts', 'phone',
+        // Work row W-0867.
+        'flw_guide',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -270,6 +272,8 @@ class AssistantTools
             'rpk_routines' => app(\App\Services\Routines\Pack\RoutineStarter::class)->tool($userId, $args),
             // Work row W-0915: an approved mail goes to the outgoing mail, an approved text is sent, an approved call is dialled.
             'draft_mail', 'texts', 'phone' => app(CommsTools::class)->run($userId, $permit->toolId, $args),
+            // Work row W-0867: start or go on with a guide from the person's words (TypedGuides).
+            'flw_guide' => $this->guide($userId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         });
     }
@@ -425,5 +429,27 @@ class AssistantTools
         $this->lockLine('', ['id' => 'contact'], $rows);
 
         return ['text' => $rows->map(fn ($c) => '- '.$c->name.($c->organization ? ", {$c->organization}" : '').($c->email ? " <{$c->email}>" : '').($c->phone ? " {$c->phone}" : ''))->implode("\n"), 'data' => ['contacts' => $rows->all()]];
+    }
+
+    /**
+     * Work row W-0867: one turn of a guide from the person's words. The model gives no guide token,
+     * so a call starts a guide or answers that the words name none. A real act only shows its card.
+     *
+     * @param  array<string, mixed>  $args
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function guide(string $userId, array $args): array
+    {
+        $user = \App\Models\User::find($userId);
+        $words = trim((string) ($args['words'] ?? ''));
+        $out = ($user !== null && $words !== '') ? app(\App\Services\Flows\Spoken\TypedGuides::class)->turn($user, $words) : null;
+        if ($out === null) {
+            return ['text' => 'Those words name no guide. Say for example: practice voting.', 'data' => []];
+        }
+
+        return ['text' => (string) $out['text'], 'data' => array_filter([
+            'flow' => $out['flow'] ?? null, 'step' => $out['step'] ?? null, 'open' => $out['open'] ?? null,
+            'approval' => $out['approval'] ?? null,
+        ], fn ($v) => $v !== null)];
     }
 }

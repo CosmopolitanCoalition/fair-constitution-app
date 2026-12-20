@@ -48,8 +48,9 @@ final class Scenarios
     public const BUILDERS = [
         'task' => ['with' => ['title', 'day'], 'names' => ['title']],
         // Lane GF3-A: a sample chamber with two floor votes (Worlds/ChamberWorld), a sample court with one case (Worlds/CourtWorld).
-        'chamber' => ['with' => ['bill', 'short_bill', 'members', 'speaker', 'absent'], 'names' => ['bill', 'short_bill']],
-        'court' => ['with' => ['title', 'court', 'judges', 'advocate'], 'names' => ['title', 'court']],
+        // Work row W-0862: split_bill, split_a, split_b: a second sample legislature of two chambers.
+        'chamber' => ['with' => ['bill', 'short_bill', 'members', 'speaker', 'absent', 'split_bill', 'split_a', 'split_b'], 'names' => ['bill', 'short_bill', 'split_bill']],
+        'court' => ['with' => ['title', 'court', 'judges', 'advocate', 'stage'], 'names' => ['title', 'court']],
         // Lane GF3-B (Civic\CivicWorlds): `casts` keys list cast names ("holder" is the person
         // practising); `orders` maps an order name to a ranking of cast names.
         'election' => ['with' => ['place', 'seats', 'candidates', 'voters', 'orders'], 'names' => ['place'],

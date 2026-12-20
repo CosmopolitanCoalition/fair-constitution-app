@@ -89,6 +89,16 @@ class FlowController extends Controller
         } elseif (($to = $host->redirect($request, $def, $holder, $row)) !== null) {
             return redirect($to);
         }
+        // Work row W-0866: a link may open the run at one step (`at`), for example the step where a
+        // member chooses the vote. Only a step on the person's path now, in a run that is not finished.
+        $at = $request->query('at');
+        if (is_string($at) && preg_match(FlowRegistry::ID, $at) === 1 && $row->finished_at === null && $holder->isPerson()) {
+            try {
+                $row = $this->runs->moveTo($def, $row, $holder, $at);
+            } catch (FlowRefusal) {
+                // Not a step of this flow, or not on the path now: the run opens where it stands.
+            }
+        }
 
         return Inertia::render('Flows/Run', [
             'definition' => $this->flows->forPage($def),

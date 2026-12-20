@@ -38,6 +38,7 @@ final class ChamberVoteGuide
         'leg_t_super', 'leg_t_not_present', 'leg_t_absent_no', 'leg_t_speaker', 'leg_t_close', 'leg_t_hours', 'leg_t_closes_at', 'leg_t_two', 'leg_t_one',
         'leg_r_tally', 'leg_r_present', 'leg_r_open', 'leg_r_adopted', 'leg_r_law', 'leg_r_passed', 'leg_r_no_quorum',
         'leg_r_voted_down', 'leg_r_no_members', 'leg_r_bill_failed', 'leg_r_tied', 'leg_r_public', 'leg_r_two',
+        'leg_r_split', 'leg_r_lane_passed', 'leg_r_lane_failed',
         'gate_practice',
     ];
 
@@ -66,12 +67,19 @@ final class ChamberVoteGuide
         };
     }
 
-    /** The vote the run is about: the subject, or in the quorum branch of the practice its second vote. */
+    /**
+     * The vote the run is about: the subject, or in the quorum branch of the practice its second
+     * vote, or in the split branch (work row W-0862) the vote of the sample legislature of two chambers.
+     */
     private function vote(array $payload): ?ChamberVote
     {
         $subject = (array) ($payload['subject'] ?? []);
-        $short = (($payload['answers']['branch']['value'] ?? null) === 'quorum') && is_string($subject['short_id'] ?? null);
-        $id = $short ? $subject['short_id'] : ($subject['id'] ?? null);
+        $branch = $payload['answers']['branch']['value'] ?? null;
+        $id = match (true) {
+            $branch === 'quorum' && is_string($subject['short_id'] ?? null) => $subject['short_id'],
+            $branch === 'split' && is_string($subject['split_id'] ?? null) => $subject['split_id'],
+            default => $subject['id'] ?? null,
+        };
         if (! is_string($id) || ! preg_match('/^[0-9a-f-]{36}$/i', $id)) {
             return null;
         }
@@ -183,6 +191,10 @@ final class ChamberVoteGuide
             $lines[] = self::line('leg_r_tally', ['yes' => $t->yes, 'no' => $t->no, 'abstain' => $t->abstain]);
             $present = $open ? $this->present($vote, $t) : (int) $t->present;
             $lines[] = self::line('leg_r_present', ['p' => $present, 'q' => $t->quorum_required]);
+            // Work row W-0862: with two chambers, each chamber's own result.
+            if (! $open && count($lanes) > 1) {
+                $lines[] = self::line($t->passed ? 'leg_r_lane_passed' : 'leg_r_lane_failed');
+            }
             if (! $open && ! $t->passed) {
                 // The same three causes the engine records on the closing entry (ChamberVoteService::laneFailureReason).
                 $reason = ChamberVoteService::laneFailureReason(['serving' => $t->serving, 'quorate' => (bool) $t->quorate, 'passed' => false,
@@ -207,6 +219,11 @@ final class ChamberVoteGuide
             $lines[] = self::line('leg_r_tied');
         } else {
             array_push($lines, ...$why);
+            // Work row W-0862: one chamber adopted and the other did not. The act fails.
+            $passed = array_filter($lanes, fn (ChamberVoteTally $t) => (bool) $t->passed);
+            if (count($lanes) > 1 && $passed !== [] && count($passed) < count($lanes)) {
+                $lines[] = self::line('leg_r_split');
+            }
             if ($vote->votable_type === 'bill') {
                 $lines[] = self::line('leg_r_bill_failed');
             }

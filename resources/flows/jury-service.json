@@ -36,7 +36,7 @@
     ],
     "practice": "sample-jury-case",
     "learn": "jy_learn",
-    "minutes": 11,
+    "minutes": 13,
     "group": "court",
     "launch": [
         {
@@ -281,6 +281,35 @@
             ]
         },
         {
+            "id": "jury-branch",
+            "kind": "choice",
+            "chapter": "deliberate",
+            "title": "jy_branch_h",
+            "say": "jy_branch_say",
+            "lede": "jy_branch_lede",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "options": [
+                {
+                    "value": "agree",
+                    "label": "jy_branch_agree",
+                    "desc": "jy_branch_agree_d"
+                },
+                {
+                    "value": "split",
+                    "label": "jy_branch_split",
+                    "desc": "jy_branch_split_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.jury-branch.value"
+            }
+        },
+        {
             "id": "vote",
             "kind": "choice",
             "chapter": "deliberate",
@@ -316,7 +345,17 @@
             "say": "jy_cast_say",
             "private": true,
             "when": {
-                "set": "facts.subject.named"
+                "all": [
+                    {
+                        "set": "facts.subject.named"
+                    },
+                    {
+                        "ne": [
+                            "answers.jury-branch.value",
+                            "split"
+                        ]
+                    }
+                ]
             },
             "act": {
                 "service": "jury.vote",
@@ -331,12 +370,64 @@
             ]
         },
         {
+            "id": "cast-split",
+            "kind": "act",
+            "chapter": "deliberate",
+            "title": "jy_cast_h",
+            "lede": "jy_cast_lede",
+            "say": "jy_cast_say",
+            "when": {
+                "eq": [
+                    "answers.jury-branch.value",
+                    "split"
+                ]
+            },
+            "act": {
+                "service": "jury.vote",
+                "label": "jy_cast_button",
+                "payload": {
+                    "case_id": "facts.subject.id",
+                    "outcome": "answers.vote.value"
+                }
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "stuck",
+            "kind": "info",
+            "chapter": "verdict",
+            "title": "jy_stuck_h",
+            "lede": "jy_stuck_lede",
+            "say": "jy_stuck_say",
+            "screen": "Crt2Facts",
+            "read": {
+                "service": "jury.summons"
+            },
+            "when": {
+                "eq": [
+                    "answers.cast-split.status",
+                    "accepted"
+                ]
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
             "id": "verdict",
             "kind": "info",
             "chapter": "verdict",
             "title": "jy_verdict_h",
             "lede": "jy_verdict_lede",
             "say": "jy_verdict_say",
+            "when": {
+                "ne": [
+                    "answers.jury-branch.value",
+                    "split"
+                ]
+            },
             "handsFree": true
         },
         {

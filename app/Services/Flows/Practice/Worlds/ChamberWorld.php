@@ -25,6 +25,12 @@ use Illuminate\Support\Str;
  *               members who voted, and the members marked present in the session who did not
  *               (ChamberVoteService::presenceFor, operator ruling vote-counts-as-present).
  *
+ * Work row W-0862: with `split_b`, a second sample legislature of TWO chambers. The person practising
+ * and the cast named in `split_a` hold district seats (Type A); the cast named in `split_b` hold
+ * panel seats (Type B). One bill (`split_bill`, split_vote_id) is on its floor. Each chamber is a lane
+ * of the vote and passes on its own (ChamberVoteService::lanePlan, voteOutcome). In the practice
+ * chamber A adopts and chamber B votes no, so the act fails.
+ *
  * The floor votes are opened by the real path (BillService::moveToFloor, ChamberVoteService::open),
  * so their lanes and thresholds are the engine's own. The rows are real rows of the real tables,
  * made inside the rehearsal's rolled-back transaction.
@@ -33,7 +39,7 @@ final class ChamberWorld
 {
     /**
      * @param  array<string, array{user: User, name: string}>  $cast
-     * @param  array{bill?: string, short_bill?: string, members?: list<string>, speaker?: string, absent?: list<string>}  $with
+     * @param  array{bill?: string, short_bill?: string, members?: list<string>, speaker?: string, absent?: list<string>, split_bill?: string, split_a?: list<string>, split_b?: list<string>}  $with
      * @return array<string, mixed>
      */
     public function build(?User $holder, array $cast, array $with): array
@@ -79,8 +85,48 @@ final class ChamberWorld
         $vote = $this->floorVote($legislature, $place, $members, [], $sponsor, 1, (string) ($with['bill'] ?? 'Sample bill'));
         $short = $this->floorVote($legislature, $place, $members, $absent, $sponsor, 2, (string) ($with['short_bill'] ?? 'Sample second bill'));
 
-        return ['id' => $legislature, 'jurisdiction_id' => $place, 'vote_id' => $vote, 'short_vote_id' => $short,
+        $out = ['id' => $legislature, 'jurisdiction_id' => $place, 'vote_id' => $vote, 'short_vote_id' => $short,
             'serving' => $seats, 'member_id' => $members['holder']];
+        $known = fn (string $key) => array_values(array_filter((array) ($with[$key] ?? []), fn ($n) => is_string($n) && isset($cast[$n])));
+        if ($known('split_b') !== []) {
+            // A place holds one legislature: the two-chamber sample has its own sample place.
+            $out['split_vote_id'] = $this->splitVote($holder, $cast, SampleOffices::place('Sample county'), $known('split_a'), $known('split_b'), (string) ($with['split_bill'] ?? 'Sample third bill'));
+        }
+
+        return $out;
+    }
+
+    /**
+     * Work row W-0862: a sample legislature of two chambers and the floor vote of one bill. The
+     * holder and $a hold Type A seats, $b hold Type B seats. No Speaker: every member may vote.
+     *
+     * @param  array<string, array{user: User, name: string}>  $cast
+     * @param  list<string>  $a
+     * @param  list<string>  $b
+     */
+    private function splitVote(User $holder, array $cast, string $place, array $a, array $b, string $title): string
+    {
+        $now = now();
+        $legislature = (string) Str::uuid();
+        $typeA = 1 + count($a);
+        $typeB = count($b);
+        DB::table('legislatures')->insert(['id' => $legislature, 'jurisdiction_id' => $place, 'term_number' => 1, 'status' => 'active',
+            'total_seats' => $typeA + $typeB, 'type_a_seats' => $typeA, 'type_b_seats' => $typeB,
+            'quorum_required' => intdiv($typeA + $typeB, 2) + 1, 'created_at' => $now, 'updated_at' => $now]);
+        $members = [];
+        $seats = array_merge([['holder', $holder, 'a']], array_map(fn ($n) => [$n, $cast[$n]['user'], 'a'], $a),
+            array_map(fn ($n) => [$n, $cast[$n]['user'], 'b'], $b));
+        foreach ($seats as [$key, $user, $kind]) {
+            $id = (string) Str::uuid();
+            DB::table('legislature_members')->insert(['id' => $id, 'legislature_id' => $legislature, 'user_id' => (string) $user->getKey(),
+                'seat_type' => $kind, 'status' => LegislatureMember::STATUS_SEATED, 'seat_no' => count($members) + 1,
+                'seated_on' => $now->toDateString(), 'seated_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+            $members[$key] = $id;
+            SampleOffices::trained($user, 'F-LEG-004');
+            SampleOffices::forget($user);
+        }
+
+        return $this->floorVote($legislature, $place, $members, [], $members[$a[0] ?? 'holder'], 1, $title);
     }
 
     /** One open session with its attendance, one bill, and the bill's floor vote opened by the real path. */

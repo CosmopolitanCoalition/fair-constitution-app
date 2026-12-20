@@ -764,6 +764,68 @@ class SpokenFlowsTest extends TestCase
         $this->assertSame(1, DB::table('personal_tasks')->count(), 'the act ran once');
     }
 
+    /**
+     * Work row W-0867: typed words to the assistant start a guide and open it on the person's screen;
+     * the typed chat reads each step with the closed token; a real act goes to the card, a typed yes
+     * files nothing, and the card approved on the screen files it once; a secret ballot opens its page.
+     */
+    public function test_typed_words_start_a_guide_and_a_real_act_is_filed_with_the_card(): void
+    {
+        $typed = app(\App\Services\Flows\Spoken\TypedGuides::class);
+        $this->assertNull($typed->turn($this->ann, 'what is the weather tomorrow'), 'words that are not for a guide go on to the assistant');
+
+        // "Show me how" opens the practice on the screen.
+        $start = $typed->turn($this->ann, 'Practice adding a task.');
+        $this->assertSame(['flw_guide', 'command', '/flows/add-task?mode=practice', 'add-task'], [$start['tool'], $start['mode'], $start['open'], $start['flow']]);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_start_practice', ['title' => 'Add a task and hear it back']), $start['text']);
+        $this->assertIsString($start['guide']);
+        $this->assertNotNull($this->flowRun('add-task'));
+        // The next typed answer goes to the same run, with the token; the page is not opened again.
+        $day = $typed->turn($this->ann, 'Buy milk.', $start['guide']);
+        $this->assertSame('day', $day['step']);
+        $this->assertArrayNotHasKey('open', $day);
+        $this->assertSame(['title' => 'Buy milk'], $this->answersOf('add-task')['title']);
+        $this->assertNull($typed->turn($this->ann, 'stop', $day['guide'])['guide'], 'stop ends the guide');
+
+        // The real run: the act is read back and its card goes with the answer.
+        $real = $typed->turn($this->ann, 'Start the add a task guide.');
+        $this->assertSame('/flows/add-task', $real['open']);
+        $guide = $typed->turn($this->ann, 'Call the dentist', $real['guide'])['guide'];
+        $read = $typed->turn($this->ann, 'no', $guide);
+        $this->assertSame('approval-pending', $read['denied']);
+        $card = $read['approval'];
+        $this->assertSame('high', $card['risk']);
+        $this->assertStringContainsString('Save the task', $card['title']);
+        $this->assertStringContainsString($this->t('c_flow', 'spoken_real_act', ['label' => 'Save the task']), $read['text']);
+        // A typed yes is not a spoken yes: nothing is filed, the answer points to the card.
+        $yes = $typed->turn($this->ann, 'yes', $read['guide']);
+        $this->assertSame($this->t('c_flow', 'typed_use_card'), $yes['text']);
+        $this->assertSame($card['id'], $yes['approval']['id']);
+        $this->assertSame(0, DB::table('personal_tasks')->count());
+        $this->assertSame('pending', DB::table('assistant_approvals')->where('id', $card['id'])->value('status'));
+        // The card approved on the screen: the next typed turn files the act once, through the owner of acts.
+        $this->assertTrue(app(Approvals::class)->decide((string) $this->ann->id, $card['id'], true, 'screen'));
+        $typed->turn($this->ann, 'next', $yes['guide']);
+        $this->assertSame(1, DB::table('personal_tasks')->where('user_id', $this->ann->id)->count());
+        $this->assertTrue($this->acted('add-task', 'real'));
+
+        // A secret ballot never runs in the chat: its page opens and no token is kept.
+        $ballot = $typed->turn($this->ann, 'Teach me to vote.');
+        $this->assertSame($this->t('c_flow', 'typed_ballot_page'), $ballot['text']);
+        $this->assertNull($ballot['guide']);
+        $this->assertSame('/flows/ranked-ballot?mode=practice', $ballot['open']);
+
+        // The tool name of the answer is in the tool catalog, built, with a handler that runs the same code.
+        $tool = \App\Services\Assistant\ToolCatalog::find(\App\Services\Flows\Spoken\TypedGuides::TOOL);
+        $this->assertNotNull($tool, 'flw_guide is in the tool catalog');
+        $this->assertSame(['built', 'guides', 'W'], [$tool['status'], $tool['toolkit'], $tool['class']]);
+        $this->assertTrue(\App\Services\Assistant\AssistantTools::has('flw_guide'));
+        $permit = new \App\Services\Assistant\Permit((string) $this->ann->id, 'flw_guide', 'write', [], [], false, \App\Services\Assistant\Locked\LockedView::sealed(null));
+        $run = app(\App\Services\Assistant\AssistantTools::class)->run($permit, ['words' => 'Practice adding a task.']);
+        $this->assertSame(['add-task', '/flows/add-task?mode=practice'], [$run['data']['flow'], $run['data']['open']]);
+        $this->assertSame('Those words name no guide. Say for example: practice voting.', app(\App\Services\Assistant\AssistantTools::class)->run($permit, ['words' => 'what is the weather'])['text']);
+    }
+
     public function test_a_clear_spoken_yes_does_a_real_act_with_no_screen_and_closes_its_card_as_decided_by_voice(): void
     {
         $this->on('Start the add a task guide.', 'title', 'text');

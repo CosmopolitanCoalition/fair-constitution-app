@@ -64,6 +64,13 @@
     ],
     "c_civic.json": [
       "home.feed_loading",
+      "journey.check_record",
+      "journey.checked",
+      "journey.from_record",
+      "journey.intro_flow",
+      "journey.open_flow",
+      "journey.practice_flow",
+      "journey.retired",
       "my_record.reps_chamber_count",
       "my_record.reps_chamber_link",
       "residency.address_check",
