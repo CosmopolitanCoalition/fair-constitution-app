@@ -11,6 +11,7 @@ use App\Services\RoleService;
 use App\Support\DemoMode;
 use App\Support\InstanceClass;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\Concerns\LivePgConnection;
 use Tests\TestCase;
@@ -35,12 +36,23 @@ class JourneyDemoFlowTest extends TestCase
     public function test_a_guided_flow_runs_in_demo_mode_and_its_acts_leave_with_the_demo_session(): void
     {
         $this->onLivePg(function (): void {
+            // The box must hold the tables of the guided flows and of demo mode, and one place.
+            foreach (['flow_runs', 'journey_progress', 'achievements', 'demo_sessions', 'demo_session_writes'] as $table) {
+                if (! Schema::hasTable($table)) {
+                    $this->markTestSkipped('The live box has not run its database update: it holds no table '.$table.'.');
+                }
+            }
+            $place = DB::table('jurisdictions')->whereNull('deleted_at')->orderBy('id')->value('id');
+            if ($place === null) {
+                $this->markTestSkipped('The live box holds no place.');
+            }
+            $place = (string) $place;
+
             DB::table('instance_settings')->whereNull('deleted_at')->update(['instance_class' => InstanceClass::SCALE_DEMO]);
             InstanceClass::flush();
             $this->assertTrue(DemoMode::active(), 'the box reads as scale_demo inside the transaction');
 
             $user = User::factory()->create();
-            $place = (string) DB::table('jurisdictions')->whereNull('deleted_at')->orderBy('id')->value('id');
             DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $user->id, 'jurisdiction_id' => $place,
                 'days_confirmed' => 30, 'confirmed_at' => now(), 'voting_right_active' => true, 'candidacy_right_active' => true,
                 'is_active' => true, 'depth' => 0, 'created_at' => now(), 'updated_at' => now()]);
@@ -59,9 +71,17 @@ class JourneyDemoFlowTest extends TestCase
             $org = DB::table('organizations')->where('name', $name)->first();
             $this->assertNotNull($org, 'the act landed for real');
             $this->assertNull($org->deleted_at);
-            $filing = DB::table('audit_log')->where('ref', 'F-IND-012')->where('actor_user_id', $user->id)->where('rejected', false)->first();
+            // The chain holds two entries of this form by this person: the engine's own entry of the
+            // filing (organization.registered) and the entry of its public record (records, published).
+            // The filing is the first. It names the demo session.
+            $filing = DB::table('audit_log')->where('ref', 'F-IND-012')->where('event', 'organization.registered')
+                ->where('actor_user_id', $user->id)->where('rejected', false)->first();
+            $this->assertNotNull($filing, 'the engine entry of the filing is on the chain');
             $demoId = json_decode((string) $filing->payload, true)['_demo']['session'] ?? null;
             $this->assertNotNull($demoId, 'the filing belongs to a demo session');
+            $this->assertSame((string) $user->id, (string) DB::table('demo_sessions')->where('id', $demoId)->value('user_id'), 'the demo session is the person\'s');
+            $this->assertGreaterThan(0, (int) DB::table('demo_session_writes')->where('demo_session_id', $demoId)
+                ->where('table_name', 'organizations')->where('op', 'INSERT')->count(), 'the organization is captured against the demo session');
 
             $steps = count(config('cga.journeys.start-org.steps'));
             $this->assertSame(range(0, $steps - 1), app(JourneyService::class)->recordedSteps($user, 'start-org'));

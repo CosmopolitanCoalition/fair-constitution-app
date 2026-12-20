@@ -144,6 +144,11 @@ class BecomeResidentLiveTest extends TestCase
         $original = DB::getDefaultConnection();
         DB::setDefaultConnection(self::LIVE_CONNECTION);
         FlowRuns::forget();
+        if (! FlowRuns::available()) {
+            DB::setDefaultConnection($original);
+            FlowRuns::forget();
+            $this->markTestSkipped('The live box has not run its database update: it holds no table flow_runs.');
+        }
         app(RoleService::class)->flush();
         $conn->beginTransaction();
 
