@@ -63,6 +63,8 @@ final class Scenarios
         'advocate-case' => ['with' => ['title', 'court', 'judges', 'client'], 'names' => ['title', 'court']],
         // Lane GF5-A (Worlds/LegislatureWorlds): a chamber with its Speaker, a committee with its chair, a petition.
         'leg-session' => ['with' => ['members'], 'names' => []],
+        // Work rows W-0889, W-0890: an open sitting; the person is a member or the clerk, the first cast member is the Speaker.
+        'leg-sitting' => ['with' => ['members', 'seat'], 'names' => []],
         'leg-committee' => ['with' => ['name', 'bill', 'members'], 'names' => ['name', 'bill']],
         'leg-petition' => ['with' => ['title', 'members', 'population', 'board'], 'names' => ['title']],
         // Lane GF5-C (Flows\Home\HomeWorlds): a sample screen waiting to be paired, a sample event today.
@@ -99,6 +101,10 @@ final class Scenarios
         'role-bench' => ['with' => ['members', 'judges', 'council', 'residents'], 'names' => []],
         'role-department' => ['with' => [], 'names' => []],
         'role-schedule' => ['with' => [], 'names' => []],
+        // Work row W-0886 (Worlds\RoleWorlds): a court with the person on its bench and a filed challenge of a law.
+        // Work row W-0888 (Worlds\RoleWorlds): a union of two towns and the person's town outside it.
+        'role-union' => ['with' => ['members', 'first', 'second'], 'names' => []],
+        'role-challenge' => ['with' => ['judges', 'members', 'challenger'], 'names' => []],
     ];
 
     /** The `with` keys that name cast members: one name, or a list of names. */
@@ -332,14 +338,14 @@ final class Scenarios
                     (string) $thing['make'], (array) ($thing['with'] ?? []), $holder, $cast, (string) $s['id'], (string) ($thing['as'] ?? $i)),
                 'town', 'open-election', 'advocate-case' => app(Worlds\CitizenWorlds::class)->build(
                     (string) $thing['make'], (array) ($thing['with'] ?? []), $holder, $cast, (string) $s['id'], (string) ($thing['as'] ?? $i)),
-                'leg-session', 'leg-committee', 'leg-petition' => app(Worlds\LegislatureWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
+                'leg-session', 'leg-sitting', 'leg-committee', 'leg-petition' => app(Worlds\LegislatureWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
                 'screen', 'event' => app(\App\Services\Flows\Home\HomeWorlds::class)->build((string) $thing['make'], $for, (array) ($thing['with'] ?? [])),
                 'box-link', 'box-peer-link' => app(\App\Services\Flows\Box\BoxWorlds::class)->build((string) $thing['make'], $for, (array) ($thing['with'] ?? [])),
                 'exo-executive', 'exo-count', 'exo-town', 'exo-chamber' => app(Worlds\ExoWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
                 'heard-case', 'jury-case', 'witness-case', 'appeal-case' => app(Worlds\CourtRoomWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
                 'more-referendum', 'more-town', 'more-committees', 'more-emergency', 'more-department' => app(Worlds\MoreWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
                 'org2-join', 'org2-board', 'org2-workers', 'org2-agreement', 'org2-endorse' => app(Worlds\OrgWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
-                'role-court', 'role-budget', 'role-bench', 'role-department', 'role-schedule' => app(Worlds\RoleWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
+                'role-court', 'role-budget', 'role-bench', 'role-department', 'role-schedule', 'role-challenge', 'role-union' => app(Worlds\RoleWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
             };
             if (isset($thing['as'])) {
                 $world[$thing['as']] = $made;

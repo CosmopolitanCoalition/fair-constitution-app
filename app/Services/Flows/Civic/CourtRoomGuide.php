@@ -59,7 +59,12 @@ final class CourtRoomGuide
     public const ENTRIES = 3;
 
     /** The read and act ids of this guide. */
-    public const IDS = ['jury.summons', 'jury.screening', 'jury.vote', 'witness.room', 'witness.hand', 'witness.stand', 'verdict.case', 'appeal.case'];
+    public const IDS = ['jury.summons', 'jury.screening', 'jury.vote', 'witness.room', 'witness.hand', 'witness.stand', 'verdict.case', 'appeal.case',
+        'court.floor', 'court.call'];
+
+    /** Work row W-0891: the line keys of the judge's view of the court room (catalogue c_flow_civic_a). */
+    public const FLOOR_KEYS = ['court_fl_none', 'court_fl_closed', 'court_fl_waiting', 'court_fl_first', 'court_fl_stand', 'court_fl_stand_none',
+        'court_fl_you_preside', 'court_fl_not_presiding', 'court_fl_next_call', 'court_fl_next_hear', 'court_fl_next_wait'];
 
     public function __construct(private readonly CaseService $cases) {}
 
@@ -72,6 +77,8 @@ final class CourtRoomGuide
             'witness.room' => $this->room($holder, $payload),
             'witness.hand' => $this->floor($holder, $payload, 'raise'),
             'witness.stand' => $this->floor($holder, $payload, 'witness'),
+            'court.floor' => $this->benchView($holder, $payload),
+            'court.call' => $this->callStand($holder, $payload),
             'verdict.case' => $this->judgeCase($holder, $payload),
             'appeal.case' => $this->appealCase($holder, $payload),
         };
@@ -282,6 +289,8 @@ final class CourtRoomGuide
         $mine = $holder->user !== null && $open ? $this->handleOf($holder->user) : null;
         if ($mine !== null && ($state['activeWitness'] ?? null) === $mine) {
             $lines[] = self::line('cr_wt_on_stand');
+            // Work row W-0891: the stand view. It shows the moment a judge puts the person on the stand.
+            $lines[] = self::line('cr_wt_stand_now');
         } elseif ($mine !== null && in_array($mine, array_column((array) $state['queue'], 'handle'), true)) {
             $lines[] = self::line('cr_wt_hand_up');
         } elseif ($open) {
@@ -294,7 +303,79 @@ final class CourtRoomGuide
 
         return ['status' => 'read', 'words' => '', 'lines' => $lines, 'links' => $links, 'found' => true, 'may_act' => $open && $holder->user !== null,
             'why' => $open ? null : 'closed', 'offer_practice' => false, 'case_status' => (string) $case->status,
-            'on_stand' => $mine !== null && ($state['activeWitness'] ?? null) === $mine] + $this->tag();
+            'on_stand' => $mine !== null && ($state['activeWitness'] ?? null) === $mine]
+            // Work row W-0891 (FlowLive): a person on the stand is on the stand step of the guide.
+            + ($mine !== null && ($state['activeWitness'] ?? null) === $mine ? ['go' => 'stand'] : []) + $this->tag();
+    }
+
+    // ------------------------------------------------------------------ court-hearing: the witness stand (work row W-0891)
+
+    /** The court room as the bench sees it: the people who wait, the stand, and the judge's next step. */
+    private function benchView(FlowHolder $holder, array $payload): array
+    {
+        $base = ['status' => 'read', 'words' => '', 'links' => [], 'who' => ['R-19', 'R-20']];
+        $case = $this->subject($payload);
+        if ($case === null) {
+            return $base + ['found' => false, 'may_act' => false, 'lines' => [self::line('court_fl_none')]] + $this->tag();
+        }
+        if (in_array($case->status, CourtCase::TERMINAL_STATUSES, true)) {
+            return $base + ['found' => true, 'may_act' => false, 'waiting' => 0, 'stand' => null, 'lines' => [self::line('court_fl_closed')]] + $this->tag();
+        }
+        $this->practicePresides($case, $holder);
+        $view = app(RoomFloorService::class)->view('court', (string) $case->id, $holder->user);
+        $names = (array) $view['displayNames'];
+        $name = fn (?string $h) => $h === null ? '' : (string) ($names[$h] ?? $h);
+        $queue = (array) $view['queue'];
+        $stand = $view['activeWitness'] ?? null;
+        $lines = [self::line('court_fl_waiting', ['n' => count($queue)])];
+        if ($queue !== []) {
+            $lines[] = self::line('court_fl_first', ['name' => $name($queue[0]['handle'])]);
+        }
+        $lines[] = $stand !== null ? self::line('court_fl_stand', ['name' => $name($stand)]) : self::line('court_fl_stand_none');
+        $lines[] = self::line($view['canPreside'] ? 'court_fl_you_preside' : 'court_fl_not_presiding');
+        $lines[] = self::line($stand !== null ? 'court_fl_next_hear' : ($queue !== [] ? 'court_fl_next_call' : 'court_fl_next_wait'),
+            $stand !== null ? ['name' => $name($stand)] : ($queue !== [] ? ['name' => $name($queue[0]['handle'])] : []));
+
+        return $base + ['found' => true, 'may_act' => (bool) $view['canPreside'] && $queue !== [], 'waiting' => count($queue),
+            'stand' => $stand !== null ? $name($stand) : null, 'lines' => $lines] + $this->tag();
+    }
+
+    /**
+     * In a practice run the person presides. The draw of a real panel names its presiding judge;
+     * the sample panel of a practice gives that seat to the person, so the practice shows the call.
+     * This changes sample rows only, inside the rehearsal, and only for a seated judge of the panel.
+     */
+    private function practicePresides(CourtCase $case, FlowHolder $holder): void
+    {
+        if (! Rehearsal::open() || $holder->user === null) {
+            return;
+        }
+        $mine = PanelJudge::query()->whereHas('panel', fn ($q) => $q->where('case_id', (string) $case->id)->where('status', 'seated'))
+            ->where('user_id', (string) $holder->user->getKey())->where('status', PanelJudge::STATUS_SEATED)->first();
+        if ($mine === null || $mine->is_presiding) {
+            return;
+        }
+        DB::table('panel_judges')->where('panel_id', $mine->panel_id)->update(['is_presiding' => false]);
+        DB::table('panel_judges')->where('id', $mine->id)->update(['is_presiding' => true]);
+        DB::table('panels')->where('id', $mine->panel_id)->update(['presiding_judge_seat_id' => $mine->judicial_seat_id]);
+    }
+
+    /** The presiding judge puts the first person who waits on the witness stand (RoomFloorService, action witness). */
+    private function callStand(FlowHolder $holder, array $payload): array
+    {
+        $case = $this->caseOf($payload['case_id'] ?? null);
+        if ($case === null || $holder->user === null) {
+            return $this->refused('court.call', __('Unknown case.'));
+        }
+        $this->practicePresides($case, $holder);
+        $floor = app(LiveFloorService::class);
+        $first = in_array($case->status, CourtCase::TERMINAL_STATUSES, true) ? null
+            : ($floor->state($floor->key('case', (string) $case->id))['queue'][0]['handle'] ?? null);
+        if ($first === null) {
+            return $this->refused('court.call', __('Nobody waits in this court room now.'), null, ['R-19', 'R-20']);
+        }
+
+        return ['service' => 'court.call'] + $this->floor($holder, ['case_id' => (string) $case->id, 'handle' => $first], 'witness');
     }
 
     /** A floor action of the court room, with the route's own gates (RoomFloorService::act). */

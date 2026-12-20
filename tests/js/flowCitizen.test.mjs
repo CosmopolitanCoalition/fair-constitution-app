@@ -242,10 +242,13 @@ test('each flow: audience, group, learn, minutes, launch, an act label on every 
         assert.ok(last.questions.length >= 3 && last.questions.length <= 4, id);
         assert.equal(def.modes.includes('practice') && typeof def.practice, 'string', id);
     }
-    // The advocate's filings are the real forms; the two declarations are services that file the real forms.
+    // The advocate's filings are services that file the real forms (work row W-0885: the registration, the case
+    // for the client, the motion, the evidence, the brief); the two declarations are services that file the real forms.
     const adv = json('resources/flows/advocate-first-case.json');
-    assert.deepEqual(adv.steps.filter((s) => s.kind === 'act').map((s) => s.act.form), ['F-ADV-002', 'F-ADV-003']);
     const acts = read('app/Services/Flows/FlowActs.php');
+    const formsOf = (service) => acts.match(new RegExp("'" + service.replace('.', '\\.') + "' => \\[.*'forms' => \\[([^\\]]*)\\]"))?.[1];
+    assert.deepEqual(adv.steps.filter((s) => s.kind === 'act').map((s) => formsOf(s.act.service)),
+        ["'F-IND-015'", "'F-ADV-001'", "'F-ADV-002'", "'F-ADV-003'", "'F-ADV-004'"]);
     assert.match(acts, /'resident\.declare' => \[.*'forms' => \['F-IND-003', 'F-IND-006'\]\]/);
     assert.match(acts, /'candidacy\.declare' => \[.*'forms' => \['F-IND-011'\]\]/);
 });

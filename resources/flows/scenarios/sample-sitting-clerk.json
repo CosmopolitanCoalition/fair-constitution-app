@@ -1,0 +1,42 @@
+{
+    "id": "sample-sitting-clerk",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample Speaker"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        },
+        {
+            "as": "member-c",
+            "name": "Sample member C"
+        }
+    ],
+    "world": [
+        {
+            "make": "leg-sitting",
+            "as": "sitting",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "member-a",
+                    "member-b",
+                    "member-c"
+                ],
+                "seat": "clerk"
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.sitting.id"
+    },
+    "prove": [
+        {
+            "name": "draft",
+            "answers": {}
+        }
+    ]
+}

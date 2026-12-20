@@ -1,0 +1,85 @@
+{
+    "id": "sample-challenge-bench",
+    "version": 1,
+    "cast": [
+        {
+            "as": "judge-a",
+            "name": "Sample judge A"
+        },
+        {
+            "as": "judge-b",
+            "name": "Sample judge B"
+        },
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        },
+        {
+            "as": "member-c",
+            "name": "Sample member C"
+        },
+        {
+            "as": "resident-a",
+            "name": "Sample resident A"
+        }
+    ],
+    "world": [
+        {
+            "make": "role-challenge",
+            "as": "court",
+            "for": "holder",
+            "with": {
+                "judges": [
+                    "judge-a",
+                    "judge-b"
+                ],
+                "members": [
+                    "member-a",
+                    "member-b",
+                    "member-c"
+                ],
+                "challenger": "resident-a"
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.court.challenge_id"
+    },
+    "moves": [
+        {
+            "after": "remedy",
+            "by": "member-a",
+            "label": "jc_move_override_failed",
+            "act": {
+                "service": "jc.chamber",
+                "payload": {
+                    "challenge_id": "world.court.challenge_id"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "find-remedy-apply",
+            "answers": {
+                "contradiction": {
+                    "value": "yes"
+                },
+                "opinion": {
+                    "citation": "Art. I",
+                    "text": "Sample opinion. A permit to speak in the town square limits the freedom of expression of Art. I. The act contradicts the Constitution."
+                },
+                "remedy-text": {
+                    "text": "Sample corrected text. A resident may speak in the town square without a permit. It has no effect.",
+                    "rationale": "Sample reason. Removing the permit removes the contradiction.",
+                    "remedy_days": 60,
+                    "veto_days": 30
+                }
+            }
+        }
+    ]
+}

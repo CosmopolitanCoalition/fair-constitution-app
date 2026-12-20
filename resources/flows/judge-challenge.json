@@ -1,0 +1,383 @@
+{
+    "id": "judge-challenge",
+    "version": 1,
+    "title": "jc_title",
+    "catalogue": "c_flow_roles",
+    "spoken_names": [
+        "judge a challenge",
+        "a challenge of a law",
+        "the judicial remedy"
+    ],
+    "keywords": [
+        "challenge",
+        "finding",
+        "remedy",
+        "constitution",
+        "judge",
+        "law"
+    ],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-19",
+        "R-20"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-challenge-bench",
+    "learn": "jc_learn",
+    "minutes": 11,
+    "group": "judge",
+    "launch": [
+        {
+            "surface": "judiciary.challenge.judge",
+            "label": "jc_launch",
+            "subject": "challenge",
+            "show": "may-act"
+        },
+        {
+            "surface": "learn.judiciary",
+            "label": "jc_launch",
+            "mode": "practice"
+        }
+    ],
+    "offer": [
+        {
+            "role": "R-19",
+            "reason": "jc_offer_role"
+        },
+        {
+            "role": "R-20",
+            "reason": "jc_offer_role"
+        }
+    ],
+    "done": "/judiciary/docket",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "jc_what_h",
+            "lede": "jc_what_lede",
+            "say": "jc_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "docket",
+            "kind": "info",
+            "chapter": "hear",
+            "title": "jc_docket_h",
+            "lede": "jc_docket_lede",
+            "say": "jc_docket_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "jc.docket"
+            }
+        },
+        {
+            "id": "hear",
+            "kind": "act",
+            "chapter": "hear",
+            "title": "jc_hear_h",
+            "lede": "jc_hear_lede",
+            "say": "jc_hear_say",
+            "act": {
+                "service": "jc.hear",
+                "label": "jc_hear_button",
+                "payload": {
+                    "challenge_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "contradiction",
+            "kind": "choice",
+            "chapter": "finding",
+            "title": "jc_contra_h",
+            "lede": "jc_contra_lede",
+            "say": "jc_contra_say",
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "jc_contra_yes",
+                    "desc": "jc_contra_yes_d"
+                },
+                {
+                    "value": "no",
+                    "label": "jc_contra_no",
+                    "desc": "jc_contra_no_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.contradiction.value"
+            }
+        },
+        {
+            "id": "opinion",
+            "kind": "input",
+            "chapter": "finding",
+            "title": "jc_opinion_h",
+            "lede": "jc_opinion_lede",
+            "say": "jc_opinion_say",
+            "fields": [
+                {
+                    "name": "citation",
+                    "type": "text",
+                    "label": "jc_opinion_citation",
+                    "required": true,
+                    "max": 200
+                },
+                {
+                    "name": "text",
+                    "type": "textarea",
+                    "label": "jc_opinion_text",
+                    "required": true,
+                    "max": 8000
+                }
+            ],
+            "valid": {
+                "all": [
+                    {
+                        "set": "answers.opinion.citation"
+                    },
+                    {
+                        "set": "answers.opinion.text"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "finding",
+            "kind": "act",
+            "chapter": "finding",
+            "title": "jc_finding_h",
+            "lede": "jc_finding_lede",
+            "say": "jc_finding_say",
+            "act": {
+                "service": "jc.finding",
+                "label": "jc_finding_button",
+                "payload": {
+                    "challenge_id": "facts.subject.id",
+                    "contradiction": "answers.contradiction.value",
+                    "citation": "answers.opinion.citation",
+                    "opinion": "answers.opinion.text"
+                }
+            }
+        },
+        {
+            "id": "remedy-text",
+            "kind": "input",
+            "chapter": "remedy",
+            "title": "jc_remedy_text_h",
+            "lede": "jc_remedy_text_lede",
+            "say": "jc_remedy_text_say",
+            "when": {
+                "eq": [
+                    "answers.contradiction.value",
+                    "yes"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "text",
+                    "type": "textarea",
+                    "label": "jc_remedy_text_field",
+                    "required": true,
+                    "max": 8000
+                },
+                {
+                    "name": "rationale",
+                    "type": "textarea",
+                    "label": "jc_remedy_rationale_field",
+                    "required": true,
+                    "max": 4000
+                },
+                {
+                    "name": "remedy_days",
+                    "type": "number",
+                    "label": "jc_remedy_days_field",
+                    "required": true
+                },
+                {
+                    "name": "veto_days",
+                    "type": "number",
+                    "label": "jc_veto_days_field",
+                    "required": true
+                }
+            ],
+            "valid": {
+                "all": [
+                    {
+                        "set": "answers.remedy-text.text"
+                    },
+                    {
+                        "set": "answers.remedy-text.rationale"
+                    },
+                    {
+                        "set": "answers.remedy-text.remedy_days"
+                    },
+                    {
+                        "set": "answers.remedy-text.veto_days"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "remedy",
+            "kind": "act",
+            "chapter": "remedy",
+            "title": "jc_remedy_h",
+            "lede": "jc_remedy_lede",
+            "say": "jc_remedy_say",
+            "when": {
+                "eq": [
+                    "answers.contradiction.value",
+                    "yes"
+                ]
+            },
+            "act": {
+                "service": "jc.remedy",
+                "label": "jc_remedy_button",
+                "payload": {
+                    "challenge_id": "facts.subject.id",
+                    "text": "answers.remedy-text.text",
+                    "rationale": "answers.remedy-text.rationale",
+                    "remedy_days": "answers.remedy-text.remedy_days",
+                    "veto_days": "answers.remedy-text.veto_days"
+                }
+            }
+        },
+        {
+            "id": "window",
+            "kind": "info",
+            "chapter": "window",
+            "title": "jc_window_h",
+            "lede": "jc_window_lede",
+            "say": "jc_window_say",
+            "when": {
+                "eq": [
+                    "answers.contradiction.value",
+                    "yes"
+                ]
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "jc.window"
+            }
+        },
+        {
+            "id": "apply",
+            "kind": "act",
+            "chapter": "apply",
+            "title": "jc_apply_h",
+            "lede": "jc_apply_lede",
+            "say": "jc_apply_say",
+            "when": {
+                "eq": [
+                    "answers.contradiction.value",
+                    "yes"
+                ]
+            },
+            "act": {
+                "service": "jc.apply",
+                "label": "jc_apply_button",
+                "payload": {
+                    "challenge_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "law",
+            "kind": "info",
+            "chapter": "apply",
+            "title": "jc_law_h",
+            "lede": "jc_law_lede",
+            "say": "jc_law_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "jc.law"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "jc_check_h",
+            "lede": "jc_check_lede",
+            "say": "jc_check_say",
+            "questions": [
+                {
+                    "id": "when",
+                    "q": "jc_q_when",
+                    "answer": "after",
+                    "options": [
+                        {
+                            "value": "once",
+                            "label": "jc_q_when_once"
+                        },
+                        {
+                            "value": "after",
+                            "label": "jc_q_when_after"
+                        }
+                    ]
+                },
+                {
+                    "id": "history",
+                    "q": "jc_q_history",
+                    "answer": "kept",
+                    "options": [
+                        {
+                            "value": "kept",
+                            "label": "jc_q_history_kept"
+                        },
+                        {
+                            "value": "gone",
+                            "label": "jc_q_history_gone"
+                        }
+                    ]
+                },
+                {
+                    "id": "override",
+                    "q": "jc_q_override",
+                    "answer": "super",
+                    "options": [
+                        {
+                            "value": "majority",
+                            "label": "jc_q_override_majority"
+                        },
+                        {
+                            "value": "super",
+                            "label": "jc_q_override_super"
+                        }
+                    ]
+                },
+                {
+                    "id": "reason",
+                    "q": "jc_q_reason",
+                    "answer": "written",
+                    "options": [
+                        {
+                            "value": "written",
+                            "label": "jc_q_reason_written"
+                        },
+                        {
+                            "value": "none",
+                            "label": "jc_q_reason_none"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

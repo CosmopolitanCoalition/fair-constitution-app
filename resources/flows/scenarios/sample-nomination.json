@@ -1,6 +1,6 @@
 {
     "id": "sample-nomination",
-    "version": 1,
+    "version": 2,
     "cast": [
         {
             "as": "member-a",
@@ -76,7 +76,8 @@
         }
     ],
     "subject": {
-        "id": "world.bench.id"
+        "id": "world.bench.id",
+        "committee_court": "world.bench.committee_court"
     },
     "moves": [
         {
@@ -156,6 +157,102 @@
                 "fixed": {
                     "which": "consent",
                     "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "designate",
+            "by": "member-a",
+            "label": "jn_move_voted",
+            "act": {
+                "service": "jn.cast",
+                "payload": {
+                    "judiciary_id": "world.bench.committee_court"
+                },
+                "fixed": {
+                    "which": "designate",
+                    "value": "yes",
+                    "path": "committee"
+                }
+            }
+        },
+        {
+            "after": "designate",
+            "by": "member-b",
+            "label": "jn_move_voted",
+            "act": {
+                "service": "jn.cast",
+                "payload": {
+                    "judiciary_id": "world.bench.committee_court"
+                },
+                "fixed": {
+                    "which": "designate",
+                    "value": "yes",
+                    "path": "committee"
+                }
+            }
+        },
+        {
+            "after": "cpropose",
+            "by": "member-a",
+            "label": "jn_move_voted",
+            "act": {
+                "service": "jn.cast",
+                "payload": {
+                    "judiciary_id": "world.bench.committee_court"
+                },
+                "fixed": {
+                    "which": "committee",
+                    "value": "yes",
+                    "path": "committee"
+                }
+            }
+        },
+        {
+            "after": "cpropose",
+            "by": "member-b",
+            "label": "jn_move_voted",
+            "act": {
+                "service": "jn.cast",
+                "payload": {
+                    "judiciary_id": "world.bench.committee_court"
+                },
+                "fixed": {
+                    "which": "committee",
+                    "value": "yes",
+                    "path": "committee"
+                }
+            }
+        },
+        {
+            "after": "cvote",
+            "by": "member-a",
+            "label": "jn_move_consented",
+            "act": {
+                "service": "jn.cast",
+                "payload": {
+                    "judiciary_id": "world.bench.committee_court"
+                },
+                "fixed": {
+                    "which": "consent",
+                    "value": "yes",
+                    "path": "committee"
+                }
+            }
+        },
+        {
+            "after": "cvote",
+            "by": "member-b",
+            "label": "jn_move_consented",
+            "act": {
+                "service": "jn.cast",
+                "payload": {
+                    "judiciary_id": "world.bench.committee_court"
+                },
+                "fixed": {
+                    "which": "consent",
+                    "value": "yes",
+                    "path": "committee"
                 }
             }
         }
