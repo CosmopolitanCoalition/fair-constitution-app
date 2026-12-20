@@ -80,12 +80,13 @@ class Passkeys
     }
 
     /** Options for navigator.credentials.get(). With a person named, only their passkeys are offered. */
-    public function assertionOptions(Request $request, ?string $userId = null): array
+    /** $verify: work row W-1080, the device must check the person (user verification required). */
+    public function assertionOptions(Request $request, ?string $userId = null, bool $verify = false): array
     {
         return [
             'challenge' => $this->challenge($request, 'passkey.assert'),
             'rpId' => $request->getHost(),
-            'userVerification' => 'preferred',
+            'userVerification' => $verify ? 'required' : 'preferred',
             'timeout' => 120000,
             'allowCredentials' => $userId === null ? [] : DB::table('user_passkeys')->where('user_id', $userId)->pluck('credential_id')
                 ->map(fn ($id) => ['type' => 'public-key', 'id' => $id])->values()->all(),
@@ -131,6 +132,18 @@ class Passkeys
             && ($data['type'] ?? null) === $type
             && is_string($data['challenge'] ?? null) && hash_equals((string) $challenge['value'], $data['challenge'])
             && is_string($data['origin'] ?? null) && hash_equals($request->getSchemeAndHttpHost(), $data['origin']);
+    }
+
+    /**
+     * Work row W-1080: true when the device checked the person for this answer: the "user
+     * verified" bit (0x04) of the flags byte of the authenticator data is set. A fingerprint, a
+     * face or the PIN of the device sets it. $authenticatorData is the base64url text the browser sent.
+     */
+    public static function userVerified(string $authenticatorData): bool
+    {
+        $auth = OidcClient::unb64url($authenticatorData);
+
+        return strlen($auth) >= 37 && (ord($auth[32]) & 0x04) === 0x04;
     }
 
     /** The site id hash matches this host and the "person present" bit is set. */

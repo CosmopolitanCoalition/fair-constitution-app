@@ -279,6 +279,7 @@
   "ov_question": "Question",
   "ov_high": "High risk",
   "ov_approve": "Approve",
+  "ov_approve_passkey": "Approve with passkey",
   "ov_reject": "Reject",
   "ov_own": "Your own answer",
   "ov_send": "Send",

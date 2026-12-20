@@ -20,6 +20,26 @@ class ConfirmedByTest extends TestCase
         $this->assertNull(ConfirmedBy::current(), 'the level ends with its filing');
     }
 
+    /** Work row W-1080: the callers of the levels voice print and other biometric. */
+    public function test_a_spoken_yes_and_an_approval_set_their_level(): void
+    {
+        $this->assertSame('voice_print', ConfirmedBy::spoken(true, fn () => ConfirmedBy::forFiling('F-IND-010', true, true)));
+        $this->assertSame('voice', ConfirmedBy::spoken(false, fn () => ConfirmedBy::forFiling('F-IND-010', true, true)));
+        $this->assertNull(ConfirmedBy::spoken(true, fn () => ConfirmedBy::forFiling('F-IND-007', true, true)), 'a ballot takes no mark');
+        $this->assertSame('biometric', ConfirmedBy::forApproval('bio'));
+        $this->assertSame('voice_print', ConfirmedBy::forApproval('voice', true));
+        $this->assertSame('voice', ConfirmedBy::forApproval('voice'));
+        $this->assertSame('screen', ConfirmedBy::forApproval('screen'));
+        $this->assertNull(ConfirmedBy::forApproval('replaced'));
+        $this->assertNull(ConfirmedBy::current());
+
+        // The "user verified" bit of the flags byte of a passkey answer (32 bytes of site hash, flags, 4 bytes of count).
+        $auth = fn (int $flags) => \App\Services\Auth\OidcClient::b64url(str_repeat("\0", 32).chr($flags)."\0\0\0\1");
+        $this->assertTrue(\App\Services\Auth\Passkeys::userVerified($auth(0x05)), 'person present and verified');
+        $this->assertFalse(\App\Services\Auth\Passkeys::userVerified($auth(0x01)), 'person present, not verified');
+        $this->assertFalse(\App\Services\Auth\Passkeys::userVerified(\App\Services\Auth\OidcClient::b64url('short')));
+    }
+
     public function test_a_ballot_takes_no_mark_and_shows_none(): void
     {
         foreach (ConfirmedBy::BALLOT_FORMS as $form) {

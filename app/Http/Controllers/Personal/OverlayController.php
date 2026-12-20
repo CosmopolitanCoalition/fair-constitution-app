@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
 use App\Services\Assistant\Approvals;
+use App\Services\Auth\Passkeys;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -68,11 +69,42 @@ class OverlayController extends Controller
     public function decide(Request $r, Approvals $approvals)
     {
         $d = $r->validate(['id' => 'required|uuid', 'approve' => 'required|boolean']);
+
+        return $this->decided($r, $approvals, $d['id'], (bool) $d['approve'], 'screen');
+    }
+
+    /** Work row W-1080: the options of a passkey step that must check the person on the device. Only the person's own passkeys. */
+    public function passkeyOptions(Request $r, Passkeys $passkeys)
+    {
+        return response()->json($passkeys->assertionOptions($r, (string) $r->user()->id, true));
+    }
+
+    /**
+     * Work row W-1080: the person approves the request with their own passkey, and the device
+     * checked the person (user verification). The act the request runs is recorded at the level
+     * biometric. A passkey of another person, or an answer with no check of the person, is refused.
+     */
+    public function decidePasskey(Request $r, Approvals $approvals, Passkeys $passkeys)
+    {
+        $d = $r->validate([
+            'id' => 'required|uuid', 'credential' => 'required|string|max:1400', 'clientDataJSON' => 'required|string|max:4000',
+            'authenticatorData' => 'required|string|max:4000', 'signature' => 'required|string|max:4000',
+        ]);
+        $userId = $passkeys->assert($r, $d['credential'], $d['clientDataJSON'], $d['authenticatorData'], $d['signature']);
+        abort_unless($userId !== null && $userId === (string) $r->user()->id, 422, __('That passkey was not accepted.'));
+        abort_unless(Passkeys::userVerified($d['authenticatorData']), 422, __('The device did not check that it is you. Use a passkey with a fingerprint, a face or the PIN of the device.'));
+
+        return $this->decided($r, $approvals, $d['id'], true, Approvals::VIA_BIOMETRIC);
+    }
+
+    private function decided(Request $r, Approvals $approvals, string $id, bool $approve, string $via)
+    {
+        $d = ['id' => $id, 'approve' => $approve];
         // A request for a maintenance action is decided only by the node owner on their own signed-in session, never on a shared display.
         $admin = app(\App\Services\Admin\AdminCommands::class);
         $isAdmin = $admin->owns((string) $r->user()->id, $d['id']);
         abort_if($isAdmin && ! $admin->mayUse($r), 403, 'Only the box owner decides this, from their own signed-in device.');
-        abort_unless($approvals->decide((string) $r->user()->id, $d['id'], (bool) $d['approve'], 'screen'), 409);
+        abort_unless($approvals->decide((string) $r->user()->id, $d['id'], (bool) $d['approve'], $via), 409);
         // An approved request that stands for an assistant tool or a maintenance action runs now, once.
         $ran = $isAdmin
             ? $admin->decided((string) $r->user()->id, $d['id'], (bool) $d['approve'])

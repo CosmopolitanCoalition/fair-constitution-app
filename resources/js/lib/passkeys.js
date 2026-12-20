@@ -49,3 +49,19 @@ export async function unlockDisplayWithPasskey(userId) {
     });
     return out.redirect;
 }
+
+/**
+ * Work row W-1080: approve a waiting request with a passkey of the signed-in person. The device must check
+ * the person (a fingerprint, a face or the PIN of the device). The act the request runs is recorded as biometric.
+ * Returns the answer of the overlay (the new state, and what the approved request ran).
+ */
+export async function approveWithPasskey(approvalId) {
+    const o = await post('/workspace/overlay/decide/passkey/options');
+    const credential = await navigator.credentials.get({ publicKey: {
+        ...o, challenge: toBytes(o.challenge), allowCredentials: (o.allowCredentials || []).map(c => ({ ...c, id: toBytes(c.id) })),
+    } });
+    return post('/workspace/overlay/decide/passkey', {
+        id: approvalId, credential: toText(credential.rawId), clientDataJSON: toText(credential.response.clientDataJSON),
+        authenticatorData: toText(credential.response.authenticatorData), signature: toText(credential.response.signature),
+    });
+}
