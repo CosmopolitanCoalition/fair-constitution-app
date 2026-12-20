@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 01:24 Eastern",
+ "updated_at": "2026-12-20 02:23 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -14,7 +14,7 @@
      "W-1072",
      "W-1084"
     ],
-    "state": "building"
+    "state": "built on its branch; the join with the first-start lane and one full test run are in progress. The owner of a box verifies its people; a verified resident vouches (2 vouchers, a setting from 1 to 20); first start verifies the first owner. Verification only removes the wait, it is never a condition to vote or stand. The opening of an election board now makes a forming board and a step for the legislature to name its members. FOUND ON MAIN: one test about the resident counter fails since wave R; the lane repairs it"
    },
    {
     "name": "First start and install: the rows of fleet F19 that need nothing from the operator (result: all that is left is walks on a box)",
