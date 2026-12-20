@@ -22072,10 +22072,19 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your go to rotate the box secrets on every box. The desk does first: List every key and the file that holds it and write the steps; check the old values fail afterward."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The row says he gives the go for the change of the box secrets and that the desk does not handle the new values. The operator gives: Say go for the change of the box secrets. The desk script then makes new random values on each box and shows them to nobody. The desk can finish first: The desk lists every key and its file and writes the script first."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Say \"go\" in the chat for the change of the box secrets (the chat server, the call server and the sign-in server of each box). No provider and no page: the desk script makes the new values and shows them to nobody.",
+   "op_rank": 6,
+   "op_group": "chair",
+   "op_ready": false,
+   "op_desk_first": "The desk finishes and tests the script on a test box first."
   },
   {
    "id": "W-0490",
@@ -22752,13 +22761,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Cloudflare API token for one domain. The desk does first: Build the certificate request with a free certificate service, then serve the domain and test the revoke."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A real domain and its DNS records are needed to get a real certificate. The operator gives: Add one domain of yours at /settings/domains and give a Cloudflare key limited to that domain (you paste it on the page). The desk can finish first: The desk builds the certificate request and proves it against a local test certificate service first; today no certificate is requested."
     }
    ],
    "build": "partly",
    "built_text": "A domain and a certificate can be saved as owned items, with renewal dates, grants to chosen boxes and a daily check, on the page /settings/domains. The node can read a domain's text records to check ownership.",
    "remains": "No certificate is ever requested: the only certificate service in the code is a placeholder that refuses. A box does not yet serve a granted domain, and removing one record does not revoke it.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Type your own domain at /settings/domains. Then sign in to Cloudflare, make an API token limited to DNS for that domain, and paste it at /connections/services/cloudflare/setup.",
+   "op_link": "/settings/domains",
+   "op_rank": 12,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk creates the organizations Cosmopolitan Coalition, Cosmopolitan Party and Cosmopolitan Foundation in the simulation and proves the domain path with a test domain first."
   },
   {
    "id": "W-0499",
@@ -22975,14 +22994,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: One domain for node mail, with port 25 open at your internet provider. The desk does first: Publish the records and start the mail bundle."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Real mail needs a real domain with its mail records and an open port 25 at the internet provider. The operator gives: Name one domain for node mail, publish the four records shown at /settings/mail (or give the Cloudflare key for that domain), and confirm that port 25 is open at your provider. The desk can finish first: The desk proves mail between Voyager and Vinculum on the home network first."
     }
    ],
    "build": "built_outside",
    "built_text": "A mail bundle runs a mail server in a container that takes mail only for the domains of the node and is no open relay. Incoming mail lands in the native inbox of the person or the shared address. Outgoing mail passes the approval rules and is signed with a key that is an owned asset of the domain. The domain page shows the four records to publish, with a copy control and a check. One address form works on and off the mesh. Page /settings/mail.",
    "remains": "No mail has gone through a real domain. Incoming mail uses a self-made certificate. Phones cannot read mail with a mail app; mail is read in the inbox. Household and organization subdomains get no records in the zone. The mail log tables are not pruned.",
    "operator_step": "On a real domain: publish the records, ask the provider to open port 25 and set the reverse name, then start the mail bundle.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Name one domain for node mail at /settings/mail and publish the four mail records shown there in Cloudflare (or use the Cloudflare token of W-0498). Ask your internet provider if port 25 is open.",
+   "op_link": "/settings/mail",
+   "op_rank": 15,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk proves mail between two boxes on the home network first."
   },
   {
    "id": "W-0502",
@@ -23020,13 +23049,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Twilio account. The desk does first: Held. A carrier number routes into a box PBX when the row reopens."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A phone number bought from a carrier is needed, and the row is held. The operator gives: Reopen the row and open a Twilio (or other carrier) account with one number; paste its key at /connections/services."
     }
    ],
    "build": "partly",
    "built_text": "Calls can go through an outside phone service, and a call rule can send a call to an outside phone exchange address.",
    "remains": "No phone exchange runs on the box itself, and no bought number routes into one.",
-   "wave": "X",
-   "lane": "Deferred by you"
+   "wave": "X-3",
+   "lane": "Deferred by you",
+   "op_step": "Reopen the row, then use the Twilio account of W-0622 with one number at /connections/services/texts/setup.",
+   "op_link": "/connections/services/texts/setup",
+   "op_rank": 34,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The row is held."
   },
   {
    "id": "W-0503",
@@ -23486,9 +23525,13 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Deferred by the desk on 2026-12-13. Build when its wave starts."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-0 by the operator's order of 2026-12-20. It is a build with tests and no outside account; it was put later by the order of work only."
     }
    ],
-   "wave": "X",
+   "wave": "X-0",
    "lane": "Deferred by you"
   },
   {
@@ -23716,14 +23759,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your choice of the backup target and method (you said 2026-12-17: not for now). The desk does first: Restart the scheduler, set the target, watch one hourly delivery and compare a scratch restore after the choice."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. He said not for now, and the backup target and the read-only database role need his word. The operator gives: Say where the hourly copies go and allow the read-only backup role (one answer in the rubric). The desk can finish first: After the word it is a run over SSH between two boxes with a restore check."
     }
    ],
    "build": "built_outside",
    "built_text": "Hourly backups of real people's records, plus nightly chat-database and file backups, are built and scheduled. A delivery step sends them to a second box, and restore commands load them into a scratch area and count the rows. The people and chat backups were run on the demo box and passed their checks.",
    "remains": "No backup has reached a second box, because no second box is set as the target. The scheduler on the demo box could not start backups after 2026-12-12 and must be restarted. No restore into a scratch database has been compared against a real delivered copy.",
    "operator_step": "Restart the scheduler on Defiant. Then open /node/backups, set the second box as the backup target, and wait for one hourly delivery to show there.",
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Reconnect the 8 TB drive to Voyager. No provider and no page needed.",
+   "op_rank": 52,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The desk builds the hourly and nightly copies between two boxes and the restore check first, on your fixed plan (your data to the drive, the cloud box as mirror)."
   },
   {
    "id": "W-0512",
@@ -23860,13 +23912,22 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your choice of the backup target and method (you said 2026-12-17: not for now). The desk does first: Run the trial on the small chat database, then build what the chosen method needs."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The row ends in his choice of one of four backup methods. The operator gives: Pick one of the four methods after the desk shows the trial result. Blocked by W-0511. The desk can finish first: The desk runs the trial on the small chat database first."
     }
    ],
    "build": "partly",
    "built_text": "A command backs up the whole database table by table. It leaves out the simulated population and can resume after a stop. It has never been run.",
    "remains": "No trial on the small chat database has been done, and the operator has not chosen among the four options. No schedule runs the whole-database backup. No restore command exists for it, so no monthly full restore test exists. No alert warns when a backup is stale.",
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "No act now. The whole-database copy uses the same 8 TB drive on Voyager as W-0511.",
+   "op_rank": 53,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The desk runs the trial on the small chat database and builds the schedule, the monthly restore test and the stale-copy alert first."
   },
   {
    "id": "W-0514",
@@ -24979,13 +25040,21 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Microsoft or Google app registration (client id and secret). The desk does first: The provider wizard of the box redesign row (W-0834) gives every connection page one wizard; check the result after he enters a key."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The row closes only when he enters one real service key and the check confirms it. The operator gives: Paste the key of any one outside service at /connections/services and press the check. The desk can finish first: The desk walks every wizard on the laptop with a local test service first."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 (was X-3) by the operator's review of 2026-12-20. The desk walks every setup wizard on the laptop with a local test service; the real key check is done by W-0543."
     }
    ],
    "build": "built_outside",
    "built_text": "The services page shows each outside service as numbered steps. The key goes straight into the vault. A check confirms the connection. There are 33 service templates.",
    "remains": "No outside service has been connected with a real account yet.",
    "operator_step": "Open /connections/services on Defiant, pick one service, follow its steps with a real account, and confirm the check shows it connected.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your account or key"
   },
   {
@@ -25328,12 +25397,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Amazon developer account (Alexa skill) and a Twilio account. The desk does first: Route phone calls to the assistant tools and build the Alexa channel."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The Alexa and phone channels need an Amazon developer account and a Twilio account. The operator gives: Open an Amazon developer account (Alexa skill) and a Twilio account and paste the keys at /connections/services. The desk can finish first: Pairing a screen and a voice satellite between Voyager, Vinculum and Discovery is a desk run with no need of him."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 (was X-3) by the operator's review of 2026-12-20. The desk pairs a screen and a voice satellite and sends test calls to the intake address for the phone and Alexa channels; the box has no Amazon Alexa connection page yet."
     }
    ],
    "build": "partly",
    "built_text": "Screens and voice speakers pair with their own identity and level. A page goes to one screen at a time. A list shows which ways reach the assistant.",
    "remains": "Alexa is listed as planned only, and phone calls reach the inbox, not the assistant tools.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your account or key"
   },
   {
@@ -25713,13 +25790,17 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your voice and ear at a box: one spoken request, one answer heard. The desk does first: Open the enrolment on a box screen; enrol and check a guest turn shows nothing private."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. The desk can enrol recorded voices on Voyager, play test sound files and look at the box screen as test people. The desk can finish first: A check with the real voices of the household belongs to W-0976."
     }
    ],
    "build": "built_outside",
    "built_text": "Each person keeps their own place on a shared display. Guest mode keeps nothing. A person can enrol a voice print; a weak match asks who is speaking.",
    "remains": "The voice print was faked in tests and nobody has used it at the real display.",
    "operator_step": "At the Defiant display, enrol a voice print at /settings/voice-print, then speak to check you are recognised and a guest sees nothing private.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your step or your ruling"
   },
   {
@@ -25786,14 +25867,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Cloudflare tunnel token (household account). The desk does first: Start the tunnel, run the reach check, and record the away-from-home answer for Voyager."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A Cloudflare tunnel token from his account is needed. The operator gives: Make a tunnel in your Cloudflare account and paste its token at /node/reach on Voyager. The desk can finish first: The desk starts the tunnel, runs the reach check and records the answer for Voyager after that."
     }
    ],
    "build": "built_outside",
    "built_text": "A reach page gives plain steps for outside access. The tunnel token is sealed in the vault, a reach check exists, and a tunnel service is ready but switched off.",
    "remains": "No tunnel has been made. That needs the operator's Cloudflare account. The node has not been reached from outside the home, and the answer for phone access away from home is not yet recorded for Voyager.",
    "operator_step": "Make a tunnel in your Cloudflare account, paste its token on Defiant at /node/reach, start the tunnel, then open the node from a phone away from home.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "When you want to reach your household from outside: sign in to Cloudflare, make a tunnel and paste its token at /node/reach on Voyager.",
+   "op_link": "/node/reach",
+   "op_rank": 54,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The desk starts the tunnel and runs the reach check after the token."
   },
   {
    "id": "W-0540",
@@ -26127,14 +26218,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Stream keys from streaming services. The desk does first: Start the test broadcast and check the provider receives it once the key is stored."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Each streaming service gives a stream key only to the owner of the account. The operator gives: Paste the stream address and key of each streaming service you use at /connections/services (the stream target cards). The desk can finish first: The desk proves the send to a local test receiver first."
     }
    ],
    "build": "built_outside",
    "built_text": "Stream targets hold an address and a key in the credential store. A Facebook sign-in connector with a Page id and a live-video start exists. Organization stream keys are read through the credential rail.",
    "remains": "No provider has received a stream. Each provider waits for your account and stream key.",
    "operator_step": "Enter one stream key on the stream targets page and start a test broadcast.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "In YouTube Studio choose Create, then Go live, copy the stream key and paste it at /connections/services/youtube_key/setup. Do the same with the stream key from Facebook Live Producer at /connections/services/facebook_key/setup (Twitch: /connections/services/twitch_key/setup; any other service: /connections/services/rtmp/setup).",
+   "op_link": "/connections/services/youtube_key/setup",
+   "op_rank": 1,
+   "op_group": "first",
+   "op_ready": true,
+   "op_desk_first": "The desk proves the send from a room to a local test receiver, then tests each key alone and several at once after you paste them."
   },
   {
    "id": "W-0544",
@@ -26236,13 +26337,17 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. Voyager and Vinculum can run it over SSH: one stream in, fan out to two local test receivers that stand in for services. The desk can finish first: The send to real services is proven under W-0543 after he gives stream keys."
     }
    ],
    "build": "built_outside",
    "built_text": "The page /broadcasts/send starts a stream that comes from a streaming program or another node, shows the address and key once, and lists running and recent broadcasts. PushBroadcastTest is in the repository.",
    "remains": "It has not run with a streaming program or with several providers at once.",
    "operator_step": "Send a stream from a streaming program to the address the page shows.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your account or key"
   },
   {
@@ -26342,13 +26447,17 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-4 by the operator's order of 2026-12-20. The done-when says each co-host sends to their own accounts, which need the stream keys of W-0543. Blocked by W-0543. The desk can finish first: The desk proves two test people on two boxes, the live marks and the host refusal with local test receivers first."
     }
    ],
    "build": "built_outside",
    "built_text": "Everyone in a room sees who broadcasts it and to which kind of place. Several people broadcast one room; ending one leaves the others. RoomBroadcastTest is in the repository.",
    "remains": "It has not run with two live people. The host refusal has not been tried.",
    "operator_step": "With a second person in a room, each start a broadcast.",
-   "wave": "X",
+   "wave": "X-4",
    "lane": "Your account or key"
   },
   {
@@ -26492,14 +26601,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Twilio account. The desk does first: Reach a test person by email and by phone from /outside."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Reaching a person by phone needs Twilio, and by email needs working node mail. The operator gives: Open a Twilio account and paste its key at /connections/services; the email half also needs the mail domain of W-0501. Blocked by W-0501."
     }
    ],
    "build": "built_outside",
    "built_text": "Email and phone or text threads with people outside the network show in one list, and replies wait for approval. A Twilio connection exists for texts and calls.",
    "remains": "No phone service account is connected, so no call or text has gone out.",
    "operator_step": "Enter a Twilio account under connected services, then open /outside on Defiant and reach a person by email and by phone.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Same Twilio account as W-0622 at /connections/services/texts/setup; the email half needs the mail domain of W-0501. The threads show at /outside.",
+   "op_link": "/connections/services/texts/setup",
+   "op_rank": 21,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk proves both channels with local test services first."
   },
   {
    "id": "W-0548",
@@ -26569,13 +26688,21 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your phone with the installed app and notifications on. The desk does first: Send a message and place a call to the phone from a second test account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The proof is on a real phone with the installed app and notifications. The operator gives: Install the app on your phone from the box address, turn notifications on, and answer one test call and one test message. The desk can finish first: The phone needs a secure address to install the app, so the tunnel (W-0539) or the home certificate (W-0673) comes first; the desk sends from a second test account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 (was X-3) by the operator's review of 2026-12-20. He tried the phone app and says much work is left; the desk drives a phone-size viewport against the box."
     }
    ],
    "build": "built_outside",
    "built_text": "The app can be installed on a phone, works offline with a fallback page, and has notification settings with quiet hours. An incoming call and a new message send a notification, and calls start from a conversation.",
    "remains": "No notification has reached a real phone, and no call or message has been placed or received on an installed phone app.",
    "operator_step": "Install the app on a phone from the demo box, turn on notifications, then send a message and place a call to it from another account.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your device"
   },
   {
@@ -26652,14 +26779,23 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The box screen program and the car layout are in code with tests. The car half needs the Pi 5 box in the car and a spoken turn there. Former title: Desktop and car: Statecraft as the whole screen. Former done-when: A Linux box and a car touchscreen run Statecraft as the full front end, with voice."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The proof is a spoken request inside the car with the Pi 5 box installed there. The operator gives: Put the car box in the car, power it, and say one request; the desk captures the screen. The desk can finish first: The car layout and voice are checked on the box at home first."
     }
    ],
    "build": "built_outside",
    "built_text": "A new screen can pair by showing a short code that the owner approves. An install script for a Linux box and a car layout with large buttons and a short set of pages exist.",
    "remains": "The install script has never run on a real Linux box, and no car touchscreen has run Statecraft with voice.",
    "operator_step": "Run the install script on a spare Linux box and on the car screen, open the /pair page on each, approve the code, and speak a command.",
-   "wave": "X",
-   "lane": "Your device"
+   "wave": "X-3",
+   "lane": "Your device",
+   "op_step": "When the parts arrive: put the car box in the car, power it and say one request. No provider.",
+   "op_rank": 55,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The desk checks the car layout and voice on the box at home first."
   },
   {
    "id": "W-0550",
@@ -26920,12 +27056,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your click on the approval prompt on a box screen. The desk does first: Start one host-admin change action from the page and capture the prompt."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. The desk can sign in as a test owner on Voyager, start a change action and click the approval on the page."
     }
    ],
    "build": "built_operator",
    "built_text": "Admin commands are a fixed list of named actions. A change action waits for the owner's approval on screen. Each run is recorded. The display and the public side are refused. Secret, disk and user actions are not on the list.",
    "remains": "The swaynag approval click for a host-admin change action has not been seen on the box display.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your step or your ruling"
   },
   {
@@ -27131,13 +27271,17 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs a device or voices of the household."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. Track choice, full-screen player and music by voice are provable on a box display with test sound files; the Sonos speaker answers on the home network with no account. The desk can finish first: Sonos output is not built yet; the Sonos proof makes sound in his home, so the desk says when it runs."
     }
    ],
    "build": "built_outside",
    "built_text": "Audio track choice, a full-screen player, sound to the screen or a speaker, and music by voice are built.",
    "remains": "No real speaker is connected, so Sonos output is not shown working.",
    "operator_step": "Connect a Sonos speaker on Defiant and ask by voice for music to play on it.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your device"
   },
   {
@@ -27639,10 +27783,10 @@
   {
    "id": "W-0561",
    "title": "Guided setup: a new person finishes each service setup with a real account",
-   "phase": "F28",
-   "order": 117,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "done_when": "A person new to the project finishes the setup of each connected service they have an account for, with no help, and each step that did not match the provider's real screen is corrected or is a row.",
    "depends_on": [],
@@ -27736,14 +27880,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Each service has a step-by-step setup with a check step, pinned by tests. No recipe is proven against a real provider account or by a new person. Former title: Guided setup recipes for connected tools. Former done-when: Each connected service has a step-by-step setup that a new person can finish without help."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The done-when needs a person new to the project with their own real service accounts. The operator gives: Bring one new person with their own accounts for one observed session. The desk can finish first: A fresh desk session with no project knowledge walks each setup on a test box first."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Set aside on the operator's order of 2026-12-20 to merge duplicates: the same work is row W-0527."
     }
    ],
    "build": "built_outside",
    "built_text": "48 services have a step-by-step setup with a check step, and a test fails if any service has none.",
    "remains": "No setup was tried against a real account, so it is not known that a new person can finish each one alone.",
-   "operator_step": "Have a new person follow a setup page under connections with their own service account and see if they finish without help.",
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "operator_step": "Have a new person follow a setup page under connections with their own service account and see if they finish without help."
   },
   {
    "id": "W-0562",
@@ -27847,14 +27997,23 @@
     {
      "date": "2026-12-20",
      "note": "Restored 2026-12-20. The full text holds work that no other row covers. The deletion as a duplicate was a desk fault."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A TV and a Sonos must be joined to a Home Assistant, and a TV asks for a press on its remote to pair; the 2026-12-18 ruling also says no box hosts Home Assistant. The operator gives: Accept the pairing prompt on the TV with the remote once, or say that W-0849 replaces this row. The desk can finish first: The desk runs a test Home Assistant on the laptop and joins the Sonos first."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class QA (was X-3) by the operator's review of 2026-12-20. He already tested the room behaviour from the room assistant; what is left is a look."
     }
    ],
    "build": "built_outside",
    "built_text": "Rooms hold screens, microphones and speakers. Room sound is lowered while the assistant listens and is returned after. Speakers can be reached directly or through Home Assistant.",
    "remains": "No real TV or speaker has been tried.",
    "operator_step": "With a real TV and Sonos connected on Defiant, say the wake word and check the TV gets quieter and comes back.",
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "QA",
+   "lane": "Your step or your ruling",
+   "op_step": ""
   },
   {
    "id": "W-0563",
@@ -27991,13 +28150,17 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A coding agent program signed in on the box with your account. The desk does first: Add the agent to the brain list and test a typed and a spoken request after the sign-in."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. Voyager already has the signed-in coding agent; the desk gives it the assistant tools and proves a typed and a spoken request there."
     }
    ],
    "build": "built_outside",
    "built_text": "The lab can pass a request to a coding agent program that works only in the working copy and returns a proposal for your approval.",
    "remains": "No agent program has run. The agent is not sandboxed: it runs as the box user in the working copy. A read-only box command asked by the agent runs with no card. The agent is not a choice in the assistant brain list.",
    "operator_step": "Install a coding agent program on the box and name its command in the lab settings.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your account or key"
   },
   {
@@ -28270,14 +28433,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Microsoft or Google app registration (client id and secret). The desk does first: Read and draft one message in Edge after the account is connected."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A real Microsoft or Google mailbox needs an app registration that only the account owner can make. The operator gives: Register an app at Microsoft or Google, paste the client id and secret at /connections/security, then connect your mailbox at /connections/services."
     }
    ],
    "build": "built_outside",
    "built_text": "A connected Microsoft or Google account copies the newest inbox messages every 30 minutes and on request. Drafts can be written in Statecraft. A test with pretend providers passes.",
    "remains": "No real mailbox has been connected. Plain mail servers (not Microsoft or Google) are not supported yet.",
    "operator_step": "Connect a real Microsoft or Google account at /connections/services on Defiant, then open the mail page and read and draft a message.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Register an app at Microsoft (Entra) or at Google (Cloud console), paste its client id and secret at /connections/services/microsoft/setup or /connections/services/google/setup, then click Sign in there.",
+   "op_link": "/connections/services/microsoft/setup",
+   "op_rank": 16,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "Microsoft and Google accept the return address only with a web name, so the box needs its web name first (W-0498, W-0824)."
   },
   {
    "id": "W-0569",
@@ -28895,13 +29068,21 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your TV remote on the TV's web browser. The desk does first: Check arrow-key focus and the on-screen keyboard in Edge with the TV screen class first."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The proof is with a TV remote in the web browser of a TV. The operator gives: Open the box address in the browser of a TV and move with the remote arrows through one page and one text field. The desk can finish first: The desk checks arrow keys and the on-screen keyboard in Edge and on a box screen first."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 (was X-3) by the operator's review of 2026-12-20. The desk drives arrow keys, focus and the on-screen keyboard on a box display over the debug port."
     }
    ],
    "build": "built_outside",
    "built_text": "In TV mode the arrow keys move between items on any page, Enter opens, Back closes, and the on-screen keyboard opens for a text box. This is part of the main frame, not only the paired kiosk.",
    "remains": "It has not been tried on a real TV browser with a remote.",
    "operator_step": "Open the site in a TV's web browser, move through a page with the remote arrows only, and type in a text box with the on-screen keyboard.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your device"
   },
   {
@@ -30458,14 +30639,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Two Microsoft or Google test accounts and an app registration. The desk does first: Check the source account on mail, calendar and contacts and remove one account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Two accounts of one provider with mail, calendar and contacts need the Microsoft or Google app registration and two accounts. The operator gives: Give the same app registration as W-0568 and connect two accounts of yours (or two test accounts) at /connections/services."
     }
    ],
    "build": "built_outside",
    "built_text": "A person can hold several named accounts of one provider. Each copied item shows its account. Removing one account leaves the other working. Four tests passed on the demo box.",
    "remains": "Two real test accounts of one provider have not been connected. Accounts owned by an organization are not built, but that is outside this row.",
    "operator_step": "At /connections/services on Defiant, connect two test accounts of the same provider and check mail, calendar and contacts show which account each item came from.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "After W-0568, connect a second Microsoft or Google account of yours at /connections/services.",
+   "op_link": "/connections/services",
+   "op_rank": 17,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk proves two accounts with a test provider first; the same app registration as W-0568 is used."
   },
   {
    "id": "W-0607",
@@ -30698,22 +30889,26 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command to clear Voyager for a real first run. The desk does first: Install on the cleared box and copy the map data from a linked node."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. A blank Debian virtual machine on the laptop gives the clean install, and Voyager is the linked node that holds the map data."
     }
    ],
    "build": "built_outside",
    "built_text": "The first run no longer asks for a map-data folder. The What runs where page has a Map data section that lists three sources in order: this box, a linked node, the official public sources. It can record a request to copy the maps from a linked node.",
    "remains": "No install has been done on a clean machine. No copy has come from a real second node, because no second machine is linked. Flag for the operator: a map copied from a linked node is stamped as that node's mirror, not as this node's own.",
    "operator_step": "Install on a clean second machine, link it to Defiant, open the What runs where page on the new machine, and ask for the map copy from Defiant.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your step or your ruling"
   },
   {
    "id": "W-0611",
    "title": "Setup as one flow: agree and lock the geography, then generate the district maps",
-   "phase": "F6",
-   "order": 219,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "detail": "Ruled 2026-12-13: the setup wizard is the tool set that makes the map data. Geography is agreed and locked first. Districts generate from it.",
    "done_when": "Run setup on a box with map data: one flow leads from a review of the geography, to a lock step, to district generation with progress. After the lock the flow cannot change the geography. The maps show when generation ends.",
@@ -30751,14 +30946,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your go to start a district generation run on a box. The desk does first: Walk the review and the lock in Edge; start the generation after the go."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Starting a district generation run is his trigger by standing order. The operator gives: Say go for one district generation run on a test box. The desk can finish first: The desk walks the review and the lock step in the browser first; after the go the run needs nothing else from him."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Set aside on the operator's word of 2026-12-20: the maps are preset; map generation is for a late-stage government and is not part of setup."
     }
    ],
    "build": "built_operator",
    "built_text": "The /setup/flow page puts the steps in one order: review the geography, lock it, generate districts, see the maps. The lock records who and when. After the lock, the page offers no control that changes the geography. An operator can lift the lock with a recorded act.",
    "remains": "No district generation has been started through this flow, so the operator has not seen it run with progress to the maps. Open point: after a lift and a new lock, an older finished generation still counts as done.",
-   "operator_step": "On Defiant, open /setup/flow. Review and lock the geography, start generation, and watch it reach the maps.",
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "operator_step": "On Defiant, open /setup/flow. Review and lock the geography, start generation, and watch it reach the maps."
   },
   {
    "id": "W-0612",
@@ -31044,13 +31245,21 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A person new to the project, with a fresh computer or their own service account. The desk does first: Walk the guide first and fix the terminal step on the reach page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The done-when needs a person who has not seen the project. The operator gives: Bring one new person with a fresh computer for one session with the guide. The desk can finish first: A fresh desk session walks the guide on a virtual machine first and the terminal step on the reach page is fixed."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-0 (was X-3) by the operator's review of 2026-12-20. The desk writes the guide; a later reading by a new person is a quality check."
     }
    ],
    "build": "built_outside",
    "built_text": "A plain owner guide with numbered steps is in the Learn area. It links to each page it names.",
    "remains": "No new person has installed a node and linked it with only the guide. That needs a new person, a fresh computer and a second node. Open point: the guide says the node starts the tunnel by itself, but the reach page still shows a terminal step.",
    "operator_step": "Give a person new to the project the guide at /learn/guides and a fresh computer. Have them install a node and link it to Defiant, and file each step they could not do.",
-   "wave": "X",
+   "wave": "X-0",
    "lane": "Your step or your ruling"
   },
   {
@@ -31356,14 +31565,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Twilio account. The desk does first: Call, text, set a forward rule and call again from /outside. Incoming calls also need the tunnel (W-0539)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Real calls and texts need a Twilio account and a number. The operator gives: Open a Twilio account with one number and paste the account key at /connections/services; add the number at /outside. Blocked by W-0539. The desk can finish first: Incoming calls also need the outside address of W-0539."
     }
    ],
    "build": "built_outside",
    "built_text": "A Twilio connection sends and receives texts, places and receives calls, checks each incoming request, and has call rules per number.",
    "remains": "It was tested only with a pretend Twilio and needs a real Twilio account.",
    "operator_step": "Enter a Twilio account on Defiant, call and text from /outside, then set a forward rule and call again.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Open a Twilio account with one number and paste the account id, the number and the key at /connections/services/texts/setup. Call routes are on /outside.",
+   "op_link": "/connections/services/texts/setup",
+   "op_rank": 20,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "Incoming calls need the outside address of the box first (W-0539)."
   },
   {
    "id": "W-0623",
@@ -31397,13 +31616,21 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your phone with the installed app and notifications on. The desk does first: Start a software-fed timer at a box and capture the TV count down; the phone ring needs the phone."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The ring on the phone needs his phone with notifications on. The operator gives: With the app on your phone (same as W-0548), wait for one test timer to ring. The desk can finish first: The TV half is a desk run on a box screen with a spoken test file."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 (was X-3) by the operator's review of 2026-12-20. The TV half is a desk run with a spoken test file and the phone half is the phone-size viewport; the ring on his phone is a quality check."
     }
    ],
    "build": "built_outside",
    "built_text": "Timers belong to one person, can be set by voice or on the timers page, ring on the display and send a push to the phone.",
    "remains": "No push has reached a real phone, and the count down has not been seen on the TV.",
    "operator_step": "Say set a ten minute timer on Defiant and check it counts down and rings on the TV and on your phone.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your device"
   },
   {
@@ -32068,10 +32295,19 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your word to reopen dubbing. The desk does first: Nothing until the row reopens."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The row is held until his word, and it needs his own voice key. The operator gives: Say that dubbing is reopened and paste your voice service key at /connections/services."
     }
    ],
-   "wave": "X",
-   "lane": "Deferred by you"
+   "wave": "X-3",
+   "lane": "Deferred by you",
+   "op_step": "Say that dubbing is reopened and name your voice service. No page yet: the box has no voice service connection for dubbing.",
+   "op_rank": 35,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The row is held; the desk builds the connection page when it reopens."
   },
   {
    "id": "W-0639",
@@ -32204,13 +32440,17 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Microsoft or Google app registration (client id and secret). The desk does first: Check that a second test officer can use it and a person who left cannot."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. On the laptop the desk connects a key-type test account for an organization as test officers and checks who can use it. The desk can finish first: An organization account at Microsoft or Google rides on the app registration of W-0568."
     }
    ],
    "build": "built_outside",
    "built_text": "An officer connects an outside account for the organization on the organization page. Officers and staff with a task use it. A person who leaves cannot. Each use is in a log. OrgAccountsTest passes (3 tests).",
    "remains": "No real account has been connected. If the officer who added the account is deleted as a user, the stored secret goes too.",
    "operator_step": "Enter a developer registration for one service, then connect a test account on an organization page.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your account or key"
   },
   {
@@ -32301,14 +32541,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your word to register developer apps for the Coalition platforms (you said 2026-12-17: not wanted now). The desk does first: Keep the queue and drafts working with no platform registration."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Each platform needs a developer registration, and he said on 2026-12-17 that he does not want them now. The operator gives: Say which platforms you want, and register a developer app on each; paste each key at /connections/services."
     }
    ],
    "build": "built_outside",
    "built_text": "Twelve platform senders: YouTube, Facebook pages, Instagram, Threads, X, LinkedIn, Mastodon, TikTok, Reddit, Discord, Telegram, Twitch. Bluesky is left out. PlatformPostsTest passes (16 tests) against faked services.",
    "remains": "No sender has reached a real service; every address and field is unverified. Each platform needs your developer registration and a test account. Not built: TikTok photo posts, Reddit galleries and video, LinkedIn organization pages. Instagram and Threads need the node reachable from the internet.",
    "operator_step": "Register an app with one platform, enter it on the node, connect a test account and send one test post.",
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Say which platforms you want (Facebook Pages, Instagram, Threads, X, LinkedIn, TikTok, Reddit, Bluesky, Mastodon, Pinterest, YouTube), register a developer app on each and paste each key at /connections/services.",
+   "op_link": "/connections/services",
+   "op_rank": 33,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "He said on 2026-12-17 that he does not want these now."
   },
   {
    "id": "W-0644",
@@ -32399,13 +32649,17 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. The desk saves two targets that point at local test receivers, schedules a room broadcast and watches the start and stop on a box. The desk can finish first: Real services ride on W-0543."
     }
    ],
    "build": "built_outside",
    "built_text": "A schedule for a room broadcast with a start time, an end time and saved targets. It uses the same start and stop as the page. ScheduledBroadcastTest passes (7 tests).",
    "remains": "No real stream has started from a schedule. A browser must be in the room at the start time to supply the picture. The broadcast does not read an organization stream key yet.",
    "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your account or key"
   },
   {
@@ -32621,13 +32875,17 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your word to publish the first release. The desk does first: Make the release and press Check on /node/update."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. The update page can read a test release from a local source, so the desk runs update and roll back on Voyager and Vinculum from the page. The desk can finish first: The public release is W-0816 and waits for his word."
     }
    ],
    "build": "built_operator",
    "built_text": "Page /node/update for the owner: the running version, the newest version, what changed, Update with progress by steps, the result, Roll back with or without the data, and the history. The box service runs the steps with fixed commands: backup, fetch, verify by checksum list, switch, migrate, restart, check, and roll back by itself on a failed step. One update at a time. A release script makes the checksum list.",
    "remains": "No release exists yet, so Check reports none. Nothing ran on a real box. The box service on the display box does not update itself. Signed tags need your signing key.",
    "operator_step": "Make a first release with scripts/release/make_release.py, then press Check on /node/update.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your step or your ruling"
   },
   {
@@ -32713,10 +32971,18 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Pilot people, households, organizations and a small community, with consent to measure. The desk does first: File each stumble as a row the same day."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Pilots are real people. The operator gives: Name three to five pilot people and set one observed session each."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Name three to five pilot people and set one observed session with each. No page.",
+   "op_rank": 48,
+   "op_group": "later",
+   "op_ready": false
   },
   {
    "id": "W-0653",
@@ -32752,10 +33018,19 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Pilot people, households, organizations and a small community, with consent to measure. The desk does first: Install their boxes and write the dated notes."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Pilots are a real household, a real organization and a real community for two weeks. The operator gives: Name the three pilots and get their consent. Blocked by W-0652."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Name one household, one organization and one small community as pilots and get their consent. No page.",
+   "op_rank": 49,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The row waits for W-0652."
   },
   {
    "id": "W-0654",
@@ -33314,13 +33589,17 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A folder of your own files to import. The desk does first: Fix the same-name overwrite, the skipped files on resume and the stuck queued job first."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. The desk fixes the three known faults and runs the import on Voyager on a made-up folder with a check that no network call is made. The desk can finish first: The run on his own files is W-0818."
     }
    ],
    "build": "built_operator",
    "built_text": "Commands under import: bring notes, contacts, calendar, tasks, media and documents, chat history and routines from a local folder into one named person's space. Each makes no network call, follows no link out of the folder, is bounded, resumes, has a dry run and does not duplicate on a second run. Page /settings/import lists the lines to run and the last runs; it starts nothing.",
    "remains": "It ran only on made-up files. A copied file with the same name and other content is overwritten inside the Imported folder. A resume after files were added to the source can skip files until a fresh run. A failed copy job in queued mode stays shown as running.",
    "operator_step": "On the box, run one import line with --dry-run on a folder of your choice.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your step or your ruling"
   },
   {
@@ -33359,10 +33638,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your own account on Voyager and your service accounts. The desk does first: Run the install from the public code and set up the life areas."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. He enters each of his own credentials himself on the box. The operator gives: On Voyager sign in as yourself and paste each of your service keys at /connections/services; set up your households and organizations. The desk can finish first: The desk runs the install from the public code first."
     }
    ],
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "On Voyager sign in as yourself and paste the key of each service you use at /connections/services (YouTube and Facebook first, W-0543). Then set up your household and organizations at /organizations.",
+   "op_link": "/connections/services",
+   "op_rank": 18,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk runs the install from the public code on Voyager first."
   },
   {
    "id": "W-0667",
@@ -33398,10 +33687,19 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command for each home device move. The desk does first: Keep the list with the seen date and the move date."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Each home device is moved on his command. The operator gives: Say go for each device after the list shows it working. Blocked by W-0666."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "For each home device, say \"go\" in the chat after the list shows it working on Voyager. No provider. No page yet for the list.",
+   "op_rank": 9,
+   "op_group": "chair",
+   "op_ready": false,
+   "op_desk_first": "The desk makes the device list page; the row also waits for your own accounts on Voyager (W-0666)."
   },
   {
    "id": "W-0668",
@@ -33446,13 +33744,17 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. Voyager and Vinculum are linked; the desk sets the schedule and runs one restore drill over SSH with test items."
     }
    ],
    "build": "built_outside",
    "built_text": "The owner names a linked node as a copy home. A sealed backup goes there in bounded pieces on a schedule, resumes after a stop, and is checked by checksum. The copy home cannot open it and keeps a set number under a space limit. A restore drill fetches one chosen item from a copy, opens it with the key the owner enters, compares it with the original in a scratch space and reports a match or the difference. Nothing live changes.",
    "remains": "Copies carry the people backup only (tables). Files and chat server backups are not sent, so a drill restores a table or one person's rows, not a file.",
    "operator_step": "With two boxes you own: name box B as the copy home, wait for the first copy, run one drill.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your account or key"
   },
   {
@@ -33671,10 +33973,19 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your home router settings (a local name and port 443). The desk does first: Set up the certificate and port 443 on the node."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The home router must answer the node name with the local address, and the node needs a certificate for a real domain. The operator gives: Add the local name and port 443 on your home router (or give the desk router access) and give the Cloudflare key of W-0824. Blocked by W-0824."
     }
    ],
-   "wave": "X",
-   "lane": "Your device"
+   "wave": "X-3",
+   "lane": "Your device",
+   "op_step": "On your home router add the local name of the node and port 443 (the desk gives the exact values), and use the Cloudflare token of W-0498. No page yet for the router step.",
+   "op_rank": 22,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk gives the exact name and address; the row waits for W-0824."
   },
   {
    "id": "W-0674",
@@ -33832,14 +34143,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: The archive drive with the former Home Assistant, UniFi, Zabbix and n8n data. The desk does first: Read the import report and check the pipelines page with n8n off."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. His old flows are on the archive drive and the desk has not read them. The operator gives: Plug in the archive drive, or put the exported flow files in a folder on Voyager, and allow the desk to read them. The desk can finish first: The desk checks the pipelines page with the outside program off first."
     }
    ],
    "build": "built_outside",
    "built_text": "A set of routine templates and an importer on the routines pages. The importer reads an exported flow file of the outside program, maps its steps to routine steps, removes addresses, contacts and keys, and gives a report of every step it could not map. An imported routine is saved switched off. RoutinePackTest passes (6 tests).",
    "remains": "No real flow of yours was imported: your flows stay on your box and I did not read them. Test steps written as code come in as marked steps that you finish by hand. The pipelines page with the outside program switched off was not checked.",
    "operator_step": "Export one flow from the outside program, bring it in on the routines page, and read the report.",
-   "wave": "X",
-   "lane": "Your device"
+   "wave": "X-3",
+   "lane": "Your device",
+   "op_step": "Plug in the archive drive, or put the exported n8n flow files in a folder on Voyager, and tell the desk the folder. No provider; the routines show at /workspace/routines.",
+   "op_link": "/workspace/routines",
+   "op_rank": 31,
+   "op_group": "getup",
+   "op_ready": false,
+   "op_desk_first": "The desk checks the pipelines page with the outside flow tool switched off first."
   },
   {
    "id": "W-0678",
@@ -33957,13 +34278,21 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your phone, to add the calendar and contacts account. The desk does first: Make the app password and check the web server passes the sync requests first."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The done-when is an account added in the calendar and contacts apps of a phone. The operator gives: On your phone add the account with the node address and the app password from /settings/calendar-sync. The desk can finish first: The desk proves the sync with a desktop calendar program on the laptop first."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 (was X-3) by the operator's review of 2026-12-20. The desk proves the sync with a calendar program and the phone-size viewport; adding the account on his phone at /settings/calendar-sync is a quality check."
     }
    ],
    "build": "built_outside",
    "built_text": "A calendar and contact server on the node at /dav/ for phone and computer apps, with app passwords made at /settings/calendar-sync. Events and contacts go both ways. Shared household calendars are served by the same share rules; organization calendars are read-only. DavSyncTest passes (8 tests).",
    "remains": "No real phone or computer app has connected. The web server in front of the node has not been checked to pass the sync request kinds. Tasks are not served. A calendar cannot be made from the phone.",
    "operator_step": "On /settings/calendar-sync make an app password and add the account on your phone.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your device"
   },
   {
@@ -34088,13 +34417,17 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: One domain for node mail, with port 25 open at your internet provider. The desk does first: Test the reset link after mail works."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-4 by the operator's order of 2026-12-20. The row starts only after node mail works. Blocked by W-0501. The desk can finish first: The desk proves the reset link with mail between two boxes on the home network first."
     }
    ],
    "build": "built_outside",
    "built_text": "The sign-in page has \"Forgot your password\". The person always sees the same sentence. A one-use link that ends by time goes by mail when the node can send mail and the address is confirmed. The link sets a new password, ends every session and is recorded. A new or changed address is confirmed by a link. A node that cannot send mail tells the person to ask the operator.",
    "remains": "It was not tried with real mail. A confirmed address answers more slowly than an unknown one, which can show that an account exists. The request table is not pruned.",
    "operator_step": "After mail works on the node, ask for a reset link and open it.",
-   "wave": "X",
+   "wave": "X-4",
    "lane": "Your account or key"
   },
   {
@@ -34851,12 +35184,16 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-0 by the operator's order of 2026-12-20. His answer is recorded (yes, 2026-12-14); what is left is a build with tests."
     }
    ],
    "build": "built_operator",
    "remains": "A law has no page of its own, so its endorsements show on the page of the bill it came from. Only the agent of an organization can endorse for it. Board decisions of organizations cannot be endorsed. The assistant cannot endorse a bill yet. You have not walked it.",
    "operator_step": "Open a bill of your place, press Endorse, see your name in the list, then withdraw.",
-   "wave": "X",
+   "wave": "X-0",
    "lane": "Your step or your ruling"
   },
   {
@@ -34951,13 +35288,21 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs a device or voices of the household."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The done-when is a scan with a real phone camera. The operator gives: Point your phone camera at the code on the household invite page and at the code on the device pairing page. The desk can finish first: The desk decodes both codes from a screen capture and opens the links in a phone-size window first."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 (was X-3) by the operator's review of 2026-12-20. The desk decodes both codes from a screen capture and opens the links in a phone-size browser; the scan with his camera is a quality check."
     }
    ],
    "build": "built_outside",
    "built_text": "A QR code component made in the repository, with no outside library, on invite, pairing and share links. The encoder passes its 13 tests on the PC.",
    "remains": "No phone has scanned a code. Household invite links and the broadcast watch page have no code yet.",
    "operator_step": "Open an invite link page and scan the code with a phone.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your device"
   },
   {
@@ -35352,9 +35697,13 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-0 by the operator's order of 2026-12-20. His answer is recorded (keep, build after the family work); what is left is a build with tests. The desk can finish first: It waits only on the order of work he set."
     }
    ],
-   "wave": "X",
+   "wave": "X-0",
    "lane": "Your step or your ruling"
   },
   {
@@ -35422,10 +35771,18 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your decision on per-country map reload (you said 2026-12-17: not for now). The desk does first: Build the command and test it on a test box after the yes."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Map data is his alone and he said not for now. The operator gives: Say yes or no to a one-country reload command."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "",
+   "op_rank": 36,
+   "op_group": "later",
+   "op_ready": false
   },
   {
    "id": "W-0714",
@@ -35870,13 +36227,17 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. His answer is recorded (a satellite node); Vinculum is the car box, and the desk can cut its network for a set time over SSH and check the sync with Voyager."
     }
    ],
    "build": "built_outside",
    "built_text": "The rubric question \"travel-box-shape\" is open. The part both answers need is built: the same calendar event or task changed on two nodes of one person merges with no duplicate; different fields merge; the same field changed on both keeps both values and shows the owner a card to choose. Page /settings/own-sync.",
    "remains": "A satellite does not copy notes yet, only calendar and tasks. Media from the main node is a read grant only; no player streams across nodes yet. A join that is accepted automatically sets no grants. Sync starts only from the satellite. Only two real boxes can prove the network, the car out of reach and back, and the voice engines on a small board.",
    "operator_step": "Open the box kind page and read what a satellite runs. The join and the catch-up need a second box.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your step or your ruling"
   },
   {
@@ -35915,14 +36276,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: UniFi read-only key. The desk does first: Prove the Zabbix half now with a test Zabbix in a container and a filled test disk."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Device state from his UniFi controller needs a read-only key that only he can make. The operator gives: Make a read-only key in your UniFi controller and paste it at /connections/services. The desk can finish first: The Zabbix half is proven on a test Zabbix on the laptop with a filled test disk."
     }
    ],
    "build": "built_outside",
    "built_text": "Open Zabbix problems become an alert and one task for the owner; a resolved problem closes the task. UniFi devices show online or offline at /machines with a tree. MonitoringTest passes (10 tests).",
    "remains": "No real Zabbix or UniFi service has been read; every field name is unverified. Syslog is not built. A signal for an organization goes to its keeper only.",
    "operator_step": "Connect your Zabbix in the connections area, then open /machines.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Sign in to your UniFi network controller, make a read-only API key and paste it with the controller address at /connections/services/unifi/setup.",
+   "op_link": "/connections/services/unifi/setup",
+   "op_rank": 11,
+   "op_group": "signin",
+   "op_ready": true,
+   "op_desk_first": "The desk proves the Zabbix half on a test Zabbix on the laptop."
   },
   {
    "id": "W-0725",
@@ -36048,13 +36419,17 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-0 by the operator's order of 2026-12-20. He refused the film catalogue key; the part left is album and artist details from a source with no key. The desk can finish first: The film poster clause stays unmet unless he gives a key or the done-when is cut to the music part."
     }
    ],
    "build": "built_outside",
    "built_text": "Film and show details and posters from an online catalogue with the owner's own key, at /workspace/media/details, with a wrong-match action. Art is stored in the owner folder. MediaDetailsTest passes (8 tests).",
    "remains": "It has not run against the real catalogue. Album cover art and artist details have no provider yet.",
    "operator_step": "Enter your own catalogue key in the connections area, then start the details run.",
-   "wave": "X",
+   "wave": "X-0",
    "lane": "Your account or key"
   },
   {
@@ -36182,13 +36557,21 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your Bluetooth headset in pairing mode. The desk does first: Pair the headset from the Bluetooth screen and start a film."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A Bluetooth headset must be put in pairing mode and its button pressed. The operator gives: Put your headset in pairing mode near the screen box and press play and pause once."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 (was X-3) by the operator's review of 2026-12-20. Headset buttons arrive as play and pause key events, which the desk sends to the box display; the press on a real headset is a quality check."
     }
    ],
    "build": "built_outside",
    "built_text": "The player answers the play, pause, next and seek buttons of a headset or a keyboard. JS pin mediaSession passes (5).",
    "remains": "It has not been tried with a headset.",
    "operator_step": "Pair a headset with the screen box, play a film and press pause on the headset.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your device"
   },
   {
@@ -36562,13 +36945,21 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: UniFi read-only key. The desk does first: Prove the Zabbix half now with a test Zabbix: acknowledge and graph."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Naming the access point of a device needs the UniFi read-only key. The operator gives: Same UniFi read-only key as W-0724. The desk can finish first: Acknowledge and graph are proven on a test Zabbix on the laptop."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-4 (was X-3) by the operator's review of 2026-12-20. It needs no new act: it waits for the UniFi key of W-0724."
     }
    ],
    "build": "built_outside",
    "built_text": "Assistant tools: read open problems, acknowledge a problem in Zabbix after an approval card, graph a measure for an hour, a day or a week, and name the access point of a device. NetworkVoiceTest passes (9 tests).",
    "remains": "No real service has been used; the Zabbix and UniFi field names are unverified.",
    "operator_step": "With Zabbix connected say: what problems are open.",
-   "wave": "X",
+   "wave": "X-4",
    "lane": "Your account or key"
   },
   {
@@ -36603,14 +36994,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: UniFi read-only key. The desk does first: Read the device list and check the topology on the display."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A real UniFi controller and an access point that goes down are needed. The operator gives: Same UniFi read-only key as W-0724; unplug one access point for a minute when the desk asks."
     }
    ],
    "build": "built_outside",
    "built_text": "A guided setup for a UniFi controller with a read-only key. An access point that goes offline, a WAN that goes down and an unknown client each raise a signal. A topology tree on /machines. MonitoringTest passes.",
    "remains": "No real controller has been read. The uplink field of the controller list is unverified, so the tree may be flat.",
    "operator_step": "Connect your UniFi controller with a read-only key, then open /machines.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "After the UniFi key of W-0724 (/connections/services/unifi/setup), unplug one UniFi access point for one minute when the desk asks.",
+   "op_link": "/connections/services/unifi/setup",
+   "op_rank": 30,
+   "op_group": "getup",
+   "op_ready": false,
+   "op_desk_first": "The desk builds the alert and the topology view on test data first."
   },
   {
    "id": "W-0740",
@@ -36648,13 +37049,17 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your touches on the Vinculum touch screen. The desk does first: Install the touch gesture service and watch the log during the swipes."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. The desk can install the gesture service on Vinculum and feed touch input from software over SSH, then capture the screen. The desk can finish first: A finger check on the glass is the last look and takes him one minute."
     }
    ],
    "build": "built_outside",
    "built_text": "In the display shell: a swipe from the top edge shows or hides the quick bar, from the bottom edge the navigation bar; a long press on an open app gives Close. JS pins pass.",
    "remains": "It has not been tried on a touch screen.",
    "operator_step": "On the touch display swipe down from the top edge.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your device"
   },
   {
@@ -36697,14 +37102,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A USB drive in a display box, and your Bluetooth headset in pairing mode. The desk does first: Install the device-control service with its unit file first."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A USB drive must be plugged in and a Bluetooth device put in pairing mode. The operator gives: Plug a USB drive into a display box and put a gamepad or speaker in pairing mode. The desk can finish first: The desk installs the device service first."
     }
    ],
    "build": "built_outside",
    "built_text": "A page /display/box and a box service: list, mount read-only and eject USB drives with a notice; scan, pair, connect and forget Bluetooth devices. A guest cannot pair. DisplayBoxTest passes (7 tests); the box service tests pass (10).",
    "remains": "The box service is not installed on any box. Only devices that pair with no PIN work. A drive shows as a list of folders; files do not open or play from it yet.",
    "operator_step": "Install the device-control service on the display box with its unit file, then plug in a USB drive.",
-   "wave": "X",
-   "lane": "Your device"
+   "wave": "X-3",
+   "lane": "Your device",
+   "op_step": "Plug a USB drive into a display box, and put a gamepad or a speaker in Bluetooth pairing mode near it. No provider. The files and the pairing show on the screen of that box.",
+   "op_rank": 29,
+   "op_group": "getup",
+   "op_ready": false,
+   "op_desk_first": "The desk installs the device service on the box first."
   },
   {
    "id": "W-0742",
@@ -36742,13 +37156,21 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your phone with the installed app and notifications on. The desk does first: Set Vinculum to watch Voyager and stop Voyager for the test."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The notice must arrive on his phone. The operator gives: With the app on your phone (same as W-0548), confirm the notice when the desk stops Voyager for the test. The desk can finish first: The desk sets Vinculum to watch Voyager first."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 (was X-3) by the operator's review of 2026-12-20. The desk sets Vinculum to watch Voyager, stops Voyager and reads the notice in the phone-size browser; the notice on his phone is a quality check."
     }
    ],
    "build": "built_outside",
    "built_text": "The owner asks a linked node to watch this node; that node's operator approves. The watcher checks on a set interval and, after a set number of misses, sends one top-priority notice to the owner, and one more when the node is back with the time it was down. An announced shutdown or update raises none. Each side lists the watch. Page /settings/node-care.",
    "remains": "The watcher can notify only a person who has an account on the watching node. A router or an outside monitor as the watcher is named on the page and not built.",
    "operator_step": "With two linked boxes: ask box B to watch box A, stop box A, wait for the notice on the phone.",
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your device"
   },
   {
@@ -37099,14 +37521,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Stripe test account keys. The desk does first: Make the pay button and check the test payment shows as received."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A payment provider test account belongs to him. The operator gives: Open a Stripe account in test mode and paste the test keys at /connections/payments."
     }
    ],
    "build": "built_outside",
    "built_text": "Payment handles with an audience, and Stripe and PayPal accounts with the owner's own key at /connections/payments. A pay button opens the provider's own checkout page. A signed notice from the provider records a payment report. No money passes through the node. PaymentConnectionsTest passes (4 tests).",
    "remains": "No real provider test account has been used; every address and field is unverified. Connection is by the owner's own key, not by an approval on the provider page, because that would make the node a middle party. Not built: PayPal recurring buttons, a paid subscription for writers, handles on a community page.",
    "operator_step": "Add one payment handle. With a Stripe test account, enter its test key and make one pay button.",
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Sign in to Stripe, switch to test mode, copy the test secret key and paste it at /connections/payments.",
+   "op_link": "/connections/payments",
+   "op_rank": 10,
+   "op_group": "signin",
+   "op_ready": true
   },
   {
    "id": "W-0751",
@@ -37382,10 +37813,19 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A named ballot scheme reviewer (a cryptographer). The desk does first: Build the waiting pool and the mixer and the PostgreSQL test now."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The done-when needs a named reviewer who agrees. The operator gives: Name a ballot scheme reviewer. The desk can finish first: The desk builds the waiting pool, the mixer and the database test first."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Name one person who reviews the ballot scheme. No provider and no page.",
+   "op_rank": 43,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The desk builds the waiting pool, the mixer and the database test first."
   },
   {
    "id": "W-0758",
@@ -37419,10 +37859,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your rulings on the ballot findings (you said 2026-12-17: not for now). The desk does first: Write the question when the fleet starts."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. It is his ruling. The operator gives: Answer one rubric question: may the assistant card show the proof of a vote."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "You answer one question on the Open Questions tab of the rubric at /workspace/rubric: may the assistant card show the proof of how a person voted.",
+   "op_link": "/workspace/rubric",
+   "op_rank": 2,
+   "op_group": "chair",
+   "op_ready": false,
+   "op_desk_first": "The desk writes the question with options in the rubric first."
   },
   {
    "id": "W-0759",
@@ -37456,10 +37906,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your rulings on the ballot findings (you said 2026-12-17: not for now). The desk does first: Write the question when the fleet starts, then build the hold."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. It is his ruling. The operator gives: Answer one rubric question: the smallest number of ballots for a daily preview. The desk can finish first: The hold is a small build after the answer."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "You answer one question on the Open Questions tab of the rubric at /workspace/rubric: the smallest number of ballots before a daily count preview is shown.",
+   "op_link": "/workspace/rubric",
+   "op_rank": 3,
+   "op_group": "chair",
+   "op_ready": false,
+   "op_desk_first": "The desk writes the question first; the hold is a small build after the answer."
   },
   {
    "id": "W-0760",
@@ -37493,10 +37953,19 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A named ballot scheme reviewer (a cryptographer). The desk does first: Publish the grouped rankings with each result now, so a third party can recount a race."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The done-when needs a named reviewer. The operator gives: Name a ballot scheme reviewer (same person as W-0757). The desk can finish first: The desk publishes the grouped rankings with each result first."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Same reviewer as W-0757. No page.",
+   "op_rank": 44,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The desk publishes the grouped rankings with each result first."
   },
   {
    "id": "W-0761",
@@ -37571,10 +38040,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your rulings on the ballot findings (you said 2026-12-17: not for now). The desk does first: Write the question when the fleet starts."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. It is his ruling. The operator gives: Answer one rubric question: who holds the key that opens ballots."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "You answer one question on the Open Questions tab of the rubric at /workspace/rubric: who holds the key that opens ballots.",
+   "op_link": "/workspace/rubric",
+   "op_rank": 4,
+   "op_group": "chair",
+   "op_ready": false,
+   "op_desk_first": "The desk writes the question first."
   },
   {
    "id": "W-0763",
@@ -37649,10 +38128,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your rulings on the ballot findings (you said 2026-12-17: not for now). The desk does first: Write the question when the fleet starts."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. It is his ruling. The operator gives: Answer one rubric question: may the console cast a ballot for a person."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "You answer one question on the Open Questions tab of the rubric at /workspace/rubric: may the console cast a ballot for a person.",
+   "op_link": "/workspace/rubric",
+   "op_rank": 5,
+   "op_group": "chair",
+   "op_ready": false,
+   "op_desk_first": "The desk writes the question first."
   },
   {
    "id": "W-0765",
@@ -37686,10 +38175,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A named ballot scheme reviewer (a cryptographer). The desk does first: Write the question once a scheme is proposed."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A reviewer proposes the scheme and he chooses. The operator gives: Name a ballot scheme reviewer (same person as W-0757), then answer the question the desk writes."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Same reviewer as W-0757, then answer the rubric question the desk writes at /workspace/rubric.",
+   "op_link": "/workspace/rubric",
+   "op_rank": 45,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The desk writes the question after the reviewer proposes a scheme."
   },
   {
    "id": "W-0766",
@@ -39294,9 +39793,13 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command to clear Voyager for a real first run. The desk does first: The Raspberry Pi OS half is proven on Vinculum (two installer runs, exit 0). Run the Debian half on the cleared Voyager."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. The Pi half is proven on Vinculum; a blank Debian 13 virtual machine on the laptop proves the other half."
     }
    ],
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your step or your ruling"
   },
   {
@@ -39338,9 +39841,13 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command to clear Voyager for a real first run. The desk does first: Fetch the baseline from a linked node into the cleared Voyager, record the load time, stop it once in the middle."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. The desk reads the table counts on Voyager over SSH and proves the stop in the middle on a virtual machine."
     }
    ],
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your step or your ruling"
   },
   {
@@ -39385,9 +39892,13 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-0650, which waits for the operator."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. One command from the laptop over SSH to the four boxes, with a forced failure on one box."
     }
    ],
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your step or your ruling"
   },
   {
@@ -39585,10 +40096,10 @@
   {
    "id": "W-0800",
    "title": "Voyager is reachable from outside the house",
-   "phase": "F21",
-   "order": 426,
+   "phase": "done",
+   "order": null,
    "kind": "ops",
-   "status": "open",
+   "status": "moot",
    "blocker": "provider_account",
    "detail": "Cloudflare Tunnel, as ruled. The saved outside address becomes the address other nodes answer to. Builds on W-0539 and W-0613.",
    "done_when": "Voyager's pages open from a phone on mobile data at its outside address.",
@@ -39617,10 +40128,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Cloudflare tunnel token (household account). The desk does first: Start the tunnel on Voyager, run the reach check and open the pages from a phone-width window over mobile data."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-4 by the operator's order of 2026-12-20. It needs the tunnel of W-0539 and then one look from a phone on mobile data. Blocked by W-0539. The desk can finish first: The look from a phone takes him one minute."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Set aside on the operator's order of 2026-12-20 to merge duplicates: the same work is row W-0539."
     }
-   ],
-   "wave": "X",
-   "lane": "Your account or key"
+   ]
   },
   {
    "id": "W-0801",
@@ -39748,10 +40265,19 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it is a step the operator does."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. He starts Vinculum from the installer card himself. The operator gives: Write the card, put it in Vinculum and power it on. Blocked by W-0815."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Write the installer card, put it in Vinculum and power it on. No provider; it then shows on the mesh page of Voyager.",
+   "op_rank": 38,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The row waits for the Pi image (W-0815)."
   },
   {
    "id": "W-0804",
@@ -39904,10 +40430,19 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it is a step the operator does."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. He starts Discovery from the installer card himself. The operator gives: Write the card, put it in Discovery and power it on. Blocked by W-0815."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Write the installer card, put it in Discovery and power it on. No provider.",
+   "op_rank": 39,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The row waits for the Pi image (W-0815)."
   },
   {
    "id": "W-0807",
@@ -39947,10 +40482,10 @@
   {
    "id": "W-0808",
    "title": "The public demo: a new home or an end, before Defiant is wiped",
-   "phase": "F24",
-   "order": 434,
+   "phase": "done",
+   "order": null,
    "kind": "ops",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "detail": "Defiant serves demo.worldofstatecraft.org today. A wipe ends that. Rubric question demo-home-after-defiant.",
    "done_when": "The operator's answer is recorded and carried out.",
@@ -39972,10 +40507,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command to clear Defiant, after the live-rooms-by-voice condition. The desk does first: Ruling demo-home-after-defiant (C) is recorded. Keep the two demo copies (cloud and offline drive) and snapshot the templates before the clear."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The answer is recorded; carrying it out is the wipe of Defiant on his command. The operator gives: Give the command to clear Defiant when live rooms by voice work on the three boxes."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Set aside on the operator's order of 2026-12-20 to merge duplicates: the same work is row W-0809."
     }
-   ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   ]
   },
   {
    "id": "W-0809",
@@ -40007,10 +40548,19 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your command to clear Defiant, after the live-rooms-by-voice condition. The desk does first: Install Defiant from the script as a desktop box and join it to the mesh."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Defiant is wiped on his command and a new system must be started on it by hand. The operator gives: Give the command and start Defiant from the install drive."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Give the command to wipe Defiant, then start Defiant from the install drive. No provider.",
+   "op_rank": 40,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The condition is live rooms by voice on the three boxes."
   },
   {
    "id": "W-0810",
@@ -40239,10 +40789,19 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Rewritten to the snapshot the operator ordered on 2026-12-19: the same installer for the Raspberry Pi (ARM). Former title: Raspberry Pi image with Statecraft inside, for the Pi 5 and the Pi 3B+. Former done-when: A card written with the image brings a blank Pi to the setup page with no keyboard and no network build."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The proof is a blank Pi started from a written card. The operator gives: Same act as W-0803 and W-0806: write the card and power on the Pi. The desk can finish first: The desk builds both images first."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Write the Raspberry Pi card from the image the desk builds, put it in a blank Pi and power it on (same act as W-0803 and W-0806). No provider.",
+   "op_rank": 37,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The desk builds both images first."
   },
   {
    "id": "W-0816",
@@ -40274,10 +40833,19 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your word to publish the first release. The desk does first: Build the images and checksums and test the update page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A public release is outward-facing and waits for his word. The operator gives: Say publish. The desk can finish first: The desk builds the images and checksums and proves the update page with a test release (W-0650)."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Say \"publish\" in the chat for the first public release on GitHub. No page on the box.",
+   "op_rank": 7,
+   "op_group": "chair",
+   "op_ready": false,
+   "op_desk_first": "The desk builds the images and checksums and proves the update page with a test release (W-0650)."
   },
   {
    "id": "W-0817",
@@ -40345,10 +40913,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your personal data and accounts, by your hand. The desk does first: Keep the import tools ready. Never read the data."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. His personal data goes on by his own hand. The operator gives: Connect your drives and accounts on Voyager and run the import lines shown at /settings/import. Blocked by W-0666."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Connect your drives to Voyager and run the import lines shown at /settings/import.",
+   "op_link": "/settings/import",
+   "op_rank": 32,
+   "op_group": "getup",
+   "op_ready": false,
+   "op_desk_first": "The desk proves the import on a made-up folder (W-0665); the row waits for W-0666."
   },
   {
    "id": "W-0819",
@@ -40382,10 +40960,18 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: The Glendora box. The desk does first: Approve the join and check the mesh page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The Glendora box belongs to another household. The operator gives: Tell the Glendora household to start the box and approve the join when the request arrives."
     }
    ],
-   "wave": "X",
-   "lane": "A second box"
+   "wave": "X-3",
+   "lane": "A second box",
+   "op_step": "Tell the Glendora household to start its box, then approve the join request on Voyager.",
+   "op_rank": 50,
+   "op_group": "later",
+   "op_ready": false
   },
   {
    "id": "W-0820",
@@ -40452,10 +41038,18 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: A network KVM and a switched power outlet. The desk does first: Set them up after they are connected."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Hardware must be bought and plugged in. The operator gives: Buy and connect a network KVM and a switched power outlet."
     }
    ],
-   "wave": "X",
-   "lane": "Your device"
+   "wave": "X-3",
+   "lane": "Your device",
+   "op_step": "Buy a network KVM and a switched power outlet and connect them to the boxes. No page.",
+   "op_rank": 42,
+   "op_group": "later",
+   "op_ready": false
   },
   {
    "id": "W-0822",
@@ -40555,10 +41149,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Cloudflare API token for one domain. The desk does first: Make one limited key per node, the names and the certificates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. His Cloudflare accounts and his firewalls are his alone. The operator gives: Make one Cloudflare key limited to DNS for the domain and paste it at /settings/domains; open the firewall ports the desk lists."
     }
    ],
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Use the same Cloudflare API token as W-0498 at /connections/services/cloudflare/setup, and open on your router the ports that the desk lists.",
+   "op_link": "/connections/services/cloudflare/setup",
+   "op_rank": 13,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk lists the exact ports and builds the certificate renewal on each box first."
   },
   {
    "id": "W-0825",
@@ -40588,10 +41192,18 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: The Barcelona box. The desk does first: Set up its community chain and check it is closed to the other households."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The Barcelona box belongs to another family in another place. The operator gives: Arrange the Barcelona box and its owner."
     }
    ],
-   "wave": "X",
-   "lane": "A second box"
+   "wave": "X-3",
+   "lane": "A second box",
+   "op_step": "Arrange the Barcelona box and its owner. No page.",
+   "op_rank": 51,
+   "op_group": "later",
+   "op_ready": false
   },
   {
    "id": "W-0826",
@@ -40621,10 +41233,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your ruling on the Biographer design (the desk writes it first). The desk does first: Write the design now."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The done-when starts with his ruling on a design. The operator gives: Read the design and rule on it. The desk can finish first: The desk writes the design first."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Read the Biographer design that the desk writes and rule on it in the rubric at /workspace/rubric.",
+   "op_link": "/workspace/rubric",
+   "op_rank": 8,
+   "op_group": "chair",
+   "op_ready": false,
+   "op_desk_first": "The desk writes the design and the rubric question first."
   },
   {
    "id": "W-0827",
@@ -41541,9 +42163,13 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs a device or voices of the household."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-1 by the operator's order of 2026-12-20. A software smart device and a second box that answers SNMP let the desk prove both parts with tests, and a test Home Assistant on the laptop proves the outside connection. The desk can finish first: Control of a real smart device in his home may need him to name one and press its pairing button."
     }
    ],
-   "wave": "X",
+   "wave": "X-1",
    "lane": "Your device"
   },
   {
@@ -41948,9 +42574,13 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The review of 2026-12-19 removed the founding citations from the ranking steps of the ballot flow (tests/Feature/Flows/FlowCitationsTest.php:140-150), so the clause on Art. II section 2 no longer holds. Not built: the value in force of a setting in the panel. The tests are named from the code. This review ran no test. Former title: Citations: the value in force of a setting, and Art. II section 2 on the ranking step. Former done-when: the ranking step of ranked-ballot cites Art. II section 2, and the panel shows the election_interval_months value in force for the place with its default; a test pins both."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-0 by the operator's order of 2026-12-20. The row waits on nothing from him; it is a build with a test."
     }
    ],
-   "wave": "X",
+   "wave": "X-0",
    "lane": "Your step or your ruling"
   },
   {
@@ -42340,18 +42970,22 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. A gained office offers its guide once and a role held before is not news; both are tested. The strip is on the personal home, not on the Community home. No flow file has an offer rule for R-11, R-17, R-28, R-29 or R-30. The operator answered rubric question flow-office-offer on 2026-12-19: A notification asks the person to complete the training. Opening the tools of the office first starts the training at once. The row waits on nothing from the operator now. Former title: Offer onboarding when a person first gains an office. Former done-when: a newly certified member sees the first-day card once at next sign-in; a member who was seated before the change sees no card. Also: A person seated in an office gets the matching role flow offered on the Community home and by the assistant; each role in rrl_my_seats has one flow."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-0 by the operator's order of 2026-12-20. His answer is recorded; it is a build with tests."
     }
    ],
-   "wave": "X",
+   "wave": "X-0",
    "lane": "Your step or your ruling"
   },
   {
    "id": "W-0869",
    "title": "Become a resident: proof of the confirmed end",
-   "phase": "F30",
-   "order": 47,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Converts journey become-a-resident (config/cga/journeys.php:39-91). Steps: declare (F-IND-003), location check (F-IND-005), confirmation (F-IND-006 is system-filed by R-02 path), see every place you are represented in. Overlaps the first start \"Your places\" (app/Services/FirstStart/PersonPlaces.php); reuse it. Cite Art. I and Art. V §2. Practice: a demo place. Ungated. Single. All devices; car: no. Calls: F-IND-003, F-IND-005, F-IND-006, PersonPlaces. Role: R-01. Size: S. Space: community.",
    "done_when": "A test on PostgreSQL holds a real run under the instant rule: a person with no residency ends the flow with the home confirmed, R-03 derived and the list of places shown. Under the check-in rule the flow says how many days remain.",
@@ -42368,7 +43002,8 @@
     "resources/flows/become-resident.json: rule, place, consent, declare, home",
     "app/Services/Flows/Civic/ResidencyGuide.php: resident.declare calls ResidencyService::declareHome (F-IND-003, then F-IND-006 when the rule is instant); resident.home reads the confirmed home and every place it gives (res_home_chain)",
     "tests/Feature/Flows/BecomeResidentFlowTest.php::test_practice_declares_a_home_in_the_sample_town_and_nothing_stays",
-    "tests/Feature/Flows/BecomeResidentFlowTest.php::test_real_mode_refuses_a_declaration_without_consent_with_the_reason_and_makes_a_claim_with_it (check-in rule: the home waits)"
+    "tests/Feature/Flows/BecomeResidentFlowTest.php::test_real_mode_refuses_a_declaration_without_consent_with_the_reason_and_makes_a_claim_with_it (check-in rule: the home waits)",
+    "Wave V, 2026-12-20: tests/Feature/Flows/BecomeResidentLiveTest.php on PostgreSQL on Voyager: OK (2 tests, 42 assertions). Vinculum holds no places, so the test skips there. Proven on Voyager at main 2080bf6df on 2026-12-20, on the real database, by the box run the operator allowed."
    ],
    "history": [
     {
@@ -42378,10 +43013,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The flow is built. The tests run the check-in rule only, where the flow ends waiting. No test holds a run that ends confirmed with R-03 and the list of places. The flow has no location check step (F-IND-005). Former title: Become a resident: declare where you live. Former done-when: a person with no residency ends the flow with R-03 derived and the chain of places shown."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/Feature/Flows/BecomeResidentLiveTest.php on PostgreSQL on Voyager: OK (2 tests, 42 assertions). Vinculum holds no places, so the test skips there."
     }
-   ],
-   "wave": "T",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0870",
@@ -44165,9 +44802,13 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: a referendum ballot goes through the ballot card, the seal and the path of the page, cast once, with no choice in the stored turns or the audit record. Not built: the board chair ballot (F-ORG-010) is still refused and no reason is recorded. The refusal lines for F-IND-007 and F-IND-008 refuse the general form tool only; their text does not say so. The tests are named from the code. This review ran no test. Former title: The assistant carries a referendum ballot the same way it carries an election ballot. Former done-when: A person tells the assistant a referendum choice. The assistant makes a sealed ballot card. After the person confirms, F-IND-008 is filed once as the person. The choice is in no conversation, memory, log or audit entry. A test shows the refusal row for F-IND-008 is gone and the choice is kept nowhere outside the seal. The board chair ballot F-ORG-010 follows the same rule, or the row records why not."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-0 by the operator's order of 2026-12-20. His answer is recorded; it is a build with tests or a recorded reason."
     }
    ],
-   "wave": "X",
+   "wave": "X-0",
    "lane": "Your step or your ruling"
   },
   {
@@ -44704,9 +45345,13 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Pages/Device/Car.vue, resources/js/Layouts/carVoice.js and CarShell.vue for moving, parked and speed. No hit. The row also needs the car box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-0 by the operator's order of 2026-12-20. The done-when is proven with a simulated speed source on the development box."
     }
    ],
-   "wave": "X",
+   "wave": "X-0",
    "lane": "Your device"
   },
   {
@@ -46523,10 +47168,19 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. Deferred by the operator on 2026-12-19 (rubric appeal-window-and-opinion). It needs research and a person who knows the judicial branch."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. He put it off; it needs a person who knows the courts and his approval. The operator gives: Name a person who knows the judicial branch and approve the design."
     }
    ],
-   "wave": "X",
-   "lane": "Deferred by you"
+   "wave": "X-3",
+   "lane": "Deferred by you",
+   "op_step": "Name one person who knows courts to read the appeal design, then approve it. No page.",
+   "op_rank": 46,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The row is deferred; the desk writes the design first."
   },
   {
    "id": "W-0969",
@@ -46591,10 +47245,19 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. Deferred by the operator on 2026-12-19 (rubric one-constituent-conversion). A later task, not now."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Map data is his alone and the pass runs only on his word. The operator gives: Say go for the pass."
     }
    ],
-   "wave": "X",
-   "lane": "Deferred by you"
+   "wave": "X-3",
+   "lane": "Deferred by you",
+   "op_step": "Say \"go\" for the pass over the map places that are copies. No provider and no page.",
+   "op_rank": 36,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The row is deferred."
   },
   {
    "id": "W-0971",
@@ -46830,10 +47493,20 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs a device or voices of the household."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The measure needs recorded samples of at least four voices of one household. The operator gives: Four people of the household each record the samples at /settings/voice-print on a box. The desk can finish first: The desk compares three methods on a Pi 5 with public voice samples first."
     }
    ],
-   "wave": "X",
-   "lane": "Your device"
+   "wave": "X-3",
+   "lane": "Your device",
+   "op_step": "Four people of your household each record voice samples at /settings/voice-print on a box. No provider.",
+   "op_link": "/settings/voice-print",
+   "op_rank": 47,
+   "op_group": "later",
+   "op_ready": false,
+   "op_desk_first": "The desk compares three methods on a Pi 5 with public voice samples first."
   },
   {
    "id": "W-0977",
@@ -47090,9 +47763,13 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. From the operator's words of 2026-12-19 on the translation pass. Deferred with his condition as the reason."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-4 by the operator's order of 2026-12-20. His start condition is that his household and his organizations are live on the mesh. Blocked by W-0666, W-0818, W-1037."
     }
    ],
-   "wave": "X",
+   "wave": "X-4",
    "lane": "Deferred by you"
   },
   {
@@ -48848,10 +49525,10 @@
   {
    "id": "W-1028",
    "title": "The tour plays the first start and the meeting transcript guide",
-   "phase": "F32",
-   "order": 137,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: The tour file names 2 flows the tour cannot play (resources/flows/tour/tour.json, cannot). first-start has the mode real only and sets up the real box (resources/flows/first-start.json:17). meeting-transcript has no practice mode and no scenario with a walk. The door page lists both with the reason (resources/js/i18n/locales/en/c_flow_tour.json, why_first_start and why_no_practice). The tour plays 45 of 47 flows. The ruling (rubric box-settings-constitutional) names every flow that is built. Size: M.",
    "done_when": "The tour plays first-start and meeting-transcript from the first step to the last on sample data. Nothing on the box changes: no setting, no account, no recording and no transcript stays. The list cannot of the tour file is empty. tour:prove walks 47 of 47 flows with the head of the audit chain unchanged. This row is part of the gate before the snapshot (W-0985).",
@@ -48868,24 +49545,27 @@
     "resources/flows/tour/tour.json",
     "resources/flows/first-start.json",
     "resources/flows/meeting-transcript.json",
-    "app/Services/Flows/Tour/FlowTour.php:189-225: unplayable()"
+    "app/Services/Flows/Tour/FlowTour.php:189-225: unplayable()",
+    "Wave V, 2026-12-20: php artisan tour:prove on Voyager: 48 of 48 flows covered (one flow was added after the row was written), 751 steps, the cannot list is empty, the audit chain head is the same before and after (seq 689920). TourGateFlowsTest proves first-start and meeting-transcript leave nothing. Proven on Voyager at main 2080bf6df on 2026-12-20, on the real database, by the box run the operator allowed."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. php artisan tour:prove on Voyager: 48 of 48 flows covered (one flow was added after the row was written), 751 steps, the cannot list is empty, the audit chain head is the same before and after (seq 689920). TourGateFlowsTest proves first-start and meeting-transcript leave nothing."
     }
-   ],
-   "wave": "U",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1029",
    "title": "A tour shows the other branches of a flow, not only the first walk",
-   "phase": "F32",
-   "order": 138,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: The script of a flow in the tour is the first prove walk of its scenario (app/Services/Flows/Tour/FlowTour.php:110-118, walk()). 18 of the 45 scenarios in resources/flows/scenarios/ hold more than one walk. The other walks are the other branches of the flow: a refusal, a second choice, another role. The tour never plays them. The ruling (rubric box-settings-constitutional) says \"every single aspect of every single flow\". Size: M.",
    "done_when": "For a flow whose scenario holds more than one walk, the tour plays each walk, or the viewer picks a branch from a list that names each one in plain words. The door page and the tour bar show which branch plays. tour:prove walks every walk of every flow and states the count. A JS test plays a second walk of one flow to its end. This row is part of the gate before the snapshot (W-0985).",
@@ -48901,16 +49581,19 @@
    "evidence": [
     "app/Services/Flows/Tour/FlowTour.php",
     "resources/flows/scenarios",
-    "resources/js/flows/tourPlayer.js"
+    "resources/js/flows/tourPlayer.js",
+    "Wave V, 2026-12-20: php artisan tour:prove on Voyager: 76 walks, every walk of every flow, count stated; tests/js/flowTour.test.mjs plays a second walk to its end. Proven on Voyager at main 2080bf6df on 2026-12-20, on the real database, by the box run the operator allowed."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. php artisan tour:prove on Voyager: 76 walks, every walk of every flow, count stated; tests/js/flowTour.test.mjs plays a second walk to its end."
     }
-   ],
-   "wave": "U",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1030",
@@ -49189,10 +49872,20 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. He sets up the organizations himself and each site needs its own domain pointed at the box. The operator gives: Create the Foundation and the Coalition as organizations on the live box and give the Cloudflare key for their domains (W-0824). Blocked by W-0824."
     }
    ],
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Create your business, the Cosmopolitan Party Foundation and the Cosmopolitan Coalition of United Earth at /organizations on Voyager, then add the domain of each site at /settings/domains (Cloudflare token of W-0498). The site editor is /settings/sites.",
+   "op_link": "/organizations",
+   "op_rank": 14,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk creates the same organizations in the simulation and proves a site on a test domain first."
   },
   {
    "id": "W-1038",
@@ -49228,10 +49921,19 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The box is made in his cloud account. The operator gives: Sign in to Azure for the desk run (or make the machine yourself) and name the organization that owns the box. Blocked by W-1037, W-1040."
     }
    ],
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Sign in to Microsoft Azure on the laptop for the desk run and name the organization that owns the cloud box. No page yet on the box.",
+   "op_rank": 24,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The row waits for the Azure script (W-1040) and the four sites (W-1037)."
   },
   {
    "id": "W-1039",
@@ -49263,9 +49965,13 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-1038, which waits for the operator."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-4 by the operator's order of 2026-12-20. It needs the cloud box. Blocked by W-1038. The desk can finish first: The sealed copy and restore can be proven between two home boxes first."
     }
    ],
-   "wave": "X",
+   "wave": "X-4",
    "lane": "Your account or key"
   },
   {
@@ -49296,10 +50002,19 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The run is in his Azure account. The operator gives: Sign in to Azure on the laptop for one run. The desk can finish first: The desk writes the script first."
     }
    ],
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Sign in to Microsoft Azure on the laptop for one desk run. No page yet on the box.",
+   "op_rank": 23,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk writes the script first."
   },
   {
    "id": "W-1041",
@@ -49331,10 +50046,19 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The run is in a Google Cloud account. The operator gives: Sign in to Google Cloud on the laptop for one run. The desk can finish first: The desk writes the script first."
     }
    ],
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Sign in to Google Cloud on the laptop for one desk run. No page yet on the box.",
+   "op_rank": 25,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk writes the script first."
   },
   {
    "id": "W-1042",
@@ -49366,10 +50090,19 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The run is in an AWS account. The operator gives: Sign in to AWS on the laptop for one run. The desk can finish first: The desk writes the script first."
     }
    ],
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Sign in to Amazon Web Services (AWS) on the laptop for one desk run. No page yet on the box.",
+   "op_rank": 26,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk writes the script first."
   },
   {
    "id": "W-1043",
@@ -49496,9 +50229,17 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it needs an account or key the operator creates."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The proof is a gift in the test mode of a payment provider. The operator gives: Same Stripe test keys as W-0750, at /connections/payments. The desk can finish first: The block, the goal bar, the chart and the records are a desk build."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-4 (was X-3) by the operator's review of 2026-12-20. It needs no new act: it waits for the Stripe test keys of W-0750."
     }
    ],
-   "wave": "X",
+   "wave": "X-4",
    "lane": "Your account or key"
   },
   {
@@ -49635,10 +50376,19 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-1046, which waits for the operator."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. Fulfilment calls his account at the print service. The operator gives: Paste your print service (TrepStar) key at /connections/services. Blocked by W-1046. The desk can finish first: The form, the tracker and the public map are a desk build."
     }
    ],
-   "wave": "X",
-   "lane": "Your account or key"
+   "wave": "X-3",
+   "lane": "Your account or key",
+   "op_step": "Paste the key of your TrepStar print account. No page yet: the box has no TrepStar connection.",
+   "op_rank": 27,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk builds the form, the tracker, the public map and the TrepStar connection page first."
   },
   {
    "id": "W-1051",
@@ -49701,9 +50451,13 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-0 by the operator's order of 2026-12-20. The done-when is a written comparison; no map data is changed."
     }
    ],
-   "wave": "X",
+   "wave": "X-0",
    "lane": "Your step or your ruling"
   },
   {
@@ -49769,9 +50523,13 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it depends on row W-1038, which waits for the operator."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-4 by the operator's order of 2026-12-20. The media moves to the cloud box. Blocked by W-1038."
     }
    ],
-   "wave": "X",
+   "wave": "X-4",
    "lane": "Your account or key"
   },
   {
@@ -50874,9 +51632,13 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: taken out of the waves and put after them, because it ends in a ruling of the operator."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-0 by the operator's order of 2026-12-20. His answer is recorded (2026-12-20); what is left is a line on the page that says who sees a pending home."
     }
    ],
-   "wave": "X",
+   "wave": "X-0",
    "lane": "Your step or your ruling"
   },
   {
@@ -51368,9 +52130,17 @@
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The proof is with the payment provider in test mode. The operator gives: Same Stripe test keys as W-0750."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-4 (was X-3) by the operator's review of 2026-12-20. It needs no new act: it waits for the Stripe test keys of W-0750."
     }
    ],
-   "wave": "X",
+   "wave": "X-4",
    "lane": "Your step or your ruling"
   },
   {
@@ -51392,9 +52162,17 @@
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The proof is with the payment provider in test mode. The operator gives: Same Stripe test keys as W-0750."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-4 (was X-3) by the operator's review of 2026-12-20. It needs no new act: it waits for the Stripe test keys of W-0750."
     }
    ],
-   "wave": "X",
+   "wave": "X-4",
    "lane": "Your step or your ruling"
   },
   {
@@ -51416,10 +52194,20 @@
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. A Discord application and a real server are his. The operator gives: Make a Discord application with a bot on your server and paste the bot key at /connections/services."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Sign in to the Discord developer portal, make an application with a bot on your server and paste the bot token at /connections/services/discord_bot/setup.",
+   "op_link": "/connections/services/discord_bot/setup",
+   "op_rank": 19,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk builds the link from a membership level to a role first."
   },
   {
    "id": "W-1107",
@@ -51440,10 +52228,19 @@
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Class X-3 by the operator's order of 2026-12-20. The search service verifies a public site under his account. The operator gives: Add the site in your search service account and paste the verification mark in the site editor at /settings/sites. Blocked by W-1037."
     }
    ],
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "X-3",
+   "lane": "Your step or your ruling",
+   "op_step": "Add the site in your search service account and paste its verification mark. No page yet: the code has Google Analytics only and names no search service.",
+   "op_rank": 28,
+   "op_group": "signin",
+   "op_ready": false,
+   "op_desk_first": "The desk builds the field in the site editor first; the row waits for the sites (W-1037)."
   }
  ],
  "stages": [
