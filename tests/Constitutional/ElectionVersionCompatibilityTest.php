@@ -34,6 +34,14 @@ use Tests\TestCase;
  *     bounds of four new settings (body_vote_hours, speaker_open_vote_power,
  *     waiting_question_days, waiting_question_minority_pct). The second test takes the nine
  *     lines out and reproduces cv1.8d1286a4.
+ *  7. cv1.30a5c9e2 (2026-12-19, night, operator ruling appeal-period-shortest): the
+ *     bound of appeal_period_days gained 'shortest' => 7 and checkSettingChange gained
+ *     the check that reads it. The second test puts the earlier bound lines back, takes
+ *     the check out, and reproduces cv1.8d1286a4.
+ *  8. The join of wave Q (2026-12-19, night): the surface holds step 6 and step 7 together.
+ *     The two steps were made on two branches from cv1.8d1286a4. The second test reverses
+ *     step 6 alone and reproduces cv1.30a5c9e2, reverses step 7 alone and reproduces
+ *     cv1.735ecaf3, and reverses both and reproduces cv1.8d1286a4.
  * No step changed an election rule. The second test proves it: it reverses exactly
  * those lines and reproduces each earlier fingerprint.
  */
@@ -51,7 +59,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         $floorVoteHours = ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS;
         $lifecycle = ConstitutionalVersionService::FINGERPRINT_ELECTION_LIFECYCLE;
         $appealPeriod = ConstitutionalVersionService::FINGERPRINT_APPEAL_PERIOD;
-        $new = ConstitutionalVersionService::FINGERPRINT_VOTES_AND_BODIES;
+        $votesAndBodies = ConstitutionalVersionService::FINGERPRINT_VOTES_AND_BODIES;
+        $appealShortest = ConstitutionalVersionService::FINGERPRINT_APPEAL_SHORTEST;
+        $new = ConstitutionalVersionService::FINGERPRINT_VOTES_BODIES_AND_APPEAL;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
@@ -59,7 +69,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         self::assertSame('cv1.e7394a4e3a53a5a68786540d13c9fff3', $floorVoteHours);
         self::assertSame('cv1.21746034a0105238e83e908187c8ed43', $lifecycle);
         self::assertSame('cv1.8d1286a4948c7b741e4d715a2b8754b0', $appealPeriod);
-        self::assertSame('cv1.735ecaf3635f667fa0e5a2bc5a197b73', $new);
+        self::assertSame('cv1.735ecaf3635f667fa0e5a2bc5a197b73', $votesAndBodies);
+        self::assertSame('cv1.30a5c9e2ba4a9c90b9a8df25046d115d', $appealShortest);
+        self::assertSame('cv1.TBD', $new);
         self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
 
         // The list names the service that exists, and every entry of the list exists.
@@ -84,14 +96,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -103,7 +115,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
-        self::assertSame(ConstitutionalVersionService::FINGERPRINT_VOTES_AND_BODIES, $this->surface(false, false, false, false, false, false, false));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_VOTES_BODIES_AND_APPEAL, $this->surface(false, false, false, false, false, false, false, false));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_APPEAL_SHORTEST, $this->surface(false, false, false, false, false, false, false, true));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_VOTES_AND_BODIES, $this->surface(false, false, false, false, false, false, true, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_APPEAL_PERIOD, $this->surface(false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_ELECTION_LIFECYCLE, $this->surface(false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS, $this->surface(false, false, false, false));
@@ -143,7 +157,23 @@ class ElectionVersionCompatibilityTest extends TestCase
         ."        'waiting_question_days' => ['min' => 1, 'max' => 365, 'citation' => 'Art. II \u{A7}2 \u{B7} as implemented'],\n"
         ."        'waiting_question_minority_pct' => ['min' => 1, 'max' => 50, 'citation' => 'Art. II \u{A7}2 \u{B7} as implemented'],\n";
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutVotesAndBodies = true): string
+    /** The bound of appeal_period_days after the ruling appeal-period-shortest (2026-12-19, night). */
+    private const APPEAL_SHORTEST_BOUND = "        // Operator ruling 2026-12-19 (rubric appeal-time-limit): the days a party has to appeal a\n"
+        ."        // closed case. 0 means no limit, which is also the reading of an empty value (the default).\n"
+        ."        // Ten years is the ceiling, the longest term of a judge. Operator ruling 2026-12-19, night\n"
+        ."        // (rubric appeal-period-shortest): a limit that is set is 7 days or more ('shortest').\n"
+        ."        'appeal_period_days' => ['min' => 0, 'max' => 3650, 'shortest' => 7, 'citation' => 'Art. II \u{A7}8 \u{B7} as implemented'],\n";
+
+    /** The one check of the same ruling in checkSettingChange. */
+    private const APPEAL_SHORTEST_CHECK = "        // A bound with 'shortest': 0 means no limit; a limit that is set is not below 'shortest'.\n"
+        ."        if (isset(\$bounds['shortest']) && \$value > 0 && \$value < \$bounds['shortest']) {\n"
+        ."            throw new ConstitutionalViolation(__(':key = :value is too short. Set 0 for no limit, or a number of days from :shortest to :max.', ['key' => \$key, 'value' => \$value, 'shortest' => \$bounds['shortest'], 'max' => \$bounds['max']]),\n"
+        ."                \$citation\n"
+        ."            );\n"
+        ."        }\n"
+        ."\n";
+
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
@@ -161,6 +191,13 @@ class ElectionVersionCompatibilityTest extends TestCase
                         self::assertSame(1, substr_count($body, $key));
                     }
                     $body = str_replace(self::VOTES_AND_BODIES, '', $body);
+                }
+                if ($withoutAppealShortest) {
+                    // The earlier bound lines come back and the one check goes out. No other line.
+                    self::assertSame(1, substr_count($body, self::APPEAL_SHORTEST_BOUND));
+                    self::assertSame(1, substr_count($body, self::APPEAL_SHORTEST_CHECK));
+                    $body = str_replace([self::APPEAL_SHORTEST_BOUND, self::APPEAL_SHORTEST_CHECK], [self::APPEAL_PERIOD, ''], $body);
+                    self::assertSame(0, substr_count($body, 'shortest'), 'no other line of the file reads the new key');
                 }
                 if ($withoutAppealPeriod) {
                     // The bound of the new setting appeal_period_days: four lines, no other line.

@@ -28,7 +28,7 @@ final class CourtHearingGuide
     public const KEYS = [
         'court_none', 'court_case', 'court_court', 'court_state_filed', 'court_state_accepted', 'court_state_paneled',
         'court_state_jury_empaneled', 'court_state_heard', 'court_state_deliberation', 'court_state_decided',
-        'court_state_sentenced', 'court_state_closed', 'court_state_dismissed', 'court_state_appealed', 'court_panel',
+        'court_state_sentenced', 'court_state_closed', 'court_state_dismissed', 'court_state_appealed', 'court_state_verdict_stands', 'court_panel',
         'court_panel_none', 'court_docket_count', 'court_docket_entry', 'court_docket_ruling', 'court_verdict',
         'court_outcome_guilty', 'court_outcome_not_guilty', 'court_outcome_liable', 'court_outcome_not_liable',
         'court_outcome_dismissed', 'court_outcome_for_petitioner', 'court_outcome_for_respondent', 'court_ruling_granted',
@@ -40,7 +40,7 @@ final class CourtHearingGuide
     public const STATES = [
         CourtCase::STATUS_FILED, CourtCase::STATUS_ACCEPTED, CourtCase::STATUS_PANELED, CourtCase::STATUS_JURY_EMPANELED,
         CourtCase::STATUS_HEARD, CourtCase::STATUS_DELIBERATION, CourtCase::STATUS_DECIDED, CourtCase::STATUS_SENTENCED,
-        CourtCase::STATUS_CLOSED, CourtCase::STATUS_DISMISSED, CourtCase::STATUS_APPEALED,
+        CourtCase::STATUS_CLOSED, CourtCase::STATUS_DISMISSED, CourtCase::STATUS_APPEALED, CourtCase::STATUS_VERDICT_STANDS,
     ];
 
     /** The docket entries one screen lists, newest last. */

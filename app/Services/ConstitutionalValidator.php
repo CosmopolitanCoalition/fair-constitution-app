@@ -283,8 +283,9 @@ class ConstitutionalValidator
         'bill_readings' => ['min' => 1, 'max' => 3, 'citation' => 'Art. II §2 · as implemented'],
         // Operator ruling 2026-12-19 (rubric appeal-time-limit): the days a party has to appeal a
         // closed case. 0 means no limit, which is also the reading of an empty value (the default).
-        // Ten years is the ceiling, the longest term of a judge.
-        'appeal_period_days' => ['min' => 0, 'max' => 3650, 'citation' => 'Art. II §8 · as implemented'],
+        // Ten years is the ceiling, the longest term of a judge. Operator ruling 2026-12-19, night
+        // (rubric appeal-period-shortest): a limit that is set is 7 days or more ('shortest').
+        'appeal_period_days' => ['min' => 0, 'max' => 3650, 'shortest' => 7, 'citation' => 'Art. II §8 · as implemented'],
         // Operator rulings 2026-12-19, night (rubric vote-closing-committee-board, speaker-early-close,
         // waiting-question-timer). The hours a vote of a committee or a board stays open (default 72).
         // The power of the Speaker over an open floor vote: 2 ends or moves it (the default), 1 moves
@@ -563,6 +564,13 @@ class ConstitutionalValidator
 
         if ($value < $bounds['min'] || $value > $bounds['max']) {
             throw new ConstitutionalViolation(__(':key = :value is outside the hardened range [:min, :max].', ['key' => $key, 'value' => $value, 'min' => $bounds['min'], 'max' => $bounds['max']]),
+                $citation
+            );
+        }
+
+        // A bound with 'shortest': 0 means no limit; a limit that is set is not below 'shortest'.
+        if (isset($bounds['shortest']) && $value > 0 && $value < $bounds['shortest']) {
+            throw new ConstitutionalViolation(__(':key = :value is too short. Set 0 for no limit, or a number of days from :shortest to :max.', ['key' => $key, 'value' => $value, 'shortest' => $bounds['shortest'], 'max' => $bounds['max']]),
                 $citation
             );
         }

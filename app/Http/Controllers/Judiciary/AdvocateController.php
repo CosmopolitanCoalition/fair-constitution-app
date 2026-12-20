@@ -75,6 +75,7 @@ class AdvocateController extends Controller
             CourtCase::STATUS_CLOSED => [__('Closed'), 'neutral', __('Closed: no further filings')],
             CourtCase::STATUS_DISMISSED => [__('Dismissed'), 'neutral', __('Dismissed: no further filings')],
             CourtCase::STATUS_APPEALED => [__('Appealed'), 'warning', __('Appealed: re-enters the lifecycle at a wider panel')],
+            CourtCase::STATUS_VERDICT_STANDS => [__('Verdict stands'), 'success', __('Verdict stands: the appeal ended and the verdict is in force')],
         ];
     }
 

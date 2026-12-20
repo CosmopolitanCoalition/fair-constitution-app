@@ -24,6 +24,7 @@ export function caseWords(t) {
         closed: ['ok', 'check', () => t('c_civic_courts.cs_closed')],
         dismissed: ['muted', 'x', () => t('c_civic_courts.cs_dismissed')],
         appealed: ['warn', 'flag', () => t('c_civic_courts.cs_appealed')],
+        verdict_stands: ['ok', 'scale', () => t('c_civic_courts.cs_verdict_stands')],
     };
     const PATH = {
         filed: () => t('c_civic_courts.cp_filed'),

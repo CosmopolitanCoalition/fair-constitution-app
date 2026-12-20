@@ -29,7 +29,7 @@ const GUIDE = read('app/Services/Flows/Civic/CourtRoomGuide.php');
 function guideKeys() {
     const keys = new Set();
     for (const m of GUIDE.matchAll(/'(cr_[a-z0-9_]*[a-z0-9])'/g)) keys.add(m[1]);
-    for (const s of ['filed', 'accepted', 'paneled', 'jury_empaneled', 'heard', 'deliberation', 'decided', 'sentenced', 'closed', 'dismissed', 'appealed']) keys.add('cr_state_' + s);
+    for (const s of ['filed', 'accepted', 'paneled', 'jury_empaneled', 'heard', 'deliberation', 'decided', 'sentenced', 'closed', 'dismissed', 'appealed', 'verdict_stands']) keys.add('cr_state_' + s);
     for (const s of ['panel', 'court', 'none']) keys.add('cr_seat_' + s);
     for (const s of ['juror', 'alternate']) keys.add('cr_jy_seat_' + s);
     for (const s of ['summoned', 'screening', 'cleared', 'excused', 'empaneled', 'discharged']) keys.add('cr_jy_status_' + s);

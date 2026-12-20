@@ -24,19 +24,33 @@ use Illuminate\Support\Facades\DB;
  *
  *   - WHO: an active party of the case, or a registered advocate joined to the case. Normally the
  *     defense files it; the rule names no side.
- *   - ON WHAT: a criminal case, or the appeal of one, that its court has not yet decided or ended.
- *     The claim says that this charge, or this appeal, tries a person again for an act a court
- *     already judged (Art. II §8). It carries the reason in words.
+ *   - ON WHAT (operator answer 2026-12-19, night, rubric jeopardy-claim-when, row W-1008): "a
+ *     claim may be filed at any time before the case closes. No outcome is fixed in code; the
+ *     panel decides." A case of a kind that can end in a penalty for a person (PENALTY_KINDS),
+ *     or the appeal of one, in any state before it closes, also after its verdict. The claim
+ *     says that this case, or this appeal, tries a person again for an act a court already
+ *     judged (Art. II §8). It carries the reason in words. A closed case takes no claim.
  *   - WHO DECIDES: the panel of the case, by its votes, with the rules of the judgment vote
  *     (JudgmentVotes): only a judge seated on the panel votes, each judge once, the panel is full,
  *     and the majority of the panel carries. A panel is odd, so the count never ties.
- *   - While a claim waits, the panel and the jury take no vote on the verdict.
+ *   - While a claim waits, the panel and the jury take no vote on the verdict, and the case is
+ *     not sentenced, closed or appealed (CaseService).
  *   - SUSTAINED: the proceeding the claim names ends (CaseService::endBarred) and the public
  *     record says so. On an appeal case the record of the original case says that its verdict stands.
  *   - REFUSED: the case goes on as it was. The decision is on the record.
  */
 class DoubleJeopardyClaims
 {
+    /**
+     * The kinds of case that can end in a penalty for a person: a sentence (criminal), a finding
+     * of liability (civil), a penalty of an office (administrative), or the end of an
+     * organization (org_dissolution). A constitutional case and an order review judge a law or
+     * an order, not a person.
+     */
+    public const PENALTY_KINDS = [
+        CourtCase::KIND_CRIMINAL, CourtCase::KIND_CIVIL, CourtCase::KIND_ADMINISTRATIVE, CourtCase::KIND_ORG_DISSOLUTION,
+    ];
+
     public function __construct(
         private readonly CaseService $cases,
         private readonly PanelService $panels,
@@ -103,18 +117,18 @@ class DoubleJeopardyClaims
     /** Whether a claim may be filed on the case now (its kind and its stage; not who files). */
     public static function takesClaim(CourtCase $case): bool
     {
-        return $case->kind === CourtCase::KIND_CRIMINAL && in_array($case->status, CaseService::OPEN_STATUSES, true);
+        return in_array($case->kind, self::PENALTY_KINDS, true) && in_array($case->status, CaseService::CLAIM_STATUSES, true);
     }
 
     public function file(CourtCase $case, User $actor, string $reason): DoubleJeopardyClaim
     {
-        if ($case->kind !== CourtCase::KIND_CRIMINAL) {
-            throw new ConstitutionalViolation('A double jeopardy claim is made on a criminal case, or on the appeal of one.', 'Art. II §8');
+        if (! in_array($case->kind, self::PENALTY_KINDS, true)) {
+            throw new ConstitutionalViolation('A double jeopardy claim is made on a case that can end in a penalty for a person, or on the appeal of one. This case judges a law or an order.', 'Art. II §8');
         }
 
-        if (! in_array($case->status, CaseService::OPEN_STATUSES, true)) {
+        if (! in_array($case->status, CaseService::CLAIM_STATUSES, true)) {
             throw new ConstitutionalViolation(
-                sprintf('A double jeopardy claim is made on a case its court has not yet decided. This case is %s.', $case->status),
+                sprintf('A double jeopardy claim is filed before the case closes. This case is %s, so it takes no claim.', str_replace('_', ' ', (string) $case->status)),
                 'Art. II §8'
             );
         }
@@ -163,8 +177,8 @@ class DoubleJeopardyClaims
             throw new ConstitutionalViolation('The panel has decided this claim. Its decision is on the record.', 'Art. II §8');
         }
 
-        if (! in_array($case->status, CaseService::OPEN_STATUSES, true)) {
-            throw new ConstitutionalViolation(sprintf('This case is %s. The panel decides a claim on a case it has not yet decided.', $case->status), 'Art. II §8');
+        if (! in_array($case->status, CaseService::CLAIM_STATUSES, true)) {
+            throw new ConstitutionalViolation(sprintf('This case is %s. The panel decides a claim before the case closes.', str_replace('_', ' ', (string) $case->status)), 'Art. II §8');
         }
 
         // The same rules as the judgment vote: a full, odd panel, and a judge seated on it.

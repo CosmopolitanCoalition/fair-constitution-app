@@ -37,6 +37,7 @@ final class MyCases
         CourtCase::STATUS_CLOSED => ['closed', 'Nothing more is due.'],
         CourtCase::STATUS_DISMISSED => ['dismissed', 'Nothing more is due.'],
         CourtCase::STATUS_APPEALED => ['under appeal', 'The appeal court hears the appeal.'],
+        CourtCase::STATUS_VERDICT_STANDS => ['finished: the appeal ended and the verdict stands', 'Nothing more is due.'],
     ];
 
     /** Where a case stands and its next step. @return array{0: string, 1: string} */

@@ -39,6 +39,8 @@ class Jury extends Model
         'alternates',
         'draw_seed',
         'report_on',
+        // Row W-1007: the time the judge set for the jury to vote. Empty until a judge sets one.
+        'vote_due_at',
         'status',
     ];
 
@@ -47,6 +49,7 @@ class Jury extends Model
         'seats' => 'integer',
         'alternates' => 'integer',
         'report_on' => 'datetime',
+        'vote_due_at' => 'datetime',
     ];
 
     public function case(): BelongsTo

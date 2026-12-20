@@ -1709,7 +1709,7 @@
     "cases_status_check": {
      "column": "status",
      "nullable": false,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_18_110000_court_desk_choices.php",
      "values": [
       "filed",
       "accepted",
@@ -1721,7 +1721,8 @@
       "sentenced",
       "closed",
       "dismissed",
-      "appealed"
+      "appealed",
+      "verdict_stands"
      ]
     }
    },
