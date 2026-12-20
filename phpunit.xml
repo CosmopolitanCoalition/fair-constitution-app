@@ -21,7 +21,10 @@
         </include>
     </source>
     <php>
-        <env name="APP_ENV" value="testing"/>
+        <!-- Forced: a container that exports APP_ENV=local would otherwise win (Laravel reads $_SERVER first, so both are set), runningUnitTests() would be false,
+             and the process-long table caches of one test file would leak into the next. -->
+        <env name="APP_ENV" value="testing" force="true"/>
+        <server name="APP_ENV" value="testing" force="true"/>
         <!-- A test run logs to storage/logs/testing.log, never to the box's laravel.log. Forced, so a
              LOG_CHANNEL from the container environment cannot send test errors to the production log. -->
         <env name="LOG_CHANNEL" value="testing" force="true"/>
