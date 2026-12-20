@@ -15,6 +15,27 @@ the version or commit, the health and the elapsed time.
 | `tests/test_box_update_steps.sh` | the desk | Tests of `box_update.sh` with git, docker and curl stubbed: every proof-switch step, the lock, the state folder, the interface from the desk. |
 | `../../../tests/deploy/test_box_update.sh` | the desk | Tests of `box_update.sh` with git, docker and curl stubbed. |
 
+## The fifth box: the Windows machine that holds the code (W-1025)
+
+`box_five.ps1` is for the machine where the code is written. That machine never fetches code: it
+is always the newest. The script makes the app that runs there match the code that is there.
+
+    powershell -ExecutionPolicy Bypass -File scripts\ops\fleet\box_five.ps1
+    powershell -ExecutionPolicy Bypass -File scripts\ops\fleet\box_five.ps1 -Action update -Proof
+
+- The first command reads the state and changes nothing: Docker, the pending database changes, the
+  built interface (current, old or missing), the web page `/up`, and the commit of the folder.
+- `-Action update` starts Docker Desktop and the parts when they are off, runs `migrate --force`
+  when a change is pending, builds the interface on the machine when it is older than its source
+  files, restarts the app parts, and checks the health. `-Proof` then runs the practice proof
+  (`flows:prove-practice`).
+- The last line is one line of JSON with the names of `box_update.sh` and three more: `pending`,
+  `interface` and `proof`. `commit` is the code version for the Status tab.
+- It never fetches, switches or resets the code.
+
+At a wave close the desk runs `fleet.py update` for the four other boxes and
+`box_five.ps1 -Action update -Proof` on this machine. Test: `tests/deploy/test_box_five.ps1`.
+
 ## The box list
 
 Copy `boxes.example.tsv` to `scripts/ops/control/boxes.tsv`. That folder is not tracked, so the

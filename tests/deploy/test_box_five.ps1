@@ -1,0 +1,177 @@
+#
+# test_box_five.ps1 - the Windows machine that holds the code runs as the fifth box (W-1025).
+#
+# Runs the REAL scripts/ops/fleet/box_five.ps1 on a temp app folder. docker, git and npm are stubs
+# on PATH (a .bat that starts a small PowerShell stub and logs the call). The stub keeps the
+# pending database changes in a small state file, so the test reads what the script really did.
+# The web page /up is a local listener of the test. No Docker, no network, no real app.
+#
+# Cases:
+#   (1) state on a current box: read only, healthy, 0 pending, interface current, the commit is the
+#       code version; nothing is started, applied or built
+#   (2) state with pending database changes and an old interface: not healthy (exit 1), still read only
+#   (3) update: the parts start, migrate applies the pending changes, the old interface is built,
+#       the app parts restart, the page answers: updated, healthy, 0 pending, interface current
+#   (4) update on a current box: unchanged, no migrate, no build, no restart
+#   (5) update with -Proof: the practice proof runs after the health check and its result is in the line
+#   (6) a failed migrate: failed at the step migrate, exit 1, no restart
+#   (7) a list of database changes that cannot be read is never "none": migrate runs
+#   (8) the script never fetches, switches or resets the code
+#
+# Run from the repository:  powershell -NoProfile -ExecutionPolicy Bypass -File tests/deploy/test_box_five.ps1
+#
+$ErrorActionPreference = 'Stop'
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$repo = Split-Path -Parent (Split-Path -Parent $here)
+$script = Join-Path $repo 'scripts\ops\fleet\box_five.ps1'
+if (-not (Test-Path $script)) { Write-Host "box_five.ps1 not found at $script"; exit 2 }
+$shell = (Get-Process -Id $PID).Path
+$script:fails = 0
+function Pass($m) { Write-Host "  PASS: $m" }
+function Fail($m) { Write-Host "  FAIL: $m"; $script:fails++ }
+function Eq($label, $got, $want) { if ("$got" -eq "$want") { Pass $label } else { Fail "$label (want '$want' got '$got')" } }
+function Has($label, $file, $needle) { if ((Test-Path $file) -and ((Get-Content -Raw $file) -like "*$needle*")) { Pass $label } else { Fail "$label (missing: $needle)" } }
+function HasNot($label, $file, $needle) { if ((Test-Path $file) -and ((Get-Content -Raw $file) -like "*$needle*")) { Fail "$label (present: $needle)" } else { Pass $label } }
+
+$T = Join-Path ([System.IO.Path]::GetTempPath()) ('cga-five-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Force -Path $T | Out-Null
+$stub = @'
+$name = $args[0]; $a = @($args | Select-Object -Skip 1); $full = ($a -join ' ')
+Add-Content -LiteralPath $env:STUB_LOG -Value ("$name $full")
+$pendingFile = Join-Path $env:STUB_DIR 'pending'
+switch ($name) {
+  'git' { if ($full -eq 'rev-parse HEAD') { Write-Output 'cccccccccccccccccccccccccccccccccccccccc' }; exit 0 }
+  'npm' {
+    if ($full -eq 'run build') { $m = Join-Path (Get-Location).Path 'public\build\manifest.json'; New-Item -ItemType Directory -Force -Path (Split-Path -Parent $m) | Out-Null; Set-Content -LiteralPath $m -Value '{}' }
+    exit 0
+  }
+  'docker' {
+    if ($full -like '*migrate:status*') {
+      if ($env:STUB_STATUS_RC) { exit [int]$env:STUB_STATUS_RC }
+      $n = [int](Get-Content -Raw $pendingFile)
+      Write-Output '  2026_01_01_000000_one ...... [1] Ran'
+      for ($i = 0; $i -lt $n; $i++) { Write-Output "  2027_01_0${i}_000000_new ...... Pending" }
+      exit 0
+    }
+    if ($full -like '*artisan migrate --force*') { if ($env:STUB_MIGRATE_RC) { exit [int]$env:STUB_MIGRATE_RC }; Set-Content -LiteralPath $pendingFile -Value '0'; exit 0 }
+    if ($full -like '*node:version*') { Write-Output '{"version":"2027.1.0","commit":"cccccccccccccccccccccccccccccccccccccccc"}'; exit 0 }
+    if ($full -like '*flows:prove-practice*') { Write-Output '618 steps passed'; if ($env:STUB_PROOF_RC) { exit [int]$env:STUB_PROOF_RC }; exit 0 }
+    exit 0
+  }
+}
+exit 0
+'@
+$bin = Join-Path $T 'bin'; New-Item -ItemType Directory -Force -Path $bin | Out-Null
+Set-Content -LiteralPath (Join-Path $bin 'stub.ps1') -Value $stub
+foreach ($p in @('docker', 'git', 'npm')) {
+    Set-Content -LiteralPath (Join-Path $bin "$p.bat") -Value ("@echo off`r`n`"$shell`" -NoProfile -ExecutionPolicy Bypass -File `"%~dp0stub.ps1`" $p %*`r`nexit /b %ERRORLEVEL%")
+}
+$probe = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0); $probe.Start(); $port = $probe.LocalEndpoint.Port; $probe.Stop()
+$job = Start-Job -ArgumentList $port -ScriptBlock {
+    param($p)
+    $l = New-Object System.Net.HttpListener; $l.Prefixes.Add("http://localhost:$p/"); $l.Start()
+    while ($true) { $c = $l.GetContext(); $c.Response.StatusCode = 200; $c.Response.Close() }
+}
+Start-Sleep -Seconds 2
+
+# New-App NAME PENDING INTERFACE: a temp app folder. INTERFACE: current | old | missing.
+function New-App([string]$name, [int]$pending, [string]$interface) {
+    $script:dir = Join-Path $T $name; $script:app = Join-Path $dir 'app'
+    New-Item -ItemType Directory -Force -Path (Join-Path $app 'resources\js') | Out-Null
+    Set-Content -LiteralPath (Join-Path $app 'docker-compose.yml') -Value 'services: {}'
+    Set-Content -LiteralPath (Join-Path $dir 'pending') -Value "$pending"
+    Set-Content -LiteralPath (Join-Path $app 'resources\js\app.js') -Value '// source'
+    if ($interface -ne 'missing') {
+        New-Item -ItemType Directory -Force -Path (Join-Path $app 'public\build') | Out-Null
+        $m = Join-Path $app 'public\build\manifest.json'; Set-Content -LiteralPath $m -Value '{}'
+        $when = if ($interface -eq 'old') { (Get-Date).AddHours(-2) } else { (Get-Date).AddHours(1) }
+        (Get-Item -LiteralPath $m).LastWriteTimeUtc = $when.ToUniversalTime()
+    }
+    $script:log = Join-Path $dir 'log.txt'; Set-Content -LiteralPath $log -Value ''
+    $script:out = Join-Path $dir 'out.txt'
+}
+function Run-Five([hashtable]$envs, [string[]]$more) {
+    $keep = @{}
+    $all = @{ STUB_LOG = $log; STUB_DIR = $dir; PATH = "$bin;$env:SystemRoot\System32;$env:SystemRoot"; BOX_FIVE_UP_URL = "http://localhost:$port/up"
+        BOX_FIVE_WAIT = '4'; BOX_FIVE_STEP = '1'; STUB_STATUS_RC = ''; STUB_MIGRATE_RC = ''; STUB_PROOF_RC = '' }
+    foreach ($k in $envs.Keys) { $all[$k] = $envs[$k] }
+    foreach ($k in $all.Keys) { $keep[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $all[$k]) }
+    try {
+        $argsAll = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $script, '-Folder', $app) + $more
+        $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        & $shell @argsAll *> $out
+        $script:rc = $LASTEXITCODE
+        $ErrorActionPreference = $prev
+    } finally { foreach ($k in $keep.Keys) { [Environment]::SetEnvironmentVariable($k, $keep[$k]) } }
+    $last = @(Get-Content $out | Where-Object { $_ -match '^\{.*\}$' }) | Select-Object -Last 1
+    $script:j = if ($last) { $last | ConvertFrom-Json } else { $null }
+    Eq 'the last line of the output is the JSON line' (@(Get-Content $out) | Select-Object -Last 1) $last
+}
+
+try {
+    Write-Host '(1) state on a current box'
+    New-App 'state' 0 'current'; Run-Five @{} @()
+    Eq 'the state of a current box ends well' $rc 0
+    Eq 'the line says: state, healthy, 0 pending, interface current' "$($j.state)|$($j.healthy)|$($j.pending)|$($j.interface)" 'state|True|0|current'
+    Eq 'the code version is the commit of the folder' $j.commit 'cccccccccccccccccccccccccccccccccccccccc'
+    Eq 'the version of the app is read' $j.version '2027.1.0'
+    Eq 'the line names the box' $j.box 'box-five'
+    foreach ($w in @('compose up', 'migrate --force', 'npm ', 'restart')) { HasNot "the state read does not call: $w" $log $w }
+
+    Write-Host '(2) state with pending changes and an old interface'
+    New-App 'behind' 3 'old'; Run-Five @{} @()
+    Eq 'a box that is behind is not healthy (exit 1)' $rc 1
+    Eq 'the line says: 3 pending, interface old, not healthy' "$($j.pending)|$($j.interface)|$($j.healthy)" '3|old|False'
+    HasNot 'the state read applies nothing' $log 'migrate --force'
+
+    Write-Host '(3) update'
+    New-App 'update' 3 'old'; Run-Five @{} @('-Action', 'update')
+    Eq 'the update ends well' $rc 0
+    Eq 'the line says: updated, healthy, 0 pending, interface current' "$($j.state)|$($j.healthy)|$($j.pending)|$($j.interface)" 'updated|True|0|current'
+    Has 'the parts are started' $log 'docker compose up -d'
+    Has 'the database changes are applied' $log 'docker compose exec -T app php artisan migrate --force'
+    Has 'the interface is built on this machine' $log 'npm run build'
+    Has 'the app parts restart' $log 'docker compose restart app horizon scheduler'
+    $lines = @(Get-Content $log)
+    $iM = [array]::IndexOf($lines, ($lines | Where-Object { $_ -like '*migrate --force*' } | Select-Object -First 1))
+    $iR = [array]::IndexOf($lines, ($lines | Where-Object { $_ -like '*compose restart*' } | Select-Object -First 1))
+    if ($iM -ge 0 -and $iM -lt $iR) { Pass 'migrate runs before the restart' } else { Fail 'migrate runs before the restart' }
+
+    Write-Host '(4) update on a current box'
+    New-App 'same' 0 'current'; Run-Five @{} @('-Action', 'update')
+    Eq 'the update of a current box ends well' $rc 0
+    Eq 'the line says: unchanged, healthy' "$($j.state)|$($j.healthy)" 'unchanged|True'
+    foreach ($w in @('migrate --force', 'npm ', 'compose restart')) { HasNot "a current box does not call: $w" $log $w }
+
+    Write-Host '(5) update with the practice proof'
+    New-App 'proof' 1 'current'; Run-Five @{} @('-Action', 'update', '-Proof')
+    Eq 'the update with the proof ends well' $rc 0
+    Eq 'the line says: proof passed' $j.proof 'passed'
+    Has 'the practice proof runs in the app' $log 'docker compose exec -T app php artisan flows:prove-practice'
+    Has 'the lines of the proof show' $out '618 steps passed'
+    New-App 'proofbad' 0 'current'; Run-Five @{ STUB_PROOF_RC = '1' } @('-Action', 'update', '-Proof')
+    Eq 'a proof that fails: exit 1, proof failed, not healthy' "$rc|$($j.proof)|$($j.healthy)" '1|failed|False'
+
+    Write-Host '(6) a failed migrate'
+    New-App 'badmigrate' 2 'current'; Run-Five @{ STUB_MIGRATE_RC = '1' } @('-Action', 'update')
+    Eq 'a failed migrate: exit 1, failed at migrate, 2 still pending' "$rc|$($j.state)|$($j.step)|$($j.pending)" '1|failed|migrate|2'
+    HasNot 'nothing restarts after a failed migrate' $log 'compose restart'
+
+    Write-Host '(7) a list that cannot be read'
+    New-App 'unknown' 0 'current'; Run-Five @{ STUB_STATUS_RC = '1' } @()
+    Eq 'a list that cannot be read: pending -1, not healthy' "$rc|$($j.pending)|$($j.healthy)" '1|-1|False'
+
+    Write-Host '(8) the code is never moved'
+    $text = Get-Content -Raw $script
+    foreach ($w in @('git fetch', 'git pull', 'git checkout', 'git reset', 'git switch', 'git clean', 'git stash')) {
+        if ($text -like "*$w*") { Fail "the script holds: $w" } else { Pass "the script never calls: $w" }
+    }
+    if ($text -match '[^\x00-\x7F]') { Fail 'the script holds a character outside ASCII' } else { Pass 'the script is plain ASCII' }
+    Has 'the fleet README names the fifth box' (Join-Path $repo 'scripts\ops\fleet\README.md') 'box_five.ps1'
+} finally {
+    Stop-Job $job -ErrorAction SilentlyContinue; Remove-Job $job -Force -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force $T -ErrorAction SilentlyContinue
+}
+Write-Host ''
+if ($script:fails -eq 0) { Write-Host 'ALL PASS'; exit 0 }
+Write-Host "$($script:fails) FAILED"; exit 1
