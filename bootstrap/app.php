@@ -116,6 +116,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // only, before any route or session runs. Requests to this node's own address pass at once.
         $middleware->append(\App\Http\Middleware\ServeSiteHost::class);
 
+        // W-1049: a visitor of a public site sends a form with no session of this node. The entry is
+        // proven by the stamp of the page (SiteForms), so the session token is not asked for it.
+        $middleware->validateCsrfTokens(except: ['site/*/forms/*']);
+
         // Lane page-abort (W-0672): first for every web request. Sets the request's database
         // statement limit, rolls back a transaction left open, and answers "this page took too long".
         $middleware->prepend(\App\Http\Middleware\BoundPageWork::class);

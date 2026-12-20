@@ -41,6 +41,15 @@ class WordPressImport
     /** The kinds of item the importer reads. Other kinds are counted in the report. */
     private const CONTENT_TYPES = ['page', 'post'];
 
+    /** W-1048: the item types of The Events Calendar, and the mark of an event this import made. */
+    private const EVENT_TYPE = 'tribe_events';
+
+    private const VENUE_TYPE = 'tribe_venue';
+
+    private const EVENT_SOURCE = 'wordpress';
+
+    private const MAX_VENUES = 2000;
+
     /** Item states of WordPress that are not content: a revision, the trash, an unsaved start. */
     private const SKIP_STATES = ['trash', 'auto-draft', 'inherit'];
 
@@ -150,7 +159,7 @@ class WordPressImport
     /** @return array<string, mixed> */
     public static function emptyReport(): array
     {
-        return ['done' => [], 'media' => [], 'pages' => [], 'items' => [], 'media_not_mapped' => [], 'menu' => null, 'other' => [], 'home_page_id' => null];
+        return ['done' => [], 'media' => [], 'pages' => [], 'items' => [], 'media_not_mapped' => [], 'menu' => null, 'other' => [], 'home_page_id' => null, 'events' => [], 'events_calendar_id' => null];
     }
 
     private function work(object $row, array $report, User $by, string $xmlPath, ?string $mediaDir, ?string $slug, ?callable $progress): array
@@ -164,6 +173,8 @@ class WordPressImport
         $content = [];
         $menuItems = [];
         $other = [];
+        $events = [];
+        $venues = [];
         foreach ($this->reader->items($xmlPath) as $item) {
             $type = (string) $item['type'];
             if ($type === 'attachment') {
@@ -188,12 +199,23 @@ class WordPressImport
                     'type' => $type, 'title' => (string) $item['title'], 'name' => (string) $item['name'], 'link' => (string) $item['link'],
                     'status' => (string) $item['status'], 'order' => (int) $item['order'], 'parent' => (int) $item['parent'],
                 ];
+            } elseif ($type === self::EVENT_TYPE && ! in_array($item['status'], self::SKIP_STATES, true)) {
+                // W-1048: an event of The Events Calendar. Only its number is kept here.
+                $events[(int) $item['id']] = true;
+            } elseif ($type === self::VENUE_TYPE) {
+                if (count($venues) < self::MAX_VENUES) {
+                    $venues[(int) $item['id']] = mb_substr(trim(implode(', ', array_filter([
+                        html_entity_decode((string) $item['title'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                        (string) ($item['meta']['_VenueAddress'] ?? ''), (string) ($item['meta']['_VenueCity'] ?? ''),
+                    ], fn ($v) => trim($v) !== ''))), 0, 200);
+                }
             } elseif ($type !== '') {
                 $other[$type] = ($other[$type] ?? 0) + 1;
             }
         }
         $report['other'] = $other;
-        $total = count($attachments) + count($content) + 1;
+        $report['events'] ??= [];
+        $total = count($attachments) + count($content) + count($events) + 1;
         DB::table('site_imports')->where('id', $row->id)->update(['state' => 'running', 'total_items' => $total, 'message' => null, 'updated_at' => now()]);
 
         $this->indexMedia($mediaDir, $attachments);
@@ -241,6 +263,24 @@ class WordPressImport
             $done++;
             $this->save($row->id, $report, $done);
             $tell($item['type'].' '.$item['title']);
+        }
+
+        // W-1048: the events, one committed step each, into a calendar of the owner of the site.
+        if ($events !== []) {
+            foreach ($this->reader->items($xmlPath) as $item) {
+                $wpId = (int) $item['id'];
+                $key = 'e'.$wpId;
+                if (! isset($events[$wpId]) || (string) $item['type'] !== self::EVENT_TYPE || isset($report['done'][$key])) {
+                    continue;
+                }
+                DB::transaction(function () use ($row, $by, $site, &$report, $item, $venues, $key, &$done) {
+                    $report['events'][] = $this->event($by, $site, $report, $item, $venues);
+                    $report['done'][$key] = true;
+                    $done++;
+                    $this->save($row->id, $report, $done);
+                });
+                $tell('event '.$item['title']);
+            }
         }
 
         // The menu, last: it names the pages made above.
@@ -705,6 +745,115 @@ class WordPressImport
         }
 
         return ['name' => (string) ($chosen ?? ''), 'pages' => count($menu), 'not_mapped' => array_values(array_unique($notMapped))];
+    }
+
+    /**
+     * W-1048: one event of The Events Calendar becomes one event in a calendar of the owner. The
+     * calendar is made at the first event and named after the site. A second run of the same
+     * export changes the event it made before and makes no second one.
+     *
+     * @param  array<int, string>  $venues  the place of each venue of the export
+     * @return array{from: string, title: string, to: string, why: string}
+     */
+    private function event(User $by, object $site, array &$report, array $item, array $venues): array
+    {
+        $title = $this->title($item);
+        $entry = ['from' => (string) $item['link'], 'title' => $title, 'to' => '', 'why' => ''];
+        if ((string) $item['status'] !== 'publish') {
+            return ['why' => 'The event was not published on the old site. It was left out.'] + $entry;
+        }
+        if (! \App\Services\Sites\SiteEvents::ready()) {
+            return ['why' => 'This box has no calendars yet. The event was left out.'] + $entry;
+        }
+        $meta = $item['meta'];
+        $zone = in_array((string) ($meta['_EventTimezone'] ?? ''), timezone_identifiers_list(), true) ? (string) $meta['_EventTimezone'] : 'UTC';
+        $read = function (string $utcKey, string $localKey) use ($meta, $zone): ?\Carbon\CarbonImmutable {
+            foreach ([[$utcKey, 'UTC'], [$localKey, $zone]] as [$k, $z]) {
+                $v = trim((string) ($meta[$k] ?? ''));
+                if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/', $v) === 1) {
+                    try {
+                        return \Carbon\CarbonImmutable::parse($v, $z)->utc();
+                    } catch (\Throwable) {
+                        return null;
+                    }
+                }
+            }
+
+            return null;
+        };
+        $starts = $read('_EventStartDateUTC', '_EventStartDate');
+        $ends = $read('_EventEndDateUTC', '_EventEndDate');
+        if ($starts === null) {
+            return ['why' => 'The export gives no start time for this event. It was left out.'] + $entry;
+        }
+        if ($ends === null || $ends->lessThan($starts)) {
+            $ends = $starts->addHour();
+        }
+        $notes = trim((string) preg_replace('/\n{3,}/', "\n\n", \App\Services\Sites\TextMarks::plain(html_entity_decode(strip_tags(
+            (string) preg_replace('/<\/(p|div|h[1-6]|li)>|<br\s*\/?>/i', "\n", (string) preg_replace('/<!--.*?-->/s', '', (string) $item['content']))), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 6000)));
+        $place = $venues[(int) ($meta['_EventVenueID'] ?? 0)] ?? '';
+        $now = now();
+        $values = [
+            'title' => mb_substr($title, 0, 200), 'starts_at' => $starts->format('Y-m-d H:i:s'), 'ends_at' => $ends->format('Y-m-d H:i:s'),
+            'all_day' => in_array(strtolower((string) ($meta['_EventAllDay'] ?? '')), ['yes', '1', 'true'], true),
+            'location' => $place !== '' ? $place : null, 'notes' => $notes !== '' ? $notes : null, 'status' => 'confirmed', 'deleted_at' => null, 'updated_at' => $now,
+        ];
+        $externalId = mb_substr($this->oldHost.':'.(int) $item['id'], 0, 200);
+        // The event an earlier import of the same old site made for this owner, in any of the owner's calendars.
+        $known = DB::table('personal_events')->where('external_source', self::EVENT_SOURCE)->where('external_id', $externalId);
+        if ((string) $site->owner_type === 'user') {
+            $known->where('user_id', (string) $site->owner_id);
+        } else {
+            $known->whereIn('calendar_id', array_column(app(\App\Services\Sites\SiteEvents::class)->calendars((string) $site->owner_type, (string) $site->owner_id), 'id'));
+        }
+        $known = $known->first(['id', 'calendar_id']);
+        if ($known !== null) {
+            DB::table('personal_events')->where('id', $known->id)->update($values);
+            $report['events_calendar_id'] ??= (string) $known->calendar_id;
+        } else {
+            $calendarId = $this->eventsCalendar($by, $site, $report);
+            if ($calendarId === null) {
+                return ['why' => 'The owner of this site has no calendar on this box. The event was left out.'] + $entry;
+            }
+            DB::table('personal_events')->insert($values + [
+                'id' => (string) Str::uuid(), 'calendar_id' => $calendarId, 'user_id' => (string) $site->owner_type === 'user' ? (string) $site->owner_id : null,
+                'external_source' => self::EVENT_SOURCE, 'external_id' => $externalId, 'created_at' => $now,
+            ]);
+        }
+
+        return ['to' => 'calendar', 'why' => ''] + $entry;
+    }
+
+    /** The calendar of the owner the events of this import go into. Made once; its id is kept in the report. */
+    private function eventsCalendar(User $by, object $site, array &$report): ?string
+    {
+        $events = app(\App\Services\Sites\SiteEvents::class);
+        $kept = (string) ($report['events_calendar_id'] ?? '');
+        if ($kept !== '' && $events->owns((string) $site->owner_type, (string) $site->owner_id, $kept)) {
+            return $kept;
+        }
+        $owner = match ((string) $site->owner_type) {
+            'user' => ['user_id' => (string) $site->owner_id],
+            'household' => ['user_id' => (string) $by->getKey(), 'household_id' => (string) $site->owner_id],
+            'organization' => ['user_id' => null, 'organization_id' => (string) $site->owner_id],
+            default => null,
+        };
+        if ($owner === null) {
+            return null;
+        }
+        foreach (['household_id', 'organization_id'] as $column) {
+            if (isset($owner[$column]) && ! \Illuminate\Support\Facades\Schema::hasColumn('personal_calendars', $column)) {
+                return null;
+            }
+        }
+        $id = (string) Str::uuid();
+        DB::table('personal_calendars')->insert($owner + [
+            'id' => $id, 'name' => mb_substr(trim((string) $site->title).' events', 0, 80),
+            'source' => (string) $site->owner_type === 'organization' ? \App\Services\Organizations\OrgAssets::CALENDAR_SOURCE : 'native',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return $report['events_calendar_id'] = $id;
     }
 
     private function title(array $item): string

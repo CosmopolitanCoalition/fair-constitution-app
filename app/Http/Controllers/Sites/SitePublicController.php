@@ -61,6 +61,30 @@ class SitePublicController extends Controller
         return $site === null ? $this->public->missing() : $this->public->oldAddress($site, '/'.$path, $request->getQueryString(), Sites::address($slug));
     }
 
+    /** W-1048: the page of one event of the owner's calendar. */
+    public function event(Request $request, string $slug, string $event): Response
+    {
+        $site = $this->public->bySlug($slug);
+
+        return $site === null ? $this->public->missing() : $this->public->event($site, $event, Sites::address($slug), $request->user() === null);
+    }
+
+    /** W-1049: a visitor sends a form of the site. */
+    public function form(Request $request, string $slug, string $block): Response
+    {
+        $site = $this->public->bySlug($slug);
+
+        return $site === null ? $this->public->missing() : $this->public->formEntry($site, $block, $request, Sites::address($slug));
+    }
+
+    /** W-1051: one video of the owner's library, for the video block. */
+    public function video(string $slug, string $file): Response
+    {
+        $site = $this->public->bySlug($slug);
+
+        return $site === null ? $this->public->missing() : $this->public->video($site, $file);
+    }
+
     public function file(string $slug, string $file): Response
     {
         $site = $this->public->bySlug($slug);

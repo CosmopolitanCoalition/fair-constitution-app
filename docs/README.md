@@ -22,6 +22,7 @@ Dates on this page are git dates: the last commit that changed the file.
 | [`architecture/PACKAGES_AND_CREDENTIALS.md`](architecture/PACKAGES_AND_CREDENTIALS.md) | Packages for a node, and credentials as owned assets. Rulings of 2026-12-12. | 2026-12-13 |
 | [`architecture/INSTITUTION_BREAKPOINTS.md`](architecture/INSTITUTION_BREAKPOINTS.md) | The population at which each institution of a place opens, with sources. Ruling of 2026-12-19. | 2026-12-19 |
 | [`architecture/MEMBERSHIP_FUNCTIONS_MAP.md`](architecture/MEMBERSHIP_FUNCTIONS_MAP.md) | Each membership function of Paid Memberships Pro mapped to the node, with the functions not built (W-1045). | 2026-12-20 |
+| [`architecture/SITE_PLUGIN_FUNCTIONS_MAP.md`](architecture/SITE_PLUGIN_FUNCTIONS_MAP.md) | Each shortcode of the helper plugin and each site operation of the WordPress plugins mapped to the node, with the functions not built (W-1051, W-1053). | 2026-12-20 |
 | [`../resources/js/lib/ownerGuide.js`](../resources/js/lib/ownerGuide.js) | The guide for a new node owner (W-0616). It is a page in the app, not a document: Learn & help, then "Guide for a new node owner" (`/learn?guide=new-owner`). The first-run page links to it. The text is in `resources/js/i18n/locales/en/c_personal.json` under `ogd_`. | 2026-12-13 |
 
 ## 2. The single list of work
