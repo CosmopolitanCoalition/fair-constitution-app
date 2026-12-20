@@ -338,4 +338,70 @@ class GroupContactsTest extends TestCase
         DB::table('household_members')->where('household_id', $home)->where('user_id', $bo->id)->update(['status' => 'left']);
         $this->assertSame([], $this->askContacts($bo, 'gardener')['data']['contacts'] ?? []);
     }
+    /** Writes the settings row of the node with this list of kits, and drops what NodeKits remembers. */
+    private function kits(array $hosted): void
+    {
+        Schema::dropIfExists('instance_settings');
+        Schema::create('instance_settings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->text('hosted_node_types')->nullable();
+            $t->text('node_scopes')->nullable();
+            $t->timestampTz('setup_completed_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'hosted_node_types' => json_encode($hosted), 'setup_completed_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        app(\App\Services\Node\NodeKits::class)->forget();
+    }
+
+    /** W-0533: a kit that is off refuses its lists on the routes an access key reaches, and on the session routes. */
+    public function test_an_access_key_does_not_reach_the_lists_of_a_kit_that_is_off(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $home = $this->household('Hill house', [[$ann, 'head']]);
+        $org = $this->organization('Pipes Ltd', $ann);
+        $key = ['Authorization' => 'Bearer '.\App\Support\ApiKeys::issue($ann->id, 'test', ['crm:read', 'crm:write'])['key'], 'Accept' => 'application/json'];
+
+        try {
+            // Every kit on: the key adds to both lists and reads both sources.
+            $this->kits(['individual', 'household', 'organization', 'community']);
+            $inHome = $this->postJson("/api/v1/group-contacts/household/$home", ['name' => 'Plumber Pat'], $key)->assertCreated()->json('data.id');
+            $inOrg = $this->postJson("/api/v1/group-contacts/organization/$org", ['name' => 'Supplier Sam'], $key)->assertCreated()->json('data.id');
+            $mine = $this->postJson('/api/v1/contacts', ['name' => 'Own Olga'], $key)->assertCreated()->json('data.id');
+            $this->assertSame(['mine', "household:$home", "organization:$org"], array_column($this->getJson('/api/v1/group-contacts/sources', $key)->assertOk()->json('data'), 'key'));
+
+            // Household off: the key gets the plain refusal for a named household, and finds no household row.
+            $this->kits(['individual', 'organization', 'community']);
+            $this->postJson("/api/v1/group-contacts/household/$home", ['name' => 'Nope'], $key)->assertStatus(403)->assertJsonPath('kit', 'household');
+            $this->postJson("/api/v1/group-contacts/$mine/offer", ['type' => 'household', 'group' => $home], $key)->assertStatus(403)->assertJsonPath('kit', 'household');
+            $this->getJson("/api/v1/group-contacts/$inHome", $key)->assertNotFound();
+            $this->patchJson("/api/v1/group-contacts/$inHome", ['name' => 'Nope'], $key)->assertNotFound();
+            $this->deleteJson("/api/v1/group-contacts/$inHome", [], $key)->assertNotFound();
+            $this->postJson("/api/v1/group-contacts/$inHome/copy", [], $key)->assertNotFound();
+            $this->assertSame(['mine', "organization:$org"], array_column($this->getJson('/api/v1/group-contacts/sources', $key)->assertOk()->json('data'), 'key'));
+            $found = array_column($this->getJson('/api/v1/group-contacts', $key)->assertOk()->json('data'), 'id');
+            $this->assertContains($inOrg, $found);
+            $this->assertNotContains($inHome, $found);
+            $this->assertNotContains($inHome, array_column($this->getJson('/api/v1/contacts', $key)->assertOk()->json('data'), 'id'));
+            $this->getJson("/api/v1/contacts/$inHome", $key)->assertNotFound();
+            $this->getJson("/api/v1/contacts/$mine", $key)->assertOk();
+            // The organization list still answers, and the session routes give the same answers as the key.
+            $this->getJson("/api/v1/group-contacts/$inOrg", $key)->assertOk();
+            $this->actingAs($ann)->getJson("/workspace/api/group-contacts/$inHome")->assertNotFound();
+            $this->assertSame('Plumber Pat', DB::table('crm_contacts')->where('id', $inHome)->value('name'));
+
+            // Organization off and household on: the reverse.
+            $this->kits(['individual', 'household', 'community']);
+            $this->postJson("/api/v1/group-contacts/organization/$org", ['name' => 'Nope'], $key)->assertStatus(403)->assertJsonPath('kit', 'organization');
+            $this->getJson("/api/v1/group-contacts/$inOrg", $key)->assertNotFound();
+            $this->getJson("/api/v1/group-contacts/$inHome", $key)->assertOk();
+
+            // Switched on again: the list is back with its rows.
+            $this->kits(['individual', 'household', 'organization', 'community']);
+            $this->getJson("/api/v1/group-contacts/$inOrg", $key)->assertOk()->assertJsonPath('data.name', 'Supplier Sam');
+        } finally {
+            Schema::dropIfExists('instance_settings');
+            app(\App\Services\Node\NodeKits::class)->forget();
+        }
+    }
 }

@@ -21,6 +21,7 @@ class CrmApiController extends Controller
         $uid = (string) $r->user()->id;
         $q = DB::table('crm_contacts')->where(fn ($w) => $groups->orGroups($w->where('user_id', $r->user()->id)->orWhereIn('id', $shared), $uid))->whereNull('deleted_at')
             ->tap(fn ($q) => $groups->narrow($q, $uid, $d['source'] ?? null))
+            ->tap(fn ($q) => $groups->withoutOffKits($q)) // W-0533: no row of a kit that is off
             ->when($d['q'] ?? null, function ($q, $v) {
                 $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $v).'%';
                 $q->where(fn ($w) => $w->whereRaw('lower(name) like ?', [strtolower($like)])->orWhereRaw('lower(organization) like ?', [strtolower($like)])->orWhereRaw('lower(email) like ?', [strtolower($like)]));
@@ -57,6 +58,8 @@ class CrmApiController extends Controller
         abort_unless(app(\App\Services\Sharing\Audience::class)->may((string) $r->user()->id, 'contact', $id), 404);
         $c = DB::table('crm_contacts')->where('id', $id)->whereNull('deleted_at')->first();
         abort_unless($c, 404);
+        // W-0533: a row of a kit that is off answers as a row that does not exist.
+        abort_if(app(\App\Services\Contacts\GroupContacts::class)->ofOffKit($c), 404);
         if ((string) $c->user_id !== (string) $r->user()->id) {
             return ['data' => $c, 'notes' => [], 'followups' => []];
         }

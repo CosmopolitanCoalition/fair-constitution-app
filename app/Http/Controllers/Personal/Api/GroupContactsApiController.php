@@ -52,6 +52,7 @@ class GroupContactsApiController extends Controller
     public function store(Request $r, string $type, string $group): JsonResponse
     {
         abort_unless(in_array($type, GroupContacts::TYPES, true), 404);
+        $this->refuseKitOff($type);
         $out = $this->groups()->add($r->user(), $type, $group, $this->rules($r, true));
 
         return $this->answer($r, $out, 201);
@@ -92,8 +93,21 @@ class GroupContactsApiController extends Controller
     public function offer(Request $r, string $id): JsonResponse
     {
         $d = $r->validate(['type' => 'required|string|in:'.implode(',', GroupContacts::TYPES), 'group' => 'required|uuid']);
+        $this->refuseKitOff($d['type']);
 
         return $this->answer($r, $this->groups()->offer($r->user(), $id, $d['type'], $d['group']), 201);
+    }
+
+    /**
+     * W-0533: a request that names a household or an organization gets a plain refusal when the
+     * node operator switched that kit off. The same answer as the pages give (EnforceNodeKits).
+     * The lists themselves are already empty then (GroupContacts::owners).
+     */
+    private function refuseKitOff(string $type): void
+    {
+        if (! app(\App\Services\Node\NodeKits::class)->on($type)) {
+            abort(response()->json(['message' => 'This is switched off on this box.', 'kit' => $type], 403));
+        }
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Services\Contacts;
 use App\Http\Controllers\Personal\Api\CrmApiController;
 use App\Models\User;
 use App\Services\Household\Households;
+use App\Services\Node\NodeKits;
 use App\Services\Organizations\OrgAssets;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -85,10 +86,15 @@ class GroupContacts
         }
         $out = ['household' => [], 'organization' => []];
         if ($this->ready() && Str::isUuid($userId)) {
-            if ($this->has('households') && $this->has('household_members')) {
+            // W-0533: a kit the node operator switched off has no contact lists here. The same answer
+            // serves the pages, the access-key routes (/api/v1/group-contacts) and the assistant.
+            $kits = app(NodeKits::class);
+            if ($kits->on('household') && $this->has('households') && $this->has('household_members')) {
                 $out['household'] = $this->households->ids($userId);
             }
-            $out['organization'] = $this->orgs->orgsOf($userId);
+            if ($kits->on('organization')) {
+                $out['organization'] = $this->orgs->orgsOf($userId);
+            }
         }
 
         return $this->memo[$userId] = $out;
@@ -155,6 +161,39 @@ class GroupContacts
         }
 
         return $w;
+    }
+
+    /**
+     * W-0533: takes the rows of a kit that is off out of a list of contacts. A household row or an
+     * organization row can reach a list by another rule (Audience). This closes that way, so a kit
+     * that is off shows no contact list on any route. The rows stay stored.
+     */
+    public function withoutOffKits(Builder $q): Builder
+    {
+        if (! $this->ready()) {
+            return $q;
+        }
+        $kits = app(NodeKits::class);
+        foreach (self::TYPES as $type) {
+            if (! $kits->on($type)) {
+                $q->whereNull($type.'_id');
+            }
+        }
+
+        return $q;
+    }
+
+    /** Is this contact row owned by a kit that is off? */
+    public function ofOffKit(object $row): bool
+    {
+        $kits = app(NodeKits::class);
+        foreach (self::TYPES as $type) {
+            if (($row->{$type.'_id'} ?? null) !== null && ! $kits->on($type)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
