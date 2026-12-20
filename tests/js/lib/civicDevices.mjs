@@ -54,7 +54,7 @@ export const SPACE_DEFS = {
     me: {
         pages: [
             ...P('Personal', `Articles AssistantKeys AssistantTools Audience BrainVoices Calendar Connections Consent Contacts ContentBoard
-                ContentCuts ContentGlossary ContentProject ContentProjects ContentTranslation CredentialHomes DavSync DeckEditor DeckPresent
+                ContentCuts ContentGlossary ContentProject ContentProjects ContentTranslation CredentialHomes Dashboards DavSync DeckEditor DeckPresent
                 DeckPrint EconomyAchievements Home Inbox Jarvis Labels LockedArea MapSettings Media MediaDetails Memory Messages Music MyData
                 NodeMail Notes Notifications Notifier Outside OutsidePosts Payments Phone Pipelines PostCopies Posts ProfileCard Project
                 Questions Receptionist Relationships RoutineEditor Routines ScreenPictures Security ServiceSetup Services Settings ShareIn

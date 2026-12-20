@@ -1058,6 +1058,8 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/voice', [$jv, 'voice'])->name('workspace.voice');
     Route::get('/calendar', [$w, 'calendar'])->name('workspace.calendar');
     Route::get('/tasks', [$w, 'tasks'])->name('workspace.tasks');
+    // Work row W-0557: the dashboards of the person, worked out from the records of this node.
+    Route::get('/dashboards', [\App\Http\Controllers\Personal\DashboardsController::class, 'page'])->name('workspace.dashboards');
     Route::get('/contacts', [$w, 'contacts'])->name('workspace.contacts');
     Route::get('/inbox', [$w, 'inbox'])->name('workspace.inbox');
     Route::get('/notes', [$w, 'notes'])->name('workspace.notes');
