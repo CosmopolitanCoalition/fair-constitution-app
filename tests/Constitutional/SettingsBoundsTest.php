@@ -106,6 +106,9 @@ class SettingsBoundsTest extends TestCase
             // Work row W-1059 (desk, 2026-12-20): a jury with no time from the judge takes a default
             // number of days, so a silent juror always has a time. 1 to 365, default 7.
             'jury_vote_default_days',
+            // Work row W-1069 (desk, 2026-12-20, rubric residency-who-verifies): the verified residents
+            // who vouch for a person before the person is verified. 1 to 20, default 2.
+            'residency_vouchers_required',
             // Operator ruling 2026-12-19, night (rubric box-settings-constitutional): "All four are
             // constitutional questions. Institutions start at once and scale with the real population;
             // branches come online at population breakpoints." The five breakpoints and the smallest
@@ -200,6 +203,23 @@ class SettingsBoundsTest extends TestCase
                 } catch (ConstitutionalViolation $e) {
                     $this->addToAssertionCount(1);
                 }
+            }
+        }
+    }
+
+    /** Work row W-1069: the vouchers that verify a resident, one to twenty, default two. */
+    public function test_the_number_of_vouchers_is_bounded(): void
+    {
+        $this->assertSame(2, \App\Services\Residency\ResidentVerification::DEFAULT_VOUCHERS);
+        $this->change('residency_vouchers_required', 1);
+        $this->change('residency_vouchers_required', 20);
+
+        foreach ([0, 21] as $value) {
+            try {
+                $this->change('residency_vouchers_required', $value);
+                $this->fail("residency_vouchers_required={$value} was accepted");
+            } catch (ConstitutionalViolation $e) {
+                $this->addToAssertionCount(1);
             }
         }
     }

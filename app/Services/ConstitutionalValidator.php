@@ -272,6 +272,11 @@ class ConstitutionalValidator
         'activation_tier_floor' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. I · as implemented'],
         'activation_tier_cap' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. I · as implemented'],
         'residency_confirmation_days' => ['min' => 1, 'max' => 365, 'citation' => 'Art. I · as implemented'],
+        // Work row W-1069 (desk, 2026-12-20, rubric residency-who-verifies): the number of verified
+        // residents who vouch for a person before that person is verified (default 2,
+        // ResidentVerification). A verification removes the wait above and nothing else: it is
+        // never a condition of the vote or of candidacy (Art. I). The Template names no number.
+        'residency_vouchers_required' => ['min' => 1, 'max' => 20, 'citation' => 'Art. I · as implemented'],
         // Ruling mesh-handback-unreachable (operator, 2026-12-19, night): the days a box waits
         // for a node that does not answer. The node operators agree on the value of the mesh
         // (MeshSettings, 7 days from the desk); a seated legislature may set another value for

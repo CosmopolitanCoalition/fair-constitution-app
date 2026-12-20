@@ -1220,6 +1220,8 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::get('/people', [\App\Http\Controllers\Node\PeopleController::class, 'show'])->name('node.people');
     // Lane P1: the owner adds a person (RelationshipBook::invite, the call of the add-person guide) and cancels an open invite link.
     Route::post('/people/invite', [\App\Http\Controllers\Node\PeopleController::class, 'invite'])->middleware('throttle:20,1,jv-node-people-invite')->name('node.people.invite');
+    // Work row W-1069: the owner verifies a person of this box (F-IND-030).
+    Route::post('/people/{id}/verify', [\App\Http\Controllers\Node\PeopleController::class, 'verify'])->whereUuid('id')->middleware('throttle:30,1,jv-node-people-verify')->name('node.people.verify');
     Route::delete('/people/invites/{id}', [\App\Http\Controllers\Node\PeopleController::class, 'cancel'])->whereUuid('id')->middleware('throttle:30,1,jv-node-people-invite')->name('node.people.invites.destroy');
     Route::get('/health', [\App\Http\Controllers\Node\HostHealthController::class, 'page'])->name('node.health');
     Route::get('/health/data', [\App\Http\Controllers\Node\HostHealthController::class, 'data'])->middleware('throttle:60,1,jv-node-health-data')->name('node.health.data');
@@ -3181,6 +3183,9 @@ Route::middleware('auth')->prefix('civic')->name('civic.')->group(function () {
     Route::post('/residency/declare', [ResidencyController::class, 'declare'])->name('residency.declare');
     Route::post('/residency/confirm', [ResidencyController::class, 'confirm'])->name('residency.confirm');
     Route::post('/residency/redeclare', [ResidencyController::class, 'redeclare'])->name('residency.redeclare');
+    // Work row W-1069: a verified resident vouches for a person who claims a home in the same place (F-IND-031), and takes the vouch back (F-IND-032).
+    Route::post('/residency/vouch', [ResidencyController::class, 'vouch'])->middleware('throttle:30,1,residency-vouch')->name('residency.vouch');
+    Route::post('/residency/vouch/withdraw', [ResidencyController::class, 'withdrawVouch'])->middleware('throttle:30,1,residency-vouch')->name('residency.vouch.withdraw');
     Route::post('/pings', [PingController::class, 'store'])->name('pings.store');
 
     // G-ID (Phase G) — the person manages their own device signing keys and mints

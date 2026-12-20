@@ -203,8 +203,10 @@ class AuditChainSmokeTest extends TestCase
         //   Question Be Put (a significant minority requires that a waiting question be put) and F-SPK-013
         //   Waiting Questions Arrangement (the Speaker joins similar waiting questions and sets their order).
         //   The count rises to 164 deliberately.
-        $this->assertCount(164, FormRegistry::FORMS);
-        $this->assertCount(164, FormRegistry::ids());
+        // Work row W-1069 (rubric residency-who-verifies): F-IND-030 Resident Verification, F-IND-031 Residency Vouch,
+        //   F-IND-032 Residency Vouch Withdrawal. The count rises to 167 deliberately.
+        $this->assertCount(167, FormRegistry::FORMS);
+        $this->assertCount(167, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void

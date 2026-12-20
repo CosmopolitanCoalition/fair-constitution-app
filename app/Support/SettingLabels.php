@@ -27,6 +27,7 @@ final class SettingLabels
         'civil_appointment_years' => 'Civil appointment term (years)',
         'judicial_appointment_years' => 'Judicial appointment term (years)',
         'residency_confirmation_days' => 'Days of presence that confirm residency',
+        'residency_vouchers_required' => 'Vouchers that verify a resident',
         'initiative_petition_threshold_pct' => 'Petition signatures needed (% of residents)',
         'judiciary_is_elected' => 'Judges are elected',
         'worker_rep_min_employees' => 'Workers for the first worker board seat',

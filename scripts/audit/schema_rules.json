@@ -9445,6 +9445,19 @@
    ],
    "uniques": 2
   },
+  "residency_vouches": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "jurisdiction_id",
+    "subject_user_id",
+    "vouched_at",
+    "voucher_user_id"
+   ],
+   "uniques": 2
+  },
   "resident_agreement_signers": {
    "checks": 0,
    "closed_lists": {},
@@ -9465,6 +9478,29 @@
     "initiator_user_id",
     "terms",
     "title"
+   ],
+   "uniques": 1
+  },
+  "resident_verifications": {
+   "checks": 1,
+   "closed_lists": {
+    "resident_verifications_via_check": {
+     "column": "via",
+     "nullable": false,
+     "source": "2027_01_20_100000_resident_verification.php",
+     "values": [
+      "owner",
+      "vouch",
+      "first_start"
+     ]
+    }
+   },
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "user_id",
+    "verified_at",
+    "via"
    ],
    "uniques": 1
   },
@@ -10832,10 +10868,13 @@
     "users_identity_verified_via_check": {
      "column": "identity_verified_via",
      "nullable": true,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_20_100000_resident_verification.php",
      "values": [
       "bridge",
-      "attestation"
+      "attestation",
+      "owner",
+      "vouch",
+      "first_start"
      ]
     },
     "users_status_check": {

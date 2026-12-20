@@ -233,10 +233,20 @@ class FirstRun
      */
     public function claimOwner(string $userId): bool
     {
-        return DB::table('instance_settings')
+        $won = DB::table('instance_settings')
             ->whereNull('deleted_at')
             ->whereNull('first_run_owner_id')
             ->update(['first_run_owner_id' => $userId]) === 1;
+
+        // Work row W-1069: first start verifies the first owner of a box as a recorded act
+        // (F-IND-030). A fresh box has no other person to ask. A verification only removes the
+        // wait for the confirmation of a home. It runs after the owner is committed, and a fault
+        // there never undoes the owner: the owner can file the act again on the People page.
+        if ($won) {
+            DB::afterCommit(fn () => rescue(fn () => app(\App\Services\Residency\ResidentVerification::class)->firstOwner($userId)));
+        }
+
+        return $won;
     }
 
     /** Records that the box half of the account page is done. Written once. */

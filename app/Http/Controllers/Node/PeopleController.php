@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Node;
 
+use App\Domain\Engine\ConstitutionalEngine;
+use App\Domain\Engine\ConstitutionalViolation;
 use App\Http\Controllers\Controller;
 use App\Services\Relationships\RelationshipBook;
+use App\Services\Residency\ResidentVerification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,10 +41,15 @@ class PeopleController extends Controller
         $q = mb_strtolower(trim((string) ($d['q'] ?? '')));
         $page = (int) ($d['page'] ?? 1);
         $like = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q).'%';
+        // Work row W-1069: the owner verifies a person of this box here (ResidentVerification).
+        $proofs = ResidentVerification::ready();
+        $ownerPath = $proofs && ResidentVerification::ownerPath();
+        $firstOwner = $ownerPath && ResidentVerification::isFirstOwner($request->user());
+        $me = (string) $request->user()->id;
         $base = \App\Support\RealPeople::query()
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->whereRaw("lower(email) like ? escape '!'", [$like])->orWhereRaw("lower(name) like ? escape '!'", [$like])));
         $rows = (clone $base)->orderBy('created_at')->orderBy('id')->offset(($page - 1) * self::PAGE)->limit(self::PAGE + 1)
-            ->get(['id', 'name', 'email', 'status', 'is_operator', 'created_at']);
+            ->get(['id', 'name', 'email', 'status', 'is_operator', 'created_at', ...($proofs ? ['identity_verified_at', 'identity_verified_via', 'home_server_id'] : [])]);
         $more = $rows->count() > self::PAGE;
         $rows = $rows->take(self::PAGE);
         $ids = $rows->pluck('id')->all();
@@ -59,12 +67,37 @@ class PeopleController extends Controller
                 'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'status' => $u->status, 'operator' => (bool) $u->is_operator, 'joined' => $u->created_at,
                 'two_factor' => $twoFactor->has($u->id), 'passkeys' => (int) ($passkeys[$u->id] ?? 0), 'linked' => (int) ($identities[$u->id] ?? 0),
                 'secrets' => (int) ($secrets[$u->id] ?? 0), 'services' => (int) ($services[$u->id] ?? 0), 'last_seen' => $seen[$u->id] ?? null,
+                'verified' => $proofs && ResidentVerification::verified($u),
+                'verified_via' => $proofs && ResidentVerification::verified($u) ? (string) $u->identity_verified_via : null,
+                // The owner verifies an open account of this box that is not verified. The first owner also verifies their own account.
+                'can_verify' => $ownerPath && ! ResidentVerification::verified($u) && ! in_array((string) $u->status, ['closed', 'deceased'], true)
+                    && ($u->home_server_id ?? null) === null && ((string) $u->id !== $me || $firstOwner),
             ])->values(),
             'total' => (clone $base)->count(),
             'q' => $q, 'page' => $page, 'more' => $more,
             'registration' => \App\Support\RegistrationGate::mode(),
             'invites' => $this->invites($request),
+            'verification' => ['mode' => ResidentVerification::mode(), 'owner_path' => $ownerPath,
+                'days' => (int) app(\App\Services\ResidencyService::class)->rule()['days']],
         ]);
+    }
+
+    /**
+     * Work row W-1069: the owner verifies a person of this box (F-IND-030). The engine records the
+     * act in the audit chain and refuses with the reason when the rule says no.
+     */
+    public function verify(Request $request, string $id, ConstitutionalEngine $engine): JsonResponse
+    {
+        if (! (bool) $request->user()->is_operator) {
+            return response()->json(['message' => __('Only the owner of this box verifies a person of this box.')], 403);
+        }
+        try {
+            $engine->file(ResidentVerification::FORM_VERIFY, $request->user(), ['person_id' => $id]);
+        } catch (ConstitutionalViolation $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['verified' => true]);
     }
 
     /** The owner invites a person by name and email. The same call as the add-person guide. */

@@ -181,6 +181,15 @@ return [
     */
     'registration' => env('CGA_REGISTRATION', 'open'),
 
+    // Work row W-1069 (rubric residency-who-verifies): who may verify a resident. A verification
+    // only removes the wait of residency_confirmation_days; it is never a condition of a right.
+    //   owner       the owner of the box verifies its people, and verified residents vouch (default)
+    //   owner_only  only the owner of the box verifies
+    //   office      only an office of the community verifies (no office verifies yet: everybody waits)
+    //   wait        nobody verifies: everybody waits the set days
+    // App\Services\Residency\ResidentVerification is the one reader.
+    'residency_verification' => env('CGA_RESIDENCY_VERIFICATION', 'owner'),
+
     /*
     | Entry points of other federations this box vouches for on its front door
     | (FederationDiscoveryService::knownFederations). A comma-separated list of
