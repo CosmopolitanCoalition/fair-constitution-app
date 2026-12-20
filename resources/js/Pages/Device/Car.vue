@@ -92,7 +92,7 @@ async function ask(words) {
 .carhome-talk li { padding: 0.75rem 1rem; font-size: clamp(1.3rem, 2.6vw, 2rem); line-height: 1.35; border-radius: 1rem; border: 2px solid var(--gov-border, currentColor); background: var(--gov-surface, Canvas); }
 .carhome-talk li.me { opacity: 0.85; }
 .carhome-talk .who { display: block; font-size: 0.6em; font-weight: 700; }
-.carhome-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem; }
+.carhome-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 0.75rem; }
 .carhome-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.25rem; border-radius: 1rem; border: 2px solid var(--gov-border-strong, currentColor); background: var(--gov-surface, Canvas); }
 .carhome-card h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
 .carhome-card-text { margin: 0; flex: 1 1 auto; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.3; overflow-wrap: anywhere; }
