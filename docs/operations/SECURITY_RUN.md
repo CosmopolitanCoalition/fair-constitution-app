@@ -331,7 +331,7 @@ Programs on the box that are not containers:
 | Program | Listens | Note |
 |---|---|---|
 | device-control/device_control.py | the `bind` address of its settings, port 8765 (default 172.21.0.1, the Docker gateway) | A shared token guards every call. Fixed: an empty or missing token file refused nothing before (below). |
-| host-admin/box_admin.py | nothing | Started as a program by the owner, or by the change lab with fixed `lab` verbs. |
+| host-admin/box_admin.py | nothing | Started as a program by the owner, or by the change lab with fixed `lab` verbs. On a box where the node runs in a container, the box service starts it for the node (`POST /lab`, device-control/host_lab.py): a verb from a fixed list, values checked again at the box, a caller on the same machine only. It is off until the owner runs `python3 host-admin/box_admin.py lab bridge-on` at the box. |
 | voice-assistant (statecraft_voice) | nothing | Connects to 127.0.0.1 (speech services) and to the node. |
 | kiosk scripts, display installer | nothing | |
 | a model server (for example port 11434) | not in this repository | `check_box.sh` marks it CHECK when it faces the network. |

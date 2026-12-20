@@ -61,6 +61,7 @@ class ChangeLabTest extends TestCase
             (require base_path("database/migrations/$m.php"))->up();
         }
         config(['assistant.endpoint' => null, 'assistant.model' => null, 'assistant.api_key' => null, 'queue.failed.database' => null]);
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
 
         // The fake box_admin. It keeps the diff of its working copy and records every call. Like the

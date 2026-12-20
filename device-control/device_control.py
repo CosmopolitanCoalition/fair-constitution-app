@@ -24,6 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import removable   # lane display-box (W-0741): USB drives and Bluetooth
 import node_update   # lane node-update (W-0650): update and roll back the node
 import host_agent   # lane wb-agent: the owner's agent program answers a turn
+import host_lab     # work row W-0553: the change lab runs its verbs on this machine
 
 CONF = os.path.expanduser("~/.config/statecraft-device")
 ENV = dict(os.environ, XDG_RUNTIME_DIR="/run/user/%d" % getattr(os, "getuid", lambda: 0)())   # getuid is absent where tests run off the box
@@ -215,6 +216,9 @@ class H(BaseHTTPRequestHandler):
         # The body carries the request text, so it may be longer than the other calls.
         if self.path.split("?")[0].strip("/") == "agent":
             return self._agent()
+        # Work row W-0553: one verb of the change lab, run on this machine for the node (host_lab.py).
+        if self.path.split("?")[0].strip("/") == "lab":
+            return self._lab()
         try:
             n = int(self.headers.get("Content-Length", "0"))
             d = json.loads(self.rfile.read(min(n, 2000)) or b"{}")
@@ -321,6 +325,27 @@ def _agent(self):
 
 
 H._agent = _agent
+
+
+def _lab(self):
+    """Work row W-0553: one verb of the change lab (host_lab.py). The node sends a verb from a fixed list, its
+    values, the text for standard input and the limits. The command line is built here, never sent."""
+    if not local_peer(self.client_address[0], conf()):
+        return self._send(403, {"error": "Only the node on this machine runs the lab.", "reason": "not-local"})
+    try:
+        n = int(self.headers.get("Content-Length", "0"))
+        if n > 8 * host_lab.INPUT_MAX:   # JSON writes some characters of a diff as six
+            return self._send(413, {"error": "The request is too long.", "reason": "too-long"})
+        d = json.loads(self.rfile.read(n) or b"{}")
+    except Exception:
+        return self._send(400, {"error": "body", "reason": "bad-body"})
+    try:
+        return self._send(*host_lab.handle(d))
+    except Exception as e:   # the page gets a plain answer, not a cut connection
+        return self._send(500, {"error": "The lab service failed: %s" % str(e)[:200], "reason": "service-error"})
+
+
+H._lab = _lab
 
 
 def main():
