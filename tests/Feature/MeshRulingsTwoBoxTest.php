@@ -65,6 +65,9 @@ class MeshRulingsTwoBoxTest extends TestCase
     /** A box that is switched off. */
     private array $down = ['a' => false, 'b' => false];
 
+    /** A message a box answered with a fault of its own. Every test ends with none. */
+    private array $faults = [];
+
     private string $place;
 
     private string $ward;
@@ -139,6 +142,7 @@ class MeshRulingsTwoBoxTest extends TestCase
 
     protected function tearDown(): void
     {
+        $this->assertSame([], $this->faults, 'no box answered a message with a fault');
         InstanceClass::flush();
         config(['database.default' => 'sqlite']);
         DB::setDefaultConnection('sqlite');
@@ -188,6 +192,9 @@ class MeshRulingsTwoBoxTest extends TestCase
         }
         $path = (string) parse_url($r->url(), PHP_URL_PATH);
         $answer = $this->on($to, fn () => $this->call('POST', $path, server: $server, content: $r->body()));
+        if ($answer->getStatusCode() >= 500 && $answer->getStatusCode() !== 503) {
+            $this->faults[] = $path.' on box '.$to.': '.($answer->exception?->getMessage() ?? $answer->getStatusCode()).' at '.($answer->exception?->getFile() ?? '').':'.($answer->exception?->getLine() ?? '');
+        }
 
         return Http::response((string) $answer->getContent(), $answer->getStatusCode(), ['Content-Type' => 'application/json']);
     }

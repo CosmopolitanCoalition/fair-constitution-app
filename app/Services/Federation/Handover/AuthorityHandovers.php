@@ -365,6 +365,7 @@ class AuthorityHandovers
             }
         }
         $rows = DB::table(self::TABLE)->where('side', 'seeker')->where('status', 'held')->where('peer_server_id', $server)
+            ->where(fn ($q) => $this->notOwnAgain($q))
             ->orderBy('created_at')->limit(self::RETURN_LIMIT)->get();
         if ($rows->isEmpty()) {
             return [];
@@ -497,6 +498,7 @@ class AuthorityHandovers
             return 0;
         }
         $rows = DB::table(self::TABLE)->where('side', 'seeker')->where('status', 'held')
+            ->where(fn ($q) => $this->notOwnAgain($q))
             ->when($serverId !== null, fn ($q) => $q->where('peer_server_id', $serverId))
             ->orderBy('created_at')->limit(self::RETURN_LIMIT)->get();
         $started = 0;
@@ -516,6 +518,17 @@ class AuthorityHandovers
         }
 
         return $started;
+    }
+
+    /**
+     * Leaves out the place a node handed back to this node. That place is this node's own again:
+     * this node gave it first, so it never goes "back" to the node that returned it. Found by the
+     * first test with two boxes (MeshRulingsTwoBoxTest): without this the two boxes passed the
+     * place to and fro when the link ended.
+     */
+    private function notOwnAgain(\Illuminate\Database\Query\Builder $q): void
+    {
+        $q->whereNull('decided_by')->orWhere('decided_by', '<>', 'return');
     }
 
     /**
