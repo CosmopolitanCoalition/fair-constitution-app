@@ -110,6 +110,7 @@ class RawRecordingTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         Storage::fake('local');
         Queue::fake();

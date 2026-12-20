@@ -86,6 +86,7 @@ class ContentBoardTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         Queue::fake();
         $this->app->instance(MediaRunner::class, new FakeMediaRunner);
