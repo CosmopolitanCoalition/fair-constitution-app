@@ -2806,5 +2806,83 @@
   "thing": "His word on how to read the WordPress database counts",
   "step": "Either run a count command the desk gives and paste the output, or allow the desk to install the WordPress command tool on the machine.",
   "desk_can": "Give the exact read-only commands."
+ },
+ "W-1056": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Give the three seatings the carried end date and test each."
+ },
+ "W-1057": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Change the record line and test both cases."
+ },
+ "W-1058": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Derive the word at read time in one place and test it."
+ },
+ "W-1059": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the setting with its bound, apply it when deliberation opens, and test it."
+ },
+ "W-1060": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Choose the smaller change that keeps the record true, build it and test it."
+ },
+ "W-1061": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open the two pages in the signed-in browser, use each control, keep the screenshots."
+ },
+ "W-1062": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open the page in the signed-in browser, use each control, keep the screenshot."
+ },
+ "W-1063": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Update the two boxes, link them, run the four steps and record the numbers. A box step of the desk."
+ },
+ "W-1064": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the test on the guarded PostgreSQL connection and run it on the development box."
+ },
+ "W-1065": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Make the sample, run the first copy, record the numbers."
+ },
+ "W-1066": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Place child rows by their parent, order the key proof before the opening, and test both."
+ },
+ "W-1067": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Remove the refusal, send the open hour, change the test."
+ },
+ "W-1068": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Translate the line in the next translation pass."
  }
 }
