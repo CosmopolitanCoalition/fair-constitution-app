@@ -199,6 +199,45 @@ class OrgProceedingsTest extends TestCase
         return (string) DB::table('body_motions')->where('text', $text)->value('id');
     }
 
+    /**
+     * The board room page reads the chat homeserver and the live floor. Those are outside programs,
+     * so each is a double here. The access decision (BoardRoomAccess and the controller) is the real one.
+     */
+    private function boardRoomDoubles(): void
+    {
+        Schema::dropIfExists('matrix_rooms');
+        Schema::create('matrix_rooms', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('entity_type')->nullable();
+            $t->uuid('entity_id')->nullable();
+            $t->string('space_type')->nullable();
+            $t->string('room_type')->nullable();
+            $t->string('matrix_room_id')->nullable();
+            $t->boolean('is_public')->default(false);
+            $t->boolean('is_encrypted')->default(false);
+            $t->timestampTz('tombstoned_at')->nullable();
+            $t->timestamps();
+            $t->softDeletes();
+        });
+        \Illuminate\Support\Facades\Bus::fake();
+        $posting = $this->createMock(\App\Services\Matrix\MatrixPostingGateService::class);
+        $posting->method('matrixUserIdsFor')->willReturn([]);
+        $posting->method('matrixUserId')->willReturn('@member:example.org');
+        $this->app->instance(\App\Services\Matrix\MatrixPostingGateService::class, $posting);
+        $names = $this->createMock(\App\Services\Rooms\PublicRoomNames::class);
+        $names->method('forUsers')->willReturn([]);
+        $names->method('forHandles')->willReturn([]);
+        $this->app->instance(\App\Services\Rooms\PublicRoomNames::class, $names);
+        $floor = $this->createMock(\App\Services\Rooms\RoomFloorService::class);
+        $floor->method('view')->willReturn(['queue' => [], 'floorHolder' => null, 'activeWitness' => null, 'canRequest' => false,
+            'canPreside' => false, 'myHandRaised' => false, 'displayNames' => []]);
+        $this->app->instance(\App\Services\Rooms\RoomFloorService::class, $floor);
+        foreach ([\App\Services\Matrix\SocialTopologyReconcilerService::class, \App\Services\Matrix\MatrixClientService::class,
+            \App\Services\Rooms\LiveFloorService::class, \App\Services\Matrix\PublicVoiceRoomAccess::class] as $class) {
+            $this->app->instance($class, $this->createMock($class));
+        }
+    }
+
     private function asGuest(): void
     {
         app('auth')->forgetGuards();
@@ -362,5 +401,119 @@ class OrgProceedingsTest extends TestCase
         $this->assertSame('Both keep a key', $row->outcome);
         $this->assertSame(0, DB::table('cases')->count(), 'An internal dispute is not a court case.');
         $this->assertTrue(DB::table('audit_log')->where('ref', 'F-ORG-014')->where('rejected', false)->count() >= 3);
+    }
+
+    /**
+     * W-0697 through the pages a person uses. The officer saves 'Meetings are public' with the request
+     * the proceedings page sends to the organization settings. A signed-out visitor then opens the
+     * board room itself and its record. Set back to private, the visitor is refused at both, and a
+     * seated member still enters both.
+     */
+    public function test_the_settings_request_of_the_page_opens_and_closes_the_board_room_for_a_visitor(): void
+    {
+        $this->boardRoomDoubles();
+        $agent = $this->person('Ada');
+        $member = $this->person('Bo');
+        [$org, $boardId] = $this->organization($agent, [$member]);
+        $this->withoutVite();
+
+        // The label the officer sees, and the request it sends.
+        $catalog = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_personal.json')), true);
+        $this->assertSame('Meetings are public', $catalog['opr_public_label']);
+        $page = (string) file_get_contents(resource_path('js/Pages/Proceedings/Body.vue'));
+        $this->assertStringContainsString("['meetings_public', rules.value.is_public ? '1' : '0']", $page);
+        $this->actingAs($agent)->get("/organizations/$org/proceedings")->assertOk()
+            ->assertInertia(fn ($p) => $p->component('Proceedings/Body')->where('settingsHref', "/organizations/$org/settings")->where('proceedings.can.officer', true));
+
+        // A member who is no officer cannot change it.
+        $this->actingAs($member)->postJson("/organizations/$org/settings", ['key' => 'meetings_public', 'value' => '1'])->assertStatus(422);
+        $this->asGuest();
+        $this->get("/rooms/board/$boardId")->assertForbidden();
+
+        $this->actingAs($agent)->post("/organizations/$org/settings", ['key' => 'meetings_public', 'value' => '1'])->assertRedirect();
+        $this->asGuest();
+        // The visitor opens the board room. The page names the record, and the visitor opens that too.
+        $this->get("/rooms/board/$boardId")->assertOk()->assertInertia(fn ($p) => $p->component('Rooms/Institution')
+            ->where('variant', 'board')->where('canJoin', false)->where('recordHref', "/organizations/$org/proceedings"));
+        $this->get("/organizations/$org/proceedings")->assertOk()
+            ->assertInertia(fn ($p) => $p->component('Proceedings/Body')->where('proceedings.public', true)->where('proceedings.can.read', true));
+        // A visitor reads. A visitor never speaks or joins the call.
+        $this->postJson("/rooms/board/$boardId/call-token")->assertStatus(401);
+
+        $this->actingAs($agent)->post("/organizations/$org/settings", ['key' => 'meetings_public', 'value' => '0'])->assertRedirect();
+        $this->asGuest();
+        $this->get("/rooms/board/$boardId")->assertForbidden();
+        $this->get("/organizations/$org/proceedings")->assertForbidden();
+        // Members still enter: the seated board member enters the board room, and a member reads the record.
+        $this->actingAs($agent)->get("/rooms/board/$boardId")->assertOk()->assertInertia(fn ($p) => $p->where('canJoin', true));
+        $this->actingAs($member)->getJson("/organizations/$org/proceedings")->assertOk()->assertJsonPath('can.read', true);
+    }
+
+    /**
+     * W-0699: the result and each vote are on the organization's page and on the household's page,
+     * and a recorded meeting with an agenda runs with no constitutional clock.
+     */
+    public function test_the_result_and_the_votes_show_on_the_page_of_the_body_and_no_clock_is_used(): void
+    {
+        // No clock table exists on this fixture, and the clock service refuses every call.
+        $this->assertFalse(Schema::hasTable('clock_timers'));
+        $clocks = $this->createMock(\App\Services\ClockService::class);
+        $clocks->expects($this->never())->method($this->anything());
+        $this->app->instance(\App\Services\ClockService::class, $clocks);
+        $this->withoutVite();
+
+        $agent = $this->person('Ada');
+        [$bo, $cy] = [$this->person('Bo'), $this->person('Cy')];
+        [$org] = $this->organization($agent, [$bo, $cy]);
+        $this->setting($agent, $org, 'motion_rule', 'majority');
+        $this->orgAct($bo, $org, ['form' => 'meeting', 'action' => 'open', 'title' => 'Autumn meeting', 'agenda' => ['Boat', 'Dues']])->assertOk();
+        $meeting = (string) DB::table('body_meetings')->value('id');
+        $this->orgAct($bo, $org, ['form' => 'motion', 'action' => 'propose', 'text' => 'Buy a boat', 'meeting_id' => $meeting])->assertOk();
+        $id = $this->motionId('Buy a boat');
+        foreach ([[$agent, 'yes'], [$bo, 'yes'], [$cy, 'no']] as [$voter, $value]) {
+            $this->orgAct($voter, $org, ['form' => 'motion', 'action' => 'vote', 'motion_id' => $id, 'value' => $value])->assertOk();
+        }
+        $this->orgAct($bo, $org, ['form' => 'meeting', 'action' => 'close', 'meeting_id' => $meeting])->assertOk();
+
+        // The organization page links to the record, and the record page shows the result and each vote.
+        $this->assertStringContainsString('/organizations/${organization.id}/proceedings', (string) file_get_contents(resource_path('js/Pages/Organizations/OrgDetail.vue')));
+        $this->actingAs($cy)->get("/organizations/$org/proceedings")->assertOk()->assertInertia(fn ($p) => $p->component('Proceedings/Body')
+            ->where('backHref', "/organizations/$org")
+            ->where('proceedings.rule', 'majority')
+            ->where('proceedings.motions.0.text', 'Buy a boat')
+            ->where('proceedings.motions.0.status', 'adopted')
+            ->where('proceedings.motions.0.rule', 'majority')
+            ->where('proceedings.motions.0.yes', 2)->where('proceedings.motions.0.no', 1)->where('proceedings.motions.0.required_yes', 2)
+            ->where('proceedings.motions.0.votes', fn ($votes) => collect($votes)->sortBy('name')->values()->all()
+                === [['name' => 'Ada', 'value' => 'yes'], ['name' => 'Bo', 'value' => 'yes'], ['name' => 'Cy', 'value' => 'no']])
+            ->where('proceedings.meetings.0.title', 'Autumn meeting')
+            ->where('proceedings.meetings.0.agenda', ['Boat', 'Dues'])
+            ->where('proceedings.meetings.0.status', 'adjourned'));
+        $this->assertStringContainsString('Buy a boat', (string) DB::table('body_meetings')->where('id', $meeting)->value('minutes'));
+
+        // The same for a household: a motion, both adults vote, and a recorded meeting with an agenda.
+        $a = $this->person('Ann');
+        $b = $this->person('Ben');
+        $hid = app(Households::class)->home($a->id)->id;
+        DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $hid, 'user_id' => $b->id, 'role' => 'adult',
+            'status' => 'active', 'joined_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $act = fn (User $u, array $data) => $this->actingAs($u)->postJson("/household/$hid/proceedings", $data);
+        $act($a, ['form' => 'meeting', 'action' => 'open', 'title' => 'Sunday table', 'agenda' => ['Holiday']])->assertOk();
+        $home = (string) DB::table('body_meetings')->where('body_type', 'household')->value('id');
+        $act($b, ['form' => 'motion', 'action' => 'propose', 'text' => 'Go to the sea', 'meeting_id' => $home])->assertOk();
+        $hm = $this->motionId('Go to the sea');
+        $act($a, ['form' => 'motion', 'action' => 'vote', 'motion_id' => $hm, 'value' => 'yes'])->assertOk();
+        $act($b, ['form' => 'motion', 'action' => 'vote', 'motion_id' => $hm, 'value' => 'yes'])->assertOk();
+        $act($a, ['form' => 'meeting', 'action' => 'close', 'meeting_id' => $home])->assertOk();
+        $this->assertStringContainsString("/household/\${h.id}/proceedings", (string) file_get_contents(resource_path('js/Pages/Personal/Household.vue')));
+        $this->actingAs($b)->get("/household/$hid/proceedings")->assertOk()->assertInertia(fn ($p) => $p->component('Proceedings/Body')
+            ->where('backHref', '/household')
+            ->where('proceedings.motions.0.text', 'Go to the sea')
+            ->where('proceedings.motions.0.status', 'adopted')
+            ->where('proceedings.motions.0.votes', fn ($votes) => collect($votes)->sortBy('name')->values()->all()
+                === [['name' => 'Ann', 'value' => 'yes'], ['name' => 'Ben', 'value' => 'yes']])
+            ->where('proceedings.meetings.0.agenda', ['Holiday'])
+            ->where('proceedings.meetings.0.status', 'adjourned'));
+        $this->assertTrue(DB::table('audit_log')->where('ref', 'F-ORG-013')->where('rejected', false)->count() >= 4, 'Each meeting open and close is a recorded act.');
     }
 }

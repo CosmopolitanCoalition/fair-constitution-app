@@ -75,6 +75,7 @@ const retry = () => send('/settings/record-translation/retry', 'POST', null, t('
             </ul>
             <p v-if="state.last_sweep">{{ t('c_personal.rtr_last_sweep', { at: state.last_sweep.at, filled: state.last_sweep.filled, failed: state.last_sweep.failed, left: state.last_sweep.left }) }} {{ state.last_sweep.note }}</p>
             <p v-else>{{ t('c_personal.rtr_no_sweep') }}</p>
+            <p v-if="state.older_records_waiting">{{ t('c_personal.rtr_older_waiting') }}</p>
         </section>
 
         <section v-if="state.can_manage" class="stack" style="gap: var(--space-2)">
