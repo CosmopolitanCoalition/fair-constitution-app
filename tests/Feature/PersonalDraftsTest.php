@@ -166,7 +166,7 @@ class PersonalDraftsTest extends TestCase
         foreach (['opinion', 'keyboard', 'subject', 'audience'] as $name) {
             $this->assertFalse(DraftRules::nameDenied($name), $name);
         }
-        $this->actingAs($ann)->putJson('/drafts', ['key' => 'note:new', 'text' => 'x'])->assertStatus(422)->assertJson(['denied' => false]);
+        $this->actingAs($ann)->putJson('/drafts', ['key' => 'recipe:new', 'text' => 'x'])->assertStatus(422)->assertJson(['denied' => false]);
         $this->assertSame(0, DB::table('personal_drafts')->count());
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Continuity;
 
+use App\Services\Drafts\Drafts;
 use App\Services\Node\NodeKits;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -23,6 +24,10 @@ use Illuminate\Support\Str;
  * the item in front, the kind of device and the time. Sign-in pages, ballot pages, pages that show
  * a secret and operator pages are never kept. A query string value that looks secret is dropped.
  * resources/js/lib/continueHere.js holds the same rules for the browser. The rules here decide.
+ *
+ * The open draft: when the item in front has an unsaved draft of the same person (draft key
+ * "<kind>:<id>", Drafts), the offer names it with its time. The text of the draft is never in
+ * this record. The page that opens reads it from the draft store, which refuses ballots and keys.
  */
 class ContinueHere
 {
@@ -56,7 +61,7 @@ class ContinueHere
 
     private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
-    public function __construct(private readonly NodeKits $kits) {}
+    public function __construct(private readonly NodeKits $kits, private readonly Drafts $drafts) {}
 
     /** Is this a device name the browser may send? */
     public static function deviceOk(mixed $device): bool
@@ -232,7 +237,7 @@ class ContinueHere
      * The newest record of ANOTHER device of this person, not older than 12 hours and not
      * dismissed. Null when there is none.
      *
-     * @return array{id: string, path: string, href: string, item: ?array{kind: string, id: string, title: ?string}, device: string, device_kind: string, seen_at: string}|null
+     * @return array{id: string, path: string, href: string, item: ?array{kind: string, id: string, title: ?string}, draft: ?array{key: string, at: string}, device: string, device_kind: string, seen_at: string}|null
      */
     public function latestElsewhere(string $uid, string $device): ?array
     {
@@ -252,13 +257,16 @@ class ContinueHere
                 continue;
             }
 
+            $item = $row->item_kind !== null && $row->item_id !== null
+                ? ['kind' => (string) $row->item_kind, 'id' => (string) $row->item_id, 'title' => $row->item_title]
+                : null;
+
             return [
                 'id' => (string) $row->id,
                 'path' => (string) $row->path,
                 'href' => $row->path.($row->query ? '?'.$row->query : ''),
-                'item' => $row->item_kind !== null && $row->item_id !== null
-                    ? ['kind' => (string) $row->item_kind, 'id' => (string) $row->item_id, 'title' => $row->item_title]
-                    : null,
+                'item' => $item,
+                'draft' => $item === null ? null : $this->draftOf($uid, $item['kind'].':'.$item['id']),
                 // The browser's own name for that device. The card compares it with this device.
                 'device' => (string) $row->device_id,
                 'device_kind' => (string) $row->device_kind,
@@ -267,6 +275,14 @@ class ContinueHere
         }
 
         return null;
+    }
+
+    /** @return array{key: string, at: string}|null the open draft of this item, without its text */
+    private function draftOf(string $uid, string $key): ?array
+    {
+        $at = $this->drafts->savedAt($uid, $key);
+
+        return $at === null ? null : ['key' => $key, 'at' => $at];
     }
 
     /** The person dismissed the offer of this record. Returns false when the record is not theirs. */

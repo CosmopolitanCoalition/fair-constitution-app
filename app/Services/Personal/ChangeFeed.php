@@ -66,6 +66,29 @@ class ChangeFeed
         }
     }
 
+    /** The most household members one write reaches. */
+    public const MEMBERS = 100;
+
+    /**
+     * The active members of a household, so an item the household owns (a note, a task list)
+     * reaches the screens of every member, not only those of the actor and the owner. Empty for
+     * no household or when the household tables are absent.
+     *
+     * @return list<string>
+     */
+    public function householdMembers(?string $householdId): array
+    {
+        if ($householdId === null || ! Str::isUuid($householdId)) {
+            return [];
+        }
+        try {
+            return DB::table('household_members')->where('household_id', $householdId)->where('status', 'active')
+                ->orderBy('user_id')->limit(self::MEMBERS)->pluck('user_id')->map(fn ($v) => (string) $v)->all();
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
     /** Removes the rows of one person that are older than the newest KEEP rows. Returns the count removed. */
     public function trim(string $userId): int
     {

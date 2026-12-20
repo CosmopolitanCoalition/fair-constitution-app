@@ -2,6 +2,7 @@
 /**
  * Continue/ContinueCard (W-0589). Shows "Continue: <page> · <item>" when another device of the
  * signed-in person was on another page in the last 12 hours. Open goes there. Dismiss hides it.
+ * When the item has an unsaved draft (a note being edited), the card says so and Open restores it.
  * It does not show when the record is from this device or when the person is already on that page.
  * The rules are in lib/continueHere.js (cardFor). The shell must have called startContinue().
  */
@@ -30,6 +31,7 @@ const from = computed(() => (card.value ? t('c_personal.' + (DEVICE_KEYS[card.va
         <div class="continue-card__text">
             <p class="continue-card__line">{{ line }}</p>
             <p class="continue-card__from">{{ from }}</p>
+            <p v-if="card.draft" class="continue-card__from" data-continue-draft>{{ t('c_personal.cth_draft') }}</p>
         </div>
         <div class="continue-card__actions">
             <Btn variant="primary" size="sm" @click="open(card)">{{ t('c_personal.cth_open') }}</Btn>

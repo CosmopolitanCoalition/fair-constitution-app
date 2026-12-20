@@ -218,4 +218,40 @@ class ChangeFeedTest extends TestCase
         $this->assertSame(0, DB::table('person_change_feed')->where('user_id', $a->id)->count());
         $this->assertSame(1, DB::table('person_change_feed')->where('user_id', $b->id)->count());
     }
+
+    /**
+     * W-0590: a note or a task a household owns reaches the screens of every active member, not only
+     * the actor and the owner. An invited member and a person outside the household get no row.
+     */
+    public function test_a_household_item_reaches_every_active_member_and_nobody_else(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        $cy = $this->person('cy@example.test');
+        $dee = $this->person('dee@example.test');
+        $home = (string) Str::uuid();
+        DB::table('households')->insert(['id' => $home, 'name' => 'Home', 'created_by' => $ann->id, 'created_at' => now(), 'updated_at' => now()]);
+        foreach ([[$ann, 'head', 'active'], [$bo, 'adult', 'active'], [$cy, 'adult', 'invited']] as [$who, $role, $status]) {
+            DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $home, 'user_id' => $who->id, 'role' => $role, 'status' => $status, 'created_at' => now(), 'updated_at' => now()]);
+        }
+
+        // Ann adds a household note: Bo's screens get the row.
+        $note = $this->actingAs($ann)->postJson('/workspace/api/notes', ['body' => 'Bins go out on Tuesday', 'household_id' => $home])->assertCreated()->json('data.id');
+        $this->assertSame([['note', $note, 'added']], array_map(fn ($r) => [$r->kind, $r->item_id, $r->act], $this->feedRows($bo)));
+        // Bo changes it: Ann's screens get the row.
+        $this->actingAs($bo)->patchJson('/workspace/api/notes/'.$note, ['body' => 'Bins go out on Wednesday'])->assertOk();
+        $this->assertSame(['added', 'changed'], array_map(fn ($r) => $r->act, $this->feedRows($ann)));
+
+        // A task on the household's task list reaches every active member.
+        $list = (string) Str::uuid();
+        DB::table('task_projects')->insert(['id' => $list, 'user_id' => $ann->id, 'name' => 'Chores', 'household_id' => $home, 'created_at' => now(), 'updated_at' => now()]);
+        $task = $this->actingAs($bo)->postJson('/workspace/api/tasks', ['title' => 'Mow the lawn', 'project_id' => $list])->assertCreated()->json('data.id');
+        $this->assertContains($task, array_map(fn ($r) => $r->item_id, $this->feedRows($ann)));
+        $this->actingAs($ann)->deleteJson('/workspace/api/tasks/'.$task)->assertNoContent();
+        $this->assertSame(['added', 'removed'], array_map(fn ($r) => $r->act, array_values(array_filter($this->feedRows($bo), fn ($r) => $r->item_id === $task))));
+
+        // An invited member and a person outside the household get nothing.
+        $this->assertSame([], $this->feedRows($cy));
+        $this->assertSame([], $this->feedRows($dee));
+    }
 }

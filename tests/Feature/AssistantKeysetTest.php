@@ -273,7 +273,7 @@ class AssistantKeysetTest extends TestCase
             $this->assertStringNotContainsString(substr(self::ISSUER_KEY, -4), (string) $body, 'Not even the hint of the key is sent.');
         }
         $this->actingAs($bo)->get('/assistant-keys')->assertInertia(fn (Assert $p) => $p->component('Personal/AssistantKeys')
-            ->has('received', 1)->where('received.0.state', 'ended')->where('received.0.issuer', 'the box operator')->missing('received.0.endpoint'));
+            ->has('received', 1)->where('received.0.state', 'ended')->where('received.0.issuer', 'the community of this box')->missing('received.0.endpoint'));
 
         // The grant behind a share lets the node call a model. It does not let the receiver attach the key to a connection.
         $this->share($op, $bo, $key)->assertCreated();
@@ -330,5 +330,14 @@ class AssistantKeysetTest extends TestCase
         $this->assertSame('model', $this->ask($cy)['mode']);
         $this->assertSame('Bearer '.self::ISSUER_KEY, $this->lastCall()[1]);
         $this->actingAs($cy)->getJson('/assistant-keys/list')->assertOk()->assertJsonPath('received.0.issuer', 'Makers Club')->assertJsonPath('can_issue.as', []);
+
+        // W-0518: the third issuer is the community of this box, through its operator, to any account on the box.
+        $this->actingAs($op)->getJson('/assistant-keys/list')->assertOk()->assertJsonPath('can_issue.as.0', ['type' => 'operator', 'id' => null, 'label' => 'The community of this box']);
+        $this->share($op, $cy, $this->keep($op, 'community key', self::ISSUER_KEY))->assertCreated();
+        $this->actingAs($cy)->getJson('/assistant-keys/list')->assertOk()->assertJsonPath('received.1.issuer', 'the community of this box');
+        // A share lends compute only: its grant carries the one use "assistant".
+        foreach (DB::table('assistant_subkeys')->pluck('grant_id') as $grant) {
+            $this->assertSame([CredentialAccess::ASSISTANT], json_decode((string) DB::table('credential_grants')->where('id', $grant)->value('uses'), true));
+        }
     }
 }

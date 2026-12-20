@@ -22,6 +22,9 @@ import GroupingBar from '@/Components/Personal/GroupingBar.vue';
 import GroupingMove from '@/Components/Personal/GroupingMove.vue';
 import { isOneGrouping, moveToGrouping } from '@/lib/groupings';
 import LinkedShares from '@/Components/Sharing/LinkedShares.vue'; // lane linked-shares (W-0617): notes shared from linked nodes
+// W-0589: the note open for edit is the item in front, and its unsaved edit is a draft that follows the person.
+import { useContinue } from '@/composables/useContinue';
+import { useDraft } from '@/composables/useDraft';
 const folder = ref('all'), folders = ref([]);
 
 const { t, locale } = useI18n();
@@ -55,7 +58,7 @@ async function load() {
 // Lane labels-projects (W-0604): the chosen label goes to the server with each read of the list.
 const labelId = ref('');
 watch(labelId, () => run(load));
-onMounted(() => run(load));
+onMounted(() => run(async () => { await load(); openFromContinue(); }));
 watch(() => [filter.value.section, filter.value.status, folder.value], () => run(load));
 // Another screen of the same person changed a note. Read the list again in the background.
 // The form and the buttons are not touched, so what the person is typing stays.
@@ -78,6 +81,40 @@ const add = () => run(async () => {
     form.value = { ...f, title: '', body: '' };
     await load();
 });
+// W-0589: one note at a time is open for edit. It is the item in front for the Continue record,
+// and the edit is kept as the draft "note:<id>" while the person types. The draft holds only the
+// changed title and text; an edit with no change is no draft.
+const editing = ref(null);
+const edit = ref({ title: '', body: '' });
+const { setItem, takeOpenItem } = useContinue();
+watch(editing, n => setItem(n ? { kind: 'note', id: n.id, title: n.title || '' } : null));
+const changed = () => !!editing.value && (edit.value.body !== (editing.value.body ?? '') || edit.value.title !== (editing.value.title ?? ''));
+const editDraft = useDraft(() => (editing.value ? `note:${editing.value.id}` : null), {
+    get: () => (changed() ? { text: edit.value.body, fields: { title: edit.value.title } } : { text: '', fields: {} }),
+    set: d => {
+        if (!editing.value || (!d.text && !d.fields?.title)) return;
+        edit.value = { title: d.fields?.title ?? editing.value.title ?? '', body: d.text || '' };
+    },
+});
+async function startEdit(n) {
+    if (editing.value) await editDraft.leave();
+    editing.value = n;
+    edit.value = { title: n.title ?? '', body: n.body ?? '' };
+}
+const cancelEdit = async () => { await editDraft.discard(); editing.value = null; };
+const saveEdit = () => run(async () => {
+    const n = editing.value;
+    await wapi(`/notes/${n.id}`, 'PATCH', { title: edit.value.title || null, body: edit.value.body });
+    await editDraft.sent();
+    editing.value = null;
+    await load();
+});
+// The Continue card of another device opened this page: open the same note, with its draft.
+function openFromContinue() {
+    const asked = takeOpenItem('note');
+    const n = asked ? notes.value.find(x => String(x.id) === asked.id) : null;
+    if (n) startEdit(n);
+}
 const patch = (n, data) => run(async () => { await wapi(`/notes/${n.id}`, 'PATCH', data); await load(); });
 const remove = n => run(async () => { await wapi(`/notes/${n.id}`, 'DELETE'); await load(); });
 // Lane locked-area (W-0607): a person locks one of their own notes. The list then leaves it out
@@ -134,6 +171,7 @@ useSpoken('list', cmd => {
                         <span v-if="n.organization_id" class="frame-owner"><span class="frame-mk sp-organizations" aria-hidden="true"><Icon name="building" size="sm" /></span>{{ t('c_personal.oas_owned_by', { name: orgOwner.name(n.organization_id) || t('c_personal.oas_an_org') }) }}</span>
                     </p>
                     <div v-if="!n.organization_id" class="me-seg nt-tools">
+                        <Btn variant="ghost" size="sm" :disabled="busy" data-note-edit @click="startEdit(n)">{{ t('c_personal.notes_edit') }}</Btn>
                         <Btn variant="ghost" size="sm" :disabled="busy" :pressed="!!n.pinned" @click="patch(n, { pinned: !n.pinned })">{{ n.pinned ? t('c_personal.notes_unpin') : t('c_personal.notes_pin') }}</Btn>
                         <Btn variant="ghost" size="sm" :disabled="busy" @click="patch(n, { status: n.status === 'done' ? 'active' : 'done' })">{{ n.status === 'done' ? t('c_personal.notes_reopen') : t('c_personal.notes_done') }}</Btn>
                         <Btn v-if="n.status !== 'archived'" variant="ghost" size="sm" :disabled="busy" @click="patch(n, { status: 'archived' })">{{ t('c_personal.notes_archive') }}</Btn>
@@ -147,6 +185,23 @@ useSpoken('list', cmd => {
                     </div>
                 </li>
             </ul>
+        </section>
+
+        <section v-if="editing" class="frame-card" aria-labelledby="edit-note">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="file-text" size="sm" /></span><h2 id="edit-note">{{ t('c_personal.notes_edit_title') }}</h2></div>
+            <p v-if="editDraft.restored.value" class="frame-chip frame-chip--info" role="status">{{ t('c_personal.notes_edit_kept') }}</p>
+            <form class="me-form" @submit.prevent="saveEdit">
+                <Field :label="t('c_personal.notes_title')">
+                    <template #control="{ id }"><input :id="id" class="field-input" v-model="edit.title" maxlength="200"></template>
+                </Field>
+                <Field :label="t('c_personal.notes_body')">
+                    <template #control="{ id }"><textarea :id="id" class="field-input" v-model="edit.body" required rows="6" maxlength="20000"></textarea></template>
+                </Field>
+                <div class="me-seg">
+                    <Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.notes_edit_save') }}</Btn>
+                    <Btn variant="ghost" :disabled="busy" @click="cancelEdit">{{ t('c_personal.notes_edit_cancel') }}</Btn>
+                </div>
+            </form>
         </section>
 
         <section class="frame-card" aria-labelledby="add-note">

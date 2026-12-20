@@ -20,7 +20,7 @@ export const SAVE_EVERY_MS = 5000;
 export const REQUEST_TIMEOUT_MS = 4000;
 
 /** The kinds of draft the node keeps. The kind is the first part of the draft key. */
-export const DRAFT_KINDS = ['message', 'post', 'mail'];
+export const DRAFT_KINDS = ['message', 'post', 'mail', 'note'];
 /** A name that contains one of these is refused. */
 export const DENIED_PARTS = ['ballot', 'ranking', 'vote', 'password', 'passkey', 'passcode', 'token', 'secret', 'credential'];
 /** A name that has one of these as a whole word is refused. */
