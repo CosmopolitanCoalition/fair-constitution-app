@@ -1,6 +1,6 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
 import { useAssistant } from '@/composables/useAssistant.js';
@@ -19,6 +19,10 @@ import { roomLoopState } from '@/composables/roomVoiceState';
 
 const { t } = useI18n();
 const page = usePage();
+/* Work row W-0867: a guide the typed chat started opens on this screen (useAssistant sends the event). */
+const openGuide = (e) => { const href = e?.detail?.href; if (typeof href === 'string' && /^\/(?!\/)/.test(href)) router.visit(href); };
+onMounted(() => window.addEventListener('assistant:open', openGuide));
+onBeforeUnmount(() => window.removeEventListener('assistant:open', openGuide));
 const { isOpen, thread, listening, speechSupported, close, attach, send, decide, startNew, removeConversation, suggestionsFor, startListening, stopListening } = useAssistant();
 // One conversation (W-0588). The thread comes from the node. A cached thread of another person is dropped before it shows.
 attach(page.props.auth?.user?.id || null);

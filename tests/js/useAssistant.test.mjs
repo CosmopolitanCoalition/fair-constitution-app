@@ -385,3 +385,34 @@ test('the routes the drawer calls exist on the node with their own throttle name
     assert.match(php, /'channel' => \['nullable', 'string', 'in:typed,spoken'\]/);
     assert.match(php, /'device\.id' => \['nullable', 'string', 'max:64'\]/);
 });
+
+test('W-0867: a typed guide turn keeps its token for the next turn, in memory only, and opens the guide on this screen', async () => {
+    const reply = { text: 'Practice: Sign a petition. Say next to go on.', mode: 'command', tool: 'flw_guide', denied: null,
+        guide: 'closed-token-1', open: '/flows/sign-petition?mode=practice', flow: 'sign-petition' };
+    const { api, posts, window, store } = await fixture({ reply });
+    const opened = [];
+    window.CustomEvent = class { constructor(type, init) { this.type = type; this.detail = init?.detail; } };
+    window.dispatchEvent = (e) => { opened.push([e.type, e.detail.href]); return true; };
+    await api.send('show me how to sign a petition');
+    assert.equal(posts[0].body.guide, undefined, 'the first turn has no token');
+    assert.deepEqual(opened, [['assistant:open', '/flows/sign-petition?mode=practice']]);
+    await api.send('next');
+    assert.equal(posts[1].body.guide, 'closed-token-1', 'the next turn carries the token');
+    assert.doesNotMatch(JSON.stringify([...store.values()]), /closed-token-1/, 'the token is never stored in the browser');
+    // An open address of another site is never opened.
+    reply.open = '//example.test/x';
+    await api.send('next');
+    assert.equal(opened.length, 2, 'the same local guide again, nothing else');
+});
+
+test('W-0867: an answer that is not a guide ends the token', async () => {
+    const reply = { text: 'Step', mode: 'command', tool: 'flw_guide', denied: null, guide: 'closed-token-2' };
+    const { api, posts } = await fixture({ reply });
+    await api.send('start the hearing guide');
+    reply.tool = 'tasks';
+    delete reply.guide;
+    await api.send('stop');
+    await api.send('add milk');
+    assert.equal(posts[1].body.guide, 'closed-token-2');
+    assert.equal(posts[2].body.guide, undefined, 'a turn the guide did not answer ends the token');
+});
