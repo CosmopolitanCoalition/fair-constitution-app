@@ -184,7 +184,12 @@ class BundlePrograms
     /** True when this node has the table for the requests. */
     public function ready(): bool
     {
-        return $this->hasTable ??= Schema::hasTable(self::TABLE);
+        // Only a yes is kept, so a box updated while this object lives sees the table.
+        if ($this->hasTable === true) {
+            return true;
+        }
+
+        return Schema::hasTable(self::TABLE) ? ($this->hasTable = true) : false;
     }
 
     /**
@@ -249,18 +254,23 @@ class BundlePrograms
      *
      * @return array<string, mixed>|null
      */
-    public function claim(): ?array
+    public function claim(?int $leaseSeconds = null): ?array
     {
         if (! $this->ready()) {
             return null;
         }
+        $lease = $leaseSeconds !== null && $leaseSeconds > 0 && $this->hasLease() ? $leaseSeconds : null;
 
-        return DB::transaction(function () {
+        return DB::transaction(function () use ($lease) {
             $now = now();
             $row = null;
+            // Programs whose request another host step holds now. Their waiting rows stay waiting.
+            $held = $this->hasLease()
+                ? DB::table(self::TABLE)->where('status', 'running')->where('lease_until', '>', $now)->distinct()->pluck('program')->all()
+                : [];
             // A waiting row of a program this version does not know is closed, so it never holds up the rows behind it.
             for ($i = 0; $i < 50; $i++) {
-                $row = DB::table(self::TABLE)->where('status', 'pending')->orderBy('requested_at')->lockForUpdate()->first();
+                $row = DB::table(self::TABLE)->where('status', 'pending')->whereNotIn('program', $held)->orderBy('requested_at')->lockForUpdate()->first();
                 if ($row === null || self::find((string) $row->program) !== null) {
                     break;
                 }
@@ -270,19 +280,38 @@ class BundlePrograms
             if ($row === null) {
                 return null;
             }
-            // One host step works at a time. A request of this program that the host took before and
-            // never reported on is closed here, so the page does not show it as being carried out for ever.
-            DB::table(self::TABLE)->where('program', $row->program)->where('status', 'running')->update([
-                'status' => 'failed', 'message' => 'The host step took this request and did not report back.', 'finished_at' => $now, 'updated_at' => $now,
-            ]);
-            $taken = DB::table(self::TABLE)->where('id', $row->id)->where('status', 'pending')
-                ->update(['status' => 'running', 'picked_at' => now(), 'updated_at' => now()]);
+            // One host step works on a program at a time. A request of this program that a host step
+            // took and no longer holds (its time ran out, or it named no time) is closed here, so the
+            // page does not show it as being carried out for ever. A request held now is never closed.
+            DB::table(self::TABLE)->where('program', $row->program)->where('status', 'running')
+                ->when($this->hasLease(), fn ($q) => $q->where(fn ($w) => $w->whereNull('lease_until')->orWhere('lease_until', '<=', $now)))
+                ->update([
+                    'status' => 'failed', 'message' => 'The host step took this request and did not report back.', 'finished_at' => $now, 'updated_at' => $now,
+                ]);
+            $take = ['status' => 'running', 'picked_at' => $now, 'updated_at' => $now];
+            if ($lease !== null) {
+                $take['lease_until'] = $now->copy()->addSeconds($lease);
+            }
+            $taken = DB::table(self::TABLE)->where('id', $row->id)->where('status', 'pending')->update($take);
             if ($taken !== 1) {
                 return null;
             }
 
             return ['id' => (string) $row->id, 'action' => (string) $row->action] + self::plan((string) $row->program);
         });
+    }
+
+    private ?bool $hasLeaseColumn = null;
+
+    /** True when the requests table has the lease column. Only a yes is kept. */
+    private function hasLease(): bool
+    {
+        if ($this->hasLeaseColumn === true) {
+            return true;
+        }
+        $has = $this->ready() && Schema::hasColumn(self::TABLE, 'lease_until');
+
+        return $has ? ($this->hasLeaseColumn = true) : false;
     }
 
     /** The names of the fixed steps a host may run before a start. The host step holds the same list. */

@@ -7,7 +7,9 @@ request. This script carries the request out and writes the result back.
 It is the sibling of scripts/ops/infra_supervisor.py and uses the same shape (--once, a watch loop,
 --dry-run). It talks to the app only through `php artisan node:bundle-host` inside the app container:
 
-  claim   takes the oldest waiting request (start, stop or check a program) and gives its plan
+  claim   takes the oldest waiting request (start, stop or check a program) and gives its plan.
+          It names how long this step holds the request (claim_lease), so a second copy of this
+          step leaves that program alone and never closes the first copy's request.
   report  closes the request with what the host did and saw
   list    every program with its compose profile, services and data folders
 
@@ -96,7 +98,24 @@ UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 BASELINE_POLL_SECONDS = 10
 
 
-def run(cmd: list[str], check: bool = False, timeout: int = 600) -> subprocess.CompletedProcess:
+# The longest time one command of this step may run. Every command runs under it.
+COMMAND_SECONDS = 600
+
+
+def claim_lease() -> int:
+    """The seconds this step holds a request it takes. It is the longest a request can take here:
+    the longest prepare step, the compose command, and the commands that observe the containers and
+    folders of the largest program this step allows, each under COMMAND_SECONDS. A second copy of
+    this step leaves that program alone until the time runs out, so two copies never close each
+    other's request."""
+    prepare = max((len(v) for v in PREPARE.values()), default=0)
+    # compose (1), observe: inspect + stats per service and du per folder, bounded by NAME/FOLDER
+    # checks to a few each; the report (1). Four services and four folders cover every program.
+    observe = 4 * 2 + 4
+    return COMMAND_SECONDS * (prepare + 1 + observe + 1)
+
+
+def run(cmd: list[str], check: bool = False, timeout: int = COMMAND_SECONDS) -> subprocess.CompletedProcess:
     """Runs one command in the application folder and returns its result."""
     return subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=timeout, check=check)
 
@@ -573,7 +592,7 @@ def consume_one(runner=run, dry_run: bool = False) -> bool:
                     print(f"[dry-run] {plan['program']} {action} first:", " ".join(step))
                 print(f"[dry-run] {plan['program']} {action}:", " ".join(compose_command(action, plan)))
         return False
-    out = artisan(["node:bundle-host", "claim"], runner)
+    out = artisan(["node:bundle-host", "claim", f"--lease={claim_lease()}"], runner)
     plan = json.loads(out.splitlines()[-1] if out else "{}")
     if not plan:
         return False
