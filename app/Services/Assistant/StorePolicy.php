@@ -14,15 +14,19 @@ use Illuminate\Support\Str;
  * The answer is made of four facts:
  *  1. The owner of the store: the person, a household, an organization or the community.
  *  2. What the person is to that owner right now: the owner, a head, an adult, a child, a guest,
- *     a member, an officer, a former member, or nothing.
+ *     a member, an officer, a former member, or nothing. This is the person's civic role for a
+ *     community: a resident is a member, a serving representative is an officer.
  *  3. The audience the owner set for the store: every member, the officers only, or nobody.
  *     A household's officer is its head. An organization's officers are its agent and the
- *     people seated on its board.
+ *     people seated on its board. A community's officers are the serving members of its legislatures.
  *  4. The rule for after the relationship ends: nothing (the default), read what existed then,
  *     or sealed until the owner releases it.
  *
  * The facts are read from the membership rows on each call. Nothing is kept between calls.
  * Every read is bounded by the person's id, and by one owner when one is named.
+ *
+ * The public community record is read and quoted by everyone and never written by the assistant.
+ * A call about the record of one named community follows the policy its representatives set.
  *
  * This class decides for the assistant only. It never gives more than a page gives the person.
  * The answer "a former member keeps read" names the time the relationship ended. A reader shows
@@ -37,13 +41,16 @@ class StorePolicy
     public const AFTER = ['drop', 'read_only', 'sealed'];
 
     /** The kinds of owner that set a policy here. */
-    public const OWNER_KINDS = ['household', 'organization'];
+    public const OWNER_KINDS = ['household', 'organization', 'community'];
+
+    /** The kinds of owner whose stores are shared rows, left out of a read one owner at a time. */
+    private const SHARED_KINDS = ['household', 'organization'];
 
     /** The most owners of one kind read for one person in one call. */
     private const LIMIT = 100;
 
-    /** Whether the policy table exists. Read once for each instance. */
-    private ?bool $hasTable = null;
+    /** True once the policy table was found. A missing table is asked again on the next call. */
+    private bool $hasTable = false;
 
     /**
      * May the assistant use this store for this person right now?
@@ -64,14 +71,16 @@ class StorePolicy
             // The person's own store. The right the person gave the assistant decides, in the permission check.
             return self::answer(true, 'ok', 'individual', $userId, 'owner');
         }
-        if ($kind === 'community') {
-            // The community record is read and quoted. The assistant never writes it.
+        if ($kind === 'community' && $ownerId === null) {
+            // The public community record is read and quoted. The assistant never writes it.
             return self::answer($need !== 'write', $need !== 'write' ? 'ok' : 'community-read-only', 'community', null, 'resident');
         }
         $all = $this->judged($userId, $kind, $storeId, $need, $ownerId);
         if ($all === []) {
             // No relationship, now or before. The answer names no owner, so a refusal never shows the name of an owner the person has no tie to.
-            return self::answer(false, $kind === 'household' ? 'not-a-member' : 'not-an-org-member', $kind);
+            return self::answer(false, match ($kind) {
+                'household' => 'not-a-member', 'community' => 'not-a-resident', default => 'not-an-org-member',
+            }, $kind);
         }
         // A current relationship that allows the call comes first, then a former one that keeps read.
         foreach ([false, true] as $former) {
@@ -137,7 +146,8 @@ class StorePolicy
     {
         $store = self::store($storeId);
         $kind = $store !== null ? self::ownerKind($store) : null;
-        if (! in_array($kind, self::OWNER_KINDS, true)) {
+        // The public community record withholds nothing: everyone reads it.
+        if (! in_array($kind, self::SHARED_KINDS, true)) {
             return [];
         }
         $out = [];
@@ -152,7 +162,8 @@ class StorePolicy
 
     /**
      * The owners this person sets policies for, each with its stores and the policy of each.
-     * A person sets policies for a household they head and for an organization they are an officer of.
+     * A person sets policies for a household they head, for an organization they are an officer of,
+     * and for a community whose legislature they serve in.
      *
      * @param  list<string>  $kinds  the kinds of owner to list
      * @return list<array{kind: string, id: string, name: string, stores: list<array<string, mixed>>}>
@@ -173,7 +184,8 @@ class StorePolicy
             if ($ids === []) {
                 continue;
             }
-            $names = DB::table($kind === 'household' ? 'households' : 'organizations')->whereIn('id', $ids)->pluck('name', 'id');
+            $names = DB::table(match ($kind) { 'household' => 'households', 'community' => 'jurisdictions', default => 'organizations' })
+                ->whereIn('id', $ids)->pluck('name', 'id');
             $stores = array_values(array_filter(NodeCatalog::datastores(), fn ($s) => self::ownerKind($s) === $kind));
             $policies = [];
             foreach ($stores as $s) {
@@ -193,7 +205,8 @@ class StorePolicy
     }
 
     /**
-     * The head of a household, or an officer of an organization, sets the policy of one store.
+     * The head of a household, an officer of an organization, or a serving representative of a
+     * community sets the policy of one store.
      * Returns null when it is saved, or one plain sentence that says why it was not.
      */
     public function set(string $byUserId, string $kind, string $ownerId, string $storeId, string $audience, string $after, bool $released = false): ?string
@@ -207,7 +220,11 @@ class StorePolicy
         }
         $relation = $this->relations($byUserId, $kind, $ownerId)[0]['relation'] ?? 'none';
         if (! in_array($relation, ['head', 'officer'], true)) {
-            return $kind === 'household' ? 'Only the head of the household sets this.' : 'Only an officer of the organization sets this.';
+            return match ($kind) {
+                'household' => 'Only the head of the household sets this.',
+                'community' => 'Only a serving representative of the community sets this.',
+                default => 'Only an officer of the organization sets this.',
+            };
         }
         if (! $this->tableExists()) {
             return 'This box needs a database update before that can be saved.';
@@ -256,6 +273,10 @@ class StorePolicy
     public static function judge(string $kind, array $rel, array $policy, string $need): array
     {
         $answer = fn (bool $allowed, string $reason, ?string $until = null) => self::answer($allowed, $reason, $kind, $rel['owner_id'], $rel['relation'], $policy['audience'], $policy['after'], $until);
+        // The assistant never writes the community record. It changes through the community's own forms.
+        if ($kind === 'community' && $need === 'write') {
+            return $answer(false, 'community-read-only');
+        }
         if ($rel['relation'] === 'former') {
             // The relationship ended. The default is no access.
             if ($policy['after'] === 'drop') {
@@ -292,13 +313,55 @@ class StorePolicy
     /**
      * What the person is to each owner of this kind right now: one row for each owner.
      * relation is head, adult, child or guest for a household, officer or member for an
-     * organization, or former for a relationship that ended.
+     * organization or a community, or former for a relationship that ended.
      *
      * @return list<array{owner_id: string, relation: string, ended_at: ?string}>
      */
     private function relations(string $userId, string $kind, ?string $ownerId): array
     {
-        return $kind === 'household' ? $this->householdRelations($userId, $ownerId) : $this->organizationRelations($userId, $ownerId);
+        return match ($kind) {
+            'household' => $this->householdRelations($userId, $ownerId),
+            'community' => $this->communityRelations($userId, $ownerId),
+            default => $this->organizationRelations($userId, $ownerId),
+        };
+    }
+
+    /**
+     * The person's civic role in each community: a resident is a member, a serving member of a
+     * legislature of the community is an officer, and a residency or a seat that ended is a former tie.
+     * Only the person's own rows are read. A node without the tables has no communities to read.
+     *
+     * @return list<array{owner_id: string, relation: string, ended_at: ?string}>
+     */
+    private function communityRelations(string $userId, ?string $ownerId): array
+    {
+        /** @var array<string, array{owner_id: string, relation: string, ended_at: ?string}> $by */
+        $by = [];
+        $rank = ['former' => 1, 'member' => 2, 'officer' => 3];
+        $put = function (string $id, string $relation, ?string $endedAt = null) use (&$by, $rank): void {
+            if (! isset($by[$id]) || $rank[$relation] > $rank[$by[$id]['relation']]) {
+                $by[$id] = ['owner_id' => $id, 'relation' => $relation, 'ended_at' => $relation === 'former' ? $endedAt : null];
+            }
+        };
+        // Residency: an active confirmation is a resident. A confirmation that was ended is a former resident.
+        $homes = rescue(fn () => DB::table('residency_confirmations')->where('user_id', $userId)
+            ->when($ownerId !== null, fn ($q) => $q->where('jurisdiction_id', $ownerId))
+            ->orderByDesc('updated_at')->limit(self::LIMIT)->get(['jurisdiction_id', 'is_active', 'deactivated_at', 'updated_at'])->all(), [], false);
+        foreach ($homes as $r) {
+            $ended = $r->deactivated_at ?? $r->updated_at ?? null;
+            $put((string) $r->jurisdiction_id, (bool) $r->is_active ? 'member' : 'former', $ended !== null ? (string) $ended : null);
+        }
+        // Representatives: a seated member of a legislature of the community. A seat that ended is a former representative.
+        $seats = rescue(fn () => DB::table('legislature_members as m')->join('legislatures as l', 'l.id', '=', 'm.legislature_id')
+            ->where('m.user_id', $userId)->whereIn('m.status', ['seated', 'vacated', 'removed', 'term_ended'])->whereNull('m.deleted_at')
+            ->when($ownerId !== null, fn ($q) => $q->where('l.jurisdiction_id', $ownerId))
+            ->orderByDesc('m.updated_at')->limit(self::LIMIT)->get(['m.*', 'l.jurisdiction_id'])->all(), [], false);
+        foreach ($seats as $r) {
+            $ended = $r->vacated_at ?? $r->updated_at ?? null;
+            $put((string) $r->jurisdiction_id, $r->status === 'seated' ? 'officer' : 'former', $ended !== null ? (string) $ended : null);
+        }
+
+        return array_values($by);
     }
 
     /** @return list<array{owner_id: string, relation: string, ended_at: ?string}> */
@@ -390,10 +453,10 @@ class StorePolicy
         return $out;
     }
 
-    /** A node before its database update has no policy table. Every owner has the defaults there. */
+    /** A node before its database update has no policy table. Every owner has the defaults there. Only a found table is kept. */
     private function tableExists(): bool
     {
-        return $this->hasTable ??= Schema::hasTable('store_policies');
+        return $this->hasTable = $this->hasTable || Schema::hasTable('store_policies');
     }
 
     /** The kind of owner of a store: individual, household, organization or community. */
