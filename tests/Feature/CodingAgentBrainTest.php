@@ -61,6 +61,8 @@ class CodingAgentBrainTest extends TestCase
         }
         // The program runs in this process here. The host bridge has its own test (AgentQuestionBrainTest).
         config(['assistant.endpoint' => null, 'assistant.model' => null, 'assistant.program.bridge' => 'off']);
+        // One test renders a page. A folder with no built front end has no manifest.
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
 
         // The fake runner. It records each start and answers from a list, one answer for each start.
