@@ -45,6 +45,24 @@
 #   KIOSK_ROUNDS             only for tests: stop after this many tries. Empty = never stop.
 
 SCREEN_T0=$(date +%s)
+# screen_media_flags URL: the browser options that let the page at URL use the camera and the
+# microphone of the box (a call in a room). Printed on one line, empty when KIOSK_CAMERA=off.
+#   --use-fake-ui-for-media-stream   the browser gives the page the real camera and microphone with
+#                                    no question on the screen. A screen with no keyboard cannot answer one.
+#   --autoplay-policy=...            the sound of the call plays when the call was joined by voice.
+#   --unsafely-treat-insecure-origin-as-secure=ORIGIN
+#                                    only for an http address that is not this box itself (localhost).
+#                                    A browser gives a camera only to an https page or a localhost page.
+#                                    The option names the one address of the node, no other.
+screen_media_flags() {
+  [ "${KIOSK_CAMERA:-on}" != off ] || return 0
+  printf '%s' '--use-fake-ui-for-media-stream --autoplay-policy=no-user-gesture-required'
+  case "$1" in
+    http://localhost|http://localhost[:/]*|http://127.0.0.1|http://127.0.0.1[:/]*|'http://[::1]'*) ;;
+    http://*) printf ' --unsafely-treat-insecure-origin-as-secure=%s' "$(printf '%s' "$1" | sed -E 's#^(http://[^/?]+).*#\1#')" ;;
+  esac
+}
+
 screen_log() { printf '[screen %ss] %s\n' "$(( $(date +%s) - SCREEN_T0 ))" "$*" >&2; }
 
 # screen_num NAME VALUE DEFAULT LOWEST: VALUE when it is a whole number not below LOWEST, else DEFAULT.

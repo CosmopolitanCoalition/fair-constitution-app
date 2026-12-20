@@ -15,6 +15,10 @@
 # A name in ~/.config/statecraft-kiosk/gate-off (one name per line) opens with no check (KIOSK_GATE=off).
 # Use it for an address that the check cannot see as ready. KIOSK_GATE=off in the environment does
 # the same for every name.
+# Camera and microphone: the browser of a name in ~/.config/statecraft-kiosk/camera (one name per
+# line) gives its page the camera and the microphone of the box with no question on the screen, so
+# a call in a room works on a display with no keyboard. With no such file the name "statecraft" has
+# it and no other name. An empty file turns it off for every name. See screen_media_flags in screen-wait.sh.
 #
 # The desk driver port (KIOSK_DRIVE_PORT, off by default). A line KIOSK_DRIVE_PORT=9222 in
 # ~/.config/statecraft-kiosk/kiosk.conf, or in /etc/statecraft-kiosk/kiosk.conf, starts the browser
@@ -32,6 +36,8 @@ url=$(sed -n "s/^$name=//p" "$conf/urls.conf" | head -1)
 [ -n "$url" ] || { echo "no address for $name in $conf/urls.conf" >&2; exit 1; }
 base_profile="$conf/profile-$name"
 if [ -r "$conf/gate-off" ] && tr -d '\r' < "$conf/gate-off" | grep -qxF -- "$name"; then KIOSK_GATE=off; fi
+if [ -e "$conf/camera" ]; then camera_names=$(tr -d '\r' < "$conf/camera"); else camera_names=statecraft; fi
+if printf '%s\n' "$camera_names" | grep -qxF -- "$name"; then KIOSK_CAMERA=on; else KIOSK_CAMERA=off; fi
 . "$here/screen-wait.sh"
 # The desk driver port: the name "statecraft" only (two browsers cannot share one port).
 drive_flags=""
@@ -79,6 +85,6 @@ screen_browser() {
   # $drive_flags is empty, or the two fixed flags of the desk driver port. It is not quoted on purpose.
   exec chromium --ozone-platform=wayland --class="$name" --user-data-dir="$profile" $drive_flags \
     --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
-    --disable-session-crashed-bubble --overscroll-history-navigation=0 "$1"
+    --disable-session-crashed-bubble --overscroll-history-navigation=0 $(screen_media_flags "$url") "$1"
 }
 screen_supervise "$url"

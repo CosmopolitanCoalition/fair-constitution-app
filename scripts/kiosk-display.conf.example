@@ -32,6 +32,11 @@ LOCK_BROWSER=yes
 # no  = leave it. Use no on a box that is also a desktop computer.
 REPLACE_DISPLAY_MANAGER=no
 
+# yes = the page of the node gets the camera and the microphone of the box with no question on the
+#       screen, so a call in a room works on a display with no keyboard. Only the node page gets them.
+# no  = the browser asks on the screen, as on a desktop computer.
+CAMERA=yes
+
 # The desk driver port. Empty = off. Leave it empty on a box that nobody tests from a desk.
 # A port number (1024 to 65535, for example 9222) starts the browser with its remote debugging port
 # on that number. The desk then presses the remote keys, moves the pointer, types, reads where the

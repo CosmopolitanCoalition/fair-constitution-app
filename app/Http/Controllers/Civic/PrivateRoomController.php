@@ -116,6 +116,20 @@ class PrivateRoomController extends Controller
             ->with('status', __('Your conversation is ready. Share a link to bring people in.'));
     }
 
+    /**
+     * GET /civic/rooms/mine (work row W-0545): the person's own personal room. It is made on the first
+     * open. The same room opens by the words "start my personal room".
+     */
+    public function mine(Request $request, \App\Services\Social\PersonalRooms $personal): RedirectResponse
+    {
+        $room = $personal->open($request->user());
+        if ($room === null) {
+            return redirect('/civic/rooms')->with('status', __('Personal rooms are not set up on this box yet. Update the box, then try again.'));
+        }
+
+        return redirect($room->shortPath());
+    }
+
     /** GET /civic/rooms/{space} — member-gated room view (timeline + call + invite). */
     public function show(Request $request, SocialSpace $space): Response
     {

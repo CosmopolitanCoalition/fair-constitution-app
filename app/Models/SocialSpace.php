@@ -38,10 +38,12 @@ class SocialSpace extends Model
         'owner_org_id',
         'owner_user_id',
         'household_id', // work row W-1077: the household a private room belongs to, or null
+        'is_personal', // work row W-0545: true on the person's own personal room (Services\Social\PersonalRooms)
     ];
 
     protected $casts = [
         'is_private' => 'boolean',
+        'is_personal' => 'boolean',
     ];
 
     public function subforums(): HasMany

@@ -300,6 +300,8 @@ done
 name=$(printf '%s' "$name" | tr -cd 'A-Za-z0-9 ._-' | cut -c1-60 | sed 's/ /%20/g')
 profile="${XDG_DATA_HOME:-$HOME/.local/share}/statecraft-kiosk/profile"
 mkdir -p "$profile"
+# CAMERA=no in the settings file: the page does not get the camera and microphone of the box.
+[ "$(setting CAMERA)" != no ] || KIOSK_CAMERA=off
 . "$lib"
 # The desk driver port (KIOSK_DRIVE_PORT, off by default): 127.0.0.1 only, a port number only.
 drive_flags=$(screen_drive_flags "$(setting KIOSK_DRIVE_PORT)")
@@ -308,7 +310,7 @@ screen_browser() {
   # $drive_flags is empty, or the two fixed flags of the desk driver port. It is not quoted on purpose.
   exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" $drive_flags \
     --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
-    --disable-session-crashed-bubble --overscroll-history-navigation=0 "$1"
+    --disable-session-crashed-bubble --overscroll-history-navigation=0 $(screen_media_flags "$url") "$1"
 }
 screen_supervise "$url/pair"
 LAUNCH

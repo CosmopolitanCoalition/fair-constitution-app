@@ -10,6 +10,7 @@ import { runScreenAct } from '@/lib/screenActs';
 import { runRemoteActs } from '@/lib/remoteActs';
 import { PAGE_ACT, pageVoiceNow } from '@/lib/pageVoice.js';
 import { ROOM_ACT } from '@/lib/roomActs.js';
+import { followLiveAct } from '@/lib/liveRoomActs.js';
 import { player } from '@/lib/player';
 import { csrfFetch } from '@/lib/csrf';
 import { approveWithPasskey, passkeysSupported } from '@/lib/passkeys';
@@ -98,6 +99,9 @@ function follow(a) {
     else if (a.act === PAGE_ACT) sayToPage(PAGE_ACT, a.arg);
     // Work row W-0914: a spoken act of the live civic room in front ("raise my hand", "mute me"). The room page does it.
     else if (a.act === ROOM_ACT) sayToPage(ROOM_ACT, a.arg);
+    // Work row W-0545: "start my personal room" opens the room page and starts its call; the acts of a private room in front
+    // ("go live", "turn on my camera", "invite a guest") go to that page (lib/liveRoomActs.js).
+    else followLiveAct(a, { currentPath: page.url, visit: (path) => router.visit(path) });
 }
 const ranRemote = new Set();
 let remoteUntil = 0;
