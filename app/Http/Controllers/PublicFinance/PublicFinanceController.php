@@ -5,7 +5,6 @@ namespace App\Http\Controllers\PublicFinance;
 use App\Domain\Engine\ConstitutionalEngine;
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Http\Controllers\Controller;
-use App\Services\PublicFinance\PublicFinanceEvents;
 use App\Services\PublicFinance\PublicFinancePage;
 use App\Services\PublicFinance\TaxReturns;
 use Illuminate\Http\JsonResponse;
@@ -29,15 +28,14 @@ use Inertia\Response;
  *   POST /public-finance/applications/{id}/{action}    F-TRE-008 award, decline or pay
  *
  * Every write files a form through the ConstitutionalEngine, which records it in the audit
- * chain. This controller holds no finance rule. It shapes the payload, files it, writes the
- * audit number onto the money movements the filing made, and returns the page again.
+ * chain and writes its audit number onto the money movements the filing made. This controller
+ * holds no finance rule. It shapes the payload, files it, and returns the page again.
  */
 class PublicFinanceController extends Controller
 {
     public function __construct(
         private readonly ConstitutionalEngine $engine,
         private readonly PublicFinancePage $page,
-        private readonly PublicFinanceEvents $events,
     ) {}
 
     public function show(Request $request, string $jurisdiction): Response|JsonResponse
@@ -191,8 +189,7 @@ class PublicFinanceController extends Controller
             return response()->json(['message' => $refusal->getMessage()], 422);
         }
 
-        $this->events->stamp($result);
-
+        // The engine wrote the audit number onto the money movements of this filing (W-0703).
         return response()->json([
             'ok'        => true,
             'recorded'  => $result->recorded['action'] ?? null,
