@@ -56,6 +56,17 @@ class CaseService
         CourtCase::STATUS_JURY_EMPANELED, CourtCase::STATUS_HEARD, CourtCase::STATUS_DELIBERATION,
     ];
 
+    /**
+     * The states a double jeopardy claim is taken in: every state before the case closes, also
+     * after the verdict (operator answer 2026-12-19, night, rubric jeopardy-claim-when, row W-1008).
+     */
+    public const CLAIM_STATUSES = [
+        ...self::OPEN_STATUSES, CourtCase::STATUS_DECIDED, CourtCase::STATUS_SENTENCED,
+    ];
+
+    /** The results of an appeal that leave the verdict of the first case in force (row W-1009). */
+    public const VERDICT_IN_FORCE_OUTCOMES = ['affirm', 'barred'];
+
     public function __construct(
         private readonly PublicRecordService $records,
         private readonly AuditService $audit,
@@ -170,6 +181,8 @@ class CaseService
         // Guard the ESM edge on the ORIGINAL before any write (decided|sentenced
         // → appealed). A dismissed / closed / already-appealed case refuses.
         $this->assertTransition($original, CourtCase::STATUS_APPEALED);
+        // Row W-1008: the panel decides an open double jeopardy claim before the case leaves its court.
+        DoubleJeopardyClaims::assertNonePending($original);
 
         $enBanc = (bool) ($attrs['en_banc'] ?? false);
 
@@ -206,6 +219,11 @@ class CaseService
      * record (IO-2). The original's verdict / opinion / sentencing rows are
      * NEVER edited — only a record is appended. For a criminal vacate the
      * original stays double_jeopardy_locked; no re-prosecution is ever allowed.
+     *
+     * Operator answer 2026-12-19, night (rubric barred-appeal-record, row W-1009): when the
+     * appeal ends with the verdict in force (it was barred, or it affirmed the verdict), the
+     * first case leaves the status appealed and takes the status verdict_stands. Only the status
+     * column changes; the record line about the appeal is kept.
      */
     public function recordAppealEffectOnOriginal(CourtCase $original, string $appealOutcome): void
     {
@@ -230,7 +248,11 @@ class CaseService
             ],
         );
 
-        $this->seal('case.appeal_decided', $original, ['appeal_outcome' => $appealOutcome]);
+        if (in_array($appealOutcome, self::VERDICT_IN_FORCE_OUTCOMES, true) && $original->status === CourtCase::STATUS_APPEALED) {
+            $original->forceFill(['status' => CourtCase::STATUS_VERDICT_STANDS])->save();
+        }
+
+        $this->seal('case.appeal_decided', $original, ['appeal_outcome' => $appealOutcome, 'status' => (string) $original->status]);
     }
 
     // =========================================================================
@@ -432,6 +454,8 @@ class CaseService
     public function sentence(CourtCase $case, SentencingOrder $order): CourtCase
     {
         $this->assertTransition($case, CourtCase::STATUS_SENTENCED);
+        // Row W-1008: the panel decides an open double jeopardy claim before the sentence.
+        DoubleJeopardyClaims::assertNonePending($case);
 
         $case->forceFill(['status' => CourtCase::STATUS_SENTENCED])->save();
         $this->seal('case.sentenced', $case, ['sentencing_order_id' => (string) $order->id]);
@@ -443,6 +467,8 @@ class CaseService
     public function close(CourtCase $case): CourtCase
     {
         $this->assertTransition($case, CourtCase::STATUS_CLOSED);
+        // Row W-1008: a claim filed before the close is decided before the close.
+        DoubleJeopardyClaims::assertNonePending($case);
 
         $case->forceFill([
             'status' => CourtCase::STATUS_CLOSED,
@@ -462,14 +488,27 @@ class CaseService
 
     /**
      * The panel sustained a double jeopardy claim: the proceeding ends, whatever its stage, and
-     * the public record says why. open → dismissed. No verdict is recorded. The verdict of the
+     * the public record says why. Any state before the close → dismissed. The verdict of the
      * earlier case is not touched. Called by DoubleJeopardyClaims only.
+     *
+     * Row W-1008: the claim is also taken after the verdict of this case. Then the verdict row
+     * and the sentencing row of this case stay on file as they are (no row is edited), and the
+     * record says that the case ended after its verdict.
      */
     public function endBarred(CourtCase $case, string $reason): CourtCase
     {
-        $this->assertOpen($case, 'A double jeopardy claim ends a case its court has not yet decided.');
+        if (! in_array($case->status, self::CLAIM_STATUSES, true)) {
+            throw new ConstitutionalViolation('A double jeopardy claim ends a case that is not closed. This case is '.$case->status.'.', 'Art. IV §4');
+        }
 
-        return $this->endWithRecord($case, 'case.barred_double_jeopardy', sprintf('Case ended, barred by double jeopardy — %s (%s)', $case->title, $case->docket_no), $reason);
+        $afterVerdict = ! in_array($case->status, self::OPEN_STATUSES, true);
+
+        return $this->endWithRecord(
+            $case,
+            'case.barred_double_jeopardy',
+            sprintf($afterVerdict ? 'Case ended after its verdict, barred by double jeopardy — %s (%s)' : 'Case ended, barred by double jeopardy — %s (%s)', $case->title, $case->docket_no),
+            $reason
+        );
     }
 
     /**

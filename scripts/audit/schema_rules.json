@@ -1709,7 +1709,7 @@
     "cases_status_check": {
      "column": "status",
      "nullable": false,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_18_110000_court_desk_choices.php",
      "values": [
       "filed",
       "accepted",
@@ -1721,7 +1721,8 @@
       "sentenced",
       "closed",
       "dismissed",
-      "appealed"
+      "appealed",
+      "verdict_stands"
      ]
     }
    },
@@ -2202,6 +2203,18 @@
     "user_id"
    ],
    "uniques": 1
+  },
+  "committee_attendance": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "committee_id",
+    "id",
+    "member_id",
+    "present_on"
+   ],
+   "uniques": 2
   },
   "committee_meetings": {
    "checks": 1,
@@ -6725,6 +6738,61 @@
    ],
    "uniques": 1
   },
+  "mesh_copy_held": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "bucket",
+    "row_pk",
+    "table_name"
+   ],
+   "uniques": 1
+  },
+  "mesh_copy_journal": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "op",
+    "row_pk",
+    "table_name"
+   ],
+   "uniques": 0
+  },
+  "mesh_copy_peers": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "peer_server_id"
+   ],
+   "uniques": 2
+  },
+  "mesh_copy_rows": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "op",
+    "received_at",
+    "row_pk",
+    "source_server_id",
+    "table_name"
+   ],
+   "uniques": 1
+  },
+  "mesh_copy_sources": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "source_server_id"
+   ],
+   "uniques": 2
+  },
   "mesh_operator_identities": {
    "checks": 0,
    "closed_lists": {},
@@ -6780,6 +6848,51 @@
     "operator_account_id"
    ],
    "uniques": 2
+  },
+  "mesh_resyncs": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "peer_server_id",
+    "status"
+   ],
+   "uniques": 1
+  },
+  "mesh_setting_answers": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "server_id",
+    "wire_id"
+   ],
+   "uniques": 2
+  },
+  "mesh_setting_proposals": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "key",
+    "nodes",
+    "value",
+    "wire_id"
+   ],
+   "uniques": 2
+  },
+  "mesh_settings": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "key",
+    "value"
+   ],
+   "uniques": 1
   },
   "message_translate_choices": {
    "checks": 0,
@@ -6918,7 +7031,7 @@
     "motions_kind_check": {
      "column": "kind",
      "nullable": false,
-     "source": "2027_01_15_110000_bills_get_readings.php",
+     "source": "2027_01_18_100000_votes_and_bodies_rulings.php",
      "values": [
       "procedural",
       "referral",
@@ -6928,13 +7041,15 @@
       "adjourn",
       "replace_speaker",
       "other",
-      "waive_reading"
+      "waive_reading",
+      "end_vote",
+      "move_vote"
      ]
     },
     "motions_status_check": {
      "column": "status",
      "nullable": false,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_18_100000_votes_and_bodies_rulings.php",
      "values": [
       "submitted",
       "recognized",
@@ -6942,7 +7057,9 @@
       "voted",
       "adopted",
       "failed",
-      "withdrawn"
+      "withdrawn",
+      "expired",
+      "consolidated"
      ]
     }
    },

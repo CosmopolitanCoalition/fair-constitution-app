@@ -36,6 +36,20 @@ use Illuminate\Support\Facades\Schema;
  */
 class SessionService
 {
+    /**
+     * Ruling waiting-question-timer (operator, 2026-12-19, night): a waiting question stays a
+     * set number of days; a significant minority of the members can require that it be put;
+     * otherwise it expires. The two amendable settings and their first values. The ranges are
+     * ConstitutionalValidator::SETTING_BOUNDS (PROTECTED).
+     */
+    public const WAITING_DAYS_SETTING = 'waiting_question_days';
+
+    public const WAITING_DEFAULT_DAYS = 30;
+
+    public const WAITING_MINORITY_SETTING = 'waiting_question_minority_pct';
+
+    public const WAITING_DEFAULT_MINORITY_PCT = 20;
+
     public function __construct(
         private readonly AuditService $audit,
         private readonly SettingsResolver $settings,
@@ -466,6 +480,8 @@ class SessionService
         ?string $amendmentText = null,
         bool $openVote = true,
         ?string $committeeId = null,
+        ?string $targetVoteId = null,
+        ?\DateTimeInterface $targetClosesAt = null,
     ): Motion {
         if ($session->status !== LegislatureSession::STATUS_OPEN) {
             throw new ConstitutionalViolation(__('Motions are submitted in an open session.'), 'Art. II §2');
@@ -506,6 +522,36 @@ class SessionService
                 ->update(['committee_id' => $committeeId, 'updated_at' => now()]);
         }
 
+        // Ruling speaker-early-close (2026-12-19, night): a vote of the legislature ends an open
+        // floor vote or sets a new closing time for it. The motion names the vote; the new time
+        // is checked here, before the vote on the motion, and again when the motion is adopted.
+        if (in_array($kind, Motion::VOTE_KINDS, true)) {
+            $target = $targetVoteId !== null ? ChamberVote::query()->find($targetVoteId) : null;
+
+            if ($target === null || $target->body_type !== ChamberVote::BODY_LEGISLATURE
+                || (string) $target->legislature_id !== (string) $session->legislature_id
+                || $target->status !== ChamberVote::STATUS_OPEN) {
+                throw new ConstitutionalViolation(__('This motion names an open floor vote of this chamber.'), 'Art. II §2 · as implemented');
+            }
+
+            if ($kind === Motion::KIND_MOVE_VOTE) {
+                $bounds = ConstitutionalValidator::SETTING_BOUNDS[ChamberVoteService::CLOSING_SETTING];
+
+                if ($targetClosesAt === null || ! Carbon::instance($targetClosesAt)->greaterThan(now())
+                    || Carbon::instance($targetClosesAt)->greaterThan($target->opened_at->copy()->addHours((int) $bounds['max']))) {
+                    throw new ConstitutionalViolation(
+                        __('The new closing time of this vote is later than now and at most :max hours after the vote opened.', ['max' => (int) $bounds['max']]),
+                        $bounds['citation']
+                    );
+                }
+            } else {
+                $targetClosesAt = null;
+            }
+        } else {
+            $targetVoteId = null;
+            $targetClosesAt = null;
+        }
+
         $motion = Motion::create([
             'session_id'         => $session->id,
             'bill_id'            => $billId,
@@ -514,6 +560,10 @@ class SessionService
             'kind'               => $kind,
             'status'             => Motion::STATUS_SUBMITTED,
             'amendment_text'     => $amendmentText,
+            'target_vote_id'     => $targetVoteId,
+            'target_closes_at'   => $targetClosesAt,
+            // A question that waits shows the day it expires (ruling waiting-question-timer).
+            'expires_at'         => $openVote ? null : now()->addDays($this->waitingDays((string) $session->legislature->jurisdiction_id)),
         ]);
 
         if ($openVote) {
@@ -544,31 +594,337 @@ class SessionService
         return DB::transaction(function () use ($motion, $speaker, $closesAt) {
             $fresh = Motion::query()->whereKey($motion->id)->lockForUpdate()->firstOrFail();
 
-            if ($fresh->status !== Motion::STATUS_SUBMITTED || $fresh->vote_id !== null) {
-                throw new ConstitutionalViolation(__('This question is not waiting for a vote. It has a vote already, or it is closed.'), 'Art. II §2 · as implemented');
-            }
+            $this->assertWaiting($fresh);
 
             $session = LegislatureSession::query()->findOrFail($fresh->session_id);
 
+            // A question that waited past its sitting is put in the sitting that is open now.
             if ($session->status !== LegislatureSession::STATUS_OPEN) {
+                $session = $this->openSessionOf((string) $session->legislature_id);
+            }
+
+            if ($session === null) {
                 throw new ConstitutionalViolation(__('A question is put to the vote in an open session.'), 'Art. II §2');
             }
 
-            $vote = app(ChamberVoteService::class)->open(
-                bodyType: ChamberVote::BODY_LEGISLATURE,
-                bodyId: (string) $session->legislature_id,
-                voteType: 'procedural_motion',
-                votable: $fresh,
-                stage: null,
-                session: $session,
-                opener: $speaker,
-                closesAt: $closesAt,
-            );
-
-            $fresh->forceFill(['status' => Motion::STATUS_VOTED, 'vote_id' => $vote->id])->save();
-
-            return $vote;
+            return $this->openQuestionVote($fresh, $session, (string) $session->legislature_id, $speaker, $closesAt);
         });
+    }
+
+    // =========================================================================
+    // The waiting pile (ruling waiting-question-timer, operator 2026-12-19, night)
+    // =========================================================================
+
+    /** The days a waiting question stays in this place: the amendable setting, inside its range. */
+    public function waitingDays(string $jurisdictionId): int
+    {
+        $bounds = ConstitutionalValidator::SETTING_BOUNDS[self::WAITING_DAYS_SETTING];
+        $days = $this->settings->resolveInt($jurisdictionId, self::WAITING_DAYS_SETTING, self::WAITING_DEFAULT_DAYS);
+
+        return max((int) $bounds['min'], min((int) $bounds['max'], $days));
+    }
+
+    /** The share of the serving members, in percent, that requires a waiting question to be put. */
+    public function minorityPct(string $jurisdictionId): int
+    {
+        $bounds = ConstitutionalValidator::SETTING_BOUNDS[self::WAITING_MINORITY_SETTING];
+        $pct = $this->settings->resolveInt($jurisdictionId, self::WAITING_MINORITY_SETTING, self::WAITING_DEFAULT_MINORITY_PCT);
+
+        return max((int) $bounds['min'], min((int) $bounds['max'], $pct));
+    }
+
+    /**
+     * The members whose demand puts a waiting question to the vote: the share of ALL serving
+     * members, rounded up, and never less than one. One fifth of 5 is 1; of 11 is 3; of 439 is 88.
+     * Integer arithmetic only.
+     */
+    public static function demandsNeeded(int $serving, int $pct): int
+    {
+        return max(1, intdiv(max(0, $serving) * $pct + 99, 100));
+    }
+
+    /** The day a waiting question expires. A question from before the rule counts from its filing. */
+    public function expiryOf(Motion $motion, string $jurisdictionId): CarbonInterface
+    {
+        return $motion->expires_at ?? Carbon::parse($motion->created_at ?? now())->addDays($this->waitingDays($jurisdictionId));
+    }
+
+    /**
+     * F-LEG-053: a serving member requires that a waiting question be put. When the set share of
+     * the serving members has asked, the question goes to the vote at once, with no act of the
+     * Speaker. The vote is the ordinary vote of the motion, with the default closing time.
+     *
+     * @return array{demands: int, needed: int, vote: ?ChamberVote}
+     */
+    public function demandQuestion(Motion $motion, LegislatureMember $member): array
+    {
+        return DB::transaction(function () use ($motion, $member) {
+            $fresh = Motion::query()->whereKey($motion->id)->lockForUpdate()->firstOrFail();
+            $this->assertWaiting($fresh);
+
+            $session = LegislatureSession::query()->findOrFail($fresh->session_id);
+            $legislature = Legislature::query()->findOrFail($session->legislature_id);
+
+            if ((string) $member->legislature_id !== (string) $legislature->id
+                || ! in_array($member->status, LegislatureMember::CURRENT_STATUSES, true)) {
+                throw new ConstitutionalViolation(__('Only a serving member of this chamber requires that its question be put.'), 'Art. II §2');
+            }
+
+            $demands = array_values(array_map('strval', (array) ($fresh->put_demands ?? [])));
+
+            if (in_array((string) $member->id, $demands, true)) {
+                throw new ConstitutionalViolation(__('You already asked that this question be put.'), 'Art. II §2 · as implemented');
+            }
+
+            $demands[] = (string) $member->id;
+            $fresh->forceFill(['put_demands' => $demands])->save();
+
+            return $this->putIfDemanded($fresh, $legislature, $member) + ['demands' => count($demands)];
+        });
+    }
+
+    /**
+     * The members who asked and still serve are counted against all serving members. When they
+     * are enough, the question goes to the vote.
+     *
+     * @return array{needed: int, vote: ?ChamberVote}
+     */
+    private function putIfDemanded(Motion $motion, Legislature $legislature, LegislatureMember $opener): array
+    {
+        $serving = LegislatureMember::query()->where('legislature_id', $legislature->id)
+            ->whereIn('status', LegislatureMember::CURRENT_STATUSES)->pluck('id')->map(fn ($id) => (string) $id)->all();
+        $needed = self::demandsNeeded(count($serving), $this->minorityPct((string) $legislature->jurisdiction_id));
+        $asked = count(array_intersect((array) ($motion->put_demands ?? []), $serving));
+
+        if ($asked < $needed) {
+            return ['needed' => $needed, 'vote' => null];
+        }
+
+        $session = LegislatureSession::query()->find($motion->session_id);
+        if ($session === null || $session->status !== LegislatureSession::STATUS_OPEN) {
+            $session = $this->openSessionOf((string) $legislature->id);
+        }
+
+        return ['needed' => $needed, 'vote' => $this->openQuestionVote($motion, $session, (string) $legislature->id, $opener, null)];
+    }
+
+    /** The sitting of the chamber that is open now, or null. */
+    private function openSessionOf(string $legislatureId): ?LegislatureSession
+    {
+        return LegislatureSession::query()->where('legislature_id', $legislatureId)
+            ->where('status', LegislatureSession::STATUS_OPEN)->orderByDesc('opened_at')->first();
+    }
+
+    /** The one place a waiting question gets its vote: by the Speaker (F-SPK-011) or by the members (F-LEG-053). */
+    private function openQuestionVote(Motion $motion, ?LegislatureSession $session, string $legislatureId, LegislatureMember $opener, ?\DateTimeInterface $closesAt): ChamberVote
+    {
+        $vote = app(ChamberVoteService::class)->open(
+            bodyType: ChamberVote::BODY_LEGISLATURE,
+            bodyId: $legislatureId,
+            voteType: 'procedural_motion',
+            votable: $motion,
+            stage: null,
+            session: $session,
+            opener: $opener,
+            closesAt: $closesAt,
+        );
+
+        $motion->forceFill(['status' => Motion::STATUS_VOTED, 'vote_id' => $vote->id])->save();
+
+        return $vote;
+    }
+
+    /** A question that has its vote, is closed, was joined into another, or is past its day does not wait. */
+    private function assertWaiting(Motion $motion): void
+    {
+        if (! $motion->isWaiting()) {
+            throw new ConstitutionalViolation(__('This question is not waiting for a vote. It has a vote already, or it is closed.'), 'Art. II §2 · as implemented');
+        }
+
+        if ($motion->expires_at !== null && now()->greaterThan($motion->expires_at)) {
+            throw new ConstitutionalViolation(
+                __('This question expired on :date. A member files it again as a new motion.', ['date' => $motion->expires_at->toDateString()]),
+                'Art. II §2 · as implemented'
+            );
+        }
+    }
+
+    /**
+     * The clock marks the waiting questions that are past their day as expired, oldest first
+     * (ExpireWaitingQuestionsJob). The question stays on the record. A waiting question from
+     * before the rule gets its day here, counted from its filing. Bounded by $limit; each
+     * question is its own write, so a stop costs one question.
+     *
+     * @return array{expired: int, dated: int}
+     */
+    public function expireWaitingQuestions(int $limit): array
+    {
+        $limit = max(1, $limit);
+        $expired = $dated = 0;
+        $places = [];
+        $place = function (Motion $motion) use (&$places): string {
+            return $places[(string) $motion->session_id] ??= (string) DB::table('legislature_sessions as s')
+                ->join('legislatures as l', 'l.id', '=', 's.legislature_id')->where('s.id', $motion->session_id)->value('l.jurisdiction_id');
+        };
+
+        foreach (Motion::query()->where('status', Motion::STATUS_SUBMITTED)->whereNull('vote_id')->whereNull('expires_at')
+            ->orderBy('id')->limit($limit)->get() as $motion) {
+            $dated += Motion::query()->whereKey($motion->id)->whereNull('expires_at')
+                ->update(['expires_at' => $this->expiryOf($motion, $place($motion))]);
+        }
+
+        foreach (Motion::query()->where('status', Motion::STATUS_SUBMITTED)->whereNull('vote_id')->whereNotNull('expires_at')
+            ->where('expires_at', '<', now())->orderBy('expires_at')->orderBy('id')->limit($limit)->get() as $motion) {
+            $done = Motion::query()->whereKey($motion->id)->where('status', Motion::STATUS_SUBMITTED)->whereNull('vote_id')
+                ->update(['status' => Motion::STATUS_EXPIRED, 'updated_at' => now()]);
+
+            if ($done === 1) {
+                $expired++;
+                $this->audit->append(
+                    module: 'legislature',
+                    event: 'motion.expired',
+                    payload: ['motion_id' => (string) $motion->id, 'expired_at' => $motion->expires_at->toIso8601String()],
+                    ref: 'WF-LEG-06',
+                    jurisdictionId: $place($motion),
+                );
+            }
+        }
+
+        return ['expired' => $expired, 'dated' => $dated];
+    }
+
+    /**
+     * F-SPK-013 (ruling waiting-question-timer): the Speaker joins two or more waiting questions
+     * of the same kind, on the same bill, into one question. The joined question holds the text
+     * of each original, word for word and in the order of filing; the Speaker writes none of it.
+     * Each original stays on the record with its mover and names the joined question. The joined
+     * question keeps the latest expiry day of its originals and every demand made on them.
+     */
+    public function joinQuestions(array $motionIds, LegislatureMember $speaker): Motion
+    {
+        $ids = array_values(array_unique(array_map('strval', $motionIds)));
+
+        if (count($ids) < 2) {
+            throw new ConstitutionalViolation(__('Name two or more waiting questions to join.'), 'Art. II §3 · as implemented');
+        }
+
+        return DB::transaction(function () use ($ids, $speaker) {
+            $motions = Motion::query()->whereIn('id', $ids)->orderBy('created_at')->orderBy('id')->lockForUpdate()->get();
+
+            if ($motions->count() !== count($ids)) {
+                throw new ConstitutionalViolation(__('Unknown motion.'), 'Art. II §2 · as implemented');
+            }
+
+            $legislature = $this->legislatureOfWaiting($motions, $speaker);
+            $first = $motions->first();
+
+            foreach ($motions as $motion) {
+                if ($motion->kind !== $first->kind || (string) $motion->bill_id !== (string) $first->bill_id
+                    || ! in_array($motion->kind, Motion::JOINABLE_KINDS, true)) {
+                    throw new ConstitutionalViolation(__('Only questions of the same kind, on the same bill, are joined. An amendment, a referral, and a motion on an open vote stay separate.'), 'Art. II §3 · as implemented');
+                }
+            }
+
+            $place = (string) $legislature->jurisdiction_id;
+            $texts = $motions->pluck('text')->map(fn ($t) => (string) $t)->unique()->values();
+            $text = $texts->count() === 1
+                ? $texts->first()
+                : $texts->map(fn (string $t, int $i) => ($i + 1).'. '.$t)->implode("\n\n");
+            $session = $this->openSessionOf((string) $legislature->id);
+            $priorities = $motions->pluck('priority')->filter(fn ($p) => $p !== null);
+
+            $joined = Motion::create([
+                'session_id'         => $session?->id ?? $motions->last()->session_id,
+                'bill_id'            => $first->bill_id,
+                'moved_by_member_id' => $first->moved_by_member_id,
+                'text'               => $text,
+                'kind'               => $first->kind,
+                'status'             => Motion::STATUS_SUBMITTED,
+                'expires_at'         => $motions->map(fn (Motion $m) => $this->expiryOf($m, $place))->sortBy(fn ($at) => $at->getTimestamp())->last(),
+                'put_demands'        => $motions->flatMap(fn (Motion $m) => (array) ($m->put_demands ?? []))->map(fn ($id) => (string) $id)->unique()->values()->all(),
+                'priority'           => $priorities->isEmpty() ? null : (int) $priorities->min(),
+            ]);
+
+            foreach ($motions as $motion) {
+                $motion->forceFill(['status' => Motion::STATUS_CONSOLIDATED, 'consolidated_into_id' => $joined->id])->save();
+            }
+
+            // The demands made on the originals count on the joined question.
+            $this->putIfDemanded($joined, $legislature, $speaker);
+
+            return $joined->refresh();
+        });
+    }
+
+    /**
+     * F-SPK-013: the Speaker sets the order of the waiting pile. The first id named is first.
+     * A waiting question that is not named keeps its place after the named ones. No question
+     * is changed and none is removed.
+     *
+     * @param  list<string>  $motionIds
+     * @return list<string> the order as set
+     */
+    public function orderQuestions(array $motionIds, LegislatureMember $speaker): array
+    {
+        $ids = array_values(array_unique(array_map('strval', $motionIds)));
+
+        if ($ids === []) {
+            throw new ConstitutionalViolation(__('Name the waiting questions in the order to set.'), 'Art. II §3 · as implemented');
+        }
+
+        return DB::transaction(function () use ($ids, $speaker) {
+            $motions = Motion::query()->whereIn('id', $ids)->lockForUpdate()->get()->keyBy(fn (Motion $m) => (string) $m->id);
+
+            if ($motions->count() !== count($ids)) {
+                throw new ConstitutionalViolation(__('Unknown motion.'), 'Art. II §2 · as implemented');
+            }
+
+            $this->legislatureOfWaiting($motions->values(), $speaker);
+
+            foreach ($ids as $i => $id) {
+                $motions[$id]->forceFill(['priority' => $i + 1])->save();
+            }
+
+            return $ids;
+        });
+    }
+
+    /** The one chamber of these waiting questions, whose Speaker is the actor. */
+    private function legislatureOfWaiting(\Illuminate\Support\Collection $motions, LegislatureMember $speaker): Legislature
+    {
+        $legislatures = LegislatureSession::query()->whereIn('id', $motions->pluck('session_id')->unique()->all())
+            ->pluck('legislature_id')->map(fn ($id) => (string) $id)->unique()->values();
+
+        if ($legislatures->count() !== 1) {
+            throw new ConstitutionalViolation(__('The questions named are of one chamber.'), 'Art. II §3 · as implemented');
+        }
+
+        $legislature = Legislature::query()->findOrFail($legislatures->first());
+
+        if ((string) $legislature->speaker_id !== (string) $speaker->id) {
+            throw new ConstitutionalViolation(__('Only the Speaker joins the waiting questions and sets their order.'), 'Art. II §3');
+        }
+
+        foreach ($motions as $motion) {
+            $this->assertWaiting($motion);
+        }
+
+        return $legislature;
+    }
+
+    /**
+     * The waiting pile of a chamber, in the order the page shows: the order the Speaker set,
+     * then the day of filing.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, Motion>
+     */
+    public function waitingQuestions(string $legislatureId)
+    {
+        return Motion::query()
+            ->whereIn('session_id', LegislatureSession::query()->where('legislature_id', $legislatureId)->select('id'))
+            ->where('status', Motion::STATUS_SUBMITTED)->whereNull('vote_id')
+            ->orderByRaw('CASE WHEN priority IS NULL THEN 1 ELSE 0 END')->orderBy('priority')->orderBy('created_at')->orderBy('id')
+            ->get();
     }
 
     /**
@@ -614,8 +970,41 @@ class SessionService
             // ballot, not the motion). adjourn resolves through F-SPK-009.
             Motion::KIND_REPLACE_SPEAKER => app(\App\Services\Legislature\SpeakerService::class)
                 ->openBallot($motion->session->legislature),
+            // Ruling speaker-early-close (2026-12-19, night): a vote of the legislature ends an
+            // open floor vote or moves its closing time.
+            Motion::KIND_END_VOTE, Motion::KIND_MOVE_VOTE => $this->applyVoteMotion($motion),
             default => null,
         };
+    }
+
+    /**
+     * An adopted motion on an open floor vote. The named vote ends now, by the one close rule
+     * against all serving members, or gets its new closing time. A vote that closed meanwhile is
+     * left as it is, and so is a new time that is no longer inside the range: the adoption of
+     * the motion stands on the record in both cases.
+     */
+    private function applyVoteMotion(Motion $motion): void
+    {
+        $target = $motion->target_vote_id !== null ? ChamberVote::query()->find($motion->target_vote_id) : null;
+
+        if ($target === null || $target->status !== ChamberVote::STATUS_OPEN || (string) $target->id === (string) $motion->vote_id) {
+            return;
+        }
+
+        $votes = app(ChamberVoteService::class);
+        $by = 'F-LEG-007 motion '.$motion->id;
+
+        if ($motion->kind === Motion::KIND_END_VOTE) {
+            $votes->endNow($target, $by, $motion->movedBy);
+
+            return;
+        }
+
+        try {
+            $votes->moveClosingTime($target, $motion->target_closes_at ?? now(), $by, $motion->movedBy);
+        } catch (ConstitutionalViolation) {
+            // The time named is no longer inside the range. The vote keeps its closing time.
+        }
     }
 
     /** Adopted referral motion: refer + open the committee-stage vote. */

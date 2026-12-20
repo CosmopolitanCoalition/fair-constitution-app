@@ -71,7 +71,7 @@ final class AppealWorkflowTest extends TestCase
 
         foreach ([CourtCase::class, Judiciary::class, Jurisdiction::class, JudicialSeat::class,
             Panel::class, PanelJudge::class, Verdict::class, Opinion::class, OpinionLawLink::class,
-            CaseParty::class, PublicRecord::class, InstanceSettings::class, User::class] as $class) {
+            CaseParty::class, PublicRecord::class, InstanceSettings::class, User::class, \App\Models\DoubleJeopardyClaim::class] as $class) {
             $model = new $class;
             DB::connection()->getSchemaBuilder()->create($model->getTable(), function (Blueprint $t) use ($model) {
                 if ($model instanceof PublicRecord) {

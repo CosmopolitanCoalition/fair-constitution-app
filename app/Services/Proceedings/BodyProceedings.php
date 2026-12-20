@@ -277,16 +277,64 @@ class BodyProceedings
         DB::table('body_motions')->insert(['id' => $motionId, 'body_type' => $type, 'body_id' => $body['id'], 'meeting_id' => $meetingId,
             'text' => $text, 'proposed_by' => (string) $by->id, 'rule' => $rule, 'voters' => json_encode($voters), 'serving' => $t['serving'],
             'quorum_required' => $t['quorum_required'], 'required_yes' => $t['required_yes'], 'status' => ChamberVote::STATUS_OPEN,
-            'opened_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+            'opened_at' => now(), 'closes_at' => $this->closingTime($body['jurisdiction_id'] ?? null, now()),
+            'created_at' => now(), 'updated_at' => now()]);
 
         return ['motion_id' => $motionId, 'body_type' => $type, 'body_id' => $body['id'], 'meeting_id' => $meetingId, 'rule' => $rule,
             'serving' => $t['serving'], 'quorum_required' => $t['quorum_required'], 'required_yes' => $t['required_yes'],
             'text_sha256' => hash('sha256', $text)];
     }
 
+    /**
+     * Ruling vote-closing-committee-board (operator, 2026-12-19, night): every vote of every body
+     * has a closing time. A motion of an organization or a household closes the hours of the
+     * body vote setting after it opens (the place of the body, or the default with no place).
+     */
+    private function closingTime(?string $jurisdictionId, \DateTimeInterface $openedAt): \Illuminate\Support\Carbon
+    {
+        return \Illuminate\Support\Carbon::parse($openedAt)
+            ->addHours(app(ChamberVoteService::class)->closingHoursFor(ChamberVote::BODY_BOARD, $jurisdictionId));
+    }
+
+    /**
+     * The clock closes the motions that are due (CloseDueChamberVotesJob, CLK-23), oldest first.
+     * A member who did not vote counts as a no, the one rule of decide(). An open motion from
+     * before the rule gets its closing time first, from its opening time. Bounded by $limit;
+     * each motion closes by itself, so a stop costs one motion.
+     *
+     * @return array{closed: int, failed: int}
+     */
+    public function closeDueMotions(int $limit): array
+    {
+        $limit = max(1, $limit);
+        foreach (DB::table('body_motions')->where('status', ChamberVote::STATUS_OPEN)->whereNull('closes_at')
+            ->orderBy('id')->limit($limit)->get(['id', 'body_type', 'body_id', 'opened_at']) as $row) {
+            $body = $this->body((string) $row->body_type, (string) $row->body_id);
+            DB::table('body_motions')->where('id', $row->id)->whereNull('closes_at')
+                ->update(['closes_at' => $this->closingTime($body['jurisdiction_id'] ?? null, \Illuminate\Support\Carbon::parse($row->opened_at))]);
+        }
+
+        $closed = $failed = 0;
+        foreach (DB::table('body_motions')->where('status', ChamberVote::STATUS_OPEN)->whereNotNull('closes_at')
+            ->where('closes_at', '<', now())->orderBy('closes_at')->orderBy('id')->limit($limit)->pluck('id') as $id) {
+            try {
+                $this->decide((string) $id);
+                $closed++;
+            } catch (\Throwable $e) {
+                $failed++;
+                \Illuminate\Support\Facades\Log::error('BodyProceedings: a due motion did not close', ['motion_id' => (string) $id, 'error' => $e->getMessage()]);
+            }
+        }
+
+        return ['closed' => $closed, 'failed' => $failed];
+    }
+
     public function vote(User $by, string $motionId, string $value): array
     {
         $motion = $this->openMotion($motionId);
+        if (($motion->closes_at ?? null) !== null && now()->greaterThan(\Illuminate\Support\Carbon::parse($motion->closes_at))) {
+            throw new RuntimeException('The closing time of this motion has passed. It closes with the votes already cast.');
+        }
         $voters = (array) json_decode((string) $motion->voters, true);
         if (! in_array((string) $by->id, $voters, true)) {
             throw new RuntimeException('Only a member who may vote on this motion votes on it.');
@@ -580,6 +628,7 @@ class BodyProceedings
                 'by' => $names[(string) $m->proposed_by] ?? '', 'rule' => (string) $m->rule, 'status' => (string) $m->status, 'why' => $m->why,
                 'serving' => (int) $m->serving, 'required_yes' => (int) $m->required_yes, 'quorum_required' => (int) $m->quorum_required,
                 'yes' => (int) $m->yes, 'no' => (int) $m->no, 'abstain' => (int) $m->abstain, 'opened_at' => $this->when($m->opened_at),
+                'closes_at' => isset($m->closes_at) && $m->status === ChamberVote::STATUS_OPEN ? $this->when($m->closes_at) : null,
                 'decided_at' => $m->decided_at !== null ? $this->when($m->decided_at) : null,
                 'votes' => $byMotion->get($m->id, collect())->map(fn ($v) => ['name' => $names[(string) $v->user_id] ?? '', 'value' => (string) $v->value])->values()->all(),
                 'may_vote' => $m->status === ChamberVote::STATUS_OPEN && $mine === null && in_array((string) $viewerId, (array) json_decode((string) $m->voters, true), true),

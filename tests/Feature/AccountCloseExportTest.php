@@ -312,7 +312,7 @@ class AccountCloseExportTest extends TestCase
 
     public function test_roles_are_vacated_public_acts_stay_and_a_sole_agent_is_held(): void
     {
-        foreach (['organizations', 'boards', 'board_seats', 'org_staff_grants', 'feed_posts'] as $t) {
+        foreach (['organizations', 'boards', 'board_seats', 'org_staff_grants', 'feed_posts', 'terms'] as $t) {
             Schema::dropIfExists($t);
         }
         Schema::create('organizations', function ($t) {
@@ -343,7 +343,15 @@ class AccountCloseExportTest extends TestCase
             $t->uuid('appointment_id')->nullable();
             $t->uuid('elected_in_race_id')->nullable();
             $t->uuid('term_id')->nullable();
+            $t->date('rest_of_term_ends_on')->nullable();
             $t->boolean('is_chair')->default(false);
+            $t->string('status');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('terms', function ($t) {
+            $t->uuid('id')->primary();
+            $t->date('ends_on');
             $t->string('status');
             $t->timestampsTz();
             $t->softDeletesTz();
@@ -376,7 +384,11 @@ class AccountCloseExportTest extends TestCase
         $board = (string) Str::uuid();
         DB::table('boards')->insert(['id' => $board, 'boardable_type' => 'organizations', 'boardable_id' => $org, 'created_at' => now(), 'updated_at' => now()]);
         $seat = (string) Str::uuid();
-        DB::table('board_seats')->insert(['id' => $seat, 'board_id' => $board, 'seat_class' => 'owner_elected', 'seat_no' => 1, 'holder_user_id' => $ann->id, 'status' => 'seated', 'created_at' => now(), 'updated_at' => now()]);
+        // Ann's term has two more years to run.
+        $term = (string) Str::uuid();
+        $termEnds = now()->addYears(2)->toDateString();
+        DB::table('terms')->insert(['id' => $term, 'ends_on' => $termEnds, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('board_seats')->insert(['id' => $seat, 'board_id' => $board, 'seat_class' => 'owner_elected', 'seat_no' => 1, 'holder_user_id' => $ann->id, 'term_id' => $term, 'status' => 'seated', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('org_staff_grants')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'grantee_user_id' => $ann->id, 'task' => 'credentials', 'status' => 'active',
             'granted_by_user_id' => $dee->id, 'granted_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         DB::table('feed_posts')->insert(['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'body' => 'My public post', 'created_at' => now(), 'updated_at' => now()]);
@@ -391,6 +403,11 @@ class AccountCloseExportTest extends TestCase
         $this->closeAs($ann)->assertOk();
         $this->assertSame('vacant', DB::table('board_seats')->where('id', $seat)->value('status'));
         $this->assertNull(DB::table('board_seats')->where('id', $seat)->value('holder_user_id'));
+        // Ruling 2026-12-19 (rubric replacement-term): the seat carries the end of the term that was cut short,
+        // and the end date of that term did not move.
+        $this->assertSame($termEnds, substr((string) DB::table('board_seats')->where('id', $seat)->value('rest_of_term_ends_on'), 0, 10));
+        $this->assertSame('vacated', DB::table('terms')->where('id', $term)->value('status'));
+        $this->assertSame($termEnds, substr((string) DB::table('terms')->where('id', $term)->value('ends_on'), 0, 10));
         $this->assertSame('revoked', DB::table('org_staff_grants')->where('grantee_user_id', $ann->id)->value('status'));
         $this->travel(31)->days();
         app(AccountPurge::class)->work(5);

@@ -77,7 +77,7 @@ class CourtChainTest extends TestCase
         foreach ([User::class, Jurisdiction::class, Judiciary::class, JudicialSeat::class, Law::class, LawVersion::class,
             ConstitutionalChallenge::class, ConstitutionalFinding::class, RemedyRecommendation::class, FindingOffendingLaw::class,
             ClockTimer::class, Bill::class, CourtCase::class, CaseParty::class, Panel::class, PanelJudge::class, Verdict::class,
-            Opinion::class, OpinionLawLink::class, PublicRecord::class, InstanceSettings::class] as $class) {
+            Opinion::class, OpinionLawLink::class, PublicRecord::class, InstanceSettings::class, \App\Models\DoubleJeopardyClaim::class] as $class) {
             $this->tableFor(new $class);
         }
         Schema::dropIfExists('clocks');

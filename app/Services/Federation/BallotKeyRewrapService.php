@@ -2,10 +2,12 @@
 
 namespace App\Services\Federation;
 
+use App\Domain\Ballots\BallotBox;
 use App\Domain\Ballots\BallotCrypto;
 use App\Models\Election;
 use App\Models\ElectionBallotKeyRewrap;
 use App\Models\ElectionRace;
+use App\Models\ReferendumQuestion;
 use App\Models\Tabulation;
 use App\Services\AuditService;
 use App\Services\TabulationRecorder;
@@ -32,6 +34,11 @@ use Throwable;
  * a wrong/corrupted key cannot. The tentative key is written inside a transaction;
  * ANY mismatch (or a decrypt/commitment failure) throws and rolls the transaction
  * back, restoring the prior `ballot_key_wrapped` untouched.
+ *
+ * A RACE WITH NO CERTIFIED COUNT (operator ruling 2026-12-19, night, work row W-0997): a place
+ * moves during an election with no wait. Such a race has no record_hash to reproduce yet. Its
+ * proof is every ballot: each must open under the re-wrapped key and match its commitment. A
+ * wrong key cannot open one ballot, so the gate stays closed to it.
  */
 class BallotKeyRewrapService
 {
@@ -39,6 +46,7 @@ class BallotKeyRewrapService
         private readonly AuditService $audit,
         private readonly VoteCountingService $counter,
         private readonly TabulationRecorder $recorder,
+        private readonly BallotBox $ballots,
     ) {}
 
     /**
@@ -68,12 +76,21 @@ class BallotKeyRewrapService
                 $election->forceFill(['ballot_key_wrapped' => $candidate])->save();
 
                 $verified = [];
+                $opened = 0; // ballots of uncounted races that opened under the re-wrapped key
 
                 foreach ($races as $race) {
                     $certified = $this->certifiedRecordHash($race);
 
                     if ($certified === null) {
-                        continue; // an uncounted race carries no certified artifact to reproduce
+                        // Operator ruling 2026-12-19, night (rubric mesh-leave-during-election, work
+                        // row W-0997): a place moves during an election with no wait, so a race may
+                        // have no certified count yet. Its proof is every ballot: each one must open
+                        // under the re-wrapped key and match its commitment (BallotBox re-verifies
+                        // sha256(salt, ballot) on the way out and throws on the first mismatch).
+                        $opened += $this->proveBallots((string) $election->id, (string) $race->id,
+                            fn () => $this->ballots->decryptForCount($race));
+
+                        continue;
                     }
 
                     if (! hash_equals($certified, $this->reproduce($race))) {
@@ -84,11 +101,13 @@ class BallotKeyRewrapService
                     $verified[(string) $race->id] = $certified;
                 }
 
-                if ($verified === []) {
-                    // No certified count exists to prove re-countability against —
-                    // we will not silently adopt an unverifiable key.
-                    throw new BallotRewrapFailed((string) $election->id, null, 'no certified count to reproduce — re-wrap cannot be proven');
+                // The referendum questions of the election, by the same ballot proof.
+                foreach (ReferendumQuestion::query()->where('election_id', $election->id)->get() as $question) {
+                    $opened += $this->proveBallots((string) $election->id, null,
+                        fn () => $this->ballots->decryptReferendumForCount($question));
                 }
+                // An election with no certified count and no ballot has nothing encrypted under
+                // the key yet. The round trip below is then the whole proof.
 
                 // Belt-and-suspenders: the adopted key round-trips under the local KEK.
                 if (! hash_equals($rawDataKey, BallotCrypto::unwrapDataKey($candidate, $localKek))) {
@@ -115,6 +134,7 @@ class BallotKeyRewrapService
                     payload: [
                         'election_id'          => (string) $election->id,
                         'races_verified'       => count($verified),
+                        'ballots_opened'       => $opened,
                         'count_record_digest'  => $rewrap->count_record_digest,
                         'new_wrap_fingerprint' => $rewrap->new_wrap_fingerprint,
                     ],
@@ -131,6 +151,25 @@ class BallotKeyRewrapService
             $election->ballot_key_wrapped = $prior;
 
             throw $e;
+        }
+    }
+
+    /**
+     * The ballot proof of an uncounted race or question: every ballot opens under the tentatively
+     * adopted key and matches its commitment. Returns how many opened. Any failure fails the
+     * re-wrap closed.
+     */
+    private function proveBallots(string $electionId, ?string $raceId, callable $ballots): int
+    {
+        try {
+            $n = 0;
+            foreach ($ballots() as $ignored) {
+                $n++;
+            }
+
+            return $n;
+        } catch (Throwable $e) {
+            throw new BallotRewrapFailed($electionId, $raceId, 'a ballot did not open under the re-wrapped key: '.$e->getMessage());
         }
     }
 

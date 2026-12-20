@@ -104,7 +104,9 @@ class PhaseCGroupBControllersTest extends TestCase
         // Operator ruling speaker-puts-question (2026-12-19): F-SPK-011 and F-SPK-012 join the nine.
         $this->assertContains('F-SPK-011', $ids);
         $this->assertContains('F-SPK-012', $ids);
-        $this->assertCount(11, array_filter($ids, fn ($id) => str_starts_with($id, 'F-SPK-')));
+        // Operator ruling waiting-question-timer (2026-12-19, night): F-SPK-013 joins them.
+        $this->assertContains('F-SPK-013', $ids);
+        $this->assertCount(12, array_filter($ids, fn ($id) => str_starts_with($id, 'F-SPK-')));
     }
 
     /**

@@ -338,7 +338,7 @@ function createSchema(): void
         "CREATE TABLE board_seats (
             id uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY,
             board_id uuid NOT NULL, seat_class character varying(16) NOT NULL, seat_no smallint NOT NULL, holder_user_id uuid, appointment_id uuid,
-            elected_in_race_id uuid, term_id uuid, is_chair boolean DEFAULT false NOT NULL, status character varying(20) DEFAULT 'vacant'::character varying NOT NULL,
+            elected_in_race_id uuid, term_id uuid, rest_of_term_ends_on date, is_chair boolean DEFAULT false NOT NULL, status character varying(20) DEFAULT 'vacant'::character varying NOT NULL,
             created_at timestamp(0) with time zone, updated_at timestamp(0) with time zone, deleted_at timestamp(0) with time zone,
             CONSTRAINT board_seats_seat_class_check CHECK (((seat_class)::text = ANY ((ARRAY['governor'::character varying, 'owner_elected'::character varying, 'worker_elected'::character varying])::text[]))),
             CONSTRAINT board_seats_status_check CHECK (((status)::text = ANY ((ARRAY['vacant'::character varying, 'nominated'::character varying, 'seated'::character varying, 'removal_requested'::character varying, 'removed'::character varying, 'term_ended'::character varying])::text[]))))",

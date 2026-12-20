@@ -40,6 +40,8 @@ const props = defineProps({
     meetingContext: { type: Object, default: () => ({}) },
     /* A committee vote is cast only while a meeting of the committee is open (the server holds the rule). */
     meetingOpen: { type: Boolean, default: false },
+    /* Ruling committee-no-chair: the members present today, and whether a member presides for the day. */
+    presence: { type: Object, default: () => ({}) },
     alternateOnly: { type: Boolean, default: false },
     bills: { type: Array, default: () => [] },
     billPages: { type: Object, default: () => ({}) },
@@ -136,6 +138,16 @@ function submitOpenNow() {
     openNowForm
         .transform(() => ({ form_id: 'F-CHR-005', chair_unavailable: props.alternateOnly }))
         .post(props.urls.openNow, { preserveScroll: true });
+}
+
+/* Ruling committee-no-chair: a member marks presence for today (F-LEG-002); with a majority present and
+   the chair and the alternate absent, the next member in rank order opens the meeting (F-CHR-005). */
+const presentForm = useForm({});
+function submitPresent() {
+    presentForm.transform(() => ({ form_id: 'F-LEG-002' })).post(props.urls.present, { preserveScroll: true });
+}
+function submitOpenAsChairForDay() {
+    openNowForm.transform(() => ({ form_id: 'F-CHR-005' })).post(props.urls.openNow, { preserveScroll: true });
 }
 
 const adjournForm = useForm({ minutes_title: '', minutes_body: '' });
@@ -259,6 +271,14 @@ function submitReport() {
         <!-- ================================== meeting =================== -->
         <FrameCard id="committee-meeting" :title="t('c_legislature_pages.committee_detail.meeting_title', 'Meeting')">
             <p class="civ-note">{{ t('c_civic_leg.cd_meeting_rule') }}</p>
+            <!-- Ruling committee-no-chair: a quorum of the members meets with the next member in rank order as chair for the day. -->
+            <p v-if="presence.members" class="civ-note">{{ t('c_civic_leg.cd_presence', { present: presence.present, members: presence.members, needed: presence.needed }) }}</p>
+            <p v-if="presence.chair_for_day" class="civ-note">{{ t('c_civic_leg.cd_chair_for_day') }}</p>
+            <div v-if="can.markPresent || can.openAsChairForDay" class="civ-actions">
+                <Btn v-if="can.markPresent" variant="secondary" size="sm" :disabled="presentForm.processing" @click="submitPresent">{{ t('c_civic_leg.cd_mark_present') }}</Btn>
+                <Btn v-if="can.openAsChairForDay" variant="primary" size="sm" :disabled="openNowForm.processing" @click="submitOpenAsChairForDay">{{ t('c_civic_leg.cd_open_no_chair') }}</Btn>
+            </div>
+            <p v-if="can.openAsChairForDay" class="civ-note">{{ t('c_civic_leg.cd_open_no_chair_rule') }}</p>
             <template v-if="meeting">
                 <CivicSteps :steps="meetingSteps" :current="meeting.status === 'adjourned' ? null : meeting.status" :finished="meeting.status === 'adjourned'" :label="t('c_civic_leg.cd_mt_steps')" />
                 <p class="civ-note frame-card-foot">

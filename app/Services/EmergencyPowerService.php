@@ -88,6 +88,28 @@ class EmergencyPowerService
         }
     }
 
+    /**
+     * The end of a renewed power (operator ruling emergency-renewal-total, 2026-12-19):
+     * "You can only renew up to 90 days into the future." The new end is the EARLIER of
+     * the present end plus the extension, and the day of the vote plus the ceiling
+     * (min(90, resolved max)). Ten renewals voted in one week reach no further than one.
+     * The end never moves earlier: a renewal that reaches no further leaves it as it is.
+     */
+    public static function renewedExpiry(
+        \DateTimeInterface $presentEnd,
+        int $extensionDays,
+        \DateTimeInterface $voteAt,
+        int $resolvedMaxDays,
+    ): \Illuminate\Support\Carbon {
+        $ceiling = min(EmergencyPower::HARD_MAX_DAYS, max(1, $resolvedMaxDays));
+        $present = \Illuminate\Support\Carbon::instance($presentEnd);
+        $byExtension = $present->copy()->addDays($extensionDays);
+        $byVoteDay = \Illuminate\Support\Carbon::instance($voteAt)->addDays($ceiling);
+        $new = $byExtension->lessThan($byVoteDay) ? $byExtension : $byVoteDay;
+
+        return $new->greaterThan($present) ? $new : $present->copy();
+    }
+
     // =========================================================================
     // F-LEG-024 — declaration
     // =========================================================================
@@ -247,6 +269,17 @@ class EmergencyPowerService
             'renewal extension'
         );
 
+        // Ruling emergency-renewal-total (2026-12-19): the end reaches at most the ceiling
+        // past the day of the vote. A renewal that would not move the end later is refused here.
+        $maxDays = $this->resolvedMaxDays((string) $power->jurisdiction_id);
+
+        if (! self::renewedExpiry($power->expires_at, $extensionDays, now(), $maxDays)->greaterThan($power->expires_at)) {
+            throw new ConstitutionalViolation(
+                __('This renewal would not move the end of the powers. They end on :date already, and a renewal reaches at most :days days after the day of its vote.', ['date' => $power->expires_at->toDateString(), 'days' => min(EmergencyPower::HARD_MAX_DAYS, max(1, $maxDays))]),
+                'Art. II §7'
+            );
+        }
+
         // A renewal may be filed at any time while the power is in force
         // (ruling 2026-12-19, `emergency-renewal-window`). The live-status
         // check above, the fresh ceiling and the fresh supermajority bind.
@@ -278,7 +311,10 @@ class EmergencyPowerService
         return ['proposal_id' => (string) $proposal->id, 'vote_id' => (string) $vote->id];
     }
 
-    /** Adoption side-effect: extend from CURRENT expiry, re-arm CLK-03. */
+    /**
+     * Adoption side-effect: extend the end, re-arm CLK-03. The new end is the earlier of the
+     * present end plus the extension and the day of the vote plus the ceiling (renewedExpiry).
+     */
     public function renewFromProposal(ChamberVoteProposal $proposal, ChamberVote $vote): EmergencyPowerRenewal
     {
         $payload = (array) $proposal->payload;
@@ -301,7 +337,12 @@ class EmergencyPowerService
         self::assertDuration($extension, $this->resolvedMaxDays((string) $power->jurisdiction_id), 'renewal extension');
 
         $previous = $power->expires_at;
-        $new = $previous->copy()->addDays($extension);
+        $new = self::renewedExpiry(
+            $previous,
+            $extension,
+            $vote->decided_at ?? now(),
+            $this->resolvedMaxDays((string) $power->jurisdiction_id),
+        );
 
         $renewal = EmergencyPowerRenewal::create([
             'emergency_power_id' => (string) $power->id,
@@ -335,8 +376,8 @@ class EmergencyPowerService
             kind: 'act',
             title: "Emergency powers renewed: {$power->label}",
             body: sprintf(
-                'Fresh supermajority extends the power by %d day(s): %s → %s. Each renewal carries its own '
-                .'≤ %d-day ceiling; nothing rolls over silently (Art. II §7 · CLK-03).',
+                'Fresh supermajority extends the power by %d day(s): %s → %s. The end reaches at most '
+                .'%d days past the day of the vote; nothing rolls over silently (Art. II §7 · CLK-03).',
                 $extension,
                 $previous->toDateString(),
                 $new->toDateString(),

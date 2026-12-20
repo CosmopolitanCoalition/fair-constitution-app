@@ -66,6 +66,9 @@ return new class extends Migration
                 $t->string('status', 12)->default('open'); // open | adopted | failed | withdrawn
                 $t->text('why')->nullable();
                 $t->timestampTz('opened_at');
+                // Ruling vote-closing-committee-board (2026-12-19, night): every vote has a closing time.
+                // A box that made the table before that rule gets the column from 2027_01_18_100000.
+                $t->timestampTz('closes_at')->nullable();
                 $t->timestampTz('decided_at')->nullable();
                 $t->timestampsTz();
                 $t->index(['body_type', 'body_id', 'opened_at']);

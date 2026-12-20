@@ -70,6 +70,10 @@ class MotionSubmission implements FormHandler
             // Ruling speaker-puts-question (2026-12-19): the vote opens at once unless the mover
             // asks that the question wait. The Speaker then puts it to the vote (F-SPK-011).
             openVote: ! array_key_exists('open_vote', $payload) || filter_var($payload['open_vote'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) !== false,
+            // Ruling speaker-early-close (2026-12-19, night): a motion of kind end_vote or move_vote
+            // names an open floor vote, and move_vote names its new closing time.
+            targetVoteId: isset($payload['target_vote_id']) && $payload['target_vote_id'] !== '' ? (string) $payload['target_vote_id'] : null,
+            targetClosesAt: isset($payload['target_closes_at']) && $payload['target_closes_at'] !== '' ? \Illuminate\Support\Carbon::parse((string) $payload['target_closes_at']) : null,
         );
 
         if ($actor !== null) {
@@ -82,6 +86,7 @@ class MotionSubmission implements FormHandler
             'kind'            => $motion->kind,
             'bill_id'         => $motion->bill_id !== null ? (string) $motion->bill_id : null,
             'vote_id'         => $motion->vote_id !== null ? (string) $motion->vote_id : null,
+            'expires_at'      => $motion->expires_at?->toIso8601String(),
             'moved_by'        => (string) $member->id,
             'status'          => $motion->status,
             'jurisdiction_id' => (string) $session->legislature->jurisdiction_id,

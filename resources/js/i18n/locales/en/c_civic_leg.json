@@ -517,5 +517,10 @@
   "mr_saving": "Saving…",
   "mr_settings_note": "Only the fields you change are saved and recorded. These settings carry no civic weight.",
   "mr_tz_hint": "Times on every page show in this time zone.",
-  "mr_more_settings": "More settings"
+  "mr_more_settings": "More settings",
+  "cd_presence": "{present} of {members} members are marked present today. {needed} make a majority.",
+  "cd_chair_for_day": "The chair and the alternate are absent. The next member in rank order is the chair for the day. This ends when the meeting closes.",
+  "cd_mark_present": "Mark me present today",
+  "cd_open_no_chair": "Open the meeting as chair for the day",
+  "cd_open_no_chair_rule": "When the chair and the alternate are absent and a majority of the members is present, the next member in rank order who is present opens the meeting."
 }

@@ -85,13 +85,13 @@ class CommitteeService
      * meeting only for the vote. An open meeting is returned as it is. Else the newest called
      * meeting opens. Else a meeting is made for now and opened in the same act.
      */
-    public function openMeetingNow(Committee $committee, LegislatureMember $chair): CommitteeMeeting
+    public function openMeetingNow(Committee $committee, LegislatureMember $chair, bool $chairForTheDay = false): CommitteeMeeting
     {
         if ($committee->status !== Committee::STATUS_SEATED) {
             throw new ConstitutionalViolation(__('Meetings run on SEATED committees.'), 'CGA Forms Catalog (F-CHR-005)');
         }
 
-        return DB::transaction(function () use ($committee, $chair) {
+        return DB::transaction(function () use ($committee, $chair, $chairForTheDay) {
             $live = CommitteeMeeting::query()->where('committee_id', $committee->id)
                 ->whereIn('status', [CommitteeMeeting::STATUS_OPEN, CommitteeMeeting::STATUS_SCHEDULED])
                 ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [CommitteeMeeting::STATUS_OPEN])
@@ -109,8 +109,151 @@ class CommitteeService
                 'status'              => CommitteeMeeting::STATUS_SCHEDULED,
             ]);
 
+            // Ruling committee-no-chair: the record names the member who presides for the day.
+            if ($chairForTheDay) {
+                $meeting->forceFill(['chair_for_day_member_id' => (string) $chair->id])->save();
+            }
+
             return $this->openMeeting($meeting);
         });
+    }
+
+    // =========================================================================
+    // A quorum with no chair (ruling committee-no-chair, operator 2026-12-19, night)
+    // =========================================================================
+
+    /**
+     * A member of the committee marks presence for today (F-LEG-002 with `committee_id`).
+     * One row a member a day; a second filing on the same day changes nothing.
+     */
+    public function markPresent(Committee $committee, LegislatureMember $member): void
+    {
+        if (! in_array((string) $member->id, $this->seatedMemberIds($committee), true)) {
+            throw new ConstitutionalViolation(__('Only a member of this committee marks presence at it.'), 'Art. II §4 · as implemented');
+        }
+
+        DB::table('committee_attendance')->insertOrIgnore([
+            'id'           => (string) \Illuminate\Support\Str::uuid(),
+            'committee_id' => (string) $committee->id,
+            'member_id'    => (string) $member->id,
+            'present_on'   => now()->toDateString(),
+            'created_at'   => now(),
+        ]);
+    }
+
+    /** @return list<string> the seated, serving members of the committee who marked presence today */
+    public function presentToday(Committee $committee): array
+    {
+        $present = DB::table('committee_attendance')->where('committee_id', $committee->id)
+            ->where('present_on', now()->toDateString())->pluck('member_id')->map(fn ($id) => (string) $id)->all();
+
+        return array_values(array_intersect($this->servingSeatedMemberIds($committee), $present));
+    }
+
+    /** @return list<string> the members who hold a live seat of the committee and still serve in the chamber */
+    public function servingSeatedMemberIds(Committee $committee): array
+    {
+        $serving = LegislatureMember::query()->where('legislature_id', $committee->legislature_id)->current()
+            ->pluck('id')->map(fn ($id) => (string) $id)->all();
+
+        return array_values(array_intersect($this->seatedMemberIds($committee), $serving));
+    }
+
+    /**
+     * The rank order of the committee: the chair, the alternate, and then each next member by
+     * the same public ballot that chose them (the newest adopted chair ballot, counted again
+     * with the members already ranked left out, as the alternate is derived). A member the
+     * ballot does not rank comes after, by the day of seating and then by seat id. Any auditor
+     * can compute the same order from the public casts.
+     *
+     * @return list<string> member ids
+     */
+    public function rankOrder(Committee $committee): array
+    {
+        $seated = $this->servingSeatedMemberIds($committee);
+        $order = array_values(array_intersect(
+            array_filter([(string) $committee->chair_member_id, (string) $committee->alternate_member_id]),
+            $seated
+        ));
+
+        $ballot = ChamberVote::query()->where('votable_type', 'committee')->where('votable_id', (string) $committee->id)
+            ->where('vote_type', 'committee_chair')->where('status', ChamberVote::STATUS_CLOSED)
+            ->where('outcome', ChamberVote::OUTCOME_ADOPTED)->orderByDesc('decided_at')->orderByDesc('id')->first();
+
+        if ($ballot !== null) {
+            $rankings = VoteCast::query()->where('vote_id', $ballot->id)->get()
+                ->map(fn (VoteCast $cast) => array_values(array_map('strval', $cast->rankings ?? [])))
+                ->filter(fn (array $r) => $r !== [])->values()->all();
+
+            while ($rankings !== [] && count($order) < count($seated)) {
+                $next = $this->counter->countRcv(new CountInput(
+                    $seated,
+                    1,
+                    BallotSet::fromRankings($rankings),
+                    $order,
+                    hash('sha256', (string) $ballot->id),
+                ))->elected[0]['candidacy_id'] ?? null;
+
+                if ($next === null || in_array((string) $next, $order, true) || ! in_array((string) $next, $seated, true)) {
+                    break;
+                }
+                $order[] = (string) $next;
+            }
+        }
+
+        $rest = CommitteeSeat::query()->where('committee_id', $committee->id)->live()
+            ->whereIn('member_id', array_values(array_diff($seated, $order)))
+            ->orderBy('seated_at')->orderBy('id')->pluck('member_id')->map(fn ($id) => (string) $id)->all();
+
+        return array_values(array_unique(array_merge($order, $rest)));
+    }
+
+    /**
+     * Ruling committee-no-chair: "A quorum of the members can meet. The next member in rank
+     * order is the chair for the day." Refuses unless (1) the chair and the alternate are each
+     * absent today or their seat is vacant, (2) a majority of the members of the committee is
+     * present today, and (3) this member is the first member in rank order who is present.
+     */
+    public function assertChairForTheDay(Committee $committee, LegislatureMember $member): void
+    {
+        $seated = $this->servingSeatedMemberIds($committee);
+        $present = $this->presentToday($committee);
+
+        foreach ([$committee->chair_member_id, $committee->alternate_member_id] as $officer) {
+            if ($officer !== null && in_array((string) $officer, $present, true)) {
+                throw new ConstitutionalViolation(
+                    __('The chair or the alternate is present today. That member opens the meeting.'),
+                    'Art. II §4 · as implemented'
+                );
+            }
+        }
+
+        $needed = intdiv(count($seated), 2) + 1;
+
+        if (count($present) < $needed) {
+            throw new ConstitutionalViolation(
+                __('A majority of the members of the committee must be present to meet with no chair. :present of :seated are present today. :needed must be present. Each member marks presence on the committee page.', ['present' => count($present), 'seated' => count($seated), 'needed' => $needed]),
+                'Art. II §4 · as implemented'
+            );
+        }
+
+        $next = collect($this->rankOrder($committee))->first(fn (string $id) => in_array($id, $present, true));
+
+        if ($next === null || $next !== (string) $member->id) {
+            throw new ConstitutionalViolation(
+                __('The next member in the rank order of the committee who is present opens the meeting and is the chair for the day.'),
+                'Art. II §4 · as implemented'
+            );
+        }
+    }
+
+    /** The member who presides over the open meeting of the committee for the day, or null. */
+    public static function chairForTheDayOf(string $committeeId): ?string
+    {
+        $id = CommitteeMeeting::query()->where('committee_id', $committeeId)
+            ->where('status', CommitteeMeeting::STATUS_OPEN)->value('chair_for_day_member_id');
+
+        return $id !== null ? (string) $id : null;
     }
 
     /**

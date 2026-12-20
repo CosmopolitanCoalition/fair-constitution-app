@@ -320,6 +320,7 @@ return [
         'pages' => true,
         'fields' => [
             ['name' => 'session_id', 'type' => 'id', 'required' => true, 'label' => 'Session', 'source' => 'in_front'],
+            ['name' => 'committee_id', 'type' => 'id', 'required' => false, 'label' => 'Committee', 'source' => 'in_front'],
         ],
     ],
     'F-LEG-003' => [
@@ -386,6 +387,8 @@ return [
             ['name' => 'amendment_text', 'type' => 'longtext', 'required' => false, 'label' => 'Amendment text', 'source' => 'typed'],
             ['name' => 'committee_id', 'type' => 'id', 'required' => false, 'label' => 'Committee', 'source' => 'typed'],
             ['name' => 'open_vote', 'type' => 'boolean', 'required' => false, 'label' => 'Open vote', 'source' => 'typed'],
+            ['name' => 'target_vote_id', 'type' => 'id', 'required' => false, 'label' => 'Target vote', 'source' => 'typed'],
+            ['name' => 'target_closes_at', 'type' => 'number', 'required' => false, 'label' => 'Target closes at', 'source' => 'typed'],
         ],
     ],
     'F-SPK-001' => [
@@ -465,6 +468,25 @@ return [
         'pages' => true,
         'fields' => [
             ['name' => 'vote_id', 'type' => 'id', 'required' => true, 'label' => 'Vote', 'source' => 'in_front'],
+            ['name' => 'action', 'type' => 'choice', 'required' => true, 'label' => 'Action', 'source' => 'choice', 'choices' => ['', 'close', 'end', 'move']],
+            ['name' => 'closes_at', 'type' => 'number', 'required' => false, 'label' => 'Closes at', 'source' => 'typed'],
+        ],
+    ],
+    'F-SPK-013' => [
+        'place' => 'community',
+        'handler' => 'app/Domain/Forms/Handlers/WaitingQuestionsArrangement.php',
+        'pages' => true,
+        'fields' => [
+            ['name' => 'join', 'type' => 'object', 'required' => false, 'label' => 'Join', 'source' => 'typed'],
+            ['name' => 'order', 'type' => 'object', 'required' => false, 'label' => 'Order', 'source' => 'typed'],
+        ],
+    ],
+    'F-LEG-053' => [
+        'place' => 'community',
+        'handler' => 'app/Domain/Forms/Handlers/QuestionPutDemand.php',
+        'pages' => true,
+        'fields' => [
+            ['name' => 'motion_id', 'type' => 'id', 'required' => true, 'label' => 'Motion', 'source' => 'in_front'],
         ],
     ],
     'F-LEG-001' => [
@@ -1495,6 +1517,7 @@ return [
         'pages' => true,
         'fields' => [
             ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case', 'source' => 'in_front'],
+            ['name' => 'jury_vote_days', 'type' => 'number', 'required' => false, 'label' => 'Jury vote days', 'source' => 'typed'],
         ],
     ],
     'F-JDG-013' => [
@@ -1550,6 +1573,7 @@ return [
             ['name' => 'action', 'type' => 'choice', 'required' => true, 'label' => 'Action', 'source' => 'choice', 'choices' => ['more_time', 'new_jury', 'end']],
             ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case', 'source' => 'in_front'],
             ['name' => 'reason', 'type' => 'longtext', 'required' => false, 'label' => 'Reason', 'source' => 'typed'],
+            ['name' => 'jury_vote_days', 'type' => 'number', 'required' => false, 'label' => 'Jury vote days', 'source' => 'typed'],
         ],
     ],
     'F-JDG-019' => [

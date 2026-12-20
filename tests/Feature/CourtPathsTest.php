@@ -129,6 +129,8 @@ class CourtPathsTest extends TestCase
         $this->table('panels', (new \App\Models\Panel)->getFillable());
         $this->table('panel_judges', (new \App\Models\PanelJudge)->getFillable());
         $this->table('verdicts', (new Verdict)->getFillable());
+        // Row W-1008: a case closes only when no double jeopardy claim waits, so the close reads this table.
+        $this->table('double_jeopardy_claims', (new \App\Models\DoubleJeopardyClaim)->getFillable());
         $this->table('opinions', (new Opinion)->getFillable());
         $this->table('opinion_law_links', (new \App\Models\OpinionLawLink)->getFillable());
 

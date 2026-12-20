@@ -57,6 +57,7 @@ class CaseController extends Controller
         CourtCase::STATUS_CLOSED => 10,
         CourtCase::STATUS_DISMISSED => 2,
         CourtCase::STATUS_APPEALED => 10,
+        CourtCase::STATUS_VERDICT_STANDS => 10,
     ];
 
     /** Case status → the Case-ESM state the StateStrip highlights (1-based stage). */
@@ -340,6 +341,8 @@ class CaseController extends Controller
         $this->engine->file('F-JDG-012', $request->user(), [
             'case_id' => (string) $case->id,
             'judiciary_id' => (string) $case->judiciary_id,
+            // Row W-1007: the time the judge gives the jury to vote, in days (a jury case only).
+            'jury_vote_days' => $request->filled('jury_vote_days') ? $request->input('jury_vote_days') : null,
         ]);
 
         return back()->with('status', __('Case submitted to deliberation, the only unrecorded space; the verdict is recorded (Art. IV §4).'));
@@ -422,6 +425,8 @@ class CaseController extends Controller
             'case_id' => (string) $case->id,
             'action' => $action,
             'reason' => $request->filled('reason') ? (string) $request->input('reason') : null,
+            // Row W-1007: with more time, the new time for the jury, in days.
+            'jury_vote_days' => $request->filled('jury_vote_days') ? $request->input('jury_vote_days') : null,
         ]);
 
         return back()->with('status', match ($action) {
@@ -743,7 +748,7 @@ class CaseController extends Controller
             ...$rows->where('status', \App\Models\CaseAdvocateJoinder::STATUS_ACCEPTED)->pluck('advocate_id')->map(fn ($id) => (string) $id)->all(),
         ])));
         $pending = $rows->where('status', \App\Models\CaseAdvocateJoinder::STATUS_PENDING)->values();
-        $ended = in_array($case->status, [CourtCase::STATUS_CLOSED, CourtCase::STATUS_DISMISSED], true);
+        $ended = in_array($case->status, CourtCase::TERMINAL_STATUSES, true);
 
         $mine = $user === null ? null : \App\Models\Advocate::query()
             ->where('user_id', (string) $user->getKey())
@@ -883,7 +888,7 @@ class CaseController extends Controller
                     'size' => $count['size'] ?? null,
                     'has_voted' => $pending && $seat !== null && in_array((string) $seat->id, $count['seats'], true),
                     'can_vote' => $pending && $onPanel && ! in_array((string) $seat->id, $count['seats'], true)
-                        && in_array($case->status, CaseService::OPEN_STATUSES, true),
+                        && in_array($case->status, CaseService::CLAIM_STATUSES, true),
                 ];
             })->all(),
         ];
@@ -929,6 +934,12 @@ class CaseController extends Controller
             'votes_cast' => $votes['votes_cast'],
             // Ruling 2026-12-19, typed (jury-not-agree): the votes cast differ. No word on how a juror voted.
             'split' => $case->status === CourtCase::STATUS_DELIBERATION && $votes['split'],
+            // Row W-1007: the time the judge set for the jury, and the state the three orders are for
+            // (votes that differ, or a juror with no vote after the time).
+            'vote_due_at' => $votes['due_at']?->toDateString(),
+            'time_passed' => $votes['time_passed'],
+            'not_agreed' => $case->status === CourtCase::STATUS_DELIBERATION && $votes['not_agreed'],
+            'can_set_time' => $case->status === CourtCase::STATUS_DELIBERATION && $votes['due_at'] === null && ! $votes['not_agreed'],
             'members' => $members->map(fn ($m) => [
                 'id' => (string) $m->id,
                 'name' => (string) ($m->user?->display_name ?: $m->user?->name ?: __('Juror')),

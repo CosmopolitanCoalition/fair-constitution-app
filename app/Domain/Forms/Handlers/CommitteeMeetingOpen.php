@@ -19,6 +19,12 @@ use App\Services\Legislature\CommitteeService;
  * Operator ruling committee-vote-needs-meeting (2026-12-19): a committee vote is
  * cast only in an open meeting. With `committee_id` and no `meeting_id` the chair
  * opens a meeting now in one act, also only for a vote.
+ *
+ * Operator ruling committee-no-chair (2026-12-19, night): when the chair and the alternate are
+ * absent or their seats are vacant, and a majority of the members is present, the next member
+ * in the rank order of the committee opens the meeting and presides for that day. The record
+ * names that member (`chair_for_the_day`, committee_meetings.chair_for_day_member_id). The power
+ * ends when the meeting closes.
  */
 class CommitteeMeetingOpen implements FormHandler
 {
@@ -40,7 +46,9 @@ class CommitteeMeetingOpen implements FormHandler
 
     public function requiredRoles(): array
     {
-        return ['R-12', 'R-13'];
+        // R-11: a seated member opens as chair for the day when the chair and the alternate are
+        // absent (ruling committee-no-chair). The handler checks the office or the three conditions.
+        return ['R-12', 'R-13', 'R-11'];
     }
 
     public function systemOnly(): bool
@@ -54,8 +62,9 @@ class CommitteeMeetingOpen implements FormHandler
         // opens a meeting now, for example only for a vote (CommitteeService::openMeetingNow).
         if (($payload['meeting_id'] ?? null) === null && ($payload['committee_id'] ?? null) !== null) {
             $committee = $this->committeeFrom($payload, 'F-CHR-005');
-            $chair     = $this->chairActor($actor, $committee, $payload, 'F-CHR-005');
-            $meeting   = $this->committees->openMeetingNow($committee, $chair);
+            $forDay    = $this->chairForTheDay($actor, $committee);
+            $chair     = $forDay ?? $this->chairActor($actor, $committee, $payload, 'F-CHR-005');
+            $meeting   = $this->committees->openMeetingNow($committee, $chair, $forDay !== null);
 
             return [
                 'committee_id' => (string) $committee->id,
@@ -64,7 +73,7 @@ class CommitteeMeetingOpen implements FormHandler
                 'opened_at'    => (string) $meeting->opened_at,
                 'status'       => $meeting->status,
                 'opened_now'   => true,
-            ];
+            ] + ($forDay !== null ? ['chair_for_the_day' => (string) $chair->id] : []);
         }
 
         $meeting = CommitteeMeeting::query()->find($payload['meeting_id'] ?? null);
@@ -74,7 +83,12 @@ class CommitteeMeetingOpen implements FormHandler
         }
 
         $committee = $meeting->committee()->firstOrFail();
-        $chair     = $this->chairActor($actor, $committee, ['committee_id' => $committee->id] + $payload, 'F-CHR-005');
+        $forDay    = $this->chairForTheDay($actor, $committee);
+        $chair     = $forDay ?? $this->chairActor($actor, $committee, ['committee_id' => $committee->id] + $payload, 'F-CHR-005');
+
+        if ($forDay !== null) {
+            $meeting->forceFill(['chair_for_day_member_id' => (string) $chair->id])->save();
+        }
 
         $meeting = $this->committees->openMeeting($meeting);
 
@@ -84,6 +98,37 @@ class CommitteeMeetingOpen implements FormHandler
             'opened_by'    => (string) $chair->id,
             'opened_at'    => (string) $meeting->opened_at,
             'status'       => $meeting->status,
-        ];
+        ] + ($forDay !== null ? ['chair_for_the_day' => (string) $chair->id] : []);
+    }
+
+    /**
+     * Ruling committee-no-chair (operator, 2026-12-19, night): "A quorum of the members can meet.
+     * The next member in rank order is the chair for the day." A seated member of the committee
+     * who is not its chair or alternate opens the meeting when the service finds the three
+     * conditions met (CommitteeService::assertChairForTheDay); the service refuses with the
+     * reason when one is not. Returns null for the chair, the alternate and everyone else, who
+     * go through the ordinary check.
+     */
+    private function chairForTheDay(?User $actor, \App\Models\Committee $committee): ?\App\Models\LegislatureMember
+    {
+        if ($actor === null) {
+            return null;
+        }
+
+        $member = \App\Models\LegislatureMember::query()
+            ->where('legislature_id', $committee->legislature_id)
+            ->where('user_id', (string) $actor->getKey())
+            ->whereIn('status', \App\Models\LegislatureMember::CURRENT_STATUSES)
+            ->first();
+
+        if ($member === null
+            || in_array((string) $member->id, [(string) $committee->chair_member_id, (string) $committee->alternate_member_id], true)
+            || ! in_array((string) $member->id, $this->committees->seatedMemberIds($committee), true)) {
+            return null;
+        }
+
+        $this->committees->assertChairForTheDay($committee, $member);
+
+        return $member;
     }
 }

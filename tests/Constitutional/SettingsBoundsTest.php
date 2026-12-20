@@ -82,6 +82,9 @@ class SettingsBoundsTest extends TestCase
             'activation_tier_floor',
             'activation_tier_cap',
             'residency_confirmation_days',
+            // Operator ruling mesh-handback-unreachable (2026-12-19, night): the wait for a node
+            // that does not answer. A standing government of the community sets it for its place.
+            'mesh_unreachable_wait_days',
             'initiative_petition_threshold_pct',
             // Phase B (WI-B4) — open-ballot phase settings (migration B-12):
             'finalist_multiplier',
@@ -93,6 +96,13 @@ class SettingsBoundsTest extends TestCase
             // Operator ruling 2026-12-19 (rubric appeal-time-limit): "the appeals rules would be
             // something to have a setting about instead of an arbitrary number." 0 = no limit.
             'appeal_period_days',
+            // Operator rulings 2026-12-19, night. vote-closing-committee-board: "you have to eventually
+            // end the vote at some point." speaker-early-close: "A legislature may vote to change that
+            // power." waiting-question-timer: a set number of days, and a significant minority.
+            'body_vote_hours',
+            'speaker_open_vote_power',
+            'waiting_question_days',
+            'waiting_question_minority_pct',
             // Phase L (slice L-1) — the monetary levers, added under
             // constitutional review per this test's own instruction.
             // Rationale: the nine economy columns setup-wizard-v2 shipped were
@@ -159,6 +169,28 @@ class SettingsBoundsTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
+    /** Operator rulings 2026-12-19, night: the four settings of votes and bodies, each inside its range. */
+    public function test_the_settings_of_votes_and_bodies_are_bounded(): void
+    {
+        $this->assertSame(72, \App\Services\ChamberVoteService::BODY_CLOSING_DEFAULT_HOURS);
+        $this->assertSame(30, \App\Services\SessionService::WAITING_DEFAULT_DAYS);
+        $this->assertSame(20, \App\Services\SessionService::WAITING_DEFAULT_MINORITY_PCT);
+        $ranges = ['body_vote_hours' => [1, 720], 'speaker_open_vote_power' => [0, 2], 'waiting_question_days' => [1, 365], 'waiting_question_minority_pct' => [1, 50]];
+
+        foreach ($ranges as $key => [$min, $max]) {
+            $this->change($key, $min);
+            $this->change($key, $max);
+            foreach ([$min - 1, $max + 1] as $value) {
+                try {
+                    $this->change($key, $value);
+                    $this->fail("{$key}={$value} was accepted");
+                } catch (ConstitutionalViolation $e) {
+                    $this->addToAssertionCount(1);
+                }
+            }
+        }
+    }
+
     /** Operator ruling 2026-12-19 (rubric bill-readings): one to three readings, default three. */
     public function test_the_number_of_bill_readings_is_bounded(): void
     {
@@ -176,14 +208,28 @@ class SettingsBoundsTest extends TestCase
         }
     }
 
-    /** Operator ruling 2026-12-19 (rubric appeal-time-limit): no limit (0) up to ten years. */
+    /**
+     * Operator ruling 2026-12-19 (rubric appeal-time-limit): no limit (0) up to ten years.
+     * Operator ruling 2026-12-19, night (rubric appeal-period-shortest, row W-1006): a limit
+     * that is set is 7 days or more; 0 (no limit) stays lawful.
+     */
     public function test_the_time_to_appeal_is_bounded(): void
     {
         $this->change('appeal_period_days', 0);
+        $this->change('appeal_period_days', 7);
         $this->change('appeal_period_days', 30);
         $this->change('appeal_period_days', 3650);
+        self::assertSame(7, ConstitutionalValidator::SETTING_BOUNDS['appeal_period_days']['shortest']);
 
-        foreach ([-1, 3651] as $value) {
+        try {
+            $this->change('appeal_period_days', 6);
+            $this->fail('appeal_period_days=6 was accepted');
+        } catch (ConstitutionalViolation $e) {
+            self::assertStringContainsString('too short', $e->getMessage());
+            self::assertStringContainsString('from 7 to 3650', $e->getMessage());
+        }
+
+        foreach ([-1, 1, 6, 3651] as $value) {
             try {
                 $this->change('appeal_period_days', $value);
                 $this->fail("appeal_period_days={$value} was accepted");

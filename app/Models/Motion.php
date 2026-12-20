@@ -29,10 +29,31 @@ class Motion extends Model
     /** Ruling 2026-12-19 (bill-readings): a member moves to waive the next reading of a bill. */
     public const KIND_WAIVE_READING   = 'waive_reading';
 
+    /**
+     * Ruling 2026-12-19, night (speaker-early-close): a vote of the legislature ends an open
+     * floor vote, or sets a new closing time for it. The motion names the vote (target_vote_id)
+     * and, to move it, the new time (target_closes_at).
+     */
+    public const KIND_END_VOTE        = 'end_vote';
+    public const KIND_MOVE_VOTE       = 'move_vote';
+
     public const KINDS = [
         self::KIND_PROCEDURAL, self::KIND_REFERRAL, self::KIND_DIRECT_TO_FLOOR,
         self::KIND_AMENDMENT, self::KIND_TABLE, self::KIND_ADJOURN,
         self::KIND_REPLACE_SPEAKER, self::KIND_OTHER, self::KIND_WAIVE_READING,
+        self::KIND_END_VOTE, self::KIND_MOVE_VOTE,
+    ];
+
+    /** Kinds whose adoption acts on a named open floor vote. */
+    public const VOTE_KINDS = [self::KIND_END_VOTE, self::KIND_MOVE_VOTE];
+
+    /**
+     * Kinds the Speaker may join into one question (ruling waiting-question-timer). A kind that
+     * carries its own text or target (amendment, referral, end_vote, move_vote) is not joined.
+     */
+    public const JOINABLE_KINDS = [
+        self::KIND_PROCEDURAL, self::KIND_OTHER, self::KIND_TABLE, self::KIND_ADJOURN,
+        self::KIND_DIRECT_TO_FLOOR, self::KIND_REPLACE_SPEAKER, self::KIND_WAIVE_READING,
     ];
 
     /** Kinds whose adoption acts on a named bill. */
@@ -62,6 +83,16 @@ class Motion extends Model
     public const STATUS_ADOPTED    = 'adopted';
     public const STATUS_FAILED     = 'failed';
     public const STATUS_WITHDRAWN  = 'withdrawn';
+    /** Ruling 2026-12-19, night (waiting-question-timer): a waiting question not put by its day. */
+    public const STATUS_EXPIRED    = 'expired';
+    /** The Speaker joined this waiting question into another (consolidated_into_id). It stays on the record. */
+    public const STATUS_CONSOLIDATED = 'consolidated';
+
+    public const STATUSES = [
+        self::STATUS_SUBMITTED, self::STATUS_RECOGNIZED, self::STATUS_DEBATED, self::STATUS_VOTED,
+        self::STATUS_ADOPTED, self::STATUS_FAILED, self::STATUS_WITHDRAWN, self::STATUS_EXPIRED,
+        self::STATUS_CONSOLIDATED,
+    ];
 
     protected $fillable = [
         'id',
@@ -74,7 +105,31 @@ class Motion extends Model
         'status',
         'vote_id',
         'amendment_text',
+        'expires_at',
+        'put_demands',
+        'priority',
+        'consolidated_into_id',
+        'target_vote_id',
+        'target_closes_at',
     ];
+
+    protected $casts = [
+        'expires_at'       => 'datetime',
+        'put_demands'      => 'array',
+        'priority'         => 'integer',
+        'target_closes_at' => 'datetime',
+    ];
+
+    /** A waiting question: filed without its vote, not yet put, expired, joined or withdrawn. */
+    public function isWaiting(): bool
+    {
+        return $this->status === self::STATUS_SUBMITTED && $this->vote_id === null;
+    }
+
+    public function consolidatedInto(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'consolidated_into_id');
+    }
 
     public function session(): BelongsTo
     {

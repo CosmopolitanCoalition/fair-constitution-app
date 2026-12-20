@@ -236,6 +236,9 @@ class FormRegistry
         // Operator ruling 2026-12-19 (rubric bill-readings): a reading of a bill is read, moved
         // past by the Speaker, or objected to by a member.
         'F-LEG-052' => ['name' => 'Bill Reading',                               'roles' => ['R-09']],
+        // Operator ruling 2026-12-19, night (rubric waiting-question-timer): a significant minority
+        // of the members requires that a waiting question be put to the vote.
+        'F-LEG-053' => ['name' => 'Demand That a Question Be Put',              'roles' => ['R-09']],
 
         // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
         'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
@@ -254,6 +257,9 @@ class FormRegistry
         // its vote, and closes a vote that is due (closing time passed, or every member has voted).
         'F-SPK-011' => ['name' => 'Question Put to the Vote',                   'roles' => ['R-10']],
         'F-SPK-012' => ['name' => 'Vote Closing',                               'roles' => ['R-10']],
+        // Operator ruling 2026-12-19, night (rubric waiting-question-timer): the Speaker joins
+        // similar waiting questions and sets the order of the waiting pile.
+        'F-SPK-013' => ['name' => 'Waiting Questions Arrangement',              'roles' => ['R-10']],
 
         // ── F-CHR — Committee Chair Forms (4) ───────────────────────────────
         'F-CHR-001' => ['name' => 'Committee Meeting Call',                     'roles' => ['R-12']],
@@ -453,6 +459,8 @@ class FormRegistry
         'F-SPK-010' => Handlers\StandingRoomArrangement::class, // lane minutes-rooms (W-0696)
         'F-SPK-011' => Handlers\QuestionPutToVote::class,       // ruling speaker-puts-question
         'F-SPK-012' => Handlers\VoteClosing::class,             // ruling speaker-puts-question
+        'F-SPK-013' => Handlers\WaitingQuestionsArrangement::class, // ruling waiting-question-timer
+        'F-LEG-053' => Handlers\QuestionPutDemand::class,       // ruling waiting-question-timer
 
         // ── Phase C — legislature operations, chamber-ops scope ─────────────
         // (PHASE_C_DESIGN_chamber_ops §G.1: speaker, committees, oversight,

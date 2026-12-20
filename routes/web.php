@@ -1463,6 +1463,11 @@ Route::middleware('auth')->prefix('settings/mesh-health')->group(function () {
     Route::get('/data', [$mh, 'data'])->middleware('throttle:60,1,jv-mesh-health-data')->name('settings.mesh-health.data');
     Route::post('/retry', [$mh, 'retryAll'])->middleware('throttle:12,1,jv-mesh-health-retry')->name('settings.mesh-health.retry');
     Route::post('/{id}/retry', [$mh, 'retry'])->whereUuid('id')->middleware('throttle:30,1,jv-mesh-health-retry-one')->name('settings.mesh-health.retry-one');
+    // Work rows W-0996 and W-0998 (rulings of 2026-12-19, night): a resync with one node, the wait of the mesh that the node operators agree on, and opening a place from the copy when its node does not answer. The node operator only.
+    Route::post('/{id}/resync', [$mh, 'resync'])->whereUuid('id')->middleware('throttle:12,1,yq-mesh-resync')->name('settings.mesh-health.resync');
+    Route::post('/wait', [$mh, 'proposeWait'])->middleware('throttle:12,1,yq-mesh-wait')->name('settings.mesh-health.wait');
+    Route::post('/wait/{id}/answer', [$mh, 'answerWait'])->whereUuid('id')->middleware('throttle:30,1,yq-mesh-wait-answer')->name('settings.mesh-health.wait-answer');
+    Route::post('/{id}/open-copy', [$mh, 'openCopy'])->whereUuid('id')->middleware('throttle:12,1,yq-mesh-open-copy')->name('settings.mesh-health.open-copy');
 });
 
 // Lane node-block-receipts (W-0691, W-0695): the operator blocks or asks to unblock a linked node after the password again; a person reads, files and retries filings carried to another node.
@@ -2625,6 +2630,14 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('motion')->name('motions.put');                           // F-SPK-011
     Route::post('/votes/{vote}/close', [SessionController::class, 'closeVote'])
         ->whereUuid('vote')->name('votes.close');                             // F-SPK-012
+    Route::post('/votes/{vote}/end', [SessionController::class, 'endVote'])
+        ->whereUuid('vote')->name('votes.end');                               // F-SPK-012 (action end)
+    Route::post('/votes/{vote}/move', [SessionController::class, 'moveVote'])
+        ->whereUuid('vote')->name('votes.move');                              // F-SPK-012 (action move)
+    Route::post('/motions/{motion}/demand', [SessionController::class, 'demandQuestion'])
+        ->whereUuid('motion')->name('motions.demand');                        // F-LEG-053
+    Route::post('/legislatures/{legislature}/waiting-questions', [SessionController::class, 'arrangeQuestions'])
+        ->whereUuid('legislature')->name('legislatures.waiting-questions');   // F-SPK-013
 
     Route::get('/legislatures/{legislature}/institution-acts', [\App\Http\Controllers\Legislature\InstitutionActController::class, 'show'])
         ->whereUuid('legislature')->name('institution-acts.show')->withoutMiddleware('auth');
@@ -2837,6 +2850,8 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('committee')->name('committees.meetings');                // F-CHR-001
     Route::post('/committees/{committee}/meetings/open-now', [\App\Http\Controllers\Legislature\CommitteeController::class, 'openMeetingNow'])
         ->whereUuid('committee')->name('committees.meetings.open-now');       // F-CHR-005 (a meeting opened now, also only for a vote)
+    Route::post('/committees/{committee}/present', [\App\Http\Controllers\Legislature\CommitteeController::class, 'markPresent'])
+        ->whereUuid('committee')->name('committees.present');                 // F-LEG-002 (presence at a committee for today)
     Route::post('/meetings/{meeting}/agenda', [\App\Http\Controllers\Legislature\CommitteeController::class, 'meetingAgenda'])
         ->whereUuid('meeting')->name('meetings.agenda');                      // F-CHR-002
     Route::post('/meetings/{meeting}/open', [\App\Http\Controllers\Legislature\CommitteeController::class, 'openMeeting'])

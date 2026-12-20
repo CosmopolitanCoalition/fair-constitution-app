@@ -50,6 +50,7 @@ final class StatusWords
         'sentenced' => 'Sentenced',
         'superseded' => 'Replaced',
         'tabulating' => 'Counting',
+        'verdict_stands' => 'Verdict stands',
         'voting_closed' => 'Voting closed',
     ];
 

@@ -70,6 +70,7 @@ class ThisItem
         'case' => [
             'filed' => 'Filed', 'accepted' => 'Accepted by the court', 'paneled' => 'A panel of judges is set', 'jury_empaneled' => 'A jury is set', 'heard' => 'Heard',
             'deliberation' => 'The court is deliberating', 'decided' => 'Decided', 'sentenced' => 'Sentenced', 'closed' => 'Closed', 'dismissed' => 'Dismissed', 'appealed' => 'Appealed',
+            'verdict_stands' => 'Verdict stands',
         ],
         'organization' => [
             'registered' => 'Registered', 'active' => 'Active', 'transfer_pending' => 'A transfer is pending', 'transferred' => 'Transferred',
@@ -602,7 +603,7 @@ class ThisItem
             ])),
             'acts' => match (true) {
                 $party && in_array($status, ['decided', 'sentenced'], true) => ['You are a party to this case. You can file an appeal.'],
-                $party && ! in_array($status, ['closed', 'dismissed', 'appealed'], true) => ['You are a party to this case. You can file a motion or evidence.'],
+                $party && ! in_array($status, ['closed', 'dismissed', 'appealed', 'verdict_stands'], true) => ['You are a party to this case. You can file a motion or evidence.'],
                 default => ['You can read the public record of this case.'],
             },
             'address' => '/cases/'.$c->id,

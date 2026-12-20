@@ -273,7 +273,36 @@ final class BoardChairWorkflowTest extends TestCase
         self::assertFalse($props['canCast']);
         self::assertTrue($props['submitted']);
         self::assertSame([$this->id(11)], $props['memberSeats'][0]['rankings']);
-        self::assertCount(162, FormRegistry::FORMS); // Operator rulings 2026-12-19, typed (rubric double-jeopardy-claim, jury-not-agree): +3 (F-IND-029 Double Jeopardy Claim, F-JDG-018 Jury Disagreement Order, F-JDG-019 Double Jeopardy Claim Vote); Operator ruling 2026-12-19 (rubric witness-testimony-record): testimony given in a hearing is kept on the docket of the case. +1 (F-JDG-017 Testimony Record); Operator ruling 2026-12-19 (rubric jury-remaining-steps): a judge of the panel clears or excuses each juror and seats the jury. +1 (F-JDG-016 Jury Seating Order); +1 (F-IND-028 Advocate Joinder); Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation. +1 (F-ADV-005 Case Joinder Request); Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment. +1 (F-JDG-015 Judgment Vote); ruling bill-readings (2026-12-19): +1 (F-LEG-052 Bill Reading); operator ruling speaker-puts-question (2026-12-19): +2 (F-SPK-011, F-SPK-012); // + F-LEG-051 Executive Order Strike (ruling 2026-12-19); lane authority-handover: +2 (F-LEG-049, F-LEG-050); fleet 14 adds sixteen forms (see AuditChainSmokeTest); // + F-LEG-039 Budget Act (W-0299) // EO-4 adds two nomination authority forms; EO-5 adds F-IND-025/026 (individual endorsement + withdrawal); IO-1 adds F-JDG-011/012/013/014 (hearing/deliberation/dismissal/ruling; the verdict stays a transition, not a form); IO-2 adds F-IND-027 (Appeal Filing; appeals-workflow-rules = B); IO-5 adds F-ORG-011 (Staff Delegation; org-staff-delegation-model = A; the delegate derives R-31 and holds no office).
+        self::assertCount(164, FormRegistry::FORMS); // Operator ruling 2026-12-19, night (rubric waiting-question-timer): +2 (F-LEG-053 Demand That a Question Be Put, F-SPK-013 Waiting Questions Arrangement); Operator rulings 2026-12-19, typed (rubric double-jeopardy-claim, jury-not-agree): +3 (F-IND-029 Double Jeopardy Claim, F-JDG-018 Jury Disagreement Order, F-JDG-019 Double Jeopardy Claim Vote); Operator ruling 2026-12-19 (rubric witness-testimony-record): testimony given in a hearing is kept on the docket of the case. +1 (F-JDG-017 Testimony Record); Operator ruling 2026-12-19 (rubric jury-remaining-steps): a judge of the panel clears or excuses each juror and seats the jury. +1 (F-JDG-016 Jury Seating Order); +1 (F-IND-028 Advocate Joinder); Operator ruling 2026-12-19 (rubric advocate-files-on-any-case): an advocate joins a case by request or by invitation. +1 (F-ADV-005 Case Joinder Request); Operator ruling 2026-12-19 (rubric panel-votes-per-judge): each judge of a panel records a vote on the judgment. +1 (F-JDG-015 Judgment Vote); ruling bill-readings (2026-12-19): +1 (F-LEG-052 Bill Reading); operator ruling speaker-puts-question (2026-12-19): +2 (F-SPK-011, F-SPK-012); // + F-LEG-051 Executive Order Strike (ruling 2026-12-19); lane authority-handover: +2 (F-LEG-049, F-LEG-050); fleet 14 adds sixteen forms (see AuditChainSmokeTest); // + F-LEG-039 Budget Act (W-0299) // EO-4 adds two nomination authority forms; EO-5 adds F-IND-025/026 (individual endorsement + withdrawal); IO-1 adds F-JDG-011/012/013/014 (hearing/deliberation/dismissal/ruling; the verdict stays a transition, not a form); IO-2 adds F-IND-027 (Appeal Filing; appeals-workflow-rules = B); IO-5 adds F-ORG-011 (Staff Delegation; org-staff-delegation-model = A; the delegate derives R-31 and holds no office).
+    }
+
+    /** Operator ruling vote-closing-committee-board (2026-12-19, night): every vote of every body has a closing time. */
+    public function test_a_board_vote_has_a_closing_time_and_the_clock_closes_it_with_one_member_silent(): void
+    {
+        $vote = $this->open();
+        self::assertNotNull($vote->closes_at, 'a board vote cannot open with no closing time');
+        self::assertSame(ChamberVoteService::BODY_CLOSING_DEFAULT_HOURS * 3600, (int) $vote->opened_at->diffInSeconds($vote->closes_at));
+        $this->cast($vote, 0, [11, 10, 12]);
+        $this->cast($vote, 1, [11, 10, 12]);
+        self::assertSame('open', $vote->refresh()->status, 'one member is silent: the vote stays open until its closing time');
+        $votes = app(ChamberVoteService::class);
+        self::assertSame(['closed' => 0, 'failed' => 0], \App\Jobs\Clocks\CloseDueChamberVotesJob::sweep($votes, 100, 50));
+
+        ChamberVote::whereKey($vote->id)->update(['closes_at' => now()->subMinute()]);
+        self::assertSame(['closed' => 1, 'failed' => 0], \App\Jobs\Clocks\CloseDueChamberVotesJob::sweep($votes, 100, 50));
+        $vote->refresh();
+        self::assertSame('closed', $vote->status);
+        // Two of three seats ranked seat 11 first: a majority of ALL seated seats. The silent seat changes nothing.
+        self::assertSame('adopted', $vote->outcome);
+        self::assertSame($this->id(11), Board::findOrFail($this->id(3))->chair_seat_id);
+
+        // A vote opened before the rule has no closing time. The clock gives it one from its opening time.
+        Board::whereKey($this->id(3))->update(['chair_seat_id' => null]);
+        $old = $this->open();
+        ChamberVote::whereKey($old->id)->update(['closes_at' => null, 'opened_at' => now()->subHours(100)]);
+        self::assertSame(['closed' => 1, 'failed' => 0], \App\Jobs\Clocks\CloseDueChamberVotesJob::sweep($votes, 100, 50));
+        self::assertNotNull($old->refresh()->closes_at);
+        self::assertSame('closed', $old->status);
     }
 
     public function test_member_with_two_seats_can_cast_each_seat_and_finish_the_ballot(): void

@@ -47,6 +47,30 @@ class AttendanceRegistration implements FormHandler
 
     public function handle(?User $actor, array $payload): array
     {
+        // Ruling committee-no-chair (operator, 2026-12-19, night): a member of a committee marks
+        // presence at it for today. A majority present meets with the next member in rank order
+        // as chair for the day (F-CHR-005).
+        if (($payload['session_id'] ?? null) === null && ($payload['committee_id'] ?? null) !== null) {
+            $committee = \App\Models\Committee::query()->find($payload['committee_id']);
+
+            if ($committee === null) {
+                throw new ConstitutionalViolation(__('Unknown committee.'), 'Art. II §4 · as implemented');
+            }
+
+            $member = $this->currentMemberOf($actor, (string) $committee->legislature_id);
+            $committees = app(\App\Services\Legislature\CommitteeService::class);
+            $committees->markPresent($committee, $member);
+
+            return [
+                'committee_id'    => (string) $committee->id,
+                'member_id'       => (string) $member->id,
+                'status'          => 'present',
+                'present_on'      => now()->toDateString(),
+                'present_today'   => count($committees->presentToday($committee)),
+                'jurisdiction_id' => (string) $committee->legislature()->value('jurisdiction_id'),
+            ];
+        }
+
         $session = LegislatureSession::query()->find($payload['session_id'] ?? null);
 
         if ($session === null) {

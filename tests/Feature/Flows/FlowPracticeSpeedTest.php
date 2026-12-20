@@ -100,6 +100,9 @@ class FlowPracticeSpeedTest extends TestCase
 
     public function test_kept_reads_answer_what_fresh_reads_answer_with_fewer_worlds_built_and_nothing_stays(): void
     {
+        // The two walks show the closing time of the vote to the minute. The clock holds, so a
+        // walk that starts in the next minute does not differ (seen on the bench: 03:05 and 03:06).
+        $this->freezeTime();
         $head = $this->chainHead();
         $ann = $this->person('Ann');
         $bo = $this->person('Ann');

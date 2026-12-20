@@ -38,6 +38,8 @@ class ConstitutionalSettings extends Model
         'judiciary_is_elected',
         'worker_rep_min_employees',
         'worker_rep_parity_employees',
+        // Ruling mesh-handback-unreachable (2026-12-19, night): days to wait for a node that does not answer. Empty = the value of the mesh.
+        'mesh_unreachable_wait_days',
         'residency_confirmation_days',
         'initiative_petition_threshold_pct',
         // Economy defaults (setup-wizard v2). The currency's existence is
@@ -66,6 +68,13 @@ class ConstitutionalSettings extends Model
         // Operator ruling 2026-12-19 (rubric appeal-time-limit): the days to appeal a closed case.
         // Nullable: a place inherits; with no value in the chain there is no limit.
         'appeal_period_days',
+        // Operator rulings 2026-12-19, night: the hours a committee or board vote stays open, the
+        // power of the Speaker over an open floor vote, and the two numbers of a waiting question.
+        // Nullable: a place inherits; the defaults are in ChamberVoteService and SessionService.
+        'body_vote_hours',
+        'speaker_open_vote_power',
+        'waiting_question_days',
+        'waiting_question_minority_pct',
         // Wave 6 (item 7) — the activation curve + CLK-06 threshold, amendable.
         'critical_population_threshold',
         'activation_tier_enabled',
@@ -98,6 +107,7 @@ class ConstitutionalSettings extends Model
         'worker_rep_min_employees' => 'integer',
         'worker_rep_parity_employees' => 'integer',
         'residency_confirmation_days' => 'integer',
+        'mesh_unreachable_wait_days' => 'integer',
         'initiative_petition_threshold_pct' => 'float',
         'civic_stipend_floor' => 'integer',
         'stipend_bump_cap' => 'integer',
@@ -111,6 +121,10 @@ class ConstitutionalSettings extends Model
         'type_b_seats_per_child' => 'integer',
         'bill_readings' => 'integer',
         'appeal_period_days' => 'integer',
+        'body_vote_hours' => 'integer',
+        'speaker_open_vote_power' => 'integer',
+        'waiting_question_days' => 'integer',
+        'waiting_question_minority_pct' => 'integer',
         'critical_population_threshold' => 'integer',
         'activation_tier_enabled' => 'integer',
         'activation_tier_k' => 'integer',

@@ -25,6 +25,13 @@ use App\Services\Judiciary\JuryVotes;
  *   - `new_jury`: the jury is discharged and a new jury is drawn from the residents who did not
  *     sit on it. The case goes back to the choice of a jury; the new jury hears the case.
  *   - `end`: the trial ends with no verdict, and the record says that the jury did not agree.
+ *
+ * Operator answer 2026-12-19, night (rubric juror-no-vote, row W-1007): the three orders also
+ * cover a juror who does not vote. The judge sets a time for the jury (`jury_vote_days`, on the
+ * deliberation order or on `more_time`). After that time a seated juror with no vote makes the
+ * jury count as not in agreement, with or without votes that differ. Before that time, and with
+ * no votes that differ, the order is refused. `more_time` with `jury_vote_days` also sets the
+ * first time for a jury that has none.
  * Each order goes on the docket of the case with the count of jurors who had voted. The order
  * never says how a juror voted: the deliberation of a jury has no record.
  */
@@ -78,23 +85,53 @@ class JuryDisagreementOrder implements FormHandler
         }
 
         $count = $this->votes->count($jury);
+        $days = JuryVotes::daysIn($payload);
+        // A jury with no time yet: the judge sets the first time with `more_time` and a number of days.
+        $setsFirstTime = $action === 'more_time' && $days !== null && $count['due_at'] === null;
+        // A juror is silent after the time, and no two votes differ.
+        $silentOnly = ! $count['split'] && $count['not_agreed'];
 
-        if (! $count['split']) {
+        if (! $count['not_agreed'] && ! $setsFirstTime) {
             throw new ConstitutionalViolation(
-                sprintf('The jury has not disagreed: %d of %d jurors have voted and no two votes differ. The order is for a jury that does not agree.', $count['votes_cast'], $count['seated']),
+                $count['due_at'] !== null && ! $count['time_passed']
+                    ? sprintf('The jury has not disagreed: %d of %d jurors have voted and no two votes differ. The time the court set for the jury ends on %s. The order is for a jury that does not agree, or for a juror who has not voted after that time.', $count['votes_cast'], $count['seated'], $count['due_at']->toDateString())
+                    : sprintf('The jury has not disagreed: %d of %d jurors have voted and no two votes differ. The order is for a jury that does not agree. To cover a juror who does not vote, set a time for the jury: choose more time and give the number of days.', $count['votes_cast'], $count['seated']),
                 'Art. IV §4'
             );
+        }
+
+        if ($action === 'more_time' && $silentOnly && $days === null) {
+            throw new ConstitutionalViolation('The time the court set for the jury has passed. More time needs a new time: give the number of days.', 'Art. IV §4');
+        }
+
+        if ($action !== 'more_time' && $days !== null) {
+            throw new ConstitutionalViolation('A number of days goes with more time only.', 'Art. IV §4');
         }
 
         $note = isset($payload['reason']) && is_string($payload['reason']) && trim($payload['reason']) !== '' ? trim($payload['reason']) : null;
         $voted = sprintf('%d of %d jurors had voted', $count['votes_cast'], $count['seated']);
         $out = ['case_id' => (string) $case->id, 'action' => $action, 'votes_cast' => $count['votes_cast'], 'seated' => $count['seated']];
 
-        $title = match ($action) {
-            'more_time' => 'Jury order: the jury does not agree. The court gives the jury more time ('.$voted.')',
-            'new_jury' => 'Jury order: the jury does not agree. The court discharges the jury and orders a new jury ('.$voted.')',
-            'end' => 'Jury order: the jury does not agree. The court ends the trial with no verdict ('.$voted.')',
+        $due = $action === 'more_time' && $days !== null ? $this->votes->setTime($jury, $days) : null;
+        $until = $due !== null ? ' The jurors vote by '.$due->toDateString().'.' : '';
+        // The cause on the record: votes that differ, or a juror with no vote after the time. Never how a juror voted.
+        $cause = match (true) {
+            $count['split'] => 'the jury does not agree',
+            $silentOnly => 'a juror has not voted by the time the court set',
+            default => 'the court sets a time for the jury',
         };
+
+        $title = match ($action) {
+            'more_time' => $count['not_agreed']
+                ? 'Jury order: '.$cause.'. The court gives the jury more time ('.$voted.').'.$until
+                : 'Jury order: '.$cause.' ('.$voted.').'.$until,
+            'new_jury' => 'Jury order: '.$cause.'. The court discharges the jury and orders a new jury ('.$voted.')',
+            'end' => 'Jury order: '.$cause.'. The court ends the trial with no verdict ('.$voted.')',
+        };
+
+        if ($due !== null) {
+            $out['jury_vote_due_at'] = $due->toIso8601String();
+        }
 
         if ($action === 'new_jury') {
             $seats = (int) $jury->seats;
@@ -103,7 +140,7 @@ class JuryDisagreementOrder implements FormHandler
             $new = $this->juries->empanel($case->refresh(), null, $seats, $alternates, $former);
             $out['jury_id'] = (string) $new->id;
         } elseif ($action === 'end') {
-            $this->cases->endWithoutVerdict($case, $note ?? 'The jury did not agree.');
+            $this->cases->endWithoutVerdict($case, $note ?? ($silentOnly ? 'A juror did not vote by the time the court set.' : 'The jury did not agree.'));
         }
 
         $this->filings->docket($case->refresh(), [

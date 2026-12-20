@@ -209,7 +209,7 @@ function createSchema(): void
             'converted_at TIMESTAMPTZ', 'judge_count INT', 'source_legislature_id TEXT', 'judicial_committee_id TEXT', 'judicial_committee_vote_id TEXT',
             'created_at TIMESTAMPTZ', 'updated_at TIMESTAMPTZ', 'deleted_at TIMESTAMPTZ'],
         'judicial_seats' => ['id TEXT PRIMARY KEY', 'judiciary_id TEXT', 'user_id TEXT', 'seat_number INT', 'seat_class TEXT', 'nominating_jurisdiction_id TEXT',
-            'appointment_id TEXT', 'elected_in_race_id TEXT', 'term_id TEXT', 'term_starts_on DATE', 'term_ends_on DATE', 'status TEXT',
+            'appointment_id TEXT', 'elected_in_race_id TEXT', 'term_id TEXT', 'term_starts_on DATE', 'term_ends_on DATE', 'rest_of_term_ends_on DATE', 'status TEXT',
             'created_at TIMESTAMPTZ', 'updated_at TIMESTAMPTZ', 'deleted_at TIMESTAMPTZ'],
         'judicial_nominations' => ['id TEXT PRIMARY KEY', 'judiciary_id TEXT', 'seat_id TEXT', 'mode TEXT', 'nominating_jurisdiction_id TEXT', 'nominee_user_id TEXT',
             'appointment_id TEXT', 'dossier_record_id TEXT', 'status TEXT', 'created_at TIMESTAMPTZ', 'updated_at TIMESTAMPTZ', 'deleted_at TIMESTAMPTZ'],

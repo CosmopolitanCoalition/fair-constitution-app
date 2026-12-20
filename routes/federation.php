@@ -240,6 +240,15 @@ Route::post('/main-media', [\App\Http\Controllers\Federation\MainMediaController
 // authority-handover lane (W-0690) - a pinned peer asks for one place, or the holder answers, sends the place and its sealed election keys, or undoes the handover. A message that arrives twice changes nothing.
 Route::post('/authority-handover', [\App\Http\Controllers\Federation\AuthorityHandoverController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:30,1,ahv-wire']);
+// Work row W-0996 - a pinned peer with an approved community link sends one chunk of the working rows of its communities. This node keeps the newest copy of each row, sealed where the row is private. A chunk that arrives twice changes nothing.
+Route::post('/mesh-copy', [\App\Http\Controllers\Federation\MeshWireController::class, 'copy'])
+    ->middleware(['federation.signed', 'throttle:1200,1,yq-mesh-copy']);
+// Work row W-0998 - a pinned peer proposes a value for a setting of the mesh, answers a proposal, or sends the result with the signed answers.
+Route::post('/mesh-setting', [\App\Http\Controllers\Federation\MeshWireController::class, 'setting'])
+    ->middleware(['federation.signed', 'throttle:60,1,yq-mesh-setting']);
+// Work row W-0998 - a pinned peer starts a resync: this node proves its key over the random value sent, and says how far the copy it keeps reaches.
+Route::post('/mesh-resync', [\App\Http\Controllers\Federation\MeshWireController::class, 'resync'])
+    ->middleware(['federation.signed', 'throttle:30,1,yq-mesh-resync']);
 
 // Lane mapserve (W-0794) - a pinned peer reads the map baseline files of this node: the signed list (manifest, spec, manifest sha256, source commit), or one byte range of one file. GET only. A file name must be a line of the manifest.
 Route::get('/baseline/list', [\App\Http\Controllers\Federation\BaselineController::class, 'list'])

@@ -23,6 +23,7 @@ final class SettingLabels
         'max_days_between_meetings' => 'Longest gap between meetings (days)',
         'floor_vote_hours' => 'Time a floor vote stays open (hours)',
         'emergency_powers_max_days' => 'Longest emergency power (days)',
+        'mesh_unreachable_wait_days' => 'Wait for a node that does not answer (days)',
         'civil_appointment_years' => 'Civil appointment term (years)',
         'judicial_appointment_years' => 'Judicial appointment term (years)',
         'residency_confirmation_days' => 'Days of presence that confirm residency',
@@ -33,6 +34,10 @@ final class SettingLabels
         'type_b_seats_per_child' => 'Equal seats per member place',
         'bill_readings' => 'Readings of a bill',
         'appeal_period_days' => 'Time to appeal a closed case (days)',
+        'body_vote_hours' => 'Time a committee or board vote stays open (hours)',
+        'speaker_open_vote_power' => 'Power of the Speaker over an open floor vote',
+        'waiting_question_days' => 'Time a waiting question stays (days)',
+        'waiting_question_minority_pct' => 'Members who can require a waiting question to be put (%)',
         'critical_population_threshold' => 'Residents a place needs to start',
     ];
 

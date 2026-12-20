@@ -59,6 +59,12 @@ trait ResolvesChairActor
             return $member;
         }
 
+        // Ruling committee-no-chair (operator, 2026-12-19, night): the member who opened the
+        // meeting as chair for the day holds the chair until that meeting closes.
+        if (\App\Services\Legislature\CommitteeService::chairForTheDayOf((string) $committee->id) === (string) $member->id) {
+            return $member;
+        }
+
         throw new ConstitutionalViolation(
             __(':formId is filed by THIS committee\'s chair or alternate.', ['formId' => $formId]),
             'CGA Roles & Forms Chart (R-12/R-13)'

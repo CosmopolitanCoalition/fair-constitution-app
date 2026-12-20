@@ -104,6 +104,29 @@ class EmergencyCeilingTest extends TestCase
         EmergencyPowerService::assertDuration(91, 120);
     }
 
+    public function test_a_renewal_reaches_at_most_the_ceiling_past_the_day_of_its_vote(): void
+    {
+        // Operator ruling 2026-12-19, night (rubric `emergency-renewal-total`): "You can only
+        // renew up to 90 days into the future." The end is the earlier of the present end plus
+        // the extension and the day of the vote plus the ceiling.
+        $day = fn (int $n) => \Illuminate\Support\Carbon::parse('2027-03-01 12:00:00', 'UTC')->addDays($n);
+
+        // Powers for 90 days; three renewals of 90 days voted on day 15: the end is day 105.
+        $end = $day(90);
+        foreach ([1, 2, 3] as $renewal) {
+            $end = EmergencyPowerService::renewedExpiry($end, 90, $day(15), 90);
+            $this->assertTrue($end->equalTo($day(105)), "renewal {$renewal} ends on day 105");
+        }
+
+        // A short extension is not cut: day 90 plus 10 days is day 100.
+        $this->assertTrue(EmergencyPowerService::renewedExpiry($day(90), 10, $day(15), 90)->equalTo($day(100)));
+        // A lowered resolved maximum lowers the reach; a raised one never passes 90.
+        $this->assertTrue(EmergencyPowerService::renewedExpiry($day(20), 30, $day(15), 30)->equalTo($day(45)));
+        $this->assertTrue(EmergencyPowerService::renewedExpiry($day(90), 90, $day(80), 400)->equalTo($day(170)));
+        // The end never moves earlier.
+        $this->assertTrue(EmergencyPowerService::renewedExpiry($day(90), 5, $day(-30), 90)->equalTo($day(90)));
+    }
+
     public function test_a_renewal_has_no_window(): void
     {
         // Operator ruling 2026-12-19 (rubric `emergency-renewal-window`):

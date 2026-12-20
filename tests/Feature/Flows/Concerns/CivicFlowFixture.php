@@ -48,7 +48,7 @@ trait CivicFlowFixture
     /** The tables the role derivation reads (RoleService::rolesFor), beside the ones a flow writes. */
     protected const ROLE_TABLES = [
         'residency_claims', 'residency_confirmations', 'candidacies', 'elections', 'endorsements', 'election_board_members',
-        'election_boards', 'organizations', 'committee_seats', 'committees', 'org_memberships', 'org_workers', 'board_seats', 'boards',
+        'election_boards', 'organizations', 'committee_seats', 'committees', 'org_memberships', 'org_workers', 'org_ownership_stakes', 'board_seats', 'boards',
         'executive_members', 'executives', 'appointments', 'terms', 'judicial_seats', 'judiciaries', 'advocates', 'jury_members', 'juries',
         'admin_offices', 'legislatures', 'legislature_members',
     ];
@@ -66,7 +66,9 @@ trait CivicFlowFixture
     protected function bootCivic(array $tables, bool $foreignKeys = false): void
     {
         config(['cga.demo_session_capture' => false]);
-        $this->pgTables(array_merge(['users', 'instance_settings', 'audit_log', 'public_records', 'jurisdictions'], self::ROLE_TABLES, $tables), $foreignKeys);
+        $this->pgTables(array_values(array_unique(array_merge(['users', 'instance_settings', 'audit_log', 'public_records', 'jurisdictions'], self::ROLE_TABLES, $tables))), $foreignKeys);
+        // Ruling 2026-12-19 (rubric replacement-term): the end date a reopened seat carries (a column of a later migration).
+        (require base_path('database/migrations/2027_01_18_100000_seats_carry_the_rest_of_the_term.php'))->up();
         foreach (['org_staff_grants', 'flow_runs', 'flow_completions', 'education_tracks', 'education_modules'] as $table) {
             Schema::dropIfExists($table);
         }
@@ -89,6 +91,8 @@ trait CivicFlowFixture
             Schema::dropIfExists('double_jeopardy_claim_votes');
             Schema::dropIfExists('double_jeopardy_claims');
             (require base_path('database/migrations/2027_01_17_100000_court_rulings_of_the_evening.php'))->up();
+            // Answers 2026-12-19, night: the time the judge sets for a jury, and the case status verdict_stands.
+            (require base_path('database/migrations/2027_01_18_110000_court_desk_choices.php'))->up();
         }
         // The two tables the training gate reads to know a training is published (TrainingGateService::hasLiveTraining).
         Schema::create('education_tracks', function ($t) {
