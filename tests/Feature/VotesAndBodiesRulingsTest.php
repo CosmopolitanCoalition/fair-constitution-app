@@ -138,7 +138,8 @@ class VotesAndBodiesRulingsTest extends TestCase
 
         // The clock passes the closing time: the vote closes by the one rule, 2 yes of 3 members.
         Carbon::setTestNow(now()->addHours(73));
-        $this->assertSame(1, CloseDueChamberVotesJob::sweep($votes, 100, 50)['closed']);
+        // Two votes are due: this committee vote and the floor vote of the fixture.
+        $this->assertSame(['closed' => 2, 'failed' => 0], CloseDueChamberVotesJob::sweep($votes, 100, 50));
         $closed = $vote->fresh();
         $this->assertSame([ChamberVote::STATUS_CLOSED, ChamberVote::OUTCOME_ADOPTED], [$closed->status, $closed->outcome]);
         $closing = DB::table('audit_log')->where('event', 'vote.closed')->orderByDesc('seq')->pluck('payload')
