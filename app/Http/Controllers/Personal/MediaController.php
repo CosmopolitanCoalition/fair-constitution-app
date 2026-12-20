@@ -37,6 +37,7 @@ class MediaController extends Controller
         $rel = trim((string) $r->query('path', ''), '/');
         $dir = $this->resolve($root, $rel);
         abort_unless($dir && is_dir($dir), 404, 'Folder not found.');
+        $this->refuseLocked($r, $rel, 'Folder not found.');
         $items = [];
         foreach (array_slice(scandir($dir) ?: [], 0, 1000) as $name) {
             if ($name[0] === '.' || preg_match(self::SIDECAR, $name)) {
@@ -71,6 +72,7 @@ class MediaController extends Controller
         $root = $this->root($r, $i);
         $file = $this->resolve($root, trim((string) $r->query('path', ''), '/'));
         abort_unless($file && is_file($file) && in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), self::PLAYABLE, true), 404, 'File not found.');
+        $this->refuseLocked($r, (string) $r->query('path', ''), 'File not found.');
 
         return response()->file($file); // the framework answers Range requests, so seeking works
     }
@@ -81,6 +83,7 @@ class MediaController extends Controller
         $root = $this->root($r, $i);
         $file = $this->resolve($root, trim((string) $r->query('path', ''), '/'));
         abort_unless($file && is_file($file), 404);
+        $this->refuseLocked($r, (string) $r->query('path', ''), 'File not found.');
         // W-0554: one language of several caption files beside the video, when the player asks for it.
         $lang = (string) $r->query('lang', '');
         if ($lang !== '') {
@@ -111,6 +114,8 @@ class MediaController extends Controller
     /** W-0554: the caption files and the extra sound files beside a video, each with its language. */
     public function tracks(Request $r, Integrations $i, PersonalMediaFolder $folder)
     {
+        $this->refuseLocked($r, (string) $r->query('path', ''), 'File not found.');
+
         return $folder->tracks($this->root($r, $i), trim((string) $r->query('path', ''), '/'));
     }
 
@@ -124,6 +129,13 @@ class MediaController extends Controller
         abort_unless($file !== null, 404, 'File not found.');
 
         return response()->file($file);
+    }
+
+    /** W-0607: a path in a locked library is answered as not found while the locked area is closed in this session. */
+    private function refuseLocked(Request $r, string $rel, string $message): void
+    {
+        $rel = trim($rel, '/');
+        abort_if($rel !== '' && app(\App\Services\Personal\Groupings::class)->mediaHidden((string) $r->user()->id, $rel), 404, $message);
     }
 
     private function root(Request $r, Integrations $i): string

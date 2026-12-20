@@ -3294,6 +3294,8 @@
   "fld_delete": "Delete {name}",
   "fld_delete_hint": "You can delete it only when it is empty. Move the items out first.",
   "fld_pick_hint": "Choose one above to rename it or delete it.",
+  "fld_lock": "Lock {name}",
+  "fld_lock_hint": "A locked folder or library, and what it holds, shows only after you unlock the locked area on your own device. Remove the lock there.",
   "fld_move_to": "Move to",
   "fld_move_item": "Move {name} to",
   "mac_name": "Name of this account",

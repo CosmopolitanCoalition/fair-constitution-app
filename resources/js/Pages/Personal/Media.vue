@@ -124,7 +124,7 @@ watch(library, () => load(path.value)); // folders-books lane
                 <Btn v-if="path" variant="ghost" size="sm" @click="up"><Icon name="arrow-up" size="sm" />{{ t('c_personal.md_up') }}</Btn>
             </div>
             <!-- folders-books lane (W-0605) -->
-            <GroupingBar v-if="!onMain" kind="media_library" v-model="library" v-model:groupings="libraries" />
+            <GroupingBar v-if="!onMain" kind="media_library" v-model="library" v-model:groupings="libraries" @locked="load(path)" />
             <EmptyState v-if="!items.length && !error" icon="play" :title="t('c_me.md_empty')" :body="t('c_me.md_empty_body')">
                 <a href="/connections/services" class="btn btn--ghost btn--sm">{{ t('c_me.md_pick_folder') }}</a>
             </EmptyState>
