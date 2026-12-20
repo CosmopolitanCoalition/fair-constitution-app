@@ -33962,10 +33962,10 @@
   {
    "id": "W-0682",
    "title": "Household and organization contact lists",
-   "phase": "F13",
-   "order": 302,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A household or organization keeps a contact list it owns as a group, like its shared calendar and files. State today: not_built_not_tracked Size: small.",
    "done_when": "In a household, add a contact to the household contact list. A second household member sees and edits it. A person outside the household does not see it. The same works for an organization.",
@@ -33978,7 +33978,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: GroupContactsTest :132 (household) and :222 (organization). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33991,14 +33993,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge with two test household members and one outsider."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. GroupContactsTest :132 (household) and :222 (organization)."
     }
    ],
    "build": "built_operator",
    "built_text": "A household and an organization each have a contact list. Members see it on the Contacts page as a source and can copy a contact to their own list. The assistant contact search reads the lists of the bodies a person belongs to. GroupContactsTest passes (5 tests).",
    "remains": "You have not used it. Notes and follow-ups stay personal and their forms fail on a group contact. Calls, texts and the receptionist by name still read personal contacts only. Group lists do not go to phone sync.",
-   "operator_step": "On the Contacts page choose your household as the source and add a contact.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "On the Contacts page choose your household as the source and add a contact."
   },
   {
    "id": "W-0683",
@@ -34484,10 +34488,10 @@
   {
    "id": "W-0694",
    "title": "Translate button on messages in rooms and direct conversations",
-   "phase": "F13",
-   "order": 307,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A translate control in live rooms and conversations that calls the server translation route, with the privacy rail that never cloud-translates a private room. State today: partly_built_not_tracked. Server route and privacy gate exist. No client control. Size: small.",
    "done_when": "In a public room, a message in Spanish shows a Translate control. Pressing it shows the message in the reader's language. In a private room the control does not send the text to a cloud service and says so.",
@@ -34500,7 +34504,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: MessageTranslationTest :199 and :231; tests/js/messageTranslate.test.mjs :16 and :83 (the dock and the live civic room carry the control and the privacy line). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34513,14 +34519,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Connect a local translation engine or the local model and press Translate on a test message."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. MessageTranslationTest :199 and :231; tests/js/messageTranslate.test.mjs :16 and :83 (the dock and the live civic room carry the control and the privacy line)."
     }
    ],
    "build": "built_outside",
    "built_text": "A Translate control on messages in rooms and direct conversations. Private text is translated only by an engine on the node; with none the control says so and sends nothing out. A translation is kept so a second reader does not pay again. MessageTranslationTest passes (8 tests).",
    "remains": "No real translation engine is on the node, so the control translates nothing yet. The message dock and the live civic room have no control.",
-   "operator_step": "Connect a local translation engine or a local model, then select Translate on a message.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Connect a local translation engine or a local model, then select Translate on a message."
   },
   {
    "id": "W-0695",
@@ -34648,10 +34656,10 @@
   {
    "id": "W-0698",
    "title": "Short readable links for shareable pages (elections, bills, cases, organizations, rooms, streams)",
-   "phase": "F13",
-   "order": 306,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Every shareable page (election, bill, case, organization, room, stream) uses a slug or a short base62 or Sqids id. State today: partly_built_not_tracked. Helper built, applied to support reports only. Size: medium.",
    "done_when": "Open an election, a bill, a court case, an organization, a room and a broadcast. Each address bar shows a short id or slug, not a 36-character UUID. The old UUID link still opens the same page.",
@@ -34664,7 +34672,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: ShortLinksTest :157 and :175 (six kinds open by a short address; an old row gets its code at the first opening). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34677,14 +34687,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run the backfill on a box when it is quiet and give bills, rooms and streams a short address."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. ShortLinksTest :157 and :175 (six kinds open by a short address; an old row gets its code at the first opening)."
     }
    ],
    "build": "built_operator",
    "built_text": "Elections, organizations and cases open at a short address with a random code; the long address redirects to it. A command gives codes to older rows in bounded batches. ShortLinksTest passes (8 tests).",
    "remains": "You have not opened one. The migration that added the code column took 4 minutes 56 seconds on Defiant. Older rows have no code until the backfill command runs; they open at the long address. Bills, rooms and streams have no short address yet.",
-   "operator_step": "Run the short link backfill command when the box is quiet, then open an election.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Run the short link backfill command when the box is quiet, then open an election."
   },
   {
    "id": "W-0699",
@@ -35543,10 +35555,10 @@
   {
    "id": "W-0719",
    "title": "Household: choose one or two people per setting, with no default rule",
-   "phase": "F13",
-   "order": 303,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: There is no default rule. For each setting, a household chooses whether one person or two people must act. How simple or how detailed the setup is stays the household's choice. Child accounts can be added. State today: built differently: one household-wide preset with a default; open row W-0493 does not require the per-setting rule Size: small.",
    "done_when": "Create a new household. No decision rule is preset. For each household setting (membership, shared spaces, succession, joining a node) the household can set one person or two people. Set two people on membership: adding a member waits until a second adult approves. Set one person on shared spaces: one adult can change it alone.",
@@ -35559,7 +35571,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: HouseholdRulesTest :101, :187, :149, :256; the same request is saved once (:220). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35572,22 +35586,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge with two test adults."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. HouseholdRulesTest :101, :187, :149, :256; the same request is saved once (:220)."
     }
    ],
    "build": "built_operator",
    "built_text": "Each household setting takes its own rule: one adult, or two adults. No rule is set by default; the first use of a setting asks the adults to choose. A two-person act is saved as a request that a second adult confirms. HouseholdRulesTest passes (6 tests).",
    "remains": "You have not used it. The pages for domains, the household site and payment handles answer yes or no only, with no request form. A two-person request is not announced to adults on another node. One adult can save the same request more than once.",
-   "operator_step": "On the household page change a setting, choose the two-person rule, and confirm as a second adult.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "On the household page change a setting, choose the two-person rule, and confirm as a second adult."
   },
   {
    "id": "W-0720",
    "title": "Organization staff task to grant use of organization credentials",
-   "phase": "F13",
-   "order": 304,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Granting the use of a credential an organization owns is a permission inside the organization. The organization's permission structure delegates it as a role or task. State today: partly built: only the organization agent (or household head) can grant Size: small.",
    "done_when": "In an organization, the agent grants a staff member the credentials task through staff delegation (F-ORG-011). That staff member, not the agent, can then grant another member use of an organization credential. After the task is revoked the staff member can no longer grant. Each grant and revoke shows in the organization's audit record.",
@@ -35600,7 +35616,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: OrgCredentialGrantsTest::test_the_task_goes_through_staff_delegation_and_every_grant_and_revoke_is_in_the_audit_record (:213). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35613,14 +35631,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge with a test agent and a test staff member."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. OrgCredentialGrantsTest::test_the_task_goes_through_staff_delegation_and_every_grant_and_revoke_is_in_the_audit_record (:213)."
     }
    ],
    "build": "built_operator",
    "built_text": "An organization gives a staff member the task to grant use of the organization credentials. That member grants and withdraws use; the secret is never shown. Each use is recorded for the agent. OrgCredentialGrantsTest passes.",
    "remains": "You have not used it. A staff member with the task can replace or withdraw a grant the agent made. Grants are recorded in the credential record and not in the hash-chained audit log.",
-   "operator_step": "On an organization give a staff member the credentials task, then grant a credential as that member.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "On an organization give a staff member the credentials task, then grant a credential as that member."
   },
   {
    "id": "W-0721",
@@ -36376,10 +36396,10 @@
   {
    "id": "W-0737",
    "title": "Voice watches: 'tell me when ...', list and cancel",
-   "phase": "F12",
-   "order": 293,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): 'Tell me when the package comes' or 'tell me if WAN latency tops 80 ms' composes a temporary Home Assistant automation or Zabbix trigger. 'List my watches' and 'cancel' manage them. Where: interaction-design.md section 7.",
    "done_when": "Say 'tell me if WAN latency tops 80 ms': a watch is created. 'List my watches' names it. Exceed the limit: the assistant says so. 'Cancel that watch' removes it.",
@@ -36392,7 +36412,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: VoiceWatchesTest::test_the_whole_walk_by_voice_make_list_hear_it_and_cancel (:261). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36409,14 +36431,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run a test Home Assistant with its demo door sensor and make, list and cancel a watch."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. VoiceWatchesTest::test_the_whole_walk_by_voice_make_list_hear_it_and_cancel (:261)."
     }
    ],
    "build": "built_outside",
    "built_text": "\"Tell me when\" and \"tell me if\" make a watch that the node itself checks. \"List my watches\" and \"cancel that watch\" work. A list at /settings/watches. VoiceWatchesTest passes (9 tests).",
    "remains": "No watch has run against a real device or monitoring service. Only Home Assistant entities and Zabbix measures can be watched.",
-   "operator_step": "With Home Assistant connected say: tell me when the front door opens.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "With Home Assistant connected say: tell me when the front door opens."
   },
   {
    "id": "W-0738",
