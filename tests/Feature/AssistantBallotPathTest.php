@@ -344,7 +344,15 @@ class AssistantBallotPathTest extends TestCase
         $card = $this->card($ann);
         $this->assertSame(['pending', 'ballot', 'high'], [$card->status, $card->kind, $card->risk]);
         $this->assertSame(['card' => $card->id], json_decode((string) $card->tool_args, true));
-        $this->assertNotNull($card->sealed);
+        // W-0763: the waiting card leaves no row that joins Ann to the ranking. The seal is in the cache only.
+        $seal = BallotSeal::held((string) $card->id);
+        $this->assertNotNull($seal);
+        $this->assertNull($card->sealed, 'The card row holds no seal.');
+        $this->assertSame($order, BallotSeal::open((string) $card->id, (string) $ann->id, $seal)['choices']);
+        foreach (DB::select("SELECT name FROM sqlite_master WHERE type = 'table'") as $table) {
+            $rows = json_encode(DB::table($table->name)->get()->all());
+            $this->assertStringNotContainsString(substr($seal, 0, 40), str_replace('\\/', '/', (string) $rows), "The table {$table->name} holds the seal.");
+        }
         $this->assertStringContainsString('Testville', (string) $card->title, 'The request names the race.');
         $this->assertNoChoiceIn($this->kept(), $e, 'A store, while the card waits,');
 
@@ -358,13 +366,13 @@ class AssistantBallotPathTest extends TestCase
         // Another person sees no card of Ann and cannot approve it.
         $this->actingAs($bo)->postJson('/assistant-ballot-cards')->assertOk()->assertJsonCount(0, 'cards');
         $this->actingAs($bo)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
-        $this->assertNotNull($this->card($ann)->sealed);
+        $this->assertNotNull(BallotSeal::held((string) $card->id));
 
         // Ann approves. The ballot is cast once, and the answer says only that.
         $done = $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertOk()->assertJsonPath('ok', true)->assertJsonPath('text', BallotTools::CAST_DONE)->json();
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', (string) $done['receipt']['hash']);
         $after = $this->card($ann);
-        $this->assertSame(['approved', null, BallotTools::CAST_DONE], [$after->status, $after->sealed, $after->result], 'The seal is destroyed when the card is approved.');
+        $this->assertSame(['approved', null, BallotTools::CAST_DONE], [$after->status, BallotSeal::held((string) $card->id), $after->result], 'The seal is destroyed when the card is approved.');
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
 
         // Bo casts the same ranking on the ballot page.
@@ -402,7 +410,7 @@ class AssistantBallotPathTest extends TestCase
 
         // A value that is not an id of a candidacy is refused before anything is taken.
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve", ['rankings' => ['not-an-id']])->assertStatus(422);
-        $this->assertNotNull($this->card($ann)->sealed);
+        $this->assertNotNull(BallotSeal::held((string) $card->id));
 
         $picked = [$e['ids'][2], $e['ids'][1], $e['ids'][0]];
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve", ['rankings' => $picked])->assertOk()->assertJsonPath('ok', true);
@@ -435,7 +443,7 @@ class AssistantBallotPathTest extends TestCase
         $late = $this->actingAs($bo)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertOk()->assertJsonPath('ok', false)->assertJsonPath('receipt', null)->json('text');
         $this->assertSame('Nothing was cast. '.BallotTools::safe((string) $page), $late, 'The card gives the refusal the page gives.');
         $this->assertSame(1, DB::table('ballot_envelopes')->where('user_id', $bo->id)->count());
-        $this->assertNull($this->card($bo)->sealed, 'A refused cast still destroys the seal.');
+        $this->assertNull(BallotSeal::held((string) $card->id), 'A refused cast still destroys the seal.');
         $this->assertCount(2, $this->ballotStore($e['race']));
         $this->assertNoChoiceIn($this->kept(), $e, 'A store or the log');
     }
@@ -458,12 +466,12 @@ class AssistantBallotPathTest extends TestCase
         // A card that names the race all the same (for example one made before the person moved) is refused by the ballot path itself.
         foreach ([[$cy, 'ballot.committed.rejected'], [$dee, 'ballot.committed.rejected']] as [$who, $event]) {
             $made = app(Approvals::class)->create($who->id, ['kind' => 'ballot', 'risk' => 'high', 'title' => 'Cast your ballot', 'minutes' => 10]);
-            DB::table('assistant_approvals')->where('id', $made->id)->update(['tool' => BallotTools::CAST, 'tool_args' => json_encode(['card' => $made->id]),
-                'sealed' => BallotSeal::seal((string) $made->id, (string) $who->id, ['election_id' => $e['election'], 'race_id' => $e['race'], 'choices' => [$e['ids'][0]]])]);
+            DB::table('assistant_approvals')->where('id', $made->id)->update(['tool' => BallotTools::CAST, 'tool_args' => json_encode(['card' => $made->id])]);
+            BallotSeal::keep((string) $made->id, (string) $who->id, ['election_id' => $e['election'], 'race_id' => $e['race'], 'choices' => [$e['ids'][0]]], now()->addMinutes(10));
             $text = $this->actingAs($who)->postJson("/assistant-ballot-cards/{$made->id}/approve")->assertOk()->assertJsonPath('ok', false)->json('text');
             $this->assertStringStartsWith('Nothing was cast.', $text);
             $this->assertSame(1, DB::table('audit_log')->where('actor_user_id', $who->id)->where('event', $event)->where('rejected', true)->count(), 'The ballot path recorded its own refusal.');
-            $this->assertNull(DB::table('assistant_approvals')->where('id', $made->id)->value('sealed'));
+            $this->assertNull(BallotSeal::held((string) $made->id));
         }
         $this->assertSame(0, DB::table('ballot_envelopes')->count());
         $this->assertSame(0, DB::table('ballots')->count());
@@ -481,10 +489,12 @@ class AssistantBallotPathTest extends TestCase
         // The seal is closed text. It opens for this card and this person, and for no other.
         $this->say($ann, $words)->assertOk();
         $first = $this->card($ann);
-        $this->assertNoChoiceIn((string) $first->sealed, $e, 'The seal');
-        $this->assertSame([$e['ids'][0], $e['ids'][2]], BallotSeal::open((string) $first->id, (string) $ann->id, $first->sealed)['choices']);
-        $this->assertNull(BallotSeal::open((string) Str::uuid(), (string) $ann->id, $first->sealed));
-        $this->assertNull(BallotSeal::open((string) $first->id, (string) $bo->id, $first->sealed));
+        $firstSeal = (string) BallotSeal::held((string) $first->id);
+        $this->assertNull($first->sealed, 'W-0763: the row holds no seal.');
+        $this->assertNoChoiceIn($firstSeal, $e, 'The seal');
+        $this->assertSame([$e['ids'][0], $e['ids'][2]], BallotSeal::open((string) $first->id, (string) $ann->id, $firstSeal)['choices']);
+        $this->assertNull(BallotSeal::open((string) Str::uuid(), (string) $ann->id, $firstSeal));
+        $this->assertNull(BallotSeal::open((string) $first->id, (string) $bo->id, $firstSeal));
         // Two rankings of different lengths make seals of the same length.
         $this->assertSame(strlen(BallotSeal::seal('a', 'b', ['choices' => [$e['ids'][0]]])), strlen(BallotSeal::seal('a', 'b', ['choices' => $e['ids']])));
 
@@ -493,12 +503,12 @@ class AssistantBallotPathTest extends TestCase
         $second = $this->card($ann);
         $this->assertNotSame($first->id, $second->id);
         $old = DB::table('assistant_approvals')->where('id', $first->id)->first();
-        $this->assertSame(['rejected', 'replaced', null], [$old->status, $old->decided_via, $old->sealed]);
+        $this->assertSame(['rejected', 'replaced', null], [$old->status, $old->decided_via, BallotSeal::held((string) $first->id)]);
 
         // Refused on the card.
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$second->id}/refuse")->assertOk()->assertJsonPath('ok', true)->assertJsonCount(0, 'cards');
         $refused = DB::table('assistant_approvals')->where('id', $second->id)->first();
-        $this->assertSame(['rejected', null], [$refused->status, $refused->sealed]);
+        $this->assertSame(['rejected', null], [$refused->status, BallotSeal::held((string) $second->id)]);
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$second->id}/approve")->assertStatus(409);
 
         // Late: after ten minutes the sweep destroys the seal, and the card cannot be approved.
@@ -506,14 +516,14 @@ class AssistantBallotPathTest extends TestCase
         $third = $this->card($ann);
         $this->travel(11)->minutes();
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$third->id}/approve")->assertStatus(409);
-        $this->assertNull(DB::table('assistant_approvals')->where('id', $third->id)->value('sealed'), 'A late card loses its seal the moment it is asked for.');
+        $this->assertNull(BallotSeal::held((string) $third->id), 'A late card loses its seal the moment it is asked for.');
         $this->travelBack();
         $this->say($ann, $words)->assertOk();
         $fourth = $this->card($ann);
         $this->travel(11)->minutes();
         $this->artisan('assistant:ballot-cards-sweep')->assertSuccessful();
         $late = DB::table('assistant_approvals')->where('id', $fourth->id)->first();
-        $this->assertSame(['expired', null], [$late->status, $late->sealed]);
+        $this->assertSame(['expired', null], [$late->status, BallotSeal::held((string) $fourth->id)]);
         $this->travelBack();
 
         // A yes given on the general approval card, which shows no choices, destroys the seal and casts nothing.
@@ -522,13 +532,13 @@ class AssistantBallotPathTest extends TestCase
         $this->assertSame('That one is high risk. Approve it on the screen.', app(Approvals::class)->spoken((string) $ann->id, 'approve'), 'The room voice does not approve a ballot.');
         $ran = $this->actingAs($ann)->postJson('/workspace/overlay/decide', ['id' => $fifth->id, 'approve' => true])->assertOk()->json('ran');
         $this->assertSame(BallotTools::ELSEWHERE, $ran);
-        $this->assertNull(DB::table('assistant_approvals')->where('id', $fifth->id)->value('sealed'));
+        $this->assertNull(BallotSeal::held((string) $fifth->id));
 
         // A no given there destroys the seal too.
         $this->say($ann, $words)->assertOk();
         $sixth = $this->card($ann);
         $this->actingAs($ann)->postJson('/workspace/overlay/decide', ['id' => $sixth->id, 'approve' => false])->assertOk();
-        $this->assertNull(DB::table('assistant_approvals')->where('id', $sixth->id)->value('sealed'));
+        $this->assertNull(BallotSeal::held((string) $sixth->id));
 
         // The room voice state is held two minutes in the cache. Heard words that state a ballot choice are not held there.
         app(Approvals::class)->setPresence((string) $ann->id, 'thinking', $words, null);
@@ -561,7 +571,7 @@ class AssistantBallotPathTest extends TestCase
         $shown = $this->actingAs($ann)->postJson('/assistant-ballot-cards')->json('cards.0');
         $this->assertSame(['approval', $chosen], [$shown['kind'], array_column($shown['choices'], 'id')]);
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertOk()->assertJsonPath('ok', true)->assertJsonPath('text', BallotTools::APPROVE_DONE)->assertJsonPath('receipt', null);
-        $this->assertNull($this->card($ann)->sealed);
+        $this->assertNull(BallotSeal::held((string) $card->id));
 
         // Bo approves the same two people on the open ballot page. The two records match.
         foreach ($chosen as $id) {
@@ -574,8 +584,8 @@ class AssistantBallotPathTest extends TestCase
 
         // A person outside the race is refused by the gate of the page, for a card that names the race all the same.
         $made = app(Approvals::class)->create($cy->id, ['kind' => 'ballot', 'risk' => 'high', 'title' => 'Approve on the open ballot', 'minutes' => 10]);
-        DB::table('assistant_approvals')->where('id', $made->id)->update(['tool' => BallotTools::APPROVE, 'tool_args' => json_encode(['card' => $made->id]),
-            'sealed' => BallotSeal::seal((string) $made->id, (string) $cy->id, ['election_id' => $e['election'], 'race_id' => $e['race'], 'choices' => $chosen])]);
+        DB::table('assistant_approvals')->where('id', $made->id)->update(['tool' => BallotTools::APPROVE, 'tool_args' => json_encode(['card' => $made->id])]);
+            BallotSeal::keep((string) $made->id, (string) $cy->id, ['election_id' => $e['election'], 'race_id' => $e['race'], 'choices' => $chosen], now()->addMinutes(10));
         $this->actingAs($cy)->postJson("/assistant-ballot-cards/{$made->id}/approve")->assertOk()->assertJsonPath('ok', false);
         $this->assertSame([], $mine($cy));
 
@@ -645,9 +655,11 @@ class AssistantBallotPathTest extends TestCase
         $this->assertSame(['pending', 'ballot', 'high', BallotTools::REFERENDUM], [$card->status, $card->kind, $card->risk, $card->tool]);
         $this->assertSame(['card' => $card->id], json_decode((string) $card->tool_args, true));
         $this->assertStringContainsString('Lake County', (string) $card->title);
-        $this->assertStringNotContainsString($q['question'], (string) $card->sealed);
-        $this->assertSame(['question_id' => $q['question'], 'choice' => 'yes'], BallotSeal::open((string) $card->id, (string) $ann->id, $card->sealed));
-        $this->assertNull(BallotSeal::open((string) $card->id, (string) $bo->id, $card->sealed));
+        $cardSeal = BallotSeal::held((string) $card->id);
+        $this->assertNull($card->sealed, 'W-0763: the row holds no seal.');
+        $this->assertStringNotContainsString($q['question'], (string) $cardSeal);
+        $this->assertSame(['question_id' => $q['question'], 'choice' => 'yes'], BallotSeal::open((string) $card->id, (string) $ann->id, $cardSeal));
+        $this->assertNull(BallotSeal::open((string) $card->id, (string) $bo->id, $cardSeal));
         $turns = DB::table('assistant_messages')->where('user_id', $ann->id)->pluck('body')->all();
         $this->assertSame([TurnRedactor::BALLOT], array_values(array_unique($turns)), 'Every stored turn of a referendum ballot is the fixed sentence.');
 
@@ -659,14 +671,14 @@ class AssistantBallotPathTest extends TestCase
         $this->actingAs($bo)->postJson('/assistant-ballot-cards')->assertOk()->assertJsonCount(0, 'cards');
         $this->actingAs($bo)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve", ['choice' => 'maybe'])->assertStatus(422);
-        $this->assertNotNull($this->card($ann)->sealed);
+        $this->assertNotNull(BallotSeal::held((string) $card->id));
 
         // Ann changes the choice on the card and approves. The ballot is cast once, as Ann, with the choice of the card.
         $done = $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve", ['choice' => 'no'])->assertOk()
             ->assertJsonPath('ok', true)->assertJsonPath('text', BallotTools::REFERENDUM_DONE)->json();
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', (string) $done['receipt']['hash']);
         $after = $this->card($ann);
-        $this->assertSame(['approved', null, BallotTools::REFERENDUM_DONE], [$after->status, $after->sealed, $after->result]);
+        $this->assertSame(['approved', null, BallotTools::REFERENDUM_DONE], [$after->status, BallotSeal::held((string) $card->id), $after->result]);
         $this->actingAs($ann)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
         $this->assertSame(1, DB::table('ballot_envelopes')->where('user_id', $ann->id)->where('kind', 'referendum')->where('referendum_question_id', $q['question'])->count());
         $question = \App\Models\ReferendumQuestion::query()->findOrFail($q['question']);
@@ -682,11 +694,11 @@ class AssistantBallotPathTest extends TestCase
 
         // A card planted for Bo is refused by the gate of the vote path, and its seal is destroyed.
         $made = app(Approvals::class)->create($bo->id, ['kind' => 'ballot', 'risk' => 'high', 'title' => 'Cast your referendum ballot', 'minutes' => 10]);
-        DB::table('assistant_approvals')->where('id', $made->id)->update(['tool' => BallotTools::REFERENDUM, 'tool_args' => json_encode(['card' => $made->id]),
-            'sealed' => BallotSeal::seal((string) $made->id, (string) $bo->id, ['question_id' => $q['question'], 'choice' => 'yes'])]);
+        DB::table('assistant_approvals')->where('id', $made->id)->update(['tool' => BallotTools::REFERENDUM, 'tool_args' => json_encode(['card' => $made->id])]);
+            BallotSeal::keep((string) $made->id, (string) $bo->id, ['question_id' => $q['question'], 'choice' => 'yes'], now()->addMinutes(10));
         $late = $this->actingAs($bo)->postJson("/assistant-ballot-cards/{$made->id}/approve")->assertOk()->assertJsonPath('ok', false)->json('text');
         $this->assertStringStartsWith('Nothing was cast.', (string) $late);
-        $this->assertNull(DB::table('assistant_approvals')->where('id', $made->id)->value('sealed'));
+        $this->assertNull(BallotSeal::held((string) $made->id));
         $this->assertSame(0, DB::table('ballot_envelopes')->where('user_id', $bo->id)->count());
 
         // The tool is registered the way the election ballot tool is.
