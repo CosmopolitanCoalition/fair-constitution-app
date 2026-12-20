@@ -579,6 +579,7 @@ import ReadOnlyMapList from '@/Components/Legislature/ReadOnlyMapList.vue'
 import { mapToolsFor } from '@/Components/Legislature/mapTools'
 import { useDeviceMode } from '@/lib/deviceMode'
 import { csrfFetch } from '@/lib/csrf'
+import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
 import 'leaflet/dist/leaflet.css'
@@ -1187,6 +1188,8 @@ onMounted(async () => {
         const basemaps = await import('@protomaps/basemaps')
         if (mapRequests.signal.aborted) return
         let pmtilesUrl = null
+        // W-0718: the background choice of the operator. Web only: no local layer is built.
+        const webOnly = await webBackgroundInsteadOfLocal(map)
 
         // 1. Dated-bundle directory via the backend scan.
         try {
@@ -1210,6 +1213,7 @@ onMounted(async () => {
             const remote = import.meta.env?.VITE_PROTOMAPS_URL || ''
             if (remote) pmtilesUrl = remote
         }
+        if (webOnly) pmtilesUrl = null
 
         if (mapRequests.signal.aborted) return
         if (pmtilesUrl) {
@@ -1280,7 +1284,7 @@ onMounted(async () => {
             })
             layer.addTo(map)
             console.info('Protomaps basemap loaded from', pmtilesUrl, '(lang:', browserLang + ', bilingual labels)')
-        } else {
+        } else if (!webOnly && !(await webBackgroundForMissingLocal(map))) {
             console.info('Protomaps PMTiles not configured — using polygon-only map. '
                 + 'Drop a .pmtiles file into D:\\fair-constitution-map-files\\protomaps_pmtiles, '
                 + 'place one at public/maps/world.pmtiles, or set VITE_PROTOMAPS_URL in .env.')
