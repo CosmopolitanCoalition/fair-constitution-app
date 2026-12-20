@@ -135,7 +135,7 @@ return new class extends Migration
                 $t->uuid('server_id'); // the node that answers
                 $t->string('answer', 4)->nullable(); // yes | no
                 $t->text('signature')->nullable(); // that node's signature over the answer
-                $t->string('owed', 10)->nullable(); // propose | answer | adopt: a message this node still owes
+                $t->string('owed', 10)->nullable(); // propose | answer | result: a message this node still owes
                 $t->uuid('owed_to_server_id')->nullable();
                 $t->unsignedInteger('attempts')->default(0);
                 $t->timestampsTz();
