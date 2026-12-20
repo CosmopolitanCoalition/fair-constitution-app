@@ -20023,10 +20023,10 @@
   {
    "id": "W-0446",
    "title": "Export and import a language package from the translations board",
-   "phase": "F13",
-   "order": 308,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "done_when": "From the translations board the operator can export a language package and import a translated one; the dry-run report shows before any write; pins cover the operator gate, the job and a round trip on a fixture locale.",
    "depends_on": [
@@ -20109,6 +20109,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Export one language at /system/translations as the test owner and import it back."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Already built: app/Services/I18n/LanguagePackageService.php exists."
     }
    ],
    "build": "built_operator",
@@ -20210,10 +20214,10 @@
   {
    "id": "W-0448",
    "title": "Video library ingestion: website download in Setup Step 2, local folder pull, media hosting",
-   "phase": "F10",
-   "order": 268,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "device",
    "done_when": "On a fresh box the operator downloads the 61 films (video, audio, captions) from the public website inside Setup Step 2 with a resumable, halt-able progress card; the app serves them at /media and the player plays them with no .env edit; on box E the library comes from a local folder through the artisan pull or MEDIA_DIR; pins cover the transfer (resume, short read, folder copy), the operator gate and the controls.",
    "depends_on": [],
@@ -20317,6 +20321,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your film drive or the laptop folder, connected. The desk does first: Set up the local folder pull and play one film."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Already built: the media pull job and planner exist (video library campaign of 2026-09-16)."
     }
    ],
    "build": "built_outside",
@@ -20333,9 +20341,7 @@
    "status": "open",
    "blocker": "none",
    "done_when": "/videos/manage lists every film (registry and uploaded) with availability, track counts and assigned surfaces; an operator or R-23 holder uploads a silent master, audio files and caption files that land under MEDIA_DIR with the canonical names and appear in the library and the player; a film can be assigned to any registered surface and the lesson page and the Learn drawer open that film; reading stays open; pins cover the gate, the upload, the filename language resolution and the assignment.",
-   "depends_on": [
-    "W-0448"
-   ],
+   "depends_on": [],
    "detail": "Tables media_videos, media_video_tracks and media_surface_videos overlay the generated registry: MediaMeta::all() merges them (a DB row with the same id wins) and MediaMeta::surfaceOverride() answers the drawer. The page follows the material-manager idiom (read-only preview for non-holders, labelled controls, 44 px targets, 375 px safe). Languages resolve from the filename suffix -<English name> against the media languages table, or from a per-file select. Uploads are real file writes: the gate is the real role, not the demo waiver. An audit entry education/video.published is written where the audit table exists.",
    "sources": [
     {
@@ -20423,7 +20429,6 @@
    "blocker": "none",
    "done_when": "Every new string on Step 2, the video manager, the library and the lesson page resolves through vue-i18n or __(); the 75 non-English catalogs carry the new keys from the Gemma pass; node scripts/i18n/check.mjs exits 0; the wiring, raw-string and a11y pins are green.",
    "depends_on": [
-    "W-0448",
     "W-0449"
    ],
    "detail": "Keys land in c_setup (step2_media.*), c_front (video_manager.*) and lang/en.json. The pass is translate_run.py --locales all --provider ollama --model gemma4:31b-cloud (new keys only, glossary-constrained, QA-gated); rejected strings go to the reader queue on /system/translations.",
@@ -20534,10 +20539,10 @@
   {
    "id": "W-0453",
    "title": "Setup archive bind check: an archive on its own data disk is reported as applied",
-   "phase": "F16",
-   "order": 370,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "done_when": "On a Linux host whose ARCHIVE_PATH folder sits on a separate disk, /setup map-data sources reports archive_bind_ok true and apply_pending false before any data lands; a half-applied change still reports pending; Docker Desktop still answers null; the unit pin is green.",
    "depends_on": [],
@@ -20607,6 +20612,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Check if Voyager or Vinculum has a second disk and open the map data sources page there."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Already built: app/Support/BindMountCheck.php and its test exist."
     }
    ],
    "build": "built_outside",
@@ -25209,10 +25218,10 @@
   {
    "id": "W-0533",
    "title": "Household kit switches the kits for real",
-   "phase": "done",
-   "order": null,
+   "phase": "F1",
+   "order": 83,
    "kind": "build",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
    "done_when": "The kit switches on This node change what the box runs and what the menu shows. Individual stays locked on. A household of one exists for every person.",
    "depends_on": [
@@ -25295,6 +25304,10 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0493."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Restored 2026-12-20. The full text holds work that no other row covers. The deletion as a duplicate was a desk fault."
     }
    ],
    "build": "built_operator",
@@ -26833,10 +26846,10 @@
   {
    "id": "W-0554",
    "title": "Media and sound parity (J-0013, J-0064 to J-0068)",
-   "phase": "done",
-   "order": null,
+   "phase": "F8",
+   "order": 232,
    "kind": "feature",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
    "done_when": "Audio track choice, a full-screen player, Sonos output and music by voice work on the display.",
    "depends_on": [],
@@ -26937,6 +26950,10 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0621."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Restored 2026-12-20. The full text holds work that no other row covers. The deletion as a duplicate was a desk fault."
     }
    ],
    "build": "built_outside",
@@ -26947,10 +26964,10 @@
   {
    "id": "W-0555",
    "title": "Screens and navigation parity (J-0049 to J-0054, J-0073 to J-0079)",
-   "phase": "done",
-   "order": null,
+   "phase": "F2",
+   "order": 186,
    "kind": "feature",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
    "done_when": "Tab groups, an app launcher, an on-screen keyboard, system alerts and device control work on the display.",
    "depends_on": [],
@@ -27015,6 +27032,10 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0582."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Restored 2026-12-20. The full text holds work that no other row covers. The deletion as a duplicate was a desk fault."
     }
    ],
    "build": "partly",
@@ -27542,10 +27563,10 @@
   {
    "id": "W-0562",
    "title": "Room behaviour through Home Assistant",
-   "phase": "done",
-   "order": null,
+   "phase": "F8",
+   "order": 238,
    "kind": "feature",
-   "status": "moot",
+   "status": "open",
    "blocker": "operator_run",
    "done_when": "The TV volume lowers while the assistant listens and returns after. Speakers, including Sonos, play through Home Assistant.",
    "depends_on": [],
@@ -27637,6 +27658,10 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: deleted from the list. Replaced by W-0849. The ruling of 2026-12-18 says no box hosts Home Assistant."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Restored 2026-12-20. The full text holds work that no other row covers. The deletion as a duplicate was a desk fault."
     }
    ],
    "build": "built_outside",
@@ -34238,10 +34263,10 @@
   {
    "id": "W-0701",
    "title": "Committee seats keep the proportion of the two chambers",
-   "phase": "F14",
-   "order": 342,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "moot",
    "blocker": "none",
    "detail": "Planned: The operator words a scope line: the no-textbook-method law governs jurisdiction and legislature seat allocation, and committee splits within a chamber are a different layer. Neither side is changed without his word. State today: built_differently, unresolved by ruling Size: small.",
    "done_when": "The rubric holds the question and the operator's answer is in _ANS. CLAUDE.md and CommitteeService.php then agree: either the law text names the committee split as a separate layer, or the code uses the method the operator names.",
@@ -34267,6 +34292,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ruling committee-zero-side (A) is recorded. Build it: the larger chamber gives up one seat."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. Already built: the committee split law is in CommitteeAssignmentService (ruling 2026-12-14)."
     }
    ],
    "build": "built_operator",
@@ -35097,10 +35126,10 @@
   {
    "id": "W-0723",
    "title": "Decide and build the travel box shape: a screen of the home node, or its own node that syncs back after time away",
-   "phase": "done",
-   "order": null,
+   "phase": "F17",
+   "order": 402,
    "kind": "feature",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
    "detail": "Planned: Several boxes of one household or one person work together. A car or travel box runs Statecraft as its full front end with voice. The plans do not say whether a 'light version' is a paired screen and voice satellite of the home node or a node with its own copy of the person's data. State today: Not planned in detail and not tracked. The shape of a travel or car box is an open operator decision. Size: large.",
    "done_when": "A rubric question records the operator's choice. Then: disconnect the car box from the home network, add a calendar event and a task on it, reconnect. Both items appear on the home node with no duplicate, and an edit made on both sides during the gap shows a clear result to the owner.",
@@ -35138,6 +35167,10 @@
     {
      "date": "2026-12-20",
      "note": "Operator order 2026-12-20: deleted from the list. Duplicate of W-0549 (the car box)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Restored 2026-12-20. The full text holds work that no other row covers. The deletion as a duplicate was a desk fault."
     }
    ],
    "build": "built_outside",
@@ -45340,10 +45373,10 @@
   {
    "id": "W-0969",
    "title": "First start: two devices reach the setup at the same time",
-   "phase": "F31",
-   "order": 35,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "deferred",
+   "status": "moot",
    "blocker": "none",
    "detail": "Deferred by the operator on 2026-12-19: \"the first one to the thing wins ... doesn't really need action at this time.\" Code today: the first device to change the setup holds it; the home network test is in app/Services/FirstStart/StartPointAccess.php.",
    "done_when": "If a fault is seen when two devices start the setup at once, this row is opened with the fault. Until then no action.",
@@ -45364,6 +45397,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. Deferred by the operator on 2026-12-19 (rubric first-start-who-may-begin). No action until a fault is seen."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Operator order 2026-12-20: deleted from the list. A note. The operator said no action."
     }
    ]
   },
