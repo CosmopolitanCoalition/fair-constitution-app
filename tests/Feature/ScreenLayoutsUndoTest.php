@@ -133,6 +133,65 @@ class ScreenLayoutsUndoTest extends TestCase
         $this->assertSame('single', $this->layoutOf($b)['layout']);
     }
 
+    /** @return array{0: array<string, string>, 1: string} the request headers of a room voice key and the key's id */
+    private function voiceKey(User $u): array
+    {
+        $k = \App\Support\ApiKeys::issue($u->id, 'room', ['assistant:voice']);
+
+        return [['Authorization' => 'Bearer '.$k['key'], 'Accept' => 'application/json'], (string) $k['id']];
+    }
+
+    /** One spoken turn through the room voice route. @return array<string, mixed> */
+    private function spoken(array $h, string $words): array
+    {
+        return $this->postJson('/api/v1/assistant/voice', ['message' => $words, 'session' => 'sess-room'], $h)->assertOk()->json();
+    }
+
+    public function test_spoken_quad_layout_then_zabbix_on_screen_two_then_close_screen_two(): void
+    {
+        $a = $this->person('ann@example.test');
+        DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'provider' => 'zabbix',
+            'config' => json_encode(['base_url' => 'https://monitor.example.test/zabbix']), 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+        [$h, $keyId] = $this->voiceKey($a);
+        $room = app(ScreenLayouts::class);
+
+        $this->spoken($h, 'quad layout');
+        $state = $room->state((string) $a->id, 'key:'.$keyId);
+        $this->assertSame('quad', $state['layout']);
+        $this->assertCount(4, $state['tiles'], 'Four tiles show.');
+
+        $this->spoken($h, 'put Zabbix on screen 2');
+        $state = $room->state((string) $a->id, 'key:'.$keyId);
+        $this->assertSame(['connection', 'https://monitor.example.test/zabbix'], [$state['tiles'][1]['kind'], $state['tiles'][1]['href']], 'Tile 2 holds Zabbix.');
+
+        $this->spoken($h, 'put the assistant on screen 3');
+        $this->assertSame('assistant', $room->state((string) $a->id, 'key:'.$keyId)['tiles'][2]['kind'], 'The assistant panel is one tile.');
+
+        $this->spoken($h, 'close screen 2');
+        $state = $room->state((string) $a->id, 'key:'.$keyId);
+        $this->assertSame('three', $state['layout']);
+        $this->assertSame(['empty', 'assistant', 'empty'], array_column($state['tiles'], 'kind'), 'The rest reflow: the tiles after screen 2 moved up.');
+        $this->assertSame(1, count(array_filter($state['tiles'], fn ($t) => $t['kind'] === 'assistant')));
+
+        // "back" returns the layout before the last change, through the same spoken route.
+        $this->spoken($h, 'back');
+        $state = $room->state((string) $a->id, 'key:'.$keyId);
+        $this->assertSame('quad', $state['layout']);
+        $this->assertSame('connection', $state['tiles'][1]['kind']);
+    }
+
+    public function test_spoken_lights_off_then_undo_that_turns_them_back_on(): void
+    {
+        $a = $this->person('ann@example.test');
+        $this->homeAssistant($a);
+        [$h] = $this->voiceKey($a);
+
+        $this->assertSame('Done.', $this->spoken($h, 'turn off the kitchen lights')['speech']);
+        Http::assertSent(fn (OutRequest $r) => str_ends_with($r->url(), '/api/services/light/turn_off') && $r['entity_id'] === 'light.kitchen');
+        $this->assertSame('Undone.', $this->spoken($h, 'undo that')['speech']);
+        Http::assertSent(fn (OutRequest $r) => str_ends_with($r->url(), '/api/services/light/turn_on') && $r['entity_id'] === 'light.kitchen');
+    }
+
     public function test_a_layout_too_large_for_the_screen_is_refused_in_plain_words(): void
     {
         $a = $this->person('ann@example.test');
