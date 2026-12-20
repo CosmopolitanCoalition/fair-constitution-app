@@ -65,6 +65,8 @@ class AssistantPermissionsTest extends TestCase
         'draft_mail', 'texts', 'phone',
         // Work row W-0867.
         'flw_guide',
+        // Work row W-0920.
+        'bkp_status',
     ];
 
     protected function setUp(): void

@@ -50,6 +50,8 @@ class AssistantTools
         'draft_mail', 'texts', 'phone',
         // Work row W-0867.
         'flw_guide',
+        // Work row W-0920.
+        'bkp_status',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -232,6 +234,9 @@ class AssistantTools
             'contacts' => $this->contacts($userId, (string) ($args['query'] ?? '')),
             'journal' => $this->journal($userId, (string) ($args['action'] ?? 'add'), (string) ($args['section'] ?? 'note'), (string) ($args['body'] ?? ''), $permit->households),
             'server_status' => ['text' => app(HostHealth::class)->sentence(), 'data' => app(HostHealth::class)->snapshot()],
+            // Work row W-0920: the backup status in words. Only the owner of the box hears it (BackupGuide::owns).
+            'bkp_status' => ['text' => \App\Services\Flows\Box\BackupGuide::owns($userId)
+                ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : \App\Services\Flows\Box\BackupGuide::NOT_OWNER, 'data' => []],
             'schedule' => $this->schedule($userId, $args),
             'my_organizations' => $this->organizations($userId),
             // W-0554: the media tools. They reach a speaker through the speaker output interface, or this screen.

@@ -201,6 +201,8 @@ class BackupDelivery
         } catch (\Throwable $e) {
             $detail = mb_substr($e->getMessage(), 0, 1000);
             DB::table('backup_events')->where('id', $id)->update(['status' => 'failed', 'detail' => $detail, 'finished_at' => now(), 'updated_at' => now()]);
+            // Work row W-0920: a copy that did not reach the second place tells the owner.
+            BackupAlerts::report('deliver', $kind, $backup);
 
             return ['status' => 'failed', 'backup' => $backup, 'detail' => $detail];
         }

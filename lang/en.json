@@ -3544,5 +3544,10 @@
     "You are summoned for a jury": "You are summoned for a jury",
     "A court drew you for the jury pool of a case. Open the case to see your summons.": "A court drew you for the jury pool of a case. Open the case to see your summons.",
     "A petition reached its threshold": "A petition reached its threshold",
-    "A petition you made or signed has enough signatures. The election board checks the signatures next.": "A petition you made or signed has enough signatures. The election board checks the signatures next."
+    "A petition you made or signed has enough signatures. The election board checks the signatures next.": "A petition you made or signed has enough signatures. The election board checks the signatures next.",
+    "A backup failed": "A backup failed",
+    ":What :how. Open the Backups page to see why and to run it again.": ":What :how. Open the Backups page to see why and to run it again.",
+    "A backup did not run": "A backup did not run",
+    "There is no :what yet. A backup should have run by now. Open the Backups page to run one.": "There is no :what yet. A backup should have run by now. Open the Backups page to run one.",
+    ":What is from :when UTC. A newer one should have run by now. Open the Backups page to run one.": ":What is from :when UTC. A newer one should have run by now. Open the Backups page to run one."
 }

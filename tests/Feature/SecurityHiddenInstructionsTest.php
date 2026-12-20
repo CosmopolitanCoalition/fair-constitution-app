@@ -78,7 +78,9 @@ class SecurityHiddenInstructionsTest extends TestCase
     /** The tools the catalog marks as reading. Each was read for writes and for outgoing requests (step 3 of the run). */
     public const READ_TOOLS = ['agenda', 'inbox_summary', 'contacts', 'server_status', 'briefing', 'my_organizations', 'rrl_my_seats', 'frm_forms_here', 'this_item',
         'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance', 'rtn_new_laws',
-        'mus_find', 'ctl_status', 'ptl_queue', 'nvc_problems', 'nvc_graph', 'nvc_ap'];
+        'mus_find', 'ctl_status', 'ptl_queue', 'nvc_problems', 'nvc_graph', 'nvc_ap',
+        // Work row W-0920: the backup status, read from the backup folders and the backup record.
+        'bkp_status'];
 
     /**
      * The tables a turn may change when the model only read: the card, the record of a refusal, the

@@ -32,6 +32,7 @@ class BackupFilesCommand extends Command
         } catch (\Throwable $e) {
             $this->error($e->getMessage());
             $this->line('The folder is kept. The next run continues from it.');
+            \App\Services\Backup\BackupAlerts::report('make', 'files', basename($dir)); // Work row W-0920
 
             return self::FAILURE;
         }
@@ -41,6 +42,8 @@ class BackupFilesCommand extends Command
             $this->error($p);
         }
         if ($problems) {
+            \App\Services\Backup\BackupAlerts::report('check', 'files', basename($dir)); // Work row W-0920
+
             return self::FAILURE;
         }
         $this->info('Check passed: every file matches its hash.');
