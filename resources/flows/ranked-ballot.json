@@ -31,7 +31,7 @@
         { "id": "lower", "kind": "info", "chapter": "learn", "title": "rb_lower_h", "lede": "rb_lower_lede", "say": "rb_lower_say",
             "handsFree": true },
         { "id": "secret", "kind": "info", "chapter": "learn", "title": "rb_secret_h", "lede": "rb_secret_lede", "say": "rb_secret_say",
-            "cite": ["founding:II"], "handsFree": true },
+            "cite": ["founding:II.2"], "handsFree": true },
         { "id": "race", "kind": "own", "screen": "BallotRace", "spoken": "ballot-race", "chapter": "race", "say": "rb_race_say",
             "read": { "service": "ballot.race" }, "valid": { "set": "answers.race.why" }, "cite": ["founding:I"] },
         { "id": "which", "kind": "own", "screen": "BallotWhich", "spoken": "ballot-which", "chapter": "race", "say": "rb_which_say",

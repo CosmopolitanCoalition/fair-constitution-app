@@ -26,10 +26,9 @@
     ],
     "done": "/",
     "steps": [
-        { "id": "what", "kind": "info", "chapter": "learn", "title": "es_what_h", "lede": "es_what_lede", "say": "es_what_say",
-            "cite": ["founding:II.2"], "handsFree": true },
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "es_what_h", "lede": "es_what_lede", "say": "es_what_say", "handsFree": true },
         { "id": "election", "kind": "info", "chapter": "election", "title": "es_election_h", "lede": "es_election_lede", "say": "es_election_say",
-            "screen": "ExoFacts", "read": { "service": "es.election" }, "cite": ["founding:II.2"] },
+            "screen": "ExoFacts", "read": { "service": "es.election" } },
         { "id": "start", "kind": "choice", "chapter": "dates", "title": "es_start_h", "lede": "es_start_lede", "say": "es_start_say",
             "options": [
                 { "value": "now", "label": "es_start_now", "desc": "es_start_now_desc" },

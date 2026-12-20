@@ -36,7 +36,7 @@
         { "id": "seats", "kind": "info", "chapter": "race", "title": "be_seats_h", "lede": "be_seats_lede", "say": "be_seats_say",
             "screen": "ExoFacts", "read": { "service": "boardvote.seats" }, "when": { "set": "answers.race.id" }, "cite": ["founding:III.6"] },
         { "id": "secret", "kind": "info", "chapter": "learn", "title": "be_secret_h", "lede": "be_secret_lede", "say": "be_secret_say",
-            "when": { "set": "answers.race.id" }, "cite": ["founding:II"], "handsFree": true },
+            "when": { "set": "answers.race.id" }, "handsFree": true },
         { "id": "rank", "kind": "own", "screen": "BallotRank", "spoken": "ballot-rank", "chapter": "rank", "say": "be_rank_say",
             "when": { "set": "answers.race.id" }, "read": { "service": "boardvote.ballot" }, "valid": { "eq": ["answers.rank.ready", true] } },
         { "id": "cast", "kind": "act", "screen": "BallotCast", "chapter": "cast", "title": "rb_cast_h", "lede": "rb_cast_lede", "say": "rb_cast_say",
@@ -45,8 +45,7 @@
                 "payload": { "race_id": "answers.race.id", "jurisdiction_id": "answers.race.jurisdiction_id" }, "sealed": ["rankings"] } },
         { "id": "count", "kind": "own", "screen": "BallotCount", "spoken": "ballot-count", "chapter": "count", "say": "rb_count_say",
             "when": { "set": "answers.race.id" } },
-        { "id": "seated", "kind": "info", "chapter": "count", "title": "be_seated_h", "lede": "be_seated_lede", "say": "be_seated_say",
-            "cite": ["founding:III.6"], "handsFree": true },
+        { "id": "seated", "kind": "info", "chapter": "count", "title": "be_seated_h", "lede": "be_seated_lede", "say": "be_seated_say", "handsFree": true },
         { "id": "check", "kind": "check", "chapter": "check", "title": "be_check_h", "lede": "be_check_lede", "say": "be_check_say",
             "questions": [
                 { "id": "sides", "q": "be_q_sides", "answer": "own",

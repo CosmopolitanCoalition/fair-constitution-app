@@ -87,6 +87,16 @@ export function givePageAct(arg) {
     window.dispatchEvent(new Ev('jarvis:act', { detail: { act: 'page', arg } }));
     return true;
 }
+/* Work row W-0962: the node answered the words of a ballot said with the person's own ballot page in front. The page
+   shows the order or the mark (the event "jarvis:act" with act "ballot"; lib/ballotVoice.js reads it on the page).
+   It is given to the page only: nothing of it is put in the thread or in a store. */
+export function giveBallotAct(act) {
+    if (!act || typeof act !== 'object' || typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return false;
+    const Ev = window.CustomEvent;
+    if (typeof Ev !== 'function') return false;
+    window.dispatchEvent(new Ev('jarvis:act', { detail: { act: 'ballot', arg: act } }));
+    return true;
+}
 if (typeof document !== 'undefined') {
     document.addEventListener('pointerdown', noteTouch, true);
     document.addEventListener('focusin', noteTouch, true);
@@ -327,7 +337,8 @@ export function useAssistant() {
                 ...(guideToken ? { guide: guideToken } : {}),
                 ...(picture ? { picture: { data: picture.data, type: picture.type, consent: true, keep: !!picture.keep } } : {}) });
             // Work row W-0867: a guide answered. Its token goes with the next turn; the guide it started opens on this screen.
-            guideToken = data.tool === 'flw_guide' && typeof data.guide === 'string' && data.guide ? data.guide : null;
+            // Work row W-0962: a ballot turn on the person's own ballot page keeps the token of its guide too.
+            guideToken = ['flw_guide', 'flw_ballot_page'].includes(data.tool) && typeof data.guide === 'string' && data.guide ? data.guide : null;
             if (data.tool === 'flw_guide' && data.open) openHere(data.open);
             // The node stored both lines. They take the node's ids, so the next read matches them to these lines.
             if (data.conversation?.id) {
@@ -344,7 +355,8 @@ export function useAssistant() {
             slot.tool = data.tool;
             // W-0602: a ballot tool answered. The words that named the choices leave this browser's thread and its
             // stored copy now. The node stores the same sentence in their place.
-            if (/^blt_/.test(data.tool || '')) mine.text = 'A ballot choice. It is not kept in the conversation.';
+            // Work row W-0962: the same for the words of a ballot said with the ballot page in front (flw_ballot_page).
+            if (/^(?:blt_|flw_ballot_page$)/.test(data.tool || '')) mine.text = 'A ballot choice. It is not kept in the conversation.';
             slot.denied = data.denied;
             // Lane typed-relay: what answered, and the note when the main box did not answer (lib/answeredBy.js).
             if (data.answered_by) slot.answered_by = data.answered_by;
@@ -364,6 +376,9 @@ export function useAssistant() {
             // Work row W-1027: a command of the page in front. A control that files only gets the focus here; it is pressed
             // after its approval card is approved (decide).
             if (typeof data.page_act === 'string') givePageAct(data.page_act);
+            // Work row W-0962: the ballot page in front shows the order or the mark the words named (lib/ballotVoice.js).
+            // It goes to the page only. The thread and its stored copy never hold it.
+            if (data.ballot_page && typeof data.ballot_page === 'object') giveBallotAct(data.ballot_page);
             // Lane wj-typed-acts: an action no brain could do names the page where the person does it. Only a path of this node.
             if (typeof data.page?.link === 'string' && /^\/(?!\/)/.test(data.page.link)) slot.page = { title: String(data.page.title || data.page.link), link: data.page.link };
             // A tool that needs a yes: the request rides with the reply, and the drawer shows its card.

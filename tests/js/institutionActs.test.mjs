@@ -123,6 +123,18 @@ test('page hosts real shared vote controls, constituent opening, and recorded Sp
     assert.equal(f.button('Vote yes'), undefined); f.button('Break tie: no').props.onClick(); assert.deepEqual(f.posts[2].data, { value: 'no', explanation: null }); assert.equal(f.posts[2].url, '/votes/fixture/tiebreak');
 });
 
+test('an act that passed its vote and was not applied shows its status and its reason in plain words', async t => {
+    // Work row W-0947 (ruling 2026-12-19, two-proposals-one-office).
+    const f = await fixture(t); const reason = 'A department of this kind exists already: Treasury. Only one of this kind can exist. This act passed its vote and was not applied. Change the kind or the name and propose it again.';
+    assert.doesNotMatch(f.text(), /Not applied/); assert.equal(f.nodes().some(el => 'data-not-applied-reason' in el.props), false);
+    f.props.proposals.records.push({ id: 'second', name: 'The Second Treasury', action: 'Create a department', status: 'not_applied', status_label: 'Not applied', not_applied_reason: reason, details: [], vote: null });
+    await flush();
+    const status = f.nodes().filter(el => 'data-proposal-status' in el.props).map(el => el.text ?? '');
+    assert.deepEqual(status, ['open', 'Not applied']);
+    const shown = f.nodes().find(el => 'data-not-applied-reason' in el.props);
+    assert.equal(shown.props.role, 'status'); assert.equal(shown.text, reason); assert.doesNotMatch(f.text(), /not_applied/);
+});
+
 test('history pager changes only its own cursor and gives loading, error, and first-page recovery', async t => {
     const f = await fixture(t); f.button('Next').props.onClick();
     const [url, , options] = f.visits[0]; const parsed = new URL(url, 'http://fixture.invalid');

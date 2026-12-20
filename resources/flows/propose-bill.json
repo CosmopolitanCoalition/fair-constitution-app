@@ -56,9 +56,6 @@
             "title": "pb_what_h",
             "lede": "pb_what_lede",
             "say": "pb_what_say",
-            "cite": [
-                "founding:II.2"
-            ],
             "handsFree": true
         },
         {
@@ -184,10 +181,7 @@
             ],
             "valid": {
                 "set": "answers.amendment.amendment_text"
-            },
-            "cite": [
-                "founding:II.2"
-            ]
+            }
         },
         {
             "id": "amend",
@@ -212,9 +206,6 @@
             "title": "pb_readings_h",
             "lede": "pb_readings_lede",
             "say": "pb_readings_say",
-            "cite": [
-                "founding:II.2"
-            ],
             "handsFree": true
         },
         {

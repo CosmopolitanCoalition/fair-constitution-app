@@ -43,8 +43,7 @@
         { "id": "motion", "kind": "act", "chapter": "motion", "title": "adv_motion_h", "lede": "adv_motion_lede", "say": "adv_motion_say",
             "when": { "set": "facts.subject.named" },
             "act": { "form": "F-ADV-002", "label": "adv_motion_button",
-                "payload": { "case_id": "facts.subject.id", "title": "answers.motion-text.title", "body": "answers.motion-text.body" } },
-            "cite": ["founding:IV.4"] },
+                "payload": { "case_id": "facts.subject.id", "title": "answers.motion-text.title", "body": "answers.motion-text.body" } } },
         { "id": "evidence-text", "kind": "input", "chapter": "evidence", "title": "adv_evidence_text_h", "lede": "adv_evidence_text_lede", "say": "adv_evidence_text_say",
             "when": { "set": "facts.subject.named" },
             "fields": [

@@ -62,10 +62,7 @@
             "screen": "Crt2Facts",
             "read": {
                 "service": "appeal.case"
-            },
-            "cite": [
-                "founding:II.8"
-            ]
+            }
         },
         {
             "id": "rule",

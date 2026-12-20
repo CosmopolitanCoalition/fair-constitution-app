@@ -21,7 +21,9 @@ use Illuminate\Support\Facades\Schema;
  *     (decided_via screen); the next turn files it through FlowActs. A typed "yes" is not a spoken
  *     yes: it files nothing, and the answer points to the card;
  *   - a guide that holds a secret ballot (an act step with `sealed`) never runs in the chat, because
- *     the chat keeps its lines. Its page opens instead.
+ *     the chat keeps its lines. Its page opens instead. Work row W-0962: with the person's own ballot
+ *     page in front, the words of a ballot act on that page (Assistant\Voice\BallotPageVoice): the
+ *     answer names no choice and the conversation keeps none.
  *
  * Words that are not for a guide return null: the turn goes on to the assistant.
  */
@@ -43,9 +45,13 @@ final class TypedGuides
      *
      * @return array<string, mixed>|null
      */
-    public function turn(User $user, string $message, ?string $guide = null): ?array
+    public function turn(User $user, string $message, ?string $guide = null, ?array $screen = null, bool $spoken = false): ?array
     {
         $uid = (string) $user->getKey();
+        // Work row W-0962: with the person's own ballot page in front, the words of a ballot act on that page.
+        if ($screen !== null && ($onPage = app(\App\Services\Assistant\Voice\BallotPageVoice::class)->turn($user, $message, $guide, $screen, $spoken)) !== null) {
+            return $onPage;
+        }
         $before = SpokenCarry::open($uid, $guide);
         // A typed yes to the read-back of a real act files nothing: the card on the screen is the yes.
         if (is_array($before) && ($before['mode'] ?? null) === 'real' && is_array($before['card'] ?? null)

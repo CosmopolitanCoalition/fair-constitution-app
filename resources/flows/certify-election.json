@@ -117,10 +117,7 @@
             ],
             "valid": {
                 "set": "answers.decide.value"
-            },
-            "cite": [
-                "founding:I"
-            ]
+            }
         },
         {
             "id": "validate",

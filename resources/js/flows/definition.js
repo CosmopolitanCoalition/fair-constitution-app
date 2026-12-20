@@ -73,8 +73,10 @@
  *   when        the branch condition (resources/js/flows/condition.js). False: the step is skipped.
  *   valid       the condition for Next (absent: always)
  *   optional    true: "Skip for now" shows. A skip goes on without the step's `valid` rule.
- *   source      the source note of the step: { article, line }. article: an article (II) or section
+ *   source      the source note of the step: { article, line, clause? }. article: an article (II) or section
  *               (II.2) of the founding text. line: the key of one plain line of the flow's catalogue.
+ *               clause: one clause heading of that section, or a list of them (resources/flows/founding/text.txt).
+ *               With the setting on, the words of the section (or of the named clauses) show under the line.
  *               Shown as a small "Why" disclosure, and said on the word "why", only when the setting
  *               flows.founding_citations is on. Written only where the code's rule matches the text.
  *   cite        the citations it shows (App\Services\Flows\FlowCitations): "law:<law id>" (one law,
@@ -276,10 +278,12 @@ export function validate(def, env = {}) {
         else (s.cite || []).forEach((c) => { if (typeof c !== 'string' || !CITE.test(c)) fault(w + ': cite ' + c + ' is not law:<id>, law:<kind> or founding:<article>.'); });
         if (s.source !== undefined) {
             const src = s.source;
-            if (!src || typeof src !== 'object' || Array.isArray(src) || Object.keys(src).some((k) => !['article', 'line'].includes(k))
+            if (!src || typeof src !== 'object' || Array.isArray(src) || Object.keys(src).some((k) => !['article', 'line', 'clause'].includes(k))
                 || typeof src.article !== 'string' || typeof src.line !== 'string') fault(w + ': source is { article, line }.');
             else {
                 if (!SOURCE_ARTICLE.test(src.article)) fault(w + ': source ' + src.article + ' names no article or section of the founding text.');
+                const clauses = src.clause === undefined ? [] : (Array.isArray(src.clause) ? src.clause : [src.clause]);
+                if (src.clause !== undefined && (!clauses.length || clauses.some((c) => typeof c !== 'string' || !c))) fault(w + ': source clause is one clause heading or a list of them.');
                 key(src.line, w + ' source line');
             }
         }

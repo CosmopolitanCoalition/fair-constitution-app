@@ -32,7 +32,7 @@
         { "id": "what", "kind": "info", "chapter": "learn", "title": "gv_what_h", "lede": "gv_what_lede", "say": "gv_what_say",
             "cite": ["founding:III.4"], "handsFree": true },
         { "id": "board", "kind": "info", "chapter": "board", "title": "gv_board_h", "lede": "gv_board_lede", "say": "gv_board_say",
-            "screen": "ExoFacts", "read": { "service": "gv.board" }, "cite": ["founding:III.4"] },
+            "screen": "ExoFacts", "read": { "service": "gv.board" } },
         { "id": "nominee", "kind": "own", "screen": "MorePick", "spoken": "more-pick", "chapter": "nominate", "title": "gv_nominee_h", "say": "gv_nominee_say",
             "read": { "service": "gv.people" }, "valid": { "set": "answers.nominee.id" }, "cite": ["founding:I"] },
         { "id": "nominate", "kind": "act", "chapter": "nominate", "title": "gv_nominate_h", "lede": "gv_nominate_lede", "say": "gv_nominate_say",

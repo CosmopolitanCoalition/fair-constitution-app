@@ -231,10 +231,7 @@
                     "q4": "answers.q4.value",
                     "q5": "answers.q5.value"
                 }
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "attend",
@@ -275,10 +272,7 @@
             "chapter": "deliberate",
             "title": "jy_noagree_h",
             "say": "jy_noagree_say",
-            "lede": "jy_noagree_lede",
-            "cite": [
-                "founding:IV.4"
-            ]
+            "lede": "jy_noagree_lede"
         },
         {
             "id": "jury-branch",
@@ -364,10 +358,7 @@
                     "case_id": "facts.subject.id",
                     "outcome": "answers.vote.value"
                 }
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "cast-split",
@@ -389,10 +380,7 @@
                     "case_id": "facts.subject.id",
                     "outcome": "answers.vote.value"
                 }
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "stuck",
@@ -410,10 +398,7 @@
                     "answers.cast-split.status",
                     "accepted"
                 ]
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "verdict",
