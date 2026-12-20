@@ -363,10 +363,42 @@ class AppNotificationService
             }
             $name = DB::table('clocks')->where('id', $timer->clock_id)->value('name');
             $body = ($name ?: __('Civic deadline')).' · '.$timer->fires_at->utc()->format('Y-m-d H:i').' UTC';
-            $url = '/system/clocks';
+            // Work row W-0919: the notice opens the act the deadline belongs to.
+            $url = self::clockPath($timer);
         }
 
         return ['title' => 'World of Statecraft', 'body' => $body, 'url' => $url, 'tag' => 'wos-'.$delivery->event_key];
+    }
+
+    /** Work row W-0919: the address of one task: the task list opened on that task. */
+    public static function taskPath(string $taskId): string
+    {
+        return '/workspace/tasks?task='.$taskId;
+    }
+
+    /**
+     * Work row W-0919: the address of the act a civic clock belongs to: the election, the legislature,
+     * the emergency power of a legislature, the vacant seat's legislature or the stipend of a place.
+     * One read by primary key at most. A subject with no page opens the clocks page on that clock.
+     */
+    public static function clockPath(object $timer): string
+    {
+        $id = (string) ($timer->subject_id ?? '');
+        $fallback = '/system/clocks?clock='.rawurlencode((string) ($timer->clock_id ?? ''));
+        if (! Str::isUuid($id)) {
+            return $fallback;
+        }
+        $legislatureOf = fn (string $table) => Schema::hasTable($table) ? DB::table($table)->where('id', $id)->value('legislature_id') : null;
+        $path = match ((string) $timer->subject_type) {
+            'election', 'elections' => '/elections/'.$id,
+            'legislature', 'legislatures' => '/legislatures/'.$id,
+            'emergency_power', 'emergency_powers' => ($l = $legislatureOf('emergency_powers')) ? '/legislatures/'.$l.'/emergency-powers' : null,
+            'vacancy', 'vacancies' => ($l = $legislatureOf('vacancies')) ? '/legislatures/'.$l : null,
+            'jurisdiction' => (string) $timer->clock_id === 'CLK-22' ? '/economy/stipend' : null,
+            default => null,
+        };
+
+        return $path ?? $fallback;
     }
 
     /** The call notification. It is sent only to a person who is still a member of the room. */
@@ -397,7 +429,8 @@ class AppNotificationService
             return null;
         }
 
-        return ['title' => __('Reminder'), 'body' => Str::limit((string) $task->title, 120), 'url' => '/workspace/tasks',
+        // Work row W-0919: the notice opens the task itself (Tasks.vue opens the row the address names).
+        return ['title' => __('Reminder'), 'body' => Str::limit((string) $task->title, 120), 'url' => self::taskPath($id),
             'tag' => 'wos-'.$delivery->event_key, 'kind' => 'reminder'];
     }
 

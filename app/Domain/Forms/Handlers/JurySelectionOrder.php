@@ -66,6 +66,8 @@ class JurySelectionOrder implements FormHandler
 
         // Backfill the selection-order reference on the jury (forward ref).
         $jury->forceFill(['selection_order_id' => (string) $filing->id])->save();
+        // Work row W-0918: a jury order reaches the people it summons, after the commit.
+        \App\Services\Notifier\CivicSignals::after('juryOrdered', (string) $jury->id);
 
         return [
             'case_id' => (string) $case->id,

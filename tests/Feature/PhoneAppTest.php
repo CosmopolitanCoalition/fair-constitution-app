@@ -326,7 +326,7 @@ class PhoneAppTest extends TestCase
         $this->outbox()->deliverBatch($this->sender);
 
         $this->assertCount(1, $this->sender->sent);
-        $this->assertSame([$phone['endpoint'], 'Call the school', '/workspace/tasks'], [$this->sender->sent[0]['endpoint'], $this->sender->sent[0]['payload']['body'], $this->sender->sent[0]['payload']['url']]);
+        $this->assertSame([$phone['endpoint'], 'Call the school', '/workspace/tasks?task='.DB::table('personal_tasks')->where('title', 'Call the school')->value('id')], [$this->sender->sent[0]['endpoint'], $this->sender->sent[0]['payload']['body'], $this->sender->sent[0]['payload']['url']]);
     }
 
     public function test_the_private_push_key_is_sealed_in_the_vault_and_never_returned(): void

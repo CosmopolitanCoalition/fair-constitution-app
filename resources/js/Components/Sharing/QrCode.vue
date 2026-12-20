@@ -8,7 +8,7 @@
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { encode, toSvgPath } from '@/lib/qrCode';
+import { encode, toSvgPath } from '@/lib/qrCode.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
 

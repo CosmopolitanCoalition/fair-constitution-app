@@ -45,6 +45,10 @@ class ScopeSharedDisplay
             if (DisplaySession::openedByPin($request) && ($request->is('auth/*') || (! $request->isMethodSafe() && $request->is('connections', 'connections/*', 'assistant-keys', 'assistant-keys/*', 'settings/interfaces/*', 'display/pin')))) {
                 return $this->refuse($request, 'A display opened with a PIN cannot change sign-in settings. Use your own device.', '/display');
             }
+            // Work row W-0921: a ballot or a vote is marked on the person's own phone, never on a shared display.
+            if (\App\Support\OwnPhone::refuses($request)) {
+                return $this->refuse($request, \App\Support\OwnPhone::REFUSAL, '/display');
+            }
 
             return $next($request);
         }

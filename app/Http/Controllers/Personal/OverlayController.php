@@ -66,6 +66,19 @@ class OverlayController extends Controller
         return response()->noContent();
     }
 
+    /**
+     * Work row W-0916: one waiting card of the person, by its id, for the drawer the phone notice opens.
+     * Another person's card, a decided card and a card past its time are not found. A shared display
+     * does not show a maintenance request.
+     */
+    public function card(Request $r, Approvals $approvals, string $id)
+    {
+        $a = $approvals->pending((string) $r->user()->id)->firstWhere('id', $id);
+        abort_if($a === null || (\App\Support\DisplaySession::isKiosk($r) && $a->kind === 'admin'), 404);
+
+        return ['id' => (string) $a->id, 'title' => (string) $a->title, 'detail' => $a->detail, 'risk' => (string) $a->risk, 'expires_at' => (string) $a->expires_at];
+    }
+
     public function decide(Request $r, Approvals $approvals)
     {
         $d = $r->validate(['id' => 'required|uuid', 'approve' => 'required|boolean']);
@@ -119,7 +132,10 @@ class OverlayController extends Controller
             }, null, false);
         }
 
+        // Work row W-1027: a press of a control that files, asked in the drawer, goes back to that drawer now, once.
+        $pageAct = rescue(fn () => app(\App\Services\Assistant\Voice\PageVoice::class)->drawerDue((string) $r->user()->id, $d['id']), null, false);
+
         // Lane wi-voice-state-card: the record the approved tool made, for the confirmation card.
-        return $this->state($r, $approvals) + ['ran' => $ran, 'ran_result' => $ran !== null ? app(\App\Services\Assistant\TurnResult::class)->last() : null];
+        return $this->state($r, $approvals) + ['ran' => $ran, 'ran_result' => $ran !== null ? app(\App\Services\Assistant\TurnResult::class)->last() : null, 'page_act' => $pageAct];
     }
 }

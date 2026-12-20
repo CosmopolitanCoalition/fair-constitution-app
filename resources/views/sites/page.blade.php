@@ -4,15 +4,25 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $isFront ? $siteTitle : $pageTitle.' - '.$siteTitle }}</title>
-    @if ($description !== '')
-        <meta name="description" content="{{ $description }}">
-        <meta property="og:description" content="{{ $description }}">
+    {{-- W-1035: the title, description, share card, canonical address and structured data of the page. --}}
+    <title>{{ $head['title'] }}</title>
+    @if ($head['description'] !== '')
+        <meta name="description" content="{{ $head['description'] }}">
+        <meta property="og:description" content="{{ $head['description'] }}">
+        <meta name="twitter:description" content="{{ $head['description'] }}">
     @endif
+    <link rel="canonical" href="{{ $head['url'] }}">
     <meta property="og:title" content="{{ $isFront ? $siteTitle : $pageTitle }}">
     <meta property="og:site_name" content="{{ $siteTitle }}">
-    <meta property="og:type" content="website">
-    @if ($preview)
+    <meta property="og:type" content="{{ $head['og_type'] }}">
+    <meta property="og:url" content="{{ $head['url'] }}">
+    @if ($head['image'])
+        <meta property="og:image" content="{{ $head['image'] }}">
+        <meta name="twitter:image" content="{{ $head['image'] }}">
+    @endif
+    <meta name="twitter:card" content="{{ $head['card'] }}">
+    <meta name="twitter:title" content="{{ $head['title'] }}">
+    @if ($head['hidden'])
         <meta name="robots" content="noindex, nofollow">
     @endif
     @if ($measurementId)
@@ -22,6 +32,18 @@
     @include('sites.style', ['nonce' => $nonce, 'theme' => $theme, 'accent' => $accent])
 </head>
 <body class="site site--{{ $theme }}">
+    {{-- W-1035: structured data of the page, as schema.org microdata. --}}
+    @foreach ($head['items'] as $item)
+        <div hidden itemscope itemtype="https://schema.org/{{ $item['type'] }}">
+            @foreach ($item['props'] as $prop => $value)
+                @if (in_array($prop, ['url', 'image'], true))
+                    <link itemprop="{{ $prop }}" href="{{ $value }}">
+                @else
+                    <meta itemprop="{{ $prop }}" content="{{ $value }}">
+                @endif
+            @endforeach
+        </div>
+    @endforeach
     @if ($preview)
         <p class="site-preview" role="status">Preview. Visitors do not see this version until you publish it.</p>
     @endif

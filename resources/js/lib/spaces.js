@@ -79,6 +79,8 @@ export const SPACE_RULES = [
     ['/assistant-conversation', 'none'],
     ['/frame', 'none'],
     ['/locked-area', 'none'],
+    // Work row W-0922: the address of the page in front for the QR hand-off. A JSON answer of the frame, no page.
+    ['/handoff', 'none'],
     ['/svc', 'none'],
     /* ---- Me: the person's own day, tools, accounts and settings */
     ['/workspace', 'me'],
@@ -162,6 +164,7 @@ export const SPACE_RULES = [
     ['/nominations', 'community'],
     ['/executive', 'community'],
     ['/executives', 'community'],
+    ['/demo', 'community'],
     ['/departments', 'community'],
     ['/judiciary', 'community'],
     ['/judiciaries', 'community'],

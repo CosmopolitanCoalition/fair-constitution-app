@@ -234,16 +234,31 @@ class FolderSharesTest extends TestCase
         $this->assertNotContains($names['bo'], $share['valid']);
     }
 
-    public function test_the_settings_folder_ships_with_the_code_so_docker_never_makes_it_as_root(): void
+    public function test_the_app_container_makes_the_settings_folder_with_the_app_owner_before_docker_can(): void
     {
-        // W-0729: the folder the node writes and the file server reads (read only) is part of the
-        // checkout. When the server started first, Docker made it as root and the node could not write it.
+        // W-0729: the folder the node writes and the file server reads (read only). When the server
+        // started first, Docker made it as root. The app container entrypoint runs as root at every
+        // start (a fresh install and every box update), makes the folder owned by www-data, gives a
+        // root-owned folder back, and says so plainly when it cannot.
+        $nl = "\n";
         $dir = storage_path('app/'.trim((string) config('folders.config_dir', 'folders-config'), '/'));
-        $this->assertSame(base_path('storage/app/folders-config'), str_replace('\\', '/', $dir));
-        $this->assertFileExists($dir.'/.gitignore');
-        $this->assertStringContainsString('!folders-config/', (string) file_get_contents(base_path('storage/app/.gitignore')));
-        // The settings themselves never enter the repository: the folder keeps only its own ignore file.
-        $this->assertSame("*\n!.gitignore\n", implode("\n", array_slice(explode("\n", (string) file_get_contents($dir.'/.gitignore')), -3)));
+        $this->assertSame(str_replace('\\', '/', base_path('storage/app/folders-config')), str_replace('\\', '/', $dir));
+        $entry = (string) file_get_contents(base_path('docker/php/entrypoint.sh'));
+        $this->assertStringContainsString('FOLDERS_CONFIG=/var/www/html/storage/app/folders-config', $entry);
+        $this->assertStringContainsString('mkdir -p "$FOLDERS_CONFIG"', $entry);
+        $this->assertStringContainsString('chown www-data:www-data "$FOLDERS_CONFIG"', $entry);
+        $this->assertStringContainsString('chown -R www-data:www-data "$FOLDERS_CONFIG"', $entry);
+        $this->assertStringContainsString('the owner was corrected to www-data', $entry);
+        $this->assertStringContainsString('Give it to www-data on the host.', $entry);
+        // The step comes before the hand-off to php-fpm.
+        $this->assertLessThan(strrpos($entry, 'exec docker-php-entrypoint'), strpos($entry, 'FOLDERS_CONFIG='));
+
+        // A box update never writes under storage/app: the folder is not in git, and the ignore
+        // file of storage/app is the one from before this row.
+        $this->assertFileDoesNotExist(base_path('storage/app/folders-config/.gitignore'));
+        $this->assertSame('*'.$nl.'!private/'.$nl.'!public/'.$nl.'!.gitignore'.$nl,
+            str_replace("\r\n", $nl, (string) file_get_contents(base_path('storage/app/.gitignore'))));
+        $this->assertFileExists(base_path('tests/deploy/test_storage_app_tracked.sh'));
         // The folder in the compose file is the same one.
         $this->assertStringContainsString('./storage/app/folders-config:/config:ro', (string) file_get_contents(base_path('docker-compose.yml')));
     }

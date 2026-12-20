@@ -71,6 +71,8 @@ Schedule::command('backup:people')->hourly()->withoutOverlapping(50)->runInBackg
 Schedule::command('backup:matrix')->dailyAt('02:10')->withoutOverlapping(600)->runInBackground()->onOneServer();
 Schedule::command('backup:files')->dailyAt('02:40')->withoutOverlapping(600)->runInBackground()->onOneServer();
 Schedule::command('backup:deliver')->hourlyAt(30)->withoutOverlapping(600)->runInBackground()->onOneServer();
+// Work row W-0920: a backup that did not run tells the owner, once for each backup. A few file reads.
+Schedule::call(fn () => app(\App\Services\Backup\BackupAlerts::class)->missed())->hourlyAt(45)->name('backup-missed')->withoutOverlapping(30)->onOneServer();
 
 Schedule::command('accounts:sync')->everyThirtyMinutes()->withoutOverlapping(20)->runInBackground()->onOneServer();
 // W-0514: what each service of this node uses, once an hour. The run is a few small reads. It also measures the scheduler's own container.

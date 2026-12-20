@@ -16,6 +16,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import SiteImport from '@/Components/Sites/SiteImport.vue';
 
 const props = defineProps({ view: Object });
 const { t } = useI18n();
@@ -77,6 +78,16 @@ async function make(o) {
                     <Field :id="`sit-slug-${key(row.owner)}`" :label="t('c_personal.sit_f_slug')" :hint="t('c_personal.sit_slug_hint')"><template #control="{ id, describedBy }"><input :id="id" v-model="form(row.owner).slug" class="field-input" type="text" maxlength="40" pattern="[a-z0-9][a-z0-9-]{1,38}[a-z0-9]" autocomplete="off" spellcheck="false" required :aria-describedby="describedBy"></template></Field>
                     <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.sit_make') }}</Btn></div>
                 </form>
+                <!-- W-1034: bring a WordPress site in as a draft of this owner's site. -->
+                <details v-if="state.ready" class="sit-import">
+                    <summary>{{ t('c_personal.imp_open_wp') }}</summary>
+                    <SiteImport :owner="row.owner" kind="wordpress" :with-slug="!row.site" />
+                </details>
+                <!-- W-1047: bring a LifterLMS course in as a draft learning track of this owner. -->
+                <details v-if="state.ready" class="sit-import">
+                    <summary>{{ t('c_personal.imp_open_course') }}</summary>
+                    <SiteImport :owner="row.owner" kind="lifterlms" />
+                </details>
             </section>
         </div>
     </MePage>

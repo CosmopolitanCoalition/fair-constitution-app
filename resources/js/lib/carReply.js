@@ -18,6 +18,20 @@ export function lastAssistant(thread) {
 }
 
 /**
+ * Work row W-0917: how the car answers the card the newest reply made. 'voice': a card of normal risk;
+ * the car listens once more for a spoken yes or no inside the window the node opened. 'phone': a
+ * high-risk card; the reply said "Approve it on your phone" and the car does not listen for a yes.
+ * null: the reply made no card.
+ * @param {Array<object>} thread
+ * @returns {'voice'|'phone'|null}
+ */
+export function carApproval(thread) {
+    const m = lastAssistant(thread);
+    if (!m || m.pending || !m.car || m.decision) return null;
+    return m.car.approve === 'voice' ? 'voice' : 'phone';
+}
+
+/**
  * Confirms the newest reply of the thread: the sound first, then the sentence when the node says so.
  * @param {Array<object>} thread  the assistant thread after the reply came
  * @param {(text: string) => void} readAloud  the page's own reader

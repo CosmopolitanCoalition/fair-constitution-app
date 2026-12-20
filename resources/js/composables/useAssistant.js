@@ -60,8 +60,32 @@ function screenNow() {
     const path = window.location.pathname;
     if (trail[trail.length - 1] !== path) { trail.push(path); if (trail.length > 6) trail.shift(); }
     const main = document.querySelector('main')?.cloneNode(true);
-    main?.querySelectorAll('nav, button, select, input, textarea, svg, script, style, [data-jarvis-card], [data-assistant-drawer]').forEach(n => n.remove());
-    return { path, title: document.title.slice(0, 200), text: (main?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500), trail: trail.slice(0, -1), item: itemNow() || pageItemNow() };
+    main?.querySelectorAll('nav, button, select, input, textarea, svg, script, style, [data-jarvis-card], [data-assistant-drawer], [data-voice-sealed]').forEach(n => n.remove());
+    const voice = pageVoiceReport();
+    return { path, title: document.title.slice(0, 200), text: voice?.sealed ? '' : (main?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500), trail: trail.slice(0, -1), item: itemNow() || pageItemNow(),
+        ...(voice ? { voice } : {}) };
+}
+/* Work row W-1027: the labelled controls of the page in front, each a name and a kind, as the shell reads them
+   (lib/pageVoice.js, kept on window.__cgaPageVoice by Components/Shell/PageVoice.vue). They ride with a turn so a
+   page command typed or said in the drawer acts on this page, as on a box display. The node holds them one minute
+   and stores them nowhere. A page that shows a ballot is sealed: it sends no text. */
+function pageVoiceReport() {
+    try {
+        const read = typeof window !== 'undefined' ? window.__cgaPageVoice : null;
+        const v = typeof read === 'function' ? read() : null;
+        return v && typeof v === 'object' && Array.isArray(v.controls) ? { sealed: !!v.sealed, controls: v.controls.slice(0, 150) } : null;
+    } catch {
+        return null;
+    }
+}
+/* Work row W-1027: the node answered a page command. This page runs it (the event "jarvis:act" with act "page",
+   which lib/pageVoice.js listens for), so the control is pressed, opened, set or focused here. */
+export function givePageAct(arg) {
+    if (typeof arg !== 'string' || arg === '' || typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return false;
+    const Ev = window.CustomEvent;
+    if (typeof Ev !== 'function') return false;
+    window.dispatchEvent(new Ev('jarvis:act', { detail: { act: 'page', arg } }));
+    return true;
 }
 if (typeof document !== 'undefined') {
     document.addEventListener('pointerdown', noteTouch, true);
@@ -69,6 +93,18 @@ if (typeof document !== 'undefined') {
 }
 if (typeof document !== 'undefined') document.addEventListener('inertia:navigate', () => { touched = null; const p = window.location.pathname; if (trail[trail.length - 1] !== p) { trail.push(p); if (trail.length > 6) trail.shift(); } });
 const isOpen = ref(false);
+/* Work row W-0916: the card a phone notice opened the drawer on. It shows above the thread until it is decided. */
+const cardInFront = ref(null);
+const CARD_PARAM = 'assistant_card';
+/** Work row W-0916: the id of the card an address names (?assistant_card=<id>), or null. */
+export function cardFromAddress(url) {
+    try {
+        const id = new URL(String(url ?? ''), 'http://x').searchParams.get(CARD_PARAM);
+        return id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id.toLowerCase() : null;
+    } catch {
+        return null;
+    }
+}
 const listening = ref(false);
 const thread = ref(load());
 const conversation = ref(loadConversation());
@@ -248,6 +284,20 @@ export function useAssistant() {
     }
 
     function open() { isOpen.value = true; }
+    /* Work row W-0916: open the drawer on one waiting card. A card that is decided or gone says so. */
+    async function openOnCard(id) {
+        if (!id) return false;
+        isOpen.value = true;
+        if (cardInFront.value?.approval?.id === id) return true;
+        try {
+            const { data } = await window.axios.get('/workspace/overlay/card/' + id, { timeout: READ_TIMEOUT_MS });
+            cardInFront.value = { id: 'card-' + id, role: 'assistant', text: '', approval: data };
+            return true;
+        } catch {
+            cardInFront.value = { id: 'card-' + id, role: 'assistant', text: '', approval: { id, title: '' }, decision: 'gone' };
+            return false;
+        }
+    }
     function close() { isOpen.value = false; stopListening(); }
     function toggle() { isOpen.value ? close() : open(); }
 
@@ -304,11 +354,16 @@ export function useAssistant() {
             if (data.confirm) slot.confirm = data.confirm;
             // Lane wi-voice-state-card: the record the turn made or changed, for the confirmation card.
             if (data.result) slot.result = data.result;
+            // Work row W-0917: in the car a card is answered by voice in a window, or on the phone (lib/carReply.js).
+            if (data.car && typeof data.car === 'object') slot.car = { approve: data.car.approve === 'voice' ? 'voice' : 'phone', seconds: Number(data.car.seconds) || 0 };
             // Work row W-0914: a room act ("raise my hand", "mute me") goes to the live civic room page in front, which does it.
             // The event is the spoken act "room" of lib/spokenAct.js; lib/roomActs.js lists the acts the page takes.
             if (typeof data.room_act === 'string' && !data.denied && typeof window.dispatchEvent === 'function') {
                 window.dispatchEvent(new CustomEvent('jarvis:act', { detail: { act: 'room', arg: data.room_act } }));
             }
+            // Work row W-1027: a command of the page in front. A control that files only gets the focus here; it is pressed
+            // after its approval card is approved (decide).
+            if (typeof data.page_act === 'string') givePageAct(data.page_act);
             // Lane wj-typed-acts: an action no brain could do names the page where the person does it. Only a path of this node.
             if (typeof data.page?.link === 'string' && /^\/(?!\/)/.test(data.page.link)) slot.page = { title: String(data.page.title || data.page.link), link: data.page.link };
             // A tool that needs a yes: the request rides with the reply, and the drawer shows its card.
@@ -335,6 +390,8 @@ export function useAssistant() {
         try {
             const { data } = await window.axios.post('/workspace/overlay/decide', { id: message.approval.id, approve });
             message.decision = approve ? 'approved' : 'rejected';
+            // Work row W-1027: the approved card was the press of a control that files. The page presses it now, once.
+            if (approve && typeof data.page_act === 'string') givePageAct(data.page_act);
             if (approve && data.ran) {
                 thread.value.push({ id: Date.now().toString(36) + 'r' + thread.value.length, role: 'assistant', at: new Date().toISOString(), text: data.ran, tool: message.tool, ran: true,
                     ...(data.ran_result ? { result: data.ran_result } : {}) });
@@ -400,5 +457,5 @@ export function useAssistant() {
         listening.value = false;
     }
 
-    return { isOpen, thread, conversation, syncing, listening, speechSupported, open, close, toggle, attach, sync, send, decide, clear, startNew, removeConversation, suggestionsFor, startListening, stopListening };
+    return { cardInFront, openOnCard, isOpen, thread, conversation, syncing, listening, speechSupported, open, close, toggle, attach, sync, send, decide, clear, startNew, removeConversation, suggestionsFor, startListening, stopListening };
 }

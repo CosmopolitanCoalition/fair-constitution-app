@@ -64,6 +64,18 @@ class PageVoice
 
     private const PRESS = 'jarvis:pagepress:';
 
+    /** Work row W-1027: the report of the page in front of the drawer, held one minute in the cache, never stored. */
+    public const DRAWER = 'jarvis:ui-drawer:';
+
+    /** Work row W-1027: the press a drawer card waits for. It goes back to the drawer that asked, never to a display. */
+    private const DRAWER_PRESS = 'jarvis:pagepress-drawer:';
+
+    /** Work row W-1027: while a drawer turn runs, the acts go here and back with the answer, not to a display. */
+    private ?array $sink = null;
+
+    /** Work row W-1027: the approval card a drawer turn made, if any. */
+    private ?object $card = null;
+
     /** The ballot pages. A report from one is sealed whatever it says. */
     private const BALLOT_PATH = '#^/elections/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/(ranked-ballot|open-ballot)$#i';
 
@@ -119,21 +131,21 @@ class PageVoice
      * One spoken turn. Null when the words are no command of the page in front: they go on.
      * An empty string means done, nothing to say.
      */
-    public function handle(string $uid, string $raw): ?string
+    public function handle(string $uid, string $raw, ?array $ui = null): ?string
     {
         $lex = SpokenLexicon::for($this->locale($uid));
         $hits = $lex->pages($lex->trim(SpokenLexicon::plain($raw)));
         if ($hits === []) {
             return null;
         }
-        $ui = Cache::get('jarvis:ui:'.$uid);
+        $ui ??= Cache::get('jarvis:ui:'.$uid);
         $seen = is_array($ui) && is_array($ui['voice'] ?? null);
         $controls = $seen ? (array) ($ui['voice']['controls'] ?? []) : [];
         foreach ($hits as $hit) {
             $said = match ($hit['kind']) {
                 'help' => $seen ? $this->help($uid, $controls, self::sealed($ui)) : $this->t($uid, 'spoken_page_none_seen'),
                 'next' => $this->next($uid, $ui, $controls, $lex),
-                'set' => $this->set($uid, $controls, $hit['name'], $lex, $raw),
+                'set' => $this->set($uid, $ui, $controls, $hit['name'], $lex, $raw),
                 default => $this->act($uid, $ui, $controls, $hit['kind'], $hit['name']),
             };
             if ($said !== null) {
@@ -165,6 +177,75 @@ class PageVoice
         }
         Cache::forget(self::PRESS.$uid);
         $this->send($uid, ['verb' => 'press', 'name' => (string) $p['name'], 'path' => (string) $p['path'], 'ok' => true]);
+    }
+
+    /**
+     * Work row W-1027: a turn typed or said in the assistant drawer of a phone or a desktop browser.
+     * The drawer sends the labelled controls of the page in front with the turn (the same report a box
+     * display sends). The report is held one minute in the cache and is stored nowhere. The act goes
+     * back with the answer as page_act; the drawer gives it to its own page (lib/pageVoice.js), which
+     * presses, opens, sets or focuses the control as a box display does. A control that files makes the
+     * approval card; the drawer presses it only after the card is approved (drawerDue).
+     * Null when the words are no command of the page in front: they go on.
+     *
+     * @param  array<string, mixed>  $screen  the screen the drawer sent: path, title, voice
+     * @return array<string, mixed>|null
+     */
+    public function typed(string $uid, string $raw, array $screen): ?array
+    {
+        if (! is_array($screen['voice'] ?? null)) {
+            return null;
+        }
+        $path = (string) strtok((string) ($screen['path'] ?? ''), '?');
+        $ui = ['path' => $path, 'title' => mb_substr((string) ($screen['title'] ?? ''), 0, 200), 'voice' => self::clean($screen['voice'], $path)];
+        Cache::put(self::DRAWER.$uid, $ui, 60);
+        $this->sink = [];
+        $this->card = null;
+        try {
+            $said = $this->handle($uid, $raw, $ui);
+            $acts = $this->sink;
+        } finally {
+            $this->sink = null;
+        }
+        if ($said === null) {
+            return null;
+        }
+        $out = ['text' => $said !== '' ? $said : $this->t($uid, 'spoken_page_done'), 'mode' => 'command', 'tool' => null, 'denied' => null];
+        if ($acts !== []) {
+            $out['page_act'] = (string) json_encode(end($acts), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+        if ($this->card !== null) {
+            $a = $this->card;
+            $out['denied'] = 'approval-pending';
+            $out['approval'] = ['id' => (string) $a->id, 'title' => (string) $a->title, 'detail' => $a->detail, 'risk' => (string) $a->risk, 'expires_at' => (string) $a->expires_at];
+            $this->card = null;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Work row W-1027: the press a drawer card waited for, once the person approved that card. The act
+     * goes back to the drawer that decided it, with the approval mark. Null for any other card, a
+     * refused card or a card past its time.
+     */
+    public function drawerDue(string $uid, string $cardId): ?string
+    {
+        $p = Cache::get(self::DRAWER_PRESS.$uid);
+        if (! is_array($p) || (string) ($p['card'] ?? '') !== $cardId) {
+            return null;
+        }
+        $a = app(Approvals::class)->find($uid, $cardId);
+        if ($a === null || $a->status !== 'approved') {
+            if ($a === null || in_array($a->status, ['rejected', 'expired'], true)) {
+                Cache::forget(self::DRAWER_PRESS.$uid);
+            }
+
+            return null;
+        }
+        Cache::forget(self::DRAWER_PRESS.$uid);
+
+        return (string) json_encode(['verb' => 'press', 'name' => (string) $p['name'], 'path' => (string) $p['path'], 'ok' => true], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     // ------------------------------------------------------------------ the commands
@@ -240,12 +321,12 @@ class PageVoice
             return $this->t($uid, 'spoken_page_act_hand', ['name' => $c['n']]);
         }
         $title = trim((string) preg_replace('/\s+/', ' ', (string) ($ui['title'] ?? '')));
-        $card = app(Approvals::class)->create($uid, [
+        $card = $this->card = app(Approvals::class)->create($uid, [
             'kind' => 'page', 'risk' => 'normal', 'minutes' => 5,
             'title' => mb_substr($this->t($uid, 'spoken_page_card', ['name' => $c['n']]), 0, 250),
             'detail' => $title !== '' ? mb_substr($title, 0, 200) : null,
         ]);
-        Cache::put(self::PRESS.$uid, ['card' => (string) $card->id, 'name' => $c['n'], 'path' => $path], 300);
+        Cache::put(($this->sink !== null ? self::DRAWER_PRESS : self::PRESS).$uid, ['card' => (string) $card->id, 'name' => $c['n'], 'path' => $path], 300);
 
         return $this->t($uid, 'spoken_page_act', ['name' => $c['n']]);
     }
@@ -254,7 +335,7 @@ class PageVoice
      * "Set <field> to <value>". The words are cut at each place a field name may end, the longest
      * name first ("set first name to ann" names the field "first name"). A secret field takes no value.
      */
-    private function set(string $uid, array $controls, string $rest, SpokenLexicon $lex, string $raw): ?string
+    private function set(string $uid, ?array $ui, array $controls, string $rest, SpokenLexicon $lex, string $raw): ?string
     {
         $words = array_values(array_filter(explode(' ', $rest), fn ($w) => $w !== ''));
         for ($cut = count($words); $cut >= 1; $cut--) {
@@ -282,7 +363,6 @@ class PageVoice
             if (SpokenLexicon::plain($tail) === $text) {
                 $text = rtrim($tail, '.!?,;');
             }
-            $ui = Cache::get('jarvis:ui:'.$uid);
             $this->send($uid, ['verb' => 'set', 'name' => $found[0]['n'], 'kind' => $found[0]['k'], 'value' => mb_substr($text, 0, 200),
                 'path' => (string) ($ui['path'] ?? '')]);
 
@@ -328,6 +408,11 @@ class PageVoice
 
     private function send(string $uid, array $act): void
     {
+        if ($this->sink !== null) {
+            $this->sink[] = $act;
+
+            return;
+        }
         VoiceCommands::sendToScreen($uid, 'page', (string) json_encode($act, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 

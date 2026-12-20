@@ -16,7 +16,7 @@
    ============================================================================ */
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { csrfFetch } from '@/lib/csrf';
-import { REQUEST_TIMEOUT_MS, createDraft } from '@/lib/drafts.js';
+import { DRAFT_FLUSH_EVENT, REQUEST_TIMEOUT_MS, createDraft } from '@/lib/drafts.js';
 
 /** Sends one draft request. It stops after a short time, so a slow server never holds the page. */
 async function request(method, payload, options = {}) {
@@ -75,8 +75,9 @@ export function useDraft(keySource, model) {
 
     const leave = options => (handle ? handle.flush(options) : Promise.resolve());
     const onHide = () => leave({ keepalive: true });
-    onMounted(() => window.addEventListener('pagehide', onHide));
-    onBeforeUnmount(() => { window.removeEventListener('pagehide', onHide); leave({ keepalive: true }); });
+    // Work row W-0922: the QR hand-off saves the draft now, so the phone that opens the same page finds it.
+    onMounted(() => { window.addEventListener('pagehide', onHide); window.addEventListener(DRAFT_FLUSH_EVENT, onHide); });
+    onBeforeUnmount(() => { window.removeEventListener('pagehide', onHide); window.removeEventListener(DRAFT_FLUSH_EVENT, onHide); leave({ keepalive: true }); });
 
     return {
         restored,

@@ -112,6 +112,8 @@ class BaselineLoad
             return null;
         }
         Cache::forget('node-read-serve:map_data');
+        // W-1043: the map now holds the place the template organizations are registered at.
+        app(TemplateOrganizations::class)->ensureQuietly();
 
         // The one acceptance path, in the mode a restore uses: no planet build starts, and the
         // operator decides when to build. Open geodata flags never block a loaded baseline.

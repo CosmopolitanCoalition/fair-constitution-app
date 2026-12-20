@@ -35988,7 +35988,8 @@
     }
    ],
    "evidence": [
-    "Wave U, 2026-12-20: FolderSharesTest (one sign-in per household member, no guest, the settings folder ships with the code). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+    "Wave U, 2026-12-20: FolderSharesTest (one sign-in per household member, no guest, the settings folder ships with the code). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run.",
+    "Wave U, 2026-12-20: FolderSharesTest (one sign-in per household member, no guest; the app container makes the settings folder with the app owner); tests/deploy/test_storage_app_tracked.sh. Reopened by the regression run and repaired: the update of Voyager and Vinculum to 378cfc29b passed, the settings folder is owned by the app account on both, and FolderSharesTest passes on both boxes."
    ],
    "history": [
     {
@@ -36010,6 +36011,14 @@
     {
      "date": "2026-12-20",
      "note": "Closed in wave U on a passing test. FolderSharesTest (one sign-in per household member, no guest, the settings folder ships with the code)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Reopened by the regression run on Voyager and Vinculum: the update failed at its switch step because the row added a tracked file under storage/app, which the box account cannot write. The boxes rolled back safely. The builder repairs it."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. FolderSharesTest (one sign-in per household member, no guest; the app container makes the settings folder with the app owner); tests/deploy/test_storage_app_tracked.sh."
     }
    ],
    "build": "built_outside",
@@ -36159,10 +36168,10 @@
   {
    "id": "W-0733",
    "title": "Assistant modes: Home, Network, Dictation, Developer, Comms, Media, Studio",
-   "phase": "F12",
-   "order": 289,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Home, Network Ops, Dictation, Developer, Comms, Media Center and Studio. Each mode is a screen layout, a router state and a primed vocabulary. Only a P1 alert may change the screen unasked. Where: interaction-design.md section 4.",
    "done_when": "Say 'network mode': the screen changes to the network layout and network words are recognised first. Only a top-priority alert changes the screen without a request.",
@@ -36175,7 +36184,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: AssistantModesTest and voice-assistant test_modes: network mode changes the screen and the heard words; only a top-priority alert changes the screen unasked. The home set with the wider sample passes on main on Enterprise in one run (178 tests), after the repair of the test environment."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36196,14 +36207,16 @@
     {
      "date": "2026-12-20",
      "note": "Desk error corrected: the row was marked done by a script while its test set failed on main (3 failures in AssistantModesTest and VoicePhraseOrderTest when run after BrainVoicesTest). The row is open; its builder repairs the fault."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. AssistantModesTest and voice-assistant test_modes: network mode changes the screen and the heard words; only a top-priority alert changes the screen unasked."
     }
    ],
    "build": "built_operator",
    "built_text": "Seven modes as data: Home, Network, Dictation, Developer, Comms, Media, Studio, editable at /settings/assistant-modes. Saying a mode name changes the layout and the primed words. Only a top-priority alert may change the screen unasked. AssistantModesTest passes (7 tests).",
    "remains": "You have not seen a mode change on a screen. Whether the speech program on the box uses the primed words is not verified. A request such as \"turn on dark mode\" is now answered with the list of modes.",
-   "operator_step": "Say: network mode. Then edit one mode on the settings page.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Say: network mode. Then edit one mode on the settings page."
   },
   {
    "id": "W-0734",
@@ -44168,10 +44181,10 @@
   {
    "id": "W-0916",
    "title": "Tell the phone when an approval card waits",
-   "phase": "F29",
-   "order": 158,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Approvals.php raises no notifier signal or push (no Notifier or AppNotificationService call). A ballot card or a form card made from a room speaker waits in the drawer only (BallotCards.vue is imported only by AssistantDrawer.vue:10). Area: assistant approvals. Modes: phone, vehicle, speech. Size: S.",
    "done_when": "A new approval card raises one P2 signal to the person; the push opens the drawer on the card; the signal names the tool and never a ballot choice.",
@@ -44186,7 +44199,8 @@
    ],
    "evidence": [
     "app/Services/Assistant/Approvals.php: no Notifier or AppNotificationService call.",
-    "app/Services/Flows/Spoken/SpokenFlows.php: makes the approval card and says 'A card is on your screen'. It raises no signal or push."
+    "app/Services/Flows/Spoken/SpokenFlows.php: makes the approval card and says 'A card is on your screen'. It raises no signal or push.",
+    "Wave U, 2026-12-20: ApprovalSignalTest and tests/js/approvalNotice.test.mjs (one signal, a push, the phone opens the drawer on the card; quiet hours hold it). The device and voice set passes on main on Enterprise (114 tests, 28 JS tests). The run on a real car, phone and TV is in the box regression run."
    ],
    "history": [
     {
@@ -44196,18 +44210,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched Approvals.php, ApprovalWindow.php and Flows/Spoken for notifier, toPerson and push. No hit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ApprovalSignalTest and tests/js/approvalNotice.test.mjs (one signal, a push, the phone opens the drawer on the card; quiet hours hold it)."
     }
-   ],
-   "wave": "U",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0917",
    "title": "Approvals in the car layout",
-   "phase": "F29",
-   "order": 159,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The assistant drawer is not mounted in the car layout (carReply.js:4). Car.vue renders the thread text only (Car.vue:36-56) with no approval control, and ApprovalWindow takes a spoken yes only inside a room loop session (ApprovalWindow.php header). A message or ballot started by voice in the car cannot be approved there. Area: assistant approvals. Modes: vehicle, speech. Size: M.",
    "done_when": "In the car a low-risk card is approved by a spoken yes inside a window; a high-risk card says 'approve it on your phone' and the phone gets the card; a test pins both.",
@@ -44223,7 +44239,8 @@
    "evidence": [
     "app/Services/Assistant/Voice/ApprovalWindow.php: unchanged. The window belongs to a room loop session.",
     "resources/js/Pages/Device/Car.vue: no approval control.",
-    "tests/Feature/Flows/SpokenFlowsTest.php::test_the_gate_of_an_act_by_voice (guided flows only: a hands-free act runs by voice, a civic act makes a card for a screen)"
+    "tests/Feature/Flows/SpokenFlowsTest.php::test_the_gate_of_an_act_by_voice (guided flows only: a hands-free act runs by voice, a civic act makes a card for a screen)",
+    "Wave U, 2026-12-20: CarApprovalsTest and tests/js/carApprovals.test.mjs (a spoken yes inside the window; a high-risk card goes to the phone). The device and voice set passes on main on Enterprise (114 tests, 28 JS tests). The run on a real car, phone and TV is in the box regression run."
    ],
    "history": [
     {
@@ -44233,18 +44250,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The car layout and the approval window are not changed. The spoken flow runner sends a real civic act to a card on a screen, but the phone is not told and no test covers the car."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. CarApprovalsTest and tests/js/carApprovals.test.mjs (a spoken yes inside the window; a high-risk card goes to the phone)."
     }
-   ],
-   "wave": "U",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0918",
    "title": "Civic events reach the person",
-   "phase": "F29",
-   "order": 160,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "No civic service raises a notifier signal or a push: ChamberVoteService, SessionService, ReferendumService, PetitionService and app/Services/{Elections,Legislature,Judiciary,Organizations} have no Notifier or AppNotificationService call. The push categories are messages, calls, reminders and clocks only (NotificationSettings.php:28-30, AppNotificationService.php:30). Area: election and ballot. Modes: phone, vehicle, tv. Size: M.",
    "done_when": "A ballot window opening, a chamber vote called, a committee meeting called, a hearing set, a jury order and a petition threshold each raise one signal to the people it concerns; quiet hours apply; a test pins each source.",
@@ -44259,7 +44278,8 @@
    ],
    "evidence": [
     "app/Services/Flows/Offers/FlowOffers.php: raises one notice for a new role through the Notifier. It is the only civic-side signal found.",
-    "app/Services/Notifications/AppNotificationService.php: CATEGORIES has no ballot, vote, meeting, hearing, jury or petition category."
+    "app/Services/Notifications/AppNotificationService.php: CATEGORIES has no ballot, vote, meeting, hearing, jury or petition category.",
+    "Wave U, 2026-12-20: CivicSignalsTest (ballot window, chamber and committee vote, meeting, hearing, jury, petition threshold). The device and voice set passes on main on Enterprise (114 tests, 28 JS tests). The run on a real car, phone and TV is in the box regression run."
    ],
    "history": [
     {
@@ -44269,18 +44289,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched app/Services for Notifier and AppNotificationService calls. No election, chamber, committee, court or petition service raises a signal."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. CivicSignalsTest (ballot window, chamber and committee vote, meeting, hearing, jury, petition threshold)."
     }
-   ],
-   "wave": "U",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0919",
    "title": "Notices open the item, not a list",
-   "phase": "F29",
-   "order": 161,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "A civic deadline notice opens /system/clocks (AppNotificationService.php:366) and a task reminder opens /workspace/tasks (AppNotificationService.php:400), not the deadline's act or the task. Area: tasks and household lists. Modes: phone. Size: S.",
    "done_when": "Each notice carries the address of its item; tapping it on the phone opens that item; sw-rules safePath still keeps it on this node.",
@@ -44294,7 +44316,8 @@
     }
    ],
    "evidence": [
-    "app/Services/Notifications/AppNotificationService.php: the clock notice still opens /system/clocks (line 366) and the task reminder still opens /workspace/tasks (line 400)."
+    "app/Services/Notifications/AppNotificationService.php: the clock notice still opens /system/clocks (line 366) and the task reminder still opens /workspace/tasks (line 400).",
+    "Wave U, 2026-12-20: NoticeItemsTest and tests/js/noticeItems.test.mjs (a notice opens its own item). The device and voice set passes on main on Enterprise (114 tests, 28 JS tests). The run on a real car, phone and TV is in the box regression run."
    ],
    "history": [
     {
@@ -44304,18 +44327,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The two addresses are unchanged."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. NoticeItemsTest and tests/js/noticeItems.test.mjs (a notice opens its own item)."
     }
-   ],
-   "wave": "U",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0920",
    "title": "A failed backup tells the owner, and a direct spoken backup question",
-   "phase": "F29",
-   "order": 162,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The backup commands (app/Console/Commands/Backup*.php) and NodeCopies/NodeCopyDrill raise no Notifier signal; 'backup' appears in Notifier.php only as a doc example. The assistant has no backup tool (ToolCatalog has server_status only). Area: backups. Modes: phone, tv, speech. Size: S. Related row: W-0555 (this row is the part that row does not cover).",
    "done_when": "A failed or missed backup raises one P2 signal to the operator. 'Did the backup run' is answered by voice from the backup status with no guide open. A test pins both.",
@@ -44332,7 +44357,8 @@
     "app/Services/Flows/Box/BackupGuide.php: backup.state reads the backup status summary and gives it as words in the back-up-box guide, which also runs by voice.",
     "tests/Feature/Flows/FlowBoxTest.php: the test of the box guides.",
     "app/Console/Commands/BackupDatabaseCommand.php: no Notifier call. The same holds for the other Backup*Command.php files.",
-    "app/Services/Assistant/ToolCatalog.php: no backup tool."
+    "app/Services/Assistant/ToolCatalog.php: no backup tool.",
+    "Wave U, 2026-12-20: BackupAlertsTest (a failed or missed backup signals the operator only; did the backup run is answered). The device and voice set passes on main on Enterprise (114 tests, 28 JS tests). The run on a real car, phone and TV is in the box regression run."
    ],
    "history": [
     {
@@ -44342,18 +44368,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The backup state is read aloud only inside the back-up-box guide, for the owner. A failed or missed backup raises no signal, and a direct spoken question has no answer path. Former title: A failed backup or copy tells the owner. Former done-when: A failed or missed backup raises a P2 signal to the operator; 'did the backup run' is answered by voice from BackupStatus."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. BackupAlertsTest (a failed or missed backup signals the operator only; did the backup run is answered)."
     }
-   ],
-   "wave": "U",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0921",
    "title": "Guard a ballot or vote on a shared display",
-   "phase": "F29",
-   "order": 163,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "A display opened by a member (kiosk session) reaches the ballot page and the chamber vote: BallotController and SessionController::cast make no DisplaySession check, and ScopeSharedDisplay limits only guest and locked modes (ScopeSharedDisplay.php:35-50). Area: election and ballot. Modes: tv, cross-device. Size: S.",
    "done_when": "On a kiosk session the ballot, referendum and chamber vote pages show a 'mark this on your own phone' card with a QR code instead of the controls; a test pins it.",
@@ -44367,7 +44395,8 @@
     }
    ],
    "evidence": [
-    "app/Http/Middleware/ScopeSharedDisplay.php: still limits only the guest and locked modes and the PIN-opened case."
+    "app/Http/Middleware/ScopeSharedDisplay.php: still limits only the guest and locked modes and the PIN-opened case.",
+    "Wave U, 2026-12-20: SharedScreenHandoffTest and tests/js/sharedScreenHandoff.test.mjs (a shared screen shows a code for the own phone; a ballot from a shared screen is refused). The device and voice set passes on main on Enterprise (114 tests, 28 JS tests). The run on a real car, phone and TV is in the box regression run."
    ],
    "history": [
     {
@@ -44381,18 +44410,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Operator 2026-12-19 (typed): with a voice print a vote on a shared display may be confirmed by voice alone; without one the elevated act needs the screen. Rows W-0976 and W-0977 hold the research. This row is unchanged."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SharedScreenHandoffTest and tests/js/sharedScreenHandoff.test.mjs (a shared screen shows a code for the own phone; a ballot from a shared screen is refused)."
     }
-   ],
-   "wave": "U",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0922",
    "title": "QR hand-off from any shared screen",
-   "phase": "F29",
-   "order": 164,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The QR hand-off card exists for sign-up only (HANDOFF_MODES deviceMode.js:109, used in Register.vue:112). A TV or tablet with a long form (bill, brief, testimony) or a private act has no 'continue on my phone'. Area: cross-device. Modes: tv, touch, cross-device, phone. Size: M. Related row: W-0702 (this row is the part that row does not cover).",
    "done_when": "A frame control on tv and tablet shows a QR code for the current page; scanning it on the signed-in phone opens the same page with its draft.",
@@ -44408,7 +44439,8 @@
    "evidence": [
     "resources/js/lib/deviceMode.js: HANDOFF_MODES is still used by Register.vue only.",
     "resources/js/Components/Continue/ContinueCard.vue: the Continue here card (W-0589) shows where the person was on another device. It is not a QR control.",
-    "resources/js/Pages/Flows/screens/HomeQr.vue: a QR part of two home flow screens only."
+    "resources/js/Pages/Flows/screens/HomeQr.vue: a QR part of two home flow screens only.",
+    "Wave U, 2026-12-20: tests/js/sharedScreenHandoff.test.mjs and SharedScreenHandoffTest (hand a page and its draft to the own phone). The device and voice set passes on main on Enterprise (114 tests, 28 JS tests). The run on a real car, phone and TV is in the box regression run."
    ],
    "history": [
     {
@@ -44418,10 +44450,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Components/Frame, ShellV2 and Layouts for a QR control. No hit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. tests/js/sharedScreenHandoff.test.mjs and SharedScreenHandoffTest (hand a page and its draft to the own phone)."
     }
-   ],
-   "wave": "U",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0923",
@@ -48608,10 +48642,10 @@
   {
    "id": "W-1027",
    "title": "The assistant drawer on a phone and a desktop runs the voice commands of the page in front",
-   "phase": "F29",
-   "order": 157,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: A page reports its labelled controls to the node only from the overlay of a box display. The report is sent only in a display session (resources/js/Components/Jarvis/JarvisOverlay.vue:162-168, POST /workspace/overlay/ui). The overlay alone runs the act the node sends back (JarvisOverlay.vue:95). The node reads the report of the display in front (app/Services/Assistant/Voice/PageVoice.php). A person who speaks or types to the assistant in the drawer on a phone or in a desktop browser gets no page command: press, open, set, focus, next page and what can I say here go on to the assistant as plain words. Size: M.",
    "done_when": "A person has a page open on a phone or in a desktop browser and says or types a page command in the assistant drawer. The control of that page is pressed, opened, set or focused, as on a box display. A control that files is pressed only after its approval card is approved. A secret field takes no value and a ballot page stays sealed. The report of the controls is kept one minute and is stored nowhere. A test runs one command through the drawer at a phone width and at a desktop width.",
@@ -48628,16 +48662,19 @@
     "resources/js/Components/Jarvis/JarvisOverlay.vue",
     "resources/js/lib/pageVoice.js",
     "app/Services/Assistant/Voice/PageVoice.php",
-    "app/Http/Controllers/Personal/OverlayController.php"
+    "app/Http/Controllers/Personal/OverlayController.php",
+    "Wave U, 2026-12-20: DrawerPageVoiceTest and tests/js/drawerPageVoice.test.mjs (phone and desktop; an act control is pressed only after its card is approved). The device and voice set passes on main on Enterprise (114 tests, 28 JS tests). The run on a real car, phone and TV is in the box regression run."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. DrawerPageVoiceTest and tests/js/drawerPageVoice.test.mjs (phone and desktop; an act control is pressed only after its card is approved)."
     }
-   ],
-   "wave": "U",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-1028",
@@ -48850,10 +48887,10 @@
   {
    "id": "W-1034",
    "title": "Bring a WordPress site into a node site: pages, posts, media, menus and old addresses",
-   "phase": "F33",
-   "order": 458,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Websites on a node are built (row W-0748): a block page builder, a public front door, own host names. Nothing reads a WordPress export today. Elementor pages are stored as layout data inside WordPress; the import maps them to the node's block kinds and reports what it could not map. Size: L.",
    "done_when": "A command and a page take a WordPress export file and its media folder and make a draft node site: every page and post, the media, the menus, and a redirect for each old address. A report lists each page with what was mapped and what was not. A test imports a sample export with Elementor layouts. Nothing is published without the owner.",
@@ -48866,23 +48903,27 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: SiteWordPressImportTest (pages, posts, media, menu and a redirect per old address; a report; nothing made twice; public only when the owner publishes). The first start and websites set passes on main on Enterprise (73 tests). The run with a real export file is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order: migrate the content of the Elementor sites."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SiteWordPressImportTest (pages, posts, media, menu and a redirect per old address; a report; nothing made twice; public only when the owner publishes)."
     }
-   ],
-   "wave": "U",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1035",
    "title": "Search engine functions on a node site: titles, descriptions, sitemap, robots file, redirects, share cards, structured data",
-   "phase": "F33",
-   "order": 459,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Read first what the Sites code gives today (app/Services/Sites, resources/views/sites). The WordPress sites use a plugin for these functions. Size: M.",
    "done_when": "Each page of a node site has a title and description the owner can set, a share card, and structured data for its kind. The site serves a sitemap and a robots file. Old addresses redirect. A test reads each of these from a sample site. The row lists what existed before and what was added.",
@@ -48895,15 +48936,19 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: SiteSearchTest (title, description, share card and structured data per page; sitemap and robots; hidden from search; old addresses redirect). The first start and websites set passes on main on Enterprise (73 tests). The run with a real export file is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order: migrate the functions of what the SEO does."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SiteSearchTest (title, description, share card and structured data per page; sitemap and robots; hidden from search; old addresses redirect)."
     }
-   ],
-   "wave": "U",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1036",
@@ -49160,10 +49205,10 @@
   {
    "id": "W-1043",
    "title": "Templates carry the Coalition and the Foundation as community organizations, with the constitutional parts",
-   "phase": "F33",
-   "order": 462,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Every node starts with every part (ruling 2026-12-13). He wants the two organizations present in each template, so a box that joins the community finds them, and a household or organization box still carries the constitutional parts. Size: M.",
    "done_when": "A box made from any template (PC, Raspberry Pi, cloud) shows the Cosmopolitan Party Foundation and the Cosmopolitan Coalition of United Earth as organizations from the first start, marked as carried by the template, with no made-up members. The constitutional engine is present on a box used only for a household or an organization. A test makes a fresh box and reads both.",
@@ -49176,15 +49221,19 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: TemplateOrganizationsTest (a fresh box shows the Foundation and the Coalition, carried by the template, with no members; a later run writes nothing). The first start and websites set passes on main on Enterprise (73 tests). The run with a real export file is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His words."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. TemplateOrganizationsTest (a fresh box shows the Foundation and the Coalition, carried by the template, with no members; a later run writes nothing)."
     }
-   ],
-   "wave": "U",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1044",
@@ -49282,10 +49331,10 @@
   {
    "id": "W-1047",
    "title": "Courses from LifterLMS become node learning tracks",
-   "phase": "F33",
-   "order": 465,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Both sites run LifterLMS 11.1.4. The node has education tracks, lessons and completion. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
    "done_when": "An import reads a LifterLMS course export and makes a draft track with its lessons, media and quizzes. A report lists what was not mapped.",
@@ -49300,15 +49349,19 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: SiteLifterLmsImportTest (a course export becomes a draft track with lessons, media and quizzes; nothing twice; a draft never arms the training gate). The first start and websites set passes on main on Enterprise (73 tests). The run with a real export file is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SiteLifterLmsImportTest (a course export becomes a draft track with lessons, media and quizzes; nothing twice; a draft never arms the training gate)."
     }
-   ],
-   "wave": "U",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1048",

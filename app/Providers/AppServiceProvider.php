@@ -78,6 +78,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // W-1043: every box template installs and updates with "php artisan migrate". At the end of
+        // each run forward the box makes the two community organizations it carries, when missing.
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Database\Events\MigrationsEnded::class, function (\Illuminate\Database\Events\MigrationsEnded $event): void {
+            if ($event->method === 'up') {
+                app(\App\Services\Node\TemplateOrganizations::class)->ensureQuietly();
+            }
+        });
     }
 }

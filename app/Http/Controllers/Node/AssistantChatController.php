@@ -37,6 +37,13 @@ class AssistantChatController extends Controller
             'screen.item' => ['nullable', 'array'],
             'screen.item.kind' => ['nullable', 'string', 'max:16'],
             'screen.item.id' => ['nullable', 'string', 'max:64'],
+            // Work row W-1027: the labelled controls of the page in front, each a name and a kind (Voice\PageVoice). Held one minute, never stored.
+            'screen.voice' => ['nullable', 'array'],
+            'screen.voice.sealed' => ['nullable', 'boolean'],
+            'screen.voice.controls' => ['nullable', 'array', 'max:'.\App\Services\Assistant\Voice\PageVoice::MAX],
+            'screen.voice.controls.*.n' => ['required', 'string', 'max:120'],
+            'screen.voice.controls.*.k' => ['required', 'string', 'max:12'],
+            'screen.voice.controls.*.x' => ['nullable', 'boolean'],
             // A picture of the screen (W-0566). The browser takes it only after the person agrees, each time.
             // The consent mark must come with it. ScreenPictures checks the type and the size.
             'picture' => ['nullable', 'array'],
@@ -53,6 +60,10 @@ class AssistantChatController extends Controller
             'guide' => ['nullable', 'string', 'max:24000'],
         ]);
         $sent = $data['picture'] ?? null;
+        // Work row W-1027: a page that shows a ballot is sealed. Its words never reach the assistant.
+        if (isset($data['screen']) && \App\Services\Assistant\Voice\PageVoice::sealed(['path' => (string) ($data['screen']['path'] ?? ''), 'voice' => $data['screen']['voice'] ?? null])) {
+            $data['screen']['text'] = '';
+        }
 
         // A guest on a shared display gets the read-only assistant: shared household items only, no screen, nothing saved.
         if (DisplaySession::isGuest($request)) {
@@ -79,7 +90,12 @@ class AssistantChatController extends Controller
         // The thread on the node is the history. A box that stores no conversation uses what the drawer sent.
         $history = $turn['conversation'] !== null ? $turn['history'] : ($data['history'] ?? []);
         $carried = $one->carried($turn);
-        $done = fn (array $out): JsonResponse => response()->json($one->finish($turn, $uid, $out, $channel, $device));
+        // Work row W-0917: in the car a card of normal risk is answered by a spoken yes inside a window; a high-risk card goes to the phone.
+        $car = app(\App\Services\Assistant\Voice\CarApprovals::class);
+        $done = fn (array $out): JsonResponse => response()->json($one->finish($turn, $uid, $car->after($uid, $device, $out), $channel, $device));
+        if (($answered = $car->answer($uid, $device, $channel, $data['message'])) !== null) {
+            return $done($answered);
+        }
 
         // W-0552 - the node owner asks for a maintenance action by name. It comes from the fixed catalogue, never from command text.
         if (($admin = app(\App\Services\Admin\AdminCommands::class)->chat($request, $data['message'])) !== null) {

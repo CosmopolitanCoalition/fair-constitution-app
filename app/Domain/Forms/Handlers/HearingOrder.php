@@ -52,6 +52,8 @@ class HearingOrder implements FormHandler
         JudicialActor::panelSeat($actor, $case, 'F-JDG-011');
 
         $this->cases->advanceToHearing($case);
+        // Work row W-0918: a set hearing reaches the parties and the panel, after the commit.
+        \App\Services\Notifier\CivicSignals::after('hearingSet', (string) $case->id);
 
         $this->filings->docket($case->refresh(), [
             'filing_form' => 'F-JDG-011',

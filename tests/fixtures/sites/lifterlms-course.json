@@ -1,0 +1,153 @@
+{
+  "_generator": "LifterLMS/SingleCourseExporter",
+  "_version": "7.6.0",
+  "_source": "https://coalition.example.org",
+  "id": 201,
+  "title": "How a Fair Constitution works",
+  "status": "publish",
+  "content": "<p>An introduction to the template.</p>",
+  "excerpt": "",
+  "access_plans": [
+    {
+      "title": "Free",
+      "price": 0
+    }
+  ],
+  "prerequisite": "no",
+  "drip_method": "start",
+  "certificates": [
+    {
+      "title": "Completion"
+    }
+  ],
+  "sections": [
+    {
+      "id": 210,
+      "title": "Part one: the chamber",
+      "order": 1,
+      "lessons": [
+        {
+          "id": 211,
+          "title": "Seats and districts",
+          "order": 1,
+          "length": "15",
+          "content": "<h2>Why five to nine seats</h2><p>A district elects <strong>five to nine</strong> members.</p><figure class=\"wp-block-image\"><img src=\"https://coalition.example.org/wp-content/uploads/2025/03/chamber-1024x683.png\" alt=\"The chamber\"></figure><p><img src=\"https://coalition.example.org/wp-content/uploads/2025/03/absent.png\" alt=\"Absent\"></p>",
+          "video_embed": "https://video.example.org/watch/seats",
+          "audio_embed": "",
+          "quiz": {
+            "id": 212,
+            "title": "Seats quiz",
+            "passing_percent": 65,
+            "questions": [
+              {
+                "id": 213,
+                "title": "How many seats may one district hold at most?",
+                "question_type": "choice",
+                "multi_choices": "no",
+                "points": 1,
+                "choices": [
+                  {
+                    "id": "c1",
+                    "choice": "Five",
+                    "choice_type": "text",
+                    "correct": false,
+                    "marker": "A"
+                  },
+                  {
+                    "id": "c2",
+                    "choice": "Nine",
+                    "choice_type": "text",
+                    "correct": true,
+                    "marker": "B"
+                  },
+                  {
+                    "id": "c3",
+                    "choice": "Twelve",
+                    "choice_type": "text",
+                    "correct": false,
+                    "marker": "C"
+                  }
+                ]
+              },
+              {
+                "id": 214,
+                "title": "A chamber above nine seats is divided into districts.",
+                "question_type": "true_false",
+                "points": 1,
+                "choices": [
+                  {
+                    "id": "t",
+                    "choice": "True",
+                    "choice_type": "text",
+                    "correct": true,
+                    "marker": "A"
+                  },
+                  {
+                    "id": "f",
+                    "choice": "False",
+                    "choice_type": "text",
+                    "correct": false,
+                    "marker": "B"
+                  }
+                ]
+              },
+              {
+                "id": 215,
+                "title": "Explain the quota in your own words.",
+                "question_type": "long_answer",
+                "points": 2,
+                "choices": []
+              },
+              {
+                "id": 216,
+                "title": "Pick every true line.",
+                "question_type": "choice",
+                "multi_choices": "yes",
+                "points": 1,
+                "choices": [
+                  {
+                    "id": "m1",
+                    "choice": "One",
+                    "choice_type": "text",
+                    "correct": true,
+                    "marker": "A"
+                  },
+                  {
+                    "id": "m2",
+                    "choice": "Two",
+                    "choice_type": "text",
+                    "correct": true,
+                    "marker": "B"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 217,
+          "title": "The quorum",
+          "order": 2,
+          "content": "<p>A quorum is a majority of <a href=\"https://example.org/quorum\">all serving members</a>.</p>",
+          "assignment": {
+            "title": "Write a note"
+          }
+        }
+      ]
+    },
+    {
+      "id": 220,
+      "title": "Part two: the vote",
+      "order": 2,
+      "lessons": [
+        {
+          "id": 221,
+          "title": "Counting the vote",
+          "order": 1,
+          "featured_image": "https://coalition.example.org/wp-content/uploads/2025/03/ballot.jpg",
+          "content": "<p>The count uses the single transferable vote.</p><iframe src=\"https://video.example.org/embed/count\"></iframe>"
+        }
+      ]
+    }
+  ]
+}

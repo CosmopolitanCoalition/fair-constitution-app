@@ -38,7 +38,9 @@ class BodyHomeController extends Controller
     /** The page with every organization the person belongs to. The menu links here when it shows only some. */
     public function organizations(Request $r)
     {
-        return Inertia::render('Organizations/Mine', ['organizations' => $this->home->organizations((string) $r->user()->id)]);
+        return Inertia::render('Organizations/Mine', ['organizations' => $this->home->organizations((string) $r->user()->id),
+            // W-1045: the offers of membership from an imported member list.
+            'offers' => app(\App\Services\Organizations\OrgMemberLevels::class)->offersFor($r->user())]);
     }
 
     /** The menu entries of the person, as the shared page data carries them. */

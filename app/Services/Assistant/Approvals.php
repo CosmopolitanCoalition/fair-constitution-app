@@ -18,16 +18,55 @@ class Approvals
      */
     public const VIA_BIOMETRIC = 'bio';
 
+    /** Work row W-0916: the words of the phone signal for a card that names no tool, by the kind of the card. */
+    public const KIND_NAMES = ['page' => 'a control of a page', 'admin' => 'a maintenance action', 'routine' => 'a routine',
+        'ballot' => 'a ballot', 'flow' => 'a guided step', 'tool' => 'an assistant tool', 'action' => 'an action'];
+
+    /**
+     * Files a card. $d: kind, title, detail, risk, minutes, and tool (the catalog tool the card runs, when the
+     * caller knows it). Work row W-0916: a new card raises one P2 signal to the person. The signal names the tool
+     * and never the words of the card, so a ballot choice never reaches it. The phone notice opens the assistant
+     * drawer on the card.
+     */
     public function create(string $uid, array $d, ?string $keyId = null): object
     {
         $id = (string) Str::uuid();
+        $tool = is_string($d['tool'] ?? null) && $d['tool'] !== '' ? mb_substr($d['tool'], 0, 60) : null;
         DB::table('assistant_approvals')->insert([
             'id' => $id, 'user_id' => $uid, 'api_key_id' => $keyId, 'kind' => $d['kind'] ?? 'action',
             'title' => $d['title'], 'detail' => $d['detail'] ?? null, 'risk' => $d['risk'] ?? 'normal',
             'expires_at' => now()->addMinutes((int) ($d['minutes'] ?? 30)), 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ] + ($tool !== null && self::toolColumn() ? ['tool' => $tool] : []));
+        rescue(fn () => $this->tell($uid, $id, (string) ($d['kind'] ?? 'action'), $tool), null, false);
 
         return DB::table('assistant_approvals')->find($id);
+    }
+
+    /** Work row W-0916: the one signal of a new card. P2: a banner, one spoken line and the phone. */
+    private function tell(string $uid, string $id, string $kind, ?string $tool): void
+    {
+        $name = $tool !== null ? (string) (ToolCatalog::find($tool)['name'] ?? $tool) : (self::KIND_NAMES[$kind] ?? self::KIND_NAMES['action']);
+        app(\App\Services\Notifier\Notifier::class)->toPerson($uid, 'assistant', 2, __('A request waits for your approval'),
+            __('Tool: :tool. Open the assistant to approve or reject it.', ['tool' => $name]), 'approval:'.$id,
+            // The card waits on the phone too: the person's own P2 channels, and the phone. Quiet hours still apply.
+            ['open' => self::cardPath($id), 'channels' => array_values(array_unique([...app(\App\Services\Notifier\NotifierSettings::class)->channels($uid, 2), 'push']))]);
+    }
+
+    /** Work row W-0916: the address that opens the assistant drawer on one card, on any page of the shell. */
+    public static function cardPath(string $id): string
+    {
+        return '/workspace?assistant_card='.$id;
+    }
+
+    /** @var array<string, bool> */
+    private static array $toolColumn = [];
+
+    /** True when the cards carry their tool. Only a yes is kept for the process; a no is read again. */
+    private static function toolColumn(): bool
+    {
+        $c = DB::getDefaultConnection();
+
+        return (self::$toolColumn[$c] ?? false) ?: (self::$toolColumn[$c] = \Illuminate\Support\Facades\Schema::hasColumn('assistant_approvals', 'tool'));
     }
 
     public function find(string $uid, string $id): ?object
