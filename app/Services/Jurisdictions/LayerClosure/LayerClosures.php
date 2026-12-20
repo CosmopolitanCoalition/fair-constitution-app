@@ -4,6 +4,7 @@ namespace App\Services\Jurisdictions\LayerClosure;
 
 use App\Jobs\RunLayerClosureJob;
 use App\Models\DisintermediationProcess;
+use App\Models\UnionProcess;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -19,9 +20,14 @@ use Illuminate\Support\Str;
  * The step order:
  *   1. close the legislature, 2. close the executive, 3. close the court,
  *   4. end the judges' appointments,
+ *   4b. recompute the Type B seats of the level above, which now holds the former children,
  *   5. per former child: count the folded laws, copy committee records, copy executive orders
  *      in force, copy court records,
  *   6. list the open cases of the closed court. They wait for the justices' venue order.
+ *
+ * A passed union (formation or join) does the same record copy in reverse (beginUnion): each
+ * member's committee, executive-order and court records copy up to the union, with history. A
+ * union closes nothing, so it has only the copy steps.
  */
 class LayerClosures
 {
@@ -40,7 +46,10 @@ class LayerClosures
     public const STATE_DONE = 'done';
 
     /** The steps of the closed layer itself, in order. */
-    public const LAYER_STEPS = ['close_legislature', 'close_executive', 'close_judiciary', 'end_appointments'];
+    public const LAYER_STEPS = ['close_legislature', 'close_executive', 'close_judiciary', 'end_appointments', 'resize_type_b'];
+
+    /** The copy steps of a union, run once per member, in order. */
+    public const UNION_STEPS = ['copy_committees', 'copy_orders', 'copy_cases'];
 
     /** The steps run once per former child, in order. */
     public const CHILD_STEPS = ['copy_laws', 'copy_committees', 'copy_orders', 'copy_cases'];
@@ -105,6 +114,63 @@ class LayerClosures
 
         if ($dispatch && (bool) config('cga.layer_closure.dispatch', true)) {
             // After the commit of the passing transaction, so the job never runs inside it.
+            RunLayerClosureJob::dispatch($id)->afterCommit();
+        }
+
+        return $id;
+    }
+
+    /**
+     * Opens the reverse copy for a passed union: each member's records copy up to the union. Safe
+     * to call twice. Returns the closure id, or null when the union has no union place (an exit),
+     * or when the tables are absent.
+     */
+    public function beginUnion(UnionProcess $process, bool $dispatch = true): ?string
+    {
+        if (! self::ready() || ! Schema::hasColumn('layer_closure_steps', 'source_jurisdiction_id')
+            || $process->union_jurisdiction_id === null || $process->kind === UnionProcess::KIND_EXIT) {
+            return null;
+        }
+
+        $existing = DB::table('layer_closures')->where('process_id', (string) $process->id)->value('id');
+        if ($existing !== null) {
+            return (string) $existing;
+        }
+
+        $union = (string) $process->union_jurisdiction_id;
+        $members = array_values(array_filter(array_unique(array_map('strval', (array) ($process->applicant_jurisdiction_ids ?? []))), fn ($m) => $m !== $union));
+        $id = (string) Str::uuid();
+        $now = now();
+
+        DB::table('layer_closures')->insert([
+            'id' => $id,
+            'process_id' => (string) $process->id,
+            // For a union this names the layer that receives the copies.
+            'intermediary_jurisdiction_id' => $union,
+            'encompassing_jurisdiction_id' => null,
+            'constituent_ids' => json_encode($members),
+            'status' => self::STATUS_RUNNING,
+            'closed_on' => $now->toDateString(),
+            'started_at' => $now,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        $rows = [];
+        $position = 0;
+        foreach ($members as $member) {
+            foreach (self::UNION_STEPS as $kind) {
+                $rows[] = $this->stepRow($id, ++$position, $kind.':'.$member, $kind, $union, $now) + ['source_jurisdiction_id' => $member];
+            }
+        }
+        foreach (array_chunk($rows, 200) as $chunk) {
+            DB::table('layer_closure_steps')->insert($chunk);
+        }
+        if ($rows === []) {
+            $this->settle($id);
+        }
+
+        if ($dispatch && (bool) config('cga.layer_closure.dispatch', true)) {
             RunLayerClosureJob::dispatch($id)->afterCommit();
         }
 
