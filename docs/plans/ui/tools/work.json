@@ -47190,11 +47190,11 @@
       "id": "W-1036",
       "title": "The plugin list: each function of his WordPress plugins is built, replaced by a node function, or dropped",
       "phase": "F33",
-      "order": 467,
+      "order": 464,
       "kind": "build",
       "status": "open",
       "blocker": "none",
-      "detail": "The desk does not know which plugins his sites use. Forms, analytics, caching, backups, security and consent banners are the usual ones. A Google Analytics measurement id is built (SiteAnalytics). Size: M after the list.",
+      "detail": "The desk does not know which plugins his sites use. Forms, analytics, caching, backups, security and consent banners are the usual ones. A Google Analytics measurement id is built (SiteAnalytics). Size: M after the list. DESK READ 2026-12-19 (plugin folders, both sites unless marked): All in One SEO 5.0.6.2; Basic User Avatars; Cloudflare 4.14.6; Elementor 4.4.3 with Essential Addons; Elementor Pro 4.4.0 (Coalition only); Contact Form 7 (Party only); Google Site Kit (Coalition only); Hide Admin Bar; Instant Images; LifterLMS 11.1.4; Paid Memberships Pro 3.9.4 with about 30 add-ons; Category and Taxonomy Terms Order; The Events Calendar 6.18.6; WordPress Importer; Smush 4.4.1. Custom: Cosmopolitan Toolkit Request and Donation System (Coalition), JDSileo Helper Plugin (both), Civic Data Scraper (Coalition), three must-use plugins (Coalition). Themes: Hello Elementor and one named ipsum. The function rows are W-1035 and W-1045 to W-1053. Which plugins are switched on is row W-1055.",
       "done_when": "One table in this row: each plugin, what it does on his sites, and the node function that does it or the reason it is dropped. Each missing function has its own row.",
       "depends_on": [],
       "sources": [
@@ -47210,6 +47210,10 @@
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. His order: \"all the plugins that I can take down\"."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Desk: detail extended after the read of the website machine that the operator allowed for the two Cosmopolitan sites."
         }
       ]
     },
@@ -47217,11 +47221,11 @@
       "id": "W-1037",
       "title": "Four sites with their owners: his personal site, his business, the Cosmopolitan Party Foundation, the Cosmopolitan Coalition of United Earth",
       "phase": "F33",
-      "order": 468,
+      "order": 474,
       "kind": "build",
       "status": "open",
       "blocker": "none",
-      "detail": "A node site is owned by a person or an organization (SiteOwners). The Foundation is a nonprofit organization; the Coalition is an informal organization that is a project of the Foundation until it becomes its own body. He sets up the organizations himself (snapshot order, 2026-12-19). Size: M.",
+      "detail": "A node site is owned by a person or an organization (SiteOwners). The Foundation is a nonprofit organization; the Coalition is an informal organization that is a project of the Foundation until it becomes its own body. He sets up the organizations himself (snapshot order, 2026-12-19). Size: M. DESK READ 2026-12-19 and his word: the work starts with two sites only, the Coalition and the Party Foundation. His personal site and his business site come later, from a different session. The Coalition site answers on cosmopolitancoalition.org; the other names in its Apache file redirect to it (cosmopolitancoalition.com, afairconstitution.org and .com, anewcontract.com and .org, aseatforall.org and others, and every subdomain). The Party site answers on cosmopolitanparty.org; apathfor.us, apathforus.com, apathforus.org and every subdomain redirect to it. The node site must keep every one of these redirects.",
       "done_when": "On the live box: one site owned by him as a person, one owned by his business organization, one by the Foundation, one by the Coalition, each on its own domain with a certificate. The Coalition is recorded as a project of the Foundation. Each site shows its owner on the Sites page.",
       "depends_on": [
         "W-1034",
@@ -47240,6 +47244,10 @@
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. His order."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Desk: detail extended after the read of the website machine that the operator allowed for the two Cosmopolitan sites."
         }
       ]
     },
@@ -47247,11 +47255,11 @@
       "id": "W-1038",
       "title": "The sixth box: a Statecraft box in the cloud beside his present website machine, then in its place",
       "phase": "F33",
-      "order": 469,
+      "order": 475,
       "kind": "build",
       "status": "open",
       "blocker": "none",
-      "detail": "He plans a cloud box, owned by an organization, that hosts the sites and joins his mesh. It starts as a sister of the present machine and replaces it when the sites work. Size: L.",
+      "detail": "He plans a cloud box, owned by an organization, that hosts the sites and joins his mesh. It starts as a sister of the present machine and replaces it when the sites work. Size: L. DESK READ 2026-12-19 and his word: the present machine is named JDSileo, runs Ubuntu 26.04 with Apache 2.4.66, and serves both sites from one web server. The desk reaches it over his network. The new cloud box will be a fresh Debian machine, reached the same way; it goes out to the internet on its own path, so it is the first cloud example. He connects Azure, then Google Cloud and AWS, in a similar way when it is time.",
       "done_when": "A Statecraft box runs in his cloud account from the installer, owned by the organization he names, joined to the mesh by request and approval. The four sites answer from it on their domains. The old machine is turned off only on his word. The Status tab lists it as box six.",
       "depends_on": [
         "W-1037",
@@ -47270,6 +47278,10 @@
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. His order."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Desk: detail extended after the read of the website machine that the operator allowed for the two Cosmopolitan sites."
         }
       ]
     },
@@ -47277,7 +47289,7 @@
       "id": "W-1039",
       "title": "The cloud box holds a backup of the household, if he chooses",
       "phase": "F33",
-      "order": 464,
+      "order": 465,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -47306,7 +47318,7 @@
       "id": "W-1040",
       "title": "A cloud template for Azure",
       "phase": "F33",
-      "order": 470,
+      "order": 476,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -47335,7 +47347,7 @@
       "id": "W-1041",
       "title": "A cloud template for Google Cloud",
       "phase": "F33",
-      "order": 471,
+      "order": 477,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -47364,7 +47376,7 @@
       "id": "W-1042",
       "title": "A cloud template for AWS",
       "phase": "F33",
-      "order": 472,
+      "order": 478,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -47393,7 +47405,7 @@
       "id": "W-1043",
       "title": "Templates carry the Coalition and the Foundation as community organizations, with the constitutional parts",
       "phase": "F33",
-      "order": 465,
+      "order": 466,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -47422,7 +47434,7 @@
       "id": "W-1044",
       "title": "A running timeline of the work: when each wave and fleet started, ended and last changed",
       "phase": "F33",
-      "order": 466,
+      "order": 467,
       "kind": "build",
       "status": "open",
       "blocker": "none",
@@ -47442,6 +47454,312 @@
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. His order."
+        }
+      ]
+    },
+    {
+      "id": "W-1045",
+      "title": "Memberships as on the two sites: levels, dues, approval, invite only, group accounts, a member directory, a membership card, badges, a reason on leaving",
+      "phase": "F33",
+      "order": 468,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Both sites run Paid Memberships Pro 3.9.4 with about 30 add-ons (approvals, invite only, group accounts, member directory, member homepages, membership card, badges, roles, lock level, level cost text, local and variable pricing, email confirmation, strong passwords, import members from CSV, nav menus by level, reports, affiliates). Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: L.",
+      "done_when": "A table in this row maps each membership function to the node function that does it, with file and line, or to a new row. A member list can be imported from a CSV file. A page of a node site can be shown to members of a level only.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night (second message)",
+          "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+          "wave": "F33"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+        }
+      ]
+    },
+    {
+      "id": "W-1046",
+      "title": "Donations on a node site: an amount the giver chooses, a goal bar, a summary chart, a record per gift",
+      "phase": "F33",
+      "order": 479,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Both sites have the donations add-on, the goal progress bar and variable pricing; the Coalition site has a donation summary chart from its own plugin. Money needs a payment account. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+      "done_when": "A node site has a donation block, a goal bar and a chart of gifts. Each gift is a record of the owning organization. A test gives with the payment provider's test mode.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night (second message)",
+          "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+          "wave": "F33"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+        }
+      ]
+    },
+    {
+      "id": "W-1047",
+      "title": "Courses from LifterLMS become node learning tracks",
+      "phase": "F33",
+      "order": 469,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Both sites run LifterLMS 11.1.4. The node has education tracks, lessons and completion. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+      "done_when": "An import reads a LifterLMS course export and makes a draft track with its lessons, media and quizzes. A report lists what was not mapped.",
+      "depends_on": [
+        "W-1034"
+      ],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night (second message)",
+          "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+          "wave": "F33"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+        }
+      ]
+    },
+    {
+      "id": "W-1048",
+      "title": "Events on a node site: a public calendar, an event page, events for members only",
+      "phase": "F33",
+      "order": 470,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Both sites run The Events Calendar 6.18.6 and the members events add-on. The node has calendars. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+      "done_when": "A node site shows a calendar block and event pages from a calendar of its owner. An event can be for members of a level only. An import reads the events of a WordPress export.",
+      "depends_on": [
+        "W-1034"
+      ],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night (second message)",
+          "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+          "wave": "F33"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+        }
+      ]
+    },
+    {
+      "id": "W-1049",
+      "title": "Forms on a node site: a contact form and a request form, with the entries kept for the owner",
+      "phase": "F33",
+      "order": 471,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "The Party site runs Contact Form 7; the Coalition site has a request form in its own plugin and a folder of stored form entries. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+      "done_when": "A node site has a form block with fields the owner sets. Each entry is kept for the owner, with a notice. Spam limits apply. No entry is sent to an outside service unless the owner connects one.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night (second message)",
+          "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+          "wave": "F33"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+        }
+      ]
+    },
+    {
+      "id": "W-1050",
+      "title": "The Toolkit request system of the Coalition site: request form, tracker, public map, fulfilment by an outside print service",
+      "phase": "F33",
+      "order": 480,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Custom plugin \"Cosmopolitan Toolkit Request & Donation System\" (9 files, about 3,900 lines): shortcodes for a request form, a tracker, a summary, a public map and a donation chart; two tables (requests, donations); a scheduled job; calls to the TrepStar service for automatic fulfilment. Size: L.",
+      "done_when": "The same functions exist on a node site of the Coalition: a person asks for a toolkit, sees the state of the request, and a public map shows requests by place with no personal data. Fulfilment calls the print service through a connection the owner makes. Old requests can be imported.",
+      "depends_on": [
+        "W-1049",
+        "W-1046"
+      ],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night (second message)",
+          "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+          "wave": "F33"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+        }
+      ]
+    },
+    {
+      "id": "W-1051",
+      "title": "The helper plugin of both sites: a video player by subject, translation progress, a survey, date fields, a member profile",
+      "phase": "F33",
+      "order": 472,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Custom plugin \"JDSileo Helper Plugin\" (11 files, about 3,700 lines): shortcodes for a subject video player with saved settings, translation progress, a survey, the present date and a date difference, a member profile and a member directory. The node has a video library and a translations board. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+      "done_when": "Each shortcode is mapped to a node block or page, or to a reason it is dropped, in a table in this row. The video player block plays the library of the owner by subject.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night (second message)",
+          "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+          "wave": "F33"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+        }
+      ]
+    },
+    {
+      "id": "W-1052",
+      "title": "Civic data of the Coalition site: zip code areas and a lookup of representatives",
+      "phase": "F33",
+      "order": 481,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Custom plugin \"Civic Data Scraper\" (1 file, about 970 lines): loads United States zip code area data from a file and reads representatives from a civic information service into three tables. The node holds real jurisdictions and map data. Map data is the operator's alone: this row reports and proposes, it does not change map data. Size: M.",
+      "done_when": "A written comparison in this row: what the plugin gives a visitor, what the node already gives through jurisdictions, and what is missing. Any change to map data waits for his word.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night (second message)",
+          "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+          "wave": "F33"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+        }
+      ]
+    },
+    {
+      "id": "W-1053",
+      "title": "Site operations the plugins do today: cache purge at the edge on update, image shrinking, crawler rules for sign-in pages, avatars, a Discord role link",
+      "phase": "F33",
+      "order": 473,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Cloudflare 4.14.6 with a small must-use plugin that purges the cache on updates; Smush for images; a must-use plugin that asks crawlers to skip sign-up and sign-in pages; Basic User Avatars; a Discord add-on for members; Google Site Kit on the Coalition site. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+      "done_when": "A table in this row maps each to a node function or a new row. The node purges the edge cache of a site when a page is published, through the owner's connection.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night (second message)",
+          "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+          "wave": "F33"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+        }
+      ]
+    },
+    {
+      "id": "W-1054",
+      "title": "Move the media of the two sites: 82 GB for the Coalition, 1.2 GB for the Party",
+      "phase": "F33",
+      "order": 482,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "The upload folders hold 82 GB and 1.2 GB (desk read 2026-12-19). The Coalition folder holds video subjects, presentations and a staging preview. Row W-0448 covers video library ingestion. The move follows the pipeline laws: bounded pieces, resumable, visible, sized from the host. Size: L.",
+      "done_when": "A resumable copy moves the media to the new box in pieces with a progress line and a count check at the end (files and bytes on both sides). A kill in the middle costs one piece. Nothing is deleted on the old machine.",
+      "depends_on": [
+        "W-1038"
+      ],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night (second message)",
+          "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+          "wave": "F33"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+        }
+      ]
+    },
+    {
+      "id": "W-1055",
+      "title": "Which plugins are switched on, and how many pages, posts, members and courses each site holds",
+      "phase": "F33",
+      "order": 483,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "The desk read folder names only. Which plugins are active and the counts are in the WordPress database. The machine has no WordPress command tool, and the desk did not read the configuration file that holds the database password. Size: S.",
+      "done_when": "A table in this row: active plugins per site and counts of pages, posts, media items, members by level, courses and events. The read uses a tool the operator allows and prints no personal data.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night (second message)",
+          "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+          "wave": "F33"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
         }
       ]
     }

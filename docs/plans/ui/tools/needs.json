@@ -2778,10 +2778,10 @@
   "desk_can": "Build all of it."
  },
  "W-1036": {
-  "group": "operator_run",
-  "thing": "The list of plugins on his WordPress sites",
-  "step": "Export or read out the plugin list of each site (names only).",
-  "desk_can": "Map each plugin to a node function and write the rows."
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing. He allowed the read on 2026-12-19.",
+  "desk_can": "Keep the table current as each function row closes."
  },
  "W-1037": {
   "group": "provider_account",
@@ -2830,5 +2830,71 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Build it in the rubric tools."
+ },
+ "W-1045": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1046": {
+  "group": "provider_account",
+  "thing": "A payment account for the Foundation",
+  "step": "Connect the payment account on the live box.",
+  "desk_can": "Build with the provider's test mode."
+ },
+ "W-1047": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1048": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1049": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1050": {
+  "group": "provider_account",
+  "thing": "The TrepStar account for live fulfilment",
+  "step": "Connect the account on the live box.",
+  "desk_can": "Read the plugin code in full, write the design, build with a fake service."
+ },
+ "W-1051": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1052": {
+  "group": "operator_run",
+  "thing": "His word on any change that touches map data",
+  "step": "Read the comparison and say what to build.",
+  "desk_can": "Write the comparison."
+ },
+ "W-1053": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1054": {
+  "group": "operator_run",
+  "thing": "His word to start the copy, when the cloud box exists",
+  "step": "Say \"start the media copy\".",
+  "desk_can": "Build and test the copy with a sample folder."
+ },
+ "W-1055": {
+  "group": "operator_run",
+  "thing": "His word on how to read the WordPress database counts",
+  "step": "Either run a count command the desk gives and paste the output, or allow the desk to install the WordPress command tool on the machine.",
+  "desk_can": "Give the exact read-only commands."
  }
 }
