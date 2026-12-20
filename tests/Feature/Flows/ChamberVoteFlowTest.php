@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\BillService;
 use App\Services\Flows\Civic\ChamberVoteGuide;
 use App\Services\Flows\Civic\CourtHearingGuide;
+use App\Services\Flows\Offers\OfficeWork;
 use App\Services\Flows\FlowRegistry;
 use App\Services\Flows\FlowValidator;
 use App\Services\Flows\Practice\RehearsalScan;
@@ -18,6 +19,7 @@ use App\Services\Flows\Spoken\SpokenLexicon;
 use App\Services\RoleService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Feature\Flows\Concerns\CivicFlowFixture;
 use Tests\TestCase;
 
@@ -368,6 +370,42 @@ class ChamberVoteFlowTest extends TestCase
         $this->assertSame(['leg_floor_none', 'gate_practice'], $this->keys($floor));
         $this->assertTrue($floor['offer_practice']);
         $this->postJson('/api/flows/chamber-vote/next', ['from' => 'floor'])->assertOk()->assertJsonPath('finished', true);
+    }
+
+    /**
+     * Work row W-0866: the office card of a member with an open floor vote has one row. It names the
+     * bill and opens the chamber-vote flow on that vote at the step where the member chooses the vote.
+     * After the member casts, the row is gone. A person with no seat has no row.
+     */
+    public function test_the_office_card_names_the_open_vote_and_opens_the_flow_at_the_vote_step(): void
+    {
+        [$vote, $members] = $this->realChamber();
+        $work = app(OfficeWork::class)->for($members['bo']);
+        $this->assertSame(['R-09'], array_keys($work));
+        $this->assertCount(1, $work['R-09']);
+        $row = $work['R-09'][0];
+        $this->assertSame(['open-vote', strtolower($vote), 'Clean Water Act', 'bill', 'Riverton'],
+            [$row['kind'], $row['vote_id'], $row['title'], $row['votable'], $row['place']]);
+        $this->assertSame('/flows/chamber-vote?subject='.rawurlencode('vote:'.strtolower($vote)).'&at=value', $row['href']);
+        $this->assertSame([], app(OfficeWork::class)->for($this->person('Zed')));
+
+        // The link opens the real run on the vote at the step where the member chooses the vote.
+        $this->actingAs($members['bo']);
+        $this->get($row['href'])->assertOk()->assertInertia(fn (Assert $p) => $p->component('Flows/Run', false)
+            ->where('run.mode', 'real')->where('run.subject', 'vote:'.strtolower($vote))->where('run.at', 'value'));
+        // A step that is not on the path now is ignored: the run stays where it stands.
+        $this->get('/flows/chamber-vote?subject='.rawurlencode('vote:'.strtolower($vote)).'&at=cast-split')->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->where('run.at', 'value'));
+
+        // The member votes through the flow; the row is gone.
+        $q = '?subject=vote:'.$vote;
+        $this->putJson('/api/flows/chamber-vote/answer'.$q, ['step' => 'value', 'answer' => ['value' => 'yes']])->assertOk();
+        foreach (['value', 'why'] as $from) {
+            $this->postJson('/api/flows/chamber-vote/next'.$q, ['from' => $from])->assertOk();
+        }
+        $act = $this->postJson('/api/flows/chamber-vote/acts/cast'.$q)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame([], app(OfficeWork::class)->for($members['bo']));
     }
 
     /**

@@ -128,6 +128,8 @@ class SpacesController extends Controller
             'places' => ['current' => $places['current'] ?? null, 'chain' => $places['chain'] ?? []],
             'offices' => array_values(array_intersect($this->roles($user), self::CIVIC_OFFICES)),
             'elections' => $elections,
+            // Work row W-0866: the open work of each office (an open floor vote), each row opening its guided flow.
+            'work' => (object) rescue(fn () => app(\App\Services\Flows\Offers\OfficeWork::class)->for($user), [], false),
         ]);
     }
 
