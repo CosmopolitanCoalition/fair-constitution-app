@@ -14,7 +14,8 @@ use Tests\TestCase;
 /**
  * Lane GF3-A: the guided flow `court-hearing` (a judge on a panel holds a hearing).
  *
- *   - practice, end to end: the sample court and its paneled case, the witness screen, the hearing
+ *   - practice, end to end: the sample court and its filed case, accepted by the person with the
+ *     panel drawn through the real F-JDG-001 (work row W-0863), the witness screen, the hearing
  *     order through the real F-JDG-011, the sample advocate filing a motion by script through the
  *     real F-ADV-002, the ruling with its reason (F-JDG-014), the deliberation order (F-JDG-012), the
  *     person's vote on the judgment (F-JDG-015) with an unlawful outcome refused first, the votes
@@ -60,16 +61,34 @@ class CourtHearingFlowTest extends TestCase
         $next = fn (string $from, string $at) => $this->postJson('/api/flows/court-hearing/next'.self::P, ['from' => $from])->assertOk()->assertJsonPath('at', $at);
         $answer = fn (string $step, array $a) => $this->putJson('/api/flows/court-hearing/answer'.self::P, ['step' => $step, 'answer' => $a])->assertOk();
 
-        // The case before the judge: paneled, a panel of three, the person sits on it.
+        // Work row W-0863: the case before the judge is filed and has no panel. The person, a judge of
+        // the court, may accept it.
         $case = $this->getJson('/api/flows/court-hearing/steps/case'.self::P)->assertOk()->assertJsonPath('practice', true)->json();
         $this->assertTrue($case['may_act']);
-        $this->assertTrue($case['on_panel']);
-        $this->assertSame('paneled', $case['case_status']);
+        $this->assertFalse($case['on_panel']);
+        $this->assertSame('filed', $case['case_status']);
         $this->assertSame('Sample case about a fence', $this->line($case, 'court_case')['args']['title']);
-        $this->assertSame(['n' => 3], $this->line($case, 'court_panel')['args']);
-        $this->assertContains('court_seat_panel', $this->keys($case));
+        $this->assertContains('court_panel_none', $this->keys($case));
+        $this->assertContains('court_next_filed', $this->keys($case));
+        $this->assertContains('court_seat_court', $this->keys($case));
 
-        $next('case', 'room');
+        // The first act: accept the case and form its panel (F-JDG-001). The court fixes the severity.
+        $next('case', 'severity');
+        $answer('severity', ['value' => 'minor']);
+        $next('severity', 'accept');
+        $accept = $this->postJson('/api/flows/court-hearing/acts/accept'.self::P)->assertOk()->json('act');
+        $this->assertSame('accepted', $accept['status'], $this->told($accept));
+        $this->assertSame('F-JDG-001', $accept['form']);
+        $next('accept', 'panel');
+        $panel = $this->getJson('/api/flows/court-hearing/steps/panel'.self::P)->assertOk()->json();
+        $this->assertSame('paneled', $panel['case_status']);
+        $this->assertSame(3, $panel['panel_size']);
+        $this->assertTrue($panel['on_panel'], 'three seated judges: the panel is all three, the person among them');
+        $this->assertSame(['n' => 3], $this->line($panel, 'court_panel')['args']);
+        $this->assertContains('court_seat_panel', $this->keys($panel));
+        $this->assertContains('court_next_paneled', $this->keys($panel));
+
+        $next('panel', 'room');
         $next('room', 'witness'); // one screen says a witness speaks in the live room; no form exists for it
         $next('witness', 'open');
 
@@ -84,7 +103,7 @@ class CourtHearingFlowTest extends TestCase
         $docket = $this->getJson('/api/flows/court-hearing/steps/motion'.self::P)->assertOk()->json();
         $this->assertSame('heard', $docket['case_status']);
         $this->assertContains('Sample motion for more time', array_map(fn ($l) => $l['args']['title'] ?? null, $docket['lines']));
-        $this->assertSame(['n' => 3], $this->line($docket, 'court_docket_count')['args']); // the case, the hearing order, the motion
+        $this->assertSame(['n' => 4], $this->line($docket, 'court_docket_count')['args']); // the case, the panel order, the hearing order, the motion
 
         $next('motion', 'motion-now');
         $answer('motion-now', ['value' => 'rule']);
@@ -164,9 +183,7 @@ class CourtHearingFlowTest extends TestCase
         $this->assertContains('court_seat_no', $this->keys($read));
         $this->assertContains('gate_practice', $this->keys($read));
 
-        foreach (['case', 'room', 'witness'] as $from) {
-            $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => $from])->assertOk();
-        }
+        $this->walkToOpen($q);
         $act = $this->postJson('/api/flows/court-hearing/acts/open'.$q)->assertOk()->json('act');
         $this->assertSame('refused', $act['status']);
         $this->assertNotSame('', trim((string) $act['reason']));
@@ -180,9 +197,7 @@ class CourtHearingFlowTest extends TestCase
 
         // A judge of the panel opens the hearing for real: the case moves and the docket holds the order.
         $this->actingAs($judges['ann']);
-        foreach (['case', 'room', 'witness'] as $from) {
-            $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => $from])->assertOk();
-        }
+        $this->walkToOpen($q);
         $act = $this->postJson('/api/flows/court-hearing/acts/open'.$q)->assertOk()->json('act');
         $this->assertSame('accepted', $act['status'], $this->told($act));
         $this->assertSame('heard', DB::table('cases')->where('id', $case)->value('status'));
@@ -286,7 +301,52 @@ class CourtHearingFlowTest extends TestCase
      *
      * @return array{string, array<string, User>}
      */
-    private function realCourt(string $status): array
+    /** Real mode: the case screen, the stage (the case has its panel), the room and the witness screens. */
+    private function walkToOpen(string $q): void
+    {
+        $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => 'case'])->assertOk()->assertJsonPath('at', 'intake');
+        $this->putJson('/api/flows/court-hearing/answer'.$q, ['step' => 'intake', 'answer' => ['value' => 'formed']])->assertOk();
+        foreach (['intake', 'room', 'witness'] as $from) {
+            $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => $from])->assertOk();
+        }
+    }
+
+    /**
+     * Work row W-0863, real mode: a judge of the court accepts a filed case through the guide. The
+     * real F-JDG-001 draws a panel of three from the four seated judges and the case is paneled.
+     */
+    public function test_real_mode_a_judge_of_the_court_accepts_a_filed_case_and_the_panel_forms(): void
+    {
+        [$case, $judges] = $this->realCourt('filed', false);
+        $q = '?subject=case:'.$case;
+        $this->actingAs($judges['di']);
+        $read = $this->getJson('/api/flows/court-hearing/steps/case'.$q)->assertOk()->json();
+        $this->assertTrue($read['may_act'], $this->told($read));
+        $this->assertSame('filed', $read['case_status']);
+        $this->assertContains('court_next_filed', $this->keys($read));
+
+        $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => 'case'])->assertOk()->assertJsonPath('at', 'intake');
+        $this->putJson('/api/flows/court-hearing/answer'.$q, ['step' => 'intake', 'answer' => ['value' => 'new']])->assertOk();
+        $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => 'intake'])->assertOk()->assertJsonPath('at', 'severity');
+        $this->putJson('/api/flows/court-hearing/answer'.$q, ['step' => 'severity', 'answer' => ['value' => 'minor']])->assertOk();
+        $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => 'severity'])->assertOk()->assertJsonPath('at', 'accept');
+        $act = $this->postJson('/api/flows/court-hearing/acts/accept'.$q)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame('paneled', DB::table('cases')->where('id', $case)->value('status'));
+        $this->assertSame('minor', DB::table('cases')->where('id', $case)->value('court_severity'));
+        $panel = DB::table('panels')->where('case_id', $case)->first();
+        $this->assertSame(3, (int) $panel->size);
+        $this->assertSame(3, DB::table('panel_judges')->where('panel_id', $panel->id)->where('status', 'seated')->count());
+        $this->assertSame('F-JDG-001', DB::table('case_filings')->where('case_id', $case)->value('filing_form'));
+        $this->assertGreaterThanOrEqual(1, DB::table('audit_log')->where('ref', 'F-JDG-001')->where('rejected', false)->count());
+
+        $this->postJson('/api/flows/court-hearing/next'.$q, ['from' => 'accept'])->assertOk()->assertJsonPath('at', 'panel');
+        $read = $this->getJson('/api/flows/court-hearing/steps/panel'.$q)->assertOk()->json();
+        $this->assertSame(['n' => 3], $this->line($read, 'court_panel')['args']);
+        $this->assertContains('court_next_paneled', $this->keys($read));
+    }
+
+    private function realCourt(string $status, bool $withPanel = true): array
     {
         $place = (string) Str::uuid();
         $court = (string) Str::uuid();
@@ -302,7 +362,10 @@ class CourtHearingFlowTest extends TestCase
             DB::table('judicial_seats')->insert(['id' => $seats[$name], 'judiciary_id' => $court, 'user_id' => $judges[$name]->id, 'seat_number' => $i + 1, 'status' => 'seated']);
         }
         DB::table('cases')->insert(['id' => $case, 'docket_no' => 'case-2027-001', 'judiciary_id' => $court, 'jurisdiction_id' => $place, 'kind' => 'civil',
-            'title' => 'Hale v. Orchard', 'filed_via_form' => 'F-IND-017', 'status' => $status, 'panel_id' => $panel]);
+            'title' => 'Hale v. Orchard', 'filed_via_form' => 'F-IND-017', 'status' => $status, 'panel_id' => $withPanel ? $panel : null]);
+        if (! $withPanel) {
+            return [$case, $judges];
+        }
         DB::table('panels')->insert(['id' => $panel, 'case_id' => $case, 'judiciary_id' => $court, 'size' => 3, 'severity_basis' => 'minor',
             'presiding_judge_seat_id' => $seats['ann'], 'status' => 'seated']);
         foreach (['ann', 'bo', 'cy'] as $name) {

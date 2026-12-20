@@ -85,7 +85,9 @@ class JuryServiceFlowTest extends TestCase
 
         // The person's vote (ruling 2026-12-19). Then the two sample jurors vote the same by script,
         // and the app records the verdict of the jury. No judge types it.
-        $this->walk(self::F, ['seated', 'deliberate', 'no-agree', 'vote']); // ruling 2026-12-19, typed: the guide states the orders for a jury that does not agree
+        $this->walk(self::F, ['seated', 'deliberate', 'no-agree', 'jury-branch']); // ruling 2026-12-19, typed: the guide states the orders for a jury that does not agree
+        $this->answerPractice(self::F, 'jury-branch', ['value' => 'agree']);
+        $this->walk(self::F, ['jury-branch', 'vote']);
         $this->answerPractice(self::F, 'vote', ['value' => 'not-guilty']);
         $this->walk(self::F, ['vote', 'cast']);
         $cast = $this->postJson('/api/flows/jury-service/acts/cast'.self::P)->assertOk()->json('act');
@@ -106,6 +108,57 @@ class JuryServiceFlowTest extends TestCase
         $this->assertSame($head, $this->chainHead());
         $this->assertSame(0, DB::table('juries')->count());
         $this->assertSame(0, DB::table('jury_members')->count());
+    }
+
+    /**
+     * Work row W-0863 (row W-0981): in the practice one sample juror votes differently. The jury does
+     * not agree, no verdict is recorded, and the screen names the three orders a judge may give:
+     * more time, a new jury, or an end of the case with no verdict (F-JDG-018).
+     */
+    public function test_practice_one_juror_votes_differently_and_no_verdict_is_recorded(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $before = $this->everything();
+        $head = $this->chainHead();
+
+        $this->walk(self::F, ['what', 'summons', 'may', 'q1']);
+        foreach (['q1', 'q2', 'q3', 'q4', 'q5'] as $i => $q) {
+            $this->answerPractice(self::F, $q, ['value' => 'no']);
+            $this->walk(self::F, [$q, $i < 4 ? 'q'.($i + 2) : 'screen']);
+        }
+        $act = $this->postJson('/api/flows/jury-service/acts/screen'.self::P)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+
+        $this->walk(self::F, ['screen', 'attend', 'seated', 'deliberate', 'no-agree', 'jury-branch']);
+        $this->answerPractice(self::F, 'jury-branch', ['value' => 'split']);
+        $this->walk(self::F, ['jury-branch', 'vote']);
+        $this->answerPractice(self::F, 'vote', ['value' => 'not-guilty']);
+        $this->walk(self::F, ['vote', 'cast-split']);
+        $cast = $this->postJson('/api/flows/jury-service/acts/cast-split'.self::P)->assertOk()->json('act');
+        $this->assertSame('accepted', $cast['status'], $this->told($cast));
+        // Sample juror B votes as the person; sample juror C votes differently. The jury does not decide.
+        $this->assertSame([['Sample juror B', 'accepted', false], ['Sample juror C', 'accepted', false]],
+            array_map(fn ($o) => [$o['by'], $o['status'], $o['decided'] ?? null], $cast['others']), $this->told($cast['others']));
+
+        $this->walk(self::F, ['cast-split', 'stuck']);
+        $stuck = $this->getJson('/api/flows/jury-service/steps/stuck'.self::P)->assertOk()->json();
+        $this->assertSame('deliberation', $stuck['case_status'], 'no verdict: the case stays in deliberation');
+        $this->assertSame(['cast' => 3, 'n' => 3], (array) $this->line($stuck, 'cr_jy_votes')['args']);
+        $keys = $this->keys($stuck);
+        foreach (['cr_jy_not_agreed', 'cr_jy_orders', 'cr_jy_order_more_time', 'cr_jy_order_new_jury', 'cr_jy_order_end'] as $key) {
+            $this->assertContains($key, $keys);
+        }
+        $this->assertNotContains('cr_verdict_jury', $keys);
+
+        // The verdict screen is not shown; the case screen follows, then the check.
+        $this->walk(self::F, ['stuck', 'now']);
+        $this->passCheck(self::F, 'now');
+
+        $this->assertSame($before, $this->everything());
+        $this->assertSame([], $this->reported);
+        $this->assertSame($head, $this->chainHead());
+        $this->assertSame(0, DB::table('juries')->count());
     }
 
     public function test_real_mode_refuses_a_person_with_no_summons_and_records_a_jurors_answers(): void

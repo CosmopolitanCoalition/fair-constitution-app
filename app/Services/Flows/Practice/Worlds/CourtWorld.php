@@ -18,6 +18,10 @@ use Illuminate\Support\Str;
  * `advocate` is registered with the court and filed the case. The case is civil and stands at
  * `paneled`: the next lawful step is the hearing order (CaseService::TRANSITIONS).
  *
+ * Work row W-0863: with `stage` "filed" the case stands at `filed` with no panel and no court
+ * severity. The person accepts it and the real F-JDG-001 draws the panel from the seated judges
+ * (PanelService::assignPanel). With three seated judges the panel is all three.
+ *
  * The opening docket entry is written by the real docket writer (CaseFilingService::docket). The
  * rows are real rows of the real tables, made inside the rehearsal's rolled-back transaction.
  */
@@ -27,7 +31,7 @@ final class CourtWorld
 
     /**
      * @param  array<string, array{user: User, name: string}>  $cast
-     * @param  array{title?: string, court?: string, judges?: list<string>, advocate?: string}  $with
+     * @param  array{title?: string, court?: string, judges?: list<string>, advocate?: string, stage?: string}  $with
      * @return array<string, mixed>
      */
     public function build(?User $holder, array $cast, array $with): array
@@ -64,6 +68,7 @@ final class CourtWorld
             // The sample training is for a judge who files: the person practising, and a cast judge with a scripted move.
             if ($key === 'holder' || ($cast[$key]['acts'] ?? true)) {
                 SampleOffices::trained($user, 'F-JDG-011');
+                SampleOffices::trained($user, 'F-JDG-001');
             }
             SampleOffices::forget($user);
         }
@@ -85,11 +90,18 @@ final class CourtWorld
         $case = (string) Str::uuid();
         $panel = (string) Str::uuid();
         $title = (string) ($with['title'] ?? 'Sample case');
+        $filed = ($with['stage'] ?? null) === 'filed';
         DB::table('cases')->insert(['id' => $case, 'docket_no' => 'case-sample-'.Str::lower(Str::random(6)), 'judiciary_id' => $court, 'jurisdiction_id' => $place,
             'kind' => CourtCase::KIND_CIVIL, 'title' => $title, 'statement_of_claim' => 'Sample claim of a sample case. It has no effect.',
-            'claimed_severity' => 'minor', 'court_severity' => 'minor', 'filed_via_form' => $advocate !== null ? 'F-ADV-001' : 'F-IND-017',
+            'claimed_severity' => 'minor', 'court_severity' => $filed ? null : 'minor', 'filed_via_form' => $advocate !== null ? 'F-ADV-001' : 'F-IND-017',
             'filed_by_user_id' => $advocateUser !== null ? (string) $advocateUser->getKey() : null, 'advocate_id' => $advocate,
-            'status' => CourtCase::STATUS_PANELED, 'accepted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+            'status' => $filed ? CourtCase::STATUS_FILED : CourtCase::STATUS_PANELED, 'accepted_at' => $filed ? null : $now,
+            'created_at' => $now, 'updated_at' => $now]);
+        if ($filed) {
+            $this->docketFiling($case, $advocate, $advocateUser, $title);
+
+            return ['id' => $case, 'judiciary_id' => $court, 'jurisdiction_id' => $place, 'panel_size' => null];
+        }
         DB::table('panels')->insert(['id' => $panel, 'case_id' => $case, 'judiciary_id' => $court, 'size' => count($bench), 'severity_basis' => 'minor',
             'presiding_judge_seat_id' => $seats['holder'], 'status' => 'seated', 'created_at' => $now, 'updated_at' => $now]);
         foreach ($bench as $key => $user) {
@@ -98,7 +110,14 @@ final class CourtWorld
                 'created_at' => $now, 'updated_at' => $now]);
         }
         DB::table('cases')->where('id', $case)->update(['panel_id' => $panel]);
+        $this->docketFiling($case, $advocate, $advocateUser, $title);
 
+        return ['id' => $case, 'judiciary_id' => $court, 'jurisdiction_id' => $place, 'panel_size' => count($bench)];
+    }
+
+    /** The opening docket entry, by the real docket writer. */
+    private function docketFiling(string $case, ?string $advocate, ?User $advocateUser, string $title): void
+    {
         app(CaseFilingService::class)->docket(CourtCase::query()->findOrFail($case), [
             'filing_form' => $advocate !== null ? 'F-ADV-001' : 'F-IND-017',
             'filing_kind' => CaseFiling::KIND_CASE_FILING,
@@ -108,7 +127,5 @@ final class CourtWorld
             'title' => $title,
             'enforce_attach_window' => false,
         ]);
-
-        return ['id' => $case, 'judiciary_id' => $court, 'jurisdiction_id' => $place, 'panel_size' => count($bench)];
     }
 }

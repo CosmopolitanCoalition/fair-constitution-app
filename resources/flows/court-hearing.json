@@ -36,7 +36,7 @@
     ],
     "practice": "sample-court-case",
     "learn": "court_learn",
-    "minutes": 11,
+    "minutes": 14,
     "group": "judge",
     "launch": [
         {
@@ -72,6 +72,159 @@
             "screen": "CourtFacts",
             "read": {
                 "service": "court.docket"
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "intake",
+            "kind": "choice",
+            "chapter": "case",
+            "title": "court_intake_h",
+            "say": "court_intake_say",
+            "lede": "court_intake_lede",
+            "when": {
+                "all": [
+                    {
+                        "set": "facts.subject.named"
+                    },
+                    {
+                        "eq": [
+                            "facts.mode",
+                            "real"
+                        ]
+                    }
+                ]
+            },
+            "options": [
+                {
+                    "value": "new",
+                    "label": "court_intake_new",
+                    "desc": "court_intake_new_d"
+                },
+                {
+                    "value": "formed",
+                    "label": "court_intake_formed",
+                    "desc": "court_intake_formed_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.intake.value"
+            }
+        },
+        {
+            "id": "severity",
+            "kind": "choice",
+            "chapter": "case",
+            "title": "court_severity_h",
+            "say": "court_severity_say",
+            "lede": "court_severity_lede",
+            "when": {
+                "all": [
+                    {
+                        "set": "facts.subject.named"
+                    },
+                    {
+                        "any": [
+                            {
+                                "eq": [
+                                    "facts.mode",
+                                    "practice"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    "answers.intake.value",
+                                    "new"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "options": [
+                {
+                    "value": "minor",
+                    "label": "court_severity_minor",
+                    "desc": "court_severity_minor_d"
+                },
+                {
+                    "value": "moderate",
+                    "label": "court_severity_moderate",
+                    "desc": "court_severity_moderate_d"
+                },
+                {
+                    "value": "serious",
+                    "label": "court_severity_serious",
+                    "desc": "court_severity_serious_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.severity.value"
+            }
+        },
+        {
+            "id": "accept",
+            "kind": "act",
+            "chapter": "case",
+            "title": "court_accept_h",
+            "say": "court_accept_say",
+            "lede": "court_accept_lede",
+            "when": {
+                "all": [
+                    {
+                        "set": "facts.subject.named"
+                    },
+                    {
+                        "any": [
+                            {
+                                "eq": [
+                                    "facts.mode",
+                                    "practice"
+                                ]
+                            },
+                            {
+                                "eq": [
+                                    "answers.intake.value",
+                                    "new"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "act": {
+                "form": "F-JDG-001",
+                "label": "court_accept_button",
+                "payload": {
+                    "case_id": "facts.subject.id",
+                    "court_severity": "answers.severity.value"
+                },
+                "fixed": {
+                    "action": "accept"
+                }
+            },
+            "cite": [
+                "founding:IV.4"
+            ]
+        },
+        {
+            "id": "panel",
+            "kind": "info",
+            "chapter": "case",
+            "title": "court_panel_h",
+            "say": "court_panel_say",
+            "lede": "court_panel_lede",
+            "screen": "CourtFacts",
+            "read": {
+                "service": "court.docket"
+            },
+            "when": {
+                "eq": [
+                    "answers.accept.status",
+                    "accepted"
+                ]
             },
             "cite": [
                 "founding:IV.4"
@@ -428,7 +581,12 @@
             "title": "court_jeopardy_h",
             "say": "court_jeopardy_say",
             "lede": "court_jeopardy_lede",
-            "when": {"eq": ["answers.open.status", "accepted"]},
+            "when": {
+                "eq": [
+                    "answers.open.status",
+                    "accepted"
+                ]
+            },
             "cite": [
                 "founding:II.8"
             ]
@@ -440,7 +598,12 @@
             "title": "court_split_h",
             "say": "court_split_say",
             "lede": "court_split_lede",
-            "when": {"eq": ["answers.open.status", "accepted"]},
+            "when": {
+                "eq": [
+                    "answers.open.status",
+                    "accepted"
+                ]
+            },
             "cite": [
                 "founding:IV.4"
             ]
