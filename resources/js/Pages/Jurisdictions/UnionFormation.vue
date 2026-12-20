@@ -22,6 +22,8 @@ import CivicSteps from '@/Components/Community/CivicSteps.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import HistoryPager from '@/Components/Ui/HistoryPager.vue';
+// Work row W-0888: the guide of a chamber that votes to join a union.
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 import { plainState } from '@/lib/plain.js';
 
@@ -113,6 +115,8 @@ const diffRows = (diff) =>
                         :body="t('c_civic_frame.rd_un_none_body')" />
         </FrameCard>
 
+        <FlowLaunchCards surface="jurisdictions.union.learn" :level="3" />
+
         <p v-if="error && busyId === ''" class="civ-note" role="alert">{{ error }}</p>
         <p v-if="notice && busyId === ''" class="civ-note" role="status">{{ notice }}</p>
 
@@ -122,6 +126,7 @@ const diffRows = (diff) =>
                 <span class="civ-note">{{ t('c_civic_frame.rd_opened_on', { date: localeFmt.date(new Date(p.opened_at)) }) }}</span>
             </div>
             <CivicSteps :steps="steps" :current="stepOf(p)" :finished="p.status === 'passed'" :stopped="['failed', 'expired'].includes(p.status)" :label="t('c_civic_frame.rd_un_steps_label')" />
+            <FlowLaunchCards v-if="p.union_id && p.status === 'open'" surface="jurisdictions.union.join" :subject="'jurisdiction:' + p.union_id" :level="3" />
 
             <template v-if="diffRows(p.compatibility_diff).length">
                 <h3 class="civ-section-title">{{ t('c_jurisdictions.union_formation.col_setting', 'Setting') }}</h3>

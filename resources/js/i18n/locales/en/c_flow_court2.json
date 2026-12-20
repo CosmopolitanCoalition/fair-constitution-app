@@ -352,5 +352,6 @@
     "lr_q_stand_b": "Every live room",
     "lr_q_vote": "Is a raised hand a vote?",
     "lr_q_vote_a": "No. A vote is a separate act.",
-    "lr_q_vote_b": "Yes. It counts as a vote in favor."
+    "lr_q_vote_b": "Yes. It counts as a vote in favor.",
+    "cr_wt_stand_now": "The judge called you. Speak to the court now. What you say is kept on the docket of the case."
 }

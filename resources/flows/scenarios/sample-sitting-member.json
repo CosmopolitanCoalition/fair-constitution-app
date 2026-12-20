@@ -1,0 +1,156 @@
+{
+    "id": "sample-sitting-member",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample Speaker"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        },
+        {
+            "as": "member-c",
+            "name": "Sample member C"
+        }
+    ],
+    "world": [
+        {
+            "make": "leg-sitting",
+            "as": "sitting",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "member-a",
+                    "member-b",
+                    "member-c"
+                ],
+                "seat": "member"
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.sitting.id"
+    },
+    "moves": [
+        {
+            "after": "present",
+            "by": "member-a",
+            "label": "sm_other_present",
+            "act": {
+                "service": "session.present",
+                "payload": {
+                    "legislature_id": "world.sitting.id"
+                }
+            }
+        },
+        {
+            "after": "present",
+            "by": "member-b",
+            "label": "sm_other_present",
+            "act": {
+                "service": "session.present",
+                "payload": {
+                    "legislature_id": "world.sitting.id"
+                }
+            }
+        },
+        {
+            "after": "present",
+            "by": "member-c",
+            "label": "sm_other_present",
+            "act": {
+                "service": "session.present",
+                "payload": {
+                    "legislature_id": "world.sitting.id"
+                }
+            }
+        },
+        {
+            "after": "present",
+            "by": "member-a",
+            "label": "sm_other_count",
+            "act": {
+                "service": "speaker.count",
+                "payload": {
+                    "legislature_id": "world.sitting.id"
+                }
+            }
+        },
+        {
+            "after": "hand",
+            "by": "member-a",
+            "label": "sm_other_recognize",
+            "act": {
+                "service": "sit.recognize",
+                "payload": {
+                    "legislature_id": "world.sitting.id"
+                }
+            }
+        },
+        {
+            "after": "yield",
+            "by": "member-b",
+            "label": "sm_other_moved",
+            "act": {
+                "service": "session.move",
+                "payload": {
+                    "legislature_id": "world.sitting.id"
+                },
+                "fixed": {
+                    "text": "Sample question: shall the chamber meet on Mondays?"
+                }
+            }
+        },
+        {
+            "after": "yield",
+            "by": "member-a",
+            "label": "sm_other_put",
+            "act": {
+                "service": "speaker.put",
+                "payload": {
+                    "legislature_id": "world.sitting.id"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "member-c",
+            "label": "sm_other_yes",
+            "act": {
+                "service": "session.vote",
+                "payload": {
+                    "legislature_id": "world.sitting.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "member-b",
+            "label": "sm_other_yes",
+            "act": {
+                "service": "session.vote",
+                "payload": {
+                    "legislature_id": "world.sitting.id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "present-and-vote",
+            "answers": {
+                "value": {
+                    "value": "yes"
+                }
+            }
+        }
+    ]
+}

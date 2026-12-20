@@ -1,0 +1,151 @@
+{
+    "version": 1,
+    "catalogue": "c_flow_leg",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "group": "legislator",
+    "done": "/legislature",
+    "id": "sitting-clerk",
+    "title": "sc_title",
+    "learn": "sc_learn",
+    "minutes": 2,
+    "audience": [
+        "R-29",
+        "R-10"
+    ],
+    "spoken_names": [
+        "draft the minutes",
+        "the sitting as clerk",
+        "the minutes of the sitting"
+    ],
+    "keywords": [
+        "minutes",
+        "clerk",
+        "sitting",
+        "session",
+        "record"
+    ],
+    "launch": [
+        {
+            "surface": "legislature.session.clerk",
+            "label": "sc_launch",
+            "subject": "legislature",
+            "show": "may-act"
+        },
+        {
+            "surface": "learn.legislature",
+            "label": "sc_launch",
+            "mode": "practice"
+        }
+    ],
+    "steps": [
+        {
+            "id": "desk",
+            "kind": "info",
+            "chapter": "chamber",
+            "title": "sc_desk_h",
+            "lede": "sc_desk_lede",
+            "say": "sc_desk_say",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "sit.desk"
+            }
+        },
+        {
+            "id": "draft",
+            "kind": "info",
+            "chapter": "close",
+            "title": "sc_draft_h",
+            "lede": "sc_draft_lede",
+            "say": "sc_draft_say",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "sit.minutes"
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "close",
+            "title": "sc_after_h",
+            "lede": "sc_after_lede",
+            "say": "sc_after_say"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "sc_check_h",
+            "say": "sc_check_say",
+            "lede": "sc_check_lede",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "source",
+                    "q": "sc_check_source_q",
+                    "answer": "record",
+                    "options": [
+                        {
+                            "value": "record",
+                            "label": "sc_check_source_a"
+                        },
+                        {
+                            "value": "memory",
+                            "label": "sc_check_source_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "publish",
+                    "q": "sc_check_publish_q",
+                    "answer": "speaker",
+                    "options": [
+                        {
+                            "value": "speaker",
+                            "label": "sc_check_publish_a"
+                        },
+                        {
+                            "value": "clerk",
+                            "label": "sc_check_publish_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "counts",
+                    "q": "sc_check_counts_q",
+                    "answer": "fixed",
+                    "options": [
+                        {
+                            "value": "fixed",
+                            "label": "sc_check_counts_a"
+                        },
+                        {
+                            "value": "edit",
+                            "label": "sc_check_counts_b"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "practice": "sample-sitting-clerk"
+}

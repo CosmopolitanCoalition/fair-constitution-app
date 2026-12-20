@@ -28,6 +28,19 @@ use Illuminate\Support\Facades\DB;
  *                  what the court does next. With no case named, the person's own cases (those
  *                  they filed for a client, F-ADV-001) with a link that starts this guide on each.
  *
+ * Work row W-0885: the whole first case, in the order an advocate meets it.
+ *
+ *   advocate.register  files F-IND-015: the person registers as an advocate with the court.
+ *   advocate.file      files F-ADV-001: the advocate opens a civil case for a client.
+ *   advocate.motion    files F-ADV-002, advocate.evidence F-ADV-003, advocate.brief F-ADV-004, on
+ *                      the case of the run.
+ *   advocate.court     a practice move only: a judge of the sample court accepts the sample case
+ *                      (F-JDG-001) or rules on the newest motion or evidence (F-JDG-014). Refused
+ *                      outside a rehearsal.
+ *
+ * The case of the run: the case the run names (a real run is opened from one case); in practice
+ * the newest case filed with the sample court, which the person files in the practice itself.
+ *
  * Lines are keys of the catalogue c_flow_citizen (ChamberVoteGuide::line); the screen is CitFacts.
  */
 final class AdvocateGuide
@@ -46,7 +59,90 @@ final class AdvocateGuide
         return match ($id) {
             'advocate.gate' => $this->gate($holder, $payload),
             'advocate.case' => $this->case($holder, $payload),
+            'advocate.register' => CivicFiling::file('F-IND-015', $holder->user, [
+                'judiciary_id' => $this->courtId($payload),
+                'qualifications_note' => ($note = trim((string) ($payload['note'] ?? ''))) !== '' ? mb_substr($note, 0, 2000) : null,
+            ]),
+            'advocate.file' => $this->fileForClient($holder, $payload),
+            'advocate.motion' => $this->docket('F-ADV-002', $holder, $payload),
+            'advocate.evidence' => $this->docket('F-ADV-003', $holder, $payload),
+            'advocate.brief' => $this->docket('F-ADV-004', $holder, $payload),
+            'advocate.court' => $this->court($holder, $payload),
         };
+    }
+
+    private static function uuid(mixed $v): ?string
+    {
+        return is_string($v) && preg_match('/^[0-9a-f-]{36}$/i', $v) ? strtolower($v) : null;
+    }
+
+    /** The court of an act: the one the act names; in practice the sample court. */
+    private function courtId(array $payload): ?string
+    {
+        $id = self::uuid($payload['judiciary_id'] ?? null);
+        if (Rehearsal::open()) {
+            $courts = CitizenWorlds::practiceCourts();
+
+            return $id !== null && in_array($id, $courts, true) ? $id : ($courts[0] ?? null);
+        }
+
+        return $id;
+    }
+
+    /** The id of the case of the run: the named one; in practice the newest case of the sample world. */
+    private function caseId(array $payload): ?string
+    {
+        $id = self::uuid($payload['case_id'] ?? null) ?? self::uuid($payload['subject']['id'] ?? null);
+        if (Rehearsal::open()) {
+            $cases = CitizenWorlds::practiceCases();
+
+            return $id !== null && in_array($id, $cases, true) ? $id : ($cases[0] ?? null);
+        }
+
+        return $id;
+    }
+
+    /** F-ADV-001: a civil case for the client, before the court. */
+    private function fileForClient(FlowHolder $holder, array $payload): array
+    {
+        $court = $this->courtId($payload);
+        $place = $court !== null ? DB::table('judiciaries')->where('id', $court)->value('jurisdiction_id') : null;
+
+        return CivicFiling::file('F-ADV-001', $holder->user, [
+            'judiciary_id' => $court,
+            'jurisdiction_id' => $place !== null ? (string) $place : null,
+            'kind' => CourtCase::KIND_CIVIL,
+            'title' => mb_substr(trim((string) ($payload['title'] ?? '')), 0, 200),
+            'statement_of_claim' => mb_substr(trim((string) ($payload['statement'] ?? '')), 0, 10000),
+            'claimed_severity' => 'minor',
+            'filed_on_behalf_of_user_id' => self::uuid($payload['client'] ?? null),
+        ]);
+    }
+
+    /** A motion, a piece of evidence or a brief on the docket of the case of the run. */
+    private function docket(string $form, FlowHolder $holder, array $payload): array
+    {
+        return CivicFiling::file($form, $holder->user, [
+            'case_id' => $this->caseId($payload),
+            'title' => mb_substr(trim((string) ($payload['title'] ?? '')), 0, 200),
+            'body' => mb_substr(trim((string) ($payload['body'] ?? '')), 0, 10000),
+        ]);
+    }
+
+    /** The practice move of a judge of the sample court: accept the sample case, or rule on a filing. */
+    private function court(FlowHolder $holder, array $payload): array
+    {
+        if (! Rehearsal::open()) {
+            return ['status' => 'refused', 'reason' => __('This step is part of a practice only.')];
+        }
+        $case = $this->caseId($payload);
+        if (($payload['do'] ?? null) === 'accept') {
+            return CivicFiling::file('F-JDG-001', $holder->user, ['case_id' => $case, 'court_severity' => CourtCase::SEVERITY_MINOR]);
+        }
+
+        return CivicFiling::file('F-JDG-014', $holder->user, ['case_id' => $case,
+            'filing_kind' => (string) ($payload['filing_kind'] ?? ''), 'ruling' => (string) ($payload['ruling'] ?? ''),
+            'title' => (string) ($payload['title'] ?? ''), 'ruling_reason' => (string) ($payload['ruling_reason'] ?? '')]);
     }
 
     /** The person's registered advocate rows; in practice the row at the sample court only. */
@@ -54,7 +150,7 @@ final class AdvocateGuide
     {
         $q = Advocate::query()->where('user_id', (string) $holder->userId())->where('status', Advocate::STATUS_REGISTERED)->whereNull('deleted_at');
         if (Rehearsal::open()) {
-            $q->whereIn('judiciary_id', DB::table('cases')->whereIn('id', CitizenWorlds::practiceCases())->pluck('judiciary_id')->all());
+            $q->whereIn('judiciary_id', CitizenWorlds::practiceCourts());
         }
 
         return $q->orderByDesc('registered_at')->get(['id', 'judiciary_id']);
@@ -68,8 +164,8 @@ final class AdvocateGuide
         $mine = $this->advocates($holder);
         // A run about one case: the person may file on it only as an advocate of the case's court
         // (JudicialActor::advocate), so only that court's row counts here.
-        $id = $payload['subject']['id'] ?? null;
-        $court = is_string($id) && preg_match('/^[0-9a-f-]{36}$/i', $id) ? DB::table('cases')->where('id', $id)->value('judiciary_id') : null;
+        $id = $this->caseId($payload);
+        $court = $id !== null ? DB::table('cases')->where('id', $id)->value('judiciary_id') : null;
         if ($court !== null) {
             $mine = $mine->where('judiciary_id', (string) $court)->values();
         }
@@ -80,8 +176,10 @@ final class AdvocateGuide
             $lines[] = $line('adv_gate_registered', ['court' => $name]);
         } else {
             $lines[] = $line('adv_gate_not_registered');
-            $lines[] = $line('adv_gate_register_how');
-            $links[] = ['key' => 'adv_link_register', 'href' => '/judiciary/advocate'];
+            $lines[] = $line($practice ? 'adv_gate_register_next' : 'adv_gate_register_how');
+            if (! $practice) {
+                $links[] = ['key' => 'adv_link_register', 'href' => '/judiciary/advocate'];
+            }
         }
         $track = $this->gate->trackFor('F-ADV-002');
         $live = $track !== null && $this->gate->hasLiveTraining($track);
@@ -107,11 +205,8 @@ final class AdvocateGuide
         $practice = Rehearsal::open();
         $tag = $practice ? ['practice' => true] : [];
         $line = [ChamberVoteGuide::class, 'line'];
-        $id = $payload['subject']['id'] ?? null;
-        $case = is_string($id) && preg_match('/^[0-9a-f-]{36}$/i', $id) ? CourtCase::query()->find($id) : null;
-        if ($case !== null && $practice && ! in_array((string) $case->id, CitizenWorlds::practiceCases(), true)) {
-            $case = null;
-        }
+        $id = $this->caseId($payload);
+        $case = $id !== null ? CourtCase::query()->find($id) : null;
         $mine = $this->advocates($holder);
         if ($case === null) {
             return $this->myCases($mine, $practice) + $tag;
