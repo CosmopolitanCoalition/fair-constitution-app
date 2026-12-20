@@ -2680,6 +2680,7 @@
     "This question is not waiting for a vote. It has a vote already, or it is closed.": "This question is not waiting for a vote. It has a vote already, or it is closed.",
     "This receipt page link is invalid. Open your wallet again.": "This receipt page link is invalid. Open your wallet again.",
     "This relay has already ended.": "This relay has already ended.",
+    "This renewal would not move the end of the powers. They end on :date already, and a renewal reaches at most :days days after the day of its vote.": "This renewal would not move the end of the powers. They end on :date already, and a renewal reaches at most :days days after the day of its vote.",
     "This request is already answered.": "This request is already answered.",
     "This request is already decided.": "This request is already decided.",
     "This request is not waiting for a decision.": "This request is not waiting for a decision.",
