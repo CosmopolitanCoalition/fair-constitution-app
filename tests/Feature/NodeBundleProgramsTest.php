@@ -48,7 +48,7 @@ class NodeBundleProgramsTest extends TestCase
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
             '2026_12_03_140000_create_user_integrations_table', '2026_12_13_120000_create_households',
             '2026_12_16_120000_create_assistant_tool_switches', '2026_12_17_110000_create_node_bundles_table',
-            '2026_12_17_160000_create_node_measure_samples', '2026_12_25_110000_create_node_bundle_requests', '2027_01_24_130000_node_bundle_requests_lease'] as $m) {
+            '2026_12_17_160000_create_node_measure_samples', '2026_12_25_110000_create_node_bundle_requests', '2027_01_24_170000_node_bundle_requests_lease'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         $this->withoutVite();
