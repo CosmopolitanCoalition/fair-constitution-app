@@ -34,10 +34,14 @@ class ResourceOffersController extends Controller
             'link_ids' => ['nullable', 'array', 'max:100'],
             'link_ids.*' => ['uuid'],
             'on' => ['required', 'boolean'],
+            // W-0506: the hours of the offer on the clock of the box, and the speed limit of a relay offer.
+            'hours_from' => ['nullable', 'integer', 'min:0', 'max:23'],
+            'hours_to' => ['nullable', 'integer', 'min:0', 'max:23'],
+            'rate_kbps' => ['nullable', 'integer', 'min:1'],
         ]);
 
         return $this->answer($r, $this->offers->offer($r->user(), $data['resource'], (int) $data['amount'], $data['audience_kind'],
-            $data['audience_id'] ?? null, $data['link_ids'] ?? [], (bool) $data['on']));
+            $data['audience_id'] ?? null, $data['link_ids'] ?? [], (bool) $data['on'], $this->terms($data)));
     }
 
     /** The node owner changes the amount of an offer, or switches it on or off. */
@@ -46,10 +50,15 @@ class ResourceOffersController extends Controller
         $data = $r->validate([
             'amount' => ['nullable', 'integer', 'min:1'],
             'on' => ['nullable', 'boolean'],
+            'terms' => ['nullable', 'boolean'],
+            'hours_from' => ['nullable', 'integer', 'min:0', 'max:23'],
+            'hours_to' => ['nullable', 'integer', 'min:0', 'max:23'],
+            'rate_kbps' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $error = $this->offers->change($r->user(), $id,
-            isset($data['amount']) ? (int) $data['amount'] : null, isset($data['on']) ? (bool) $data['on'] : null);
+            isset($data['amount']) ? (int) $data['amount'] : null, isset($data['on']) ? (bool) $data['on'] : null,
+            ! empty($data['terms']) ? $this->terms($data) : null);
         // resource-offers lane (W-0506): an offer switched off is withdrawn from the linked nodes it was sent to.
         if ($error === null) {
             app(\App\Services\Node\ResourceOfferWire::class)->afterChange($id);
@@ -98,6 +107,14 @@ class ResourceOffersController extends Controller
         }
 
         return $this->answer($r, $error);
+    }
+
+    /** @return array{hours_from: ?int, hours_to: ?int, rate_kbps: ?int} */
+    private function terms(array $data): array
+    {
+        $int = fn (string $k) => isset($data[$k]) ? (int) $data[$k] : null;
+
+        return ['hours_from' => $int('hours_from'), 'hours_to' => $int('hours_to'), 'rate_kbps' => $int('rate_kbps')];
     }
 
     /** The fresh lists after a change, or the sentence that says why nothing changed. */

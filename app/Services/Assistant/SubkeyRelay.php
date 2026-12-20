@@ -356,6 +356,10 @@ class SubkeyRelay
         if ($link === null || (string) $link->peer_server_id !== $server) {
             return false;
         }
+        // W-0506: a shared model taken from an offer follows the switch and the hours of that offer.
+        if (app(\App\Services\Node\ResourceOffers::class)->closedNow((string) $s->link_id, 'model')) {
+            return false;
+        }
         $g = $s->consent_grant_id !== null ? DB::table('consent_grants')->where('id', $s->consent_grant_id)->first() : null;
         if ($g !== null && (string) $g->link_id === (string) $s->link_id && (string) $g->grantee_server_id === $server && $this->grantAllows($g)) {
             return true;

@@ -375,6 +375,44 @@ class SubkeyRelayTest extends TestCase
         $this->assertCount(3, $this->modelCalls());
     }
 
+    /** W-0506: a shared model taken from an offer follows the hours and the switch of that offer. */
+    public function test_a_shared_model_from_an_offer_runs_only_inside_the_hours_of_the_offer(): void
+    {
+        foreach (['resource_allotments', 'resource_offer_uses', 'resource_offers', 'node_measure_samples'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        foreach (['2026_12_17_160000_create_node_measure_samples', '2026_12_18_120000_create_resource_offers', '2027_01_28_100000_resource_offer_hours_and_rate'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        $this->fakeIssuerSide();
+        $op = $this->person('op@example.test', true);
+        $oak = $this->otherNode('Oak node');
+        $key = $this->keep($op, self::ISSUER_KEY);
+        $link = $this->link($oak, 'Oak node', 'incoming');
+        $this->grantCompute($op, $link);
+        $this->shareWithNode($op, $key, $link)->assertCreated();
+        $subkey = (string) DB::table('assistant_subkeys')->value('id');
+
+        // The owner offers the shared model from 08:00 until 18:00, and the Oak node uses the offer.
+        $offer = (string) Str::uuid();
+        DB::table('resource_offers')->insert(['id' => $offer, 'resource' => 'model', 'amount' => 1048576, 'audience_kind' => 'links', 'audience_links' => json_encode([$link]),
+            'is_on' => true, 'hours_from' => 8, 'hours_to' => 18, 'owner_user_id' => $op->id, 'owner_name' => 'Op', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('resource_offer_uses')->insert(['id' => (string) Str::uuid(), 'offer_id' => $offer, 'resource' => 'model', 'link_id' => $link,
+            'taker_name' => 'Oak node', 'amount' => 1048576, 'status' => 'accepted', 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->travelTo(now()->startOfDay()->addHours(10));
+        $this->relayCall($oak, $subkey)->assertOk();
+        // At 20:00 the offer is closed. The call is refused and the model is not asked.
+        $this->travelTo(now()->startOfDay()->addHours(20));
+        $this->relayCall($oak, $subkey)->assertStatus(403)->assertJsonPath('state', 'no_grant');
+        // The next morning it runs again. Switched off, it is refused at every hour.
+        $this->travelTo(now()->addDay()->startOfDay()->addHours(9));
+        $this->relayCall($oak, $subkey)->assertOk();
+        DB::table('resource_offers')->where('id', $offer)->update(['is_on' => false]);
+        $this->relayCall($oak, $subkey)->assertStatus(403)->assertJsonPath('state', 'no_grant');
+        $this->assertCount(2, $this->modelCalls());
+    }
+
     // ── The node that receives the share ─────────────────────────────────────────────────────
 
     public function test_this_node_relays_through_the_node_that_holds_the_key(): void

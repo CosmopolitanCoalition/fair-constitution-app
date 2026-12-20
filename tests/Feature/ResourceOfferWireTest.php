@@ -121,6 +121,7 @@ class ResourceOfferWireTest extends TestCase
             '2026_12_12_200000_create_user_sessions_table', '2026_12_13_120000_create_households', '2026_12_17_160000_create_node_measure_samples',
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_110000_create_consent_ledger', '2027_01_23_100000_consent_grant_amount', '2026_12_18_120000_create_resource_offers',
             '2026_12_18_130000_create_replication_tables', '2026_12_26_130000_create_resource_offer_wires_and_settings',
+            '2027_01_28_100000_resource_offer_hours_and_rate',
         ] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
@@ -436,6 +437,129 @@ class ResourceOfferWireTest extends TestCase
         $this->assertSame($held, (int) DB::table('replication_holdings')->where('copy_wire_id', $copyId)->value('bytes'));
         $this->assertSame('The other box has no room left for this copy. It has no accepted offer of storage for this link.', $again['error']);
         $this->assertSame(['state' => 'full', 'reason' => 'no_offer'], end($wire->answers));
+    }
+
+    /**
+     * W-0506: an offer has hours and a relay offer has a bandwidth ceiling. Outside the hours the
+     * holder of sealed copies takes no part, and the page says the offer is closed now.
+     */
+    public function test_an_offer_has_hours_and_a_relay_speed_limit_and_the_copies_follow_the_hours(): void
+    {
+        $op = $this->person('op@example.test', true);
+        $ann = $this->person('ann@example.test');
+        $this->measured();
+        $oak = $this->otherNode('Oak node');
+        $link = $this->nodeLink($oak, 'incoming', $ann, ['storage', 'compute']);
+        $offers = app(ResourceOffers::class);
+
+        // The hours must be two different hours, both given. A speed limit is only for a relay offer.
+        $base = ['resource' => 'storage', 'amount' => self::GIB, 'audience_kind' => 'links', 'link_ids' => [$link], 'on' => true];
+        $this->actingAs($op)->postJson('/node/offers', $base + ['hours_from' => 22])->assertStatus(422);
+        $this->actingAs($op)->postJson('/node/offers', $base + ['hours_from' => 5, 'hours_to' => 5])->assertStatus(422);
+        $this->actingAs($op)->postJson('/node/offers', $base + ['rate_kbps' => 500])->assertStatus(422);
+        $this->assertSame(0, DB::table('resource_offers')->count());
+
+        // Storage from 22:00 until 06:00, on the clock of the box.
+        $this->travelTo(now()->startOfDay()->addHours(23));
+        $this->actingAs($op)->postJson('/node/offers', $base + ['hours_from' => 22, 'hours_to' => 6])->assertOk()
+            ->assertJsonPath('offers.0.hours_from', 22)->assertJsonPath('offers.0.hours_to', 6)->assertJsonPath('offers.0.open_now', true);
+        $offer = (string) DB::table('resource_offers')->value('id');
+        $this->actingAs($op)->postJson("/node/offers/$offer/send", ['link_id' => $link])->assertOk();
+        $this->fromNode($oak, ['type' => 'answer', 'wire_id' => $this->outRow($offer)->wire_id, 'take' => 100000])->assertOk();
+        $this->assertSame(100000, $offers->granted($link, 'storage'), 'inside the hours');
+
+        // A relay offer with a ceiling of 512 kilobits each second, open at every hour.
+        $this->actingAs($op)->postJson('/node/offers', ['resource' => 'relay', 'amount' => 1048576, 'audience_kind' => 'links', 'link_ids' => [$link], 'on' => true, 'rate_kbps' => 512])->assertOk();
+        $relay = (string) DB::table('resource_offers')->where('resource', 'relay')->value('id');
+        $this->assertSame(0, $offers->rateNow($link), 'no accepted use of the relay yet');
+        $this->actingAs($op)->postJson("/node/offers/$relay/send", ['link_id' => $link])->assertOk();
+        $this->fromNode($oak, ['type' => 'answer', 'wire_id' => $this->outRow($relay)->wire_id, 'take' => 1048576])->assertOk();
+        $this->assertSame(512, $offers->rateNow($link));
+
+        // The same database now plays Oak's side for the copies, as in the test above.
+        DB::table('peer_links')->where('id', $link)->update(['direction' => 'outgoing', 'peer_server_id' => (string) Str::uuid()]);
+        $wire = new RofLoopbackTransport(app(ReplicationHolder::class), $oak['server_id']);
+        $this->app->instance(ReplicationTransport::class, $wire);
+        DB::table('personal_notes')->insert(['id' => sprintf('00000000-0000-4000-8000-%012d', 1), 'user_id' => (string) $ann->id, 'title' => 'Note 1',
+            'body' => 'Note 1 '.bin2hex(random_bytes(2000)), 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($ann)->postJson('/settings/copies', ['owner_type' => 'person', 'owner_id' => (string) $ann->id, 'store' => 'notes', 'link_id' => $link])->assertOk();
+        $copyId = (string) DB::table('replication_copies')->where('owner_id', $ann->id)->value('id');
+
+        // At noon the offer is closed: no part is taken, and the reason is that no offer stands now.
+        $this->travelTo(now()->startOfDay()->addHours(12));
+        $this->assertSame(0, $offers->granted($link, 'storage'), 'outside the hours');
+        $this->assertTrue($offers->closedNow($link, 'storage'));
+        $noon = app(ReplicationOwner::class)->send($copyId);
+        $this->assertSame(0, $noon['sent']);
+        $this->assertSame(['state' => 'full', 'reason' => 'no_offer'], end($wire->answers));
+        $this->actingAs($op)->getJson('/node/offers')->assertOk()->assertJsonPath('offers.1.open_now', false);
+        $this->assertSame(512, $offers->rateNow($link), 'the relay offer has no hours');
+
+        // At 23:00 the offer is open again: the parts are taken.
+        $this->travelTo(now()->startOfDay()->addHours(23));
+        $this->assertFalse($offers->closedNow($link, 'storage'));
+        $night = app(ReplicationOwner::class)->send($copyId);
+        $this->assertGreaterThan(0, $night['sent']);
+        $this->assertTrue($night['complete']);
+
+        // The owner changes the hours. The new hours replace the old ones.
+        $this->actingAs($op)->postJson("/node/offers/$offer", ['terms' => true, 'hours_from' => null, 'hours_to' => null])->assertOk();
+        $this->travelTo(now()->startOfDay()->addHours(12));
+        $this->assertSame(100000, $offers->granted($link, 'storage'), 'an offer with no hours is open at every hour');
+        // The relay offer is switched off: nothing passes.
+        $this->actingAs($op)->postJson("/node/offers/$relay", ['on' => false])->assertOk();
+        $this->assertSame(0, $offers->rateNow($link));
+    }
+
+    /** W-0506: the page says which box holds each copy and why, from the copy record and the signed grant, and the grant ends from the line. */
+    public function test_the_page_names_the_box_that_holds_each_copy_with_the_grant_behind_it_and_the_grant_ends_from_the_line(): void
+    {
+        $op = $this->person('op@example.test', true);
+        $this->measured();
+        $oak = $this->otherNode('Oak node');
+        $link = $this->nodeLink($oak, 'incoming', null, ['storage']);
+        $offer = $this->offerTo($op, self::GIB, [$link]);
+        $this->actingAs($op)->postJson("/node/offers/$offer/send", ['link_id' => $link])->assertOk();
+        $this->fromNode($oak, ['type' => 'answer', 'wire_id' => $this->outRow($offer)->wire_id, 'take' => 100000])->assertOk();
+        $grant = DB::table('consent_grants')->where('link_id', $link)->where('what_id', 'storage')->where('status', 'active')->first();
+        $this->assertNotNull($grant);
+        // This box holds a sealed copy for Oak under the link.
+        DB::table('replication_holdings')->insert(['id' => (string) Str::uuid(), 'copy_wire_id' => (string) Str::uuid(), 'owner_server_id' => $oak['server_id'], 'owner_name' => 'Oak node',
+            'link_id' => $link, 'parts' => 3, 'bytes' => 42000, 'status' => 'holding', 'created_at' => now(), 'updated_at' => now()]);
+
+        // What this box holds for others: the box, how much, how much it may hold, and the grant that is the reason.
+        $page = $this->actingAs($op)->getJson('/node/offers')->assertOk();
+        $page->assertJsonPath('copies.here.0.box', 'Oak node')->assertJsonPath('copies.here.0.bytes', 42000)->assertJsonPath('copies.here.0.parts', 3)
+            ->assertJsonPath('copies.here.0.allowed', 100000)->assertJsonPath('copies.here.0.grant.id', (string) $grant->id)
+            ->assertJsonPath('copies.here.0.grant.from', (string) $grant->grantor_name)->assertJsonPath('copies.here.0.grant.to', (string) $grant->grantee_name);
+        // The same grant is on the line of the chart: pressing the line shows it.
+        $page->assertJsonPath('chart.nodes.0.grants.0.id', (string) $grant->id)->assertJsonPath('chart.nodes.0.grants.0.given', true);
+        // A person who is not the owner of the box does not read what the box holds for others.
+        $bo = $this->person('bo@example.test');
+        $this->actingAs($bo)->getJson('/node/offers')->assertOk()->assertJsonPath('copies.here', [])->assertJsonPath('copies.elsewhere', []);
+
+        // A copy of a person's own data on another box: the holder is named, with the grant the person received.
+        $cy = $this->person('cy@example.test');
+        $pine = $this->otherNode('Pine node');
+        $out = (string) Str::uuid();
+        DB::table('peer_links')->insert(['id' => $out, 'wire_id' => (string) Str::uuid(), 'join_request_id' => (string) Str::uuid(), 'direction' => 'outgoing', 'kind' => 'person',
+            'target_label' => 'Dee', 'requester_user_id' => $cy->id, 'requester_name' => 'Cy', 'peer_server_id' => $pine['server_id'], 'peer_name' => 'Pine node',
+            'scopes' => json_encode(['storage']), 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('replication_copies')->insert(['id' => (string) Str::uuid(), 'owner_type' => 'person', 'owner_id' => $cy->id, 'created_by_user_id' => $cy->id, 'store' => 'notes',
+            'link_id' => $out, 'link_wire_id' => (string) Str::uuid(), 'holder_server_id' => $pine['server_id'], 'holder_name' => 'Pine node', 'status' => 'active',
+            'parts_total' => 4, 'parts_held' => 4, 'bytes_held' => 9000, 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($cy)->getJson('/node/offers')->assertOk()
+            ->assertJsonPath('copies.elsewhere.0.box', 'Pine node')->assertJsonPath('copies.elsewhere.0.store', 'notes')->assertJsonPath('copies.elsewhere.0.bytes', 9000)
+            ->assertJsonPath('copies.elsewhere.0.parts_held', 4)
+            // No grant from Pine stands in the ledger of this box: the line says so.
+            ->assertJsonPath('copies.elsewhere.0.grant', null);
+        $this->actingAs($op)->getJson('/node/offers')->assertOk()->assertJsonPath('copies.elsewhere', []);
+
+        // The owner ends the grant from the line. The reason is gone, and the box takes no new part.
+        $this->actingAs($op)->postJson("/settings/sharing/{$grant->id}/withdraw")->assertOk();
+        $this->actingAs($op)->getJson('/node/offers')->assertOk()->assertJsonPath('copies.here.0.grant', null)->assertJsonPath('chart.nodes.0.grants', []);
+        $holderLink = DB::table('peer_links')->where('id', $link)->first();
+        $this->assertSame(0, app(\App\Services\Replication\OfferAllowance::class)->room($holderLink, 42000));
     }
 
     public function test_the_community_targets_limits_and_roles_are_stored_and_bind(): void
