@@ -106,6 +106,7 @@ class WorkoutsController extends Controller
         $uid = (string) $request->user()->id;
         $out = $this->programs->save($uid, $this->programInput($request));
         abort_if($out['error'] !== null, 422, (string) $out['error']);
+        $this->told([$uid], (string) $out['id'], 'added');
 
         return response()->json(['program' => $this->programs->get($uid, (string) $out['id'])], 201);
     }
@@ -116,6 +117,7 @@ class WorkoutsController extends Controller
         $uid = (string) $request->user()->id;
         $out = $this->programs->save($uid, $this->programInput($request), $id);
         abort_if($out['error'] !== null, 422, (string) $out['error']);
+        $this->told($this->programs->screens($uid, $id), $id, 'changed');
 
         return response()->json(['program' => $this->programs->get($uid, $id)]);
     }
@@ -123,8 +125,28 @@ class WorkoutsController extends Controller
     public function destroyProgram(Request $request, string $id): JsonResponse
     {
         DisplaySession::refuseGuestWrite($request);
-        $said = $this->programs->delete((string) $request->user()->id, $id);
+        $uid = (string) $request->user()->id;
+        // The people who see the program are read before the delete removes its audience.
+        $screens = $this->programs->owns($uid, $id) ? $this->programs->screens($uid, $id) : [];
+        $said = $this->programs->delete($uid, $id);
         abort_if($said !== null, 422, (string) $said);
+        $this->told($screens, $id, 'removed');
+
+        return response()->json(['ok' => true]);
+    }
+
+    /**
+     * The owner changed who sees a program ("Who can see this"). The audience itself is saved by
+     * the audience rules. This call only tells the open screens of the owner's households and of
+     * the named people to load their programs again, so a member sees a shared program without
+     * a reload and a member who lost sight of it no longer lists it. It changes nothing else.
+     */
+    public function sharedProgram(Request $request, string $id): JsonResponse
+    {
+        DisplaySession::refuseGuestWrite($request);
+        $uid = (string) $request->user()->id;
+        abort_unless($this->programs->owns($uid, $id), 404, 'That program was not found.');
+        $this->told($this->programs->screens($uid, $id, true), $id, 'changed');
 
         return response()->json(['ok' => true]);
     }
@@ -135,6 +157,7 @@ class WorkoutsController extends Controller
         $uid = (string) $request->user()->id;
         $out = $this->programs->copy($uid, $id);
         abort_if($out['error'] !== null, 422, (string) $out['error']);
+        $this->told([$uid], (string) $out['id'], 'added');
 
         return response()->json(['program' => $this->programs->get($uid, (string) $out['id'])], 201);
     }
@@ -159,6 +182,7 @@ class WorkoutsController extends Controller
         $text = (string) $request->file('file')->get();
         $out = $this->programs->import($uid, $text);
         abort_if($out['error'] !== null, 422, (string) $out['error']);
+        $this->told([$uid], (string) $out['id'], 'added');
 
         return response()->json(['program' => $this->programs->get($uid, (string) $out['id'])], 201);
     }
@@ -229,6 +253,17 @@ class WorkoutsController extends Controller
         app(ChangeFeed::class)->record((string) $request->user()->id, 'workout', $id, 'removed');
 
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * W-0627: the workouts pages on the other open screens of these people load again. The feed
+     * row holds the kind, the program id and the act, and no content.
+     *
+     * @param  list<string>  $userIds
+     */
+    private function told(array $userIds, string $programId, string $act): void
+    {
+        app(ChangeFeed::class)->recordFor($userIds, 'workout', $programId, $act);
     }
 
     // ── Input ────────────────────────────────────────────────────────────────────────────────

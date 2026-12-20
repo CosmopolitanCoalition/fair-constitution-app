@@ -43,7 +43,7 @@ class WorkoutModelTest extends TestCase
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table',
             '2026_12_03_130000_create_assistant_conversations_and_questions', '2026_12_13_120000_create_households',
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_100000_create_item_audiences',
-            '2026_12_28_100000_create_workout_tables'] as $m) {
+            '2026_12_22_120000_create_person_change_feed', '2026_12_28_100000_create_workout_tables'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
@@ -126,6 +126,109 @@ class WorkoutModelTest extends TestCase
         $this->assertNull(collect($this->actingAs($b)->getJson('/workspace/workouts/state')->json('exercises'))->firstWhere('id', $own['id']));
         $this->actingAs($b)->deleteJson("/workspace/workouts/exercises/{$own['id']}")->assertStatus(422);
         $this->actingAs($a)->patchJson("/workspace/workouts/exercises/{$squat['id']}", ['name' => 'Renamed'])->assertStatus(422);
+    }
+
+    public function test_every_entry_of_the_list_is_plain_facts_with_an_empty_link_field_the_person_fills(): void
+    {
+        // W-0626. No outside catalogue is in the code: the list is written here as plain facts and carries no address.
+        $source = (string) file_get_contents(app_path('Services/Workouts/ExerciseCatalogue.php'));
+        $this->assertDoesNotMatchRegularExpression('#https?://|www\\.#i', $source, 'The list in the code names no outside address.');
+        foreach (ExerciseCatalogue::all() as $e) {
+            foreach (['name', 'muscles', 'equipment'] as $fact) {
+                $this->assertNotSame('', trim((string) ($e[$fact] ?? '')), ($e['name'] ?? '?')." has no $fact");
+            }
+            $this->assertArrayNotHasKey('link', $e);
+            $this->assertArrayNotHasKey('url', $e);
+        }
+
+        // The exercise list a person opens: every entry has a name, the muscles and the equipment, and an empty link.
+        $a = $this->person('ann@example.test');
+        $list = $this->actingAs($a)->getJson('/workspace/workouts/state')->assertOk()->json('exercises');
+        $this->assertGreaterThanOrEqual(75, count($list));
+        foreach ($list as $x) {
+            $this->assertNotSame('', trim((string) $x['name']));
+            $this->assertNotSame('', trim((string) $x['muscles']), $x['name']);
+            $this->assertNotSame('', trim((string) $x['equipment']), $x['name']);
+            $this->assertNull($x['link'], $x['name'].' starts with an empty link field.');
+        }
+
+        // The person pastes the address of a public video. The entry carries it at the next read, so the page opens it from the entry.
+        $plank = collect($list)->firstWhere('name', 'Plank');
+        $address = 'https://video.example.org/watch?v=plank-form';
+        $this->actingAs($a)->putJson("/workspace/workouts/exercises/{$plank['id']}/link", ['url' => $address])->assertOk();
+        $again = collect($this->actingAs($a)->getJson('/workspace/workouts/state')->json('exercises'));
+        $this->assertSame($address, $again->firstWhere('id', $plank['id'])['link']);
+        $this->assertSame(1, $again->whereNotNull('link')->count(), 'Only the entry the person filled has a link.');
+        // The shared list itself still holds no address: the link is this person's own.
+        $this->assertFalse(Schema::hasColumn('workout_exercises', 'link'));
+        // An empty field takes the link away again.
+        $this->actingAs($a)->putJson("/workspace/workouts/exercises/{$plank['id']}/link", ['url' => null])->assertOk();
+        $this->assertNull(collect($this->actingAs($a)->getJson('/workspace/workouts/state')->json('exercises'))->firstWhere('id', $plank['id'])['link']);
+    }
+
+    public function test_a_program_change_reaches_the_other_open_screens_of_the_owner_and_the_household(): void
+    {
+        // W-0627. The feed tells the other open screens to load the programs again. It carries the kind, an id and an act.
+        $a = $this->person('ann@example.test');
+        $b = $this->person('bo@example.test');
+        $c = $this->person('cy@example.test');
+        $hid = $this->household($a, $b);
+        $feed = app(\App\Services\Personal\ChangeFeed::class);
+        $rows = fn (User $u, int $since) => array_map(fn ($r) => [$r['kind'], $r['id'], $r['act']], $feed->since((string) $u->id, $since, ['workout'])['rows']);
+        $mark = fn (User $u) => $feed->latest((string) $u->id);
+
+        // Ann writes a private program: her own screens load again. Nobody else is told.
+        [$at, $bt, $ct] = [$mark($a), $mark($b), $mark($c)];
+        $program = $this->makeProgram($a, 'Family circuit');
+        $this->assertSame([['workout', $program['id'], 'added']], $rows($a, $at));
+        $this->assertSame([], $rows($b, $bt));
+        $at = $mark($a);
+        $this->actingAs($a)->putJson("/workspace/workouts/programs/{$program['id']}", ['name' => 'Family circuit 2', 'days' => $program['days']])->assertOk();
+        $this->assertSame([['workout', $program['id'], 'changed']], $rows($a, $at));
+        $this->assertSame([], $rows($b, $bt), 'A private program tells no other person.');
+
+        // Ann opens it to the household. The page tells the household's screens: Bo's list now holds it with no reload.
+        $this->actingAs($a)->putJson('/settings/audience/item', ['kind' => 'program', 'id' => $program['id'], 'rings' => [['ring' => 'household', 'ring_id' => $hid]]])->assertOk();
+        $this->actingAs($b)->postJson("/workspace/workouts/programs/{$program['id']}/shared")->assertNotFound();
+        $this->actingAs($c)->postJson("/workspace/workouts/programs/{$program['id']}/shared")->assertNotFound();
+        $this->assertSame([], $rows($b, $bt), 'Only the owner tells the screens.');
+        $this->actingAs($a)->postJson("/workspace/workouts/programs/{$program['id']}/shared")->assertOk();
+        $this->assertSame([['workout', $program['id'], 'changed']], $rows($b, $bt));
+        $this->assertSame(['Family circuit 2'], array_column($this->actingAs($b)->getJson('/workspace/workouts/state')->json('programs'), 'name'));
+        $this->assertSame([], $rows($c, $ct), 'A person outside the household is told nothing.');
+
+        // A change to the shared program reaches the member's screens, and the member reads the new text.
+        $bt = $mark($b);
+        $this->actingAs($a)->putJson("/workspace/workouts/programs/{$program['id']}", ['name' => 'Family circuit 3', 'days' => $program['days']])->assertOk();
+        $this->assertSame([['workout', $program['id'], 'changed']], $rows($b, $bt));
+        $this->assertSame('Family circuit 3', $this->actingAs($b)->getJson("/workspace/workouts/programs/{$program['id']}")->assertOk()->json('program.name'));
+
+        // Bo copies it and Cy imports a file: each tells only their own screens.
+        [$at, $bt] = [$mark($a), $mark($b)];
+        $copy = $this->actingAs($b)->postJson("/workspace/workouts/programs/{$program['id']}/copy")->assertCreated()->json('program');
+        $this->assertSame([['workout', $copy['id'], 'added']], $rows($b, $bt));
+        $this->assertSame([], $rows($a, $at));
+        $file = UploadedFile::fake()->createWithContent('p.workout.json', $this->actingAs($a)->get("/workspace/workouts/programs/{$program['id']}/export")->getContent());
+        $imported = $this->actingAs($c)->post('/workspace/workouts/programs/import', ['file' => $file], ['Accept' => 'application/json'])->assertCreated()->json('program');
+        $this->assertSame([['workout', $imported['id'], 'added']], $rows($c, $ct));
+
+        // Ann closes it again: the member's screens load again and the list no longer holds it.
+        $bt = $mark($b);
+        $this->actingAs($a)->putJson('/settings/audience/item', ['kind' => 'program', 'id' => $program['id'], 'rings' => []])->assertOk();
+        $this->actingAs($a)->postJson("/workspace/workouts/programs/{$program['id']}/shared")->assertOk();
+        $this->assertSame([['workout', $program['id'], 'changed']], $rows($b, $bt));
+        $this->assertNotContains($program['id'], array_column($this->actingAs($b)->getJson('/workspace/workouts/state')->json('programs'), 'id'));
+
+        // Shared again, then deleted: the member's screens are told it was removed.
+        $this->actingAs($a)->putJson('/settings/audience/item', ['kind' => 'program', 'id' => $program['id'], 'rings' => [['ring' => 'household', 'ring_id' => $hid]]])->assertOk();
+        [$at, $bt] = [$mark($a), $mark($b)];
+        $this->actingAs($b)->deleteJson("/workspace/workouts/programs/{$program['id']}")->assertStatus(422);
+        $this->assertSame([], $rows($a, $at), 'A refused delete tells nobody.');
+        $this->actingAs($a)->deleteJson("/workspace/workouts/programs/{$program['id']}")->assertOk();
+        $this->assertSame([['workout', $program['id'], 'removed']], $rows($a, $at));
+        $this->assertSame([['workout', $program['id'], 'removed']], $rows($b, $bt));
+        // No feed row holds a name or any text of a program.
+        $this->assertSame(['act', 'created_at', 'item_id', 'kind', 'seq', 'user_id'], collect(Schema::getColumnListing('person_change_feed'))->sort()->values()->all());
     }
 
     public function test_a_program_has_days_and_a_session_records_sets_and_delete_keeps_the_history(): void

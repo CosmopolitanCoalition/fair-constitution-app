@@ -198,6 +198,46 @@ class WorkoutPrograms
         return $this->save($userId, $program);
     }
 
+    /** The most households of the owner whose members are told of a change to a shared program. */
+    private const TOLD_HOUSEHOLDS = 10;
+
+    /**
+     * The people whose open screens load the programs again after a change to this program
+     * (W-0627): the owner, and for a program that is open to anyone (or with $shared, one whose
+     * audience just changed) the active members of the owner's households and the named people.
+     * The feed row carries no content, and each person's own read decides what that person sees,
+     * so a member who lost sight of the program loads a list without it. Bounded. Ids only.
+     *
+     * @return list<string>
+     */
+    public function screens(string $ownerId, string $id, bool $shared = false): array
+    {
+        $ids = [$ownerId];
+        $rings = $this->audience->rings('program', $id);
+        if ($rings === [] && ! $shared) {
+            return $ids;
+        }
+        foreach ($rings as $ring) {
+            if ($ring['ring'] === 'people' && $ring['ring_id'] !== null) {
+                $ids[] = $ring['ring_id'];
+            }
+        }
+        $feed = app(\App\Services\Personal\ChangeFeed::class);
+        foreach (array_slice($this->audience->households($ownerId), 0, self::TOLD_HOUSEHOLDS) as $household) {
+            array_push($ids, ...$feed->householdMembers($household));
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /** True when this person owns this program. */
+    public function owns(string $userId, string $id): bool
+    {
+        $row = $this->row($id);
+
+        return $row !== null && (string) $row->user_id === $userId;
+    }
+
     /** The owner deletes a program. Past sessions and their sets stay readable. */
     public function delete(string $userId, string $id): ?string
     {
