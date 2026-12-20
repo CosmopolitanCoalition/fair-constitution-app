@@ -1,7 +1,27 @@
-# Train a wake word for the name of a box
+# The wake word of a box
 
-This guide is for the owner of a room box. It makes the box wake on its own name, for example
-"Hey Atlas". The legacy word "Hey Jarvis" keeps working beside it.
+This guide is for the owner of a room box. The word of a box is "Computer", with no name for the
+assistant. The legacy word "Hey Jarvis" keeps working beside it. A box can also wake on a word
+of its own, for example "Hey Atlas".
+
+## The word "Computer"
+- The loop looks for the model files `computer.json` and `computer.tflite` (setting `wake_model`,
+  default `"computer"`). No account with an outside service is needed for them.
+- The files are not kept in this repository yet. Until they are on a box, the box says so in its log
+  and on Settings, Voice sounds, and "Hey Jarvis" wakes it.
+- Make the files with the steps below, with the phrase "computer". Name them `computer.tflite` and
+  `computer.json`, and set `wake_word` in the manifest to `Computer`. Put them in the `wakewords/`
+  folder of this program (all boxes get them with the next update) or in
+  `~/.config/statecraft-voice/wakewords/` of one box.
+- "Computer" is one short word. Speech from a television can wake the box. If it does, raise
+  `wake_cutoff` a little.
+
+## Change the word of a box
+The word is a setting of the box (`wake_model` in its `settings.json`). On the node open Settings,
+Voice sounds. Under Wake words each box has the list "The word of this box" with the words whose
+files are on that box. Choose one. The box takes it in about one minute and writes it to its settings.
+
+## Train a word
 
 The loop runs wake word models with `pymicro-wakeword` (see `requirements.txt`). That package reads
 models made with the open tool microWakeWord: https://github.com/kahrendt/microWakeWord.
@@ -29,7 +49,7 @@ No model file for a box name is kept in this repository. Each owner trains their
 6. Restart the loop: `systemctl --user restart statecraft-voice`.
 
 ## Check that it works
-- Say the name of the box. The wake sound plays.
+- Say "Computer", or the name of the box. The wake sound plays.
 - Say "Hey Jarvis". The wake sound plays too.
 - Open Settings, Voice sounds, on the node. Under Wake words the box lists both words.
 

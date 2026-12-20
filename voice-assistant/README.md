@@ -167,7 +167,8 @@ and run it again.
 
 ## Wake words
 Two settings in `settings.json` choose the wake words:
-- `wake_model`: the model trained on the name of this box, for example `"my_box"`. Empty means none.
+- `wake_model`: the word of this box. The default is `"computer"`. Empty means none. A person also changes it on the node:
+  Settings, Voice sounds, "The word of this box". The box asks the node every `wake_check_s` seconds (60) and writes the choice here.
 - `wake_aliases`: more words that also wake the box. The default is `["hey_jarvis"]`.
 
 A name is looked up as `<name>.json` in `~/.config/statecraft-voice/wakewords/`, then in `wakewords/` of this folder.

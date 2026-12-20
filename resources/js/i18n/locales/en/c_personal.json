@@ -6327,7 +6327,7 @@
   "vsn_sound_dictation_start": "Dictation starts",
   "vsn_sound_dictation_end": "Dictation ends",
   "vsn_wake": "Wake words",
-  "vsn_wake_note": "Each room box can wake on a word trained on its own name and on other words. The guide WAKE_WORD.md in the voice-assistant folder says how to train one.",
+  "vsn_wake_note": "Each room box wakes on its own word and on other words. The word is \"Computer\" on a box that holds the model for it, and \"Hey Jarvis\" also works. Choose the word of a box below. The guide WAKE_WORD.md in the voice-assistant folder says how to add a word.",
   "vsn_wake_none": "No room box has reported its wake words yet.",
   "vsn_box_unnamed": "Room box",
   "vsn_reported": "reported {when}",
@@ -10487,5 +10487,9 @@
   "rrl_save": "Save the rules",
   "rrl_saved": "The rules are saved.",
   "rrl_failed": "The rules were not saved. Try again.",
-  "rrl_not_admin": "Only an admin of this room changes these rules."
+  "rrl_not_admin": "Only an admin of this room changes these rules.",
+  "vsn_word_label": "The word of this box",
+  "vsn_word_none": "No word of its own (the other words still wake it)",
+  "vsn_word_absent": "{name} (its model is not on this box)",
+  "vsn_word_waits": "The box takes the new word in about one minute. Press Refresh to see it."
 }

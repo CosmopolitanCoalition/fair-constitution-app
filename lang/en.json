@@ -2697,6 +2697,7 @@
     "This box could not make its key. Ask for help with the setup of this box.": "This box could not make its key. Ask for help with the setup of this box.",
     "This box does not allow this bundle.": "This box does not allow this bundle.",
     "This box does not have enough free disk space for the community data files.": "This box does not have enough free disk space for the community data files.",
+    "This box does not hold that wake word. Refresh the list and choose again.": "This box does not hold that wake word. Refresh the list and choose again.",
     "This box does not keep the community data. :box keeps it. Open the community pages there.": "This box does not keep the community data. :box keeps it. Open the community pages there.",
     "This box does not know its home-network address.": "This box does not know its home-network address.",
     "This box does not know that box yet.": "This box does not know that box yet.",

@@ -62,7 +62,8 @@ final class VoiceGuide
 
     private function wake(): array
     {
-        return ['status' => 'read', 'words' => 'On a speaker of this box, say the wake word first. It is "hey jarvis" unless the owner changed it. '
+        return ['status' => 'read', 'words' => 'On a speaker of this box, say the wake word first. It is "computer" on a box that holds the model for that word. '
+            .'"hey jarvis" also works, unless the owner changed it. Settings, Voice sounds, lists the words of each box. '
             .'On a screen or a phone, press the Speak button of the assistant instead.'];
     }
 }

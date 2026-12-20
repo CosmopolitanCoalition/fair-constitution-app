@@ -118,11 +118,31 @@ class VoiceSoundsController extends Controller
             'active' => ['present', 'array', 'max:10'], 'active.*' => $word,
             'missing' => ['present', 'array', 'max:10'], 'missing.*.name' => $word,
             'missing.*.reason' => ['required', 'in:'.implode(',', WakeWordReports::REASONS)],
+            // W-0743: the word of the box (a setting of the box) and the words whose files are on it. An older loop sends neither.
+            'model' => ['sometimes', 'nullable', 'string', 'max:60', 'regex:/^(|'.substr(WakeWordReports::NAME, 2, -2).')$/'],
+            'available' => ['sometimes', 'array', 'max:'.WakeWordReports::MAX_AVAILABLE],
+            'available.*.name' => ['required', 'string', 'regex:'.WakeWordReports::NAME],
+            'available.*.word' => $word,
         ]);
         $missing = array_map(fn ($m) => ['name' => (string) $m['name'], 'reason' => (string) $m['reason']], $d['missing']);
-        $this->wake->put((string) $r->user()->id, (string) $r->attributes->get('api_key_id', ''), array_map('strval', $d['active']), $missing);
+        $available = array_map(fn ($a) => ['name' => (string) $a['name'], 'word' => (string) $a['word']], $d['available'] ?? []);
+        $model = array_key_exists('model', $d) ? (string) ($d['model'] ?? '') : null;
+        $ask = $this->wake->put((string) $r->user()->id, (string) $r->attributes->get('api_key_id', ''), array_map('strval', $d['active']), $missing, $model, $available);
 
-        return response()->json(['ok' => true]);
+        // The word a person chose for this box on the settings page. The box writes it to its own settings.
+        return response()->json(['ok' => true] + ($ask !== null ? ['wake_model' => $ask] : []));
+    }
+
+    /** W-0743: a person chooses the word of one of their boxes. The box takes it at its next report (one minute or less). */
+    public function saveWakeWord(Request $r, string $box): JsonResponse
+    {
+        $d = $r->validate(['word' => ['present', 'nullable', 'string', 'max:60', 'regex:/^(|'.substr(WakeWordReports::NAME, 2, -2).')$/']]);
+        $uid = (string) $r->user()->id;
+        if (! $this->wake->ask($uid, $box, (string) ($d['word'] ?? ''))) {
+            return response()->json(['message' => __('This box does not hold that wake word. Refresh the list and choose again.')], 422);
+        }
+
+        return response()->json($this->state($uid));
     }
 
     /** One of the made sounds, for the browser of a display. */
