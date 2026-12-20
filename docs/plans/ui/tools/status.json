@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 01:35 Eastern",
+ "updated_at": "2026-12-20 01:44 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -51,7 +51,7 @@
    },
    {
     "name": "The list: close the wave P rows on evidence; rows for what wave P left open",
-    "branch": "build/yl-list5",
+    "branch": "main",
     "rows": [
      "W-1022",
      "W-1024",
@@ -61,7 +61,7 @@
      "W-0994",
      "W-0995"
     ],
-    "state": "building"
+    "state": "done: 4 rows closed on evidence, 3 rewritten to what is left, 7 rows added (W-1027 to W-1033)"
    }
   ],
   "close": "When the lanes report: merge, test the joined code with the constitutional set, update the boxes, run both proofs, update this tab."
@@ -110,7 +110,11 @@
    "name": "The tours gate",
    "what": "The desk runs every tour end to end on a box, by voice with text. Then the operator is walked through.",
    "rows": [
-    "W-1024"
+    "W-1024",
+    "W-1028",
+    "W-1029",
+    "W-1030",
+    "W-1031"
    ]
   },
   {
