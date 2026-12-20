@@ -25,6 +25,7 @@ use Illuminate\Support\Str;
  *   tasks             sync   own-sync of the tasks
  *   media_library     read   media streaming from the main node
  *   assistant_memory  call   the voice relay: the satellite sends speech to the person's assistant
+ *   assistant_memory  sync   own-sync of what the assistant remembers about the person (W-0517)
  *
  * Own-sync takes only a link with the mark (OwnSync asks isOwnBox()). A link to another person
  * never carries a sync between nodes.
@@ -39,7 +40,8 @@ class OwnBox
         'calendar' => ['sync'],
         'tasks' => ['sync'],
         'media_library' => ['read'],
-        'assistant_memory' => ['call'],
+        // W-0517: "sync" lets the memories follow the person to the own box.
+        'assistant_memory' => ['call', 'sync'],
     ];
 
     /** The longest list of own nodes the pages show. */

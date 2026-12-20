@@ -81,6 +81,8 @@ const NOT_PAGES = new Set([
     '/node/assistant/tools', '/node/assistant/surfaces',
     // Data reads of fleet 3: the person's one conversation and the change feed. No page of their own.
     '/assistant-conversation', '/workspace/changes',
+    // Data reads of wave U: the membership offers of a person and the hand-off link of a shared screen. No page of their own.
+    '/membership-offers', '/handoff/link',
     // Data read of fleet 5: the organization assets a person may see. No page of its own.
     '/organizations/assets/mine',
     // Data read of fleet 6: the join approval settings. No page of its own.

@@ -83,7 +83,7 @@ Built by 2026-12-13:
 - Zone data for the node's own name, with a child's delegation when its join request is approved: `app/Services/Node/ZoneData.php`, `app/Console/Commands/NodeZoneExportCommand.php`, page `resources/js/Pages/Node/Zone.vue`.
 - A relay plan between two linked nodes: `app/Services/Node/RelayPlan.php`, `app/Console/Commands/NodeRelayConfigCommand.php`.
 
-Not built: a name server on the box. The operator's own server must serve the exported zone file. No relay has carried public traffic (work rows W-0497 and W-0499).
+A name server on the box: `app/Services/Node/ZoneAnswers.php` answers DNS questions about the zone of the box, and `php artisan node:zone-serve` listens over UDP and TCP (the `names` part of `docker-compose.yml`, off until the operator starts it). An operator can also give the exported zone file to another name server. Tests: `tests/Feature/ZoneNameServerTest.php`. No relay has carried public traffic (work row W-0499).
 
 ## 6. Ways in
 

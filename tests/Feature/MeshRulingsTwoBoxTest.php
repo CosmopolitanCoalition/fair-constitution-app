@@ -712,6 +712,95 @@ class MeshRulingsTwoBoxTest extends TestCase
         $this->assertNull(app(HandoverWriteGate::class)->refusal('F-LEG-047', ['jurisdiction_id' => $this->place], true));
     }
 
+    // ── W-0690: the request, the vote and the reason, on the pages of both boxes ─────────────
+
+    /** The handover page of Riverside as the box in place shows it. */
+    private function handoverPage(?User $viewer = null): array
+    {
+        app('auth')->forgetGuards();
+        $request = $viewer !== null ? $this->actingAs($viewer) : $this;
+
+        return (array) $request->get('/jurisdictions/riverside/handover', ['X-Inertia' => 'true'])->assertOk()
+            ->assertJsonPath('component', 'Jurisdictions/Handover')->json('props.view');
+    }
+
+    public function test_box_b_asks_on_its_page_box_a_votes_on_its_page_and_both_pages_show_the_reason_or_the_new_holder(): void
+    {
+        $this->boxAHoldsThePlace();
+        $operatorA = $this->person('Owner of Ash', true);
+        $operatorB = $this->on('b', fn () => $this->person('Owner of Birch', true));
+        // An election of the place is open on box A, with one ballot.
+        $c = $this->candidates(2);
+        [$election, $race, $key] = $this->openElection();
+        $cast = [$this->castBallot($race, $key, [$c[0], $c[1]])];
+        app(MeshCopy::class)->run();
+
+        $ask = function (string $why) use ($operatorB): void {
+            $this->on('b', fn () => $this->actingAs($operatorB)->post('/jurisdictions/riverside/handover/ask', ['peer_id' => $this->ids['a']['peer_id'], 'reasons' => $why])
+                ->assertRedirect()->assertSessionHasNoErrors());
+            app('auth')->forgetGuards();
+        };
+        $deciding = fn (): object => DB::table('authority_handovers')->where('side', 'holder')->where('jurisdiction_id', $this->place)->where('status', 'deciding')->firstOrFail();
+
+        // 1. Box B asks on its page. No legislature is seated on box A, so its operator board votes on the page. It says no.
+        $ask('Our community meets here.');
+        $first = $deciding();
+        $page = $this->handoverPage($operatorA);
+        $this->assertSame(['deciding', 'Birch box', 'Our community meets here.'], [$page['handovers'][0]['status'], $page['handovers'][0]['node'], $page['handovers'][0]['reasons']]);
+        $this->assertSame(['size' => 1, 'required' => 1, 'yes' => 0, 'no' => 0], $page['handovers'][0]['board']);
+        $this->actingAs($operatorA)->post("/handovers/{$first->id}/board", ['decision' => 'no'])->assertRedirect()->assertSessionHasNoErrors();
+        // Nothing moved, and both pages show the reason.
+        $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+        $onA = $this->handoverPage($operatorA);
+        $this->assertTrue($onA['holder']['here']);
+        $this->assertSame(['refused', 'The operator board did not pass the handover.'], [$onA['handovers'][0]['status'], $onA['handovers'][0]['reason']]);
+        $onB = $this->on('b', fn () => $this->handoverPage($operatorB));
+        $this->assertSame(['Ash box', false], [$onB['holder']['name'], $onB['holder']['here']]);
+        $this->assertSame(['refused', 'Ash box did not hand the place over. The operator board did not pass the handover.'], [$onB['handovers'][0]['status'], $onB['handovers'][0]['reason']]);
+
+        // 2. Box B asks again and the board says yes, but the election row on box A names a key that opens no ballot.
+        //    Box B refuses the re-wrap. Nothing moves, and both pages show the reason.
+        $good = (string) DB::table('elections')->where('id', $election)->value('ballot_key_wrapped');
+        DB::table('elections')->where('id', $election)->update(['ballot_key_wrapped' => BallotCrypto::wrapDataKey(BallotCrypto::generateDataKey(), BallotCrypto::kekFromAppKey($this->keys['a']))]);
+        $ask('We ask again.');
+        $second = $deciding();
+        $this->actingAs($operatorA)->post("/handovers/{$second->id}/board", ['decision' => 'yes'])->assertRedirect();
+        $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'), 'box A still holds the place');
+        $onA = $this->handoverPage($operatorA);
+        $this->assertTrue($onA['holder']['here']);
+        $failedA = collect($onA['handovers'])->firstWhere('id', (string) $second->id);
+        $this->assertSame('failed', $failedA['status']);
+        $this->assertStringContainsString('Birch box could not take the place. Nothing moved.', (string) $failedA['reason']);
+        $onB = $this->on('b', fn () => $this->handoverPage($operatorB));
+        $this->assertFalse($onB['holder']['here']);
+        $failedB = collect($onB['handovers'])->firstWhere('status', 'failed');
+        $this->assertNotNull($failedB, 'box B shows the failed handover');
+        $this->assertNotSame('', trim((string) $failedB['reason']));
+        $this->on('b', function () use ($election) {
+            $this->assertSame($this->ids['a']['server_id'], DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+            $this->assertNull(DB::table('elections')->where('id', $election)->value('ballot_key_wrapped'), 'the key that opens no ballot is not kept');
+            $this->assertSame(0, DB::table('ballots')->count());
+        });
+
+        // 3. The key is right again. Box B asks, the board says yes: authority moves, box B holds the election key
+        //    under its own key, and the page of box A shows the place as held by box B.
+        DB::table('elections')->where('id', $election)->update(['ballot_key_wrapped' => $good]);
+        $ask('We ask a third time.');
+        $third = $deciding();
+        $this->actingAs($operatorA)->post("/handovers/{$third->id}/board", ['decision' => 'yes'])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame($this->ids['b']['server_id'], DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+        $onA = $this->handoverPage($operatorA);
+        $this->assertSame(['Birch box', false], [$onA['holder']['name'], $onA['holder']['here']]);
+        $this->assertSame('confirmed', collect($onA['handovers'])->firstWhere('id', (string) $third->id)['status']);
+        $this->on('b', function () use ($operatorB, $election, $key, $race, $cast) {
+            $this->assertTrue($this->handoverPage($operatorB)['holder']['here']);
+            $wrapped = (string) DB::table('elections')->where('id', $election)->value('ballot_key_wrapped');
+            $this->assertTrue(hash_equals($key, BallotCrypto::unwrapDataKey($wrapped, BallotCrypto::kekFromAppKey($this->keys['b']))), 'the election key is under box B\'s own key');
+            $this->assertSame($this->sorted($cast), $this->opened($race));
+        });
+        app('auth')->forgetGuards();
+    }
+
     // ── W-0998: the wait for a box that does not answer, and the resync ──────────────────────
 
     public function test_the_wait_is_a_mesh_setting_the_operators_agree_on_and_a_place_can_set_its_own(): void
