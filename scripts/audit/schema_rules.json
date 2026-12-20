@@ -4622,6 +4622,18 @@
    ],
    "uniques": 2
   },
+  "handover_intake_undo": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "handover_id",
+    "op",
+    "row_pk",
+    "table_name"
+   ],
+   "uniques": 0
+  },
   "home_room_devices": {
    "checks": 0,
    "closed_lists": {},
