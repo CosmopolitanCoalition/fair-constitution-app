@@ -50,12 +50,21 @@ class RelayPlan
     /** The file of each role. The tunnel service names the interface after the file. */
     public const FILES = ['relay' => 'cgarelay.conf', 'client' => 'cgauplink.conf'];
 
+    /** The settings file of the stream passer. It holds no secret. */
+    public const PASS_FILE = 'cgapass.cfg';
+
+    /** The port a relayed box answers TLS on, inside the tunnel. */
+    public const TLS_PORT = 443;
+
+    /** The port the stream passer of a relaying box takes public TLS on. The compose file publishes it. */
+    public const PUBLIC_PORT = 8443;
+
     public const COMMANDS = [
         'write' => 'docker compose exec app php artisan node:relay-config',
-        'start' => 'docker compose --profile relay up -d relay',
-        'restart' => 'docker compose --profile relay restart relay',
+        'start' => 'docker compose --profile relay up -d relay relay-pass',
+        'restart' => 'docker compose --profile relay restart relay relay-pass',
         'logs' => 'docker compose --profile relay logs --tail 40 relay',
-        'stop' => 'docker compose --profile relay stop relay',
+        'stop' => 'docker compose --profile relay stop relay relay-pass',
         'remove' => 'docker compose exec app php artisan node:relay-config --remove',
     ];
 
@@ -524,6 +533,150 @@ class RelayPlan
         }
 
         return implode("\n", $lines)."\n";
+    }
+
+    // ── Public traffic through the tunnel ────────────────────────────────────────────────────
+
+    /**
+     * The public names this box carries for the boxes it relays for, each with the tunnel
+     * address of the box that answers it. A name is carried only while the zone of this box
+     * gives it to that box. The relayed box answers the name with its own certificate.
+     *
+     * @return array<string, string> full DNS name => "tunnel address:443"
+     */
+    public function passthroughRoutes(): array
+    {
+        if (! $this->ready()) {
+            return [];
+        }
+        $relays = [];
+        foreach (DB::table('node_relays')->where('role', 'relay')->where('status', 'active')->limit(2000)->get() as $row) {
+            if (self::ip4((string) $row->peer_address) !== null) {
+                $relays[(string) $row->wire_id] = (string) $row->peer_address;
+            }
+        }
+        if ($relays === []) {
+            return [];
+        }
+        $roots = array_values(array_filter((array) config('cga.reach.mesh_roots', []), fn ($r) => is_string($r) && $r !== ''));
+        $origins = array_values(array_unique(array_filter(array_map(fn ($r) => $this->zone->origin($r), $roots === [] ? [null] : $roots))));
+        $out = [];
+        foreach ($this->zone->children() as $child) {
+            $address = $relays[(string) ($child['wire_id'] ?? '')] ?? null;
+            if (($child['state'] ?? '') !== 'relayed' || $address === null || ! is_string($child['relative'] ?? null)) {
+                continue;
+            }
+            foreach ($origins as $origin) {
+                $name = ReachDocument::normalizeName($child['relative'].'.'.$origin);
+                if ($name !== null) {
+                    $out[$name] = $address.':'.self::TLS_PORT;
+                }
+            }
+        }
+        ksort($out);
+
+        return $out;
+    }
+
+    /**
+     * The box that answers a name a client asked for in the opening of its TLS stream, or null.
+     * The name itself and every name under it go to the same box.
+     */
+    public function routeFor(string $serverName): ?string
+    {
+        $asked = ReachDocument::normalizeName($serverName);
+        if ($asked === null) {
+            return null;
+        }
+        foreach ($this->passthroughRoutes() as $name => $target) {
+            if ($asked === $name || str_ends_with($asked, '.'.$name)) {
+                return $target;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The settings file of the stream passer (HAProxy), or null when this box has no live relay.
+     *
+     * On the relaying box it reads only the name a client asks for in the opening of its TLS
+     * stream and passes the whole stream, as it came, through the tunnel to the relayed box. It
+     * holds no certificate and no key for these names, so it carries ciphertext it cannot read.
+     * Every other name goes to the own TLS service of this box.
+     *
+     * On the relayed box it takes the streams that arrive through the tunnel and passes them to
+     * the own TLS service of this box, which opens them with its own certificate.
+     *
+     * The file holds no secret.
+     */
+    public function passthroughConfig(): ?string
+    {
+        if (! $this->ready()) {
+            return null;
+        }
+        $this->sync();
+        $routes = $this->passthroughRoutes();
+        $uplink = $this->uplink();
+        $own = self::target((string) config('cga.relay.own_tls', 'tlsproxy:443')) ?? 'tlsproxy:443';
+        if ($routes === [] && ($uplink === null || self::ip4((string) $uplink->my_address) === null)) {
+            return null;
+        }
+        $lines = [
+            '# Stream passer of this box (W-0499). This file is generated. It holds no secret.',
+            '# It reads the name in the opening of a TLS stream and passes the stream on unopened.',
+            'global',
+            '    log stdout format raw local0',
+            '',
+            'defaults',
+            '    log global',
+            '    mode tcp',
+            '    timeout connect 5s',
+            '    timeout client 1h',
+            '    timeout server 1h',
+        ];
+        if ($routes !== []) {
+            $lines[] = '';
+            $lines[] = '# Public names of the boxes this box relays for. This box cannot open these streams.';
+            $lines[] = 'frontend relayed_public';
+            $lines[] = '    bind :'.self::PUBLIC_PORT;
+            $lines[] = '    tcp-request inspect-delay 5s';
+            $lines[] = '    tcp-request content accept if { req.ssl_hello_type 1 }';
+            $backends = [];
+            foreach ($routes as $name => $target) {
+                $backend = $backends[$target] ??= 'box_'.(count($backends) + 1);
+                $lines[] = '    use_backend '.$backend.' if { req.ssl_sni -i '.$name.' }';
+                $lines[] = '    use_backend '.$backend.' if { req.ssl_sni -m end .'.$name.' }';
+            }
+            $lines[] = '    default_backend own_tls';
+            foreach ($backends as $target => $backend) {
+                $lines[] = '';
+                $lines[] = 'backend '.$backend;
+                $lines[] = '    server '.$backend.' '.$target;
+            }
+        }
+        if ($uplink !== null && self::ip4((string) $uplink->my_address) !== null) {
+            $lines[] = '';
+            $lines[] = '# Streams that arrive through the tunnel. The own TLS service of this box opens them.';
+            $lines[] = 'frontend tunnel_in';
+            $lines[] = '    bind '.$uplink->my_address.':'.self::TLS_PORT;
+            $lines[] = '    default_backend own_tls';
+        }
+        $lines[] = '';
+        $lines[] = 'backend own_tls';
+        $lines[] = '    server own '.$own.' init-addr last,libc,none';
+
+        return implode("\n", $lines)."\n";
+    }
+
+    /** "host:port" with a plain host name or address, or null. */
+    private static function target(string $text): ?string
+    {
+        if (preg_match('/^([A-Za-z0-9][A-Za-z0-9.-]{0,252}):(\d{1,5})$/', trim($text), $m) !== 1 || (int) $m[2] < 1 || (int) $m[2] > 65535) {
+            return null;
+        }
+
+        return strtolower($m[1]).':'.(int) $m[2];
     }
 
     // ── What the page shows ──────────────────────────────────────────────────────────────────

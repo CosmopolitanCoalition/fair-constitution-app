@@ -537,10 +537,13 @@ return [
     | W-0499 - the relay a node offers to a linked box that cannot be reached from outside.
     | network: the private range of the tunnels when the operator has saved none.
     | port: the UDP port relayed boxes connect to when the operator has saved none.
+    | own_tls: host:port of the own TLS service that the stream passer hands this box's own streams to.
     */
     'relay' => [
         'network' => (string) env('CGA_RELAY_NETWORK', '10.88.0.0/24'),
         'port' => (int) env('CGA_RELAY_PORT', 51820),
+        // The own TLS service of this box. The stream passer hands it the streams for this box's own names.
+        'own_tls' => (string) env('CGA_RELAY_OWN_TLS', 'tlsproxy:443'),
     ],
 
     /*

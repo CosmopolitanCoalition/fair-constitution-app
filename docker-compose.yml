@@ -499,10 +499,29 @@ services:
       - net.ipv4.conf.all.src_valid_mark=1
     ports:
       - "${RELAY_PORT:-51820}:${RELAY_PORT:-51820}/udp"
+      # Public TLS of the boxes this box relays for (relay-pass shares this network space).
+      - "${RELAY_TLS_PORT:-8443}:8443/tcp"
     volumes:
       - ./storage/app/relay:/config/wg_confs
     networks:
       - fc_network
+
+  # The stream passer of the relay (W-0499). It runs in the network space of the tunnel.
+  # On a relaying box it reads only the name in the opening of a TLS stream and passes the
+  # stream unopened through the tunnel: it holds no certificate and no key for those names.
+  # On a relayed box it hands the streams from the tunnel to the own TLS service.
+  relay-pass:
+    security_opt:
+      - no-new-privileges:true
+    image: ${HAPROXY_IMAGE:-haproxy:2.9-alpine}
+    container_name: ${CONTAINER_PREFIX:-fc}_relay_pass
+    restart: unless-stopped
+    profiles: ["relay"]
+    network_mode: "service:relay"
+    depends_on:
+      - relay
+    volumes:
+      - ./storage/app/relay/cgapass.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
 
   # --- Mail server (opt-in: `--profile mail`) -----------------------------
   # Lane node-mail (W-0501). Postfix on the node domain. Off by default:

@@ -155,6 +155,12 @@ class ReachDocument
             $out = array_values(array_filter($out, fn ($a) => ! is_array($a) || rtrim((string) ($a['url'] ?? ''), '/') !== $saved));
             array_unshift($out, ['transport' => 'https', 'url' => $saved]);
         }
+        // W-0499: a box behind a router that uses a relay is reached at its public name. The
+        // relaying box carries that name and passes the TLS stream to this box unopened.
+        $relayed = $this->relayedUrl();
+        if ($relayed !== null && ! in_array($relayed, array_map(fn ($a) => is_array($a) ? rtrim((string) ($a['url'] ?? ''), '/') : '', $out), true)) {
+            array_unshift($out, ['transport' => 'https', 'url' => $relayed]);
+        }
         $selfUrl = (string) SelfAddress::url();
         if ($out === [] && $selfUrl !== '') {
             $out = [['transport' => 'https', 'url' => $selfUrl]];
@@ -503,6 +509,26 @@ class ReachDocument
         }
 
         return $out;
+    }
+
+    /** The public name of this box when it is reached through a relay, as a URL. Null when it uses no relay. */
+    private function relayedUrl(): ?string
+    {
+        try {
+            if (! Schema::hasTable('node_relays') || ! DB::table('node_relays')->where('role', 'client')->where('status', 'active')->exists()) {
+                return null;
+            }
+        } catch (\Throwable) {
+            return null;
+        }
+        $name = $this->treeName();
+        $roots = (array) config('cga.reach.mesh_roots', []);
+        $root = isset($roots[0]) && is_string($roots[0]) ? self::normalizeName($roots[0]) : null;
+        if ($name === null || $root === null) {
+            return null;
+        }
+
+        return 'https://'.($name === $root || str_ends_with($name, '.'.$root) ? $name : $name.'.'.$root);
     }
 
     /** @return list<array{transport: string, url: string}> */
