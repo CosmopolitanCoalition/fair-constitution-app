@@ -34,7 +34,8 @@ const SUBJECT = /^[a-z][a-z0-9_-]{0,39}:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F
 
 /** What a read depends on in a run: a change here makes the next read of a step ask again. */
 function stampOf(run) {
-    return JSON.stringify([run?.mode, run?.subject, run?.pass, run?.answers || {}, run?.acts || {}]);
+    // Work row W-0889: `live` is the stamp of the event the step on screen reads (App\Services\Flows\FlowLive).
+    return JSON.stringify([run?.mode, run?.subject, run?.pass, run?.answers || {}, run?.acts || {}, run?.live ?? null]);
 }
 
 export function createNavigator({ definition, run, api, state = {} }) {
@@ -65,6 +66,9 @@ export function createNavigator({ definition, run, api, state = {} }) {
      */
     function take(r) {
         const { act, again, next, completion, training, ...rest } = r || {};
+        // Work row W-0889: only the poll carries the stamp of the event. An answer of a move or of
+        // an act on the same step keeps the stamp the page holds, so it asks for no read again.
+        if (rest.live === undefined && rest.at === state.at && state.run?.live !== undefined) rest.live = state.run.live;
         if (rest.at !== state.at) {
             state.lastAct = null;
             state.words = null;

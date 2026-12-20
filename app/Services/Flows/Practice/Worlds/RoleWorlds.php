@@ -32,6 +32,10 @@ use Ramsey\Uuid\Uuid;
  *                    region (constituent nomination). The region's legislature (the cast `council`)
  *                    created the court and consents. The town's legislature holds the person and the
  *                    cast `members`. The cast `residents` live in the region and may be nominated.
+ *   role-challenge   the sample court of role-court with the person on its bench, and a challenge of
+ *                    the sample law filed by the cast `challenger` (work row W-0886).
+ *   role-union       a sample union of two towns with a chamber each, and the person's own town
+ *                    outside it (work row W-0888).
  *   role-department  a sample town, its legislature and delegated executive, an operating department
  *                    under a sample charter that reports every six months, and its board of three
  *                    governor seats: the person holds one, two wait. A periodic report is due.
@@ -63,6 +67,9 @@ final class RoleWorlds
             'role-bench' => $this->bench($holder, $cast, $names('members'), $names('judges'), $names('council'), $names('residents'), $key),
             'role-department' => $this->department($holder, $key),
             'role-schedule' => $this->schedule($holder, $key),
+            'role-union' => $this->union($holder, $cast, $names('members'), $names('first'), $names('second'), $key),
+            'role-challenge' => $this->challenge($holder, $key, $cast, $names('judges'), $names('members'),
+                is_string($with['challenger'] ?? null) && isset($cast[$with['challenger']]) ? $cast[$with['challenger']]['user'] : null),
         };
     }
 
@@ -106,6 +113,62 @@ final class RoleWorlds
         }
 
         return $out;
+    }
+
+    /**
+     * Work row W-0886: the sample court of `role-court` with the person practising on its bench, and a
+     * challenge of the sample law filed by the cast `challenger` through the real form (F-IND-016).
+     * The court opened its case (ConstitutionalChallengeService::file opens the hearing case); the
+     * challenge is under review and waits for the bench.
+     */
+    private function challenge(User $holder, \Closure $key, array $cast, array $judges, array $members, ?User $challenger): array
+    {
+        $now = now();
+        $out = $this->court($holder, $key, $cast, $judges, $members);
+        DB::table('judicial_seats')->insert(['id' => $key('seat:holder'), 'judiciary_id' => $out['id'], 'user_id' => (string) $holder->getKey(),
+            'seat_number' => count($judges) + 1, 'status' => 'seated', 'seat_class' => 'committee_nominated', 'term_starts_on' => $now->toDateString(),
+            'term_ends_on' => $now->copy()->addYears(10)->toDateString(), 'created_at' => $now, 'updated_at' => $now]);
+        SampleOffices::trained($holder, 'F-JDG-004');
+        SampleOffices::forget($holder);
+        if ($challenger === null || ! isset($out['law_id'])) {
+            return $out;
+        }
+        $this->resident($out['jurisdiction_id'], $challenger, $key('residency:challenger'));
+        $filed = \App\Services\Flows\Civic\CivicFiling::file('F-IND-016', $challenger, [
+            'challenged_law_id' => $out['law_id'], 'jurisdiction_id' => $out['jurisdiction_id'],
+            'claim_text' => 'Sample claim. The act asks for a permit before a resident speaks in the town square. That limits the freedom of expression of Art. I.',
+            'claimed_basis' => \App\Models\ConstitutionalChallenge::BASIS_CONSTITUTION,
+        ]);
+        if ($filed['status'] !== 'accepted') {
+            throw new \LogicException('The sample challenge was not filed: '.($filed['reason'] ?? ''));
+        }
+
+        return $out + ['challenge_id' => (string) DB::table('constitutional_challenges')->where('judiciary_id', $out['id'])
+            ->where('filed_by_user_id', (string) $challenger->getKey())->value('id')];
+    }
+
+    /**
+     * Work row W-0888: a sample union of two towns, each with its own chamber (the cast `first` and
+     * `second`), and a third town outside the union whose chamber holds the person and the cast
+     * `members`. The third town may ask to join the union (F-LEG-029).
+     */
+    private function union(User $holder, array $cast, array $members, array $first, array $second, \Closure $key): array
+    {
+        $union = $this->place($key('union'), 'Sample union');
+        $out = ['id' => $union, 'union_id' => $union];
+        foreach (['b' => $first, 'c' => $second] as $tag => $names) {
+            $town = $this->place($key('town:'.$tag), 'Sample town '.strtoupper($tag), $union);
+            $chamber = $key('legislature:'.$tag);
+            $this->legislature($chamber, $town, count($names));
+            foreach ($names as $i => $n) {
+                $this->member($chamber, $cast[$n]['user'], $key('member:'.$tag.':'.$n), $i + 1, 'F-LEG-004');
+            }
+            $out['legislature_'.$tag] = $chamber;
+        }
+        $town = $this->place($key('town:a'), 'Sample town A');
+        [$legislature, $seats] = $this->chamber($town, $holder, $cast, $members, 'F-LEG-029', $key, 'a');
+
+        return $out + ['jurisdiction_id' => $town, 'legislature_id' => $legislature, 'member_id' => $seats['holder']];
     }
 
     private function budget(User $holder, array $cast, array $members, \Closure $key): array
@@ -156,8 +219,35 @@ final class RoleWorlds
             $this->resident($region, $cast[$n]['user'], $key('residency:'.$n));
         }
 
+        // Work row W-0881: the committee path. The town has its own court. The town has no places
+        // below it, so its chamber (which created the court) names a committee to nominate the
+        // judges (F-LEG-038), and a member of that committee proposes a person in the committee
+        // (F-LEG-037). The committee holds the person and the cast `members`; its meeting is open,
+        // because a committee vote is cast in an open meeting. The cast `residents` live in the town too.
+        $townCourt = $key('court:town');
+        DB::table('judiciaries')->insert(['id' => $townCourt, 'jurisdiction_id' => $town, 'court_name' => 'Sample town court', 'type' => 'appointed',
+            'min_judges' => 5, 'judge_count' => 5, 'term_years' => 10, 'status' => 'appointed', 'nomination_mode' => 'committee',
+            'source_legislature_id' => $townChamber, 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('judicial_seats')->insert(['id' => $key('seat:town:1'), 'judiciary_id' => $townCourt, 'seat_number' => 1, 'status' => 'vacant',
+            'seat_class' => 'committee_nominated', 'created_at' => $now, 'updated_at' => $now]);
+        $committee = $key('committee');
+        DB::table('committees')->insert(['id' => $committee, 'legislature_id' => $townChamber, 'name' => 'Sample committee on the courts',
+            'purpose' => 'A sample committee of a practice run.', 'seats' => count($seats), 'chair_member_id' => $seats['holder'],
+            'status' => 'seated', 'created_at' => $now, 'updated_at' => $now]);
+        foreach ($seats as $ref => $memberId) {
+            DB::table('committee_seats')->insert(['id' => $key('committee-seat:'.$ref), 'committee_id' => $committee, 'member_id' => $memberId,
+                'status' => 'seated', 'seated_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+            SampleOffices::forget($ref === 'holder' ? $holder : $cast[$ref]['user']);
+        }
+        DB::table('committee_meetings')->insert(['id' => $key('committee-meeting'), 'committee_id' => $committee, 'called_by_member_id' => $seats['holder'],
+            'scheduled_for' => $now, 'agenda' => '[]', 'opened_at' => $now, 'status' => 'open', 'created_at' => $now, 'updated_at' => $now]);
+        foreach ($residents as $n) {
+            $this->resident($town, $cast[$n]['user'], $key('residency:town:'.$n));
+        }
+
         return ['id' => $court, 'judiciary_id' => $court, 'jurisdiction_id' => $town, 'court_place' => $region,
-            'legislature_id' => $townChamber, 'member_id' => $seats['holder'], 'seat_id' => $vacant];
+            'legislature_id' => $townChamber, 'member_id' => $seats['holder'], 'seat_id' => $vacant,
+            'committee_court' => $townCourt, 'committee_id' => $committee];
     }
 
     private function department(User $holder, \Closure $key): array
