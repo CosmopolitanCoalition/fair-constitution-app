@@ -47,6 +47,7 @@ class RecordCompleteness
      *
      * @return array{session_id: string, from_seq: ?int, to_seq: ?int, read: int, acts: int,
      *     missing: list<array{seq: int, form: string, name: string, event: string, at: ?string}>,
+     *     events: list<array{seq: int, form: string, name: string, event: string, at: ?string, published: bool, via: ?string}>,
      *     complete: bool, truncated: bool, next_seq: ?int, minutes_published: bool}
      */
     public function forSession(string $sessionId, int $maxRows = self::WEB_MAX_ROWS, ?int $startAfterSeq = null): array
@@ -59,7 +60,7 @@ class RecordCompleteness
         // A box or fixture without the audit tables has nothing to compare. The check says so.
         if (! Schema::hasTable('audit_log') || ! Schema::hasTable('legislatures') || ! Schema::hasTable('public_records')) {
             return ['session_id' => (string) $session->id, 'from_seq' => null, 'to_seq' => null, 'read' => 0, 'acts' => 0,
-                'missing' => [], 'complete' => true, 'truncated' => false, 'next_seq' => null, 'minutes_published' => false, 'available' => false];
+                'missing' => [], 'events' => [], 'complete' => true, 'truncated' => false, 'next_seq' => null, 'minutes_published' => false, 'available' => false];
         }
         $jurisdictionId = DB::table('legislatures')->where('id', $session->legislature_id)->value('jurisdiction_id');
 
@@ -73,6 +74,8 @@ class RecordCompleteness
             'read' => 0,
             'acts' => 0,
             'missing' => [],
+            // Every governance act of the session in the audit log, each with how it is published.
+            'events' => [],
             'complete' => true,
             'truncated' => false,
             'next_seq' => null,
@@ -151,14 +154,16 @@ class RecordCompleteness
             $result['acts']++;
             $hasOwn = array_intersect($act['records'], $existing) !== [];
             $carried = $minutesPublished && in_array($act['form'], self::CARRIED_BY_MINUTES, true);
+            $row = [
+                'seq' => $act['seq'],
+                'form' => $act['form'],
+                'name' => FormRegistry::exists($act['form']) ? FormRegistry::meta($act['form'])['name'] : $act['form'],
+                'event' => $act['event'],
+                'at' => $act['at'],
+            ];
+            $result['events'][] = $row + ['published' => $hasOwn || $carried, 'via' => $hasOwn ? 'record' : ($carried ? 'minutes' : null)];
             if (! $hasOwn && ! $carried) {
-                $result['missing'][] = [
-                    'seq' => $act['seq'],
-                    'form' => $act['form'],
-                    'name' => FormRegistry::exists($act['form']) ? FormRegistry::meta($act['form'])['name'] : $act['form'],
-                    'event' => $act['event'],
-                    'at' => $act['at'],
-                ];
+                $result['missing'][] = $row;
             }
         }
         $result['complete'] = $result['missing'] === [];
