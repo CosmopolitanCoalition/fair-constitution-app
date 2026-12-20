@@ -75,6 +75,19 @@ class MeshHealth
             report($e);
             $out['places_held'] = [];
         }
+        // Work rows W-0996 and W-0998 (rulings of 2026-12-19, night): the copy of the community
+        // records to each node, the wait for a node that does not answer, the places this box can
+        // open from the copy, and the result of the last resync with each node.
+        try {
+            $out['copy'] = app(\App\Services\Federation\Copy\MeshCopy::class)->view();
+            $out['wait'] = app(MeshSettings::class)->view($operator);
+            $out['resyncs'] = array_values(app(MeshResync::class)->latest());
+            $out['can_resync'] = $operator && app(MeshResync::class)->ready();
+            $out['openable'] = $operator ? $this->openable() : [];
+        } catch (\Throwable $e) {
+            report($e);
+            $out += ['copy' => ['ready' => false, 'to' => [], 'from' => []], 'wait' => ['ready' => false, 'proposals' => []], 'resyncs' => [], 'can_resync' => false, 'openable' => []];
+        }
 
         return $out;
     }
@@ -105,8 +118,46 @@ class MeshHealth
         }
         // Lane authority-handover (W-0690): a handover message another node has not received yet.
         $delivered += $this->attempt(fn () => app(\App\Services\Federation\Handover\HandoverWire::class)->resend(50, $serverId));
+        // Work row W-0998: a mesh-setting message another node has not received yet.
+        $delivered += $this->attempt(fn () => app(MeshSettings::class)->resend(50, $serverId));
+        // Work row W-0996: the community rows that wait. The copy counts no delivery; the page shows its own state.
+        $this->attempt(function () use ($serverId) {
+            app(\App\Services\Federation\Copy\MeshCopy::class)->run($serverId);
+
+            return 0;
+        });
 
         return $delivered;
+    }
+
+    /**
+     * The places another node holds for which this box keeps a copy of that node's records, with
+     * the reason this box cannot open the place from the copy now, or null when it can. At most
+     * 20 places of at most 20 nodes.
+     *
+     * @return list<array{server_id: string, node: string, jurisdiction_id: string, place: string, refusal: ?string}>
+     */
+    private function openable(): array
+    {
+        if (! Schema::hasTable('mesh_copy_sources')) {
+            return [];
+        }
+        $restore = app(\App\Services\Federation\Copy\MeshCopyRestore::class);
+        $out = [];
+        foreach (DB::table('mesh_copy_sources')->orderBy('created_at')->limit(20)->pluck('source_server_id') as $server) {
+            $server = (string) $server;
+            $name = (string) (DB::table('federation_peers')->where('server_id', $server)->value('name') ?: $server);
+            // The top places that node holds: a held place whose parent it does not hold.
+            $places = DB::table('jurisdictions as j')->where('j.authoritative_server_id', $server)->whereNull('j.deleted_at')
+                ->whereNotExists(fn ($q) => $q->from('jurisdictions as p')->whereColumn('p.id', 'j.parent_id')->where('p.authoritative_server_id', $server))
+                ->orderBy('j.name')->limit(20)->get(['j.id', 'j.name']);
+            foreach ($places as $place) {
+                $out[] = ['server_id' => $server, 'node' => $name, 'jurisdiction_id' => (string) $place->id, 'place' => (string) $place->name,
+                    'refusal' => $restore->openRefusal($server, (string) $place->id)];
+            }
+        }
+
+        return $out;
     }
 
     /** The known node with this row id, as its server id, or null. */

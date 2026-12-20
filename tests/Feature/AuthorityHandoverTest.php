@@ -950,7 +950,7 @@ class AuthorityHandoverTest extends TestCase
         $this->mode = 'down';
         [$error, $waiting] = $links->endWithTransition($operator, $link);
         $this->assertNull($error);
-        $this->assertSame('This box is handing its places back to Birch node and takes no changes for them now. The link ends when Birch node confirms.', $waiting);
+        $this->assertSame('This box is handing its places back to Birch node and takes no changes for them now. The link ends when Birch node confirms. If Birch node does not answer for 7 days, the link ends then and the places stay readable on this box.', $waiting);
         $this->assertSame('active', DB::table('peer_links')->where('id', $link)->value('status'));
         $back = DB::table('authority_handovers')->where('side', 'holder')->where('jurisdiction_id', $place)->first();
         $this->assertSame(['sending', 'owner', 'return', $link], [$back->status, $back->decided_by, $back->owed, $back->link_id]);
@@ -984,7 +984,7 @@ class AuthorityHandoverTest extends TestCase
         $this->assertSame(2, DB::table('jurisdictions')->whereIn('id', [$place, $inside])->count());
     }
 
-    public function test_a_link_that_carries_no_authority_ends_in_one_step_and_an_election_in_its_voting_period_holds_the_return(): void
+    public function test_a_link_that_carries_no_authority_ends_in_one_step_and_an_election_in_its_voting_period_does_not_hold_the_return(): void
     {
         // No place is held through the link: it ends now.
         $oak = $this->node('Oak node');
@@ -995,19 +995,16 @@ class AuthorityHandoverTest extends TestCase
         $this->assertSame('ended', DB::table('peer_links')->where('id', $plain)->value('status'));
         $this->assertSame(0, DB::table('authority_handovers')->count());
 
-        // An election in the held place is in its voting period: the place goes back after certification.
+        // An election in the held place is in its voting period. Operator ruling 2026-12-19, night
+        // (rubric mesh-leave-during-election, work row W-0997): there is no wait. The same act
+        // hands the place back and ends the link in one step.
         [$link, $place] = $this->heldFromBirch();
         DB::table('elections')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $place, 'status' => 'ranked_open', 'created_at' => now(), 'updated_at' => now()]);
-        [$error, $waiting] = $links->endWithTransition($operator, $link);
-        $this->assertNull($error);
-        $this->assertStringContainsString('voting period', (string) $waiting);
-        $this->assertSame('active', DB::table('peer_links')->where('id', $link)->value('status'));
-        $this->assertSame(0, DB::table('authority_handovers')->where('side', 'holder')->count());
-
-        // After certification the same act hands the place back and ends the link in one step.
-        DB::table('elections')->update(['status' => 'certified']);
         $this->assertSame([null, null], $links->endWithTransition($operator, $link));
         $this->assertSame('ended', DB::table('peer_links')->where('id', $link)->value('status'));
+        $this->assertSame('confirmed', DB::table('authority_handovers')->where('side', 'holder')->value('status'));
+        $this->assertSame('returned', DB::table('authority_handovers')->where('side', 'seeker')->value('status'));
+        $this->assertSame($this->birch['server_id'], $this->holderOf($place));
         $this->assertSame($this->birch['server_id'], $this->holderOf($place));
     }
 

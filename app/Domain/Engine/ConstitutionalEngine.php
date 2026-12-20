@@ -220,6 +220,10 @@ class ConstitutionalEngine
                     jurisdictionId: $jurisdictionId,
                 );
 
+                // Work row W-0996 (operator ruling 2026-12-19, night): an act on a community is copied
+                // to the mesh at once. The copy job starts when this filing has committed.
+                DB::afterCommit(fn () => \App\Services\Federation\Copy\MeshCopy::kick());
+
                 return new EngineResult($canonical, $entry, $recorded);
             });
         } catch (ConstitutionalViolation $violation) {

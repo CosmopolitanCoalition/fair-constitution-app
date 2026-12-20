@@ -11,8 +11,10 @@ use App\Services\Federation\InstanceIdentityService;
 use App\Services\Federation\OperationalBundleService;
 use App\Services\Federation\PartitionExportService;
 use App\Services\Links\JoinLinks;
+use App\Services\Mesh\MeshSettings;
 use App\Services\PublicRecordService;
 use App\Support\RealPeople;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -44,6 +46,8 @@ use Illuminate\Support\Str;
  * request and no new vote, because it handed the place over under the link that ends. The link
  * ends on this node when the other node has confirmed every return (leave, linkEndsAfterReturn).
  * When the other node ended the link, this node returns the places the same way (returnDue).
+ * Rulings of 2026-12-19, night: the return does not wait for an election (W-0997), and when the
+ * other node does not answer for the wait of the mesh the link ends anyway (endOverdue, W-0998).
  *
  * The rows are small. No read here walks a large table; the place subtree is read once, when the
  * manifest is made, by the same recursive read the existing flip uses.
@@ -68,7 +72,13 @@ class AuthorityHandovers
     /** The link scope a node needs to ask for a place: it is a member node of this community. */
     public const LINK_SCOPE = 'members';
 
-    /** Election states from the opening of voting until certification. A handover waits for them. */
+    /**
+     * Election states from the opening of voting until certification. A handover that a node asks
+     * for waits for them (holderRefusal). The return of a place when a link ends does not wait
+     * (operator ruling 2026-12-19, night, rubric mesh-leave-during-election, work row W-0997): the
+     * rows of the election, its ballots and its key travel with the place (MeshCopy), and the node
+     * that takes the place runs the election on.
+     */
     public const VOTING_STATUSES = ['approval_open', 'finalist_cutoff', 'ranked_open', 'voting_closed', 'tabulating', 'audit_rerun'];
 
     /** Holder states in which the decision or the transfer is still running. */
@@ -355,6 +365,7 @@ class AuthorityHandovers
             }
         }
         $rows = DB::table(self::TABLE)->where('side', 'seeker')->where('status', 'held')->where('peer_server_id', $server)
+            ->where(fn ($q) => $this->notOwnAgain($q))
             ->orderBy('created_at')->limit(self::RETURN_LIMIT)->get();
         if ($rows->isEmpty()) {
             return [];
@@ -398,34 +409,88 @@ class AuthorityHandovers
 
     /**
      * The owner of this box ends a community link. Every place this box holds through the link
-     * starts its way back now. Null when nothing waits and the link may end in this step. A plain
-     * sentence when the link ends later: the other node has not confirmed a return yet, or an
-     * election in a place is in its voting period.
+     * starts its way back now, also during an election (work row W-0997: no wait). Null when
+     * nothing waits and the link may end in this step. A plain sentence when the link ends later:
+     * the other node has not confirmed a return yet. The link then ends when that node confirms,
+     * or when it has not answered for the wait of the mesh (endOverdue, work row W-0998).
      */
     public function leave(object $link, User $by): ?string
     {
         $held = $this->heldThrough($link);
-        foreach ($held as $row) {
-            if ($this->votingElectionIn((string) $row->jurisdiction_id)) {
-                return __('An election in :place is in its voting period. This box hands :place back to :node after the election is certified. End the link then.',
-                    ['place' => $row->place_name, 'node' => $row->peer_name]);
-            }
-        }
         foreach ($held as $row) {
             $this->startReturn($row, $link, 'owner', $by);
         }
         if ($this->returnsWaiting((string) $link->id) === 0) {
             return null;
         }
+        // A wait of zero days ends the link in this step.
+        $this->endOverdue((string) $link->id);
+        if (DB::table('peer_links')->where('id', (string) $link->id)->value('status') !== 'active') {
+            return null;
+        }
+        $days = 0;
+        foreach ($held as $row) {
+            $days = max($days, app(MeshSettings::class)->daysFor((string) $row->jurisdiction_id));
+        }
 
-        return __('This box is handing its places back to :node and takes no changes for them now. The link ends when :node confirms.', ['node' => $link->peer_name ?? '']);
+        return __('This box is handing its places back to :node and takes no changes for them now. The link ends when :node confirms. If :node does not answer for :days days, the link ends then and the places stay readable on this box.',
+            ['node' => $link->peer_name ?? '', 'days' => $days]);
+    }
+
+    /**
+     * Ends the links whose return the other node has not confirmed for the wait of the mesh
+     * (operator ruling 2026-12-19, night, rubric mesh-handback-unreachable, work row W-0998). The
+     * wait of a place is the value its legislature set, or the mesh value (MeshSettings). The
+     * link ends on this box. The place stays readable here and takes no changes, and the return
+     * stays owed: it is sent again until the other node takes it (HandoverWire::resend), and the
+     * resync brings the two boxes in step (MeshResync). Bounded: at most RETURN_LIMIT rows.
+     * Returns the links that ended.
+     */
+    public function endOverdue(?string $linkId = null, ?string $serverId = null): int
+    {
+        if (! $this->ready() || ! $this->links->ready()) {
+            return 0;
+        }
+        $rows = DB::table(self::TABLE)->where('side', 'holder')->where('status', 'sending')->where('decided_by', 'owner')->whereNotNull('link_id')
+            ->when($linkId !== null, fn ($q) => $q->where('link_id', $linkId))
+            ->when($serverId !== null, fn ($q) => $q->where('peer_server_id', $serverId))
+            ->orderBy('created_at')->limit(self::RETURN_LIMIT)->get();
+        $ended = [];
+        $wait = app(MeshSettings::class);
+        // A link ends when every return of it is overdue. One return inside its wait keeps the link.
+        $due = [];
+        foreach ($rows as $row) {
+            $days = $wait->daysFor((string) $row->jurisdiction_id);
+            $over = Carbon::parse($row->created_at)->lte(now()->subDays($days));
+            $due[(string) $row->link_id] = ($due[(string) $row->link_id] ?? true) && $over;
+        }
+        foreach ($rows as $row) {
+            $link = (string) $row->link_id;
+            if (! ($due[$link] ?? false)) {
+                continue;
+            }
+            if (! isset($ended[$link])) {
+                if (DB::table('peer_links')->where('id', $link)->value('status') !== 'active') {
+                    continue;
+                }
+                $this->links->linkEndsAfterReturn($link, $row->requested_by_user_id !== null ? (string) $row->requested_by_user_id : null);
+                $ended[$link] = true;
+            }
+            $days = $wait->daysFor((string) $row->jurisdiction_id);
+            $reason = __(':node did not answer for :days days. The link has ended. :place stays readable on this box and takes no changes. This box hands :place back when :node answers.',
+                ['node' => $row->peer_name, 'days' => $days, 'place' => $row->place_name]);
+            DB::table(self::TABLE)->where('id', $row->id)->where('status', 'sending')->update(['reason' => mb_substr($reason, 0, 500), 'updated_at' => now()]);
+            $this->publish((string) $row->jurisdiction_id, (string) $row->id, __('Link ended while the other node did not answer'), $reason, 'act');
+        }
+
+        return count($ended);
     }
 
     /**
      * Returns the places this node still holds from a node with which no approved community link
      * stays. The link receive path calls this when the other node ended the link, and the resend
-     * pass calls it again, so a place that waited for a certification or for the other node goes
-     * back later. Bounded: at most RETURN_LIMIT held rows are read. Returns the returns started.
+     * pass calls it again, so a place that waited for the other node goes back later. An election
+     * in its voting period does not hold the return (work row W-0997). Bounded: at most RETURN_LIMIT held rows are read. Returns the returns started.
      */
     public function returnDue(?string $serverId = null): int
     {
@@ -433,6 +498,7 @@ class AuthorityHandovers
             return 0;
         }
         $rows = DB::table(self::TABLE)->where('side', 'seeker')->where('status', 'held')
+            ->where(fn ($q) => $this->notOwnAgain($q))
             ->when($serverId !== null, fn ($q) => $q->where('peer_server_id', $serverId))
             ->orderBy('created_at')->limit(self::RETURN_LIMIT)->get();
         $started = 0;
@@ -444,7 +510,7 @@ class AuthorityHandovers
                 continue;
             }
             $place = $this->place((string) $row->jurisdiction_id);
-            if ($place === null || $place->authoritative_server_id !== null || $this->votingElectionIn((string) $place->id)) {
+            if ($place === null || $place->authoritative_server_id !== null) {
                 continue;
             }
             $link = (object) ['id' => $row->link_id, 'peer_name' => $row->peer_name, 'peer_server_id' => $server];
@@ -452,6 +518,17 @@ class AuthorityHandovers
         }
 
         return $started;
+    }
+
+    /**
+     * Leaves out the place a node handed back to this node. That place is this node's own again:
+     * this node gave it first, so it never goes "back" to the node that returned it. Found by the
+     * first test with two boxes (MeshRulingsTwoBoxTest): without this the two boxes passed the
+     * place to and fro when the link ended.
+     */
+    private function notOwnAgain(\Illuminate\Database\Query\Builder $q): void
+    {
+        $q->whereNull('decided_by')->orWhere('decided_by', '<>', 'return');
     }
 
     /**

@@ -42,6 +42,13 @@ use Tests\TestCase;
  *     The two steps were made on two branches from cv1.8d1286a4. The second test reverses
  *     step 6 alone and reproduces cv1.30a5c9e2, reverses step 7 alone and reproduces
  *     cv1.735ecaf3, and reverses both and reproduces cv1.8d1286a4.
+ *  9. cv1.0f4dd58a (2026-12-19, night, operator ruling mesh-handback-unreachable):
+ *     ConstitutionalValidator gained the bound of the new setting
+ *     mesh_unreachable_wait_days. The second test takes the five bound lines out and
+ *     reproduces cv1.8d1286a4.
+ * 10. The join of all lanes of wave Q: the surface holds steps 6, 7 and 9 together. The second
+ *     test reverses step 9 alone and reproduces the mark of step 8, and reverses steps 6 and 7
+ *     and reproduces cv1.0f4dd58a.
  * No step changed an election rule. The second test proves it: it reverses exactly
  * those lines and reproduces each earlier fingerprint.
  */
@@ -61,7 +68,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         $appealPeriod = ConstitutionalVersionService::FINGERPRINT_APPEAL_PERIOD;
         $votesAndBodies = ConstitutionalVersionService::FINGERPRINT_VOTES_AND_BODIES;
         $appealShortest = ConstitutionalVersionService::FINGERPRINT_APPEAL_SHORTEST;
-        $new = ConstitutionalVersionService::FINGERPRINT_VOTES_BODIES_AND_APPEAL;
+        $votesBodiesAndAppeal = ConstitutionalVersionService::FINGERPRINT_VOTES_BODIES_AND_APPEAL;
+        $meshWait = ConstitutionalVersionService::FINGERPRINT_MESH_WAIT;
+        $new = ConstitutionalVersionService::FINGERPRINT_WAVE_Q;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
@@ -71,7 +80,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         self::assertSame('cv1.8d1286a4948c7b741e4d715a2b8754b0', $appealPeriod);
         self::assertSame('cv1.735ecaf3635f667fa0e5a2bc5a197b73', $votesAndBodies);
         self::assertSame('cv1.30a5c9e2ba4a9c90b9a8df25046d115d', $appealShortest);
-        self::assertSame('cv1.5e43503712547a8da964a73444a87fcf', $new);
+        self::assertSame('cv1.5e43503712547a8da964a73444a87fcf', $votesBodiesAndAppeal);
+        self::assertSame('cv1.0f4dd58a9e41b2e5db8b1170dc1770cf', $meshWait);
+        self::assertSame('cv1.69d806cf3b087492c1893e1f18be0c75', $new);
         self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
 
         // The list names the service that exists, and every entry of the list exists.
@@ -96,14 +107,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -115,9 +126,11 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
-        self::assertSame(ConstitutionalVersionService::FINGERPRINT_VOTES_BODIES_AND_APPEAL, $this->surface(false, false, false, false, false, false, false, false));
-        self::assertSame(ConstitutionalVersionService::FINGERPRINT_APPEAL_SHORTEST, $this->surface(false, false, false, false, false, false, false, true));
-        self::assertSame(ConstitutionalVersionService::FINGERPRINT_VOTES_AND_BODIES, $this->surface(false, false, false, false, false, false, true, false));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_WAVE_Q, $this->surface(false, false, false, false, false, false, false, false, false));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_VOTES_BODIES_AND_APPEAL, $this->surface(false, false, false, false, false, false, false, false, true));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_MESH_WAIT, $this->surface(false, false, false, false, false, false, true, true, false));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_APPEAL_SHORTEST, $this->surface(false, false, false, false, false, false, false, true, true));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_VOTES_AND_BODIES, $this->surface(false, false, false, false, false, false, true, false, true));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_APPEAL_PERIOD, $this->surface(false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_ELECTION_LIFECYCLE, $this->surface(false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS, $this->surface(false, false, false, false));
@@ -173,7 +186,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         ."        }\n"
         ."\n";
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true): string
+    /** The one setting bound of the operator ruling mesh-handback-unreachable (2026-12-19, night), with its comment. */
+    private const MESH_WAIT = "        // Ruling mesh-handback-unreachable (operator, 2026-12-19, night): the days a box waits\n"
+        ."        // for a node that does not answer. The node operators agree on the value of the mesh\n"
+        ."        // (MeshSettings, 7 days from the desk); a seated legislature may set another value for\n"
+        ."        // its place here. Zero means no wait. The Template names no number.\n"
+        ."        'mesh_unreachable_wait_days' => ['min' => 0, 'max' => 365, 'citation' => 'Art. V \u{A7}2 \u{B7} as implemented'],\n";
+
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
@@ -184,6 +204,12 @@ class ElectionVersionCompatibilityTest extends TestCase
             }
             $body = str_replace("\r\n", "\n", file_get_contents(base_path($file)));
             if ($file === 'app/Services/ConstitutionalValidator.php') {
+                if ($withoutMeshWait) {
+                    // The bound of the new setting mesh_unreachable_wait_days: five lines, no other line.
+                    self::assertSame(1, substr_count($body, self::MESH_WAIT));
+                    self::assertSame(1, substr_count($body, 'mesh_unreachable_wait_days'));
+                    $body = str_replace(self::MESH_WAIT, '', $body);
+                }
                 if ($withoutVotesAndBodies) {
                     // The bounds of the four new settings: nine lines, no other line.
                     self::assertSame(1, substr_count($body, self::VOTES_AND_BODIES));

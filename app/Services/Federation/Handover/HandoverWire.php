@@ -6,6 +6,9 @@ use App\Models\FederationPeer;
 use App\Models\PartitionExport;
 use App\Services\Federation\AuthorityFlipService;
 use App\Services\Federation\BallotRewrapFailed;
+use App\Services\Federation\Copy\MeshCopy;
+use App\Services\Federation\Copy\MeshCopyRestore;
+use App\Services\Federation\Copy\MeshCopyStore;
 use App\Services\Federation\FederationClient;
 use App\Services\Federation\InstanceIdentityService;
 use App\Services\Federation\OperationalBundleService;
@@ -71,7 +74,7 @@ class HandoverWire
         if (! $this->handovers->ready()) {
             return [503, ['state' => 'not_ready']];
         }
-        foreach (['type', 'wire_id', 'jurisdiction_id', 'reasons', 'requester_name', 'reason', 'signature', 'sealed', 'state'] as $field) {
+        foreach (['type', 'wire_id', 'jurisdiction_id', 'reasons', 'requester_name', 'reason', 'signature', 'sealed', 'state', 'copy_through'] as $field) {
             if (isset($body[$field]) && ! is_scalar($body[$field])) {
                 return $this->refused($server, 'bad_shape', "field $field", 422, 'invalid');
             }
@@ -292,6 +295,29 @@ class HandoverWire
             return $this->refused($server, 'refused_entry', 'place manifest names places outside the asked place', 422, 'invalid');
         }
 
+        // Work rows W-0996 and W-0997: the rows the other node copied here are opened before the
+        // keys, so the place arrives with every record and every ballot, also during an election.
+        // A copy that does not reach the mark the sender names is not complete yet: nothing is
+        // taken and the sender sends the rest first.
+        if (isset($body['copy_through']) && is_numeric($body['copy_through'])) {
+            $store = app(MeshCopyStore::class);
+            if ($store->ready()) {
+                if ($store->holds($server)['through_seq'] < (int) $body['copy_through']) {
+                    return [409, ['state' => 'behind']];
+                }
+                try {
+                    $opened = app(MeshCopyRestore::class)->applyFrom($server, (string) $row->jurisdiction_id, PHP_INT_MAX);
+                } catch (\Throwable $e) {
+                    report($e);
+
+                    return $this->seekerFailed($row, __('This node could not open the records of the place that :node copied, so nothing was taken.', ['node' => $row->peer_name]));
+                }
+                if ($opened['key_failures'] > 0) {
+                    return $this->seekerFailed($row, __('This node could not take the election keys. The counted results of an election did not come out the same with the re-wrapped key, so nothing was taken.'));
+                }
+            }
+        }
+
         try {
             $this->bundles->openAndApply($sealed, $server, null);
         } catch (BallotRewrapFailed $e) {
@@ -374,6 +400,8 @@ class HandoverWire
         $this->unreachable = [];
         // A place this node still holds from a node whose link ended starts its way back here.
         $sent = $this->handovers->returnDue($serverId);
+        // Work row W-0998: a link whose return the other node did not confirm for the wait of the mesh ends now.
+        $this->handovers->endOverdue(null, $serverId);
         $ids = DB::table(AuthorityHandovers::TABLE)->whereNotNull('owed')
             ->when($serverId !== null, fn ($q) => $q->where('peer_server_id', $serverId))
             ->orderBy('updated_at')->limit(max(1, min($limit, 200)))->pluck('id');
@@ -412,6 +440,15 @@ class HandoverWire
             return false;
         }
         DB::table(AuthorityHandovers::TABLE)->where('id', $id)->update(['attempts' => (int) $row->attempts + 1, 'updated_at' => now()]);
+        if (in_array($payload['type'], ['transfer', 'return'], true)) {
+            // Work rows W-0996 and W-0997: everything written for the place goes first, the open
+            // hour of the ballots included. The place moves only when the other node has it all.
+            $copy = $this->flushCopy((string) $row->peer_server_id);
+            if ($copy === null) {
+                return false;
+            }
+            $payload += $copy;
+        }
         $answer = $this->tell((string) $row->peer_server_id, $payload);
         if ($answer === null) {
             return false;
@@ -455,7 +492,23 @@ class HandoverWire
     private function afterTransfer(object $row, bool $ok, string $state, array $body): bool
     {
         if ($ok && $state === 'held') {
-            return $this->confirm((string) $row->id);
+            $done = $this->confirm((string) $row->id);
+            // A ballot is never refused, so one may have been cast here while the transfer was on
+            // its way. It follows now, and the other node opens it at once.
+            if ($done) {
+                try {
+                    if (MeshCopy::ready()) {
+                        app(MeshCopy::class)->flushTo((string) $row->peer_server_id, true);
+                    }
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
+
+            return $done;
+        }
+        if ($state === 'behind') {
+            return false; // the copy did not reach the other node yet; the next send flushes it again
         }
         // The operator may have undone the handover while the transfer was out. That row keeps
         // its own state and the cancel it owes.
@@ -518,6 +571,30 @@ class HandoverWire
 
             return false;
         }
+    }
+
+    /**
+     * Sends the copy of the community rows that still waits for a node, before a place moves to
+     * it. Returns the mark the message names, an empty list when this box keeps no copy for that
+     * node, or null when rows still wait (the node did not take them all).
+     */
+    private function flushCopy(string $serverId): ?array
+    {
+        try {
+            if (! MeshCopy::ready()) {
+                return [];
+            }
+            $copy = app(MeshCopy::class)->flushTo($serverId);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+        if (! $copy['ready']) {
+            return [];
+        }
+
+        return $copy['drained'] ? ['copy_through' => $copy['through']] : null;
     }
 
     private function afterNotice(object $row, bool $ok, string $state): bool

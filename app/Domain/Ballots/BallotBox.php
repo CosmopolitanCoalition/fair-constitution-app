@@ -467,6 +467,83 @@ class BallotBox
         });
     }
 
+    // ── The copy to the mesh (operator ruling 2026-12-19, night; work row W-0996) ────────────────
+
+    /** The two secrecy tables, as the mesh copy names them. */
+    public const MESH_COPY_TABLES = ['ballot_envelopes', 'ballots'];
+
+    /**
+     * The rows of one secrecy table by id, for the copy of a community to another node.
+     *
+     * The copy lives here because BallotBox owns the secrecy boundary. The caller (MeshCopy) sends
+     * these rows only when the hour of their write has closed, in the order of their random ids
+     * and never in the order of writing, so the receiving node cannot pair a voter with a ballot
+     * by the time of arrival. A ballot row stays encrypted under the election key. An envelope
+     * row holds no content. The two are never joined here.
+     *
+     * @param  list<string>  $ids
+     * @return list<array<string, mixed>> the rows, ordered by id
+     */
+    public function meshCopyRows(string $table, array $ids): array
+    {
+        $ids = array_values(array_filter($ids, fn ($id) => is_string($id) && Str::isUuid($id)));
+        if ($ids === []) {
+            return [];
+        }
+        $rows = match ($table) {
+            'ballots' => Ballot::query()->whereIn('id', $ids)->orderBy('id')->toBase()->get(),
+            'ballot_envelopes' => BallotEnvelope::query()->whereIn('id', $ids)->orderBy('id')->toBase()->get(),
+            default => throw new RuntimeException("[$table] is not a ballot table."),
+        };
+
+        return $rows->map(fn ($r) => (array) $r)->all();
+    }
+
+    /** The next ids of one secrecy table after an id, for the first copy. Ordered by the random id. */
+    public function meshCopyIdsAfter(string $table, ?string $after, int $limit): array
+    {
+        $query = match ($table) {
+            'ballots' => Ballot::query(),
+            'ballot_envelopes' => BallotEnvelope::query(),
+            default => throw new RuntimeException("[$table] is not a ballot table."),
+        };
+
+        return $query->when($after !== null, fn ($q) => $q->where('id', '>', $after))->orderBy('id')->limit(max(1, $limit))
+            ->toBase()->pluck('id')->map(fn ($i) => (string) $i)->all();
+    }
+
+    /**
+     * Writes copied rows of one secrecy table on the node that opens the community. A row this
+     * node already holds is kept as it is: a ballot is never changed, and the one-ballot-per-voter
+     * index of the envelopes stays the authority. Returns how many rows were new.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     */
+    public function meshCopyRestore(string $table, array $rows): int
+    {
+        $columns = match ($table) {
+            'ballots' => ['id', 'race_id', 'kind', 'referendum_question_id', 'payload_encrypted', 'salt', 'ballot_hash', 'cast_bucket', 'counted'],
+            'ballot_envelopes' => ['id', 'race_id', 'user_id', 'kind', 'referendum_question_id', 'committed_at', 'created_at'],
+            default => throw new RuntimeException("[$table] is not a ballot table."),
+        };
+        $new = 0;
+        foreach ($rows as $row) {
+            $clean = array_intersect_key($row, array_flip($columns));
+            if (! Str::isUuid((string) ($clean['id'] ?? ''))) {
+                continue;
+            }
+            if ($table === 'ballots') {
+                // The count of this node decides what is counted here.
+                $clean['counted'] = false;
+                $new += Ballot::insertOrIgnore($clean);
+            } else {
+                $new += BallotEnvelope::insertOrIgnore($clean);
+            }
+        }
+
+        return $new;
+    }
+
     /** KEK derived from the live app key (see BallotCrypto::kekFromAppKey). */
     private static function kek(): string
     {

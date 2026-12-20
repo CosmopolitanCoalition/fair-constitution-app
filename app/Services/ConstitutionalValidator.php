@@ -272,6 +272,11 @@ class ConstitutionalValidator
         'activation_tier_floor' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. I · as implemented'],
         'activation_tier_cap' => ['min' => 1, 'max' => 1000000, 'citation' => 'Art. I · as implemented'],
         'residency_confirmation_days' => ['min' => 1, 'max' => 365, 'citation' => 'Art. I · as implemented'],
+        // Ruling mesh-handback-unreachable (operator, 2026-12-19, night): the days a box waits
+        // for a node that does not answer. The node operators agree on the value of the mesh
+        // (MeshSettings, 7 days from the desk); a seated legislature may set another value for
+        // its place here. Zero means no wait. The Template names no number.
+        'mesh_unreachable_wait_days' => ['min' => 0, 'max' => 365, 'citation' => 'Art. V §2 · as implemented'],
         'initiative_petition_threshold_pct' => ['min' => 0.01, 'max' => 100, 'citation' => 'Art. II §6'],
         // Phase B (WI-B4) — the open-ballot phase settings (B-12):
         // CLK-21 finalist count X = multiplier × seats.

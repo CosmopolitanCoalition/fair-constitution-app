@@ -1,0 +1,886 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Domain\Ballots\BallotBox;
+use App\Domain\Ballots\BallotCrypto;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\AuditCheckpoint;
+use App\Models\AuditEntry;
+use App\Models\ElectionRace;
+use App\Models\PublicRecord;
+use App\Models\User;
+use App\Services\AuditService;
+use App\Services\Federation\Copy\MeshCopy;
+use App\Services\Federation\Copy\MeshCopyCapture;
+use App\Services\Federation\Copy\MeshCopyRestore;
+use App\Services\Federation\FederationSyncService;
+use App\Services\Federation\Handover\AuthorityHandovers;
+use App\Services\Federation\Handover\HandoverWire;
+use App\Services\Federation\Handover\HandoverWriteGate;
+use App\Services\Federation\InstanceIdentityService;
+use App\Services\Links\JoinLinks;
+use App\Services\Mesh\MeshResync;
+use App\Services\Mesh\MeshSettings;
+use App\Services\PublicRecordService;
+use App\Services\SettingsResolver;
+use App\Support\InstanceClass;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request as OutgoingRequest;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+/**
+ * Work rows W-0996, W-0997 and W-0998 (operator rulings of 2026-12-19, night) with two boxes.
+ *
+ * Box A and box B are two sqlite databases in this one process. Each has its own node identity,
+ * its own application key (so its own ballot key wrap), its own row for the other box and its own
+ * side of an approved community link. A message one box sends is the real signed request: the
+ * faked HTTP client hands it to the application with the other box's database in place, and the
+ * real route, signature check and service answer it. A box that is switched off does not answer.
+ *
+ * The audit chain, the public record writer and the sync checkpoint need PostgreSQL. They are
+ * stand-ins, as in AuthorityHandoverTest. The capture triggers are the sqlite ones. The count to
+ * certification is not run here: the proof on box B is that every ballot opens under box B's own
+ * key and gives the rankings that were cast on box A.
+ */
+class MeshRulingsTwoBoxTest extends TestCase
+{
+    private const URLS = ['a' => 'https://box-a.example.test', 'b' => 'https://box-b.example.test'];
+
+    private string $box = 'a';
+
+    private array $keys = [];
+
+    private array $ids = [];
+
+    /** A box that is switched off. */
+    private array $down = ['a' => false, 'b' => false];
+
+    /** A message a box answered with a fault of its own. Every test ends with none. */
+    private array $faults = [];
+
+    private string $place;
+
+    private string $ward;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (! function_exists('sodium_crypto_sign_keypair')) {
+            $this->markTestSkipped('ext-sodium is needed for the node keys.');
+        }
+        InstanceClass::override(InstanceClass::PRODUCTION);
+        $this->app->instance(AuditService::class, new class extends AuditService
+        {
+            public function __construct() {}
+
+            public function append(string $module, string $event, array $payload, ?string $ref = null, ?string $actorId = null, ?string $jurisdictionId = null, bool $rejected = false, ?string $blockedReason = null): AuditEntry
+            {
+                $id = (string) Str::uuid();
+                DB::table('audit_log')->insert(['id' => $id, 'module' => $module, 'event' => $event, 'payload' => json_encode($payload), 'ref' => $ref,
+                    'actor_user_id' => $actorId, 'rejected' => $rejected]);
+
+                return (new AuditEntry)->forceFill(['id' => $id, 'module' => $module, 'event' => $event, 'rejected' => $rejected]);
+            }
+        });
+        $this->app->instance(PublicRecordService::class, new class extends PublicRecordService
+        {
+            public function __construct() {}
+
+            public function publish(string $kind, string $title, ?string $body = null, array $attrs = []): PublicRecord
+            {
+                return new PublicRecord;
+            }
+        });
+        $this->mock(FederationSyncService::class, function ($m) {
+            $m->shouldReceive('publishCheckpoint')->andReturnUsing(fn () => (new AuditCheckpoint)->forceFill(['audit_seq' => 0]));
+        });
+        $this->withoutVite();
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class, ThrottleRequests::class]);
+
+        $this->place = (string) Str::uuid();
+        $this->ward = (string) Str::uuid();
+        $names = ['a' => 'Ash box', 'b' => 'Birch box'];
+        foreach (['a', 'b'] as $box) {
+            config(["database.connections.box_$box" => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => false]]);
+            $this->keys[$box] = 'base64:'.base64_encode(random_bytes(32));
+            $this->useBox($box);
+            $this->tables();
+            DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => $names[$box], 'federation_enabled' => true,
+                'created_at' => now(), 'updated_at' => now()]);
+            $identity = app(InstanceIdentityService::class);
+            $this->ids[$box] = ['server_id' => $identity->serverId(), 'public' => $identity->publicKey(), 'name' => $names[$box], 'peer_id' => (string) Str::uuid()];
+        }
+        // Each box knows the other, trusts its key, and holds its side of one approved community link.
+        $wire = (string) Str::uuid();
+        $request = (string) Str::uuid();
+        foreach (['a' => 'b', 'b' => 'a'] as $box => $other) {
+            $this->useBox($box);
+            DB::table('federation_peers')->insert(['id' => $this->ids[$other]['peer_id'], 'server_id' => $this->ids[$other]['server_id'], 'name' => $this->ids[$other]['name'],
+                'url' => self::URLS[$other], 'public_key' => $this->ids[$other]['public'], 'status' => 'trust_established', 'relation' => 'sovereign',
+                'created_at' => now(), 'updated_at' => now()]);
+            DB::table('peer_links')->insert(['id' => (string) Str::uuid(), 'wire_id' => $wire, 'join_request_id' => $request,
+                'direction' => $box === 'a' ? 'incoming' : 'outgoing', 'kind' => 'community', 'target_label' => $this->ids['a']['name'],
+                'requester_name' => $this->ids['b']['name'], 'peer_server_id' => $this->ids[$other]['server_id'], 'peer_name' => $this->ids[$other]['name'],
+                'scopes' => json_encode(['members']), 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+            // The same places on both boxes (the same world).
+            DB::table('jurisdictions')->insert(['id' => $this->place, 'name' => 'Riverside', 'slug' => 'riverside', 'parent_id' => null, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('jurisdictions')->insert(['id' => $this->ward, 'name' => 'Riverside Ward', 'slug' => 'riverside-ward', 'parent_id' => $this->place, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        Http::fake(fn (OutgoingRequest $r) => $this->carry($r));
+        $this->useBox('a');
+    }
+
+    protected function tearDown(): void
+    {
+        $this->assertSame([], $this->faults, 'no box answered a message with a fault');
+        InstanceClass::flush();
+        config(['database.default' => 'sqlite']);
+        DB::setDefaultConnection('sqlite');
+        parent::tearDown();
+    }
+
+    // ── The two boxes ────────────────────────────────────────────────────────────────────────
+
+    /** Puts one box in place: its database and its application key. */
+    private function useBox(string $box): void
+    {
+        $this->box = $box;
+        config(['database.default' => "box_$box", 'app.key' => $this->keys[$box]]);
+        DB::setDefaultConnection("box_$box");
+        $this->app->forgetInstance('encrypter');
+        Crypt::clearResolvedInstance('encrypter');
+        foreach ([InstanceIdentityService::class, SettingsResolver::class, MeshCopy::class, MeshCopyRestore::class, MeshCopyCapture::class,
+            AuthorityHandovers::class, HandoverWire::class, JoinLinks::class, MeshSettings::class, MeshResync::class, BallotBox::class] as $service) {
+            $this->app->forgetInstance($service);
+        }
+    }
+
+    /** Runs a step on one box and puts the box before it back in place. */
+    private function on(string $box, callable $step): mixed
+    {
+        $before = $this->box;
+        $this->useBox($box);
+        try {
+            return $step();
+        } finally {
+            $this->useBox($before);
+        }
+    }
+
+    /** One signed request from a box reaches the other box, or nothing answers. */
+    private function carry(OutgoingRequest $r): \GuzzleHttp\Promise\PromiseInterface
+    {
+        $to = str_starts_with($r->url(), self::URLS['a']) ? 'a' : 'b';
+        if ($this->down[$to]) {
+            throw new ConnectionException('The box is switched off.');
+        }
+        $server = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
+        foreach ($r->headers() as $name => $values) {
+            if (stripos($name, 'X-Federation-') === 0) {
+                $server['HTTP_'.strtoupper(str_replace('-', '_', $name))] = (string) ($values[0] ?? '');
+            }
+        }
+        $path = (string) parse_url($r->url(), PHP_URL_PATH);
+        try {
+            $answer = $this->on($to, fn () => $this->call('POST', $path, server: $server, content: $r->body()));
+        } catch (\Throwable $e) {
+            $this->faults[] = $path.' on box '.$to.' threw: '.$e->getMessage().' at '.$e->getFile().':'.$e->getLine();
+            throw $e;
+        }
+        if ($answer->getStatusCode() >= 400 && str_contains($path, 'mesh-resync')) {
+            $this->faults[] = $path.' on box '.$to.' answered '.$answer->getStatusCode().': '.mb_substr((string) $answer->getContent(), 0, 400);
+        }
+        if ($answer->getStatusCode() >= 500 && $answer->getStatusCode() !== 503) {
+            $this->faults[] = $path.' on box '.$to.': '.($answer->exception?->getMessage() ?? $answer->getStatusCode()).' at '.($answer->exception?->getFile() ?? '').':'.($answer->exception?->getLine() ?? '');
+        }
+
+        return Http::response((string) $answer->getContent(), $answer->getStatusCode(), ['Content-Type' => 'application/json']);
+    }
+
+    private function person(string $name, bool $operator = false): User
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => $name, 'email' => Str::lower(Str::random(10)).'@example.test', 'password' => Hash::make('pw'),
+            'is_operator' => $operator, 'created_at' => now(), 'updated_at' => now()]);
+
+        return User::query()->findOrFail($id);
+    }
+
+    /** Box A holds Riverside. Box B's copy of the place names box A as the holder. */
+    private function boxAHoldsThePlace(bool $forBoxB = false): void
+    {
+        $this->on('b', fn () => DB::table('jurisdictions')->whereIn('id', [$this->place, $this->ward])
+            ->update(['authoritative_server_id' => $this->ids['a']['server_id'], 'authoritative_server_url' => self::URLS['a']]));
+        if (! $forBoxB) {
+            return;
+        }
+        // Box B gave the place to box A earlier, and box A confirmed it: the two rows of that handover.
+        $wire = (string) Str::uuid();
+        $this->on('a', fn () => DB::table('authority_handovers')->insert(['id' => (string) Str::uuid(), 'wire_id' => $wire, 'side' => 'seeker',
+            'jurisdiction_id' => $this->place, 'place_name' => 'Riverside', 'peer_server_id' => $this->ids['b']['server_id'], 'peer_name' => $this->ids['b']['name'],
+            'link_id' => DB::table('peer_links')->value('id'), 'reasons' => 'We run the meetings here.', 'status' => 'held', 'decided_by' => 'legislature',
+            'decided_at' => now(), 'confirmed_at' => now(), 'created_at' => now(), 'updated_at' => now()]));
+        $this->on('b', fn () => DB::table('authority_handovers')->insert(['id' => (string) Str::uuid(), 'wire_id' => $wire, 'side' => 'holder',
+            'jurisdiction_id' => $this->place, 'place_name' => 'Riverside', 'peer_server_id' => $this->ids['a']['server_id'], 'peer_name' => $this->ids['a']['name'],
+            'link_id' => DB::table('peer_links')->value('id'), 'reasons' => 'We run the meetings here.', 'status' => 'confirmed', 'decided_by' => 'legislature',
+            'decided_at' => now(), 'confirmed_at' => now(), 'ended_at' => now(), 'created_at' => now(), 'updated_at' => now()]));
+    }
+
+    /** An election in Riverside on the box in place, open for votes, with its own ballot key. Returns [election id, race id, raw key]. */
+    private function openElection(): array
+    {
+        $key = BallotCrypto::generateDataKey();
+        $election = (string) Str::uuid();
+        $race = (string) Str::uuid();
+        DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $this->place, 'status' => 'ranked_open',
+            'ballot_key_wrapped' => BallotCrypto::wrapDataKey($key, BallotCrypto::kekFromAppKey((string) config('app.key'))), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $this->place, 'seats' => 5, 'created_at' => now(), 'updated_at' => now()]);
+
+        return [$election, $race, $key];
+    }
+
+    /** One voter casts one ranked ballot on the box in place: the envelope and the ballot, as BallotBox writes them. Returns the rankings. */
+    private function castBallot(string $race, string $key, array $rankings): array
+    {
+        $voter = $this->person('Voter '.Str::random(6));
+        $canonical = BallotCrypto::canonicalRankings($rankings);
+        $salt = BallotCrypto::newSaltHex();
+        DB::table('ballot_envelopes')->insert(['id' => (string) Str::uuid(), 'race_id' => $race, 'user_id' => $voter->id, 'kind' => 'ranked',
+            'committed_at' => now()->startOfHour(), 'created_at' => now()]);
+        DB::table('ballots')->insert(['id' => (string) Str::uuid(), 'race_id' => $race, 'kind' => 'ranked', 'payload_encrypted' => BallotCrypto::encryptCanonical($canonical, $key),
+            'salt' => $salt, 'ballot_hash' => BallotCrypto::commitmentHash($salt, $canonical), 'cast_bucket' => now()->startOfHour(), 'counted' => false]);
+
+        return BallotCrypto::decryptRankings(BallotCrypto::encryptCanonical($canonical, $key), $key);
+    }
+
+    /** Every ballot of a race as the box in place opens it for a count, in a stable order. */
+    private function opened(string $race): array
+    {
+        $out = [];
+        foreach (app(BallotBox::class)->decryptForCount(ElectionRace::query()->findOrFail($race)) as $rankings) {
+            $out[] = json_encode($rankings);
+        }
+        sort($out);
+
+        return $out;
+    }
+
+    private function sorted(array $cast): array
+    {
+        $out = array_map(fn ($r) => json_encode($r), $cast);
+        sort($out);
+
+        return $out;
+    }
+
+    private function candidates(int $n): array
+    {
+        return array_map(fn () => (string) Str::uuid(), range(1, $n));
+    }
+
+    // ── W-0996: an act on a community is copied to the mesh at once ──────────────────────────
+
+    public function test_an_act_on_box_a_is_on_box_b_at_once_and_box_b_opens_the_community_when_box_a_is_gone(): void
+    {
+        $this->boxAHoldsThePlace();
+        $c = $this->candidates(3);
+        [$election, $race, $key] = $this->openElection();
+        $cast = [$this->castBallot($race, $key, [$c[0], $c[1]]), $this->castBallot($race, $key, [$c[1]]), $this->castBallot($race, $key, [$c[2], $c[0], $c[1]])];
+
+        // The first copy: what box A held before the capture started.
+        $first = app(MeshCopy::class)->run()[$this->ids['b']['server_id']];
+        $this->assertNull($first['error']);
+        $this->assertTrue($first['drained']);
+        $this->assertTrue(app(MeshCopyCapture::class)->installed(), 'the capture runs while a node receives the copy');
+
+        // An act on the community: a public law and a private record of an organization, in one
+        // committed step. The copy starts after the commit, as the form engine starts it.
+        $law = (string) Str::uuid();
+        $org = (string) Str::uuid();
+        $started = microtime(true);
+        DB::transaction(function () use ($law, $org) {
+            DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $this->place, 'title' => 'Riverside Water Act', 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('organizations')->insert(['id' => $org, 'name' => 'Riverside Tenants Union', 'jurisdiction_id' => $this->place, 'created_at' => now(), 'updated_at' => now()]);
+            DB::afterCommit(fn () => MeshCopy::kick());
+        });
+        $seconds = microtime(true) - $started;
+
+        // Box B holds the record of the act before the filing answers: plain where it is public, sealed where it is private.
+        $this->assertLessThan((int) config('cga.mesh_copy.target_seconds'), $seconds);
+        $this->on('b', function () use ($law, $org, $election) {
+            $kept = DB::table('mesh_copy_rows')->where('row_pk', $law)->first();
+            $this->assertNotNull($kept, 'box B holds the law');
+            $this->assertSame(0, (int) $kept->sealed);
+            $this->assertStringContainsString('Riverside Water Act', (string) $kept->payload);
+            $sealed = DB::table('mesh_copy_rows')->where('row_pk', $org)->first();
+            $this->assertSame(1, (int) $sealed->sealed);
+            $this->assertStringNotContainsString('Tenants', (string) $sealed->payload);
+            $this->assertStringNotContainsString('Tenants', (string) base64_decode((string) $sealed->payload));
+            // The election row is sealed, and no stored key travels.
+            $this->assertSame(1, (int) DB::table('mesh_copy_rows')->where('row_pk', $election)->value('sealed'));
+            // Nothing is opened on box B while box A holds the place.
+            $this->assertSame(0, DB::table('laws')->count());
+            $this->assertSame(0, DB::table('organizations')->count());
+            $this->assertSame(0, DB::table('ballots')->count());
+        });
+        $this->assertStringContainsString('MeshCopy::kick()', (string) file_get_contents(app_path('Domain/Engine/ConstitutionalEngine.php')),
+            'the form engine starts the copy after each filing commits');
+
+        // A ballot cast now waits until its hour has closed, so its arrival cannot be paired with a voter.
+        $cast[] = $this->castBallot($race, $key, [$c[0]]);
+        app(MeshCopy::class)->run();
+        $this->assertSame(3, $this->on('b', fn () => DB::table('mesh_copy_rows')->where('table_name', 'ballots')->count()));
+        $this->travel(61)->minutes();
+        app(MeshCopy::class)->run();
+        $this->assertSame(4, $this->on('b', fn () => DB::table('mesh_copy_rows')->where('table_name', 'ballots')->count()));
+        $this->assertSame(4, $this->on('b', fn () => DB::table('mesh_copy_rows')->where('table_name', 'ballot_envelopes')->count()));
+
+        // Box A is removed.
+        $this->down['a'] = true;
+        $this->useBox('b');
+        $operator = $this->person('Operator of Birch', true);
+        $restore = app(MeshCopyRestore::class);
+
+        // Box A sent a message a moment ago, so box B waits: the wait of the mesh is 7 days.
+        [$why] = $restore->open($operator, $this->ids['a']['server_id'], $this->place);
+        $this->assertStringContainsString('7 days', (string) $why);
+        $this->assertSame($this->ids['a']['server_id'], DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+
+        // Eight days with no answer from box A.
+        $this->travel(8)->days();
+        [$why, $done] = $restore->open($operator, $this->ids['a']['server_id'], $this->place);
+        $this->assertNull($why);
+        $this->assertStringContainsString('This box holds Riverside now', (string) $done);
+
+        // Box B opens the community with every record up to the last act.
+        $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+        $this->assertNull(DB::table('jurisdictions')->where('id', $this->ward)->value('authoritative_server_id'));
+        $this->assertSame('Riverside Water Act', DB::table('laws')->where('id', $law)->value('title'));
+        $this->assertSame('Riverside Tenants Union', DB::table('organizations')->where('id', $org)->value('name'));
+        $this->assertSame(1, DB::table('audit_log')->where('event', 'authority.taken_from_copy')->count());
+        // The open election continues with the ballots already cast: each opens under box B's own key.
+        $this->assertSame('ranked_open', DB::table('elections')->where('id', $election)->value('status'));
+        $wrapped = (string) DB::table('elections')->where('id', $election)->value('ballot_key_wrapped');
+        $this->assertTrue(hash_equals($key, BallotCrypto::unwrapDataKey($wrapped, BallotCrypto::kekFromAppKey($this->keys['b']))));
+        $this->assertSame($this->sorted($cast), $this->opened($race));
+        $this->assertSame(4, DB::table('ballot_envelopes')->count(), 'a voter who voted on box A cannot vote again on box B');
+        // A voter of box A is a person on box B with no sign-in.
+        $this->assertSame(4, DB::table('users')->where('email', 'like', '%@copied.invalid')->count());
+        $this->assertSame(0, DB::table('users')->where('email', 'like', '%@copied.invalid')->where('is_operator', true)->count());
+    }
+
+    public function test_a_node_with_no_approved_link_is_not_sent_a_copy_and_its_chunk_is_refused(): void
+    {
+        $this->boxAHoldsThePlace();
+        DB::table('peer_links')->update(['status' => 'ended']);
+        DB::table('laws')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->place, 'title' => 'Not for the mesh', 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame([], app(MeshCopy::class)->run());
+        $this->assertFalse(app(MeshCopyCapture::class)->installed(), 'a box with no receiving node keeps no journal');
+        $this->assertSame(0, $this->on('b', fn () => DB::table('mesh_copy_rows')->count()));
+
+        // Box B ended its side too. A chunk that box A still sends is refused there.
+        DB::table('peer_links')->update(['status' => 'active']);
+        $this->on('b', fn () => DB::table('peer_links')->update(['status' => 'ended']));
+        $run = app(MeshCopy::class)->run()[$this->ids['b']['server_id']];
+        $this->assertSame('The other node has no approved community link with this box.', $run['error']);
+        $this->assertSame(0, $this->on('b', fn () => DB::table('mesh_copy_rows')->count()));
+    }
+
+    // ── W-0997: a box leaves the mesh during an election with no wait ────────────────────────
+
+    public function test_the_owner_of_box_a_ends_the_link_during_the_voting_and_box_b_holds_the_election_with_every_ballot(): void
+    {
+        $this->boxAHoldsThePlace(forBoxB: true);
+        $c = $this->candidates(4);
+        [$election, $race, $key] = $this->openElection();
+        $cast = [$this->castBallot($race, $key, [$c[0], $c[3]]), $this->castBallot($race, $key, [$c[1], $c[0]]), $this->castBallot($race, $key, [$c[2]])];
+        app(MeshCopy::class)->run();
+        // Two more ballots in the hour that is still open. They wait on box A.
+        $cast[] = $this->castBallot($race, $key, [$c[3], $c[2], $c[1]]);
+        $cast[] = $this->castBallot($race, $key, [$c[0]]);
+        app(MeshCopy::class)->run();
+        $this->assertSame(3, $this->on('b', fn () => DB::table('mesh_copy_rows')->where('table_name', 'ballots')->count()));
+
+        // The voting is open, and the owner of box A ends the link. The link ends in that step.
+        $owner = $this->person('Owner of Ash', true);
+        $link = (string) DB::table('peer_links')->value('id');
+        $this->assertSame([null, null], app(JoinLinks::class)->endWithTransition($owner, $link));
+        $this->assertSame('ended', DB::table('peer_links')->where('id', $link)->value('status'));
+        $this->assertSame('confirmed', DB::table('authority_handovers')->where('side', 'holder')->value('status'));
+        $this->assertSame($this->ids['b']['server_id'], DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+
+        // Box B holds the place and the election, with the ballots cast before the link ended.
+        $this->useBox('b');
+        $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+        $this->assertSame('ranked_open', DB::table('elections')->where('id', $election)->value('status'));
+        $this->assertSame($race, DB::table('election_races')->where('election_id', $election)->value('id'));
+        $wrapped = (string) DB::table('elections')->where('id', $election)->value('ballot_key_wrapped');
+        $this->assertTrue(hash_equals($key, BallotCrypto::unwrapDataKey($wrapped, BallotCrypto::kekFromAppKey($this->keys['b']))));
+        // The count on box B reproduces every ballot.
+        $this->assertSame(5, DB::table('ballots')->count());
+        $this->assertSame($this->sorted($cast), $this->opened($race));
+        $this->assertSame(5, DB::table('ballot_envelopes')->count());
+        // The proof of the key was every ballot, because no count is certified yet.
+        $proof = json_decode((string) DB::table('audit_log')->where('event', 'election.ballot_key_rewrapped')->orderBy('seq')->value('payload'), true);
+        $this->assertSame(5, $proof['ballots_opened']);
+        $this->assertSame(0, $proof['races_verified']);
+        // Box B takes changes for the place again.
+        $this->assertNull(app(HandoverWriteGate::class)->refusal('F-LEG-047', ['jurisdiction_id' => $this->place], true));
+    }
+
+    public function test_a_wrong_election_key_is_refused_by_the_ballots_and_nothing_is_taken(): void
+    {
+        $this->boxAHoldsThePlace(forBoxB: true);
+        $c = $this->candidates(2);
+        [$election, $race, $key] = $this->openElection();
+        $this->castBallot($race, $key, [$c[0], $c[1]]);
+        // The election row names another key than the one the ballots were written with.
+        DB::table('elections')->where('id', $election)->update(['ballot_key_wrapped' => BallotCrypto::wrapDataKey(BallotCrypto::generateDataKey(), BallotCrypto::kekFromAppKey($this->keys['a']))]);
+
+        $owner = $this->person('Owner of Ash', true);
+        $link = (string) DB::table('peer_links')->value('id');
+        [$error] = app(JoinLinks::class)->endWithTransition($owner, $link);
+        $this->assertNull($error);
+        // Nothing moved: box A still holds the place, and the failed return is recorded.
+        $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+        $this->assertSame('failed', DB::table('authority_handovers')->where('side', 'holder')->value('status'));
+        $this->on('b', function () use ($election) {
+            $this->assertSame($this->ids['a']['server_id'], DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+            $this->assertNull(DB::table('elections')->where('id', $election)->value('ballot_key_wrapped'), 'the key that opens no ballot is not kept');
+            $this->assertSame('failed', DB::table('authority_handovers')->where('side', 'seeker')->value('status'));
+        });
+    }
+
+    // ── W-0998: the wait for a box that does not answer, and the resync ──────────────────────
+
+    public function test_the_wait_is_a_mesh_setting_the_operators_agree_on_and_a_place_can_set_its_own(): void
+    {
+        $settings = app(MeshSettings::class);
+        $this->assertSame(7, $settings->meshDays(), 'the desk sets the first value at 7 days');
+        $this->assertSame('desk', $settings->view(true)['source']);
+
+        // The operator of box A proposes 3 days. Two boxes: both must agree.
+        $ann = $this->person('Ann of Ash', true);
+        [$error, $proposal] = $settings->propose($ann, 3);
+        $this->assertNull($error);
+        $this->assertSame(7, $settings->meshDays(), 'one box alone does not change the mesh');
+        [$error] = $settings->propose($this->person('Visitor'), 1);
+        $this->assertSame('Only the operator of this node can propose a mesh setting.', $error);
+
+        $this->on('b', function () {
+            $settings = app(MeshSettings::class);
+            $open = $settings->view(true)['proposals'][0];
+            $this->assertSame(3, $open['days']);
+            $this->assertSame($this->ids['a']['name'], $open['from']);
+            $this->assertTrue($open['can_answer']);
+            $this->assertNull($settings->answer($this->person('Bo of Birch', true), $open['id'], true));
+            $this->assertSame(3, $settings->meshDays());
+        });
+        $settings = app(MeshSettings::class);
+        $this->assertSame(3, $settings->meshDays());
+        $this->assertSame('agreed', $settings->view(true)['source']);
+        $this->assertSame('agreed', DB::table('mesh_setting_proposals')->where('id', $proposal)->value('status'));
+
+        // A seated legislature set another value for its place. The places inside it follow.
+        $this->assertSame(['days' => 3, 'source' => 'mesh'], $settings->waitFor($this->ward));
+        DB::table('constitutional_settings')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->place, 'mesh_unreachable_wait_days' => 1,
+            'created_at' => now(), 'updated_at' => now()]);
+        $this->app->forgetInstance(SettingsResolver::class);
+        $this->assertSame(['days' => 1, 'source' => 'place'], app(MeshSettings::class)->waitFor($this->ward));
+        $this->assertContains('mesh_unreachable_wait_days', \App\Http\Controllers\Legislature\SettingsController::REGISTER_KEYS, 'the legislature changes it by the setting-change act');
+
+        // A proposal the other operator refuses changes nothing.
+        [$error] = app(MeshSettings::class)->propose($ann, 30);
+        $this->assertNull($error);
+        $this->on('b', function () {
+            $settings = app(MeshSettings::class);
+            $open = collect($settings->view(true)['proposals'])->firstWhere('status', 'open');
+            $this->assertNull($settings->answer(User::query()->where('is_operator', true)->firstOrFail(), $open['id'], false));
+        });
+        $this->assertSame(3, app(MeshSettings::class)->meshDays());
+        $this->assertSame('refused', DB::table('mesh_setting_proposals')->where('value', '30')->value('status'));
+    }
+
+    public function test_box_b_is_offline_the_link_ends_after_the_wait_and_a_resync_brings_the_boxes_in_step(): void
+    {
+        $this->boxAHoldsThePlace(forBoxB: true);
+        $law = (string) Str::uuid();
+        DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $this->place, 'title' => 'Riverside Water Act', 'created_at' => now(), 'updated_at' => now()]);
+        app(MeshCopy::class)->run();
+
+        // Box B goes offline, and the owner of box A ends the link.
+        $this->down['b'] = true;
+        $owner = $this->person('Owner of Ash', true);
+        $link = (string) DB::table('peer_links')->value('id');
+        [$error, $waiting] = app(JoinLinks::class)->endWithTransition($owner, $link);
+        $this->assertNull($error);
+        $this->assertStringContainsString('7 days', (string) $waiting);
+        $this->assertSame('active', DB::table('peer_links')->where('id', $link)->value('status'));
+        $return = DB::table('authority_handovers')->where('side', 'holder')->first();
+        $this->assertSame('sending', $return->status);
+        // A law written on box A while box B is away.
+        $late = (string) Str::uuid();
+        DB::table('laws')->insert(['id' => $late, 'jurisdiction_id' => $this->place, 'title' => 'Riverside Bridge Act', 'created_at' => now(), 'updated_at' => now()]);
+
+        // Six days: the link still stands. Eight days: the link has ended.
+        $this->travel(6)->days();
+        app(HandoverWire::class)->resend();
+        $this->assertSame('active', DB::table('peer_links')->where('id', $link)->value('status'));
+        $this->travel(2)->days();
+        app(HandoverWire::class)->resend();
+        $this->assertSame('ended', DB::table('peer_links')->where('id', $link)->value('status'));
+        // The place stays readable on box A, and takes no changes.
+        $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+        $this->assertSame('Riverside Water Act', DB::table('laws')->where('id', $law)->value('title'));
+        $kept = DB::table('authority_handovers')->where('id', $return->id)->first();
+        $this->assertSame('sending', $kept->status);
+        $this->assertStringContainsString('did not answer for 7 days', (string) $kept->reason);
+        $this->assertStringContainsString('stays readable', (string) $kept->reason);
+        $this->assertNotNull(app(HandoverWriteGate::class)->refusal('F-LEG-047', ['jurisdiction_id' => $this->place], true));
+
+        // While box B is away a resync says so, and changes nothing.
+        [$error, $result] = app(MeshResync::class)->start($owner, $this->ids['b']['server_id']);
+        $this->assertNull($error);
+        $this->assertSame('unreachable', $result['status']);
+        $this->assertFalse($result['authenticated']);
+
+        // Box B comes back an hour later. It lost the copy it kept of box A while it was away.
+        $this->travel(1)->hours();
+        $this->down['b'] = false;
+        $this->on('b', function () {
+            DB::table('mesh_copy_rows')->delete();
+            DB::table('mesh_copy_sources')->delete();
+        });
+        [$error, $result] = app(MeshResync::class)->start($owner, $this->ids['b']['server_id']);
+        $this->assertNull($error);
+        // The two boxes authenticate again, compare their records and bring them in step.
+        $this->assertSame([], $this->faults);
+        $this->assertTrue($result['authenticated'], $result['sentence']);
+        $this->assertGreaterThan(0, $result['rows_behind']);
+        $this->assertGreaterThan(0, $result['rows_sent']);
+        $this->assertSame([], $this->faults);
+        $this->assertSame('in_step', $result['status'], $result['sentence']);
+        $this->assertStringContainsString('The two boxes are in step.', $result['sentence']);
+        // The page states the result: it reads the newest result per node.
+        $this->assertSame($result['sentence'], app(MeshResync::class)->latest()[$this->ids['b']['server_id']]['sentence']);
+        $this->assertSame('confirmed', DB::table('authority_handovers')->where('id', $return->id)->value('status'));
+        $this->assertSame($this->ids['b']['server_id'], DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+
+        $this->on('b', function () use ($law, $late) {
+            $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+            $this->assertSame('Riverside Water Act', DB::table('laws')->where('id', $law)->value('title'));
+            $this->assertSame('Riverside Bridge Act', DB::table('laws')->where('id', $late)->value('title'));
+        });
+    }
+
+    public function test_a_node_that_cannot_prove_its_key_gets_nothing_in_a_resync(): void
+    {
+        $this->boxAHoldsThePlace();
+        // Box A holds another key for box B than the one box B signs with.
+        $pair = sodium_crypto_sign_keypair();
+        $resync = app(MeshResync::class);
+        $proof = MeshResync::proof('aa', $this->ids['a']['server_id'], $this->ids['b']['server_id']);
+        $forged = sodium_bin2base64(sodium_crypto_sign_detached($proof, sodium_crypto_sign_secretkey($pair)), SODIUM_BASE64_VARIANT_ORIGINAL);
+        $this->assertFalse(InstanceIdentityService::verify($this->ids['b']['public'], $proof, $forged));
+
+        DB::table('federation_peers')->update(['public_key' => sodium_bin2base64(sodium_crypto_sign_publickey($pair), SODIUM_BASE64_VARIANT_ORIGINAL)]);
+        DB::table('laws')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->place, 'title' => 'Riverside Water Act', 'created_at' => now(), 'updated_at' => now()]);
+        [$error, $result] = $resync->start($this->person('Owner of Ash', true), $this->ids['b']['server_id']);
+        $this->assertNull($error);
+        $this->assertSame('refused', $result['status']);
+        $this->assertFalse($result['authenticated']);
+        $this->assertSame(0, $result['rows_sent']);
+        $this->assertSame(0, $this->on('b', fn () => DB::table('mesh_copy_rows')->count()));
+    }
+
+    // ── The tables of one box ────────────────────────────────────────────────────────────────
+
+    private function tables(): void
+    {
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('display_name')->nullable();
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->uuid('home_server_id')->nullable();
+            $t->string('timezone')->default('UTC');
+            $t->string('locale')->nullable();
+            $t->timestampTz('terms_accepted_at')->nullable();
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('instance_settings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('instance_name')->nullable();
+            $t->string('instance_class')->nullable();
+            $t->string('map_mode')->nullable();
+            $t->string('time_mode')->nullable();
+            $t->integer('setup_step_completed')->default(0);
+            $t->text('hosted_node_types')->nullable();
+            $t->text('node_scopes')->nullable();
+            $t->uuid('mirror_of_server_id')->nullable();
+            $t->uuid('server_id')->nullable();
+            $t->text('public_key')->nullable();
+            $t->text('private_key_encrypted')->nullable();
+            $t->timestampTz('signing_key_generated_at')->nullable();
+            $t->boolean('federation_enabled')->default(false);
+            $t->timestampTz('setup_completed_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('federation_peers', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('server_id');
+            $t->string('name')->nullable();
+            $t->string('url')->nullable();
+            $t->text('public_key')->nullable();
+            $t->string('status')->default('discovered');
+            $t->string('relation')->nullable();
+            $t->text('metadata')->nullable();
+            $t->timestampTz('last_heartbeat_at')->nullable();
+            $t->timestampTz('trust_established_at')->nullable();
+            $t->bigInteger('last_synced_seq')->nullable();
+            $t->bigInteger('peer_head_seq')->nullable();
+            $t->string('constitutional_version')->nullable();
+            $t->string('app_release')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('audit_log', function ($t) {
+            $t->increments('seq');
+            $t->uuid('id');
+            $t->string('module');
+            $t->string('event');
+            $t->text('payload')->nullable();
+            $t->string('ref')->nullable();
+            $t->uuid('actor_user_id')->nullable();
+            $t->boolean('rejected')->default(false);
+        });
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('slug')->nullable();
+            $t->uuid('parent_id')->nullable();
+            $t->integer('adm_level')->default(2);
+            $t->uuid('authoritative_server_id')->nullable();
+            $t->string('authoritative_server_url')->nullable();
+            $t->timestampTz('last_synced_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('legislatures', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+            $t->string('status')->default('active');
+            $t->date('term_starts_on')->nullable();
+            $t->date('term_ends_on')->nullable();
+            $t->integer('type_a_seats')->default(5);
+            $t->integer('type_b_seats')->default(0);
+            $t->uuid('speaker_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('legislature_members', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('legislature_id');
+            $t->uuid('user_id');
+            $t->string('seat_type')->default('a');
+            $t->string('status')->default('seated');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('chamber_vote_proposals', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('legislature_id');
+            $t->string('proposal_kind');
+            $t->uuid('vote_id')->nullable();
+            $t->text('payload')->nullable();
+            $t->uuid('proposed_by_member_id')->nullable();
+            $t->string('status')->default('open');
+            $t->timestampTz('decided_at')->nullable();
+            $t->string('result_type')->nullable();
+            $t->uuid('result_id')->nullable();
+            $t->timestampsTz();
+        });
+        Schema::create('constitutional_settings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id')->unique();
+            $t->integer('election_interval_months')->nullable();
+            $t->timestampsTz();
+        });
+        Schema::create('residency_confirmations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id')->index();
+            $t->uuid('jurisdiction_id');
+            $t->boolean('is_active')->default(true);
+            $t->integer('depth')->nullable();
+            $t->timestampTz('confirmed_at')->nullable();
+        });
+        foreach (['executives', 'judiciaries'] as $table) {
+            Schema::create($table, function ($t) {
+                $t->uuid('id')->primary();
+                $t->uuid('jurisdiction_id');
+                $t->timestampsTz();
+                $t->softDeletesTz();
+            });
+        }
+        Schema::create('organizations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->uuid('agent_user_id')->nullable();
+            $t->string('status')->default('active');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('org_staff_grants', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('grantee_user_id');
+            $t->string('task');
+            $t->string('status')->default('active');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('laws', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+            $t->string('title');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('elections', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id')->index();
+            $t->string('kind')->default('general');
+            $t->string('status')->default('scheduled');
+            $t->text('ballot_key_wrapped')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('election_races', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('election_id')->index();
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->integer('seats')->default(5);
+            $t->string('status')->default('open');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('referendum_questions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('election_id')->index();
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        // The two ballot tables, in the shape of the baseline schema: no clock time on a ballot.
+        Schema::create('ballot_envelopes', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('race_id')->nullable();
+            $t->uuid('user_id');
+            $t->string('kind', 12);
+            $t->uuid('referendum_question_id')->nullable();
+            $t->timestampTz('committed_at');
+            $t->timestampTz('created_at')->nullable();
+            $t->unique(['race_id', 'user_id']);
+        });
+        Schema::create('ballots', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('race_id')->nullable();
+            $t->string('kind', 12);
+            $t->text('payload_encrypted');
+            $t->string('salt', 64);
+            $t->string('ballot_hash', 64);
+            $t->timestampTz('cast_bucket');
+            $t->boolean('counted')->default(false);
+            $t->uuid('referendum_question_id')->nullable();
+        });
+        Schema::create('tabulations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('race_id');
+            $t->string('status');
+            $t->string('record_hash')->nullable();
+            $t->timestampTz('completed_at')->nullable();
+            $t->timestampsTz();
+        });
+        Schema::create('election_ballot_key_rewraps', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('election_id');
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->uuid('from_cluster_id')->nullable();
+            $t->uuid('to_cluster_id')->nullable();
+            $t->string('prior_wrap_fingerprint')->nullable();
+            $t->string('new_wrap_fingerprint')->nullable();
+            $t->integer('races_verified')->default(0);
+            $t->string('count_record_digest')->nullable();
+            $t->timestampTz('verified_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        // The flip ledgers, in the shape of the baseline schema.
+        Schema::create('partition_exports', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+            $t->string('direction', 12);
+            $t->uuid('peer_id')->nullable();
+            $t->text('manifest')->nullable();
+            $t->string('checksum')->nullable();
+            $t->bigInteger('checkpoint_audit_seq')->nullable();
+            $t->uuid('signed_by')->nullable();
+            $t->text('signature')->nullable();
+            $t->string('status', 24);
+            $t->timestampTz('authority_flipped_at')->nullable();
+            $t->text('error')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('operational_partition_exports', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('root_jurisdiction_id')->nullable();
+            $t->string('direction', 12);
+            $t->uuid('peer_server_id')->nullable();
+            $t->integer('election_count')->default(0);
+            $t->integer('applied_count')->default(0);
+            $t->string('sealed_fingerprint')->nullable();
+            $t->string('status', 12);
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('authority_claims', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+            $t->uuid('claimed_by_peer_id')->nullable();
+            $t->string('resolution', 24);
+            $t->timestampTz('authority_flipped_at')->nullable();
+            $t->uuid('partition_export_id')->nullable();
+            $t->text('notes')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        foreach ([
+            '2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_12_140000_owned_credentials',
+            '2026_12_13_120000_create_households', '2026_12_14_100000_household_decision_rule_and_successor', '2026_12_15_110000_household_relationship_roles_and_link_invites',
+            '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_110000_create_consent_ledger', '2026_12_18_130000_create_replication_tables',
+            '2026_12_25_150000_create_node_connections', '2026_12_25_160000_join_approval', '2026_12_26_120000_peer_contact_times',
+            '2027_01_05_130000_create_peer_refusals', '2027_01_07_120000_create_authority_handovers', '2027_01_07_120100_allow_authority_handover_proposal_kind',
+            '2027_01_18_100000_mesh_copy_and_mesh_settings',
+        ] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+    }
+}

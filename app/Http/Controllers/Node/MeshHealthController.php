@@ -50,4 +50,48 @@ class MeshHealthController extends Controller
 
         return response()->json(['delivered' => $delivered] + $this->health->view(true));
     }
+
+    /** Work row W-0998: the operator starts a resync with one node. The answer holds the result in words. */
+    public function resync(Request $r, string $id): JsonResponse
+    {
+        abort_unless(DisplaySession::operator($r), 403, 'Only the owner of this node can do this.');
+        $server = $this->health->serverOf($id);
+        abort_if($server === null, 404, 'This node was not found.');
+        [$error, $result] = app(\App\Services\Mesh\MeshResync::class)->start($r->user(), $server);
+        abort_if($error !== null, 422, __((string) $error));
+
+        return response()->json(['resync' => $result] + $this->health->view(true));
+    }
+
+    /** Work row W-0998: the operator proposes the wait of the mesh, in days, to the operators of the linked nodes. */
+    public function proposeWait(Request $r): JsonResponse
+    {
+        abort_unless(DisplaySession::operator($r), 403, 'Only the owner of this node can do this.');
+        [$error] = app(\App\Services\Mesh\MeshSettings::class)->propose($r->user(), $r->input('days'));
+        abort_if($error !== null, 422, __((string) $error));
+
+        return response()->json($this->health->view(true));
+    }
+
+    /** Work row W-0998: the operator answers the proposal of another node with yes or no. */
+    public function answerWait(Request $r, string $id): JsonResponse
+    {
+        abort_unless(DisplaySession::operator($r), 403, 'Only the owner of this node can do this.');
+        $error = app(\App\Services\Mesh\MeshSettings::class)->answer($r->user(), $id, $r->boolean('yes'));
+        abort_if($error !== null, 422, __((string) $error));
+
+        return response()->json($this->health->view(true));
+    }
+
+    /** Work row W-0996: the operator opens a place from the copy this box keeps. The node that held the place does not answer. */
+    public function openCopy(Request $r, string $id): JsonResponse
+    {
+        abort_unless(DisplaySession::operator($r), 403, 'Only the owner of this node can do this.');
+        $place = (string) $r->input('jurisdiction_id');
+        abort_unless(\Illuminate\Support\Str::isUuid($id) && \Illuminate\Support\Str::isUuid($place), 404, 'This place was not found.');
+        [$error, $done] = app(\App\Services\Federation\Copy\MeshCopyRestore::class)->open($r->user(), $id, $place);
+        abort_if($error !== null, 422, __((string) $error));
+
+        return response()->json(['opened' => $done] + $this->health->view(true));
+    }
 }

@@ -1463,6 +1463,11 @@ Route::middleware('auth')->prefix('settings/mesh-health')->group(function () {
     Route::get('/data', [$mh, 'data'])->middleware('throttle:60,1,jv-mesh-health-data')->name('settings.mesh-health.data');
     Route::post('/retry', [$mh, 'retryAll'])->middleware('throttle:12,1,jv-mesh-health-retry')->name('settings.mesh-health.retry');
     Route::post('/{id}/retry', [$mh, 'retry'])->whereUuid('id')->middleware('throttle:30,1,jv-mesh-health-retry-one')->name('settings.mesh-health.retry-one');
+    // Work rows W-0996 and W-0998 (rulings of 2026-12-19, night): a resync with one node, the wait of the mesh that the node operators agree on, and opening a place from the copy when its node does not answer. The node operator only.
+    Route::post('/{id}/resync', [$mh, 'resync'])->whereUuid('id')->middleware('throttle:12,1,yq-mesh-resync')->name('settings.mesh-health.resync');
+    Route::post('/wait', [$mh, 'proposeWait'])->middleware('throttle:12,1,yq-mesh-wait')->name('settings.mesh-health.wait');
+    Route::post('/wait/{id}/answer', [$mh, 'answerWait'])->whereUuid('id')->middleware('throttle:30,1,yq-mesh-wait-answer')->name('settings.mesh-health.wait-answer');
+    Route::post('/{id}/open-copy', [$mh, 'openCopy'])->whereUuid('id')->middleware('throttle:12,1,yq-mesh-open-copy')->name('settings.mesh-health.open-copy');
 });
 
 // Lane node-block-receipts (W-0691, W-0695): the operator blocks or asks to unblock a linked node after the password again; a person reads, files and retries filings carried to another node.

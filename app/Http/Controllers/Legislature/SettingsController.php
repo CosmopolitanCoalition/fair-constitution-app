@@ -59,6 +59,8 @@ class SettingsController extends Controller
         'civil_appointment_years',
         'judicial_appointment_years',
         'residency_confirmation_days',
+        // Ruling mesh-handback-unreachable (2026-12-19, night): the wait for a node that does not answer, for this place.
+        'mesh_unreachable_wait_days',
         'initiative_petition_threshold_pct',
         'judiciary_is_elected',
         'worker_rep_min_employees',
@@ -123,6 +125,7 @@ class SettingsController extends Controller
         'civil_appointment_years'           => __('appointment term length'),
         'judicial_appointment_years'        => __('in lockstep with civil appointments'),
         'residency_confirmation_days'       => __('days of presence that confirm residency'),
+        'mesh_unreachable_wait_days'        => __('days this place waits for a node that does not answer; empty means the value of the mesh'),
         'initiative_petition_threshold_pct' => __('% of jurisdiction population'),
         'judiciary_is_elected'              => __('appointed is the default'),
         'worker_rep_min_employees'          => __('first worker board seat'),
