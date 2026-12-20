@@ -42348,10 +42348,10 @@
   {
    "id": "W-0869",
    "title": "Become a resident: proof of the confirmed end",
-   "phase": "F30",
-   "order": 47,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Converts journey become-a-resident (config/cga/journeys.php:39-91). Steps: declare (F-IND-003), location check (F-IND-005), confirmation (F-IND-006 is system-filed by R-02 path), see every place you are represented in. Overlaps the first start \"Your places\" (app/Services/FirstStart/PersonPlaces.php); reuse it. Cite Art. I and Art. V §2. Practice: a demo place. Ungated. Single. All devices; car: no. Calls: F-IND-003, F-IND-005, F-IND-006, PersonPlaces. Role: R-01. Size: S. Space: community.",
    "done_when": "A test on PostgreSQL holds a real run under the instant rule: a person with no residency ends the flow with the home confirmed, R-03 derived and the list of places shown. Under the check-in rule the flow says how many days remain.",
@@ -42368,7 +42368,8 @@
     "resources/flows/become-resident.json: rule, place, consent, declare, home",
     "app/Services/Flows/Civic/ResidencyGuide.php: resident.declare calls ResidencyService::declareHome (F-IND-003, then F-IND-006 when the rule is instant); resident.home reads the confirmed home and every place it gives (res_home_chain)",
     "tests/Feature/Flows/BecomeResidentFlowTest.php::test_practice_declares_a_home_in_the_sample_town_and_nothing_stays",
-    "tests/Feature/Flows/BecomeResidentFlowTest.php::test_real_mode_refuses_a_declaration_without_consent_with_the_reason_and_makes_a_claim_with_it (check-in rule: the home waits)"
+    "tests/Feature/Flows/BecomeResidentFlowTest.php::test_real_mode_refuses_a_declaration_without_consent_with_the_reason_and_makes_a_claim_with_it (check-in rule: the home waits)",
+    "Wave V, 2026-12-20: tests/Feature/Flows/BecomeResidentLiveTest.php on PostgreSQL on Voyager: OK (2 tests, 42 assertions). Vinculum holds no places, so the test skips there. Proven on Voyager at main 2080bf6df on 2026-12-20, on the real database, by the box run the operator allowed."
    ],
    "history": [
     {
@@ -42378,10 +42379,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The flow is built. The tests run the check-in rule only, where the flow ends waiting. No test holds a run that ends confirmed with R-03 and the list of places. The flow has no location check step (F-IND-005). Former title: Become a resident: declare where you live. Former done-when: a person with no residency ends the flow with R-03 derived and the chain of places shown."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/Feature/Flows/BecomeResidentLiveTest.php on PostgreSQL on Voyager: OK (2 tests, 42 assertions). Vinculum holds no places, so the test skips there."
     }
-   ],
-   "wave": "T",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0870",
@@ -48848,10 +48851,10 @@
   {
    "id": "W-1028",
    "title": "The tour plays the first start and the meeting transcript guide",
-   "phase": "F32",
-   "order": 137,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: The tour file names 2 flows the tour cannot play (resources/flows/tour/tour.json, cannot). first-start has the mode real only and sets up the real box (resources/flows/first-start.json:17). meeting-transcript has no practice mode and no scenario with a walk. The door page lists both with the reason (resources/js/i18n/locales/en/c_flow_tour.json, why_first_start and why_no_practice). The tour plays 45 of 47 flows. The ruling (rubric box-settings-constitutional) names every flow that is built. Size: M.",
    "done_when": "The tour plays first-start and meeting-transcript from the first step to the last on sample data. Nothing on the box changes: no setting, no account, no recording and no transcript stays. The list cannot of the tour file is empty. tour:prove walks 47 of 47 flows with the head of the audit chain unchanged. This row is part of the gate before the snapshot (W-0985).",
@@ -48868,24 +48871,27 @@
     "resources/flows/tour/tour.json",
     "resources/flows/first-start.json",
     "resources/flows/meeting-transcript.json",
-    "app/Services/Flows/Tour/FlowTour.php:189-225: unplayable()"
+    "app/Services/Flows/Tour/FlowTour.php:189-225: unplayable()",
+    "Wave V, 2026-12-20: php artisan tour:prove on Voyager: 48 of 48 flows covered (one flow was added after the row was written), 751 steps, the cannot list is empty, the audit chain head is the same before and after (seq 689920). TourGateFlowsTest proves first-start and meeting-transcript leave nothing. Proven on Voyager at main 2080bf6df on 2026-12-20, on the real database, by the box run the operator allowed."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. php artisan tour:prove on Voyager: 48 of 48 flows covered (one flow was added after the row was written), 751 steps, the cannot list is empty, the audit chain head is the same before and after (seq 689920). TourGateFlowsTest proves first-start and meeting-transcript leave nothing."
     }
-   ],
-   "wave": "U",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1029",
    "title": "A tour shows the other branches of a flow, not only the first walk",
-   "phase": "F32",
-   "order": 138,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: The script of a flow in the tour is the first prove walk of its scenario (app/Services/Flows/Tour/FlowTour.php:110-118, walk()). 18 of the 45 scenarios in resources/flows/scenarios/ hold more than one walk. The other walks are the other branches of the flow: a refusal, a second choice, another role. The tour never plays them. The ruling (rubric box-settings-constitutional) says \"every single aspect of every single flow\". Size: M.",
    "done_when": "For a flow whose scenario holds more than one walk, the tour plays each walk, or the viewer picks a branch from a list that names each one in plain words. The door page and the tour bar show which branch plays. tour:prove walks every walk of every flow and states the count. A JS test plays a second walk of one flow to its end. This row is part of the gate before the snapshot (W-0985).",
@@ -48901,16 +48907,19 @@
    "evidence": [
     "app/Services/Flows/Tour/FlowTour.php",
     "resources/flows/scenarios",
-    "resources/js/flows/tourPlayer.js"
+    "resources/js/flows/tourPlayer.js",
+    "Wave V, 2026-12-20: php artisan tour:prove on Voyager: 76 walks, every walk of every flow, count stated; tests/js/flowTour.test.mjs plays a second walk to its end. Proven on Voyager at main 2080bf6df on 2026-12-20, on the real database, by the box run the operator allowed."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. php artisan tour:prove on Voyager: 76 walks, every walk of every flow, count stated; tests/js/flowTour.test.mjs plays a second walk to its end."
     }
-   ],
-   "wave": "U",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1030",
