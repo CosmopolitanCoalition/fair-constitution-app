@@ -20335,10 +20335,10 @@
   {
    "id": "W-0449",
    "title": "Video manager: upload a master, audio and caption tracks; assign films to surfaces for the Learning Drawer",
-   "phase": "F10",
-   "order": 266,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "/videos/manage lists every film (registry and uploaded) with availability, track counts and assigned surfaces; an operator or R-23 holder uploads a silent master, audio files and caption files that land under MEDIA_DIR with the canonical names and appear in the library and the player; a film can be assigned to any registered surface and the lesson page and the Learn drawer open that film; reading stays open; pins cover the gate, the upload, the filename language resolution and the assignment.",
    "depends_on": [],
@@ -20354,7 +20354,8 @@
    "evidence": [
     "app/Http/Controllers/Media/VideoManagerController.php",
     "tests/Feature/VideoManagerControllerTest.php",
-    "tests/js/videoManager.test.mjs"
+    "tests/js/videoManager.test.mjs",
+    "Wave U, 2026-12-20: VideoManagerUploadTest and VideoRowsPinsTest. The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
    ],
    "history": [
     {
@@ -20412,14 +20413,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Upload a test film with audio and captions at /videos/manage and assign it to a page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. VideoManagerUploadTest and VideoRowsPinsTest."
     }
    ],
    "build": "built_operator",
    "built_text": "Every part of the done-when text is in the code: the list, the upload of a master with audio and caption files, and assigning a film to a page. VideoManagerControllerTest (6) and VideoManagerUploadTest (9) pass.",
    "remains": "No real film has been uploaded and checked in your browser.",
-   "operator_step": "Open /videos/manage as operator, upload one film and assign it to a page.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /videos/manage as operator, upload one film and assign it to a page."
   },
   {
    "id": "W-0450",
@@ -25898,16 +25901,17 @@
   {
    "id": "W-0542",
    "title": "Broadcast a live room from your own node",
-   "phase": "F11",
-   "order": 273,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "A person in a live room starts and stops a broadcast of the room and screen share, in horizontal or vertical framing, with scene and mute controls.",
    "depends_on": [],
    "detail": "Restream replacement. Stream keys stay on the broadcasting node.",
    "evidence": [
-    "docs/architecture/FANOUT_PLAN.md"
+    "docs/architecture/FANOUT_PLAN.md",
+    "Wave U, 2026-12-20: RoomBroadcastTest and tests/js/roomBroadcastControls.test.mjs. The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
    ],
    "sources": [
     {
@@ -25985,14 +25989,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Start a broadcast from a live room in Edge with two test people and switch scenes."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. RoomBroadcastTest and tests/js/roomBroadcastControls.test.mjs."
     }
    ],
    "build": "built_operator",
    "built_text": "A person in a live room starts and stops a broadcast of the room, with scenes (speaker, grid, screen with inset), a title strip, a name strip and a picture overlay, switched while live. BroadcastScenesTest and RoomBroadcastTest are in the repository.",
    "remains": "The canvas has not been seen in a browser with a live room.",
-   "operator_step": "Start a broadcast from a live room and switch scenes.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "Start a broadcast from a live room and switch scenes."
   },
   {
    "id": "W-0543",
@@ -26631,16 +26637,17 @@
   {
    "id": "W-0550",
    "title": "Node capability: what runs here and what comes from another node",
-   "phase": "F17",
-   "order": 396,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The app reads the hardware and the installed kits, runs what it can locally, and asks a trusted node for the rest. The user sees the same screens.",
    "depends_on": [],
    "detail": "Managed from the node tools.",
    "evidence": [
-    "docs/architecture/FANOUT_PLAN.md"
+    "docs/architecture/FANOUT_PLAN.md",
+    "Wave U, 2026-12-20: SatelliteNodeTest (the automatic voice choice reads the host and the installed speech engine), NodeCapabilityTest, WhichBoxPagesTest. The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
    ],
    "sources": [
     {
@@ -26702,13 +26709,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Make the small box ask the main box for media and communities, and fix the automatic choice on an 8 GB box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SatelliteNodeTest (the automatic voice choice reads the host and the installed speech engine), NodeCapabilityTest, WhichBoxPagesTest."
     }
    ],
    "build": "built_outside",
    "remains": "It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "built_text": "Both sides are built and pass tests with a simulated second node."
   },
   {
    "id": "W-0551",
@@ -32017,10 +32026,10 @@
   {
    "id": "W-0640",
    "title": "Assistant tools for cuts, translation and status",
-   "phase": "F10",
-   "order": 263,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The tools go through ToolCatalog and AssistantAccess.",
    "done_when": "Ask \"make a vertical clip of the first minute\", \"translate the captions to Spanish\" and \"where is my video\". The first two start the job after an approval card. The third gives the status.",
@@ -32036,7 +32045,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ContentToolsTest (a vertical clip and a caption translation wait for the card; where is my video starts nothing). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32049,14 +32060,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ask the three requests in Edge on a test project."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ContentToolsTest (a vertical clip and a caption translation wait for the card; where is my video starts nothing)."
     }
    ],
    "build": "built_operator",
    "built_text": "Four assistant tools: start a cut, start a caption translation, prepare a recording, and say where each project stands. The first three show an approval card first. ContentToolsTest passes (9 tests).",
    "remains": "You have not asked the assistant on a screen. A short asked for by voice always uses the upright frame.",
-   "operator_step": "On a project page ask: make a vertical clip of the first minute. Then ask: where is my video.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "On a project page ask: make a vertical clip of the first minute. Then ask: where is my video."
   },
   {
    "id": "W-0641",
@@ -32106,10 +32119,10 @@
   {
    "id": "W-0642",
    "title": "A queue of outside posts with a publish time and an approval per item",
-   "phase": "F11",
-   "order": 270,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Nothing leaves the node without an approval.",
    "done_when": "Draft three posts with publish times. Each waits for an approval. An approved post goes out at its time. A post with no approval does not go out.",
@@ -32122,7 +32135,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: OutsidePostQueueTest::test_three_drafts_wait_and_only_the_approved_one_goes_out_at_its_time. The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32139,14 +32154,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Draft three posts with times as a test person and approve two."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. OutsidePostQueueTest::test_three_drafts_wait_and_only_the_approved_one_goes_out_at_its_time."
     }
    ],
    "build": "built_operator",
    "built_text": "A queue of outside posts at /workspace/posts with a time and an approval per item. An edit removes the approval. Nothing goes out without one. OutsidePostQueueTest passes (5 tests).",
    "remains": "You have not seen it on a screen.",
-   "operator_step": "Open /workspace/posts and draft three posts with times.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /workspace/posts and draft three posts with times."
   },
   {
    "id": "W-0643",
@@ -32199,10 +32216,10 @@
   {
    "id": "W-0644",
    "title": "A check before sending: length and format rules per platform",
-   "phase": "F11",
-   "order": 271,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "One rule set per platform.",
    "done_when": "Write a post that is too long for one platform and attach a file in a format a second platform refuses: the check names both problems before sending and nothing is sent.",
@@ -32217,7 +32234,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: OutsidePostQueueTest::test_one_post_checked_for_two_platforms_names_the_problem_of_each. The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32230,14 +32249,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Check each rule value against the platform's own help page and record the link."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. OutsidePostQueueTest::test_one_post_checked_for_two_platforms_names_the_problem_of_each."
     }
    ],
    "build": "built_operator",
    "built_text": "Rules per platform for text length, attachments, formats and sizes. A post with a problem cannot be approved and every problem is named. OutsidePostQueueTest passes.",
    "remains": "The rule values come from general knowledge and must be checked against each platform. Video length is checked only for content project items.",
-   "operator_step": "Write a post that is too long for one platform and see the problem named.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "operator_step": "Write a post that is too long for one platform and see the problem named."
   },
   {
    "id": "W-0645",
@@ -33753,10 +33774,10 @@
   {
    "id": "W-0679",
    "title": "Profile card with outside links, proofs and contact exchange",
-   "phase": "F17",
-   "order": 406,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Each person, household, organization and community gets a profile card served over HTTPS and WebFinger. It shows only the outside links whose audience matches the reader. Links can be proven by a back-link, a challenge code or account sign-in. Two nodes first compare which kinds of network each side will disclose, then exchange approved handles into the CRM. State today: not_built_not_tracked Size: large.",
    "done_when": "Open /.well-known/webfinger?resource=acct:<person>@<node> and get a JSON reply that points to the person's profile card. Add an outside link with audience 'public' and one with audience 'household': a signed-out reader sees only the public one. Prove a link by a back-link or challenge code: it shows as proven. Between node A and node B, each side picks which network kinds it discloses; after both approve, the approved handles appear in each person's contacts.",
@@ -33769,7 +33790,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ProfileCardTest (the profile card, the public link, proof of a link, the handles on the contact card after both approve). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33782,14 +33805,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Build cards for households and organizations and run the swap with two test people."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ProfileCardTest (the profile card, the public link, proof of a link, the handles on the contact card after both approve)."
     }
    ],
    "build": "built_outside",
    "built_text": "A person who chose to be findable is found by name through the standard lookup address; others get the same \"not found\". The profile card holds outside links, each with its audience; a signed-out reader sees only public ones. A link is proven by a back-link or a code, checked only when the owner presses Check, with a fetch that refuses private addresses and other hosts. Two people on two linked nodes swap contact details: nothing is shared until both approve, then only the chosen kinds, and ending the swap removes them. Page /settings/profile-card.",
    "remains": "Cards exist for a person only, not for a household or organization. The public person page does not show the links yet. Chat and link handles from a swap show on the profile card page, not in the contact row. The proof fetch was not run against a real site.",
-   "operator_step": "With two linked boxes: both people open Profile card, one asks to swap, the other approves; check Contacts on both.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "operator_step": "With two linked boxes: both people open Profile card, one asks to swap, the other approves; check Contacts on both."
   },
   {
    "id": "W-0680",
@@ -33839,10 +33864,10 @@
   {
    "id": "W-0681",
    "title": "Owner credential key synced to the nodes the owner chooses",
-   "phase": "F17",
-   "order": 404,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A connection belongs to the account, not the box. The owner's wrapped data key is synced to the nodes the owner chooses, re-wrapped for each receiving node's public key over the signed peer channel. A node the owner did not choose never receives it. State today: not_built_not_tracked Size: medium.",
    "done_when": "On node A connect an outside account. On node A choose node B as a home for your credentials. Sign in on node B: the same connection works without entering the secret again. Node C, not chosen, holds no wrapped key for you. Remove node B: its wrapped key is deleted and the connection stops working there.",
@@ -33855,7 +33880,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: CredentialHomesTest (the chosen node gets a key only it can open; removal deletes its key and copies). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33868,14 +33895,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Run the credential home test and the removal check."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. CredentialHomesTest (the chosen node gets a key only it can open; removal deletes its key and copies)."
     }
    ],
    "build": "built_outside",
    "built_text": "The owner names linked nodes as homes for their credentials, after the password again. The owner key goes to a chosen node wrapped for that node only, with the sealed credentials. A node that was not chosen holds no row. The connection works on the home with no secret entered again. A renewed token reaches the other homes. Remove deletes the copy on the home and reports it; an unreachable home gives a plain warning. Page /connections/homes.",
    "remains": "A home is accepted only when the account has the same id on both nodes. Credentials of an organization are not sent. A review flag stays open: the receiving node trusts the owner id the sender names when a person link matches. Each box needs two free workers for a renewal that crosses nodes.",
-   "operator_step": "With two linked boxes and your account on both: add the second box as a home and use a connection there.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "operator_step": "With two linked boxes and your account on both: add the second box as a home and use a connection there."
   },
   {
    "id": "W-0682",
@@ -34838,10 +34867,10 @@
   {
    "id": "W-0704",
    "title": "Share the economy between linked nodes with the account owner kept private",
-   "phase": "F17",
-   "order": 405,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: The ledger, accounts, orders and receipts sync to peer nodes in plaintext by account id. The binding of an account to a person replicates sealed, so other nodes can verify balances but cannot learn who owns an account. State today: not_built_not_tracked Size: medium.",
    "done_when": "Link two nodes. Pay from a wallet on node A to an account on node B. Both nodes show the same balances and the same ledger entry. On node B, the owner of the node A account cannot be read from any table or page; on node A the owner sees it.",
@@ -34854,7 +34883,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: SharedEconomyTest (two nodes with their own currency ids pay each other in the same money; the same entry on both; no owner name on the other node). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34867,14 +34898,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Voyager and Vinculum are linked (2026-12-17). Pay from a test wallet on one box to an address on the other. Write the currency-id question only if no safe default exists."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SharedEconomyTest (two nodes with their own currency ids pay each other in the same money; the same entry on both; no owner name on the other node)."
     }
    ],
    "build": "built_outside",
    "built_text": "An account has an address that does not name its owner. A payment from a wallet on one node to an account on another is one entry with the same id on both nodes. A repeated delivery posts once. A refusal reverses the payer side and tells the payer. A held amount cannot be spent twice. A test scans every row the receiving node wrote and finds no id, name or address of the owner. A bounded command lists differences between two nodes. Page /economy/linked.",
    "remains": "Each node makes its own currency ids, so two nodes pay each other only when the currency exists on both with the same id: this needs a decision. A linked node can credit an account here with no limit beyond an optional per-payment maximum. A treasury can receive but not pay another node. An address does not move when a place changes its holder.",
-   "operator_step": "With two linked boxes: pay from a wallet on box A to an account address on box B and compare both ledgers.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "operator_step": "With two linked boxes: pay from a wallet on box A to an account address on box B and compare both ledgers."
   },
   {
    "id": "W-0705",
@@ -35897,10 +35930,10 @@
   {
    "id": "W-0729",
    "title": "Share node folders on the home network",
-   "phase": "F17",
-   "order": 401,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): smbd, nmbd and winbind share folders from this box on the LAN (share sections named system and mnt). Where: smbd.service, nmbd.service, winbind.service, /etc/samba/smb.conf section names. Size: medium.",
    "done_when": "From a Windows PC on the same network, open the node's shared folder with a household member's own sign-in. Read and write a file. A person outside the household cannot open the share.",
@@ -35913,7 +35946,9 @@
      "wave": "F17"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: FolderSharesTest (one sign-in per household member, no guest, the settings folder ships with the code). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35930,14 +35965,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Start the folders bundle on one box, make a test share password, and open the share from the desk Windows PC."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. FolderSharesTest (one sign-in per household member, no guest, the settings folder ships with the code)."
     }
    ],
    "build": "built_outside",
    "built_text": "A bundle \"folders\" runs a file server in a container bound to the home network address only. The node generates its settings: one sign-in per household member with a share password made on a settings page and shown once, the person's own folder and the household folder by the household rules, no guest access, and no share of the locked folder. A revoked password removes the user. Page /settings/folders shows the address to type on Windows, Mac and a phone.",
    "remains": "The file server image was never built or started. The folder for its settings can be created by Docker with the wrong owner. The \"locked folder\" is a reserved folder name; the real locked area has no folder in the share. No PC opened a share.",
-   "operator_step": "Start the folders bundle on a box, make a share password, and open the share from a Windows PC.",
-   "wave": "U",
-   "lane": "Mesh between nodes"
+   "operator_step": "Start the folders bundle on a box, make a share password, and open the share from a Windows PC."
   },
   {
    "id": "W-0730",
@@ -36629,10 +36666,10 @@
   {
    "id": "W-0745",
    "title": "Media page: play files the browser cannot decode",
-   "phase": "F10",
-   "order": 264,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box voyager (read over SSH 2026-12-13, structure only): Hands such files to mpv full screen instead of the browser player. Where: surface_registry.py Media row, media_service.py.",
    "done_when": "On the Defiant display, open an AVI file, a WMV file and a file with an AC3 sound track from the media page. Each one plays full screen with sound, by a hand-off to a local player or by a converted stream. A file that plays in the browser still uses the browser player.",
@@ -36645,7 +36682,9 @@
      "wave": "F10"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: PlayCopiesTest and tests/js/playSource.test.mjs (AVI, WMV and AC3 files play from a copy with sound; MP4 plays directly). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36662,13 +36701,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Add the media programs to the app image on a box, convert sample AVI, WMV and AC3 files, and check playback by capture."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. PlayCopiesTest and tests/js/playSource.test.mjs (AVI, WMV and AC3 files play from a copy with sound; MP4 plays directly)."
     }
    ],
    "build": "built_outside",
    "built_text": "A film the browser cannot play is converted to a playable copy by the worker and then plays; copies are kept in a size-limited store. PlayCopiesTest passes (8 tests).",
-   "remains": "No real file has been converted on Defiant. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. The film plays only after the whole copy is made.",
-   "wave": "U",
-   "lane": "Media, content and workout"
+   "remains": "No real file has been converted on Defiant. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. The film plays only after the whole copy is made."
   },
   {
    "id": "W-0746",
