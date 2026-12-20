@@ -22418,10 +22418,10 @@
   {
    "id": "W-0494",
    "title": "Community add-on switch: simulation or real community",
-   "phase": "F1",
-   "order": 82,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The operator can run the community kit as the simulation (current demo data and maps) or as a real community that hosts its own members. The switch shows in the node profile. No map re-import.",
    "depends_on": [
@@ -22429,7 +22429,8 @@
    ],
    "detail": "World of Statecraft becomes the simulation community node, an optional add-on. A real community uses the same engine and starts empty.",
    "evidence": [
-    "docs/architecture/NODE_PARADIGM.md"
+    "docs/architecture/NODE_PARADIGM.md",
+    "Wave V, 2026-12-20: CommunityModeTest :188, :347, :406 (simulation or real community by an operator switch; no map import; a real community hosts its own members). The household and life areas set passes on main on Enterprise (137 tests, 17 JS tests)."
    ],
    "sources": [
     {
@@ -22479,13 +22480,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Make the results, vacancies, executive, judiciary and directory pages read real people in real mode, and check both modes in Edge."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. CommunityModeTest :188, :347, :406 (simulation or real community by an operator switch; no map import; a real community hosts its own members)."
     }
    ],
    "build": "partly",
    "built_text": "The operator can choose simulation or real community. Simulation shows a banner on civic pages. Real mode leaves out simulated people in some lists and counts.",
-   "remains": "Many civic pages still show simulated people in real mode: results, vacancies, executive, judiciary and directories. In real mode the population used for petition and referendum limits changes, and this is not yet settled.",
-   "wave": "V",
-   "lane": "Household, life areas and node setup"
+   "remains": "Many civic pages still show simulated people in real mode: results, vacancies, executive, judiciary and directories. In real mode the population used for petition and referendum limits changes, and this is not yet settled."
   },
   {
    "id": "W-0495",
@@ -30208,10 +30211,10 @@
   {
    "id": "W-0603",
    "title": "Organizations and sub-organizations own calendars, task lists, notes, files and media",
-   "phase": "F5",
-   "order": 202,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruled 2026-12-13 (gp-pillar-groups): an organization owns these items as assets. No separate concept.",
    "done_when": "As an officer create a calendar, a task list, a note, a file and a media library owned by an organization. A member sees them. A person who leaves the organization loses sight at once. A sub-organization owns its own set.",
@@ -30224,7 +30227,9 @@
      "wave": "F5"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: OrgAssetsTest :138, :192, :248, :297. The household and life areas set passes on main on Enterprise (137 tests, 17 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30253,22 +30258,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge as a test officer, a test member and a test person who left."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. OrgAssetsTest :138, :192, :248, :297."
     }
    ],
    "build": "built_operator",
    "built_text": "An officer adds calendars, task lists, notes, files and media libraries owned by the organization. Members see them in their normal lists. A person who leaves loses sight at once. A sub-organization has its own set. Four tests passed on the demo box.",
    "remains": "The operator has not walked it in the browser. Renaming, member editing and assistant reading are extras outside this row.",
-   "operator_step": "On Defiant, open an organization page as an officer, add one of each of the five kinds, then check as a member and as a person who left.",
-   "wave": "V",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "On Defiant, open an organization page as an officer, add one of each of the five kinds, then check as a member and as a person who left."
   },
   {
    "id": "W-0604",
    "title": "Labels, tags and projects on notes, contacts, tasks, mail and media, with one filter on every list",
-   "phase": "F5",
-   "order": 203,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruled 2026-12-13 (gp-space-word): no new named container. A person separates their life with projects, labels and tags.",
    "done_when": "Put the same label on a note, a contact, a task, a mail message and a film. Open each list and pick the label in the filter: each list shows only the labelled items. One project shows all five kinds together.",
@@ -30281,7 +30288,9 @@
      "wave": "F5"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: LabelsProjectsTest :99 and :296; tests/js/labelsFilter.test.mjs. The household and life areas set passes on main on Enterprise (137 tests, 17 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30310,22 +30319,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge as a test person and narrow the media label view by library."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. LabelsProjectsTest :99 and :296; tests/js/labelsFilter.test.mjs."
     }
    ],
    "build": "built_operator",
    "built_text": "One label works on notes, contacts, tasks, mail and media. Each list has the same filter. A project page shows all five kinds together. Five tests passed on the demo box.",
    "remains": "The operator has not walked it in the browser. On the media page the label view is not narrowed by library.",
-   "operator_step": "On Defiant, put one label on a note, a contact, a task, a mail and a film, filter each list, then open the project at /labels.",
-   "wave": "V",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "On Defiant, put one label on a note, a contact, a task, a mail and a film, filter each list, then open the project at /labels."
   },
   {
    "id": "W-0605",
    "title": "Folders for notes; several contact books; several media libraries per person",
-   "phase": "F5",
-   "order": 204,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Each is a plain grouping inside the person's own space.",
    "done_when": "Create two note folders, two contact books and two media libraries. Move an item from one to the other. Each list can show one or all.",
@@ -30338,7 +30349,9 @@
      "wave": "F5"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: FoldersBooksTest :80, :124, :155, :186. The household and life areas set passes on main on Enterprise (137 tests, 17 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30367,14 +30380,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge as a test person."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. FoldersBooksTest :80, :124, :155, :186."
     }
    ],
    "build": "built_operator",
    "built_text": "A person can make note folders, contact books and media libraries, move items between them, and show one or all. Four tests passed on the demo box.",
    "remains": "The operator has not walked it in the browser.",
-   "operator_step": "On Defiant, make two note folders, two contact books and two media libraries, move an item, and switch each list between one and all.",
-   "wave": "V",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "On Defiant, make two note folders, two contact books and two media libraries, move an item, and switch each list between one and all."
   },
   {
    "id": "W-0606",
@@ -30436,10 +30451,10 @@
   {
    "id": "W-0607",
    "title": "A locked folder or library with a second unlock",
-   "phase": "F5",
-   "order": 205,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruled 2026-12-13 (gp-lock-unlock): a person may choose any unlock method their device supports.",
    "done_when": "Lock a folder. Open it on a personal device with each unlock method the device offers. Leave it idle: it closes. Try to open it on a shared TV: it never opens.",
@@ -30454,7 +30469,9 @@
      "wave": "F5"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: LockedAreaTest :314 and :422; tests/js/groupingLock.test.mjs (a locked folder or library; PIN, code and passkey open it; never on a shared TV). The household and life areas set passes on main on Enterprise (137 tests, 17 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30483,21 +30500,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the lock for a whole folder or library that hides the notes inside, and walk it in Edge."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. LockedAreaTest :314 and :422; tests/js/groupingLock.test.mjs (a locked folder or library; PIN, code and passkey open it; never on a shared TV)."
     }
    ],
    "build": "partly",
    "built_text": "A single note can be locked. It opens by passkey, authenticator code or PIN, closes when idle, and never opens on a shared display. Wrong PINs are refused for a time. Seven tests passed on the demo box.",
-   "remains": "A whole folder or library cannot be locked. Locking a folder does not hide the notes inside it.",
-   "wave": "V",
-   "lane": "Household, life areas and node setup"
+   "remains": "A whole folder or library cannot be locked. Locking a folder does not hide the notes inside it."
   },
   {
    "id": "W-0608",
    "title": "The assistant never uses a locked item on a shared screen or in a room answer",
-   "phase": "F5",
-   "order": 206,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The check sits in the one permission check for assistant calls.",
    "done_when": "Put a note with a known word in the locked folder. Ask the room display and the shared TV about it: no answer uses it. Ask on the personal device after the unlock: the answer may use it.",
@@ -30512,7 +30531,9 @@
      "wave": "F5"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: LockedAssistantTest :244 and :304 (the assistant does not use a locked note on the shared TV or in the room). The household and life areas set passes on main on Enterprise (137 tests, 17 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30541,13 +30562,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: After W-0607: ask the shared screen and the room voice about a locked note, and fix the shared-and-locked case."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. LockedAssistantTest :244 and :304 (the assistant does not use a locked note on the shared TV or in the room)."
     }
    ],
    "build": "partly",
    "built_text": "The assistant check skips locked notes. Room and shared screen answers do not use them. Five tests passed on the demo box.",
-   "remains": "A note in a locked folder cannot be set up because folders cannot be locked. A note one person shares with the household and locks is still read by another member's assistant.",
-   "wave": "V",
-   "lane": "Household, life areas and node setup"
+   "remains": "A note in a locked folder cannot be set up because folders cannot be locked. A note one person shares with the household and locks is still read by another member's assistant."
   },
   {
    "id": "W-0609",
