@@ -1287,10 +1287,7 @@
   "group": "none"
  },
  "W-0835": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Add the look and sound answers to the summary with a pin."
+  "group": "none"
  },
  "W-0836": {
   "group": "operator_run",
@@ -1311,16 +1308,10 @@
   "group": "none"
  },
  "W-0841": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "List each failing test, fix the code or the test, and record the result."
+  "group": "none"
  },
  "W-0842": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Group the failures by cause, fix the code or the test, and record the result."
+  "group": "none"
  },
  "W-0843": {
   "group": "none"
@@ -1350,10 +1341,7 @@
   "desk_can": "Report only. Measure the tile on Voyager and Defiant with the time of each zoom."
  },
  "W-0848": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Fix each listed gap with a test, one commit per rail."
+  "group": "none"
  },
  "W-0849": {
   "group": "none"
@@ -1479,10 +1467,7 @@
   "group": "none"
  },
  "W-0901": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Report only: the desk states the flag and changes no constitutional rule."
+  "group": "none"
  },
  "W-0902": {
   "group": "none"
@@ -1653,10 +1638,7 @@
   "desk_can": "Watch the run, fix each defect and record the result."
  },
  "W-0988": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
+  "group": "none"
  },
  "W-0989": {
   "group": "device",
@@ -1677,10 +1659,7 @@
   "desk_can": "Run the check of the card, hold a short public meeting with a second caption language and record the result."
  },
  "W-0992": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Run the recorded sample on each box over the network and record the seconds for one piece. The three boxes must be on."
+  "group": "none"
  },
  "W-1021": {
   "group": "none"
@@ -1830,10 +1809,7 @@
   "group": "none"
  },
  "W-1064": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Write the test on the guarded PostgreSQL connection and run it on the development box."
+  "group": "none"
  },
  "W-1065": {
   "group": "none"
@@ -1848,25 +1824,16 @@
   "desk_can": "Write the report with the example and the two rulings."
  },
  "W-1071": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Nothing now. Keep the note."
+  "group": "none"
  },
  "W-1073": {
   "group": "none"
  },
  "W-1074": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Compare the counts of the first real community with the defaults and write the result."
+  "group": "none"
  },
  "W-1075": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Read the callers, choose by the ruling, and pin the outcome with a test."
+  "group": "none"
  },
  "W-1076": {
   "group": "none"
@@ -1875,10 +1842,7 @@
   "group": "none"
  },
  "W-1078": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Change the roster entry and its source."
+  "group": "none"
  },
  "W-1079": {
   "group": "none"
@@ -1920,9 +1884,6 @@
   "desk_can": "Do the 11 walks on Voyager or Vinculum."
  },
  "W-1091": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Measure the cold read twice on Defiant and bound the query if needed."
+  "group": "none"
  }
 }

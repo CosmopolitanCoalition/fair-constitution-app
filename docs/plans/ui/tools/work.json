@@ -3011,7 +3011,11 @@
      "rows": [
       "W-0837",
       "W-0838",
-      "W-0839"
+      "W-0839",
+      "W-1091",
+      "W-1075",
+      "W-1078",
+      "W-0835"
      ],
      "kind": "desk"
     }
@@ -3197,7 +3201,8 @@
       "W-0889",
       "W-0890",
       "W-0891",
-      "W-0892"
+      "W-0892",
+      "W-0901"
      ],
      "kind": "desk"
     }
@@ -3383,7 +3388,9 @@
       "W-0672",
       "W-0651",
       "W-0718",
-      "W-0587"
+      "W-0587",
+      "W-0988",
+      "W-0848"
      ],
      "kind": "desk"
     }
@@ -3631,7 +3638,8 @@
       "W-0810",
       "W-0820",
       "W-0822",
-      "W-0779"
+      "W-0779",
+      "W-1064"
      ],
      "kind": "desk"
     }
@@ -3656,7 +3664,10 @@
       "W-0807",
       "W-0661",
       "W-0648",
-      "W-0985"
+      "W-0985",
+      "W-0841",
+      "W-0842",
+      "W-0992"
      ],
      "kind": "desk"
     }
@@ -3686,7 +3697,8 @@
       "W-1087",
       "W-0836",
       "W-0799",
-      "W-0823"
+      "W-0823",
+      "W-1090"
      ],
      "kind": "desk"
     }
@@ -3766,7 +3778,8 @@
       "W-0673",
       "W-0742",
       "W-0677",
-      "W-0821"
+      "W-0821",
+      "W-0675"
      ],
      "kind": "desk"
     }
@@ -3978,7 +3991,9 @@
      "n": 8,
      "text": "Recursive hosted inboxes up the tree. Deferred by you.",
      "rows": [
-      "W-0508"
+      "W-0508",
+      "W-1071",
+      "W-1074"
      ],
      "kind": "desk"
     }
@@ -34476,13 +34491,13 @@
   },
   {
    "id": "W-0675",
-   "title": "[removed 2026-12-20] Defiant: a solid-state disk for the database",
-   "phase": "done",
-   "order": null,
+   "title": "Defiant: a solid-state disk for the database",
+   "phase": "N13",
+   "order": 13913,
    "kind": "ops",
-   "status": "moot",
-   "blocker": "device",
-   "detail": "The 450 GB database is on one spinning disk that is 84% full. One cold row read costs about 9 ms.",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Due by the end of wave 13 (Things you try with your own voice, TV, phone and camera). Group: Things you try with your own voice, TV, phone and camera.\nThe 450 GB database is on one spinning disk that is 84% full. One cold row read costs about 9 ms.",
    "done_when": "The database is on a solid-state disk, or the operator has decided to keep the present disk.",
    "depends_on": [],
    "sources": [
@@ -34509,7 +34524,7 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A hardware idea of the desk for the demo box. The demo box will be wiped."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 13."
     }
    ]
   },
@@ -41673,13 +41688,13 @@
   },
   {
    "id": "W-0835",
-   "title": "[removed 2026-12-20] First start: the \"All set\" test reads the step list of the flow file",
-   "phase": "done",
-   "order": null,
+   "title": "First start: the \"All set\" test reads the step list of the flow file",
+   "phase": "N01",
+   "order": 1912,
    "kind": "fix",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
-   "detail": "Found 2026-12-18. The summary at the end of the first start lists the other answers but not the look (light or dark, colours, text size) and sound answers.",
+   "detail": "Due by the end of wave 1 (Finish the rulings and the tours). Group: First start.\nFound 2026-12-18. The summary at the end of the first start lists the other answers but not the look (light or dark, colours, text size) and sound answers.",
    "done_when": "The test reads the answer steps from resources/flows/first-start.json and fails when a step that keeps an answer has no line in Done.vue or no stated reason to have none (accounts and restore included).",
    "depends_on": [],
    "sources": [
@@ -41707,7 +41722,7 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A change to a test, not to the product."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 1."
     }
    ]
   },
@@ -41902,13 +41917,13 @@
   },
   {
    "id": "W-0841",
-   "title": "[removed 2026-12-20] One full PHP bench run on main, result recorded",
-   "phase": "done",
-   "order": null,
+   "title": "One full PHP bench run on main, result recorded",
+   "phase": "N10",
+   "order": 10900,
    "kind": "test",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
-   "detail": "Found 2026-12-18. Between 21 and 28 PHP tests fail on main before today's lanes. Each failure is a defect or an old test.",
+   "detail": "Due by the end of wave 10 (Sound, speed and safety on the boxes). Group: Sound, speed and safety on the boxes.\nFound 2026-12-18. Between 21 and 28 PHP tests fail on main before today's lanes. Each failure is a defect or an old test.",
    "done_when": "One run of the PHP test files of the bench on the present main is recorded in this row with its counts. Each failing test, if any, has a dated reason and a row of its own.",
    "depends_on": [],
    "sources": [
@@ -41935,19 +41950,19 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A full test run is not a piece of work. The tests run at every wave close."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 10."
     }
    ]
   },
   {
    "id": "W-0842",
-   "title": "[removed 2026-12-20] Record one full JS test run with zero failures on main",
-   "phase": "done",
-   "order": null,
+   "title": "Record one full JS test run with zero failures on main",
+   "phase": "N10",
+   "order": 10901,
    "kind": "test",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
-   "detail": "Found 2026-12-18. About 130 JS tests fail on main.",
+   "detail": "Due by the end of wave 10 (Sound, speed and safety on the boxes). Group: Sound, speed and safety on the boxes.\nFound 2026-12-18. About 130 JS tests fail on main.",
    "done_when": "One full run of the JS tests on main ends with zero failures after the lanes of 2026-12-19 are merged. The count and the date are recorded in this row. A failing test has a dated reason here and a row of its own.",
    "depends_on": [],
    "sources": [
@@ -41973,7 +41988,7 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A full test run is not a piece of work. The tests run at every wave close."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 10."
     }
    ]
   },
@@ -42157,13 +42172,13 @@
   },
   {
    "id": "W-0848",
-   "title": "[removed 2026-12-20] Close the gaps the security rows already list, before the runs",
-   "phase": "done",
-   "order": null,
+   "title": "Close the gaps the security rows already list, before the runs",
+   "phase": "N05",
+   "order": 5905,
    "kind": "fix",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
-   "detail": "The remains of W-0655 to W-0661 list known gaps that need no attacker to find: rails that record nothing when they refuse, kiosk links not bound to the device, a key or calendar password shown with no fresh second factor, containers as root, a moving image tag, the kiosk account in the input group, unsealed backups. A gap in map or engine code is reported to the operator, not changed.",
+   "detail": "Due by the end of wave 5 (Community law: the acts and rules still missing). Group: Speed and safety.\nThe remains of W-0655 to W-0661 list known gaps that need no attacker to find: rails that record nothing when they refuse, kiosk links not bound to the device, a key or calendar password shown with no fresh second factor, containers as root, a moving image tag, the kiosk account in the input group, unsealed backups. A gap in map or engine code is reported to the operator, not changed.",
    "done_when": "Each gap named in the remains of W-0655 to W-0661 is fixed with a test, or carries a dated reason in this row.",
    "depends_on": [],
    "sources": [
@@ -42182,7 +42197,7 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. It repeated the security rows."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 5."
     }
    ]
   },
@@ -44284,13 +44299,13 @@
   },
   {
    "id": "W-0901",
-   "title": "[removed 2026-12-20] FLAG: the form count in the registry comment is stale",
-   "phase": "done",
-   "order": null,
+   "title": "FLAG: the form count in the registry comment is stale",
+   "phase": "N03",
+   "order": 3903,
    "kind": "debt",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
-   "detail": "The FormRegistry header says 133 forms (app/Domain/Forms/FormRegistry.php:8 and :55); FORMS holds 150 keys, AuditChainSmokeTest pins 150 (tests/Feature/AuditChainSmokeTest.php:190) and the assistant coverage pin says total_forms 150 (tests/fixtures/assistant_form_coverage.json). Documentation debt only. Size: S. Space: all.",
+   "detail": "Due by the end of wave 3 (A guided flow with practice for every office). Group: A live procedure on several screens.\nThe FormRegistry header says 133 forms (app/Domain/Forms/FormRegistry.php:8 and :55); FORMS holds 150 keys, AuditChainSmokeTest pins 150 (tests/Feature/AuditChainSmokeTest.php:190) and the assistant coverage pin says total_forms 150 (tests/fixtures/assistant_form_coverage.json). Documentation debt only. Size: S. Space: all.",
    "done_when": "the header states the count that FORMS holds.",
    "depends_on": [],
    "sources": [
@@ -44320,7 +44335,7 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A stale comment in the code. Not a feature."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 3."
     }
    ]
   },
@@ -47954,13 +47969,13 @@
   },
   {
    "id": "W-0988",
-   "title": "[removed 2026-12-20] A check flags a migration that loops over a large table, before it ships to Defiant",
-   "phase": "done",
-   "order": null,
+   "title": "A check flags a migration that loops over a large table, before it ships to Defiant",
+   "phase": "N05",
+   "order": 5904,
    "kind": "build",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
-   "detail": "Defiant holds a database of about 450 GB on one spinning disk. A migration that reads or writes a large table row by row, or in one statement, can hold the box for hours. On 2026-12-19 the carry of old bills in the bill readings migration had to be changed to read its table in disk order on PostgreSQL (commit b48bf5b7a). scripts/audit holds the schema rule audits (schema_audit.py, schema_rules.py, schema_audit_values.py, rule_fingerprint.py); none reads a table size. Size: S.",
+   "detail": "Due by the end of wave 5 (Community law: the acts and rules still missing). Group: Speed and safety.\nDefiant holds a database of about 450 GB on one spinning disk. A migration that reads or writes a large table row by row, or in one statement, can hold the box for hours. On 2026-12-19 the carry of old bills in the bill readings migration had to be changed to read its table in disk order on PostgreSQL (commit b48bf5b7a). scripts/audit holds the schema rule audits (schema_audit.py, schema_rules.py, schema_audit_values.py, rule_fingerprint.py); none reads a table size. Size: S.",
    "done_when": "A script in scripts/audit reads each migration added since the baseline and a committed list of the large tables of Defiant with their row counts. It flags a migration that loops over, updates or adds an index or a default to a listed table with no chunking. A test runs it on every migration and passes, with each accepted case named with a reason. The list of large tables has a command that refreshes it from a box.",
    "depends_on": [],
    "sources": [
@@ -47982,12 +47997,8 @@
      "note": "Desk 2026-12-19: added. From the Defiant update of 2026-12-19: a migration must be judged against the table sizes of Defiant before it ships."
     },
     {
-     "date": "2026-12-19",
-     "note": "Desk 2026-12-19: build/yn-readings (main 4c16157fb) removed the carry that wrote one row for each reading of each old bill: the box now records the moment readings began, and an old bill with no row reads as carried. The check of this row is not built."
-    },
-    {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A check the desk invented. Nobody asked for it."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 5."
     }
    ]
   },
@@ -48101,13 +48112,13 @@
   },
   {
    "id": "W-0992",
-   "title": "[removed 2026-12-20] Measure the time of the box's own speech service for one piece on Voyager, Vinculum and Discovery",
-   "phase": "done",
-   "order": null,
+   "title": "Measure the time of the box's own speech service for one piece on Voyager, Vinculum and Discovery",
+   "phase": "N10",
+   "order": 10902,
    "kind": "verify",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
-   "detail": "The built-in means sends each piece of audio to the speech service of the box as one queue job. The size of a piece and the number of jobs are derived from the cores and the memory of the box (app/Services/Transcripts/TranscriptSizing.php). A small box says that it is slow or behind. The test sets the cores and the memory by hand (tests/Feature/MeetingTranscriptTest.php::test_the_work_is_sized_from_the_box_and_a_small_box_says_that_it_is_slow_or_behind). No time was measured on a real box. Size: S.",
+   "detail": "Due by the end of wave 10 (Sound, speed and safety on the boxes). Group: Sound, speed and safety on the boxes.\nThe built-in means sends each piece of audio to the speech service of the box as one queue job. The size of a piece and the number of jobs are derived from the cores and the memory of the box (app/Services/Transcripts/TranscriptSizing.php). A small box says that it is slow or behind. The test sets the cores and the memory by hand (tests/Feature/MeetingTranscriptTest.php::test_the_work_is_sized_from_the_box_and_a_small_box_says_that_it_is_slow_or_behind). No time was measured on a real box. Size: S.",
    "done_when": "One recorded spoken sample is run through the built-in speech service on Voyager, on Vinculum and on Discovery. This row records for each box the length of a piece, the seconds the service needs for one piece, and whether captions keep up with speech. Where a box cannot keep up, the page of that box says so in plain words, and the sizing is corrected from the measured values with no fixed number in code.",
    "depends_on": [],
    "sources": [
@@ -48130,7 +48141,7 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A measurement the desk invented. Nobody asked for it."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 10."
     }
    ]
   },
@@ -50766,13 +50777,13 @@
   },
   {
    "id": "W-1064",
-   "title": "[removed 2026-12-20] The PostgreSQL triggers of the mesh copy journal are proven on a PostgreSQL box",
-   "phase": "done",
-   "order": null,
+   "title": "The PostgreSQL triggers of the mesh copy journal are proven on a PostgreSQL box",
+   "phase": "N09",
+   "order": 9914,
    "kind": "test",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
-   "detail": "Code today: the capture of changed rows is one PostgreSQL function and one trigger per copied table (app/Services/Federation/Copy/MeshCopyCapture.php:60-71, 105-123). The tests run on sqlite and use the three sqlite triggers per table (MeshCopyCapture.php:151-158; tests/Feature/MeshRulingsTwoBoxTest.php:50-51). The PostgreSQL function and trigger have never run in a test. Size: S.",
+   "detail": "Due by the end of wave 9 (Two boxes together (Voyager and Vinculum)). Group: Two boxes together (Voyager and Vinculum).\nCode today: the capture of changed rows is one PostgreSQL function and one trigger per copied table (app/Services/Federation/Copy/MeshCopyCapture.php:60-71, 105-123). The tests run on sqlite and use the three sqlite triggers per table (MeshCopyCapture.php:151-158; tests/Feature/MeshRulingsTwoBoxTest.php:50-51). The PostgreSQL function and trigger have never run in a test. Size: S.",
    "done_when": "On a PostgreSQL database with the baseline schema the capture is installed for every copied table. An insert, an update and a delete on a copied table each write one journal line. A new row of a ballot table writes into the held table with the hour only, and no sequence. The install and the drop each run twice with no error. The drop leaves no function and no trigger. A test on the guarded PostgreSQL connection covers these cases and is skipped when PostgreSQL cannot be reached.",
    "depends_on": [],
    "sources": [
@@ -50793,7 +50804,7 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. The two-box proof (W-1063) runs on the same database and proves the same thing."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 9."
     }
    ]
   },
@@ -51016,13 +51027,13 @@
   },
   {
    "id": "W-1071",
-   "title": "[removed 2026-12-20] Note: a second chamber by population conflicts with the Type B law; no setting was built",
-   "phase": "done",
-   "order": null,
+   "title": "Note: a second chamber by population conflicts with the Type B law; no setting was built",
+   "phase": "N17",
+   "order": 17906,
    "kind": "debt",
-   "status": "moot",
+   "status": "deferred",
    "blocker": "none",
-   "detail": "The research of the breakpoints proposed a second chamber at 20,000 residents. In the code a place has a second chamber (Type B) when it has child places, and population is not read (CLAUDE.md, Bicameral Support; docs/architecture/INSTITUTION_BREAKPOINTS.md, section \"Conflict with the seat law\", item 1). A population breakpoint for the second chamber changes the seat law. Wave R added no setting. This row is a note. It is deferred. Nothing is built from it.",
+   "detail": "Due by the end of wave 17 (Deferred by you). Group: Recursive hosted inboxes up the tree.\nThe research of the breakpoints proposed a second chamber at 20,000 residents. In the code a place has a second chamber (Type B) when it has child places, and population is not read (CLAUDE.md, Bicameral Support; docs/architecture/INSTITUTION_BREAKPOINTS.md, section \"Conflict with the seat law\", item 1). A population breakpoint for the second chamber changes the seat law. Wave R added no setting. This row is a note. It is deferred. Nothing is built from it.",
    "done_when": "The row closes when the operator rules on a second chamber by population, or when the proposed line is removed from the breakpoints document.",
    "depends_on": [],
    "sources": [
@@ -51044,7 +51055,7 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A note, not work."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 17."
     }
    ]
   },
@@ -51120,13 +51131,13 @@
   },
   {
    "id": "W-1074",
-   "title": "[removed 2026-12-20] Review the breakpoint defaults after the first real community",
-   "phase": "done",
-   "order": null,
+   "title": "Review the breakpoint defaults after the first real community",
+   "phase": "N17",
+   "order": 17907,
    "kind": "research",
-   "status": "moot",
+   "status": "deferred",
    "blocker": "none",
-   "detail": "The defaults (committees 3,500; executive 5,000; court 5,000; departments 8,000; election board 20,000) come from the whole populations of real places (docs/architecture/INSTITUTION_BREAKPOINTS.md). The count that the code compares is the confirmed residents on a node, which is a part of the population of the place (app/Services/Institutions/InstitutionBreakpoints.php:9-14). A place of 50,000 people with 200 confirmed residents opens none of these. The numbers can be changed by an act; the defaults are the desk's first numbers. The review needs the counts of one real community. Size: S.",
+   "detail": "Due by the end of wave 17 (Deferred by you). Group: Recursive hosted inboxes up the tree.\nThe defaults (committees 3,500; executive 5,000; court 5,000; departments 8,000; election board 20,000) come from the whole populations of real places (docs/architecture/INSTITUTION_BREAKPOINTS.md). The count that the code compares is the confirmed residents on a node, which is a part of the population of the place (app/Services/Institutions/InstitutionBreakpoints.php:9-14). A place of 50,000 people with 200 confirmed residents opens none of these. The numbers can be changed by an act; the defaults are the desk's first numbers. The review needs the counts of one real community. Size: S.",
    "done_when": "After the first real community holds confirmed residents, the desk compares its counts with the defaults and writes one of two results in this row: the defaults stay, with the reason; or new defaults are proposed, with the counts that support them.",
    "depends_on": [],
    "sources": [
@@ -51148,19 +51159,19 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A note for later, not work."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 17."
     }
    ]
   },
   {
    "id": "W-1075",
-   "title": "[removed 2026-12-20] Decide: keep or remove the settings that let an act set the start of a place above one resident",
-   "phase": "done",
-   "order": null,
+   "title": "Decide: keep or remove the settings that let an act set the start of a place above one resident",
+   "phase": "N01",
+   "order": 1910,
    "kind": "fix",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
-   "detail": "Ruling (rubric box-settings-constitutional): institutions start at once. Code today: with no act the start threshold is 1. The settings critical_population_threshold and activation_tier_enabled, _k, _exponent, _floor and _cap stay amendable (app/Services/ActivationService.php:105-160; app/Models/ConstitutionalSettings.php:82-87; bounds in app/Services/ConstitutionalValidator.php:268-273). A valid act can therefore set the start of a place above 1, up to 1,000,000,000. The settings page lists them. Size: S.",
+   "detail": "Due by the end of wave 1 (Finish the rulings and the tours). Group: First start.\nRuling (rubric box-settings-constitutional): institutions start at once. Code today: with no act the start threshold is 1. The settings critical_population_threshold and activation_tier_enabled, _k, _exponent, _floor and _cap stay amendable (app/Services/ActivationService.php:105-160; app/Models/ConstitutionalSettings.php:82-87; bounds in app/Services/ConstitutionalValidator.php:268-273). A valid act can therefore set the start of a place above 1, up to 1,000,000,000. The settings page lists them. Size: S.",
    "done_when": "One of two outcomes is in the code and in this row. Either the six settings are removed, no code reads them, and the start is 1 in every place. Or they stay, and the row records why an act may delay the start of a place. A test pins the outcome.",
    "depends_on": [],
    "sources": [
@@ -51184,7 +51195,7 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A choice the desk left for itself. The settings stay as built."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 1."
     }
    ]
   },
@@ -51258,13 +51269,13 @@
   },
   {
    "id": "W-1078",
-   "title": "[removed 2026-12-20] The roster of the browser sweep names a live room, not the old demo meeting address",
-   "phase": "done",
-   "order": null,
+   "title": "The roster of the browser sweep names a live room, not the old demo meeting address",
+   "phase": "N01",
+   "order": 1911,
    "kind": "fix",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
-   "detail": "Code today: since wave R the old tour stop with the id of a demo meeting opens the list of live rooms (resources/js/registry/surfaces.js; app/Console/Commands/RoomsDemoCommand.php). The roster file of the browser sweep still holds the old address /civic/rooms/80774986-0953-47a5-9abb-016a4b84b059 (tests/browser/roster/param-ids.json:189-191). The sweep opens an address that redirects. Size: S.",
+   "detail": "Due by the end of wave 1 (Finish the rulings and the tours). Group: First start.\nCode today: since wave R the old tour stop with the id of a demo meeting opens the list of live rooms (resources/js/registry/surfaces.js; app/Console/Commands/RoomsDemoCommand.php). The roster file of the browser sweep still holds the old address /civic/rooms/80774986-0953-47a5-9abb-016a4b84b059 (tests/browser/roster/param-ids.json:189-191). The sweep opens an address that redirects. Size: S.",
    "done_when": "The roster entry for /civic/rooms/{space} is made from a room that exists on the box of the sweep, or the entry names the list of rooms. A search of tests/browser finds no fixed demo meeting id.",
    "depends_on": [],
    "sources": [
@@ -51286,7 +51297,7 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A change to a desk check tool, not to the product."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 1."
     }
    ]
   },
@@ -51652,13 +51663,13 @@
   },
   {
    "id": "W-1090",
-   "title": "[removed 2026-12-20] Fleet F19 (first start): 11 rows are browser walks on a box for the desk; 8 need hardware",
-   "phase": "done",
-   "order": null,
+   "title": "Fleet F19 (first start): 11 rows are browser walks on a box for the desk; 8 need hardware",
+   "phase": "N11",
+   "order": 11908,
    "kind": "build",
-   "status": "moot",
-   "blocker": "none",
-   "detail": "Finding of lane build/ys-first-start: no code is left in F19 without a box. Desk walks: W-0767, W-0769, W-0771 to W-0775, W-0778, W-0787, W-0788, W-0789. Hardware: W-0770 (blank Windows machine), W-0777, W-0780 (second device or two boxes), W-0779 (a box with the map data), W-0781 (real secure address), W-0782, W-0784, W-0785 (live call, camera, microphone).",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "Due by the end of wave 11 (You sign in on Voyager and Vinculum, then the desk walks first start). Group: You sign in on Voyager and Vinculum, then the desk walks first start.\nFinding of lane build/ys-first-start: no code is left in F19 without a box. Desk walks: W-0767, W-0769, W-0771 to W-0775, W-0778, W-0787, W-0788, W-0789. Hardware: W-0770 (blank Windows machine), W-0777, W-0780 (second device or two boxes), W-0779 (a box with the map data), W-0781 (real secure address), W-0782, W-0784, W-0785 (live call, camera, microphone).",
    "done_when": "The 11 walks are done on Voyager or Vinculum with captures and each row is closed or rewritten.",
    "depends_on": [],
    "sources": [
@@ -51676,19 +51687,19 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. A pointer to other rows. It repeated them."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 11."
     }
    ]
   },
   {
    "id": "W-1091",
-   "title": "[removed 2026-12-20] The simulation page of Defiant ran into the 60 second limit when cold",
-   "phase": "done",
-   "order": null,
+   "title": "The simulation page of Defiant ran into the 60 second limit when cold",
+   "phase": "N01",
+   "order": 1909,
    "kind": "build",
-   "status": "moot",
+   "status": "open",
    "blocker": "none",
-   "detail": "Seen once at the wave R close with the disk at 83 percent load; then 17 s and 0.15 s. Not compared with the time before the update. Page: /simworld (SimConsoleController).",
+   "detail": "Due by the end of wave 1 (Finish the rulings and the tours). Group: First start.\nSeen once at the wave R close with the disk at 83 percent load; then 17 s and 0.15 s. Not compared with the time before the update. Page: /simworld (SimConsoleController).",
    "done_when": "The cold read is measured twice on Defiant with the disk at rest; if over 30 seconds, the query is bounded or cached.",
    "depends_on": [],
    "sources": [
@@ -51706,7 +51717,7 @@
     },
     {
      "date": "2026-12-20",
-     "note": "Operator order 2026-12-20: removed. One slow read on the demo box. The demo box will be wiped."
+     "note": "Operator order 2026-12-20: restored. Nothing is deleted. Wave 1."
     }
    ]
   }

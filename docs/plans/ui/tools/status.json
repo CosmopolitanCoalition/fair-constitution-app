@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 07:22 Eastern",
+ "updated_at": "2026-12-20 07:24 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -15,7 +15,7 @@
  },
  "next": [
   {
-   "name": "Wave 1: Finish the rulings and the tours (16 rows)",
+   "name": "Wave 1: Finish the rulings and the tours (20 rows)",
    "what": "Every ruling of the night of 2026-12-19 is complete in the code, and the tour covers what was built.",
    "rows": [
     "W-1024",
@@ -33,7 +33,11 @@
     "W-1089",
     "W-0837",
     "W-0838",
-    "W-0839"
+    "W-0839",
+    "W-1091",
+    "W-1075",
+    "W-1078",
+    "W-0835"
    ]
   },
   {
@@ -86,7 +90,7 @@
    ]
   },
   {
-   "name": "Wave 3: A guided flow with practice for every office (41 rows)",
+   "name": "Wave 3: A guided flow with practice for every office (42 rows)",
    "what": "Every office and procedure has a guide that a new person can follow, with a practice run that proves it.",
    "rows": [
     "W-0850",
@@ -129,7 +133,8 @@
     "W-0889",
     "W-0890",
     "W-0891",
-    "W-0892"
+    "W-0892",
+    "W-0901"
    ]
   },
   {
@@ -184,7 +189,7 @@
    ]
   },
   {
-   "name": "Wave 5: Community law: the acts and rules still missing (39 rows)",
+   "name": "Wave 5: Community law: the acts and rules still missing (41 rows)",
    "what": "Every act the constitution names can be filed, and a rule set in a parent place reaches its child places.",
    "rows": [
     "W-0684",
@@ -225,7 +230,9 @@
     "W-0672",
     "W-0651",
     "W-0718",
-    "W-0587"
+    "W-0587",
+    "W-0988",
+    "W-0848"
    ]
   },
   {
@@ -350,7 +357,7 @@
    ]
   },
   {
-   "name": "Wave 9: Two boxes together (Voyager and Vinculum) (11 rows)",
+   "name": "Wave 9: Two boxes together (Voyager and Vinculum) (12 rows)",
    "what": "The mesh copy, sharing and household rules are proven between two real boxes.",
    "rows": [
     "W-1063",
@@ -363,11 +370,12 @@
     "W-0810",
     "W-0820",
     "W-0822",
-    "W-0779"
+    "W-0779",
+    "W-1064"
    ]
   },
   {
-   "name": "Wave 10: Sound, speed and safety on the boxes (9 rows)",
+   "name": "Wave 10: Sound, speed and safety on the boxes (12 rows)",
    "what": "Voice works on each box, sizes and times are measured, the full test runs are recorded, and the snapshot gate is read.",
    "rows": [
     "W-0840",
@@ -378,11 +386,14 @@
     "W-0807",
     "W-0661",
     "W-0648",
-    "W-0985"
+    "W-0985",
+    "W-0841",
+    "W-0842",
+    "W-0992"
    ]
   },
   {
-   "name": "Wave 11: You sign in on Voyager and Vinculum, then the desk walks first start (14 rows)",
+   "name": "Wave 11: You sign in on Voyager and Vinculum, then the desk walks first start (15 rows)",
    "what": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
    "rows": [
     "W-0767",
@@ -398,7 +409,8 @@
     "W-1087",
     "W-0836",
     "W-0799",
-    "W-0823"
+    "W-0823",
+    "W-1090"
    ]
   },
   {
@@ -431,7 +443,7 @@
    ]
   },
   {
-   "name": "Wave 13: Things you try with your own voice, TV, phone and camera (25 rows)",
+   "name": "Wave 13: Things you try with your own voice, TV, phone and camera (26 rows)",
    "what": "Each part needs you or a device of yours in the room.",
    "rows": [
     "W-0844",
@@ -458,7 +470,8 @@
     "W-0673",
     "W-0742",
     "W-0677",
-    "W-0821"
+    "W-0821",
+    "W-0675"
    ]
   },
   {
@@ -562,7 +575,7 @@
    ]
   },
   {
-   "name": "Wave 17: Deferred by you (17 rows)",
+   "name": "Wave 17: Deferred by you (19 rows)",
    "what": "These wait until you call for them. The translation pass comes before the multi-household launch.",
    "rows": [
     "W-0983",
@@ -581,7 +594,9 @@
     "W-1021",
     "W-0502",
     "W-0638",
-    "W-0508"
+    "W-0508",
+    "W-1071",
+    "W-1074"
    ]
   }
  ],
@@ -718,7 +733,7 @@
  },
  "plan": {
   "frozen_at": "2026-12-20",
-  "baseline": 468,
+  "baseline": 483,
   "baseline_ids": [
    "W-1024",
    "W-1028",
@@ -736,6 +751,10 @@
    "W-0837",
    "W-0838",
    "W-0839",
+   "W-1091",
+   "W-1075",
+   "W-1078",
+   "W-0835",
    "W-0904",
    "W-0905",
    "W-0909",
@@ -820,6 +839,7 @@
    "W-0890",
    "W-0891",
    "W-0892",
+   "W-0901",
    "W-0518",
    "W-0519",
    "W-0523",
@@ -904,6 +924,8 @@
    "W-0651",
    "W-0718",
    "W-0587",
+   "W-0988",
+   "W-0848",
    "W-0575",
    "W-0494",
    "W-0533",
@@ -1018,6 +1040,7 @@
    "W-0820",
    "W-0822",
    "W-0779",
+   "W-1064",
    "W-0840",
    "W-1031",
    "W-1032",
@@ -1027,6 +1050,9 @@
    "W-0661",
    "W-0648",
    "W-0985",
+   "W-0841",
+   "W-0842",
+   "W-0992",
    "W-0767",
    "W-0769",
    "W-0771",
@@ -1041,6 +1067,7 @@
    "W-0836",
    "W-0799",
    "W-0823",
+   "W-1090",
    "W-1070",
    "W-1025",
    "W-1052",
@@ -1089,6 +1116,7 @@
    "W-0742",
    "W-0677",
    "W-0821",
+   "W-0675",
    "W-0986",
    "W-0543",
    "W-0568",
@@ -1187,7 +1215,9 @@
    "W-1021",
    "W-0502",
    "W-0638",
-   "W-0508"
+   "W-0508",
+   "W-1071",
+   "W-1074"
   ],
   "waves": [
    {
@@ -1248,12 +1278,20 @@
       "parts": [
        "W-0837",
        "W-0838",
-       "W-0839"
+       "W-0839",
+       "W-1091",
+       "W-1075",
+       "W-1078",
+       "W-0835"
       ],
       "rows": [
        "W-0837",
        "W-0838",
-       "W-0839"
+       "W-0839",
+       "W-1091",
+       "W-1075",
+       "W-1078",
+       "W-0835"
       ]
      }
     ],
@@ -1273,7 +1311,11 @@
      "W-1089",
      "W-0837",
      "W-0838",
-     "W-0839"
+     "W-0839",
+     "W-1091",
+     "W-1075",
+     "W-1078",
+     "W-0835"
     ]
    },
    {
@@ -1604,13 +1646,15 @@
        "W-0889",
        "W-0890",
        "W-0891",
-       "W-0892"
+       "W-0892",
+       "W-0901"
       ],
       "rows": [
        "W-0889",
        "W-0890",
        "W-0891",
-       "W-0892"
+       "W-0892",
+       "W-0901"
       ]
      }
     ],
@@ -1655,7 +1699,8 @@
      "W-0889",
      "W-0890",
      "W-0891",
-     "W-0892"
+     "W-0892",
+     "W-0901"
     ]
    },
    {
@@ -1986,7 +2031,9 @@
        "W-0672",
        "W-0651",
        "W-0718",
-       "W-0587"
+       "W-0587",
+       "W-0988",
+       "W-0848"
       ],
       "rows": [
        "W-0670",
@@ -1994,7 +2041,9 @@
        "W-0672",
        "W-0651",
        "W-0718",
-       "W-0587"
+       "W-0587",
+       "W-0988",
+       "W-0848"
       ]
      }
     ],
@@ -2037,7 +2086,9 @@
      "W-0672",
      "W-0651",
      "W-0718",
-     "W-0587"
+     "W-0587",
+     "W-0988",
+     "W-0848"
     ]
    },
    {
@@ -2521,7 +2572,8 @@
        "W-0810",
        "W-0820",
        "W-0822",
-       "W-0779"
+       "W-0779",
+       "W-1064"
       ],
       "rows": [
        "W-1063",
@@ -2534,7 +2586,8 @@
        "W-0810",
        "W-0820",
        "W-0822",
-       "W-0779"
+       "W-0779",
+       "W-1064"
       ]
      }
     ],
@@ -2549,7 +2602,8 @@
      "W-0810",
      "W-0820",
      "W-0822",
-     "W-0779"
+     "W-0779",
+     "W-1064"
     ]
    },
    {
@@ -2572,7 +2626,10 @@
        "W-0807",
        "W-0661",
        "W-0648",
-       "W-0985"
+       "W-0985",
+       "W-0841",
+       "W-0842",
+       "W-0992"
       ],
       "rows": [
        "W-0840",
@@ -2583,7 +2640,10 @@
        "W-0807",
        "W-0661",
        "W-0648",
-       "W-0985"
+       "W-0985",
+       "W-0841",
+       "W-0842",
+       "W-0992"
       ]
      }
     ],
@@ -2596,7 +2656,10 @@
      "W-0807",
      "W-0661",
      "W-0648",
-     "W-0985"
+     "W-0985",
+     "W-0841",
+     "W-0842",
+     "W-0992"
     ]
    },
    {
@@ -2624,7 +2687,8 @@
        "W-1087",
        "W-0836",
        "W-0799",
-       "W-0823"
+       "W-0823",
+       "W-1090"
       ],
       "rows": [
        "W-0767",
@@ -2640,7 +2704,8 @@
        "W-1087",
        "W-0836",
        "W-0799",
-       "W-0823"
+       "W-0823",
+       "W-1090"
       ]
      }
     ],
@@ -2658,7 +2723,8 @@
      "W-1087",
      "W-0836",
      "W-0799",
-     "W-0823"
+     "W-0823",
+     "W-1090"
     ]
    },
    {
@@ -2786,7 +2852,8 @@
        "W-0673",
        "W-0742",
        "W-0677",
-       "W-0821"
+       "W-0821",
+       "W-0675"
       ],
       "rows": [
        "W-0844",
@@ -2813,7 +2880,8 @@
        "W-0673",
        "W-0742",
        "W-0677",
-       "W-0821"
+       "W-0821",
+       "W-0675"
       ]
      }
     ],
@@ -2842,7 +2910,8 @@
      "W-0673",
      "W-0742",
      "W-0677",
-     "W-0821"
+     "W-0821",
+     "W-0675"
     ]
    },
    {
@@ -3258,10 +3327,14 @@
       "area": "Recursive hosted inboxes up the tree",
       "why": "Deferred by you.",
       "parts": [
-       "W-0508"
+       "W-0508",
+       "W-1071",
+       "W-1074"
       ],
       "rows": [
-       "W-0508"
+       "W-0508",
+       "W-1071",
+       "W-1074"
       ]
      }
     ],
@@ -3282,12 +3355,14 @@
      "W-1021",
      "W-0502",
      "W-0638",
-     "W-0508"
+     "W-0508",
+     "W-1071",
+     "W-1074"
     ]
    }
   ],
   "waiting": [],
   "deferred": [],
-  "rule": "Operator order 2026-12-20. The list is frozen at 468 rows. No row is added without the operator. Every open row is in one wave and is due by the end of that wave. Every fleet and wave of the past is closed. The waves that need the operator are last. 15 rows were removed on 2026-12-20."
+  "rule": "Operator order 2026-12-20. The list is frozen at 483 rows, the list after wave S. No row is added or deleted without the operator. Every open row is in one wave and is due by the end of that wave. The waves that need the operator are last."
  }
 }
