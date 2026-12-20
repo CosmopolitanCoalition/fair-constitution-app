@@ -367,6 +367,41 @@ class ChamberVoteRulingsTest extends TestCase
         $engine->file('F-LEG-005', $this->userOf($members['cy']), ['vote_id' => (string) $vote->id, 'value' => 'yes']);
     }
 
+    /**
+     * W-0940: the minutes of a committee meeting list each vote cast during the meeting with its
+     * result. The chair types nothing about the vote.
+     */
+    public function test_the_minutes_of_a_committee_meeting_list_each_vote_cast_in_it_with_its_result(): void
+    {
+        [$floor, $members] = $this->chamber(present: []);
+        [$committee, $vote] = $this->committee($floor, $members, ['ann', 'bo', 'cy']);
+        $engine = app(ConstitutionalEngine::class);
+        $chair = $this->userOf($members['ann']);
+
+        $engine->file('F-CHR-005', $chair, ['committee_id' => $committee]);
+        $engine->file('F-LEG-005', $this->userOf($members['ann']), ['vote_id' => (string) $vote->id, 'value' => 'yes']);
+        $engine->file('F-LEG-005', $this->userOf($members['bo']), ['vote_id' => (string) $vote->id, 'value' => 'yes']);
+        $engine->file('F-LEG-005', $this->userOf($members['cy']), ['vote_id' => (string) $vote->id, 'value' => 'no']);
+        $this->assertSame(ChamberVote::OUTCOME_ADOPTED, $vote->fresh()->outcome);
+
+        // The chair files the minutes with no text: the vote list is the record.
+        $meeting = (string) DB::table('committee_meetings')->where('committee_id', $committee)->value('id');
+        $engine->file('F-CHR-006', $chair, ['meeting_id' => $meeting, 'minutes_body' => '']);
+
+        $record = DB::table('committee_meetings')->where('id', $meeting)->value('minutes_record_id');
+        $body = (string) DB::table('public_records')->where('id', $record)->value('body');
+        $this->assertStringContainsString('Votes cast in this meeting:', $body);
+        $this->assertStringContainsString('- Park Benches Act: adopted (yes 2, no 1, abstain 0)', $body);
+
+        // With the chair's own text, the text comes first and the vote list follows.
+        $engine->file('F-CHR-005', $chair, ['committee_id' => $committee]);
+        $second = (string) DB::table('committee_meetings')->where('committee_id', $committee)->where('status', 'open')->value('id');
+        $engine->file('F-CHR-006', $chair, ['meeting_id' => $second, 'minutes_body' => 'No vote today.']);
+        $quiet = (string) DB::table('public_records')
+            ->where('id', DB::table('committee_meetings')->where('id', $second)->value('minutes_record_id'))->value('body');
+        $this->assertSame('No vote today.', $quiet, 'a vote cast in an earlier meeting is not in the minutes of a later one');
+    }
+
     // ── speaker-puts-question ───────────────────────────────────────────────────────────────────
 
     public function test_a_question_waits_and_the_speaker_puts_it_to_the_vote_with_a_closing_time(): void
