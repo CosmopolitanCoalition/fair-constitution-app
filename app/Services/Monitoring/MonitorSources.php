@@ -32,8 +32,8 @@ class MonitorSources
     /** True when the monitoring tables exist. */
     public static function ready(): bool
     {
-        return self::$ready ??= Schema::hasTable('monitor_sources') && Schema::hasTable('monitor_problems')
-            && Schema::hasTable('monitor_devices') && Schema::hasTable('monitor_clients');
+        return (self::$ready ?? false) ?: (self::$ready = Schema::hasTable('monitor_sources') && Schema::hasTable('monitor_problems')
+            && Schema::hasTable('monitor_devices') && Schema::hasTable('monitor_clients'));
     }
 
     /** Forgets what was read about the tables. Tests that build the tables call this. */

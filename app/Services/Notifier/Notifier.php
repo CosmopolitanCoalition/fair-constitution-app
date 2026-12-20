@@ -60,10 +60,10 @@ class Notifier
         private readonly ScreenTake $screen,
     ) {}
 
-    /** True when the notifier tables exist. Read once for each process and connection. */
+    /** True when the notifier tables exist. A yes is kept for each process and connection; a no is read again. */
     public static function ready(): bool
     {
-        return self::$ready[DB::getDefaultConnection()] ??= Schema::hasTable('notifier_signals') && Schema::hasTable('notifier_deliveries');
+        return (self::$ready[DB::getDefaultConnection()] ?? false) ?: (self::$ready[DB::getDefaultConnection()] = Schema::hasTable('notifier_signals') && Schema::hasTable('notifier_deliveries'));
     }
 
     /** Forgets what was read about the tables. Tests that build the tables call this. */
@@ -519,10 +519,16 @@ class Notifier
         return is_array($route) ? $route : [];
     }
 
+    /** True when display_alerts has the sound column. Only a yes is kept; a no is read again. */
+    private static function soundsReady(): bool
+    {
+        return (self::$sounds[DB::getDefaultConnection()] ?? false) ?: (self::$sounds[DB::getDefaultConnection()] = Schema::hasColumn('display_alerts', 'sound'));
+    }
+
     /** True when notifier_signals has the route column. */
     private static function routesReady(): bool
     {
-        return self::$routes[DB::getDefaultConnection()] ??= Schema::hasColumn('notifier_signals', 'route');
+        return (self::$routes[DB::getDefaultConnection()] ?? false) ?: (self::$routes[DB::getDefaultConnection()] = Schema::hasColumn('notifier_signals', 'route'));
     }
 
     /**
@@ -538,7 +544,7 @@ class Notifier
         if (! $on) {
             return 'sounds_off';
         }
-        if (! (self::$sounds[DB::getDefaultConnection()] ??= Schema::hasColumn('display_alerts', 'sound'))) {
+        if (! self::soundsReady()) {
             return null;
         }
         DB::table('display_alerts')->where('id', $alertId)->update(['sound' => 'notice']);

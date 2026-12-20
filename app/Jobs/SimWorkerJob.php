@@ -645,13 +645,13 @@ class SimWorkerJob implements ShouldQueue
     {
         $conn = DB::connection()->getName();
 
-        return self::$inactiveCountersPresent[$conn] ??= \Illuminate\Support\Facades\Schema::hasColumn('sim_runs', 'places_too_few_residents');
+        return (self::$inactiveCountersPresent[$conn] ?? false) ?: (self::$inactiveCountersPresent[$conn] = \Illuminate\Support\Facades\Schema::hasColumn('sim_runs', 'places_too_few_residents'));
     }
 
     private static function countersPresent(): bool
     {
         $conn = DB::connection()->getName();
 
-        return self::$countersPresent[$conn] ??= \Illuminate\Support\Facades\Schema::hasColumn('sim_runs', 'people_founded');
+        return (self::$countersPresent[$conn] ?? false) ?: (self::$countersPresent[$conn] = \Illuminate\Support\Facades\Schema::hasColumn('sim_runs', 'people_founded'));
     }
 }

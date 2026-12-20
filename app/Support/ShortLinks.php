@@ -87,7 +87,7 @@ final class ShortLinks
         return null;
     }
 
-    /** Whether the kind's table has the short code column on this connection. Checked once per connection. */
+    /** Whether the kind's table has the short code column on this connection. A yes is kept for the connection; a no is read again. */
     public static function ready(string $kind): bool
     {
         $table = self::table($kind);
@@ -97,7 +97,7 @@ final class ShortLinks
             self::$columns[$pdo] = [];
         }
         $known = self::$columns[$pdo];
-        if (! array_key_exists($table, $known)) {
+        if (! ($known[$table] ?? false)) {
             $known[$table] = Schema::hasTable($table) && Schema::hasColumn($table, self::COLUMN);
             self::$columns[$pdo] = $known;
         }

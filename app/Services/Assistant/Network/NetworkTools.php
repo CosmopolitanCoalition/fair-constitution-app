@@ -716,10 +716,10 @@ class NetworkTools
         return $t->isSameDay(now()->setTimezone($tz)) ? $t->format('H:i') : $t->format('D j M H:i');
     }
 
-    /** Are the acknowledgement columns there? Read once. */
+    /** Are the acknowledgement columns there? Only a yes is kept; a no is read again. */
     private static function ackColumns(): bool
     {
-        return self::$ackColumns ??= Schema::hasColumn('monitor_problems', 'acknowledged_at') && Schema::hasColumn('monitor_problems', 'acknowledged_by');
+        return (self::$ackColumns ?? false) ?: (self::$ackColumns = Schema::hasColumn('monitor_problems', 'acknowledged_at') && Schema::hasColumn('monitor_problems', 'acknowledged_by'));
     }
 
     /** Forgets what was read about the columns. Tests that build the tables call this. */

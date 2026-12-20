@@ -161,7 +161,7 @@ class VoiceConfirm
     /** True when the rooms carry the two choices (the box ran its database update). */
     public static function roomsReady(): bool
     {
-        return self::$roomColumns ??= Schema::hasTable('home_rooms') && Schema::hasColumn('home_rooms', 'speak_confirmations');
+        return (self::$roomColumns ?? false) ?: (self::$roomColumns = Schema::hasTable('home_rooms') && Schema::hasColumn('home_rooms', 'speak_confirmations'));
     }
 
     /** The room of the paired microphone behind a voice key, or null. Three small reads by index. */

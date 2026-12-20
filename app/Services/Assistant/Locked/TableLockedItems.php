@@ -20,11 +20,8 @@ class TableLockedItems implements LockedItems
     /** The most locked items of one person that are listed. Past it the list is "not known". */
     public const MOST = 1000;
 
-    /** Whether the table exists. A yes is kept for the process. A no is asked again after a minute, so a table made later is found without a restart. */
-    private static ?bool $table = null;
-
-    /** When the table was last found missing, in seconds. */
-    private static int $missingAt = 0;
+    /** Whether the table exists. A yes is kept for the process. A no is asked again on the next call, so a table made later is found without a restart. */
+    private static bool $table = false;
 
     public function closed(string $userId, ?Request $request = null): bool
     {
@@ -90,14 +87,10 @@ class TableLockedItems implements LockedItems
 
     private function hasTable(): bool
     {
-        if (self::$table === true && ! app()->runningUnitTests()) {
+        if (self::$table && ! app()->runningUnitTests()) {
             return true;
         }
-        if (self::$table === null || app()->runningUnitTests() || time() - self::$missingAt >= 60) {
-            self::$table = (bool) rescue(fn () => Schema::hasTable('locked_items'), false, false);
-            self::$missingAt = time();
-        }
 
-        return self::$table;
+        return self::$table = (bool) rescue(fn () => Schema::hasTable('locked_items'), false, false);
     }
 }

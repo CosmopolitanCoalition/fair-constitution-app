@@ -109,7 +109,7 @@ final class FlowProgress
     public static function firstTry(): bool
     {
         try {
-            return self::$firstTry ??= Schema::hasColumn(PracticeCompletions::TABLE, 'first_question_count');
+            return (self::$firstTry ?? false) ?: (self::$firstTry = Schema::hasColumn(PracticeCompletions::TABLE, 'first_question_count'));
         } catch (\Throwable) {
             return false;
         }

@@ -32,7 +32,7 @@ class NotifierSettings
 
     public static function ready(): bool
     {
-        return self::$ready[DB::getDefaultConnection()] ??= Schema::hasTable('notifier_settings');
+        return (self::$ready[DB::getDefaultConnection()] ?? false) ?: (self::$ready[DB::getDefaultConnection()] = Schema::hasTable('notifier_settings'));
     }
 
     /** Forgets what was read about the table. Tests that build the table call this. */

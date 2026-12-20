@@ -78,7 +78,7 @@ class SpeechStyle
     /** True when the rooms carry a speed and a volume (the box ran its database update). */
     public static function roomsReady(): bool
     {
-        return self::$roomColumns ??= Schema::hasTable('home_rooms') && Schema::hasColumn('home_rooms', 'speech_speed');
+        return (self::$roomColumns ?? false) ?: (self::$roomColumns = Schema::hasTable('home_rooms') && Schema::hasColumn('home_rooms', 'speech_speed'));
     }
 
     /** Forgets the cached column check. Tests call it after they make the rooms table. */

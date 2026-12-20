@@ -34,10 +34,10 @@ class Watches
 
     public function __construct(private readonly WatchSources $sources) {}
 
-    /** True when the watch table exists. Read once for each process and connection. */
+    /** True when the watch table exists. A yes is kept for each process and connection; a no is read again. */
     public static function ready(): bool
     {
-        return self::$ready[DB::getDefaultConnection()] ??= Schema::hasTable(self::TABLE);
+        return (self::$ready[DB::getDefaultConnection()] ?? false) ?: (self::$ready[DB::getDefaultConnection()] = Schema::hasTable(self::TABLE));
     }
 
     /** Forgets what was read about the table. Tests that build the table call this. */

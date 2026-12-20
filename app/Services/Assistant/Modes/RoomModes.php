@@ -30,8 +30,8 @@ class RoomModes
     /** True when rooms carry a default mode (the box ran its database update). */
     public static function ready(): bool
     {
-        return self::$ready ??= (bool) rescue(fn () => Schema::hasTable('home_rooms') && Schema::hasColumn('home_rooms', 'default_mode')
-            && Schema::hasTable('home_room_devices') && Schema::hasTable('device_pairings'), false, false);
+        return (self::$ready ?? false) ?: (self::$ready = (bool) rescue(fn () => Schema::hasTable('home_rooms') && Schema::hasColumn('home_rooms', 'default_mode')
+            && Schema::hasTable('home_room_devices') && Schema::hasTable('device_pairings'), false, false));
     }
 
     /** Forgets what was read about the tables. Tests call it after they make the tables. */
