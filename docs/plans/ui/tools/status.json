@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-19 20:48 Eastern",
+ "updated_at": "2026-12-19 21:22 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -47,7 +47,7 @@
      "W-1008",
      "W-1009"
     ],
-    "state": "building"
+    "state": "built and tested on its branch (PHP 1840 tests, 0 failures; JS 1784, 0 failures); joins main at the wave close"
    },
    {
     "name": "The list: close the wave P rows on evidence; rows for what wave P left open",
