@@ -179,6 +179,7 @@ return [
         // Open question for the operator (rubric `training-gate-doubtful-forms`).
         'F-SPK-010' => 'Rooms are infrastructure. Four roles of three tracks file it. Not gated until the operator rules.',
         'F-JDG-021' => 'Filed by a justice whose seat ended with the closed court. No role at the engine. Not gated until the operator rules.',
+        'F-CHR-007' => 'Filed by a seated member of a committee or of a public board, or by the presiding judge of a panel. One form for three bodies has no single track, and it has no role at the engine: the handler checks the seat. Not gated until the operator rules.',
         'F-TRE-006' => 'Any person may lend, so the form is open. The draw and the repayment are acts of an officer. Not gated until the operator rules.',
         'F-TRE-007' => 'Any person applies for a grant. It is not an act of a role.',
     ],
