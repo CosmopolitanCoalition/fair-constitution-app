@@ -223,6 +223,7 @@
   "spoken_page_act": "{name} files something. Say approve to press it, or approve it on the screen.",
   "spoken_page_act_hand": "{name} files something. It has the focus. Press it on the screen.",
   "spoken_page_card": "Press this control on the page: {name}",
+  "spoken_page_done": "Done.",
   "spoken_page_sealed": "This page shows a ballot. I do not read a ballot aloud here. Say read my ballot, and I read your order back to you only.",
   "spoken_room_raise": "Raising your hand.",
   "spoken_room_lower": "Lowering your hand.",

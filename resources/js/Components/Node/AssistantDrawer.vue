@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Ui/Icon.vue';
-import { useAssistant } from '@/composables/useAssistant.js';
+import { cardFromAddress, useAssistant } from '@/composables/useAssistant.js';
 import { captureDisplay, capturePage, displayCaptureSupported, wantsPicture } from '@/lib/screenPicture.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -24,7 +24,9 @@ const page = usePage();
 const openGuide = (e) => { const href = e?.detail?.href; if (typeof href === 'string' && /^\/(?!\/)/.test(href)) router.visit(href); };
 onMounted(() => window.addEventListener('assistant:open', openGuide));
 onBeforeUnmount(() => window.removeEventListener('assistant:open', openGuide));
-const { isOpen, thread, listening, speechSupported, close, attach, send, decide, startNew, removeConversation, suggestionsFor, startListening, stopListening } = useAssistant();
+const { isOpen, thread, listening, speechSupported, close, attach, send, decide, startNew, removeConversation, suggestionsFor, startListening, stopListening, cardInFront, openOnCard } = useAssistant();
+// Work row W-0916: the phone notice of a new card opens a page with ?assistant_card=<id>. The drawer opens on that card.
+watch(() => page.url, url => { const id = cardFromAddress(url); if (id) openOnCard(id); }, { immediate: true });
 // One conversation (W-0588). The thread comes from the node. A cached thread of another person is dropped before it shows.
 attach(page.props.auth?.user?.id || null);
 watch(() => page.props.auth?.user?.id || null, id => attach(id));
@@ -138,6 +140,21 @@ onBeforeUnmount(() => { if (reading.value) stopReading(); });
             {{ lastAnswered || t('c_personal.asd_status_rule') }}
             <Link href="/assistant-keys">{{ t('c_personal.asd_status_choose') }}</Link>
         </p>
+        <!-- Work row W-0916: the card a phone notice opened the drawer on. -->
+        <section v-if="cardInFront" class="drawer-approval" data-card-in-front :aria-label="t('c_personal.dra_card')">
+            <p class="drawer-approval-head">
+                {{ t('c_personal.dra_card') }}
+                <span v-if="cardInFront.approval.risk === 'high'" class="drawer-approval-risk">{{ t('c_personal.dra_high') }}</span>
+            </p>
+            <strong v-if="cardInFront.approval.title">{{ cardInFront.approval.title }}</strong>
+            <pre v-if="cardInFront.approval.detail">{{ cardInFront.approval.detail }}</pre>
+            <div v-if="!cardInFront.decision" class="drawer-approval-row">
+                <Btn variant="primary" size="sm" :disabled="cardInFront.deciding" @click="decide(cardInFront, true)">{{ t('c_personal.dra_approve') }}</Btn>
+                <Btn variant="secondary" size="sm" :disabled="cardInFront.deciding" @click="decide(cardInFront, false)">{{ t('c_personal.dra_reject') }}</Btn>
+            </div>
+            <p v-else class="muted" role="status">{{ t('c_personal.dra_' + cardInFront.decision) }}</p>
+            <p v-if="cardInFront.failed && !cardInFront.decision" class="field-error" role="alert">{{ t('c_personal.dra_failed') }}</p>
+        </section>
         <div ref="log" class="drawer-log" aria-live="polite">
             <p v-if="!thread.length" class="muted">{{ t('c_node.drawer.empty', 'Ask in your own words, or pick a start below.') }}</p>
             <div v-for="m in thread" :key="m.id" class="drawer-msg" :class="'drawer-msg--' + m.role">

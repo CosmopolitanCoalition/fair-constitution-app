@@ -389,7 +389,7 @@ class CodingAgent
             return $out + ['status' => 'refused-content'];
         }
         $a = app(Approvals::class)->create($userId, [
-            'kind' => 'agent_write', 'risk' => 'high',
+            'kind' => 'agent_write', 'risk' => 'high', 'tool' => self::WRITE_TOOL,
             'title' => mb_substr('Coding agent wants to write: '.$resolved, 0, 200),
             'detail' => "File: {$resolved}\nSize: {$bytes} bytes\n\n".mb_substr($content, 0, 1500).(mb_strlen($content) > 1500 ? "\n... (".(mb_strlen($content) - 1500).' more characters are not shown here)' : ''),
         ]);

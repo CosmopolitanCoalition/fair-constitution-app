@@ -44,11 +44,53 @@ final class BackupGuide
     {
         $owner = BoxOwner::is($holder);
         if (! $owner) {
-            return ['status' => 'read', 'may_act' => false, 'why' => 'owner', 'page' => self::PAGE,
-                'words' => 'Only the owner of this box makes and checks backups. Your own things are in them.'];
+            return ['status' => 'read', 'may_act' => false, 'why' => 'owner', 'page' => self::PAGE, 'words' => self::NOT_OWNER];
         }
         $s = $this->status->summary(true);
+
+        return ['status' => 'read', 'may_act' => true, 'target_set' => (bool) $s['target_set'], 'page' => self::PAGE, 'words' => $this->words($s)];
+    }
+
+    public const NOT_OWNER = 'Only the owner of this box makes and checks backups. Your own things are in them.';
+
+    /**
+     * Work row W-0920: is this person the owner of the box, for an assistant call? The same answer as
+     * BoxOwner: on the person's own request, the operator right of that request (a PIN or a shared
+     * display takes it off); else the operator mark of the account.
+     */
+    public static function owns(string $userId): bool
+    {
+        $request = request();
+        if ($request->user() !== null && (string) $request->user()->getKey() === $userId) {
+            return \App\Support\DisplaySession::operator($request);
+        }
+
+        return (bool) \Illuminate\Support\Facades\DB::table('users')->where('id', $userId)->whereNull('deleted_at')->value('is_operator');
+    }
+
+    /**
+     * Work row W-0920: the backups of this box in words, for the guide and for the spoken question "did
+     * the backup run" (the bkp_status tool). It starts with the last backup asked for when it failed, and
+     * with a backup that did not run in its time (BackupAlerts::limits).
+     *
+     * @param  array<string, mixed>|null  $s  the summary of BackupStatus, read here when not given
+     */
+    public function words(?array $s = null): string
+    {
+        $s ??= $this->status->summary(true);
         $lines = [];
+        if (($s['make']['last']['status'] ?? null) === 'failed') {
+            $lines[] = 'The last backup failed'.(is_string($s['make']['last']['at'] ?? null) ? ' on '.substr($s['make']['last']['at'], 0, 10) : '').'. The Backups page says why.';
+        } elseif (in_array($s['make']['last']['status'] ?? null, ['waiting', 'running'], true)) {
+            $lines[] = 'A backup is running now.';
+        }
+        $alerts = app(\App\Services\Backup\BackupAlerts::class);
+        foreach ($alerts->limits() as $kind => $hours) {
+            $made = $alerts->madeAt($kind);
+            if ($made !== null && $made->lt(now()->subHours($hours))) {
+                $lines[] = ucfirst(self::KIND_WORDS[$kind] ?? 'a backup').' did not run in the last '.$hours.' hours.';
+            }
+        }
         foreach ((array) $s['kinds'] as $k) {
             $what = self::KIND_WORDS[$k['kind']] ?? null;
             if ($what === null) {
@@ -68,7 +110,7 @@ final class BackupGuide
             $lines[] = 'This is practice. Nothing starts.';
         }
 
-        return ['status' => 'read', 'may_act' => true, 'target_set' => (bool) $s['target_set'], 'page' => self::PAGE, 'words' => implode(' ', $lines)];
+        return implode(' ', $lines);
     }
 
     private function made(?string $refused, string $words): array

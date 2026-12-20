@@ -395,7 +395,7 @@ class ThisItem
         $a = DB::table('assistant_approvals')->where('user_id', $userId)->where('status', 'pending')->where('expires_at', '>', now())
             ->where('tool', self::KEEP_TOOL)->where('tool_args', $args)->orderBy('created_at')->first();
         if (! $a) {
-            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'title' => self::keepTitle($sheet), 'detail' => self::keepDetail($sheet), 'risk' => 'normal']);
+            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'tool' => self::KEEP_TOOL, 'title' => self::keepTitle($sheet), 'detail' => self::keepDetail($sheet), 'risk' => 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => self::KEEP_TOOL, 'tool_args' => $args]);
         }
 

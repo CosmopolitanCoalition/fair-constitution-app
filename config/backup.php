@@ -9,6 +9,14 @@ return [
     'root' => env('BACKUP_DIR') ?: dirname((string) (env('BACKUP_PEOPLE_DIR') ?: storage_path('app/backups/people'))),
     'people_dir' => env('BACKUP_PEOPLE_DIR') ?: storage_path('app/backups/people'),
 
+    // Work row W-0920: the hours the newest backup of a kind may be old before the owner is told it
+    // did not run. The people backup runs each hour; the messages and files backups each night.
+    'missed_hours' => [
+        'people' => (int) env('BACKUP_PEOPLE_MISSED_HOURS', 3),
+        'matrix' => (int) env('BACKUP_MATRIX_MISSED_HOURS', 26),
+        'files' => (int) env('BACKUP_FILES_MISSED_HOURS', 26),
+    ],
+
     // Backups kept per kind. Older ones are removed after a good new one.
     'keep' => [
         'matrix' => (int) env('BACKUP_MATRIX_KEEP', 7),

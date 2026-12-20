@@ -22,6 +22,8 @@ import ItemLabels from '@/Components/Labels/ItemLabels.vue';
 // Lane F29-W3: change a task and move it to another list with fields and buttons (touch, keys, TV remote); "Say it" in a car.
 import CarSayIt from '@/Components/Ui/CarSayIt.vue';
 import { taskDraft, taskPatch } from '@/lib/rowEdit.js';
+// Work row W-0919: a reminder notice opens this page on its task (/workspace/tasks?task=<id>).
+import { itemFromAddress } from '@/lib/noticeItem.js';
 
 const { t, locale } = useI18n();
 // The signed-in person. The "Who can see this" control shows on their own items only.
@@ -52,7 +54,16 @@ async function load() {
 // Lane labels-projects (W-0604): the chosen label goes to the server with each read of the list.
 const labelId = ref('');
 watch(labelId, () => run(load));
-onMounted(() => run(load));
+// Work row W-0919: the task the notice names is opened in its row, once, after the first read of the list.
+const inFront = ref(itemFromAddress(usePage().url, 'task'));
+onMounted(() => run(async () => {
+    await load();
+    const task = inFront.value ? tasks.value.find(x => x.id === inFront.value) : null;
+    if (!task) { inFront.value = null; return; }
+    await nextTick();
+    document.querySelector(`[data-task-in-front]`)?.scrollIntoView?.({ block: 'center' });
+    if (!taskOrg(task)) openEdit(task);
+}));
 watch(filter, () => run(load), { deep: true });
 // Another screen of the same person changed a task. Read the list again in the background.
 // The form and the buttons are not touched, so what the person is typing stays.
@@ -144,7 +155,8 @@ useSpoken('list', cmd => {
             </EmptyState>
             <FlowLaunchCards v-if="!tasks.length && filter.status === 'open'" surface="me.tasks.empty" />
             <ul v-else class="frame-list">
-                <li v-for="task in tasks" :key="task.id" class="frame-row ws-task" :class="{ 'is-done': task.status === 'done' }" :data-assistant-item="assistantItem('task', task.id)">
+                <li v-for="task in tasks" :key="task.id" class="frame-row ws-task" :class="{ 'is-done': task.status === 'done', 'is-in-front': inFront === task.id }" :data-assistant-item="assistantItem('task', task.id)"
+                    :data-task-in-front="inFront === task.id ? '' : null" :aria-current="inFront === task.id ? 'true' : null">
                     <div class="me-row-check">
                         <CheckboxField :model-value="task.status === 'done'" :disabled="busy || !!taskOrg(task)" @update:model-value="toggle(task)">
                             <span class="frame-row-main">

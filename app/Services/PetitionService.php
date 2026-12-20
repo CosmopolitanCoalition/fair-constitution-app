@@ -285,6 +285,8 @@ class PetitionService
         }
 
         $petition->forceFill(['status' => Petition::STATUS_THRESHOLD_REACHED])->save();
+        // Work row W-0918: the threshold reaches the person who made the petition and its signers, after the commit.
+        \App\Services\Notifier\CivicSignals::after('petitionThreshold', (string) $petition->id);
 
         $this->audit->append(
             module: 'civic',

@@ -66,6 +66,9 @@ class SecurityHiddenInstructionsTest extends TestCase
         'app/Services/Assistant/Approvals.php' => 'the class that writes the decision, and the spoken "approve" of the voice key',
         'app/Services/Assistant/BallotTools.php' => 'the ballot card on the signed-in screen (route assistant-ballot-cards.approve)',
         'app/Services/Assistant/Voice/ApprovalWindow.php' => 'the spoken yes inside the window of the voice key',
+        // Work row W-0917: the spoken yes in the car, inside its short window, on the signed-in session of the person
+        // (route POST node/assistant/chat, channel spoken, the same car device). A high-risk card is never decided there.
+        'app/Services/Assistant/Voice/CarApprovals.php' => 'the spoken yes in the car inside its window, on the signed-in session; never a high-risk card',
         // Operator ruling 2026-12-19 (any act and any confirmation by voice): a guided flow files a real act on a
         // clear spoken yes after the read-back. The route takes only the voice key of the owner (asserted below).
         'app/Services/Flows/Spoken/SpokenFlows.php' => 'the spoken yes to a read-back act in a guided flow, by the voice key (route POST assistant/flows)',
@@ -75,7 +78,9 @@ class SecurityHiddenInstructionsTest extends TestCase
     /** The tools the catalog marks as reading. Each was read for writes and for outgoing requests (step 3 of the run). */
     public const READ_TOOLS = ['agenda', 'inbox_summary', 'contacts', 'server_status', 'briefing', 'my_organizations', 'rrl_my_seats', 'frm_forms_here', 'this_item',
         'community_elections', 'community_representatives', 'community_bills', 'community_meeting', 'community_cases', 'community_balance', 'rtn_new_laws',
-        'mus_find', 'ctl_status', 'ptl_queue', 'nvc_problems', 'nvc_graph', 'nvc_ap'];
+        'mus_find', 'ctl_status', 'ptl_queue', 'nvc_problems', 'nvc_graph', 'nvc_ap',
+        // Work row W-0920: the backup status, read from the backup folders and the backup record.
+        'bkp_status'];
 
     /**
      * The tables a turn may change when the model only read: the card, the record of a refusal, the

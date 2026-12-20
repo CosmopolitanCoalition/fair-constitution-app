@@ -19,6 +19,9 @@ export const SAVE_EVERY_MS = 5000;
 /** A draft request that takes longer than this is stopped. */
 export const REQUEST_TIMEOUT_MS = 4000;
 
+/** Work row W-0922: the window event that saves every open draft now (the QR hand-off sends it). */
+export const DRAFT_FLUSH_EVENT = 'cga:draft-flush';
+
 /** The kinds of draft the node keeps. The kind is the first part of the draft key. */
 export const DRAFT_KINDS = ['message', 'post', 'mail', 'note'];
 /** A name that contains one of these is refused. */

@@ -82,6 +82,10 @@ final class BackupRequests
         DB::table('backup_events')->where('id', $eventId)->update(['status' => $problems ? 'failed' : 'done', 'backup' => mb_substr($backup, 0, 40),
             'bytes_total' => max(0, $bytes), 'bytes_done' => max(0, $bytes),
             'detail' => $problems ? mb_substr(implode(' ', array_slice($problems, 0, 5)), 0, 1000) : null, 'finished_at' => now(), 'updated_at' => now()]);
+        // Work row W-0920: a failed backup tells the owner.
+        if ($problems) {
+            BackupAlerts::report('make', 'people', $backup);
+        }
     }
 
     public function check(bool $owner): ?string

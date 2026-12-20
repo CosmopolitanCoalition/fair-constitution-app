@@ -17,6 +17,8 @@ const localeFmt = useLocaleFormat();
 import { computed, ref, watch } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
+// Work row W-0921: on a shared display the ballot and the vote are marked on the person's own phone.
+import OwnPhoneCard from '@/Components/Frame/OwnPhoneCard.vue';
 import { useI18n } from 'vue-i18n';
 import LegislatureWorkspaceNav from '@/Components/Legislature/LegislatureWorkspaceNav.vue';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
@@ -36,6 +38,9 @@ import RankList from '@/Components/Electoral/RankList.vue';
 import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue'; // lane civic-endorse (W-0700)
 // Lane GF4: the guided flow of a floor vote, beside the open vote (resources/flows/chamber-vote.json launch).
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
+
+// The prop ownPhone ({ url, note }) is set on a TV kiosk session only (App\Support\OwnPhone).
+const ownPhone = computed(() => { const own = usePage().props?.ownPhone; return own && typeof own.url === 'string' && own.url !== '' ? own : null; });
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -391,9 +396,10 @@ function adjourn() {
                     :outcome="speakerBallot.vote.outcome"
                     :closes-at="speakerBallot.vote.closesAt"
                 />
-                <h3 v-if="can.vote" class="civ-section-title frame-card-foot">{{ t('c_legislature_workspace.session_console.your_ranking', 'Your ranking') }}</h3>
-                <RankList v-if="can.vote" v-model="speakerRanking" :seats="speakerRanking.length" :removable="false" />
-                <div v-if="can.vote" class="civ-actions">
+                <OwnPhoneCard v-if="can.vote && ownPhone" :card="ownPhone" />
+                <h3 v-if="can.vote && !ownPhone" class="civ-section-title frame-card-foot">{{ t('c_legislature_workspace.session_console.your_ranking', 'Your ranking') }}</h3>
+                <RankList v-if="can.vote && !ownPhone" v-model="speakerRanking" :seats="speakerRanking.length" :removable="false" />
+                <div v-if="can.vote && !ownPhone" class="civ-actions">
                     <Btn variant="primary" :disabled="castingBallot" @click="castSpeakerRanking">{{ t('c_civic_frame.ses_file_ranking') }}</Btn>
                     <span class="civ-note">{{ t('c_civic_frame.ses_public_rankings') }}</span>
                 </div>
@@ -577,7 +583,7 @@ function adjourn() {
                             />
                             <!-- F-SPK-004 — the only Speaker vote, tie-state only. -->
                             <div
-                                v-if="motion.vote.outcome === 'tied' && can.isSpeaker"
+                                v-if="motion.vote.outcome === 'tied' && can.isSpeaker && !ownPhone"
                                 class="civ-actions ses-gap"
                             >
                                 <label class="field-label ses-inline-label" for="tiebreak-value">{{ t('c_legislature_workspace.session_console.tiebreak_label', 'Tie-breaking vote') }}</label>

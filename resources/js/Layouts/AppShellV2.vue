@@ -61,6 +61,7 @@ import StatecraftLogo from '@/Components/Brand/StatecraftLogo.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import CmdBar from '@/Components/ShellV2/CmdBar.vue';
 import AssistantDrawer from '@/Components/Node/AssistantDrawer.vue';
+import PhoneHandoff from '@/Components/Frame/PhoneHandoff.vue'; // Work row W-0922
 import MenuNav from '@/Components/ShellV2/MenuNav.vue';
 import TourBar from '@/Components/ShellV2/TourBar.vue';
 // Lane F1 (the one frame): the five spaces, the account notice, the kiosk parts and the device controls.
@@ -422,6 +423,8 @@ onBeforeUnmount(() => {
                     <WhichBox v-if="spaceId === 'box'" />
 
                     <template v-if="user">
+                        <!-- Work row W-0922: on a TV or a tablet, continue the page in front on the person's own phone. -->
+                        <PhoneHandoff />
                         <!-- The notifications: the latest from the notifier, and the accounts that need the person. -->
                         <details class="popover frame-bell" @toggle="onBell">
                             <summary class="frame-icon-btn" :aria-label="t('c_frame.bell')" :title="t('c_frame.bell')">

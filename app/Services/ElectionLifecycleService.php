@@ -1387,6 +1387,11 @@ class ElectionLifecycleService implements ElectionSchedulingDelegate
 
             $election->setRawAttributes($fresh->getAttributes(), true);
 
+            // Work row W-0918: a ballot window that opens reaches the residents who may vote, after the commit.
+            if (in_array($to, [Election::STATUS_APPROVAL_OPEN, Election::STATUS_RANKED_OPEN], true)) {
+                \App\Services\Notifier\CivicSignals::after('ballotOpened', (string) $fresh->id);
+            }
+
             return $fresh;
         };
 
