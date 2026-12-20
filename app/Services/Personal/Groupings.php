@@ -156,11 +156,15 @@ class Groupings
         }
         $table = self::KINDS[$kind]['table'];
         if ($table === null) {
+            // W-0607: a path in a locked library is not moved out of it while the locked area is closed.
+            abort_if($this->mediaHidden($userId, $item), 404, 'Item not found.');
             $this->placeMedia($userId, $item, $groupingId);
 
             return;
         }
         abort_unless(Str::isUuid($item), 404, 'Item not found.');
+        // W-0607: a locked note, or a note in a locked folder, is not moved while the locked area is closed.
+        abort_if($kind === 'note_folder' && LockedArea::isLocked($userId, 'note', $item) && LockedArea::closedNow($userId, true), 404, 'Item not found.');
         // Only the owner of the item places it. A shared item stays where its owner put it.
         $mine = DB::table($table)->where('id', $item)->where('user_id', $userId)->whereNull('deleted_at');
         abort_unless((clone $mine)->exists(), 404, 'Item not found.');

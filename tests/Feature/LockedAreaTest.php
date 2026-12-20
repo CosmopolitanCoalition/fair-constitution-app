@@ -346,6 +346,10 @@ class LockedAreaTest extends TestCase
             $this->getJson("/workspace/api/notes?grouping=$folder")->assertNotFound();
             $this->assertSame(['Open note'], array_column($this->getJson('/workspace/api/notes?grouping=default')->assertOk()->json('data'), 'title'));
             $this->postJson('/workspace/groupings/note_folder/move', ['item' => $outside, 'grouping' => $folder])->assertNotFound();
+            // The note inside is not moved out of the folder, to another folder or to no folder.
+            $this->postJson('/workspace/groupings/note_folder/move', ['item' => $inside, 'grouping' => $other])->assertNotFound();
+            $this->postJson('/workspace/groupings/note_folder/move', ['item' => $inside, 'grouping' => null])->assertNotFound();
+            $this->assertSame($folder, DB::table('personal_notes')->where('id', $inside)->value('grouping_id'));
             $this->patchJson("/workspace/groupings/note_folder/$folder", ['name' => 'Seen'])->assertNotFound();
             $this->deleteJson("/workspace/groupings/note_folder/$folder")->assertNotFound();
             // The note inside is not read, not changed and not removed.
@@ -447,6 +451,11 @@ class LockedAreaTest extends TestCase
                 $this->assertSame(['tune.mp3'], $names("label_id=$label"));
                 $this->assertSame(['Songs/tune.mp3'], array_column($this->getJson("/labels/projects/$label/items")->assertOk()->json('items.media'), 'path'));
                 $this->assertSame([], $this->groupingNames('media_library'));
+                // A path of the locked library is not moved out of it.
+                $this->postJson('/workspace/groupings/media_library/move', ['item' => 'Private', 'grouping' => null])->assertNotFound();
+                $this->postJson('/workspace/groupings/media_library/move', ['item' => 'Private/diary.mp3', 'grouping' => null])->assertNotFound();
+                $this->assertSame(1, DB::table('media_library_items')->where('user_id', $a->id)->where('path', 'Private')->where('grouping_id', $library)->count());
+                $this->assertSame(1, DB::table('media_library_items')->where('user_id', $a->id)->count());
                 $this->get('/workspace/media/stream?path=Songs/tune.mp3')->assertOk();
             };
             $closed();
