@@ -59,7 +59,7 @@ final class CgcGovernorSurfaceTest extends TestCase
         $schema = DB::connection()->getSchemaBuilder();
         foreach ([User::class, Organization::class, Board::class, BoardSeat::class, Executive::class, ExecutiveMember::class, Legislature::class,
             LegislatureMember::class, Jurisdiction::class, Appointment::class, Term::class, SocialProfile::class, ChamberVote::class, ChamberVoteTally::class,
-            VoteCast::class, Election::class, OrgMembership::class, OrgWorker::class, PublicRecord::class] as $class) {
+            VoteCast::class, Election::class, OrgMembership::class, \App\Models\OrgOwnershipStake::class, OrgWorker::class, PublicRecord::class] as $class) {
             $model = new $class;
             $schema->create($model->getTable(), function (Blueprint $t) use ($model) {
                 foreach (array_unique(array_merge($model->getFillable(), ['id', 'created_at', 'updated_at', 'deleted_at'], $model instanceof PublicRecord ? ['seq'] : [])) as $field) {

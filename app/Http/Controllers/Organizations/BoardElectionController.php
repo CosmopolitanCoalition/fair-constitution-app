@@ -482,24 +482,25 @@ class BoardElectionController extends Controller
                 ->count();
         }
 
-        $members = OrgMembership::query()
+        $members = fn () => OrgMembership::query()
             ->where('organization_id', (string) $organization->id)
             ->where('status', OrgMembership::STATUS_ACTIVE)
             ->when(
                 $organization->membershipKind() !== null,
                 fn ($q) => $q->where('kind', $organization->membershipKind()),
-            )
-            ->pluck('user_id');
+            );
 
         // Holding shares is membership (operator ruling 2026-12-19, rubric shareholder-board-race):
-        // the same people OrgElectorateService::isOwner admits.
-        $holders = \App\Models\OrgOwnershipStake::query()
+        // the people OrgElectorateService::isOwner admits. A holder with a membership row counts once.
+        $holdersOnly = \App\Models\OrgOwnershipStake::query()
             ->where('organization_id', (string) $organization->id)
             ->where('holder_type', \App\Models\OrgOwnershipStake::HOLDER_USERS)
             ->open()
-            ->pluck('holder_id');
+            ->whereNotIn('holder_id', $members()->select('user_id'))
+            ->distinct()
+            ->count('holder_id');
 
-        return $members->merge($holders)->map(fn ($id) => (string) $id)->unique()->count();
+        return $members()->count() + $holdersOnly;
     }
 
     /** @return array<string, string|null>|null */
