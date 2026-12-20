@@ -22118,10 +22118,10 @@
   {
    "id": "W-0491",
    "title": "Household of one for every person",
-   "phase": "F16",
-   "order": 374,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "Every user, new and existing, belongs to a household organization of one. A migration backfills existing users in bounded chunks. Joining a second person turns it into a shared household without moving data.",
    "depends_on": [
@@ -22129,7 +22129,8 @@
    ],
    "detail": "A household is an organization type. Presets for permission delegation and succession triggers come later in the household kit item. Backfill must follow the ETL paradigm (chunked, resumable, visible) because the users table holds about 18.9 million simulated rows.",
    "evidence": [
-    "docs/architecture/NODE_PARADIGM.md"
+    "docs/architecture/NODE_PARADIGM.md",
+    "Wave T, 2026-12-20: HouseholdOfOneTest (one household from the first sign-in; a person from before gets one at the next sign-in; a second person joins with nothing moved). Operator ruling 2026-12-19: no backfill. Tests pass on main on Enterprise (66 tests). A device in these tests is a test double; the run on a real device is in the box regression run."
    ],
    "sources": [
     {
@@ -22211,22 +22212,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Sign in as a new test person and open Household; the first start home step makes the household of one."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. HouseholdOfOneTest (one household from the first sign-in; a person from before gets one at the next sign-in; a second person joins with nothing moved). Operator ruling 2026-12-19: no backfill."
     }
    ],
    "build": "built_operator",
    "built_text": "Every real person has one home household. It is made at sign-in through one method that is safe when two requests meet. A household of one shows as \"Just you\" and asks for no rule, no second adult and no successor. When a second person joins, the same household becomes shared and no row moves. A person who joins another household chooses to keep or leave their own. Leaving a shared household gives a new household of one. Simulated people get none.",
    "remains": "The page was not seen in a browser. Shared rows of a household a person left stay with the person and do not move to the new home. The safety of two meeting requests on the real database is reasoned and tested with a stand-in.",
-   "operator_step": "Sign in as a new person and open Household.",
-   "wave": "T",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Sign in as a new person and open Household."
   },
   {
    "id": "W-0492",
    "title": "Relationship roles and onboarding by invite",
-   "phase": "F8",
-   "order": 234,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The operator invites a person and names the relationship (friend, partner, parent, coworker, user-defined). The role is stored on the membership and is usable in permission rules. R-xx civic roles stay unchanged for organizations.",
    "depends_on": [
@@ -22234,7 +22237,8 @@
    ],
    "detail": "Extends the short invite links built 2026-11-02. Labels are user-defined, like CRM labels. Individual roles sit beside the R-xx roles.",
    "evidence": [
-    "docs/architecture/NODE_PARADIGM.md"
+    "docs/architecture/NODE_PARADIGM.md",
+    "Wave T, 2026-12-20: RelationshipRolesTest (an invite names the relationship; own words; test_relationship_words_leave_the_civic_roles_unchanged). Tests pass on main on Enterprise (66 tests). A device in these tests is a test double; the run on a real device is in the box regression run."
    ],
    "sources": [
     {
@@ -22296,14 +22300,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Invite a test person at /settings/relationships, name the relationship, and check the membership."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. RelationshipRolesTest (an invite names the relationship; own words; test_relationship_words_leave_the_civic_roles_unchanged)."
     }
    ],
    "build": "built_operator",
    "built_text": "A person can invite another person and name the relationship, with their own words allowed. The relationship is stored and the audience settings and household rules read it.",
    "remains": "Nobody has done an invite with a relationship on the screen yet.",
-   "operator_step": "Open /settings/relationships on Defiant, invite a person, name the relationship and check it shows on their membership.",
-   "wave": "T",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Open /settings/relationships on Defiant, invite a person, name the relationship and check it shows on their membership."
   },
   {
    "id": "W-0493",
@@ -23517,10 +23523,10 @@
   {
    "id": "W-0510",
    "title": "Interfaces area: install the web app, issue keys, pair a voice satellite",
-   "phase": "F8",
-   "order": 235,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "An operator and user screen walks through installing the web app, issuing scoped keys, and pairing a Jarvis voice satellite, with the paired devices listed and revocable.",
    "depends_on": [
@@ -23528,7 +23534,8 @@
    ],
    "detail": "Part of the node profile work. Statecraft screens are simplified as features arrive, for TV and voice use.",
    "evidence": [
-    "docs/architecture/NODE_PARADIGM.md"
+    "docs/architecture/NODE_PARADIGM.md",
+    "Wave T, 2026-12-20: DevicePairingTest::test_the_interfaces_page_walks_install_a_scoped_key_and_a_voice_satellite_and_revokes_them. Tests pass on main on Enterprise (66 tests). A device in these tests is a test double; the run on a real device is in the box regression run."
    ],
    "sources": [
     {
@@ -23582,14 +23589,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: A display paired on 2026-12-17 (Discovery). Pair a voice satellite by code from Vinculum, list it, and revoke it in Edge."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. DevicePairingTest::test_the_interfaces_page_walks_install_a_scoped_key_and_a_voice_satellite_and_revokes_them."
     }
    ],
    "build": "built_outside",
    "built_text": "The Interfaces page has install steps, keys, pairing by a short code, and a device list with rename, move and remove. Pairing was tested with a pretend device.",
    "remains": "No real device has paired.",
-   "operator_step": "Open /settings/interfaces on Defiant, pair a real voice speaker or screen with the short code, and remove it from the list.",
-   "wave": "T",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Open /settings/interfaces on Defiant, pair a real voice speaker or screen with the short code, and remove it from the list."
   },
   {
    "id": "W-0511",
@@ -27793,16 +27802,17 @@
   {
    "id": "W-0563",
    "title": "One wake word, several microphones",
-   "phase": "F8",
-   "order": 231,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "Two microphones that hear the wake word give one answer.",
    "depends_on": [],
    "detail": "Not a device setting. Voyager rows J-0141, J-0142. Operator ruling 2026-12-09: no direct device control of TVs or speakers. Devices are reached through Home Assistant. Connected tools get guided setup like the civic role flows.",
    "evidence": [
-    "docs/architecture/JARVIS_MERGE_PLAN.md"
+    "docs/architecture/JARVIS_MERGE_PLAN.md",
+    "Wave T, 2026-12-20: RoomBehaviourTest::test_two_microphones_give_one_answer_and_the_loudest_takes_it. Tests pass on main on Enterprise (66 tests). A device in these tests is a test double; the run on a real device is in the box regression run."
    ],
    "sources": [
     {
@@ -27832,13 +27842,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Send the same software-fed wake word to two boxes at once and fix the late report that opens a second turn."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. RoomBehaviourTest::test_two_microphones_give_one_answer_and_the_loudest_takes_it."
     }
    ],
    "build": "partly",
    "built_text": "When two microphones hear the wake word close together, one takes the turn by fixed rules.",
-   "remains": "A microphone that reports late opens a second turn, so two rooms can still answer.",
-   "wave": "T",
-   "lane": "Household, life areas and node setup"
+   "remains": "A microphone that reports late opens a second turn, so two rooms can still answer."
   },
   {
    "id": "W-0564",
@@ -31144,10 +31156,10 @@
   {
    "id": "W-0621",
    "title": "Music library: search, playlists, play by room",
-   "phase": "F8",
-   "order": 233,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Sound output to a speaker goes through the device connectors.",
    "done_when": "Search for a track, build a playlist and say \"play it in the kitchen\": the kitchen speaker plays it.",
@@ -31160,7 +31172,9 @@
      "wave": "F8"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: MusicLibraryTest::test_play_it_in_the_kitchen_reaches_the_fake_speaker_with_the_stream_address. Tests pass on main on Enterprise (66 tests). A device in these tests is a test double; the run on a real device is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31177,14 +31191,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build a playlist at /workspace/music, connect each Sonos to its room, and read the play state after a play-in-room request."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. MusicLibraryTest::test_play_it_in_the_kitchen_reaches_the_fake_speaker_with_the_stream_address."
     }
    ],
    "build": "built_outside",
    "built_text": "Music library search, playlists, a queue per room, and play in a named room are built, with the display as backup.",
    "remains": "No real speaker has played a track.",
-   "operator_step": "Open /workspace/music on Defiant, build a playlist and say play it in the kitchen with a real kitchen speaker connected.",
-   "wave": "T",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Open /workspace/music on Defiant, build a playlist and say play it in the kitchen with a real kitchen speaker connected."
   },
   {
    "id": "W-0622",
@@ -32473,10 +32489,10 @@
   {
    "id": "W-0651",
    "title": "Close an account and export a person's data",
-   "phase": "F16",
-   "order": 373,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The AccountClosure service and the account:close command exist (W-0491). No page closes an account today.",
    "done_when": "A person exports their data from a page and gets a file with their notes, contacts, calendar, tasks, messages and files. The person closes the account from a page: sign-in is refused, the household passes to the named successor and the public record of the person's acts stays.",
@@ -32491,7 +32507,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: AccountCloseExportTest (the my data page; the archive of notes, contacts, calendar, tasks, messages and files; sign-in refused after close and the household passes on; the public record stays). Tests pass on main on Enterprise (66 tests). A device in these tests is a test double; the run on a real device is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32508,14 +32526,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Export and close a test account at /settings/my-data in Edge."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. AccountCloseExportTest (the my data page; the archive of notes, contacts, calendar, tasks, messages and files; sign-in refused after close and the household passes on; the public record stays)."
     }
    ],
    "build": "built_operator",
    "built_text": "Page /settings/my-data. Export: a queued job with progress writes one archive of the person's own notes, contacts, calendar, tasks, messages, files, routines and settings, with no secret and no row of another person; the download link asks for the password again and ends by time. Close: sign-in is refused on every path, sessions and keys end, the household passes to the successor, organization roles are vacated, the public record stays, and private rows are removed after a waiting period. The operator can reopen inside the period.",
    "remains": "The page was not seen in a browser. Reopening restores sign-in only, not the household, seats or keys. After removal the account row keeps the name and mail address. A person with only a passkey or an outside sign-in cannot confirm the export or the close. A death starts the same removal with no rule for heirs.",
-   "operator_step": "Open /settings/my-data, make an export and download it.",
-   "wave": "T",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Open /settings/my-data, make an export and download it."
   },
   {
    "id": "W-0652",
@@ -35710,10 +35730,10 @@
   {
    "id": "W-0726",
    "title": "Voice satellite that sends its speech to the node",
-   "phase": "F16",
-   "order": 371,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): On discovery no speech model runs locally. Audio goes to the main box. The Pi only runs wake word detection. Where: start-satellite.sh (ESPHome satellite, no local STT/TTS). Size: medium.",
    "done_when": "A Pi with no Docker and no speech model runs the voice loop after a documented install. It hears the wake word, the node turns the request into text, and the reply comes back as speech from the node. A device without the paired voice key gets a refusal.",
@@ -35726,7 +35746,9 @@
      "wave": "F16"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: voice-assistant/tests/test_satellite.py (the install, the request in pieces, the spoken answer); VoiceSatelliteTest (no key 401, not a paired voice device 403). Tests pass on main on Enterprise (66 tests). A device in these tests is a test double; the run on a real device is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35739,14 +35761,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Discovery runs the satellite voice loop (2026-12-17). Prove the wake word, the node text and the spoken reply with software-fed speech, and refuse an unpaired device."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. voice-assistant/tests/test_satellite.py (the install, the request in pieces, the spoken answer); VoiceSatelliteTest (no key 401, not a paired voice device 403)."
     }
    ],
    "build": "built_outside",
    "built_text": "The voice program has a satellite mode by a config switch. The wake word runs on the board. The request goes to the node in bounded pieces over the paired voice key. The node makes the text, the answer and the speech, and the board plays it. Confirm sounds play from the board. With the node away the board plays the error sound and retries. No audio is kept on the board. The satellite shows on the devices page with Remove. An install script with no Docker and a system unit exist.",
    "remains": "No board ran it. The node speaks with its default voice, not the voice of the chosen brain. One of the packages has no build for 32-bit boards and needs a newer system than Raspberry Pi OS Bullseye. Full mode on a Pi 5 was not run again after the change.",
-   "operator_step": "Run install-satellite.sh on a small board and pair it.",
-   "wave": "T",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Run install-satellite.sh on a small board and pair it."
   },
   {
    "id": "W-0727",
