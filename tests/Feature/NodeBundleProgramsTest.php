@@ -48,9 +48,10 @@ class NodeBundleProgramsTest extends TestCase
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table',
             '2026_12_03_140000_create_user_integrations_table', '2026_12_13_120000_create_households',
             '2026_12_16_120000_create_assistant_tool_switches', '2026_12_17_110000_create_node_bundles_table',
-            '2026_12_17_160000_create_node_measure_samples', '2026_12_25_110000_create_node_bundle_requests'] as $m) {
+            '2026_12_17_160000_create_node_measure_samples', '2026_12_25_110000_create_node_bundle_requests', '2027_01_24_130000_node_bundle_requests_lease'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
 
         // A pretend probe. No test here connects to a real address.
@@ -81,9 +82,9 @@ class NodeBundleProgramsTest extends TestCase
     }
 
     /** The host step takes the oldest waiting request. Returns its plan, or an empty array. */
-    private function hostClaims(): array
+    private function hostClaims(?int $lease = null): array
     {
-        $this->assertSame(0, Artisan::call('node:bundle-host', ['step' => 'claim']));
+        $this->assertSame(0, Artisan::call('node:bundle-host', ['step' => 'claim'] + ($lease === null ? [] : ['--lease' => $lease])));
 
         return json_decode(trim(Artisan::output()), true);
     }
@@ -396,5 +397,54 @@ class NodeBundleProgramsTest extends TestCase
         $this->hostReports(null, [], 'Report from the host timer.', false, 'relay');
         $this->hostReports(null, [], 'Report from the host timer.', false, 'relay');
         $this->assertSame(1, DB::table('node_bundle_requests')->where('program', 'relay')->count());
+    }
+
+    /**
+     * W-0526: two copies of the host step (the system service and a run by hand) never close each
+     * other's request. A step that names a lease holds the program until the lease runs out; the
+     * other copy leaves that program waiting and takes the next program. After the lease runs out
+     * the held request counts as lost and is closed, as before.
+     */
+    public function test_two_host_steps_do_not_close_each_others_request(): void
+    {
+        $operator = $this->person('op@example.test', true);
+        $this->actingAs($operator)->postJson('/node/bundles/programs/request', ['program' => 'stream_server', 'action' => 'start'])->assertOk();
+
+        // Copy A takes the start and holds it ten minutes.
+        $a = $this->hostClaims(600);
+        $this->assertSame('stream_server', $a['program']);
+        $this->assertNotNull(DB::table('node_bundle_requests')->where('id', $a['id'])->value('lease_until'));
+
+        // While A works, a stop of the same program and a start of the tunnel are asked.
+        $this->travel(1)->seconds();
+        $this->postJson('/node/bundles/programs/request', ['program' => 'stream_server', 'action' => 'stop'])->assertOk();
+        $this->travel(1)->seconds();
+        $this->postJson('/node/bundles/programs/request', ['program' => 'tunnel', 'action' => 'start'])->assertOk();
+
+        // Copy B leaves the held program alone and takes the tunnel. A's request is still running.
+        $b = $this->hostClaims(600);
+        $this->assertSame('tunnel', $b['program']);
+        $this->assertSame('running', DB::table('node_bundle_requests')->where('id', $a['id'])->value('status'));
+        $this->assertSame([], $this->hostClaims(600));
+
+        // A reports: its request closes as done, not as lost.
+        $this->hostReports($a['id'], $this->running(), 'Started.');
+        $this->assertSame('done', DB::table('node_bundle_requests')->where('id', $a['id'])->value('status'));
+
+        // Now the waiting stop is taken.
+        $stop = $this->hostClaims(600);
+        $this->assertSame(['stream_server', 'stop'], [$stop['program'], $stop['action']]);
+
+        // A step that never reports holds the program only until its lease runs out.
+        $this->travel(1)->seconds();
+        $this->postJson('/node/bundles/programs/request', ['program' => 'stream_server', 'action' => 'start'])->assertOk();
+        $this->assertSame([], $this->hostClaims(600));
+        $this->travel(601)->seconds();
+        $next = $this->hostClaims(600);
+        $this->assertSame(['stream_server', 'start'], [$next['program'], $next['action']]);
+        $this->assertSame('failed', DB::table('node_bundle_requests')->where('id', $stop['id'])->value('status'));
+
+        // A lease that is not a whole number of seconds is refused.
+        $this->assertSame(1, Artisan::call('node:bundle-host', ['step' => 'claim', '--lease' => 'soon']));
     }
 }
