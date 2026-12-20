@@ -119,7 +119,10 @@ class OverlayController extends Controller
             }, null, false);
         }
 
+        // Work row W-1027: a press of a control that files, asked in the drawer, goes back to that drawer now, once.
+        $pageAct = rescue(fn () => app(\App\Services\Assistant\Voice\PageVoice::class)->drawerDue((string) $r->user()->id, $d['id']), null, false);
+
         // Lane wi-voice-state-card: the record the approved tool made, for the confirmation card.
-        return $this->state($r, $approvals) + ['ran' => $ran, 'ran_result' => $ran !== null ? app(\App\Services\Assistant\TurnResult::class)->last() : null];
+        return $this->state($r, $approvals) + ['ran' => $ran, 'ran_result' => $ran !== null ? app(\App\Services\Assistant\TurnResult::class)->last() : null, 'page_act' => $pageAct];
     }
 }

@@ -60,8 +60,32 @@ function screenNow() {
     const path = window.location.pathname;
     if (trail[trail.length - 1] !== path) { trail.push(path); if (trail.length > 6) trail.shift(); }
     const main = document.querySelector('main')?.cloneNode(true);
-    main?.querySelectorAll('nav, button, select, input, textarea, svg, script, style, [data-jarvis-card], [data-assistant-drawer]').forEach(n => n.remove());
-    return { path, title: document.title.slice(0, 200), text: (main?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500), trail: trail.slice(0, -1), item: itemNow() || pageItemNow() };
+    main?.querySelectorAll('nav, button, select, input, textarea, svg, script, style, [data-jarvis-card], [data-assistant-drawer], [data-voice-sealed]').forEach(n => n.remove());
+    const voice = pageVoiceReport();
+    return { path, title: document.title.slice(0, 200), text: voice?.sealed ? '' : (main?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 1500), trail: trail.slice(0, -1), item: itemNow() || pageItemNow(),
+        ...(voice ? { voice } : {}) };
+}
+/* Work row W-1027: the labelled controls of the page in front, each a name and a kind, as the shell reads them
+   (lib/pageVoice.js, kept on window.__cgaPageVoice by Components/Shell/PageVoice.vue). They ride with a turn so a
+   page command typed or said in the drawer acts on this page, as on a box display. The node holds them one minute
+   and stores them nowhere. A page that shows a ballot is sealed: it sends no text. */
+function pageVoiceReport() {
+    try {
+        const read = typeof window !== 'undefined' ? window.__cgaPageVoice : null;
+        const v = typeof read === 'function' ? read() : null;
+        return v && typeof v === 'object' && Array.isArray(v.controls) ? { sealed: !!v.sealed, controls: v.controls.slice(0, 150) } : null;
+    } catch {
+        return null;
+    }
+}
+/* Work row W-1027: the node answered a page command. This page runs it (the event "jarvis:act" with act "page",
+   which lib/pageVoice.js listens for), so the control is pressed, opened, set or focused here. */
+export function givePageAct(arg) {
+    if (typeof arg !== 'string' || arg === '' || typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return false;
+    const Ev = window.CustomEvent;
+    if (typeof Ev !== 'function') return false;
+    window.dispatchEvent(new Ev('jarvis:act', { detail: { act: 'page', arg } }));
+    return true;
 }
 if (typeof document !== 'undefined') {
     document.addEventListener('pointerdown', noteTouch, true);
@@ -309,6 +333,9 @@ export function useAssistant() {
             if (typeof data.room_act === 'string' && !data.denied && typeof window.dispatchEvent === 'function') {
                 window.dispatchEvent(new CustomEvent('jarvis:act', { detail: { act: 'room', arg: data.room_act } }));
             }
+            // Work row W-1027: a command of the page in front. A control that files only gets the focus here; it is pressed
+            // after its approval card is approved (decide).
+            if (typeof data.page_act === 'string') givePageAct(data.page_act);
             // Lane wj-typed-acts: an action no brain could do names the page where the person does it. Only a path of this node.
             if (typeof data.page?.link === 'string' && /^\/(?!\/)/.test(data.page.link)) slot.page = { title: String(data.page.title || data.page.link), link: data.page.link };
             // A tool that needs a yes: the request rides with the reply, and the drawer shows its card.
@@ -335,6 +362,8 @@ export function useAssistant() {
         try {
             const { data } = await window.axios.post('/workspace/overlay/decide', { id: message.approval.id, approve });
             message.decision = approve ? 'approved' : 'rejected';
+            // Work row W-1027: the approved card was the press of a control that files. The page presses it now, once.
+            if (approve && typeof data.page_act === 'string') givePageAct(data.page_act);
             if (approve && data.ran) {
                 thread.value.push({ id: Date.now().toString(36) + 'r' + thread.value.length, role: 'assistant', at: new Date().toISOString(), text: data.ran, tool: message.tool, ran: true,
                     ...(data.ran_result ? { result: data.ran_result } : {}) });

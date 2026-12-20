@@ -158,6 +158,13 @@ class AssistantService
                 ? app(Voice\RoomVoice::class)->typed($userId, $message, (string) $chat['screen']['path']) : null) !== null) {
             return $this->answered($room, Brain\BrainRoster::RULES);
         }
+        // Work row W-1027: in the drawer of a phone or a desktop browser, a command of the page in front ("press save",
+        // "go to the members tab", "set name to Ann") acts on that page, as on a box display. The drawer sent the labelled
+        // controls of its page with the turn (Voice\PageVoice::typed). Words that name no control of the page go on.
+        if (($chat['commands'] ?? false) === true && $this->guest === null && $picture === null && is_array($chat['screen']['voice'] ?? null)
+            && ($page = rescue(fn () => app(Voice\PageVoice::class)->typed($userId, $message, (array) $chat['screen']), null)) !== null) {
+            return $this->answered($page, Brain\BrainRoster::RULES);
+        }
         // The brain for this turn (W-0564). The owner's coding agent answers when the owner chose it.
         // A guest turn never goes to it. A turn with a picture stays with the model: the agent takes no pictures.
         $choice = is_string($chat['brain'] ?? null) ? $chat['brain'] : null;
