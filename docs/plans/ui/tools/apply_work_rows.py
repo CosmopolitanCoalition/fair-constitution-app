@@ -20,6 +20,8 @@ What one run does:
   3. Each new row gets its needs.json entry.
   4. Each reused row gets the source and one history line. A reused row may
      take a new title and done_when; the former text goes into the history.
+     A reused row may take "detail_add": text added to the end of its detail,
+     once, with the same history line.
   5. The lanes of the fleet list their rows.
   6. A new row takes the next free order number. apply_work_plan.py --fleets
      then puts the whole list in the desk order.
@@ -117,6 +119,8 @@ def apply_rows(work, record, needs):
                     it['title'] = u['title']
                 if u.get('done_when'):
                     it['done_when'] = u['done_when']
+                if u.get('detail_add'):
+                    it['detail'] = ((it.get('detail') or '').rstrip() + ' ' + u['detail_add']).strip()
             if u.get('need') and needs.get(u['id']) != u['need']:
                 needs[u['id']] = u['need']
                 changed = True
@@ -154,6 +158,9 @@ def selftest():
     rep = apply_rows(work, rec, needs)
     f2 = work['phases'][1]
     assert f2['goal'] == 'g2' and [l['text'] for l in f2['lanes']] == ['one', 'two'] and f2['lanes'][1]['rows'] == ['W-0003'], f2
+    rec['batches'].append({'date': 'f', 'reuse': [{'id': 'W-0003', 'why': 'Found more.', 'detail_add': 'More: x.'}]})
+    rep = apply_rows(work, rec, needs)
+    assert work['items'][2]['detail'] == 'd More: x.' and rep['rows_reused'] == 1, (work['items'][2], rep)
     snap = json.dumps([work, needs], sort_keys=True)
     rep = apply_rows(work, rec, needs)
     assert json.dumps([work, needs], sort_keys=True) == snap and sum(rep.values()) == 0, rep

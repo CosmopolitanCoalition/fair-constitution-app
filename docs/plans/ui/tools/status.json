@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-20 01:35 Eastern",
+ "updated_at": "2026-12-19 22:01 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
   "name": "Wave Q: the rulings in the code, part 1 (fleet F32)",
-  "started": "2026-12-20 01:35 Eastern",
+  "started": "2026-12-19 20:35 Eastern",
   "lanes": [
    {
     "name": "Mesh: records copied at once; leave with no wait; resync when the other box is offline",
@@ -14,7 +14,7 @@
      "W-0997",
      "W-0998"
     ],
-    "state": "building"
+    "state": "built and tested on its branch with two test boxes in one test (PHP 1932 tests, 0 failures); not proven on two real boxes; being joined with the other three lanes"
    },
    {
     "name": "Votes and bodies: renewal limit, closing time for every vote, Speaker or chamber ends a vote, chair for the day, waiting questions",
@@ -27,7 +27,7 @@
      "W-1002",
      "W-1003"
     ],
-    "state": "building"
+    "state": "built; joined on one branch (2,530 tests, 2 failures, both corrected); the last join with the mesh lane and one full test run are in progress"
    },
    {
     "name": "Terms and shares: rest of the term; a shareholder votes and stands",
@@ -36,7 +36,7 @@
      "W-1004",
      "W-1005"
     ],
-    "state": "building"
+    "state": "built; joined on one branch (2,530 tests, 2 failures, both corrected); the last join with the mesh lane and one full test run are in progress"
    },
    {
     "name": "Courts: appeal period floor, silent juror, jeopardy claim timing, \"verdict stands\"",
@@ -47,11 +47,11 @@
      "W-1008",
      "W-1009"
     ],
-    "state": "building"
+    "state": "built; joined on one branch (2,530 tests, 2 failures, both corrected); the last join with the mesh lane and one full test run are in progress"
    },
    {
     "name": "The list: close the wave P rows on evidence; rows for what wave P left open",
-    "branch": "build/yl-list5",
+    "branch": "main",
     "rows": [
      "W-1022",
      "W-1024",
@@ -61,14 +61,14 @@
      "W-0994",
      "W-0995"
     ],
-    "state": "building"
+    "state": "done: 4 rows closed on evidence, 3 rewritten to what is left, 7 rows added (W-1027 to W-1033)"
    }
   ],
-  "close": "When the lanes report: merge, test the joined code with the constitutional set, update the boxes, run both proofs, update this tab."
+  "close": "When the joined branch passes one full run: merge to main, update the boxes, run both proofs, close the rows on evidence, update this tab."
  },
  "last_closed": {
   "name": "Wave P",
-  "when": "2026-12-20 01:35 Eastern",
+  "when": "2026-12-19 20:25 Eastern",
   "result": "On GitHub main 17dd54303. PHP 2,253 tests with the constitutional set, 0 failures. JS 1,784 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: full update, six pages answer 200, /tour/flows included. Not yet looked at on a real screen with sound. The rows of this wave are checked against the code by the list lane before they close."
  },
  "next": [
@@ -110,7 +110,11 @@
    "name": "The tours gate",
    "what": "The desk runs every tour end to end on a box, by voice with text. Then the operator is walked through.",
    "rows": [
-    "W-1024"
+    "W-1024",
+    "W-1028",
+    "W-1029",
+    "W-1030",
+    "W-1031"
    ]
   },
   {
@@ -133,7 +137,7 @@
   }
  ],
  "expect": [
-  "Now on every box: the Tour page at /tour/flows plays 45 flows; ordinary pages take voice commands on a box display; the device page error is gone. The desk has not yet looked at these on a real screen.",
+  "Now on every box: the Tour page at /tour/flows plays 45 flows; ordinary pages take voice commands on a box display. The device page error is gone: on Voyager the page now gets a fast answer and asks 3 times in 6 minutes, not 60. The volume control on Voyager shows \"unavailable\" until its sound server is repaired (W-1032). The desk has not yet looked at the tour on a real screen (W-1031).",
   "After waves Q and R: the 24 rulings of the night are in the code, each row closed on evidence.",
   "No question is open. A new question appears on the Open Questions tab with a link, never in chat first."
  ],
@@ -167,6 +171,82 @@
    "role": "fifth box; writes the code; app not running yet (W-1025)",
    "code": "always the newest",
    "page": "this file"
+  },
+  {
+   "name": "Cloud box (planned)",
+   "role": "sixth box: hosts the websites, owned by an organization (W-1038)",
+   "code": "not made yet"
   }
- ]
+ ],
+ "timeline": {
+  "note": "Start is the first commit of a lane (a lane is launched some minutes before). End is the last lane merge into main; the update of the boxes follows it. Times are Eastern. Usage after the reset of 2026-12-19: four waves (B, C/D/E, N, P) and the list passes used about 55 points of the weekly Mythos limit and about 27 points of the all-models limit. That is about 14 Mythos points for one wave. At the close of wave P: Mythos 55% used, all models 72% used; reset 2026-12-22 11:00 Eastern. The rest is enough for about 3 waves.",
+  "waves": [
+   {
+    "name": "Guided flows 1",
+    "lanes": 6,
+    "start": "2026-12-18 20:39",
+    "end": "2026-12-18 23:09"
+   },
+   {
+    "name": "Guided flows 2",
+    "lanes": 4,
+    "start": "2026-12-18 23:51",
+    "end": "2026-12-19 00:37"
+   },
+   {
+    "name": "Guided flows 3",
+    "lanes": 5,
+    "start": "2026-12-19 01:12",
+    "end": "2026-12-19 02:24"
+   },
+   {
+    "name": "Guided flows 4",
+    "lanes": 4,
+    "start": "2026-12-19 03:06",
+    "end": "2026-12-19 03:31"
+   },
+   {
+    "name": "Guided flows 5",
+    "lanes": 6,
+    "start": "2026-12-19 04:00",
+    "end": "2026-12-19 05:43"
+   },
+   {
+    "name": "Guided flows 6",
+    "lanes": 4,
+    "start": "2026-12-19 06:27",
+    "end": "2026-12-19 07:36"
+   },
+   {
+    "name": "Wave B",
+    "lanes": 4,
+    "start": "2026-12-19 09:52",
+    "end": "2026-12-19 11:02"
+   },
+   {
+    "name": "Wave C/D/E",
+    "lanes": 4,
+    "start": "2026-12-19 15:04",
+    "end": "2026-12-19 16:03"
+   },
+   {
+    "name": "Wave N",
+    "lanes": 4,
+    "start": "2026-12-19 16:30",
+    "end": "2026-12-19 17:30"
+   },
+   {
+    "name": "Wave P",
+    "lanes": 3,
+    "start": "2026-12-19 19:14",
+    "end": "2026-12-19 20:10"
+   },
+   {
+    "name": "Wave Q",
+    "lanes": 4,
+    "start": "2026-12-19 20:35",
+    "end": "running"
+   }
+  ]
+ }
 }

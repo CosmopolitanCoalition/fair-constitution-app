@@ -2453,12 +2453,6 @@
   "step": "Nothing.",
   "desk_can": "Build it and test it."
  },
- "W-0973": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
  "W-0974": {
   "group": "device",
   "thing": "Your TV remote and the TV-class screen",
@@ -2542,24 +2536,6 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Run the recorded sample on each box over the network and record the seconds for one piece. The three boxes must be on."
- },
- "W-0993": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0994": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Read the logs of Voyager over the network, repeat the request from the PC and from the display of the box, fix the cause and test it."
- },
- "W-0995": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Repeat the run under load on the PC, find the files that fail, set the number of files at one time from the machine and test three runs."
  },
  "W-0996": {
   "group": "none",
@@ -2746,5 +2722,179 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Write and run the Windows path on the laptop after W-1025."
+ },
+ "W-1027": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it and test it in the PC browser at a phone width and at a desktop width."
+ },
+ "W-1028": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Give both flows a sample world and a walk, then run tour:prove."
+ },
+ "W-1029": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the branch list and the walks, then run tour:prove."
+ },
+ "W-1030": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the training rules, decide, fix and test."
+ },
+ "W-1031": {
+  "group": "none",
+  "thing": "Nothing from the operator. No device beyond the box.",
+  "step": "Nothing.",
+  "desk_can": "Run the tour and the page commands on the display of Voyager, capture the screen and record the sound output."
+ },
+ "W-1032": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Sign in to Voyager, find the cause, repair the sound server, and measure the answer time. A box step of the desk."
+ },
+ "W-1033": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the section from the code."
+ },
+ "W-1034": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build and test with a sample export the desk makes. His real export comes later and stays off the demo box."
+ },
+ "W-1035": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build all of it."
+ },
+ "W-1036": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing. He allowed the read on 2026-12-19.",
+  "desk_can": "Keep the table current as each function row closes."
+ },
+ "W-1037": {
+  "group": "provider_account",
+  "thing": "His domains and their DNS, and the organizations he creates on the live box",
+  "step": "Create the organizations on the live box. Point each domain at the box when the site is ready.",
+  "desk_can": "Build the \"project of\" link between two organizations if the code does not have it, and the checks."
+ },
+ "W-1038": {
+  "group": "provider_account",
+  "thing": "His cloud account and his word on the owner organization",
+  "step": "Give access to a new machine in the cloud account, or create it and give the address.",
+  "desk_can": "Install, join the mesh, move the sites, check each one."
+ },
+ "W-1039": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build and test between two test boxes."
+ },
+ "W-1040": {
+  "group": "provider_account",
+  "thing": "Access to his Azure account for one test machine",
+  "step": "Give access, or run the script himself and paste the output.",
+  "desk_can": "Write the template and the steps."
+ },
+ "W-1041": {
+  "group": "provider_account",
+  "thing": "A Google Cloud account for one test machine",
+  "step": "Give access for one test run.",
+  "desk_can": "Write the template and the steps."
+ },
+ "W-1042": {
+  "group": "provider_account",
+  "thing": "An AWS account for one test machine",
+  "step": "Give access for one test run.",
+  "desk_can": "Write the template and the steps."
+ },
+ "W-1043": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the seed and the test. The text about each organization comes from his public pages."
+ },
+ "W-1044": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build it in the rubric tools."
+ },
+ "W-1045": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1046": {
+  "group": "provider_account",
+  "thing": "A payment account for the Foundation",
+  "step": "Connect the payment account on the live box.",
+  "desk_can": "Build with the provider's test mode."
+ },
+ "W-1047": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1048": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1049": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1050": {
+  "group": "provider_account",
+  "thing": "The TrepStar account for live fulfilment",
+  "step": "Connect the account on the live box.",
+  "desk_can": "Read the plugin code in full, write the design, build with a fake service."
+ },
+ "W-1051": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1052": {
+  "group": "operator_run",
+  "thing": "His word on any change that touches map data",
+  "step": "Read the comparison and say what to build.",
+  "desk_can": "Write the comparison."
+ },
+ "W-1053": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the node code, map each function, build what is missing."
+ },
+ "W-1054": {
+  "group": "operator_run",
+  "thing": "His word to start the copy, when the cloud box exists",
+  "step": "Say \"start the media copy\".",
+  "desk_can": "Build and test the copy with a sample folder."
+ },
+ "W-1055": {
+  "group": "operator_run",
+  "thing": "His word on how to read the WordPress database counts",
+  "step": "Either run a count command the desk gives and paste the output, or allow the desk to install the WordPress command tool on the machine.",
+  "desk_can": "Give the exact read-only commands."
  }
 }

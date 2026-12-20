@@ -2972,6 +2972,897 @@
      }
     }
    ]
+  },
+  {
+   "date": "2026-12-20",
+   "basis": "List pass L5 of 2026-12-20 after wave P, fleet F29: page voice commands outside a box display.",
+   "fleet_update": {
+    "id": "F29"
+   },
+   "rows": [
+    {
+     "id": "W-1027",
+     "fleet": "F29",
+     "lane": 3,
+     "kind": "build",
+     "status": "open",
+     "title": "The assistant drawer on a phone and a desktop runs the voice commands of the page in front",
+     "detail": "Code today: A page reports its labelled controls to the node only from the overlay of a box display. The report is sent only in a display session (resources/js/Components/Jarvis/JarvisOverlay.vue:162-168, POST /workspace/overlay/ui). The overlay alone runs the act the node sends back (JarvisOverlay.vue:95). The node reads the report of the display in front (app/Services/Assistant/Voice/PageVoice.php). A person who speaks or types to the assistant in the drawer on a phone or in a desktop browser gets no page command: press, open, set, focus, next page and what can I say here go on to the assistant as plain words. Size: M.",
+     "done_when": "A person has a page open on a phone or in a desktop browser and says or types a page command in the assistant drawer. The control of that page is pressed, opened, set or focused, as on a box display. A control that files is pressed only after its approval card is approved. A secret field takes no value and a ballot page stays sealed. The report of the controls is kept one minute and is stored nowhere. A test runs one command through the drawer at a phone width and at a desktop width.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-5-2026-12-20",
+       "title": "Page voice commands in the assistant drawer on a phone and a desktop",
+       "wave": "F29"
+      }
+     ],
+     "evidence": [
+      "resources/js/Components/Jarvis/JarvisOverlay.vue",
+      "resources/js/lib/pageVoice.js",
+      "app/Services/Assistant/Voice/PageVoice.php",
+      "app/Http/Controllers/Personal/OverlayController.php"
+     ],
+     "why": "From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build it and test it in the PC browser at a phone width and at a desktop width."
+     }
+    }
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "basis": "List pass L5 of 2026-12-20 after wave P, fleet F32: what the grand tour of wave P left open, and the demo data places found in the code.",
+   "fleet_update": {
+    "id": "F32"
+   },
+   "rows": [
+    {
+     "id": "W-1028",
+     "fleet": "F32",
+     "lane": 9,
+     "kind": "build",
+     "status": "open",
+     "title": "The tour plays the first start and the meeting transcript guide",
+     "detail": "Code today: The tour file names 2 flows the tour cannot play (resources/flows/tour/tour.json, cannot). first-start has the mode real only and sets up the real box (resources/flows/first-start.json:17). meeting-transcript has no practice mode and no scenario with a walk. The door page lists both with the reason (resources/js/i18n/locales/en/c_flow_tour.json, why_first_start and why_no_practice). The tour plays 45 of 47 flows. The ruling (rubric box-settings-constitutional) names every flow that is built. Size: M.",
+     "done_when": "The tour plays first-start and meeting-transcript from the first step to the last on sample data. Nothing on the box changes: no setting, no account, no recording and no transcript stays. The list cannot of the tour file is empty. tour:prove walks 47 of 47 flows with the head of the audit chain unchanged. This row is part of the gate before the snapshot (W-0985).",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-5-2026-12-20",
+       "title": "The tour for the first start and for the meeting transcript",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "resources/flows/tour/tour.json",
+      "resources/flows/first-start.json",
+      "resources/flows/meeting-transcript.json",
+      "app/Services/Flows/Tour/FlowTour.php:189-225: unplayable()"
+     ],
+     "why": "From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Give both flows a sample world and a walk, then run tour:prove."
+     }
+    },
+    {
+     "id": "W-1029",
+     "fleet": "F32",
+     "lane": 9,
+     "kind": "build",
+     "status": "open",
+     "title": "A tour shows the other branches of a flow, not only the first walk",
+     "detail": "Code today: The script of a flow in the tour is the first prove walk of its scenario (app/Services/Flows/Tour/FlowTour.php:110-118, walk()). 18 of the 45 scenarios in resources/flows/scenarios/ hold more than one walk. The other walks are the other branches of the flow: a refusal, a second choice, another role. The tour never plays them. The ruling (rubric box-settings-constitutional) says \"every single aspect of every single flow\". Size: M.",
+     "done_when": "For a flow whose scenario holds more than one walk, the tour plays each walk, or the viewer picks a branch from a list that names each one in plain words. The door page and the tour bar show which branch plays. tour:prove walks every walk of every flow and states the count. A JS test plays a second walk of one flow to its end. This row is part of the gate before the snapshot (W-0985).",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-5-2026-12-20",
+       "title": "A tour shows the other branches of a flow",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Flows/Tour/FlowTour.php",
+      "resources/flows/scenarios",
+      "resources/js/flows/tourPlayer.js"
+     ],
+     "why": "From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build the branch list and the walks, then run tour:prove."
+     }
+    },
+    {
+     "id": "W-1030",
+     "fleet": "F32",
+     "lane": 9,
+     "kind": "fix",
+     "status": "open",
+     "title": "The tour script sends the right answers of the check questions to the page, where a signed-in person can read them",
+     "detail": "Code today: The flow page gets a flow definition with the right answers of the check questions removed (app/Services/Flows/FlowRegistry.php:59-69). The tour sends them again: FlowTour::script puts the right answer of every check question of the flow into the tour data of the page (app/Services/Flows/Tour/FlowTour.php:233-248, key checks; app/Http/Controllers/Flows/FlowTourController.php:86). Any signed-in person who opens /tour/flows/{flow} can read them in the page data. The watch mode of the tour uses them to answer the checks. A tour run records no completion and no training. The practice run of the person on the same flow has the same questions, and a passed practice is recorded (app/Services/Flows/Practice/PracticeCompletions.php). Size: S.",
+     "done_when": "The desk reads what a passed check gives a person (practice completion, training for an office) and records it in this row with the code. If it gives anything, the right answers are not in the page data of a tour: in watch mode the node answers the check step of a tour run itself, a test opens a tour page as a signed-in person and finds no right answer in the page data, and a second test plays a check step in watch mode to its end. If it gives nothing, a test pins that, and the row closes with that record. This row is part of the gate before the snapshot (W-0985).",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-5-2026-12-20",
+       "title": "The tour script sends the right check answers to the page: decide and fix",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Flows/Tour/FlowTour.php:233-248",
+      "app/Services/Flows/FlowRegistry.php:59-69",
+      "app/Http/Controllers/Flows/FlowTourController.php",
+      "resources/js/flows/tourPlayer.js",
+      "app/Services/Flows/Practice/PracticeCompletions.php"
+     ],
+     "why": "From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Read the training rules, decide, fix and test."
+     }
+    },
+    {
+     "id": "W-1031",
+     "fleet": "F32",
+     "lane": 9,
+     "kind": "verify",
+     "status": "open",
+     "title": "The desk looks at the tour and at page voice on the own screen of Voyager, with sound",
+     "detail": "Code today: The tour and the page voice commands are tested with no screen (tests/js/flowTour.test.mjs, tests/js/pageVoice.test.mjs, tour:prove). The desk has not seen either on the display of a box and has not heard the voice read a step. The desk can capture the screen of a box and record its sound output with no help. The sound server of Voyager is at fault (row W-1032), so the look comes after that repair, or runs first on a box whose sound works. Size: S.",
+     "done_when": "On the own display of Voyager the desk starts the tour, plays one whole chapter, and uses Pause, Back, Next and Skip by a key and by a spoken word. The desk speaks one page command of each kind (press, open, set, focus, next page, what can I say here) on three pages. For each: a screen capture shows the step or the act, and a recording of the sound output holds the spoken line. The result and each fault found are written in this row; each fault gets a row. This row is part of the gate before the snapshot (W-0985).",
+     "depends_on": [
+      "W-1032"
+     ],
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-5-2026-12-20",
+       "title": "The desk looks at the tour and at page voice on the own screen of Voyager with sound",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "resources/js/Pages/Tour/Flows.vue",
+      "resources/js/Pages/Flows/Run.vue",
+      "resources/js/Components/Jarvis/JarvisOverlay.vue"
+     ],
+     "why": "From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today.",
+     "need": {
+      "thing": "Nothing from the operator. No device beyond the box.",
+      "desk_can": "Run the tour and the page commands on the display of Voyager, capture the screen and record the sound output."
+     }
+    }
+   ],
+   "reuse": [
+    {
+     "id": "W-1023",
+     "lane": 9,
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-5-2026-12-20",
+       "title": "The demo data places found in the code after wave P",
+       "wave": "F32"
+      }
+     ],
+     "why": "List pass L5: the places in the code that show or make demo data outside the tour were added to the detail. The done-when is unchanged; each place is covered by its words \"no page, count or search shows a tour row or a demo row\".",
+     "detail_add": "Places found in the code after wave P (desk, 2026-12-20), each outside the tour: (1) the public page /simworld and its two read addresses /api/simworld/progress and /api/simworld/rails (routes/web.php:2559-2564), and its menu row (resources/js/registry/surfaces.js:408); (2) the stop of the old /tour that holds the id of a demo meeting (resources/js/registry/surfaces.js:777); (3) lessons that show the general demo recording (resources/js/registry/education.js:33, resources/js/Components/ShellV2/LearnFlyout.vue:137-152); (4) the setting election_demo_compression (config/cga.php:247); (5) the community mode that defaults to simulation while a simulated person exists (app/Support/CommunityMode.php:93); (6) made-up government names (app/Support/DemoDisplayMode.php:72, app/Services/Demo/Display/demo_names.php); (7) the command a11y:sweep-account, which makes a test resident with no guard (app/Console/Commands/A11ySweepAccountCommand.php)."
+    }
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "basis": "List pass L5 of 2026-12-20 after wave P, fleet F1: the sound server of Voyager, and one document that is behind the code.",
+   "fleet_update": {
+    "id": "F1"
+   },
+   "rows": [
+    {
+     "id": "W-1032",
+     "fleet": "F1",
+     "lane": 11,
+     "kind": "fix",
+     "status": "open",
+     "title": "Voyager: the sound server hangs; repair it on the box",
+     "detail": "Seen on Voyager on 2026-12-19: the sound server (PipeWire with WirePlumber) gives no answer in time. The command wpctl takes 8 seconds. This was the cause of the 502 answers of row W-0994 (commit 718ca888c): the device service waited on the volume read. The code now answers 503 at once and leaves the service alone for some seconds (app/Services/Assistant/RoomDevices.php, device-control/device_control.py), so the page no longer waits. The speaker, the microphone and the volume controls of the box are still affected. The fault is on the box, not in the repository. Size: S.",
+     "done_when": "The cause on Voyager is found and written in this row. After the repair wpctl status answers in less than one second, three times in a row and again after a restart of the box. The display of Voyager gets the device state from /workspace/device in less than one second. A test sound plays on the speaker of the box. If the install script caused the fault, the script is corrected so a new box does not have it.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-5-2026-12-20",
+       "title": "The sound server of Voyager hangs (PipeWire, WirePlumber; wpctl takes 8 seconds)",
+       "wave": "F1"
+      }
+     ],
+     "evidence": [
+      "device-control/device_control.py",
+      "app/Services/Assistant/RoomDevices.php"
+     ],
+     "why": "From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Sign in to Voyager, find the cause, repair the sound server, and measure the answer time. A box step of the desk."
+     }
+    },
+    {
+     "id": "W-1033",
+     "fleet": "F1",
+     "lane": 7,
+     "kind": "docs",
+     "status": "open",
+     "title": "The Voyager interface plan states page voice and the grand tour",
+     "detail": "docs/architecture/VOYAGER_INTERFACE_PLAN.md is the file the Voyager session reviews. CLAUDE.md orders it kept current with the code. Its newest status section is dated 2026-12-13. It does not name the voice commands of the page in front (resources/js/lib/pageVoice.js, app/Services/Assistant/Voice/PageVoice.php) or the grand tour (app/Services/Flows/Tour/FlowTour.php, /tour/flows, tour:prove), both on main since wave P. Size: S.",
+     "done_when": "The file has a status section with the date of the change. It states what page voice does and what it never does (secret fields, ballot pages, controls that file), where it runs today (the display of a box) and what is open (W-1027). It states what the tour plays, what it cannot play, and that a tour saves nothing. Each statement names its file in the code. docs/README.md shows the new date of the file.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-5-2026-12-20",
+       "title": "Update docs/architecture/VOYAGER_INTERFACE_PLAN.md for page voice and the tour",
+       "wave": "F1"
+      }
+     ],
+     "evidence": [
+      "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+      "docs/README.md"
+     ],
+     "why": "From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Write the section from the code."
+     }
+    }
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "The operator described the sixth box (a cloud box that hosts his websites), the four sites, the cloud templates, the preloaded organizations and a timeline of the work (spoken, 2026-12-19, night). The code was read first: websites on a node exist (app/Services/Sites, public /site/<name>, the editor /settings/sites, own host names, a Google Analytics measurement id); row W-0748 in fleet F11 holds what is open there.",
+   "stage": {
+    "id": "SU",
+    "name": "Later: the cloud box, websites and cloud templates",
+    "fleets": [
+     "F33"
+    ],
+    "after": "S7"
+   },
+   "fleet": {
+    "id": "F33",
+    "name": "F33 The cloud box: websites, organizations, cloud templates",
+    "stage": "SU",
+    "goal": "The operator hosts his four websites on a Statecraft box in the cloud in place of his WordPress machine. The box belongs to an organization, joins the mesh, and can hold a backup of the household. The same install exists as a template for Azure, Google Cloud and AWS.",
+    "needs": "His WordPress export and plugin list, his domains, and a cloud account for each template. The building rows need nothing from him.",
+    "lanes": [
+     "Websites: what the WordPress sites do today, done by the node.",
+     "The four sites and their owners.",
+     "The sixth box in the cloud.",
+     "Cloud templates.",
+     "The timeline of the work."
+    ]
+   },
+   "rows": [
+    {
+     "id": "W-1034",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Bring a WordPress site into a node site: pages, posts, media, menus and old addresses",
+     "kind": "build",
+     "status": "open",
+     "detail": "Websites on a node are built (row W-0748): a block page builder, a public front door, own host names. Nothing reads a WordPress export today. Elementor pages are stored as layout data inside WordPress; the import maps them to the node's block kinds and reports what it could not map. Size: L.",
+     "done_when": "A command and a page take a WordPress export file and its media folder and make a draft node site: every page and post, the media, the menus, and a redirect for each old address. A report lists each page with what was mapped and what was not. A test imports a sample export with Elementor layouts. Nothing is published without the owner.",
+     "why": "His order: migrate the content of the Elementor sites.",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"what I'm going to do for a 6th box is, when we go live, is I am going to try to host my websites, which are right now all Elementor pages ... on WordPress, and basically migrating the content and the functions of what the SEO does, and the analytics and the Google Analytics and all the plugins\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Build and test with a sample export the desk makes. His real export comes later and stays off the demo box."
+     }
+    },
+    {
+     "id": "W-1035",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Search engine functions on a node site: titles, descriptions, sitemap, robots file, redirects, share cards, structured data",
+     "kind": "build",
+     "status": "open",
+     "detail": "Read first what the Sites code gives today (app/Services/Sites, resources/views/sites). The WordPress sites use a plugin for these functions. Size: M.",
+     "done_when": "Each page of a node site has a title and description the owner can set, a share card, and structured data for its kind. The site serves a sitemap and a robots file. Old addresses redirect. A test reads each of these from a sample site. The row lists what existed before and what was added.",
+     "why": "His order: migrate the functions of what the SEO does.",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"what I'm going to do for a 6th box is, when we go live, is I am going to try to host my websites, which are right now all Elementor pages ... on WordPress, and basically migrating the content and the functions of what the SEO does, and the analytics and the Google Analytics and all the plugins\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Build all of it."
+     }
+    },
+    {
+     "id": "W-1036",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "The plugin list: each function of his WordPress plugins is built, replaced by a node function, or dropped",
+     "kind": "build",
+     "status": "open",
+     "detail": "The desk does not know which plugins his sites use. Forms, analytics, caching, backups, security and consent banners are the usual ones. A Google Analytics measurement id is built (SiteAnalytics). Size: M after the list.",
+     "done_when": "One table in this row: each plugin, what it does on his sites, and the node function that does it or the reason it is dropped. Each missing function has its own row.",
+     "why": "His order: \"all the plugins that I can take down\".",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"what I'm going to do for a 6th box is, when we go live, is I am going to try to host my websites, which are right now all Elementor pages ... on WordPress, and basically migrating the content and the functions of what the SEO does, and the analytics and the Google Analytics and all the plugins\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "operator_run",
+      "thing": "The list of plugins on his WordPress sites",
+      "step": "Export or read out the plugin list of each site (names only).",
+      "desk_can": "Map each plugin to a node function and write the rows."
+     }
+    },
+    {
+     "id": "W-1037",
+     "fleet": "F33",
+     "lane": 2,
+     "title": "Four sites with their owners: his personal site, his business, the Cosmopolitan Party Foundation, the Cosmopolitan Coalition of United Earth",
+     "kind": "build",
+     "status": "open",
+     "detail": "A node site is owned by a person or an organization (SiteOwners). The Foundation is a nonprofit organization; the Coalition is an informal organization that is a project of the Foundation until it becomes its own body. He sets up the organizations himself (snapshot order, 2026-12-19). Size: M.",
+     "done_when": "On the live box: one site owned by him as a person, one owned by his business organization, one by the Foundation, one by the Coalition, each on its own domain with a certificate. The Coalition is recorded as a project of the Foundation. Each site shows its owner on the Sites page.",
+     "why": "His order.",
+     "depends_on": [
+      "W-1034",
+      "W-1035"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"Incorporating my personal site for me as an individual. Incorporating an organization site for me as a business person ... another organization for the Cosmopolitan Party Foundation ... 501c3, and then one for the Cosmopolitan Coalition of United Earth, which is sort of an informal organization as a project of the Cosmopolitan Party Foundation\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "His domains and their DNS, and the organizations he creates on the live box",
+      "step": "Create the organizations on the live box. Point each domain at the box when the site is ready.",
+      "desk_can": "Build the \"project of\" link between two organizations if the code does not have it, and the checks."
+     }
+    },
+    {
+     "id": "W-1038",
+     "fleet": "F33",
+     "lane": 3,
+     "title": "The sixth box: a Statecraft box in the cloud beside his present website machine, then in its place",
+     "kind": "build",
+     "status": "open",
+     "detail": "He plans a cloud box, owned by an organization, that hosts the sites and joins his mesh. It starts as a sister of the present machine and replaces it when the sites work. Size: L.",
+     "done_when": "A Statecraft box runs in his cloud account from the installer, owned by the organization he names, joined to the mesh by request and approval. The four sites answer from it on their domains. The old machine is turned off only on his word. The Status tab lists it as box six.",
+     "why": "His order.",
+     "depends_on": [
+      "W-1037",
+      "W-0985"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"what I'm going to do for a 6th box is, when we go live, is I am going to try to host my websites, which are right now all Elementor pages ... on WordPress, and basically migrating the content and the functions of what the SEO does, and the analytics and the Google Analytics and all the plugins\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "His cloud account and his word on the owner organization",
+      "step": "Give access to a new machine in the cloud account, or create it and give the address.",
+      "desk_can": "Install, join the mesh, move the sites, check each one."
+     }
+    },
+    {
+     "id": "W-1039",
+     "fleet": "F33",
+     "lane": 3,
+     "title": "The cloud box holds a backup of the household, if he chooses",
+     "kind": "build",
+     "status": "open",
+     "detail": "Backups exist on a box (the Backups page). A backup kept on a box that an organization owns must be sealed so that only the household can read it. Size: M.",
+     "done_when": "The household box can send its backup to the cloud box on a schedule. The copy is encrypted with a key the cloud box does not hold. A restore from the cloud copy onto a fresh box is run and recorded. The choice is off until he turns it on.",
+     "why": "His words.",
+     "depends_on": [
+      "W-1038"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"it would serve as a cloud backup for my entire household once that's online. If I so choose to use it\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Build and test between two test boxes."
+     }
+    },
+    {
+     "id": "W-1040",
+     "fleet": "F33",
+     "lane": 4,
+     "title": "A cloud template for Azure",
+     "kind": "build",
+     "status": "open",
+     "detail": "His real cloud box is on Azure. Size: M.",
+     "done_when": "One documented and scripted path makes a Statecraft box on Azure from nothing to the first start screen. The desk runs it once in his account and records each step, its time and its monthly cost.",
+     "why": "His order.",
+     "depends_on": [
+      "W-0985"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"I would also be able to make a template for Azure, because that's mine. And then I can also at some point make one for the GCP ... And then I'll make one for AWS.\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "Access to his Azure account for one test machine",
+      "step": "Give access, or run the script himself and paste the output.",
+      "desk_can": "Write the template and the steps."
+     }
+    },
+    {
+     "id": "W-1041",
+     "fleet": "F33",
+     "lane": 4,
+     "title": "A cloud template for Google Cloud",
+     "kind": "build",
+     "status": "open",
+     "detail": "A template only; no live box. Size: M.",
+     "done_when": "The same path for Google Cloud, run once and recorded.",
+     "why": "His order.",
+     "depends_on": [
+      "W-1040"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"I would also be able to make a template for Azure, because that's mine. And then I can also at some point make one for the GCP ... And then I'll make one for AWS.\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "A Google Cloud account for one test machine",
+      "step": "Give access for one test run.",
+      "desk_can": "Write the template and the steps."
+     }
+    },
+    {
+     "id": "W-1042",
+     "fleet": "F33",
+     "lane": 4,
+     "title": "A cloud template for AWS",
+     "kind": "build",
+     "status": "open",
+     "detail": "A template only; no live box. Size: M.",
+     "done_when": "The same path for AWS, run once and recorded.",
+     "why": "His order.",
+     "depends_on": [
+      "W-1040"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"I would also be able to make a template for Azure, because that's mine. And then I can also at some point make one for the GCP ... And then I'll make one for AWS.\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "An AWS account for one test machine",
+      "step": "Give access for one test run.",
+      "desk_can": "Write the template and the steps."
+     }
+    },
+    {
+     "id": "W-1043",
+     "fleet": "F33",
+     "lane": 4,
+     "title": "Templates carry the Coalition and the Foundation as community organizations, with the constitutional parts",
+     "kind": "build",
+     "status": "open",
+     "detail": "Every node starts with every part (ruling 2026-12-13). He wants the two organizations present in each template, so a box that joins the community finds them, and a household or organization box still carries the constitutional parts. Size: M.",
+     "done_when": "A box made from any template (PC, Raspberry Pi, cloud) shows the Cosmopolitan Party Foundation and the Cosmopolitan Coalition of United Earth as organizations from the first start, marked as carried by the template, with no made-up members. The constitutional engine is present on a box used only for a household or an organization. A test makes a fresh box and reads both.",
+     "why": "His words.",
+     "depends_on": [
+      "W-0985"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"I might preload the Cosmopolitan Coalition stuff and the Cosmopolitan Party Foundation stuff in the templates themselves ... As like community organizations. So if they join the community, then they're kind of like already present ... the constitutional bits would always be like embedded in there\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Build the seed and the test. The text about each organization comes from his public pages."
+     }
+    },
+    {
+     "id": "W-1044",
+     "fleet": "F33",
+     "lane": 5,
+     "title": "A running timeline of the work: when each wave and fleet started, ended and last changed",
+     "kind": "build",
+     "status": "open",
+     "detail": "Today the Status tab shows the last ten waves with start (first commit of a lane), end (last merge) and lane count, computed once by the desk from git. Nothing computes it at page generation, and the history before 2026-12-18 is not laid out. Size: M.",
+     "done_when": "The rubric page computes at generation time, from git, for each wave and each fleet: first commit, last merge, last change, lanes, rows closed. A Timeline tab shows the whole history of the repository by month and phase, the time before these waves included. Usage per wave is recorded by the desk at each wave close.",
+     "why": "His order.",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"maybe you can give me just the timestamps on when like a fleet started and then when like the main fleet ended, and then the latest action on that fleet ... the long-term version is actually kind of the overall Git history ... making sure we're keeping a timeline, a running timeline of how this has been going down over time.\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Build it in the rubric tools."
+     }
+    }
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "Desk read of the website machine on 2026-12-19 with the operator's permission for this one time, limited to the Cosmopolitan Coalition and Cosmopolitan Party sites: the Apache site names and aliases, the plugin and theme folder names with versions, and the shortcodes, tables and jobs of the three custom plugins. No configuration file with a secret, no database and no other site was read.",
+   "rows": [
+    {
+     "id": "W-1045",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Memberships as on the two sites: levels, dues, approval, invite only, group accounts, a member directory, a membership card, badges, a reason on leaving",
+     "kind": "build",
+     "status": "open",
+     "detail": "Both sites run Paid Memberships Pro 3.9.4 with about 30 add-ons (approvals, invite only, group accounts, member directory, member homepages, membership card, badges, roles, lock level, level cost text, local and variable pricing, email confirmation, strong passwords, import members from CSV, nav menus by level, reports, affiliates). Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: L.",
+     "done_when": "A table in this row maps each membership function to the node function that does it, with file and line, or to a new row. A member list can be imported from a CSV file. A page of a node site can be shown to members of a level only.",
+     "why": "The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only).",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night (second message)",
+       "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Read the node code, map each function, build what is missing."
+     }
+    },
+    {
+     "id": "W-1046",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Donations on a node site: an amount the giver chooses, a goal bar, a summary chart, a record per gift",
+     "kind": "build",
+     "status": "open",
+     "detail": "Both sites have the donations add-on, the goal progress bar and variable pricing; the Coalition site has a donation summary chart from its own plugin. Money needs a payment account. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+     "done_when": "A node site has a donation block, a goal bar and a chart of gifts. Each gift is a record of the owning organization. A test gives with the payment provider's test mode.",
+     "why": "The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only).",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night (second message)",
+       "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "A payment account for the Foundation",
+      "step": "Connect the payment account on the live box.",
+      "desk_can": "Build with the provider's test mode."
+     }
+    },
+    {
+     "id": "W-1047",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Courses from LifterLMS become node learning tracks",
+     "kind": "build",
+     "status": "open",
+     "detail": "Both sites run LifterLMS 11.1.4. The node has education tracks, lessons and completion. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+     "done_when": "An import reads a LifterLMS course export and makes a draft track with its lessons, media and quizzes. A report lists what was not mapped.",
+     "why": "The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only).",
+     "depends_on": [
+      "W-1034"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night (second message)",
+       "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Read the node code, map each function, build what is missing."
+     }
+    },
+    {
+     "id": "W-1048",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Events on a node site: a public calendar, an event page, events for members only",
+     "kind": "build",
+     "status": "open",
+     "detail": "Both sites run The Events Calendar 6.18.6 and the members events add-on. The node has calendars. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+     "done_when": "A node site shows a calendar block and event pages from a calendar of its owner. An event can be for members of a level only. An import reads the events of a WordPress export.",
+     "why": "The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only).",
+     "depends_on": [
+      "W-1034"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night (second message)",
+       "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Read the node code, map each function, build what is missing."
+     }
+    },
+    {
+     "id": "W-1049",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Forms on a node site: a contact form and a request form, with the entries kept for the owner",
+     "kind": "build",
+     "status": "open",
+     "detail": "The Party site runs Contact Form 7; the Coalition site has a request form in its own plugin and a folder of stored form entries. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+     "done_when": "A node site has a form block with fields the owner sets. Each entry is kept for the owner, with a notice. Spam limits apply. No entry is sent to an outside service unless the owner connects one.",
+     "why": "The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only).",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night (second message)",
+       "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Read the node code, map each function, build what is missing."
+     }
+    },
+    {
+     "id": "W-1050",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "The Toolkit request system of the Coalition site: request form, tracker, public map, fulfilment by an outside print service",
+     "kind": "build",
+     "status": "open",
+     "detail": "Custom plugin \"Cosmopolitan Toolkit Request & Donation System\" (9 files, about 3,900 lines): shortcodes for a request form, a tracker, a summary, a public map and a donation chart; two tables (requests, donations); a scheduled job; calls to the TrepStar service for automatic fulfilment. Size: L.",
+     "done_when": "The same functions exist on a node site of the Coalition: a person asks for a toolkit, sees the state of the request, and a public map shows requests by place with no personal data. Fulfilment calls the print service through a connection the owner makes. Old requests can be imported.",
+     "why": "The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only).",
+     "depends_on": [
+      "W-1049",
+      "W-1046"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night (second message)",
+       "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "provider_account",
+      "thing": "The TrepStar account for live fulfilment",
+      "step": "Connect the account on the live box.",
+      "desk_can": "Read the plugin code in full, write the design, build with a fake service."
+     }
+    },
+    {
+     "id": "W-1051",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "The helper plugin of both sites: a video player by subject, translation progress, a survey, date fields, a member profile",
+     "kind": "build",
+     "status": "open",
+     "detail": "Custom plugin \"JDSileo Helper Plugin\" (11 files, about 3,700 lines): shortcodes for a subject video player with saved settings, translation progress, a survey, the present date and a date difference, a member profile and a member directory. The node has a video library and a translations board. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+     "done_when": "Each shortcode is mapped to a node block or page, or to a reason it is dropped, in a table in this row. The video player block plays the library of the owner by subject.",
+     "why": "The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only).",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night (second message)",
+       "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Read the node code, map each function, build what is missing."
+     }
+    },
+    {
+     "id": "W-1052",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Civic data of the Coalition site: zip code areas and a lookup of representatives",
+     "kind": "build",
+     "status": "open",
+     "detail": "Custom plugin \"Civic Data Scraper\" (1 file, about 970 lines): loads United States zip code area data from a file and reads representatives from a civic information service into three tables. The node holds real jurisdictions and map data. Map data is the operator's alone: this row reports and proposes, it does not change map data. Size: M.",
+     "done_when": "A written comparison in this row: what the plugin gives a visitor, what the node already gives through jurisdictions, and what is missing. Any change to map data waits for his word.",
+     "why": "The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only).",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night (second message)",
+       "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "operator_run",
+      "thing": "His word on any change that touches map data",
+      "step": "Read the comparison and say what to build.",
+      "desk_can": "Write the comparison."
+     }
+    },
+    {
+     "id": "W-1053",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Site operations the plugins do today: cache purge at the edge on update, image shrinking, crawler rules for sign-in pages, avatars, a Discord role link",
+     "kind": "build",
+     "status": "open",
+     "detail": "Cloudflare 4.14.6 with a small must-use plugin that purges the cache on updates; Smush for images; a must-use plugin that asks crawlers to skip sign-up and sign-in pages; Basic User Avatars; a Discord add-on for members; Google Site Kit on the Coalition site. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
+     "done_when": "A table in this row maps each to a node function or a new row. The node purges the edge cache of a site when a page is published, through the owner's connection.",
+     "why": "The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only).",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night (second message)",
+       "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Read the node code, map each function, build what is missing."
+     }
+    },
+    {
+     "id": "W-1054",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Move the media of the two sites: 82 GB for the Coalition, 1.2 GB for the Party",
+     "kind": "build",
+     "status": "open",
+     "detail": "The upload folders hold 82 GB and 1.2 GB (desk read 2026-12-19). The Coalition folder holds video subjects, presentations and a staging preview. Row W-0448 covers video library ingestion. The move follows the pipeline laws: bounded pieces, resumable, visible, sized from the host. Size: L.",
+     "done_when": "A resumable copy moves the media to the new box in pieces with a progress line and a count check at the end (files and bytes on both sides). A kill in the middle costs one piece. Nothing is deleted on the old machine.",
+     "why": "The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only).",
+     "depends_on": [
+      "W-1038"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night (second message)",
+       "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "operator_run",
+      "thing": "His word to start the copy, when the cloud box exists",
+      "step": "Say \"start the media copy\".",
+      "desk_can": "Build and test the copy with a sample folder."
+     }
+    },
+    {
+     "id": "W-1055",
+     "fleet": "F33",
+     "lane": 1,
+     "title": "Which plugins are switched on, and how many pages, posts, members and courses each site holds",
+     "kind": "build",
+     "status": "open",
+     "detail": "The desk read folder names only. Which plugins are active and the counts are in the WordPress database. The machine has no WordPress command tool, and the desk did not read the configuration file that holds the database password. Size: S.",
+     "done_when": "A table in this row: active plugins per site and counts of pages, posts, media items, members by level, courses and events. The read uses a tool the operator allows and prints no personal data.",
+     "why": "The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only).",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night (second message)",
+       "title": "\"you are welcome to do a read of the plugins that I have installed ... we're going to focus on the Cosmopolitan Coalition and Cosmopolitan Party Foundation sites and features of their sites ... Only look at the domain aliases for the Cosmopolitan Coalition and the Cosmopolitan Party. Don't look at the rest. All the personal ones we'll do later ... When it comes to the fresh box, we're just going to use a fresh Debian box in the cloud\"",
+       "wave": "F33"
+      }
+     ],
+     "need": {
+      "group": "operator_run",
+      "thing": "His word on how to read the WordPress database counts",
+      "step": "Either run a count command the desk gives and paste the output, or allow the desk to install the WordPress command tool on the machine.",
+      "desk_can": "Give the exact read-only commands."
+     }
+    }
+   ]
   }
  ]
 }

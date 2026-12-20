@@ -29,7 +29,7 @@ the page; see check_questions). The generator refuses to write when --check
 fails.
 """
 import json
-import re, io, sys, os
+import re, io, sys, os, subprocess
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 QUESTIONS = [
@@ -1775,6 +1775,7 @@ function statusView(){
     h+='</ol>';}
   if(S.expect&&S.expect.length)h+='<h3>What to expect</h3><ul>'+S.expect.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
   if(S.boxes&&S.boxes.length){h+='<h3>The boxes</h3><div class="tblwrap"><table class="wtable"><thead><tr><th>Box</th><th>Role</th><th>Code</th></tr></thead><tbody>'+S.boxes.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.role||'')}</td><td class="mono">${esc(b.code||'')}</td></tr>`).join('')+'</tbody></table></div>';}
+  const T=S.timeline;if(T&&T.waves){h+='<h3>Timeline of the recent waves</h3><div class="tblwrap"><table class="wtable"><thead><tr><th>Wave</th><th>Lanes</th><th>Start</th><th>End</th></tr></thead><tbody>'+T.waves.map(w=>`<tr><td>${esc(w.name)}</td><td>${esc(String(w.lanes))}</td><td class="mono">${esc(w.start)}</td><td class="mono">${esc(w.end)}</td></tr>`).join('')+`</tbody></table></div><p class="stamp">${esc(T.note||'')}</p>`;}
   const run={};((n||{}).lanes||[]).forEach(l=>{if(l.state!=='done')(l.rows||[]).forEach(r=>{if(F[r])run[F[r]]=1;});});
   const order=[];(D.stages||[]).forEach(s=>s.fleets.forEach(f=>order.push([f,s.name])));
   h+='<h3>Every fleet, in the order of the stages</h3><div class="tblwrap"><table class="wtable"><thead><tr><th>Fleet</th><th>Stage</th><th>State</th><th>Closed</th><th>Open</th><th>Need nothing</th><th>Wait for the operator</th><th>Deferred</th></tr></thead><tbody>';
@@ -1966,8 +1967,34 @@ renderTiles();buildControls();render();goHash();
 """
 
 
+def _git(*args):
+    """One line from git in the folder of this file, or None when git or the repository is absent."""
+    try:
+        r = subprocess.run(('git', '-C', _HERE) + args, capture_output=True, text=True, timeout=20)
+    except Exception:
+        return None
+    out = (r.stdout or '').strip()
+    return out if r.returncode == 0 and out else None
+
+
+def code_head(fallback=None, git=_git):
+    """The branch and the commit the page is generated from, read from git at generation time.
+
+    The page stamp once read `head` of work.json, a value written by hand that went stale
+    (2026-12-20: it read 1a1bf35ca while main was 1e53ac504). A page that is committed holds
+    the commit it was generated on: the commit before the one that holds the page.
+    With no git (a box that holds the files only) the stamp falls back to `head` of work.json.
+    """
+    commit = git('rev-parse', '--short=9', 'HEAD')
+    if not commit:
+        return 'main', fallback
+    branch = git('rev-parse', '--abbrev-ref', 'HEAD')
+    return (branch if branch and branch != 'HEAD' else 'commit'), commit
+
+
 def build_html(work):
-    data = {'asOf': work.get('asOf'), 'head': work.get('head'),
+    branch, head = code_head(work.get('head'))
+    data = {'asOf': work.get('asOf'), 'head': head, 'branch': branch,
             'phases': work.get('phases', []), 'stages': work.get('stages', []),
             'items': work.get('items', []), 'questions': QUESTIONS,
             'needs': load_needs(), 'futureFleets': FUTURE_FLEETS, 'accountSheet': ACCOUNT_SHEET,
@@ -1975,8 +2002,8 @@ def build_html(work):
             'status': load_status(), 'fleetOf': fleet_of_rows(work)}
     acts = [it for it in work.get('items', []) if it.get('status') in ACTIONABLE]
     qopen = len([x for x in QUESTIONS if x['status'] == 'open'])
-    stamp = ('As of %s · main @ %s · %d open work items · %d open questions · one file'
-             % (work.get('asOf'), work.get('head'), len(acts), qopen))
+    stamp = ('As of %s · %s @ %s · %d open work items · %d open questions · one file'
+             % (work.get('asOf'), branch, head, len(acts), qopen))
     return (TEMPLATE
             .replace('%%DATA%%', json.dumps(data, separators=(',', ':')).replace('</', '<\\/'))
             .replace('%%STAMP%%', stamp))
@@ -2054,6 +2081,10 @@ def selftest():
     assert any('no ruling text' in x for x in f), f
     assert any('does not exist' in x for x in f), f
     assert check_questions() == [], ('the real question list failed its check', check_questions()[:10])
+    # the page stamp: the commit comes from git; with no git it is `head` of work.json
+    assert code_head('zz', git=lambda *a: None) == ('main', 'zz')
+    assert code_head('zz', git=lambda *a: {'--short=9': 'abc123def', '--abbrev-ref': 'main'}[a[1]]) == ('main', 'abc123def')
+    assert code_head('zz', git=lambda *a: {'--short=9': 'abc123def', '--abbrev-ref': 'HEAD'}[a[1]]) == ('commit', 'abc123def')
     # the real file, if present, must pass
     p = os.path.join(_HERE, 'work.json')
     if os.path.exists(p):
