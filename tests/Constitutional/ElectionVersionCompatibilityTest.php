@@ -162,8 +162,8 @@ class ElectionVersionCompatibilityTest extends TestCase
                     // The earlier bound lines come back and the one check goes out. No other line.
                     self::assertSame(1, substr_count($body, self::APPEAL_SHORTEST_BOUND));
                     self::assertSame(1, substr_count($body, self::APPEAL_SHORTEST_CHECK));
-                    self::assertSame(3, substr_count($body, "'shortest'"));
                     $body = str_replace([self::APPEAL_SHORTEST_BOUND, self::APPEAL_SHORTEST_CHECK], [self::APPEAL_PERIOD, ''], $body);
+                    self::assertSame(0, substr_count($body, 'shortest'), 'no other line of the file reads the new key');
                 }
                 if ($withoutAppealPeriod) {
                     // The bound of the new setting appeal_period_days: four lines, no other line.
