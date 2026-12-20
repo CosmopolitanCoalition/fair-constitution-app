@@ -190,6 +190,10 @@ class FlowActs
         'ps.place' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionStartGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'ps.file' => ['writes' => true, 'fields' => ['jurisdiction_id', 'title', 'law_text', 'act_type'], 'class' => Civic\PetitionStartGuide::class, 'forms' => ['F-IND-009']],
         'ps.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionStartGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        // Work row W-0875: speak in the public hall and file the statement as testimony (F-SOC-001 then F-SOC-002).
+        'hall.open' => ['writes' => false, 'fields' => [], 'class' => Civic\HallGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'hall.speak' => ['writes' => true, 'fields' => ['jurisdiction_id', 'title', 'body'], 'class' => Civic\HallGuide::class, 'forms' => ['F-SOC-001', 'F-SOC-002']],
+        'hall.shown' => ['writes' => false, 'fields' => [], 'class' => Civic\HallGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'cp.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'cp.committees' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'cp.file' => ['writes' => true, 'fields' => ['legislature_id', 'rankings'], 'class' => Civic\CommitteePreferenceGuide::class, 'forms' => ['F-LEG-010']],
