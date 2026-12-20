@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Civic;
 
 use App\Domain\Ballots\BallotBox;
+use App\Domain\Engine\ConfirmedBy;
 use App\Domain\Engine\ConstitutionalEngine;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Controller;
@@ -77,6 +78,23 @@ class MyRecordController extends Controller
     ) {
     }
 
+    /** One line of the person's own history. It holds no payload value but how the act was confirmed. */
+    public static function entryRow(AuditEntry $entry): array
+    {
+        return [
+            'seq'            => $entry->seq,
+            'occurred_at'    => $entry->occurred_at?->toIso8601String(),
+            'module'         => $entry->module,
+            'event'          => $entry->event,
+            'ref'            => $entry->ref,
+            'hash'           => $entry->hash,
+            'rejected'       => $entry->rejected,
+            'blocked_reason' => $entry->blocked_reason,
+            // Ruling voice-mark-public: how the person confirmed the act. Null for a ballot.
+            'confirmed_by'   => ConfirmedBy::of(($entry->payload ?? [])[ConfirmedBy::KEY] ?? null, $entry->ref, true),
+        ];
+    }
+
     public function show(Request $request): Response
     {
         $user   = $request->user();
@@ -87,16 +105,7 @@ class MyRecordController extends Controller
             ->orderByDesc('seq')
             ->paginate(15)
             ->withQueryString()
-            ->through(fn (AuditEntry $entry) => [
-                'seq'            => $entry->seq,
-                'occurred_at'    => $entry->occurred_at?->toIso8601String(),
-                'module'         => $entry->module,
-                'event'          => $entry->event,
-                'ref'            => $entry->ref,
-                'hash'           => $entry->hash,
-                'rejected'       => $entry->rejected,
-                'blocked_reason' => $entry->blocked_reason,
-            ]);
+            ->through(fn (AuditEntry $entry) => self::entryRow($entry));
 
         // Associations with their confirmation facts (RoleService's chip
         // helper deliberately omits days_confirmed; the table needs it).

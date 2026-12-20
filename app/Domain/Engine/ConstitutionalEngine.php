@@ -194,10 +194,10 @@ class ConstitutionalEngine
                     $recorded['_demo'] = ['session' => $demoId, 'bypassed' => $bypassed];
                 }
 
-                // Ruling flow-voice-only-acts (2026-12-19): a filing the person confirmed by a spoken
-                // yes is the same filing, with this mark on its record.
-                if ($actor !== null && ConfirmedBy::current() !== null) {
-                    $recorded['_confirmed_by'] = ConfirmedBy::current();
+                // Rulings flow-voice-only-acts and voice-mark-public (2026-12-19): the record of an act
+                // keeps how the person confirmed it. A ballot takes no mark (ConfirmedBy).
+                if (($how = ConfirmedBy::forFiling($canonical, $actor !== null, $this->onScreen())) !== null) {
+                    $recorded[ConfirmedBy::KEY] = $how;
                 }
 
                 // Self-creating filings (F-IND-001): the actor does not exist
@@ -236,7 +236,7 @@ class ConstitutionalEngine
                     'form_id' => $canonical,
                     'citation' => $violation->citation,
                     'payload' => $this->sanitize($payload),
-                ] + ($actor !== null && ConfirmedBy::current() !== null ? ['_confirmed_by' => ConfirmedBy::current()] : []),
+                ] + (($how = ConfirmedBy::forFiling($canonical, $actor !== null, $this->onScreen())) !== null ? [ConfirmedBy::KEY => $how] : []),
                 ref: $canonical,
                 actorId: $actorId,
                 jurisdictionId: $jurisdictionId,
@@ -249,6 +249,12 @@ class ConstitutionalEngine
     }
 
     // -------------------------------------------------------------------------
+
+    /** True when this filing runs inside a routed web request: the person approved it on a screen. */
+    private function onScreen(): bool
+    {
+        return app()->bound('request') && app('request')->route() !== null;
+    }
 
     private function resolveHandler(string $canonical): FormHandler
     {

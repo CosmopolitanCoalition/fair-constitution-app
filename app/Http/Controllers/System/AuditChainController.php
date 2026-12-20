@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\System;
 
+use App\Domain\Engine\ConfirmedBy;
 use App\Http\Controllers\Controller;
 use App\Models\AuditChainReconciliation;
 use App\Models\AuditEntry;
@@ -13,6 +14,7 @@ use App\Support\FinancialHistoryCursor;
 use App\Support\SurfaceMeta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -36,7 +38,10 @@ class AuditChainController extends Controller
     {
         // Only published metadata belongs in this reader, including exact receipts.
         // Never load the payload/actor columns simply to discard them afterwards.
-        $columns = ['seq', 'occurred_at', 'module', 'event', 'ref', 'hash', 'prev_hash', 'rejected', 'blocked_reason'];
+        // Ruling voice-mark-public: the one stored mark of how the act was confirmed is read by its
+        // JSON path, with a flag that the entry has an actor. The actor and the rest of the payload stay unread.
+        $columns = ['seq', 'occurred_at', 'module', 'event', 'ref', 'hash', 'prev_hash', 'rejected', 'blocked_reason',
+            'payload->'.ConfirmedBy::KEY.' as confirmed_mark', DB::raw('(actor_user_id is not null) as by_person')];
         $present = fn (AuditEntry $entry) => [
                 'seq'            => (string) $entry->seq,
                 'occurred_at'    => $entry->occurred_at?->toIso8601String(),
@@ -47,6 +52,8 @@ class AuditChainController extends Controller
                 'prev_hash'      => $entry->prev_hash,
                 'rejected'       => $entry->rejected,
                 'blocked_reason' => $entry->blocked_reason,
+                // The level of authentication at the time of the record. Null for a ballot and for a record of the system.
+                'confirmed_by'   => ConfirmedBy::of($entry->getAttribute('confirmed_mark'), $entry->ref, (bool) $entry->getAttribute('by_person')),
             ];
         $context = [];
         $place = $request->query('jurisdiction');
