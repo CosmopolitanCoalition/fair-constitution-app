@@ -49,6 +49,8 @@ const props = defineProps({
     required: { type: Boolean, default: false },
     quiz: { type: Object, default: null },
     auth: { type: Object, default: () => ({}) },
+    // The shared facts of the box (HandleInertiaRequests): `demo` and `sandbox` name a demo class box.
+    instance: { type: Object, default: () => ({}) },
 });
 
 const { t, locale } = useI18n({ useScope: 'global' });
@@ -63,6 +65,10 @@ const videoIsDefault = computed(() =>
     props.videoSource
         ? props.videoSource === 'default'
         : lesson.value?.video?.source === 'default');
+/* Work row W-1023 (the demo data boundary): the general demo recording stands in for a lesson
+   film on a demo class box only. A live box shows the lesson with no film until one is made. */
+const demoBox = computed(() => props.instance?.demo === true || props.instance?.sandbox === true);
+const showFilm = computed(() => Boolean(props.video) && (!videoIsDefault.value || demoBox.value));
 watch(() => props.module.key, () => {
     for (const key of Object.keys(chosen)) delete chosen[key];
 });
@@ -134,7 +140,7 @@ const trackFinished = computed(() => props.modules.length > 0 && doneCount.value
         <!-- LE-3: the lesson's library film, above the authored steps. The
              player carries its own poster and caption/error repairs. The note
              appears only when the demo fallback stands in for this surface. -->
-        <FrameCard v-if="video" :title="t('c_civic_frame.rb_lesson_film')">
+        <FrameCard v-if="showFilm" :title="t('c_civic_frame.rb_lesson_film')">
             <MultiTrackVideoPlayer
                 :key="video.id"
                 :video="video"

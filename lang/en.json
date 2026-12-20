@@ -2562,6 +2562,7 @@
     "This box holds :place now. It opened :done records. :failed records could not be opened. Their reasons are kept with the copy.": "This box holds :place now. It opened :done records. :failed records could not be opened. Their reasons are kept with the copy.",
     "This box holds :place.": "This box holds :place.",
     "This box holds its own credential for the domain — refusing to overwrite it.": "This box holds its own credential for the domain. Refusing to overwrite it.",
+    "This box is a live box. The display demo runs only on a demo box.": "This box is a live box. The display demo runs only on a demo box.",
     "This box is already known with another key. Only the operators of this box can accept a new key for it.": "This box is already known with another key. Only the operators of this box can accept a new key for it.",
     "This box is behind. It takes no new audio until the waiting audio is turned into text. Nothing that waits is lost.": "This box is behind. It takes no new audio until the waiting audio is turned into text. Nothing that waits is lost.",
     "This box is handing its places back to :node and takes no changes for them now. The link ends when :node confirms.": "This box is handing its places back to :node and takes no changes for them now. The link ends when :node confirms.",

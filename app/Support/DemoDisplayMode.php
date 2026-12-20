@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
  * no row to the audit chain. The made-up data is built in memory by App\Services\Demo\Display.
  *
  * The only stored state is the switch, instance_settings.community_demo_on. Off leaves nothing
- * behind. The demo is active only while the switch is on and no standing government exists.
+ * behind. The demo is active only while the switch is on and no standing government exists,
+ * and only on a demo class box (App\Support\DemoBox, work row W-1023). A live box shows none.
  * When a real government appears, the demo stops at once, with no step by the operator.
  */
 final class DemoDisplayMode
@@ -67,10 +68,14 @@ final class DemoDisplayMode
         });
     }
 
-    /** True when the switch is on and no standing government exists. */
+    /**
+     * True when the switch is on, no standing government exists, and this box is a demo class
+     * box. Work row W-1023 (the demo data boundary): a live box shows no made-up government,
+     * whatever the stored switch says.
+     */
     public static function active(): bool
     {
-        return self::on() && ! self::standingGovernment();
+        return DemoBox::is() && self::on() && ! self::standingGovernment();
     }
 
     /**
@@ -82,6 +87,10 @@ final class DemoDisplayMode
     public static function set(bool $on, ?string $actorId = null): array
     {
         self::flush();
+        // Work row W-1023: made-up offices and people show on a demo class box only.
+        if ($on && ! DemoBox::is()) {
+            return ['ok' => false, 'on' => self::on(), 'error' => __('This box is a live box. The display demo runs only on a demo box.')];
+        }
         if ($on && self::standingGovernment()) {
             return ['ok' => false, 'on' => self::on(), 'error' => __('This box has a real government. The display demo cannot be turned on.')];
         }

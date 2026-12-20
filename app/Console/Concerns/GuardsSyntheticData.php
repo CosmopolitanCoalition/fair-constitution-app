@@ -2,6 +2,7 @@
 
 namespace App\Console\Concerns;
 
+use App\Support\DemoBox;
 use App\Support\GameMode;
 use App\Support\InstanceClass;
 
@@ -36,7 +37,8 @@ trait GuardsSyntheticData
      */
     protected function guardSyntheticData(): bool
     {
-        if (InstanceClass::isScaleDemo() || GameMode::isSandbox()) {
+        // The one owner of the rule (work row W-1023).
+        if (DemoBox::is()) {
             return true;
         }
 
