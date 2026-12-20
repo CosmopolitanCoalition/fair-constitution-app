@@ -220,6 +220,13 @@ class ConstitutionalEngine
                     jurisdictionId: $jurisdictionId,
                 );
 
+                // Work row W-0703: a public finance filing names the money movements it made. Each
+                // movement takes the audit sequence number of this filing, on every channel (page,
+                // assistant, guided flow), in the same transaction as the filing.
+                if (! empty($recorded['finance_event_ids'])) {
+                    app(\App\Services\PublicFinance\PublicFinanceEvents::class)->stamp(new EngineResult($canonical, $entry, $recorded));
+                }
+
                 // Work row W-0996 (operator ruling 2026-12-19, night): an act on a community is copied
                 // to the mesh at once. The copy job starts when this filing has committed.
                 DB::afterCommit(fn () => \App\Services\Federation\Copy\MeshCopy::kick());

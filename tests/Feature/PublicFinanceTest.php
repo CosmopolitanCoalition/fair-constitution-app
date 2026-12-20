@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Domain\Engine\ConstitutionalViolation;
+use App\Domain\Engine\EngineResult;
 use App\Domain\Forms\FormRegistry;
 use App\Domain\Forms\Handlers\BorrowingAction;
 use App\Domain\Forms\Handlers\GrantApplicationFiling;
@@ -21,6 +22,7 @@ use App\Services\AuditService;
 use App\Services\BillService;
 use App\Services\Economy\LedgerService;
 use App\Services\PublicFinance\FinanceActSchedules;
+use App\Services\PublicFinance\PublicFinanceEvents;
 use App\Services\PublicFinance\TaxReturns;
 use App\Services\PublicFinance\TreasuryOffice;
 use App\Services\PublicRecordService;
@@ -377,6 +379,84 @@ class PublicFinanceTest extends TestCase
             'status' => 'seated', 'created_at' => now(), 'updated_at' => now()]);
         $seat = $this->actingAs($member)->getJson("/public-finance/{$this->place}")->assertOk();
         $this->assertSame($legislature, $seat->json('viewer.legislature_id'));
+    }
+
+    // ── 6. The whole chain on one place (the done-when of W-0703) ───────────
+
+    /**
+     * A revenue act with a levy is enacted, a resident files a return against it, a borrowing act
+     * is enacted and drawn, and an officer awards and pays a grant. The page then shows the levy,
+     * the return, the borrowing and the grant payment, each with its ledger entry group and the
+     * audit number of the filing that moved the money. No row is seeded by hand except the budget
+     * line (the budget act has its own test) and the lender's funds.
+     */
+    public function test_one_place_runs_the_whole_chain_and_the_page_shows_each_movement_with_its_ledger_entry_and_audit_number(): void
+    {
+        // The engine writes the audit number onto the movements of every finance filing, on every channel.
+        $engine = file_get_contents(app_path('Domain/Engine/ConstitutionalEngine.php'));
+        $this->assertStringContainsString('PublicFinanceEvents::class)->stamp(new EngineResult($canonical, $entry, $recorded))', $engine);
+        // What the engine does once it sealed a filing with this audit number.
+        $seal = fn (array $recorded, int $seq) => app(PublicFinanceEvents::class)
+            ->stamp(new EngineResult('F-TRE-000', (new AuditEntry())->forceFill(['seq' => $seq]), $recorded));
+
+        $schedules = $this->schedules();
+        $legislature = (new Legislature())->forceFill(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->place]);
+        $officer = $this->officer('officer@example.test');
+
+        // 1. The legislature enacts a revenue stream with a levy of ten percent on income.
+        $revenue = $schedules->propose($legislature, $this->member(), 'revenue', ['name' => 'Road fund', 'base' => 'income', 'rate_percent' => '10',
+            'payer_kind' => 'residents', 'period_kind' => 'year', 'starts_on' => '2027-01-01']);
+        $schedules->onBillResolved((new Bill())->forceFill(['id' => $revenue['bill_id'], 'status' => Bill::STATUS_ENACTED]), (new Law())->forceFill(['id' => (string) Str::uuid()]));
+        $levy = (string) DB::table('levies')->value('id');
+        $this->assertNotSame('', $levy);
+
+        // 2. A resident files a return against the levy.
+        $resident = $this->user('resident@example.test');
+        $this->fund('users', $resident->id, '500');
+        $filed = app(TaxReturn::class)->handle($resident, ['action' => 'file', 'levy_id' => $levy, 'period' => '2027', 'declared' => '1000']);
+        $seal($filed, 11);
+
+        // 3. The legislature authorises a borrowing; a lender commits it and an officer draws part of it.
+        $borrowAct = $schedules->propose($legislature, $this->member(), 'borrowing', ['amount' => '1000', 'term_months' => 24, 'purpose' => 'A new bridge']);
+        $schedules->onBillResolved((new Bill())->forceFill(['id' => $borrowAct['bill_id'], 'status' => Bill::STATUS_ENACTED]), (new Law())->forceFill(['id' => (string) Str::uuid()]));
+        $borrowing = (string) DB::table('borrowings')->value('id');
+        $lender = $this->user('lender@example.test');
+        app(BorrowingAction::class)->handle($lender, ['action' => 'lend', 'borrowing_id' => $borrowing, 'amount' => '1000']);
+        $this->fund('users', $lender->id, '2000');
+        $drawn = app(BorrowingAction::class)->handle($officer, ['action' => 'draw', 'borrowing_id' => $borrowing, 'amount' => '400']);
+        $seal($drawn, 12);
+
+        // 4. An officer opens a programme on a budget line, awards an open application and pays it.
+        $line = $this->line('300');
+        $decide = app(GrantDecision::class);
+        $programme = $decide->handle($officer, ['action' => 'open_programme', 'appropriation_id' => $line, 'name' => 'Gardens'])['programme_id'];
+        $application = app(GrantApplicationFiling::class)->handle($resident, ['programme_id' => $programme, 'amount' => '200', 'purpose' => 'A community garden'])['application_id'];
+        $decide->handle($officer, ['action' => 'award', 'application_id' => $application]);
+        $paid = $decide->handle($officer, ['action' => 'disburse', 'application_id' => $application, 'amount' => '200']);
+        $seal($paid, 13);
+
+        // The treasury holds the tax and the draw, less the grant: 100 + 400 - 200.
+        $this->assertSame(0, bccomp($this->treasuryBalance(), '300', 6));
+
+        // The page, as the treasury officer reads it.
+        $page = $this->actingAs($officer)->getJson("/public-finance/{$this->place}")->assertOk();
+        $this->assertSame('Road fund', $page->json('streams.0.name'));
+        $this->assertSame('100', $page->json('streams.0.collected'), 'The levy shows what it collected.');
+        $this->assertSame('400', $page->json('borrowings.0.drawn'));
+        $this->assertSame('200', $page->json('grants.0.paid'));
+        $this->assertSame($filed['filing_id'], $page->json('office.returns.0.id'), 'The return shows to the officer.');
+
+        $public = collect($page->json('events'))->keyBy('kind');
+        $private = collect($page->json('office.payments'))->keyBy('kind');
+        foreach ([[$private, 'levy_payment', 11], [$public, 'borrowing_draw', 12], [$public, 'grant_payment', 13]] as [$rows, $kind, $seq]) {
+            $this->assertTrue($rows->has($kind), "The page lists the $kind movement.");
+            $this->assertNotSame('', (string) $rows[$kind]['entry_group'], "The $kind movement names its ledger entry.");
+            $this->assertSame($seq, $rows[$kind]['audit_seq'], "The $kind movement carries the audit number of its filing.");
+        }
+        $this->assertFalse($public->has('levy_payment'), 'A tax payment is never a public movement.');
+
+        // Every movement named a ledger posting that exists: one per money movement, none more.
+        $this->assertCount(3, $this->ledger->posts);
     }
 
     public function test_the_five_forms_are_registered_and_never_ask_a_fee(): void
