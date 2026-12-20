@@ -214,6 +214,45 @@ class GroupContactsTest extends TestCase
         $this->assertSame([], $this->ids($this->actingAs($mia)->getJson('/workspace/api/contacts')));
     }
 
+    /**
+     * Wave V, W-0682: the household walk, for an organization. One person adds a contact to the
+     * organization's list. A second person of the organization sees it and edits it. A person
+     * outside the organization does not see it.
+     */
+    public function test_the_same_walk_for_an_organization_add_then_a_second_person_sees_and_edits_and_an_outsider_does_not(): void
+    {
+        $agent = $this->person('ann@example.test');
+        $second = $this->person('sam@example.test');
+        $zed = $this->person('zed@example.test');
+        $org = $this->organization('Rowing Club', $agent);
+        $this->member($org, $second);
+        DB::table('org_staff_grants')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'grantee_user_id' => $second->id, 'task' => 'documents',
+            'status' => 'active', 'granted_by_user_id' => $agent->id, 'created_at' => now(), 'updated_at' => now()]);
+
+        $id = $this->actingAs($agent)->postJson("/workspace/api/group-contacts/organization/$org", ['name' => 'Boat Builder Bea', 'phone' => '555 010 4000'])
+            ->assertCreated()->assertJsonPath('data.source', "organization:$org")->json('data.id');
+
+        // The second person sees it in the normal list, under the organization's name, and edits it.
+        $list = $this->actingAs($second)->getJson('/workspace/api/contacts')->assertOk()->json('data');
+        $this->assertSame([$id], array_column($list, 'id'));
+        $this->assertSame('Rowing Club', $list[0]['source_name']);
+        $this->assertTrue($list[0]['can_edit']);
+        $this->actingAs($second)->patchJson("/workspace/api/group-contacts/$id", ['email' => 'bea@example.test'])->assertOk()->assertJsonPath('data.email', 'bea@example.test');
+        // The first person reads the change.
+        $this->actingAs($agent)->getJson("/workspace/api/contacts/$id")->assertOk()->assertJsonPath('data.email', 'bea@example.test');
+        $this->assertSame(['mine', "organization:$org"], array_column($this->actingAs($second)->getJson('/workspace/api/group-contacts/sources')->json('data'), 'key'));
+
+        // A person outside the organization does not see it by any door.
+        $this->assertSame([], $this->ids($this->actingAs($zed)->getJson('/workspace/api/contacts')));
+        $this->assertSame([], $this->ids($this->actingAs($zed)->getJson("/workspace/api/contacts?source=organization:$org")));
+        $this->actingAs($zed)->getJson("/workspace/api/contacts/$id")->assertNotFound();
+        $this->actingAs($zed)->getJson("/workspace/api/group-contacts/$id")->assertNotFound();
+        $this->actingAs($zed)->patchJson("/workspace/api/group-contacts/$id", ['name' => 'Nope'])->assertNotFound();
+        $this->actingAs($zed)->postJson("/workspace/api/group-contacts/organization/$org", ['name' => 'Nope'])->assertNotFound();
+        $this->assertSame(['mine'], array_column($this->actingAs($zed)->getJson('/workspace/api/group-contacts/sources')->json('data'), 'key'));
+        $this->assertSame('Boat Builder Bea', DB::table('crm_contacts')->where('id', $id)->value('name'));
+    }
+
     public function test_a_copy_to_the_personal_list_stays_after_the_person_leaves_and_an_offer_is_a_copy(): void
     {
         $ann = $this->person('ann@example.test');
