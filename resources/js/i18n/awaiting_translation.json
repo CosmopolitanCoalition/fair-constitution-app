@@ -411,6 +411,8 @@
       "data_table.sort_label",
       "data_table.sort_none",
       "data_table.sort_place",
+      "data_table.sort_then",
+      "data_table.sort_then_none",
       "data_table.sorted_and",
       "data_table.sorted_ascending",
       "data_table.sorted_descending"
