@@ -14,6 +14,17 @@ use Illuminate\Support\Facades\Schedule;
 // Lane satellite-node (travel-box-shape): a satellite node keeps the community engine dormant, so both skip there too.
 $worldFrozen = fn () => (bool) config('cga.clocks_frozen') || \App\Services\Satellite\NodeKind::isSatellite();
 $enginesOff = fn () => ! config('cga.engine_pumps') || \App\Services\Satellite\NodeKind::isSatellite();
+// W-0575: with no simulation run in flight the two simulation entries do not start at all: no
+// PHP process for sim:pump and no job on the queue. One small indexed read in the tick decides.
+// A queued, running or halted run makes both start again at the next minute. A table that cannot
+// be read does not stop them: the pump then gives its own answer.
+$simIdle = function (): bool {
+    try {
+        return ! \App\Support\RunsInFlight::active('sim');
+    } catch (\Throwable) {
+        return false;
+    }
+};
 
 // ── THE CLOCK (2026-12-16, the Voyager stack of 332 processes) ────────────
 // The scheduler container runs `php artisan clock:work`. It starts ONE `clock:tick` each minute
@@ -168,12 +179,12 @@ Schedule::command('sim:pump')
     // (phase advance is idempotent), so a short 2-minute lock is ample and a
     // stale one clears fast.
     ->everyMinute()->withoutOverlapping(2)->ownProcess()->onOneServer()
-    ->skip($enginesOff);
+    ->skip($enginesOff)->skip($simIdle);
 
 // D007: cheap eligibility check on the existing long-running queue. Execution
 // ownership and cooldown are rechecked in PostgreSQL, including queued duplicates.
 Schedule::job(new \App\Jobs\MaintainSimulationStatisticsJob)
-    ->everyMinute()->withoutOverlapping()->onOneServer()->skip($enginesOff);
+    ->everyMinute()->withoutOverlapping()->onOneServer()->skip($enginesOff)->skip($simIdle);
 
 // ── THE MULTITHREADED CHAIN (operator ruling 2026-08-29) ─────────────────
 // A completed official-source download hands off to the MULTITHREADED pull
