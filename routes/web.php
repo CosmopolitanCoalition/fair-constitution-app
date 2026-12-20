@@ -333,6 +333,10 @@ Route::middleware('throttle:120,1,sit-public')->prefix('site')->group(function (
     Route::get('/{slug}', [$sp, 'front'])->where('slug', '[a-z0-9-]{3,40}')->name('sites.public');
     Route::get('/{slug}/files/{file}', [$sp, 'file'])->where('slug', '[a-z0-9-]{3,40}')->whereUuid('file')->name('sites.public.file');
     Route::get('/{slug}/{page}', [$sp, 'page'])->where(['slug' => '[a-z0-9-]{3,40}', 'page' => '[a-z0-9-]{1,40}'])->name('sites.public.page');
+    // Wave V, lane 10: an event page (W-1048), a form entry (W-1049) and a video of the owner's library (W-1051).
+    Route::get('/{slug}/events/{event}', [$sp, 'event'])->where('slug', '[a-z0-9-]{3,40}')->whereUuid('event')->name('sites.public.event');
+    Route::post('/{slug}/forms/{block}', [$sp, 'form'])->where('slug', '[a-z0-9-]{3,40}')->whereUuid('block')->middleware('throttle:30,1,sit-form')->name('sites.public.form');
+    Route::get('/{slug}/videos/{file}', [$sp, 'video'])->where('slug', '[a-z0-9-]{3,40}')->whereUuid('file')->name('sites.public.video');
     // W-1035: the sitemap and the robots file of a published site.
     Route::get('/{slug}/sitemap.xml', [$sp, 'sitemap'])->where('slug', '[a-z0-9-]{3,40}')->name('sites.public.sitemap');
     Route::get('/{slug}/robots.txt', [$sp, 'robots'])->where('slug', '[a-z0-9-]{3,40}')->name('sites.public.robots');
@@ -373,6 +377,11 @@ Route::middleware('auth')->prefix('settings/sites')->group(function () {
     Route::post('/{id}/redirects', [$st, 'addRedirect'])->whereUuid('id')->middleware('throttle:60,1,sit-redirect')->name('sites.redirects.add');
     Route::delete('/{id}/redirects/{redirect}', [$st, 'removeRedirect'])->whereUuid('id')->whereUuid('redirect')->name('sites.redirects.remove');
     Route::put('/{id}/analytics', [$st, 'analytics'])->whereUuid('id')->middleware('throttle:30,1,sit-analytics')->name('sites.analytics');
+    // Wave V, lane 10: who an event is for (W-1048), the form entries (W-1049) and the edge cache (W-1053).
+    Route::put('/{id}/events/{event}', [$st, 'eventRule'])->whereUuid('id')->whereUuid('event')->middleware('throttle:60,1,sit-event')->name('sites.events.rule');
+    Route::post('/{id}/entries', [$st, 'formEntries'])->whereUuid('id')->middleware('throttle:60,1,sit-entries')->name('sites.entries');
+    Route::delete('/{id}/entries/{entry}', [$st, 'removeFormEntry'])->whereUuid('id')->whereUuid('entry')->name('sites.entries.remove');
+    Route::put('/{id}/edge', [$st, 'edge'])->whereUuid('id')->middleware('throttle:30,1,sit-edge')->name('sites.edge');
 });
 // Lane long-posts (W-0749): articles. /articles/<name> is the article page, open signed out for a public article; /settings/articles is the writer's page.
 Route::middleware('throttle:120,1,lpo-public')->group(function () {

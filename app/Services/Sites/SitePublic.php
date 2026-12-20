@@ -75,6 +75,7 @@ class SitePublic
             array_values(array_filter((array) ($copy['files'] ?? []), 'is_string')),
             array_values(array_filter((array) ($copy['media'] ?? []), 'is_array')),
             $front,
+            $preview,
         );
         $menu = [];
         $mayRead = $this->memberReader($site, $preview); // W-1045: the menu shows a page for members to its members only.
@@ -97,6 +98,16 @@ class SitePublic
         // W-1035: the title, description, share card, canonical address and structured data.
         $head = app(SiteSearch::class)->head($site, $copy, $slug, $page, $ctx, request()->getSchemeAndHttpHost(), $preview);
 
+        // Wave V: a form gets its address and its stamp (W-1049); an event for members makes the page private (W-1048).
+        $blocks = app(SiteForms::class)->decorate($this->blocks->presentList($page['blocks'] ?? [], $ctx), $ctx, request());
+        $hasForm = false;
+        $personal = false;
+        foreach ($blocks as $b) {
+            $hasForm = $hasForm || ($b['kind'] === 'form' && ($b['data']['action'] ?? null) !== null);
+            // A form carries a stamp with a time, so its page is never kept by a cache.
+            $personal = $personal || ! empty($b['data']['private']) || ($b['kind'] === 'form' && ($b['data']['action'] ?? null) !== null);
+        }
+
         $html = view('sites.page', [
             'head' => $head,
             'siteTitle' => (string) ($copy['title'] ?? ''),
@@ -105,7 +116,7 @@ class SitePublic
             'isFront' => $slug === $front,
             'home' => $ctx->pageUrl($front),
             'menu' => $menu,
-            'blocks' => $this->blocks->presentList($page['blocks'] ?? [], $ctx),
+            'blocks' => $blocks,
             'theme' => $theme,
             'accent' => Sites::ACCENTS[$copy['accent'] ?? ''] ?? Sites::ACCENTS['purple'],
             'nonce' => $nonce,
@@ -114,9 +125,101 @@ class SitePublic
         ])->render();
 
         // W-1045: a page for members is never kept by a shared cache.
-        $private = ! empty($page['members']) ? ['Cache-Control' => 'private, no-store'] : [];
+        $private = ! empty($page['members']) || $personal ? ['Cache-Control' => 'private, no-store'] : [];
 
-        return response($html, 200, $this->headers($nonce, $measurementId) + ['Content-Type' => 'text/html; charset=UTF-8'] + $private);
+        return response($html, 200, $this->headers($nonce, $measurementId, $hasForm) + ['Content-Type' => 'text/html; charset=UTF-8'] + $private);
+    }
+
+    /**
+     * W-1048: the page of one event of a calendar the published copy shows. An event for members
+     * answers like a page for members.
+     */
+    public function event(object $site, string $eventId, string $base, bool $withAnalytics): Response
+    {
+        $copy = json_decode((string) ($site->published ?? ''), true);
+        $events = app(SiteEvents::class);
+        $found = $site->published_at !== null && is_array($copy) ? $events->published($site, $copy, $eventId) : null;
+        if ($found === null) {
+            return $this->missing();
+        }
+        $event = $found['event'];
+        $path = SiteEvents::EVENT_PATH.'/'.$event->id;
+        foreach ($found['rules'] as $rule) {
+            $refused = $this->forMembers($site, $rule, $path, $base, (string) ($copy['title'] ?? ''));
+            if ($refused !== null) {
+                return $refused;
+            }
+        }
+        $pages = is_array($copy['pages'] ?? null) ? $copy['pages'] : [];
+        $front = (string) ($copy['front'] ?? '');
+        $ctx = new SiteContext((string) $site->id, (string) $site->owner_type, (string) $site->owner_id, $base, array_map('strval', array_keys($pages)), [], [], $front);
+        $mayRead = $this->memberReader($site, false);
+        $menu = [];
+        foreach ((array) ($copy['menu'] ?? []) as $item) {
+            if (is_array($item) && isset($pages[$item['slug'] ?? '']) && $mayRead((string) ($pages[$item['slug']]['members'] ?? ''))) {
+                $menu[] = ['title' => (string) ($item['title'] ?? ''), 'url' => $ctx->pageUrl((string) $item['slug']), 'current' => false];
+            }
+        }
+        $zone = $events->zone($site);
+        $when = SiteEvents::when($event, $zone);
+        $start = \Carbon\CarbonImmutable::parse((string) $event->starts_at, 'UTC');
+        $end = \Carbon\CarbonImmutable::parse((string) $event->ends_at, 'UTC');
+        $siteTitle = (string) ($copy['title'] ?? '');
+        $title = (string) $event->title;
+        $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', TextMarks::plain((string) ($event->notes ?? ''), 6000)) ?: []), fn ($l) => $l !== ''));
+        $url = request()->getSchemeAndHttpHost().$base.'/'.$path;
+        $forMembers = $found['rules'] !== [];
+        $nonce = base64_encode(random_bytes(16));
+        $measurementId = $withAnalytics ? SiteAnalytics::validId($this->analytics->idFor($site)) : null;
+        $props = ['name' => $title, 'startDate' => $start->toIso8601String(), 'endDate' => $end->toIso8601String(), 'url' => $url];
+        if ((string) ($event->location ?? '') !== '') {
+            $props['location'] = (string) $event->location;
+        }
+
+        $html = view('sites.page', [
+            'head' => [
+                'title' => $title.' - '.$siteTitle, 'description' => mb_substr($when.((string) ($event->location ?? '') !== '' ? ', '.$event->location : ''), 0, 300),
+                'url' => $url, 'og_type' => 'website', 'image' => null, 'card' => 'summary',
+                'hidden' => $forMembers || ! empty($copy['search_hidden']), 'items' => $forMembers ? [] : [['type' => 'Event', 'props' => $props]],
+            ],
+            'siteTitle' => $siteTitle,
+            'description' => (string) ($copy['description'] ?? ''),
+            'pageTitle' => $title,
+            'isFront' => false,
+            'home' => $ctx->pageUrl($front),
+            'menu' => $menu,
+            'blocks' => [['kind' => 'event', 'data' => [
+                'when' => $when, 'date' => $start->setTimezone($zone)->toDateString(), 'location' => (string) ($event->location ?? ''),
+                'members' => $forMembers, 'lines' => $lines, 'back' => $ctx->pageUrl($front), 'site' => $siteTitle,
+            ]]],
+            'theme' => in_array($copy['theme'] ?? null, Sites::THEMES, true) ? $copy['theme'] : 'light',
+            'accent' => Sites::ACCENTS[$copy['accent'] ?? ''] ?? Sites::ACCENTS['purple'],
+            'nonce' => $nonce,
+            'measurementId' => $measurementId,
+            'preview' => false,
+        ])->render();
+
+        return response($html, 200, $this->headers($nonce, $measurementId) + ['Content-Type' => 'text/html; charset=UTF-8']
+            + ($forMembers ? ['Cache-Control' => 'private, no-store'] : []));
+    }
+
+    /** W-1049: a visitor sends a form of a published page. The answer leads back to that page. */
+    public function formEntry(object $site, string $blockId, \Illuminate\Http\Request $request, string $base): Response
+    {
+        $copy = json_decode((string) ($site->published ?? ''), true);
+        if ($site->published_at === null || ! is_array($copy)) {
+            return $this->missing();
+        }
+
+        return app(SiteForms::class)->submit($site, $copy, $blockId, $request, $base, $this->memberReader($site, false)) ?? $this->missing();
+    }
+
+    /** W-1051: one video file of a library the published copy shows. */
+    public function video(object $site, string $fileId): Response
+    {
+        $copy = json_decode((string) ($site->published ?? ''), true);
+
+        return ($site->published_at !== null && is_array($copy) ? app(SiteVideos::class)->send($site, $copy, $fileId) : null) ?? $this->missing();
     }
 
     /**
@@ -251,8 +354,10 @@ class SitePublic
     }
 
     /** The headers of every public page. The policy allows the owner's analytics only when it is on. */
-    private function headers(string $nonce, ?string $measurementId): array
+    private function headers(string $nonce, ?string $measurementId, bool $form = false): array
     {
+        // Wave V: a page with a form posts to this site only (W-1049); a video of the site plays from this site only (W-1051).
+        $formAction = $form ? "'self'" : "'none'";
         $script = "'none'";
         $connect = "'none'";
         $img = "'self'";
@@ -263,7 +368,7 @@ class SitePublic
         }
 
         return [
-            'Content-Security-Policy' => "default-src 'none'; script-src {$script}; connect-src {$connect}; img-src {$img}; style-src 'nonce-{$nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+            'Content-Security-Policy' => "default-src 'none'; script-src {$script}; connect-src {$connect}; img-src {$img}; media-src 'self'; style-src 'nonce-{$nonce}'; base-uri 'none'; form-action {$formAction}; frame-ancestors 'self'",
             'X-Content-Type-Options' => 'nosniff',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
         ];

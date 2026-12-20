@@ -78,6 +78,8 @@ function poll(id) {
 onBeforeUnmount(() => clearTimeout(timer));
 
 const items = computed(() => view.value?.report?.items || []);
+/* W-1048: the events of the export: each went into a calendar of the owner, or was left out with a reason. */
+const events = computed(() => view.value?.report?.events || []);
 const mappedText = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${k}`).join(', ') || t('c_personal.imp_nothing');
 </script>
 
@@ -108,6 +110,16 @@ const mappedText = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${k}`).j
                         <td>{{ it.new || '' }}</td>
                         <td>{{ mappedText(it.mapped) }}</td>
                         <td><span v-if="!(it.not_mapped || []).length">{{ t('c_personal.imp_nothing') }}</span><ul v-else><li v-for="n in it.not_mapped" :key="n">{{ n }}</li></ul></td>
+                    </tr>
+                </tbody>
+            </table>
+            <table v-if="events.length > 0" class="imp-report">
+                <caption>{{ t('c_personal.sit5_imp_events') }}</caption>
+                <thead><tr><th scope="col">{{ t('c_personal.imp_col_item') }}</th><th scope="col">{{ t('c_personal.sit5_imp_events_result') }}</th></tr></thead>
+                <tbody>
+                    <tr v-for="(e, i) in events" :key="i">
+                        <td>{{ e.title }}</td>
+                        <td>{{ e.to === 'calendar' ? t('c_personal.sit5_imp_event_kept') : e.why }}</td>
                     </tr>
                 </tbody>
             </table>

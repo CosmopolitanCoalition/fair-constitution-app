@@ -46,6 +46,10 @@ class SiteBlocks
         // Lane long-posts (W-0749): a quote for articles and pages, and the blog of the owner's public articles.
         'quote' => \App\Services\Sites\Blocks\QuoteBlock::class,
         'blog' => \App\Services\Sites\Blocks\BlogBlock::class,
+        // Wave V, lane 10: the calendar of the owner (W-1048), a form (W-1049), the video library by subject (W-1051).
+        'events' => \App\Services\Sites\Blocks\EventsBlock::class,
+        'form' => \App\Services\Sites\Blocks\FormBlock::class,
+        'videos' => \App\Services\Sites\Blocks\VideosBlock::class,
     ];
 
     /** The most blocks one page holds. */
@@ -116,7 +120,8 @@ class SiteBlocks
             }
             $data = $block->present(is_array($b['data'] ?? null) ? $b['data'] : [], $ctx);
             if ($data !== null) {
-                $out[] = ['kind' => $kind, 'data' => $data];
+                // Wave V: the id of the stored block, for a block that takes an answer (a form).
+                $out[] = ['kind' => $kind, 'data' => $data + ['_block' => is_string($b['id'] ?? null) ? $b['id'] : '']];
             }
         }
 

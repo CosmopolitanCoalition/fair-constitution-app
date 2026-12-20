@@ -37,7 +37,9 @@ class ServeSiteHost
         }
 
         $public = app(SitePublic::class);
-        if (! in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
+        // W-1049: the one address that takes a POST is a form of the site.
+        $formBlock = $request->isMethod('POST') && preg_match('#^forms/([0-9a-fA-F-]{36})$#', trim($request->path(), '/'), $fm) === 1 ? $fm[1] : null;
+        if ($formBlock === null && ! in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
             return response('', 405, ['Allow' => 'GET, HEAD']);
         }
         $key = 'site-host:'.$host.':'.$request->ip();
@@ -49,6 +51,9 @@ class ServeSiteHost
         $site = $public->byId($siteId);
         if ($site === null) {
             return $public->missing();
+        }
+        if ($formBlock !== null) {
+            return $public->formEntry($site, $formBlock, $request, '');
         }
         $path = trim($request->path(), '/');
         if ($path === '') {
@@ -72,6 +77,13 @@ class ServeSiteHost
         }
         if (preg_match('#^files/([0-9a-fA-F-]{36})$#', $path, $m) === 1) {
             return $public->file($site, $m[1]);
+        }
+        // Wave V: an event page (W-1048) and a video of the owner's library (W-1051).
+        if (preg_match('#^events/([0-9a-fA-F-]{36})$#', $path, $m) === 1) {
+            return $public->event($site, $m[1], '', true);
+        }
+        if (preg_match('#^videos/([0-9a-fA-F-]{36})$#', $path, $m) === 1) {
+            return $public->video($site, $m[1]);
         }
         if (preg_match(Sites::PAGE_SLUG, $path) === 1) {
             $page = $public->page($site, $path, '', true);
