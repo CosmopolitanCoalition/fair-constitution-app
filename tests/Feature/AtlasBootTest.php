@@ -196,6 +196,114 @@ class AtlasBootTest extends TestCase
         $this->assertNull(AtlasPoints::cleanPoint(['lat' => 95, 'lng' => 0]), 'A point out of range from another node is dropped.');
     }
 
+    /** W-0693: an organization with an address and a linked node each show as one point on their layers. */
+    public function test_an_organization_with_a_place_and_a_linked_node_each_show_as_one_point(): void
+    {
+        Schema::dropIfExists('organizations');
+        Schema::dropIfExists('federation_peers');
+        Schema::create('organizations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->timestamps();
+            $t->softDeletes();
+        });
+        Schema::create('federation_peers', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('server_id')->nullable();
+            $t->string('name')->nullable();
+            $t->string('url')->nullable();
+            $t->string('status')->default('trust_established');
+            $t->text('metadata')->nullable();
+            $t->timestamps();
+            $t->softDeletes();
+        });
+
+        $agent = $this->person('agent@example.test', false, [48.2, 16.3]);
+        $other = $this->person('other@example.test', false, [48.2, 16.3]);
+        $orgPlace = (string) Str::uuid();
+        $this->homes->points[$orgPlace] = [40.71, -74.01];
+        $org = (string) Str::uuid();
+        DB::table('organizations')->insert(['id' => $org, 'name' => 'Example Works', 'jurisdiction_id' => $orgPlace, 'created_at' => now(), 'updated_at' => now()]);
+
+        // The agent of the organization, and only the agent, acts for it.
+        $owners = \Mockery::mock(\App\Services\Credentials\AssetOwners::class);
+        $owners->shouldReceive('manages')->andReturnUsing(fn ($by, $type, $id) => $type === 'organization' && $id === $org && (string) $by->id === (string) $agent->id);
+        $owners->shouldReceive('managed')->andReturnUsing(fn ($by) => (string) $by->id === (string) $agent->id ? [['type' => 'organization', 'id' => $org, 'label' => 'Example Works']] : []);
+        app()->instance(\App\Services\Credentials\AssetOwners::class, $owners);
+
+        $this->assertSame([], app(AtlasPoints::class)->organizations());
+        $this->actingAs($other)->postJson("/settings/map/organizations/$org", ['on' => true])->assertStatus(422);
+        $this->assertSame([], app(AtlasPoints::class)->organizations());
+
+        $this->actingAs($agent)->postJson("/settings/map/organizations/$org", ['on' => true])->assertOk()->assertJsonPath('organizations.0.listed', true);
+        // A second click changes nothing: the organization is one point.
+        $this->actingAs($agent)->postJson("/settings/map/organizations/$org", ['on' => true])->assertOk();
+        $orgs = app(AtlasPoints::class)->organizations();
+        $this->assertCount(1, $orgs);
+        $this->assertSame('Example Works', $orgs[0]['name']);
+        // The point is the centre of the grid cell of the organization's place, not the address.
+        $this->assertEqualsWithDelta(40.75, $orgs[0]['lat'], 0.0001);
+        $this->assertEqualsWithDelta(-74.25, $orgs[0]['lng'], 0.0001);
+
+        $this->actingAs($agent)->postJson("/settings/map/organizations/$org", ['on' => false])->assertOk();
+        $this->assertSame([], app(AtlasPoints::class)->organizations());
+
+        // A linked node shows when its checked document carries a point. One that lists no point does not show.
+        $this->assertSame([], app(AtlasPoints::class)->nodes());
+        DB::table('federation_peers')->insert([
+            'id' => (string) Str::uuid(), 'server_id' => 'peer-one', 'name' => 'Peer one', 'status' => 'trust_established',
+            'metadata' => json_encode(['reach' => ['name' => 'peer.example.org', 'map_point' => ['lat' => 52.25, 'lng' => 13.25]]]),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('federation_peers')->insert([
+            'id' => (string) Str::uuid(), 'server_id' => 'peer-two', 'name' => 'Peer two', 'status' => 'trust_established',
+            'metadata' => json_encode(['reach' => ['name' => 'quiet.example.org']]), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $nodes = app(AtlasPoints::class)->nodes();
+        $this->assertCount(1, $nodes);
+        $this->assertSame('peer.example.org', $nodes[0]['name']);
+        $this->assertFalse($nodes[0]['self']);
+        $this->assertEqualsWithDelta(52.25, $nodes[0]['lat'], 0.0001);
+        $this->assertEqualsWithDelta(13.25, $nodes[0]['lng'], 0.0001);
+
+        // The Atlas page takes its organization and node layers from these two lists.
+        $atlas = (string) file_get_contents(app_path('Http/Controllers/System/AtlasController.php'));
+        $this->assertStringContainsString("'orgs' => app(\\App\\Services\\Atlas\\AtlasPoints::class)->organizations()", $atlas);
+        $this->assertStringContainsString("'nodes' => app(\\App\\Services\\Atlas\\AtlasPoints::class)->nodes()", $atlas);
+    }
+
+    /** W-0693: the operator chooses the place of the box point; with no place the home place is used. */
+    public function test_the_operator_picks_the_place_of_the_box_point(): void
+    {
+        $op = $this->person('op@example.test', true, [52.5, 13.4]);
+        $chosen = (string) Str::uuid();
+        $this->homes->points[$chosen] = [35.6, 139.7];
+        $noPoint = (string) Str::uuid();
+
+        // A place with no point on the map is refused with the reason.
+        $this->actingAs($op)->postJson('/settings/map/node', ['on' => true, 'place_id' => $noPoint])->assertStatus(422);
+        $this->assertNull(app(AtlasPoints::class)->ownNodePoint());
+
+        $this->actingAs($op)->postJson('/settings/map/node', ['on' => true, 'place_id' => $chosen])->assertOk()->assertJsonPath('node_listed', true);
+        $point = app(AtlasPoints::class)->ownNodePoint();
+        $this->assertEqualsWithDelta(35.75, $point['lat'], 0.0001);
+        $this->assertEqualsWithDelta(139.75, $point['lng'], 0.0001);
+
+        // With no place named the home place of the operator is used, and the box stays one point.
+        $this->actingAs($op)->postJson('/settings/map/node', ['on' => true])->assertOk();
+        $point = app(AtlasPoints::class)->ownNodePoint();
+        $this->assertEqualsWithDelta(52.75, $point['lat'], 0.0001);
+        $this->assertEqualsWithDelta(13.25, $point['lng'], 0.0001);
+        $this->assertCount(1, app(AtlasPoints::class)->nodes());
+
+        // The settings page holds the place picker and sends the chosen place.
+        $page = (string) file_get_contents(resource_path('js/Pages/Personal/MapSettings.vue'));
+        $this->assertStringContainsString('data-test="atb-node-place"', $page);
+        $this->assertStringContainsString("'/civic/jurisdictions/search?q='", $page);
+        $this->assertStringContainsString('{ on, place_id: placeId }', $page);
+    }
+
     public function test_a_web_service_choice_gives_a_background_with_no_local_file(): void
     {
         $op = $this->person('op@example.test', true);
