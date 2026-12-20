@@ -664,6 +664,46 @@ class LifecycleController extends Controller
                 ])->values()->all(),
             ],
             'opened_at' => $p->created_at?->toIso8601String(),
+            // Row W-0710: a passed union copies each member's records up to the union.
+            'record_copies' => $this->unionRecordCopies($p, $names),
+        ];
+    }
+
+    /**
+     * The records each member copied up to the union, counted by kind. Read by the closing id of
+     * this one process, so the query is bounded. Null when no copy was opened.
+     *
+     * @param  array<string, string>  $names
+     */
+    private function unionRecordCopies(UnionProcess $p, array $names): ?array
+    {
+        if ($p->status !== UnionProcess::STATUS_PASSED || ! \App\Services\Jurisdictions\LayerClosure\LayerClosures::ready()
+            || ! \Illuminate\Support\Facades\Schema::hasTable('layer_record_copies')) {
+            return null;
+        }
+        $closure = app(\App\Services\Jurisdictions\LayerClosure\LayerClosures::class)->forProcess((string) $p->id);
+        if ($closure === null) {
+            return null;
+        }
+        $counts = DB::table('layer_record_copies')->where('closure_id', (string) $closure->id)
+            ->select('source_jurisdiction_id', 'source_type', DB::raw('count(*) as n'))
+            ->groupBy('source_jurisdiction_id', 'source_type')->get();
+        $union = (string) $closure->intermediary_jurisdiction_id;
+
+        return [
+            'status' => (string) $closure->status,
+            'union' => $names[$union] ?? $union,
+            'members' => array_map(function (string $member) use ($counts, $names) {
+                $mine = $counts->where('source_jurisdiction_id', $member);
+
+                return [
+                    'id' => $member,
+                    'name' => $names[$member] ?? $member,
+                    'committees' => (int) ($mine->firstWhere('source_type', 'committee')->n ?? 0),
+                    'orders' => (int) ($mine->firstWhere('source_type', 'executive_order')->n ?? 0),
+                    'court_records' => (int) ($mine->firstWhere('source_type', 'court_case')->n ?? 0),
+                ];
+            }, \App\Services\Jurisdictions\LayerClosure\LayerClosures::children($closure)),
         ];
     }
 

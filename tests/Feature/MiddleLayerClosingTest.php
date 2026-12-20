@@ -41,11 +41,13 @@ class MiddleLayerClosingTest extends TestCase
         parent::setUp();
         foreach (['users', 'instance_settings', 'audit_log', 'jurisdictions', 'legislatures', 'executives', 'judiciaries', 'judicial_seats',
             'appointments', 'terms', 'cases', 'case_filings', 'committees', 'committee_meetings', 'committee_reports', 'executive_orders',
-            'laws', 'law_versions', 'law_merge_resolutions', 'disintermediation_processes', 'multi_jurisdiction_votes', 'constituent_consents'] as $table) {
+            'laws', 'law_versions', 'law_merge_resolutions', 'disintermediation_processes', 'multi_jurisdiction_votes', 'constituent_consents',
+            'union_processes', 'jurisdiction_maps'] as $table) {
             Schema::dropIfExists($table);
         }
         $this->tables();
         (require base_path('database/migrations/2027_01_04_150000_create_layer_closures.php'))->up();
+        (require base_path('database/migrations/2027_01_24_100000_layer_closure_steps_source_jurisdiction.php'))->up();
         config(['cga.layer_closure.dispatch' => false]);
 
         $this->app->instance(AuditService::class, new class extends AuditService
@@ -104,14 +106,23 @@ class MiddleLayerClosingTest extends TestCase
             $t->string('name');
             $t->uuid('parent_id')->nullable();
             $t->string('lifecycle_status')->nullable();
+            $t->bigInteger('population')->nullable();
             $t->timestampsTz();
             $t->softDeletesTz();
         });
         foreach (['legislatures', 'executives'] as $name) {
-            Schema::create($name, function ($t) {
+            Schema::create($name, function ($t) use ($name) {
                 $t->uuid('id')->primary();
                 $t->uuid('jurisdiction_id');
                 $t->string('status');
+                if ($name === 'legislatures') {
+                    $t->integer('type_a_seats')->nullable();
+                    $t->integer('type_b_seats')->nullable();
+                    $t->integer('total_seats')->nullable();
+                    $t->integer('quorum_required')->nullable();
+                    $t->integer('type_b_rep_floor')->nullable();
+                    $t->boolean('type_b_needs_districting')->default(false);
+                }
                 $t->timestamps();
                 $t->softDeletes();
             });
@@ -284,6 +295,36 @@ class MiddleLayerClosingTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
+        Schema::create('union_processes', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('kind');
+            $t->text('applicant_jurisdiction_ids');
+            $t->uuid('union_jurisdiction_id')->nullable();
+            $t->text('compatibility_diff')->nullable();
+            $t->text('codified_variables')->nullable();
+            $t->uuid('applicant_referendum_election_id')->nullable();
+            $t->boolean('applicant_supermajority_met')->default(false);
+            $t->uuid('constituent_process_id')->nullable();
+            $t->string('status')->default('open');
+            $t->uuid('resulting_jurisdiction_id')->nullable();
+            $t->uuid('initiating_legislature_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('jurisdiction_maps', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('root_jurisdiction_id');
+            $t->string('name')->nullable();
+            $t->text('description')->nullable();
+            $t->string('status');
+            $t->integer('version_no');
+            $t->string('origin')->nullable();
+            $t->uuid('origin_process_id')->nullable();
+            $t->date('effective_start')->nullable();
+            $t->date('effective_end')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
         Schema::create('constituent_consents', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('process_id');
@@ -316,10 +357,13 @@ class MiddleLayerClosingTest extends TestCase
     {
         $now = now();
         $stamp = ['created_at' => $now, 'updated_at' => $now];
-        $top = $this->row('jurisdictions', ['name' => 'Top'] + $stamp);
-        $middle = $this->row('jurisdictions', ['name' => 'Middle', 'parent_id' => $top] + $stamp);
-        $north = $this->row('jurisdictions', ['name' => 'North', 'parent_id' => $middle] + $stamp);
-        $south = $this->row('jurisdictions', ['name' => 'South', 'parent_id' => $middle] + $stamp);
+        $top = $this->row('jurisdictions', ['name' => 'Top', 'population' => 3000] + $stamp);
+        $middle = $this->row('jurisdictions', ['name' => 'Middle', 'parent_id' => $top, 'population' => 3000] + $stamp);
+        $north = $this->row('jurisdictions', ['name' => 'North', 'parent_id' => $middle, 'population' => 1000] + $stamp);
+        $south = $this->row('jurisdictions', ['name' => 'South', 'parent_id' => $middle, 'population' => 2000] + $stamp);
+        // The level above: Type A 14 (the cube root of 3,000), Type B 5 for its one constituent, Middle.
+        $topLeg = $this->row('legislatures', ['jurisdiction_id' => $top, 'status' => 'active', 'type_a_seats' => 14, 'type_b_seats' => 5,
+            'total_seats' => 19, 'quorum_required' => 10, 'type_b_rep_floor' => 5] + $stamp);
 
         $leg = $this->row('legislatures', ['jurisdiction_id' => $middle, 'status' => 'active'] + $stamp);
         $exe = $this->row('executives', ['jurisdiction_id' => $middle, 'status' => 'delegated'] + $stamp);
@@ -360,7 +404,7 @@ class MiddleLayerClosingTest extends TestCase
             'constituent_process_id' => $mjv, 'encompassing_consent' => true, 'status' => 'open'] + $stamp);
         DB::table('multi_jurisdiction_votes')->where('id', $mjv)->update(['subject_id' => $process]);
 
-        $this->ids = compact('top', 'middle', 'north', 'south', 'leg', 'exe', 'court', 'northCourt', 'judges', 'committee', 'open', 'closed', 'law', 'process');
+        $this->ids = compact('topLeg', 'top', 'middle', 'north', 'south', 'leg', 'exe', 'court', 'northCourt', 'judges', 'committee', 'open', 'closed', 'law', 'process');
     }
 
     /** Passes the dissolution. Returns the closing id. */
@@ -526,8 +570,8 @@ class MiddleLayerClosingTest extends TestCase
         $page->assertJsonPath('component', 'Jurisdictions/LayerClosing');
         $props = $page->json('props');
         $this->assertSame('waiting', $props['closure']['status']);
-        $this->assertSame(['close_legislature', 'close_executive', 'close_judiciary', 'end_appointments'], array_slice(array_column($props['steps'], 'kind'), 0, 4));
-        $this->assertSame(4 + 2 * 4 + 1, count($props['steps']));
+        $this->assertSame(['close_legislature', 'close_executive', 'close_judiciary', 'end_appointments', 'resize_type_b'], array_slice(array_column($props['steps'], 'kind'), 0, 5));
+        $this->assertSame(5 + 2 * 4 + 1, count($props['steps']));
         $this->assertSame(5, $props['judges_ended']);
         $this->assertSame(1, $props['cases']['waiting']);
         $this->assertFalse($props['viewer_may_order']);
@@ -538,5 +582,95 @@ class MiddleLayerClosingTest extends TestCase
         $judgeView = $this->actingAs($this->judge())->get($url.'?child='.$this->ids['north'], ['X-Inertia' => 'true'])->assertOk()->json('props');
         $this->assertTrue($judgeView['viewer_may_order']);
         $this->assertCount(4, $judgeView['copies']['rows']);
+    }
+
+    public function test_the_level_above_counts_its_type_b_seats_again_over_the_former_children(): void
+    {
+        $closure = $this->pass();
+        app(LayerClosureRunner::class)->advance($closure);
+
+        // Top now holds North and South as its constituents. The one ladder gives 5 each: 10, within Type A 14.
+        $top = DB::table('legislatures')->where('id', $this->ids['topLeg'])->first();
+        $this->assertSame([14, 10, 24, 12, 5, 0], [(int) $top->type_a_seats, (int) $top->type_b_seats, (int) $top->total_seats,
+            (int) $top->quorum_required, (int) $top->type_b_rep_floor, (int) $top->type_b_needs_districting]);
+        $this->assertSame(\App\Services\Legislature\TypeBSeatLadder::apportion(14, [1000, 2000], 5, 3000)['seats'], (int) $top->type_b_seats);
+        $this->assertSame('done', DB::table('layer_closure_steps')->where('closure_id', $closure)->where('kind', 'resize_type_b')->value('state'));
+
+        // The batch is a recorded act that names the change.
+        $entry = DB::table('audit_log')->where('ref', 'F-LEG-048')->where('payload', 'like', '%type_b_after%')->first();
+        $this->assertNotNull($entry);
+        $payload = json_decode((string) $entry->payload, true);
+        $detail = $payload['detail'] ?? ($payload['recorded']['detail'] ?? null);
+        $this->assertSame([5, 10, 2], [$detail['type_b_before'], $detail['type_b_after'], $detail['constituents']]);
+    }
+
+    /** A place with a legislature, an executive and a court, and one record of each kind. */
+    private function memberWithRecords(string $name, string $parent): array
+    {
+        $now = now();
+        $stamp = ['created_at' => $now, 'updated_at' => $now];
+        $place = $this->row('jurisdictions', ['name' => $name, 'parent_id' => $parent, 'population' => 500] + $stamp);
+        $leg = $this->row('legislatures', ['jurisdiction_id' => $place, 'status' => 'active'] + $stamp);
+        $exe = $this->row('executives', ['jurisdiction_id' => $place, 'status' => 'elected'] + $stamp);
+        $court = $this->row('judiciaries', ['jurisdiction_id' => $place, 'status' => 'appointed'] + $stamp);
+        $committee = $this->row('committees', ['legislature_id' => $leg, 'name' => "$name water committee"] + $stamp);
+        $this->row('committee_meetings', ['committee_id' => $committee, 'scheduled_for' => $now->copy()->subDays(3), 'status' => 'adjourned', 'agenda' => '[]'] + $stamp);
+        $this->row('executive_orders', ['executive_id' => $exe, 'order_no' => 'EO-9', 'title' => "$name wells", 'body' => 'Dig wells.', 'status' => 'issued', 'issued_at' => $now] + $stamp);
+        $case = $this->row('cases', ['docket_no' => 'case-2026-090', 'judiciary_id' => $court, 'jurisdiction_id' => $place, 'title' => "$name dispute", 'status' => 'accepted', 'accepted_at' => $now] + $stamp);
+        $this->row('case_filings', ['case_id' => $case, 'filing_form' => 'F-IND-017', 'filing_kind' => 'case_filing', 'title' => 'Claim', 'body' => 'A claim.', 'created_at' => $now]);
+
+        return compact('place', 'leg', 'exe', 'court', 'committee', 'case');
+    }
+
+    public function test_a_union_copies_each_members_records_up_to_the_union_and_closes_nothing(): void
+    {
+        $now = now();
+        $stamp = ['created_at' => $now, 'updated_at' => $now];
+        $alliance = $this->row('jurisdictions', ['name' => 'Alliance', 'parent_id' => $this->ids['top']] + $stamp);
+        $lake = $this->memberWithRecords('Lake', $this->ids['top']);
+        $hill = $this->memberWithRecords('Hill', $this->ids['top']);
+
+        $mjv = $this->row('multi_jurisdiction_votes', ['kind' => 'union', 'subject_type' => 'union_processes', 'initiating_legislature_id' => $lake['leg'],
+            'basis' => 'supermajority', 'constituent_total' => 2, 'required' => 2, 'yes_count' => 2, 'status' => 'passed'] + $stamp);
+        $process = \App\Models\UnionProcess::create(['kind' => 'formation', 'applicant_jurisdiction_ids' => [$lake['place'], $hill['place']],
+            'union_jurisdiction_id' => $alliance, 'constituent_process_id' => $mjv, 'initiating_legislature_id' => $lake['leg'],
+            'applicant_supermajority_met' => true, 'status' => 'open']);
+        DB::table('multi_jurisdiction_votes')->where('id', $mjv)->update(['subject_id' => $process->id]);
+
+        app(\App\Services\Jurisdictions\UnionService::class)->finalize($process);
+        $this->assertSame('passed', $process->refresh()->status);
+        $closure = app(LayerClosures::class)->forProcess((string) $process->id);
+        $this->assertNotNull($closure, 'A passed union opens its record copy.');
+        $this->assertSame('done', app(LayerClosureRunner::class)->advance((string) $closure->id)['status']);
+
+        // The same copy in reverse: each member's records are held by the union, with history and source.
+        foreach ([$lake, $hill] as $member) {
+            $copies = DB::table('layer_record_copies')->where('target_jurisdiction_id', $alliance)->where('source_jurisdiction_id', $member['place']);
+            $this->assertSame(['committee' => 1, 'court_case' => 1, 'executive_order' => 1],
+                (clone $copies)->select('source_type', DB::raw('count(*) as n'))->groupBy('source_type')->orderBy('source_type')->pluck('n', 'source_type')->map(fn ($n) => (int) $n)->all());
+            $committee = json_decode((string) (clone $copies)->where('source_type', 'committee')->value('snapshot'), true);
+            $this->assertTrue($committee['source']['mirrored']);
+            $this->assertSame($member['place'], $committee['source']['jurisdiction_id']);
+            $this->assertSame(['meeting'], array_column($committee['history'], 'event'));
+            $case = json_decode((string) (clone $copies)->where('source_type', 'court_case')->value('snapshot'), true);
+            $this->assertSame('filing', $case['history'][0]['event']);
+            // The originals stay with the member and its institutions stay open.
+            $this->assertSame('active', DB::table('legislatures')->where('id', $member['leg'])->value('status'));
+            $this->assertSame($member['court'], DB::table('cases')->where('id', $member['case'])->value('judiciary_id'));
+        }
+        $this->assertSame(0, DB::table('layer_closure_marks')->where('closure_id', $closure->id)->count(), 'A union closes nothing.');
+        $this->assertSame(0, DB::table('layer_closure_cases')->where('closure_id', $closure->id)->count());
+        // Each step counts only its own member's copies.
+        $this->assertSame([1], DB::table('layer_closure_steps')->where('closure_id', $closure->id)->pluck('done_count')->unique()->values()->all());
+
+        // The union page shows the copy for each member.
+        $props = $this->get('/jurisdictions/union-formation', ['X-Inertia' => 'true'])->assertOk()->json('props');
+        $row = collect($props['processes'])->firstWhere('id', (string) $process->id);
+        $this->assertSame('Alliance', $row['record_copies']['union']);
+        $lakeRow = collect($row['record_copies']['members'])->firstWhere('id', $lake['place']);
+        $this->assertSame(['Lake', 1, 1, 1], [$lakeRow['name'], $lakeRow['committees'], $lakeRow['orders'], $lakeRow['court_records']]);
+
+        // Opening it again returns the same closing.
+        $this->assertSame((string) $closure->id, app(LayerClosures::class)->beginUnion($process->refresh()));
     }
 }

@@ -207,6 +207,40 @@ class SessionMinutesAndRoomsTest extends TestCase
             ->assertFailed();
     }
 
+    public function test_the_session_record_page_of_the_legislature_lists_every_act_and_flags_a_removed_record(): void
+    {
+        $this->withoutVite();
+        $during = now()->subMinutes(30);
+        $statement = (string) Str::uuid();
+        // A statement with its own record, and a motion the minutes carry.
+        $this->chain('records', 'published', ['record_id' => $statement], 'F-LEG-006', $this->place, false, $during);
+        $this->publicRecord($statement, 'statement');
+        $statementSeq = $this->chain('legislature', 'statement.published', ['legislature_id' => $this->legislature], 'F-LEG-006', $this->place, false, $during);
+        $this->chain('legislature', 'motion.submitted', ['session_id' => $this->session], 'F-LEG-007', $this->place, false, $during);
+
+        // The Speaker seals the minutes from the record with an added line.
+        $this->actingAs($this->user('ann'))->post("/sessions/{$this->session}/adjourn", ['from_record' => true, 'addendum' => 'Next sitting in May.'])
+            ->assertSessionHasNoErrors();
+
+        $url = "/legislatures/{$this->legislature}/session?session={$this->session}";
+        $check = $this->get($url, ['X-Inertia' => 'true'])->assertOk()->json('props.recordCheck');
+        $events = collect($check['events'])->keyBy('form');
+        $this->assertSame(['F-LEG-006', 'F-LEG-007', 'F-SPK-009'], $events->keys()->sort()->values()->all(), 'Every governance act of the session is listed.');
+        $this->assertSame([true, 'record'], [$events['F-LEG-006']['published'], $events['F-LEG-006']['via']]);
+        $this->assertSame([true, 'minutes'], [$events['F-LEG-007']['published'], $events['F-LEG-007']['via']]);
+        $this->assertTrue($events['F-SPK-009']['published']);
+        $this->assertSame([], $check['missing'], 'No act is without a public record.');
+        $this->assertTrue($check['complete']);
+
+        // Remove one record: the page flags that act.
+        DB::table('public_records')->where('id', $statement)->delete();
+        $again = $this->get($url, ['X-Inertia' => 'true'])->assertOk()->json('props.recordCheck');
+        $this->assertFalse($again['complete']);
+        $this->assertSame([$statementSeq], array_column($again['missing'], 'seq'));
+        $flagged = collect($again['events'])->firstWhere('seq', $statementSeq);
+        $this->assertSame([false, null], [$flagged['published'], $flagged['via']]);
+    }
+
     // -------------------------------------------------------------------------
     // W-0696 standing rooms
     // -------------------------------------------------------------------------

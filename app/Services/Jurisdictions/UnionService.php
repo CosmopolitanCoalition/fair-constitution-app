@@ -172,6 +172,11 @@ class UnionService
                 'resulting_jurisdiction_id' => $resultingId,
             ], 'F-LEG-029');
 
+            // Row W-0710: the record copy of a dissolved layer, in reverse. Each member's
+            // committee, executive-order and court records copy up to the union, with history.
+            // The work runs after this commit, in bounded batches (LayerClosureRunner).
+            app(\App\Services\Jurisdictions\LayerClosure\LayerClosures::class)->beginUnion($process->refresh());
+
             return $process->refresh();
         });
     }

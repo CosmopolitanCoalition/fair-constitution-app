@@ -146,6 +146,7 @@ class PowersAndAgeOfMajorityTest extends TestCase
             }
         });
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        $this->withoutVite();
 
         // A small tree: the top place, a region with places inside, and a town with none.
         $this->root = $this->place('Earthland', null);
