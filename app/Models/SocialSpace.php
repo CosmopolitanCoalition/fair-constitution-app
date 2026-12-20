@@ -37,6 +37,7 @@ class SocialSpace extends Model
         'is_private',
         'owner_org_id',
         'owner_user_id',
+        'household_id', // work row W-1077: the household a private room belongs to, or null
     ];
 
     protected $casts = [

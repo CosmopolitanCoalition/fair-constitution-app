@@ -40,7 +40,7 @@ const props = defineProps({
     /** The order lifecycle (PHP-owned). */
     orderMachine: { type: Array, default: () => [] },
     /** { delegation_act:{label,href}|null, active_powers:[{label,area,expires_at,href}] }. */
-    scopeBanner: { type: Object, default: () => ({ delegation_act: null, active_powers: [] }) },
+    scopeBanner: { type: Object, default: () => ({ delegation_act: null, opening: null, active_powers: [] }) },
     /** OrderScopeCard props, newest first. */
     orders: { type: Array, default: () => [] },
     /** { departmentOptions:[{id,name}], enablingOptions:[{type,id,label}] }. */
@@ -236,6 +236,11 @@ function money(n) {
                 <template v-if="scopeBanner.delegation_act">
                     <dt>{{ t('c_civic_courts.ac_given_by') }}</dt>
                     <dd><Link :href="scopeBanner.delegation_act.href">{{ scopeBanner.delegation_act.label }}</Link></dd>
+                </template>
+                <!-- Work row W-1073: an office the system opened at its breakpoint has no delegation act. -->
+                <template v-else-if="scopeBanner.opening">
+                    <dt>{{ t('c_civic_courts.ac_given_by') }}</dt>
+                    <dd data-opening>{{ t('c_institutions.opening.given_by', { residents: scopeBanner.opening.residents, setting: scopeBanner.opening.setting, breakpoint: scopeBanner.opening.breakpoint }) }}</dd>
                 </template>
             </dl>
             <template v-if="scopeBanner.active_powers.length">

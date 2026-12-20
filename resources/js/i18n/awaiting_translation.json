@@ -177,6 +177,10 @@
       "actions.organization_search_hint",
       "actions.organization_search_label",
       "actions.organization_searching",
+      "opening.court_body",
+      "opening.executive_body",
+      "opening.given_by",
+      "opening.opened_at",
       "registry.start_join_guided",
       "registry.start_join_join_note",
       "registry.start_join_line",
@@ -380,6 +384,10 @@
       "worker_activity.unknown",
       "worker_activity.waiting"
     ],
+    "c_setup_components.json": [
+      "review_issues_section.fixed_order_area",
+      "review_issues_section.fixed_order_gap"
+    ],
     "c_setupcard.json": [
       "card_progress",
       "card_steps",
@@ -414,6 +422,8 @@
       "data_table.sort_label",
       "data_table.sort_none",
       "data_table.sort_place",
+      "data_table.sort_then",
+      "data_table.sort_then_none",
       "data_table.sorted_and",
       "data_table.sorted_ascending",
       "data_table.sorted_descending"
@@ -421,7 +431,10 @@
     "places.json": [
       "map_remote_enter",
       "map_remote_move",
-      "map_remote_zoom"
+      "map_remote_zoom",
+      "message_new.household_hint",
+      "message_new.household_label",
+      "message_new.household_none"
     ]
   }
 }

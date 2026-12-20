@@ -747,7 +747,8 @@ class SpokenFlows
         // A card found approved here was approved on a screen. The runner's own spoken yes closes the card and performs
         // the act in one turn, so an approval by voice seen here came from another path and had no read-back: it does not count.
         if ($a !== null && $a->status === 'approved') {
-            return ($a->decided_via ?? null) === 'screen' ? 'approved' : 'closed';
+            // Work row W-1080: a card approved with a passkey that checked the person is approved on the device too.
+            return in_array($a->decided_via ?? null, ['screen', Approvals::VIA_BIOMETRIC], true) ? 'approved' : 'closed';
         }
 
         return $a !== null && $a->status === 'pending' ? 'pending' : 'closed';
@@ -1035,7 +1036,8 @@ class SpokenFlows
         $perform = fn () => $this->acts->perform($def, $row, $holder, $id, $sealed);
         // A real act confirmed by a spoken yes is the same filing, marked as confirmed by voice. A ballot takes no mark:
         // its record names the race and the envelope and nothing more.
-        $done = $byVoice && $sealedKeys === [] ? ConfirmedBy::voice($perform) : $perform();
+        // Work row W-1080: when the voice of the yes matched the voice print of the person, the mark is voice_print.
+        $done = $byVoice && $sealedKeys === [] ? ConfirmedBy::spoken(app(\App\Services\Display\SpeakerGate::class)->matched((string) $user->getKey()), $perform) : $perform();
         if ($sealedKeys !== []) {
             // The sealed values went to the act once. The token holds them no more.
             $state['held'] = $state['held_say'] = [];

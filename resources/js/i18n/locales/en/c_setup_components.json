@@ -132,6 +132,8 @@
   "review_issues_section.etl_surfaced": "The ETL surfaced",
   "review_issues_section.heading": "Data quality review",
   "review_issues_section.load_more": "Load 50 more",
+  "review_issues_section.fixed_order_area": "This list keeps one order: the largest area first. The server computes the area of each row, and no index serves that order, so the columns do not sort.",
+  "review_issues_section.fixed_order_gap": "This list keeps one order: the largest difference first. The server computes the difference of each country, and no index serves that order, so the columns do not sort.",
   "review_issues_section.loading_rows": "Loading rows…",
   "review_issues_section.mark_reviewed": "Mark reviewed",
   "review_issues_section.mark_reviewed_title": "Collapse this card and mark it as reviewed for this session. Persistence lands in Phase J.",

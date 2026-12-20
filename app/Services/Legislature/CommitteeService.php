@@ -144,10 +144,21 @@ class CommitteeService
     /** @return list<string> the seated, serving members of the committee who marked presence today */
     public function presentToday(Committee $committee): array
     {
-        $present = DB::table('committee_attendance')->where('committee_id', $committee->id)
-            ->where('present_on', now()->toDateString())->pluck('member_id')->map(fn ($id) => (string) $id)->all();
+        return array_values(array_intersect($this->servingSeatedMemberIds($committee), $this->markedOn($committee, now()->toDateString())));
+    }
 
-        return array_values(array_intersect($this->servingSeatedMemberIds($committee), $present));
+    /**
+     * Work row W-1060: the members who marked their own presence at the committee on one day, in
+     * the order of the marks. Presence is the own mark of each member. No other member confirms a
+     * mark. The committee page and the record of a meeting name these members.
+     *
+     * @return list<string> member ids
+     */
+    public function markedOn(Committee $committee, string $date): array
+    {
+        return DB::table('committee_attendance')->where('committee_id', $committee->id)
+            ->where('present_on', $date)->orderBy('created_at')->orderBy('member_id')
+            ->pluck('member_id')->map(fn ($id) => (string) $id)->all();
     }
 
     /** @return list<string> the members who hold a live seat of the committee and still serve in the chamber */

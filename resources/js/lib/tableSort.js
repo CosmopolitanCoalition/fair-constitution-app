@@ -6,6 +6,8 @@
  * THE STATE is a list, first column first: [{ key, dir }], dir 'asc' or 'desc'.
  *   - a press on a column head: that column, ascending. A second press: descending. A third: no sort.
  *   - a press with the Shift key adds the column after the ones that sort now, with the same three steps.
+ *   - with no keyboard (a finger, the OK key of a remote, a screen reader): the "Then by" list sets or
+ *     removes the second column (work row W-1079), through setLevel().
  * At most MAX_COLUMNS columns sort at one time.
  *
  * THE TEXT FORM, for a link and for the server: "name,-signed_on". A minus sign is descending.
@@ -40,6 +42,23 @@ export function ariaSort(state, key) {
 /** The place of a column among the sorting columns, from 1, or 0. */
 export function sortPlace(state, key) {
     return (state || []).findIndex((x) => x.key === key) + 1;
+}
+
+/**
+ * Work row W-1079: the state after a pick in the list of one level of the sort (0 the first column,
+ * 1 the second). `text` is the text form of one column ("name" or "-name"), or '' for none.
+ * None at level 0 ends the sort; none at level 1 keeps the first column only. A column already at
+ * an earlier level is not taken again. A later level keeps its column when it is another one.
+ */
+export function setLevel(state, level, text) {
+    const list = Array.isArray(state) ? state : [];
+    const at = Math.max(0, Math.min(level, list.length, MAX_COLUMNS - 1));
+    const before = list.slice(0, at);
+    const pick = decodeSort(text)[0] ?? null;
+    if (!pick) return at === 0 ? [] : before;
+    if (before.some((s) => s.key === pick.key)) return list;
+    const after = list.slice(at + 1).filter((s) => s.key !== pick.key);
+    return [...before, pick, ...after].slice(0, MAX_COLUMNS);
 }
 
 /** "name,-signed_on" */

@@ -20,12 +20,19 @@ class PrivateRoomService
 {
     public function __construct(private MatrixRoomCreationService $rooms) {}
 
-    /** Create a private room: a SocialSpace + the owner's membership + a provisioned Matrix room. */
-    public function create(User $owner, string $name): SocialSpace
+    /**
+     * Create a private room: a SocialSpace + the owner's membership + a provisioned Matrix room.
+     * Work row W-1077: the owner may name one of their households. The room keeps that link, and
+     * the transcript service of the room is the choice of that household (ServiceChoices::forRoom).
+     */
+    public function create(User $owner, string $name, ?string $householdId = null): SocialSpace
     {
         $title = trim($name) !== '' ? mb_substr(trim($name), 0, 200) : 'Private room';
+        if ($householdId !== null && ! in_array($householdId, array_column($this->householdsOf($owner), 'id'), true)) {
+            throw new \RuntimeException(__('Name one of your own households for this room.'));
+        }
 
-        return DB::transaction(function () use ($owner, $title) {
+        return DB::transaction(function () use ($owner, $title, $householdId) {
             $space = SocialSpace::query()->create([
                 'jurisdiction_id' => $this->anchorJurisdiction($owner),
                 'space_type'      => SocialSpace::TYPE_GROUP,
@@ -33,7 +40,7 @@ class PrivateRoomService
                 'status'          => SocialSpace::STATUS_OPEN,
                 'is_private'      => true,
                 'owner_user_id'   => (string) $owner->getKey(),
-            ]);
+            ] + ($householdId !== null ? ['household_id' => $householdId] : []));
 
             SocialMembership::query()->create([
                 'space_id' => (string) $space->id,
@@ -52,6 +59,20 @@ class PrivateRoomService
 
             return $space->fresh();
         });
+    }
+
+    /**
+     * The households a person may name for a room: the ones where the person is an active head or
+     * adult. Bounded: a person is in a few households.
+     *
+     * @return list<array{id: string, name: string}>
+     */
+    public function householdsOf(User $person): array
+    {
+        return rescue(fn () => DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')
+            ->where('m.user_id', (string) $person->getKey())->where('m.status', 'active')->whereIn('m.role', ['head', 'adult'])
+            ->whereNull('h.deleted_at')->orderBy('m.joined_at')->orderBy('h.id')->limit(50)->get(['h.id', 'h.name'])
+            ->map(fn ($h) => ['id' => (string) $h->id, 'name' => (string) $h->name])->all(), [], false);
     }
 
     /** Idempotently admit a user to a private room as a member — the invite-redeem hook. */

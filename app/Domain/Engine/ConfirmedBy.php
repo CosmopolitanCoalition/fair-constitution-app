@@ -10,8 +10,12 @@ namespace App\Domain\Engine;
  *
  * THE WRITE. The engine writes `_confirmed_by` into the record of an act, accepted or refused:
  *   - `voice`       a spoken yes after a read-back. The caller that took the yes runs the filing inside voice().
- *   - `voice_print` a spoken yes whose voice was matched to the person. The caller uses by().
- *   - `biometric`   another biometric (a thumbprint, an eye scan). The caller uses by().
+ *   - `voice_print` a spoken yes whose voice was matched to the stored voice print of the person
+ *                   (work row W-1080). The caller that took the yes runs the filing inside spoken(),
+ *                   with the answer of SpeakerGate::matched().
+ *   - `biometric`   another biometric check of the person (work row W-1080): a passkey whose device
+ *                   checked the person (user verification) approved the request. The approval
+ *                   records `bio` (Approvals::VIA_BIOMETRIC) and forApproval() gives this level.
  *   - `screen`      an approval on a screen. It is the level of a filing that a signed-in person
  *                   makes in a web request with no other level set.
  * A filing that a command or a job makes for a person has no known level. The engine writes no
@@ -50,6 +54,29 @@ final class ConfirmedBy
     public static function voice(callable $do): mixed
     {
         return self::by(self::VOICE, $do);
+    }
+
+    /**
+     * Work row W-1080: runs $do as a filing the person confirmed by a spoken yes. When the voice of
+     * the yes matched the stored voice print of the person, the level is voice_print, else voice.
+     */
+    public static function spoken(bool $printMatched, callable $do): mixed
+    {
+        return self::by($printMatched ? self::VOICE_PRINT : self::VOICE, $do);
+    }
+
+    /**
+     * Work row W-1080: the level of a request the person approved, from how it was decided
+     * (assistant_approvals.decided_via). Null when the way is not known: no level is set.
+     */
+    public static function forApproval(?string $decidedVia, bool $printMatched = false): ?string
+    {
+        return match ($decidedVia) {
+            'voice' => $printMatched ? self::VOICE_PRINT : self::VOICE,
+            'screen' => self::SCREEN,
+            'bio' => self::BIOMETRIC,
+            default => null,
+        };
     }
 
     /** Runs $do as a filing the person confirmed at this level. An unknown level name sets no level. */

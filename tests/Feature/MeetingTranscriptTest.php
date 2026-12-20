@@ -712,6 +712,63 @@ class MeetingTranscriptTest extends TestCase
         $this->assertStringContainsString("'all' => app(\\App\\Services\\Transcripts\\ServiceChoices::class)->translateIncoming((string) \$me->id)", $status);
     }
 
+    /**
+     * Work row W-1077: a call room names the household it belongs to. One person is in two
+     * households, each with its own service; each room uses the service of the household it names.
+     * A room with no household works as before: the first household of its owner that chose.
+     */
+    public function test_a_room_that_names_its_household_uses_the_service_of_that_household(): void
+    {
+        $said = fn (string $who) => Http::response(['text' => 'Heard by the '.$who.' service.', 'language' => 'english']);
+        Http::fake(['one.example.test/*' => $said('first household'), 'two.example.test/*' => $said('second household')]);
+        $account = fn (string $host) => ['endpoint' => 'https://'.$host.'.example.test/v1', 'model' => 'whisper-1', 'key' => $host.'-key'];
+
+        $pia = $this->person('Pia');
+        $nora = $this->person('Nora');
+        $omar = $this->person('Omar');
+        $maple = (string) Str::uuid();
+        $cedar = (string) Str::uuid();
+        DB::table('households')->insert([['id' => $maple, 'name' => 'Maple Street'], ['id' => $cedar, 'name' => 'Cedar Lane']]);
+        DB::table('household_members')->insert([
+            ['id' => (string) Str::uuid(), 'household_id' => $maple, 'user_id' => (string) $nora->id, 'role' => 'head', 'status' => 'active', 'joined_at' => now()->subDays(9)],
+            ['id' => (string) Str::uuid(), 'household_id' => $maple, 'user_id' => (string) $pia->id, 'role' => 'adult', 'status' => 'active', 'joined_at' => now()->subDays(8)],
+            ['id' => (string) Str::uuid(), 'household_id' => $cedar, 'user_id' => (string) $omar->id, 'role' => 'head', 'status' => 'active', 'joined_at' => now()->subDays(7)],
+            ['id' => (string) Str::uuid(), 'household_id' => $cedar, 'user_id' => (string) $pia->id, 'role' => 'adult', 'status' => 'active', 'joined_at' => now()->subDays(6)],
+        ]);
+        $this->accounts->of[(string) $nora->id][TranscriptAccounts::SPEECH] = $account('one');
+        $this->accounts->of[(string) $omar->id][TranscriptAccounts::SPEECH] = $account('two');
+        $this->actingAs($nora)->postJson('/transcript-services/household/'.$maple, ['speech_means' => 'provider', 'private_rooms_outside' => true])->assertOk();
+        $this->actingAs($omar)->postJson('/transcript-services/household/'.$cedar, ['speech_means' => 'provider', 'private_rooms_outside' => true])->assertOk();
+
+        // The person may name either household for a room of their own.
+        $named = app(\App\Services\Social\PrivateRoomService::class)->householdsOf($pia);
+        $this->assertEqualsCanonicalizing([$maple, $cedar], array_column($named, 'id'));
+
+        // One room for each household, and one room with no household.
+        $mapleRoom = $this->aRoom('private', ['title' => 'Maple call', 'household_id' => $maple], [$pia], [$pia]);
+        $cedarRoom = $this->aRoom('private', ['title' => 'Cedar call', 'household_id' => $cedar], [$pia], [$pia]);
+        $plainRoom = $this->aRoom('private', ['title' => 'Plain call'], [$pia], [$pia]);
+        foreach ([$mapleRoom, $cedarRoom, $plainRoom] as $room) {
+            $this->actingAs($pia)->postJson('/rooms/transcript/on', ['kind' => 'private', 'id' => $room['id']])->assertOk()
+                ->assertJsonPath('means', 'provider')->assertJsonPath('service_level', 'household');
+            $this->speak($pia, $room, '-')->assertOk();
+        }
+
+        $used = fn (array $room) => (array) DB::table('meeting_transcripts')->where('room_id', $room['id'])->first(['service_level', 'service_owner_id', 'speech_account_user_id']);
+        $this->assertSame(['service_level' => 'household', 'service_owner_id' => $maple, 'speech_account_user_id' => (string) $nora->id], $used($mapleRoom));
+        $this->assertSame(['service_level' => 'household', 'service_owner_id' => $cedar, 'speech_account_user_id' => (string) $omar->id], $used($cedarRoom));
+        // A room with no household: the first household of the owner that chose, by the day the owner joined (as before).
+        $this->assertSame(['service_level' => 'household', 'service_owner_id' => $maple, 'speech_account_user_id' => (string) $nora->id], $used($plainRoom));
+        $line = fn (array $room) => DB::table('meeting_transcript_segments as s')->join('meeting_transcripts as t', 't.id', '=', 's.transcript_id')
+            ->where('t.room_id', $room['id'])->orderByDesc('s.seq')->value('s.text');
+        $this->assertSame('Heard by the first household service.', $line($mapleRoom));
+        $this->assertSame('Heard by the second household service.', $line($cedarRoom));
+
+        // A household that is gone: the room works as a room with no household.
+        DB::table('households')->where('id', $cedar)->update(['deleted_at' => now()]);
+        $this->assertSame($maple, app(ServiceChoices::class)->forRoom($cedarRoom, (string) $pia->id)['owner_id']);
+    }
+
     public function test_a_correction_is_a_new_marked_line_and_the_first_line_stays(): void
     {
         $chair = $this->person('Hana');

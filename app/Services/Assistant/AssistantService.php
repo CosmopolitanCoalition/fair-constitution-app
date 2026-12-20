@@ -862,11 +862,11 @@ class AssistantService
             // Ruling flow-voice-only-acts (2026-12-19): a request approved by a spoken yes runs the same tool on the same path.
             // A filing it makes carries the mark that it was confirmed by voice.
             // Ruling voice-mark-public: a request approved on a screen files at the level of the screen.
-            $text = match ($a->decided_via ?? null) {
-                'voice' => \App\Domain\Engine\ConfirmedBy::voice($run),
-                'screen' => \App\Domain\Engine\ConfirmedBy::by(\App\Domain\Engine\ConfirmedBy::SCREEN, $run),
-                default => $run(),
-            };
+            // Work row W-1080: a spoken yes whose voice matched the voice print of the person files at the level
+            // voice_print; a request approved with a passkey that checked the person on the device files at biometric.
+            $via = $a->decided_via ?? null;
+            $level = \App\Domain\Engine\ConfirmedBy::forApproval($via, $via === 'voice' && app(\App\Services\Display\SpeakerGate::class)->matched($userId));
+            $text = $level !== null ? \App\Domain\Engine\ConfirmedBy::by($level, $run) : $run();
             $this->audit($userId, (string) $a->tool);
         }
         DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => mb_substr($text, 0, 4000) ?: 'Done.', 'updated_at' => now()]);

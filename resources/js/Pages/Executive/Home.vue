@@ -55,6 +55,8 @@ const props = defineProps({
     machine: { type: Array, default: () => [] },
     /** { act:{act_number,href,enacted_at}, scope_text, vote: VoteTallyProps|null } | null. */
     delegation: { type: Object, default: null },
+    /* Work row W-1073: the opening at the population breakpoint, when no act delegated the office. */
+    opening: { type: Object, default: null },
     /** { subjectLabel, act, legislatureVote: VoteTallyProps|null, process: ConstituentConsentPanelProps|null } | null. */
     conversion: { type: Object, default: null },
     /** ex-officio / elected member rows. */
@@ -225,6 +227,10 @@ const execSteps = computed(() => props.machine.map((key) => ({ key, label: execW
                         :speaker-tiebreak="delegation.vote.speakerTiebreak"
                     />
                 </div>
+            </template>
+            <template v-else-if="opening">
+                <p class="civ-note" data-opening>{{ t('c_institutions.opening.executive_body', { residents: opening.residents, setting: opening.setting, breakpoint: opening.breakpoint }) }}</p>
+                <p v-if="opening.opened_at" class="civ-note">{{ t('c_institutions.opening.opened_at', { at: opening.opened_at }) }}</p>
             </template>
             <EmptyState v-else icon="file-text" :title="t('c_civic_frame.ex_no_delegation')" :body="t('c_civic_frame.ex_no_delegation_body')">
                 <Link v-if="delegationDeepLink" :href="delegationDeepLink" class="btn btn--secondary btn--sm">{{ t('c_civic_frame.ex_propose_delegation') }}</Link>
