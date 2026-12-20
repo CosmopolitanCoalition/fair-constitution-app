@@ -1773,6 +1773,14 @@ function statusView(){
   if(n){h+=`<h3>Running now: ${esc(n.name)}</h3><div class="tblwrap"><table class="wtable"><thead><tr><th>Lane</th><th>Branch</th><th>State</th><th>Rows and their state in the list</th></tr></thead><tbody>`;
     (n.lanes||[]).forEach(l=>{h+=`<tr><td>${esc(l.name)}</td><td class="mono">${esc(l.branch||'')}</td><td><b>${esc(l.state||'')}</b></td><td>${(l.rows||[]).map(pill).join(' ')}</td></tr>`;});
     h+=`</tbody></table></div><p class="stamp">${esc(n.close||'')}</p>`;}
+  const P=S.plan;if(P&&P.waves){const isCl=id=>{const it=byId[id];return !it||it.status==='done'||it.status==='moot';};
+    const all=[];P.waves.forEach(w=>all.push(...w.rows));(P.waiting||[]).forEach(g=>all.push(...g.rows));all.push(...(P.deferred||[]));
+    const base=P.baseline||all.length,clAll=(P.baseline_ids||all).filter(isCl).length;const added=items.filter(x=>isAct(x)&&!(P.baseline_ids||all).includes(x.id)).length;
+    h+=`<h3>The plan to the end of the list (frozen ${esc(P.frozen_at||'')})</h3><div class="note">${esc(P.rule||'')}</div><p><b>${base} rows on the freeze date. ${clAll} closed since (${Math.round(100*clAll/base)}%). ${base-clAll} remain. Rows added after the freeze: ${added}.</b></p><div class="tblwrap"><table class="wtable"><thead><tr><th>Wave or batch</th><th>Kind</th><th>Planned rows</th><th>Closed</th><th>Left in it</th><th>Open in the whole list after it, if it closes as planned</th></tr></thead><tbody>`;
+    let left=base-clAll;P.waves.forEach(w=>{const c=w.rows.filter(isCl).length,l=w.rows.length-c;left-=l;h+=`<tr><td><b>${esc(w.name)}</b></td><td>${w.kind==='desk'?'desk work on the boxes, no agents':'code, 4 agents'}</td><td>${w.rows.length}</td><td>${c}</td><td>${l}</td><td>${left}</td></tr>`;});
+    (P.waiting||[]).forEach(g=>{const c=g.rows.filter(isCl).length;h+=`<tr><td>Waits for ${esc(g.group)}</td><td>after the snapshot, with the operator</td><td>${g.rows.length}</td><td>${c}</td><td>${g.rows.length-c}</td><td></td></tr>`;});
+    if((P.deferred||[]).length)h+=`<tr><td>Deferred by the operator (translation pass and notes)</td><td></td><td>${P.deferred.length}</td><td>${P.deferred.filter(isCl).length}</td><td></td><td></td></tr>`;
+    h+='</tbody></table></div>';}
   const lc=S.last_closed;if(lc)h+=`<h3>Last closed: ${esc(lc.name)} (${esc(lc.when||'')})</h3><p>${esc(lc.result||'')}</p>`;
   if(S.next&&S.next.length){h+='<h3>Next, in this order</h3><ol style="padding-left:1.4rem">';
     S.next.forEach(w=>{h+=`<li style="margin:.4rem 0"><b>${esc(w.name)}.</b> ${esc(w.what||'')}${rowsLine(w.rows)}${(w.fleets||[]).map(f=>`<div class="meta">${esc(phaseName[f]||f)}: ${fl(f)}</div>`).join('')}</li>`;});
