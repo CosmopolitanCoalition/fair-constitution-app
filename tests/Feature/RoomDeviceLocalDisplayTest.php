@@ -61,7 +61,7 @@ class RoomDeviceLocalDisplayTest extends TestCase
     }
 
     /** A display session of the person of the box, from the given address. */
-    private function from(string $address, array $headers = []): static
+    private function screen(string $address, array $headers = []): static
     {
         return $this->actingAs($this->ann)->withSession(['kiosk' => true])->withServerVariables(['REMOTE_ADDR' => $address])->withHeaders($headers);
     }
@@ -71,16 +71,16 @@ class RoomDeviceLocalDisplayTest extends TestCase
         Http::fake(['*' => Http::response(self::STATE)]);
 
         // A PC in the home, with the display session of the same person.
-        $this->from('192.168.1.240')->getJson('/workspace/device')->assertStatus(403);
-        $this->from('192.168.1.240')->postJson('/workspace/device', ['action' => 'volume', 'value' => 10])->assertStatus(403);
+        $this->screen('192.168.1.240')->getJson('/workspace/device')->assertStatus(403);
+        $this->screen('192.168.1.240')->postJson('/workspace/device', ['action' => 'volume', 'value' => 10])->assertStatus(403);
         // The same PC names the box in a forwarding header.
-        $this->from('192.168.1.240', ['X-Forwarded-For' => self::GATEWAY])->getJson('/workspace/device')->assertStatus(403);
-        $this->from('192.168.1.240', ['X-Forwarded-For' => '127.0.0.1'])->getJson('/workspace/device')->assertStatus(403);
+        $this->screen('192.168.1.240', ['X-Forwarded-For' => self::GATEWAY])->getJson('/workspace/device')->assertStatus(403);
+        $this->screen('192.168.1.240', ['X-Forwarded-For' => '127.0.0.1'])->getJson('/workspace/device')->assertStatus(403);
         // A proxy beside the app passes a caller from elsewhere.
-        $this->from('172.18.0.7', ['X-Forwarded-For' => '203.0.113.9'])->getJson('/workspace/device')->assertStatus(403);
-        $this->from(self::GATEWAY, ['X-Forwarded-For' => '192.168.1.240'])->getJson('/workspace/device')->assertStatus(403);
+        $this->screen('172.18.0.7', ['X-Forwarded-For' => '203.0.113.9'])->getJson('/workspace/device')->assertStatus(403);
+        $this->screen(self::GATEWAY, ['X-Forwarded-For' => '192.168.1.240'])->getJson('/workspace/device')->assertStatus(403);
         // A container beside the app that is no proxy is not a browser on the box.
-        $this->from('172.18.0.7')->getJson('/workspace/device')->assertStatus(403);
+        $this->screen('172.18.0.7')->getJson('/workspace/device')->assertStatus(403);
         Http::assertNothingSent();
     }
 
@@ -88,42 +88,42 @@ class RoomDeviceLocalDisplayTest extends TestCase
     {
         Http::fake(['*' => Http::response(self::STATE)]);
 
-        $this->from(self::GATEWAY)->getJson('/workspace/device')->assertOk()->assertJsonPath('speaker.volume', 45);
-        $this->from('127.0.0.1')->getJson('/workspace/device')->assertOk();
+        $this->screen(self::GATEWAY)->getJson('/workspace/device')->assertOk()->assertJsonPath('speaker.volume', 45);
+        $this->screen('127.0.0.1')->getJson('/workspace/device')->assertOk();
         // The browser on the box behind a proxy beside the app.
-        $this->from('172.18.0.7', ['X-Forwarded-For' => self::GATEWAY])->getJson('/workspace/device')->assertOk();
+        $this->screen('172.18.0.7', ['X-Forwarded-For' => self::GATEWAY])->getJson('/workspace/device')->assertOk();
         Http::assertSentCount(1);
 
         // An action reaches the service, and the next read asks the service again.
-        $this->from(self::GATEWAY)->postJson('/workspace/device', ['action' => 'volume', 'value' => 10])->assertOk();
-        $this->from(self::GATEWAY)->getJson('/workspace/device')->assertOk();
+        $this->screen(self::GATEWAY)->postJson('/workspace/device', ['action' => 'volume', 'value' => 10])->assertOk();
+        $this->screen(self::GATEWAY)->getJson('/workspace/device')->assertOk();
         Http::assertSentCount(3);
     }
 
     public function test_an_address_named_in_the_settings_counts_as_the_box(): void
     {
         Http::fake(['*' => Http::response(self::STATE)]);
-        $this->from('192.168.1.210')->getJson('/workspace/device')->assertStatus(403);
+        $this->screen('192.168.1.210')->getJson('/workspace/device')->assertStatus(403);
         config(['services.device.local_addresses' => '192.168.1.210, 10.9.0.0/24']);
-        $this->from('192.168.1.210')->getJson('/workspace/device')->assertOk();
-        $this->from('10.9.0.4')->getJson('/workspace/device')->assertOk();
+        $this->screen('192.168.1.210')->getJson('/workspace/device')->assertOk();
+        $this->screen('10.9.0.4')->getJson('/workspace/device')->assertOk();
     }
 
     public function test_a_service_with_no_answer_gives_503_at_once_and_is_left_alone(): void
     {
         Http::fake(fn () => throw new ConnectionException('no answer'));
 
-        $first = $this->from(self::GATEWAY)->getJson('/workspace/device')->assertStatus(503);
+        $first = $this->screen(self::GATEWAY)->getJson('/workspace/device')->assertStatus(503);
         $first->assertHeader('Retry-After', '15')->assertJsonPath('retry_seconds', 15);
         Http::assertSentCount(1);
         // The next callers get the same plain answer and the service is not asked.
-        $this->from(self::GATEWAY)->getJson('/workspace/device')->assertStatus(503);
-        $this->from('127.0.0.1')->getJson('/workspace/device')->assertStatus(503);
+        $this->screen(self::GATEWAY)->getJson('/workspace/device')->assertStatus(503);
+        $this->screen('127.0.0.1')->getJson('/workspace/device')->assertStatus(503);
         Http::assertSentCount(1);
 
         // After the wait the service is asked again.
         $this->travel(16)->seconds();
-        $this->from(self::GATEWAY)->getJson('/workspace/device')->assertStatus(503);
+        $this->screen(self::GATEWAY)->getJson('/workspace/device')->assertStatus(503);
         Http::assertSentCount(2);
     }
 
