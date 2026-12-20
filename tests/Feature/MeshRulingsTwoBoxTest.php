@@ -17,6 +17,7 @@ use App\Services\Federation\Copy\MeshCopyCapture;
 use App\Services\Federation\Copy\MeshCopyRestore;
 use App\Services\Federation\FederationSyncService;
 use App\Services\Federation\Handover\AuthorityHandovers;
+use App\Services\Federation\Handover\HandoverDecisions;
 use App\Services\Federation\Handover\HandoverWire;
 use App\Services\Federation\Handover\HandoverWriteGate;
 use App\Services\Federation\InstanceIdentityService;
@@ -39,7 +40,8 @@ use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
- * Work rows W-0996, W-0997 and W-0998 (operator rulings of 2026-12-19, night) with two boxes.
+ * Work rows W-0996, W-0997, W-0998, W-1066 and W-1067 (operator rulings of 2026-12-19, night)
+ * with two boxes.
  *
  * Box A and box B are two sqlite databases in this one process. Each has its own node identity,
  * its own application key (so its own ballot key wrap), its own row for the other box and its own
@@ -236,15 +238,20 @@ class MeshRulingsTwoBoxTest extends TestCase
             'decided_at' => now(), 'confirmed_at' => now(), 'ended_at' => now(), 'created_at' => now(), 'updated_at' => now()]));
     }
 
-    /** An election in Riverside on the box in place, open for votes, with its own ballot key. Returns [election id, race id, raw key]. */
-    private function openElection(): array
+    /**
+     * An election in a place (Riverside when none is given) on the box in place, open for votes,
+     * with its own ballot key. Returns [election id, race id, raw key]. With $raceNamesPlace false
+     * the race row names no place: only its election does.
+     */
+    private function openElection(?string $place = null, bool $raceNamesPlace = true): array
     {
+        $place ??= $this->place;
         $key = BallotCrypto::generateDataKey();
         $election = (string) Str::uuid();
         $race = (string) Str::uuid();
-        DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $this->place, 'status' => 'ranked_open',
+        DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'status' => 'ranked_open',
             'ballot_key_wrapped' => BallotCrypto::wrapDataKey($key, BallotCrypto::kekFromAppKey((string) config('app.key'))), 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $this->place, 'seats' => 5, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $raceNamesPlace ? $place : null, 'seats' => 5, 'created_at' => now(), 'updated_at' => now()]);
 
         return [$election, $race, $key];
     }
@@ -286,6 +293,66 @@ class MeshRulingsTwoBoxTest extends TestCase
     private function candidates(int $n): array
     {
         return array_map(fn () => (string) Str::uuid(), range(1, $n));
+    }
+
+    /** A second place that box A holds, known on both boxes. Returns its id. */
+    private function secondPlaceOfBoxA(): string
+    {
+        $hill = (string) Str::uuid();
+        foreach (['a', 'b'] as $box) {
+            $this->on($box, fn () => DB::table('jurisdictions')->insert(['id' => $hill, 'name' => 'Hillside', 'slug' => 'hillside', 'parent_id' => null,
+                'authoritative_server_id' => $box === 'b' ? $this->ids['a']['server_id'] : null, 'authoritative_server_url' => $box === 'b' ? self::URLS['a'] : null,
+                'created_at' => now(), 'updated_at' => now()]));
+        }
+
+        return $hill;
+    }
+
+    /** A legislature that is not seated yet, with one member, on the box in place. Returns [legislature id, member id]. */
+    private function formingLegislature(string $place): array
+    {
+        $legislature = (string) Str::uuid();
+        $member = (string) Str::uuid();
+        DB::table('legislatures')->insert(['id' => $legislature, 'jurisdiction_id' => $place, 'status' => 'forming', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('legislature_members')->insert(['id' => $member, 'legislature_id' => $legislature, 'user_id' => $this->person('Member '.Str::random(6))->id,
+            'created_at' => now(), 'updated_at' => now()]);
+
+        return [$legislature, $member];
+    }
+
+    /**
+     * Box B asks box A for a place, and the operator board of box A (one operator, who decides
+     * alone) says yes. The vote passes and the transfer runs in the same step. Returns the status
+     * of the handover on box A.
+     */
+    private function boxBTakesByVote(string $place, User $operatorA, User $operatorB): string
+    {
+        [$why, $asked] = $this->on('b', fn () => app(AuthorityHandovers::class)->ask($operatorB, $place, null, 'Our community meets here.'));
+        $this->assertNull($why);
+        $this->assertNotNull($asked);
+        $row = DB::table('authority_handovers')->where('side', 'holder')->where('jurisdiction_id', $place)->where('status', 'deciding')->first();
+        $this->assertNotNull($row, 'box A decides the request, also during the voting');
+        $this->assertSame('board', $row->decided_by);
+        app(HandoverDecisions::class)->boardDecide($operatorA, (string) $row->id, 'yes');
+
+        return (string) DB::table('authority_handovers')->where('id', $row->id)->value('status');
+    }
+
+    /** What box B holds in its own tables, and how many rows of the copy it has opened. */
+    private function heldOnBoxB(): array
+    {
+        return $this->on('b', function () {
+            $out = [];
+            foreach (['users', 'elections', 'election_races', 'ballots', 'ballot_envelopes', 'legislatures', 'legislature_members', 'laws', 'organizations',
+                'election_ballot_key_rewraps', 'partition_exports'] as $table) {
+                $out[$table] = DB::table($table)->count();
+            }
+            $out['copy rows opened'] = DB::table('mesh_copy_rows')->whereNotNull('applied_at')->count();
+            $out['copy rows with a mark'] = DB::table('mesh_copy_rows')->whereNotNull('error')->count();
+            $out['holder of Riverside'] = DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id');
+
+            return $out;
+        });
     }
 
     // ── W-0996: an act on a community is copied to the mesh at once ──────────────────────────
@@ -447,10 +514,20 @@ class MeshRulingsTwoBoxTest extends TestCase
         // The election row names another key than the one the ballots were written with.
         DB::table('elections')->where('id', $election)->update(['ballot_key_wrapped' => BallotCrypto::wrapDataKey(BallotCrypto::generateDataKey(), BallotCrypto::kekFromAppKey($this->keys['a']))]);
 
+        // Records of the place with and without a place column of their own.
+        DB::table('laws')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->place, 'title' => 'Riverside Water Act', 'created_at' => now(), 'updated_at' => now()]);
+        $this->formingLegislature($this->place);
+
         $owner = $this->person('Owner of Ash', true);
         $link = (string) DB::table('peer_links')->value('id');
+        $before = $this->heldOnBoxB();
         [$error] = app(JoinLinks::class)->endWithTransition($owner, $link);
         $this->assertNull($error);
+        // Work row W-1066: box B refused the key, so its own tables are as they were before the
+        // message. No opened row stays, and every row of the copy is closed in the store.
+        $this->assertSame($before, $this->heldOnBoxB());
+        $this->assertSame(0, $before['ballots'] + $before['elections'] + $before['legislature_members'] + $before['laws']);
+        $this->assertGreaterThan(0, $this->on('b', fn () => DB::table('mesh_copy_rows')->where('table_name', 'ballots')->count()), 'box B keeps the copy, closed');
         // Nothing moved: box A still holds the place, and the failed return is recorded.
         $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
         $this->assertSame('failed', DB::table('authority_handovers')->where('side', 'holder')->value('status'));
@@ -459,6 +536,99 @@ class MeshRulingsTwoBoxTest extends TestCase
             $this->assertNull(DB::table('elections')->where('id', $election)->value('ballot_key_wrapped'), 'the key that opens no ballot is not kept');
             $this->assertSame('failed', DB::table('authority_handovers')->where('side', 'seeker')->value('status'));
         });
+    }
+
+    // ── W-1066: the copy is opened for one place only ────────────────────────────────────────
+
+    public function test_box_a_holds_two_places_and_box_b_opens_the_rows_of_the_place_it_takes_only(): void
+    {
+        $this->boxAHoldsThePlace();
+        $hill = $this->secondPlaceOfBoxA();
+        $c = $this->candidates(3);
+        // Each place has an election in its voting period. The race rows name no place: only
+        // their elections do. Ballots, envelopes and members have no place column at all.
+        [$riverElection, $riverRace, $riverKey] = $this->openElection($this->place, false);
+        [$hillElection, $hillRace, $hillKey] = $this->openElection($hill, false);
+        $riverCast = [$this->castBallot($riverRace, $riverKey, [$c[0], $c[1]]), $this->castBallot($riverRace, $riverKey, [$c[2]])];
+        $hillCast = [$this->castBallot($hillRace, $hillKey, [$c[1]]), $this->castBallot($hillRace, $hillKey, [$c[2], $c[0]]), $this->castBallot($hillRace, $hillKey, [$c[0]])];
+        [$riverLegislature, $riverMember] = $this->formingLegislature($this->place);
+        [$hillLegislature, $hillMember] = $this->formingLegislature($hill);
+        $operatorA = $this->person('Owner of Ash', true);
+        $operatorB = $this->on('b', fn () => $this->person('Owner of Birch', true));
+
+        // Box B takes Riverside by a vote of box A's operator board, during the voting.
+        $this->assertSame('confirmed', $this->boxBTakesByVote($this->place, $operatorA, $operatorB));
+
+        $this->on('b', function () use ($riverElection, $riverRace, $riverCast, $riverMember, $riverLegislature, $hillElection, $hillRace, $hillMember, $hillLegislature, $hill) {
+            $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+            $this->assertSame($this->ids['a']['server_id'], DB::table('jurisdictions')->where('id', $hill)->value('authoritative_server_id'));
+            // Riverside is open with every row, placed by its own column or by its parent row.
+            $this->assertSame([$riverElection], DB::table('elections')->pluck('id')->all());
+            $this->assertSame([$riverRace], DB::table('election_races')->pluck('id')->all());
+            $this->assertSame([$riverLegislature], DB::table('legislatures')->pluck('id')->all());
+            $this->assertSame([$riverMember], DB::table('legislature_members')->pluck('id')->all());
+            $this->assertSame(2, DB::table('ballots')->count());
+            $this->assertSame(2, DB::table('ballots')->where('race_id', $riverRace)->count());
+            $this->assertSame(2, DB::table('ballot_envelopes')->where('race_id', $riverRace)->count());
+            $this->assertSame(2, DB::table('ballot_envelopes')->count());
+            $this->assertSame($this->sorted($riverCast), $this->opened($riverRace));
+            // Hillside stays in the store, closed: its election, its race, its ballots, its envelopes, its member.
+            foreach ([['elections', $hillElection, 1], ['election_races', $hillRace, 1], ['legislatures', $hillLegislature, 1], ['legislature_members', $hillMember, 1]] as [$table, $id, $n]) {
+                $kept = DB::table('mesh_copy_rows')->where('table_name', $table)->where('row_pk', $id)->first();
+                $this->assertNotNull($kept, "box B keeps the $table row of Hillside");
+                $this->assertNull($kept->applied_at, "the $table row of Hillside is not opened");
+                $this->assertSame('outside the place', $kept->error);
+            }
+            $this->assertSame(3, DB::table('mesh_copy_rows')->where('table_name', 'ballots')->whereNull('applied_at')->where('error', 'outside the place')->count());
+            $this->assertSame(3, DB::table('mesh_copy_rows')->where('table_name', 'ballot_envelopes')->whereNull('applied_at')->where('error', 'outside the place')->count());
+            $this->assertSame(0, DB::table('mesh_copy_rows')->whereNull('applied_at')->where('error', '<>', 'outside the place')->count(), 'no row of the copy failed');
+        });
+
+        // Later box B takes Hillside too. The rows that were left aside are opened then.
+        $this->assertSame('confirmed', $this->boxBTakesByVote($hill, $operatorA, $operatorB));
+        $this->on('b', function () use ($hill, $hillRace, $hillCast, $hillKey, $hillElection, $hillMember) {
+            $this->assertNull(DB::table('jurisdictions')->where('id', $hill)->value('authoritative_server_id'));
+            $this->assertSame(5, DB::table('ballots')->count());
+            $this->assertSame($this->sorted($hillCast), $this->opened($hillRace));
+            $this->assertSame(1, DB::table('legislature_members')->where('id', $hillMember)->count());
+            $wrapped = (string) DB::table('elections')->where('id', $hillElection)->value('ballot_key_wrapped');
+            $this->assertTrue(hash_equals($hillKey, BallotCrypto::unwrapDataKey($wrapped, BallotCrypto::kekFromAppKey($this->keys['b']))));
+            $this->assertSame(0, DB::table('mesh_copy_rows')->whereNull('applied_at')->count(), 'every row of the copy is open');
+        });
+    }
+
+    // ── W-1067: a handover by vote during an election has no wait ────────────────────────────
+
+    public function test_box_b_takes_the_place_by_vote_during_the_voting_and_holds_the_election_with_every_ballot(): void
+    {
+        $this->boxAHoldsThePlace();
+        $c = $this->candidates(4);
+        [$election, $race, $key] = $this->openElection();
+        $cast = [$this->castBallot($race, $key, [$c[0], $c[3]]), $this->castBallot($race, $key, [$c[1], $c[0]]), $this->castBallot($race, $key, [$c[2]])];
+        app(MeshCopy::class)->run();
+        // Two more ballots in the hour that is still open. They wait on box A.
+        $cast[] = $this->castBallot($race, $key, [$c[3], $c[2], $c[1]]);
+        $cast[] = $this->castBallot($race, $key, [$c[0]]);
+        app(MeshCopy::class)->run();
+        $this->assertSame(3, $this->on('b', fn () => DB::table('mesh_copy_rows')->where('table_name', 'ballots')->count()));
+        $this->assertNull(app(AuthorityHandovers::class)->holderRefusal($this->place), 'the voting does not hold the handover');
+
+        $operatorA = $this->person('Owner of Ash', true);
+        $operatorB = $this->on('b', fn () => $this->person('Owner of Birch', true));
+        $this->assertSame('confirmed', $this->boxBTakesByVote($this->place, $operatorA, $operatorB));
+        $this->assertSame($this->ids['b']['server_id'], DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+
+        // Box B holds the place and the election. The open hour of the ballot rows came with the transfer.
+        $this->useBox('b');
+        $this->assertSame('held', DB::table('authority_handovers')->where('side', 'seeker')->value('status'));
+        $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+        $this->assertSame('ranked_open', DB::table('elections')->where('id', $election)->value('status'));
+        $wrapped = (string) DB::table('elections')->where('id', $election)->value('ballot_key_wrapped');
+        $this->assertTrue(hash_equals($key, BallotCrypto::unwrapDataKey($wrapped, BallotCrypto::kekFromAppKey($this->keys['b']))), 'the election key is under box B\'s own key');
+        $this->assertSame(5, DB::table('ballots')->count());
+        $this->assertSame($this->sorted($cast), $this->opened($race));
+        $this->assertSame(5, DB::table('ballot_envelopes')->count(), 'a voter who voted on box A cannot vote again on box B');
+        $this->assertNull(app(HandoverWriteGate::class)->refusal('F-LEG-047', ['jurisdiction_id' => $this->place], true));
     }
 
     // ── W-0998: the wait for a box that does not answer, and the resync ──────────────────────
