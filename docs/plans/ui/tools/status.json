@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-19 23:16 Eastern",
+ "updated_at": "2026-12-19 23:47 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -27,7 +27,7 @@
      "W-1016",
      "W-1017"
     ],
-    "state": "building"
+    "state": "built on its branch, waits for the join (PHP 2,240 tests, 0 failures). Breakpoints by confirmed residents, each a setting: council from the first resident, committees 3,500, executive 5,000, court 5,000, departments 8,000, election board 20,000; sources in docs/architecture/INSTITUTION_BREAKPOINTS.md. Nothing closes when the population falls. Election demo shortening and the instant residency box setting are removed. Reported, not changed: a second chamber by population conflicts with the seat law; a chamber sizes from the map population, not from residents"
    },
    {
     "name": "How a record was confirmed is kept and shown; tables sort by any column",
@@ -110,7 +110,7 @@
  "expect": [
   "Now on every box: the rulings of the night for mesh, votes, terms, shares and courts are in the code. The Tour page at /tour/flows plays 45 flows.",
   "After wave R: the other rulings of the night are in the code. Then wave S (first start and design) if usage remains.",
-  "2 questions are open, both from the mesh copy: #q-mesh-ballot-copy-hour and #q-mesh-copy-holder-can-read. The desk goes on with its recommendation until an answer comes."
+  "3 questions are open: #q-residency-who-verifies (new: who may verify a resident), #q-mesh-ballot-copy-hour and #q-mesh-copy-holder-can-read. The desk goes on with its recommendation until an answer comes."
  ],
  "boxes": [
   {
