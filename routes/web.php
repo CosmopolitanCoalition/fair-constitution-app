@@ -3298,6 +3298,8 @@ Route::middleware('auth')->prefix('civic')->name('civic.')->group(function () {
     Route::get('/rooms', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'index'])->name('rooms.index');
     Route::post('/rooms', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'store'])->name('rooms.store');
     Route::get('/rooms/new', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'create'])->name('rooms.create');
+    // Work row W-0545: the person's own personal room. It is made on the first open. "mine" is no short code (a code has 8 to 10 marks).
+    Route::get('/rooms/mine', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'mine'])->middleware('throttle:30,1,personal-room')->name('rooms.mine');
     Route::get('/rooms/{space}', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'show'])
         // Lane qr-short-links (W-0698): the short code or the old long id opens the page. The member gate stays in the controller.
         ->where('space', \App\Support\ShortLinks::ROUTE_PATTERN)->middleware(\App\Http\Middleware\ShortLinkAddress::class.':room,space')->name('rooms.show');

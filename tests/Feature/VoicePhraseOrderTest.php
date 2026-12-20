@@ -247,6 +247,13 @@ class VoicePhraseOrderTest extends TestCase
             'open machines' => 'navigate',
             'open the display box' => 'navigate',
             'search my mail for invoice' => 'lists',
+            // Work row W-0545: the person's own room. With no private room in front only these two are taken;
+            // "turn the camera off" and "mute the microphone" above stay with the room devices.
+            'start my personal room' => 'room',
+            'start up my personal room' => 'room',
+            'go live' => 'room',
+            'invite a guest' => null,
+            'stop the broadcast' => null,
             // Posts and clips are for the assistant and its tools.
             'write a post about the fair' => null,
             'schedule the post for friday' => null,
