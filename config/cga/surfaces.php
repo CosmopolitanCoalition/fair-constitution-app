@@ -396,6 +396,7 @@ return [
             ['id' => 'F-CHR-002', 'availableTo' => ['R-12', 'R-13'], 'citation' => 'Art. II §4 (committee agenda)'],
             ['id' => 'F-CHR-005', 'availableTo' => ['R-12', 'R-13'], 'citation' => 'Art. II §4 (meeting open)'],
             ['id' => 'F-CHR-006', 'availableTo' => ['R-12', 'R-13'], 'citation' => 'Art. II §4 (adjournment and minutes)'],
+            ['id' => 'F-CHR-007', 'citation' => 'Art. II §2 (a committee, a court or a public board gives its presiding person the power to stop the transcript, or takes it back)'],
             ['id' => 'F-CHR-003', 'citation' => 'Art. II §4 · enabled only after the committee vote passes'],
             ['id' => 'F-CHR-004', 'citation' => 'Art. II §4 (report → public record)'],
             ['id' => 'F-LEG-005', 'citation' => 'Art. II §4 (majority of all committee members)'],

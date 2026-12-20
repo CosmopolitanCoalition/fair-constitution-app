@@ -727,6 +727,21 @@ return [
             ['name' => 'minutes_title', 'type' => 'text', 'required' => false, 'label' => 'Minutes title', 'source' => 'typed'],
         ],
     ],
+    'F-CHR-007' => [
+        'place' => 'community',
+        'handler' => 'app/Domain/Forms/Handlers/TranscriptPowerDecision.php',
+        'pages' => false,
+        'fields' => [
+            ['name' => 'action', 'type' => 'text', 'required' => true, 'label' => 'Action', 'source' => 'typed'],
+            ['name' => 'body_kind', 'type' => 'text', 'required' => false, 'label' => 'Body kind', 'source' => 'typed'],
+            ['name' => 'body_id', 'type' => 'id', 'required' => false, 'label' => 'Body', 'source' => 'in_front'],
+            ['name' => 'give', 'type' => 'boolean', 'required' => false, 'label' => 'Give', 'source' => 'typed'],
+            ['name' => 'question_id', 'type' => 'id', 'required' => false, 'label' => 'Question', 'source' => 'in_front'],
+            ['name' => 'value', 'type' => 'text', 'required' => false, 'label' => 'Value', 'source' => 'typed'],
+            ['name' => 'board_seat_id', 'type' => 'id', 'required' => false, 'label' => 'Board seat', 'source' => 'in_front'],
+            ['name' => 'case_id', 'type' => 'id', 'required' => false, 'label' => 'Case', 'source' => 'in_front'],
+        ],
+    ],
     'F-IND-012' => [
         'place' => 'community',
         'handler' => 'app/Domain/Forms/Handlers/OrganizationRegistration.php',
