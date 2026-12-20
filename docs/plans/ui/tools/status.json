@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 00:59 Eastern",
+ "updated_at": "2026-12-20 01:24 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -17,10 +17,10 @@
     "state": "building"
    },
    {
-    "name": "First start and install: the rows of fleet F19 that need nothing from the operator",
+    "name": "First start and install: the rows of fleet F19 that need nothing from the operator (result: all that is left is walks on a box)",
     "branch": "build/ys-first-start",
     "rows": [],
-    "state": "building"
+    "state": "done on its branch, waits for the join (PHP 2,448 tests, 0 failures). Finding: fleet F19 has 22 open rows and no code left to build without a box: 19 rows are a walk on a box screen or real hardware (desk work), 2 wait for the translation pass, 1 is a design choice (W-0828). Built: the first-start step \"Your places\" states the confirmation rule and shows the status the server gives"
    }
   ],
   "close": "When the lanes report: join, one full test run from the wave-close test set, update the boxes, run both proofs, close the rows on evidence, update this tab. Then the desk stops new waves until the usage reset, unless the operator says otherwise."
