@@ -22,7 +22,9 @@ use Illuminate\Support\Str;
  *  2. The other person approves and picks the kinds they disclose, or declines.
  *  3. Only then does each side send its handles, sealed to the other node's key. Each set has a
  *     number, so an old set that arrives again never replaces a newer one.
- *  4. The handles appear in each person's contacts as one card marked "from <person>". A side
+ *  4. The handles appear in each person's contacts as one card marked "from <person>": mail and
+ *     phone in their own fields, and every handle (chat and outside links too) in the card's
+ *     list of handles. A side
  *     that changes a disclosed handle sends the new set. Either side ends the exchange, and the
  *     card is removed on both sides. An ended link ends the exchange too.
  *
@@ -588,6 +590,10 @@ class ContactExchange
         ];
         if (Schema::hasColumn('crm_contacts', 'copied_from_label')) {
             $values['copied_from_label'] = mb_substr('from '.$row->other_name, 0, 200);
+        }
+        // Every disclosed handle stays on the card: chat and outside links too, not only one mail and one phone.
+        if (Schema::hasColumn('crm_contacts', 'handles')) {
+            $values['handles'] = json_encode(array_values($handles), self::JSON);
         }
         $uid = (string) $row->user_id;
         $contactId = $row->contact_id !== null ? (string) $row->contact_id
