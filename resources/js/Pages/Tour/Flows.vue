@@ -56,7 +56,7 @@ const href = (id) => '/tour/flows/' + id;
                     {{ w('resume', { title: titleOf(resumeFlow) }) }} <Icon name="arrow-right" size="sm" />
                 </Link>
                 <Link v-if="first" class="btn" :class="resumeFlow ? 'btn--ghost' : 'btn--primary'" :href="href(first)" @click="unlockAudio">
-                    {{ resumeFlow || started ? w('restart') : w('start') }}
+                    {{ resumeFlow || started ? w('restart') : t('c_flow_tour.start', 'Start the tour') }}
                 </Link>
             </template>
             <a v-else class="btn btn--primary" href="/login">{{ w('sign_in') }}</a>
@@ -76,7 +76,7 @@ const href = (id) => '/tour/flows/' + id;
             <p class="civ-note ft-boundary">{{ w('boundary') }}</p>
         </FrameCard>
 
-        <h2 class="civ-section-title ft-chapters">{{ w('chapters_h') }}</h2>
+        <h2 class="civ-section-title ft-chapters">{{ t('c_flow_tour.chapters_h', 'The chapters') }}</h2>
         <FrameCard v-for="(c, n) in chapters" :key="c.id" :title="(n + 1) + '. ' + w(c.title)">
             <ol class="frame-list">
                 <li v-for="f in c.flows" :key="f.id">
