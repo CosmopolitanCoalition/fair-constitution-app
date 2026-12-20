@@ -22,6 +22,7 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import HardenedChip from '@/Components/Ui/HardenedChip.vue';
+import ConfirmedByMark from '@/Components/Ui/ConfirmedByMark.vue';
 import { referenceLabel } from '@/lib/referenceLabels.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
@@ -214,6 +215,7 @@ function reconcile() {
                                 <span v-if="entry.rejected && entry.blocked_reason" class="frame-row-s">{{ entry.blocked_reason }}</span>
                             </span>
                             <span class="frame-row-end civ-actions">
+                                <ConfirmedByMark :level="entry.confirmed_by" />
                                 <CivicChip v-if="entry.rejected" tone="bad" icon="x">{{ t('c_system.audit_chain.rejected', 'rejected') }}</CivicChip>
                                 <CivicChip v-else tone="ok" icon="check">{{ t('c_civic_frame.rc_ac_recorded') }}</CivicChip>
                                 <a v-if="selection.status === 'history'" class="btn btn--secondary btn--sm" :href="receiptUrl(entry.seq)" :aria-disabled="busy" @click.prevent="visit(receiptUrl(entry.seq))">{{ t('c_system.audit_chain.open_receipt_n', 'Open receipt #{seq}', { named: { seq: entry.seq } }) }}</a>

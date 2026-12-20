@@ -190,6 +190,61 @@ class SignPetitionFlowTest extends TestCase
         \App\Services\Flows\Spoken\SpokenLexicon::forget();
     }
 
+    /**
+     * Ruling voice-mark-public (2026-12-19, work row W-1010): each record keeps and shows how it was confirmed.
+     * One signature is filed on a screen and one by a spoken yes. The public record page and the person's own
+     * history read both values. A record made before the value was kept reads as unknown.
+     */
+    public function test_a_signature_on_a_screen_and_one_by_voice_each_show_how_they_were_confirmed(): void
+    {
+        [$petition, $place] = $this->realPetition();
+        $q = '?subject=petition:'.$petition;
+        [$zed, $yan] = [$this->person('Zed'), $this->person('Yan')];
+        foreach ([$zed, $yan] as $who) {
+            DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $who->id, 'jurisdiction_id' => $place,
+                'days_confirmed' => 30, 'confirmed_at' => now(), 'is_active' => true]);
+        }
+        app(\App\Services\RoleService::class)->flush();
+
+        // Yan signs on a screen: the button of the guide.
+        $this->actingAs($yan);
+        $this->postJson(self::F.'next'.$q, ['from' => 'what'])->assertOk();
+        $this->postJson(self::F.'next'.$q, ['from' => 'public'])->assertOk();
+        $act = $this->postJson(self::F.'acts/sign'.$q)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+
+        // Zed signs by a spoken yes after the read-back.
+        $this->actingAs($zed);
+        $this->postJson(self::F.'next'.$q, ['from' => 'what'])->assertOk();
+        $carry = null;
+        foreach (['continue the guide', 'next', 'yes'] as $words) {
+            $out = app(\App\Services\Flows\Spoken\SpokenFlows::class)->turn($zed, $words, $carry);
+            $carry = $out['carry'];
+        }
+        \App\Services\Flows\Spoken\SpokenLexicon::forget();
+        $this->assertSame(2, DB::table('petition_signatures')->where('petition_id', $petition)->count());
+
+        // An old record: a person's act with no mark.
+        $old = app(\App\Services\AuditService::class)->append('petitions', 'petition.signed', ['petition_id' => $petition], 'F-IND-010', (string) $zed->id);
+
+        $seq = fn ($who) => (string) DB::table('audit_log')->where('ref', 'F-IND-010')->where('actor_user_id', $who->id)->orderBy('seq')->value('seq');
+        // The public record of each act.
+        $shown = fn (string $n) => $this->get('/system/audit-chain?seq='.$n, ['X-Inertia' => 'true'])->assertOk()->json('props.entries.data.0');
+        $this->assertSame('screen', $shown($seq($yan))['confirmed_by']);
+        $this->assertSame('voice', $shown($seq($zed))['confirmed_by']);
+        $this->assertSame('unknown', $shown((string) $old->seq)['confirmed_by']);
+        // The page holds no actor and no payload.
+        $this->assertSame([], array_intersect(['actor_user_id', 'payload', 'by_person', 'confirmed_mark'], array_keys($shown($seq($zed)))));
+        // A record of the system shows no value.
+        $this->assertNull($shown((string) DB::table('audit_log')->where('event', 'genesis')->value('seq'))['confirmed_by']);
+
+        // The person's own history.
+        $own = fn ($who) => \App\Models\AuditEntry::query()->where('ref', 'F-IND-010')->where('actor_user_id', $who->id)->orderBy('seq')->get()
+            ->map(fn ($e) => \App\Http\Controllers\Civic\MyRecordController::entryRow($e)['confirmed_by'])->all();
+        $this->assertSame(['screen'], $own($yan));
+        $this->assertSame(['voice', 'unknown'], $own($zed));
+    }
+
     /** @return array{string, string} a real petition gathering signatures, and its place */
     private function realPetition(): array
     {

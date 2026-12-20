@@ -155,7 +155,8 @@ const reportChip = computed(() => {
             </nav>
             <p class="civ-note">{{ finance_scope.ledger_scope === 'currency' ? t('c_economy.treasury.ledger_scope_currency', 'All account movements in this currency, including pseudonymous economic accounts.') : t('c_economy.treasury.ledger_scope_account', 'Movements for the selected public account.') }}</p>
             <div v-if="ledger.length" class="civ-scroll">
-                <DataTable :columns="ledgerColumns" :rows="ledgerRows()" row-key="id" :caption="t('c_economy.treasury.caption_ledger', 'Ledger entries, newest first')" />
+                <!-- No sort: the server gives one slice of the hash chain by a cursor, in the order of the chain (reason listed in tests/js/tableSort.test.mjs). -->
+                <DataTable :sortable="false" :columns="ledgerColumns" :rows="ledgerRows()" row-key="id" :caption="t('c_economy.treasury.caption_ledger', 'Ledger entries, newest first')" />
             </div>
             <p v-else class="civ-note">{{ finance_scope.ledger_scope === 'account' && !finance_scope.account ? t('c_economy.treasury.ledger_empty_choose', 'Choose a public account, or browse all currency accounts.') : t('c_economy.treasury.ledger_empty_none', 'No entries on this page.') }}</p>
             <HistoryPager cursor-key="ledger_cursor" :pages="ledger_pages" :only="['ledger', 'ledger_pages']" :first="ledger_pages.first ?? '/economy/treasury'" :label="t('c_economy.treasury.ledger_history_label', 'Ledger history')" />
@@ -165,7 +166,7 @@ const reportChip = computed(() => {
         <FrameCard :title="t('c_economy.treasury.issued_withdrawn', 'Money issued and withdrawn')">
             <p class="civ-note">{{ t('c_economy.treasury.issuance_covers', 'Issuance history covers the whole currency.') }}</p>
             <div v-if="issuance.length" class="civ-scroll">
-                <DataTable :columns="issuanceColumns" :rows="issuanceRows()" row-key="id" :caption="t('c_economy.treasury.caption_issuance', 'Currency issuance history, newest first')" />
+                <DataTable :sortable="false" :columns="issuanceColumns" :rows="issuanceRows()" row-key="id" :caption="t('c_economy.treasury.caption_issuance', 'Currency issuance history, newest first')" />
             </div>
             <p v-else class="civ-note">{{ t('c_economy.treasury.no_issuance', 'No issuance events on this page.') }}</p>
             <HistoryPager cursor-key="issuance_cursor" :pages="issuance_pages" :only="['issuance', 'issuance_pages']" :first="issuance_pages.first ?? '/economy/treasury'" :label="t('c_economy.treasury.issuance_history_label', 'Issuance history')" />

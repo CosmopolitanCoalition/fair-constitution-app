@@ -1,4 +1,7 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 // GeodataPullPanel — the pull-engine run dashboard (GEODATA_PULL_ENGINE_PLAN.md §5).
 //
@@ -654,7 +657,7 @@ onBeforeUnmount(() => {
             <h3 class="text-gray-300 text-xs font-semibold uppercase tracking-wide mb-2">
                 {{ t('c_shell_components.geodata_pull_panel.pop_by_level', 'Population by level') }}
             </h3>
-            <table class="w-full text-xs tabular-nums">
+            <SortedRows :rows="levels" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="w-full text-xs tabular-nums">
                 <!-- Named columns (operator, 2026-08-04). "3,216 / 3,240
                      populated" was ambiguous about which number was which, and
                      the distinction matters: the denominator is HOW MANY
@@ -662,8 +665,8 @@ onBeforeUnmount(() => {
                      still a real place — it is not a row we failed to reach. -->
                 <thead>
                     <tr class="border-b border-gray-700 text-[10px] uppercase tracking-wide text-gray-500">
-                        <th class="py-1 text-left font-semibold">{{ t('c_shell_components.geodata_pull_panel.col_level', 'Level') }}</th>
-                        <th class="py-1 text-right font-semibold">
+                        <SortTh :sort="tableSort" col="adm_level" class="py-1 text-left font-semibold">{{ t('c_shell_components.geodata_pull_panel.col_level', 'Level') }}</SortTh>
+                        <SortTh :sort="tableSort" col="with_pop" :value="(l) => Number(l.with_pop)" :label="t('c_shell_components.geodata_pull_panel.col_populated', 'Populated / Jurisdictions')" class="py-1 text-right font-semibold">
                             <span class="relative group inline-flex items-center gap-1 cursor-help">
                                 {{ t('c_shell_components.geodata_pull_panel.col_populated', 'Populated / Jurisdictions') }}
                                 <span class="text-gray-600 text-[9px]">?</span>
@@ -671,12 +674,12 @@ onBeforeUnmount(() => {
                                     {{ t('c_shell_components.geodata_pull_panel.col_populated_hint', 'Right-hand number is how many jurisdictions exist at this level. Left is how many carry a population. A jurisdiction can legitimately hold zero — a neighbourhood smaller than a 100 m raster pixel that falls between populated pixels reads zero and is still a real place.') }}
                                 </div>
                             </span>
-                        </th>
-                        <th class="py-1 text-right font-semibold">{{ t('c_shell_components.geodata_pull_panel.col_population', 'Population') }}</th>
+                        </SortTh>
+                        <SortTh :sort="tableSort" col="pop_sum" :value="(l) => Number(l.pop_sum)" class="py-1 text-right font-semibold">{{ t('c_shell_components.geodata_pull_panel.col_population', 'Population') }}</SortTh>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="l in levels" :key="l.adm_level" class="border-b border-gray-800/60">
+                    <tr v-for="l in sortedRows" :key="l.adm_level" class="border-b border-gray-800/60">
                         <td class="py-1 text-gray-400">L{{ l.adm_level }} {{ levelName(l.adm_level) }}</td>
                         <td class="py-1 text-right text-gray-300">{{ localeFmt.number(Number(l.with_pop)) }} / {{ localeFmt.number(Number(l.rows)) }}</td>
                         <td class="py-1 text-right" :class="Number(l.pop_sum) > 0 ? 'text-emerald-300' : 'text-gray-600'">
@@ -717,7 +720,7 @@ onBeforeUnmount(() => {
                         </td>
                     </tr>
                 </tfoot>
-            </table>
+            </table></SortedRows>
         </div>
 
         <!-- Per-kind progress bars -->

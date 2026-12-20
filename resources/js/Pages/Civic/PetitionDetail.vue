@@ -19,6 +19,7 @@ import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import DataTable from '@/Components/Ui/DataTable.vue';
 import SignatureMeter from '@/Components/Civic/SignatureMeter.vue';
 import CivicEndorsements from '@/Components/Civic/CivicEndorsements.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
@@ -89,11 +90,17 @@ const signersBusy = ref(false);
 const signersPaged = computed(() => props.signers.pages > 1);
 const signersAtFirst = computed(() => props.signers.page <= 1);
 const signersAtLast = computed(() => props.signers.page >= props.signers.pages);
-function signersPage(n) {
-    if (signersBusy.value || n < 1 || n > props.signers.pages) {
+const signerColumns = computed(() => [
+    { key: 'name', label: t('c_civic_leg.pd_signers_col_name', 'Name') },
+    { key: 'signed_on', label: t('c_civic_leg.pd_signers_col_date', 'Signed on') },
+]);
+/* The server sorts the list (App\Support\TableSort): a new sort starts at page 1. */
+const signersSort = (sort) => signersPage(1, sort, true);
+function signersPage(n, sort = props.signers.sort ?? '', force = false) {
+    if (signersBusy.value || n < 1 || (n > props.signers.pages && !force)) {
         return;
     }
-    router.get(props.urls.self ?? `/civic/petitions/${props.petition.id}`, { signers_page: n }, {
+    router.get(props.urls.self ?? `/civic/petitions/${props.petition.id}`, { signers_page: n, ...(sort ? { signers_sort: sort } : {}) }, {
         only: ['signers'],
         preserveScroll: true,
         preserveState: true,
@@ -156,14 +163,19 @@ function signersPage(n) {
         <!-- ============ the people who signed (ruling 2026-12-19) ========= -->
         <FrameCard :title="t('c_civic_leg.pd_signers_title')" data-testid="petition-signers">
             <p class="civ-note">{{ t('c_civic_leg.pd_signers_note') }}</p>
-            <ul v-if="signers.items.length" class="frame-list">
-                <li v-for="(s, i) in signers.items" :key="signers.page + ':' + i" class="frame-row">
-                    <span class="frame-row-main">
-                        <span class="frame-row-t" data-no-i18n>{{ s.name }}</span>
-                        <span v-if="s.signed_on" class="frame-row-s">{{ localeFmt.date(s.signed_on) }}</span>
-                    </span>
-                </li>
-            </ul>
+            <!-- Ruling petition-signer-order (W-1018): the table sorts by any column. The server pages it, so the server sorts it. -->
+            <DataTable
+                v-if="signers.items.length"
+                :columns="signerColumns"
+                :rows="signers.items"
+                :caption="t('c_civic_leg.pd_signers_title')"
+                remote
+                :sort="signers.sort ?? ''"
+                @sort="signersSort"
+            >
+                <template #cell-name="{ value }"><span data-no-i18n>{{ value }}</span></template>
+                <template #cell-signed_on="{ value }">{{ value ? localeFmt.date(value) : '' }}</template>
+            </DataTable>
             <p v-else class="civ-note">{{ t('c_civic_leg.pd_signers_none') }}</p>
             <div v-if="signersPaged" class="civ-actions frame-card-foot">
                 <Btn variant="ghost" :disabled="signersBusy || signersAtFirst" @click="signersPage(signers.page - 1)">{{ t('c_civic_leg.pd_signers_prev') }}</Btn>

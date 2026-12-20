@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * Personal/Payments (lane pay-connections, W-0750): the Payments section of the connections area.
@@ -357,18 +359,18 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
         <section v-if="!inSetup" class="app-setting-card" aria-labelledby="pay-reports">
             <h2 id="pay-reports">{{ t('c_personal.pay_reports_title') }}</h2>
             <p>{{ t('c_personal.pay_reports_body') }}</p>
-            <table v-stack-table v-if="state.reports.length" class="data-table me-table" tabindex="0" aria-labelledby="pay-reports">
+            <SortedRows v-if="state.reports.length" :rows="state.reports" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="data-table me-table" tabindex="0" aria-labelledby="pay-reports">
                 <thead>
                     <tr>
-                        <th scope="col">{{ t('c_personal.pay_report_when') }}</th>
-                        <th scope="col">{{ t('c_personal.pay_report_button') }}</th>
-                        <th scope="col">{{ t('c_personal.pay_report_amount') }}</th>
-                        <th scope="col">{{ t('c_personal.pay_report_payer') }}</th>
-                        <th scope="col">{{ t('c_personal.pay_report_ref') }}</th>
+                        <SortTh :sort="tableSort" col="paid_at" scope="col">{{ t('c_personal.pay_report_when') }}</SortTh>
+                        <SortTh :sort="tableSort" col="button" scope="col">{{ t('c_personal.pay_report_button') }}</SortTh>
+                        <SortTh :sort="tableSort" col="amount" scope="col">{{ t('c_personal.pay_report_amount') }}</SortTh>
+                        <SortTh :sort="tableSort" col="payer_name" scope="col">{{ t('c_personal.pay_report_payer') }}</SortTh>
+                        <SortTh :sort="tableSort" col="provider_ref" scope="col">{{ t('c_personal.pay_report_ref') }}</SortTh>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="r in state.reports" :key="r.id">
+                    <tr v-for="r in sortedRows" :key="r.id">
                         <td :data-label="t('c_personal.pay_report_when')">{{ day(r.paid_at) }}</td>
                         <td :data-label="t('c_personal.pay_report_button')">{{ r.button || '' }}</td>
                         <td :data-label="t('c_personal.pay_report_amount')">{{ r.amount }}</td>
@@ -376,7 +378,7 @@ const payAddress = b => `${window.location.origin}${b.pay_url}`;
                         <td :data-label="t('c_personal.pay_report_ref')"><code>{{ r.provider_ref || '' }}</code></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></SortedRows>
             <p v-else class="muted">{{ t('c_personal.pay_reports_none') }}</p>
         </section>
     </MePage>

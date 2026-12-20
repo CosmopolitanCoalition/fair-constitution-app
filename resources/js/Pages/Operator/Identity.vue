@@ -108,7 +108,7 @@ async function copy(kind, text, label) {
 const deviceColumns = [
     { key: 'label', label: t('c_operator_pages.identity.col_device', 'Device') },
     { key: 'fingerprint', label: t('c_operator_pages.identity.col_fingerprint', 'Key fingerprint'), mono: true },
-    { key: 'state', label: t('c_operator_pages.identity.col_state', 'State') },
+    { key: 'state', label: t('c_operator_pages.identity.col_state', 'State'), sortValue: (row) => (row.active ? 1 : 0) },
     { key: 'enrolled_at', label: t('c_operator_pages.identity.col_enrolled', 'Enrolled') },
 ];
 

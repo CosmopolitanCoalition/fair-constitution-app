@@ -19,7 +19,9 @@ export function columnNames(table) {
     if (!rows || !rows.length) return [];
     const names = [];
     for (const cell of rows[rows.length - 1].cells) {
-        const text = String(cell.textContent || '').replace(/\s+/g, ' ').trim();
+        // A head that sorts (Ui/SortTh) holds a button. Its first part is the name; the rest is the state of the sort.
+        const name = cell.querySelector?.('.table-sort > span') ?? cell;
+        const text = String(name.textContent || '').replace(/\s+/g, ' ').trim();
         for (let i = 0; i < (Number(cell.colSpan) || 1); i++) names.push(text);
     }
     return names;

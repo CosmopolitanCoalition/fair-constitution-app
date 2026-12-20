@@ -133,9 +133,9 @@ const peerColumns = [
     { key: 'url', label: t('c_operator_pages.mesh.col_url', 'URL') },
     { key: 'status', label: t('c_operator_pages.mesh.col_status', 'Status') },
     { key: 'relation', label: t('c_operator_pages.mesh.col_relation', 'Relation') },
-    { key: 'version', label: t('c_operator_pages.mesh.col_version', 'Version') },
+    { key: 'version', label: t('c_operator_pages.mesh.col_version', 'Version'), sortValue: (row) => versionOf(row) },
     { key: 'last_heartbeat_at', label: t('c_operator_pages.mesh.col_heartbeat', 'Heartbeat') },
-    { key: 'seq', label: t('c_operator_pages.mesh.col_sync_seq', 'Sync seq') },
+    { key: 'seq', label: t('c_operator_pages.mesh.col_sync_seq', 'Sync seq'), sortValue: (row) => row.last_synced_seq },
 ];
 
 const syncColumns = [
@@ -143,7 +143,7 @@ const syncColumns = [
     { key: 'direction', label: t('c_operator_pages.mesh.col_direction', 'Direction') },
     { key: 'peer_id', label: t('c_operator_pages.mesh.col_peer', 'Peer') },
     { key: 'result', label: t('c_operator_pages.mesh.col_result', 'Result') },
-    { key: 'range', label: t('c_operator_pages.mesh.col_range', 'Range'), mono: true },
+    { key: 'range', label: t('c_operator_pages.mesh.col_range', 'Range'), mono: true, sortValue: (row) => syncRange(row) },
     { key: 'created_at', label: t('c_operator_pages.mesh.col_at', 'At') },
 ];
 </script>

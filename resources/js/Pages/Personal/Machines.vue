@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * The Machines and network page (lane monitoring, W-0724 and W-0739).
@@ -152,16 +154,16 @@ const dropSecret = s => act(async () => {
                     </ul>
 
                     <h3>{{ t('c_personal.mon_devices_title') }}</h3>
-                    <table v-stack-table class="mon-table">
-                        <thead><tr><th scope="col">{{ t('c_personal.mon_col_name') }}</th><th scope="col">{{ t('c_personal.mon_col_kind') }}</th><th scope="col">{{ t('c_personal.mon_col_state') }}</th></tr></thead>
+                    <SortedRows :rows="s.devices" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="mon-table">
+                        <thead><tr><SortTh :sort="tableSort" col="name" scope="col">{{ t('c_personal.mon_col_name') }}</SortTh><SortTh :sort="tableSort" col="kind" :value="(d) => t(KIND_KEYS[d.kind] || KIND_KEYS.other)" scope="col">{{ t('c_personal.mon_col_kind') }}</SortTh><SortTh :sort="tableSort" col="state" :value="(d) => t(STATE_KEYS[d.state] || STATE_KEYS.unknown)" scope="col">{{ t('c_personal.mon_col_state') }}</SortTh></tr></thead>
                         <tbody>
-                            <tr v-for="d in s.devices" :key="d.id">
+                            <tr v-for="d in sortedRows" :key="d.id">
                                 <td>{{ d.name }}</td>
                                 <td>{{ t(KIND_KEYS[d.kind] || KIND_KEYS.other) }}</td>
                                 <td>{{ t(STATE_KEYS[d.state] || STATE_KEYS.unknown) }}</td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table></SortedRows>
 
                     <h3>{{ t('c_personal.mon_clients_title') }}</h3>
                     <p>{{ t('c_personal.mon_clients_body') }}</p>

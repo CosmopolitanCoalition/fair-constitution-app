@@ -26,6 +26,7 @@ import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import FormChip from '@/Components/Ui/FormChip.vue';
+import ConfirmedByMark from '@/Components/Ui/ConfirmedByMark.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { achievementTitle } from '@/lib/achievementTitle.js';
 import { referenceLabel } from '@/lib/referenceLabels.js';
@@ -334,6 +335,7 @@ const formMeta = (id) => props.surface.forms.find((f) => f.id === id);
                             <span v-if="entry.rejected && entry.blocked_reason" class="frame-row-s">{{ entry.blocked_reason }}</span>
                         </span>
                         <span class="frame-row-end">
+                            <ConfirmedByMark :level="entry.confirmed_by" />
                             <CivicChip v-if="entry.rejected" tone="bad" icon="x">{{ t('c_civic_leg.mr_refused') }}</CivicChip>
                             <CivicChip v-else tone="ok" icon="check">{{ t('c_civic_leg.mr_recorded') }}</CivicChip>
                         </span>

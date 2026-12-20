@@ -201,7 +201,7 @@ class PetitionController extends Controller
                 'href'        => "/elections/{$election->id}",
             ] : null,
             // Ruling 2026-12-19 (petition-signature-public): the names of the live signers, in pages.
-            'signers' => \App\Http\Presenters\PetitionSigners::page($petition, (int) $request->query('signers_page', 1)),
+            'signers' => \App\Http\Presenters\PetitionSigners::page($petition, (int) $request->query('signers_page', 1), null, $request->query('signers_sort')),
             'urls' => [
                 'signatures' => "/petitions/{$petition->id}/signatures",
                 'self' => "/civic/petitions/{$petition->id}",

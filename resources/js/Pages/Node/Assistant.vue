@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -70,10 +72,10 @@ const dropSub = id => { choices.value.quota.subkeys = choices.value.quota.subkey
             <h2 id="a-rights">{{ t('c_node.assistant.rights', 'What it may do with each store') }}</h2>
             <p>{{ t('c_node.assistant.rights_body', 'Set on the datastores page by each data owner. A toolkit for a role appears only while you hold the role.') }}
                 <Link href="/node/data">{{ t('c_node.assistant.edit', 'Edit rights') }}</Link></p>
-            <table v-stack-table>
-                <thead><tr><th>{{ t('c_node.sharing.store', 'Store') }}</th><th>{{ t('c_node.assistant.rights_col', 'Rights') }}</th></tr></thead>
-                <tbody><tr v-for="s in stores" :key="s.id"><td>{{ s.name }}</td><td>{{ rightsOf(s) }}</td></tr></tbody>
-            </table>
+            <SortedRows :rows="stores" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table>
+                <thead><tr><SortTh :sort="tableSort" col="name">{{ t('c_node.sharing.store', 'Store') }}</SortTh><SortTh :sort="tableSort" col="rights" :value="(s) => rightsOf(s)">{{ t('c_node.assistant.rights_col', 'Rights') }}</SortTh></tr></thead>
+                <tbody><tr v-for="s in sortedRows" :key="s.id"><td>{{ s.name }}</td><td>{{ rightsOf(s) }}</td></tr></tbody>
+            </table></SortedRows>
         </section>
 
         <section class="app-setting-card" aria-labelledby="a-tiers">

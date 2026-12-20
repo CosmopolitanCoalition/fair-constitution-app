@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 /**
  * Lane org-accounts (W-0641): outside accounts connected in the name of one organization.
  * A person who belongs to the organization sees the list. An officer adds an account, signs in to it,
@@ -126,17 +128,17 @@ onMounted(() => call('', { method: 'GET', headers: { Accept: 'application/json' 
                     </form>
                     <div v-if="logs[a.id]">
                         <h5>{{ t('c_personal.oac_log_title') }}</h5>
-                        <div v-if="logs[a.id].length" class="org-scroll" tabindex="0" role="region" :aria-label="t('c_personal.oac_log_title')"><table class="table table--stack">
-                            <thead><tr><th>{{ t('c_personal.oac_log_when') }}</th><th>{{ t('c_personal.oac_log_who') }}</th><th>{{ t('c_personal.oac_log_use') }}</th><th>{{ t('c_personal.oac_log_outcome') }}</th></tr></thead>
+                        <div v-if="logs[a.id].length" class="org-scroll" tabindex="0" role="region" :aria-label="t('c_personal.oac_log_title')"><SortedRows :rows="logs[a.id]" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="table table--stack">
+                            <thead><tr><SortTh :sort="tableSort" col="at">{{ t('c_personal.oac_log_when') }}</SortTh><SortTh :sort="tableSort" col="who">{{ t('c_personal.oac_log_who') }}</SortTh><SortTh :sort="tableSort" col="use_label">{{ t('c_personal.oac_log_use') }}</SortTh><SortTh :sort="tableSort" col="outcome">{{ t('c_personal.oac_log_outcome') }}</SortTh></tr></thead>
                             <tbody>
-                                <tr v-for="(e, i) in logs[a.id]" :key="i">
+                                <tr v-for="(e, i) in sortedRows" :key="i">
                                     <td :data-label="t('c_personal.oac_log_when')">{{ when(e.at) }}</td>
                                     <td :data-label="t('c_personal.oac_log_who')">{{ e.who }}</td>
                                     <td :data-label="t('c_personal.oac_log_use')">{{ e.use_label }}</td>
                                     <td :data-label="t('c_personal.oac_log_outcome')"><span>{{ e.outcome === 'ok' ? t('c_personal.oac_log_ok') : t('c_personal.oac_log_refused') }}<span v-if="e.detail" class="muted"> · {{ e.detail }}</span></span></td>
                                 </tr>
                             </tbody>
-                        </table></div>
+                        </table></SortedRows></div>
                         <p v-else class="muted">{{ t('c_personal.oac_log_empty') }}</p>
                     </div>
                 </li>

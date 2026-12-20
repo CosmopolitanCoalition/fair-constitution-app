@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 /**
  * Dev/ExecutiveOrgKit — FE-D1 fixture-first harness (/dev/executive-kit,
  * dev-gated). Renders the Phase D component kit in every state from
@@ -195,12 +197,12 @@ const detailedOrder = ref(false);
                 workerSeatsFromThresholds(): exported from the component, the same function the explorer runs
             </p>
             <div class="table-wrap" tabindex="0" role="region" :aria-label="t('c_operator_pages.executive_org_kit.table_region', 'Results table (scrollable)')">
-                <table class="table">
+                <SortedRows :rows="pins" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="table">
                     <thead>
-                        <tr><th scope="col">{{ t('c_operator_pages.executive_org_kit.th_case', 'Case') }}</th><th scope="col" class="mono">{{ t('c_operator_pages.executive_org_kit.th_expected', 'expected') }}</th><th scope="col" class="mono">{{ t('c_operator_pages.executive_org_kit.th_actual', 'actual') }}</th><th scope="col">{{ t('c_operator_pages.executive_org_kit.th_pin', 'Pin') }}</th></tr>
+                        <tr><SortTh :sort="tableSort" col="args" scope="col">{{ t('c_operator_pages.executive_org_kit.th_case', 'Case') }}</SortTh><SortTh :sort="tableSort" col="expected" scope="col" class="mono">{{ t('c_operator_pages.executive_org_kit.th_expected', 'expected') }}</SortTh><SortTh :sort="tableSort" col="actual" scope="col" class="mono">{{ t('c_operator_pages.executive_org_kit.th_actual', 'actual') }}</SortTh><SortTh :sort="tableSort" col="holds" :value="(pin) => pin.actual === pin.expected" scope="col">{{ t('c_operator_pages.executive_org_kit.th_pin', 'Pin') }}</SortTh></tr>
                     </thead>
                     <tbody>
-                        <tr v-for="pin in pins" :key="pin.args">
+                        <tr v-for="pin in sortedRows" :key="pin.args">
                             <td data-no-i18n>{{ pin.args }}</td>
                             <td class="mono" data-no-i18n>{{ pin.expected }}</td>
                             <td class="mono" data-no-i18n>{{ pin.actual }}</td>
@@ -211,7 +213,7 @@ const detailedOrder = ref(false);
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
             </div>
             <Banner v-if="!pinsGreen" tone="emergency" :title="t('c_operator_pages.executive_org_kit.pin_broken_banner', 'Formula pin broken. The explorer no longer matches the engine contract.')" />
         </Card>

@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * Lane dav-sync (W-0680): calendar and contact sync with phone and desktop apps.
@@ -142,16 +144,16 @@ async function copy(text, what) {
         <section class="frame-card" aria-labelledby="dav-dns">
             <div class="frame-card-head"><span class="frame-mk sp-box" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="dav-dns">{{ t('c_personal.dav_dns_title') }}</h2></div>
             <p class="frame-row-s">{{ t('c_personal.dav_dns_intro') }}</p>
-            <table v-stack-table class="me-table">
-                <thead><tr><th scope="col">{{ t('c_me.dav_rec_name') }}</th><th scope="col">{{ t('c_me.dav_rec_type') }}</th><th scope="col">{{ t('c_me.dav_rec_value') }}</th></tr></thead>
+            <SortedRows :rows="state.records" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="me-table">
+                <thead><tr><SortTh :sort="tableSort" col="name" scope="col">{{ t('c_me.dav_rec_name') }}</SortTh><SortTh :sort="tableSort" col="type" scope="col">{{ t('c_me.dav_rec_type') }}</SortTh><SortTh :sort="tableSort" col="value" scope="col">{{ t('c_me.dav_rec_value') }}</SortTh></tr></thead>
                 <tbody>
-                    <tr v-for="(rec, i) in state.records" :key="i">
+                    <tr v-for="(rec, i) in sortedRows" :key="i">
                         <td :data-label="t('c_me.dav_rec_name')"><code>{{ rec.name }}</code></td>
                         <td :data-label="t('c_me.dav_rec_type')"><code>{{ rec.type }}</code></td>
                         <td :data-label="t('c_me.dav_rec_value')"><code>{{ rec.value }}</code></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></SortedRows>
             <p>
                 <span v-if="state.zone.calendar && state.zone.contacts" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_me.dav_zone_chip_on') }}</span>
                 <span v-else class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_me.dav_zone_chip_off') }}</span>

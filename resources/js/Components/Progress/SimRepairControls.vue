@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 import { ref, watch } from 'vue'
 import { csrfFetch } from '@/lib/csrf'
 const props = defineProps({ run: Object, allowed: Boolean })
@@ -30,11 +32,11 @@ watch(() => [props.run?.id, props.run?.phase, props.run?.status, props.allowed],
         <h2 class="font-semibold text-white">Repair this world in place</h2>
         <p class="text-sm text-gray-300">Inspection pauses before any repairs. Review the inventory, then apply it. Existing run history and civic stipend payments are preserved.</p>
         <p v-if="report?.pilot" class="text-sm text-amber-200">Pilot only: success here does not certify the whole world.</p>
-        <table v-if="report?.summary?.complete" class="text-sm w-full text-left">
+        <SortedRows v-if="report?.summary?.complete" :rows="Object.entries(report.summary.categories).map(([category, count]) => ({ category, count }))" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="text-sm w-full text-left">
             <caption class="text-left pb-2">Inspected scopes: {{ report.summary.scopes }}</caption>
-            <thead><tr><th scope="col">Repair category</th><th scope="col">Scopes</th></tr></thead>
-            <tbody><tr v-for="(count, category) in report.summary.categories" :key="category"><th scope="row" class="font-normal">{{ category.replaceAll('_', ' ') }}</th><td>{{ count }}</td></tr></tbody>
-        </table>
+            <thead><tr><SortTh :sort="tableSort" col="category" scope="col">Repair category</SortTh><SortTh :sort="tableSort" col="count" scope="col">Scopes</SortTh></tr></thead>
+            <tbody><tr v-for="row in sortedRows" :key="row.category"><th scope="row" class="font-normal">{{ row.category.replaceAll('_', ' ') }}</th><td>{{ row.count }}</td></tr></tbody>
+        </table></SortedRows>
         <div v-if="run.status === 'done'" class="space-y-2">
             <label class="block text-sm text-gray-300">Pilot jurisdiction UUIDs (optional, separated by spaces or commas)
                 <textarea v-model="scopes" rows="2" class="mt-1 block w-full bg-gray-950 rounded border border-gray-600 p-2" />

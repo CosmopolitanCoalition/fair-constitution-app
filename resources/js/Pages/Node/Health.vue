@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -81,14 +83,14 @@ const bars = computed(() => {
                 </p>
                 <h3>{{ t('c_personal.nms_kits_title') }}</h3>
                 <p class="muted">{{ t('c_personal.nms_host_has', { size: size(measure.host.memory_bytes || null) }) }}</p>
-                <table v-stack-table class="ht">
+                <SortedRows :rows="measure.kits" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="ht">
                     <thead><tr>
-                        <th scope="col">{{ t('c_personal.nms_kit') }}</th>
-                        <th scope="col">{{ t('c_personal.nms_memory_need') }}</th>
-                        <th scope="col">{{ t('c_personal.nms_disk_need') }}</th>
-                        <th scope="col">{{ t('c_personal.nms_result') }}</th>
+                        <SortTh :sort="tableSort" col="id" :value="(k) => t(`c_personal.nms_kit_${k.id}`)" scope="col">{{ t('c_personal.nms_kit') }}</SortTh>
+                        <SortTh :sort="tableSort" col="memory_bytes" scope="col">{{ t('c_personal.nms_memory_need') }}</SortTh>
+                        <SortTh :sort="tableSort" col="disk_bytes" scope="col">{{ t('c_personal.nms_disk_need') }}</SortTh>
+                        <SortTh :sort="tableSort" col="fits" scope="col">{{ t('c_personal.nms_result') }}</SortTh>
                     </tr></thead>
-                    <tbody><tr v-for="k in measure.kits" :key="k.id">
+                    <tbody><tr v-for="k in sortedRows" :key="k.id">
                         <td>{{ t(`c_personal.nms_kit_${k.id}`) }} <span class="muted">{{ k.on ? t('c_personal.nms_on') : t('c_personal.nms_off') }}</span></td>
                         <td>{{ size(k.memory_bytes) }}<span v-if="k.host_pct != null" class="muted"> {{ t('c_personal.nms_of_host', { pct: k.host_pct }) }}</span></td>
                         <td>{{ size(k.disk_bytes) }}</td>
@@ -97,23 +99,23 @@ const bars = computed(() => {
                             <span v-if="k.not_measured.length" class="muted"> {{ t('c_personal.nms_not_measured', { list: k.not_measured.join(', ') }) }}</span>
                         </td>
                     </tr></tbody>
-                </table>
+                </table></SortedRows>
                 <p v-if="measure.kits.some(k => k.has_configured)" class="muted">{{ t('c_personal.nms_configured_note') }}</p>
                 <h3>{{ t('c_personal.nms_services_title') }}</h3>
-                <table v-stack-table class="ht">
+                <SortedRows :rows="measure.services" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="ht">
                     <thead><tr>
-                        <th scope="col">{{ t('c_personal.nms_service') }}</th>
-                        <th scope="col">{{ t('c_personal.health_memory') }}</th>
-                        <th scope="col">{{ t('c_personal.nms_processes') }}</th>
-                        <th scope="col">{{ t('c_personal.nms_disk') }}</th>
+                        <SortTh :sort="tableSort" col="id" scope="col">{{ t('c_personal.nms_service') }}</SortTh>
+                        <SortTh :sort="tableSort" col="memory_bytes" scope="col">{{ t('c_personal.health_memory') }}</SortTh>
+                        <SortTh :sort="tableSort" col="processes" scope="col">{{ t('c_personal.nms_processes') }}</SortTh>
+                        <SortTh :sort="tableSort" col="disk_bytes" scope="col">{{ t('c_personal.nms_disk') }}</SortTh>
                     </tr></thead>
-                    <tbody><tr v-for="s in measure.services" :key="s.id">
+                    <tbody><tr v-for="s in sortedRows" :key="s.id">
                         <td>{{ s.id }}</td>
                         <td>{{ size(s.memory_bytes) }}<span v-if="s.memory_limit_bytes" class="muted"> {{ t('c_personal.nms_limit', { size: size(s.memory_limit_bytes) }) }}</span></td>
                         <td>{{ s.processes ?? t('c_personal.nms_unknown') }}</td>
                         <td>{{ size(s.disk_bytes) }}</td>
                     </tr></tbody>
-                </table>
+                </table></SortedRows>
                 <template v-if="measure.host.disks.length">
                     <h3>{{ t('c_personal.nms_disks_title') }}</h3>
                     <p v-for="(d, i) in measure.host.disks" :key="i">
@@ -128,10 +130,10 @@ const bars = computed(() => {
         <template v-if="snap?.system">
             <section class="app-setting-card" aria-labelledby="hp">
                 <h2 id="hp">{{ t('c_personal.health_programs') }}</h2>
-                <table v-stack-table class="ht">
-                    <thead><tr><th scope="col">{{ t('c_personal.health_name') }}</th><th scope="col">{{ t('c_personal.health_cpu') }}</th><th scope="col">{{ t('c_personal.health_memory') }}</th></tr></thead>
-                    <tbody><tr v-for="(p, i) in snap.system.processes" :key="i"><td>{{ p.name }}</td><td>{{ p.cpu }}%</td><td>{{ p.mem }}%</td></tr></tbody>
-                </table>
+                <SortedRows :rows="snap.system.processes" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="ht">
+                    <thead><tr><SortTh :sort="tableSort" col="name" scope="col">{{ t('c_personal.health_name') }}</SortTh><SortTh :sort="tableSort" col="cpu" scope="col">{{ t('c_personal.health_cpu') }}</SortTh><SortTh :sort="tableSort" col="mem" scope="col">{{ t('c_personal.health_memory') }}</SortTh></tr></thead>
+                    <tbody><tr v-for="(p, i) in sortedRows" :key="i"><td>{{ p.name }}</td><td>{{ p.cpu }}%</td><td>{{ p.mem }}%</td></tr></tbody>
+                </table></SortedRows>
             </section>
             <section class="app-setting-card" aria-labelledby="hc">
                 <h2 id="hc">{{ t('c_personal.health_containers') }}</h2>
