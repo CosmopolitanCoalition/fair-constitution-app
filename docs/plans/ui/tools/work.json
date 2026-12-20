@@ -36753,14 +36753,14 @@
   },
   {
    "id": "W-0743",
-   "title": "Wake word: a model trained on the box name, 'Hey Jarvis' kept as an alias",
+   "title": "Wake word: the word 'computer', with no name for the assistant; 'Hey Jarvis' kept as an alias",
    "phase": "F12",
-   "order": 300,
+   "order": 497,
    "kind": "build",
    "status": "open",
-   "blocker": "operator_run",
-   "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Train an openWakeWord model for the box name. Keep 'Hey Jarvis' as a legacy alias. Where: plan-vinculum-rename.md.",
-   "done_when": "Say the box name: the chime plays. Say 'Hey Jarvis': it still works.",
+   "blocker": "none",
+   "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Train an openWakeWord model for the box name. Keep 'Hey Jarvis' as a legacy alias. Where: plan-vinculum-rename.md. Order of 2026-12-20: the operator wants to say 'computer' as on his other devices, and no name. The wake word model is made or taken with no outside account; the word is a setting of the box.",
+   "done_when": "Say 'computer': the chime plays. Say 'Hey Jarvis': it still works. The word is a setting of the box.",
    "depends_on": [],
    "sources": [
     {
@@ -36783,14 +36783,18 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class b. It needs one thing from the operator: Your choice of the box name for the wake word. The desk does first: Train the model for the chosen name and keep Hey Jarvis as the alias."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Moved to the end of wave W on the operator's order: the word is 'computer'; the desk builds it without him if no outside account is needed."
     }
    ],
    "build": "built_outside",
    "built_text": "The voice program takes a wake word model for the box name and a list of aliases; each model that loads wakes the box. A missing model is reported and the program keeps running. A guide tells how to train a model.",
    "remains": "No model for a box name exists; training is your step. Hey Jarvis keeps working as the alias.",
    "operator_step": "Train a wake word model with the guide in the voice-assistant folder and place the file on the box.",
-   "wave": "X",
-   "lane": "Your step or your ruling"
+   "wave": "W",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0744",
@@ -49434,10 +49438,10 @@
   {
    "id": "W-1045",
    "title": "Memberships as on the two sites: levels, dues, approval, invite only, group accounts, a member directory, a membership card, badges, a reason on leaving",
-   "phase": "F33",
-   "order": 464,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Both sites run Paid Memberships Pro 3.9.4 with about 30 add-ons (approvals, invite only, group accounts, member directory, member homepages, membership card, badges, roles, lock level, level cost text, local and variable pricing, email confirmation, strong passwords, import members from CSV, nav menus by level, reports, affiliates). Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: L.",
    "done_when": "A table in this row maps each membership function to the node function that does it, with file and line, or to a new row. A member list can be imported from a CSV file. A page of a node site can be shown to members of a level only.",
@@ -49450,15 +49454,19 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: OrgMemberLevelsTest :42, :88, :101, :148; the table is docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md; the nine functions not built are rows W-1095 to W-1101, W-1104 and W-1105. Closed on the operator's answer of 2026-12-20: the functions that are not built have their own rows."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. OrgMemberLevelsTest :42, :88, :101, :148; the table is docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md; the nine functions not built are rows W-1095 to W-1101, W-1104 and W-1105."
     }
-   ],
-   "wave": "U",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1046",
@@ -49701,10 +49709,10 @@
   {
    "id": "W-1053",
    "title": "Site operations the plugins do today: cache purge at the edge on update, image shrinking, crawler rules for sign-in pages, avatars, a Discord role link",
-   "phase": "F33",
-   "order": 469,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Cloudflare 4.14.6 with a small must-use plugin that purges the cache on updates; Smush for images; a must-use plugin that asks crawlers to skip sign-up and sign-in pages; Basic User Avatars; a Discord add-on for members; Google Site Kit on the Coalition site. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
    "done_when": "A table in this row maps each to a node function or a new row. The node purges the edge cache of a site when a page is published, through the owner's connection.",
@@ -49717,15 +49725,19 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: SiteEdgeCacheTest :64, :115, :130, :148, :178; the table is docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 2; the four functions not built are rows W-1102, W-1103, W-1106 and W-1107. Closed on the operator's answer of 2026-12-20: the functions that are not built have their own rows."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. SiteEdgeCacheTest :64, :115, :130, :148, :178; the table is docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 2; the four functions not built are rows W-1102, W-1103, W-1106 and W-1107."
     }
-   ],
-   "wave": "V",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1054",
@@ -51048,6 +51060,390 @@
      "note": "Operator order 2026-12-20: deleted from the list. It is not a feature to build."
     }
    ]
+  },
+  {
+   "id": "W-1092",
+   "title": "Ballot copies go to the other boxes at once, sealed; one batch key opens them",
+   "phase": "F17",
+   "order": 481,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruling of 2026-12-20 (rubric mesh-ballot-copy-hour). Today the ballots of an hour wait and go in mixed order. New: each ballot copy goes at once, sealed so the box that keeps it cannot read it. All copies of one batch need one common key. The key goes out when the batch holds the set number of ballots (setting, default 20) or after one hour, whichever is first. The fact that a person voted goes at once, apart from the ballot. If the first box is lost before the key went out, the people of that batch are listed so they can be asked to vote again. Ballot secrecy pins are never weakened.",
+   "done_when": "A test with two boxes shows: a ballot copy reaches the second box at once and cannot be read there before the batch key; the key goes at the set number or at one hour; the second box cannot tie a ballot to a voter; when the first box is lost before the key, the second box lists who voted in that batch.",
+   "depends_on": [],
+   "sources": [
+    "rubric:mesh-ballot-copy-hour"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "Mesh between nodes"
+  },
+  {
+   "id": "W-1093",
+   "title": "Private record copies: the owner chooses sealed or open; the receiving box chooses what it accepts",
+   "phase": "F17",
+   "order": 482,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruling of 2026-12-20 (rubric mesh-copy-holder-can-read). Public community records copy to every box, open. For private records of a person or an organization the owner chooses sealed or not sealed. The box that receives states what it accepts: sealed records it cannot open, records it could open, or public records only. Both choices are part of the permission system and show on the link between the two boxes.",
+   "done_when": "A test with two boxes shows: the owner sets sealed or open; the receiving box sets what it accepts; a copy the receiver does not accept is not sent, and both pages say why; a sealed copy cannot be opened on the receiving box.",
+   "depends_on": [],
+   "sources": [
+    "rubric:mesh-copy-holder-can-read"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "Mesh between nodes"
+  },
+  {
+   "id": "W-1094",
+   "title": "A place shows its map population and its people on the mesh; a forming government is told when it needs seats, districts or a panel",
+   "phase": "done",
+   "order": 483,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "Ruling of 2026-12-20 (rubric chamber-size-few-residents). The maps from the real-world population stay as the ideal and founding maps. A place with no active government shows them marked as a simulation. The number of people on the mesh in the place shows beside the map population. When the people of a forming government reach a number that needs more seats, districts or a panel, the place gets a notice with a suggested founding map; it accepts it or makes its own through an election board. The seat law and the map data are not changed by this row; a point that needs a change of the seat law goes to the operator as a question.",
+   "done_when": "The place page shows both numbers. An inactive place shows its maps marked as a simulation. A test shows the notice with the suggested founding map at the first threshold, and the accept path.",
+   "depends_on": [],
+   "sources": [
+    "rubric:chamber-size-few-residents"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "Courts, legislature and public finance"
+  },
+  {
+   "id": "W-1095",
+   "title": "Memberships: group accounts",
+   "phase": "F33",
+   "order": 484,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
+   "done_when": "One member pays for and manages a set of seats; a test shows a seat given and taken back.",
+   "depends_on": [],
+   "sources": [
+    "W-1045"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
+  },
+  {
+   "id": "W-1096",
+   "title": "Memberships: a membership card",
+   "phase": "F33",
+   "order": 485,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
+   "done_when": "A member opens a card with name, level and dates; a test shows it and shows it gone after the membership ends.",
+   "depends_on": [],
+   "sources": [
+    "W-1045"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
+  },
+  {
+   "id": "W-1097",
+   "title": "Memberships: badges per level",
+   "phase": "F33",
+   "order": 486,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
+   "done_when": "A level has a badge that shows on the member profile; a test shows it.",
+   "depends_on": [],
+   "sources": [
+    "W-1045"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
+  },
+  {
+   "id": "W-1098",
+   "title": "Memberships: lock a level",
+   "phase": "F33",
+   "order": 487,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
+   "done_when": "An officer locks a level so no new member can take it; a test shows the refusal and that present members stay.",
+   "depends_on": [],
+   "sources": [
+    "W-1045"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
+  },
+  {
+   "id": "W-1099",
+   "title": "Memberships: cost text per level",
+   "phase": "F33",
+   "order": 488,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
+   "done_when": "An officer writes the cost text of a level and the join page shows it; a test shows it.",
+   "depends_on": [],
+   "sources": [
+    "W-1045"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
+  },
+  {
+   "id": "W-1100",
+   "title": "Memberships: reports over time",
+   "phase": "F33",
+   "order": 489,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
+   "done_when": "An officer sees members joined, left and present per month and per level, read by index; a test checks the figures.",
+   "depends_on": [],
+   "sources": [
+    "W-1045"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
+  },
+  {
+   "id": "W-1101",
+   "title": "Memberships: a reason on leaving",
+   "phase": "F33",
+   "order": 490,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
+   "done_when": "A member who leaves can write a reason and an officer reads it; a test shows it.",
+   "depends_on": [],
+   "sources": [
+    "W-1045"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
+  },
+  {
+   "id": "W-1102",
+   "title": "Site pictures: a smaller copy of a large picture at upload",
+   "phase": "F33",
+   "order": 491,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "From docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 2 (row W-1053).",
+   "done_when": "A large picture put on a site gets smaller copies and the page serves the one that fits; a test shows it.",
+   "depends_on": [],
+   "sources": [
+    "W-1053"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
+  },
+  {
+   "id": "W-1103",
+   "title": "An account picture of a person",
+   "phase": "F33",
+   "order": 492,
+   "kind": "build",
+   "status": "open",
+   "blocker": "none",
+   "detail": "From docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 2 (row W-1053).",
+   "done_when": "A person sets a picture for their account and it shows where the person is named; a test shows it.",
+   "depends_on": [],
+   "sources": [
+    "W-1053"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
+  },
+  {
+   "id": "W-1104",
+   "title": "Memberships: local or variable pricing",
+   "phase": "F33",
+   "order": 493,
+   "kind": "build",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045). Needs the payment account of the operator.",
+   "done_when": "A level has a price that varies by place or by choice of the member, proven with the payment provider in test mode.",
+   "depends_on": [],
+   "sources": [
+    "W-1045"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
+  },
+  {
+   "id": "W-1105",
+   "title": "Memberships: affiliates",
+   "phase": "F33",
+   "order": 494,
+   "kind": "build",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045). Needs the payment account of the operator.",
+   "done_when": "A person gets a link; a member who joins by it is counted for that person, proven with the payment provider in test mode.",
+   "depends_on": [],
+   "sources": [
+    "W-1045"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
+  },
+  {
+   "id": "W-1106",
+   "title": "A Discord role given and taken with a membership level",
+   "phase": "F33",
+   "order": 495,
+   "kind": "build",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "From docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 2 (row W-1053). Needs the Discord application of the operator.",
+   "done_when": "A member of a level gets the role and loses it when the level ends, proven on a real server.",
+   "depends_on": [],
+   "sources": [
+    "W-1053"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
+  },
+  {
+   "id": "W-1107",
+   "title": "The verification mark of a search service and search figures in the editor",
+   "phase": "F33",
+   "order": 496,
+   "kind": "build",
+   "status": "open",
+   "blocker": "operator_run",
+   "detail": "From docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 2 (row W-1053). Needs the search service account of the operator.",
+   "done_when": "The owner enters the mark, the service verifies the site, and the editor shows the search figures.",
+   "depends_on": [],
+   "sources": [
+    "W-1053"
+   ],
+   "evidence": [],
+   "history": [
+    {
+     "date": "2026-12-20",
+     "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    }
+   ],
+   "wave": "X",
+   "lane": "Your step or your ruling"
   }
  ],
  "stages": [
