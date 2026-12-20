@@ -42,6 +42,8 @@ class ContinueHereTest extends TestCase
         });
         Schema::dropIfExists('continue_records');
         (require base_path('database/migrations/2026_12_22_110000_create_continue_records.php'))->up();
+        Schema::dropIfExists('personal_drafts');
+        (require base_path('database/migrations/2026_12_22_140000_create_personal_drafts.php'))->up();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
     }
 
@@ -213,5 +215,41 @@ class ContinueHereTest extends TestCase
 
         $this->visit($ann, self::DESK, '/workspace/tasks');
         $this->assertSame([self::DESK], DB::table('continue_records')->where('user_id', $ann->id)->pluck('device_id')->all());
+    }
+
+    /**
+     * W-0589 done-when: a note opened and edited on one device is offered on a second device with
+     * the same page, the same item and the open draft. The draft text stays in the draft store; the
+     * continue record names the draft by its key and time only.
+     */
+    public function test_a_note_in_edit_is_offered_on_another_device_with_its_page_item_and_draft(): void
+    {
+        $ann = $this->user('ann@example.test');
+        $note = (string) Str::uuid();
+        // Device one: the Notes page with the note open for edit, and the unsaved edit saved as a draft.
+        $this->assertTrue($this->visit($ann, self::PHONE, '/workspace/notes', ['kind' => 'note', 'id' => $note, 'title' => 'Garden plan'], 'phone'));
+        $this->actingAs($ann)->putJson('/drafts', ['key' => 'note:'.$note, 'text' => 'Plant beans in May', 'fields' => ['title' => 'Garden plan v2']])
+            ->assertOk()->assertJsonPath('saved', true);
+
+        // Device two: the Continue card gets the page, the item and the draft.
+        $offer = $this->offered($ann, self::DESK);
+        $this->assertSame('/workspace/notes', $offer['href']);
+        $this->assertSame(['kind' => 'note', 'id' => $note, 'title' => 'Garden plan'], $offer['item']);
+        $this->assertSame('note:'.$note, $offer['draft']['key']);
+        $this->assertNotEmpty($offer['draft']['at']);
+        $this->assertStringNotContainsString('Plant beans', json_encode($offer), 'The draft text is never in the continue record.');
+        $this->assertStringNotContainsString('Plant beans', json_encode(DB::table('continue_records')->get()));
+
+        // Open on device two reads the draft text from the draft store.
+        $this->actingAs($ann)->getJson('/drafts?key='.urlencode('note:'.$note))->assertOk()
+            ->assertJsonPath('draft.text', 'Plant beans in May')->assertJsonPath('draft.fields.title', 'Garden plan v2');
+
+        // The edit is saved and the draft removed: the offer keeps the item and names no draft.
+        $this->actingAs($ann)->deleteJson('/drafts?key='.urlencode('note:'.$note))->assertOk();
+        $this->assertNull($this->offered($ann, self::DESK)['draft']);
+        // Another person never sees Ann's draft through the record or the store.
+        $bo = $this->user('bo@example.test');
+        $this->assertNull($this->offered($bo, self::DESK));
+        $this->actingAs($bo)->getJson('/drafts?key='.urlencode('note:'.$note))->assertOk()->assertJsonPath('draft', null);
     }
 }

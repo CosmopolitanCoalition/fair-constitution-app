@@ -5,15 +5,18 @@ namespace App\Services\Drafts;
 /**
  * W-0592 - the one class that says what may be kept as a draft.
  *
- * A draft is unsent text for a message, a post or a mail. A ballot, a ranking, a vote, a
+ * A draft is unsent text for a message, a post, a mail or the edit of a note. A ballot, a ranking, a vote, a
  * password, a passkey, a PIN, a key, a token, a secret and a credential are never kept as a
  * draft. The draft store asks this class before every write, so no caller can store one.
  * The page code in resources/js/lib/drafts.js holds the same lists and refuses first.
  */
 final class DraftRules
 {
-    /** The kinds of draft the store keeps. The kind is the first part of the draft key. */
-    public const KINDS = ['message', 'post', 'mail'];
+    /**
+     * The kinds of draft the store keeps. The kind is the first part of the draft key. A "note"
+     * draft is the unsaved edit of a note (W-0589), so the Continue card can offer it.
+     */
+    public const KINDS = ['message', 'post', 'mail', 'note'];
 
     /** A name that contains one of these is refused, wherever the word sits in the name. */
     public const DENIED_PARTS = ['ballot', 'ranking', 'vote', 'password', 'passkey', 'passcode', 'token', 'secret', 'credential'];

@@ -65,6 +65,16 @@ test('the card shows a record of another device', () => {
     assert.equal(card.deviceKind, 'phone');
 });
 
+test('W-0589: the card names the open draft of the item in front, and only that item', () => {
+    const card = cardFor(record({ item: { kind: 'note', id: '12', title: 'Shopping' }, draft: { key: 'note:12', at: '2026-12-20T10:00:00Z' } }), here());
+    assert.deepEqual(card.item, { kind: 'note', id: '12', title: 'Shopping' });
+    assert.deepEqual(card.draft, { key: 'note:12', at: '2026-12-20T10:00:00Z' });
+    assert.equal(JSON.stringify(card).includes('text'), false, 'the card never carries draft text');
+    // A draft key of another item, or a draft with no item, is not offered.
+    assert.equal(cardFor(record({ item: { kind: 'note', id: '12' }, draft: { key: 'note:13', at: null } }), here()).draft, null);
+    assert.equal(cardFor(record({ draft: { key: 'note:12', at: null } }), here()).draft, null);
+});
+
 test('the card does not show for a record of this device', () => {
     assert.equal(cardFor(record(), here({ device: 'device-aaaa' })), null);
 });

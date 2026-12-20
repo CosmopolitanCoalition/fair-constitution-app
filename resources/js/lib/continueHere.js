@@ -132,7 +132,10 @@ const sameItem = (a, b) => !!a && !!b && a.kind === b.kind && String(a.id) === S
  *
  * @param {object|null} record       the answer of GET /api/continue-here
  * @param {{device: string, address: string, item?: object|null, now?: number, dismissed?: string[]}} here
- * @returns {{id: string, href: string, pageLabel: string, pageLabelKey: string, itemTitle: string|null, item: object|null, deviceKind: string}|null}
+ * The card names the open draft when the record says the item in front has one. The draft key
+ * must be the item's own "<kind>:<id>"; the text of the draft is never in the record.
+ *
+ * @returns {{id: string, href: string, pageLabel: string, pageLabelKey: string, itemTitle: string|null, item: object|null, draft: {key: string, at: string|null}|null, deviceKind: string}|null}
  */
 export function cardFor(record, here = {}) {
     if (!record || !record.id || !record.path) return null;
@@ -157,6 +160,9 @@ export function cardFor(record, here = {}) {
         pageLabelKey: page.labelKey,
         itemTitle: item?.title ?? null,
         item,
+        draft: item && record.draft && record.draft.key === item.kind + ':' + item.id
+            ? { key: record.draft.key, at: typeof record.draft.at === 'string' ? record.draft.at : null }
+            : null,
         deviceKind: record.device_kind ?? 'desktop',
     };
 }

@@ -57,6 +57,21 @@ class Drafts
     }
 
     /**
+     * The time of the draft of one person for one key, or null when there is none. No text is
+     * read. The Continue record asks this, so it can offer a draft without carrying its text.
+     */
+    public function savedAt(string $userId, string $key): ?string
+    {
+        if (DraftRules::checkKey($key) !== null) {
+            return null;
+        }
+        $at = DB::table(self::TABLE)->where('user_id', $userId)->where('draft_key', $key)
+            ->where('updated_at', '>=', $this->cutoff())->limit(1)->value('updated_at');
+
+        return $at === null ? null : Carbon::parse($at)->toIso8601String();
+    }
+
+    /**
      * The draft keys of one person, newest first. No text is read.
      *
      * @return list<array{key: string, at: string}>

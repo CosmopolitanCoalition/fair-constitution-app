@@ -53,7 +53,8 @@ test('a ballot, a ranking, a vote and every kind of secret is refused', () => {
     assert.equal(draftKeyOk(`message:${ID}`), true);
     assert.equal(draftKeyOk('post:new'), true);
     assert.equal(draftKeyOk(`mail:reply:${ID}`), true);
-    assert.equal(draftKeyOk('note:new'), false, 'a kind that is not in the list');
+    assert.equal(draftKeyOk('recipe:new'), false, 'a kind that is not in the list');
+    assert.equal(draftKeyOk('note:0b9d4c1e-5a3f-4e7b-9c2d-1f6a8e0b7c55'), true, 'the edit of a note is a draft (W-0589)');
     assert.equal(draftKeyOk('post'), false, 'a key needs a target');
 });
 
