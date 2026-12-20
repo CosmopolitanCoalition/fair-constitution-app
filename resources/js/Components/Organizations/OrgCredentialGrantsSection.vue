@@ -21,6 +21,14 @@ const view = ref(null), busy = ref(false), error = ref(''), notice = ref('');
 const form = reactive({ credential_id: '', member_id: '', days: 30, uses: ['connect'] });
 const when = v => (v ? localeFmt.dateTime(parseTs(v), { dateStyle: 'medium' }) : '');
 const useLabel = key => t(`c_personal.hrl_use_${key}`);
+const whenExact = v => (v ? localeFmt.dateTime(parseTs(v), { dateStyle: 'medium', timeStyle: 'short' }) : '');
+// One sentence for one entry of the organization's audit record.
+const recordLine = e => ({
+    task_granted: t('c_personal.hrl_ocg_rec_task_granted', { actor: e.actor, subject: e.subject, task: e.task }),
+    task_revoked: t('c_personal.hrl_ocg_rec_task_revoked', { actor: e.actor, subject: e.subject, task: e.task }),
+    credential_use_granted: t('c_personal.hrl_ocg_rec_use_granted', { actor: e.actor, subject: e.subject, credential: e.credential }),
+    credential_use_withdrawn: t('c_personal.hrl_ocg_rec_use_withdrawn', { actor: e.actor, subject: e.subject, credential: e.credential }),
+}[e.event] || e.event);
 
 async function call(method, path, data, done) {
     busy.value = true; error.value = ''; notice.value = '';
@@ -82,6 +90,17 @@ onMounted(() => call('GET', ''));
                 <button v-if="g.active" type="button" class="btn btn--ghost" :disabled="busy" @click="withdraw(g)">{{ t('c_personal.hrl_ocg_withdraw') }}</button>
             </li>
         </ul>
+
+        <!-- Wave V, W-0720: the organization's audit record. Each task grant, task revoke, credential grant and withdrawal. -->
+        <h4>{{ t('c_personal.hrl_ocg_record') }}</h4>
+        <p class="muted">{{ t('c_personal.hrl_ocg_record_note') }}</p>
+        <p v-if="!(view.record || []).length" class="muted">{{ t('c_personal.hrl_ocg_record_none') }}</p>
+        <ol v-else class="settings-list">
+            <li v-for="e in view.record" :key="e.id">
+                <p>{{ recordLine(e) }}</p>
+                <p class="muted">{{ whenExact(e.at) }}<template v-if="e.audit_seq"> · {{ t('c_personal.hrl_ocg_record_entry', { n: e.audit_seq }) }}</template></p>
+            </li>
+        </ol>
     </FrameCard>
 </template>
 

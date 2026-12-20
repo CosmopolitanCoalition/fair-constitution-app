@@ -17,6 +17,8 @@ import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 import GuestHostPanel from '@/Components/Civic/Room/GuestHostPanel.vue';
 import TranscriptPanel from '@/Components/Civic/Room/TranscriptPanel.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
+import TranslateControl from '@/Components/Messages/TranslateControl.vue';
+import TranslateNote from '@/Components/Messages/TranslateNote.vue';
 import { useLiveRoom } from '@/composables/useLiveRoom';
 import useAnnounce from '@/composables/useAnnounce';
 import { useSpoken } from '@/lib/spokenAct';
@@ -187,10 +189,12 @@ useSpoken(ROOM_ACT, (act) => {
                     <Link v-if="urls.commons" :href="urls.commons" class="btn btn--secondary btn--sm">{{ text('open_halls', 'Open the halls') }}</Link>
                     <p v-if="!chatAvailable" role="status">{{ text('messages_unavailable', 'Room messages are temporarily unavailable.') }}</p>
                     <p v-else-if="!chat.length">{{ text('no_messages', 'No messages in this hearing yet.') }}</p>
+                    <TranslateNote v-if="voice.myUserId && voice.roomId" kind="room" :source="voice.roomId" />
                     <ul v-if="chat.length" class="room-list">
                         <li v-for="(message, index) in chat" :key="message.event_id || index">
                             <strong>{{ labelFor(message.sender || message.handle) }}</strong>
                             <p style="white-space: pre-wrap">{{ message.body }}</p>
+                            <TranslateControl v-if="voice.myUserId && voice.roomId && message.event_id && message.body && message.sender !== voice.myMxid" kind="room" :source="voice.roomId" :message="message.event_id" :text="message.body" />
                         </li>
                     </ul>
                     <form v-if="voice.myUserId && voice.roomId" @submit.prevent="sendMessage" class="stack">
