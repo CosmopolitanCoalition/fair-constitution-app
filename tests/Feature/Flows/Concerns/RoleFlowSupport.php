@@ -34,6 +34,8 @@ trait RoleFlowSupport
     protected const ROLE_FLOW_TABLES = [
         'cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'judicial_nominations', 'appropriations', 'department_reports',
         'matrix_identities', 'social_profiles',
+        // Work rows W-0889, W-0890: the question of a sitting.
+        'motions', 'bills', 'bill_versions',
         // Work row W-0874: the constitutional challenge path of file-case, its finding and its remedy.
         'constitutional_challenges', 'constitutional_findings', 'remedy_recommendations', 'finding_offending_laws',
         // Work row W-0881: the committee path of nominate-judge (a committee vote is cast in an open meeting).
