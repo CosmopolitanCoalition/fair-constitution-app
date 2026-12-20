@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 04:34 Eastern",
+ "updated_at": "2026-12-20 04:36 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -20,7 +20,7 @@
      "W-1032",
      "W-1090"
     ],
-    "state": "next: the test owners verify their own account (W-1087), then the browser checks one page at a time"
+    "state": "Seen in his Edge on Defiant: the audit chain page shows the mark \"Confirmed: unknown\" on old records (part of W-1081). Voyager and Vinculum: his Edge is not signed in there, and the desk does not type a password, so the browser checks on those two boxes wait for a sign-in by the operator. Usage at this point: Mythos 86%, all models 88%. The desk stops here until the operator speaks or the usage resets"
    }
   ],
   "close": "Each desk step is reported with its result and this tab is updated."
@@ -112,7 +112,7 @@
   }
  ],
  "timeline": {
-  "note": "Start is the first commit of a lane. End is the last lane merge into main; the update of the boxes follows it. Times are Eastern. Usage at the close of wave R: Mythos 81% used, all models 85% used; reset 2026-12-22 11:00 Eastern. Wave Q used 13 Mythos points, wave R used 13. A full wave does not fit with a reserve, so wave S has 2 lanes. After it the desk holds new waves until the reset and does desk work on the boxes (browser checks, the two-box mesh proof).",
+  "note": "Start is the first commit of a lane. End is the last lane merge into main; the update of the boxes follows it. Times are Eastern. Usage at the close of wave S: Mythos 86% used, all models 88% used; reset 2026-12-22 11:00 Eastern. Waves Q and R used 13 Mythos points each, the reduced wave S used 5.",
   "waves": [
    {
     "name": "Guided flows 1",
