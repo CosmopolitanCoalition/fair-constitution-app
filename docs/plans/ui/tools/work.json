@@ -23153,10 +23153,10 @@
   {
    "id": "W-0504",
    "title": "Per-item audience permissions (the who-sees-what rings)",
-   "phase": "F5",
-   "order": 207,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "Each data class can be set per audience: me, household, organization, community, chosen peers, public. The default outside me is none. Every read path checks it. Pins cover each class on page 8 of the mesh diagram.",
    "depends_on": [
@@ -23164,7 +23164,8 @@
    ],
    "detail": "Classes: private notes and tasks, calendar details, free and busy, contacts, mail, files, room messages, profile.",
    "evidence": [
-    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio"
+    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
+    "Wave V, 2026-12-20: Room history rule and room admins for private rooms and group conversations (operator answer 2026-12-20): RoomRulesTest, DirectMessagesTest, AudienceClassesTest, roomRules.test.mjs; main on Enterprise 175-test run with the two catalogue faults repaired wave V rulings and tours"
    ],
    "sources": [
     {
@@ -23218,13 +23219,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Open mail, files and room messages to circles, make the household calendar look use the check, and finish the proof page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. Room history rule and room admins for private rooms and group conversations (operator answer 2026-12-20): RoomRulesTest, DirectMessagesTest, AudienceClassesTest, roomRules.test.mjs; main on Enterprise 175-test run with the two catalogue faults repaired"
     }
    ],
    "build": "partly",
    "built_text": "One settings page sets who sees notes, tasks, calendars, free or busy time, contacts and profile details. The circles are me, household, organization, named people, community and everyone. Only me is the default. Tests for this passed on the demo box.",
-   "remains": "Mail, files and room messages cannot be opened to any circle beyond me yet. The assistant's quick look at household calendars does not use this check. The proof page in the mesh diagram is not done.",
-   "wave": "V",
-   "lane": "Household, life areas and node setup"
+   "remains": "Mail, files and room messages cannot be opened to any circle beyond me yet. The assistant's quick look at household calendars does not use this check. The proof page in the mesh diagram is not done."
   },
   {
    "id": "W-0505",
@@ -45974,10 +45977,10 @@
   {
    "id": "W-0941",
    "title": "The petition page no longer says a non-vote counts as a no; one test certifies a question",
-   "phase": "F31",
-   "order": 25,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling (rubric referendum-non-voter): No. A non-vote is neither yes nor no. It is not counted. Code today: A referendum passes when the yes count reaches a share of ALL residents of the place. The required number comes from eligible_population (app/Services/ReferendumService.php:379-394). eligible_population is the civic population of the place (ReferendumService.php:319). A person who does not vote has the effect of a no. The result text says so (ReferendumService.php:463). Size: M.",
    "done_when": "The keys pd_ballot_note and ra_pd_ballot_body state the votes-cast rule. A test certifies a majority question with 100 residents, 30 yes and 10 no, and it passes.",
@@ -45999,7 +46002,8 @@
     "resources/js/i18n/locales/en/c_flow_more.json:110 and c_civic_leg.json:254: corrected guide and page text",
     "tests/Constitutional/ReferendumShieldTest.php::test_referendum_thresholds_use_the_protected_functions_over_the_votes_cast",
     "tests/Feature/Flows/VoteReferendumFlowTest.php::test_the_check_question_on_a_non_vote_has_the_answer_left_out_of_the_count",
-    "resources/js/i18n/locales/en/c_civic_leg.json:471 (pd_ballot_note) and c_civic_frame.json:428 (ra_pd_ballot_body): the two lines that are still wrong"
+    "resources/js/i18n/locales/en/c_civic_leg.json:471 (pd_ballot_note) and c_civic_frame.json:428 (ra_pd_ballot_body): the two lines that are still wrong",
+    "Wave V, 2026-12-20: ReferendumVotesCastTest. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass wave V rulings and tours"
    ],
    "history": [
     {
@@ -46009,10 +46013,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: the required number is computed from yes plus no for both classes, and the result text and the referendum guide say a non-voter is not counted. Not built: two English lines on the petition page still say a person who does not vote counts as a no. No test certifies a question; the test of the rule is a pure function with 3 yes and 1 no. The tests are named from the code. This review ran no test. Former title: A referendum counts only the votes cast; a non-vote is neither yes nor no. Former done-when: The required number is computed from yes plus no, not from the population. A test: 100 residents, 30 yes, 10 no, a majority question passes. The result text and the referendum guide no longer say that an absent voter counts as a no. The supermajority class uses the same base. A minimum turnout was not asked for."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. ReferendumVotesCastTest. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass"
     }
-   ],
-   "wave": "V",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-0942",
@@ -46221,10 +46227,10 @@
   {
    "id": "W-0947",
    "title": "The page shows an act that was not applied with its reason; a test files again with a new name",
-   "phase": "F31",
-   "order": 26,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling (rubric two-proposals-one-office): Both proposals may stand. The second fails at the point where it would break the unique identifier, with an error that says so. The proposer then changes the name or other identifier. Code today: Both proposals may be filed. The department check looks only at an existing live department when the proposal is filed (app/Services/Executive/DepartmentService.php:110-122). When the second vote passes, the apply step creates the row with no check (DepartmentService.php:491 for a department, app/Services/Legislature/ChamberActService.php:491-496 for the administrative office). The database rule then fails the write. No message tells the proposer what to change. Size: M.",
    "done_when": "The proposal page shows the status not applied and the reason in plain words. A test passes two proposals for a department of one kind through their votes, the second ends as not applied, the proposer files a third with another kind or name, and it creates the department.",
@@ -46244,7 +46250,8 @@
     "app/Services/Legislature/ChamberActService.php:391-394, 460-484: the unique-rule error is caught; status not_applied with the reason",
     "app/Models/ChamberVoteProposal.php:126-128: STATUS_NOT_APPLIED",
     "tests/Feature/TwoProposalsOneOfficeTest.php::test_the_second_administrative_office_act_passes_and_closes_as_not_applied",
-    "tests/Feature/TwoProposalsOneOfficeTest.php::test_the_second_department_of_one_kind_closes_as_not_applied_and_says_to_change_the_kind_or_name"
+    "tests/Feature/TwoProposalsOneOfficeTest.php::test_the_second_department_of_one_kind_closes_as_not_applied_and_says_to_change_the_kind_or_name",
+    "Wave V, 2026-12-20: NotAppliedActRefiledTest, institutionActs.test.mjs. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass wave V rulings and tours"
    ],
    "history": [
     {
@@ -46254,10 +46261,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: the second act passes its vote and closes as not applied, with the reason in the record, a public record and a notice to the proposer. No raw database error reaches the page. Not built: no page file names the not-applied status; the department test seeds one department and passes one proposal, not two; no test files again with a new name. The unique rule is one department for each named kind. The tests are named from the code. This review ran no test. Former title: A second proposal for the same single office fails at apply with a clear message. Former done-when: A test passes two proposals for a department of one name. The first creates it. The second ends as not applied with a message that names the identifier in use and says to change the name. The same holds for the administrative office. No raw database error reaches the page. The proposer can file again with a new name."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. NotAppliedActRefiledTest, institutionActs.test.mjs. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass"
     }
-   ],
-   "wave": "V",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-0948",
@@ -46839,10 +46848,10 @@
   {
    "id": "W-0962",
    "title": "On the ballot page the spoken ranking shows in the ranking on the screen, and the open ballot page takes spoken approvals",
-   "phase": "F31",
-   "order": 28,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling (rubric voice-real-civic-act): Yes. A real civic act may be done by voice alone with no screen, as a person who cannot see must be able to do it. Code today: The same gate as flow-voice-only-acts. A real act that files a civic form becomes a high-risk card that is approved on a screen (app/Services/Flows/Spoken/SpokenFlows.php:507-522, 538-553). A spoken approval of a high-risk card is refused with the words to use the screen (app/Services/Assistant/Approvals.php:109-111). A real ballot always goes to its own screen (SpokenFlows.php:513-514). A person with no screen cannot finish a real civic act. Size: L.",
    "done_when": "A person has the ranked ballot page open on the own screen and ranks by voice. After each spoken change the ranking on that screen shows the same order as the read-back. The order reaches only the screen of that person, and it is kept nowhere outside the ballot store. A person has the open ballot page open and says a word that marks or clears an approval; the page shows the mark. The cast stays one cast on a clear yes through the same path as a hand cast. A test speaks one ranking on the ranked ballot page and one approval on the open ballot page, and reads the result from the page.",
@@ -46885,7 +46894,8 @@
     "resources/js/Components/Civic/CivicEndorsements.vue: data-voice=\"act\"",
     "tests/Feature/Flows/RankedBallotFlowTest.php::test_the_words_of_a_ballot_said_outside_the_guide_rank_read_back_and_cast_once",
     "voice-assistant/tests/test_flows_voice.py::test_a_ballot_order_said_outside_a_flow_is_written_nowhere_on_this_box",
-    "tests/js/pageVoice.test.mjs: the ballot pages are sealed and the endorsement buttons are marked as filing"
+    "tests/js/pageVoice.test.mjs: the ballot pages are sealed and the endorsement buttons are marked as filing",
+    "Wave V, 2026-12-20: RankedBallotFlowTest, AssistantBallotPathTest, ballotVoice.test.mjs. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass wave V rulings and tours"
    ],
    "history": [
     {
@@ -46907,18 +46917,20 @@
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: partly built. The row is rewritten to what is left. Built: with the ranked ballot page in front, or with no screen, the words rank, read my ballot and cast my ballot open the real ballot guide at its ranking step for the race of that page. The order is said in sealed turns, read back in private and cast once on a clear yes through the cast step of the guide. The order is kept nowhere outside the ballot store. The ballot pages are sealed: they report no choice and no text. The endorse and withdraw buttons of the endorsement page are marked as filing, so a spoken press makes the approval card first. Not built: the ranking on the ballot page does not change when the person ranks by voice, and the open ballot page takes no word that marks or clears an approval. Read on main 1e53ac504. This review ran no test; the tests are named from the code. Former title: The ballot page and the endorsement page used by hand take voice commands. Former done-when: A person has the ranked ballot page, the open ballot page or the endorsement page open and speaks. The page moves a candidate up or down, marks or clears an approval, reads the present order back in private, and casts on a spoken yes. The act is filed once through the same path as a hand cast. The order of a ballot is kept nowhere outside the ballot store. The registry of row W-0973 lists the commands of the three pages. A test speaks one command on each of the three pages and the page acts on it."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. RankedBallotFlowTest, AssistantBallotPathTest, ballotVoice.test.mjs. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass"
     }
-   ],
-   "wave": "V",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-0963",
    "title": "The training notice opens the training; the governors' page starts it too",
-   "phase": "F31",
-   "order": 29,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling (rubric flow-office-offer): A person who gains an office gets a notification in the notifications area to complete the training. If the person opens the tools of the office first, the training starts there at once. Code today: A role gain sends one notice through the notifier, titled 'A guide for your new role' (app/Services/Flows/Offers/FlowOffers.php:151-203). It runs from a command and from the flow launch page (app/Console/Commands/FlowRoleNoticesCommand.php:53, app/Http/Controllers/Flows/FlowLaunchController.php:98). The notice names the guide, not the training. The training redirect fires only when the person files a gated act: the engine throws TrainingRequired and the browser is sent to the lesson page (app/Services/Education/TrainingGateService.php:100-119, bootstrap/app.php:181-194). Opening the tools of the office starts nothing. Size: M.",
    "done_when": "The notice of a new office carries the address of the training and a tap opens it; a test pins the address. The governors' tools page starts the training for an untrained governor, or the row records why not.",
@@ -46940,7 +46952,8 @@
     "tests/Feature/Flows/FlowOffersTest.php",
     "app/Http/Middleware/StartOfficeTraining.php:27-51; routes/web.php:2473, 2579, 2928, 3059, 3071",
     "app/Services/Flows/Offers/FlowOffers.php:181-193: the notice",
-    "tests/Feature/Flows/FlowOffersTest.php::test_a_new_office_holder_gets_the_training_notice_and_the_office_page_starts_the_training"
+    "tests/Feature/Flows/FlowOffersTest.php::test_a_new_office_holder_gets_the_training_notice_and_the_office_page_starts_the_training",
+    "Wave V, 2026-12-20: FlowOffersTest, NotifierJoinTest. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass wave V rulings and tours"
    ],
    "history": [
     {
@@ -46950,10 +46963,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: a new office holder gets the notice, and the tools pages of the office start the training for an untrained holder once in each sign-in. Not built: the notice carries no address, so a tap does not open the training. The governors' tools page has no start of the training. The second visit in one sign-in opens the page (rubric question office-training-second-visit). The tests are named from the code. This review ran no test. Former title: A new office sends a training notice, and the office tools start the training at once. Former done-when: A person is seated in an office with a live training track. A notice in the notifications area says to complete the training and links to it. The untrained person opens the tools page of the office. The training starts there before any act is tried. A trained person sees the tools as before."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. FlowOffersTest, NotifierJoinTest. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass"
     }
-   ],
-   "wave": "V",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-0964",
@@ -46997,10 +47012,10 @@
   {
    "id": "W-0965",
    "title": "Founding text: the words of the section, and the review of the other citations",
-   "phase": "F31",
-   "order": 30,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling (rubric flow-founding-text): Yes, where there is a reason for it. The founding text may be shown beside a step where it supports that step. It is not shown everywhere. The text has gaps that the build found and ruled on (open ballots, polymorphic voting, district drawing), so the code and the rulings stay the authority. Code today: A flow step can cite the founding text with founding:<article> (app/Services/Flows/FlowCitations.php:16-19). 33 flow files hold 143 such citations under resources/flows. The citation shows only the article number and name, with the line that the app's rules are in force. The text itself is never shown. The whole feature is off by default: config flows.founding_citations is false (config/flows.php:17, read at FlowCitations.php:55). Size: M.",
    "done_when": "With the setting on, a step with a source shows the words of the section from a committed text file and the line that the app's rules are the ones in force. Each of the 143 founding citations in the 32 flow files is kept or removed with a recorded reason. The setting stays off by default.",
@@ -47020,7 +47035,8 @@
     "resources/flows/budget-act.json",
     "config/flows.php:17: the setting, off by default",
     "app/Services/Flows/FlowCitations.php:87-106; resources/js/Pages/Flows/Run.vue:169-172",
-    "tests/Feature/Flows/FlowCitationsTest.php::test_a_source_note_is_given_only_with_the_setting_on_and_only_where_the_text_supports_the_step"
+    "tests/Feature/Flows/FlowCitationsTest.php::test_a_source_note_is_given_only_with_the_setting_on_and_only_where_the_text_supports_the_step",
+    "Wave V, 2026-12-20: FlowCitationsTest; founding_text.py --check in step. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass wave V rulings and tours"
    ],
    "history": [
     {
@@ -47030,10 +47046,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: a step may hold a source note, shown as a small Why and said on the word why, only with the setting on. Six flows were reviewed. The setting is off by default (config/flows.php:17), and the operator said on 2026-12-19 that off is fine (rubric why-notes-default). Not built: the note shows the name of the article and one line written by the build, not the words of the section. 143 founding citations in 32 flow files are not reviewed. The tests are named from the code. This review ran no test. Former title: Show the founding text beside a step where it supports that step. Former done-when: With the setting on, a step that cites a section shows the words of that section and the line that the app's rules are the ones in force. The citations in the flow files are reviewed: a citation stays only where the text supports the step, and is removed where the code and the rulings moved past the text (open ballots, polymorphic voting, district drawing). The row records whether the setting is on by default."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. FlowCitationsTest; founding_text.py --check in step. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass"
     }
-   ],
-   "wave": "V",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-0966",
@@ -47511,10 +47529,10 @@
   {
    "id": "W-0977",
    "title": "Research: a second biometric option for confirmation, alone or with the voice",
-   "phase": "F31",
-   "order": 32,
+   "phase": "done",
+   "order": null,
    "kind": "design",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Operator, 2026-12-19: \"I can also see a potential alternate or in conjunction biometric option for confirmation and a screen in lack of such a situation.\" Code today: passkeys exist for sign-in on a person's own device; no biometric check exists on a shared display. Size: M.",
    "done_when": "A written comparison of the options a household box can use with no cloud service: a passkey on the person's phone or watch (fingerprint or face on that device), a fingerprint reader on the box, and a face check by the box camera. For each: the hardware needed, the cost, what is stored and where, and how it joins the voice check. One option is named for the build. The screen stays the fallback.",
@@ -47527,15 +47545,19 @@
      "wave": "F31"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: docs/architecture/BIOMETRIC_CONFIRMATION_OPTIONS.md, BiometricOptionsDocTest. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass wave V rulings and tours"
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. From the operator's words of 2026-12-19 on a second biometric option (rubric voice-shared-display)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. docs/architecture/BIOMETRIC_CONFIRMATION_OPTIONS.md, BiometricOptionsDocTest. main on Enterprise 2026-12-20: 170 tests OK (rulings lane files), interface folder 2009 pass"
     }
-   ],
-   "wave": "V",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-0978",

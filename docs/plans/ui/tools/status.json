@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 16:44 Eastern",
+ "updated_at": "2026-12-20 17:15 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -39,10 +39,9 @@
    ]
   },
   {
-   "name": "Wave V: 16 rows open",
-   "what": "Guided flows 8. Rulings of 12-19 and the tours 6. Household, life areas and node setup 1. First start, installers and websites 1.",
+   "name": "Wave V: 9 rows open",
+   "what": "Guided flows 8. First start, installers and websites 1.",
    "rows": [
-    "W-0504",
     "W-0813",
     "W-0881",
     "W-0882",
@@ -51,13 +50,7 @@
     "W-0888",
     "W-0889",
     "W-0890",
-    "W-0891",
-    "W-0941",
-    "W-0947",
-    "W-0962",
-    "W-0963",
-    "W-0965",
-    "W-0977"
+    "W-0891"
    ]
   },
   {
