@@ -303,6 +303,10 @@ class CourtPathsTest extends TestCase
     public function test_only_the_panel_orders_an_organization_dissolved_through_the_voluntary_closing_steps(): void
     {
         DB::table('org_memberships')->insert(['id' => (string) Str::uuid(), 'organization_id' => $this->orgId, 'status' => 'active']);
+        // The organization's board, which the dissolution closes.
+        $boardId = (string) Str::uuid();
+        DB::table('boards')->insert(['id' => $boardId, 'status' => 'seated', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('organizations')->where('id', $this->orgId)->update(['board_id' => $boardId]);
 
         $presenter = app(CourtPathPresenter::class);
         $filing = $presenter->orgFiling(Organization::query()->find($this->orgId));
@@ -329,6 +333,7 @@ class CourtPathsTest extends TestCase
         $this->assertTrue((bool) $org->ip_is_public_domain, 'The public domain grant of a common-good corporation stays.');
         // The same closing steps as the voluntary path: the membership ends, the headcount job queues.
         $this->assertSame('ended', DB::table('org_memberships')->where('organization_id', $this->orgId)->value('status'));
+        $this->assertSame(\App\Models\Board::STATUS_DISSOLVED, DB::table('boards')->where('id', $boardId)->value('status'), 'The board closes.');
         Bus::assertDispatched(RecomputeWorkerHeadcountJob::class);
         $this->assertTrue(DB::table('public_records')->where('title', 'Organization dissolved by court order: River Mill')->exists());
         $this->assertContains('organization.dissolved', $this->events);
