@@ -84,7 +84,7 @@ final class Scenarios
         // Lane GF9 (Worlds\MoreWorlds): referendum, petition start, committees, emergency powers, a department's board.
         'more-referendum' => ['with' => ['members', 'super'], 'names' => []],
         'more-town' => ['with' => ['members'], 'names' => []],
-        'more-committees' => ['with' => ['members', 'speaker', 'panel'], 'names' => []],
+        'more-committees' => ['with' => ['members', 'speaker', 'panel', 'elected'], 'names' => []],
         'more-emergency' => ['with' => ['members'], 'names' => []],
         'more-department' => ['with' => ['members', 'residents'], 'names' => []],
         // Lane GF12 (Worlds\OrgWorlds): a sample organization to join, its board elections, an agreement, an endorsement.

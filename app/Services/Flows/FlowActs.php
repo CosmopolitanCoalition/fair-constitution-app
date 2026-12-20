@@ -201,6 +201,9 @@ class FlowActs
         'cp.committees' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'cp.file' => ['writes' => true, 'fields' => ['legislature_id', 'rankings'], 'class' => Civic\CommitteePreferenceGuide::class, 'forms' => ['F-LEG-010']],
         'cp.assigned' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        // Work row W-0877: the first day of a new member: the oath and seating, and the legislature training.
+        'cp.oath' => ['writes' => true, 'fields' => ['legislature_id'], 'class' => Civic\CommitteePreferenceGuide::class, 'forms' => ['F-LEG-001']],
+        'cp.training' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'em.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\EmergencyPowersGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'em.declare' => ['writes' => true, 'fields' => ['legislature_id', 'cause', 'label', 'methods', 'duration_days'], 'class' => Civic\EmergencyPowersGuide::class, 'forms' => ['F-LEG-024']],
         'em.vote' => ['writes' => true, 'fields' => ['legislature_id', 'kind', 'value'], 'class' => Civic\EmergencyPowersGuide::class, 'forms' => ['F-LEG-004']],

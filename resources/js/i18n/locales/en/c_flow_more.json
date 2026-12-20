@@ -465,5 +465,17 @@
     "hl_q_record_stays": "It stays on the public record and cannot be changed",
     "hl_q_record_edit": "Its author can edit it later",
     "ch_hall": "The hall",
-    "ch_speak": "Speak"
+    "ch_speak": "Speak",
+    "cp_you_elected": "You are elected to this chamber. Take the oath to take your seat.",
+    "cp_oath_h": "The oath and your seat",
+    "cp_oath_lede": "A newly elected member takes the oath of office. The oath seats you in the chamber. No training is needed for it.",
+    "cp_oath_say": "Take the oath to take your seat when you are ready.",
+    "cp_oath_button": "Take the oath",
+    "cp_training_h": "The legislature training",
+    "cp_training_lede": "Before you act in the chamber, you pass the legislature training. It is a short guided practice with check questions. It is free and you may take it as many times as you need.",
+    "cp_training_say": "Here is your legislature training.",
+    "cp_training_passed": "You passed the legislature training. You may act in the chamber.",
+    "cp_training_open": "You have not passed the legislature training yet. Practise the guides of the training, then answer every check question right.",
+    "cp_training_none": "No legislature training is published on this box yet. Your acts in the chamber are open.",
+    "cp_training_open_link": "Start the training"
 }

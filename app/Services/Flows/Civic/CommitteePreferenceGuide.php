@@ -5,6 +5,9 @@ namespace App\Services\Flows\Civic;
 use App\Models\Committee;
 use App\Models\CommitteePreference;
 use App\Models\Legislature;
+use App\Models\LegislatureMember;
+use App\Services\Education\TrainingGateService;
+use App\Services\Education\TrainingStart;
 use App\Services\Flows\FlowHolder;
 use App\Services\Legislature\CommitteeService;
 use Illuminate\Support\Facades\DB;
@@ -23,12 +26,23 @@ use Illuminate\Support\Facades\DB;
  *   cp.file        files F-LEG-010 with the ranking.
  *   cp.assigned    (read) the committee seats of the person after the Speaker's run, the rank each
  *                  honoured and whether a vote share decided it; else that the run has not happened.
+ *
+ * Work row W-0877, the first day of a new member (the flow is offered on gaining R-09):
+ *   cp.oath        files F-LEG-001, the oath and seating: the person's seat goes from elected to
+ *                  seated. The oath is never gated by a training (acquiring is free). A member who is
+ *                  seated already is told so, and nothing is filed.
+ *   cp.training    (read) the legislature training: passed, or where it starts for the person
+ *                  (TrainingStart::href, the practice of the lessons that name a guide), or that no
+ *                  training is published yet. The training passes when the person finishes the
+ *                  practice of each named guide with every check answer right (PracticeTraining
+ *                  files F-EDU-001). The committee ranking is gated by that training.
  */
 final class CommitteePreferenceGuide
 {
     public const KEYS = [
         'cp_none', 'gate_practice', 'cp_place', 'cp_waiting', 'cp_waiting_none', 'cp_split', 'cp_one_side', 'cp_you_member', 'cp_you_no_seat',
         'cp_you_filed', 'cp_item', 'cp_items', 'cp_wait', 'cp_seat', 'cp_seat_tie', 'cp_seat_free', 'cp_share', 'cp_rank_n', 'cp_unranked',
+        'cp_you_elected', 'cp_training_passed', 'cp_training_open', 'cp_training_none', 'cp_training_open_link',
     ];
 
     public function run(string $id, FlowHolder $holder, array $payload): array
@@ -43,6 +57,8 @@ final class CommitteePreferenceGuide
                 'rankings' => array_values(array_map('strval', (array) ($payload['rankings'] ?? []))),
             ]),
             'cp.assigned' => $this->assigned($leg, $holder),
+            'cp.oath' => $this->oath($leg, $holder),
+            'cp.training' => $this->training($holder),
         };
     }
 
@@ -76,7 +92,7 @@ final class CommitteePreferenceGuide
             $lines[] = self::line('cp_one_side');
         }
         $seat = GuideChamber::seat($leg, $holder);
-        $lines[] = self::line($seat !== null ? 'cp_you_member' : 'cp_you_no_seat');
+        $lines[] = self::line($seat === null ? 'cp_you_no_seat' : ($seat->status === LegislatureMember::STATUS_ELECTED ? 'cp_you_elected' : 'cp_you_member'));
         if ($seat !== null && $seat->vote_share_norm !== null) {
             $lines[] = self::line('cp_share', ['share' => rtrim(rtrim(number_format((float) $seat->vote_share_norm, 4, '.', ''), '0'), '.')]);
         }
@@ -120,6 +136,34 @@ final class CommitteePreferenceGuide
         }
 
         return ['status' => 'read', 'seated' => true, 'lines' => $lines];
+    }
+
+    private function oath(?Legislature $leg, FlowHolder $holder): array
+    {
+        $seat = GuideChamber::seat($leg, $holder);
+        if ($seat !== null && $seat->status === LegislatureMember::STATUS_SEATED) {
+            return ['status' => 'refused', 'reason' => __('You are seated already. The oath is taken once. Nothing was filed.'), 'who' => ['R-09']];
+        }
+
+        return CivicFiling::file('F-LEG-001', $holder->user, ['legislature_id' => $leg !== null ? (string) $leg->id : null]);
+    }
+
+    private function training(FlowHolder $holder): array
+    {
+        $gate = app(TrainingGateService::class);
+        $track = (string) $gate->trackFor('F-LEG-010');
+        if (! $holder->isPerson()) {
+            return ['status' => 'read', 'passed' => false, 'lines' => [self::line('cp_training_none')]];
+        }
+        if ($gate->hasCompleted($holder->user, $track)) {
+            return ['status' => 'read', 'passed' => true, 'track' => $track, 'lines' => [self::line('cp_training_passed')]];
+        }
+        if (! $gate->hasLiveTraining($track)) {
+            return ['status' => 'read', 'passed' => false, 'track' => $track, 'lines' => [self::line('cp_training_none')]];
+        }
+
+        return ['status' => 'read', 'passed' => false, 'track' => $track, 'lines' => [self::line('cp_training_open')],
+            'link' => ['href' => app(TrainingStart::class)->href($holder->user, $track), 'key' => 'cp_training_open_link']];
     }
 
     private static function line(string $key, array $args = []): array

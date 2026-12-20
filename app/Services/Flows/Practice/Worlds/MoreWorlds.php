@@ -41,6 +41,8 @@ use Ramsey\Uuid\Uuid;
  *                    the district chamber (Type A). `speaker` is the Speaker. Three sample committees
  *                    wait for their members. Each member has a vote share; the person's is the
  *                    lowest, and the first two other district members put the first committee first.
+ *                    With `elected` the person is newly certified: elected, not yet seated, so the
+ *                    oath (F-LEG-001) seats them (work row W-0877).
  *   more-emergency   a sample place and its legislature of one chamber. The person and the cast
  *                    `members` hold seats. No emergency power is in force.
  *   more-department  a sample place, its legislature (the person and the cast `members` hold seats),
@@ -161,9 +163,11 @@ final class MoreWorlds
         }
         foreach ($people as $ref => [$user, $type, $share]) {
             $id = $key('member:'.$ref);
+            $elected = $ref === 'holder' && ($with['elected'] ?? false) === true;
             DB::table('legislature_members')->insert(['id' => $id, 'legislature_id' => $legislature, 'user_id' => (string) $user->getKey(),
-                'seat_type' => $type, 'status' => LegislatureMember::STATUS_SEATED, 'seat_no' => count($members) + 1, 'vote_share_norm' => $share,
-                'is_speaker' => $ref === $speaker, 'seated_on' => $now->toDateString(), 'seated_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+                'seat_type' => $type, 'status' => $elected ? LegislatureMember::STATUS_ELECTED : LegislatureMember::STATUS_SEATED,
+                'seat_no' => count($members) + 1, 'vote_share_norm' => $share, 'is_speaker' => $ref === $speaker, 'seated_on' => $now->toDateString(),
+                'seated_at' => $elected ? null : $now, 'created_at' => $now, 'updated_at' => $now]);
             $members[$ref] = $id;
             if ($ref === 'holder') {
                 SampleOffices::trained($user, 'F-LEG-010');

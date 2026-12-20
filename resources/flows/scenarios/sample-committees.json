@@ -10,7 +10,7 @@
     ],
     "world": [
         { "make": "more-committees", "as": "chamber", "for": "holder",
-            "with": { "members": ["speaker", "member-a", "panel-a", "panel-b", "panel-c"], "speaker": "speaker", "panel": 3 } }
+            "with": { "members": ["speaker", "member-a", "panel-a", "panel-b", "panel-c"], "speaker": "speaker", "panel": 3, "elected": true } }
     ],
     "subject": { "id": "world.chamber.id" },
     "moves": [
