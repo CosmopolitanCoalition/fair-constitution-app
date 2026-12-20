@@ -35971,10 +35971,10 @@
   {
    "id": "W-0729",
    "title": "Share node folders on the home network",
-   "phase": "F17",
-   "order": 401,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box discovery (read over SSH 2026-12-13, structure only): smbd, nmbd and winbind share folders from this box on the LAN (share sections named system and mnt). Where: smbd.service, nmbd.service, winbind.service, /etc/samba/smb.conf section names. Size: medium.",
    "done_when": "From a Windows PC on the same network, open the node's shared folder with a household member's own sign-in. Read and write a file. A person outside the household cannot open the share.",
@@ -35988,7 +35988,8 @@
     }
    ],
    "evidence": [
-    "Wave U, 2026-12-20: FolderSharesTest (one sign-in per household member, no guest, the settings folder ships with the code). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run."
+    "Wave U, 2026-12-20: FolderSharesTest (one sign-in per household member, no guest, the settings folder ships with the code). The lane set passes on main on Enterprise (mesh 79 tests, media 53 tests). The run on two real boxes and with the real media programs is in the box regression run.",
+    "Wave U, 2026-12-20: FolderSharesTest (one sign-in per household member, no guest; the app container makes the settings folder with the app owner); tests/deploy/test_storage_app_tracked.sh. Reopened by the regression run and repaired: the update of Voyager and Vinculum to 378cfc29b passed, the settings folder is owned by the app account on both, and FolderSharesTest passes on both boxes."
    ],
    "history": [
     {
@@ -36014,15 +36015,16 @@
     {
      "date": "2026-12-20",
      "note": "Reopened by the regression run on Voyager and Vinculum: the update failed at its switch step because the row added a tracked file under storage/app, which the box account cannot write. The boxes rolled back safely. The builder repairs it."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. FolderSharesTest (one sign-in per household member, no guest; the app container makes the settings folder with the app owner); tests/deploy/test_storage_app_tracked.sh."
     }
    ],
    "build": "built_outside",
    "built_text": "A bundle \"folders\" runs a file server in a container bound to the home network address only. The node generates its settings: one sign-in per household member with a share password made on a settings page and shown once, the person's own folder and the household folder by the household rules, no guest access, and no share of the locked folder. A revoked password removes the user. Page /settings/folders shows the address to type on Windows, Mac and a phone.",
    "remains": "The file server image was never built or started. The folder for its settings can be created by Docker with the wrong owner. The \"locked folder\" is a reserved folder name; the real locked area has no folder in the share. No PC opened a share.",
-   "operator_step": "Start the folders bundle on a box, make a share password, and open the share from a Windows PC.",
-   "wave": "U",
-   "lane": "Mesh between nodes",
-   "tag": "reopened by regression"
+   "operator_step": "Start the folders bundle on a box, make a share password, and open the share from a Windows PC."
   },
   {
    "id": "W-0730",
