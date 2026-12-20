@@ -47,6 +47,8 @@ class AppServiceProvider extends ServiceProvider
         // when it exists. The part that owns the lock binds its own answer here. The turn mark lives for one request.
         $this->app->bindIf(\App\Contracts\LockedItems::class, \App\Services\Assistant\Locked\AreaLockedItems::class);
         $this->app->scoped(\App\Services\Assistant\Locked\LockedTurn::class);
+        // W-0517 - the shared stores the assistant read in the turn being answered. The marks live for one request.
+        $this->app->scoped(\App\Services\Assistant\Memory\StoreTurn::class);
 
         // W-0519 - the node-level model key. The assistant asks this interface; a keyset can take it over.
         $this->app->singleton(\App\Services\Assistant\NodeAssistant::class);
