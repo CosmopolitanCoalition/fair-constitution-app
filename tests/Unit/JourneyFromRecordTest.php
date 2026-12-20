@@ -135,7 +135,7 @@ final class JourneyFromRecordTest extends TestCase
         $ann = $this->person();
         $live = (string) Str::uuid();
         $gone = (string) Str::uuid();
-        DB::table('demo_sessions')->insert([['id' => $live], ['id' => $gone, 'voided_at' => now()]]);
+        DB::table('demo_sessions')->insert([['id' => $live, 'voided_at' => null], ['id' => $gone, 'voided_at' => now()]]);
 
         $this->file($ann, 'F-IND-003', demo: $gone);
         $this->assertSame([], $service->recordedSteps($ann, self::ARC), 'the act left with its demo session');
@@ -158,15 +158,15 @@ final class JourneyFromRecordTest extends TestCase
         $steps = count(config('cga.journeys.'.self::ARC.'.steps'));
 
         // A practice run that finished marks nothing, and neither does a real run whose act was refused.
-        $this->run($ann, 'become-resident', 'practice', 'accepted');
+        $this->flowRun($ann, 'become-resident', 'practice', 'accepted');
         $this->file($ann, 'F-IND-003');
         $this->assertSame([1], $service->recordedSteps($ann, self::ARC));
-        $refused = $this->run($ann, 'become-resident', 'real', 'refused');
+        $refused = $this->flowRun($ann, 'become-resident', 'real', 'refused');
         $this->assertSame([1], $service->recordedSteps($ann, self::ARC));
 
         // A real run that finished with its act accepted, and the declaration on the record: every step.
         DB::table('flow_runs')->where('id', $refused)->delete();
-        $this->run($ann, 'become-resident', 'real', 'accepted');
+        $this->flowRun($ann, 'become-resident', 'real', 'accepted');
         $this->assertSame(range(0, $steps - 1), $service->recordedSteps($ann, self::ARC));
 
         $service->syncForFlow($ann, 'become-resident');
@@ -219,7 +219,7 @@ final class JourneyFromRecordTest extends TestCase
         ]);
     }
 
-    private function run(User $user, string $flow, string $mode, string $status): string
+    private function flowRun(User $user, string $flow, string $mode, string $status): string
     {
         $id = (string) Str::uuid();
         $act = ['status' => $status, 'pass' => 1] + ($mode === 'practice' ? ['practice' => true] : []);

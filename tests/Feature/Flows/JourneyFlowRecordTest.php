@@ -81,7 +81,7 @@ class JourneyFlowRecordTest extends TestCase
         ]);
         $this->assertSame('', $walk['at'], 'the walk finished');
         $this->assertSame('accepted', $walk['acts']['found']['status'], $this->told($walk['acts']['found']));
-        $this->assertSame(1, DB::table('audit_log')->where('ref', 'F-IND-012')->where('actor_user_id', $ann->id)->where('rejected', false)->count());
+        $this->assertSame(1, DB::table('audit_log')->where('ref', 'F-IND-012')->where('event', 'organization.registered')->where('actor_user_id', $ann->id)->where('rejected', false)->count());
 
         $steps = count(config('cga.journeys.'.self::ARC.'.steps'));
         $row = DB::table('journey_progress')->where('user_id', $ann->id)->where('journey_id', self::ARC)->first();
