@@ -33873,10 +33873,10 @@
   {
    "id": "W-0684",
    "title": "Court review of an issued executive order",
-   "phase": "F14",
-   "order": 318,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Phase D reserved the order states under_review and struck and the field judicial_review_case_id. Phase E was to add the court path that reviews an issued executive order and strikes it. State today: partly built: order states and the review case field exist; no filing path, no case outcome writes them Size: medium.",
    "done_when": "A resident files a challenge naming an issued executive order. A seated court hears it. A finding against the order sets the order to struck, and the order page shows the case link and the struck state.",
@@ -33889,7 +33889,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: CourtPathsTest::test_a_resident_challenges_an_order_and_the_panel_strikes_it; the order page shows the case link and the struck state. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33902,22 +33904,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. CourtPathsTest::test_a_resident_challenges_an_order_and_the_panel_strikes_it; the order page shows the case link and the struck state."
     }
    ],
    "build": "built_operator",
    "built_text": "A resident files a challenge to an issued executive order. The order shows under review with the case link and stays in force. A finding against it sets the order to struck with the date and the case link; a finding for it returns it to issued. Only the seated panel decides. CourtPathsTest passes (4 tests).",
    "remains": "You have not walked it. An appeal outcome does not change the order back.",
-   "operator_step": "Challenge an issued order on a demo place and file the opinion as the panel.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Challenge an issued order on a demo place and file the opinion as the panel."
   },
   {
    "id": "W-0685",
    "title": "Court-ordered dissolution of an organization",
-   "phase": "F14",
-   "order": 319,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A court order from a case outcome would dissolve a private organization. This is in addition to the voluntary F-ORG-007 path. Phase E was to add the dissolution case kind and route it through an F-JDG-003 opinion. State today: not built; page still shows a Phase E placeholder Size: small.",
    "done_when": "A court case against an organization ends in a dissolution order. The organization becomes dissolved, its board closes, and the organization's dissolution list shows the entry as judicial with the case link. The 'Phase E' placeholder text is gone.",
@@ -33930,7 +33934,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: CourtPathsTest::test_only_the_panel_orders_an_organization_dissolved_through_the_voluntary_closing_steps; the board closes; the list shows the entry as judicial. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33943,14 +33949,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. CourtPathsTest::test_only_the_panel_orders_an_organization_dissolved_through_the_voluntary_closing_steps; the board closes; the list shows the entry as judicial."
     }
    ],
    "build": "built_operator",
    "built_text": "A case against an organization can end in a dissolution order from the panel. The organization is dissolved by the same closing steps as the voluntary path, and the entry shows as judicial with the case link. The intellectual property of a common good corporation stays public domain. CourtPathsTest passes.",
    "remains": "You have not walked it. An appeal outcome does not reverse a dissolution.",
-   "operator_step": "File a dissolution case against a demo organization and decide it.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "File a dissolution case against a demo organization and decide it."
   },
   {
    "id": "W-0686",
@@ -33996,10 +34004,10 @@
   {
    "id": "W-0687",
    "title": "Legislature act to dissolve a court",
-   "phase": "F14",
-   "order": 320,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Phase E added the proposal kind and the dissolved state. A dissolution flow was to follow: the court stops taking filings and the judges' terms close. State today: partly built: proposal kind and dissolved state declared; no proposal method, no adoption effect Size: small.",
    "done_when": "A legislature member proposes dissolution of the jurisdiction's court. The chamber adopts it. The court shows dissolved, it refuses new filings, and its judges' terms show closed.",
@@ -34012,7 +34020,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: CourtPathsTest::test_the_chamber_vote_close_applies_the_dissolution_and_a_failed_vote_changes_nothing. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34025,22 +34035,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. CourtPathsTest::test_the_chamber_vote_close_applies_the_dissolution_and_a_failed_vote_changes_nothing."
     }
    ],
    "build": "built_operator",
    "built_text": "A member proposes the dissolution of the court (form F-LEG-044). Adoption uses the same threshold and chambers as the act that created the court. The court then shows dissolved, refuses new filings, closes its judge terms with the date, and lists its open cases as needing a new court. CourtPathsTest passes.",
    "remains": "You have not walked it. The open cases are listed only; nothing moves them. The vote path that applies the dissolution has no test of its own.",
-   "operator_step": "Propose the dissolution of a demo court and adopt it.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Propose the dissolution of a demo court and adopt it."
   },
   {
    "id": "W-0688",
    "title": "A constitutional finding that names several offending laws",
-   "phase": "F14",
-   "order": 321,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A finding that names several offending laws arms one veto window and one remedy window for each law. Each law is then remedied on its own path. State today: partly built: table and relation reserved, single-law finding only Size: small.",
    "done_when": "A court issues one finding naming two offending laws. Each law gets its own veto window and remedy window, and each can be remedied on its own path. The finding page lists both laws.",
@@ -34053,7 +34065,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: CourtChainTest::test_a_finding_with_two_laws_arms_two_windows_each_and_each_law_is_resolved_alone. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34066,14 +34080,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. CourtChainTest::test_a_finding_with_two_laws_arms_two_windows_each_and_each_law_is_resolved_alone."
     }
    ],
    "build": "built_operator",
    "built_text": "One finding names one or several laws. Each law gets its own veto window and its own remedy window and is remedied alone. A finding with one law behaves as before. CourtChainTest passes (6 tests).",
    "remains": "You have not walked it. The older tracker buttons refuse a finding with several laws and point to the per-law controls.",
-   "operator_step": "File a finding that names two laws on a demo challenge.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "File a finding that names two laws on a demo challenge."
   },
   {
    "id": "W-0689",
@@ -34680,10 +34696,10 @@
   {
    "id": "W-0703",
    "title": "Public finance actions: enact levies and revenue, file taxes, authorise borrowing, award and pay grants",
-   "phase": "F14",
-   "order": 317,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A legislature enacts revenue streams and levies by act, residents and organizations file taxes, borrowing is authorised by act, and treasury officers disburse. Grant applications become a form, and the executive awards, declines and disburses grants on the ledger. State today: partly_built_not_tracked Size: large.",
    "done_when": "On one node, a legislature passes an act that creates a revenue stream with a levy; a resident files a tax return against it; an act authorises a borrowing; an executive member awards an open grant application and pays it. The Treasury page then shows the levy, the filing, the borrowing and the grant payment, each with a ledger entry and an audit sequence number, without demo seeding.",
@@ -34696,7 +34712,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: PublicFinanceTest: the whole-chain test (levy, return, borrowing, grant, each with ledger entry and audit number). Fault repaired: the engine writes the audit number on every filing path. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34709,14 +34727,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. PublicFinanceTest: the whole-chain test (levy, return, borrowing, grant, each with ledger entry and audit number). Fault repaired: the engine writes the audit number on every filing path."
     }
    ],
    "build": "built_operator",
    "built_text": "Five new forms on the existing ledger. A revenue stream with its levy, and a borrowing, exist only after their bill is enacted. A resident or an organization files a tax return; the amount is computed from the enacted rate and paid to the treasury. A borrowing is never drawn beyond the act. A grant is awarded and paid only inside its budget line. A public page /public-finance/{place} shows streams, budget lines, borrowings and awards, and never a return. PublicFinanceTest passes (8 tests).",
    "remains": "You have not used it. A department board cannot decide grants yet. The schedule of a finance bill is fixed when filed: a floor amendment does not change it. A withdrawn bill leaves its schedule pending. No menu entry leads to the page.",
-   "operator_step": "Open /public-finance/ with a place address and read the page.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open /public-finance/ with a place address and read the page."
   },
   {
    "id": "W-0704",
@@ -34844,10 +34864,10 @@
   {
    "id": "W-0707",
    "title": "Link each court to the court of its parent jurisdiction so appeals go up",
-   "phase": "F14",
-   "order": 322,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Each court points to the court of its parent jurisdiction, so trial, appellate and supreme levels form a chain up the tree. The appeal ruling (appeals-workflow-rules = B) routes an appeal to the parent court. State today: partly_built_not_tracked Size: medium.",
    "done_when": "Create a court in a child jurisdiction while its parent jurisdiction has a court. The child court's record names the parent court. File an appeal on a case in the child court: the appeal case opens in the parent court, not the same court en banc.",
@@ -34860,7 +34880,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: CourtChainTest::test_a_child_court_names_the_court_of_its_nearest_seated_ancestor and test_an_appeal_opens_in_the_parent_court_and_links_both_cases. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34873,14 +34895,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. CourtChainTest::test_a_child_court_names_the_court_of_its_nearest_seated_ancestor and test_an_appeal_opens_in_the_parent_court_and_links_both_cases."
     }
    ],
    "build": "built_operator",
    "built_text": "Each court names the court of its nearest ancestor place that has a seated court. An appeal opens in that court with both cases linked. The court page shows Appeals go to and Appeals come from. A command links existing courts in bounded batches. CourtChainTest passes.",
    "remains": "With no court above, the same court hears the appeal en banc, as your ruling of 2026-09-13 says; the refusal in the work row was not built for that reason. The link command has not run on Defiant.",
-   "operator_step": "Run the court link command when the box is quiet, then open a court page.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Run the court link command when the box is quiet, then open a court page."
   },
   {
    "id": "W-0708",
