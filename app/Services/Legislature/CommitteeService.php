@@ -516,13 +516,16 @@ class CommitteeService
      * @param  list<array{name:string,purpose:?string,seats:int}>  $specs
      * @return list<string> committee ids, in spec order
      */
-    public function createManyAsSystemAct(Legislature $legislature, array $specs): array
+    public function createManyAsSystemAct(Legislature $legislature, array $specs, bool $atBreakpoint = false): array
     {
         if ($specs === []) {
             return [];
         }
 
-        if (LegislatureMember::query()->where('legislature_id', $legislature->id)
+        // $atBreakpoint (operator ruling 2026-12-19, night, box-settings-constitutional): the committees
+        // open by themselves when the population reaches the breakpoint, also for a seated chamber.
+        // InstitutionOpenings calls this only for a chamber that has no committee.
+        if (! $atBreakpoint && LegislatureMember::query()->where('legislature_id', $legislature->id)
                 ->whereIn('status', LegislatureMember::CURRENT_STATUSES)->exists()) {
             throw new ConstitutionalViolation(
                 __('A seated chamber creates its committees by vote; the system act is for unseated chambers only.'),

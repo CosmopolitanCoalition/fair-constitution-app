@@ -104,7 +104,7 @@ class ClockRegistrySeeder extends Seeder
                 'id'             => 'CLK-06',
                 'name'           => 'Critical Population Threshold',
                 'type'           => 'threshold',
-                'default_value'  => ['value' => null, 'unit' => 'verified_residents', 'setting_key' => 'critical_population_threshold', 'config_default' => 'cga.critical_population_default', 'mode' => 'amendable', 'semantics' => 'per_jurisdiction_tier'],
+                'default_value'  => ['value' => null, 'unit' => 'verified_residents', 'setting_key' => 'critical_population_threshold', 'mode' => 'amendable', 'semantics' => 'per_jurisdiction_tier'],
                 'amendable'      => true,
                 'fires_workflow' => 'WF-ELE-02 / WF-JUR-01',
                 'basis'          => 'Art. II §1',

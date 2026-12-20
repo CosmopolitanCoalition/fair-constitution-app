@@ -101,6 +101,9 @@ class EvaluateClocksJob implements ShouldQueue
 
         EvaluateResidencyThresholdsJob::dispatch();
         EvaluateCriticalPopulationJob::dispatch();
+        // Ruling box-settings-constitutional (2026-12-19, night): institutions open at their
+        // population breakpoints. A bounded, rolling chunk of started places at each sweep.
+        \App\Jobs\Clocks\EvaluateInstitutionBreakpointsJob::dispatch();
         // CLK-17 (Phase C batch 2) — petition thresholds watch a quantity,
         // not a deadline; the sweep is the safety net behind the
         // event-driven signature-insert check.

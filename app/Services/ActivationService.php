@@ -102,13 +102,14 @@ class ActivationService
      * and records it in notes + the audit payload, so nothing downstream
      * changes shape.
      *
-     * Resolution order, widest override first:
+     * INSTITUTIONS START AT ONCE (operator ruling 2026-12-19, night, rubric
+     * box-settings-constitutional). With no act, the threshold is 1: the first
+     * confirmed resident starts the place. No value of the box is read. The
+     * constitutional settings below stay amendable by a valid act only:
      *   1. constitutional_settings.critical_population_threshold — an explicit
-     *      per-jurisdiction override, resolved through the ancestor cascade.
-     *      Wins outright when set; this is the lawful escape hatch.
+     *      per-jurisdiction value, resolved through the ancestor cascade.
      *   2. The tier curve over the jurisdiction's real population, with the
-     *      curve parameters resolved through the same cascade (in practice one
-     *      amendable row at the planet root — never 951k thresholds).
+     *      curve parameters resolved through the same cascade. Off by default.
      *
      * NOTE the two populations in play, which are NOT interchangeable:
      * the curve's INPUT is REAL population (jurisdictions.population, WorldPop
@@ -133,27 +134,27 @@ class ActivationService
             'enabled'  => (bool) $settings->resolveInt(
                 $jurisdictionId,
                 'activation_tier_enabled',
-                (int) config('cga.activation_tier.enabled', false),
+                (int) ActivationTierService::DEFAULTS['enabled'],
             ),
             'k' => $settings->resolveInt(
                 $jurisdictionId,
                 'activation_tier_k',
-                (int) config('cga.activation_tier.k', ActivationTierService::DEFAULTS['k']),
+                (int) ActivationTierService::DEFAULTS['k'],
             ),
             'exponent' => $settings->resolveInt(
                 $jurisdictionId,
                 'activation_tier_exponent',
-                (int) config('cga.activation_tier.exponent', ActivationTierService::DEFAULTS['exponent']),
+                (int) ActivationTierService::DEFAULTS['exponent'],
             ),
             'floor' => $settings->resolveInt(
                 $jurisdictionId,
                 'activation_tier_floor',
-                (int) config('cga.activation_tier.floor', ActivationTierService::DEFAULTS['floor']),
+                (int) ActivationTierService::DEFAULTS['floor'],
             ),
             'cap' => $settings->resolveInt(
                 $jurisdictionId,
                 'activation_tier_cap',
-                (int) config('cga.activation_tier.cap', ActivationTierService::DEFAULTS['cap']),
+                (int) ActivationTierService::DEFAULTS['cap'],
             ),
         ]);
     }
@@ -433,6 +434,11 @@ class ActivationService
                 jurisdictionId: $jurisdiction->id,
             );
         });
+
+        // The council is open: its seats are recorded and announced to the residents, and every
+        // further institution whose breakpoint the count already reached opens (ruling 2026-12-19,
+        // night, box-settings-constitutional). A failure here never undoes the start.
+        rescue(fn () => app(\App\Services\Institutions\InstitutionOpenings::class)->evaluate((string) $jurisdiction->id), null, false);
 
         return $activation->refresh();
     }

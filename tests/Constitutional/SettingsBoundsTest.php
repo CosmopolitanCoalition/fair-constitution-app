@@ -103,6 +103,16 @@ class SettingsBoundsTest extends TestCase
             'speaker_open_vote_power',
             'waiting_question_days',
             'waiting_question_minority_pct',
+            // Operator ruling 2026-12-19, night (rubric box-settings-constitutional): "All four are
+            // constitutional questions. Institutions start at once and scale with the real population;
+            // branches come online at population breakpoints." The five breakpoints and the smallest
+            // election board are amendable settings.
+            'breakpoint_committees',
+            'breakpoint_executive',
+            'breakpoint_court',
+            'breakpoint_departments',
+            'breakpoint_election_board',
+            'election_board_min_members',
             // Phase L (slice L-1) — the monetary levers, added under
             // constitutional review per this test's own instruction.
             // Rationale: the nine economy columns setup-wizard-v2 shipped were
@@ -187,6 +197,37 @@ class SettingsBoundsTest extends TestCase
                 } catch (ConstitutionalViolation $e) {
                     $this->addToAssertionCount(1);
                 }
+            }
+        }
+    }
+
+    /** Operator ruling 2026-12-19, night (rubric box-settings-constitutional): the breakpoints and the smallest board. */
+    public function test_the_institution_breakpoints_and_the_smallest_election_board_are_bounded(): void
+    {
+        $this->assertSame(3, \App\Services\Institutions\InstitutionBreakpoints::BOARD_MIN_DEFAULT);
+        foreach (\App\Services\Institutions\InstitutionBreakpoints::SETTINGS as $institution => $key) {
+            $default = \App\Services\Institutions\InstitutionBreakpoints::DEFAULTS[$institution];
+            $this->change($key, 1);
+            $this->change($key, $default);
+            $this->change($key, 1000000);
+            foreach ([0, 1000001] as $value) {
+                try {
+                    $this->change($key, $value);
+                    $this->fail("{$key}={$value} was accepted");
+                } catch (ConstitutionalViolation $e) {
+                    $this->addToAssertionCount(1);
+                }
+            }
+        }
+        $this->change('election_board_min_members', 3);
+        $this->change('election_board_min_members', 5);
+        $this->change('election_board_min_members', 99);
+        foreach ([2, 100] as $value) {
+            try {
+                $this->change('election_board_min_members', $value);
+                $this->fail("election_board_min_members={$value} was accepted");
+            } catch (ConstitutionalViolation $e) {
+                $this->addToAssertionCount(1);
             }
         }
     }

@@ -148,7 +148,7 @@ class DepartmentService
      */
     public function charterAsSystemAct(Legislature $legislature, array $payload): Department
     {
-        if (LegislatureMember::query()->where('legislature_id', $legislature->id)
+        if (! $atBreakpoint && LegislatureMember::query()->where('legislature_id', $legislature->id)
                 ->whereIn('status', LegislatureMember::CURRENT_STATUSES)->exists()) {
             throw new ConstitutionalViolation(
                 __('A seated chamber charters its departments by vote; the system act is for unseated chambers only.'),
@@ -248,11 +248,15 @@ class DepartmentService
      * @param  list<array{kind:string,name:string,charter:array,owner_seats?:int}>  $plans
      * @return list<string> department ids, in plan order
      */
-    public function charterManyAsSystemAct(Legislature $legislature, Executive $executive, array $plans): array
+    public function charterManyAsSystemAct(Legislature $legislature, Executive $executive, array $plans, bool $atBreakpoint = false): array
     {
         if ($plans === []) {
             return [];
         }
+
+        // $atBreakpoint (operator ruling 2026-12-19, night, box-settings-constitutional): the departments
+        // open by themselves when the population reaches the breakpoint, also for a seated chamber.
+        // InstitutionOpenings calls this only for a place that has no department.
 
         // Unseated-chamber guard (once): the system act is for unseated
         // chambers only — a seated chamber charters by vote (F-LEG-016).

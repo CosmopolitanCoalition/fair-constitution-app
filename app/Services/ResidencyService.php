@@ -345,6 +345,10 @@ class ResidencyService implements ResidencyHandlerDelegate
         // it creates an empty account, never a stipend or other payment.
         app(\App\Services\Economy\ResidentWalletService::class)->ensure((string) $claim->user_id);
 
+        // A new resident may bring a place to a breakpoint of an institution (ruling 2026-12-19,
+        // night): the places of this confirmation are read after the commit, not at the next sweep.
+        \App\Jobs\Clocks\EvaluateInstitutionBreakpointsJob::dispatch($newIds)->afterCommit();
+
         return [
             'association_jurisdiction_ids' => array_map(fn ($level) => $level->id, $levels),
             'association_count'            => count($levels),
