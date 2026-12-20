@@ -138,7 +138,7 @@ and one notice to each resident.
 | Executive | The executive becomes a delegated committee. Its members are selected from the serving members of the legislature in the same manner as committees. |
 | Court | The court gets its bench of vacant seats. Nomination and confirmation follow the usual path. |
 | Departments | The mandatory departments are chartered as system acts. |
-| Election board | A board of its own is formed with open seats. It takes over when it holds the smallest number of members. |
+| Election board | The opening is recorded and announced, with the smallest number of members as open seats. The legislature names the members by its act (F-LEG-012). The system does not pick persons. The board takes over when it holds the smallest number of members. |
 
 ## When the population falls
 
