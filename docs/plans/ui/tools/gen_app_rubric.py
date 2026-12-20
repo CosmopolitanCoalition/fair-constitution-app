@@ -1644,7 +1644,7 @@ const BLB={built_operator:'built Â· waits for your check',built_outside:'built Â
 const BCL={built_operator:'partial',built_outside:'partial',partly:'open',none:'open'};
 const bpill=it=>(isActS(it.status)&&it.build)?`<span class="pill p-${BCL[it.build]}">${BLB[it.build]}</span>`:`<span class="pill p-${it.status}">${SLB[it.status]||it.status}</span>`;
 const isActS=st=>['open','blocked','awaiting_go','deferred'].indexOf(st)>=0;
-const SLB={open:'open',blocked:'blocked',awaiting_go:'awaiting GO',deferred:'deferred',done:'done',moot:'moot'};
+const SLB={open:'open',blocked:'blocked',awaiting_go:'awaiting GO',deferred:'deferred',done:'done',moot:'merged or removed'};
 const items=D.items;
 const phaseName={};D.phases.forEach(p=>phaseName[p.id]=p.name);
 const isAct=it=>ACT.indexOf(it.status)>=0;
@@ -1777,7 +1777,7 @@ function statusView(){
     const all=[];P.waves.forEach(w=>all.push(...w.rows));(P.waiting||[]).forEach(g=>all.push(...g.rows));all.push(...(P.deferred||[]));
     const base=P.baseline||all.length,clAll=(P.baseline_ids||all).filter(isCl).length;const added=items.filter(x=>isAct(x)&&!(P.baseline_ids||all).includes(x.id)).length;
     h+=`<h3>The plan to the end of the list (frozen ${esc(P.frozen_at||'')})</h3><div class="note">${esc(P.rule||'')}</div><p><b>${base} rows on the freeze date. ${clAll} closed since (${Math.round(100*clAll/base)}%). ${base-clAll} remain. Rows added after the freeze: ${added}.</b></p><div class="tblwrap"><table class="wtable"><thead><tr><th>Wave or batch</th><th>Kind</th><th>Planned rows</th><th>Closed</th><th>Left in it</th><th>Open in the whole list after it, if it closes as planned</th></tr></thead><tbody>`;
-    let left=base-clAll;P.waves.forEach(w=>{const c=w.rows.filter(isCl).length,l=w.rows.length-c;left-=l;h+=`<tr><td><b>${esc(w.name)}${w.label?': '+esc(w.label):''}</b>${w.goal?'<div class="meta">'+esc(w.goal)+'</div>':''}${(w.lanes||[]).map(l=>'<div class="meta"><b>'+esc(l.area)+' ('+l.rows.length+')</b>: '+esc(l.connected)+'</div>').join('')}</td><td>${w.kind==='desk'?'desk work on the boxes, no agents':'code, 4 agents'}</td><td>${w.rows.length}</td><td>${c}</td><td>${l}</td><td>${left}</td></tr>`;});
+    let left=base-clAll;P.waves.forEach(w=>{const c=w.rows.filter(isCl).length,l=w.rows.length-c;left-=l;h+=`<tr><td><b>${esc(w.name)}${w.label?': '+esc(w.label):''}</b>${w.goal?'<div class="meta">'+esc(w.goal)+'</div>':''}${(w.lanes||[]).map(l=>'<div class="meta"><b>'+esc(l.row||'')+' '+esc(l.area)+' ('+(l.parts||[]).length+' parts)</b>: '+esc(l.why||'')+'</div>').join('')}</td><td>${({code:'code, agents',desk:'desk work on the boxes, no agents',human:'needs you',deferred:'deferred by you'})[w.kind]||esc(w.kind)}</td><td>${w.rows.length} rows, ${(w.lanes||[]).reduce((a,l)=>a+(l.parts||[]).length,0)} parts</td><td>${c}</td><td>${l}</td><td>${left}</td></tr>`;});
     (P.waiting||[]).forEach(g=>{const c=g.rows.filter(isCl).length;h+=`<tr><td>Waits for ${esc(g.group)}</td><td>after the snapshot, with the operator</td><td>${g.rows.length}</td><td>${c}</td><td>${g.rows.length-c}</td><td></td></tr>`;});
     if((P.deferred||[]).length)h+=`<tr><td>Deferred by the operator (translation pass and notes)</td><td></td><td>${P.deferred.length}</td><td>${P.deferred.filter(isCl).length}</td><td></td><td></td></tr>`;
     h+='</tbody></table></div>';}
@@ -1798,7 +1798,7 @@ function statusView(){
     const stt=run[f]?'running now':(!op.length?(cl?'complete':'empty'):(cl?'worked on, rows remain':'not started'));
     h+=`<tr><td>${esc(phaseName[f]||f)}</td><td>${esc(sn)}</td><td><b>${stt}</b></td><td>${cl}</td><td>${op.length}</td><td>${free}</td><td>${op.length-free}</td><td>${df}</td></tr>`;});
   const old=items.filter(x=>!F[x.id]&&(x.status==='done'||x.status==='moot')).length;
-  h+=`</tbody></table></div><p class="stamp">Closed rows from the time before the fleets: ${old} (Archive tab). A closed row keeps its fleet in this table.</p>`;
+  h+=`</tbody></table></div><p class="stamp">Closed rows from the time before the fleets: ${old} (Archive tab). A closed row keeps its fleet in this table. A row that became a part of a wave row on 2026-12-20 counts as closed in its old fleet. It is not done. Its work is in the wave row.</p>`;
   return h;
 }
 function workView(){

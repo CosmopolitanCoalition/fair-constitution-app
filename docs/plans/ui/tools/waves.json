@@ -1,0 +1,1127 @@
+{
+ "date": "2026-12-20",
+ "before": 483,
+ "merged": 412,
+ "removed": {
+  "W-0841": "A full test run is not a piece of work. The tests run at every wave close.",
+  "W-0842": "A full test run is not a piece of work. The tests run at every wave close.",
+  "W-0901": "A stale comment in the code. Not a feature.",
+  "W-0988": "A check the desk invented. Nobody asked for it.",
+  "W-0992": "A measurement the desk invented. Nobody asked for it.",
+  "W-1071": "A note, not work.",
+  "W-1074": "A note for later, not work.",
+  "W-1090": "A pointer to other rows. It repeated them.",
+  "W-1091": "One slow read on the demo box. The demo box will be wiped.",
+  "W-0675": "A hardware idea of the desk for the demo box. The demo box will be wiped.",
+  "W-0835": "A change to a test, not to the product.",
+  "W-0848": "It repeated the security rows.",
+  "W-1064": "The two-box proof (W-1063) runs on the same database and proves the same thing.",
+  "W-1075": "A choice the desk left for itself. The settings stay as built.",
+  "W-1078": "A change to a desk check tool, not to the product."
+ },
+ "waves": [
+  {
+   "id": "N01",
+   "name": "Wave 1",
+   "label": "Finish the rulings and the tours",
+   "goal": "Every ruling of the night of 2026-12-19 is complete in the code, and the tour covers what was built.",
+   "kind": "code",
+   "lanes": [
+    {
+     "row": "W-1024",
+     "area": "Tours",
+     "why": "All four rows change the same tour player and its script.",
+     "parts": [
+      "W-1024",
+      "W-1028",
+      "W-1029",
+      "W-1030"
+     ]
+    },
+    {
+     "row": "W-1073",
+     "area": "Left-overs of the rulings",
+     "why": "Each row finishes a part that waves Q, R and S left open in mesh, transcripts, institutions, residency and tables.",
+     "parts": [
+      "W-1073",
+      "W-1076",
+      "W-1077",
+      "W-1079",
+      "W-1080",
+      "W-1082",
+      "W-1083",
+      "W-1086",
+      "W-1089"
+     ]
+    },
+    {
+     "row": "W-0837",
+     "area": "First start",
+     "why": "All four rows are steps of the first-start flow.",
+     "parts": [
+      "W-0837",
+      "W-0838",
+      "W-0839"
+     ]
+    }
+   ],
+   "rows": [
+    "W-1024",
+    "W-1073",
+    "W-0837"
+   ]
+  },
+  {
+   "id": "N02",
+   "name": "Wave 2",
+   "label": "Speak, hear and continue on any screen",
+   "goal": "A person does any act by voice, gets told when something needs them, and continues on another screen where they stopped.",
+   "kind": "code",
+   "lanes": [
+    {
+     "row": "W-0904",
+     "area": "Spoken civic acts",
+     "why": "Each row lets the assistant file one kind of act by voice through the same confirm-and-file path.",
+     "parts": [
+      "W-0904",
+      "W-0905",
+      "W-0909",
+      "W-0910",
+      "W-0911",
+      "W-0914",
+      "W-0971",
+      "W-0962"
+     ]
+    },
+    {
+     "row": "W-0912",
+     "area": "Go to a page or an item by voice",
+     "why": "All rows use the one page register to move the screen by a spoken name.",
+     "parts": [
+      "W-0912",
+      "W-0913",
+      "W-0597",
+      "W-0598",
+      "W-0924",
+      "W-1027"
+     ]
+    },
+    {
+     "row": "W-0916",
+     "area": "Notices that reach the person",
+     "why": "All rows go through the one notifier: what is sent, to which device, and what opens on a tap.",
+     "parts": [
+      "W-0916",
+      "W-0918",
+      "W-0919",
+      "W-0920",
+      "W-0736",
+      "W-0737",
+      "W-0963"
+     ]
+    },
+    {
+     "row": "W-0588",
+     "area": "Work follows the person",
+     "why": "All rows keep one state per person (conversation, draft, last page, player) and show it on the next screen.",
+     "parts": [
+      "W-0588",
+      "W-0589",
+      "W-0590",
+      "W-0591",
+      "W-0592",
+      "W-0594",
+      "W-0927"
+     ]
+    },
+    {
+     "row": "W-0921",
+     "area": "Shared screens: TV, car, tablet",
+     "why": "All rows are input on a screen that is not a private phone: remote keys, touch, a guard for a ballot, hand-off by code.",
+     "parts": [
+      "W-0921",
+      "W-0922",
+      "W-0923",
+      "W-0917",
+      "W-0926",
+      "W-0975",
+      "W-0931",
+      "W-0932",
+      "W-0933",
+      "W-0934"
+     ]
+    },
+    {
+     "row": "W-0928",
+     "area": "The frame around every page",
+     "why": "All rows change the one frame: shortcuts, search, connection state, captions, attaching a file.",
+     "parts": [
+      "W-0928",
+      "W-0929",
+      "W-0930",
+      "W-0935",
+      "W-0936"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0904",
+    "W-0912",
+    "W-0916",
+    "W-0588",
+    "W-0921",
+    "W-0928"
+   ]
+  },
+  {
+   "id": "N03",
+   "name": "Wave 3",
+   "label": "A guided flow with practice for every office",
+   "goal": "Every office and procedure has a guide that a new person can follow, with a practice run that proves it.",
+   "kind": "code",
+   "lanes": [
+    {
+     "row": "W-0850",
+     "area": "The flow engine and its checks",
+     "why": "All rows change the engine, its linter or its cards, not one flow.",
+     "parts": [
+      "W-0850",
+      "W-0856",
+      "W-0858",
+      "W-0859",
+      "W-0860",
+      "W-0866",
+      "W-0867",
+      "W-0868",
+      "W-0902",
+      "W-1022",
+      "W-0984"
+     ]
+    },
+    {
+     "row": "W-0869",
+     "area": "Resident and voter",
+     "why": "Flows a resident starts: residency, petition, referendum, standing for office, speaking in a hall, a constitutional challenge.",
+     "parts": [
+      "W-0869",
+      "W-0870",
+      "W-0872",
+      "W-0873",
+      "W-0874",
+      "W-0875"
+     ]
+    },
+    {
+     "row": "W-0862",
+     "area": "Legislature and election board",
+     "why": "Flows of a legislator, a Speaker, a committee and the election board; they share the chamber practice world.",
+     "parts": [
+      "W-0862",
+      "W-0876",
+      "W-0877",
+      "W-0878",
+      "W-0879",
+      "W-0880",
+      "W-0881",
+      "W-0882"
+     ]
+    },
+    {
+     "row": "W-0863",
+     "area": "Executive and courts",
+     "why": "Flows of an executive, a department, a judge and an advocate; they share the court and order practice world.",
+     "parts": [
+      "W-0863",
+      "W-0883",
+      "W-0884",
+      "W-0885",
+      "W-0886",
+      "W-0888"
+     ]
+    },
+    {
+     "row": "W-0864",
+     "area": "Organizations",
+     "why": "Flows of a founder, a board, workers and shareholders; they share the organization practice world.",
+     "parts": [
+      "W-0864",
+      "W-0894",
+      "W-0895",
+      "W-0896",
+      "W-0897",
+      "W-0898"
+     ]
+    },
+    {
+     "row": "W-0889",
+     "area": "A live procedure on several screens",
+     "why": "All four rows use one live sync so each participant sees their own step of the same sitting.",
+     "parts": [
+      "W-0889",
+      "W-0890",
+      "W-0891",
+      "W-0892"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0850",
+    "W-0869",
+    "W-0862",
+    "W-0863",
+    "W-0864",
+    "W-0889"
+   ]
+  },
+  {
+   "id": "N04",
+   "name": "Wave 4",
+   "label": "The assistant: keys, tools, memory, permissions",
+   "goal": "The assistant works from the first sign-in with a chosen brain, has a tool for each thing it may do, remembers, and never shows a locked item.",
+   "kind": "code",
+   "lanes": [
+    {
+     "row": "W-0518",
+     "area": "Brain, keys and the chat service",
+     "why": "All rows are the one service behind the drawer: which model answers, with which key, and how the conversation is kept short.",
+     "parts": [
+      "W-0518",
+      "W-0519",
+      "W-0523",
+      "W-0524",
+      "W-0530",
+      "W-0631",
+      "W-0744"
+     ]
+    },
+    {
+     "row": "W-0525",
+     "area": "Tools the assistant can call",
+     "why": "Each row adds tools to the one tool catalogue with per-owner switches.",
+     "parts": [
+      "W-0525",
+      "W-0596",
+      "W-0599",
+      "W-0600",
+      "W-0601",
+      "W-0602",
+      "W-0566",
+      "W-0763",
+      "W-0915"
+     ]
+    },
+    {
+     "row": "W-0517",
+     "area": "Memory, modes and voices",
+     "why": "All rows change how the assistant behaves between turns: what it remembers, its mode, its voice, undo.",
+     "parts": [
+      "W-0517",
+      "W-0558",
+      "W-0509",
+      "W-0731",
+      "W-0732",
+      "W-0733",
+      "W-0735",
+      "W-0553"
+     ]
+    },
+    {
+     "row": "W-0522",
+     "area": "Who may see what",
+     "why": "All rows go through the one permission check: audience rings, a locked folder, leak tests.",
+     "parts": [
+      "W-0522",
+      "W-0504",
+      "W-0607",
+      "W-0608",
+      "W-0609",
+      "W-0761"
+     ]
+    },
+    {
+     "row": "W-0603",
+     "area": "Personal and shared lists",
+     "why": "All rows are owned lists (calendars, tasks, notes, contacts) and who in a household or organization sets them.",
+     "parts": [
+      "W-0603",
+      "W-0604",
+      "W-0605",
+      "W-0557",
+      "W-0682",
+      "W-0719",
+      "W-0720"
+     ]
+    },
+    {
+     "row": "W-0551",
+     "area": "Voice in the rooms",
+     "why": "All rows are the voice loop and room sound: quality, several microphones, music by room, screen layouts, satellites.",
+     "parts": [
+      "W-0551",
+      "W-0554",
+      "W-0560",
+      "W-0563",
+      "W-0621",
+      "W-0734",
+      "W-0725",
+      "W-0726"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0518",
+    "W-0525",
+    "W-0517",
+    "W-0522",
+    "W-0603",
+    "W-0551"
+   ]
+  },
+  {
+   "id": "N05",
+   "name": "Wave 5",
+   "label": "Community law: the acts and rules still missing",
+   "goal": "Every act the constitution names can be filed, and a rule set in a parent place reaches its child places.",
+   "kind": "code",
+   "lanes": [
+    {
+     "row": "W-0684",
+     "area": "Courts",
+     "why": "All rows are court acts and how courts link: review of an order, dissolution, findings, parent court, subject courts.",
+     "parts": [
+      "W-0684",
+      "W-0685",
+      "W-0687",
+      "W-0688",
+      "W-0707",
+      "W-0711"
+     ]
+    },
+    {
+     "row": "W-0938",
+     "area": "Legislature and committees",
+     "why": "All rows are records and rules of a sitting body: hours, minutes, committee seats and presence, an act not applied.",
+     "parts": [
+      "W-0938",
+      "W-0940",
+      "W-0941",
+      "W-0947",
+      "W-0692",
+      "W-0696",
+      "W-0701",
+      "W-1060",
+      "W-0686"
+     ]
+    },
+    {
+     "row": "W-0709",
+     "area": "Rules of a place",
+     "why": "All rows are settings and articles of a jurisdiction and how they pass down the tree.",
+     "parts": [
+      "W-0709",
+      "W-0710",
+      "W-0712",
+      "W-0714",
+      "W-0715",
+      "W-0716",
+      "W-0717",
+      "W-0721"
+     ]
+    },
+    {
+     "row": "W-0703",
+     "area": "Public record and finance",
+     "why": "All rows are what the public reads: finance acts, endorsements, short links, translated records, founding text, milestones.",
+     "parts": [
+      "W-0703",
+      "W-0705",
+      "W-0706",
+      "W-0700",
+      "W-0698",
+      "W-0965",
+      "W-1085"
+     ]
+    },
+    {
+     "row": "W-0697",
+     "area": "Organizations in public",
+     "why": "All three rows are how an organization shows itself: meetings public or private, motions and records, the atlas.",
+     "parts": [
+      "W-0697",
+      "W-0699",
+      "W-0693"
+     ]
+    },
+    {
+     "row": "W-0670",
+     "area": "Speed and safety",
+     "why": "All rows keep pages fast and safe on small hardware: map pages, database settings, stopped work, account close, security gaps.",
+     "parts": [
+      "W-0670",
+      "W-0671",
+      "W-0672",
+      "W-0651",
+      "W-0718",
+      "W-0587"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0684",
+    "W-0938",
+    "W-0709",
+    "W-0703",
+    "W-0697",
+    "W-0670"
+   ]
+  },
+  {
+   "id": "N06",
+   "name": "Wave 6",
+   "label": "Boxes that work together",
+   "goal": "A new box starts complete, links to other boxes by request and approval, shares what its owner chooses, and installs from a stick.",
+   "kind": "code",
+   "lanes": [
+    {
+     "row": "W-0575",
+     "area": "What a box starts with",
+     "why": "All rows are the parts and kits of one box and its household.",
+     "parts": [
+      "W-0575",
+      "W-0494",
+      "W-0533",
+      "W-0493",
+      "W-0491",
+      "W-0492",
+      "W-0550",
+      "W-0526",
+      "W-0747"
+     ]
+    },
+    {
+     "row": "W-0612",
+     "area": "Links between boxes",
+     "why": "All rows use the one signed link: naming, approval, health, blocking, receipts, handing authority.",
+     "parts": [
+      "W-0612",
+      "W-0613",
+      "W-0615",
+      "W-0528",
+      "W-0619",
+      "W-0691",
+      "W-0695",
+      "W-0690"
+     ]
+    },
+    {
+     "row": "W-0497",
+     "area": "Finding and reaching a box",
+     "why": "All rows are addresses: the community name tree, relay behind a router, nearest box, pairing by code.",
+     "parts": [
+      "W-0497",
+      "W-0499",
+      "W-0500",
+      "W-0510",
+      "W-0702",
+      "W-0453"
+     ]
+    },
+    {
+     "row": "W-0503",
+     "area": "Sharing across boxes",
+     "why": "All rows move owned data between boxes with consent: grants, sealed copies, keys, folders, media, the economy.",
+     "parts": [
+      "W-0503",
+      "W-0505",
+      "W-0681",
+      "W-0704",
+      "W-0729",
+      "W-0754",
+      "W-0506"
+     ]
+    },
+    {
+     "row": "W-0791",
+     "area": "Installers",
+     "why": "All rows are how a box is made: the Debian answer file, the USB stick, live mode, fleet update, the Windows template, the travel box.",
+     "parts": [
+      "W-0791",
+      "W-0813",
+      "W-0814",
+      "W-0795",
+      "W-1026",
+      "W-0723"
+     ]
+    },
+    {
+     "row": "W-0579",
+     "area": "Pages, help and studies",
+     "why": "Rows that tidy pages and write what the owner reads; and three studies that end in a document.",
+     "parts": [
+      "W-0579",
+      "W-0555",
+      "W-1033",
+      "W-0708",
+      "W-0520",
+      "W-0678",
+      "W-0849",
+      "W-0976",
+      "W-0977"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0575",
+    "W-0612",
+    "W-0497",
+    "W-0503",
+    "W-0791",
+    "W-0579"
+   ]
+  },
+  {
+   "id": "N07",
+   "name": "Wave 7",
+   "label": "Messages, media and websites",
+   "goal": "A household talks, posts, plays and publishes from its own box, and an organization runs its website on a node.",
+   "kind": "code",
+   "lanes": [
+    {
+     "row": "W-0546",
+     "area": "Messaging and the social feed",
+     "why": "All rows are posts and messages between people: the feed, kinds of post, profile, import, translate.",
+     "parts": [
+      "W-0546",
+      "W-0541",
+      "W-0827",
+      "W-0679",
+      "W-0694",
+      "W-0749",
+      "W-0751",
+      "W-0752"
+     ]
+    },
+    {
+     "row": "W-0449",
+     "area": "Video and content work",
+     "why": "All rows are the one media worker and the content projects it serves.",
+     "parts": [
+      "W-0449",
+      "W-0633",
+      "W-0634",
+      "W-0635",
+      "W-0636",
+      "W-0637",
+      "W-0639",
+      "W-0640"
+     ]
+    },
+    {
+     "row": "W-0727",
+     "area": "Library and player",
+     "why": "All rows are playing and describing media, the workflow editor, and the language package.",
+     "parts": [
+      "W-0727",
+      "W-0745",
+      "W-0755"
+     ]
+    },
+    {
+     "row": "W-0542",
+     "area": "Broadcast and outside posts",
+     "why": "All rows send a room or a post outward: live stream, repeater, co-hosts, a post queue, decks.",
+     "parts": [
+      "W-0542",
+      "W-0544",
+      "W-0545",
+      "W-0642",
+      "W-0644",
+      "W-0645",
+      "W-0646",
+      "W-0647"
+     ]
+    },
+    {
+     "row": "W-0625",
+     "area": "Workouts",
+     "why": "All six rows are one feature with one data model.",
+     "parts": [
+      "W-0625",
+      "W-0626",
+      "W-0627",
+      "W-0628",
+      "W-0629",
+      "W-0630"
+     ]
+    },
+    {
+     "row": "W-1034",
+     "area": "Websites on a node",
+     "why": "All rows give a node site what his WordPress sites do today.",
+     "parts": [
+      "W-1034",
+      "W-1035",
+      "W-1036",
+      "W-1039",
+      "W-1043",
+      "W-1044",
+      "W-1045",
+      "W-1047",
+      "W-1048",
+      "W-1049",
+      "W-1051",
+      "W-1053"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0546",
+    "W-0449",
+    "W-0727",
+    "W-0542",
+    "W-0625",
+    "W-1034"
+   ]
+  },
+  {
+   "id": "N08",
+   "name": "Wave 8",
+   "label": "See the new pages in a browser (Defiant, his Edge is signed in)",
+   "goal": "Every page built since wave Q is seen on a real screen, with a capture.",
+   "kind": "desk",
+   "lanes": [
+    {
+     "row": "W-0830",
+     "area": "See the new pages in a browser (Defiant, his Edge is signed in)",
+     "why": "Every page built since wave Q is seen on a real screen, with a capture.",
+     "parts": [
+      "W-0830",
+      "W-0831",
+      "W-0832",
+      "W-0833",
+      "W-0834",
+      "W-1061",
+      "W-1062",
+      "W-1081",
+      "W-1088",
+      "W-0787",
+      "W-0828",
+      "W-0574",
+      "W-0632"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0830"
+   ]
+  },
+  {
+   "id": "N09",
+   "name": "Wave 9",
+   "label": "Two boxes together (Voyager and Vinculum)",
+   "goal": "The mesh copy, sharing and household rules are proven between two real boxes.",
+   "kind": "desk",
+   "lanes": [
+    {
+     "row": "W-1063",
+     "area": "Two boxes together (Voyager and Vinculum)",
+     "why": "The mesh copy, sharing and household rules are proven between two real boxes.",
+     "parts": [
+      "W-1063",
+      "W-1065",
+      "W-0617",
+      "W-0618",
+      "W-0620",
+      "W-0668",
+      "W-0780",
+      "W-0810",
+      "W-0820",
+      "W-0822",
+      "W-0779"
+     ]
+    }
+   ],
+   "rows": [
+    "W-1063"
+   ]
+  },
+  {
+   "id": "N10",
+   "name": "Wave 10",
+   "label": "Sound, speed and safety on the boxes",
+   "goal": "Voice works on each box, sizes and times are measured, the full test runs are recorded, and the snapshot gate is read.",
+   "kind": "desk",
+   "lanes": [
+    {
+     "row": "W-0840",
+     "area": "Sound, speed and safety on the boxes",
+     "why": "Voice works on each box, sizes and times are measured, the full test runs are recorded, and the snapshot gate is read.",
+     "parts": [
+      "W-0840",
+      "W-1031",
+      "W-1032",
+      "W-0854",
+      "W-0514",
+      "W-0807",
+      "W-0661",
+      "W-0648",
+      "W-0985"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0840"
+   ]
+  },
+  {
+   "id": "N11",
+   "name": "Wave 11",
+   "label": "You sign in on Voyager and Vinculum, then the desk walks first start",
+   "goal": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
+   "kind": "human",
+   "lanes": [
+    {
+     "row": "W-0767",
+     "area": "You sign in on Voyager and Vinculum, then the desk walks first start",
+     "why": "The whole first-start flow is walked on a real box. It needs one sign-in by you in Edge on each box.",
+     "parts": [
+      "W-0767",
+      "W-0769",
+      "W-0771",
+      "W-0772",
+      "W-0773",
+      "W-0774",
+      "W-0775",
+      "W-0778",
+      "W-0788",
+      "W-0789",
+      "W-1087",
+      "W-0836",
+      "W-0799",
+      "W-0823"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0767"
+   ]
+  },
+  {
+   "id": "N12",
+   "name": "Wave 12",
+   "label": "Your decisions, from a chair",
+   "goal": "Each part waits for one decision of yours.",
+   "kind": "human",
+   "lanes": [
+    {
+     "row": "W-1070",
+     "area": "Your decisions, from a chair",
+     "why": "Each part waits for one decision of yours.",
+     "parts": [
+      "W-1070",
+      "W-1025",
+      "W-1052",
+      "W-1054",
+      "W-1055",
+      "W-0689",
+      "W-0757",
+      "W-0758",
+      "W-0759",
+      "W-0760",
+      "W-0762",
+      "W-0764",
+      "W-0765",
+      "W-0808",
+      "W-0713",
+      "W-0847",
+      "W-0489",
+      "W-0511",
+      "W-0513",
+      "W-0552",
+      "W-0538",
+      "W-0562",
+      "W-0536"
+     ]
+    }
+   ],
+   "rows": [
+    "W-1070"
+   ]
+  },
+  {
+   "id": "N13",
+   "name": "Wave 13",
+   "label": "Things you try with your own voice, TV, phone and camera",
+   "goal": "Each part needs you or a device of yours in the room.",
+   "kind": "human",
+   "lanes": [
+    {
+     "row": "W-0844",
+     "area": "Things you try with your own voice, TV, phone and camera",
+     "why": "Each part needs you or a device of yours in the room.",
+     "parts": [
+      "W-0844",
+      "W-0845",
+      "W-0797",
+      "W-0989",
+      "W-0974",
+      "W-0782",
+      "W-0784",
+      "W-0785",
+      "W-0777",
+      "W-0925",
+      "W-0582",
+      "W-0623",
+      "W-0730",
+      "W-0740",
+      "W-0741",
+      "W-0805",
+      "W-0743",
+      "W-0548",
+      "W-0549",
+      "W-0448",
+      "W-0680",
+      "W-0673",
+      "W-0742",
+      "W-0677",
+      "W-0821"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0844"
+   ]
+  },
+  {
+   "id": "N14",
+   "name": "Wave 14",
+   "label": "Accounts you connect",
+   "goal": "Each part needs an account that only you can create or sign in to. Streaming and Matrix calls are first.",
+   "kind": "human",
+   "lanes": [
+    {
+     "row": "W-0986",
+     "area": "Accounts you connect",
+     "why": "Each part needs an account that only you can create or sign in to. Streaming and Matrix calls are first.",
+     "parts": [
+      "W-0986",
+      "W-0543",
+      "W-0568",
+      "W-0501",
+      "W-0683",
+      "W-0556",
+      "W-0606",
+      "W-0527",
+      "W-0539",
+      "W-0498",
+      "W-0800",
+      "W-0824",
+      "W-0781",
+      "W-0622",
+      "W-0547",
+      "W-0532",
+      "W-0990",
+      "W-0991",
+      "W-0724",
+      "W-0738",
+      "W-0739",
+      "W-0564",
+      "W-0641",
+      "W-0750",
+      "W-0748",
+      "W-1037",
+      "W-1038",
+      "W-1040",
+      "W-1041",
+      "W-1042",
+      "W-1046",
+      "W-1050",
+      "W-0537",
+      "W-0663",
+      "W-0666"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0986"
+   ]
+  },
+  {
+   "id": "N15",
+   "name": "Wave 15",
+   "label": "The snapshot and the real installs",
+   "goal": "Each part is a wipe, an install or a release that happens on your command.",
+   "kind": "human",
+   "lanes": [
+    {
+     "row": "W-0610",
+     "area": "The snapshot and the real installs",
+     "why": "Each part is a wipe, an install or a release that happens on your command.",
+     "parts": [
+      "W-0610",
+      "W-0611",
+      "W-0616",
+      "W-0559",
+      "W-0561",
+      "W-0722",
+      "W-0793",
+      "W-0794",
+      "W-0796",
+      "W-0798",
+      "W-0801",
+      "W-0802",
+      "W-0803",
+      "W-0806",
+      "W-0829",
+      "W-0809",
+      "W-0811",
+      "W-0815",
+      "W-0816",
+      "W-0817",
+      "W-0649",
+      "W-0770",
+      "W-0650",
+      "W-0540",
+      "W-0756"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0610"
+   ]
+  },
+  {
+   "id": "N16",
+   "name": "Wave 16",
+   "label": "Security on the real boxes, pilots with real people, your own data",
+   "goal": "Each part needs the real mesh, real people or your personal data.",
+   "kind": "human",
+   "lanes": [
+    {
+     "row": "W-0655",
+     "area": "Security on the real boxes, pilots with real people, your own data",
+     "why": "Each part needs the real mesh, real people or your personal data.",
+     "parts": [
+      "W-0655",
+      "W-0656",
+      "W-0657",
+      "W-0658",
+      "W-0659",
+      "W-0660",
+      "W-0662",
+      "W-0812",
+      "W-0652",
+      "W-0653",
+      "W-0654",
+      "W-0664",
+      "W-0667",
+      "W-0669",
+      "W-0819",
+      "W-0825",
+      "W-0987",
+      "W-0818",
+      "W-0826",
+      "W-0665",
+      "W-0643",
+      "W-0846"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0655"
+   ]
+  },
+  {
+   "id": "N17",
+   "name": "Wave 17",
+   "label": "Deferred by you",
+   "goal": "These wait until you call for them. The translation pass comes before the multi-household launch.",
+   "kind": "deferred",
+   "lanes": [
+    {
+     "row": "W-0983",
+     "area": "The translation pass",
+     "why": "Every part is text in the other 75 languages, or the tool that moves that text.",
+     "parts": [
+      "W-0983",
+      "W-0515",
+      "W-0535",
+      "W-0843",
+      "W-0855",
+      "W-0955",
+      "W-0790",
+      "W-0776",
+      "W-1068",
+      "W-0446"
+     ]
+    },
+    {
+     "row": "W-0968",
+     "area": "Design of the appeal system: circuits and subject courts",
+     "why": "Deferred by you.",
+     "parts": [
+      "W-0968"
+     ]
+    },
+    {
+     "row": "W-0969",
+     "area": "First start: two devices reach the setup at the same time",
+     "why": "Deferred by you.",
+     "parts": [
+      "W-0969"
+     ]
+    },
+    {
+     "row": "W-0970",
+     "area": "A cleaner pass over map places that are copies of the place above or below",
+     "why": "Deferred by you.",
+     "parts": [
+      "W-0970"
+     ]
+    },
+    {
+     "row": "W-1021",
+     "area": "Later: several microphones in one room give one line per spoken sentence, and a line carries the name of the speaker by voice",
+     "why": "Deferred by you.",
+     "parts": [
+      "W-1021"
+     ]
+    },
+    {
+     "row": "W-0502",
+     "area": "Self-hosted SIP and phone numbers",
+     "why": "Deferred by you.",
+     "parts": [
+      "W-0502"
+     ]
+    },
+    {
+     "row": "W-0638",
+     "area": "Dubbing (held)",
+     "why": "Deferred by you.",
+     "parts": [
+      "W-0638"
+     ]
+    },
+    {
+     "row": "W-0508",
+     "area": "Recursive hosted inboxes up the tree",
+     "why": "Deferred by you.",
+     "parts": [
+      "W-0508"
+     ]
+    }
+   ],
+   "rows": [
+    "W-0983",
+    "W-0968",
+    "W-0969",
+    "W-0970",
+    "W-1021",
+    "W-0502",
+    "W-0638",
+    "W-0508"
+   ]
+  }
+ ]
+}
