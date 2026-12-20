@@ -14,6 +14,8 @@ import ParticipantTile from '@/Components/Civic/Room/ParticipantTile.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { useCall } from '@/lib/callSession.js';
 import * as store from '@/lib/messengerStore.js';
+import TranslateControl from '@/Components/Messages/TranslateControl.vue';
+import TranslateNote from '@/Components/Messages/TranslateNote.vue';
 
 const props = defineProps({
     /** Lane F2: false when the frame's header holds the Messages button. The collapsed pill then shows only for a call. */
@@ -71,6 +73,8 @@ const current = computed(() => store.rowFor(active.value));
 const messages = computed(() => thread.value?.messages ?? []);
 const label = (sender) => String(sender || '').replace(/^@/, '').split(':')[0];
 const mine = (m) => !!thread.value && m.sender === thread.value.my_mxid;
+// Wave V, W-0694: the Matrix room of the open conversation, for the translate control and its privacy line.
+const dockRoom = computed(() => thread.value?.conversation?.room || null);
 const when = (ms) => (ms ? new Date(Number(ms)).toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' }) : '');
 const ago = (ms) => (ms ? new Date(Number(ms)).toLocaleDateString(locale.value, { month: 'short', day: 'numeric' }) : '');
 const unfollowable = (row) => row.kind === 'commons' && following.value.includes(row.key);
@@ -187,11 +191,13 @@ onMounted(() => { void store.start(); });
             </template>
 
             <template v-else>
+                <TranslateNote v-if="dockRoom" :key="`trb-${dockRoom}`" kind="room" :source="dockRoom" />
                 <div ref="threadEl" class="dock-win__thread" aria-live="polite">
                     <p v-if="!messages.length" class="dock-win__note">{{ t('c_dock.empty_thread', 'No messages yet.') }}</p>
                     <div v-for="m in messages" :key="m.event_id" class="dock-win__bubble" :class="{ 'dock-win__bubble--mine': mine(m) }">
                         <span v-if="!mine(m)" class="dock-win__from">{{ label(m.sender) }}</span>
                         <span class="dock-win__text">{{ m.body }}</span>
+                        <TranslateControl v-if="dockRoom && m.body && !mine(m)" kind="room" :source="dockRoom" :message="m.event_id" :text="m.body" />
                         <span class="dock-win__when">{{ when(m.at) }}</span>
                     </div>
                 </div>

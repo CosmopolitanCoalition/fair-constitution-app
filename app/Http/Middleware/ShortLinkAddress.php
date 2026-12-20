@@ -13,8 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * - A short code is turned into the row id before the route binds its model, so the page's own
  *   controller runs as before and keeps every permission check. An unknown code is 404.
- * - An old long id on a GET is sent on to the short address when the row has a code. A row
- *   without a code yet opens at the long address as before.
+ * - An old long id on a GET is sent on to the short address. A row without a code yet gets its
+ *   code at that moment (one row, by primary key). An id of no row goes on to the controller.
  *
  * bootstrap/app.php places this middleware before SubstituteBindings.
  */
@@ -37,7 +37,10 @@ class ShortLinkAddress
         }
 
         if (ShortLinks::isUuid($raw) && ($request->isMethod('GET') || $request->isMethod('HEAD'))) {
-            $code = ShortLinks::codeFor($kind, $raw);
+            // Wave V: a row from before the codes gets its code at its first opening. One row, by its
+            // primary key, once. No backfill run is needed before the short address shows. Where the
+            // write cannot be made, the page opens at the long address as before.
+            $code = ShortLinks::codeFor($kind, $raw) ?? rescue(fn () => ShortLinks::assign($kind, $raw), null, false);
             if ($code !== null) {
                 return redirect($this->swap($request, $raw, $code), 301);
             }

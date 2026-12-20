@@ -140,6 +140,36 @@ class DeviceDisplay
             $url = 'https://www.openstreetmap.org/';
         }
 
-        return ['pages' => self::CAR_PAGES, 'navigation_url' => $url];
+        // A mark for the place of an event is not part of the address of the button.
+        return ['pages' => self::CAR_PAGES, 'navigation_url' => str_replace('{place}', '', $url)];
+    }
+
+    /**
+     * Work row W-0926: the navigation link that opens one place (the place of the next event).
+     * It is built from the same setting as the Navigation button:
+     *  - "geo:..." opens the map app of the phone or tablet with the place as its search;
+     *  - an address that holds the mark {place} gets the place in that position;
+     *  - OpenStreetMap opens its search for the place;
+     *  - any other map site gets the place as the value "q".
+     */
+    public static function carPlaceUrl(string $place): string
+    {
+        $place = trim(mb_substr($place, 0, 200));
+        $said = rawurlencode($place);
+        $url = trim((string) config('devices.car_navigation_url', ''));
+        if (preg_match('#^(https?://|geo:)[^\s<>"\']+$#i', $url) !== 1) {
+            $url = 'https://www.openstreetmap.org/';
+        }
+        if (str_contains($url, '{place}')) {
+            return str_replace('{place}', $said, $url);
+        }
+        if (stripos($url, 'geo:') === 0) {
+            return 'geo:0,0?q='.$said;
+        }
+        if (preg_match('#^https?://(www\.)?openstreetmap\.org(/|$)#i', $url) === 1) {
+            return 'https://www.openstreetmap.org/search?query='.$said;
+        }
+
+        return $url.(str_contains($url, '?') ? '&' : '?').'q='.$said;
     }
 }

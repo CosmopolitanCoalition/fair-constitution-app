@@ -227,6 +227,12 @@ class ConstitutionalEngine
                     app(\App\Services\PublicFinance\PublicFinanceEvents::class)->stamp(new EngineResult($canonical, $entry, $recorded));
                 }
 
+                // Work row W-0720: a staff task granted or revoked is listed in the organization's own
+                // audit record, in the same transaction as this entry, on every channel.
+                if (in_array($canonical, \App\Services\Organizations\OrgAuditRecord::FORMS, true)) {
+                    app(\App\Services\Organizations\OrgAuditRecord::class)->fromFiling(new EngineResult($canonical, $entry, $recorded));
+                }
+
                 // Work row W-0996 (operator ruling 2026-12-19, night): an act on a community is copied
                 // to the mesh at once. The copy job starts when this filing has committed.
                 DB::afterCommit(fn () => \App\Services\Federation\Copy\MeshCopy::kick());

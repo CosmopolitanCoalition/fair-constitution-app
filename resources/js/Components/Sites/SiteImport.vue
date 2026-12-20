@@ -130,6 +130,6 @@ const mappedText = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${k}`).j
 
 <style scoped>
 .imp-report { width: 100%; border-collapse: collapse; font-size: var(--gov-fs-sm, 0.875rem); }
-.imp-report th, .imp-report td { text-align: start; vertical-align: top; padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--gov-border, #ddd); }
+.imp-report th, .imp-report td { text-align: start; vertical-align: top; padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--gov-border); }
 .imp-report ul { margin: 0; padding-inline-start: 1rem; }
 </style>

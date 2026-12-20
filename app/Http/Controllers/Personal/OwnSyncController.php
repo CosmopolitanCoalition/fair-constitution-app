@@ -19,7 +19,7 @@ use Inertia\Inertia;
 class OwnSyncController extends Controller
 {
     /** The stores a person may allow, and the link scope each needs. */
-    private const STORES = ['calendar' => 'calendar', 'tasks' => 'datastore'];
+    private const STORES = ['calendar' => 'calendar', 'tasks' => 'datastore', 'assistant_memory' => 'datastore'];
 
     public function __construct(private readonly OwnSync $sync) {}
 
@@ -36,8 +36,20 @@ class OwnSyncController extends Controller
     /** The person allows the other node to sync one store of theirs, under the link. */
     public function allow(Request $r, string $link): JsonResponse
     {
-        $d = $r->validate(['store' => 'required|string|in:calendar,tasks']);
-        $problem = app(ConsentLedger::class)->grant($r->user(), $link, 'store', $d['store'], ['sync'], null);
+        $d = $r->validate(['store' => 'required|string|in:calendar,tasks,assistant_memory']);
+        $ledger = app(ConsentLedger::class);
+        // W-0517: an own box approved before the memories took part holds a grant for the voice relay
+        // only. That grant gets the verb "sync" beside the verbs it has.
+        $kept = \Illuminate\Support\Str::isUuid($link) && \Illuminate\Support\Facades\Schema::hasTable('consent_grants')
+            ? DB::table('consent_grants')->where('link_id', $link)->where('status', 'active')->where('what_type', 'store')->where('what_id', $d['store'])
+                ->where('grantor_id', (string) $r->user()->id)->first(['id', 'verbs', 'expires_at'])
+            : null;
+        if ($kept !== null && $kept->expires_at === null) {
+            $verbs = array_values(array_unique(array_merge((array) json_decode((string) $kept->verbs, true), ['sync'])));
+            $problem = $ledger->change($r->user(), (string) $kept->id, $verbs, null);
+        } else {
+            $problem = $ledger->grant($r->user(), $link, 'store', $d['store'], ['sync'], null);
+        }
         abort_if($problem !== null, 422, (string) $problem);
 
         return response()->json(['state' => $this->view($r)]);

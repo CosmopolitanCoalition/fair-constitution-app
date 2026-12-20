@@ -83,7 +83,8 @@ class MessengerController extends Controller
         $c = $this->messenger->resolve($request->user(), $key);
         abort_unless($c, 404);
 
-        return response()->json(['conversation' => ['key' => $key, 'title' => $c['title'], 'kind' => $c['kind'], 'href' => $c['href']]]
+        // Wave V, W-0694: the room id goes with the thread, so the translate control of the dock names the room. Only a person who may read the room gets here.
+        return response()->json(['conversation' => ['key' => $key, 'title' => $c['title'], 'kind' => $c['kind'], 'href' => $c['href'], 'room' => (string) $c['matrix_room_id']]]
             + $this->messenger->thread($request->user(), $c));
     }
 

@@ -47,6 +47,8 @@ class AppServiceProvider extends ServiceProvider
         // when it exists. The part that owns the lock binds its own answer here. The turn mark lives for one request.
         $this->app->bindIf(\App\Contracts\LockedItems::class, \App\Services\Assistant\Locked\AreaLockedItems::class);
         $this->app->scoped(\App\Services\Assistant\Locked\LockedTurn::class);
+        // W-0517 - the shared stores the assistant read in the turn being answered. The marks live for one request.
+        $this->app->scoped(\App\Services\Assistant\Memory\StoreTurn::class);
 
         // W-0519 - the node-level model key. The assistant asks this interface; a keyset can take it over.
         $this->app->singleton(\App\Services\Assistant\NodeAssistant::class);
@@ -69,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->tag([\App\Services\Outside\OutsideThreadSource::class], 'messages.thread_sources');
         // Lane media-worker (W-0633) - the one runner of outside media programs (ffmpeg, ffprobe). Tests bind FakeMediaRunner here.
         $this->app->bind(\App\Services\Media\Worker\MediaRunner::class, \App\Services\Media\Worker\ProcessMediaRunner::class);
+        // Lane media (W-0646): the PDF file of a pitch deck comes from the built-in writer. It needs no outside program.
+        $this->app->bind(\App\Services\Media\Decks\DeckPdfWriter::class, \App\Services\Media\Decks\BuiltInDeckPdf::class);
         // Lane improve-lab (W-0553, W-0564) - the one way the change lab reaches host-admin/box_admin.py. Tests bind a fake here.
         $this->app->bindIf(\App\Services\Admin\Lab\BoxAdmin::class, \App\Services\Admin\Lab\HostBoxAdmin::class);
     }

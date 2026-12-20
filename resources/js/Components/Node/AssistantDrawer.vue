@@ -17,6 +17,7 @@ import ResultCard from '@/Components/Assistant/ResultCard.vue';
 import { assistantState } from '@/lib/assistantResult';
 import { roomLoopState } from '@/composables/roomVoiceState';
 import { readAloud, stopReading } from '@/lib/readAloud.js'; // W-0524: read a reply aloud on request
+import { VOICE_EVENT, voiceKeyStart } from '@/lib/voiceKey.js'; // W-0924: the voice key of a remote
 
 const { t, locale } = useI18n();
 const page = usePage();
@@ -24,7 +25,7 @@ const page = usePage();
 const openGuide = (e) => { const href = e?.detail?.href; if (typeof href === 'string' && /^\/(?!\/)/.test(href)) router.visit(href); };
 onMounted(() => window.addEventListener('assistant:open', openGuide));
 onBeforeUnmount(() => window.removeEventListener('assistant:open', openGuide));
-const { isOpen, thread, listening, speechSupported, close, attach, send, decide, startNew, removeConversation, suggestionsFor, startListening, stopListening, cardInFront, openOnCard } = useAssistant();
+const { isOpen, thread, listening, speechSupported, open, close, attach, send, decide, startNew, removeConversation, suggestionsFor, startListening, stopListening, cardInFront, openOnCard } = useAssistant();
 // Work row W-0916: the phone notice of a new card opens a page with ?assistant_card=<id>. The drawer opens on that card.
 watch(() => page.url, url => { const id = cardFromAddress(url); if (id) openOnCard(id); }, { immediate: true });
 // One conversation (W-0588). The thread comes from the node. A cached thread of another person is dropped before it shows.
@@ -112,6 +113,24 @@ function mic() {
     if (listening.value) { stopListening(); return; }
     startListening(text => { draft.value = text; });
 }
+/* Work row W-0924: the voice key of a remote (or a long press of OK) opens the drawer, and it listens.
+   What was heard is sent when the person stops speaking, so no second key is needed.
+   A browser with no speech input opens the drawer with the focus in the message box. */
+const voiceTurn = ref(false);
+function onVoiceKey(e) {
+    e.preventDefault(); // tells the sender that a drawer took the key
+    const how = voiceKeyStart({ listening: listening.value, supported: speechSupported.value });
+    open();
+    if (how === 'listen') { voiceTurn.value = true; startListening(text => { draft.value = text; }); }
+    else if (how === 'type') nextTick(() => document.getElementById('assistant-input')?.focus());
+}
+watch(listening, on => {
+    if (on || !voiceTurn.value) return;
+    voiceTurn.value = false;
+    if (draft.value.trim()) submit();
+});
+onMounted(() => window.addEventListener(VOICE_EVENT, onVoiceKey));
+onBeforeUnmount(() => window.removeEventListener(VOICE_EVENT, onVoiceKey));
 watch([() => thread.value.length, isOpen], async () => {
     await nextTick();
     if (log.value) log.value.scrollTop = log.value.scrollHeight;
