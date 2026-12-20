@@ -618,6 +618,45 @@ final class CgcGovernorWorkflowTest extends TestCase
         self::assertSame(0, PublicRecord::whereNull('audit_seq')->count());
     }
 
+    /** Operator ruling 2026-12-19 (rubric replacement-term): the replacement serves the rest of the term. */
+    public function test_the_replacement_of_a_removed_governor_ends_on_the_end_date_of_the_term_that_was_cut_short(): void
+    {
+        $first = $this->seatGovernor();
+        $cut = Term::findOrFail(Appointment::findOrFail($first['appointment_id'])->term_id);
+        self::assertSame('2033-09-13', $cut->ends_on->toDateString(), 'the first governor has the full term');
+
+        // The governor is removed in the middle of the term.
+        $this->travelTo(now()->setDate(2028, 3, 1)->setTime(12, 0));
+        $removal = $this->fileRemoval(100, $first['seat_id']);
+        $this->vote(ChamberVote::findOrFail($removal['vote_id']), ['yes', 'yes', 'no']);
+        self::assertSame('removed', $cut->refresh()->status);
+        self::assertSame('2033-09-13', $cut->ends_on->toDateString(), 'the end date of the cut term did not move');
+        $vacant = BoardSeat::where('status', 'vacant')->where('seat_class', 'governor')->sole();
+        self::assertSame('2033-09-13', $vacant->rest_of_term_ends_on->toDateString());
+
+        // The replacement is seated in 2028 and serves to the first end date, never a new full term.
+        $second = $this->nominate();
+        self::assertSame($vacant->id, $second['seat_id']);
+        $this->vote(ChamberVote::findOrFail($second['consent_vote_id']), ['yes', 'yes', 'yes']);
+        $term = Term::findOrFail(Appointment::findOrFail($second['appointment_id'])->term_id);
+        self::assertSame('2028-03-01', $term->starts_on->toDateString());
+        self::assertSame('2033-09-13', $term->ends_on->toDateString());
+        self::assertNull(BoardSeat::findOrFail($second['seat_id'])->rest_of_term_ends_on);
+        $timer = ClockTimer::where('subject_id', $term->id)->where('state', 'armed')->sole();
+        self::assertSame('2033-09-13 00:00:00', $timer->fires_at->format('Y-m-d H:i:s'));
+
+        // That term runs to its end: the seat that reopens carries nothing, and the next holder has a full term.
+        $this->travelTo($term->ends_on->addHour());
+        $this->clocks->fire($timer);
+        $this->expire($timer);
+        self::assertSame('completed', $term->refresh()->status);
+        $open = BoardSeat::where('status', 'vacant')->where('seat_class', 'governor')->sole();
+        self::assertNull($open->rest_of_term_ends_on);
+        $third = $this->nominate();
+        $this->vote(ChamberVote::findOrFail($third['consent_vote_id']), ['yes', 'yes', 'yes']);
+        self::assertSame('2040-09-13', Appointment::findOrFail($third['appointment_id'])->term->ends_on->toDateString());
+    }
+
     public function test_a_failed_removal_vote_restores_the_seat_and_creates_no_vacancy(): void
     {
         $nomination = $this->seatGovernor();

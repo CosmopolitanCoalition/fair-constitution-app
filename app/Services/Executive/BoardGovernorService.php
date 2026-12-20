@@ -214,7 +214,8 @@ class BoardGovernorService
 
         $starts = CarbonImmutable::now('UTC')->startOfDay();
         $years = $this->settings->resolveInt((string) $department->jurisdiction_id, 'civil_appointment_years', 10);
-        $ends = $starts->addYears($years);
+        // A replacement serves the rest of the term of the seat (ruling 2026-12-19).
+        $ends = \App\Support\RestOfTerm::end($starts, $seat->rest_of_term_ends_on, $starts->addYears($years));
 
         $term = $this->civil->openCivilTerm(
             officeKind: 'board_governor',
@@ -231,6 +232,7 @@ class BoardGovernorService
         $seat->forceFill([
             'holder_user_id' => (string) $appointment->nominee_user_id,
             'term_id' => (string) $term->id,
+            'rest_of_term_ends_on' => null,
             'status' => BoardSeat::STATUS_SEATED,
         ])->save();
 
@@ -454,10 +456,12 @@ class BoardGovernorService
         }
 
         $holder = $seat->holder_user_id !== null ? (string) $seat->holder_user_id : null;
+        $cutShort = null; // the end of the term the removal cuts short
 
         // Term closes, CLK-09 timer cancelled.
         if ($seat->term_id !== null) {
             $term = Term::query()->whereKey($seat->term_id)->first();
+            $cutShort = \App\Support\RestOfTerm::carry($term?->ends_on);
 
             if ($term !== null && $term->status === Term::STATUS_ACTIVE) {
                 $term->forceFill(['status' => Term::STATUS_REMOVED])->save();
@@ -488,6 +492,8 @@ class BoardGovernorService
             'board_id' => (string) $board->id,
             'seat_class' => BoardSeat::CLASS_GOVERNOR,
             'seat_no' => $this->nextSeatNo($board),
+            // The replacement serves the rest of the term (ruling 2026-12-19).
+            'rest_of_term_ends_on' => $cutShort,
             'status' => BoardSeat::STATUS_VACANT,
         ]);
 

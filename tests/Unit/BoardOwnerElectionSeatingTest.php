@@ -188,6 +188,48 @@ final class BoardOwnerElectionSeatingTest extends TestCase
         self::assertSame(Election::STATUS_FINAL, Election::findOrFail($electionId)->status);
     }
 
+    /** Operator ruling 2026-12-19 (rubric replacement-term): the replacement serves the rest of the term. */
+    public function test_the_replacement_of_a_board_member_who_left_ends_on_the_end_date_of_the_term_that_was_cut_short(): void
+    {
+        $this->travelTo(now()->setDate(2027, 2, 1)->setTime(12, 0));
+        $this->seedBoardAndOrg();
+        [$electionId] = $this->seedCountedOwnerElection(100, 200, [11, 12, 13, 14]);
+        $this->engine->file('F-ORG-003', $this->user(10), ['organization_id' => $this->id(1), 'action' => 'certify', 'election_id' => $electionId]);
+        // The cycle of the board is 24 months: both first terms end on 2029-02-01.
+        self::assertSame(['2029-02-01'], Term::query()->get()->map(fn ($t) => substr((string) $t->ends_on, 0, 10))->unique()->values()->all());
+
+        // One member leaves ten months later. The seat reopens and carries the end of the cut term
+        // (the write of App\Services\Account\AccountClose::vacateRoles; AccountCloseExportTest holds it on real rows).
+        $this->travelTo(now()->setDate(2027, 12, 1)->setTime(12, 0));
+        $seat = BoardSeat::where('holder_user_id', $this->id(11))->sole();
+        $cut = Term::findOrFail($seat->term_id);
+        $cut->forceFill(['status' => Term::STATUS_VACATED])->save();
+        $seat->forceFill(['status' => BoardSeat::STATUS_VACANT, 'holder_user_id' => null, 'term_id' => null,
+            'rest_of_term_ends_on' => \App\Support\RestOfTerm::carry($cut->ends_on)])->save();
+        self::assertSame('2029-02-01', $seat->refresh()->rest_of_term_ends_on->toDateString());
+
+        // The election for that seat seats the replacement: the term ends on the first end date.
+        [$second, , , $result] = $this->seedCountedOwnerElection(101, 201, [21, 22, 23, 24]);
+        $out = $this->engine->file('F-ORG-003', $this->user(10), ['organization_id' => $this->id(1), 'action' => 'certify', 'election_id' => $second]);
+        self::assertCount(1, $out->recorded['seated'], 'one seat was vacant');
+        self::assertSame('2029-02-01', $out->recorded['seated'][0]['ends_on']);
+        $replacement = Term::findOrFail($out->recorded['seated'][0]['term_id']);
+        self::assertSame('2027-12-01', substr((string) $replacement->starts_on, 0, 10));
+        self::assertSame('2029-02-01', substr((string) $replacement->ends_on, 0, 10), 'the rest of the term, never a new full cycle');
+        self::assertNull($seat->refresh()->rest_of_term_ends_on);
+        self::assertSame('2029-02-01', substr((string) $cut->refresh()->ends_on, 0, 10));
+
+        // A seat that reopens after its term ran to its end carries nothing: a full cycle follows.
+        $this->travelTo(now()->setDate(2029, 2, 1)->setTime(12, 0));
+        self::assertNull(\App\Support\RestOfTerm::carry('2029-02-01'));
+        $other = BoardSeat::where('holder_user_id', $this->id(12))->sole();
+        $other->forceFill(['status' => BoardSeat::STATUS_VACANT, 'holder_user_id' => null, 'term_id' => null, 'rest_of_term_ends_on' => null])->save();
+        [$third] = $this->seedCountedOwnerElection(102, 202, [31, 32, 33, 34]);
+        $full = $this->engine->file('F-ORG-003', $this->user(10), ['organization_id' => $this->id(1), 'action' => 'certify', 'election_id' => $third]);
+        self::assertSame('2031-02-01', $full->recorded['seated'][0]['ends_on']);
+        $this->travelBack();
+    }
+
     public function test_only_the_current_agent_can_certify_and_a_foreign_election_is_refused(): void
     {
         $this->seedBoardAndOrg();

@@ -381,6 +381,9 @@ class JudicialSeatService
             }
             $termId = (string) Str::uuid();
             $uid = (string) $appt->nominee_user_id;
+            // A replacement serves the rest of the term of the seat (ruling 2026-12-19).
+            $seatEnds = \App\Support\RestOfTerm::end($starts, $seat->rest_of_term_ends_on, $ends);
+            $endsOn = $seatEnds->toDateString();
 
             $termRows[] = [
                 'id'                    => $termId,
@@ -418,14 +421,14 @@ class JudicialSeatService
             ];
 
             $consentedApptIds[] = (string) $appt->id;
-            $plan[] = ['seat_id' => (string) $seat->id, 'appt_id' => (string) $appt->id, 'term_id' => $termId, 'uid' => $uid];
+            $plan[] = ['seat_id' => (string) $seat->id, 'appt_id' => (string) $appt->id, 'term_id' => $termId, 'uid' => $uid, 'ends' => $seatEnds];
         }
 
         if ($plan === []) {
             return 0;
         }
 
-        DB::transaction(function () use ($termRows, $plan, $consentedApptIds, $certSpecs, $judiciary, $starts, $ends, $startsOn, $endsOn, $now) {
+        DB::transaction(function () use ($termRows, $plan, $consentedApptIds, $certSpecs, $judiciary, $startsOn, $now) {
             // Terms FIRST: judicial_seats.term_id and appointments.term_id both FK
             // to terms; terms.source_appointment_id names the already-staged
             // appointment (satisfied). One bulk insert per 500.
@@ -446,7 +449,8 @@ class JudicialSeatService
                     'user_id'        => $p['uid'],
                     'term_id'        => $p['term_id'],
                     'term_starts_on' => $startsOn,
-                    'term_ends_on'   => $endsOn,
+                    'term_ends_on'   => $p['ends']->toDateString(),
+                    'rest_of_term_ends_on' => null,
                     'status'         => JudicialSeat::STATUS_SEATED,
                     'updated_at'     => $now,
                 ]);
@@ -455,8 +459,8 @@ class JudicialSeatService
                     (string) $judiciary->jurisdiction_id,
                     'term',
                     $p['term_id'],
-                    $ends->startOfDay(),
-                    ['step' => 'civil_term_expiry', 'ends_on' => $endsOn],
+                    $p['ends']->startOfDay(),
+                    ['step' => 'civil_term_expiry', 'ends_on' => $p['ends']->toDateString()],
                 );
                 $this->roles->flushUser($p['uid']);
 
@@ -510,7 +514,8 @@ class JudicialSeatService
 
         $starts = CarbonImmutable::now('UTC')->startOfDay();
         $years = $this->settings->resolveInt((string) $judiciary->jurisdiction_id, 'judicial_appointment_years', 10);
-        $ends = $starts->addYears($years);
+        // A replacement serves the rest of the term of the seat (ruling 2026-12-19).
+        $ends = \App\Support\RestOfTerm::end($starts, $seat->rest_of_term_ends_on, $starts->addYears($years));
 
         $legislature = $this->charteringChamber($judiciary);
 
@@ -533,6 +538,7 @@ class JudicialSeatService
             'term_id' => (string) $term->id,
             'term_starts_on' => $starts->toDateString(),
             'term_ends_on' => $ends->toDateString(),
+            'rest_of_term_ends_on' => null,
             'status' => JudicialSeat::STATUS_SEATED,
         ])->save();
 
@@ -749,6 +755,9 @@ class JudicialSeatService
             'seat_number' => $this->nextSeatNumber($judiciary),
             'seat_class' => $closed->seat_class,
             'nominating_jurisdiction_id' => $closed->nominating_jurisdiction_id,
+            // The judge left before the end of the term: the replacement serves the rest of it
+            // (ruling 2026-12-19). A term that ran to its end carries nothing: a full term follows.
+            'rest_of_term_ends_on' => \App\Support\RestOfTerm::carry($closed->term_ends_on),
             'status' => JudicialSeat::STATUS_VACANT,
         ]);
     }

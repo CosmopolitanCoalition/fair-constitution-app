@@ -253,11 +253,15 @@ class AccountClose
                 ->whereIn('status', [BoardSeat::STATUS_SEATED, BoardSeat::STATUS_NOMINATED, BoardSeat::STATUS_REMOVAL_REQUESTED])->get();
             foreach ($seats as $seat) {
                 $try('board seat '.$seat->id, function () use ($seat, &$out) {
+                    $cutShort = null;
                     if ($seat->term_id !== null && Schema::hasTable('terms')) {
+                        // The replacement serves the rest of the term (ruling 2026-12-19).
+                        $cutShort = \App\Support\RestOfTerm::carry(Term::query()->whereKey($seat->term_id)->value('ends_on'));
                         Term::query()->whereKey($seat->term_id)->where('status', Term::STATUS_ACTIVE)->update(['status' => Term::STATUS_VACATED, 'updated_at' => now()]);
                     }
                     // The seat reopens. The next board election or appointment fills it.
-                    $seat->forceFill(['status' => BoardSeat::STATUS_VACANT, 'holder_user_id' => null, 'appointment_id' => null, 'term_id' => null, 'is_chair' => false])->save();
+                    $seat->forceFill(['status' => BoardSeat::STATUS_VACANT, 'holder_user_id' => null, 'appointment_id' => null, 'term_id' => null, 'is_chair' => false,
+                        'rest_of_term_ends_on' => $cutShort])->save();
                     $out['board_seats']++;
                     $board = Board::query()->find($seat->board_id);
                     if ($board !== null && $board->organization() !== null) {
