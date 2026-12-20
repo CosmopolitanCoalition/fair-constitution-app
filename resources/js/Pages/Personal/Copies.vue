@@ -36,6 +36,14 @@ const owners = computed(() => lists.value.owners || []);
 const boxes = computed(() => lists.value.boxes || []);
 const copies = computed(() => lists.value.copies || []);
 const holdings = computed(() => lists.value.holdings || []);
+// Work row W-1093: the owner's choice (closed or open), what this box keeps for others, and what it did not accept.
+const sealing = ref('sealed');
+const accepts = computed(() => lists.value.accepts || { sealed: true, open: false, can_set: false });
+const acceptSealed = ref(lists.value.accepts?.sealed ?? true);
+const acceptOpen = ref(lists.value.accepts?.open ?? false);
+const refused = computed(() => lists.value.refused || []);
+const theirs = (word, box) => t(`c_personal.rep_theirs_${['sealed', 'open', 'none'].includes(word) ? word : 'other'}`, { box: box || t('c_personal.rep_box_unnamed') });
+const mine = word => t(`c_personal.rep_mine_${['sealed', 'open', 'none'].includes(word) ? word : 'other'}`);
 
 // The form that starts a copy: whose data, which kind, and which box.
 const ownerKey = ref('');
@@ -75,7 +83,7 @@ async function call(path, body, tag, done) {
 
 function start() {
     if (!owner.value) return;
-    call('/settings/copies', { owner_type: owner.value.type, owner_id: owner.value.id, store: store.value, link_id: linkId.value }, 'start', () => t('c_personal.rep_started'));
+    call('/settings/copies', { owner_type: owner.value.type, owner_id: owner.value.id, store: store.value, link_id: linkId.value, sealing: sealing.value }, 'start', () => t('c_personal.rep_started'));
 }
 function send(copy) {
     call(`/settings/copies/${copy.id}/send`, {}, `send:${copy.id}`, run => (run?.complete ? t('c_personal.rep_sent_all', { n: run.sent }) : t('c_personal.rep_sent_some', { n: run?.sent ?? 0 })));
@@ -85,6 +93,13 @@ function check(copy) {
 }
 function move(copy) {
     call(`/settings/copies/${copy.id}/move`, { link_id: moveTo.value[copy.id] }, `move:${copy.id}`, () => t('c_personal.rep_moved'));
+}
+function setSealing(copy, to) {
+    if (to === 'sealed' && !window.confirm(t('c_personal.rep_seal_close_confirm'))) return;
+    call(`/settings/copies/${copy.id}/sealing`, { sealing: to }, `seal:${copy.id}`, () => t('c_personal.rep_seal_changed'));
+}
+function saveAccepts() {
+    call('/settings/copies/accepts', { sealed: acceptSealed.value, open: acceptOpen.value }, 'accepts', () => t('c_personal.rep_accept_saved'));
 }
 function stop(copy) {
     if (!window.confirm(t('c_personal.rep_stop_confirm'))) return;
@@ -112,7 +127,9 @@ function stop(copy) {
                                 <template v-if="c.parts_bad > 0"> · {{ t('c_personal.rep_parts_bad', { n: c.parts_bad }) }}</template>
                                 · {{ t('c_personal.rep_last_check', { when: when(c.proved_at) }) }}
                             </span>
-                            <span v-if="c.problem" class="bx-detail" role="status">{{ c.problem }}</span>
+                            <span v-if="lists.sealing_choice" class="frame-row-s"><Icon :name="c.sealing === 'open' ? 'unlock' : 'lock'" size="sm" /> {{ t(`c_personal.rep_seal_is_${c.sealing === 'open' ? 'open' : 'sealed'}`, { box: c.node || t('c_personal.rep_box_unnamed') }) }}</span>
+                            <span v-if="c.not_accepted" class="bx-detail" role="status">{{ theirs(c.holder_accepts, c.node) }} {{ t(`c_personal.rep_not_sent_${c.sealing === 'open' ? 'open' : 'sealed'}`) }}</span>
+                            <span v-else-if="c.problem" class="bx-detail" role="status">{{ c.problem }}</span>
                         </span>
                         <span class="frame-chip" :class="'frame-chip--' + health(c.health)[1]"><Icon :name="health(c.health)[0]" size="sm" />{{ t(`c_personal.rep_health_${c.health}`) }}</span>
                         <div v-if="c.health !== 'stopped' && c.health !== 'stopping'" class="wz-actions bx-row-actions">
@@ -126,6 +143,7 @@ function stop(copy) {
                                 </select>
                                 <Btn size="sm" variant="secondary" :disabled="busy !== '' || !moveTo[c.id]" @click="move(c)">{{ t('c_personal.rep_move') }}</Btn>
                             </template>
+                            <Btn v-if="lists.sealing_choice" size="sm" variant="secondary" :disabled="busy !== ''" @click="setSealing(c, c.sealing === 'open' ? 'sealed' : 'open')">{{ c.sealing === 'open' ? t('c_personal.rep_seal_make_sealed') : t('c_personal.rep_seal_make_open') }}</Btn>
                             <Btn size="sm" variant="ghost" :disabled="busy !== ''" @click="stop(c)">{{ t('c_personal.rep_stop') }}</Btn>
                         </div>
                     </li>
@@ -147,6 +165,10 @@ function stop(copy) {
                     <Field id="rep-box" :label="t('c_personal.rep_box_label')"><template #control="{ id }"><select :id="id" v-model="linkId" required class="select">
                         <option v-for="b in boxes" :key="b.link_id" :value="b.link_id">{{ boxName(b) }}</option>
                     </select></template></Field>
+                    <Field v-if="lists.sealing_choice" id="rep-sealing" :label="t('c_personal.rep_seal_label')"><template #control="{ id }"><select :id="id" v-model="sealing" class="select">
+                        <option value="sealed">{{ t('c_personal.rep_seal_sealed') }}</option>
+                        <option value="open">{{ t('c_personal.rep_seal_open') }}</option>
+                    </select></template></Field>
                     <div class="wz-actions"><span class="wz-grow"></span><Btn variant="primary" type="submit" :disabled="busy !== '' || !store || !linkId">{{ t('c_personal.rep_start_go') }}</Btn></div>
                 </form>
                 <p class="frame-row-s"><Icon name="key" size="sm" /> {{ t('c_personal.rep_key_note') }}</p>
@@ -162,6 +184,27 @@ function stop(copy) {
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ h.who }}<template v-if="h.node"> · {{ h.node }}</template></span>
                             <span class="frame-row-s">{{ t('c_personal.rep_held_parts', { n: h.parts }) }} · {{ size(h.bytes) }} · {{ t('c_personal.rep_held_since', { when: when(h.since) }) }}</span>
+                            <span class="frame-row-s"><Icon :name="h.sealing === 'open' ? 'unlock' : 'lock'" size="sm" /> {{ t(`c_personal.rep_held_${h.sealing === 'open' ? 'open' : 'sealed'}`) }}</span>
+                        </span>
+                    </li>
+                </ul>
+            </FrameCard>
+
+            <!-- Work row W-1093: what this box keeps for other boxes, and the copies it did not accept. -->
+            <FrameCard v-if="lists.sealing_choice" :title="t('c_personal.rep_accept_title')" mark="box" space="box">
+                <p class="frame-row-s">{{ t('c_personal.rep_accept_note') }}</p>
+                <form class="wz-form" @submit.prevent="saveAccepts">
+                    <label class="frame-row-s"><input v-model="acceptSealed" type="checkbox" :disabled="!accepts.can_set" /> {{ t('c_personal.rep_accept_sealed') }}</label>
+                    <label class="frame-row-s"><input v-model="acceptOpen" type="checkbox" :disabled="!accepts.can_set" /> {{ t('c_personal.rep_accept_open') }}</label>
+                    <p class="frame-row-s">{{ t('c_personal.rep_accept_none') }}</p>
+                    <p v-if="!accepts.can_set" class="frame-row-s">{{ t('c_personal.rep_accept_operator') }}</p>
+                    <div v-else class="wz-actions"><span class="wz-grow"></span><Btn variant="primary" type="submit" :disabled="busy !== ''">{{ t('c_personal.rep_accept_save') }}</Btn></div>
+                </form>
+                <ul v-if="refused.length > 0" class="frame-list">
+                    <li v-for="r in refused" :key="r.id" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ t('c_personal.rep_refused_line', { node: r.node || t('c_personal.rep_box_unnamed') }) }}</span>
+                            <span class="frame-row-s">{{ t(`c_personal.rep_refused_${r.sealing === 'open' ? 'open' : 'sealed'}`) }} {{ mine(r.accepts) }} {{ t('c_personal.rep_nothing_kept') }}</span>
                         </span>
                     </li>
                 </ul>

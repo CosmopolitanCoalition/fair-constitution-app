@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Personal;
 
 use App\Http\Controllers\Controller;
+use App\Services\Replication\CopyTerms;
 use App\Services\Replication\ReplicationHolder;
 use App\Services\Replication\ReplicationOwner;
 use App\Services\Replication\ReplicationStores;
@@ -45,9 +46,26 @@ class CopiesController extends Controller
             'owner_id' => ['required', 'uuid'],
             'store' => ['required', 'string', 'regex:/^[a-z_]{1,40}$/'],
             'link_id' => ['required', 'uuid'],
+            'sealing' => ['nullable', Rule::in(CopyTerms::MODES)],
         ]);
 
-        return $this->answer($r, $this->owner->choose($r->user(), $data['owner_type'], $data['owner_id'], $data['store'], $data['link_id']));
+        return $this->answer($r, $this->owner->choose($r->user(), $data['owner_type'], $data['owner_id'], $data['store'], $data['link_id'], $data['sealing'] ?? 'sealed'));
+    }
+
+    /** Work row W-1093: the owner changes a copy between closed and open. */
+    public function sealing(Request $r, string $id): JsonResponse
+    {
+        $data = $r->validate(['sealing' => ['required', Rule::in(CopyTerms::MODES)]]);
+
+        return $this->answer($r, $this->owner->setSealing($r->user(), $id, $data['sealing']));
+    }
+
+    /** Work row W-1093: the operator of this box states what it keeps for other boxes. */
+    public function accepts(Request $r, CopyTerms $terms): JsonResponse
+    {
+        $data = $r->validate(['sealed' => ['required', 'boolean'], 'open' => ['required', 'boolean']]);
+
+        return $this->answer($r, $terms->setAccepts($r->user(), (bool) $data['sealed'], (bool) $data['open']));
     }
 
     /** Sends what the holder does not have yet, for a few seconds. A repair is the same step. */
@@ -93,7 +111,12 @@ class CopiesController extends Controller
 
     private function lists(Request $r): array
     {
-        return $this->owner->view($r->user()) + ['holdings' => $this->holder->view($r->user())];
+        $terms = app(CopyTerms::class);
+
+        return $this->owner->view($r->user()) + ['holdings' => $this->holder->view($r->user()),
+            // Work row W-1093: what this box accepts, and the copies it did not accept (the operator sees those).
+            'accepts' => $terms->accepts() + ['can_set' => (bool) ($r->user()->is_operator ?? false)],
+            'refused' => (bool) ($r->user()->is_operator ?? false) ? $terms->refusals() : []];
     }
 
     /** The fresh lists after a change, or the sentence that says why nothing changed. */

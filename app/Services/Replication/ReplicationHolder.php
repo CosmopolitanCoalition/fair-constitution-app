@@ -44,7 +44,7 @@ class ReplicationHolder
             return [503, ['state' => 'not_ready']];
         }
         // Only plain values are read. A list where a word belongs is an invalid message, never an error.
-        foreach (['type', 'copy', 'part', 'link', 'sha256', 'data', 'nonce', 'offset', 'length', 'check', 'secret'] as $field) {
+        foreach (['type', 'copy', 'part', 'link', 'sha256', 'data', 'nonce', 'offset', 'length', 'check', 'secret', 'sealing', 'key', 'version'] as $field) {
             if (isset($body[$field]) && ! is_scalar($body[$field])) {
                 return [422, ['state' => 'invalid']];
             }
@@ -56,6 +56,8 @@ class ReplicationHolder
 
         return match ((string) ($body['type'] ?? '')) {
             'put' => $this->put($serverId, $serverName, $copy, $body),
+            // Work row W-1093: the owner asks with its choice (closed or open) before it sends a part.
+            'terms' => $this->terms($serverId, $serverName, $copy, $body),
             'prove' => $this->prove($serverId, $copy, $body),
             'fetch' => $this->fetch($serverId, $copy, $body),
             'drop' => $this->drop($serverId, $copy, $body),
@@ -148,6 +150,83 @@ class ReplicationHolder
         return [200, ['state' => 'claimed', 'parts' => (int) $holding->parts]];
     }
 
+    /**
+     * Work row W-1093: the owner's box asks whether this box keeps the copy the way the owner
+     * chose it. A copy this box does not accept is noted with its reason and nothing of it is
+     * kept. For an open copy the message carries the key of the copy, sealed to this box.
+     */
+    private function terms(string $serverId, ?string $serverName, string $copy, array $body): array
+    {
+        $terms = app(CopyTerms::class);
+        if (! CopyTerms::ready()) {
+            return [200, ['state' => 'accepted', 'accepts' => 'sealed']];
+        }
+        $mode = (string) ($body['sealing'] ?? '');
+        if (! in_array($mode, CopyTerms::MODES, true)) {
+            return [422, ['state' => 'invalid']];
+        }
+        $wire = (string) ($body['link'] ?? '');
+        $link = Str::isUuid($wire)
+            ? DB::table('peer_links')->where('wire_id', $wire)->where('direction', 'incoming')->where('peer_server_id', $serverId)->first()
+            : null;
+        if ($link === null || ! $this->links->allows((string) $link->id, 'storage')) {
+            return [403, ['state' => 'refused']];
+        }
+        $holding = DB::table('replication_holdings')->where('copy_wire_id', $copy)->first();
+        if ($holding !== null && (string) $holding->owner_server_id !== $serverId) {
+            return [403, ['state' => 'refused']];
+        }
+        if (! $terms->acceptsMode($mode)) {
+            $terms->refuse($copy, $link, $serverId, $serverName, $mode);
+
+            return [200, ['state' => 'not_accepted', 'accepts' => $terms->word()]];
+        }
+        $key = $mode === 'open' && is_string($body['key'] ?? null) && strlen($body['key']) <= 1024 ? $body['key'] : null;
+        if ($mode === 'open' && $key === null) {
+            return [422, ['state' => 'invalid']];
+        }
+        $terms->accepted($copy);
+        $values = ['sealing' => $mode, 'key_sealed' => $key, 'key_version' => $key !== null ? max(1, (int) ($body['version'] ?? 1)) : null, 'updated_at' => now()];
+        if ($holding !== null) {
+            DB::table('replication_holdings')->where('id', $holding->id)->update($values);
+        } elseif ($mode === 'open') {
+            try {
+                DB::table('replication_holdings')->insert($values + [
+                    'id' => (string) Str::uuid(), 'copy_wire_id' => $copy, 'owner_server_id' => $serverId,
+                    'owner_name' => $serverName !== null ? mb_substr($serverName, 0, 160) : null, 'link_id' => $link->id,
+                    'parts' => 0, 'bytes' => 0, 'status' => 'holding', 'created_at' => now(),
+                ]);
+            } catch (\Throwable) {
+                DB::table('replication_holdings')->where('copy_wire_id', $copy)->update($values);
+            }
+        }
+
+        return [200, ['state' => 'accepted', 'accepts' => $terms->word()]];
+    }
+
+    /**
+     * Work row W-1093: one part of an open copy, opened with the key the owner gave this box.
+     * Null for a closed copy: this box has no key for it.
+     */
+    public function opened(string $copy, string $part): ?string
+    {
+        $holding = CopyTerms::ready() ? DB::table('replication_holdings')->where('copy_wire_id', $copy)->where('status', 'holding')->first() : null;
+        if ($holding === null || $holding->sealing !== 'open' || $holding->key_sealed === null) {
+            return null;
+        }
+        try {
+            $key = base64_decode(app(\App\Services\Federation\InstanceIdentityService::class)->openSealed((string) $holding->key_sealed), true);
+        } catch (\Throwable) {
+            return null;
+        }
+        $sealed = $this->read((string) $holding->owner_server_id, $copy, $part);
+        if (! is_string($key) || strlen($key) !== 32 || $sealed === null) {
+            return null;
+        }
+
+        return app(CopySeal::class)->open($key, $copy, $part, (int) $holding->key_version, $sealed);
+    }
+
     private function indexFile(string $copy): string
     {
         return $this->copyFolder($copy).'/index.bin';
@@ -172,6 +251,16 @@ class ReplicationHolder
         $holding = DB::table('replication_holdings')->where('copy_wire_id', $copy)->first();
         if ($holding !== null && (string) $holding->owner_server_id !== $serverId) {
             return [403, ['state' => 'refused']];
+        }
+        // Work row W-1093: a part of a copy this box does not accept is not kept.
+        if (CopyTerms::ready()) {
+            $mode = in_array($body['sealing'] ?? null, CopyTerms::MODES, true) ? (string) $body['sealing'] : 'sealed';
+            $terms = app(CopyTerms::class);
+            if (! $terms->acceptsMode($mode) || ($mode === 'open' && ($holding === null || $holding->key_sealed === null))) {
+                $terms->refuse($copy, $link, $serverId, $serverName, $mode);
+
+                return [200, ['state' => 'not_accepted', 'accepts' => $terms->word()]];
+            }
         }
 
         $file = $this->partFile($copy, $part);
@@ -321,8 +410,9 @@ class ReplicationHolder
         }
 
         return $q->orderByDesc('h.updated_at')->limit(100)
-            ->get(['h.id', 'h.owner_name', 'h.parts', 'h.bytes', 'h.created_at', 'h.updated_at', 'l.requester_name', 'l.target_label'])
+            ->get(['h.*', 'l.requester_name', 'l.target_label'])
             ->map(fn ($h) => [
+                'sealing' => (string) ($h->sealing ?? 'sealed'),
                 'id' => (string) $h->id, 'node' => $h->owner_name, 'who' => $h->requester_name, 'for' => $h->target_label,
                 'parts' => (int) $h->parts, 'bytes' => (int) $h->bytes, 'since' => $h->created_at, 'changed' => $h->updated_at,
             ])->values()->all();

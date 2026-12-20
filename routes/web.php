@@ -1498,6 +1498,9 @@ Route::middleware('auth')->prefix('settings/copies')->group(function () {
     Route::post('/{id}/check', [$cp, 'check'])->whereUuid('id')->middleware('throttle:12,1,jv-copies-check')->name('settings.copies.check');
     Route::post('/{id}/move', [$cp, 'move'])->whereUuid('id')->middleware('throttle:12,1,jv-copies-move')->name('settings.copies.move');
     Route::post('/{id}/stop', [$cp, 'stop'])->whereUuid('id')->middleware('throttle:20,1,jv-copies-stop')->name('settings.copies.stop');
+    // Work row W-1093: the owner's choice (closed or open) and what this box keeps for other boxes.
+    Route::post('/{id}/sealing', [$cp, 'sealing'])->whereUuid('id')->middleware('throttle:20,1,jv-copies-sealing')->name('settings.copies.sealing');
+    Route::post('/accepts', [$cp, 'accepts'])->middleware('throttle:20,1,jv-copies-accepts')->name('settings.copies.accepts');
 });
 
 // Lane copies-restore (W-0505): read a copy back into the tables (preview, then confirm), the list of restores, and the key file out and in.
