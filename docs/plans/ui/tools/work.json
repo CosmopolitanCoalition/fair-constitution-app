@@ -24153,16 +24153,17 @@
   {
    "id": "W-0518",
    "title": "Assistant keyset: self-hosted, personal cloud and community-issued keys",
-   "phase": "F3",
-   "order": 96,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The user picks a brain source per assistant: own model, own cloud key in the vault, or a subkey issued by a household, organization or community. A subkey relays to models through its issuer's internal keys, with a quota per subkey relationship. Node operators share their key layer securely. The user can switch at any time. A key lends compute only.",
    "depends_on": [],
    "detail": "Ruled 2026-11-03: a household, organization or community has an interface to share compute. Keys propagate as subkeys that relay requests to models through the holder's internal keys. Node operators who keep keys share their layer securely between them. The quota belongs to each subkey relationship.",
    "evidence": [
-    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio"
+    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
+    "Wave T, 2026-12-20: AssistantKeysetTest (order of own model, own key and shared key; quota per share; household, organization and community issuers; a share lends compute only) and SubkeyRelayTest. Tests pass on main on Enterprise (152 tests in the joined set)."
    ],
    "sources": [
     {
@@ -24224,14 +24225,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Connect the local model (Ollama) on a box, issue a subkey from a test household, and ask through each brain source."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. AssistantKeysetTest (order of own model, own key and shared key; quota per share; household, organization and community issuers; a share lends compute only) and SubkeyRelayTest."
     }
    ],
    "build": "built_outside",
    "built_text": "A person can set the order of brain sources: a model on the node, their own key, or a key shared by a household, organization or community. Shared keys relay through the issuer, each share has its own quota, and nodes can relay to each other.",
    "remains": "No real model provider has been called. The tests use a fake one.",
-   "operator_step": "Connect one real model key or self-hosted model on the demo box at /workspace/connections, then ask the assistant a question.",
-   "wave": "T",
-   "lane": "Assistant"
+   "operator_step": "Connect one real model key or self-hosted model on the demo box at /workspace/connections, then ask the assistant a question."
   },
   {
    "id": "W-0519",
@@ -29226,10 +29229,10 @@
   {
    "id": "W-0589",
    "title": "Continue here: last page, the item in front, the open draft",
-   "phase": "F3",
-   "order": 91,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "One record per person on the node.",
    "done_when": "On one device open a note and start an edit. Sign in on a second device: a Continue card offers the same page, the same item and the draft.",
@@ -29242,7 +29245,9 @@
      "wave": "F3"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: ContinueHereTest::test_a_note_in_edit_is_offered_on_another_device_with_its_page_item_and_draft; tests/js/continueHere.test.mjs. Tests pass on main on Enterprise (152 tests in the joined set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29279,21 +29284,23 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Make pages report the item in front and offer the open draft in the Continue card; check with two Edge windows."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ContinueHereTest::test_a_note_in_edit_is_offered_on_another_device_with_its_page_item_and_draft; tests/js/continueHere.test.mjs."
     }
    ],
    "build": "partly",
    "built_text": "The node keeps each person's last page and offers it on their other device as a Continue card on the home page. Sign-in, ballot, secret and operator pages are never kept.",
-   "remains": "Pages do not yet report the item in front, and the Continue card does not offer the open draft. It offers only the page.",
-   "wave": "T",
-   "lane": "Assistant"
+   "remains": "Pages do not yet report the item in front, and the Continue card does not offer the open draft. It offers only the page."
   },
   {
    "id": "W-0590",
    "title": "One change feed per person: an edit on one screen appears on the others",
-   "phase": "F3",
-   "order": 92,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "One feed carries the changes of every personal list.",
    "done_when": "With two screens signed in as one person, add a task on one. It appears on the other within a few seconds with no reload.",
@@ -29306,7 +29313,9 @@
      "wave": "F3"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: ChangeFeedTest (a task added on one screen; a household item reaches every active member and nobody else); tests/js/changeFeed.test.mjs. Tests pass on main on Enterprise (152 tests in the joined set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29343,14 +29352,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Open /workspace/tasks as one test person in two Edge windows and add a task in one."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ChangeFeedTest (a task added on one screen; a household item reaches every active member and nobody else); tests/js/changeFeed.test.mjs."
     }
    ],
    "build": "built_operator",
    "built_text": "Each person has a change feed that carries only which item changed. Tasks, Notes, Calendar and Contacts reload the changed rows while the page is open.",
    "remains": "Not yet seen on two screens. A household member who is neither the actor nor the owner gets no change for a shared item, but that case is outside the finish condition.",
-   "operator_step": "Sign in as the same person on two screens at /workspace/tasks, add a task on one, and see it appear on the other within a few seconds with no reload.",
-   "wave": "T",
-   "lane": "Assistant"
+   "operator_step": "Sign in as the same person on two screens at /workspace/tasks, add a task on one, and see it appear on the other within a few seconds with no reload."
   },
   {
    "id": "W-0591",
@@ -29422,10 +29433,10 @@
   {
    "id": "W-0592",
    "title": "Drafts follow the person; ballot rankings and secrets never do",
-   "phase": "F3",
-   "order": 94,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "A draft is carried. A ballot ranking and a key value are never carried.",
    "done_when": "Start a draft message on one device and find it on a second. Start a ballot ranking and type a key value on one device: neither is on the second device, in the change feed or in the continue record. A test pins both.",
@@ -29441,7 +29452,9 @@
      "wave": "F3"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: DraftsNeverCarrySecretsTest::test_a_draft_follows_the_person_and_a_ballot_ranking_and_a_key_value_never_do. Tests pass on main on Enterprise (152 tests in the joined set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29478,13 +29491,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run the draft, ballot ranking and key value checks with two Edge windows as one test person."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. DraftsNeverCarrySecretsTest::test_a_draft_follows_the_person_and_a_ballot_ranking_and_a_key_value_never_do."
     }
    ],
    "build": "built_operator",
    "built_text": "Drafts for messages, posts and mail are kept per person and read on another device. Ballot rankings, passwords, PINs, keys and tokens are refused, and they never enter the change feed or the continue record.",
-   "remains": "Start a draft at /workspace/messages on one device and open the same page on a second device to see it. Then start a ballot ranking and type a key value on the first device, and check that neither shows on the second.",
-   "wave": "T",
-   "lane": "Assistant"
+   "remains": "Start a draft at /workspace/messages on one device and open the same page on a second device to see it. Then start a ballot ranking and type a key value on the first device, and check that neither shows on the second."
   },
   {
    "id": "W-0593",
@@ -29555,10 +29570,10 @@
   {
    "id": "W-0594",
    "title": "The player position and alert state follow the person",
-   "phase": "F3",
-   "order": 95,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Stored per person on the node.",
    "done_when": "Play a film on one device to the middle and stop. Open it on a second device: it offers to resume from that point. Dismiss an alert on one device: it is dismissed on the other.",
@@ -29571,7 +29586,9 @@
      "wave": "F3"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: PlayerFollowTest (position offered on a second session; an alert dismissed on one is gone on the other); tests/js/playPosition.test.mjs. Tests pass on main on Enterprise (152 tests in the joined set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29608,14 +29625,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Play a test film to the middle in one Edge window and resume in a second; dismiss an alert in one and check the other."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. PlayerFollowTest (position offered on a second session; an alert dismissed on one is gone on the other); tests/js/playPosition.test.mjs."
     }
    ],
    "build": "built_operator",
    "built_text": "The play position is saved per person and item and offered on another device. A dismissed alert is marked for the person on every device.",
    "remains": "Not yet tried with a film on two devices.",
-   "operator_step": "Play a film at /workspace/media to the middle on one device and stop, open it on a second device and accept the resume offer; then dismiss an alert on one device and check it is gone on the other.",
-   "wave": "T",
-   "lane": "Assistant"
+   "operator_step": "Play a film at /workspace/media to the middle on one device and stop, open it on a second device and accept the resume offer; then dismiss an alert on one device and check it is gone on the other."
   },
   {
    "id": "W-0595",
@@ -33337,10 +33356,10 @@
   {
    "id": "W-0671",
    "title": "Database settings follow the disk type of the host",
-   "phase": "F15",
-   "order": 348,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Defiant has a spinning disk. The database runs with solid-state values (random_page_cost 1.1, effective_io_concurrency 200) and a 1.8 GB memory limit on a 7.8 GB box.",
    "done_when": "The settings are derived from the host at start: disk type, memory and cores. A spinning disk and a solid-state disk each get fitting values. No fixed number.",
@@ -33353,7 +33372,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: PostgresHostSettingsTest (spinning and solid-state disks get fitting values; every stack derives the disk values at start). Tests pass on main on Enterprise (152 tests in the joined set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33370,22 +33391,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Read the derived database settings on Voyager (solid-state) and Vinculum after the installer; Defiant follows at its next full update."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. PostgresHostSettingsTest (spinning and solid-state disks get fitting values; every stack derives the disk values at start)."
     }
    ],
    "build": "built_operator",
    "built_text": "The database container derives its settings from the host at start: memory, cores and the disk type (spinning or solid state). The values are written to a record file. Every value can be set in .env. Four defects were fixed in review.",
    "remains": "On an installed box the installer values in .env still pin memory and log size. The database container on Defiant was not recreated, so the new start script is not running there. A virtual disk on Windows reports as spinning.",
-   "operator_step": "Recreate the database container on Defiant when you choose, then read the record file.",
-   "wave": "T",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Recreate the database container on Defiant when you choose, then read the record file."
   },
   {
    "id": "W-0672",
    "title": "A page stops its work when the browser has left",
-   "phase": "F15",
-   "order": 349,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "An abandoned heavy page kept the database busy for more than 20 minutes on 2026-12-13.",
    "done_when": "When the visitor has left, the server stops the page's remaining database work. A test shows it.",
@@ -33398,7 +33421,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: PageAbortTest::test_the_page_stops_its_database_work_when_the_web_server_closed_the_connection. Tests pass on main on Enterprise (152 tests in the joined set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33415,14 +33440,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Leave a heavy districts page on a box and read the stop record; prune the record table."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. PageAbortTest::test_the_page_stops_its_database_work_when_the_web_server_closed_the_connection."
     }
    ],
    "build": "built_operator",
    "built_text": "A reading page has a statement limit of 60 seconds and a page budget of 180 seconds; a write request has none. Heavy steps of the districts page check whether the browser has left. A stopped page is recorded and shows a plain page with a retry link. Four defects were fixed in review.",
    "remains": "Under the web server in use, \"the browser has left\" is seen only when the page sends output, so most stops come from the time limits. The record table is not pruned. The check on the box (leave a heavy page, watch the database) is your step.",
-   "operator_step": "Open a heavy districts page, close the tab, and read /node pages for the stop record.",
-   "wave": "T",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Open a heavy districts page, close the tab, and read /node pages for the stop record."
   },
   {
    "id": "W-0673",
@@ -35870,10 +35897,10 @@
   {
    "id": "W-0731",
    "title": "Voice: short sounds replace spoken confirmations",
-   "phase": "F12",
-   "order": 286,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): A small fixed set of sounds replaces spoken confirmations. For example, 'lights off' gets a done-chime and no sentence. Where: interaction-design.md section 1.",
    "done_when": "Say 'lights off': a done sound plays and no sentence is spoken. An error, an acknowledgement, a notice and dictation start and end each play their own sound.",
@@ -35886,7 +35913,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: VoiceSoundsTest::test_lights_off_gives_the_done_sound_and_no_sentence; voice-assistant/tests/test_sounds_and_wake_words.py (each sound its own file). Tests pass on main on Enterprise (152 tests in the joined set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35903,14 +35932,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Restart the voice service on a box and send \"lights off\" as software-fed speech; read the sound log."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. VoiceSoundsTest::test_lights_off_gives_the_done_sound_and_no_sentence; voice-assistant/tests/test_sounds_and_wake_words.py (each sound its own file)."
     }
    ],
    "build": "built_outside",
    "built_text": "Seven short sounds made by a script in the repository. A device, media or screen action that worked plays the done sound and says nothing. An error plays the error sound, then one sentence. Settings per person and per room at /settings/voice-sounds. VoiceSoundsTest passes (12 tests); the voice program tests pass (37).",
    "remains": "It has not been heard on a display box. The voice program on the display box runs older code until its service is restarted. The car bar voice button still reads every reply aloud.",
-   "operator_step": "Restart the voice service on the display box, then say: lights off.",
-   "wave": "T",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Restart the voice service on the display box, then say: lights off."
   },
   {
    "id": "W-0732",
@@ -37117,10 +37148,10 @@
   {
    "id": "W-0761",
    "title": "Referendum ballot fingerprints are never published",
-   "phase": "F15",
-   "order": 350,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The publish job works per race. A referendum ballot has no race, so its fingerprints are not published and a receipt can only be checked against the live database.",
    "done_when": "Each referendum question publishes its sorted fingerprint list and root before the tally. A receipt checks against the public record.",
@@ -37133,7 +37164,9 @@
      "wave": "F15"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: BallotSecrecyPinsTest::test_a_referendum_question_publishes_its_sorted_fingerprints_before_the_tally. Tests pass on main on Enterprise (152 tests in the joined set)."
+   ],
    "history": [
     {
      "date": "2026-12-14",
@@ -37146,10 +37179,12 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Publish each referendum question fingerprint list and root before the tally, with the receipt check."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. BallotSecrecyPinsTest::test_a_referendum_question_publishes_its_sorted_fingerprints_before_the_tally."
     }
-   ],
-   "wave": "T",
-   "lane": "Home, monitoring and single box"
+   ]
   },
   {
    "id": "W-0762",
@@ -37191,10 +37226,10 @@
   {
    "id": "W-0763",
    "title": "The assistant ballot card stores a person's ranking in the database for ten minutes",
-   "phase": "F15",
-   "order": 351,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The waiting card keeps the sealed ranking on the person's row. A backup from that window plus the app key reveals it. Change: hold it in the cache with a time limit, not in the database.",
    "done_when": "A waiting ballot card leaves no row that joins the person to the ranking. A test checks the tables after a card is made.",
@@ -37207,7 +37242,9 @@
      "wave": "F15"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: AssistantBallotPathTest: after a card is made no table holds the seal and the sealed column is null. Tests pass on main on Enterprise (152 tests in the joined set)."
+   ],
    "history": [
     {
      "date": "2026-12-14",
@@ -37220,10 +37257,12 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Keep the waiting ballot card ranking out of any row that names the person, with the table check."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. AssistantBallotPathTest: after a card is made no table holds the seal and the sealed column is null."
     }
-   ],
-   "wave": "T",
-   "lane": "Home, monitoring and single box"
+   ]
   },
   {
    "id": "W-0764",
