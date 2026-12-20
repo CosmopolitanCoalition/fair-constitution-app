@@ -1,6 +1,6 @@
 {
     "id": "sample-emergency",
-    "version": 1,
+    "version": 2,
     "cast": [
         {
             "as": "member-a",
@@ -179,6 +179,9 @@
                 },
                 "renew-stance": {
                     "value": "yes"
+                },
+                "next": {
+                    "value": "renew"
                 }
             }
         },
@@ -201,6 +204,28 @@
                 },
                 "renew-stance": {
                     "value": "yes"
+                },
+                "next": {
+                    "value": "renew"
+                }
+            }
+        },
+        {
+            "name": "ten-days-not-renewed",
+            "answers": {
+                "cause": {
+                    "value": "natural-disaster"
+                },
+                "draft": {
+                    "label": "Sample flood of the sample river",
+                    "methods": "Sample methods. The sample shelters open. Roads near the river close.",
+                    "days": 10
+                },
+                "stance": {
+                    "value": "yes"
+                },
+                "next": {
+                    "value": "end"
                 }
             }
         }

@@ -34,8 +34,14 @@ trait RoleFlowSupport
     protected const ROLE_FLOW_TABLES = [
         'cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'judicial_nominations', 'appropriations', 'department_reports',
         'matrix_identities', 'social_profiles',
+        // Work rows W-0889, W-0890: the question of a sitting.
+        'motions', 'bills', 'bill_versions',
         // Work row W-0874: the constitutional challenge path of file-case, its finding and its remedy.
         'constitutional_challenges', 'constitutional_findings', 'remedy_recommendations', 'finding_offending_laws',
+        // Work row W-0881: the committee path of nominate-judge (a committee vote is cast in an open meeting).
+        'committee_meetings',
+        // Work row W-0888: a union process and the answers of the constituent chambers.
+        'union_processes', 'multi_jurisdiction_votes', 'constituent_consents',
     ];
 
     protected function bootRole(): void
@@ -43,6 +49,13 @@ trait RoleFlowSupport
         $this->bootCivic(array_merge(self::MORE_TABLES, self::ROLE_FLOW_TABLES), foreignKeys: true);
         foreach (['budget_lines', 'budgets', 'currencies', 'legislature_type_b_panel_jurisdictions'] as $t) {
             Schema::dropIfExists($t);
+        }
+        // Work row W-0881: the two columns of the committee path (migration 2026_09_13_150000 adds them
+        // in a loop over PHP values, which the baseline reading does not carry).
+        foreach (['judicial_committee_id', 'judicial_committee_vote_id'] as $column) {
+            if (! Schema::hasColumn('judiciaries', $column)) {
+                Schema::table('judiciaries', fn ($t) => $t->uuid($column)->nullable());
+            }
         }
         // The money tables as their migrations make them (2026_07_25_000002 and _000030), without the
         // PostgreSQL statements.
@@ -100,6 +113,8 @@ trait RoleFlowSupport
         // An adopted budget writes its act (EnactmentService numbers a law under a Postgres lock).
         $this->mock(\App\Services\EnactmentService::class, function ($m) {
             $m->shouldReceive('enact')->andReturnUsing(fn () => (new Law)->forceFill(['id' => (string) Str::uuid()]));
+            // Work row W-0886: a remedy of a court writes a law version. This path is plain and runs as it is.
+            $m->shouldReceive('amendLaw')->andReturnUsing(fn (...$a) => app()->build(\App\Services\EnactmentService::class)->amendLaw(...$a));
             $m->shouldReceive('enactDirect')->andReturnUsing(function ($legislature, string $kind, string $title) {
                 $id = (string) Str::uuid();
                 DB::table('laws')->insert(['id' => $id, 'jurisdiction_id' => $legislature->jurisdiction_id, 'legislature_id' => $legislature->id,

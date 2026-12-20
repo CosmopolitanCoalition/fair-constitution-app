@@ -1,0 +1,200 @@
+{
+    "id": "union-vote",
+    "version": 1,
+    "title": "un_title",
+    "catalogue": "c_flow_roles",
+    "spoken_names": [
+        "join a union",
+        "vote to join a union",
+        "a union vote"
+    ],
+    "keywords": [
+        "union",
+        "join",
+        "federation",
+        "constituent",
+        "supermajority"
+    ],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-09"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-union-vote",
+    "learn": "un_learn",
+    "minutes": 8,
+    "group": "member",
+    "launch": [
+        {
+            "surface": "jurisdictions.union.join",
+            "label": "un_launch",
+            "subject": "jurisdiction",
+            "show": "may-act"
+        },
+        {
+            "surface": "jurisdictions.union.learn",
+            "label": "un_launch_practice",
+            "mode": "practice"
+        }
+    ],
+    "done": "/jurisdictions/union-formation",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "un_what_h",
+            "lede": "un_what_lede",
+            "say": "un_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "chamber",
+            "kind": "info",
+            "chapter": "chamber",
+            "title": "un_chamber_h",
+            "lede": "un_chamber_lede",
+            "say": "un_chamber_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "un.chamber"
+            }
+        },
+        {
+            "id": "propose",
+            "kind": "act",
+            "chapter": "move",
+            "title": "un_propose_h",
+            "lede": "un_propose_lede",
+            "say": "un_propose_say",
+            "act": {
+                "service": "un.propose",
+                "label": "un_propose_button",
+                "payload": {
+                    "union_id": "facts.subject.id",
+                    "legislature_id": "facts.subject.legislature_id"
+                }
+            }
+        },
+        {
+            "id": "value",
+            "kind": "choice",
+            "chapter": "vote",
+            "title": "un_value_h",
+            "lede": "un_value_lede",
+            "say": "un_value_say",
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "un_value_yes",
+                    "desc": "un_value_yes_d"
+                },
+                {
+                    "value": "no",
+                    "label": "un_value_no",
+                    "desc": "un_value_no_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.value.value"
+            }
+        },
+        {
+            "id": "cast",
+            "kind": "act",
+            "chapter": "vote",
+            "title": "un_cast_h",
+            "lede": "un_cast_lede",
+            "say": "un_cast_say",
+            "act": {
+                "service": "un.cast",
+                "label": "un_cast_button",
+                "payload": {
+                    "union_id": "facts.subject.id",
+                    "legislature_id": "facts.subject.legislature_id",
+                    "value": "answers.value.value"
+                }
+            }
+        },
+        {
+            "id": "result",
+            "kind": "info",
+            "chapter": "result",
+            "title": "un_result_h",
+            "lede": "un_result_lede",
+            "say": "un_result_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "un.process"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "un_check_h",
+            "lede": "un_check_lede",
+            "say": "un_check_say",
+            "questions": [
+                {
+                    "id": "own",
+                    "q": "un_q_own",
+                    "answer": "super",
+                    "options": [
+                        {
+                            "value": "majority",
+                            "label": "un_q_own_majority"
+                        },
+                        {
+                            "value": "super",
+                            "label": "un_q_own_super"
+                        }
+                    ]
+                },
+                {
+                    "id": "who",
+                    "q": "un_q_who",
+                    "answer": "both",
+                    "options": [
+                        {
+                            "value": "both",
+                            "label": "un_q_who_both"
+                        },
+                        {
+                            "value": "chamber",
+                            "label": "un_q_who_chamber"
+                        }
+                    ]
+                },
+                {
+                    "id": "how",
+                    "q": "un_q_how",
+                    "answer": "chamber",
+                    "options": [
+                        {
+                            "value": "chamber",
+                            "label": "un_q_how_chamber"
+                        },
+                        {
+                            "value": "officer",
+                            "label": "un_q_how_officer"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

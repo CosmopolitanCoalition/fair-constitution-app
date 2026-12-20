@@ -38,7 +38,7 @@ class CourtHearingFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->bootCivic(['cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'verdicts']);
+        $this->bootCivic(['cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'verdicts', 'matrix_identities', 'social_profiles']);
     }
 
     protected function tearDown(): void
@@ -96,10 +96,19 @@ class CourtHearingFlowTest extends TestCase
         $open = $this->postJson('/api/flows/court-hearing/acts/open'.self::P)->assertOk()->json('act');
         $this->assertSame('accepted', $open['status'], $this->told($open));
         $this->assertSame('F-JDG-011', $open['form']);
-        $this->assertSame([['by' => 'Sample advocate', 'status' => 'accepted', 'form' => 'F-ADV-002']],
-            array_map(fn ($o) => ['by' => $o['by'], 'status' => $o['status'], 'form' => $o['form']], $open['others']), $this->told($open['others']));
+        // Work row W-0891: the sample advocate then raises a hand in the court room.
+        $this->assertSame([['by' => 'Sample advocate', 'status' => 'accepted'], ['by' => 'Sample advocate', 'status' => 'accepted']],
+            array_map(fn ($o) => ['by' => $o['by'], 'status' => $o['status']], $open['others']), $this->told($open['others']));
+        $this->assertSame(['F-ADV-002', 'court_other_hand'], [$open['others'][0]['form'], $open['others'][1]['label']]);
 
-        $next('open', 'motion');
+        // Work row W-0891: the court room as the bench sees it, and the call to the witness stand.
+        $next('open', 'stand-room');
+        $bench = $this->getJson('/api/flows/court-hearing/steps/stand-room'.self::P)->assertOk()->assertJsonPath('practice', true)->json();
+        $this->assertSame([1, true, null], [$bench['waiting'], $bench['may_act'], $bench['stand']], json_encode($bench));
+        $next('stand-room', 'call-stand');
+        $call = $this->postJson('/api/flows/court-hearing/acts/call-stand'.self::P)->assertOk()->json('act');
+        $this->assertSame(['accepted', true], [$call['status'], $call['practice']], $this->told($call));
+        $next('call-stand', 'motion');
         $docket = $this->getJson('/api/flows/court-hearing/steps/motion'.self::P)->assertOk()->json();
         $this->assertSame('heard', $docket['case_status']);
         $this->assertContains('Sample motion for more time', array_map(fn ($l) => $l['args']['title'] ?? null, $docket['lines']));
