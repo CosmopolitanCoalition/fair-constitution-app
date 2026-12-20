@@ -377,16 +377,9 @@ class NavRoleGateParityTest extends TestCase
         // acceptance is NOT established for these; they are RECORDED here for
         // the punch list, never counted as accepted (S1 · consistency scope).
         $recordedGap = [
-            'Pages/Elections/BoardConsole.vue',
             'Pages/Elections/CandidacyRegistration.vue',
-            'Pages/Elections/ElectionDetail.vue',
-            'Pages/Elections/RankedBallot.vue',
             'Pages/Elections/Results.vue',
             'Pages/Elections/VacancyCountback.vue',
-            'Pages/Executive/Actions.vue',
-            'Pages/Executive/DepartmentDetail.vue',
-            'Pages/Executive/DepartmentReporting.vue',
-            'Pages/Judiciary/CaseDocket.vue',
             'Pages/Judiciary/ConstitutionalChallenge.vue',
             'Pages/Judiciary/JurorView.vue',
             // W-0714: the articles page posts a proposal; ExecArticlesTest covers the route and the refusals.
@@ -400,10 +393,7 @@ class NavRoleGateParityTest extends TestCase
             'Pages/Jurisdictions/Powers.vue',
             'Pages/Legislature/BillConversation.vue',
             'Pages/Legislature/BillDetail.vue',
-            'Pages/Legislature/Bills.vue',
             'Pages/Legislature/Chamber.vue',
-            'Pages/Legislature/EmergencyPowers.vue',
-            'Pages/Legislature/LiveCivicRoom.vue',
             'Pages/Legislature/Referendums.vue',
             'Pages/Legislature/SessionConsole.vue',
             'Pages/Legislature/Settings.vue',
