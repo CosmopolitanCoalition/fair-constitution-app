@@ -648,6 +648,8 @@ class LifecycleController extends Controller
                 fn ($id) => ['id' => (string) $id, 'name' => $names[(string) $id] ?? (string) $id],
                 (array) ($p->applicant_jurisdiction_ids ?? []),
             ),
+            // Work row W-0888: the union of the process, for the guide of a chamber that asks to join it.
+            'union_id' => $p->union_jurisdiction_id !== null ? (string) $p->union_jurisdiction_id : null,
             'union_name' => $p->union_jurisdiction_id !== null ? ($names[(string) $p->union_jurisdiction_id] ?? null) : null,
             'resulting_name' => $p->resulting_jurisdiction_id !== null ? ($names[(string) $p->resulting_jurisdiction_id] ?? null) : null,
             'applicant_supermajority_met' => (bool) $p->applicant_supermajority_met,

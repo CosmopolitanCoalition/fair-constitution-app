@@ -2,13 +2,10 @@
 
 namespace App\Services\Flows\Practice\Worlds;
 
-use App\Models\CaseFiling;
-use App\Models\CourtCase;
 use App\Models\Election;
 use App\Models\User;
 use App\Services\Flows\FlowHolder;
 use App\Services\Flows\Practice\Rehearsal;
-use App\Services\Judiciary\CaseFilingService;
 use Illuminate\Support\Facades\DB;
 use Ramsey\Uuid\Uuid;
 
@@ -24,11 +21,11 @@ use Ramsey\Uuid\Uuid;
  *                  election in its approval phase (the only phase that takes a candidacy). With
  *                  `board` the town's election board runs it (work row W-0872).
  *   advocate-case  a sample town and its appointed court of five seats: the cast `judges` hold the
- *                  first seats (a panel of three), the person practising is an advocate registered
- *                  with the court (and holds the sample training of the advocate track, as every
- *                  sample office holder does: Worlds\SampleOffices), and a civil case the person
- *                  filed for the cast `client` (F-ADV-001) stands at `paneled`, the stage that takes
- *                  motions and evidence.
+ *                  first seats (a panel of three). The person practising lives in the town and holds
+ *                  the sample training of the advocate track (as every sample office holder does:
+ *                  Worlds\SampleOffices). The cast `client` lives in the town. The person registers
+ *                  as an advocate (F-IND-015) and files the case for the client (F-ADV-001) in the
+ *                  practice itself (work row W-0885), so no advocate row and no case is made here.
  *
  * Ids are the same on every request of one person and one scenario (a name-based UUID), so a place
  * or election id the screen holds from one request is the same id in the next one.
@@ -44,11 +41,15 @@ final class CitizenWorlds
     /** @var array<string, true> the sample cases of the open rehearsal */
     private static array $cases = [];
 
+    /** @var array<string, true> the sample courts of the open rehearsal */
+    private static array $courts = [];
+
     public static function reset(): void
     {
         self::$towns = [];
         self::$elections = [];
         self::$cases = [];
+        self::$courts = [];
     }
 
     /** @return list<string> */
@@ -63,10 +64,27 @@ final class CitizenWorlds
         return Rehearsal::open() ? array_keys(self::$elections) : [];
     }
 
-    /** @return list<string> */
+    /**
+     * The sample cases of the open rehearsal: the ones a world made, and the ones filed in the practice
+     * with a sample court (work row W-0885; a bounded read of the newest ten).
+     *
+     * @return list<string>
+     */
     public static function practiceCases(): array
     {
-        return Rehearsal::open() ? array_keys(self::$cases) : [];
+        if (! Rehearsal::open()) {
+            return [];
+        }
+        $filed = self::$courts === [] ? [] : DB::table('cases')->whereIn('judiciary_id', array_keys(self::$courts))
+            ->orderByDesc('created_at')->orderByDesc('id')->limit(10)->pluck('id')->map(fn ($id) => (string) $id)->all();
+
+        return array_values(array_unique(array_merge(array_keys(self::$cases), $filed)));
+    }
+
+    /** @return list<string> the sample courts of the open rehearsal that take a registration and a filing in the practice */
+    public static function practiceCourts(): array
+    {
+        return Rehearsal::open() ? array_keys(self::$courts) : [];
     }
 
     /**
@@ -92,6 +110,15 @@ final class CitizenWorlds
     {
         DB::table('jurisdictions')->insert(['id' => $id, 'name' => $name, 'slug' => 'practice-'.$id, 'adm_level' => $level,
             'parent_id' => $parent, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    /** An active residency of a person in a sample place. */
+    private function resident(string $place, User $user, string $id): void
+    {
+        DB::table('residency_confirmations')->insert(['id' => $id, 'user_id' => (string) $user->getKey(), 'jurisdiction_id' => $place,
+            'days_confirmed' => 30, 'confirmed_at' => now(), 'voting_right_active' => true, 'candidacy_right_active' => true,
+            'is_active' => true, 'depth' => 0, 'created_at' => now(), 'updated_at' => now()]);
+        SampleOffices::forget($user);
     }
 
     private function town(array $with, \Closure $key): array
@@ -194,45 +221,20 @@ final class CitizenWorlds
                 'seat_class' => 'committee_nominated', 'created_at' => $now, 'updated_at' => $now]);
         }
 
-        // The person practising: an advocate registered with this court (F-IND-015 made this row for real).
-        $advocate = $key('advocate');
-        DB::table('advocates')->insert(['id' => $advocate, 'user_id' => (string) $holder->getKey(), 'judiciary_id' => $court,
-            'jurisdiction_id' => $place, 'status' => 'registered', 'registered_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+        // Work row W-0885: the person practising starts as a resident of the sample town with the sample
+        // training of the advocate track, and no more. The person registers with the court (F-IND-015)
+        // and files the case for the cast `client` (F-ADV-001) in the practice itself, so the world
+        // holds no advocate row and no case. The client lives in the sample town too.
+        $this->resident($place, $holder, $key('residency:holder'));
         SampleOffices::trained($holder, 'F-ADV-002');
         SampleOffices::forget($holder);
-
         $client = is_string($with['client'] ?? null) && isset($cast[$with['client']]) ? $cast[$with['client']]['user'] : null;
-        $case = $key('case');
-        $panel = $key('panel');
-        $title = (string) ($with['title'] ?? 'Sample case');
-        DB::table('cases')->insert(['id' => $case, 'docket_no' => 'case-sample-'.substr(str_replace('-', '', $case), 0, 8), 'judiciary_id' => $court,
-            'jurisdiction_id' => $place, 'kind' => CourtCase::KIND_CIVIL, 'title' => $title,
-            'statement_of_claim' => 'Sample claim of a sample case. It has no effect.', 'claimed_severity' => 'minor', 'court_severity' => 'minor',
-            'filed_via_form' => 'F-ADV-001', 'filed_by_user_id' => (string) $holder->getKey(),
-            'filed_on_behalf_of_user_id' => $client !== null ? (string) $client->getKey() : null, 'advocate_id' => $advocate,
-            'status' => CourtCase::STATUS_PANELED, 'accepted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
-        $first = array_key_first($bench);
-        DB::table('panels')->insert(['id' => $panel, 'case_id' => $case, 'judiciary_id' => $court, 'size' => count($bench), 'severity_basis' => 'minor',
-            'presiding_judge_seat_id' => $first !== null ? $seats[$first] : null, 'status' => 'seated', 'created_at' => $now, 'updated_at' => $now]);
-        foreach ($bench as $name => $user) {
-            DB::table('panel_judges')->insert(['id' => $key('panel-judge:'.$name), 'panel_id' => $panel, 'judicial_seat_id' => $seats[$name],
-                'user_id' => (string) $user->getKey(), 'is_presiding' => $name === $first, 'screening_result' => 'cleared', 'status' => 'seated',
-                'created_at' => $now, 'updated_at' => $now]);
+        if ($client !== null) {
+            $this->resident($place, $client, $key('residency:client'));
         }
-        DB::table('cases')->where('id', $case)->update(['panel_id' => $panel]);
+        self::$courts[$court] = true;
 
-        // The opening docket entry, by the real docket writer.
-        app(CaseFilingService::class)->docket(CourtCase::query()->findOrFail($case), [
-            'filing_form' => 'F-ADV-001',
-            'filing_kind' => CaseFiling::KIND_CASE_FILING,
-            'filed_by_user_id' => (string) $holder->getKey(),
-            'filed_by_role' => 'R-21',
-            'advocate_id' => $advocate,
-            'title' => $title,
-            'enforce_attach_window' => false,
-        ]);
-        self::$cases[$case] = true;
-
-        return ['id' => $case, 'judiciary_id' => $court, 'jurisdiction_id' => $place];
+        return ['judiciary_id' => $court, 'jurisdiction_id' => $place, 'client_id' => $client !== null ? (string) $client->getKey() : '',
+            'title' => (string) ($with['title'] ?? 'Sample case')];
     }
 }
