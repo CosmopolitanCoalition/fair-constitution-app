@@ -89,7 +89,8 @@ final class ChamberWorld
             'serving' => $seats, 'member_id' => $members['holder']];
         $known = fn (string $key) => array_values(array_filter((array) ($with[$key] ?? []), fn ($n) => is_string($n) && isset($cast[$n])));
         if ($known('split_b') !== []) {
-            $out['split_vote_id'] = $this->splitVote($holder, $cast, $place, $known('split_a'), $known('split_b'), (string) ($with['split_bill'] ?? 'Sample third bill'));
+            // A place holds one legislature: the two-chamber sample has its own sample place.
+            $out['split_vote_id'] = $this->splitVote($holder, $cast, SampleOffices::place('Sample county'), $known('split_a'), $known('split_b'), (string) ($with['split_bill'] ?? 'Sample third bill'));
         }
 
         return $out;
