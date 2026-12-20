@@ -56,6 +56,20 @@ class MotionSubmission implements FormHandler
 
         $member = $this->currentMemberOf($actor, (string) $session->legislature_id);
 
+        // Work row W-1020 (ruling transcript-outside-service): a motion that sets the transcript
+        // services of the community names accounts volunteers offered to this community, or none.
+        $rule = null;
+        if (($payload['kind'] ?? null) === \App\Models\Motion::KIND_TRANSCRIPT_SERVICE) {
+            try {
+                $rule = app(\App\Services\Transcripts\ServiceChoices::class)->checkMotion((string) $session->legislature->jurisdiction_id, [
+                    'speech_offer_id' => $payload['speech_offer_id'] ?? null,
+                    'translation_offer_id' => $payload['translation_offer_id'] ?? null,
+                ]);
+            } catch (\RuntimeException $e) {
+                throw new ConstitutionalViolation($e->getMessage(), 'Art. II §2 · as implemented');
+            }
+        }
+
         $motion = $this->sessions->submitMotion(
             session: $session,
             movedBy: $member,
@@ -74,6 +88,7 @@ class MotionSubmission implements FormHandler
             // names an open floor vote, and move_vote names its new closing time.
             targetVoteId: isset($payload['target_vote_id']) && $payload['target_vote_id'] !== '' ? (string) $payload['target_vote_id'] : null,
             targetClosesAt: isset($payload['target_closes_at']) && $payload['target_closes_at'] !== '' ? \Illuminate\Support\Carbon::parse((string) $payload['target_closes_at']) : null,
+            rule: $rule,
         );
 
         if ($actor !== null) {

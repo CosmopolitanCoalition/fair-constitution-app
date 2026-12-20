@@ -382,6 +382,8 @@ return [
         'fields' => [
             ['name' => 'session_id', 'type' => 'id', 'required' => true, 'label' => 'Session', 'source' => 'in_front'],
             ['name' => 'kind', 'type' => 'text', 'required' => false, 'label' => 'Kind', 'source' => 'typed'],
+            ['name' => 'speech_offer_id', 'type' => 'id', 'required' => false, 'label' => 'Speech offer', 'source' => 'typed'],
+            ['name' => 'translation_offer_id', 'type' => 'id', 'required' => false, 'label' => 'Translation offer', 'source' => 'typed'],
             ['name' => 'text', 'type' => 'longtext', 'required' => false, 'label' => 'Text', 'source' => 'typed'],
             ['name' => 'bill_id', 'type' => 'id', 'required' => false, 'label' => 'Bill', 'source' => 'typed'],
             ['name' => 'amendment_text', 'type' => 'longtext', 'required' => false, 'label' => 'Amendment text', 'source' => 'typed'],

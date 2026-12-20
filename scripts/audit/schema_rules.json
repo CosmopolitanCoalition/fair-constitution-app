@@ -7031,7 +7031,7 @@
     "motions_kind_check": {
      "column": "kind",
      "nullable": false,
-     "source": "2027_01_18_100000_votes_and_bodies_rulings.php",
+     "source": "2027_01_19_110000_transcript_off_power_and_service_choices.php",
      "values": [
       "procedural",
       "referral",
@@ -7043,7 +7043,10 @@
       "other",
       "waive_reading",
       "end_vote",
-      "move_vote"
+      "move_vote",
+      "transcript_power",
+      "transcript_power_end",
+      "transcript_service"
      ]
     },
     "motions_status_check": {
@@ -10531,6 +10534,42 @@
     "user_id"
    ],
    "uniques": 1
+  },
+  "transcript_off_powers": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "body_id",
+    "body_kind",
+    "decided_at",
+    "given",
+    "id"
+   ],
+   "uniques": 1
+  },
+  "transcript_service_choices": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "level",
+    "owner_id"
+   ],
+   "uniques": 2
+  },
+  "transcript_service_offers": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "jurisdiction_id",
+    "kind",
+    "user_id"
+   ],
+   "uniques": 2
   },
   "translation_verifications": {
    "checks": 0,

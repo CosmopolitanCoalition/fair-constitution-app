@@ -37,12 +37,31 @@ class Motion extends Model
     public const KIND_END_VOTE        = 'end_vote';
     public const KIND_MOVE_VOTE       = 'move_vote';
 
+    /**
+     * Ruling 2026-12-19, night (public-transcript-off, work row W-1019): the legislature gives its
+     * presiding person the power to stop the transcript of the chamber, or takes that power back.
+     */
+    public const KIND_TRANSCRIPT_POWER     = 'transcript_power';
+    public const KIND_TRANSCRIPT_POWER_END = 'transcript_power_end';
+
+    /**
+     * Ruling 2026-12-19, night (transcript-outside-service, work row W-1020): the community
+     * chooses the speech to text service and the translation service of its public bodies. The
+     * motion names the accounts volunteers offered (rule_payload); with none named the choice is
+     * the built-in means of the box.
+     */
+    public const KIND_TRANSCRIPT_SERVICE   = 'transcript_service';
+
     public const KINDS = [
         self::KIND_PROCEDURAL, self::KIND_REFERRAL, self::KIND_DIRECT_TO_FLOOR,
         self::KIND_AMENDMENT, self::KIND_TABLE, self::KIND_ADJOURN,
         self::KIND_REPLACE_SPEAKER, self::KIND_OTHER, self::KIND_WAIVE_READING,
         self::KIND_END_VOTE, self::KIND_MOVE_VOTE,
+        self::KIND_TRANSCRIPT_POWER, self::KIND_TRANSCRIPT_POWER_END, self::KIND_TRANSCRIPT_SERVICE,
     ];
+
+    /** Kinds whose adoption is a decision of the body on its transcript. TranscriptPower and ServiceChoices own the effect. */
+    public const TRANSCRIPT_KINDS = [self::KIND_TRANSCRIPT_POWER, self::KIND_TRANSCRIPT_POWER_END, self::KIND_TRANSCRIPT_SERVICE];
 
     /** Kinds whose adoption acts on a named open floor vote. */
     public const VOTE_KINDS = [self::KIND_END_VOTE, self::KIND_MOVE_VOTE];
@@ -72,6 +91,12 @@ class Motion extends Model
         static::updated(function (Motion $motion): void {
             if ($motion->kind === self::KIND_WAIVE_READING && $motion->wasChanged('status') && $motion->status === self::STATUS_ADOPTED) {
                 app(\App\Services\Legislature\BillReadings::class)->waiveByMotion($motion);
+            }
+            // An adopted decision of the body on its transcript takes effect in the same save (W-1019, W-1020).
+            if (in_array($motion->kind, self::TRANSCRIPT_KINDS, true) && $motion->wasChanged('status') && $motion->status === self::STATUS_ADOPTED) {
+                $motion->kind === self::KIND_TRANSCRIPT_SERVICE
+                    ? app(\App\Services\Transcripts\ServiceChoices::class)->decideByMotion($motion)
+                    : app(\App\Services\Transcripts\TranscriptPower::class)->decideByMotion($motion);
             }
         });
     }
@@ -111,6 +136,7 @@ class Motion extends Model
         'consolidated_into_id',
         'target_vote_id',
         'target_closes_at',
+        'rule_payload',
     ];
 
     protected $casts = [

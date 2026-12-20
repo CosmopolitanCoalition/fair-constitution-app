@@ -4,8 +4,10 @@
  * Legislature/LiveCivicRoom.vue and Civic/PrivateRoom.vue.
  *
  * Every person in the room sees whether a transcript is kept. The presiding role or the owner of
- * the room turns it on and off and picks the means (built-in, or their own speech to text
- * account). Each person picks a caption language. The captions show the lines while people speak:
+ * the room turns it on. The owner of a private room turns it off; the presiding person of a public
+ * body stops it only with the power the body gave, and writes the reason (work row W-1019). The
+ * means is the choice of the level of the room: the community, a household or a person (work row
+ * W-1020). Each person picks a caption language. The captions show the lines while people speak:
  * large type on a TV, every control a plain button or list, so a remote or a keyboard reaches it.
  *
  * While the transcript is on and this person's microphone is on in the call of this room, the
@@ -19,6 +21,7 @@ import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf.js';
 import { useCall } from '@/lib/callSession.js';
 import { foldLines, startCapture } from '@/lib/meetingTranscript.js';
+import { languageName } from '@/lib/messageLanguage.js';
 import Btn from '@/Components/Ui/Btn.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -30,8 +33,12 @@ const props = defineProps({
     callRoom: { type: String, default: null },
     signedIn: { type: Boolean, default: false },
 });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const w = (key, values) => t('c_transcript.' + key, values);
+// Work row W-1020: a translated line names its first language, and its first text opens by a press.
+const opened = ref(new Set());
+const toggleOriginal = (id) => { const next = new Set(opened.value); next.has(id) ? next.delete(id) : next.add(id); opened.value = next; };
+const firstLanguage = (line) => (line.language ? languageName(line.language, locale.value) : w('caption_spoken'));
 const call = useCall();
 const lf = useLocaleFormat(); // dates in the app language
 
@@ -117,7 +124,16 @@ const turnOn = () => act(async () => {
     take(await request('/rooms/transcript/on', { kind: props.kind, id: props.id, means: means.value, translate: translate.value, language: spoken.value }));
     settingsOpen.value = false;
 });
-const turnOff = () => act(async () => { take(await request('/rooms/transcript/off', { kind: props.kind, id: props.id })); });
+// Work row W-1019: the presiding person of a public body stops the transcript only with the power
+// the body gave, and writes the reason. The server holds both rules; the panel asks for the reason.
+const offOpen = ref(false);
+const reason = ref('');
+const turnOff = () => act(async () => {
+    if (state.value?.off_needs_reason && !offOpen.value) { offOpen.value = true; return; }
+    take(await request('/rooms/transcript/off', { kind: props.kind, id: props.id, reason: reason.value }));
+    offOpen.value = false;
+    reason.value = '';
+});
 const pickLanguage = () => act(async () => {
     if (props.signedIn) await request('/rooms/transcript/language', { language: language.value });
     // The lines are read again in the new language.
@@ -159,12 +175,24 @@ onBeforeUnmount(() => {
             <strong class="transcript-panel__badge" :class="{ 'transcript-panel__badge--on': on }" role="status">
                 <span aria-hidden="true">{{ on ? '●' : '○' }}</span> {{ on ? w('on_badge') : w('off_badge') }}
             </strong>
-            <Btn v-if="state.can_turn && on" variant="secondary" size="sm" :disabled="busy" @click="turnOff">{{ w('turn_off') }}</Btn>
+            <Btn v-if="state.can_turn_off && on && !offOpen" variant="secondary" size="sm" :disabled="busy" @click="turnOff">{{ w('turn_off') }}</Btn>
             <Btn v-if="state.can_turn" :variant="on ? 'ghost' : 'primary'" size="sm" :pressed="settingsOpen" @click="settingsOpen = !settingsOpen">{{ on ? w('means_label') : w('turn_on') }}</Btn>
             <a v-if="state.transcript" :href="state.transcript.page" class="btn btn--ghost btn--sm">{{ w('open_page') }}</a>
         </div>
+        <form v-if="state.can_turn_off && on && offOpen" class="transcript-panel__settings" @submit.prevent="turnOff">
+            <label>
+                {{ w('off_reason_label') }}
+                <textarea v-model="reason" class="field-input" rows="2" maxlength="2000" required></textarea>
+            </label>
+            <p class="transcript-panel__note">{{ w('off_reason_note') }}</p>
+            <div class="transcript-panel__row">
+                <Btn type="submit" variant="primary" size="sm" :disabled="busy || !reason.trim()">{{ w('turn_off') }}</Btn>
+                <Btn variant="ghost" size="sm" @click="offOpen = false">{{ w('off_cancel') }}</Btn>
+            </div>
+        </form>
         <p v-if="error" role="alert">{{ error }}</p>
         <p v-if="state.by_rule" class="transcript-panel__note">{{ w('by_rule') }}</p>
+        <p v-if="state.service_level" class="transcript-panel__note">{{ w('level_' + state.service_level) }}</p>
         <p v-for="line in state.notes" :key="line" class="transcript-panel__note">{{ line }}</p>
         <p v-if="state.waiting > 0 && on" class="transcript-panel__note">{{ w('waiting', { count: state.waiting }) }}</p>
         <p v-if="on && state.send_audio" class="transcript-panel__note" role="status">
@@ -176,10 +204,9 @@ onBeforeUnmount(() => {
                 {{ w('means_label') }}
                 <select v-model="means" class="field-input">
                     <option value="built_in">{{ w('means_built_in') }}</option>
-                    <option v-if="!state.private && state.accounts?.speech" value="provider">{{ w('means_provider') }}</option>
+                    <option v-if="state.can_use_provider" value="provider">{{ w('means_level') }}</option>
                 </select>
             </label>
-            <p v-if="!state.private && !state.accounts?.speech" class="transcript-panel__note">{{ w('no_speech_account') }}</p>
             <label>
                 {{ w('spoken_label') }}
                 <select v-model="spoken" class="field-input">
@@ -214,6 +241,11 @@ onBeforeUnmount(() => {
                     <strong>{{ line.speaker || w('unknown_speaker') }}</strong>
                     <span> {{ line.text }}</span>
                     <small v-if="line.corrected"> ({{ w('corrected') }})</small>
+                    <template v-if="line.translated">
+                        <small> ({{ w('line_original_language', { language: firstLanguage(line) }) }})</small>
+                        <button type="button" class="btn btn--ghost btn--sm" :aria-expanded="opened.has(line.id)" @click="toggleOriginal(line.id)">{{ opened.has(line.id) ? w('line_hide_original') : w('line_show_original') }}</button>
+                        <span v-if="opened.has(line.id)" class="transcript-captions__first" :lang="line.language || undefined"> {{ line.original }}</span>
+                    </template>
                 </p>
             </div>
         </template>

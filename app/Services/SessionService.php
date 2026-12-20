@@ -482,6 +482,7 @@ class SessionService
         ?string $committeeId = null,
         ?string $targetVoteId = null,
         ?\DateTimeInterface $targetClosesAt = null,
+        ?array $rule = null,
     ): Motion {
         if ($session->status !== LegislatureSession::STATUS_OPEN) {
             throw new ConstitutionalViolation(__('Motions are submitted in an open session.'), 'Art. II §2');
@@ -562,6 +563,8 @@ class SessionService
             'amendment_text'     => $amendmentText,
             'target_vote_id'     => $targetVoteId,
             'target_closes_at'   => $targetClosesAt,
+            // Work row W-1020: the accounts a transcript service motion names (ServiceChoices checked them).
+            'rule_payload'       => $kind === Motion::KIND_TRANSCRIPT_SERVICE ? json_encode($rule ?? []) : null,
             // A question that waits shows the day it expires (ruling waiting-question-timer).
             'expires_at'         => $openVote ? null : now()->addDays($this->waitingDays((string) $session->legislature->jurisdiction_id)),
         ]);

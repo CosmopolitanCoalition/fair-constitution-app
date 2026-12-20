@@ -6,7 +6,8 @@
  * asks the server, which reads the message itself, checks that the reader may read it, and picks
  * an engine under the privacy rule. The translation shows under the message with a "machine
  * translated" mark; "Show original" hides it again. The reader can choose to always translate
- * this language in this conversation.
+ * this language in this conversation. A reader who chose "translate all incoming text" under
+ * Connections gets every such message translated; the original stays one press away.
  *
  * An end-to-end encrypted message is never sent to the server. It is translated in this browser
  * when the browser has a translation engine of its own, and the control is not shown otherwise.
@@ -35,7 +36,9 @@ const encrypted = computed(() => props.e2ee || Boolean(status.e2ee));
 const browserOk = ref(false);
 const usable = computed(() => (encrypted.value ? browserOk.value : Boolean(status.available)));
 const name = computed(() => languageName(detected.value, reader.value));
-const always = computed(() => Array.isArray(status.always) && status.always.includes(detected.value));
+// Work row W-1020: the reader's one choice to have all incoming text translated (set under Connections).
+const all = computed(() => status.all === true);
+const always = computed(() => all.value || (Array.isArray(status.always) && status.always.includes(detected.value)));
 
 const shown = ref(false);
 const translated = ref('');
@@ -101,7 +104,8 @@ watch(() => [offered.value, usable.value, always.value], ([o, u, a]) => {
             <div class="trb-row">
                 <Btn v-if="!shown" variant="ghost" size="sm" :disabled="busy" @click="go">{{ busy ? t('c_personal.trb_working') : t('c_personal.trb_translate', { language: name }) }}</Btn>
                 <Btn v-else variant="ghost" size="sm" @click="shown = false">{{ t('c_personal.trb_show_original') }}</Btn>
-                <label class="trb-always"><input type="checkbox" :checked="always" @change="toggleAlways"> {{ t('c_personal.trb_always', { language: name }) }}</label>
+                <label v-if="!all" class="trb-always"><input type="checkbox" :checked="always" @change="toggleAlways"> {{ t('c_personal.trb_always', { language: name }) }}</label>
+                <a v-else href="/connections#cns-transcript-services" class="muted trb-mark">{{ t('c_transcript.svc_incoming_on') }}</a>
             </div>
             <div v-if="shown && translated" class="trb-out">
                 <p :lang="reader" style="white-space: pre-wrap; overflow-wrap: anywhere">{{ translated }}</p>

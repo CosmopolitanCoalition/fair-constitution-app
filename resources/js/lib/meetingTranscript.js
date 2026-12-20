@@ -75,11 +75,12 @@ export function foldLines(lines, incoming, keep = CAPTION_LINES) {
     for (const row of incoming) {
         if (row.corrects) {
             const target = out.find((line) => line.id === row.corrects);
-            if (target) { target.text = row.text; target.corrected = true; target.translated = row.translated; }
+            if (target) { target.text = row.text; target.original = row.original ?? row.text; target.corrected = true; target.translated = row.translated; }
             continue;
         }
         if (out.some((line) => line.id === row.id)) continue;
-        out.push({ id: row.id, seq: row.seq, speaker: row.speaker, text: row.text, translated: !!row.translated, corrected: false, starts_at: row.starts_at });
+        // Work row W-1020: a translated line keeps its first language and its first text, so the reader can open them.
+        out.push({ id: row.id, seq: row.seq, speaker: row.speaker, text: row.text, translated: !!row.translated, language: row.language ?? null, original: row.original ?? row.text, corrected: false, starts_at: row.starts_at });
     }
     return out.slice(-keep);
 }

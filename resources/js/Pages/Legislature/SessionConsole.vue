@@ -14,7 +14,7 @@ const localeFmt = useLocaleFormat();
  * Public gallery with role-scoped controls; every POST is one engine
  * filing — 422s surface verbatim as errors.constitution.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { noneWord } from '@/lib/emptyValue.js';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -175,6 +175,9 @@ const MOTION_KIND = {
     adjourn: () => t('c_legislature_workspace.session_console.motion_adjourn', 'adjourn'),
     replace_speaker: () => t('c_legislature_workspace.session_console.motion_replace_speaker', 'replace speaker'),
     other: () => t('c_legislature_workspace.session_console.motion_other', 'other'),
+    transcript_power: () => t('c_transcript.motion_power'),
+    transcript_power_end: () => t('c_transcript.motion_power_end'),
+    transcript_service: () => t('c_transcript.motion_service'),
 };
 const motionKind = (k) => (Object.prototype.hasOwnProperty.call(MOTION_KIND, k) ? MOTION_KIND[k]() : t('c_civic_frame.mot_kind_other'));
 
@@ -207,7 +210,18 @@ function reorderAgenda(from, to) {
 }
 
 /* ------------------------------------------------------------ motion --- */
-const motionForm = useForm({ kind: 'procedural', text: '', wait_for_speaker: false });
+const motionForm = useForm({ kind: 'procedural', text: '', wait_for_speaker: false, speech_offer_id: '', translation_offer_id: '' });
+/* Work rows W-1019 and W-1020: the chamber decides on its transcript by a motion. A motion that
+   sets the transcript services names accounts volunteers offered to this community, or none. */
+const serviceOffers = ref(null);
+watch(() => motionForm.kind, async (kind) => {
+    if (kind !== 'transcript_service' || serviceOffers.value !== null || !props.legislature.jurisdiction_id) return;
+    try {
+        const r = await fetch('/transcript-services/offers?jurisdiction_id=' + encodeURIComponent(props.legislature.jurisdiction_id), { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        serviceOffers.value = r.ok ? ((await r.json()).offers || []) : [];
+    } catch { serviceOffers.value = []; }
+});
+const offersOf = (kind) => (serviceOffers.value || []).filter(o => o.kind === kind);
 
 /* F-SPK-011 / F-SPK-012: the Speaker puts a waiting question to the vote, and closes a vote that is due. */
 const putHours = ref(props.voteClosing?.hours ?? null);
@@ -651,9 +665,30 @@ function adjourn() {
                                 <option value="adjourn">{{ t('c_legislature_workspace.session_console.motion_adjourn', 'adjourn') }}</option>
                                 <option value="replace_speaker">{{ t('c_legislature_workspace.session_console.motion_replace_speaker', 'replace speaker') }}</option>
                                 <option value="other">{{ t('c_legislature_workspace.session_console.motion_other', 'other') }}</option>
+                                <option value="transcript_power">{{ t('c_transcript.motion_power') }}</option>
+                                <option value="transcript_power_end">{{ t('c_transcript.motion_power_end') }}</option>
+                                <option value="transcript_service">{{ t('c_transcript.motion_service') }}</option>
                             </select>
                         </template>
                     </Field>
+                    <p v-if="motionForm.kind === 'transcript_power'" class="civ-note">{{ t('c_transcript.motion_power_note') }}</p>
+                    <template v-if="motionForm.kind === 'transcript_service'">
+                        <p class="civ-note">{{ t('c_transcript.motion_service_note') }}</p>
+                        <label class="ses-check">
+                            <span>{{ t('c_transcript.motion_service_speech') }}</span>
+                            <select v-model="motionForm.speech_offer_id" class="select">
+                                <option value="">{{ t('c_transcript.means_built_in') }}</option>
+                                <option v-for="o in offersOf('speech_to_text')" :key="o.id" :value="o.id">{{ t('c_transcript.motion_service_offer', { name: o.by || t('c_transcript.unknown_speaker') }) }}</option>
+                            </select>
+                        </label>
+                        <label class="ses-check">
+                            <span>{{ t('c_transcript.motion_service_translation') }}</span>
+                            <select v-model="motionForm.translation_offer_id" class="select">
+                                <option value="">{{ t('c_transcript.means_built_in') }}</option>
+                                <option v-for="o in offersOf('translation')" :key="o.id" :value="o.id">{{ t('c_transcript.motion_service_offer', { name: o.by || t('c_transcript.unknown_speaker') }) }}</option>
+                            </select>
+                        </label>
+                    </template>
                     <Field
                         :label="t('c_legislature_workspace.session_console.motion_text_label', 'Motion text')"
                         :error="motionForm.errors.text ?? motionForm.errors.constitution"

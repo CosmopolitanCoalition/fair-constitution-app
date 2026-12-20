@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Rooms\MeetingTranscriptController;
+use App\Http\Controllers\Rooms\TranscriptServiceController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -28,4 +29,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/transcripts/{transcript}/docket', [MeetingTranscriptController::class, 'docket'])->whereUuid('transcript')->middleware('throttle:20,1,transcript-docket')->name('transcripts.docket');
     Route::post('/transcripts/{transcript}/summary', [MeetingTranscriptController::class, 'summary'])->whereUuid('transcript')->middleware('throttle:10,1,transcript-summary')->name('transcripts.summary');
     Route::delete('/transcripts/{transcript}', [MeetingTranscriptController::class, 'destroy'])->whereUuid('transcript')->middleware('throttle:20,1,transcript-delete')->name('transcripts.destroy');
+
+    // Work row W-1020: the transcription service and the translation service each level chose.
+    Route::get('/transcript-services', [TranscriptServiceController::class, 'show'])->middleware('throttle:60,1,transcript-services')->name('transcripts.services');
+    Route::get('/transcript-services/offers', [TranscriptServiceController::class, 'offers'])->middleware('throttle:60,1,transcript-services')->name('transcripts.services.offers');
+    Route::post('/transcript-services/person', [TranscriptServiceController::class, 'person'])->middleware('throttle:30,1,transcript-services-save')->name('transcripts.services.person');
+    Route::post('/transcript-services/household/{household}', [TranscriptServiceController::class, 'household'])->whereUuid('household')->middleware('throttle:30,1,transcript-services-save')->name('transcripts.services.household');
+    Route::post('/transcript-services/offer', [TranscriptServiceController::class, 'offer'])->middleware('throttle:30,1,transcript-services-save')->name('transcripts.services.offer');
 });

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Domain\Engine\ConstitutionalEngine;
 use App\Domain\Engine\EngineResult;
 use App\Models\AuditEntry;
+use App\Models\Motion;
 use App\Models\PublicRecord;
 use App\Models\User;
 use App\Services\Assistant\Voice\Transcriber;
@@ -15,6 +16,8 @@ use App\Services\Media\Translation\CaptionTranslator;
 use App\Services\Media\Worker\MediaHost;
 use App\Services\PublicRecordService;
 use App\Services\Transcripts\MeetingTranscripts;
+use App\Services\Transcripts\ServiceChoices;
+use App\Services\Transcripts\TranscriptPower;
 use App\Services\Transcripts\TranscriptAccounts;
 use App\Services\Transcripts\TranscriptSizing;
 use App\Services\Transcripts\TranscriptSummarizer;
@@ -86,10 +89,64 @@ class MeetingTranscriptTest extends TestCase
     {
         parent::setUp();
         $this->setUpGuestCalls();
-        foreach (['meeting_caption_choices', 'meeting_transcript_translations', 'meeting_transcript_chunks', 'meeting_transcript_segments', 'meeting_transcripts', 'social_profiles'] as $table) {
+        foreach (['meeting_caption_choices', 'meeting_transcript_translations', 'meeting_transcript_chunks', 'meeting_transcript_segments', 'meeting_transcripts', 'social_profiles',
+            'transcript_off_powers', 'transcript_service_choices', 'transcript_service_offers', 'motions', 'legislature_sessions', 'legislatures',
+            'households', 'household_members', 'committee_meetings', 'cases'] as $table) {
             Schema::dropIfExists($table);
         }
         (require base_path('database/migrations/2027_01_17_100000_create_meeting_transcripts_tables.php'))->up();
+        // The motions of a legislature, with the columns the Motion model writes. The migration under test adds rule_payload.
+        Schema::create('motions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('session_id');
+            $t->uuid('bill_id')->nullable();
+            $t->uuid('moved_by_member_id')->nullable();
+            $t->uuid('seconded_by_member_id')->nullable();
+            $t->text('text')->nullable();
+            $t->string('kind');
+            $t->string('status');
+            $t->uuid('vote_id')->nullable();
+            $t->text('amendment_text')->nullable();
+            $t->timestampTz('expires_at')->nullable();
+            $t->text('put_demands')->nullable();
+            $t->integer('priority')->nullable();
+            $t->uuid('consolidated_into_id')->nullable();
+            $t->uuid('target_vote_id')->nullable();
+            $t->timestampTz('target_closes_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('legislature_sessions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('legislature_id');
+        });
+        Schema::create('legislatures', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id')->nullable();
+        });
+        Schema::create('households', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->softDeletesTz();
+        });
+        Schema::create('household_members', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('household_id');
+            $t->uuid('user_id');
+            $t->string('role')->default('adult');
+            $t->string('status')->default('active');
+            $t->timestampTz('joined_at')->nullable();
+        });
+        Schema::create('committee_meetings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('committee_id');
+        });
+        Schema::create('cases', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('judiciary_id');
+        });
+        // Work rows W-1019 and W-1020: the decisions of a body on its transcript, and the service each level chose.
+        (require base_path('database/migrations/2027_01_19_110000_transcript_off_power_and_service_choices.php'))->up();
         Schema::create('social_profiles', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('user_id');
@@ -270,7 +327,7 @@ class MeetingTranscriptTest extends TestCase
             ->assertStatus(422)->assertJsonPath('error', 'Only the presiding role of this body or the owner of this room turns the transcript on.');
         $this->accounts->of[(string) $owner->id][TranscriptAccounts::SPEECH] = ['endpoint' => 'https://speech.example.test/v1', 'model' => 'whisper-1', 'key' => 'k'];
         $this->actingAs($owner)->postJson('/rooms/transcript/on', ['kind' => 'private', 'id' => $room['id'], 'means' => 'provider'])
-            ->assertStatus(422)->assertJsonPath('error', 'The audio of a private room is never sent to an outside service. Use the built-in speech to text of this box.');
+            ->assertStatus(422)->assertJsonPath('error', 'A private room uses an outside service only when its owner chose that. Choose it under Connections first. Until then the box uses its built-in speech to text.');
         $this->actingAs($owner)->postJson('/rooms/transcript/on', ['kind' => 'private', 'id' => $room['id']])->assertOk()->assertJsonPath('on', true);
         $this->assertSame([], $this->records, 'A private room has no public record entry.');
 
@@ -299,14 +356,31 @@ class MeetingTranscriptTest extends TestCase
         $this->assertSame(0, DB::table('meeting_transcripts')->count());
     }
 
+    /** A legislature of the fixture room adopts a motion: the Motion model saves the outcome, as the closing vote does. */
+    private function adopt(array $room, string $kind, array $rule = []): Motion
+    {
+        if (DB::table('legislatures')->where('id', $room['id'])->doesntExist()) {
+            DB::table('legislatures')->insert(['id' => $room['id'], 'jurisdiction_id' => $room['jurisdiction_id']]);
+        }
+        $session = (string) Str::uuid();
+        DB::table('legislature_sessions')->insert(['id' => $session, 'legislature_id' => $room['id']]);
+        $motion = Motion::create(['session_id' => $session, 'kind' => $kind, 'status' => Motion::STATUS_VOTED, 'text' => 'A decision on the transcript.',
+            'rule_payload' => $kind === Motion::KIND_TRANSCRIPT_SERVICE ? json_encode($rule) : null]);
+        $motion->forceFill(['status' => Motion::STATUS_ADOPTED])->save();
+
+        return $motion;
+    }
+
     public function test_the_presiding_role_turns_a_public_transcript_off_and_an_encrypted_room_never_has_one(): void
     {
         $chair = $this->person('Hana');
         $member = $this->person('Mira');
         $room = $this->aRoom('legislature', [], [$chair]);
+        // The chamber gave its presiding person the power to stop the transcript (work row W-1019).
+        $this->adopt($room, Motion::KIND_TRANSCRIPT_POWER);
 
-        $this->actingAs($member)->postJson('/rooms/transcript/off', ['kind' => 'legislature', 'id' => $room['id']])->assertStatus(422);
-        $this->actingAs($chair)->postJson('/rooms/transcript/off', ['kind' => 'legislature', 'id' => $room['id']])->assertOk()->assertJsonPath('on', false);
+        $this->actingAs($member)->postJson('/rooms/transcript/off', ['kind' => 'legislature', 'id' => $room['id'], 'reason' => 'x'])->assertStatus(422);
+        $this->actingAs($chair)->postJson('/rooms/transcript/off', ['kind' => 'legislature', 'id' => $room['id'], 'reason' => 'A closed briefing follows.'])->assertOk()->assertJsonPath('on', false);
         $this->speak($member, $room, 'x')->assertStatus(422)->assertJsonPath('error', 'No transcript is kept in this room.');
         $this->actingAs($chair)->postJson('/rooms/transcript/on', ['kind' => 'legislature', 'id' => $room['id'], 'language' => 'es'])->assertOk()->assertJsonPath('on', true)->assertJsonPath('spoken_language', 'es');
         $this->speak($member, $room, 'Buenos días.')->assertOk();
@@ -333,15 +407,22 @@ class MeetingTranscriptTest extends TestCase
     {
         $chair = $this->person('Hana');
         $member = $this->person('Mira');
-        $room = $this->aRoom('legislature', [], [$chair]);
+        $room = $this->aRoom('legislature', ['jurisdiction_id' => (string) Str::uuid()], [$chair]);
         Http::fake(['speech.example.test/*' => Http::response(['text' => ' The motion carries. ', 'language' => 'english'])]);
 
-        // No account: the provider means is refused, with the sentence that says where to add one.
-        $this->actingAs($chair)->postJson('/rooms/transcript/on', ['kind' => 'legislature', 'id' => $room['id'], 'means' => 'provider'])
-            ->assertStatus(422)->assertJsonPath('error', 'Add a "Speech to text account" under Connections first. With no account the box uses its built-in speech to text.');
-
+        // The community chose no outside service: the presiding person cannot pick one (work row W-1020).
         $this->accounts->of[(string) $chair->id][TranscriptAccounts::SPEECH] = ['endpoint' => 'https://speech.example.test/v1', 'model' => 'whisper-1', 'key' => 'owner-entered-key'];
-        $this->actingAs($chair)->postJson('/rooms/transcript/on', ['kind' => 'legislature', 'id' => $room['id'], 'means' => 'provider'])->assertOk()->assertJsonPath('means', 'provider');
+        $this->actingAs($chair)->postJson('/rooms/transcript/on', ['kind' => 'legislature', 'id' => $room['id'], 'means' => 'provider'])
+            ->assertStatus(422)->assertJsonPath('error', 'The community chooses the speech to text service of its public bodies. This community chose the built-in speech to text of this box.');
+
+        // A volunteer with no account cannot offer one. With the account the volunteer offers it, and the community decides by a motion.
+        $this->actingAs($member)->postJson('/transcript-services/offer', ['jurisdiction_id' => $room['jurisdiction_id'], 'kind' => 'speech_to_text', 'on' => true])
+            ->assertStatus(422)->assertJsonPath('message', 'Add a "Speech to text account" under Connections first. With no account the box uses its built-in speech to text.');
+        $this->actingAs($chair)->postJson('/transcript-services/offer', ['jurisdiction_id' => $room['jurisdiction_id'], 'kind' => 'speech_to_text', 'on' => true])->assertOk();
+        $offer = (string) DB::table('transcript_service_offers')->value('id');
+        $this->assertSame('built_in', $this->getJson('/rooms/transcript/panel'.$this->q($room))->json('means'), 'An offer changes nothing by itself.');
+        $this->adopt($room, Motion::KIND_TRANSCRIPT_SERVICE, ['speech_offer_id' => $offer]);
+        $this->actingAs($chair)->postJson('/rooms/transcript/on', ['kind' => 'legislature', 'id' => $room['id']])->assertOk()->assertJsonPath('means', 'provider')->assertJsonPath('service_level', 'community');
         $this->speak($member, $room, 'never asked')->assertOk();
 
         Http::assertSent(fn ($request) => $request->url() === 'https://speech.example.test/v1/audio/transcriptions'
@@ -383,7 +464,7 @@ class MeetingTranscriptTest extends TestCase
         $chair = $this->person('Hana');
         $member = $this->person('Mira');
         $reader = $this->person('Rosa');
-        $room = $this->aRoom('legislature', [], [$chair]);
+        $room = $this->aRoom('legislature', ['jurisdiction_id' => (string) Str::uuid()], [$chair]);
         $this->actingAs($chair)->postJson('/rooms/transcript/on', ['kind' => 'legislature', 'id' => $room['id'], 'translate' => true])->assertOk();
         $this->speak($member, $room, 'The session is open.')->assertOk();
 
@@ -397,9 +478,14 @@ class MeetingTranscriptTest extends TestCase
         $this->assertSame('The session is open.', $none['lines'][0]['text']);
         $this->assertFalse($none['lines'][0]['translated']);
 
-        // A provider: the translation account of the person who turned the transcript on (the public DeepL API shape).
+        // A provider: the translation account a volunteer offered and the community chose (the public DeepL API shape).
         Http::fake(['api-free.deepl.com/*' => fn ($request) => Http::response(['translations' => array_map(fn ($text) => ['detected_source_language' => 'EN', 'text' => 'ES: '.$text], $request['text'])])]);
         $this->accounts->of[(string) $chair->id][TranscriptAccounts::TRANSLATION] = ['base_url' => 'https://api-free.deepl.com', 'key' => 'deepl-key:fx'];
+        // The account of the presiding person alone is not the choice of the community: the captions stay as they are.
+        $this->assertSame('No translation is set up. The captions stay in the spoken language.', $this->actingAs($reader)->getJson('/rooms/transcript/captions'.$this->q($room))->json('note'));
+        app(ServiceChoices::class)->offer($chair, $room['jurisdiction_id'], TranscriptAccounts::TRANSLATION, true);
+        $this->adopt($room, Motion::KIND_TRANSCRIPT_SERVICE, ['translation_offer_id' => (string) DB::table('transcript_service_offers')->value('id')]);
+        $this->actingAs($chair)->postJson('/rooms/transcript/on', ['kind' => 'legislature', 'id' => $room['id'], 'translate' => true])->assertOk()->assertJsonPath('service_level', 'community');
         $first = $this->actingAs($reader)->getJson('/rooms/transcript/captions'.$this->q($room))->assertOk()->json();
         $this->assertNull($first['note']);
         Http::assertSent(fn ($request) => $request->url() === 'https://api-free.deepl.com/v2/translate' && $request->hasHeader('Authorization', 'DeepL-Auth-Key deepl-key:fx')
@@ -408,6 +494,9 @@ class MeetingTranscriptTest extends TestCase
         $this->assertSame('ES: The session is open.', $shown['text']);
         $this->assertSame('The session is open.', $shown['original']);
         $this->assertTrue($shown['translated']);
+        // The first speaker and the first language stay with the translated line (work row W-1020).
+        $this->assertSame('Mira', $shown['speaker']);
+        $this->assertSame('en', $shown['language']);
         $this->assertSame('provider', DB::table('meeting_transcript_translations')->value('means'));
 
         // Built-in comes first: a local model of that person. A new line is translated when it is made.
@@ -437,6 +526,188 @@ class MeetingTranscriptTest extends TestCase
         $this->assertSame('No translation is set up on this box. The captions stay in the spoken language. The text of a private room is never sent to an outside service.', $captions['note']);
         $this->assertSame('A private word.', $captions['lines'][0]['text']);
         Http::assertNothingSent();
+    }
+
+    /** Work row W-1019 (ruling public-transcript-off). */
+    public function test_a_public_transcript_stops_only_with_the_power_of_the_body_and_a_written_reason(): void
+    {
+        $chair = $this->person('Hana');
+        $none = 'The transcript of a public body is part of its record. The presiding person stops it only when the body gave that power by its own decision. This body gave no such power.';
+
+        // Refused with no rule: a legislature, a committee, a court and a public board.
+        $rooms = [];
+        foreach (['legislature', 'committee', 'court', 'board'] as $kind) {
+            $rooms[$kind] = $room = $this->aRoom($kind, [], [$chair]);
+            $state = $this->actingAs($chair)->getJson('/rooms/transcript/panel'.$this->q($room))->assertOk()->json();
+            $this->assertTrue($state['on'], $kind);
+            $this->assertTrue($state['can_turn'], $kind);
+            $this->assertFalse($state['can_turn_off'], $kind);
+            $this->assertTrue($state['off_needs_reason'], $kind);
+            $this->postJson('/rooms/transcript/off', ['kind' => $kind, 'id' => $room['id'], 'reason' => 'I want it off.'])->assertStatus(422)->assertJsonPath('error', $none);
+            $this->getJson('/rooms/transcript/panel'.$this->q($room))->assertJsonPath('on', true);
+        }
+        $this->assertSame(0, DB::table('meeting_transcripts')->where('status', 'closed')->count());
+
+        // The legislature gives the power by a motion it adopted. A motion that is not adopted gives nothing.
+        $room = $rooms['legislature'];
+        $this->speak($chair, $room, 'The sitting is open.')->assertOk();
+        $this->records = [];
+        $failed = Motion::create(['session_id' => (string) Str::uuid(), 'kind' => Motion::KIND_TRANSCRIPT_POWER, 'status' => Motion::STATUS_VOTED]);
+        $failed->forceFill(['status' => Motion::STATUS_FAILED])->save();
+        $this->assertSame(0, DB::table('transcript_off_powers')->count());
+        $motion = $this->adopt($room, Motion::KIND_TRANSCRIPT_POWER);
+        $power = DB::table('transcript_off_powers')->sole();
+        $this->assertSame(['legislature', $room['id'], 'motions', (string) $motion->id], [$power->body_kind, $power->body_id, $power->source_type, $power->source_id]);
+        $this->actingAs($chair)->getJson('/rooms/transcript/panel'.$this->q($room))->assertJsonPath('can_turn_off', true);
+
+        // Refused with no reason.
+        foreach ([[], ['reason' => ''], ['reason' => '   ']] as $with) {
+            $this->postJson('/rooms/transcript/off', ['kind' => 'legislature', 'id' => $room['id']] + $with)
+                ->assertStatus(422)->assertJsonPath('error', 'Write the reason. The reason goes on the public record of the meeting.');
+        }
+        $this->assertSame('on', $this->transcriptOf($room)->status);
+        $this->assertSame([], $this->records);
+
+        // Accepted with both. The reason is on the transcript and on the public record of the meeting. The lines stay.
+        $this->postJson('/rooms/transcript/off', ['kind' => 'legislature', 'id' => $room['id'], 'reason' => 'A closed security briefing follows.'])->assertOk()->assertJsonPath('on', false);
+        $t = $this->transcriptOf($room);
+        $this->assertSame('closed', $t->status);
+        $this->assertSame((string) $chair->id, $t->closed_by_user_id);
+        $this->assertSame('A closed security briefing follows.', $t->off_reason);
+        $this->assertSame(1, DB::table('meeting_transcript_segments')->where('transcript_id', $t->id)->count());
+        $this->assertCount(1, $this->records);
+        $this->assertSame('minutes', $this->records[0][0]);
+        $this->assertSame('Transcript stopped: Legislature room', $this->records[0][1]);
+        $this->assertSame('legislatures', $this->records[0][2]['subject_type']);
+        $this->assertSame($room['id'], $this->records[0][2]['subject_id']);
+        $this->assertStringContainsString('The reason: A closed security briefing follows.', $this->records[0][2]['body']);
+        $this->app['auth']->forgetGuards();
+        $this->assertContains('The presiding person stopped the transcript. The reason: A closed security briefing follows.', $this->getJson('/rooms/transcript/panel'.$this->q($room))->json('notes'));
+
+        // The power of one body is not the power of another body. A committee and a court read the decision of their own body.
+        $this->actingAs($chair)->postJson('/rooms/transcript/off', ['kind' => 'board', 'id' => $rooms['board']['id'], 'reason' => 'x'])->assertStatus(422)->assertJsonPath('error', $none);
+        $committee = (string) Str::uuid();
+        DB::table('committee_meetings')->insert(['id' => $rooms['committee']['id'], 'committee_id' => $committee]);
+        app(TranscriptPower::class)->decide(TranscriptPower::COMMITTEE, $committee, true, 'chamber_votes', (string) Str::uuid());
+        $this->postJson('/rooms/transcript/off', ['kind' => 'committee', 'id' => $rooms['committee']['id'], 'reason' => 'The witness is a child.'])->assertOk()->assertJsonPath('on', false);
+        $this->assertSame('committee_meetings', $this->records[1][2]['subject_type']);
+        $court = (string) Str::uuid();
+        DB::table('cases')->insert(['id' => $rooms['court']['id'], 'judiciary_id' => $court]);
+        $this->assertFalse(app(TranscriptPower::class)->given($rooms['court']));
+        app(TranscriptPower::class)->decide(TranscriptPower::COURT, $court, true, 'court_rules', (string) Str::uuid());
+        $this->assertTrue(app(TranscriptPower::class)->given($rooms['court']));
+
+        // The body takes the power back: the next stop is refused.
+        $this->postJson('/rooms/transcript/on', ['kind' => 'legislature', 'id' => $room['id']])->assertOk()->assertJsonPath('on', true);
+        $this->adopt($room, Motion::KIND_TRANSCRIPT_POWER_END);
+        $this->postJson('/rooms/transcript/off', ['kind' => 'legislature', 'id' => $room['id'], 'reason' => 'Again.'])->assertStatus(422)->assertJsonPath('error', $none);
+
+        // A private room and an organization room that is not public set their own rule: no decision, no reason.
+        $owner = $this->person('Olga');
+        $before = count($this->records);
+        foreach ([$this->aRoom('private', [], [$owner], [$owner]), $this->aRoom('board', ['private' => true], [$owner], [$owner])] as $own) {
+            $this->actingAs($owner)->postJson('/rooms/transcript/on', ['kind' => $own['kind'], 'id' => $own['id']])->assertOk()->assertJsonPath('on', true)
+                ->assertJsonPath('can_turn_off', true)->assertJsonPath('off_needs_reason', false);
+            $this->postJson('/rooms/transcript/off', ['kind' => $own['kind'], 'id' => $own['id']])->assertOk()->assertJsonPath('on', false);
+            $this->assertNull($this->transcriptOf($own)->off_reason);
+        }
+        $this->assertCount($before, $this->records, 'A private room and an organization room write nothing on the public record.');
+    }
+
+    /** Work row W-1020 (ruling transcript-outside-service). */
+    public function test_each_level_chooses_its_own_service_and_each_room_uses_the_service_of_its_level(): void
+    {
+        $said = fn (string $who) => Http::response(['text' => 'Heard by the '.$who.' service.', 'language' => 'english']);
+        Http::fake(['community.example.test/*' => $said('community'), 'household.example.test/*' => $said('household'), 'person.example.test/*' => $said('person')]);
+        $account = fn (string $host) => ['endpoint' => 'https://'.$host.'.example.test/v1', 'model' => 'whisper-1', 'key' => $host.'-key'];
+        $choices = app(ServiceChoices::class);
+
+        // The community: a volunteer offers an account, and the legislature of the community decides by a motion.
+        $speaker = $this->person('Hana');
+        $volunteer = $this->person('Vera');
+        $place = (string) Str::uuid();
+        $chamber = $this->aRoom('legislature', ['jurisdiction_id' => $place], [$speaker]);
+        $this->accounts->of[(string) $volunteer->id][TranscriptAccounts::SPEECH] = $account('community');
+        $this->actingAs($volunteer)->postJson('/transcript-services/offer', ['jurisdiction_id' => $place, 'kind' => 'speech_to_text', 'on' => true])->assertOk();
+        $offer = (string) DB::table('transcript_service_offers')->value('id');
+        $this->assertSame([['id' => $offer, 'kind' => 'speech_to_text', 'by' => 'Vera']], $this->getJson('/transcript-services/offers?jurisdiction_id='.$place)->assertOk()->json('offers'));
+        try {
+            $choices->checkMotion($place, ['speech_offer_id' => (string) Str::uuid()]);
+            $this->fail('A motion named an account nobody offered to this community.');
+        } catch (RuntimeException $e) {
+            $this->assertSame('This motion names an account that a volunteer offered to this community.', $e->getMessage());
+        }
+        $this->assertSame(['speech_offer_id' => $offer, 'translation_offer_id' => null], $choices->checkMotion($place, ['speech_offer_id' => $offer]));
+        $this->adopt($chamber, Motion::KIND_TRANSCRIPT_SERVICE, ['speech_offer_id' => $offer]);
+        $row = DB::table('transcript_service_choices')->where('level', 'community')->sole();
+        $this->assertSame([$place, 'provider', (string) $volunteer->id, 'motions'], [$row->owner_id, $row->speech_means, $row->speech_account_user_id, $row->source_type]);
+
+        // A household: its head chooses. A member who is not the head cannot.
+        $head = $this->person('Nora');
+        $adult = $this->person('Omar');
+        $household = (string) Str::uuid();
+        DB::table('households')->insert(['id' => $household, 'name' => 'Maple Street']);
+        DB::table('household_members')->insert([
+            ['id' => (string) Str::uuid(), 'household_id' => $household, 'user_id' => (string) $head->id, 'role' => 'head', 'status' => 'active', 'joined_at' => now()],
+            ['id' => (string) Str::uuid(), 'household_id' => $household, 'user_id' => (string) $adult->id, 'role' => 'adult', 'status' => 'active', 'joined_at' => now()],
+        ]);
+        $this->accounts->of[(string) $head->id][TranscriptAccounts::SPEECH] = $account('household');
+        $this->actingAs($adult)->postJson('/transcript-services/household/'.$household, ['speech_means' => 'provider'])
+            ->assertStatus(422)->assertJsonPath('message', 'Only the head of the household sets the services of the household.');
+        $this->actingAs($head)->postJson('/transcript-services/household/'.$household, ['speech_means' => 'provider', 'private_rooms_outside' => true])->assertOk()
+            ->assertJsonPath('households.0.speech_means', 'provider')->assertJsonPath('households.0.private_rooms_outside', true);
+        $family = $this->aRoom('private', ['title' => 'Family room'], [$adult], [$adult, $head]);
+
+        // A person: the own choice, for the own private room.
+        $person = $this->person('Pia');
+        $this->actingAs($person)->postJson('/transcript-services/person', ['speech_means' => 'provider'])
+            ->assertStatus(422)->assertJsonPath('message', 'Add a "Speech to text account" under Connections first. With no account the box uses its built-in speech to text.');
+        $this->accounts->of[(string) $person->id][TranscriptAccounts::SPEECH] = $account('person');
+        $this->postJson('/transcript-services/person', ['speech_means' => 'provider'])->assertOk()->assertJsonPath('person.speech_means', 'provider')->assertJsonPath('person.private_rooms_outside', false);
+        $own = $this->aRoom('private', ['title' => 'Own room'], [$person], [$person]);
+        // The person has an account, but did not choose an outside service for private rooms: nothing leaves the box.
+        $this->postJson('/rooms/transcript/on', ['kind' => 'private', 'id' => $own['id'], 'means' => 'provider'])->assertStatus(422);
+        $this->postJson('/rooms/transcript/on', ['kind' => 'private', 'id' => $own['id']])->assertOk()->assertJsonPath('means', 'built_in')->assertJsonPath('service_level', 'person');
+        $this->speak($person, $own, 'On the box.')->assertOk();
+        Http::assertNothingSent();
+        $this->assertSame('built_in', DB::table('meeting_transcript_segments')->value('source'));
+        $this->postJson('/transcript-services/person', ['private_rooms_outside' => true])->assertOk()->assertJsonPath('person.private_rooms_outside', true);
+
+        // Each room is turned on, and one piece of speech goes through each.
+        $this->actingAs($speaker)->postJson('/rooms/transcript/on', ['kind' => 'legislature', 'id' => $chamber['id']])->assertOk()->assertJsonPath('means', 'provider')->assertJsonPath('service_level', 'community');
+        $this->actingAs($adult)->postJson('/rooms/transcript/on', ['kind' => 'private', 'id' => $family['id']])->assertOk()->assertJsonPath('means', 'provider')->assertJsonPath('service_level', 'household');
+        $state = $this->actingAs($person)->postJson('/rooms/transcript/on', ['kind' => 'private', 'id' => $own['id']])->assertOk()->assertJsonPath('means', 'provider')->assertJsonPath('service_level', 'person')->json();
+        $this->assertContains('The transcript of a private room is read only by its members. The owner of the room may delete it. The owner chose an outside service for this room: its audio and its text go to that service.', $state['notes']);
+        $this->speak($speaker, $chamber, '-')->assertOk();
+        $this->speak($adult, $family, '-')->assertOk();
+        $this->speak($person, $own, '-')->assertOk();
+
+        // Which service each room used: the row of the transcript, the line, and the request that left the box.
+        $used = fn (array $room) => (array) DB::table('meeting_transcripts')->where('room_id', $room['id'])->first(['service_level', 'service_owner_id', 'speech_account_user_id', 'means']);
+        $this->assertSame(['service_level' => 'community', 'service_owner_id' => $place, 'speech_account_user_id' => (string) $volunteer->id, 'means' => 'provider'], $used($chamber));
+        $this->assertSame(['service_level' => 'household', 'service_owner_id' => $household, 'speech_account_user_id' => (string) $head->id, 'means' => 'provider'], $used($family));
+        $this->assertSame(['service_level' => 'person', 'service_owner_id' => (string) $person->id, 'speech_account_user_id' => (string) $person->id, 'means' => 'provider'], $used($own));
+        $line = fn (array $room) => DB::table('meeting_transcript_segments as s')->join('meeting_transcripts as t', 't.id', '=', 's.transcript_id')
+            ->where('t.room_id', $room['id'])->orderByDesc('s.seq')->value('s.text');
+        $this->assertSame('Heard by the community service.', $line($chamber));
+        $this->assertSame('Heard by the household service.', $line($family));
+        $this->assertSame('Heard by the person service.', $line($own));
+        foreach (['community', 'household', 'person'] as $host) {
+            Http::assertSent(fn ($request) => $request->url() === 'https://'.$host.'.example.test/v1/audio/transcriptions' && $request->hasHeader('Authorization', 'Bearer '.$host.'-key'));
+        }
+        Http::assertSentCount(3);
+
+        // The volunteer takes the offer back: the public bodies of the community use the built-in service again.
+        $this->actingAs($volunteer)->postJson('/transcript-services/offer', ['jurisdiction_id' => $place, 'kind' => 'speech_to_text', 'on' => false])->assertOk();
+        $this->assertSame('built_in', $choices->forRoom($chamber, null)['speech_means']);
+
+        // A person chooses once to have all incoming text translated.
+        $this->assertFalse($choices->translateIncoming((string) $person->id));
+        $this->actingAs($person)->postJson('/transcript-services/person', ['translate_incoming' => true])->assertOk()->assertJsonPath('person.translate_incoming', true)->assertJsonPath('person.speech_means', 'provider');
+        $this->assertTrue($choices->translateIncoming((string) $person->id));
+        $this->assertFalse($choices->translateIncoming((string) $head->id));
+        $status = (string) file_get_contents(app_path('Services/Messages/Translation/MessageTranslations.php'));
+        $this->assertStringContainsString("'all' => app(\\App\\Services\\Transcripts\\ServiceChoices::class)->translateIncoming((string) \$me->id)", $status);
     }
 
     public function test_a_correction_is_a_new_marked_line_and_the_first_line_stays(): void

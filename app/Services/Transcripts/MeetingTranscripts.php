@@ -28,13 +28,23 @@ use RuntimeException;
  *
  *   Who turns it on    the presiding role of the body or the owner of the room (GuestCalls::isHost).
  *   Default            off for a private room. A public body keeps its proceedings in the public
- *                      record, so its transcript is kept while the room is open, until the presiding
- *                      role turns it off. An encrypted room never has a transcript.
+ *                      record, so its transcript is kept while the room is open. An encrypted room
+ *                      never has a transcript.
+ *   Who turns it off   the owner of a private room, and the presiding person of an organization
+ *                      room that is not public: each sets its own rule. The presiding person of a
+ *                      public body stops its transcript only when the body gave that power
+ *                      (TranscriptPower), and with a written reason. The reason goes on the public
+ *                      record of the meeting (work row W-1019, ruling public-transcript-off).
+ *   Whose service      each level chooses its own means (ServiceChoices, work row W-1020, ruling
+ *                      transcript-outside-service): the community for the rooms of its public
+ *                      bodies, a household for the private rooms of its members, a person for the
+ *                      own private rooms. The transcript keeps the level and the accounts it used.
  *   Everyone sees it   state() says "on" to every person in the room.
  *   Built-in           the speech-to-text service of this box (the Wyoming whisper service the voice
  *                      loop uses) turns each bounded piece of audio into text, one queue job a piece.
- *   Provider           the speech account of the person who turned the transcript on. A public
- *                      meeting only. With no saved account the built-in service is used.
+ *   Provider           the outside account the level of the room chose. A private room uses one
+ *                      only when its level chose that. With no saved account the built-in service
+ *                      is used.
  *   Correction         a new line that names the line it corrects. A line is never edited.
  *   Privacy            the transcript of a private room is read only by its members. The owner of
  *                      the room may delete it; the lines are removed.
@@ -89,6 +99,8 @@ class MeetingTranscripts
         private readonly TranscriptSizing $sizing,
         private readonly TranscriptAccounts $accounts,
         private readonly TranscriptTranslation $translation,
+        private readonly TranscriptPower $power,
+        private readonly ServiceChoices $choices,
     ) {}
 
     // =========================================================================
@@ -174,7 +186,7 @@ class MeetingTranscripts
         return Cache::lock('meeting-transcripts:open:'.$ref['kind'].':'.$ref['id'], 10)->block(5, function () use ($ref) {
             $again = $this->latest($ref);
 
-            return $again !== null && $again->status === self::ON ? $again : $this->open($ref, null, self::BUILT_IN, false, 'auto');
+            return $again !== null && $again->status === self::ON ? $again : $this->open($ref, null, null, false, 'auto');
         });
     }
 
@@ -194,21 +206,24 @@ class MeetingTranscripts
         if (! $ref['open']) {
             throw new RuntimeException(__('This meeting is closed.'));
         }
-        $means = ($with['means'] ?? self::BUILT_IN) === self::PROVIDER ? self::PROVIDER : self::BUILT_IN;
-        if ($means === self::PROVIDER && $ref['private']) {
-            throw new RuntimeException(__('The audio of a private room is never sent to an outside service. Use the built-in speech to text of this box.'));
+        // The level of the room chose the means (ServiceChoices). The person who turns the transcript
+        // on may ask for the built-in means in a private room, and never for more than the level chose.
+        $choice = $this->choices->forRoom($ref, (string) $by->getKey());
+        $asked = $with['means'] ?? null;
+        if ($asked === self::PROVIDER && $choice['speech_means'] !== self::PROVIDER) {
+            throw new RuntimeException($ref['private']
+                ? __('A private room uses an outside service only when its owner chose that. Choose it under Connections first. Until then the box uses its built-in speech to text.')
+                : __('The community chooses the speech to text service of its public bodies. This community chose the built-in speech to text of this box.'));
         }
-        if ($means === self::PROVIDER && ! $this->accounts->saved((string) $by->getKey(), TranscriptAccounts::SPEECH)) {
-            throw new RuntimeException(__('Add a "Speech to text account" under Connections first. With no account the box uses its built-in speech to text.'));
-        }
+        $means = $ref['private'] && $asked === self::BUILT_IN ? self::BUILT_IN : null;
         $language = self::language((string) ($with['language'] ?? 'auto')) ?? 'auto';
         $translate = (bool) ($with['translate'] ?? false);
         $on = $this->active($ref);
         if ($on !== null) {
             DB::table('meeting_transcripts')->where('id', $on->id)->update([
-                'means' => $means, 'translate' => $translate, 'spoken_language' => $language,
+                'means' => $means ?? $choice['speech_means'], 'translate' => $translate, 'spoken_language' => $language,
                 'started_by_user_id' => (string) $by->getKey(), 'updated_at' => now(),
-            ]);
+            ] + self::used($choice));
 
             return $this->find((string) $on->id);
         }
@@ -216,10 +231,29 @@ class MeetingTranscripts
         return $this->open($ref, $by, $means, $translate, $language);
     }
 
-    private function open(array $ref, ?User $by, string $means, bool $translate, string $language): object
+    /**
+     * The level and the accounts a transcript uses, as its row keeps them.
+     *
+     * @param  array<string, mixed>  $choice  ServiceChoices::forRoom
+     * @return array<string, mixed>
+     */
+    private static function used(array $choice): array
     {
+        return [
+            'service_level' => $choice['level'], 'service_owner_id' => $choice['owner_id'],
+            'speech_account_user_id' => $choice['speech_account_user_id'], 'translation_means' => $choice['translation_means'],
+            'translation_account_user_id' => $choice['translation_account_user_id'], 'outside_allowed' => $choice['outside_allowed'],
+        ];
+    }
+
+    /** With $means null the level of the room decides the means. */
+    private function open(array $ref, ?User $by, ?string $means, bool $translate, string $language): object
+    {
+        $choice = $this->choices->forRoom($ref, $by === null ? null : (string) $by->getKey());
+        $means ??= $choice['speech_means'];
         // An earlier row of this room that holds no line and has no public record entry (a decision to keep none) is replaced.
-        DB::table('meeting_transcripts')->where('room_kind', $ref['kind'])->where('room_id', $ref['id'])->where('status', self::CLOSED)->whereNull('public_record_id')
+        // A stop with a written reason stays: the reason is part of the record.
+        DB::table('meeting_transcripts')->where('room_kind', $ref['kind'])->where('room_id', $ref['id'])->where('status', self::CLOSED)->whereNull('public_record_id')->whereNull('off_reason')
             ->whereNotExists(fn ($q) => $q->from('meeting_transcript_segments as s')->whereColumn('s.transcript_id', 'meeting_transcripts.id'))
             ->whereNotExists(fn ($q) => $q->from('meeting_transcript_chunks as c')->whereColumn('c.transcript_id', 'meeting_transcripts.id'))->delete();
         $id = (string) Str::uuid();
@@ -244,32 +278,70 @@ class MeetingTranscripts
             'is_private' => (bool) $ref['private'], 'jurisdiction_id' => $ref['jurisdiction_id'], 'status' => self::ON, 'means' => $means,
             'translate' => $translate, 'spoken_language' => $language, 'started_by_user_id' => $by === null ? null : (string) $by->getKey(),
             'started_at' => now(), 'public_record_id' => $recordId, 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ] + self::used($choice));
 
         return $this->find($id);
     }
 
-    /** The presiding role or the owner turns the transcript off. The lines stay. */
-    public function turnOff(User $by, array $ref): void
+    /** The longest written reason of a stop. */
+    public const REASON_MAX = 2000;
+
+    /** True when this person may stop the transcript of this room now. A public body: only with the power the body gave. */
+    public function mayTurnOff(?User $user, array $ref): bool
+    {
+        return $this->mayTurn($user, $ref) && ($ref['private'] || $this->power->given($ref));
+    }
+
+    /**
+     * The owner of a private room, or the presiding person of an organization room that is not
+     * public, turns the transcript off. The presiding person of a public body stops its transcript
+     * only when the body gave that power, and with a written reason. The reason is kept on the
+     * transcript and goes on the public record of the meeting. The lines stay.
+     */
+    public function turnOff(User $by, array $ref, ?string $reason = null): void
     {
         if (! $this->mayTurn($by, $ref)) {
             throw new RuntimeException(__('Only the presiding role of this body or the owner of this room turns the transcript off.'));
         }
-        $on = $this->active($ref);
-        if ($on !== null) {
-            DB::table('meeting_transcripts')->where('id', $on->id)->update(['status' => self::CLOSED, 'closed_by_user_id' => (string) $by->getKey(), 'closed_at' => now(), 'updated_at' => now()]);
-
-            return;
+        $reason = trim(mb_substr((string) $reason, 0, self::REASON_MAX));
+        if (! $ref['private']) {
+            if (! $this->power->given($ref)) {
+                throw new RuntimeException(__('The transcript of a public body is part of its record. The presiding person stops it only when the body gave that power by its own decision. This body gave no such power.'));
+            }
+            if ($reason === '') {
+                throw new RuntimeException(__('Write the reason. The reason goes on the public record of the meeting.'));
+            }
         }
-        if ($this->byRule($ref, $this->latest($ref))) {
-            // No transcript began yet. The decision is kept, so the record rule does not begin one.
-            DB::table('meeting_transcripts')->insert([
-                'id' => (string) Str::uuid(), 'room_kind' => $ref['kind'], 'room_id' => $ref['id'], 'title' => mb_substr((string) $ref['title'], 0, 255),
-                'is_private' => false, 'jurisdiction_id' => $ref['jurisdiction_id'], 'status' => self::CLOSED, 'means' => self::BUILT_IN,
-                'translate' => false, 'spoken_language' => 'auto', 'started_by_user_id' => (string) $by->getKey(), 'started_at' => now(),
-                'closed_by_user_id' => (string) $by->getKey(), 'closed_at' => now(), 'created_at' => now(), 'updated_at' => now(),
-            ]);
-        }
+        $stop = ['status' => self::CLOSED, 'closed_by_user_id' => (string) $by->getKey(), 'closed_at' => now(), 'off_reason' => $reason === '' ? null : $reason, 'updated_at' => now()];
+        DB::transaction(function () use ($by, $ref, $reason, $stop) {
+            $on = $this->active($ref);
+            if ($on !== null) {
+                DB::table('meeting_transcripts')->where('id', $on->id)->update($stop);
+            } elseif ($this->byRule($ref, $this->latest($ref))) {
+                // No transcript began yet. The decision is kept, so the record rule does not begin one.
+                DB::table('meeting_transcripts')->insert([
+                    'id' => (string) Str::uuid(), 'room_kind' => $ref['kind'], 'room_id' => $ref['id'], 'title' => mb_substr((string) $ref['title'], 0, 255),
+                    'is_private' => false, 'jurisdiction_id' => $ref['jurisdiction_id'], 'means' => self::BUILT_IN,
+                    'translate' => false, 'spoken_language' => 'auto', 'started_by_user_id' => (string) $by->getKey(), 'started_at' => now(), 'created_at' => now(),
+                ] + $stop);
+            } else {
+                return;
+            }
+            if (! $ref['private'] && isset(self::SUBJECTS[$ref['kind']])) {
+                // The reason is on the public record of the meeting.
+                app(PublicRecordService::class)->publish(
+                    kind: 'minutes',
+                    title: 'Transcript stopped: '.$ref['title'],
+                    body: 'The presiding person stopped the transcript of this meeting. The body gave that power by its own decision. The reason: '.$reason,
+                    attrs: [
+                        'actor_user_id' => (string) $by->getKey(),
+                        'jurisdiction_id' => $ref['jurisdiction_id'],
+                        'subject_type' => self::SUBJECTS[$ref['kind']],
+                        'subject_id' => $ref['id'],
+                    ],
+                );
+            }
+        });
     }
 
     /** Closes the transcripts whose room is closed or gone. A bounded batch; the scheduler calls it each minute. */
@@ -306,12 +378,24 @@ class MeetingTranscripts
         $waiting = DB::table('meeting_transcript_chunks')->whereIn('status', [self::WAITING, self::WORKING])->count();
         $behind = $waiting >= $this->sizing->backlogLimit();
         $notes = [];
+        $off = $this->mayTurnOff($user, $ref);
+        // The level whose service this room uses. For a private room it is read for the person who may turn the transcript on.
+        $choice = $this->choices->forRoom($ref, $turn ? $uid : null);
+        $outside = (bool) ($on?->outside_allowed ?? false);
         if ($ref['encrypted']) {
             $notes[] = __('An encrypted room never has a transcript.');
         } elseif ($ref['private']) {
-            $notes[] = __('The transcript of a private room is read only by its members. The owner of the room may delete it. The audio is never sent to an outside service.');
+            $notes[] = $outside
+                ? __('The transcript of a private room is read only by its members. The owner of the room may delete it. The owner chose an outside service for this room: its audio and its text go to that service.')
+                : __('The transcript of a private room is read only by its members. The owner of the room may delete it. The audio is never sent to an outside service.');
         } else {
             $notes[] = __('This is a public body. Its transcript is part of its public record. Anyone may read it.');
+            if ($turn && ! $off) {
+                $notes[] = __('The presiding person stops the transcript of a public body only when the body gave that power by its own decision. This body gave no such power.');
+            }
+        }
+        if ($on === null && $latest !== null && $latest->closed_by_user_id !== null && ($latest->off_reason ?? null) !== null && ! $ref['private']) {
+            $notes[] = __('The presiding person stopped the transcript. The reason: :reason', ['reason' => (string) $latest->off_reason]);
         }
         if (($on !== null || $byRule) && $this->sizing->small()) {
             $notes[] = __('This box is small. Speech to text runs slowly here, and the lines appear late.');
@@ -333,9 +417,15 @@ class MeetingTranscripts
             'by_rule' => $byRule,
             'can_read' => $read,
             'can_turn' => $turn && ! $ref['encrypted'],
+            // A public body: only with the power the body gave, and with a written reason.
+            'can_turn_off' => $off && ! $ref['encrypted'],
+            'off_needs_reason' => ! $ref['private'],
+            // The level whose service this room uses: community, household or person.
+            'service_level' => $on?->service_level ?? $choice['level'],
+            'can_use_provider' => $turn && $choice['speech_means'] === self::PROVIDER,
             // The device of a person who may speak sends its own microphone audio while the transcript is on.
             'send_audio' => ($on !== null || $byRule) && ! $behind && $this->maySpeak($user, $ref),
-            'means' => $on?->means ?? self::BUILT_IN,
+            'means' => $on?->means ?? $choice['speech_means'],
             'translate' => (bool) ($on?->translate ?? false),
             'translation_means' => $pick['means'] ?? null,
             'spoken_language' => $on?->spoken_language ?? 'auto',
@@ -509,9 +599,11 @@ class MeetingTranscripts
     private function hear(object $t, string $file): array
     {
         $spoken = $t->spoken_language === 'auto' ? null : explode('-', (string) $t->spoken_language)[0];
-        if ($t->means === self::PROVIDER && ! $t->is_private) {
-            // Never without a credential the owner entered: with none the built-in service is used.
-            $account = $this->accounts->speech($t->started_by_user_id === null ? null : (string) $t->started_by_user_id);
+        if ($t->means === self::PROVIDER && (! $t->is_private || (bool) ($t->outside_allowed ?? false))) {
+            // The account the level of the room chose. A transcript from before the levels uses the account of
+            // the person who turned it on. Never without a credential its owner entered: with none the built-in service is used.
+            $owner = ($t->service_level ?? null) === null ? $t->started_by_user_id : ($t->speech_account_user_id ?? null);
+            $account = $this->accounts->speech($owner === null ? null : (string) $owner);
             if ($account !== null) {
                 $driver = $this->accounts->speechDriver();
                 $out = $driver->transcribe((string) file_get_contents($file), $spoken, $account, $this->sizing->jobSeconds());

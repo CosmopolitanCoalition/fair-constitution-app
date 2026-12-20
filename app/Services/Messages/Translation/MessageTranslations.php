@@ -18,8 +18,9 @@ use Illuminate\Support\Str;
  * Lane translate-button (W-0694). The translate control on messages in rooms and direct conversations.
  *
  * status()     what the page shows for one conversation or room: can the reader translate here,
- *              and if not, the plain sentence why. Also the reader's language and the languages
- *              the reader asked to have always translated here.
+ *              and if not, the plain sentence why. Also the reader's language, the languages
+ *              the reader asked to have always translated here, and `all`: the reader's one
+ *              choice to have all incoming text translated (work row W-1020, ServiceChoices).
  * translate()  one message into the reader's language. The server reads the text itself (a member
  *              check first), picks the engine (MessageTranslateEngines holds the privacy rule) and
  *              keeps the answer for the next press.
@@ -58,7 +59,9 @@ class MessageTranslations
         if ($place === null) {
             return ['missing' => true];
         }
-        $base = ['private' => $place['private'], 'e2ee' => $place['e2ee'], 'target' => self::readerLanguage($me), 'always' => $this->always($me, $kind, $source)];
+        $base = ['private' => $place['private'], 'e2ee' => $place['e2ee'], 'target' => self::readerLanguage($me), 'always' => $this->always($me, $kind, $source),
+            // Work row W-1020: the person chose to have all incoming text translated into their language (ServiceChoices).
+            'all' => app(\App\Services\Transcripts\ServiceChoices::class)->translateIncoming((string) $me->id)];
         if ($place['e2ee']) {
             return $base + ['available' => false, 'browser_only' => true, 'engine' => null, 'reason' => self::E2EE];
         }

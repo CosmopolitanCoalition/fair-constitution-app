@@ -141,7 +141,9 @@ class SessionController extends Controller
     {
         $legislature->loadMissing('jurisdiction:id,name,slug,parent_id,adm_level');
         return [
-            'legislature' => ['id' => (string) $legislature->id, 'name' => __(':name sessions', ['name' => $legislature->jurisdiction?->name ?? __('Legislature')])],
+            'legislature' => ['id' => (string) $legislature->id, 'name' => __(':name sessions', ['name' => $legislature->jurisdiction?->name ?? __('Legislature')]),
+                // Work row W-1020: a motion that sets the transcript services reads the offers of this community.
+                'jurisdiction_id' => $legislature->jurisdiction_id === null ? null : (string) $legislature->jurisdiction_id],
             'workspace' => \App\Support\LegislatureWorkspace::for($legislature, $legislature->jurisdiction, false),
             'jurisdictionContext' => $legislature->jurisdiction ? \App\Support\JurisdictionContext::forRoom($legislature->jurisdiction) : null,
         ];
@@ -242,6 +244,9 @@ class SessionController extends Controller
             'amendment_text'  => $request->input('amendment_text'),
             'open_vote'       => ! $request->boolean('wait_for_speaker'),
             // Ruling speaker-early-close: a motion that ends an open floor vote or moves its closing time.
+            // Work row W-1020: a motion that sets the transcript services names the offered accounts.
+            'speech_offer_id'      => $request->input('speech_offer_id'),
+            'translation_offer_id' => $request->input('translation_offer_id'),
             'target_vote_id'   => $request->input('target_vote_id'),
             'target_closes_at' => $request->filled('target_closes_in_hours')
                 ? now()->addHours((int) $request->input('target_closes_in_hours'))->toIso8601String() : null,
