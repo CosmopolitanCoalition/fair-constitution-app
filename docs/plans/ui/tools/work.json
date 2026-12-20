@@ -44508,10 +44508,10 @@
   {
    "id": "W-0923",
    "title": "Phone as remote and keyboard for a TV",
-   "phase": "F29",
-   "order": 165,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Screen acts carry one kind, navigate (screenActs.js:42, ScreenActs.php:130,204,283). A phone cannot send arrow keys, Enter, Back or typed text to a paired TV; the TV has only its on-screen keyboard (TvInputHost.vue). Area: cross-device. Modes: tv, phone, cross-device. Size: M.",
    "done_when": "A remote page on the phone sends key and text acts to a chosen paired screen of the same person; the TV runs them through tvInput; a test pins the act kinds and the owner check.",
@@ -44525,7 +44525,8 @@
     }
    ],
    "evidence": [
-    "resources/js/lib/screenActs.js: an act is still only kind 'navigate'."
+    "resources/js/lib/screenActs.js: an act is still only kind 'navigate'.",
+    "Wave V, 2026-12-20: RemoteActsTest :117, :135, :160, :189; tests/js/remoteActs.test.mjs. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44535,18 +44536,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched screenActs.js and app/Services/Devices/ScreenActs.php for key or text act kinds. No hit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. RemoteActsTest :117, :135, :160, :189; tests/js/remoteActs.test.mjs."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0924",
    "title": "The remote's voice key starts the assistant",
-   "phase": "F29",
-   "order": 166,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "tvInput.js, remoteKeys.js and JarvisOverlay.vue:134-146 map arrows, Enter, Back, Escape and digits; no key starts listening. A TV without a room speaker has no spoken path from the remote. Area: household screens. Modes: tv, speech. Size: S.",
    "done_when": "A voice or assistant key of the remote (and a long press of Enter where none exists) opens the drawer listening; tested with synthetic key events.",
@@ -44559,7 +44562,9 @@
      "wave": "W6 shared screens and hand-off"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: tests/js/voiceKey.test.mjs :62, :82, :100, :154. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -44568,10 +44573,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/lib/tvInput.js and remoteKeys.js for voice, assistant and long press. No hit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/js/voiceKey.test.mjs :62, :82, :100, :154."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0925",
@@ -44609,10 +44616,10 @@
   {
    "id": "W-0926",
    "title": "Glance cards on the car home",
-   "phase": "F29",
-   "order": 167,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Car.vue shows the last four lines of talk and three ask buttons (today, tasks, mail) only (Car.vue:22,36-47). There is no next event with a navigation link, no unread count and no next civic deadline. Area: calendar. Modes: vehicle. Size: S.",
    "done_when": "The car home shows next event (with its place opened in the navigation link), unread messages count and the next civic deadline as large cards, each also readable by voice.",
@@ -44626,7 +44633,8 @@
     }
    ],
    "evidence": [
-    "resources/js/Pages/Device/Car.vue: still the talk lines, the ask buttons and one text field. No event, unread or deadline card."
+    "resources/js/Pages/Device/Car.vue: still the talk lines, the ask buttons and one text field. No event, unread or deadline card.",
+    "Wave V, 2026-12-20: CarGlanceTest :117, :189, :203; tests/js/carGlance.test.mjs. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44636,10 +44644,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched Car.vue for event, unread, deadline and card. Only the text field matched."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. CarGlanceTest :117, :189, :203; tests/js/carGlance.test.mjs."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0927",
@@ -44681,10 +44691,10 @@
   {
    "id": "W-0928",
    "title": "Connection state and failed sends in the frame",
-   "phase": "F29",
-   "order": 169,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "No page or the frame reads navigator.onLine (only VoiceLoopChip, Pair, Machines do) and app.js registers router.on('success') only (app.js:74); no handler for a failed Inertia send. The service worker shows the offline page for a page load only (sw.js pageAnswer). Area: all. Modes: phone, vehicle, tablet. Size: S.",
    "done_when": "The frame shows a plain 'no connection' line when offline; a failed send keeps the form values and offers Try again; tested by stubbing a network failure.",
@@ -44698,7 +44708,8 @@
     }
    ],
    "evidence": [
-    "resources/js/lib/navigationProgress.js: failRequest only ends the page progress indicator."
+    "resources/js/lib/navigationProgress.js: failRequest only ends the page progress indicator.",
+    "Wave V, 2026-12-20: tests/js/connection.test.mjs :45, :58, :126. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44708,18 +44719,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js for navigator.onLine and router.on handlers. No frame line for offline and no Try again for a failed send."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/js/connection.test.mjs :45, :58, :126."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0929",
    "title": "Frame keyboard shortcuts",
-   "phase": "F29",
-   "order": 170,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "AppShellV2 handles Escape only (AppShellV2.vue:317-327); CmdBar handles its own flyouts. There is no key to open the assistant, jump to a space or open search. Area: all. Modes: mouse-keyboard, monitor. Size: S.",
    "done_when": "Documented shortcuts open the assistant, move between the five spaces and focus search; they are off inside text fields and listed on a help card; a test pins them.",
@@ -44733,7 +44746,8 @@
     }
    ],
    "evidence": [
-    "resources/js/Layouts/AppShellV2.vue: onKeydown still handles Escape only."
+    "resources/js/Layouts/AppShellV2.vue: onKeydown still handles Escape only.",
+    "Wave V, 2026-12-20: tests/js/shortcuts.test.mjs :22, :33, :51, :79, :93. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44743,18 +44757,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Components/Frame, ShellV2 and Layouts for keydown handlers. Only Escape, the CmdBar flyouts and the kiosk remote keys."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/js/shortcuts.test.mjs :22, :33, :51, :79, :93."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0930",
    "title": "Frame search across pages and items",
-   "phase": "F29",
-   "order": 171,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "No search exists in AppShellV2.vue, SpaceNav.vue or SpacePages.vue. The 196 pages are found by the space menus only. Area: all. Modes: mouse-keyboard, monitor, tv, speech. Size: M.",
    "done_when": "A search field in the frame finds registry pages and the person's readable items (bills, cases, organizations, places); it works with keyboard, the TV keyboard and a spoken 'search for'.",
@@ -44769,7 +44785,8 @@
    ],
    "evidence": [
     "resources/js/Components/ShellV2/LearnFlyout.vue: the only search in the frame. It finds guides.",
-    "app/Services/Flows/Find/FlowFind.php: one matcher for typed and spoken words. It finds guided flows, not pages or items."
+    "app/Services/Flows/Find/FlowFind.php: one matcher for typed and spoken words. It finds guided flows, not pages or items.",
+    "Wave V, 2026-12-20: Frame/FrameSearchTest :132, :168, :206, :222; tests/js/frameSearch.test.mjs. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44779,18 +44796,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Components/Frame, ShellV2 and Layouts for search. Only the guide finder of the Learn menu exists."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. Frame/FrameSearchTest :132, :168, :206, :222; tests/js/frameSearch.test.mjs."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0931",
    "title": "District editing by list for keyboard, touch and TV",
-   "phase": "F29",
-   "order": 172,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The editors show only in desktop mode (EDITOR_MODES mapTools.js:16) and draw with leaflet-draw and map clicks (Districts.vue:1768-1771). A place cannot be moved between districts with the keyboard, a finger or a remote; F-ELB-008 Manual District Draw has no tool. Area: map viewer and districting. Modes: mouse-keyboard, touch, tv, monitor. Size: L.",
    "done_when": "A list editor moves a child place from one district to another with buttons and keys, shows the seat effect, and files through the same server checks; it shows on desktop, tablet and TV.",
@@ -44811,7 +44830,8 @@
    ],
    "evidence": [
     "resources/js/Components/Legislature/mapTools.js: EDITOR_MODES is still ['desktop']. Other modes get the read-only list.",
-    "resources/js/Components/Legislature/ReadOnlyMapList.vue: the list is read-only."
+    "resources/js/Components/Legislature/ReadOnlyMapList.vue: the list is read-only.",
+    "Wave V, 2026-12-20: tests/js/districtMoves.test.mjs :30, :44, :60, :80, :96; DistrictListMoveTest :79. The list editor is on the Type A district page; a real move on a PostgreSQL box is in the box regression run. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44829,18 +44849,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Remote control after build/ye-remote: this row covers the district editor rows, which the remote reach sweep records as desktop only. No second row is added."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/js/districtMoves.test.mjs :30, :44, :60, :80, :96; DistrictListMoveTest :79. The list editor is on the Type A district page; a real move on a PostgreSQL box is in the box regression run."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0932",
    "title": "Name the district map for screen readers",
-   "phase": "F29",
-   "order": 173,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The map containers on Districts.vue:1570 and TypeBDistricts.vue:1513 have no role or aria-label, while Residency.vue:638 and ElectionDetail.vue:360 label theirs. Area: map viewer and districting. Modes: accessibility. Size: S.",
    "done_when": "Both map containers carry a role and a label that names the place and the map; an axe check of both pages passes for the map region.",
@@ -44855,7 +44877,8 @@
    ],
    "evidence": [
     "resources/js/Pages/Legislature/Districts.vue: line 1570 is still <div id=\"legislature-map\"> with no role and no label.",
-    "resources/js/Pages/Legislature/TypeBDistricts.vue: line 1513 is the same."
+    "resources/js/Pages/Legislature/TypeBDistricts.vue: line 1513 is the same.",
+    "Wave V, 2026-12-20: tests/js/mapRegionAxe.test.mjs :40 and :53 (role and label on both map containers; axe finds zero violations). The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44865,10 +44888,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Both containers are unchanged."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/js/mapRegionAxe.test.mjs :40 and :53 (role and label on both map containers; axe finds zero violations)."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0933",
