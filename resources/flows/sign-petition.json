@@ -63,10 +63,7 @@
             "read": {
                 "service": "petition.read"
             },
-            "cite": [
-                "founding:II.6",
-                "founding:I"
-            ]
+            "cite": ["founding:II.6"]
         },
         {
             "id": "public",

@@ -369,12 +369,17 @@ class FlowValidator
             // matches the text.
             if (array_key_exists('source', $s)) {
                 $src = $s['source'];
-                if (! is_array($src) || array_is_list($src) || array_diff(array_keys($src), ['article', 'line']) !== []
+                if (! is_array($src) || array_is_list($src) || array_diff(array_keys($src), ['article', 'line', 'clause']) !== []
                     || ! is_string($src['article'] ?? null) || ! is_string($src['line'] ?? null)) {
                     $fault($w.': source is { article, line }.');
                 } else {
                     if (($m = app(FlowCitations::class)->fault('founding:'.$src['article'])) !== null) {
                         $fault($w.': source '.$src['article'].' names no article or section of the founding text.');
+                    } elseif (app(FlowCitations::class)->words($src['article']) === []) {
+                        // Work row W-0965: the note shows the words of its section, so it names one that has words.
+                        $fault($w.': source '.$src['article'].' has no words of its own in the founding text. Name a section.');
+                    } elseif (array_key_exists('clause', $src) && ($m = app(FlowCitations::class)->clauseFault($src['article'], $src['clause'])) !== null) {
+                        $fault($w.': source '.$m);
                     }
                     $key($src['line'], $w.' source line');
                 }

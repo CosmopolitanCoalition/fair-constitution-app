@@ -107,10 +107,7 @@
             },
             "when": {
                 "set": "facts.subject.named"
-            },
-            "cite": [
-                "founding:II.4"
-            ]
+            }
         },
         {
             "id": "open",
@@ -193,10 +190,7 @@
             },
             "when": {
                 "set": "facts.subject.named"
-            },
-            "cite": [
-                "founding:II.4"
-            ]
+            }
         },
         {
             "id": "tally",

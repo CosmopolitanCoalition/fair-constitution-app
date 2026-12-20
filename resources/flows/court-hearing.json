@@ -72,10 +72,7 @@
             "screen": "CourtFacts",
             "read": {
                 "service": "court.docket"
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "intake",
@@ -214,10 +211,7 @@
                 "fixed": {
                     "action": "accept"
                 }
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "panel",
@@ -278,10 +272,7 @@
                 "payload": {
                     "case_id": "facts.subject.id"
                 }
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "open-refused",
@@ -561,10 +552,7 @@
                     "case_id": "facts.subject.id",
                     "outcome": "answers.outcome.value"
                 }
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "decided",
@@ -613,10 +601,7 @@
                     "answers.open.status",
                     "accepted"
                 ]
-            },
-            "cite": [
-                "founding:IV.4"
-            ]
+            }
         },
         {
             "id": "check",

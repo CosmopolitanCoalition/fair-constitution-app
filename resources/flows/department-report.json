@@ -26,10 +26,9 @@
     ],
     "done": "/",
     "steps": [
-        { "id": "what", "kind": "info", "chapter": "learn", "title": "dr_what_h", "lede": "dr_what_lede", "say": "dr_what_say",
-            "cite": ["founding:III.4"], "handsFree": true },
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "dr_what_h", "lede": "dr_what_lede", "say": "dr_what_say", "handsFree": true },
         { "id": "department", "kind": "info", "chapter": "department", "title": "dr_department_h", "lede": "dr_department_lede", "say": "dr_department_say",
-            "screen": "ExoFacts", "read": { "service": "dr.department" }, "cite": ["founding:III.4"] },
+            "screen": "ExoFacts", "read": { "service": "dr.department" } },
         { "id": "kind", "kind": "choice", "chapter": "report", "title": "dr_kind_h", "lede": "dr_kind_lede", "say": "dr_kind_say",
             "options": [
                 { "value": "periodic", "label": "dr_kind_periodic", "desc": "dr_kind_periodic_desc" },
@@ -43,8 +42,7 @@
             "valid": { "set": "answers.text.body" } },
         { "id": "file", "kind": "act", "chapter": "report", "title": "dr_file_h", "lede": "dr_file_lede", "say": "dr_file_say",
             "act": { "service": "dr.file", "label": "dr_file_button",
-                "payload": { "department_id": "facts.subject.id", "kind": "answers.kind.value", "body": "answers.text.body" } },
-            "cite": ["founding:III.4"] },
+                "payload": { "department_id": "facts.subject.id", "kind": "answers.kind.value", "body": "answers.text.body" } } },
         { "id": "filed", "kind": "info", "chapter": "record", "title": "dr_filed_h", "lede": "dr_filed_lede", "say": "dr_filed_say",
             "screen": "ExoFacts", "read": { "service": "dr.filed" } },
         { "id": "check", "kind": "check", "chapter": "check", "title": "dr_check_h", "lede": "dr_check_lede", "say": "dr_check_say",

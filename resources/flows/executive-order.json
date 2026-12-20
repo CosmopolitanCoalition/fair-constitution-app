@@ -61,9 +61,6 @@
             "title": "eo_what_h",
             "lede": "eo_what_lede",
             "say": "eo_what_say",
-            "cite": [
-                "founding:III.2"
-            ],
             "handsFree": true
         },
         {
@@ -73,10 +70,7 @@
             "title": "eo_reach_h",
             "lede": "eo_reach_lede",
             "say": "eo_reach_say",
-            "cite": [
-                "founding:III.2",
-                "founding:II.7"
-            ],
+            "cite": ["founding:II.7"],
             "handsFree": true
         },
         {
@@ -129,10 +123,7 @@
             ],
             "valid": {
                 "set": "answers.domain.value"
-            },
-            "cite": [
-                "founding:II.7"
-            ]
+            }
         },
         {
             "id": "draft",
@@ -181,10 +172,7 @@
             },
             "valid": {
                 "set": "answers.basis.type"
-            },
-            "cite": [
-                "founding:III.2"
-            ]
+            }
         },
         {
             "id": "scope",
@@ -196,11 +184,7 @@
             "screen": "ExoFacts",
             "read": {
                 "service": "exo.check"
-            },
-            "cite": [
-                "founding:III.2",
-                "founding:II.7"
-            ]
+            }
         },
         {
             "id": "issue",
@@ -220,10 +204,7 @@
                     "enabling_type": "answers.basis.type",
                     "enabling_id": "answers.basis.id"
                 }
-            },
-            "cite": [
-                "founding:III.2"
-            ]
+            }
         },
         {
             "id": "published",
@@ -244,9 +225,6 @@
             "title": "eo_answer_h",
             "lede": "eo_answer_lede",
             "say": "eo_answer_say",
-            "cite": [
-                "founding:IV.5"
-            ],
             "handsFree": true
         },
         {

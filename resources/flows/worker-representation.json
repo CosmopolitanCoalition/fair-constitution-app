@@ -42,8 +42,7 @@
                 "payload": { "race_id": "answers.employer.race_id", "jurisdiction_id": "answers.employer.jurisdiction_id" }, "sealed": ["rankings"] } },
         { "id": "count", "kind": "own", "screen": "BallotCount", "spoken": "ballot-count", "chapter": "vote", "say": "rb_count_say",
             "when": { "eq": ["answers.employer.vote", true] } },
-        { "id": "stand", "kind": "info", "chapter": "learn", "title": "wr_stand_h", "lede": "wr_stand_lede", "say": "wr_stand_say",
-            "cite": ["founding:III.6"], "handsFree": true },
+        { "id": "stand", "kind": "info", "chapter": "learn", "title": "wr_stand_h", "lede": "wr_stand_lede", "say": "wr_stand_say", "handsFree": true },
         { "id": "check", "kind": "check", "chapter": "check", "title": "wr_check_h", "lede": "wr_check_lede", "say": "wr_check_say",
             "questions": [
                 { "id": "first", "q": "wr_q_first", "answer": "setting",

@@ -322,3 +322,7 @@ html:not([data-device='car']) .fs-say { display: none; }
 .fs-opt-t, .fs-opt-d { overflow-wrap: anywhere; }
 /* The language list: the short list, then the rest under its own line. */
 .fs-lang-rest { flex: 1 1 100%; margin: .75rem 0 0; font-size: .875rem; font-weight: 600; color: var(--gov-fg-muted); }
+/* Work row W-0965: the words of the founding text under a source note. */
+.fs-why-text { margin: .5rem 0 0; }
+.fs-why-text .fs-why-clause { font-weight: 600; }
+.fs-why-text blockquote { margin: .25rem 0 0; padding-inline-start: .75rem; border-inline-start: 2px solid var(--gov-border); }
