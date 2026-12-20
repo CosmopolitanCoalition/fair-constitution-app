@@ -6,12 +6,14 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\User;
 use App\Services\Assistant\Approvals;
+use App\Services\Assistant\Forms\FormTools;
 use App\Services\Assistant\ScreenContext;
 use App\Services\Assistant\ThisItem;
 use App\Services\Node\NodeChoices;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -391,5 +393,132 @@ class ThisItemTest extends TestCase
         $this->assertNull(ThisItem::admit(['kind' => 'ballot', 'id' => $id]));
         $this->assertNull(ThisItem::admit(['kind' => 'race', 'id' => 'r1']));
         $this->assertNull(ThisItem::admit('race'));
+    }
+
+    // ------------------------------------------------------------------
+    // Wave V, W-0598: an act on the item in front. The approval card names that item.
+    // ------------------------------------------------------------------
+
+    /**
+     * With one of each of the seven kinds open, the person asks for an act on "this" in plain words.
+     * No model is connected. The form tool takes the item in front, and the card names it.
+     */
+    public function test_an_act_on_this_makes_an_approval_card_that_names_the_item_for_each_of_the_seven_kinds(): void
+    {
+        $u = $this->person('a@example.test');
+        $world = $this->world();
+        $election = $world['election']['id'];
+
+        // kind => [the words, the form, the card line of the value taken from the item in front, the line that names the item]
+        $asks = [
+            'election' => ['I live here, register me as a candidate in this election', 'Form: Candidacy Registration (F-IND-011)', 'Election: '.$election, 'This election: General election in Riverton'],
+            // A candidacy is registered for the election of the race. The card still names the race the person has open.
+            'race' => ['Register me as a candidate in this race, I live here.', 'Form: Candidacy Registration (F-IND-011)', 'Election: '.$election, 'This race: At-large race in Riverton'],
+            'bill' => ['Read the next reading of this bill', 'Form: Bill Reading (F-LEG-052)', 'Bill: '.$world['bill']['id'], 'This bill: Clean Water Act'],
+            'petition' => ['Sign this', 'Form: Petition Signature (F-IND-010)', 'Petition: '.$world['petition']['id'], 'This petition: Open the old bridge'],
+            'case' => ['Appeal this case because the notice was never served.', 'Form: Appeal Filing (F-IND-027)', 'Case you appeal: '.$world['case']['id'], 'This court case: Mill Lane boundary dispute'],
+            'organization' => ['Please join this organization', 'Form: Organization Membership Application (F-IND-013)', 'Organization you ask to join: '.$world['organization']['id'], 'This organization: Riverton Food Bank'],
+            'place' => ['Declare my residency here and I agree to the location check', 'Form: Residency Declaration (F-IND-003)', 'Community you live in: '.$world['place']['id'], 'This place: Riverton'],
+        ];
+        $this->assertSame(ThisItem::KINDS, array_keys($asks));
+        foreach ($asks as $kind => [$words, $form, $value, $named]) {
+            $item = ['kind' => $kind, 'id' => $world[$kind]['id']];
+            // "What is this?" names the item in front, and the act asked next is about the same item.
+            $this->assertStringContainsString($world[$kind]['name'], $this->say($u, 'What is this?', $world[$kind]['path'], $item)['text'], $kind);
+            $reply = $this->say($u, $words, $world[$kind]['path'], $item);
+            $this->assertSame([FormTools::FILE_TOOL, 'approval-pending'], [$reply['tool'], $reply['denied']], $kind.': '.$reply['text']);
+            $detail = (string) $reply['approval']['detail'];
+            foreach ([$form, 'Filed by: you, in your own name.', $value, $named] as $line) {
+                $this->assertStringContainsString($line, $detail, $kind);
+            }
+            $this->assertSame(1, substr_count($detail, $named), 'The item is named once.');
+            $this->assertSame('high', $reply['approval']['risk'], 'A filing is approved on a screen or by a read-back.');
+            // The waiting request is the one the card shows.
+            $this->assertSame($detail, DB::table('assistant_approvals')->where('id', $reply['approval']['id'])->where('user_id', $u->id)->where('status', 'pending')->value('detail'));
+        }
+        $this->assertSame(7, DB::table('assistant_approvals')->where('tool', FormTools::FILE_TOOL)->count());
+        $this->assertStringContainsString('Grounds: the error in law or in the case: the notice was never served', (string) DB::table('assistant_approvals')->where('detail', 'like', '%F-IND-027%')->value('detail'));
+        // Asked by voice, the read-back names the item too: the same card is read.
+        DB::table('assistant_approvals')->where('detail', 'not like', '%F-IND-010%')->delete();
+        $this->assertStringContainsString('This petition: Open the old bridge', (string) app(Approvals::class)->spoken($u->id, 'approve', 'key-one'));
+    }
+
+    public function test_an_act_on_this_asks_for_what_is_missing_and_takes_only_an_item_of_its_own_kind_that_the_person_may_read(): void
+    {
+        $u = $this->person('a@example.test');
+        $world = $this->world();
+        $petition = ['kind' => 'petition', 'id' => $world['petition']['id']];
+
+        // A value only the person can give is asked for. No card is made without it.
+        $ask = $this->say($u, 'Register me as a candidate in this election', $world['election']['path'], ['kind' => 'election', 'id' => $world['election']['id']]);
+        $this->assertSame([FormTools::FILE_TOOL, null], [$ask['tool'], $ask['denied']]);
+        $this->assertStringContainsString('To file Candidacy Registration I still need:', $ask['text']);
+        $this->assertStringContainsString('You confirm that you live in the community of this election', $ask['text']);
+        $this->assertStringNotContainsString('- Election', $ask['text'], 'The election in front is not asked for.');
+        $ask = $this->say($u, 'Appeal this', $world['case']['path'], ['kind' => 'case', 'id' => $world['case']['id']]);
+        $this->assertStringContainsString('- Grounds', $ask['text']);
+        $this->assertStringNotContainsString('- Case you appeal', $ask['text']);
+        $this->assertSame(0, DB::table('assistant_approvals')->count());
+
+        // Taking a signature back is its own value on the card.
+        $back = $this->say($u, 'Take back my signature', $world['petition']['path'], $petition);
+        $this->assertStringContainsString('Take your signature back: yes', (string) $back['approval']['detail']);
+        $this->assertStringContainsString('This petition: Open the old bridge', (string) $back['approval']['detail']);
+        DB::table('assistant_approvals')->delete();
+
+        // The words of one kind with another kind in front, or with nothing in front, are no act on "this".
+        foreach ([[$world['bill']['path'], ['kind' => 'bill', 'id' => $world['bill']['id']]], ['/civic/petitions', null], ['/workspace/tasks', null]] as [$path, $item]) {
+            $this->assertNotSame(FormTools::FILE_TOOL, $this->say($u, 'Sign this', $path, $item)['tool'] ?? null, $path);
+        }
+        foreach (['Design this', 'Sign this page', 'sign this and that', 'Do not sign this', 'join this call'] as $words) {
+            $this->assertNull(FormTools::actOn($words, $petition), $words);
+            $this->assertNull(FormTools::actOn($words, ['kind' => 'organization', 'id' => $world['organization']['id']]), $words);
+        }
+        $this->assertSame(0, DB::table('assistant_approvals')->count());
+
+        // An id that is no record, a removed record, and a record the assistant may not read are never filled in.
+        $forms = app(FormTools::class);
+        $screen = fn (array $item) => app(ScreenContext::class)->current($u->id, ['path' => '/civic/petitions/x', 'title' => 'T', 'text' => 'x', 'item' => $item]);
+        $call = ['form_id' => 'F-IND-010', 'values' => []];
+        $this->assertSame(['petition_id' => $world['petition']['id']], $forms->inFront($u->id, $call, $screen($petition))['values']);
+        $this->assertSame($call, $forms->inFront($u->id, $call, $screen(['kind' => 'petition', 'id' => (string) Str::uuid()])));
+        $none = $this->say($u, 'Sign this', '/civic/petitions/x', ['kind' => 'petition', 'id' => (string) Str::uuid()]);
+        $this->assertSame(null, $none['denied']);
+        $this->assertStringContainsString('- Petition', $none['text']);
+        // A value the call gave is kept, and an item of another kind fills nothing.
+        $other = (string) Str::uuid();
+        $this->assertSame(['petition_id' => $other], $forms->inFront($u->id, ['form_id' => 'F-IND-010', 'values' => ['petition_id' => $other]], $screen($petition))['values']);
+        $this->assertSame($call, $forms->inFront($u->id, $call, $screen(['kind' => 'bill', 'id' => $world['bill']['id']])));
+        // A form with a secret ballot takes nothing: it is refused before any value.
+        $ballot = ['form_id' => 'F-IND-007', 'values' => []];
+        $this->assertSame($ballot, $forms->inFront($u->id, $ballot, $screen(['kind' => 'race', 'id' => $world['race']['id']])));
+        DB::table('petitions')->where('id', $world['petition']['id'])->update(['deleted_at' => now()]);
+        $this->assertSame($call, $forms->inFront($u->id, $call, $screen($petition)));
+        DB::table('petitions')->where('id', $world['petition']['id'])->update(['deleted_at' => null]);
+        app(NodeChoices::class)->put($u->id, 'stores', ['stores' => ['community_record' => ['assistant' => []]]]);
+        $this->assertSame($call, $forms->inFront($u->id, $call, $screen($petition)));
+        $this->assertSame(0, DB::table('assistant_approvals')->count());
+    }
+
+    /** A model (a test double) asks for an act with no id. The item in front is taken, and the card names it. */
+    public function test_a_model_that_asks_for_an_act_on_this_gets_the_item_in_front_and_the_card_names_it(): void
+    {
+        $u = $this->person('a@example.test');
+        $world = $this->world();
+        config(['assistant.endpoint' => 'http://model.test/v1', 'assistant.model' => 'test-model', 'assistant.api_key' => 'test']);
+        Http::fake(['model.test/*' => Http::sequence()
+            ->push(['choices' => [['message' => ['content' => null, 'tool_calls' => [['id' => 'c1', 'type' => 'function',
+                'function' => ['name' => FormTools::FILE_TOOL, 'arguments' => json_encode(['form_id' => 'F-IND-013', 'values' => (object) []])]]]]]]])
+            ->push(['choices' => [['message' => ['content' => 'I asked for your approval.']]]])]);
+
+        $reply = $this->say($u, 'I would like to become a member of this', $world['organization']['path'], ['kind' => 'organization', 'id' => $world['organization']['id']]);
+        $this->assertSame('approval-pending', $reply['denied']);
+        $this->assertSame('I asked for your approval.', $reply['text']);
+        $detail = (string) $reply['approval']['detail'];
+        $this->assertStringContainsString('Form: Organization Membership Application (F-IND-013)', $detail);
+        $this->assertStringContainsString('Organization you ask to join: '.$world['organization']['id'], $detail);
+        $this->assertSame(1, substr_count($detail, 'This organization: Riverton Food Bank'));
+        // The model was told which item is in front.
+        Http::assertSent(fn ($r) => str_contains((string) $r['messages'][0]['content'], '<item>Riverton Food Bank</item>'));
     }
 }

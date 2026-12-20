@@ -203,4 +203,53 @@ class ScreenPictureRequestTest extends TestCase
         // A guest reads no kept pictures either.
         $this->getJson('/workspace/screen-pictures/list')->assertStatus(403);
     }
+
+    /** A real JPEG of 8 by 6 pixels: the type the browser sends for a frame of the display. */
+    private const JPEG = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAGAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDdooooA//Z';
+
+    /**
+     * Wave V, W-0566: asked "What is on my screen?", the assistant answers with what the picture model says
+     * about the frame of the whole display. The frame comes from the share picker of the browser, so it holds
+     * every window the person chose to share, also of other apps. The model is the person's own local model,
+     * marked as one that sees pictures. The model call is a test double.
+     */
+    public function test_asked_what_is_on_the_screen_the_persons_own_picture_model_describes_the_display_with_its_other_apps(): void
+    {
+        $u = $this->person('a@example.test');
+        // The node shares no model. The person connected a local model and said it sees pictures.
+        config(['assistant.endpoint' => null, 'assistant.model' => null, 'assistant.api_key' => null, 'assistant.vision' => false]);
+        $connection = (string) Str::uuid();
+        DB::table('user_integrations')->insert(['id' => $connection, 'user_id' => $u->id, 'provider' => 'local_model',
+            'config' => json_encode(['endpoint' => 'http://picture-model.example.test/v1', 'model' => 'picture-model', 'vision' => 'yes']),
+            'secret_id' => null, 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+        // The person chose the local model for their assistant.
+        app(\App\Services\Node\NodeChoices::class)->put((string) $u->id, 'voice', ['brain' => 'local']);
+        $says = 'Your display shows two windows. On the left a video player is paused. On the right a spreadsheet named Budget is open.';
+        Http::fake(['http://picture-model.example.test/*' => Http::response(['choices' => [['message' => ['role' => 'assistant', 'content' => $says]]], 'usage' => ['prompt_tokens' => 10, 'completion_tokens' => 20]])]);
+        $ask = fn () => $this->actingAs($u)->postJson('/node/assistant/chat', ['message' => 'What is on my screen?',
+            'screen' => ['path' => '/workspace', 'title' => 'Home', 'text' => 'Home'],
+            'picture' => ['data' => 'data:image/jpeg;base64,'.self::JPEG, 'type' => 'image/jpeg', 'consent' => true]]);
+
+        $out = $ask()->assertOk()->json();
+        $this->assertSame([$says, 'model', null], [$out['text'], $out['mode'], $out['denied']]);
+        $this->assertSame(['seen' => true, 'kept' => null], ['seen' => $out['picture']['seen'], 'kept' => $out['picture']['kept']]);
+        Http::assertSent(function (OutRequest $r) {
+            $last = collect($r['messages'])->last();
+
+            return str_starts_with($r->url(), 'http://picture-model.example.test/v1') && $r['model'] === 'picture-model'
+                && is_array($last['content']) && $last['content'][0] === ['type' => 'text', 'text' => 'What is on my screen?']
+                && $last['content'][1] === ['type' => 'image_url', 'image_url' => ['url' => 'data:image/jpeg;base64,'.self::JPEG]]
+                // Words inside the picture can start nothing: the turn carries no tools.
+                && ! isset($r['tools']);
+        });
+        Http::assertSentCount(1);
+        // The frame is used for this one answer. Nothing is stored.
+        $this->assertSame(0, DB::table('screen_pictures')->count());
+        $this->assertSame([], Storage::disk('local')->allFiles());
+
+        // The same model marked as one that sees no pictures gets no picture, and the person a plain answer.
+        DB::table('user_integrations')->where('id', $connection)->update(['config' => json_encode(['endpoint' => 'http://picture-model.example.test/v1', 'model' => 'picture-model', 'vision' => 'no'])]);
+        $ask()->assertOk()->assertJsonPath('denied', 'no-vision')->assertJsonPath('picture.seen', false);
+        Http::assertSentCount(1);
+    }
 }

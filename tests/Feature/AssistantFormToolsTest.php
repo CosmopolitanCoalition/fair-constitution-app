@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Domain\Engine\ConstitutionalEngine;
 use App\Domain\Engine\Contracts\ResolvesRoles;
+use App\Domain\Engine\ConstitutionalViolation;
+use App\Domain\Engine\TrainingRequired;
 use App\Domain\Forms\FormRegistry;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
@@ -16,10 +18,12 @@ use App\Services\Assistant\Forms\FormTools;
 use App\Services\AuditService;
 use App\Services\ConstitutionalValidator;
 use App\Services\Education\TrainingGateService;
+use App\Services\Flows\Offers\LessonPractice;
 use App\Services\RoleService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -43,6 +47,9 @@ class AssistantFormToolsTest extends TestCase
 
     /** The payload of the newest audit entry of each form, by form id. */
     private array $payloads = [];
+
+    /** The audit double of setUp, for a test that builds the engine again with other roles. */
+    private AuditService $audit;
 
     protected function setUp(): void
     {
@@ -80,7 +87,7 @@ class AssistantFormToolsTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_130000_create_assistant_conversations_and_questions', '2026_12_03_140000_create_user_integrations_table',
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_120000_create_personal_notes_table', '2026_12_03_130000_create_assistant_conversations_and_questions', '2026_12_03_140000_create_user_integrations_table',
             '2026_12_09_120000_create_assistant_approvals_table', '2026_12_13_120000_create_households', '2026_12_13_130000_assistant_approvals_carry_a_tool'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
@@ -95,6 +102,7 @@ class AssistantFormToolsTest extends TestCase
             return (new AuditEntry)->forceFill(['seq' => count($this->entries)]);
         });
         $this->app->instance(AuditService::class, $audit);
+        $this->audit = $audit;
         $roles = new OneFactRoles;
         $this->app->instance(ResolvesRoles::class, $roles);
         $this->app->instance(ConstitutionalEngine::class, new ConstitutionalEngine($audit, new ConstitutionalValidator, $roles, new TrainingGateService));
@@ -403,6 +411,224 @@ class AssistantFormToolsTest extends TestCase
             ->expectsOutputToContain('Petition Signature (2 fields)')
             ->expectsOutputToContain(count(FormRegistry::ids()).' forms. Covered: '.count(FormFields::covered()).'.')
             ->assertExitCode(0);
+    }
+
+    // ------------------------------------------------------------------
+    // Wave V, W-0596: each sentence of the done-when, asked the way a person asks.
+    // ------------------------------------------------------------------
+
+    /** "What can I file here?" in words, with no model: the list is the forms the person's roles allow. */
+    public function test_the_words_what_can_i_file_here_give_the_forms_the_roles_of_the_person_allow(): void
+    {
+        config(['assistant.endpoint' => null, 'assistant.model' => null]);
+        $resident = $this->person('ann@example.test', true);
+        $visitor = $this->person('bo@example.test', false);
+
+        foreach ([[$resident, RoleService::derive(true, false, true)], [$visitor, RoleService::derive(true, false, false)]] as [$u, $roles]) {
+            $reply = app(AssistantService::class)->reply((string) $u->id, 'What can I file here?');
+            $this->assertSame([FormTools::LIST_TOOL, null], [$reply['tool'], $reply['denied']]);
+            // Each line names one form. The lines are exactly the forms the engine's role rule allows these roles
+            // and that the tool can file. The rest of what the roles allow is counted in one sentence.
+            preg_match_all('/^- .+ \((F-[A-Z]+-\d{3})\)$/m', $reply['text'], $m);
+            $allowed = $this->allowedBy($roles);
+            $fileable = array_values(array_filter($allowed, fn ($id) => FormFields::for($id) !== null && FormFields::refusal($id) === null));
+            $this->assertNotSame([], $fileable);
+            $this->assertSame($fileable, $m[1]);
+            $more = count($allowed) - count($fileable);
+            if ($more > 0) {
+                $this->assertStringContainsString("Your roles allow {$more} more.", $reply['text']);
+            }
+        }
+        $this->assertSame([], $this->filings(), 'Asking files nothing.');
+        $this->assertSame(0, DB::table('assistant_approvals')->count());
+    }
+
+    /** The approval card shows every field value: no value is left out and no line is added. */
+    public function test_the_card_shows_every_field_value_of_a_form_with_several_fields(): void
+    {
+        $u = $this->person('ann@example.test', true);
+        $labels = fn (string $form) => array_column(FormFields::for($form)['fields'], 'label', 'name');
+
+        $appeal = ['case_id' => (string) Str::uuid(), 'grounds' => 'The notice was never served.', 'statement' => 'See the hearing notes of 3 March.'];
+        $asked = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-IND-027', 'values' => $appeal]);
+        $this->assertSame('approval-pending', $asked['denied']);
+        foreach ($appeal as $name => $value) {
+            $this->assertStringContainsString($labels('F-IND-027')[$name].': '.$value, (string) $asked['approval']['detail'], $name);
+        }
+        $this->assertCount(2 + count($appeal), app(FormTools::class)->cardLines(['form_id' => 'F-IND-027', 'values' => $appeal]));
+
+        // A yes, a longer text and a list are shown in words.
+        $election = (string) Str::uuid();
+        $candidacy = ['election_id' => $election, 'residency_attested' => 'yes', 'platform_statement' => 'Clean water for all.', 'position_tags' => 'water, parks'];
+        $asked = $this->tool($u->id, FormTools::FILE_TOOL, ['form_id' => 'F-IND-011', 'values' => $candidacy]);
+        $this->assertSame('approval-pending', $asked['denied']);
+        $detail = (string) $asked['approval']['detail'];
+        foreach (['election_id' => $election, 'residency_attested' => 'yes', 'platform_statement' => 'Clean water for all.', 'position_tags' => 'water, parks'] as $name => $shown) {
+            $this->assertStringContainsString($labels('F-IND-011')[$name].': '.$shown, $detail, $name);
+        }
+        $this->assertStringContainsString('Filed by: you, in your own name.', $detail);
+        $this->assertCount(2 + count($candidacy), app(FormTools::class)->cardLines(['form_id' => 'F-IND-011', 'values' => $candidacy]));
+        // The waiting request holds the values the card shows, and nothing is filed yet.
+        $stored = json_decode((string) DB::table('assistant_approvals')->where('id', $asked['approval']['id'])->value('tool_args'), true);
+        $this->assertSame($candidacy, $stored['values']);
+        $this->assertSame([], $this->filings());
+    }
+
+    /** The lesson tables and the audit table the training gate reads, with one live lesson of the legislature track. */
+    private function liveLegislatureTraining(): void
+    {
+        foreach (['education_modules', 'education_tracks', 'audit_log'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('education_tracks', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('key');
+            $t->string('status');
+            $t->unsignedSmallInteger('ordering')->default(0);
+            $t->timestampTz('deleted_at')->nullable();
+        });
+        Schema::create('education_modules', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('track_id');
+            $t->string('key');
+            $t->string('status');
+            $t->unsignedSmallInteger('ordering')->default(0);
+            $t->string('practice_flow', 40)->nullable();
+            $t->timestampTz('deleted_at')->nullable();
+        });
+        Schema::create('audit_log', function ($t) {
+            $t->increments('seq');
+            $t->uuid('id');
+            $t->string('event');
+            $t->string('ref')->nullable();
+            $t->uuid('actor_user_id')->nullable();
+            $t->boolean('rejected')->default(false);
+            $t->text('payload')->nullable();
+        });
+        LessonPractice::reset();
+        $track = (string) Str::uuid();
+        DB::table('education_tracks')->insert(['id' => $track, 'key' => 'legislature', 'status' => 'live']);
+        DB::table('education_modules')->insert(['id' => (string) Str::uuid(), 'track_id' => $track, 'key' => 'floor', 'status' => 'live']);
+    }
+
+    /**
+     * A person without the role, and a person with the role and without its training, are refused by the
+     * tool exactly as by a click: the same rule answers, with the same words, and the record holds the same entry.
+     */
+    public function test_a_person_without_the_role_or_the_training_is_refused_the_same_as_by_a_click(): void
+    {
+        $this->liveLegislatureTraining();
+        $member = $this->person('cy@example.test', true);
+        $resident = $this->person('ann@example.test', true);
+        // Cy holds a seat (R-09). Ann is a resident with no seat.
+        $roles = new SeatRoles([(string) $member->id]);
+        $this->app->instance(ResolvesRoles::class, $roles);
+        $this->app->instance(ConstitutionalEngine::class, new ConstitutionalEngine($this->audit, new ConstitutionalValidator, $roles, app(TrainingGateService::class)));
+        $bill = ['legislature_id' => (string) Str::uuid(), 'act_type' => 'ordinary', 'title' => 'Clean Water Act'];
+
+        // 1. No role. By a click the engine refuses and records the refusal.
+        try {
+            app(ConstitutionalEngine::class)->file('F-LEG-003', $resident, $bill);
+            $this->fail('A resident with no seat introduces no bill.');
+        } catch (ConstitutionalViolation $click) {
+            $this->assertNotInstanceOf(TrainingRequired::class, $click);
+        }
+        $byClick = $this->filings();
+        $this->assertSame([['event' => $byClick[0]['event'], 'ref' => 'F-LEG-003', 'actor' => $resident->id, 'rejected' => true]], $byClick);
+        // By the tool: the list does not offer the form, and a filing that is asked for anyway ends the same way.
+        $this->assertNotContains('F-LEG-003', array_column(app(FormTools::class)->mayFile($resident->id)['data']['forms'], 'id'));
+        $this->entries = [];
+        $this->assertSame('approval-pending', $this->tool($resident->id, FormTools::FILE_TOOL, ['form_id' => 'F-LEG-003', 'values' => $bill])['denied']);
+        $ran = (string) $this->decideWaiting($resident->id, true);
+        $this->assertStringContainsString('Bill Introduction was refused. '.$click->getMessage(), $ran);
+        $this->assertStringContainsString('Nothing was filed', $ran);
+        $this->assertSame($byClick, $this->filings(), 'The record holds the same refusal as for a click.');
+
+        // 2. The role, and no training. By a click the engine answers with the training refusal.
+        $this->entries = [];
+        try {
+            app(ConstitutionalEngine::class)->file('F-LEG-003', $member, $bill);
+            $this->fail('A member who has not passed the training is asked for it first.');
+        } catch (TrainingRequired $click) {
+            $this->assertSame('legislature', $click->track);
+        }
+        $byClick = $this->filings();
+        $this->assertCount(1, $byClick);
+        $this->assertTrue($byClick[0]['rejected']);
+        // By the tool: the roles allow the form, so the list offers it. The filing is refused by the same gate.
+        $this->assertContains('F-LEG-003', array_column(app(FormTools::class)->mayFile($member->id)['data']['forms'], 'id'));
+        $this->entries = [];
+        $this->assertSame('approval-pending', $this->tool($member->id, FormTools::FILE_TOOL, ['form_id' => 'F-LEG-003', 'values' => $bill])['denied']);
+        $ran = (string) $this->decideWaiting($member->id, true);
+        $this->assertStringContainsString('Bill Introduction was not filed. This role asks for its training first.', $ran);
+        $this->assertStringContainsString('The lesson is at '.$click->lessonHref.'.', $ran);
+        $this->assertSame($byClick, $this->filings(), 'The record holds the same refusal as for a click.');
+
+        // 3. The member passes the training. The gate lets the same filing through, by a click and by the tool.
+        DB::table('audit_log')->insert(['id' => (string) Str::uuid(), 'event' => 'education.training_completed', 'ref' => 'F-EDU-001', 'actor_user_id' => $member->id,
+            'rejected' => false, 'payload' => json_encode(['track_key' => 'legislature', 'module_key' => 'floor', 'passed' => true])]);
+        app(TrainingGateService::class)->assertMayAct($member, 'F-LEG-003');
+        $this->assertSame('approval-pending', $this->tool($member->id, FormTools::FILE_TOOL, ['form_id' => 'F-LEG-003', 'values' => ['title' => 'Clean Water Act, second text'] + $bill])['denied']);
+        $this->assertStringNotContainsString('training', (string) $this->decideWaiting($member->id, true));
+    }
+
+    /**
+     * "File one", asked through a model (a test double): the model asks for the tool, the person gets the
+     * card, and after the yes the filing is in the record with the person as the filer. The form takes the
+     * place in front of the person (W-0598), and the card names that place.
+     */
+    public function test_a_model_asks_to_file_a_form_and_after_the_yes_it_is_in_the_record_with_the_person_as_filer(): void
+    {
+        Schema::dropIfExists('jurisdictions');
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('slug');
+            $t->uuid('parent_id')->nullable();
+            $t->bigInteger('population')->nullable();
+            $t->boolean('is_civic_active')->default(true);
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        DB::table('jurisdictions')->insert(['id' => $this->town, 'name' => 'Riverton', 'slug' => 'riverton', 'created_at' => now(), 'updated_at' => now()]);
+        $u = $this->person('ann@example.test', true);
+        config(['assistant.endpoint' => 'http://model.test/v1', 'assistant.model' => 'test-model', 'assistant.api_key' => 'test']);
+        // The model double asks for the filing tool with the form and no value, then says one closing sentence.
+        Http::fake(['model.test/*' => Http::sequence()
+            ->push(['choices' => [['message' => ['content' => null, 'tool_calls' => [['id' => 'c1', 'type' => 'function',
+                'function' => ['name' => FormTools::FILE_TOOL, 'arguments' => json_encode(['form_id' => 'F-IND-004', 'values' => (object) [],
+                    // A call cannot name another item for the card: this value is dropped.
+                    'about' => ['kind' => 'place', 'id' => (string) Str::uuid()]])]]]]]]])
+            ->push(['choices' => [['message' => ['content' => 'I asked for your approval.']]]])]);
+        $screen = ['path' => '/jurisdictions/riverton', 'title' => 'Riverton', 'text' => 'x', 'item' => ['kind' => 'place', 'id' => $this->town]];
+
+        $reply = app(AssistantService::class)->reply((string) $u->id, 'Ask to verify my identity here', [], ['screen' => $screen]);
+        $this->assertSame('approval-pending', $reply['denied']);
+        $detail = (string) $reply['approval']['detail'];
+        $this->assertStringContainsString('Form: Identity Verification Submission (F-IND-004)', $detail);
+        $this->assertStringContainsString('Community: '.$this->town, $detail);
+        $this->assertStringContainsString('This place: Riverton', $detail);
+        $this->assertSame([], $this->filings(), 'Nothing is filed before the person approves.');
+        $stored = json_decode((string) DB::table('assistant_approvals')->where('id', $reply['approval']['id'])->value('tool_args'), true);
+        $this->assertSame(['kind' => 'place', 'id' => $this->town], $stored['about']);
+
+        $ran = (string) $this->decideWaiting($u->id, true);
+        $this->assertStringContainsString('Filed: Identity Verification Submission. It is in the record in your name', $ran);
+        $this->assertSame([['event' => 'individual.identity_attestation_requested', 'ref' => 'F-IND-004', 'actor' => $u->id, 'rejected' => false]], $this->filings());
+    }
+}
+
+/** The role lookup of a test with a seated member: the one residency fact, and a seat (R-09) for the named people. */
+class SeatRoles implements ResolvesRoles
+{
+    /** @param  list<string>  $members */
+    public function __construct(private readonly array $members) {}
+
+    public function rolesFor(?User $user): array
+    {
+        $roles = (new OneFactRoles)->rolesFor($user);
+
+        return $user !== null && in_array((string) $user->getKey(), $this->members, true) ? array_values(array_unique(array_merge($roles, ['R-09']))) : $roles;
     }
 }
 

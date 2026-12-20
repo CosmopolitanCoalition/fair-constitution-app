@@ -343,4 +343,46 @@ class NavigatePagesTest extends TestCase
         $this->assertSame(0, DB::table('screen_acts')->count());
         $this->assertNull(VoiceCommands::screenAct((string) $ann->id));
     }
+
+    /**
+     * Wave V, W-0597: the same words on a phone, a desktop and a TV. Each asking screen opens the page
+     * itself, once, and no other screen does. A page of a kit that is off is refused on each of them.
+     */
+    public function test_open_my_tasks_opens_the_page_on_a_phone_a_desktop_and_a_tv_and_a_kit_that_is_off_is_refused_on_each(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $key = $this->screenOf($ann, 'Living room TV');
+        // Three screens of the same person: two browser sessions and her paired display.
+        $screens = [
+            'phone' => [ScreenActs::SESSION_KEY => 'phone-screen-1'],
+            'desktop' => [ScreenActs::SESSION_KEY => 'desktop-screen-1'],
+            'tv' => ['kiosk' => true, 'kiosk_key' => $key, 'display' => ['device' => $key], ScreenActs::SESSION_KEY => 'tv-screen-1'],
+        ];
+        $next = fn (string $screen) => app(ScreenActs::class)->next($this->requestOf($ann, $screens[$screen]));
+
+        foreach (array_keys($screens) as $asking) {
+            $reply = $this->says($ann, 'Open my tasks', $screens[$asking]);
+            $this->assertSame([ScreenActs::TOOL, null, 'Opening Tasks.'], [$reply['tool'], $reply['denied'], $reply['text']], $asking);
+            // The screens that did not ask stay where they are.
+            foreach (array_diff(array_keys($screens), [$asking]) as $other) {
+                $this->assertNull($next($other), "{$other} does not open a page {$asking} asked for.");
+            }
+            // The asking screen opens the page, once.
+            $act = $next($asking);
+            $this->assertSame(['navigate', '/workspace/tasks', 'workspace-tasks'], [$act['kind'] ?? null, $act['href'] ?? null, $act['page'] ?? null], $asking);
+            $this->assertNull($next($asking), $asking);
+        }
+
+        // The household kit is off on this node. On each screen the assistant says so and opens nothing.
+        $this->kitsOn(['individual', 'community']);
+        foreach (array_keys($screens) as $asking) {
+            $reply = $this->says($ann, 'Open the household page', $screens[$asking]);
+            $this->assertSame([ScreenActs::TOOL, 'I cannot open Household. That part is switched off on this box.'], [$reply['tool'], $reply['text']], $asking);
+            foreach (array_keys($screens) as $any) {
+                $this->assertNull($next($any), $any);
+            }
+        }
+        $this->assertSame(0, DB::table('screen_acts')->count());
+        $this->assertNull(VoiceCommands::screenAct((string) $ann->id));
+    }
 }
