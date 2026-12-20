@@ -29,7 +29,8 @@ use Illuminate\Support\Str;
  *   owner       1. The owner of the box verifies a person of the box (F-IND-030).
  *               2. A verified resident of a place vouches for a person who claims a home in the
  *                  same place (F-IND-031). The person is verified when the vouchers reach the
- *                  amendable setting residency_vouchers_required (default 2). A vouch is one for
+ *                  amendable setting residency_vouchers_required (default 2). A vouch counts
+ *                  while its voucher is a resident of the place (work row W-1086). A vouch is one for
  *                  each voucher and person. The voucher may take it back until the number is
  *                  reached (F-IND-032). Nobody vouches for themselves.
  *               3. The first owner of a box is verified by first start (F-IND-030, proof
@@ -282,8 +283,9 @@ class ResidentVerification
         $needed = $this->vouchersRequired($place);
         $verified = $count >= $needed;
         if ($verified) {
-            DB::table('residency_vouches')->where('subject_user_id', $personId)->where('jurisdiction_id', $place)
-                ->whereNull('withdrawn_at')->update(['counted_at' => $now, 'updated_at' => $now]);
+            // Only the vouches that count are marked as counted.
+            DB::table('residency_vouches')->whereIn('id', $this->standing($personId, $place)->limit($needed + 64)->pluck('v.id')->all())
+                ->update(['counted_at' => $now, 'updated_at' => $now]);
             $this->write(User::query()->whereKey($personId)->lockForUpdate()->firstOrFail(), self::VIA_VOUCH, null, $place);
         }
 
@@ -455,10 +457,22 @@ class ResidentVerification
             ->where('jurisdiction_id', $jurisdictionId)->where('is_active', true)->exists();
     }
 
-    /** The vouches for a person in a place that were not taken back. */
+    /** The vouches for a person in a place that count: not taken back, and the voucher is a resident of the place today. */
     private function standingVouches(string $personId, string $jurisdictionId): int
     {
-        return DB::table('residency_vouches')->where('subject_user_id', $personId)
-            ->where('jurisdiction_id', $jurisdictionId)->whereNull('withdrawn_at')->count();
+        return $this->standing($personId, $jurisdictionId)->count();
+    }
+
+    /**
+     * Work row W-1086: a vouch counts while its voucher is a resident of the place. A voucher who
+     * left the place before the number is reached no longer counts; the row of the vouch stays.
+     * A vouch that was counted (the person is verified) is not read again.
+     */
+    private function standing(string $personId, string $jurisdictionId): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('residency_vouches as v')->where('v.subject_user_id', $personId)
+            ->where('v.jurisdiction_id', $jurisdictionId)->whereNull('v.withdrawn_at')
+            ->whereExists(fn ($q) => $q->selectRaw('1')->from('residency_confirmations as r')
+                ->whereColumn('r.user_id', 'v.voucher_user_id')->where('r.jurisdiction_id', $jurisdictionId)->where('r.is_active', true));
     }
 }
