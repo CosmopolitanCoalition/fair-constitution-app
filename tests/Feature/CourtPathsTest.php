@@ -29,6 +29,7 @@ use App\Services\ConstitutionalValidator;
 use App\Services\Education\TrainingGateService;
 use App\Services\EnactmentService;
 use App\Services\Judiciary\CourtDissolutionService;
+use App\Services\Legislature\ChamberActService;
 use App\Services\Organizations\OrgOwnershipService;
 use App\Services\Organizations\OrgRegistryService;
 use App\Services\PublicRecordService;
@@ -407,6 +408,48 @@ class CourtPathsTest extends TestCase
         $this->assertSame('This court was dissolved. It takes no new cases.', $this->refused(fn () => $this->fileCase('ann', CourtCase::KIND_CIVIL, [])));
         $this->assertContains('case.filed.rejected', $this->events);
         $this->assertSame('This court is already dissolved.', $this->refused(fn () => $this->dissolutionAct('member1', $this->creatingLegislature, 'Again.')));
+    }
+
+    /**
+     * W-0687, the vote path: the closing of the chamber vote (ChamberActService::resolveProposalVote,
+     * the call the vote close makes) applies the dissolution. A failed vote changes nothing.
+     */
+    public function test_the_chamber_vote_close_applies_the_dissolution_and_a_failed_vote_changes_nothing(): void
+    {
+        $acts = app(ChamberActService::class);
+        $close = function (string $proposalId, string $outcome) use ($acts): void {
+            $vote = (new ChamberVote)->forceFill(['id' => (string) Str::uuid(), 'votable_id' => $proposalId,
+                'vote_type' => CourtDissolutionService::VOTE_TYPE, 'outcome' => $outcome]);
+            $acts->resolveProposalVote($vote, $outcome);
+        };
+
+        // The chamber does not adopt the first act: the proposal closes rejected and the court stays.
+        $first = $this->dissolutionAct('member1', $this->creatingLegislature, 'Merged into the regional court.');
+        $close((string) $first['proposal_id'], ChamberVote::OUTCOME_FAILED);
+        $this->assertSame(ChamberVoteProposal::STATUS_REJECTED, ChamberVoteProposal::query()->find($first['proposal_id'])->status);
+        $this->assertNotSame(Judiciary::STATUS_DISSOLVED, Judiciary::query()->find($this->courtId)->status);
+        foreach ($this->seats as $seatId) {
+            $this->assertSame('seated', DB::table('judicial_seats')->where('id', $seatId)->value('status'));
+        }
+        $this->fileCase('ann', CourtCase::KIND_CIVIL, []);
+
+        // A second act, adopted: the court is dissolved through the vote close itself.
+        $second = $this->dissolutionAct('member1', $this->creatingLegislature, 'Merged into the regional court.');
+        $close((string) $second['proposal_id'], ChamberVote::OUTCOME_ADOPTED);
+
+        $proposal = ChamberVoteProposal::query()->find($second['proposal_id']);
+        $this->assertSame(ChamberVoteProposal::STATUS_ADOPTED, $proposal->status);
+        $this->assertSame('judiciaries', (string) $proposal->result_type);
+        $this->assertSame($this->courtId, (string) $proposal->result_id);
+        $this->assertSame(Judiciary::STATUS_DISSOLVED, Judiciary::query()->find($this->courtId)->status);
+        foreach ($this->seats as $seatId) {
+            $this->assertSame('term_ended', DB::table('judicial_seats')->where('id', $seatId)->value('status'));
+        }
+        $this->assertSame('This court was dissolved. It takes no new cases.', $this->refused(fn () => $this->fileCase('ann', CourtCase::KIND_CIVIL, [])));
+
+        // A second close of the same vote writes nothing more.
+        $close((string) $second['proposal_id'], ChamberVote::OUTCOME_ADOPTED);
+        $this->assertSame(1, Law::query()->where('scope_judiciary_id', $this->courtId)->count());
     }
 
     // =========================================================================
