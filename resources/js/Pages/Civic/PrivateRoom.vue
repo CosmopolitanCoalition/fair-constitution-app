@@ -73,6 +73,7 @@ const flashStatus = computed(() => page.props.flash?.status ?? null);
 // A group (more than two people) shows each other speaker's handle above their bubble; a two-person
 // DM does not (it would be noise). Member count is REAL; there is no persisted DM-vs-group kind.
 const isGroup = computed(() => props.members.length > 2);
+const rulePeople = computed(() => props.members.filter(m => m.member_id).map(m => ({ key: m.member_id, label: '@' + m.handle })));
 const memberLine = computed(() =>
     props.members.length <= 1 ? t('c_civic.private_room.just_you', 'Just you') : t('c_civic.private_room.people', { count: props.members.length }),
 );
@@ -227,7 +228,7 @@ useLiveRoom({
                     </li>
                 </ul>
                 <RoomRulesPanel v-if="rules" class="frame-card-foot" :rules="rules" list-name="admin_members"
-                    :people="members.filter(m => m.member_id).map(m => ({ key: m.member_id, label: '@' + m.handle }))"
+                    :people="rulePeople"
                     @changed="router.reload({ only: ['rules', 'messages'] })" />
                 <p class="civ-note frame-card-foot">{{ t('c_civic.private_room.add_leave_note', 'Anyone here can add or leave at any time. When the last person leaves, the conversation is gone.') }}</p>
                 <div class="civ-actions frame-card-foot">
