@@ -251,6 +251,35 @@ class FirstRunLinksTest extends TestCase
         $this->assertSame((string) $row->server_id, $document['server_id']);
     }
 
+    /**
+     * W-0612 with the new first start (/first-start): the "Who" screen makes the owner and names the
+     * box, and also names the node for other nodes and turns links on. After the run the reach
+     * document answers with that name.
+     */
+    public function test_the_new_first_start_names_the_node_and_turns_links_on(): void
+    {
+        $host = 'http://lake-house.example.test';
+        $this->assertNull(DB::table('instance_settings')->value('tree_name'));
+
+        $this->postJson($host.'/first-start/who', ['name' => 'Olive Owner', 'box_name' => 'Lake house', 'sign_in' => 'password',
+            'email' => 'owner@example.test', 'password' => 'a-long-test-phrase', 'password_confirmation' => 'a-long-test-phrase', 'timezone' => 'UTC'])
+            ->assertOk()->assertJsonPath('box_name', 'Lake house');
+        $owner = User::query()->where('email', 'owner@example.test')->firstOrFail();
+
+        // It has a name, the node key exists and links are on.
+        $row = $this->settings();
+        $this->assertSame('Lake house', $row->instance_name);
+        $this->assertSame('lake-house', $row->tree_name);
+        $this->assertTrue((bool) $row->federation_enabled);
+        $this->assertNotNull($row->server_id);
+        $this->assertNotNull($row->public_key);
+
+        // The reach document answers with that name, signed by the node key.
+        $envelope = $this->actingAs($owner)->getJson(ReachDocument::WELL_KNOWN_PATH)->assertOk()->json();
+        $this->assertTrue(InstanceIdentityService::verify((string) $row->public_key, $envelope['payload'], $envelope['signature']));
+        $this->assertSame('lake-house', json_decode($envelope['payload'], true)['name']);
+    }
+
     public function test_the_saved_outside_address_is_the_address_the_node_gives_and_tells_its_peers(): void
     {
         $op = $this->setUpNode();
