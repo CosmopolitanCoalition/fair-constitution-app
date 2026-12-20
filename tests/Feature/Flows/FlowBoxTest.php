@@ -56,6 +56,7 @@ class FlowBoxTest extends TestCase
         '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_100000_create_item_audiences',
         '2026_12_25_150000_create_node_connections', '2026_12_27_100000_create_relationship_roles',
         '2027_01_13_100000_create_flow_runs_table', '2027_01_13_110000_create_flow_completions_table',
+        '2027_01_14_100100_add_first_try_to_flow_completions',
     ];
 
     protected function setUp(): void

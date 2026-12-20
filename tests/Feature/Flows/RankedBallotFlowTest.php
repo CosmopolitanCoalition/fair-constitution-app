@@ -69,6 +69,8 @@ class RankedBallotFlowTest extends TestCase
         $this->pgTables(['users', 'jurisdictions', 'residency_confirmations', 'elections', 'election_races', 'candidacies', 'ballot_envelopes', 'ballots']);
         (require base_path('database/migrations/2027_01_13_100000_create_flow_runs_table.php'))->up();
         (require base_path('database/migrations/2027_01_13_110000_create_flow_completions_table.php'))->up();
+        // The first-try counts of a later migration: the code writes them on the first finish.
+        (require base_path('database/migrations/2027_01_14_100100_add_first_try_to_flow_completions.php'))->up();
         FlowRuns::forget();
 
         $this->app->instance(FlowRegistry::class, new FlowRegistry(resource_path('flows')));

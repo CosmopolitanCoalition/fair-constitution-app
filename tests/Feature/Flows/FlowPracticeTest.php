@@ -143,6 +143,8 @@ class FlowPracticeTest extends TestCase
         });
         (require base_path('database/migrations/2027_01_13_100000_create_flow_runs_table.php'))->up();
         (require base_path('database/migrations/2027_01_13_110000_create_flow_completions_table.php'))->up();
+        // The first-try counts of a later migration: the code writes them on the first finish.
+        (require base_path('database/migrations/2027_01_14_100100_add_first_try_to_flow_completions.php'))->up();
         FlowRuns::forget();
         DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Test box', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('audit_log')->insert(['id' => (string) Str::uuid(), 'module' => 'system', 'event' => 'genesis', 'payload' => '{}',
