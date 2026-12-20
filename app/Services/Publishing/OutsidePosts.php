@@ -285,6 +285,31 @@ class OutsidePosts
         return ['ok' => true, 'problems' => array_values(array_unique(array_merge($built['file_problems'], $this->problems($built['draft']))))];
     }
 
+    /**
+     * W-0644: one text and one set of files checked against several platforms at once, before
+     * anything is saved or sent. Each problem names its platform. $targets is a list of
+     * {platform, account_kind, account_ref}. Nothing is written.
+     *
+     * @param  array<string, mixed>  $input
+     * @param  list<array<string, mixed>>  $targets
+     * @return array<string, mixed>
+     */
+    public function previewTargets(User $user, array $input, array $targets): array
+    {
+        $problems = [];
+        $by = [];
+        foreach ($targets as $target) {
+            $one = $this->preview($user, array_merge($input, array_intersect_key($target, array_flip(['platform', 'account_kind', 'account_ref']))));
+            if (! ($one['ok'] ?? false)) {
+                return $one;
+            }
+            $by[] = ['platform' => (string) ($target['platform'] ?? ''), 'problems' => $one['problems']];
+            $problems = array_merge($problems, $one['problems']);
+        }
+
+        return ['ok' => true, 'problems' => array_values(array_unique($problems)), 'targets' => $by];
+    }
+
     // ── Changing the queue ───────────────────────────────────────────────────────────────────
 
     /**
