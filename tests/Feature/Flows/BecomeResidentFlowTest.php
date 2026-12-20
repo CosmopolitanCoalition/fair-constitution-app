@@ -192,6 +192,47 @@ class BecomeResidentFlowTest extends TestCase
         $this->assertSame(0, DB::table('location_pings')->count());
     }
 
+    /**
+     * Work row W-0869, the instant rule on the sqlite fixture. A verified person reads the instant
+     * rule. The confirmation itself (F-IND-006, ResidencyService::confirmVerification) counts the
+     * days and sweeps the places with PostGIS, so here its result is written as that sweep writes
+     * it: the claim active and one confirmation for the place and for each place above it. The
+     * service of the last screen then says the home is confirmed, lists the places and the rights,
+     * and R-03 is derived. The run that files F-IND-006 is BecomeResidentLiveTest (PostgreSQL).
+     */
+    public function test_the_instant_rule_and_the_confirmed_end_screen_with_the_places_and_r03(): void
+    {
+        $vi = $this->person('Vi');
+        DB::table('users')->where('id', $vi->id)->update(['identity_verified_at' => now(), 'identity_verified_via' => \App\Services\Residency\ResidentVerification::OUTSIDE_PROOFS[0]]);
+        $vi->refresh();
+        $this->actingAs($vi);
+        $rule = $this->getJson('/api/flows/become-resident/steps/rule')->assertOk()->json();
+        $this->assertTrue($rule['instant'] ?? null, json_encode($rule));
+        $this->assertContains('res_rule_instant', $this->keys($rule));
+
+        $region = $this->place('Lake region');
+        $town = $this->place('Riverton');
+        DB::table('jurisdictions')->where('id', $town)->update(['parent_id' => $region]);
+        $claim = (string) Str::uuid();
+        DB::table('residency_claims')->insert(['id' => $claim, 'user_id' => $vi->id, 'jurisdiction_id' => $town, 'status' => 'active',
+            'qualifying_days' => 0, 'declared_at' => now(), 'ping_consent_at' => now(), 'verified_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        foreach ([[$town, 0], [$region, 1]] as [$id, $depth]) {
+            DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $vi->id, 'jurisdiction_id' => $id, 'claim_id' => $claim,
+                'depth' => $depth, 'days_confirmed' => 0, 'confirmed_at' => now(), 'voting_right_active' => true, 'candidacy_right_active' => true,
+                'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        app(\App\Services\RoleService::class)->flush();
+
+        // The home step reads this service once the act is accepted; it is read here directly.
+        $home = app(\App\Services\Flows\Civic\ResidencyGuide::class)->run('resident.home', \App\Services\Flows\FlowHolder::person($vi), []);
+        $this->assertSame('confirmed', $home['state'], json_encode($home));
+        $this->assertSame(['place' => 'Riverton'], (array) $this->line($home, 'res_home_confirmed')['args']);
+        $this->assertSame(['places' => 'Riverton, Lake region'], (array) $this->line($home, 'res_home_chain')['args']);
+        $this->assertContains('res_home_rights', $this->keys($home));
+        $this->assertNotContains('res_home_days_left', $this->keys($home));
+        $this->assertContains('R-03', app(\App\Services\RoleService::class)->rolesFor($vi->fresh()));
+    }
+
     private function place(string $name): string
     {
         $id = (string) Str::uuid();
