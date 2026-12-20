@@ -176,14 +176,28 @@ class SettingsBoundsTest extends TestCase
         }
     }
 
-    /** Operator ruling 2026-12-19 (rubric appeal-time-limit): no limit (0) up to ten years. */
+    /**
+     * Operator ruling 2026-12-19 (rubric appeal-time-limit): no limit (0) up to ten years.
+     * Operator ruling 2026-12-19, night (rubric appeal-period-shortest, row W-1006): a limit
+     * that is set is 7 days or more; 0 (no limit) stays lawful.
+     */
     public function test_the_time_to_appeal_is_bounded(): void
     {
         $this->change('appeal_period_days', 0);
+        $this->change('appeal_period_days', 7);
         $this->change('appeal_period_days', 30);
         $this->change('appeal_period_days', 3650);
+        self::assertSame(7, ConstitutionalValidator::SETTING_BOUNDS['appeal_period_days']['shortest']);
 
-        foreach ([-1, 3651] as $value) {
+        try {
+            $this->change('appeal_period_days', 6);
+            $this->fail('appeal_period_days=6 was accepted');
+        } catch (ConstitutionalViolation $e) {
+            self::assertStringContainsString('too short', $e->getMessage());
+            self::assertStringContainsString('from 7 to 3650', $e->getMessage());
+        }
+
+        foreach ([-1, 1, 6, 3651] as $value) {
             try {
                 $this->change('appeal_period_days', $value);
                 $this->fail("appeal_period_days={$value} was accepted");

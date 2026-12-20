@@ -4,6 +4,7 @@ namespace App\Services\Judiciary;
 
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Models\CourtCase;
+use App\Services\ConstitutionalValidator;
 use App\Services\SettingsResolver;
 use Illuminate\Support\Carbon;
 
@@ -16,6 +17,10 @@ use Illuminate\Support\Carbon;
  * A legislature sets a limit, or takes it away again with 0, through the setting-change act; the
  * range is ConstitutionalValidator::SETTING_BOUNDS.
  *
+ * Operator ruling 2026-12-19, night (rubric appeal-period-shortest, row W-1006): no limit stays
+ * the default, and a limit that is set is 7 days or more. The validator refuses 1 to 6. A value
+ * of 1 to 6 that a place set before the ruling reads as the shortest period.
+ *
  * The period counts from the day the case closed (cases.closed_at). A decided or sentenced case
  * that is not closed yet has no last day: its court has not finished. The last day is derived at
  * read time; no case row holds it.
@@ -26,13 +31,19 @@ class AppealPeriod
 
     public function __construct(private readonly SettingsResolver $settings) {}
 
+    /** The shortest limit a legislature can set, in days. The number lives in the bounds. */
+    public static function shortestDays(): int
+    {
+        return (int) ConstitutionalValidator::SETTING_BOUNDS[self::SETTING]['shortest'];
+    }
+
     /** The days in force for the place of the case, or null when there is no limit. */
     public function daysFor(CourtCase $case): ?int
     {
         $value = $this->settings->resolve((string) $case->jurisdiction_id, self::SETTING);
         $days = $value === null ? 0 : (int) $value;
 
-        return $days > 0 ? $days : null;
+        return $days > 0 ? max($days, self::shortestDays()) : null;
     }
 
     /** The last day a party may appeal this case, or null when no limit applies to it. */

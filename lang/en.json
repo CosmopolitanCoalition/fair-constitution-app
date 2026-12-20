@@ -42,6 +42,7 @@
     ":jurisdiction, :seats seats": ":jurisdiction, :seats seats",
     ":jurisdiction, district :number · :seats seats": ":jurisdiction, district :number · :seats seats",
     ":key = :value is outside the hardened range [:min, :max].": ":key = :value is outside the hardened range [:min, :max].",
+    ":key = :value is too short. Set 0 for no limit, or a number of days from :shortest to :max.": ":key = :value is too short. Set 0 for no limit, or a number of days from :shortest to :max.",
     ":key requires a numeric value, got :value.": ":key requires a numeric value, got :value.",
     ":key value :value is not permitted; allowed: :allowed.": ":key value :value is not permitted; allowed: :allowed.",
     ":kind election": ":kind election",
