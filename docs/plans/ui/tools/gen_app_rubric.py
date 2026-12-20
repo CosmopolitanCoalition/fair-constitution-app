@@ -1693,12 +1693,12 @@ function ctrlHTML(){
     const kinds=['all'].concat([...new Set(items.map(i=>i.kind))].sort());
     const stats=['all'].concat([...new Set(items.map(i=>i.status))].sort());
     const blks=['all'].concat([...new Set(items.filter(i=>showDone||isAct(i)).map(i=>i.blocker||''))].sort());
-    return sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+sel('build',flt.build,['all','built_operator','built_outside','partly','none'],v=>BLB[v]||v)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
+    return sel('wave',flt.wave||'all',['all','T','U','V','W'],v=>'Wave '+v)+sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+sel('build',flt.build,['all','built_operator','built_outside','partly','none'],v=>BLB[v]||v)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
   }
   if(view==='questions'){return `<button class="chip" id="qres" aria-pressed="${qShowResolved}">Show resolved</button>`;}
   return '';
 }
-const COLS=[['order','#'],['id','id'],['title','title'],['phase','phase'],['kind','kind'],['status','status'],['blocker','blocker'],['sources','sources']];
+const COLS=[['order','#'],['id','id'],['wave','wave'],['title','title'],['phase','phase'],['kind','kind'],['status','status'],['blocker','blocker'],['sources','sources']];
 function cmp(a,b){
   let x,y;
   if(sortKey==='sources'){x=(a.sources[0]||{}).list||'';y=(b.sources[0]||{}).list||'';}
@@ -1712,6 +1712,7 @@ function workRows(){
   const wantSt=flt.status!=='all';
   return items.filter(it=>{
     if(!showDone&&!isAct(it)&&!(wantSt&&flt.status===it.status))return false;
+    if((flt.wave||'all')!=='all'&&it.wave!==flt.wave)return false;
     if(flt.phase!=='all'&&it.phase!==flt.phase)return false;
     if(flt.kind!=='all'&&it.kind!==flt.kind)return false;
     if(flt.status!=='all'&&it.status!==flt.status)return false;
@@ -1803,7 +1804,7 @@ function workView(){
   rows.forEach(it=>{
     const src=it.sources.map(s=>`<span class="srcbadge">${esc(s.list)}</span>`).join('');
     const o=OVR[it.id]||{};const ov=o.sel?` <span class="pill p-${o.sel}" title="your change, not yet folded in">→ ${SLB[o.sel]||o.sel}</span>`:(o.notes?' <span class="pill p-open" title="note pending export">note</span>':'');
-    h+=`<tr class="wrow${changed(it.id)?' chg':''}" data-id="${esc(it.id)}"><td class="c-order">${it.order==null?'—':it.order}</td><td class="c-id">${esc(it.id)}</td><td class="c-title">${hi(it.title)}</td><td>${esc(phaseName[it.phase]||it.phase)}</td><td class="kindb">${esc(it.kind)}</td><td>${bpill(it)}${ov}</td><td>${esc(it.blocker==='none'?'-':it.blocker)}</td><td>${src}</td></tr>`;
+    h+=`<tr class="wrow${changed(it.id)?' chg':''}" data-id="${esc(it.id)}"><td class="c-order">${it.order==null?'—':it.order}</td><td class="c-id">${esc(it.id)}</td><td>${esc(it.wave||"—")}</td><td class="c-title">${hi(it.title)}</td><td>${esc(phaseName[it.phase]||it.phase)}</td><td class="kindb">${esc(it.kind)}</td><td>${bpill(it)}${ov}</td><td>${esc(it.blocker==='none'?'-':it.blocker)}</td><td>${src}</td></tr>`;
     h+=`<tr class="drow hidden" data-for="${esc(it.id)}"><td colspan="${COLS.length}"><div class="detail" style="border:0;padding:0">${detailHTML(it)}</div></td></tr>`;
   });
   h+='</tbody></table></div>';
@@ -1940,6 +1941,7 @@ function render(){
 function buildControls(){
   document.getElementById('filters').innerHTML=ctrlHTML();
   const wire=(id,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener('change',fn);};
+  wire('f_wave',e=>{flt.wave=e.target.value;render();});
   wire('f_phase',e=>{flt.phase=e.target.value;render();});
   wire('f_kind',e=>{flt.kind=e.target.value;render();});
   wire('f_status',e=>{flt.status=e.target.value;render();});

@@ -20417,7 +20417,9 @@
    "build": "built_operator",
    "built_text": "Every part of the done-when text is in the code: the list, the upload of a master with audio and caption files, and assigning a film to a page. VideoManagerControllerTest (6) and VideoManagerUploadTest (9) pass.",
    "remains": "No real film has been uploaded and checked in your browser.",
-   "operator_step": "Open /videos/manage as operator, upload one film and assign it to a page."
+   "operator_step": "Open /videos/manage as operator, upload one film and assign it to a page.",
+   "wave": "U",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0450",
@@ -22212,7 +22214,9 @@
    "build": "built_operator",
    "built_text": "Every real person has one home household. It is made at sign-in through one method that is safe when two requests meet. A household of one shows as \"Just you\" and asks for no rule, no second adult and no successor. When a second person joins, the same household becomes shared and no row moves. A person who joins another household chooses to keep or leave their own. Leaving a shared household gives a new household of one. Simulated people get none.",
    "remains": "The page was not seen in a browser. Shared rows of a household a person left stay with the person and do not move to the new home. The safety of two meeting requests on the real database is reasoned and tested with a stand-in.",
-   "operator_step": "Sign in as a new person and open Household."
+   "operator_step": "Sign in as a new person and open Household.",
+   "wave": "T",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0492",
@@ -22295,7 +22299,9 @@
    "build": "built_operator",
    "built_text": "A person can invite another person and name the relationship, with their own words allowed. The relationship is stored and the audience settings and household rules read it.",
    "remains": "Nobody has done an invite with a relationship on the screen yet.",
-   "operator_step": "Open /settings/relationships on Defiant, invite a person, name the relationship and check it shows on their membership."
+   "operator_step": "Open /settings/relationships on Defiant, invite a person, name the relationship and check it shows on their membership.",
+   "wave": "T",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0493",
@@ -22391,7 +22397,9 @@
    "build": "built_operator",
    "built_text": "A household can pick how it decides (one head, adults together, any adult), and the app enforces that choice. It can name a successor with an explicit hand-over, share calendars, tasks, notes and files, and turn on the business toolkit with one setting.",
    "remains": "The operator has not walked the household kit page in a browser. Two extras are outside the done-when and still missing: assistant tools for the kit and a notice to the named successor. Open point: in a household of two adults, the named person can record that the other cannot act and then take over alone.",
-   "operator_step": "On Defiant, open /household. Pick a decision preset, name a successor, add a shared file and turn on the business toolkit. Check that each one shows."
+   "operator_step": "On Defiant, open /household. Pick a decision preset, name a successor, add a shared file and turn on the business toolkit. Check that each one shows.",
+   "wave": "U",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0494",
@@ -22461,7 +22469,9 @@
    ],
    "build": "partly",
    "built_text": "The operator can choose simulation or real community. Simulation shows a banner on civic pages. Real mode leaves out simulated people in some lists and counts.",
-   "remains": "Many civic pages still show simulated people in real mode: results, vacancies, executive, judiciary and directories. In real mode the population used for petition and referendum limits changes, and this is not yet settled."
+   "remains": "Many civic pages still show simulated people in real mode: results, vacancies, executive, judiciary and directories. In real mode the population used for petition and referendum limits changes, and this is not yet settled.",
+   "wave": "W",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0495",
@@ -22646,7 +22656,9 @@
    "build": "built_outside",
    "built_text": "The node writes the name records for its own name. A child node's record appears when its join request is approved and goes away when the link ends. The records can be exported as a standard file and as a home name-lookup file, and there is a page to see them.",
    "remains": "No name server runs on the box, so no box serves its own names yet. No name has been looked up from the root down to a household box, and the demo tree has not been looked up on the demo box.",
-   "operator_step": "Connect a domain account and a name server that serves the exported file from the page /node/zone, then look up a household name on the demo box."
+   "operator_step": "Connect a domain account and a name server that serves the exported file from the page /node/zone, then look up a household name on the demo box.",
+   "wave": "W",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0498",
@@ -22806,7 +22818,9 @@
    ],
    "build": "partly",
    "remains": "Not built: passing public traffic through the tunnel. Not built: passing public traffic through the tunnel. It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node."
+   "built_text": "Both sides are built and pass tests with a simulated second node.",
+   "wave": "T",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0500",
@@ -22880,7 +22894,9 @@
    ],
    "build": "built_outside",
    "remains": "It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node."
+   "built_text": "Both sides are built and pass tests with a simulated second node.",
+   "wave": "T",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0501",
@@ -23056,7 +23072,9 @@
    ],
    "build": "built_outside",
    "remains": "It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node."
+   "built_text": "Both sides are built and pass tests with a simulated second node.",
+   "wave": "T",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0504",
@@ -23130,7 +23148,9 @@
    ],
    "build": "partly",
    "built_text": "One settings page sets who sees notes, tasks, calendars, free or busy time, contacts and profile details. The circles are me, household, organization, named people, community and everyone. Only me is the default. Tests for this passed on the demo box.",
-   "remains": "Mail, files and room messages cannot be opened to any circle beyond me yet. The assistant's quick look at household calendars does not use this check. The proof page in the mesh diagram is not done."
+   "remains": "Mail, files and room messages cannot be opened to any circle beyond me yet. The assistant's quick look at household calendars does not use this check. The proof page in the mesh diagram is not done.",
+   "wave": "V",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0505",
@@ -23208,7 +23228,9 @@
    ],
    "build": "partly",
    "remains": "Not built: key escrow with other people. Not built: key escrow with other people. It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node."
+   "built_text": "Both sides are built and pass tests with a simulated second node.",
+   "wave": "T",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0506",
@@ -23337,7 +23359,9 @@
    ],
    "build": "partly",
    "built_text": "An owner offers storage, relay, a shared model or backup space with limits. The community sets a copy target, a share per member, a minimum offer and roles for larger nodes. An accepted offer limits how many sealed copies the node holds for others, and an offer can travel to a linked node. One page shows offers, uses, shares and a chart of the node's links, and a use can be ended from there.",
-   "remains": "The chart shows the node's links only. It does not show which box holds each copy and why. Offers between two real boxes have not been tried."
+   "remains": "The chart shows the node's links only. It does not show which box holds each copy and why. Offers between two real boxes have not been tried.",
+   "wave": "W",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0507",
@@ -23553,7 +23577,9 @@
    "build": "built_outside",
    "built_text": "The Interfaces page has install steps, keys, pairing by a short code, and a device list with rename, move and remove. Pairing was tested with a pretend device.",
    "remains": "No real device has paired.",
-   "operator_step": "Open /settings/interfaces on Defiant, pair a real voice speaker or screen with the short code, and remove it from the list."
+   "operator_step": "Open /settings/interfaces on Defiant, pair a real voice speaker or screen with the short code, and remove it from the list.",
+   "wave": "U",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0511",
@@ -24106,7 +24132,9 @@
    ],
    "build": "partly",
    "built_text": "Each person has a private note store for the assistant. The person can read, edit and delete each note on a settings page. The assistant can remember, recall and forget by voice. Sharing rules for shared stores now exist in the permission check.",
-   "remains": "The note store does not follow the person to another node. No code copies notes between nodes."
+   "remains": "The note store does not follow the person to another node. No code copies notes between nodes.",
+   "wave": "V",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0518",
@@ -24187,7 +24215,9 @@
    "build": "built_outside",
    "built_text": "A person can set the order of brain sources: a model on the node, their own key, or a key shared by a household, organization or community. Shared keys relay through the issuer, each share has its own quota, and nodes can relay to each other.",
    "remains": "No real model provider has been called. The tests use a fake one.",
-   "operator_step": "Connect one real model key or self-hosted model on the demo box at /workspace/connections, then ask the assistant a question."
+   "operator_step": "Connect one real model key or self-hosted model on the demo box at /workspace/connections, then ask the assistant a question.",
+   "wave": "T",
+   "lane": "Assistant"
   },
   {
    "id": "W-0519",
@@ -24267,7 +24297,9 @@
    "build": "built_outside",
    "built_text": "After sign-up, a first-login step offers the assistant on a model that the operator shares with the node. Each person has a daily usage limit. The person can move to their own key later.",
    "remains": "No real model has been called. The node needs a real model provider account and key before the assistant can answer at first login and guide setup.",
-   "operator_step": "Add a model provider key for the node on Defiant at /connections. Then create a new account and check that the assistant greets you and guides setup."
+   "operator_step": "Add a model provider key for the node on Defiant at /connections. Then create a new account and check that the assistant greets you and guides setup.",
+   "wave": "U",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0520",
@@ -24317,7 +24349,9 @@
    ],
    "build": "partly",
    "built_text": "The Learn text of fleet 13 covers the assistant pages; the set-up guides are linked from the drawer.",
-   "remains": "A document per assistant module is not written."
+   "remains": "A document per assistant module is not written.",
+   "wave": "W",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0521",
@@ -24444,7 +24478,9 @@
    ],
    "build": "partly",
    "built_text": "Each assistant read, quote and write asks the store's owner rules at the moment of the call. A household or organization head sets who may read and what a former member keeps: nothing, read only, or sealed until released. A test ends a relationship and shows all three rules take effect.",
-   "remains": "Community representatives cannot set an after-relationship rule for community stores. The community record is fixed as read-only for residents."
+   "remains": "Community representatives cannot set an after-relationship rule for community stores. The community record is fixed as read-only for residents.",
+   "wave": "U",
+   "lane": "Assistant"
   },
   {
    "id": "W-0523",
@@ -24522,7 +24558,9 @@
    "build": "built_outside",
    "built_text": "The drawer sends each message with the page in front to the node. The node picks a phrase answer or a model, calls it, stores the turn and its usage in the person's conversation, and returns the reply. The placeholder reply is gone.",
    "remains": "No real model has answered through the drawer on the demo box. Streaming replies and a brain choice per person are noted as not built, but they are not in the finish condition.",
-   "operator_step": "With a model connected on the demo box, open the assistant drawer on any page and ask a question; a real answer comes back."
+   "operator_step": "With a model connected on the demo box, open the assistant drawer on any page and ask a question; a real answer comes back.",
+   "wave": "U",
+   "lane": "Assistant"
   },
   {
    "id": "W-0524",
@@ -24622,7 +24660,9 @@
    ],
    "build": "partly",
    "built_text": "The drawer sends the one item in front (task, event, contact, note) after an ownership check. Action requests show an approval card inside the drawer and wait for the owner. Speech to text works in browsers that support it, and the microphone button hides elsewhere so the person types.",
-   "remains": "Reading replies aloud on request is not built in the drawer. Only the car voice page speaks."
+   "remains": "Reading replies aloud on request is not built in the drawer. Only the car voice page speaks.",
+   "wave": "U",
+   "lane": "Assistant"
   },
   {
    "id": "W-0525",
@@ -24698,7 +24738,9 @@
    ],
    "build": "partly",
    "built_text": "One tool list feeds the assistant tools page. On and off switches for the node, the household and the person are saved.",
-   "remains": "No dry run of a tool from the page. The outside workflow tool does not read the list. A drafted tool cannot wait as inactive for the owner's approval before it goes live."
+   "remains": "No dry run of a tool from the page. The outside workflow tool does not read the list. A drafted tool cannot wait as inactive for the owner's approval before it goes live.",
+   "wave": "W",
+   "lane": "Assistant"
   },
   {
    "id": "W-0526",
@@ -24770,7 +24812,9 @@
    ],
    "build": "built_operator",
    "built_text": "Adding or removing a bundle on the bundles page records a start or stop request. A separate program on the host carries out the request, runs a health check and reports measured memory and disk. Removing a bundle keeps its data. The page marks figures as measured or estimated.",
-   "remains": "Install and start scripts/ops/bundle_supervisor.py on Defiant. Then add one bundle at /node/bundles and check that it shows healthy with measured memory and disk. Open point: two copies of the host program running at once can close each other's request."
+   "remains": "Install and start scripts/ops/bundle_supervisor.py on Defiant. Then add one bundle at /node/bundles and check that it shows healthy with measured memory and disk. Open point: two copies of the host program running at once can close each other's request.",
+   "wave": "U",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0527",
@@ -24949,7 +24993,9 @@
    ],
    "build": "built_outside",
    "remains": "It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node."
+   "built_text": "Both sides are built and pass tests with a simulated second node.",
+   "wave": "T",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0529",
@@ -25313,7 +25359,9 @@
    "build": "built_operator",
    "built_text": "Each kit switch now changes what the box runs. A kit that is off hides its menu entries, refuses its pages and removes its assistant tools. Individual is always on, and every person gets a household of one.",
    "remains": "Nobody has seen the switch page work in a browser, because it needs the operator sign-in. Routes reached with an access key are not yet blocked when a kit is off.",
-   "operator_step": "Sign in as operator, open the kit switches on the This node page at /node, turn a kit off and on, and check that the menu and pages follow."
+   "operator_step": "Sign in as operator, open the kit switches on the This node page at /node, turn a kit off and on, and check that the menu and pages follow.",
+   "wave": "W",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0534",
@@ -25794,7 +25842,9 @@
    "build": "built_outside",
    "built_text": "Posts carry a privacy choice (me, household, organization, circle, community, public), pictures and one video or sound file. The choice decides who can read the post and its files. A post meant for people on a linked node is offered there and removed when withdrawn. The page is /posts.",
    "remains": "A post has not reached a real second node. Household, organization and community posts across nodes have no test. Community posts from a linked node show only to that node's operators.",
-   "operator_step": "Link a household node and a community node, then post with each privacy choice on /posts and check who sees it on each node."
+   "operator_step": "Link a household node and a community node, then post with each privacy choice on /posts and check who sees it on each node.",
+   "wave": "W",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0542",
@@ -25891,7 +25941,9 @@
    "build": "built_operator",
    "built_text": "A person in a live room starts and stops a broadcast of the room, with scenes (speaker, grid, screen with inset), a title strip, a name strip and a picture overlay, switched while live. BroadcastScenesTest and RoomBroadcastTest are in the repository.",
    "remains": "The canvas has not been seen in a browser with a live room.",
-   "operator_step": "Start a broadcast from a live room and switch scenes."
+   "operator_step": "Start a broadcast from a live room and switch scenes.",
+   "wave": "U",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0543",
@@ -26101,7 +26153,9 @@
    "build": "built_outside",
    "built_text": "The page /broadcasts/send starts a stream that comes from a streaming program or another node, shows the address and key once, and lists running and recent broadcasts. PushBroadcastTest is in the repository.",
    "remains": "It has not run with a streaming program or with several providers at once.",
-   "operator_step": "Send a stream from a streaming program to the address the page shows."
+   "operator_step": "Send a stream from a streaming program to the address the page shows.",
+   "wave": "V",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0545",
@@ -26201,7 +26255,9 @@
    "build": "built_outside",
    "built_text": "Everyone in a room sees who broadcasts it and to which kind of place. Several people broadcast one room; ending one leaves the others. RoomBroadcastTest is in the repository.",
    "remains": "It has not run with two live people. The host refusal has not been tried.",
-   "operator_step": "With a second person in a room, each start a broadcast."
+   "operator_step": "With a second person in a room, each start a broadcast.",
+   "wave": "V",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0546",
@@ -26273,7 +26329,9 @@
    ],
    "build": "partly",
    "remains": "Not built: files and calls across nodes, people of other nodes in groups. Not built: files and calls across nodes, people of other nodes in groups. It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node."
+   "built_text": "Both sides are built and pass tests with a simulated second node.",
+   "wave": "T",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0547",
@@ -26580,7 +26638,9 @@
    ],
    "build": "built_outside",
    "remains": "It has not been seen working between two real boxes.",
-   "built_text": "Both sides are built and pass tests with a simulated second node."
+   "built_text": "Both sides are built and pass tests with a simulated second node.",
+   "wave": "U",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0551",
@@ -26678,7 +26738,9 @@
    "build": "built_outside",
    "built_text": "Long listening, yes or no without the wake word, the microphone closing after an answer, plain failure sentences and an accuracy number are built and tested.",
    "remains": "The voice program on Defiant still runs the older version, and the new merged version has never run.",
-   "operator_step": "Copy the new voice program to its folder on Defiant, restart the voice service, and talk to it in the room."
+   "operator_step": "Copy the new voice program to its folder on Defiant, restart the voice service, and talk to it in the room.",
+   "wave": "U",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0552",
@@ -26841,7 +26903,9 @@
    "build": "built_outside",
    "built_text": "An owner-only page /node/lab/changes. A change is made in a working copy, shown as a difference, tested, and goes live only on your approval, with a backup first and one-step rollback. Secrets and the environment file are never changed. ChangeLabTest passes (13 tests).",
    "remains": "It has not changed code on a real box. On Defiant the web program runs in a container and cannot reach the box tools, so staging does not work there yet. The page asks the box for its state every ten seconds while the lab is on. The front-end build is not part of the go-live step.",
-   "operator_step": "Decide where the lab runs on a box, then switch it on at /node/lab/changes."
+   "operator_step": "Decide where the lab runs on a box, then switch it on at /node/lab/changes.",
+   "wave": "W",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0554",
@@ -26959,7 +27023,9 @@
    "build": "built_outside",
    "built_text": "Audio track choice, a full-screen player, sound to the screen or a speaker, and music by voice are built.",
    "remains": "No real speaker is connected, so Sonos output is not shown working.",
-   "operator_step": "Connect a Sonos speaker on Defiant and ask by voice for music to play on it."
+   "operator_step": "Connect a Sonos speaker on Defiant and ask by voice for music to play on it.",
+   "wave": "T",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0555",
@@ -27040,7 +27106,9 @@
    ],
    "build": "partly",
    "built_text": "The display has tab groups per person, an app launcher that hides switched-off parts, an on-screen keyboard, alerts with a history, and a device control panel. A person can send an alert to a screen and it arrives within about 20 seconds.",
-   "remains": "No system event (backup finished, node restart, timer, message) sends a display alert. Connect at least one system event to DisplayAlerts. After that, check the tab groups, launcher, on-screen keyboard, alerts and device panel on the kiosk screen."
+   "remains": "No system event (backup finished, node restart, timer, message) sends a display alert. Connect at least one system event to DisplayAlerts. After that, check the tab groups, launcher, on-screen keyboard, alerts and device panel on the kiosk screen.",
+   "wave": "W",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0556",
@@ -27211,7 +27279,9 @@
    ],
    "build": "partly",
    "built_text": "Routines of safe steps run by voice, by time of day or by a button, on their own page. Spoken task commands work.",
-   "remains": "Dashboards are not built. The routines page has no menu entry. A scheduled run is not read aloud in the room."
+   "remains": "Dashboards are not built. The routines page has no menu entry. A scheduled run is not read aloud in the room.",
+   "wave": "W",
+   "lane": "Assistant"
   },
   {
    "id": "W-0558",
@@ -27715,7 +27785,9 @@
    ],
    "build": "partly",
    "built_text": "When two microphones hear the wake word close together, one takes the turn by fixed rules.",
-   "remains": "A microphone that reports late opens a second turn, so two rooms can still answer."
+   "remains": "A microphone that reports late opens a second turn, so two rooms can still answer.",
+   "wave": "T",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0564",
@@ -27930,7 +28002,9 @@
    "build": "built_outside",
    "built_text": "The assistant can take a picture of the screen with consent each time, with a size limit, and keep it only on request. A test proves this path.",
    "remains": "No model that reads pictures has been connected, so a description of the screen has not been seen.",
-   "operator_step": "Connect a model account that reads pictures on the assistant settings page, then ask the assistant what is on the screen."
+   "operator_step": "Connect a model account that reads pictures on the assistant settings page, then ask the assistant what is on the screen.",
+   "wave": "V",
+   "lane": "Assistant"
   },
   {
    "id": "W-0567",
@@ -28397,7 +28471,9 @@
    ],
    "build": "partly",
    "built_text": "The simulation, map and district background jobs now stop after one quick check when no run is active. A node with no saved profile runs every part, and setup asks no node size question.",
-   "remains": "The setup first step turns parts off. A clean install that takes the default answer saves only the Individual part. To meet the row, the first step must keep every part on or stop saving the kit list. The clean install and the ten-minute scheduler watch are still not done."
+   "remains": "The setup first step turns parts off. A clean install that takes the default answer saves only the Individual part. To meet the row, the first step must keep every part on or stop saving the kit list. The clean install and the ten-minute scheduler watch are still not done.",
+   "wave": "W",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0576",
@@ -28566,7 +28642,9 @@
    ],
    "build": "partly",
    "built_text": "The two assistant tools pages are now one page, and the two assistant places pages are now one page. The old addresses send people to the new pages. Two pages that only shared a word got new names.",
-   "remains": "Two message lists remain separate: the private rooms page and Messages. The start pages and sharing pages on the comparison list have not been merged. The assistant page holds a choice that the app does not use."
+   "remains": "Two message lists remain separate: the private rooms page and Messages. The start pages and sharing pages on the comparison list have not been merged. The assistant page holds a choice that the app does not use.",
+   "wave": "W",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0580",
@@ -29020,7 +29098,9 @@
    "build": "built_operator",
    "built_text": "On phone, tablet, TV and car the map pages hide the editing tools and show a map you can only look at, with a list. On a desktop the editors are unchanged. No map data or map drawing code was changed.",
    "remains": "It has not been seen in a browser on a phone, a tablet, a TV or a desktop.",
-   "operator_step": "Open a district map on a phone, a tablet and a TV and check that only a map and a list show, then open the same map on a desktop and check the editors still work."
+   "operator_step": "Open a district map on a phone, a tablet and a TV and check that only a map and a list show, then open the same map on a desktop and check the editors still work.",
+   "wave": "W",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0588",
@@ -29085,7 +29165,9 @@
    "build": "built_outside",
    "built_text": "Each person has one conversation kept on the node. Typed and spoken turns join it in order. Secrets and ballot rankings are removed before a turn is stored.",
    "remains": "Not yet tried with a typed turn on a desktop, a spoken turn at the room display and a check on a phone.",
-   "operator_step": "Type a question in the drawer at /workspace on a desktop, ask a spoken follow-up at the room display, then open the drawer on a phone and see both turns in order."
+   "operator_step": "Type a question in the drawer at /workspace on a desktop, ask a spoken follow-up at the room display, then open the drawer on a phone and see both turns in order.",
+   "wave": "U",
+   "lane": "Assistant"
   },
   {
    "id": "W-0589",
@@ -29147,7 +29229,9 @@
    ],
    "build": "partly",
    "built_text": "The node keeps each person's last page and offers it on their other device as a Continue card on the home page. Sign-in, ballot, secret and operator pages are never kept.",
-   "remains": "Pages do not yet report the item in front, and the Continue card does not offer the open draft. It offers only the page."
+   "remains": "Pages do not yet report the item in front, and the Continue card does not offer the open draft. It offers only the page.",
+   "wave": "T",
+   "lane": "Assistant"
   },
   {
    "id": "W-0590",
@@ -29210,7 +29294,9 @@
    "build": "built_operator",
    "built_text": "Each person has a change feed that carries only which item changed. Tasks, Notes, Calendar and Contacts reload the changed rows while the page is open.",
    "remains": "Not yet seen on two screens. A household member who is neither the actor nor the owner gets no change for a shared item, but that case is outside the finish condition.",
-   "operator_step": "Sign in as the same person on two screens at /workspace/tasks, add a task on one, and see it appear on the other within a few seconds with no reload."
+   "operator_step": "Sign in as the same person on two screens at /workspace/tasks, add a task on one, and see it appear on the other within a few seconds with no reload.",
+   "wave": "T",
+   "lane": "Assistant"
   },
   {
    "id": "W-0591",
@@ -29275,7 +29361,9 @@
    "build": "built_outside",
    "built_text": "The assistant can open a page on the device that asked, or on a named device of the same person or household.",
    "remains": "Not yet tried with a real TV.",
-   "operator_step": "With the TV paired at /workspace/devices, say or type \"show my calendar on the TV\" and see the TV open the calendar; then ask with no device name and see the asking device open it."
+   "operator_step": "With the TV paired at /workspace/devices, say or type \"show my calendar on the TV\" and see the TV open the calendar; then ask with no device name and see the asking device open it.",
+   "wave": "U",
+   "lane": "Assistant"
   },
   {
    "id": "W-0592",
@@ -29340,7 +29428,9 @@
    ],
    "build": "built_operator",
    "built_text": "Drafts for messages, posts and mail are kept per person and read on another device. Ballot rankings, passwords, PINs, keys and tokens are refused, and they never enter the change feed or the continue record.",
-   "remains": "Start a draft at /workspace/messages on one device and open the same page on a second device to see it. Then start a ballot ranking and type a key value on the first device, and check that neither shows on the second."
+   "remains": "Start a draft at /workspace/messages on one device and open the same page on a second device to see it. Then start a ballot ranking and type a key value on the first device, and check that neither shows on the second.",
+   "wave": "T",
+   "lane": "Assistant"
   },
   {
    "id": "W-0593",
@@ -29469,7 +29559,9 @@
    "build": "built_operator",
    "built_text": "The play position is saved per person and item and offered on another device. A dismissed alert is marked for the person on every device.",
    "remains": "Not yet tried with a film on two devices.",
-   "operator_step": "Play a film at /workspace/media to the middle on one device and stop, open it on a second device and accept the resume offer; then dismiss an alert on one device and check it is gone on the other."
+   "operator_step": "Play a film at /workspace/media to the middle on one device and stop, open it on a second device and accept the resume offer; then dismiss an alert on one device and check it is gone on the other.",
+   "wave": "T",
+   "lane": "Assistant"
   },
   {
    "id": "W-0595",
@@ -29588,7 +29680,9 @@
    "build": "built_operator",
    "built_text": "The assistant lists the forms the person's roles allow and files one after an approval card. The filing is recorded with the person as filer. A person without the role is refused the same as by a click. Tests prove each part.",
    "remains": "One real filing has not been walked in the browser.",
-   "operator_step": "On the node, ask the assistant what you can file here, then file one form, approve the card, and check the record."
+   "operator_step": "On the node, ask the assistant what you can file here, then file one form, approve the card, and check the record.",
+   "wave": "V",
+   "lane": "Assistant"
   },
   {
    "id": "W-0597",
@@ -29649,7 +29743,9 @@
    "build": "built_operator",
    "built_text": "One navigate tool opens any page from the page list. A page whose part is switched off gets a spoken refusal. Tests prove this.",
    "remains": "Not yet walked on a phone, a desktop and the TV display.",
-   "operator_step": "Ask the assistant to open my tasks on a phone, a desktop and the TV display, then ask for a page whose part is off."
+   "operator_step": "Ask the assistant to open my tasks on a phone, a desktop and the TV display, then ask for a page whose part is off.",
+   "wave": "V",
+   "lane": "Assistant"
   },
   {
    "id": "W-0598",
@@ -29710,7 +29806,9 @@
    "build": "built_outside",
    "built_text": "The page in front sends the item for elections, races, bills, petitions, cases, organizations and places. The assistant can name the item. Tests prove this.",
    "remains": "With no language model connected, only save this acts on the item, so an approval card for other acts on the item has not been seen.",
-   "operator_step": "With a model account connected, open one item of each kind, ask what is this, then ask for an act and check the card names the item."
+   "operator_step": "With a model account connected, open one item of each kind, ask what is this, then ask for an act and check the card names the item.",
+   "wave": "V",
+   "lane": "Assistant"
   },
   {
    "id": "W-0599",
@@ -29769,7 +29867,9 @@
    "build": "built_operator",
    "built_text": "Six read tools answer open elections, my representatives, bill status, agenda, my cases and my balance. A person never gets another person's cases or balance. Tests prove this.",
    "remains": "The six questions have not been asked in the browser and compared to the pages.",
-   "operator_step": "As a resident of a place with data, ask the six questions in the browser and compare each answer to its page."
+   "operator_step": "As a resident of a place with data, ask the six questions in the browser and compare each answer to its page.",
+   "wave": "V",
+   "lane": "Assistant"
   },
   {
    "id": "W-0600",
@@ -29828,7 +29928,9 @@
    "build": "built_operator",
    "built_text": "Five tools invite a household member, send a message, write a post, change a setting and switch a device. Each shows an approval card first. Tests prove this.",
    "remains": "The five acts have not been walked in the browser.",
-   "operator_step": "In the browser, ask the assistant for each of the five acts, approve each card, and check that each one happens."
+   "operator_step": "In the browser, ask the assistant for each of the five acts, approve each card, and check that each one happens.",
+   "wave": "W",
+   "lane": "Assistant"
   },
   {
    "id": "W-0601",
@@ -29889,7 +29991,9 @@
    "build": "built_operator",
    "built_text": "A routine step can call any tool under its owner's rights. A step that needs approval waits for it. A voice approval resumes the run within one minute. Tests prove this.",
    "remains": "No person has built and run such a routine by button and by time.",
-   "operator_step": "On the routines page, build a routine with one personal step and one community read step, run it by button and by time, and approve any waiting step."
+   "operator_step": "On the routines page, build a routine with one personal step and one community read step, run it by button and by time, and approve any waiting step.",
+   "wave": "W",
+   "lane": "Assistant"
   },
   {
    "id": "W-0602",
@@ -29950,7 +30054,9 @@
    "build": "built_operator",
    "built_text": "The assistant can carry a ranking to a ballot after an approval card. The ranking is kept nowhere else. A test pins the list of forms with no tool.",
    "remains": "One ballot has not been carried through the assistant in the browser.",
-   "operator_step": "In the browser, tell the assistant a ranking for an open race, approve the card, and check the ballot is cast."
+   "operator_step": "In the browser, tell the assistant a ranking for an open race, approve the card, and check the ballot is cast.",
+   "wave": "W",
+   "lane": "Assistant"
   },
   {
    "id": "W-0603",
@@ -30005,7 +30111,9 @@
    "build": "built_operator",
    "built_text": "An officer adds calendars, task lists, notes, files and media libraries owned by the organization. Members see them in their normal lists. A person who leaves loses sight at once. A sub-organization has its own set. Four tests passed on the demo box.",
    "remains": "The operator has not walked it in the browser. Renaming, member editing and assistant reading are extras outside this row.",
-   "operator_step": "On Defiant, open an organization page as an officer, add one of each of the five kinds, then check as a member and as a person who left."
+   "operator_step": "On Defiant, open an organization page as an officer, add one of each of the five kinds, then check as a member and as a person who left.",
+   "wave": "V",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0604",
@@ -30060,7 +30168,9 @@
    "build": "built_operator",
    "built_text": "One label works on notes, contacts, tasks, mail and media. Each list has the same filter. A project page shows all five kinds together. Five tests passed on the demo box.",
    "remains": "The operator has not walked it in the browser. On the media page the label view is not narrowed by library.",
-   "operator_step": "On Defiant, put one label on a note, a contact, a task, a mail and a film, filter each list, then open the project at /labels."
+   "operator_step": "On Defiant, put one label on a note, a contact, a task, a mail and a film, filter each list, then open the project at /labels.",
+   "wave": "V",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0605",
@@ -30115,7 +30225,9 @@
    "build": "built_operator",
    "built_text": "A person can make note folders, contact books and media libraries, move items between them, and show one or all. Four tests passed on the demo box.",
    "remains": "The operator has not walked it in the browser.",
-   "operator_step": "On Defiant, make two note folders, two contact books and two media libraries, move an item, and switch each list between one and all."
+   "operator_step": "On Defiant, make two note folders, two contact books and two media libraries, move an item, and switch each list between one and all.",
+   "wave": "V",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0606",
@@ -30226,7 +30338,9 @@
    ],
    "build": "partly",
    "built_text": "A single note can be locked. It opens by passkey, authenticator code or PIN, closes when idle, and never opens on a shared display. Wrong PINs are refused for a time. Seven tests passed on the demo box.",
-   "remains": "A whole folder or library cannot be locked. Locking a folder does not hide the notes inside it."
+   "remains": "A whole folder or library cannot be locked. Locking a folder does not hide the notes inside it.",
+   "wave": "V",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0608",
@@ -30282,7 +30396,9 @@
    ],
    "build": "partly",
    "built_text": "The assistant check skips locked notes. Room and shared screen answers do not use them. Five tests passed on the demo box.",
-   "remains": "A note in a locked folder cannot be set up because folders cannot be locked. A note one person shares with the household and locks is still read by another member's assistant."
+   "remains": "A note in a locked folder cannot be set up because folders cannot be locked. A note one person shares with the household and locks is still read by another member's assistant.",
+   "wave": "V",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0609",
@@ -30502,7 +30618,9 @@
    "build": "built_outside",
    "built_text": "The first run asks for a node name, with a default taken from the machine name. It turns links on, and the reach document answers with that name.",
    "remains": "This has not been tried on a fresh node. Only tests on the demo box prove it.",
-   "operator_step": "Install a fresh node, finish the first run, then open /.well-known/cga-reach on it and check that it shows the chosen name."
+   "operator_step": "Install a fresh node, finish the first run, then open /.well-known/cga-reach on it and check that it shows the chosen name.",
+   "wave": "U",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0613",
@@ -30555,7 +30673,9 @@
    "build": "built_outside",
    "built_text": "The reach document and the address given to other nodes follow the address saved on the reach page. A linked node updates its stored address from the signed reach document.",
    "remains": "No real second node has sent a delivery to the saved address. A simulated second node proves it only in tests. Open point: the address is given out before the reach check passes.",
-   "operator_step": "Save the outside address on Defiant at /node/reach, then check that a real linked second node sends its next delivery to that address."
+   "operator_step": "Save the outside address on Defiant at /node/reach, then check that a real linked second node sends its next delivery to that address.",
+   "wave": "U",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0614",
@@ -30666,7 +30786,9 @@
    "build": "built_outside",
    "built_text": "A new node is not known until the body it joins approves it. A household, an organization, a community or one person decides by its own rule. Owners can record a setting that accepts new nodes at once. The setting is on /settings/join-approval.",
    "remains": "No real second node has asked to join. Only tests prove it. Flag for the operator: approval by a household or one person trusts the node for the whole node, not only for that body. Open points: a refused node can ask again with no limit, and the handshake answer shows whether a named person exists.",
-   "operator_step": "From a second machine, ask to join a household on Defiant. Approve it under the household's rule, then turn on accept-at-once at /settings/join-approval and check that the next node joins at once."
+   "operator_step": "From a second machine, ask to join a household on Defiant. Approve it under the household's rule, then turn on accept-at-once at /settings/join-approval and check that the next node joins at once.",
+   "wave": "V",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0616",
@@ -30880,7 +31002,9 @@
    "build": "built_outside",
    "built_text": "The page /settings/mesh-health lists each linked node, the last contact each way, the last error and the deliveries that wait. The operator can retry one node or all. A test stops a pretend second node, sees deliveries wait, then retries and sees them delivered.",
    "remains": "Nobody has opened the page in a browser, and the stop-and-retry steps have not been done with a real second node.",
-   "operator_step": "With two linked boxes, open /settings/mesh-health, stop the second box, check that deliveries show as waiting, start it again and press Retry."
+   "operator_step": "With two linked boxes, open /settings/mesh-health, stop the second box, check that deliveries show as waiting, start it again and press Retry.",
+   "wave": "W",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0620",
@@ -30977,7 +31101,9 @@
    "build": "built_outside",
    "built_text": "Music library search, playlists, a queue per room, and play in a named room are built, with the display as backup.",
    "remains": "No real speaker has played a track.",
-   "operator_step": "Open /workspace/music on Defiant, build a playlist and say play it in the kitchen with a real kitchen speaker connected."
+   "operator_step": "Open /workspace/music on Defiant, build a playlist and say play it in the kitchen with a real kitchen speaker connected.",
+   "wave": "T",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0622",
@@ -31140,7 +31266,9 @@
    "build": "built_operator",
    "built_text": "Tables for exercises, programs, days, sessions and sets. WorkoutModelTest passes (5 tests).",
    "remains": "You have not seen it on a screen.",
-   "operator_step": "Open /workspace/workouts, write a program with one day and start it."
+   "operator_step": "Open /workspace/workouts, write a program with one day and start it.",
+   "wave": "W",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0626",
@@ -31181,7 +31309,9 @@
    "build": "built_operator",
    "built_text": "An exercise list of 82 entries written as plain facts, with a video link field that each person fills. No outside catalogue is copied. WorkoutModelTest passes (5 tests).",
    "remains": "You have not seen it on a screen.",
-   "operator_step": "Open /workspace/workouts, find an exercise and add a link to it."
+   "operator_step": "Open /workspace/workouts, find an exercise and add a link to it.",
+   "wave": "W",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0627",
@@ -31222,7 +31352,9 @@
    "build": "built_operator",
    "built_text": "A programs page: write, copy, export to a file, import from a file, share with a household. A shared program can be started and copied by a member and changed only by its owner. WorkoutModelTest passes (5 tests).",
    "remains": "You have not seen it on a screen. Programs do not refresh on other open screens until reload.",
-   "operator_step": "Open /workspace/workouts, export a program, import it on a second account, and share one with the household."
+   "operator_step": "Open /workspace/workouts, export a program, import it on a second account, and share one with the household.",
+   "wave": "W",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0628",
@@ -31263,7 +31395,9 @@
    "build": "built_outside",
    "built_text": "Workout mode at /workspace/workouts/live for the TV and the phone: one live workout per person, a large rest countdown, remote keys, and screens that follow each other. WorkoutModeTest passes (7 tests).",
    "remains": "It has not run on the TV with a remote. While a workout runs, the left and right keys do not move between buttons.",
-   "operator_step": "Start a program on the phone, open workout mode on the TV and step through one day with the remote."
+   "operator_step": "Start a program on the phone, open workout mode on the TV and step through one day with the remote.",
+   "wave": "W",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0629",
@@ -31304,7 +31438,9 @@
    "build": "built_outside",
    "built_text": "The spoken words done, next and pause act only while the speaker has a workout running. WorkoutModeTest passes (7 tests).",
    "remains": "It has not been spoken to the room microphone. The voice service on Defiant still runs older code and needs a copy and a restart. The typed assistant does not take these words.",
-   "operator_step": "After the voice service is restarted: start a workout and say done, next and pause."
+   "operator_step": "After the voice service is restarted: start a workout and say done, next and pause.",
+   "wave": "W",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0630",
@@ -31345,7 +31481,9 @@
    "build": "built_operator",
    "built_text": "A history page per exercise with past sets. WorkoutModeTest passes (7 tests).",
    "remains": "You have not seen it on a screen. History is private; there is no way yet to show it to the household.",
-   "operator_step": "Finish one workout, then open an exercise from /workspace/workouts and read its history."
+   "operator_step": "Finish one workout, then open an exercise from /workspace/workouts and read its history.",
+   "wave": "W",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0631",
@@ -31386,7 +31524,9 @@
    "build": "built_operator",
    "built_text": "The conversation folds older turns into a summary, shows a meter of its size, lets the person open and delete summaries, and keeps the guide first. ConversationUpkeepTest passes (7 tests).",
    "remains": "You have not seen it on a screen. The size of the model is one setting for the whole node, not one per model connection.",
-   "operator_step": "Open the assistant drawer, read the meter, and press the fold button."
+   "operator_step": "Open the assistant drawer, read the meter, and press the fold button.",
+   "wave": "W",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0632",
@@ -31472,7 +31612,9 @@
    "build": "built_outside",
    "built_text": "A media worker with a switch on a node page, off at the start. Jobs run one step at a time, resume after a stop, show steps, elapsed time and time left, and size themselves from the host. MediaWorkerTest passes (9 tests).",
    "remains": "No real job has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run.",
-   "operator_step": "After the media programs are added to the containers: open /node/media-worker, switch it on, queue a master and stop it once in the middle."
+   "operator_step": "After the media programs are added to the containers: open /node/media-worker, switch it on, queue a master and stop it once in the middle.",
+   "wave": "T",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0634",
@@ -31515,7 +31657,9 @@
    "build": "built_operator",
    "built_text": "Content projects owned by a person or an organization at /workspace/content. Members see an organization project and officers manage it. Files stay in the owner folder. MediaWorkerTest passes.",
    "remains": "You have not seen it on a screen.",
-   "operator_step": "Open /workspace/content, make a project as yourself and one for an organization."
+   "operator_step": "Open /workspace/content, make a project as yourself and one for an organization.",
+   "wave": "T",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0635",
@@ -31560,7 +31704,9 @@
    ],
    "build": "built_outside",
    "built_text": "From one recording: a transcript, the last take of repeated lines for you to accept, a trimmed master, an audio file, captions and thumbnails, each a job. RawRecordingTest passes (7 tests).",
-   "remains": "No real recording has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. A speech-to-text program and its model must be installed by the node owner."
+   "remains": "No real recording has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. A speech-to-text program and its model must be installed by the node owner.",
+   "wave": "T",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0636",
@@ -31600,7 +31746,9 @@
    ],
    "build": "built_outside",
    "built_text": "Cuts from a master: a clip by time, a vertical and a square variant, and a short of at most 60 seconds, each with its captions cut to match. ContentCutsTest passes (7 tests).",
-   "remains": "No real cut has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run."
+   "remains": "No real cut has run. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run.",
+   "wave": "T",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0637",
@@ -31641,7 +31789,9 @@
    "build": "built_outside",
    "built_text": "Caption and transcript translation to a chosen language, with a glossary per owner that is enforced, an edit page beside the source, and a machine translated mark until reviewed. TextTranslationTest passes (7 tests).",
    "remains": "The model call has not run against a real model. An organization uses the model connection of the officer who starts the job.",
-   "operator_step": "Connect a model, open a project with captions and translate them to one language."
+   "operator_step": "Connect a model, open a project with captions and translate them to one language.",
+   "wave": "T",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0638",
@@ -31715,7 +31865,9 @@
    "build": "built_operator",
    "built_text": "A content board at /workspace/content/board: each project in the column of its stage, with the job in progress. It works with TV arrow keys. ContentBoardTest passes (6 tests).",
    "remains": "You have not seen it on a phone, a desktop and a TV. Nothing sets the published stage until fleet 11.",
-   "operator_step": "Open /workspace/content/board on the phone and on the TV."
+   "operator_step": "Open /workspace/content/board on the phone and on the TV.",
+   "wave": "T",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0640",
@@ -31757,7 +31909,9 @@
    "build": "built_operator",
    "built_text": "Four assistant tools: start a cut, start a caption translation, prepare a recording, and say where each project stands. The first three show an approval card first. ContentToolsTest passes (9 tests).",
    "remains": "You have not asked the assistant on a screen. A short asked for by voice always uses the upright frame.",
-   "operator_step": "On a project page ask: make a vertical clip of the first minute. Then ask: where is my video."
+   "operator_step": "On a project page ask: make a vertical clip of the first minute. Then ask: where is my video.",
+   "wave": "T",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0641",
@@ -31843,7 +31997,9 @@
    "build": "built_operator",
    "built_text": "A queue of outside posts at /workspace/posts with a time and an approval per item. An edit removes the approval. Nothing goes out without one. OutsidePostQueueTest passes (5 tests).",
    "remains": "You have not seen it on a screen.",
-   "operator_step": "Open /workspace/posts and draft three posts with times."
+   "operator_step": "Open /workspace/posts and draft three posts with times.",
+   "wave": "U",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0643",
@@ -31930,7 +32086,9 @@
    "build": "built_operator",
    "built_text": "Rules per platform for text length, attachments, formats and sizes. A post with a problem cannot be approved and every problem is named. OutsidePostQueueTest passes.",
    "remains": "The rule values come from general knowledge and must be checked against each platform. Video length is checked only for content project items.",
-   "operator_step": "Write a post that is too long for one platform and see the problem named."
+   "operator_step": "Write a post that is too long for one platform and see the problem named.",
+   "wave": "U",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0645",
@@ -31975,7 +32133,9 @@
    "build": "built_outside",
    "built_text": "A schedule for a room broadcast with a start time, an end time and saved targets. It uses the same start and stop as the page. ScheduledBroadcastTest passes (7 tests).",
    "remains": "No real stream has started from a schedule. A browser must be in the room at the start time to supply the picture. The broadcast does not read an organization stream key yet.",
-   "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room."
+   "operator_step": "Save two stream targets, schedule a broadcast a few minutes ahead and stay in the room.",
+   "wave": "U",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0646",
@@ -32018,7 +32178,9 @@
    "build": "built_operator",
    "built_text": "A deck in a content project: built from a concept by your model, or from a template with no model. An editor, a present view with arrow keys, and Export PDF through the print dialog. DeckFactoryTest passes (8 tests).",
    "remains": "You have not seen it on a screen. The PDF comes from the browser print dialog; no direct file.",
-   "operator_step": "Open a content project, build a deck from a few lines and export the PDF."
+   "operator_step": "Open a content project, build a deck from a few lines and export the PDF.",
+   "wave": "V",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0647",
@@ -32060,7 +32222,9 @@
    "build": "built_operator",
    "built_text": "Four assistant tools: build a deck from a note or a concept, draft posts for a project (one per connected account, fitted to each platform), set the time of a post, and read the queue. Each makes drafts only, after an approval card. No tool approves or sends. PublishToolsTest passes (13 tests).",
    "remains": "You have not asked the assistant on a screen. A draft made by the assistant holds no file; you add it on the posts page. Phrases such as \"in 2 hours\" are not read.",
-   "operator_step": "Ask the assistant: build a deck about <a concept>. Then: draft posts for <a project>."
+   "operator_step": "Ask the assistant: build a deck about <a concept>. Then: draft posts for <a project>.",
+   "wave": "V",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0648",
@@ -32228,7 +32392,9 @@
    "build": "built_operator",
    "built_text": "Page /settings/my-data. Export: a queued job with progress writes one archive of the person's own notes, contacts, calendar, tasks, messages, files, routines and settings, with no secret and no row of another person; the download link asks for the password again and ends by time. Close: sign-in is refused on every path, sessions and keys end, the household passes to the successor, organization roles are vacated, the public record stays, and private rows are removed after a waiting period. The operator can reopen inside the period.",
    "remains": "The page was not seen in a browser. Reopening restores sign-in only, not the household, seats or keys. After removal the account row keeps the name and mail address. A person with only a passkey or an outside sign-in cannot confirm the export or the close. A death starts the same removal with no rule for heirs.",
-   "operator_step": "Open /settings/my-data, make an export and download it."
+   "operator_step": "Open /settings/my-data, make an export and download it.",
+   "wave": "T",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0652",
@@ -32986,7 +33152,9 @@
    "build": "built_outside",
    "built_text": "The owner names a linked node as a copy home. A sealed backup goes there in bounded pieces on a schedule, resumes after a stop, and is checked by checksum. The copy home cannot open it and keeps a set number under a space limit. A restore drill fetches one chosen item from a copy, opens it with the key the owner enters, compares it with the original in a scratch space and reports a match or the difference. Nothing live changes.",
    "remains": "Copies carry the people backup only (tables). Files and chat server backups are not sent, so a drill restores a table or one person's rows, not a file.",
-   "operator_step": "With two boxes you own: name box B as the copy home, wait for the first copy, run one drill."
+   "operator_step": "With two boxes you own: name box B as the copy home, wait for the first copy, run one drill.",
+   "wave": "U",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0669",
@@ -33070,7 +33238,9 @@
    "build": "built_operator",
    "built_text": "The districts map page reads named columns only and no longer loads every ancestor with its shape. The districts-at answer uses a fixed number of grouped reads. Page data is stored and reused until the districts change. Shapes of children come in pages. Two indexes on the place table serve the parent lookups. Four defects were fixed in review, one of them a stale stored page.",
    "remains": "The page was not timed on the box before and after (Brazil). The first read of a large country still pays the cost of the seat budget per child, which is districting engine code. The browser does not ask by map view yet.",
-   "operator_step": "Open the districts page of a large country twice and compare the times."
+   "operator_step": "Open the districts page of a large country twice and compare the times.",
+   "wave": "T",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0671",
@@ -33113,7 +33283,9 @@
    "build": "built_operator",
    "built_text": "The database container derives its settings from the host at start: memory, cores and the disk type (spinning or solid state). The values are written to a record file. Every value can be set in .env. Four defects were fixed in review.",
    "remains": "On an installed box the installer values in .env still pin memory and log size. The database container on Defiant was not recreated, so the new start script is not running there. A virtual disk on Windows reports as spinning.",
-   "operator_step": "Recreate the database container on Defiant when you choose, then read the record file."
+   "operator_step": "Recreate the database container on Defiant when you choose, then read the record file.",
+   "wave": "T",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0672",
@@ -33156,7 +33328,9 @@
    "build": "built_operator",
    "built_text": "A reading page has a statement limit of 60 seconds and a page budget of 180 seconds; a write request has none. Heavy steps of the districts page check whether the browser has left. A stopped page is recorded and shows a plain page with a retry link. Four defects were fixed in review.",
    "remains": "Under the web server in use, \"the browser has left\" is seen only when the page sends output, so most stops come from the time limits. The record table is not pruned. The check on the box (leave a heavy page, watch the database) is your step.",
-   "operator_step": "Open a heavy districts page, close the tab, and read /node pages for the stop record."
+   "operator_step": "Open a heavy districts page, close the tab, and read /node pages for the stop record.",
+   "wave": "T",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0673",
@@ -33428,7 +33602,9 @@
    "build": "built_outside",
    "built_text": "A person who chose to be findable is found by name through the standard lookup address; others get the same \"not found\". The profile card holds outside links, each with its audience; a signed-out reader sees only public ones. A link is proven by a back-link or a code, checked only when the owner presses Check, with a fetch that refuses private addresses and other hosts. Two people on two linked nodes swap contact details: nothing is shared until both approve, then only the chosen kinds, and ending the swap removes them. Page /settings/profile-card.",
    "remains": "Cards exist for a person only, not for a household or organization. The public person page does not show the links yet. Chat and link handles from a swap show on the profile card page, not in the contact row. The proof fetch was not run against a real site.",
-   "operator_step": "With two linked boxes: both people open Profile card, one asks to swap, the other approves; check Contacts on both."
+   "operator_step": "With two linked boxes: both people open Profile card, one asks to swap, the other approves; check Contacts on both.",
+   "wave": "V",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0680",
@@ -33510,7 +33686,9 @@
    "build": "built_outside",
    "built_text": "The owner names linked nodes as homes for their credentials, after the password again. The owner key goes to a chosen node wrapped for that node only, with the sealed credentials. A node that was not chosen holds no row. The connection works on the home with no secret entered again. A renewed token reaches the other homes. Remove deletes the copy on the home and reports it; an unreachable home gives a plain warning. Page /connections/homes.",
    "remains": "A home is accepted only when the account has the same id on both nodes. Credentials of an organization are not sent. A review flag stays open: the receiving node trusts the owner id the sender names when a person link matches. Each box needs two free workers for a renewal that crosses nodes.",
-   "operator_step": "With two linked boxes and your account on both: add the second box as a home and use a connection there."
+   "operator_step": "With two linked boxes and your account on both: add the second box as a home and use a connection there.",
+   "wave": "U",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0682",
@@ -33549,7 +33727,9 @@
    "build": "built_operator",
    "built_text": "A household and an organization each have a contact list. Members see it on the Contacts page as a source and can copy a contact to their own list. The assistant contact search reads the lists of the bodies a person belongs to. GroupContactsTest passes (5 tests).",
    "remains": "You have not used it. Notes and follow-ups stay personal and their forms fail on a group contact. Calls, texts and the receptionist by name still read personal contacts only. Group lists do not go to phone sync.",
-   "operator_step": "On the Contacts page choose your household as the source and add a contact."
+   "operator_step": "On the Contacts page choose your household as the source and add a contact.",
+   "wave": "V",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0683",
@@ -33627,7 +33807,9 @@
    "build": "built_operator",
    "built_text": "A resident files a challenge to an issued executive order. The order shows under review with the case link and stays in force. A finding against it sets the order to struck with the date and the case link; a finding for it returns it to issued. Only the seated panel decides. CourtPathsTest passes (4 tests).",
    "remains": "You have not walked it. An appeal outcome does not change the order back.",
-   "operator_step": "Challenge an issued order on a demo place and file the opinion as the panel."
+   "operator_step": "Challenge an issued order on a demo place and file the opinion as the panel.",
+   "wave": "T",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0685",
@@ -33666,7 +33848,9 @@
    "build": "built_operator",
    "built_text": "A case against an organization can end in a dissolution order from the panel. The organization is dissolved by the same closing steps as the voluntary path, and the entry shows as judicial with the case link. The intellectual property of a common good corporation stays public domain. CourtPathsTest passes.",
    "remains": "You have not walked it. An appeal outcome does not reverse a dissolution.",
-   "operator_step": "File a dissolution case against a demo organization and decide it."
+   "operator_step": "File a dissolution case against a demo organization and decide it.",
+   "wave": "T",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0686",
@@ -33705,7 +33889,9 @@
    "build": "built_operator",
    "built_text": "A passed alteration vote of the constituents changes the executive office through the existing executive services, at the time the conversion rule gives. A failed vote changes nothing. The office page shows the alteration, the vote and the effect date. ExecArticlesTest passes (15 tests).",
    "remains": "You have not walked it. When an executive election of the old shape is already pending, the passed alteration stays waiting and nothing applies it later; the fix is in the election service, which is yours. Alteration votes opened before this change are not applied.",
-   "operator_step": "Open an alteration vote on a demo place and close it as passed."
+   "operator_step": "Open an alteration vote on a demo place and close it as passed.",
+   "wave": "U",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0687",
@@ -33744,7 +33930,9 @@
    "build": "built_operator",
    "built_text": "A member proposes the dissolution of the court (form F-LEG-044). Adoption uses the same threshold and chambers as the act that created the court. The court then shows dissolved, refuses new filings, closes its judge terms with the date, and lists its open cases as needing a new court. CourtPathsTest passes.",
    "remains": "You have not walked it. The open cases are listed only; nothing moves them. The vote path that applies the dissolution has no test of its own.",
-   "operator_step": "Propose the dissolution of a demo court and adopt it."
+   "operator_step": "Propose the dissolution of a demo court and adopt it.",
+   "wave": "T",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0688",
@@ -33783,7 +33971,9 @@
    "build": "built_operator",
    "built_text": "One finding names one or several laws. Each law gets its own veto window and its own remedy window and is remedied alone. A finding with one law behaves as before. CourtChainTest passes (6 tests).",
    "remains": "You have not walked it. The older tracker buttons refuse a finding with several laws and point to the per-law controls.",
-   "operator_step": "File a finding that names two laws on a demo challenge."
+   "operator_step": "File a finding that names two laws on a demo challenge.",
+   "wave": "T",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0689",
@@ -33869,7 +34059,9 @@
    "build": "built_outside",
    "built_text": "A node asks for write authority over one place by a signed request. The seated legislature of the place votes through the existing chamber vote, or the operator board decides when none is seated. On a pass, authority moves only after the asking node re-wrapped the election keys and confirmed. On a fail or a refused re-wrap nothing moves and both nodes show the reason. A place with an open election is refused. Two new forms: F-LEG-049 and F-LEG-050. The form count is 150.",
    "remains": "No timer resends a waiting handover message; it goes at once, on Retry or on \"Send again\". Either side of a community link can ask. After the move the old holder still accepts clock filings for the place. The database constraint change is new on Defiant.",
-   "operator_step": "With two linked boxes: ask for a place from box B, vote on box A, check the holder on both."
+   "operator_step": "With two linked boxes: ask for a place from box B, vote on box A, check the holder on both.",
+   "wave": "V",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0691",
@@ -33908,7 +34100,9 @@
    "build": "built_outside",
    "built_text": "An operator blocks a linked node with a reason, after the password again. From then every signed request of that node is refused, also requests signed before the block. Deliveries to it stop. The mesh health page shows who blocked it, when, why and the count of refusals. Unblock needs the same approval as a new key. People whose shared things lived on that node are told.",
    "remains": "Each unblock also makes a community link row for the node, as the new-key path does. The panel was not seen in a browser.",
-   "operator_step": "With two linked boxes: block box B on box A, then try a sync from box B."
+   "operator_step": "With two linked boxes: block box B on box A, then try a sync from box B.",
+   "wave": "V",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0692",
@@ -33947,7 +34141,9 @@
    "build": "built_operator",
    "built_text": "When a session closes, the node drafts the minutes from the record: attendance, motions, votes with counts, acts. The Speaker adds an addendum and cannot change a count. A check lists any act with no published record. SessionMinutesAndRoomsTest passes (6 tests).",
    "remains": "You have not walked it. The draft reads every vote of the legislature to find those of one session, which is slow on a large chamber.",
-   "operator_step": "Close a demo session and open the minutes form."
+   "operator_step": "Close a demo session and open the minutes form.",
+   "wave": "U",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0693",
@@ -33986,7 +34182,9 @@
    "build": "built_operator",
    "built_text": "A person puts one nameless point on the Atlas in a coarse square near their residence and removes it at once. Squares with too few people are merged before anything shows. Organizations and nodes opt in the same way. AtlasBootTest passes (8 tests).",
    "remains": "You have not used it. The map settings page has no place picker for the node point.",
-   "operator_step": "Open /settings/map and select Put yourself on the map."
+   "operator_step": "Open /settings/map and select Put yourself on the map.",
+   "wave": "W",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0694",
@@ -34025,7 +34223,9 @@
    "build": "built_outside",
    "built_text": "A Translate control on messages in rooms and direct conversations. Private text is translated only by an engine on the node; with none the control says so and sends nothing out. A translation is kept so a second reader does not pay again. MessageTranslationTest passes (8 tests).",
    "remains": "No real translation engine is on the node, so the control translates nothing yet. The message dock and the live civic room have no control.",
-   "operator_step": "Connect a local translation engine or a local model, then select Translate on a message."
+   "operator_step": "Connect a local translation engine or a local model, then select Translate on a message.",
+   "wave": "V",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0695",
@@ -34064,7 +34264,9 @@
    "build": "built_outside",
    "built_text": "A filing for a place another node holds shows \"Filed, carried to\" with a reference, then accepted or refused when the signed answer arrives. With no answer it shows waiting, then \"no answer yet\" with a retry that cannot file twice. A refusal puts a notice with the reason in the inbox. The receipts list on the person's page.",
    "remains": "No page builds the signed block a person's device must add, so a person cannot yet file a carried filing from the interface. The existing form pages do not go through this door. An older node sends no answer, so its receipts stay at waiting.",
-   "operator_step": "Needs the device signing step first. Then: file a form on box A for a place box B holds."
+   "operator_step": "Needs the device signing step first. Then: file a form on box A for a place box B holds.",
+   "wave": "V",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0696",
@@ -34103,7 +34305,9 @@
    "build": "built_operator",
    "built_text": "An officer of a legislature or a seated judge of a court adds, names, reorders and retires standing rooms (F-SPK-010). The rooms list shows them in that order. SessionMinutesAndRoomsTest passes.",
    "remains": "A custom room is listed and arranged only; it cannot be entered live yet. No court clerk office exists, so seated judges act for court rooms.",
-   "operator_step": "Add a room to a demo legislature on the rooms page."
+   "operator_step": "Add a room to a demo legislature on the rooms page.",
+   "wave": "U",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0697",
@@ -34142,7 +34346,9 @@
    "build": "built_operator",
    "built_text": "An organization sets its board and group meetings public or private, default private, by a recorded act. Public lets a signed-out visitor open the board room and its record. OrgProceedingsTest passes (7 tests).",
    "remains": "You have not walked it. A household that chose public is readable by signed-in people only.",
-   "operator_step": "Set a demo organization to public and open its board room signed out."
+   "operator_step": "Set a demo organization to public and open its board room signed out.",
+   "wave": "V",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0698",
@@ -34181,7 +34387,9 @@
    "build": "built_operator",
    "built_text": "Elections, organizations and cases open at a short address with a random code; the long address redirects to it. A command gives codes to older rows in bounded batches. ShortLinksTest passes (8 tests).",
    "remains": "You have not opened one. The migration that added the code column took 4 minutes 56 seconds on Defiant. Older rows have no code until the backfill command runs; they open at the long address. Bills, rooms and streams have no short address yet.",
-   "operator_step": "Run the short link backfill command when the box is quiet, then open an election."
+   "operator_step": "Run the short link backfill command when the box is quiet, then open an election.",
+   "wave": "V",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0699",
@@ -34220,7 +34428,9 @@
    "build": "built_operator",
    "built_text": "An organization or a household decides motions and holds recorded meetings under its own rule: majority, supermajority or unanimity (F-ORG-012, 013, 014). A dispute between members is heard by members the body names; the page says it is not a court. OrgProceedingsTest passes.",
    "remains": "You have not walked it. A refused filing writes the motion or dispute text into the audit row. Under two household presets any one adult can change the proceeding rules alone. No menu entry leads to the page.",
-   "operator_step": "Propose a motion in a demo organization."
+   "operator_step": "Propose a motion in a demo organization.",
+   "wave": "V",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0700",
@@ -34258,7 +34468,9 @@
    ],
    "build": "built_operator",
    "remains": "A law has no page of its own, so its endorsements show on the page of the bill it came from. Only the agent of an organization can endorse for it. Board decisions of organizations cannot be endorsed. The assistant cannot endorse a bill yet. You have not walked it.",
-   "operator_step": "Open a bill of your place, press Endorse, see your name in the list, then withdraw."
+   "operator_step": "Open a bill of your place, press Endorse, see your name in the list, then withdraw.",
+   "wave": "W",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0701",
@@ -34353,7 +34565,9 @@
    "build": "built_outside",
    "built_text": "A QR code component made in the repository, with no outside library, on invite, pairing and share links. The encoder passes its 13 tests on the PC.",
    "remains": "No phone has scanned a code. Household invite links and the broadcast watch page have no code yet.",
-   "operator_step": "Open an invite link page and scan the code with a phone."
+   "operator_step": "Open an invite link page and scan the code with a phone.",
+   "wave": "V",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0703",
@@ -34392,7 +34606,9 @@
    "build": "built_operator",
    "built_text": "Five new forms on the existing ledger. A revenue stream with its levy, and a borrowing, exist only after their bill is enacted. A resident or an organization files a tax return; the amount is computed from the enacted rate and paid to the treasury. A borrowing is never drawn beyond the act. A grant is awarded and paid only inside its budget line. A public page /public-finance/{place} shows streams, budget lines, borrowings and awards, and never a return. PublicFinanceTest passes (8 tests).",
    "remains": "You have not used it. A department board cannot decide grants yet. The schedule of a finance bill is fixed when filed: a floor amendment does not change it. A withdrawn bill leaves its schedule pending. No menu entry leads to the page.",
-   "operator_step": "Open /public-finance/ with a place address and read the page."
+   "operator_step": "Open /public-finance/ with a place address and read the page.",
+   "wave": "T",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0704",
@@ -34431,7 +34647,9 @@
    "build": "built_outside",
    "built_text": "An account has an address that does not name its owner. A payment from a wallet on one node to an account on another is one entry with the same id on both nodes. A repeated delivery posts once. A refusal reverses the payer side and tells the payer. A held amount cannot be spent twice. A test scans every row the receiving node wrote and finds no id, name or address of the owner. A bounded command lists differences between two nodes. Page /economy/linked.",
    "remains": "Each node makes its own currency ids, so two nodes pay each other only when the currency exists on both with the same id: this needs a decision. A linked node can credit an account here with no limit beyond an optional per-payment maximum. A treasury can receive but not pay another node. An address does not move when a place changes its holder.",
-   "operator_step": "With two linked boxes: pay from a wallet on box A to an account address on box B and compare both ledgers."
+   "operator_step": "With two linked boxes: pay from a wallet on box A to an account address on box B and compare both ledgers.",
+   "wave": "V",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0705",
@@ -34470,7 +34688,9 @@
    "build": "built_outside",
    "built_text": "A translation memory for public records. A published record is queued for each chosen language; a resumable job fills it part by part; the reader sees the translation with a machine translated or reviewed mark and a show original control. The original is always the legal text. The operator page is /settings/record-translation. RecordTranslationTest passes (10 tests).",
    "remains": "No translation engine is connected, so nothing is translated yet and the page says so. Records published before a language was chosen are not queued.",
-   "operator_step": "Connect a model for translation, choose languages at /settings/record-translation."
+   "operator_step": "Connect a model for translation, choose languages at /settings/record-translation.",
+   "wave": "V",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0706",
@@ -34509,7 +34729,9 @@
    "build": "built_operator",
    "built_text": "Place milestones are awarded once per place with a date and no person, and shown on a milestone wall. Personal economy achievements are private unless the person shows one. A resumable sweep awards past milestones. PlaceMilestonesTest passes (7 tests).",
    "remains": "You have not seen the wall. Four achievements are listed as earnable but nothing awards them yet. The nightly sweep reads its source tables in full, which may be slow on Defiant. No link leads to the wall from the place page.",
-   "operator_step": "Open the milestone wall of a demo place."
+   "operator_step": "Open the milestone wall of a demo place.",
+   "wave": "V",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0707",
@@ -34548,7 +34770,9 @@
    "build": "built_operator",
    "built_text": "Each court names the court of its nearest ancestor place that has a seated court. An appeal opens in that court with both cases linked. The court page shows Appeals go to and Appeals come from. A command links existing courts in bounded batches. CourtChainTest passes.",
    "remains": "With no court above, the same court hears the appeal en banc, as your ruling of 2026-09-13 says; the refusal in the work row was not built for that reason. The link command has not run on Defiant.",
-   "operator_step": "Run the court link command when the box is quiet, then open a court page."
+   "operator_step": "Run the court link command when the box is quiet, then open a court page.",
+   "wave": "T",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0708",
@@ -34587,7 +34811,9 @@
    "build": "built_operator",
    "built_text": "Learn text for the pages of the personal, settings, household, node and device areas, shown in the Learn drawer, with a pin that fails when a new page has none. The desk wrote the text for the three pages of this fleet. LearnTextTest passes (4 tests).",
    "remains": "You have not read it in the drawer. 38 community, legislature, executive, judiciary and setup pages have no Learn text; they are listed in the pin. Four standalone display and device pages have no drawer.",
-   "operator_step": "Open a settings page and open the Learn drawer."
+   "operator_step": "Open a settings page and open the Learn drawer.",
+   "wave": "V",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0709",
@@ -34626,7 +34852,9 @@
    "build": "built_operator",
    "built_text": "A child place that never amended a setting now reads the value of its nearest ancestor that did. No child row is rewritten. The settings page shows own or from the ancestor. The stipend run pays the reached floor. SettingReachTest passes (8 tests).",
    "remains": "You have not walked it. Defiant has no past setting changes, so its backfill has nothing to do. The seat band settings read through an older path still use the own row.",
-   "operator_step": "Amend a setting at a demo root and open the settings page of a child."
+   "operator_step": "Amend a setting at a demo root and open the settings page of a child.",
+   "wave": "V",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0710",
@@ -34665,7 +34893,9 @@
    "build": "built_operator",
    "built_text": "After a passed disintermediation a resumable job closes the middle layer: its legislature, executive and court refuse new business, judge appointments end, and each former child place receives a marked copy of the laws, orders and records. An open case waits and moves only by an order of the justices (F-JDG-021). One page shows each step. MiddleLayerClosingTest passes (4 tests).",
    "remains": "You have not walked it. Seat sizes are not recomputed after the tree change: that is in the districting engine, which is yours. Pending clock timers of the closed layer are not cancelled and fail when they fire. A moved case that already had a panel cannot be given a new panel.",
-   "operator_step": "Pass a disintermediation on a demo tree and open its closing page."
+   "operator_step": "Pass a disintermediation on a demo tree and open its closing page.",
+   "wave": "U",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0711",
@@ -34700,7 +34930,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ruling subject-courts is recorded. Build after the single-node and family work."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0712",
@@ -34731,7 +34963,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the amendment path for 0 and the refusal of a plain edit, with the sizing test."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0713",
@@ -34805,7 +35039,9 @@
    "build": "built_operator",
    "built_text": "A member proposes, amends or repeals an additional article (form F-LEG-040). With constituent places it needs the constituent supermajority; with none, the supermajority of the legislature. An adopted article is a versioned text with full history on a public page. A proposal that contradicts a hard rule is refused. ExecArticlesTest passes.",
    "remains": "You have not walked it. Only the declared provisions of an article are checked against the hard rules; free text cannot be checked. Comments in older code name F-LEG-040 for a currency form that was never registered. No menu entry leads to the articles page.",
-   "operator_step": "Propose an article on a demo place."
+   "operator_step": "Propose an article on a demo place.",
+   "wave": "U",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0715",
@@ -34844,7 +35080,9 @@
    "build": "built_operator",
    "built_text": "A powers page per place lists each joint and reserved power and whether this place may use it. A declaration of war (F-LEG-045) is refused below the encompassing level and needs the supermajority in each chamber. A military allocation (F-LEG-046) ends no later than the legislative term. PowersAndAgeOfMajorityTest passes (10 tests).",
    "remains": "You have not walked it. There is no peace or repeal act. The other powers are listed as data only.",
-   "operator_step": "Open the powers page of a demo place."
+   "operator_step": "Open the powers page of a demo place.",
+   "wave": "U",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0716",
@@ -34887,7 +35125,9 @@
    "build": "built_operator",
    "built_text": "The age of majority is a setting, default 18, changed by an act of an encompassing place (F-LEG-047). A household member under that age is marked a minor. Voting and candidacy do not read it; a test pins that. PowersAndAgeOfMajorityTest passes.",
    "remains": "You have not walked it.",
-   "operator_step": "Open the powers page of a place and read the age of majority line. It states the default of 18 and no range."
+   "operator_step": "Open the powers page of a place and read the age of majority line. It states the default of 18 and no range.",
+   "wave": "U",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0717",
@@ -34918,7 +35158,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the next-map mark by the census rule and the switch at the next term, with the test."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0718",
@@ -34957,7 +35199,9 @@
    "build": "built_operator",
    "built_text": "The map background is a choice: the local file, a web map service the operator enters, or both. No service address ships as a default. AtlasBootTest passes.",
    "remains": "Three map pages keep their own background code and do not follow the choice. The app sends no page security policy, so the service host is not named in one.",
-   "operator_step": "At /settings/map choose a web map service and open a map."
+   "operator_step": "At /settings/map choose a web map service and open a map.",
+   "wave": "W",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0719",
@@ -34996,7 +35240,9 @@
    "build": "built_operator",
    "built_text": "Each household setting takes its own rule: one adult, or two adults. No rule is set by default; the first use of a setting asks the adults to choose. A two-person act is saved as a request that a second adult confirms. HouseholdRulesTest passes (6 tests).",
    "remains": "You have not used it. The pages for domains, the household site and payment handles answer yes or no only, with no request form. A two-person request is not announced to adults on another node. One adult can save the same request more than once.",
-   "operator_step": "On the household page change a setting, choose the two-person rule, and confirm as a second adult."
+   "operator_step": "On the household page change a setting, choose the two-person rule, and confirm as a second adult.",
+   "wave": "V",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0720",
@@ -35035,7 +35281,9 @@
    "build": "built_operator",
    "built_text": "An organization gives a staff member the task to grant use of the organization credentials. That member grants and withdraws use; the secret is never shown. Each use is recorded for the agent. OrgCredentialGrantsTest passes.",
    "remains": "You have not used it. A staff member with the task can replace or withdraw a grant the agent made. Grants are recorded in the credential record and not in the hash-chained audit log.",
-   "operator_step": "On an organization give a staff member the credentials task, then grant a credential as that member."
+   "operator_step": "On an organization give a staff member the credentials task, then grant a credential as that member.",
+   "wave": "V",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0721",
@@ -35074,7 +35322,9 @@
    "build": "built_operator",
    "built_text": "Opening a place that waits to boot raises that one item in the queue; the page shows starting now and turns ready. A bound per person per minute stops queue starving. AtlasBootTest passes.",
    "remains": "It has not been seen on a place that waits. A reviewer saw a possible fault in the older queue claim query; it is not verified.",
-   "operator_step": "Open a place that has not booted."
+   "operator_step": "Open a place that has not booted.",
+   "wave": "W",
+   "lane": "Courts, legislature and public finance"
   },
   {
    "id": "W-0722",
@@ -35176,7 +35426,9 @@
    "build": "built_outside",
    "built_text": "The rubric question \"travel-box-shape\" is open. The part both answers need is built: the same calendar event or task changed on two nodes of one person merges with no duplicate; different fields merge; the same field changed on both keeps both values and shows the owner a card to choose. Page /settings/own-sync.",
    "remains": "A satellite does not copy notes yet, only calendar and tasks. Media from the main node is a read grant only; no player streams across nodes yet. A join that is accepted automatically sets no grants. Sync starts only from the satellite. Only two real boxes can prove the network, the car out of reach and back, and the voice engines on a small board.",
-   "operator_step": "Open the box kind page and read what a satellite runs. The join and the catch-up need a second box."
+   "operator_step": "Open the box kind page and read what a satellite runs. The join and the catch-up need a second box.",
+   "wave": "U",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0724",
@@ -35297,7 +35549,9 @@
    "build": "built_outside",
    "built_text": "The voice program has a satellite mode by a config switch. The wake word runs on the board. The request goes to the node in bounded pieces over the paired voice key. The node makes the text, the answer and the speech, and the board plays it. Confirm sounds play from the board. With the node away the board plays the error sound and retries. No audio is kept on the board. The satellite shows on the devices page with Remove. An install script with no Docker and a system unit exist.",
    "remains": "No board ran it. The node speaks with its default voice, not the voice of the chosen brain. One of the packages has no build for 32-bit boards and needs a newer system than Raspberry Pi OS Bullseye. Full mode on a Pi 5 was not run again after the change.",
-   "operator_step": "Run install-satellite.sh on a small board and pair it."
+   "operator_step": "Run install-satellite.sh on a small board and pair it.",
+   "wave": "T",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-0727",
@@ -35340,7 +35594,9 @@
    "build": "built_outside",
    "built_text": "Film and show details and posters from an online catalogue with the owner's own key, at /workspace/media/details, with a wrong-match action. Art is stored in the owner folder. MediaDetailsTest passes (8 tests).",
    "remains": "It has not run against the real catalogue. Album cover art and artist details have no provider yet.",
-   "operator_step": "Enter your own catalogue key in the connections area, then start the details run."
+   "operator_step": "Enter your own catalogue key in the connections area, then start the details run.",
+   "wave": "U",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0728",
@@ -35414,7 +35670,9 @@
    "build": "built_outside",
    "built_text": "A bundle \"folders\" runs a file server in a container bound to the home network address only. The node generates its settings: one sign-in per household member with a share password made on a settings page and shown once, the person's own folder and the household folder by the household rules, no guest access, and no share of the locked folder. A revoked password removes the user. Page /settings/folders shows the address to type on Windows, Mac and a phone.",
    "remains": "The file server image was never built or started. The folder for its settings can be created by Docker with the wrong owner. The \"locked folder\" is a reserved folder name; the real locked area has no folder in the share. No PC opened a share.",
-   "operator_step": "Start the folders bundle on a box, make a share password, and open the share from a Windows PC."
+   "operator_step": "Start the folders bundle on a box, make a share password, and open the share from a Windows PC.",
+   "wave": "U",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0730",
@@ -35500,7 +35758,9 @@
    "build": "built_outside",
    "built_text": "Seven short sounds made by a script in the repository. A device, media or screen action that worked plays the done sound and says nothing. An error plays the error sound, then one sentence. Settings per person and per room at /settings/voice-sounds. VoiceSoundsTest passes (12 tests); the voice program tests pass (37).",
    "remains": "It has not been heard on a display box. The voice program on the display box runs older code until its service is restarted. The car bar voice button still reads every reply aloud.",
-   "operator_step": "Restart the voice service on the display box, then say: lights off."
+   "operator_step": "Restart the voice service on the display box, then say: lights off.",
+   "wave": "T",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0732",
@@ -35539,7 +35799,9 @@
    "build": "built_outside",
    "built_text": "Each model connection has a voice at /settings/assistant-voices. \"Switch to local\" changes the brain and says one line in the new voice. \"Carry on\" passes a short brief. A brain that cannot do a request offers another connection and never switches silently. BrainVoicesTest passes (8 tests).",
    "remains": "It has not been heard with two real voices on a box. The voice program on the display box runs older code until its service is restarted.",
-   "operator_step": "Install a second voice on the display box, then say: switch to local."
+   "operator_step": "Install a second voice on the display box, then say: switch to local.",
+   "wave": "T",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0733",
@@ -35582,7 +35844,9 @@
    "build": "built_operator",
    "built_text": "Seven modes as data: Home, Network, Dictation, Developer, Comms, Media, Studio, editable at /settings/assistant-modes. Saying a mode name changes the layout and the primed words. Only a top-priority alert may change the screen unasked. AssistantModesTest passes (7 tests).",
    "remains": "You have not seen a mode change on a screen. Whether the speech program on the box uses the primed words is not verified. A request such as \"turn on dark mode\" is now answered with the list of modes.",
-   "operator_step": "Say: network mode. Then edit one mode on the settings page."
+   "operator_step": "Say: network mode. Then edit one mode on the settings page.",
+   "wave": "U",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0734",
@@ -35625,7 +35889,9 @@
    "build": "built_operator",
    "built_text": "Layouts single, split, vertical split, three, quad, six and eight at /display/screens, by voice, key and touch. \"Put <name> on screen 2\" and \"close screen 2\" work. The assistant is a tile. A layout too large for the screen is refused in plain words. ScreenLayoutsUndoTest passes (7 tests).",
    "remains": "You have not seen it on the display. An outside service page may refuse to show inside a tile; the page then gives an open link.",
-   "operator_step": "On the display say: quad layout. Then: put Zabbix on screen 2."
+   "operator_step": "On the display say: quad layout. Then: put Zabbix on screen 2.",
+   "wave": "U",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0735",
@@ -35664,7 +35930,9 @@
    "build": "built_operator",
    "built_text": "\"Back\" restores the prior layout. \"Undo that\" reverts the last device or mode action of that person inside a time window, through the same permission checks. ScreenLayoutsUndoTest passes.",
    "remains": "It has not been tried with a real device. Undo does not reach media on the screen player, the speakers, TV volume or directly connected devices.",
-   "operator_step": "Turn a light off by voice, then say: undo that."
+   "operator_step": "Turn a light off by voice, then say: undo that.",
+   "wave": "U",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0736",
@@ -35707,7 +35975,9 @@
    "build": "built_operator",
    "built_text": "One notifier with priorities P1, P2, P3; quiet hours, presence, dictation hold and flood collapse; a digest; a record of every delivery; settings at /settings/notifier. NotifierTest passes (16 tests).",
    "remains": "You have not seen it on a screen. Older notices (timers, messages, calls, tasks, routines) still use their own paths; the follow-up moves them. Presence is set by hand on the page.",
-   "operator_step": "Open /settings/notifier and set quiet hours."
+   "operator_step": "Open /settings/notifier and set quiet hours.",
+   "wave": "U",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0737",
@@ -35750,7 +36020,9 @@
    "build": "built_outside",
    "built_text": "\"Tell me when\" and \"tell me if\" make a watch that the node itself checks. \"List my watches\" and \"cancel that watch\" work. A list at /settings/watches. VoiceWatchesTest passes (9 tests).",
    "remains": "No watch has run against a real device or monitoring service. Only Home Assistant entities and Zabbix measures can be watched.",
-   "operator_step": "With Home Assistant connected say: tell me when the front door opens."
+   "operator_step": "With Home Assistant connected say: tell me when the front door opens.",
+   "wave": "U",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0738",
@@ -36043,7 +36315,9 @@
    "build": "built_outside",
    "built_text": "A scheduler line keeps a local model loaded while a voice display of the household was active in a recent window. No call goes to a paid service. BrainVoicesTest passes.",
    "remains": "It has not run against a real local model server.",
-   "operator_step": "Connect a local model, use voice once, wait 30 minutes and ask again."
+   "operator_step": "Connect a local model, use voice once, wait 30 minutes and ask again.",
+   "wave": "U",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0745",
@@ -36085,7 +36359,9 @@
    ],
    "build": "built_outside",
    "built_text": "A film the browser cannot play is converted to a playable copy by the worker and then plays; copies are kept in a size-limited store. PlayCopiesTest passes (8 tests).",
-   "remains": "No real file has been converted on Defiant. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. The film plays only after the whole copy is made."
+   "remains": "No real file has been converted on Defiant. The programs ffmpeg and ffprobe are not in the app containers on Defiant, so no real media job has run. The film plays only after the whole copy is made.",
+   "wave": "U",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0746",
@@ -36249,7 +36525,9 @@
    "build": "built_operator",
    "built_text": "Articles at /settings/articles with a title, a cover, blocks, drafts and an edited mark. A blog block for sites. Followers. New articles by mail to a confirmed address with an unsubscribe link. LongPostsTest passes (8 tests).",
    "remains": "You have not seen it on a screen. No mail has been sent through a real mail server. An article of an organization cannot go to a community. If the mail line stops during a send, the remaining mail is not resumed.",
-   "operator_step": "Open /settings/articles, write one article and publish it to the public."
+   "operator_step": "Open /settings/articles, write one article and publish it to the public.",
+   "wave": "V",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0750",
@@ -36331,7 +36609,9 @@
    "build": "built_operator",
    "built_text": "Each post has a kind. The posts page has views All, Short videos, Pictures, Text, Long videos and Live. The short video view shows one video at a time with swipe, arrow keys and remote keys. PostKindsTest passes (6 tests).",
    "remains": "You have not seen it on a phone and a TV. Older videos have no known length until the media programs run, so they show under Long videos. A live room in a public square shows only to its owner.",
-   "operator_step": "Open /posts on the phone and switch to Short videos."
+   "operator_step": "Open /posts on the phone and switch to Short videos.",
+   "wave": "V",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0752",
@@ -36370,7 +36650,9 @@
    "build": "built_operator",
    "built_text": "The feed takes one source or several: places, organizations, circles, household, followed writers, public. The choice is kept per person and combines with the kind. A person who leaves an organization stops seeing its member posts at once. FeedSourcesTest passes (7 tests).",
    "remains": "You have not seen it on a screen. Posts copied from linked nodes are not filtered by source. The followed-writers source reads the older follow table and not the article followers.",
-   "operator_step": "Open /posts and pick one source, then two."
+   "operator_step": "Open /posts and pick one source, then two.",
+   "wave": "V",
+   "lane": "Media, content and workout"
   },
   {
    "id": "W-0753",
@@ -36440,7 +36722,9 @@
    "build": "built_outside",
    "built_text": "A post that reaches another node carries a reference to its media, not the bytes. The reader's node fetches the media over the signed channel after the owner's node checked that reader, keeps a copy, and plays it again with the owner's node off. The copy store never exceeds its size and removes the least recently played. A delete or a smaller audience removes the copy at the next contact. The owner sees which nodes hold a copy and can ask them to remove it. Page /settings/post-copies.",
    "remains": "The first play reads the whole file before it answers, so a large video can time out once. The removal notice goes at the next 15-minute run, not at the moment of the delete. Only the newest 50 posts are covered. The page shows the node names of the copy store to every signed-in person.",
-   "operator_step": "With two linked boxes: post a video on box A, play it on box B, switch box A off and play it again."
+   "operator_step": "With two linked boxes: post a video on box A, play it on box B, switch box A off and play it again.",
+   "wave": "V",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0755",
@@ -36479,7 +36763,9 @@
    "build": "built_operator",
    "built_text": "A page /workspace/routines/editor shows a routine as a chart of steps and as a list. Step kinds: use a tool, test a value and go one of two ways, wait, ask, keep a value, send a notice, stop. Starts: time and days, every N minutes, a button, a spoken phrase, an inbound hook address. A changing tool waits for an approval card. A test run changes nothing. A routine is saved to a file and brought in from a file. Owners are a person, a household or an organization. WorkflowEditorTest passes (10 tests).",
    "remains": "You have not used the page. Boxes are placed by the page and cannot be dragged. A routine of a household or an organization starts by voice only for the person who saved it last. A start from a notifier signal or a watch is not built.",
-   "operator_step": "Open /workspace/routines/editor, make a routine with a test step, and select Test run."
+   "operator_step": "Open /workspace/routines/editor, make a routine with a test step, and select Test run.",
+   "wave": "W",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0756",
@@ -36689,7 +36975,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Publish each referendum question fingerprint list and root before the tally, with the receipt check."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0762",
@@ -36759,7 +37047,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Keep the waiting ballot card ranking out of any row that names the person, with the table check."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0764",
@@ -37675,7 +37965,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The steps, the refusal, the node to node copy and the Downloads card are built and tested. I did not find a published bundle with a measured size; a fresh box with no linked box has no download source that I could confirm. The pages were not walked in a browser on a box. The row history records no such walk. Former title: Setup flow 14: Prebuilt community data without people. Former done-when: The item works as the design states in docs/architecture/FRESH_NODE_SETUP_FLOW.md, with a test that passes on the demo box."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-0780",
@@ -38516,7 +38808,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run the fleet update on the four boxes, read one line per box, and force one failure on Discovery to see it stay on its version."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-0796",
@@ -38871,7 +39165,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Rewritten to the snapshot the operator ordered on 2026-12-19: he reinstalls Vinculum from the Raspberry Pi installer as a live box. Former title: Vinculum wiped, installed, and joined to the household of Voyager. Former done-when: Vinculum shows on Voyager's mesh page as a node of the same household."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-0804",
@@ -39021,7 +39317,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Rewritten to the snapshot the operator ordered on 2026-12-19: he reinstalls Discovery from the Raspberry Pi installer as a live box. Former title: Discovery wiped and installed as the smallest box. Former done-when: Discovery shows the shell on its TV and sends speech to Voyager. Its memory use stays under its limit for one day."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-0807",
@@ -39274,7 +39572,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Rewritten to the snapshot the operator ordered on 2026-12-19: a Debian USB installer whose first screen is the Statecraft intro in the approved design, then the first start, then home, with the base, the communities and the maps. Former title: PC installer: one USB stick installs Linux, Statecraft and the map data with no questions. Former done-when: A blank PC started from the stick reaches the setup page with the map data loaded and no question asked."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-0814",
@@ -39305,7 +39605,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the live mode and prove it in a virtual machine: the shell shows and the disk is unchanged."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-0815",
@@ -39745,7 +40047,9 @@
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the importer for one platform export format with a sample export file and check the dates in the feed."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Mesh between nodes"
   },
   {
    "id": "W-0828",
@@ -39802,7 +40106,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The switch, the generator, the place page and the node home are built, tested and seen on Voyager (row history 2026-12-17). The demo data reaches only JurisdictionController, Civic/HomeController and NodeController, so the legislature, executive and court detail pages show nothing. c_demo exists in English only. Former title: Demo as a switch on a node with no standing government. Former done-when: On a template node with no standing government, the owner turns the demo on in the settings. The community pages show filled institutions, people counts and activity for the node's own place at full population. No row is written to the real records or the audit chain. The owner turns it off and the pages are empty again."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-0829",
@@ -40194,7 +40500,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched FirstStart.php, SetupClosure.php, RestoreBackupJob and PeopleRestore for a write to the setup progress after a restore. None found. No test reads the box setup after a restore."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-0838",
@@ -40228,7 +40536,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The employee-owned choice still registers a stock company. Searched tests for SHAPES and 'esop': no test pins a choice against its kind."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-0839",
@@ -40261,7 +40571,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The box voice speaks English only. Searched the first-start pages and c_firststart.json for a line that says the box has no voice for the language. None found."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-0840",
@@ -40609,7 +40921,9 @@
      "date": "2026-12-18",
      "note": "Desk 2026-12-18: added from the proposal of the day. Class a: the desk can do it now."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Home, monitoring and single box"
   },
   {
    "id": "W-0850",
@@ -40648,7 +40962,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The flow data files and the first start part are built. The journey pages are unchanged and no flow code reads demo mode. Former title: Flow definitions become data files, one per flow. Former done-when: first-start runs from first-start.json; tests/js/firstStartSteps.test.mjs passes unchanged against the data file; a second flow file loads with no code change. Also: A journey step opens its form in place (the same engine call as its page), speaks and captions its text, and marks itself done from the filed record; works in demo mode on phone, tablet, TV and desktop."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0851",
@@ -40885,7 +41201,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The linter fails on F-LEG-020 and passes the shipped flows. A role id that does not exist, such as R-99, passes. Former title: Flow author contract, linter and tests. Former done-when: the check fails on a flow that names F-LEG-020 (no handler) or an unknown role, and passes on all shipped flows."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0857",
@@ -41139,7 +41457,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. A real floor vote through the flow is built. Practice has a pass branch and a quorum fail branch, and no two-chamber split. Former title: Pilot 2: a chamber floor vote under quorum and supermajority. Former done-when: a seated member casts a real floor vote through the flow; the practice run shows a bicameral split where one chamber fails and the act fails."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0863",
@@ -41182,7 +41502,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. The premise changed. The hearing flow starts at the hearing order and its decision step files the vote of each judge. A jury verdict needs every juror to agree; a jury that does not agree gets no verdict and no refusal. The tests are named from the code. This review ran no test. Former title: Hearing flow: accept the case, and the jury rule in practice. Former done-when: The court-hearing flow begins with the acceptance of the case and its panel (F-JDG-001); a practice branch records a jury verdict that is not unanimous, is refused, and shows the rule."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0864",
@@ -41219,7 +41541,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The flow and its practice are built. The sample board has 1,050 workers, so it does not show the parity seats. No test holds a real accepted chair vote. Former title: Pilot 4: an organization board chair vote. Former done-when: a board member casts a real chair vote through the flow; the practice board with 2000+ workers shows the parity seats."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0865",
@@ -41295,7 +41619,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. A member with an open vote gets an offer that opens the chamber vote flow with the vote set. It shows on Today and Learn, not on the office card, it does not name the bill, and it opens at the first step. Former title: \"Your offices\" rows launch the office flows. Former done-when: a member with an open floor vote sees one row \"Vote on <bill>\" that opens Pilot 2 at the cast step."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0867",
@@ -41337,7 +41663,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Flows open and run by voice through the voice loop, and typed words find a guide in the Learn menu. The assistant chat has no tool that starts a flow, and a real act is not filed by voice. No record of a run on a real speaker. Former title: The assistant launches a flow by voice or typed words. Former done-when: \"show me how to sign a petition\" opens the petition practice flow on the person's screen; on the speaker it runs by voice. Also: 'Walk me through a committee session' starts that journey; the assistant reads each step and files its form through frm_file_form with the card."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0868",
@@ -41411,7 +41739,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The flow is built. The tests run the check-in rule only, where the flow ends waiting. No test holds a run that ends confirmed with R-03 and the list of places. The flow has no location check step (F-IND-005). Former title: Become a resident: declare where you live. Former done-when: a person with no residency ends the flow with R-03 derived and the chain of places shown."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0870",
@@ -41448,7 +41778,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Signing and starting are built. The practice run reaches the threshold and stops there; it does not go on to the board check and the referendum. No test holds a real accepted signature. Former title: Sign or start a petition. Former done-when: a resident signs a real petition through the flow; the practice run reaches the threshold and opens a referendum."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0871",
@@ -41520,7 +41852,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Declaring a candidacy is built. The practice run does not show the board validating it, and no test holds a real accepted candidacy with R-06. Former title: Stand as a candidate. Former done-when: a resident registers a real candidacy and derives R-06; the practice run shows the board validating it."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0873",
@@ -41556,7 +41890,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. A real referendum vote through the flow is built and tested. The practice run has no supermajority question that fails at 60 percent. Former title: Referendum vote. Former done-when: a real referendum vote is filed through the flow; the practice run explains why a supermajority question failed at 60 %."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0874",
@@ -41593,7 +41929,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Filing a case and an appeal are built. No flow files a constitutional challenge, and no practice run walks finding, remedy and override. Former title: File a case or a constitutional challenge as a party. Former done-when: a resident files a real challenge through the flow and sees its court; the practice run walks finding, remedy and override."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0875",
@@ -41624,7 +41962,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Not found. Searched resources/flows and app/Services/Flows for F-SOC-002, F-SOC and hall. The flow witness-testimony is for a court room, not a public hall."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0876",
@@ -41661,7 +42001,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Schedule, validate, read the count and certify are built. The practice run does not order a recount, and no test holds a real accepted certification. Former title: Election board: validate, count, certify, recount. Former done-when: a board member certifies a real election through the flow; the practice run orders a recount."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0877",
@@ -41697,7 +42039,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The committee ranking part is built. No flow takes the oath and seat (F-LEG-001), and no flow step passes the legislature training. Former title: New legislator, first day: oath and committee preferences. Former done-when: a newly certified member ends the flow seated, with committee ranks filed and the training passed."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0878",
@@ -41733,7 +42077,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Introducing a bill is built. The flow has no amendment act, and the practice bill does not go on to a vote and a law version. Former title: Legislator: introduce a bill, amend it, speak, vote. Former done-when: a member introduces and amends a real bill through the flow; the practice bill becomes a law version."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0879",
@@ -41849,7 +42195,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The member path is built and practised. The committee path is not in the flow, and no test shows a real accepted proposal that opens the vote. Former title: Judicial nomination by a member or a committee. Former done-when: a member proposes a real nominee and the confirmation vote opens; practice shows the committee path."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0882",
@@ -41885,7 +42233,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Practice declares, adopts and renews by supermajority. The practice does not move time to the end date, so it never shows a power that ended. Court review (F-JDG-007) is not a step. Former title: Emergency powers and the 90-day limit. Former done-when: the practice run reaches day 90 and the power expires unless renewed by a new supermajority."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0883",
@@ -42009,7 +42359,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. Still open. The advocate guide now needs a joined advocate. Add to the build: the guide tells an advocate who is not joined to ask to join (F-ADV-005). No flow files F-ADV-005 or F-IND-028."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0886",
@@ -42040,7 +42392,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Not found. Searched resources/flows and app/Services/Flows for F-JDG-004, F-JDG-005, F-JDG-006, judicial_remedy and ConstitutionalChallenge: no match. The judge flows are court-hearing and judge-verdict only."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0887",
@@ -42107,7 +42461,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Not found. Searched resources/flows and app/Services/Flows for F-LEG-029, F-LEG-030, UnionProcess and Disintermediation: only the article list resources/flows/founding/articles.json matched."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0889",
@@ -42142,7 +42498,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The live engine is not built. Each guide is one person's fixed-order run; no screen is derived from the event state on a poll, and a sitting has no member raise-hand or recognition step. Searched app/Services/Flows and resources/js/flows for LiveFloor and event polling."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0890",
@@ -42179,7 +42537,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The Speaker view and the member vote exist as two separate guides. There is no member raise-hand or speaking clock, no clerk (R-29) view, and no screen that stays in step with the floor state. Former title: Live chamber sitting: speaker, member, clerk views. Former done-when: a real sitting with three signed-in people shows three different next steps that stay in step with the floor state."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0891",
@@ -42216,7 +42576,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The witness view reads the stand state when the step is read. It does not change by itself when a judge puts the person on the stand. No flow file uses the witness.stand act, and there is no jury or party view of the hearing. Former title: Live hearing: judge, advocates, witness, jury, parties. Former done-when: in a real hearing, putting a person on the stand changes that person's screen to the witness view within one poll."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0892",
@@ -42249,7 +42611,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Not found. Searched resources/flows and app/Services/Flows for F-ORG-012, F-ORG-013 and BoardRoomAccess: no match."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0893",
@@ -42322,7 +42686,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Founding and the board are built. No flow has a staff delegation step (F-ORG-011 is in no flow file and not in FlowActs). No test founds a real organization through the flow. Former title: Start an organization and hold its first board. Former done-when: an organization created through the flow has a board provisioned and one delegate."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0895",
@@ -42357,7 +42723,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The practice states the first-seat and parity thresholds from the settings and shows one sample employer at parity. It does not show an employer cross the first threshold. Work application (F-IND-019) is not a step. If the stated rule is enough, this row can close. Former title: Worker: register, apply for work, worker board seats. Former done-when: the practice run shows the first worker seat appear at 100 employees and parity at 2000."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0896",
@@ -42428,7 +42796,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Not found. Searched resources/flows and app/Services/Flows for F-ORG-008 and F-IND-021: no match."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0898",
@@ -42459,7 +42829,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Not found. Searched resources/flows and app/Services/Flows for F-ORG-012, F-ORG-013, F-ORG-014 and F-ORG-009: no match."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Guided flows"
   },
   {
    "id": "W-0899",
@@ -42740,7 +43112,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: List pass L3: the floor vote filed by the assistant against the real handler is this row after its rewrite of today. No second row is added."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0905",
@@ -42796,7 +43170,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The field list of every form is derived from its handler and the page that files it. On main 1a1bf35ca the pin holds 159 forms: 147 with a tool and 12 with a written reason. On branch build/yn-rulings 981ae1636 it holds 162 forms: 150 with a tool and the same 12 with a reason. The family test files through a double of the form engine; the gates of the real engine are tested in AssistantFormToolsTest. Built: F-LEG-003 (a bill) and F-LEG-031 (a setting change) have a field list, so both have a typed and a spoken path through the general tool. The assistant treats the field names setting_key, targets_setting_key, step_key, track_key and module_key as not secret; every other field whose name ends in key stays secret (FormFields::PUBLIC_KEYS, a technical choice of the desk, recorded in the rubric as assistant-key-names). Not built: the bill text field has no microphone (resources/js/Pages/Legislature/Bills.vue holds no dictation code). The test of the bill files through a double of the form engine. Read on main 1a1bf35ca. This review ran no test; the tests are named from the code. Former title: Microphone on the bill text field, and the setting change act by voice. Former done-when: The bill text field on the Bills page and in the propose-bill guide offers the microphone on touch and TV. F-LEG-031 has a spoken or typed path. A test introduces a real bill through the approval card and the bill row is equal to the row from Bills.vue."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0906",
@@ -43047,7 +43423,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: List pass L3: the board motion confirmed by voice against the real handler is this row after its rewrite of today. No second row is added."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0910",
@@ -43081,7 +43459,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched app/Services/Flows, resources/flows and FormFields for F-IND-021, 022, 023, 024 and F-ORG-008. No hit."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0911",
@@ -43206,7 +43586,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched app/Services/Assistant for a lookup of a named item to a page. None found. BillStatus reads a named bill but does not navigate."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0914",
@@ -43237,7 +43619,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched app/Services/Assistant/*.php and app/Services/Flows/Spoken for 'raise my hand', 'lower my hand', 'leave the room' and 'join the'. No hit."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0915",
@@ -43270,7 +43654,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched AssistantTools.php for handlers named draft_mail, texts or phone. No hit."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0916",
@@ -43304,7 +43690,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched Approvals.php, ApprovalWindow.php and Flows/Spoken for notifier, toPerson and push. No hit."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0917",
@@ -43339,7 +43727,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The car layout and the approval window are not changed. The spoken flow runner sends a real civic act to a card on a screen, but the phone is not told and no test covers the car."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0918",
@@ -43373,7 +43763,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched app/Services for Notifier and AppNotificationService calls. No election, chamber, committee, court or petition service raises a signal."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0919",
@@ -43406,7 +43798,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The two addresses are unchanged."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0920",
@@ -43442,7 +43836,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The backup state is read aloud only inside the back-up-box guide, for the owner. A failed or missed backup raises no signal, and a direct spoken question has no answer path. Former title: A failed backup or copy tells the owner. Former done-when: A failed or missed backup raises a P2 signal to the operator; 'did the backup run' is answered by voice from BackupStatus."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0921",
@@ -43479,7 +43875,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Operator 2026-12-19 (typed): with a voice print a vote on a shared display may be confirmed by voice alone; without one the elevated act needs the screen. Rows W-0976 and W-0977 hold the research. This row is unchanged."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0922",
@@ -43514,7 +43912,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Components/Frame, ShellV2 and Layouts for a QR control. No hit."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0923",
@@ -43547,7 +43947,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched screenActs.js and app/Services/Devices/ScreenActs.php for key or text act kinds. No hit."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0924",
@@ -43578,7 +43980,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/lib/tvInput.js and remoteKeys.js for voice, assistant and long press. No hit."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0925",
@@ -43642,7 +44046,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched Car.vue for event, unread, deadline and card. Only the text field matched."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0927",
@@ -43712,7 +44118,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js for navigator.onLine and router.on handlers. No frame line for offline and no Try again for a failed send."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0929",
@@ -43745,7 +44153,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Components/Frame, ShellV2 and Layouts for keydown handlers. Only Escape, the CmdBar flyouts and the kiosk remote keys."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0930",
@@ -43779,7 +44189,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Components/Frame, ShellV2 and Layouts for search. Only the guide finder of the Learn menu exists."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0931",
@@ -43827,7 +44239,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Remote control after build/ye-remote: this row covers the district editor rows, which the remote reach sweep records as desktop only. No second row is added."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0932",
@@ -43861,7 +44275,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Both containers are unchanged."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0933",
@@ -43895,7 +44311,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Counted 'group-hover:block' in resources/js. 17 remain in 7 files."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0934",
@@ -43928,7 +44346,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. It depends on the list editor of W-0931, which is not built."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0935",
@@ -43959,7 +44379,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Components/Civic/Room and resources/js/Pages/Civic for caption. No hit."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0936",
@@ -43990,7 +44412,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Pages/Judiciary for a file input and database/migrations for a case attachment. No hit."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0937",
@@ -44073,7 +44497,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: every vote of the whole legislature gets a closing time. The default is 24 hours, the setting floor_vote_hours has the range 1 to 168 hours, the legislature changes it by a settings act, and the clock closes a due vote with silent members counted as not voting. A late cast is refused. Not built: the order of the sources. The code takes the time the Speaker asks for first, inside 1 to 168 hours, and the hours the legislature adopted do not bind it. Committee votes and board votes get no closing time (rubric question vote-closing-committee-board). The tests are named from the code. This review ran no test. Former title: A floor vote closes at a set time: a default, the Speaker's choice, or the chamber's rules. Former done-when: Every floor vote gets a closing time when it opens. The time comes from the chamber's adopted rules if they set one, else from the Speaker's choice, else from a default. At that time the scheduler closes the vote and computes the outcome with the members who did not vote counted as not voting. A test shows a vote with one silent member closes at the time."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-0939",
@@ -44178,7 +44604,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: a committee vote is refused with no open meeting, the chair opens a meeting for the vote from the page, and the page tells the member. Not built: the vote in the minutes. Minutes are text the chair types. The vote record holds no meeting. The tests are named from the code. This review ran no test. Former title: A committee vote needs an open meeting of that committee. Former done-when: A test casts F-LEG-005 when the committee has no open meeting. It is refused with a plain reason. The chair opens a meeting and the same cast is accepted. The vote is recorded in the minutes of that meeting. The page tells a member to ask the chair to open a meeting."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-0941",
@@ -44219,7 +44647,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: the required number is computed from yes plus no for both classes, and the result text and the referendum guide say a non-voter is not counted. Not built: two English lines on the petition page still say a person who does not vote counts as a no. No test certifies a question; the test of the rule is a pure function with 3 yes and 1 no. The tests are named from the code. This review ran no test. Former title: A referendum counts only the votes cast; a non-vote is neither yes nor no. Former done-when: The required number is computed from yes plus no, not from the population. A test: 100 residents, 30 yes, 10 no, a majority question passes. The result text and the referendum guide no longer say that an absent voter counts as a no. The supermajority class uses the same base. A minimum turnout was not asked for."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-0942",
@@ -44462,7 +44892,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: the second act passes its vote and closes as not applied, with the reason in the record, a public record and a notice to the proposer. No raw database error reaches the page. Not built: no page file names the not-applied status; the department test seeds one department and passes one proposal, not two; no test files again with a new name. The unique rule is one department for each named kind. The tests are named from the code. This review ran no test. Former title: A second proposal for the same single office fails at apply with a clear message. Former done-when: A test passes two proposals for a department of one name. The first creates it. The second ends as not applied with a message that names the identifier in use and says to change the name. The same holds for the administrative office. No raw database error reaches the page. The proposer can file again with a new name."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-0948",
@@ -45113,7 +45545,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: partly built. The row is rewritten to what is left. Built: with the ranked ballot page in front, or with no screen, the words rank, read my ballot and cast my ballot open the real ballot guide at its ranking step for the race of that page. The order is said in sealed turns, read back in private and cast once on a clear yes through the cast step of the guide. The order is kept nowhere outside the ballot store. The ballot pages are sealed: they report no choice and no text. The endorse and withdraw buttons of the endorsement page are marked as filing, so a spoken press makes the approval card first. Not built: the ranking on the ballot page does not change when the person ranks by voice, and the open ballot page takes no word that marks or clears an approval. Read on main 1e53ac504. This review ran no test; the tests are named from the code. Former title: The ballot page and the endorsement page used by hand take voice commands. Former done-when: A person has the ranked ballot page, the open ballot page or the endorsement page open and speaks. The page moves a candidate up or down, marks or clears an approval, reads the present order back in private, and casts on a spoken yes. The act is filed once through the same path as a hand cast. The order of a ballot is kept nowhere outside the ballot store. The registry of row W-0973 lists the commands of the three pages. A test speaks one command on each of the three pages and the page acts on it."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-0963",
@@ -45154,7 +45588,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: a new office holder gets the notice, and the tools pages of the office start the training for an untrained holder once in each sign-in. Not built: the notice carries no address, so a tap does not open the training. The governors' tools page has no start of the training. The second visit in one sign-in opens the page (rubric question office-training-second-visit). The tests are named from the code. This review ran no test. Former title: A new office sends a training notice, and the office tools start the training at once. Former done-when: A person is seated in an office with a live training track. A notice in the notifications area says to complete the training and links to it. The untrained person opens the tools page of the office. The training starts there before any act is tried. A trained person sees the tools as before."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-0964",
@@ -45232,7 +45668,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Built: a step may hold a source note, shown as a small Why and said on the word why, only with the setting on. Six flows were reviewed. The setting is off by default (config/flows.php:17), and the operator said on 2026-12-19 that off is fine (rubric why-notes-default). Not built: the note shows the name of the article and one line written by the build, not the words of the section. 143 founding citations in 32 flow files are not reviewed. The tests are named from the code. This review ran no test. Former title: Show the founding text beside a step where it supports that step. Former done-when: With the setting on, a step that cites a section shows the words of that section and the line that the app's rules are the ones in force. The citations in the flow files are reviewed: a citation stays only where the text supports the step, and is removed where the code and the rulings moved past the text (open ballots, polymorphic voting, district drawing). The row records whether the setting is on by default."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-0966",
@@ -45473,7 +45911,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The field list of every form is derived from its handler and the page that files it. On main 1a1bf35ca the pin holds 159 forms: 147 with a tool and 12 with a written reason. On branch build/yn-rulings 981ae1636 it holds 162 forms: 150 with a tool and the same 12 with a reason. The family test files through a double of the form engine; the gates of the real engine are tested in AssistantFormToolsTest. Built: each of the 18 judge forms of main (21 on build/yn-rulings) has a field list. A test files the vote of a judge (F-JDG-015), a testimony record (F-JDG-017) and a ruling on a motion (F-JDG-014) by typed words through the approval card. Not built: the vote of a seated juror by voice. A juror has no form; the juror votes on the jury page, and the jury-service guide has no spoken step (resources/flows/jury-service.json holds no spoken contract). Read on main 1a1bf35ca. This review ran no test; the tests are named from the code. Former title: Judge forms through the assistant: a field list, a guide step or a written refusal for each. Former done-when: Each of the 18 judge forms has a field list for the general form tool, a guided flow act that files it for real, or a written refusal with its reason. The coverage pin shows which of the three each has. A test files the vote of a judge and a testimony record by typed words through the approval card. A seated juror records the vote by voice, or the row records why that stays on the page."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0972",
@@ -45633,7 +46073,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The remote mode is used on four pages only: the jurisdiction map, the two district map pages and the election map (resources/js/lib/mapRemote.js). The residency maps and the setup mini map are in the list of maps with keys off (tests/js/remoteReachSweep.test.mjs:69)."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-0976",
@@ -45660,7 +46102,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. From the operator's words of 2026-12-19 on telling voices apart (rubric voice-shared-display)."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-0977",
@@ -45687,7 +46131,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. From the operator's words of 2026-12-19 on a second biometric option (rubric voice-shared-display)."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-0978",
@@ -47463,7 +47909,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: partly built. The row is rewritten to what is left. Built: the grand tour. It opens from the menu (page row tour-flows, The grand tour) and by voice (the spoken names grand tour and tour flows of the page registry). The door page /tour/flows lists 13 chapters. A flow plays on the flow page as a practice run with the subject tour: each step is said by the voice and shown as text, the tour gives the sample answer, does the act in a rehearsal that rolls back, and goes on. The controls are Play, Pause, Back, Next and Skip, by a button, the media keys of a remote, and the spoken words next, back, pause, play and skip. At the end of a flow the next flow opens. A tour run records no completion and no training. The JS test plays every flow of the tour to its end from the script, and tests the spoken words and the microphone. The command tour:prove plays the whole tour with no screen. The desk reports that tour:prove walked 425 steps and 45 of 45 flows on Voyager and on Vinculum with the head of the audit chain unchanged. Not built: the word repeat (Play says the line again only from a pause), and a short summary at the end of a flow before the next one opens. The other gaps have their own rows: W-1028 (the 2 flows the tour cannot play), W-1029 (the other branches of a flow), W-1030 (the check answers in the script), W-1031 (the look on a box screen with sound). Read on main 1e53ac504. This review ran no test; the tests are named from the code. Former title: Tour runner: a tour mode that runs a built guided flow from start to end with voice and text on the screen. Former done-when: A tour mode opens from one place in the menu and by voice. In it a flow runs from its first step to its last: each step is spoken, the same words are on the screen, and the screen shows the real page of the step. The person says or presses next, back, repeat or stop. The tour of one flow ends on a short summary and offers the next flow. A test runs one flow in tour mode on a screen and by voice alone. This row is part of the gate before the snapshot (W-0985)."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1023",
@@ -47562,7 +48010,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: partly built. The row is rewritten to what is left. Built: one file gives the order of every tour, resources/flows/tour/tour.json, 13 chapters from the box to the mesh. Every flow file is in exactly one chapter. A test and tour:prove fail when a flow file is in no chapter, is in two chapters, or has no walk and no listed reason. 2 flows are listed as not toured: first-start and meeting-transcript (row W-1028). The desk reports that tour:prove walked 45 of 45 flows on Voyager and on Vinculum. Not built: no check covers a built page family. Not done: the desk has not run the tours on a screen with the voice. Read on main 1e53ac504. This review ran no test; the tests are named from the code. Former title: Tour order and coverage: every flow in resources/flows/ and every built page family has a tour, lined up end to end. Former done-when: One list gives the order of every tour, from the first start to the last civic role. A check fails when a flow file in resources/flows/ or a built page family is not in the list. The desk runs the whole list end to end in tour mode on a box, by voice with the text on the screen, and records the result for each tour in this row. This row is part of the gate before the snapshot (W-0985)."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1025",
@@ -47589,7 +48039,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order: the E: drive copy is the fifth box."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1026",
@@ -47618,7 +48070,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His words: \"maybe we'll be able to create like a Windows template\"."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1027",
@@ -47650,7 +48104,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Every device and voice acts"
   },
   {
    "id": "W-1028",
@@ -47682,7 +48138,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1029",
@@ -47713,7 +48171,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1030",
@@ -47746,7 +48206,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1031",
@@ -47813,7 +48275,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "Household, life areas and node setup"
   },
   {
    "id": "W-1033",
@@ -47874,7 +48338,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order: migrate the content of the Elementor sites."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1035",
@@ -47901,7 +48367,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order: migrate the functions of what the SEO does."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1036",
@@ -47970,7 +48438,9 @@
      "date": "2026-12-19",
      "note": "Desk: detail extended after the read of the website machine that the operator allowed for the two Cosmopolitan sites."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1038",
@@ -48003,7 +48473,9 @@
      "date": "2026-12-19",
      "note": "Desk: detail extended after the read of the website machine that the operator allowed for the two Cosmopolitan sites."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1039",
@@ -48032,7 +48504,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His words."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1040",
@@ -48059,7 +48533,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1041",
@@ -48088,7 +48564,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1042",
@@ -48117,7 +48595,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1043",
@@ -48144,7 +48624,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His words."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1044",
@@ -48202,7 +48684,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1046",
@@ -48229,7 +48713,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1047",
@@ -48258,7 +48744,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1048",
@@ -48287,7 +48775,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1049",
@@ -48314,7 +48804,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1050",
@@ -48344,7 +48836,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1051",
@@ -48371,7 +48865,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1052",
@@ -48398,7 +48894,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
-   ]
+   ],
+   "wave": "V",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1053",
@@ -48425,7 +48923,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1054",
@@ -48454,7 +48954,9 @@
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
     }
-   ]
+   ],
+   "wave": "W",
+   "lane": "First start, installers and websites"
   },
   {
    "id": "W-1055",
@@ -48670,7 +49172,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1061",
@@ -49129,7 +49633,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1074",
@@ -49230,7 +49736,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1077",
@@ -49259,7 +49767,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1078",
@@ -49324,7 +49834,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1080",
@@ -49355,7 +49867,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1081",
@@ -49422,7 +49936,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1083",
@@ -49453,7 +49969,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
     }
-   ]
+   ],
+   "wave": "T",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1084",
@@ -49513,7 +50031,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1086",
@@ -49539,7 +50059,9 @@
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
     }
-   ]
+   ],
+   "wave": "U",
+   "lane": "Rulings of 12-19 and the tours"
   },
   {
    "id": "W-1087",
