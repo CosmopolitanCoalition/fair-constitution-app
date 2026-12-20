@@ -1672,6 +1672,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/content/{id}/decks/{deck}/data', [$dk, 'data'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:120,1,dck-read')->name('workspace.content.decks.data');
     Route::get('/workspace/content/{id}/decks/{deck}/present', [$dk, 'present'])->whereUuid('id')->whereUuid('deck')->name('workspace.content.decks.present');
     Route::get('/workspace/content/{id}/decks/{deck}/print', [$dk, 'printView'])->whereUuid('id')->whereUuid('deck')->name('workspace.content.decks.print');
+    Route::get('/workspace/content/{id}/decks/{deck}/pdf', [$dk, 'pdf'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:30,1,dck-pdf')->name('workspace.content.decks.pdf');
     Route::patch('/workspace/content/{id}/decks/{deck}', [$dk, 'rename'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:60,1,dck-save')->name('workspace.content.decks.rename');
     Route::post('/workspace/content/{id}/decks/{deck}/slides', [$dk, 'addSlide'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:60,1,dck-save')->name('workspace.content.decks.slides.add');
     Route::post('/workspace/content/{id}/decks/{deck}/order', [$dk, 'reorder'])->whereUuid('id')->whereUuid('deck')->middleware('throttle:60,1,dck-save')->name('workspace.content.decks.order');

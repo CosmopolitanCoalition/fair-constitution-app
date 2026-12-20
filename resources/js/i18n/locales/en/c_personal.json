@@ -5818,6 +5818,8 @@
   "dck_open": "Open",
   "dck_present": "Present",
   "dck_export_pdf": "Export PDF",
+  "dck_pdf_file": "Download the PDF file",
+  "dck_pdf_file_none": "This deck has letters that the PDF file of this box cannot hold. Use Export PDF on this page and choose Save as PDF.",
   "dck_remove": "Take off the project",
   "dck_removed": "The deck is taken off the project.",
   "dck_build_title": "Build from a concept",

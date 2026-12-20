@@ -135,6 +135,7 @@ export const SPACE_RULES = [
     /* ---- Organizations: the groups you belong to, work and trade */
     ['/spaces/organizations', 'organizations'],
     ['/organizations', 'organizations'],
+    ['/membership-offers', 'organizations'],
     ['/economy', 'organizations'],
     ['/shared-ledger', 'organizations'],
     ['/learn/manage', 'organizations'],
