@@ -412,8 +412,8 @@
    "page": "this file"
   },
   {
-   "name": "Laptop (E: drive)",
-   "role": "fifth box; writes the code; app not running yet (W-1025)",
+   "name": "Enterprise (laptop, E: drive)",
+   "role": "fifth box of the fleet (operator, 2026-12-20): writes the code and runs the lane tests; database, cache and app containers run; the full app and the mesh link are row W-1025",
    "code": "always the newest",
    "page": "this file"
   },
