@@ -83,6 +83,11 @@ async function make(o) {
                     <summary>{{ t('c_personal.imp_open_wp') }}</summary>
                     <SiteImport :owner="row.owner" kind="wordpress" :with-slug="!row.site" />
                 </details>
+                <!-- W-1047: bring a LifterLMS course in as a draft learning track of this owner. -->
+                <details v-if="state.ready" class="sit-import">
+                    <summary>{{ t('c_personal.imp_open_course') }}</summary>
+                    <SiteImport :owner="row.owner" kind="lifterlms" />
+                </details>
             </section>
         </div>
     </MePage>

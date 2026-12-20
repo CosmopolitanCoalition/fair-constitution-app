@@ -10303,5 +10303,6 @@
   "mem_page_for_hint": "A page for members is left out of the sitemap. A visitor who is not a member sees a short note and a sign-in link.",
   "mem_for_everyone": "Everyone",
   "mem_for_members": "Every member of the organization",
-  "mem_for_level": "Members at the level {level}"
+  "mem_for_level": "Members at the level {level}",
+  "imp_open_course": "Bring in a LifterLMS course"
 }
