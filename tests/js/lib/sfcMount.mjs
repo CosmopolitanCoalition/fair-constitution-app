@@ -129,10 +129,25 @@ export function mount(component, props = {}) {
     };
 }
 
+/**
+ * One turn of the timers: resolves when a 0 ms timer set now has run, so every timer that was due
+ * before it has run too. The event loop is kept turning until then (W-0995). A bare setTimeout(r, 0)
+ * sleeps until the next tick of the system timer, about 16 ms on Windows and more on a busy machine.
+ * A page walk makes thousands of these turns, so one file took a minute, nearly all of it asleep.
+ */
+export function timerTurn() {
+    return new Promise((resolve) => {
+        let done = false;
+        setTimeout(() => { done = true; resolve(); }, 0);
+        const turn = () => { if (!done) setImmediate(turn); };
+        setImmediate(turn);
+    });
+}
+
 /** Lets every pending promise and Vue update run. */
 export async function settle(rounds = 8) {
     for (let i = 0; i < rounds; i++) {
-        await new Promise((r) => setTimeout(r, 0));
+        await timerTurn();
         await Vue.nextTick();
     }
 }
