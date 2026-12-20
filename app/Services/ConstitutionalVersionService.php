@@ -120,7 +120,7 @@ class ConstitutionalVersionService
     public const FINGERPRINT_WAVE_Q = 'cv1.69d806cf3b087492c1893e1f18be0c75';
     public const FINGERPRINT_JURY_TIME = 'cv1.d1525ce88a23a380ac32a51cc62bb6b7';
     public const FINGERPRINT_INSTITUTIONS = 'cv1.80194be8d87bd1733d1a21c80c2b5aee';
-    public const FINGERPRINT_WAVE_R = 'cv1.PENDING';
+    public const FINGERPRINT_WAVE_R = 'cv1.61ed98d16b9a2eed116389e3b19f4990';
 
     /** The reviewed fingerprint of the surface as it is now. */
     public const FINGERPRINT_CURRENT = self::FINGERPRINT_WAVE_R;
