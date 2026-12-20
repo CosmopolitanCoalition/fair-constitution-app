@@ -143,14 +143,12 @@ final class RoomsDemoTest extends TestCase
         self::assertTrue($ok, $why ?? '');
     }
 
-    public function test_the_seed_uuid_matches_the_tour_stop_in_surfaces_js(): void
+    /** Work row W-1023 (the demo data boundary): no page address of the app holds the id of the demo meeting. */
+    public function test_the_page_registry_does_not_name_the_demo_meeting(): void
     {
         $surfaces = file_get_contents(base_path('resources/js/registry/surfaces.js'));
         self::assertIsString($surfaces);
-        self::assertMatchesRegularExpression(
-            '#/rooms/committee/'.preg_quote(RoomsDemoCommand::TOUR_MEETING_ID, '#').'#',
-            $surfaces,
-            'the tour committee-hearing href must point at the seeded meeting UUID'
-        );
+        self::assertStringNotContainsString(RoomsDemoCommand::TOUR_MEETING_ID, $surfaces, 'the tour opens the list of live rooms, not a demo row');
+        self::assertStringContainsString("{ act: 'Live rooms', href: '/rooms', title: 'A live committee hearing'", $surfaces);
     }
 }

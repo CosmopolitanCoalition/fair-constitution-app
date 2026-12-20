@@ -157,8 +157,11 @@ class MeetingTranscripts
 
     private function latest(array $ref): ?object
     {
+        // A room has one transcript that is on at most, and it is the current one. A closed row with a
+        // written reason stays in the table, so the row that is on is named first.
         return DB::table('meeting_transcripts')->where('room_kind', $ref['kind'])->where('room_id', $ref['id'])
-            ->orderByDesc('started_at')->orderByDesc('created_at')->first();
+            ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [self::ON])
+            ->orderByDesc('started_at')->orderByDesc('created_at')->orderByDesc('closed_at')->first();
     }
 
     /** True when the record rule of the body keeps a transcript with no act of a person. */

@@ -796,13 +796,14 @@ final class CourtEveningRulingsTest extends TestCase
         $this->controller()->deliberation($this->req($judges[0]), $case->fresh());
         self::assertSame(now()->addDays(3)->toDateString(), \Illuminate\Support\Carbon::parse($jury->fresh()->vote_due_at)->toDateString());
 
-        // The time of the judge wins over the default.
-        [$other, $bench, $second] = $this->twelveJurors(0);
-        $other->forceFill(['status' => CourtCase::STATUS_HEARD])->save();
-        $this->controller()->deliberation($this->req($bench[0], ['jury_vote_days' => 5]), $other->fresh());
-        self::assertSame(now()->addDays(5)->toDateString(), \Illuminate\Support\Carbon::parse($second->fresh()->vote_due_at)->toDateString());
         // A jury that has a time keeps it.
-        self::assertNull($votes->setDefaultTime($second->fresh(), $this->id(1)));
+        self::assertNull($votes->setDefaultTime($jury->fresh(), $this->id(1)));
+
+        // The time of the judge wins over the default: the same case, heard again, with no time on its jury.
+        $case->fresh()->forceFill(['status' => CourtCase::STATUS_HEARD])->save();
+        $jury->fresh()->forceFill(['vote_due_at' => null])->save();
+        $this->controller()->deliberation($this->req($judges[0], ['jury_vote_days' => 5]), $case->fresh());
+        self::assertSame(now()->addDays(5)->toDateString(), \Illuminate\Support\Carbon::parse($jury->fresh()->vote_due_at)->toDateString());
     }
 
     // ------------------------------------------------------------------ W-1058 an appeal that ended before the change
