@@ -93,6 +93,18 @@ if (typeof document !== 'undefined') {
 }
 if (typeof document !== 'undefined') document.addEventListener('inertia:navigate', () => { touched = null; const p = window.location.pathname; if (trail[trail.length - 1] !== p) { trail.push(p); if (trail.length > 6) trail.shift(); } });
 const isOpen = ref(false);
+/* Work row W-0916: the card a phone notice opened the drawer on. It shows above the thread until it is decided. */
+const cardInFront = ref(null);
+const CARD_PARAM = 'assistant_card';
+/** Work row W-0916: the id of the card an address names (?assistant_card=<id>), or null. */
+export function cardFromAddress(url) {
+    try {
+        const id = new URL(String(url ?? ''), 'http://x').searchParams.get(CARD_PARAM);
+        return id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id.toLowerCase() : null;
+    } catch {
+        return null;
+    }
+}
 const listening = ref(false);
 const thread = ref(load());
 const conversation = ref(loadConversation());
@@ -272,6 +284,20 @@ export function useAssistant() {
     }
 
     function open() { isOpen.value = true; }
+    /* Work row W-0916: open the drawer on one waiting card. A card that is decided or gone says so. */
+    async function openOnCard(id) {
+        if (!id) return false;
+        isOpen.value = true;
+        if (cardInFront.value?.approval?.id === id) return true;
+        try {
+            const { data } = await window.axios.get('/workspace/overlay/card/' + id, { timeout: READ_TIMEOUT_MS });
+            cardInFront.value = { id: 'card-' + id, role: 'assistant', text: '', approval: data };
+            return true;
+        } catch {
+            cardInFront.value = { id: 'card-' + id, role: 'assistant', text: '', approval: { id, title: '' }, decision: 'gone' };
+            return false;
+        }
+    }
     function close() { isOpen.value = false; stopListening(); }
     function toggle() { isOpen.value ? close() : open(); }
 
@@ -328,6 +354,8 @@ export function useAssistant() {
             if (data.confirm) slot.confirm = data.confirm;
             // Lane wi-voice-state-card: the record the turn made or changed, for the confirmation card.
             if (data.result) slot.result = data.result;
+            // Work row W-0917: in the car a card is answered by voice in a window, or on the phone (lib/carReply.js).
+            if (data.car && typeof data.car === 'object') slot.car = { approve: data.car.approve === 'voice' ? 'voice' : 'phone', seconds: Number(data.car.seconds) || 0 };
             // Work row W-0914: a room act ("raise my hand", "mute me") goes to the live civic room page in front, which does it.
             // The event is the spoken act "room" of lib/spokenAct.js; lib/roomActs.js lists the acts the page takes.
             if (typeof data.room_act === 'string' && !data.denied && typeof window.dispatchEvent === 'function') {
@@ -429,5 +457,5 @@ export function useAssistant() {
         listening.value = false;
     }
 
-    return { isOpen, thread, conversation, syncing, listening, speechSupported, open, close, toggle, attach, sync, send, decide, clear, startNew, removeConversation, suggestionsFor, startListening, stopListening };
+    return { cardInFront, openOnCard, isOpen, thread, conversation, syncing, listening, speechSupported, open, close, toggle, attach, sync, send, decide, clear, startNew, removeConversation, suggestionsFor, startListening, stopListening };
 }

@@ -844,7 +844,7 @@ class AssistantService
             if ($outside) {
                 $lines[] = ReadContent::CARD_LINE;
             }
-            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'title' => mb_substr('Run: '.$name, 0, 200),
+            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'tool' => $toolId, 'title' => mb_substr('Run: '.$name, 0, 200),
                 'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' ? 'high' : 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
         } elseif ($outside && ! str_contains((string) $a->detail, ReadContent::CARD_LINE)) {

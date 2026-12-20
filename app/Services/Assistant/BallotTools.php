@@ -567,7 +567,7 @@ class BallotTools
         }
         // High risk: the room voice does not approve it. The words of the request name the race and no candidate.
         $card = $this->approvals->create($userId, [
-            'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES,
+            'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES, 'tool' => $toolId,
             'title' => mb_substr(($toolId === self::CAST ? 'Cast your ballot: ' : 'Approve on the open ballot: ').$race['label'], 0, 200),
             'detail' => 'Your choices are not shown here. Open the assistant on your own signed-in screen. The ballot card there shows every choice in order. Approve it there. A yes given here casts nothing.',
         ]);
@@ -634,7 +634,7 @@ class BallotTools
         }
         // High risk: the room voice does not approve it. The words of the request name the place and no choice.
         $card = $this->approvals->create($userId, [
-            'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES,
+            'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES, 'tool' => self::REFERENDUM,
             'title' => mb_substr('Cast your referendum ballot: '.$question['place'], 0, 200),
             'detail' => 'Your choice is not shown here. Open the assistant on your own signed-in screen. The ballot card there shows the question and your choice. Approve it there. A yes given here casts nothing.',
         ]);

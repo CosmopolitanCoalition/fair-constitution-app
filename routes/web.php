@@ -1033,6 +1033,8 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/overlay', [$ov, 'state'])->middleware('throttle:240,1,jv-overlay')->name('workspace.overlay');
     Route::post('/overlay/ui', [$ov, 'screen'])->middleware('throttle:60,1,jv-overlay-ui')->name('workspace.overlay.ui');
     Route::post('/overlay/decide', [$ov, 'decide'])->middleware('throttle:60,1,jv-overlay-decide')->name('workspace.overlay.decide');
+    // Work row W-0916: one waiting card of the person, so the phone notice of a new card opens the drawer on it.
+    Route::get('/overlay/card/{id}', [$ov, 'card'])->whereUuid('id')->middleware('throttle:60,1,jv-overlay-card')->name('workspace.overlay.card');
     // Work row W-1080: approve with the person's own passkey; the device checks the person. The act is recorded as biometric.
     Route::post('/overlay/decide/passkey/options', [$ov, 'passkeyOptions'])->middleware('throttle:30,1,jv-overlay-pk')->name('workspace.overlay.decide.passkey.options');
     Route::post('/overlay/decide/passkey', [$ov, 'decidePasskey'])->middleware('throttle:30,1,jv-overlay-pk')->name('workspace.overlay.decide.passkey');
