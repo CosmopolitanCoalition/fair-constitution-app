@@ -205,8 +205,10 @@ class AuditChainSmokeTest extends TestCase
         //   The count rises to 164 deliberately.
         // Work row W-1069 (rubric residency-who-verifies): F-IND-030 Resident Verification, F-IND-031 Residency Vouch,
         //   F-IND-032 Residency Vouch Withdrawal. The count rises to 167 deliberately.
-        $this->assertCount(167, FormRegistry::FORMS);
-        $this->assertCount(167, FormRegistry::ids());
+        // Work row W-1076: F-CHR-007 Transcript Power Decision (a committee, a court and a public board decide
+        //   on the power to stop their transcript). The count rises to 168 deliberately.
+        $this->assertCount(168, FormRegistry::FORMS);
+        $this->assertCount(168, FormRegistry::ids());
     }
 
     public function test_pure_aliases_resolve_to_canonical_ids(): void

@@ -11,6 +11,7 @@ import { PAGE_ACT, pageVoiceNow } from '@/lib/pageVoice.js';
 import { ROOM_ACT } from '@/lib/roomActs.js';
 import { player } from '@/lib/player';
 import { csrfFetch } from '@/lib/csrf';
+import { approveWithPasskey, passkeysSupported } from '@/lib/passkeys';
 import { wapi } from '@/lib/workspaceApi';
 // Lane voice-loop (W-0551): the true state of the room voice loop and its microphone.
 import VoiceLoopChip from '@/Components/Jarvis/VoiceLoopChip.vue';
@@ -131,6 +132,15 @@ const decide = approve => run(async () => {
     if (ran.value) setTimeout(() => { ran.value = ''; }, 20000);
     if (j.ran_result) result.value = j.ran_result; // Lane wi-voice-state-card: the record the approved tool made
 });
+// Work row W-1080: approve with the person's own passkey; the device checks the person, and the act is recorded as biometric.
+const canPasskey = passkeysSupported();
+const decidePasskey = () => run(async () => {
+    const j = await approveWithPasskey(card.value.id);
+    take(j);
+    ran.value = j.ran || '';
+    if (ran.value) setTimeout(() => { ran.value = ''; }, 20000);
+    if (j.ran_result) result.value = j.ran_result;
+});
 const answer = body => run(async () => {
     await wapi(`/questions/${card.value.id}/answer`, 'POST', body);
     card.value = null; own.value = '';
@@ -203,6 +213,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventLi
         <pre v-if="card.detail" class="ad">{{ card.detail }}</pre>
         <div v-if="card.type === 'approval'" class="row">
             <button type="button" :disabled="busy" @click="decide(true)">{{ t('c_personal.ov_approve') }}</button>
+            <button v-if="canPasskey" type="button" :disabled="busy" data-approve-passkey @click="decidePasskey">{{ t('c_personal.ov_approve_passkey') }}</button>
             <button type="button" :disabled="busy" @click="decide(false)">{{ t('c_personal.ov_reject') }}</button>
         </div>
         <template v-else>

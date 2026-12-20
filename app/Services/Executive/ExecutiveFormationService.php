@@ -518,9 +518,13 @@ class ExecutiveFormationService
             return;
         }
 
-        // Failed/expired: revert to the pre-conversion footing.
+        // Failed/expired: revert to the pre-conversion footing. An office delegated by an act, or
+        // opened as a delegated committee at its population breakpoint (work row W-1073: no law
+        // id, the opening record is its cause), stays delegated.
+        $opened = $executive->delegation_law_id === null
+            && app(\App\Services\Institutions\InstitutionOpenings::class)->openingOf('executive', (string) $executive->jurisdiction_id, (string) $executive->id) !== null;
         $executive->forceFill([
-            'status' => $executive->delegation_law_id !== null
+            'status' => $executive->delegation_law_id !== null || $opened
                 ? Executive::STATUS_DELEGATED
                 : Executive::STATUS_FORMING,
         ])->save();

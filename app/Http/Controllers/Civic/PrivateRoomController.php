@@ -94,15 +94,21 @@ class PrivateRoomController extends Controller
     {
         return Inertia::render('Civic/PrivateRoomCreate', [
             'surface' => ['title' => __('New message'), 'nav' => 'rooms'],
+            // Work row W-1077: the households the person may name for the room.
+            'households' => $this->rooms->householdsOf($request->user()),
         ]);
     }
 
     /** POST /civic/rooms — create a direct/group message room (you become its owner). */
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:200']]);
+        $data = $request->validate(['name' => ['required', 'string', 'max:200'], 'household_id' => ['nullable', 'uuid']]);
 
-        $space = $this->rooms->create($request->user(), $data['name']);
+        try {
+            $space = $this->rooms->create($request->user(), $data['name'], $data['household_id'] ?? null);
+        } catch (\RuntimeException $e) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['household_id' => $e->getMessage()]);
+        }
 
         // Land back on the Messages inbox with the share step open ("Bring people in") — the invite
         // link is THE way people arrive (no user directory, by design); the room is one click away.

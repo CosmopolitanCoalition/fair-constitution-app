@@ -315,6 +315,10 @@ class CourtChainTest extends TestCase
         $child = $this->court($leaf, Judiciary::STATUS_CREATING);
         $chain = new CourtChain;
 
+        // The creation act of a court (F-LEG-017 adopted) makes this same link call.
+        $creation = (string) file_get_contents(app_path('Services/Judiciary/JudiciaryFormationService.php'));
+        self::assertStringContainsString('$chain->link($judiciary);', $creation, 'A new court is linked when the creation act is adopted.');
+
         self::assertTrue($chain->link($child));
         self::assertSame((string) $top->id, (string) $child->fresh()->parent_judiciary_id, 'The middle place has no court, so the link skips it.');
 

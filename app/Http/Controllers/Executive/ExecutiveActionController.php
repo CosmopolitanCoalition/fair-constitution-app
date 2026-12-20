@@ -291,6 +291,10 @@ class ExecutiveActionController extends Controller
 
         return [
             'delegation_act' => $delegationAct,
+            // Work row W-1073: the opening at the breakpoint, when no act delegated the office.
+            'opening' => $delegationAct === null
+                ? app(\App\Services\Institutions\InstitutionOpenings::class)->openingOf('executive', (string) $executive->jurisdiction_id, (string) $executive->id)
+                : null,
             'active_powers' => $activePowers,
         ];
     }

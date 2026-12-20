@@ -65,6 +65,7 @@ class BallotSecrecyPinsTest extends TestCase
         ['kind' => 'route', 'name' => 'assistant-ballot-cards.approve', 'method' => 'POST', 'auth' => true, 'holds' => 'a ballot cast by the assistant for the person, receipt hash and salt in the answer'],
         ['kind' => 'route', 'name' => 'assistant-ballot-cards.refuse', 'method' => 'POST', 'auth' => true, 'holds' => 'a refused ballot card, the seal destroyed'],
         ['kind' => 'route', 'name' => 'workspace.overlay.decide', 'method' => 'POST', 'auth' => true, 'holds' => 'the general approval card, which destroys a ballot seal and casts nothing'],
+        ['kind' => 'route', 'name' => 'workspace.overlay.decide.passkey', 'method' => 'POST', 'auth' => true, 'holds' => 'the general approval card approved with a passkey (work row W-1080), which destroys a ballot seal and casts nothing'],
         ['kind' => 'route', 'name' => 'node.assistant.chat', 'method' => 'POST', 'auth' => true, 'holds' => 'a ranking stated in words, kept only under the card seal'],
         ['kind' => 'route', 'name' => 'system.audit-chain', 'method' => 'GET', 'auth' => true, 'holds' => 'the chain viewer: time, event and refusal text of every entry, how an act was confirmed (never for a ballot), no actor, no other payload'],
         ['kind' => 'command', 'name' => 'engine:file', 'holds' => 'any form, ballots included, filed as any person named by a shell holder'],

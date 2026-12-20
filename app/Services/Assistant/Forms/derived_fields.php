@@ -727,6 +727,21 @@ return [
             ['name' => 'minutes_title', 'type' => 'text', 'required' => false, 'label' => 'Minutes title', 'source' => 'typed'],
         ],
     ],
+    'F-CHR-007' => [
+        'place' => 'court',
+        'handler' => 'app/Domain/Forms/Handlers/TranscriptPowerDecision.php',
+        'pages' => false,
+        'fields' => [
+            ['name' => 'action', 'type' => 'choice', 'required' => true, 'label' => 'Action', 'source' => 'choice', 'choices' => ['open', 'cast', 'order']],
+            ['name' => 'give', 'type' => 'boolean', 'required' => false, 'label' => 'Give', 'source' => 'typed'],
+            ['name' => 'body_kind', 'type' => 'text', 'required' => false, 'label' => 'Body kind', 'source' => 'typed', 'only_when' => ['action' => ['open']]],
+            ['name' => 'body_id', 'type' => 'id', 'required' => false, 'label' => 'Body', 'source' => 'in_front', 'only_when' => ['action' => ['open']]],
+            ['name' => 'question_id', 'type' => 'id', 'required' => false, 'label' => 'Question', 'source' => 'in_front', 'only_when' => ['action' => ['cast']]],
+            ['name' => 'value', 'type' => 'text', 'required' => false, 'label' => 'Value', 'source' => 'typed', 'only_when' => ['action' => ['cast']]],
+            ['name' => 'board_seat_id', 'type' => 'id', 'required' => false, 'label' => 'Board seat', 'source' => 'in_front', 'only_when' => ['action' => ['cast']]],
+            ['name' => 'case_id', 'type' => 'id', 'required' => false, 'label' => 'Case', 'source' => 'in_front', 'only_when' => ['action' => ['order']]],
+        ],
+    ],
     'F-IND-012' => [
         'place' => 'community',
         'handler' => 'app/Domain/Forms/Handlers/OrganizationRegistration.php',

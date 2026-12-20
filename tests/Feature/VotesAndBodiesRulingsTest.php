@@ -385,6 +385,53 @@ class VotesAndBodiesRulingsTest extends TestCase
         $this->assertFalse(ChamberVoteService::committeeMeetingOpen($committee));
     }
 
+    /**
+     * Work row W-1060 (the chosen rule: presence is the own mark of each member). Nobody confirms a
+     * mark. The committee page states the rule and names the members who marked today, and the
+     * record of the meeting names the members who marked on the day it opened.
+     */
+    public function test_presence_is_the_own_mark_of_each_member_and_the_page_and_the_meeting_record_name_who_marked(): void
+    {
+        [$floor, $members] = $this->chamber(present: []);
+        [$committee] = $this->committee($floor, $members, ['ann', 'bo', 'cy', 'di', 'eve']);
+        $engine = app(ConstitutionalEngine::class);
+        $service = app(CommitteeService::class);
+        $model = Committee::query()->findOrFail($committee);
+        $nameOf = fn (string $name) => $this->userOf($members[$name])->display_name ?: $this->userOf($members[$name])->name;
+
+        // Each member files the own mark. No second member takes part, and each mark counts at once.
+        foreach (['ann', 'cy', 'di'] as $name) {
+            $engine->file('F-LEG-002', $this->userOf($members[$name]), ['committee_id' => $committee]);
+        }
+        $today = now()->toDateString();
+        $marked = $service->markedOn($model, $today);
+        $this->assertEqualsCanonicalizing([(string) $members['ann']->id, (string) $members['cy']->id, (string) $members['di']->id], $marked);
+        $this->assertCount(3, $service->presentToday($model));
+        $this->assertSame([], $service->markedOn($model, now()->subDay()->toDateString()));
+
+        // The page and the meeting record name the members who marked (CommitteeController).
+        $controller = app(\App\Http\Controllers\Legislature\CommitteeController::class);
+        $seats = \App\Models\CommitteeSeat::query()->where('committee_id', $committee)->live()->with('member.user:id,name,display_name')->get();
+        $names = (fn () => $this->namesOf($service->presentToday($model), $seats))->call($controller);
+        $this->assertEqualsCanonicalizing([$nameOf('ann'), $nameOf('cy'), $nameOf('di')], $names);
+        $engine->file('F-CHR-005', $this->userOf($members['ann']), ['committee_id' => $committee]);
+        $opened = \App\Models\CommitteeMeeting::query()->where('committee_id', $committee)->sole();
+        $record = (fn () => $this->markedPresent($service, $model, $seats, $opened->opened_at?->toDateString()))->call($controller);
+        $this->assertSame($today, $record['on']);
+        $this->assertEqualsCanonicalizing([$nameOf('ann'), $nameOf('cy'), $nameOf('di')], $record['names']);
+
+        // A member whose seat ended since the day is still named on the record of that day.
+        DB::table('committee_seats')->where('committee_id', $committee)->where('member_id', $members['di']->id)->update(['status' => 'vacated', 'vacated_at' => now()]);
+        $seats = \App\Models\CommitteeSeat::query()->where('committee_id', $committee)->live()->with('member.user:id,name,display_name')->get();
+        $record = (fn () => $this->markedPresent($service, $model, $seats, $today))->call($controller);
+        $this->assertContains($nameOf('di'), $record['names']);
+
+        // The page states the rule in words (the English catalogue).
+        $words = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_civic_leg.json')), true);
+        $this->assertStringContainsString('marks their own presence', $words['cd_presence_own_mark']);
+        $this->assertStringContainsString('No other member confirms', $words['cd_presence_own_mark']);
+    }
+
     public function test_the_chair_who_is_present_opens_the_meeting_and_vacant_seats_do_not_count(): void
     {
         [$floor, $members] = $this->chamber(present: []);

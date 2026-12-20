@@ -88,6 +88,10 @@ class SpeakerGate
         $ask = self::ask($proposal['strength'], $act);
         $entry = ['user_id' => $proposal['user_id'], 'strength' => $proposal['strength'], 'act' => $act, 'ask' => $ask, 'at' => time()];
         Cache::put(self::key('heard', $householdId), $entry, self::TTL);
+        // Work row W-1080: the household where the voice of this person was last matched strongly.
+        if ($proposal['user_id'] !== null && $proposal['strength'] === 'strong') {
+            Cache::put(self::key('matched', (string) $proposal['user_id']), $householdId, self::TTL);
+        }
         // A new voice clears the tap of the voice before.
         Cache::forget(self::key('answer', $householdId));
 
@@ -111,6 +115,24 @@ class SpeakerGate
 
         return ['user_id' => $id, 'name' => $id !== null ? (string) $names[$id] : null, 'strength' => $id !== null ? (string) $entry['strength'] : 'none',
             'act' => (string) $entry['act'], 'ask' => (string) $entry['ask']];
+    }
+
+    /**
+     * Work row W-1080: true when the newest voice heard at the display where this person was last
+     * matched is this person, with a strong match, in the last TTL seconds. A spoken yes then counts
+     * as confirmed by voice print. A weak match, no match, or a newer voice of another person: false.
+     * A match only sets the level of the record. It never signs anybody in and opens nothing.
+     */
+    public function matched(string $userId): bool
+    {
+        $householdId = Cache::get(self::key('matched', $userId));
+        if (! is_string($householdId) || $householdId === '') {
+            return false;
+        }
+        $entry = Cache::get(self::key('heard', $householdId));
+
+        return is_array($entry) && ($entry['user_id'] ?? null) === $userId && ($entry['strength'] ?? null) === 'strong'
+            && time() - (int) ($entry['at'] ?? 0) <= self::TTL;
     }
 
     /** A member tapped their name for an open act. The room loop reads it and goes on. */

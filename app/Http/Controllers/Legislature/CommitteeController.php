@@ -311,7 +311,8 @@ class CommitteeController extends Controller
         // Ruling committee-no-chair (2026-12-19, night): the members present today, and the member
         // who presides over the open meeting for the day. That member holds the chair until it closes.
         $committees  = app(\App\Services\Legislature\CommitteeService::class);
-        $presentIds  = \Illuminate\Support\Facades\Schema::hasTable('committee_attendance') ? $committees->presentToday($committee) : [];
+        $hasMarks    = \Illuminate\Support\Facades\Schema::hasTable('committee_attendance');
+        $presentIds  = $hasMarks ? $committees->presentToday($committee) : [];
         $chairForDay = \App\Services\Legislature\CommitteeService::chairForTheDayOf((string) $committee->id);
         $isChairForDay = $viewer !== null && $chairForDay !== null && $chairForDay === (string) $viewer->id;
         $isChair     = $isChair || $isChairForDay;
@@ -355,6 +356,10 @@ class CommitteeController extends Controller
                 'status'        => $meeting->status,
                 'scheduled_for' => $meeting->scheduled_for?->toIso8601String(),
                 'agenda'        => array_values((array) $meeting->agenda),
+                // Work row W-1060: the record of the meeting names the members who marked their own
+                // presence on the day it opened (or the day it is set for). Nobody confirms a mark.
+                'marked_present' => $hasMarks ? $this->markedPresent($committees, $committee, $seats,
+                    ($meeting->opened_at ?? $meeting->scheduled_for)?->toDateString()) : null,
             ] : null,
             'meetingContext' => ['explicit' => $selectedMeeting, 'readOnly' => $readOnly],
             'bills' => $billDirectory['rows']->map(fn (Bill $bill) => $this->billCard($bill, $committee, $viewer, $latestReports->get((string) $bill->id)) + ['href' => $recordDirectories->billHref($request, (string) $bill->id)])->values()->all(),
@@ -385,7 +390,9 @@ class CommitteeController extends Controller
             // A committee vote is cast only while a meeting of the committee is open (the rule is the vote service's).
             'meetingOpen' => $meetingOpen,
             'presence'    => ['present' => count($presentIds), 'members' => count($memberIds), 'needed' => intdiv(count($memberIds), 2) + 1,
-                'chair_for_day' => $chairForDay !== null],
+                'chair_for_day' => $chairForDay !== null,
+                // Work row W-1060: presence is the own mark of each member; the page names who marked today.
+                'marked' => $this->namesOf($presentIds, $seats)],
             'alternateOnly' => $isAlternate && ! $isChair,
             'urls' => [
                 'meetings' => "/committees/{$committee->id}/meetings",
@@ -859,6 +866,36 @@ class CommitteeController extends Controller
             'tie_breaks' => $tieBreaks,
             'exhaustion' => count((array) ($payload['exhaustion'] ?? [])),
         ];
+    }
+
+    /**
+     * Work row W-1060: the day and the names of the members who marked their own presence at the
+     * committee on that day. A member whose seat has ended since is still named.
+     *
+     * @return array{on: string, names: list<string>}|null
+     */
+    private function markedPresent(\App\Services\Legislature\CommitteeService $committees, Committee $committee, $seats, ?string $day): ?array
+    {
+        if ($day === null) {
+            return null;
+        }
+
+        return ['on' => $day, 'names' => $this->namesOf($committees->markedOn($committee, $day), $seats)];
+    }
+
+    /** @return list<string> the display names of members, in the order given */
+    private function namesOf(array $memberIds, $seats): array
+    {
+        $known = $seats->keyBy(fn (CommitteeSeat $seat) => (string) $seat->member_id);
+        $missing = array_values(array_diff($memberIds, $known->keys()->all()));
+        $others = $missing === [] ? collect() : LegislatureMember::query()->whereIn('id', $missing)
+            ->with('user:id,name,display_name')->get()->keyBy(fn (LegislatureMember $m) => (string) $m->id);
+
+        return array_values(array_filter(array_map(function (string $id) use ($known, $others) {
+            $member = $known->get($id)?->member ?? $others->get($id);
+
+            return $member !== null ? $this->memberDisplayName($member) : null;
+        }, $memberIds)));
     }
 
     private function chairCard(?LegislatureMember $member, $seats): ?array

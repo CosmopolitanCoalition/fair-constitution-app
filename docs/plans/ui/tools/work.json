@@ -33873,10 +33873,10 @@
   {
    "id": "W-0684",
    "title": "Court review of an issued executive order",
-   "phase": "F14",
-   "order": 318,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Phase D reserved the order states under_review and struck and the field judicial_review_case_id. Phase E was to add the court path that reviews an issued executive order and strikes it. State today: partly built: order states and the review case field exist; no filing path, no case outcome writes them Size: medium.",
    "done_when": "A resident files a challenge naming an issued executive order. A seated court hears it. A finding against the order sets the order to struck, and the order page shows the case link and the struck state.",
@@ -33889,7 +33889,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: CourtPathsTest::test_a_resident_challenges_an_order_and_the_panel_strikes_it; the order page shows the case link and the struck state. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33902,22 +33904,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. CourtPathsTest::test_a_resident_challenges_an_order_and_the_panel_strikes_it; the order page shows the case link and the struck state."
     }
    ],
    "build": "built_operator",
    "built_text": "A resident files a challenge to an issued executive order. The order shows under review with the case link and stays in force. A finding against it sets the order to struck with the date and the case link; a finding for it returns it to issued. Only the seated panel decides. CourtPathsTest passes (4 tests).",
    "remains": "You have not walked it. An appeal outcome does not change the order back.",
-   "operator_step": "Challenge an issued order on a demo place and file the opinion as the panel.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Challenge an issued order on a demo place and file the opinion as the panel."
   },
   {
    "id": "W-0685",
    "title": "Court-ordered dissolution of an organization",
-   "phase": "F14",
-   "order": 319,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A court order from a case outcome would dissolve a private organization. This is in addition to the voluntary F-ORG-007 path. Phase E was to add the dissolution case kind and route it through an F-JDG-003 opinion. State today: not built; page still shows a Phase E placeholder Size: small.",
    "done_when": "A court case against an organization ends in a dissolution order. The organization becomes dissolved, its board closes, and the organization's dissolution list shows the entry as judicial with the case link. The 'Phase E' placeholder text is gone.",
@@ -33930,7 +33934,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: CourtPathsTest::test_only_the_panel_orders_an_organization_dissolved_through_the_voluntary_closing_steps; the board closes; the list shows the entry as judicial. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33943,14 +33949,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. CourtPathsTest::test_only_the_panel_orders_an_organization_dissolved_through_the_voluntary_closing_steps; the board closes; the list shows the entry as judicial."
     }
    ],
    "build": "built_operator",
    "built_text": "A case against an organization can end in a dissolution order from the panel. The organization is dissolved by the same closing steps as the voluntary path, and the entry shows as judicial with the case link. The intellectual property of a common good corporation stays public domain. CourtPathsTest passes.",
    "remains": "You have not walked it. An appeal outcome does not reverse a dissolution.",
-   "operator_step": "File a dissolution case against a demo organization and decide it.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "File a dissolution case against a demo organization and decide it."
   },
   {
    "id": "W-0686",
@@ -33996,10 +34004,10 @@
   {
    "id": "W-0687",
    "title": "Legislature act to dissolve a court",
-   "phase": "F14",
-   "order": 320,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Phase E added the proposal kind and the dissolved state. A dissolution flow was to follow: the court stops taking filings and the judges' terms close. State today: partly built: proposal kind and dissolved state declared; no proposal method, no adoption effect Size: small.",
    "done_when": "A legislature member proposes dissolution of the jurisdiction's court. The chamber adopts it. The court shows dissolved, it refuses new filings, and its judges' terms show closed.",
@@ -34012,7 +34020,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: CourtPathsTest::test_the_chamber_vote_close_applies_the_dissolution_and_a_failed_vote_changes_nothing. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34025,22 +34035,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. CourtPathsTest::test_the_chamber_vote_close_applies_the_dissolution_and_a_failed_vote_changes_nothing."
     }
    ],
    "build": "built_operator",
    "built_text": "A member proposes the dissolution of the court (form F-LEG-044). Adoption uses the same threshold and chambers as the act that created the court. The court then shows dissolved, refuses new filings, closes its judge terms with the date, and lists its open cases as needing a new court. CourtPathsTest passes.",
    "remains": "You have not walked it. The open cases are listed only; nothing moves them. The vote path that applies the dissolution has no test of its own.",
-   "operator_step": "Propose the dissolution of a demo court and adopt it.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Propose the dissolution of a demo court and adopt it."
   },
   {
    "id": "W-0688",
    "title": "A constitutional finding that names several offending laws",
-   "phase": "F14",
-   "order": 321,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A finding that names several offending laws arms one veto window and one remedy window for each law. Each law is then remedied on its own path. State today: partly built: table and relation reserved, single-law finding only Size: small.",
    "done_when": "A court issues one finding naming two offending laws. Each law gets its own veto window and remedy window, and each can be remedied on its own path. The finding page lists both laws.",
@@ -34053,7 +34065,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: CourtChainTest::test_a_finding_with_two_laws_arms_two_windows_each_and_each_law_is_resolved_alone. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34066,14 +34080,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. CourtChainTest::test_a_finding_with_two_laws_arms_two_windows_each_and_each_law_is_resolved_alone."
     }
    ],
    "build": "built_operator",
    "built_text": "One finding names one or several laws. Each law gets its own veto window and its own remedy window and is remedied alone. A finding with one law behaves as before. CourtChainTest passes (6 tests).",
    "remains": "You have not walked it. The older tracker buttons refuse a finding with several laws and point to the per-law controls.",
-   "operator_step": "File a finding that names two laws on a demo challenge.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "File a finding that names two laws on a demo challenge."
   },
   {
    "id": "W-0689",
@@ -34680,10 +34696,10 @@
   {
    "id": "W-0703",
    "title": "Public finance actions: enact levies and revenue, file taxes, authorise borrowing, award and pay grants",
-   "phase": "F14",
-   "order": 317,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A legislature enacts revenue streams and levies by act, residents and organizations file taxes, borrowing is authorised by act, and treasury officers disburse. Grant applications become a form, and the executive awards, declines and disburses grants on the ledger. State today: partly_built_not_tracked Size: large.",
    "done_when": "On one node, a legislature passes an act that creates a revenue stream with a levy; a resident files a tax return against it; an act authorises a borrowing; an executive member awards an open grant application and pays it. The Treasury page then shows the levy, the filing, the borrowing and the grant payment, each with a ledger entry and an audit sequence number, without demo seeding.",
@@ -34696,7 +34712,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: PublicFinanceTest: the whole-chain test (levy, return, borrowing, grant, each with ledger entry and audit number). Fault repaired: the engine writes the audit number on every filing path. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34709,14 +34727,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. PublicFinanceTest: the whole-chain test (levy, return, borrowing, grant, each with ledger entry and audit number). Fault repaired: the engine writes the audit number on every filing path."
     }
    ],
    "build": "built_operator",
    "built_text": "Five new forms on the existing ledger. A revenue stream with its levy, and a borrowing, exist only after their bill is enacted. A resident or an organization files a tax return; the amount is computed from the enacted rate and paid to the treasury. A borrowing is never drawn beyond the act. A grant is awarded and paid only inside its budget line. A public page /public-finance/{place} shows streams, budget lines, borrowings and awards, and never a return. PublicFinanceTest passes (8 tests).",
    "remains": "You have not used it. A department board cannot decide grants yet. The schedule of a finance bill is fixed when filed: a floor amendment does not change it. A withdrawn bill leaves its schedule pending. No menu entry leads to the page.",
-   "operator_step": "Open /public-finance/ with a place address and read the page.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open /public-finance/ with a place address and read the page."
   },
   {
    "id": "W-0704",
@@ -34844,10 +34864,10 @@
   {
    "id": "W-0707",
    "title": "Link each court to the court of its parent jurisdiction so appeals go up",
-   "phase": "F14",
-   "order": 322,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Each court points to the court of its parent jurisdiction, so trial, appellate and supreme levels form a chain up the tree. The appeal ruling (appeals-workflow-rules = B) routes an appeal to the parent court. State today: partly_built_not_tracked Size: medium.",
    "done_when": "Create a court in a child jurisdiction while its parent jurisdiction has a court. The child court's record names the parent court. File an appeal on a case in the child court: the appeal case opens in the parent court, not the same court en banc.",
@@ -34860,7 +34880,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: CourtChainTest::test_a_child_court_names_the_court_of_its_nearest_seated_ancestor and test_an_appeal_opens_in_the_parent_court_and_links_both_cases. Tests pass on the laptop (51 tests in the three files and the audit chain set)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34873,14 +34895,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. CourtChainTest::test_a_child_court_names_the_court_of_its_nearest_seated_ancestor and test_an_appeal_opens_in_the_parent_court_and_links_both_cases."
     }
    ],
    "build": "built_operator",
    "built_text": "Each court names the court of its nearest ancestor place that has a seated court. An appeal opens in that court with both cases linked. The court page shows Appeals go to and Appeals come from. A command links existing courts in bounded batches. CourtChainTest passes.",
    "remains": "With no court above, the same court hears the appeal en banc, as your ruling of 2026-09-13 says; the refusal in the work row was not built for that reason. The link command has not run on Defiant.",
-   "operator_step": "Run the court link command when the box is quiet, then open a court page.",
-   "wave": "T",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Run the court link command when the box is quiet, then open a court page."
   },
   {
    "id": "W-0708",
@@ -49400,10 +49424,10 @@
   {
    "id": "W-1060",
    "title": "Committee presence names who confirmed it, or the page states that it is the own mark of the member",
-   "phase": "F32",
-   "order": 123,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: a member marks the own presence at a committee for the day with form F-LEG-002 (app/Domain/Forms/Handlers/AttendanceRegistration.php). The count of members present reads those marks (app/Services/Legislature/CommitteeService.php:145-151). Nobody confirms a mark. A majority of marks lets the next member in rank order open a meeting as chair for the day, so absent members who mark themselves present can open a meeting. The committee page shows the count and does not say where it comes from (resources/js/Pages/Legislature/CommitteeDetail.vue:274-278). Size: S.",
    "done_when": "One of the two is built and the row states which. Either the record of each presence mark names a second member who confirmed it, and only confirmed marks count for the chair for the day. Or the page and the meeting record state that presence is the own mark of each member and name the members who marked. A test covers the chosen rule.",
@@ -49419,16 +49443,19 @@
    "evidence": [
     "app/Domain/Forms/Handlers/AttendanceRegistration.php",
     "app/Services/Legislature/CommitteeService.php:145-151",
-    "resources/js/Pages/Legislature/CommitteeDetail.vue:274-278"
+    "resources/js/Pages/Legislature/CommitteeDetail.vue:274-278",
+    "Wave T, 2026-12-20: VotesAndBodiesRulingsTest::test_presence_is_the_own_mark_of_each_member_and_the_page_and_the_meeting_record_name_who_marked. Built: the page and the meeting record state the own mark and name who marked. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. VotesAndBodiesRulingsTest::test_presence_is_the_own_mark_of_each_member_and_the_page_and_the_meeting_record_name_who_marked. Built: the page and the meeting record state the own mark and name who marked."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1061",
@@ -49861,10 +49888,10 @@
   {
    "id": "W-1073",
    "title": "The executive and the court that the system opens at a breakpoint carry no law id",
-   "phase": "F32",
-   "order": 128,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: an executive or a court that a legislature creates by an act carries the id of that law. The executive opened at a breakpoint is set to delegated with no delegation_law_id (app/Services/Institutions/InstitutionOpenings.php:258-295), and the court is set to creating with no law (InstitutionOpenings.php:297-345). The cause is in the table institution_openings and in the audit entry only. A reader or a later act that asks for the law of the institution finds none. Size: S.",
    "done_when": "Each reader of the law of an executive or of a court gives a plain answer for an institution that the system opened: the opening record with its setting and its count of residents. No page and no act fails on the missing law id. A test opens both at a breakpoint and reads the page of each and one later act on each.",
@@ -49880,16 +49907,19 @@
    "evidence": [
     "app/Services/Institutions/InstitutionOpenings.php:258-345",
     "app/Services/Executive/ExecutiveFormationService.php",
-    "app/Services/Judiciary/JudiciaryFormationService.php"
+    "app/Services/Judiciary/JudiciaryFormationService.php",
+    "Wave T, 2026-12-20: InstitutionOpeningsTest::test_an_executive_and_a_court_opened_at_a_breakpoint_read_their_opening_and_act_with_no_law_id. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. InstitutionOpeningsTest::test_an_executive_and_a_court_opened_at_a_breakpoint_read_their_opening_and_act_with_no_law_id."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1074",
@@ -49964,10 +49994,10 @@
   {
    "id": "W-1076",
    "title": "A committee, a court and a public board have a path to give the presiding person the power to stop the transcript",
-   "phase": "F32",
-   "order": 133,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: the transcript of a public body stops only when the body gave that power (app/Services/Transcripts/TranscriptPower.php). A legislature gives or takes back the power by a motion (kinds transcript_power and transcript_power_end). A committee, a court and a public board have no act that writes the power, so their transcript can never be turned off. Size: M.",
    "done_when": "A committee decides by a vote of the committee, a court by an order of its presiding judge or its panel, and a public board by a vote of the board. Each decision writes the power through TranscriptPower with the act that decided it. The power can be taken back the same way. One test for each of the three bodies gives the power, stops the transcript with a reason, and takes the power back.",
@@ -49983,24 +50013,27 @@
    "evidence": [
     "app/Services/Transcripts/TranscriptPower.php:17-24",
     "app/Models/Motion.php",
-    "app/Services/Transcripts/MeetingTranscripts.php"
+    "app/Services/Transcripts/MeetingTranscripts.php",
+    "Wave T, 2026-12-20: TranscriptPowerBodiesTest: one test each for a committee, a court and a public board. Form F-CHR-007; form count 168. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. TranscriptPowerBodiesTest: one test each for a committee, a court and a public board. Form F-CHR-007; form count 168."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1077",
    "title": "A call room names the household it belongs to",
-   "phase": "F32",
-   "order": 134,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: a room holds no household. The transcript service of a private room is found through its owner: the first household of the owner that holds a choice, by the day the owner joined (app/Services/Transcripts/ServiceChoices.php:93-126). A person in two households cannot say which household a call belongs to, and a call of a household that another member starts can take another choice. Size: M.",
    "done_when": "A person who opens a private room can name one of their households for it, and the room keeps that link. The transcript service of the room is the choice of that household. A room with no link works as today. A test gives one person two households with two services, opens one room for each, and reads which service each room used.",
@@ -50014,16 +50047,19 @@
     }
    ],
    "evidence": [
-    "app/Services/Transcripts/ServiceChoices.php:93-126"
+    "app/Services/Transcripts/ServiceChoices.php:93-126",
+    "Wave T, 2026-12-20: MeetingTranscriptTest::test_a_room_that_names_its_household_uses_the_service_of_that_household. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. MeetingTranscriptTest::test_a_room_that_names_its_household_uses_the_service_of_that_household."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1078",
@@ -50062,10 +50098,10 @@
   {
    "id": "W-1079",
    "title": "A second sort column can be added by touch and by a remote",
-   "phase": "F32",
-   "order": 131,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: a press with the Shift key adds a second sort column (resources/js/Components/Ui/DataTable.vue:25-27, 77). The Sort list of the phone form holds one column in one direction (DataTable.vue:82-84). A finger and the OK key of a remote have no Shift key, so a phone, a tablet and a TV sort by one column only. Size: S.",
    "done_when": "A control that needs no keyboard adds a second sort column and removes it, in the shared table and in SortedRows. It works by touch, by the OK key of a remote and by a screen reader. A test adds a second column with no Shift key and reads the order of the rows.",
@@ -50081,24 +50117,27 @@
    "evidence": [
     "resources/js/Components/Ui/DataTable.vue:25-27, 77, 82-84",
     "resources/js/Components/Ui/SortedRows.vue",
-    "resources/js/lib/tableSort.js"
+    "resources/js/lib/tableSort.js",
+    "Wave T, 2026-12-20: tests/js/tableSort.test.mjs: the Then by list adds and removes a second sort column with no Shift key, in DataTable and SortedRows. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. tests/js/tableSort.test.mjs: the Then by list adds and removes a second sort column with no Shift key, in DataTable and SortedRows."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1080",
    "title": "A caller sets the confirmation levels voice print and other biometric",
-   "phase": "F32",
-   "order": 125,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: the record of an act can hold the levels voice_print and biometric (app/Domain/Engine/ConfirmedBy.php:35-59). No caller sets either. A spoken yes is always recorded as voice, also when the voice of the person was matched to a stored voice print (app/Services/Display/VoicePrints.php). A passkey that checks the person on the device is recorded as screen. Size: M.",
    "done_when": "A spoken yes whose voice matched the stored voice print of the person is recorded as voice print. An act confirmed by a device check of the person (a passkey with user verification) is recorded as other biometric. A spoken yes with no match stays voice. A test files one act for each of the two levels and reads the value on the record page.",
@@ -50114,16 +50153,19 @@
    "evidence": [
     "app/Domain/Engine/ConfirmedBy.php:35-59",
     "app/Services/Display/VoicePrints.php",
-    "app/Http/Controllers/Auth/PasskeySignInController.php"
+    "app/Http/Controllers/Auth/PasskeySignInController.php",
+    "Wave T, 2026-12-20: ConfirmationLevelsTest (a spoken yes with a matched voice print, a passkey with a device check) and Unit/ConfirmedByTest. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ConfirmationLevelsTest (a spoken yes with a matched voice print, a passkey with a device check) and Unit/ConfirmedByTest."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1081",
@@ -50165,10 +50207,10 @@
   {
    "id": "W-1082",
    "title": "The intake of a handover is bounded for a large place, or proven on a real box",
-   "phase": "F32",
-   "order": 122,
+   "phase": "done",
+   "order": null,
    "kind": "fix",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: the receiving node opens every copied row of the place, proves the keys and takes the place in one transaction (app/Services/Federation/Handover/HandoverWire.php:327-340; applyFrom is called with no limit on the chunks). That gives the rule of row W-1066: a refused key leaves no opened row. For a large place the one transaction has no bound on its size or its time. Standing rule (CLAUDE.md, the ETL paradigm): bulk work is done in bounded, committed, resumable pieces with visible progress. Size: M.",
    "done_when": "One of two outcomes. Either the intake runs in bounded steps that can resume, shows its progress, and a refused key still leaves no opened row of the place. Or the one transaction is kept and is proven on a real box with a place of the largest size a node holds, with the time and the memory recorded in this row. The proof on two real boxes is row W-1063.",
@@ -50183,16 +50225,19 @@
    ],
    "evidence": [
     "app/Services/Federation/Handover/HandoverWire.php:280-340",
-    "app/Services/Federation/Copy/MeshCopyRestore.php:74-110"
+    "app/Services/Federation/Copy/MeshCopyRestore.php:74-110",
+    "Wave T, 2026-12-20: MeshRulingsTwoBoxTest: the intake runs in committed parts with progress; a wrong key after several parts takes back every opened row. Tests pass on the laptop."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. MeshRulingsTwoBoxTest: the intake runs in committed parts with progress; a wrong key after several parts takes back every opened row."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1083",
@@ -50296,10 +50341,10 @@
   {
    "id": "W-1086",
    "title": "A vouch still counts when the voucher later loses standing",
-   "phase": "F32",
-   "order": 481,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "ResidentVerification.php: the count reads vouches as recorded. Decide and build: a vouch of a person who is no longer a resident of the place does not count before the number is reached.",
    "done_when": "A test: a voucher leaves before the count is reached and the count falls by one.",
@@ -50311,15 +50356,19 @@
      "title": "A vouch still counts when the voucher later loses standing"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave T, 2026-12-20: ResidentVerificationTest::test_a_voucher_who_leaves_the_place_before_the_number_is_reached_no_longer_counts. Tests pass on the laptop."
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the desk list pass after wave S (main 69d465c0e)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ResidentVerificationTest::test_a_voucher_who_leaves_the_place_before_the_number_is_reached_no_longer_counts."
     }
-   ],
-   "wave": "U",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1087",

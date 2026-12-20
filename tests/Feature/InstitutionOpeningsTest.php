@@ -182,6 +182,66 @@ class InstitutionOpeningsTest extends TestCase
         $this->assertSame(3, DB::table('institution_openings')->where('jurisdiction_id', $this->place)->count());
     }
 
+    /**
+     * W-1073: the executive and the court that the system opens at a breakpoint carry no law id.
+     * The page of each gives the opening record (the setting, its value, the count of residents),
+     * and one later act on each runs with no law id.
+     */
+    public function test_an_executive_and_a_court_opened_at_a_breakpoint_read_their_opening_and_act_with_no_law_id(): void
+    {
+        $openings = app(InstitutionOpenings::class);
+        $this->amend('breakpoint_executive', 3);
+        $this->amend('breakpoint_court', 4);
+        $this->residents(2);
+        $this->assertSame(['council'], $openings->evaluate($this->place));
+        foreach (['Ann', 'Bo'] as $i => $name) {
+            DB::table('legislature_members')->insert(['id' => (string) Str::uuid(), 'legislature_id' => $this->legislature,
+                'user_id' => $this->person($name)->id, 'seat_type' => 'a', 'status' => 'seated', 'seat_no' => $i + 1]);
+        }
+        $this->residents(2);
+        $this->assertSame(['executive', 'court'], $openings->evaluate($this->place));
+
+        $executive = \App\Models\Executive::query()->where('jurisdiction_id', $this->place)->firstOrFail();
+        $court = \App\Models\Judiciary::query()->where('jurisdiction_id', $this->place)->firstOrFail();
+        $this->assertNull($executive->delegation_law_id);
+        $this->assertNull($court->creation_law_id);
+
+        // The page of the executive: no delegation act, and the opening record in its place.
+        $page = app(\App\Http\Controllers\Executive\ExecutiveController::class);
+        $this->assertNull((fn () => $this->delegationProps($executive))->call($page));
+        $opening = (fn () => $this->openingProps($executive))->call($page);
+        $this->assertSame(['executive', 'population', 'breakpoint_executive', 3, 4],
+            [$opening['institution'], $opening['cause'], $opening['setting'], $opening['breakpoint'], $opening['residents']]);
+        $this->assertNotNull($opening['opened_at']);
+
+        // The page of the court: no creation act, and the opening record in its place.
+        $page = app(\App\Http\Controllers\Judiciary\JudiciaryController::class);
+        $this->assertNull((fn () => $this->creationProps($court))->call($page));
+        $opening = (fn () => $this->openingProps($court))->call($page);
+        $this->assertSame(['court', 'population', 'breakpoint_court', 4, 4],
+            [$opening['institution'], $opening['cause'], $opening['setting'], $opening['breakpoint'], $opening['residents']]);
+
+        // A later act on the executive: a conversion that fails at the constituent vote leaves the
+        // opened office delegated (it does not fall back to forming for want of a delegation act).
+        $executive->forceFill(['status' => \App\Models\Executive::STATUS_CONVERSION_VOTED])->save();
+        $process = (new \App\Models\MultiJurisdictionVote)->forceFill(['id' => (string) Str::uuid(), 'kind' => 'exec_office_create',
+            'subject_type' => 'executives', 'subject_id' => (string) $executive->id, 'initiating_legislature_id' => $this->legislature,
+            'status' => \App\Models\MultiJurisdictionVote::STATUS_FAILED, 'yes_count' => 0, 'no_count' => 1, 'constituent_total' => 1, 'required' => 1]);
+        app(\App\Services\Executive\ExecutiveFormationService::class)->onProcessEvaluated($process);
+        $this->assertSame(\App\Models\Executive::STATUS_DELEGATED, $executive->fresh()->status);
+
+        // A later act on the court: every seat is filled, and the court goes live with no creation act.
+        foreach (DB::table('judicial_seats')->where('judiciary_id', $court->id)->pluck('id') as $seat) {
+            DB::table('judicial_seats')->where('id', $seat)->update(['status' => 'seated', 'user_id' => $this->person('Judge '.Str::random(4))->id]);
+        }
+        $this->assertTrue(app(\App\Services\Judiciary\JudicialSeatService::class)->maybeAdvanceToAppointed($court->fresh()));
+        $this->assertSame('appointed', $court->fresh()->status);
+        $this->assertNull($court->fresh()->creation_law_id);
+
+        // A court created by an act shows its act, not an opening: the opening reader answers only for the system's own opening.
+        $this->assertNull($openings->openingOf('court', $this->place, (string) Str::uuid()));
+    }
+
     /** W-1014: an institution that an act already created is not created again. */
     public function test_an_institution_created_earlier_by_an_act_is_recorded_and_left_as_it_is(): void
     {

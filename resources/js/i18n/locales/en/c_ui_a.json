@@ -21,6 +21,8 @@
   "data_table.sort_label": "Sort",
   "data_table.sort_none": "First order",
   "data_table.sort_place": "Sort level {n}",
+  "data_table.sort_then": "Then by",
+  "data_table.sort_then_none": "No second column",
   "data_table.sorted_and": "{first} Then: {next}",
   "data_table.sorted_ascending": "Sorted by {column}, ascending.",
   "data_table.sorted_descending": "Sorted by {column}, descending.",

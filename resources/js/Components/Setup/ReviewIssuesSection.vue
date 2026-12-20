@@ -4,6 +4,8 @@ const localeFmt = useLocaleFormat();
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import RowDetailPanel from './RowDetailPanel.vue'
+import SortedRows from '@/Components/Ui/SortedRows.vue'
+import SortTh from '@/Components/Ui/SortTh.vue'
 
 const { t } = useI18n()
 
@@ -45,6 +47,8 @@ const categories = computed(() => {
             // population_gaps drills are scoped per adm_level — pick one
             requiresLevel: true,
             defaultLevel:  3,   // counties = good middle-ground default
+            // W-1083: the order is the area of each row. No index serves it, so it does not sort.
+            fixedOrder: t('c_setup_components.review_issues_section.fixed_order_area', 'This list keeps one order: the largest area first. The server computes the area of each row, and no index serves that order, so the columns do not sort.'),
         },
         {
             key:   'aggregation_discrepancies',
@@ -54,6 +58,8 @@ const categories = computed(() => {
             why:   t('c_setup_components.review_issues_section.aggregation_discrepancies_why', "Country-level rollup where the parent's national population disagrees with the sum of its children's populations by more than 5%. Usually polygon-precision drift between geoBoundaries' ADM levels — not a pipeline bug."),
             endpoint: '/api/setup/wizard/step2/review/aggregation_discrepancies',
             requiresLevel: false,
+            // W-1083: the order is the size of each gap. No index serves it, so it does not sort.
+            fixedOrder: t('c_setup_components.review_issues_section.fixed_order_gap', 'This list keeps one order: the largest difference first. The server computes the difference of each country, and no index serves that order, so the columns do not sort.'),
         },
         {
             key:   'orphans',
@@ -128,6 +134,9 @@ const filterSource   = ref({})          // key → string|null (Phase K audit)
 const acknowledged = ref({})            // key → bool (client-side only for v1)
 const expandedRow  = ref({})            // key → row.id (currently-expanded row per category)
 const decidedRows  = ref({})            // key → Set<row.id> (rows that have been decided this session)
+// W-1083: the server sorts the rows (DataReviewService::REVIEW_SORTS through App\Support\TableSort).
+const sortText     = ref({})            // key → the sort the server applied, text form "name,-iso_code"
+const sortCols     = ref({})            // key → the columns the server sorts this kind by
 
 async function loadRows(cat, append = false) {
     const offset = append ? (nextOffsets.value[cat.key] ?? 0) : 0
@@ -158,6 +167,9 @@ async function loadRows(cat, append = false) {
         if (cat.requiresSource && filterSource.value[cat.key]) {
             qs.set('source', filterSource.value[cat.key])
         }
+        if (sortText.value[cat.key]) {
+            qs.set('sort', sortText.value[cat.key])
+        }
         const res = await fetch(`${cat.endpoint}?${qs}`, {
             credentials: 'same-origin',
             headers: { 'Accept': 'application/json' },
@@ -170,6 +182,8 @@ async function loadRows(cat, append = false) {
             : incoming
         totals.value[cat.key]      = data.total ?? 0
         nextOffsets.value[cat.key] = data.next_offset ?? null
+        sortText.value[cat.key]    = typeof data.sort === 'string' ? data.sort : ''
+        sortCols.value[cat.key]    = Array.isArray(data.sorts) ? data.sorts : []
     } catch (e) {
         fetchError.value[cat.key] = String(e.message || e)
     } finally {
@@ -200,6 +214,17 @@ function changeStrategy(cat, strategy) {
     filterStrategy.value[cat.key] = strategy
     fetchedRows.value[cat.key] = null
     loadRows(cat, false)
+}
+
+/** A press on a column head: the server sends the rows again from the first page, in the new order. */
+function changeSort(cat, text) {
+    sortText.value[cat.key] = text
+    fetchedRows.value[cat.key] = null
+    loadRows(cat, false)
+}
+
+function sorts(cat, col) {
+    return (sortCols.value[cat.key] ?? []).includes(col)
 }
 
 function changeSource(cat, source) {
@@ -340,6 +365,7 @@ function admLabel(lvl) {
                 >
                     <!-- Why this matters -->
                     <p class="text-gov-fg-muted text-xs leading-relaxed">{{ cat.why }}</p>
+                    <p v-if="cat.fixedOrder" class="text-gov-fg-muted text-xs leading-relaxed">{{ cat.fixedOrder }}</p>
 
                     <!-- Per-level breakdown chips for population_gaps + orphans -->
                     <div v-if="cat.byLevel?.length" class="flex flex-wrap gap-1.5">
@@ -445,13 +471,22 @@ function admLabel(lvl) {
                         v-if="fetchedRows[cat.key]?.length"
                         class="bg-gov-surface-2 border border-gov-border rounded overflow-x-auto"
                     >
-                        <table class="w-full text-xs font-mono text-gov-fg-strong">
+                        <SortedRows
+                            remote
+                            :rows="fetchedRows[cat.key]"
+                            :sort="sortText[cat.key] ?? ''"
+                            @sort="(text) => changeSort(cat, text)"
+                            v-slot="{ rows: sortedRows, sort: tableSort }"
+                        ><table class="w-full text-xs font-mono text-gov-fg-strong">
                             <thead class="text-gov-fg-muted text-[10px] uppercase">
                                 <tr>
                                     <th class="w-6 px-1 py-1.5"></th>
-                                    <th class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_name', 'Name') }}</th>
-                                    <th class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_iso', 'ISO') }}</th>
-                                    <th class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_level', 'Level') }}</th>
+                                    <SortTh v-if="sorts(cat, 'name')" :sort="tableSort" col="name" class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_name', 'Name') }}</SortTh>
+                                    <th v-else class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_name', 'Name') }}</th>
+                                    <SortTh v-if="sorts(cat, 'iso_code')" :sort="tableSort" col="iso_code" class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_iso', 'ISO') }}</SortTh>
+                                    <th v-else class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_iso', 'ISO') }}</th>
+                                    <SortTh v-if="sorts(cat, 'adm_level')" :sort="tableSort" col="adm_level" class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_level', 'Level') }}</SortTh>
+                                    <th v-else class="text-left px-2 py-1.5">{{ t('c_setup_components.review_issues_section.col_level', 'Level') }}</th>
                                     <th class="text-right px-2 py-1.5" v-if="cat.key === 'aggregation_discrepancies'">Δ</th>
                                     <th class="text-right px-2 py-1.5" v-if="cat.key === 'aggregation_discrepancies'">Δ %</th>
                                     <th class="text-right px-2 py-1.5" v-if="cat.key !== 'aggregation_discrepancies'">{{ t('c_setup_components.review_issues_section.col_population', 'Population') }}</th>
@@ -459,7 +494,7 @@ function admLabel(lvl) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <template v-for="row in fetchedRows[cat.key]" :key="row.id">
+                                <template v-for="row in sortedRows" :key="row.id">
                                     <tr
                                         class="border-t border-gov-border hover:bg-gov-surface/40 cursor-pointer"
                                         :class="{ 'bg-status-info/15': expandedRow[cat.key] === row.id }"
@@ -516,7 +551,7 @@ function admLabel(lvl) {
                                     </tr>
                                 </template>
                             </tbody>
-                        </table>
+                        </table></SortedRows>
                     </div>
 
                     <!-- Pagination + actions -->

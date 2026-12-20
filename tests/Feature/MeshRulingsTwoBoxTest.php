@@ -538,6 +538,87 @@ class MeshRulingsTwoBoxTest extends TestCase
         });
     }
 
+    // ── W-1082: the intake of a handover runs in bounded parts ───────────────────────────────
+
+    /** Each message opens one chunk of two rows. Box A sends the transfer again until box B holds the place. Returns the number of sends. */
+    private function sendUntilTheIntakeEnds(): int
+    {
+        for ($sends = 0; $sends < 80; $sends++) {
+            if (DB::table('authority_handovers')->where('side', 'holder')->value('status') !== 'sending') {
+                break;
+            }
+            app(HandoverWire::class)->resend();
+        }
+
+        return $sends;
+    }
+
+    public function test_the_intake_of_a_handover_runs_in_committed_parts_and_shows_its_progress(): void
+    {
+        config(['cga.mesh_copy.chunk_rows' => 2, 'cga.handover.intake_seconds' => 0]);
+        $this->boxAHoldsThePlace(forBoxB: true);
+        $c = $this->candidates(3);
+        [$election, $race, $key] = $this->openElection();
+        $cast = [$this->castBallot($race, $key, [$c[0], $c[1]]), $this->castBallot($race, $key, [$c[1]]), $this->castBallot($race, $key, [$c[2], $c[0]])];
+        DB::table('laws')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->place, 'title' => 'Riverside Water Act', 'created_at' => now(), 'updated_at' => now()]);
+
+        $owner = $this->person('Owner of Ash', true);
+        [$error] = app(JoinLinks::class)->endWithTransition($owner, (string) DB::table('peer_links')->value('id'));
+        $this->assertNull($error);
+        // The first message opened one chunk. Box A still holds the place and waits.
+        $this->assertSame('sending', DB::table('authority_handovers')->where('side', 'holder')->value('status'));
+        $this->assertStringContainsString('is opening the records', (string) DB::table('authority_handovers')->where('side', 'holder')->value('reason'));
+        $this->on('b', function () {
+            $seeker = DB::table('authority_handovers')->where('side', 'seeker')->first();
+            $this->assertSame('deciding', $seeker->status);
+            $this->assertGreaterThan(0, (int) $seeker->intake_left);
+            $this->assertStringContainsString('is opening the records', (string) $seeker->reason);
+            $this->assertGreaterThan(0, DB::table('handover_intake_undo')->count());
+            $this->assertSame($this->ids['a']['server_id'], DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+        });
+
+        $this->assertGreaterThan(1, $this->sendUntilTheIntakeEnds(), 'the intake took more than one message');
+        $this->assertSame('confirmed', DB::table('authority_handovers')->where('side', 'holder')->value('status'));
+        $this->useBox('b');
+        $this->assertSame('held', DB::table('authority_handovers')->where('side', 'seeker')->value('status'));
+        $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+        $this->assertSame(0, DB::table('handover_intake_undo')->count(), 'the undo rows leave when the place is taken');
+        $this->assertSame(1, DB::table('laws')->count());
+        $this->assertSame($this->sorted($cast), $this->opened($race));
+        $wrapped = (string) DB::table('elections')->where('id', $election)->value('ballot_key_wrapped');
+        $this->assertTrue(hash_equals($key, BallotCrypto::unwrapDataKey($wrapped, BallotCrypto::kekFromAppKey($this->keys['b']))));
+    }
+
+    public function test_a_wrong_election_key_after_several_parts_takes_back_every_opened_row(): void
+    {
+        config(['cga.mesh_copy.chunk_rows' => 2, 'cga.handover.intake_seconds' => 0]);
+        $this->boxAHoldsThePlace(forBoxB: true);
+        $c = $this->candidates(2);
+        [$election, $race, $key] = $this->openElection();
+        $this->castBallot($race, $key, [$c[0], $c[1]]);
+        $this->castBallot($race, $key, [$c[1]]);
+        DB::table('elections')->where('id', $election)->update(['ballot_key_wrapped' => BallotCrypto::wrapDataKey(BallotCrypto::generateDataKey(), BallotCrypto::kekFromAppKey($this->keys['a']))]);
+        DB::table('laws')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->place, 'title' => 'Riverside Water Act', 'created_at' => now(), 'updated_at' => now()]);
+        $this->formingLegislature($this->place);
+
+        $before = $this->heldOnBoxB();
+        $owner = $this->person('Owner of Ash', true);
+        [$error] = app(JoinLinks::class)->endWithTransition($owner, (string) DB::table('peer_links')->value('id'));
+        $this->assertNull($error);
+        // Committed parts: rows of the place are open on box B before the key is proven.
+        $this->assertGreaterThan(0, $this->heldOnBoxB()['copy rows opened']);
+        $this->assertGreaterThan(1, $this->sendUntilTheIntakeEnds());
+
+        // The key was refused in the last step. Box B is as it was before the first message.
+        $this->assertSame($before, $this->heldOnBoxB());
+        $this->assertSame('failed', DB::table('authority_handovers')->where('side', 'holder')->value('status'));
+        $this->assertNull(DB::table('jurisdictions')->where('id', $this->place)->value('authoritative_server_id'));
+        $this->on('b', function () {
+            $this->assertSame('failed', DB::table('authority_handovers')->where('side', 'seeker')->value('status'));
+            $this->assertSame(0, DB::table('handover_intake_undo')->count());
+        });
+    }
+
     // ── W-1066: the copy is opened for one place only ────────────────────────────────────────
 
     public function test_box_a_holds_two_places_and_box_b_opens_the_rows_of_the_place_it_takes_only(): void
@@ -1048,7 +1129,7 @@ class MeshRulingsTwoBoxTest extends TestCase
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_110000_create_consent_ledger', '2026_12_18_130000_create_replication_tables',
             '2026_12_25_150000_create_node_connections', '2026_12_25_160000_join_approval', '2026_12_26_120000_peer_contact_times',
             '2027_01_05_130000_create_peer_refusals', '2027_01_07_120000_create_authority_handovers', '2027_01_07_120100_allow_authority_handover_proposal_kind',
-            '2027_01_18_100000_mesh_copy_and_mesh_settings',
+            '2027_01_18_100000_mesh_copy_and_mesh_settings', '2027_01_21_100000_handover_intake_parts',
         ] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }

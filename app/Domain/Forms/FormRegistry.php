@@ -275,6 +275,9 @@ class FormRegistry
         'F-CHR-004' => ['name' => 'Committee Report Filing',                    'roles' => ['R-12']],
         'F-CHR-005' => ['name' => 'Committee Meeting Open',                     'roles' => ['R-12']],
         'F-CHR-006' => ['name' => 'Committee Meeting Adjournment',              'roles' => ['R-12']],
+        // Work row W-1076: a committee, a court and a public board decide on the power of their
+        // presiding person to stop the transcript. No role at the engine: the handler checks the seat.
+        'F-CHR-007' => ['name' => 'Transcript Power Decision',                  'roles' => []],
 
         // ── F-EXE — Executive Forms (5) ─────────────────────────────────────
         'F-EXE-001' => ['name' => 'Board of Governors Nomination',              'roles' => ['R-14', 'R-15', 'R-16']],
@@ -498,6 +501,7 @@ class FormRegistry
         'F-CHR-004' => Handlers\CommitteeReportFiling::class,
         'F-CHR-005' => Handlers\CommitteeMeetingOpen::class,
         'F-CHR-006' => Handlers\CommitteeMeetingAdjourn::class,
+        'F-CHR-007' => Handlers\TranscriptPowerDecision::class, // Work row W-1076.
 
         // ── Phase D — organizations scope (PHASE_D_DESIGN_organizations §D.2:
         // registry/membership/workers, board elections, transfers,
