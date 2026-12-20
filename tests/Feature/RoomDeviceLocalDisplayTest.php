@@ -111,20 +111,24 @@ class RoomDeviceLocalDisplayTest extends TestCase
 
     public function test_a_service_with_no_answer_gives_503_at_once_and_is_left_alone(): void
     {
-        Http::fake(fn () => throw new ConnectionException('no answer'));
+        $asked = 0;
+        Http::fake(function () use (&$asked) {
+            $asked++;
+            throw new ConnectionException('no answer');
+        });
 
         $first = $this->screen(self::GATEWAY)->getJson('/workspace/device')->assertStatus(503);
         $first->assertHeader('Retry-After', '15')->assertJsonPath('retry_seconds', 15);
-        Http::assertSentCount(1);
+        $this->assertSame(1, $asked);
         // The next callers get the same plain answer and the service is not asked.
         $this->screen(self::GATEWAY)->getJson('/workspace/device')->assertStatus(503);
         $this->screen('127.0.0.1')->getJson('/workspace/device')->assertStatus(503);
-        Http::assertSentCount(1);
+        $this->assertSame(1, $asked);
 
         // After the wait the service is asked again.
         $this->travel(16)->seconds();
         $this->screen(self::GATEWAY)->getJson('/workspace/device')->assertStatus(503);
-        Http::assertSentCount(2);
+        $this->assertSame(2, $asked);
     }
 
     public function test_the_state_read_waits_a_short_time_and_an_action_the_long_time(): void
