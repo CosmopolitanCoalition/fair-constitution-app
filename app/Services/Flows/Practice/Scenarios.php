@@ -94,7 +94,7 @@ final class Scenarios
         'org2-agreement' => ['with' => ['party'], 'names' => []],
         'org2-endorse' => ['with' => ['members'], 'names' => []],
         // Lane GF14 (Worlds\RoleWorlds): a court to file before, a chamber's budget, a court seat to nominate to, a department report, an election to schedule.
-        'role-court' => ['with' => [], 'names' => []],
+        'role-court' => ['with' => ['judges', 'members'], 'names' => []],
         'role-budget' => ['with' => ['members'], 'names' => []],
         'role-bench' => ['with' => ['members', 'judges', 'council', 'residents'], 'names' => []],
         'role-department' => ['with' => [], 'names' => []],
