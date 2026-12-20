@@ -19,6 +19,8 @@ import TranscriptPanel from '@/Components/Civic/Room/TranscriptPanel.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { useLiveRoom } from '@/composables/useLiveRoom';
 import useAnnounce from '@/composables/useAnnounce';
+import { useSpoken } from '@/lib/spokenAct';
+import { ROOM_ACT, handStep } from '@/lib/roomActs.js';
 
 defineOptions({ layout: AppShellV2, inheritAttrs: false });
 const props = defineProps({
@@ -96,6 +98,11 @@ function floorAction(action, payload = {}) {
 function toggleHand() {
     floorAction('raiseHand', { action: myHandRaised.value ? 'lower' : 'raise' });
 }
+// Work row W-0914: "raise my hand" and "lower my hand", from the room voice loop or the drawer, press the same hand control.
+useSpoken(ROOM_ACT, (act) => {
+    const step = handStep(act, { canRaise: !!props.can?.raiseHand, raised: myHandRaised.value });
+    if (step) floorAction('raiseHand', { action: step });
+});
 </script>
 
 <template>

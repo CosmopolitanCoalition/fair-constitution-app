@@ -17,6 +17,8 @@ import { useCall } from '@/lib/callSession.js';
 import { ringRoom } from '@/lib/phoneApp.js';
 import { focusConversation } from '@/lib/messengerStore.js';
 import { useRoomParticipants } from '@/composables/useRoomParticipants.js';
+import { useSpoken } from '@/lib/spokenAct';
+import { ROOM_ACT, callStep } from '@/lib/roomActs.js';
 import ChamberStage from './ChamberStage.vue';
 import VoiceControls from './VoiceControls.vue';
 import BroadcastPanel from './BroadcastPanel.vue';
@@ -125,6 +127,14 @@ async function onJoin() {
     // A call in a private room rings the other members' phones. The server refuses anyone who is not in the room.
     if (mode === 'private') ringRoom(props.chatKey);
 }
+// Work row W-0914: "join the hearing", "leave the room", "mute me" and "unmute me", from the room voice loop or the
+// drawer, do what the call controls below do. Only a live civic room page is sent these acts (Voice\RoomVoice).
+useSpoken(ROOM_ACT, (act) => {
+    const step = callStep(act, { inCall: mine.value, micOn: micEnabled.value });
+    if (step === 'join') onJoin();
+    else if (step === 'leave') leave();
+    else if (step === 'toggleMic') toggleMic();
+});
 </script>
 
 <template>

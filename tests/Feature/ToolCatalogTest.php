@@ -57,6 +57,8 @@ class ToolCatalogTest extends TestCase
             (require base_path("database/migrations/$m.php"))->up();
         }
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        // The page renders its full HTML view here. A checkout with no built assets (public/build is not in git) has no Vite manifest.
+        $this->withoutVite();
 
         // A pretend model. It records the tools it was offered. It calls one tool when the test names one.
         config(['assistant.endpoint' => 'http://model.example.test/v1', 'assistant.model' => 'test-model', 'assistant.api_key' => 'test']);
@@ -171,8 +173,9 @@ class ToolCatalogTest extends TestCase
         $this->assertContains('tasks', $offered);
 
         // A tool with no handler is never offered, and an unknown id is refused.
-        $this->assertNotContains('texts', $offered);
-        $this->assertSame('not-built', $this->called($a, 'texts'));
+        // Work row W-0915 built the texts tool; the provider admin tool still has no handler.
+        $this->assertNotContains('admin', $offered);
+        $this->assertSame('not-built', $this->called($a, 'admin'));
         $this->flip($a, ['scope' => 'me', 'kind' => 'tool', 'id' => 'nope', 'on' => false])->assertStatus(422);
         $this->flip($a, ['scope' => 'me', 'kind' => 'toolkit', 'id' => 'nope', 'on' => false])->assertStatus(422);
     }

@@ -61,6 +61,12 @@ use Illuminate\Support\Facades\Schema;
  *             closed as decided by voice. A sealed act (a real ballot) has no card and no mark:
  *             its order is read back in a private turn only, and a clear yes casts it once.
  *
+ * PRIVATE STEPS (work row W-0971). A step marked `private` (the vote of a juror) holds an answer the
+ * person gives in confidence. Its question takes the answer as a sealed turn: the loop writes down no
+ * words. The turn that says the answer back, and the read-back of the act that sends it, are private
+ * turns: the loop says them aloud and shows them nowhere. The card of such an act names the act and
+ * not the answer, so the vote is in no table but the one of its owner.
+ *
  * SEALED VALUES. A ballot's order is never kept by the box: not in the run, not in a table, not
  * in a cache, not in a log, not in the conversation record. It travels in the closed token of the
  * voice loop (SpokenCarry) from the rank step to the cast step and goes to the act request once
@@ -306,12 +312,34 @@ class SpokenFlows
         if (! in_array($mode, (array) ($def['modes'] ?? ['real']), true)) {
             return $this->out($user, null, null, [$this->words->t($def, 'spoken_no_practice', ['title' => $this->words->t($def, $def['title'] ?? null)])]);
         }
-        $row = $this->runs->row($def, $holder, $mode, '');
+        $row = $this->runs->row($def, $holder, $mode, $mode === 'real' ? $this->workSubject($user, $def) : '');
         if ($row->finished_at !== null) {
             $row = $this->runs->restart($row, $def, $holder);
         }
 
         return $this->present($user, $holder, $def, $row, $this->fresh($def, $row), [$this->startLine($def, $mode)]);
+    }
+
+    /**
+     * Work row W-0971: the thing a real run started by voice is about. A person with no screen has no
+     * link that names it, so the open work of the flow's own offer rules names it (OfferFacts::work):
+     * the case of the jury the person sits on, the open floor vote of the person's chamber. The first
+     * rule with a subject wins. '' when no rule names one: the run starts with no subject, as before.
+     */
+    private function workSubject(User $user, array $def): string
+    {
+        $facts = app(\App\Services\Flows\Offers\OfferFacts::class);
+        foreach (\App\Services\Flows\Offers\OfferRules::of($def) as $rule) {
+            if ($rule['kind'] !== 'work') {
+                continue;
+            }
+            $subject = (string) ($facts->work((string) $user->getKey(), $rule['value'])['subject'] ?? '');
+            if ($subject !== '' && preg_match(FlowRuns::SUBJECT, $subject) === 1) {
+                return $subject;
+            }
+        }
+
+        return '';
     }
 
     private function startLine(array $def, string $mode): string
@@ -514,7 +542,7 @@ class SpokenFlows
                     $say[] = $t('spoken_skip');
                 }
 
-                return ['say' => $say, 'wants' => 'option'];
+                return ['say' => $say, 'wants' => 'option', 'sealed' => ! empty($step['private'])];
             case 'input':
                 $fields = array_values((array) $step['fields']);
                 $i = min(max(0, (int) ($state['pending']['field'] ?? 0)), count($fields) - 1);
@@ -634,12 +662,14 @@ class SpokenFlows
                     return ['say' => [$t('spoken_card_yes')], 'wants' => 'next'];
                 }
                 $review = $this->review($def, $row, $step);
+                $private = ! empty($step['private']);
                 if ($card !== 'pending') {
                     unset($state['card']);
                     $made = $this->cards() ? app(Approvals::class)->create((string) $user->getKey(), [
                         'kind' => 'flow', 'risk' => 'high', 'minutes' => 30,
                         'title' => mb_substr(rtrim($t($def['title'] ?? null), '.').': '.$label, 0, 250),
-                        'detail' => mb_substr(implode(' ', array_filter([$t($step['title'] ?? null), implode('. ', $review)])), 0, 1000) ?: null,
+                        // Work row W-0971: the card of a private act names the act and not the answer it sends.
+                        'detail' => mb_substr(implode(' ', array_filter([$t($step['title'] ?? null), $private ? '' : implode('. ', $review)])), 0, 1000) ?: null,
                     ]) : null;
                     $state['card'] = ['id' => (string) ($made->id ?? ''), 'step' => $id, 'pass' => (int) $row->pass];
                 }
@@ -654,7 +684,7 @@ class SpokenFlows
                 }
                 $say[] = $t(($state['card']['id'] ?? '') !== '' ? 'spoken_real_confirm_card' : 'spoken_real_confirm');
 
-                return ['say' => $say, 'wants' => 'yes'];
+                return ['say' => $say, 'wants' => 'yes', 'private' => $private];
         }
         // By voice after a spoken yes.
         $sealed = (array) ($step['act']['sealed'] ?? []);
@@ -669,7 +699,7 @@ class SpokenFlows
         }
         $say[] = $t('spoken_confirm_act', ['label' => $label]);
 
-        return ['say' => $say, 'wants' => 'yes', 'private' => $sealed !== []];
+        return ['say' => $say, 'wants' => 'yes', 'private' => $sealed !== [] || ! empty($step['private'])];
     }
 
     /**
@@ -853,13 +883,14 @@ class SpokenFlows
                 $say[] = $t('spoken_option', ['n' => $i + 1, 'label' => rtrim($labels[$i], '.')]);
             }
 
-            return $this->out($user, $state, $row, $say, ['wants' => 'option', 'step' => $id]);
+            return $this->out($user, $state, $row, $say, ['wants' => 'option', 'step' => $id, 'sealed' => ! empty($step['private'])]);
         }
         $row = $this->runs->answer($def, $row, $holder, $id, ! empty($step['many'])
             ? ['values' => array_map(fn ($i) => $values[$i], $hit)] : ['value' => $values[$hit[0]]]);
         $chosen = implode(', ', array_map(fn ($i) => rtrim($labels[$i], '.'), $hit));
 
-        return $this->advance($user, $holder, $def, $row, $state, [$t('spoken_chose', ['label' => $chosen])]);
+        // Work row W-0971: the answer of a private step is said back in a private turn.
+        return $this->advance($user, $holder, $def, $row, $state, [$t('spoken_chose', ['label' => $chosen])], ! empty($step['private']) ? ['private' => true] : []);
     }
 
     private function hearInput(User $user, FlowHolder $holder, array $def, object $row, array $state, array $step, string $said, ?string $control): array

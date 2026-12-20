@@ -75,6 +75,8 @@ class RoutineToolsTest extends TestCase
             $t->softDeletesTz();
         });
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        // public/build is not built in a checkout; the settings page renders without the Vite manifest.
+        $this->withoutVite();
         Cache::flush();
     }
 
