@@ -2598,6 +2598,199 @@
      "new_done_when": "A check fails when a built page family has no tour and no listed reason. The check for the flow files is built. After the first look (W-1031), the desk runs the whole list end to end in tour mode on the own screen of a box, with the voice and the text on the screen, and records the result for each tour in this row. This row is part of the gate before the snapshot (W-0985)."
     }
    }
+  },
+  {
+   "date": "2026-12-20",
+   "basis": "Desk review after wave Q of 2026-12-19 (lane L6): build/yq-votes 8c84c2dfc with yq-courts, yq-terms and yq-mesh, on main 56f4ed1d9. Each done-when was read against the code. No test was run; tests are named from the code.",
+   "rows": {
+    "W-0996": {
+     "verdict": "done",
+     "note": "The working rows of a community are copied to each node with an approved community link. The copied kinds are the 58 tables of config/cga/mesh_copy.php: people (name only), settings, organizations and memberships, residency, the legislature and its sessions, committees, bills, laws, motions, votes, petitions, emergency powers, the executive, the judiciary and its cases, the election boards, elections, candidacies, endorsements, approvals, ballots and their envelopes, counts and certifications. A public row travels as plain text in the signed message. Every other row is sealed to the key of the receiving node and stays sealed in its store until that node takes the community. The stored election key is never copied; the raw key rides in the sealed election row and the receiving node wraps it under its own key. The form engine starts the copy after each filing commits, and the scheduler starts it each minute. The target is 5 seconds (a setting). The test files an act on box A and box B holds it before the filing answers; box A is removed; after the wait of the mesh box B opens the community with every record and the open election with every ballot under its own key. The two ballot tables are the exception to \"at once\": they wait until the hour of the write has closed (open rubric question mesh-ballot-copy-hour). The two boxes of the test are two sqlite databases in one process. The proof on two real boxes is row W-1063. The PostgreSQL triggers are row W-1064. The first copy of a large database is row W-1065. The filter by place is row W-1066. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "config/cga/mesh_copy.php: the copied tables, public, sealed and held",
+      "app/Services/Federation/Copy/MeshCopy.php: the sending side, three streams, bounded chunks",
+      "app/Services/Federation/Copy/MeshCopyCapture.php: the triggers and the journal",
+      "app/Services/Federation/Copy/MeshCopyStore.php: the receiving store",
+      "app/Services/Federation/Copy/MeshCopyRestore.php: applyFrom() and open()",
+      "app/Domain/Ballots/BallotBox.php: the ballot rows of a closed hour",
+      "app/Domain/Engine/ConstitutionalEngine.php: MeshCopy::kick() after each filing commits",
+      "app/Jobs/Federation/MeshCopyPushJob.php",
+      "app/Console/Commands/FederationCopyPushCommand.php",
+      "database/migrations/2027_01_18_100000_mesh_copy_and_mesh_settings.php",
+      "tests/Feature/MeshRulingsTwoBoxTest.php::test_an_act_on_box_a_is_on_box_b_at_once_and_box_b_opens_the_community_when_box_a_is_gone",
+      "tests/Feature/MeshRulingsTwoBoxTest.php::test_a_node_with_no_approved_link_is_not_sent_a_copy_and_its_chunk_is_refused"
+     ]
+    },
+    "W-0997": {
+     "verdict": "done",
+     "note": "The return of a place at the end of a link starts at once, also while an election of the place is in its voting period. The test opens the voting on box A, casts five ballots, and the owner of box A ends the link: the link ends in that step. Box B holds the place and the open election, every ballot opens under the key of box B with the rankings that were cast, and box B takes changes for the place again. A wrong election key is refused and nothing moves. The test does not run the count to certification on box B: that count on two real boxes is row W-1063. A handover that a node asks for by a vote is still refused during the voting period (AuthorityHandovers.php:186-198): row W-1067. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Federation/Handover/AuthorityHandovers.php:412, 493: the return starts during an election",
+      "app/Services/Federation/Handover/HandoverWire.php: intake opens the copied rows first",
+      "app/Services/Federation/BallotKeyRewrapService.php: the proof of the key is every ballot when no count is certified",
+      "tests/Feature/MeshRulingsTwoBoxTest.php::test_the_owner_of_box_a_ends_the_link_during_the_voting_and_box_b_holds_the_election_with_every_ballot",
+      "tests/Feature/MeshRulingsTwoBoxTest.php::test_a_wrong_election_key_is_refused_by_the_ballots_and_nothing_is_taken",
+      "tests/Feature/AuthorityHandoverTest.php::test_a_link_that_carries_no_authority_ends_in_one_step_and_an_election_in_its_voting_period_does_not_hold_the_return"
+     ]
+    },
+    "W-0998": {
+     "verdict": "done",
+     "note": "The wait for a box that does not answer is a setting of the mesh. The first value is 7 days. An operator proposes a new value and it holds only when the operators of the linked boxes agree. A seated legislature sets another value for its place with the setting-change act (mesh_unreachable_wait_days), and the places inside it follow. With box B offline the link ends after the wait, and the place stays readable on box A and takes no changes. When box B is back, a resync makes the two boxes prove their keys again, compare their records and bring them in step; a node that cannot prove its key gets nothing. The mesh health page reads the newest result per node. The check of that panel in a browser is row W-1062. The proof on two real boxes is row W-1063. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Mesh/MeshSettings.php: meshDays(), propose(), answer(), waitFor()",
+      "app/Services/Mesh/MeshResync.php: start(), proof(), latest()",
+      "app/Http/Controllers/Federation/MeshWireController.php",
+      "app/Http/Controllers/Node/MeshHealthController.php",
+      "resources/js/Components/Mesh/MeshRulingsPanel.vue",
+      "app/Http/Controllers/Legislature/SettingsController.php: REGISTER_KEYS holds mesh_unreachable_wait_days",
+      "tests/Feature/MeshRulingsTwoBoxTest.php::test_the_wait_is_a_mesh_setting_the_operators_agree_on_and_a_place_can_set_its_own",
+      "tests/Feature/MeshRulingsTwoBoxTest.php::test_box_b_is_offline_the_link_ends_after_the_wait_and_a_resync_brings_the_boxes_in_step",
+      "tests/Feature/MeshRulingsTwoBoxTest.php::test_a_node_that_cannot_prove_its_key_gets_nothing_in_a_resync"
+     ]
+    },
+    "W-0999": {
+     "verdict": "done",
+     "note": "The new end of the powers is the earlier of the present end plus the extension and the day of the vote plus the resolved maximum. Three renewals of 90 days adopted on day 15 end on day 105. A renewal that would not move the end later is refused before the vote with the reason. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/EmergencyPowerService.php: renewedExpiry()",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_three_renewals_of_90_days_voted_on_day_15_end_on_day_105",
+      "tests/Constitutional/EmergencyCeilingTest.php::test_a_renewal_reaches_at_most_the_ceiling_past_the_day_of_its_vote"
+     ]
+    },
+    "W-1000": {
+     "verdict": "done",
+     "note": "Every vote of a body opens with a closing time. A committee vote and a board vote take the setting body_vote_hours (1 to 720, first value 72). The clock CLK-23 closes each at its time by the one close rule. An open vote from before the rule gets its closing time from the clock, with no pass over old rows in the schema change. The committee test and the board test each leave one member silent and the vote closes with a result. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/ChamberVoteService.php:797-860: closingHoursFor(), closingTime(), giveMissingClosingTimes()",
+      "app/Jobs/Clocks/CloseDueChamberVotesJob.php",
+      "app/Services/ConstitutionalValidator.php: SETTING_BOUNDS body_vote_hours",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_a_committee_vote_has_a_closing_time_and_the_clock_closes_it_with_one_member_silent",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_an_open_vote_from_before_the_rule_gets_its_closing_time_from_the_clock",
+      "tests/Unit/BoardChairWorkflowTest.php::test_a_board_vote_has_a_closing_time_and_the_clock_closes_it_with_one_member_silent"
+     ]
+    },
+    "W-0939": {
+     "verdict": "done",
+     "note": "The Speaker ends an open floor vote or sets a new closing time for it with form F-SPK-012, and the record names the Speaker and the time. An adopted motion of the legislature does the same. The result is the one close rule, against all serving members. The power of the Speaker is a setting of the place (end and move, move only, none) that the legislature changes by the setting-change act; after the change the act of the Speaker is refused, and a vote of the legislature keeps the power. The controls on the session console are checked in a browser in row W-1061. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/ChamberVoteService.php:931-1000: speakerPower(), endNow(), moveClosingTime()",
+      "app/Domain/Forms/Handlers/VoteClosing.php: F-SPK-012",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_the_speaker_ends_an_open_vote_with_one_silent_member_and_moves_a_closing_time",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_a_vote_of_the_legislature_ends_an_open_vote_and_moves_a_closing_time",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_the_legislature_limits_or_removes_the_power_of_the_speaker_and_the_act_is_then_refused"
+     ]
+    },
+    "W-1001": {
+     "verdict": "done",
+     "note": "When the chair and the alternate are absent or their seats are vacant and a majority of the members is present, the next member in the rank order opens the meeting and presides for that day. The meeting row and the record name that member as chair for the day. The power ends when the meeting closes. With less than a majority present the act is refused, and a member who is not the next in rank order is refused. Presence is the own mark of each member (form F-LEG-002) and nobody confirms it: row W-1060. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Legislature/CommitteeService.php: rankOrder(), presentToday(), assertChairForTheDay(), chairForTheDayOf()",
+      "app/Domain/Forms/Handlers/CommitteeMeetingOpen.php",
+      "app/Domain/Forms/Handlers/AttendanceRegistration.php: presence at a committee",
+      "resources/js/Pages/Legislature/CommitteeDetail.vue:274-278",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_a_majority_present_meets_with_the_next_member_in_rank_order_as_chair_for_the_day",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_the_chair_who_is_present_opens_the_meeting_and_vacant_seats_do_not_count"
+     ]
+    },
+    "W-1002": {
+     "verdict": "done",
+     "note": "Two settings hold the numbers: waiting_question_days (first value 30) and waiting_question_minority_pct (first value 20, one fifth). A waiting question holds the day it expires and the session console shows it. When the set share of serving members asks with form F-LEG-053, the question goes to the vote with no act of the Speaker. A question not put by its day is marked expired on the record by a clock job. The three cases have tests: forced, put by the Speaker, expired. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/SessionService.php: demandQuestion(), expireWaitingQuestions()",
+      "app/Domain/Forms/Handlers/QuestionPutDemand.php: F-LEG-053",
+      "app/Jobs/ExpireWaitingQuestionsJob.php",
+      "app/Models/Motion.php: expires_at, put_demands",
+      "app/Services/ConstitutionalValidator.php:301-302",
+      "resources/js/Pages/Legislature/SessionConsole.vue:611-615",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_the_two_numbers_of_a_waiting_question_are_settings_with_first_values_30_days_and_one_fifth",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_a_significant_minority_forces_a_waiting_question_to_the_vote",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_with_the_first_value_one_member_of_five_is_one_fifth_and_forces_the_question",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_a_waiting_question_not_put_by_its_day_expires_on_the_record",
+      "tests/Feature/ChamberVoteRulingsTest.php::test_a_question_waits_and_the_speaker_puts_it_to_the_vote_with_a_closing_time"
+     ]
+    },
+    "W-1003": {
+     "verdict": "done",
+     "note": "The Speaker joins two or more waiting questions of the same kind into one with form F-SPK-013. The joined question holds each text word for word. Each original stays on the record with its mover and its text and names the joined question. The Speaker sets the order of the waiting pile and the page reads that order. The form takes join and order only, so the Speaker cannot change a text and cannot remove a question. The test joins two questions and puts the joined question to the vote. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/SessionService.php: joinQuestions(), orderQuestions(), waitingQuestions()",
+      "app/Domain/Forms/Handlers/WaitingQuestionsArrangement.php: F-SPK-013",
+      "app/Models/Motion.php: STATUS_CONSOLIDATED, consolidated_into_id, priority",
+      "resources/js/Pages/Legislature/SessionConsole.vue:618-633",
+      "tests/Feature/VotesAndBodiesRulingsTest.php::test_the_speaker_joins_two_waiting_questions_orders_the_pile_and_puts_the_joined_question"
+     ]
+    },
+    "W-1004": {
+     "verdict": "done",
+     "note": "A seat that reopens before the end of its term carries the end date of that term, and the next holder ends on that date. A seat that reopens after a term ran to its end carries nothing and the next holder takes a full term. One class owns the rule for a judge, a governor and a board member. Each of the three has a test. Election board members, admin office staff and department civil officers still take a full term: row W-1056. The seating record of a replacement judge prints the full number of years beside the correct end date: row W-1057. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Support/RestOfTerm.php: carry(), end()",
+      "app/Services/Judiciary/JudicialSeatService.php:385, 518, 760",
+      "app/Services/Executive/BoardGovernorService.php:218, 464",
+      "app/Services/Organizations/OrgBoardSeatingService.php:107",
+      "app/Services/Account/AccountClose.php:259",
+      "database/migrations/2027_01_18_100000_seats_carry_the_rest_of_the_term.php",
+      "tests/Unit/JudgeReplacementTermTest.php::test_the_replacement_of_a_judge_who_left_ends_on_the_end_date_of_the_term_that_was_cut_short",
+      "tests/Unit/CgcGovernorWorkflowTest.php::test_the_replacement_of_a_removed_governor_ends_on_the_end_date_of_the_term_that_was_cut_short",
+      "tests/Unit/BoardOwnerElectionSeatingTest.php::test_the_replacement_of_a_board_member_who_left_ends_on_the_end_date_of_the_term_that_was_cut_short"
+     ]
+    },
+    "W-1005": {
+     "verdict": "done",
+     "note": "The member role R-24 also comes from an open stake the person holds in an organization. A person with an open stake, no membership row, no worker row and no residency declares a candidacy and casts a ballot on the owners side of the board race. A person with no stake and no membership is still refused. The count of the owners side reads the people who hold shares. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/RoleService.php:564-580: R-24 from an open stake",
+      "app/Http/Controllers/Organizations/BoardElectionController.php",
+      "tests/Feature/BoardRaceRulingTest.php::test_a_person_who_only_holds_shares_stands_and_votes_on_the_owners_side_and_a_person_with_nothing_is_refused"
+     ]
+    },
+    "W-1006": {
+     "verdict": "done",
+     "note": "The setting appeal_period_days takes 0 (no limit) or 7 to 3650. A value of 1 to 6 is refused with a plain reason that names the range. The default stays 0. The test covers 0, 1, 6, 7, 30, 3650 and 3651. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/ConstitutionalValidator.php:293: shortest 7",
+      "app/Services/Judiciary/AppealPeriod.php",
+      "tests/Constitutional/SettingsBoundsTest.php::test_the_time_to_appeal_is_bounded"
+     ]
+    },
+    "W-1007": {
+     "verdict": "done",
+     "note": "The judge sets a time for the jury in days (juries.vote_due_at). After that time a seated juror with no vote makes the jury count as not in agreement, and the judge files each of the three orders. Before the time each order is refused and the reason names the last day. The test seats 12 jurors with 11 equal votes. With no time set the judge has no order for a silent juror until a time is set: a default number of days is row W-1059. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Judiciary/JuryVotes.php:162-182: the time and the count",
+      "app/Domain/Forms/Handlers/JuryDisagreementOrder.php",
+      "app/Domain/Forms/Handlers/DeliberationOrder.php",
+      "database/migrations/2027_01_18_110000_court_desk_choices.php",
+      "tests/Unit/CourtEveningRulingsTest.php::test_after_the_time_a_juror_who_has_not_voted_opens_the_three_orders",
+      "tests/Unit/CourtEveningRulingsTest.php::test_after_the_time_the_judge_orders_a_new_jury_for_a_silent_juror",
+      "tests/Unit/CourtEveningRulingsTest.php::test_the_deliberation_order_sets_the_time_for_the_jury",
+      "tests/Unit/CourtEveningRulingsTest.php::test_a_full_jury_that_agrees_after_the_time_still_gives_its_verdict"
+     ]
+    },
+    "W-1008": {
+     "verdict": "done",
+     "note": "A double jeopardy claim is taken on each kind of case that can end in a penalty for a person, while the case is not closed, also after the verdict. The panel votes on each claim and the code fixes no outcome. A claim on a closed case is refused with a plain reason. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Judiciary/DoubleJeopardyClaims.php",
+      "tests/Unit/CourtEveningRulingsTest.php::test_a_claim_is_filed_after_the_verdict_and_the_panel_votes_on_it",
+      "tests/Unit/CourtEveningRulingsTest.php::test_a_claim_on_a_closed_case_is_refused_with_a_plain_reason",
+      "tests/Unit/CourtEveningRulingsTest.php::test_a_claim_is_taken_on_each_kind_of_case_that_can_punish_a_person"
+     ]
+    },
+    "W-1009": {
+     "verdict": "done",
+     "note": "When the appeal of a case ends with the verdict in force (barred, or the verdict confirmed), the first case takes the status verdict_stands. The list of cases and the case page show \"Verdict stands\". The record keeps the line about the appeal. A case whose appeal ended before this change keeps the status appealed: row W-1058. Read on main 56f4ed1d9 (wave Q, branch build/yq-votes 8c84c2dfc). This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Judiciary/CaseService.php:225-252",
+      "app/Models/CourtCase.php:71, 83: STATUS_VERDICT_STANDS",
+      "resources/js/Components/Judiciary/caseWords.js:27",
+      "resources/js/Pages/Judiciary/CaseDetail.vue:799",
+      "app/Support/StatusWords.php:53",
+      "tests/Unit/CourtEveningRulingsTest.php::test_a_barred_appeal_sets_the_first_case_to_verdict_stands",
+      "tests/Unit/CourtEveningRulingsTest.php::test_an_appeal_that_affirms_sets_the_first_case_to_verdict_stands_and_another_result_does_not"
+     ]
+    }
+   }
   }
  ]
 }

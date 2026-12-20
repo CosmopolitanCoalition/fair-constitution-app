@@ -2381,12 +2381,6 @@
   "step": "Nothing.",
   "desk_can": "Build it and test it."
  },
- "W-0939": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
  "W-0940": {
   "group": "none",
   "thing": "Nothing from the operator",
@@ -2536,90 +2530,6 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Run the recorded sample on each box over the network and record the seconds for one piece. The three boxes must be on."
- },
- "W-0996": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Design the copy of the working rows with the sealing of ballots and keys, build it, and test it with two boxes on the PC."
- },
- "W-0997": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Remove the wait once the records are copied at once, and test the election on the other box."
- },
- "W-0998": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build the mesh-level setting, the wait and the resync procedure, and test them with two boxes on the PC."
- },
- "W-0999": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Change the end date rule and pin it in a constitutional test."
- },
- "W-1000": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Give every body a closing time and test the clock close."
- },
- "W-1001": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build the chair for the day and test it."
- },
- "W-1002": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build the two settings, the forcing act and the expiry on the clock, and test them."
- },
- "W-1003": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build the join act and the order of the pile, and test them."
- },
- "W-1004": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Change the three seatings and test each."
- },
- "W-1005": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Derive the member role from an open stake, and test the ballot and the candidacy."
- },
- "W-1006": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Change the bound and test it."
- },
- "W-1007": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Add the time and the silent-juror case, and test the three orders."
- },
- "W-1008": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Widen the two gates and test them."
- },
- "W-1009": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Add the mark and test both ways an appeal leaves the verdict in force."
  },
  "W-1010": {
   "group": "none",
@@ -2896,5 +2806,83 @@
   "thing": "His word on how to read the WordPress database counts",
   "step": "Either run a count command the desk gives and paste the output, or allow the desk to install the WordPress command tool on the machine.",
   "desk_can": "Give the exact read-only commands."
+ },
+ "W-1056": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Give the three seatings the carried end date and test each."
+ },
+ "W-1057": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Change the record line and test both cases."
+ },
+ "W-1058": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Derive the word at read time in one place and test it."
+ },
+ "W-1059": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the setting with its bound, apply it when deliberation opens, and test it."
+ },
+ "W-1060": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Choose the smaller change that keeps the record true, build it and test it."
+ },
+ "W-1061": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open the two pages in the signed-in browser, use each control, keep the screenshots."
+ },
+ "W-1062": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open the page in the signed-in browser, use each control, keep the screenshot."
+ },
+ "W-1063": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Update the two boxes, link them, run the four steps and record the numbers. A box step of the desk."
+ },
+ "W-1064": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the test on the guarded PostgreSQL connection and run it on the development box."
+ },
+ "W-1065": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Make the sample, run the first copy, record the numbers."
+ },
+ "W-1066": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Place child rows by their parent, order the key proof before the opening, and test both."
+ },
+ "W-1067": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Remove the refusal, send the open hour, change the test."
+ },
+ "W-1068": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Translate the line in the next translation pass."
  }
 }

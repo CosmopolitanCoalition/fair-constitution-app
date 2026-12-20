@@ -3863,6 +3863,367 @@
      }
     }
    ]
+  },
+  {
+   "date": "2026-12-20",
+   "basis": "List pass L6 of 2026-12-20 after wave Q, fleet F32: what the read of the wave Q code against the closed rows left open. Each row names the code that was read.",
+   "fleet_update": {
+    "id": "F32",
+    "needs": "Nothing from the operator. One row is deferred by his word (later). One row is deferred until the next translation pass."
+   },
+   "rows": [
+    {
+     "id": "W-1056",
+     "fleet": "F32",
+     "lane": 3,
+     "kind": "fix",
+     "status": "open",
+     "title": "A replacement for an election board member, an admin office staff member or a department civil officer serves the rest of the term",
+     "detail": "Ruling (rubric replacement-term): the replacement serves the rest of the term, never a new full term. The operator said the rule \"has to be uniform\". Code today: wave Q gave the rule to judges, governors and organization board members through one class (app/Support/RestOfTerm.php). Three seatings still set the end at the start plus the full civil appointment years: an election board member (app/Services/Legislature/ChamberActService.php:770-772), an admin office staff member (ChamberActService.php:834-836) and a department civil officer (app/Services/Executive/BoardGovernorService.php:304-306). None reads the end date of the term that was cut short. Size: M.",
+     "done_when": "Each of the three seatings reads the carried end date through RestOfTerm. A seat that reopens before the end of its term carries the end date of that term. A seat filled after a term ran to its end gets a full term. One test for each of the three: the holder leaves in the middle of a term and the replacement ends on the first end date.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "The rest of the term for the three civil seatings that wave Q did not change",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Support/RestOfTerm.php",
+      "app/Services/Legislature/ChamberActService.php:765-772, 828-836",
+      "app/Services/Executive/BoardGovernorService.php:301-306"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Give the three seatings the carried end date and test each."
+     }
+    },
+    {
+     "id": "W-1057",
+     "fleet": "F32",
+     "lane": 3,
+     "kind": "fix",
+     "status": "open",
+     "title": "The seating record of a replacement judge states the real length of the term",
+     "detail": "Code today: a replacement judge ends on the end date of the term that was cut short (app/Services/Judiciary/JudicialSeatService.php:385, 518). The line of the seating record still prints the full number of years of the setting, \"judicial appointment, N years\", beside that correct end date (JudicialSeatService.php:410-411, 560-562). The record then names a length the term does not have. Size: S.",
+     "done_when": "The seating record of a judge who takes the rest of a term says that the judge serves the rest of the term, and names the end date. It names no number of years that is not true. The record of a full term is unchanged. A test reads the record line of a replacement and of a full term.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "The record line of a replacement judge",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Judiciary/JudicialSeatService.php:385, 410-411, 518, 560-562"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Change the record line and test both cases."
+     }
+    },
+    {
+     "id": "W-1058",
+     "fleet": "F32",
+     "lane": 4,
+     "kind": "fix",
+     "status": "open",
+     "title": "A case whose appeal ended before the change shows \"verdict stands\" at read time",
+     "detail": "Code today: since wave Q the end of an appeal with the verdict in force sets the first case to the status verdict_stands (app/Services/Judiciary/CaseService.php:225-252). A case whose appeal ended before that change keeps the status appealed, and the list of cases and the case page show \"appealed\" for it. Standing rule: a schema change does no work per row on the data of a demo box. The right word is therefore derived when the case is read. Size: S.",
+     "done_when": "When a first case has the status appealed and its appeal has ended with the verdict in force, the list of cases, the case page and the assistant show \"verdict stands\". No stored row is rewritten by a migration or a pass. One owner derives the word for every reader. A test makes a case in the old state and reads it on the list and on the page.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "Cases with an appeal that ended before wave Q",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Judiciary/CaseService.php:225-252",
+      "app/Http/Controllers/Judiciary/CaseController.php:59-60",
+      "app/Services/Assistant/Community/MyCases.php:39-40",
+      "resources/js/Components/Judiciary/caseWords.js:27"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Derive the word at read time in one place and test it."
+     }
+    },
+    {
+     "id": "W-1059",
+     "fleet": "F32",
+     "lane": 4,
+     "kind": "build",
+     "status": "open",
+     "title": "A jury with no time set gets a default number of days from a setting",
+     "detail": "Code today: the three orders of the judge cover a silent juror only after the time the judge set (app/Services/Judiciary/JuryVotes.php:162-182). When no time is set, 11 equal votes and one silent juror give the judge no order except the order that sets a time (tests/Unit/CourtEveningRulingsTest.php:666-675). A judge who sets no time leaves the trial with no end. Size: S.",
+     "done_when": "A setting holds a default number of days for the vote of a jury, with a first value the desk sets and a bound. A jury that starts to deliberate with no time from the judge takes the default. The judge can still set another time. A test seats a jury, sets no time, passes the default, and the judge files an order.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "A jury with no time set",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Judiciary/JuryVotes.php:162-182",
+      "app/Domain/Forms/Handlers/DeliberationOrder.php"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Add the setting with its bound, apply it when deliberation opens, and test it."
+     }
+    },
+    {
+     "id": "W-1060",
+     "fleet": "F32",
+     "lane": 2,
+     "kind": "build",
+     "status": "open",
+     "title": "Committee presence names who confirmed it, or the page states that it is the own mark of the member",
+     "detail": "Code today: a member marks the own presence at a committee for the day with form F-LEG-002 (app/Domain/Forms/Handlers/AttendanceRegistration.php). The count of members present reads those marks (app/Services/Legislature/CommitteeService.php:145-151). Nobody confirms a mark. A majority of marks lets the next member in rank order open a meeting as chair for the day, so absent members who mark themselves present can open a meeting. The committee page shows the count and does not say where it comes from (resources/js/Pages/Legislature/CommitteeDetail.vue:274-278). Size: S.",
+     "done_when": "One of the two is built and the row states which. Either the record of each presence mark names a second member who confirmed it, and only confirmed marks count for the chair for the day. Or the page and the meeting record state that presence is the own mark of each member and name the members who marked. A test covers the chosen rule.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "Committee presence in wave Q",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Domain/Forms/Handlers/AttendanceRegistration.php",
+      "app/Services/Legislature/CommitteeService.php:145-151",
+      "resources/js/Pages/Legislature/CommitteeDetail.vue:274-278"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Choose the smaller change that keeps the record true, build it and test it."
+     }
+    },
+    {
+     "id": "W-1061",
+     "fleet": "F32",
+     "lane": 2,
+     "kind": "verify",
+     "status": "open",
+     "title": "The session console and committee page controls of wave Q are checked in a browser",
+     "detail": "Code today: wave Q added controls with no browser check. The session console: end a vote now, move its closing time, the day a waiting question expires, the demand that a question be put, the join of questions and the order of the pile (resources/js/Pages/Legislature/SessionConsole.vue:233-252, 611-633). The committee page: the presence count, the mark of presence and the chair for the day (resources/js/Pages/Legislature/CommitteeDetail.vue:143-147, 274-278). The tests run the services and the forms, not the pages. Size: S.",
+     "done_when": "The desk opens the session console and a committee page in the signed-in browser on a box with the wave Q code. Each control is used once: a vote is ended, a closing time is moved, a question is demanded, two questions are joined, the pile is ordered, presence is marked, and a chair for the day opens a meeting. Each result shows on the page with no error in the console. A screenshot of each page after the acts is kept. A fault found is fixed or gets its own row.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "Browser check of the wave Q controls for votes and bodies",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "resources/js/Pages/Legislature/SessionConsole.vue",
+      "resources/js/Pages/Legislature/CommitteeDetail.vue",
+      "app/Http/Controllers/Legislature/SessionController.php",
+      "app/Http/Controllers/Legislature/CommitteeController.php"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Open the two pages in the signed-in browser, use each control, keep the screenshots."
+     }
+    },
+    {
+     "id": "W-1062",
+     "fleet": "F32",
+     "lane": 1,
+     "kind": "verify",
+     "status": "open",
+     "title": "The mesh panel on the mesh health page is checked in a browser",
+     "detail": "Code today: wave Q added a panel to the mesh health page: the wait of the mesh with its source, a proposal of a new value and the answer to one, the rows that wait for the copy with the real delay, and the result of the last resync per node (resources/js/Components/Mesh/MeshRulingsPanel.vue, resources/js/Pages/Personal/MeshHealth.vue, app/Http/Controllers/Node/MeshHealthController.php). The tests run the services, not the page. Size: S.",
+     "done_when": "The desk opens the mesh health page in the signed-in browser on a box with the wave Q code. The panel shows the wait and its source. A proposal is made and shows as open. With a linked node the panel shows the rows that wait and the delay, and a resync shows its result sentence. No error is in the console. A screenshot is kept. A fault found is fixed or gets its own row.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "Browser check of the mesh panel of wave Q",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "resources/js/Components/Mesh/MeshRulingsPanel.vue",
+      "resources/js/Pages/Personal/MeshHealth.vue",
+      "app/Http/Controllers/Node/MeshHealthController.php",
+      "app/Services/Mesh/MeshHealth.php"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Open the page in the signed-in browser, use each control, keep the screenshot."
+     }
+    },
+    {
+     "id": "W-1063",
+     "fleet": "F32",
+     "lane": 1,
+     "kind": "verify",
+     "status": "open",
+     "title": "The mesh copy is proven on two real boxes: Voyager and Vinculum",
+     "detail": "Code today: the copy, the return during an election, the wait and the resync are tested with two sqlite databases in one process, and a faked HTTP client carries the signed messages (tests/Feature/MeshRulingsTwoBoxTest.php:41-53). The count to certification is not run on the second box in that test. No run on two machines over a network exists. Size: M.",
+     "done_when": "Voyager and Vinculum hold the wave Q code and an approved community link. (1) An act is filed on a community on one box; the other box holds the row; the delay is measured for 10 acts and written in this row with the target of 5 seconds. (2) The first box is switched off or its link ends; the second box opens the place from the copy, and the place shows every record up to the last act. (3) An election with ballots cast on the first box is counted to certification on the second box, and the count reproduces every ballot. (4) A resync after one box was away reports that the two boxes are in step. The commands and the results are written in this row.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "The mesh copy on two real boxes",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "tests/Feature/MeshRulingsTwoBoxTest.php",
+      "app/Services/Federation/Copy/MeshCopy.php",
+      "app/Services/Federation/Copy/MeshCopyRestore.php",
+      "app/Services/Mesh/MeshResync.php",
+      "app/Console/Commands/FederationCopyPushCommand.php"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Update the two boxes, link them, run the four steps and record the numbers. A box step of the desk."
+     }
+    },
+    {
+     "id": "W-1064",
+     "fleet": "F32",
+     "lane": 1,
+     "kind": "test",
+     "status": "open",
+     "title": "The PostgreSQL triggers of the mesh copy journal are proven on a PostgreSQL box",
+     "detail": "Code today: the capture of changed rows is one PostgreSQL function and one trigger per copied table (app/Services/Federation/Copy/MeshCopyCapture.php:60-71, 105-123). The tests run on sqlite and use the three sqlite triggers per table (MeshCopyCapture.php:151-158; tests/Feature/MeshRulingsTwoBoxTest.php:50-51). The PostgreSQL function and trigger have never run in a test. Size: S.",
+     "done_when": "On a PostgreSQL database with the baseline schema the capture is installed for every copied table. An insert, an update and a delete on a copied table each write one journal line. A new row of a ballot table writes into the held table with the hour only, and no sequence. The install and the drop each run twice with no error. The drop leaves no function and no trigger. A test on the guarded PostgreSQL connection covers these cases and is skipped when PostgreSQL cannot be reached.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "The PostgreSQL side of the capture",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Federation/Copy/MeshCopyCapture.php"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Write the test on the guarded PostgreSQL connection and run it on the development box."
+     }
+    },
+    {
+     "id": "W-1065",
+     "fleet": "F32",
+     "lane": 1,
+     "kind": "verify",
+     "status": "open",
+     "title": "The first copy of a large database is bounded and visible",
+     "detail": "Code today: the first copy sends the rows that existed before the capture started, table by table, by row id, in chunks bounded by rows and bytes, and a run sends at most 40 chunks to a node (app/Services/Federation/Copy/MeshCopy.php:280; config/cga/mesh_copy.php chunk_rows, chunk_body_share, chunks_per_run). The page and the command show the rows that wait (MeshCopy.php:531). No measure on a large database exists. Standing rule: never one statement over the whole data, and a measure is made on a sample, never on the full data of Defiant. Size: M.",
+     "done_when": "A sample database with a stated number of rows (at least 1 million rows over the copied tables) gets its first copy to a second node. The row records: the rows per minute, the largest memory of the job, the longest single statement, and that a stop in the middle costs one chunk. The page and the command show the rows that wait with elapsed time and a time to the end. No statement reads a whole table without a bound. A fault found is fixed or gets its own row.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "The first copy under the ETL rules",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Federation/Copy/MeshCopy.php",
+      "config/cga/mesh_copy.php",
+      "app/Jobs/Federation/MeshCopyPushJob.php",
+      "app/Console/Commands/FederationCopyPushCommand.php"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Make the sample, run the first copy, record the numbers."
+     }
+    },
+    {
+     "id": "W-1066",
+     "fleet": "F32",
+     "lane": 1,
+     "kind": "fix",
+     "status": "open",
+     "title": "The mesh copy filters every row by place, and a receiver that refuses the keys keeps no opened row",
+     "detail": "Code today, two faults. (1) When a node opens the copy for one place, a row that names a place outside it stays in the store. That test reads the column jurisdiction_id of the row (app/Services/Federation/Copy/MeshCopyRestore.php:154, 191). A row of a table with no place column (ballots, ballot envelopes, vote casts, members and other child rows) is not tested, so rows of another place of the same sending node are opened too. (2) A handover or a return opens the copied rows first and wraps the election key after that (MeshCopyRestore applyFrom, called by HandoverWire intake). When the receiver then refuses the keys, the place does not move, and the rows it opened stay in its own tables. Size: M.",
+     "done_when": "A row with no place column is placed by its parent row (the election of a ballot, the legislature of a member, the vote of a cast), and a row outside the place being opened stays in the store. A receiver that refuses the keys ends with no row of that place in its own tables: the rows are opened after the keys are proven, or the opening is undone in the same step. Tests: a sending node holds two places and the receiver opens one; a wrong election key leaves the tables of the receiver as they were before.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "Two faults of the mesh copy found in the read of wave Q",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Federation/Copy/MeshCopyRestore.php:148-196",
+      "app/Services/Federation/Handover/HandoverWire.php",
+      "app/Services/Federation/BallotKeyRewrapService.php",
+      "tests/Feature/MeshRulingsTwoBoxTest.php::test_a_wrong_election_key_is_refused_by_the_ballots_and_nothing_is_taken"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Place child rows by their parent, order the key proof before the opening, and test both."
+     }
+    },
+    {
+     "id": "W-1067",
+     "fleet": "F32",
+     "lane": 1,
+     "kind": "fix",
+     "status": "open",
+     "title": "A handover that a node asks for by a vote follows the no-wait ruling during an election",
+     "detail": "Ruling (rubric mesh-leave-during-election): no wait. Code today: the return of a place at the end of a link starts at once, also during the voting period of an election (app/Services/Federation/Handover/AuthorityHandovers.php:412, 493). A handover that a node asks for, decided by a vote of the legislature or of the operator board, is still refused while an election of the place is between the opening of voting and certification, and the reason tells the node to wait for certification (AuthorityHandovers.php:186-198; tests/Feature/AuthorityHandoverTest.php::test_a_place_with_an_election_in_its_voting_period_is_refused_with_the_reason). The two ways a place moves follow two rules. Size: S.",
+     "done_when": "A handover by vote is accepted during the voting period of an election. The open hour of the ballot rows is sent with it, as the return does. The receiving node holds the election with every ballot under its own key. The test that pinned the refusal is changed to the new rule. A test moves a place by vote during voting and reads every ballot on the receiving node.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "The handover by vote during an election",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Federation/Handover/AuthorityHandovers.php:76-82, 186-205, 412, 493",
+      "tests/Feature/AuthorityHandoverTest.php"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Remove the refusal, send the open hour, change the test."
+     }
+    },
+    {
+     "id": "W-1068",
+     "fleet": "F32",
+     "lane": 4,
+     "kind": "content",
+     "status": "deferred",
+     "title": "The translations of the flow line court_split_say follow the new English text",
+     "detail": "Code today: wave Q changed the English text of the line court_split_say of the court hearing flow: it now says that the judge can set a time for the jury and that a silent juror after that time opens the orders (resources/js/i18n/locales/en/c_flow_civic_a.json:223; resources/flows/court-hearing.json). The other languages keep the former sentence. Deferred: the line is done with the next translation pass over all languages. Size: S.",
+     "done_when": "Every language holds a translation of the present English text of court_split_say. The translation check reports no stale line for this key.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-6-2026-12-20",
+       "title": "A stale translated line after wave Q",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "resources/js/i18n/locales/en/c_flow_civic_a.json:223",
+      "resources/flows/court-hearing.json"
+     ],
+     "why": "From the list pass after wave Q (main 56f4ed1d9). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Translate the line in the next translation pass."
+     }
+    }
+   ]
   }
  ]
 }
