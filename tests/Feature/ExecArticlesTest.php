@@ -499,6 +499,155 @@ class ExecArticlesTest extends TestCase
             'changes' => ['target_type' => 'committee', 'member_count' => 5]]);
     }
 
+    /** The audit entries a recording audit service took, as [event, payload]. */
+    private array $audits = [];
+
+    private function recordAudits(): void
+    {
+        $this->audits = [];
+        $this->mock(AuditService::class, fn ($m) => $m->shouldReceive('append')->andReturnUsing(function (...$args) {
+            $this->audits[] = [$args['event'] ?? $args[1] ?? null, $args['payload'] ?? $args[2] ?? []];
+
+            return new AuditEntry;
+        }));
+    }
+
+    /** The election engine the way it behaves: a pending office election is returned, else a new one is made. */
+    private function fakeElectionEngine(): void
+    {
+        $this->mock(ElectionLifecycleService::class, function ($m) {
+            $m->shouldReceive('scheduleExecutive')->andReturnUsing(function ($e, $l, $type, $seats) {
+                $pending = Election::query()->where('executive_id', (string) $e->id)->where('kind', Election::KIND_EXECUTIVE)
+                    ->whereNotIn('status', [Election::STATUS_FINAL, Election::STATUS_CANCELLED, Election::STATUS_CERTIFIED])->first();
+                if ($pending !== null) {
+                    return $pending;
+                }
+
+                return $this->officeElection($e, $l, $type, $seats);
+            });
+        });
+    }
+
+    private function officeElection(Executive $e, Legislature $l, string $type, int $seats): Election
+    {
+        $id = (string) Str::uuid();
+        DB::table('elections')->insert(['id' => $id, 'jurisdiction_id' => (string) $l->jurisdiction_id, 'legislature_id' => (string) $l->id,
+            'executive_id' => (string) $e->id, 'kind' => Election::KIND_EXECUTIVE, 'status' => Election::STATUS_SCHEDULED, 'trigger' => 'conversion_act',
+            'ranked_closes_at' => now()->addDays(60), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('election_races')->insert(['id' => (string) Str::uuid(), 'election_id' => $id, 'jurisdiction_id' => (string) $l->jurisdiction_id,
+            'seat_kind' => $type === 'committee' ? 'exec_committee' : 'single', 'seats' => $type === 'committee' ? $seats : 1, 'finalist_count' => 14,
+            'created_at' => now(), 'updated_at' => now()]);
+
+        return Election::query()->findOrFail($id);
+    }
+
+    private function passAlteration(Legislature $leg, array $kids, Executive $office, array $changes): MultiJurisdictionVote
+    {
+        $member = $this->seat($this->person(Str::random(6).'@example.test'), $leg);
+        $process = app(ExecutiveFormationService::class)->openAlteration($leg, $office, $changes, $member);
+        for ($i = 0; $i < (int) $process->required; $i++) {
+            $this->decide($process->refresh(), $kids[$i], true);
+        }
+        $this->assertSame(MultiJurisdictionVote::STATUS_PASSED, $process->refresh()->status);
+
+        return $process;
+    }
+
+    private function makeOfficePageTables(): void
+    {
+        Schema::create('executive_members', function (Blueprint $t) {
+            $t->uuid('id')->primary();
+            $t->uuid('executive_id');
+            $t->uuid('user_id')->nullable();
+            $t->string('role')->default('principal');
+            $t->integer('rank')->default(0);
+            $t->string('selection')->nullable();
+            $t->string('status')->default('seated');
+            $t->date('left_at')->nullable();
+            $t->timestamps();
+            $t->softDeletes();
+        });
+        Schema::create('departments', function (Blueprint $t) {
+            $t->uuid('id')->primary();
+            $t->uuid('executive_id');
+            $t->string('name')->nullable();
+            $t->string('status')->default('active');
+            $t->timestamps();
+            $t->softDeletes();
+        });
+    }
+
+    public function test_after_the_vote_closes_the_office_page_shows_the_changed_fields_and_the_audit_log_records_the_change(): void
+    {
+        $this->withoutVite();
+        $this->makeOfficePageTables();
+        $this->recordAudits();
+        $this->fakeElectionEngine();
+        [$leg, $kids] = $this->placeWith(3);
+        DB::table('legislatures')->where('id', (string) $leg->id)->update(['term_ends_on' => now()->addYears(3)->toDateString()]);
+        $office = $this->electedOffice($leg, Executive::TYPE_INDIVIDUAL);
+
+        $process = $this->passAlteration($leg, $kids, $office, ['target_type' => 'committee', 'member_count' => 7]);
+
+        // The audit log records the change with the new fields and the old type.
+        $applied = collect($this->audits)->firstWhere(0, 'executive.alteration_applied');
+        $this->assertNotNull($applied, 'The audit log records the applied alteration.');
+        $this->assertSame(['committee', 7, 'individual', (string) $process->id],
+            [$applied[1]['target_type'], $applied[1]['member_count'], $applied[1]['prior_type'], $applied[1]['process_id']]);
+
+        // The office page shows the changed fields, the closed vote and the election that applies them.
+        $this->get('/executives/'.$office->id)->assertOk()->assertInertia(fn ($p) => $p->component('Executive/Home')
+            ->where('alterations.rows.0.target_type', 'committee')
+            ->where('alterations.rows.0.member_count', 7)
+            ->where('alterations.rows.0.prior_type', 'individual')
+            ->where('alterations.rows.0.status', 'scheduled')
+            ->where('alterations.rows.0.process.status', 'passed')
+            ->where('alterations.rows.0.election.href', fn ($href) => str_starts_with((string) $href, '/elections/')));
+
+        // The certification of that election sets the type from the race (CertificationService::certifyExecutive).
+        $electionId = ExecutiveAlteration::query()->where('process_id', (string) $process->id)->value('election_id');
+        DB::table('elections')->where('id', $electionId)->update(['status' => Election::STATUS_CERTIFIED, 'certified_at' => now()]);
+        DB::table('executives')->where('id', (string) $office->id)->update(['type' => 'committee']);
+
+        $this->get('/executives/'.$office->id)->assertOk()->assertInertia(fn ($p) => $p
+            ->where('executive.type', 'committee')
+            ->where('alterations.current_type', 'committee')
+            ->where('alterations.rows.0.status', 'in_effect'));
+    }
+
+    public function test_an_alteration_that_waited_for_an_old_shape_election_applies_when_that_election_is_certified(): void
+    {
+        $this->recordAudits();
+        $this->fakeElectionEngine();
+        [$leg, $kids] = $this->placeWith(3);
+        $office = $this->electedOffice($leg, Executive::TYPE_INDIVIDUAL);
+        // An office election of the old shape is already pending.
+        $old = $this->officeElection($office, $leg, 'individual', 1);
+
+        $process = $this->passAlteration($leg, $kids, $office, ['target_type' => 'committee', 'member_count' => 7]);
+        $alteration = ExecutiveAlteration::query()->where('process_id', (string) $process->id)->firstOrFail();
+        $this->assertSame(ExecutiveAlteration::STATUS_WAITING, $alteration->status);
+
+        // The old election is certified; certification calls the hook.
+        DB::table('elections')->where('id', (string) $old->id)->update(['status' => Election::STATUS_CERTIFIED, 'certified_at' => now()]);
+        $moved = app(ExecutiveAlterationService::class)->onOfficeElectionEnded($office->refresh(), $leg, $old->refresh());
+
+        $this->assertNotNull($moved);
+        $alteration->refresh();
+        $this->assertSame(ExecutiveAlteration::STATUS_SCHEDULED, $alteration->status);
+        $this->assertNotSame((string) $old->id, (string) $alteration->election_id);
+        $race = DB::table('election_races')->where('election_id', $alteration->election_id)->first();
+        $this->assertSame(['exec_committee', 7], [$race->seat_kind, (int) $race->seats]);
+        $this->assertTrue(collect($this->audits)->contains(fn ($a) => $a[0] === 'executive.alteration_applied' && ($a[1]['after_election_id'] ?? null) === (string) $old->id));
+
+        // A second certification finds nothing waiting.
+        $this->assertNull(app(ExecutiveAlterationService::class)->onOfficeElectionEnded($office, $leg, $old));
+
+        // The certification pipeline calls the hook after it sets the office type.
+        $source = file_get_contents(app_path('Services/CertificationService.php'));
+        $this->assertMatchesRegularExpression('/function certifyExecutive.*?->save\(\);\s*\n(?:\s*\/\/[^\n]*\n)*\s*app\(\\\\App\\\\Services\\\\Executive\\\\ExecutiveAlterationService::class\)->onOfficeElectionEnded\(/s', $source);
+    }
+
     // ── W-0714: additional articles ──────────────────────────────────────────
 
     public function test_the_additional_article_act_is_a_registered_form(): void
