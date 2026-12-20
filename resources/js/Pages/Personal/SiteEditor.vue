@@ -102,7 +102,8 @@ const removeBlock = (i) => { if (window.confirm(t('c_personal.sit_block_remove_c
 async function savePage() {
     const p = editing.value;
     const seo = state.value.search_ready && p.seo ? { seo_title: p.seo.title, seo_description: p.seo.description, share_file_id: p.seo.share || null, page_kind: p.seo.kind } : {};
-    const j = await call(`/pages/${p.id}`, 'PUT', { title: p.title, slug: p.slug, blocks: p.blocks, ...seo }, t('c_personal.sit_page_saved'));
+    const members = state.value.members_ready ? { members_only: p.members_only || '' } : {};
+    const j = await call(`/pages/${p.id}`, 'PUT', { title: p.title, slug: p.slug, blocks: p.blocks, ...seo, ...members }, t('c_personal.sit_page_saved'));
     if (j) pick(p.id);
 }
 async function removePage() {
@@ -201,6 +202,11 @@ async function removeSite() {
                             </select></template></Field>
                         </div>
                     </details>
+                    <Field v-if="state.members_ready" id="sit-p-members" :label="t('c_personal.mem_f_page_for')" :hint="t('c_personal.mem_page_for_hint')"><template #control="{ id, describedBy }"><select :id="id" v-model="editing.members_only" class="select" :aria-describedby="describedBy">
+                        <option value="">{{ t('c_personal.mem_for_everyone') }}</option>
+                        <option value="members">{{ t('c_personal.mem_for_members') }}</option>
+                        <option v-for="l in state.levels" :key="l.id" :value="l.id">{{ t('c_personal.mem_for_level', { level: l.name }) }}</option>
+                    </select></template></Field>
 
                     <p v-if="editing.blocks.length === 0" class="muted">{{ t('c_personal.sit_no_blocks') }}</p>
                     <ol v-else class="sit-blocks">

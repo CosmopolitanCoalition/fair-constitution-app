@@ -533,6 +533,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/organizations/mine', [$bh, 'organizations'])->name('bodies.organizations');
     Route::get('/organizations/{organization}/members', [$bh, 'members'])->whereUuid('organization')->name('bodies.organization.members');
 });
+// W-1045: membership levels, a member list from a CSV file, and the offers a person answers.
+Route::middleware('auth')->group(function () {
+    $ml = \App\Http\Controllers\Organizations\OrgMemberLevelsController::class;
+    Route::get('/organizations/{organization}/levels', [$ml, 'index'])->whereUuid('organization')->name('organizations.levels');
+    Route::post('/organizations/{organization}/levels', [$ml, 'store'])->whereUuid('organization')->middleware('throttle:30,1,org-levels')->name('organizations.levels.store');
+    Route::post('/organizations/{organization}/members/import', [$ml, 'import'])->whereUuid('organization')->middleware('throttle:10,1,org-member-import')->name('organizations.members.import');
+    Route::get('/membership-offers', [$ml, 'offers'])->name('membership.offers');
+    Route::post('/membership-offers/{offer}/accept', [$ml, 'accept'])->whereUuid('offer')->middleware('throttle:30,1,org-offer')->name('membership.offers.accept');
+    Route::post('/membership-offers/{offer}/decline', [$ml, 'decline'])->whereUuid('offer')->middleware('throttle:30,1,org-offer')->name('membership.offers.decline');
+});
 // Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
 Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])
     ->whereUuid('organization')->middleware('throttle:60,1,opr-read')->name('proceedings.organization');

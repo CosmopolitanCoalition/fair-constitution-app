@@ -83,5 +83,17 @@
   "dkind_other": "Other",
   "doc_active": "In use",
   "doc_retired": "Retired",
-  "reg_carried_by_template": "Carried by the box template"
+  "reg_carried_by_template": "Carried by the box template",
+  "mem_offers": "Offers of membership",
+  "mem_offer_level": "{name}, level {level}",
+  "mem_accept": "Accept",
+  "mem_decline": "Decline",
+  "mem_accepted": "You are a member of {name}.",
+  "mem_declined": "The offer was declined.",
+  "mem_failed": "That did not work.",
+  "mem_import": "Import a member list",
+  "mem_import_hint": "A CSV file. The first line names the columns: email, and level when you use levels. Each person gets an offer and becomes a member only when they accept it.",
+  "mem_import_file": "Member list (CSV)",
+  "mem_import_go": "Import",
+  "mem_imported": "{offered} offers made, {updated} changed, {bad} lines not read."
 }

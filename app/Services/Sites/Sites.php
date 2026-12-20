@@ -168,7 +168,11 @@ class Sites
                 'id' => (string) $p->id, 'slug' => (string) $p->slug, 'title' => (string) $p->title,
                 'blocks' => json_decode((string) $p->blocks, true) ?: [],
                 'seo' => SiteSearch::ofPage($p), // W-1035
+                'members_only' => isset($p->members_only) && $p->members_only !== null ? (string) $p->members_only : '', // W-1045
             ])->values()->all(),
+            // W-1045: who may see a page: everyone, the members of the organization, or the members of a level.
+            'members_ready' => self::membersReady() && (string) $site->owner_type === 'organization',
+            'levels' => (string) $site->owner_type === 'organization' ? app(\App\Services\Organizations\OrgMemberLevels::class)->levels((string) $site->owner_id) : [],
             // W-1035: the share card of the site, the search engine choice, the old addresses.
             'share_file_id' => (string) ($site->share_file_id ?? ''),
             'search_hidden' => (bool) ($site->search_hidden ?? false),
@@ -257,7 +261,8 @@ class Sites
             : (json_decode((string) $page->blocks, true) ?: []);
         DB::table('site_pages')->where('id', $page->id)->update([
             'title' => $title, 'slug' => $slug, 'blocks' => json_encode($blocks), 'updated_at' => now(),
-        ] + SiteSearch::cleanPage($d, $this->files($site)->pluck('id')->map(fn ($v) => (string) $v)->all())); // W-1035
+        ] + SiteSearch::cleanPage($d, $this->files($site)->pluck('id')->map(fn ($v) => (string) $v)->all()) // W-1035
+          + $this->membersOnly($site, $d)); // W-1045
     }
 
     /** Removes a page. The last page stays. The front page moves to the first page of the menu. */
@@ -415,6 +420,9 @@ class Sites
         foreach ($pages as $p) {
             $byId[(string) $p->id] = $p;
             $out[(string) $p->slug] = ['title' => (string) $p->title, 'blocks' => json_decode((string) $p->blocks, true) ?: []];
+            if (isset($p->members_only) && $p->members_only !== null) {
+                $out[(string) $p->slug]['members'] = (string) $p->members_only; // W-1045: for members only
+            }
             if (SiteSearch::ready()) {
                 $out[(string) $p->slug]['seo'] = SiteSearch::ofPage($p); // W-1035
                 if ($out[(string) $p->slug]['seo']['share'] !== '') {
@@ -462,7 +470,7 @@ class Sites
     public function pages(object $site)
     {
         return DB::table('site_pages')->where('site_id', $site->id)->orderBy('position')->orderBy('created_at')
-            ->limit(self::MAX_PAGES * 2)->get(array_merge(['id', 'slug', 'title', 'blocks', 'position'], SiteSearch::pageColumns()));
+            ->limit(self::MAX_PAGES * 2)->get(array_merge(['id', 'slug', 'title', 'blocks', 'position'], SiteSearch::pageColumns(), self::membersReady() ? ['members_only'] : []));
     }
 
     /** The pictures of a site, oldest first. */
@@ -576,6 +584,50 @@ class Sites
         }
 
         return null;
+    }
+
+    /** W-1045: true when this box has the column of pages for members. Only a true answer is kept. */
+    public static function membersReady(): bool
+    {
+        $app = app();
+        if ($app->bound('sites.members.ready')) {
+            return true;
+        }
+        $ok = Schema::hasTable('site_pages') && Schema::hasColumn('site_pages', 'members_only');
+        if ($ok) {
+            $app->instance('sites.members.ready', true);
+        }
+
+        return $ok;
+    }
+
+    /**
+     * W-1045: who may see a page of an organization's site. Empty for everyone, "members" for every
+     * active member, or the id of a level of the organization.
+     *
+     * @return array<string, ?string>
+     */
+    private function membersOnly(object $site, array $d): array
+    {
+        if (! array_key_exists('members_only', $d) || ! self::membersReady()) {
+            return [];
+        }
+        $value = trim((string) ($d['members_only'] ?? ''));
+        if ($value === '') {
+            return ['members_only' => null];
+        }
+        if ((string) $site->owner_type !== 'organization') {
+            throw new SiteRefused('Only the site of an organization has pages for members.');
+        }
+        if ($value === 'members') {
+            return ['members_only' => 'members'];
+        }
+        $value = strtolower($value);
+        if (app(\App\Services\Organizations\OrgMemberLevels::class)->levelName((string) $site->owner_id, $value) === null) {
+            throw new SiteRefused('Choose a level of this organization.');
+        }
+
+        return ['members_only' => $value];
     }
 
     private function needReady(): void

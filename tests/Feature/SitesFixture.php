@@ -20,7 +20,7 @@ trait SitesFixture
 {
     protected function sitesTables(): void
     {
-        foreach (['site_redirects', 'site_imports', 'org_member_levels', 'article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
+        foreach (['site_redirects', 'site_imports', 'org_member_offers', 'org_member_levels', 'article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
             'feed_reports', 'feed_hides', 'feed_reactions', 'feed_posts', 'feed_circle_members', 'feed_circles',
             'site_hosts', 'site_files', 'site_pages', 'sites', 'user_integrations', 'org_staff_grants', 'org_memberships', 'organizations', 'users'] as $table) {
             Schema::dropIfExists($table);
@@ -96,7 +96,8 @@ trait SitesFixture
     protected function siteMigrations(): array
     {
         return ['2026_12_18_140000_create_feed_posts', '2026_12_26_150000_create_post_files_and_reach', '2026_12_31_100000_create_sites',
-            '2026_12_31_110000_create_long_posts', '2027_01_24_150000_site_imports_and_redirects', '2027_01_24_160000_site_search_fields'];
+            '2026_12_31_110000_create_long_posts', '2027_01_24_150000_site_imports_and_redirects', '2027_01_24_160000_site_search_fields',
+            '2027_01_24_180000_org_member_levels_and_offers'];
     }
 
     protected function person(string $email, ?string $display = null): User

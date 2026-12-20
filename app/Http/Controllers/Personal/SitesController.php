@@ -102,7 +102,8 @@ class SitesController extends Controller
         $d = $request->validate(['title' => 'sometimes|required|string|max:200', 'slug' => 'sometimes|required|string|max:40', 'blocks' => 'sometimes|nullable|array',
             // W-1035: the search title, description, share picture and kind of the page.
             'seo_title' => 'sometimes|nullable|string|max:240', 'seo_description' => 'sometimes|nullable|string|max:600',
-            'share_file_id' => 'sometimes|nullable|string|max:40', 'page_kind' => 'sometimes|nullable|string|max:12']);
+            'share_file_id' => 'sometimes|nullable|string|max:40', 'page_kind' => 'sometimes|nullable|string|max:12',
+            'members_only' => 'sometimes|nullable|string|max:40']); // W-1045
 
         return $this->act($request, $id, fn ($site) => $this->sites->savePage($request->user(), $site, $page, $d));
     }
