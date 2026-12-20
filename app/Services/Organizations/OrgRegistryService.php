@@ -137,7 +137,7 @@ class OrgRegistryService
         // nonprofit and partnership structures carry ownership AS membership, so
         // no stake opens for them. openStake also seats the founder in the
         // ownership membership class and snapshots pct to 100.
-        if ($structure === Organization::STRUCTURE_STOCK) {
+        if (Organization::hasShares($structure)) {
             $this->ownership->openStake(
                 $org,
                 OrgOwnershipStake::HOLDER_USERS,

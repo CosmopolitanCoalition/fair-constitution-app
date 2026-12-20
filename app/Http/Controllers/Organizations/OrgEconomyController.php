@@ -56,7 +56,7 @@ class OrgEconomyController extends Controller
         // delegate may issue, if the org is a live stock enterprise.
         $canIssue = app(\App\Services\Organizations\OrgDelegationService::class)
             ->mayPerform($organization, $request->user(), \App\Domain\Organizations\StaffTask::SHARES)
-            && $organization->structure === Organization::STRUCTURE_STOCK
+            && Organization::hasShares($organization->structure)
             && $organization->status !== Organization::STATUS_DISSOLVED;
         $accountIds = null;
         $accounts = function () use ($organization, &$accountIds) {
@@ -112,7 +112,7 @@ class OrgEconomyController extends Controller
         abort_unless($request->user()
             && app(\App\Services\Organizations\OrgDelegationService::class)
                 ->mayPerform($organization, $request->user(), \App\Domain\Organizations\StaffTask::SHARES), 403);
-        abort_unless($organization->structure === Organization::STRUCTURE_STOCK, 422, __('Only stock organizations issue shares.'));
+        abort_unless(Organization::hasShares($organization->structure), 422, __('Only stock organizations issue shares.'));
         abort_if($organization->status === Organization::STATUS_DISSOLVED, 422, __('A dissolved organization cannot issue shares.'));
         $data = $request->validate([
             'holder_type' => ['required', Rule::in(['users', 'organizations'])],

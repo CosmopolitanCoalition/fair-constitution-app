@@ -63,7 +63,7 @@ class ShareTradeService
             if ($org->status === Organization::STATUS_DISSOLVED) {
                 throw new RuntimeException('A dissolved organization has no shares to offer.');
             }
-            if ((string) $org->structure !== Organization::STRUCTURE_STOCK) {
+            if (! Organization::hasShares($org->structure)) {
                 throw new \App\Domain\Engine\ConstitutionalViolation(
                     'Only a stock organization has shares to trade. Ownership elsewhere is by membership.',
                     'Art. III §5'
@@ -172,7 +172,7 @@ class ShareTradeService
             // Re-check the org is STILL a stock enterprise — a restructure between
             // offer and buy must not let equity settle on an org that no longer
             // has shares.
-            if ((string) $org->structure !== Organization::STRUCTURE_STOCK) {
+            if (! Organization::hasShares($org->structure)) {
                 throw new \App\Domain\Engine\ConstitutionalViolation(
                     'Only a stock organization has shares to trade. This organization no longer does.',
                     'Art. III §5'

@@ -288,6 +288,7 @@ function consentBadge(at) {
                     <option value="member_owned">{{ t('c_institutions.transfers_conversions.opt_member_owned', 'Member-owned') }}</option>
                     <option value="worker_owned">{{ t('c_institutions.transfers_conversions.opt_worker_owned', 'Worker-owned') }}</option>
                     <option value="nonprofit">{{ t('c_institutions.transfers_conversions.opt_nonprofit', 'Nonprofit') }}</option>
+                    <option value="employee_owned">{{ t('c_institutions.transfers_conversions.opt_employee_owned', 'Employee-owned') }}</option>
                 </select>
                 <p id="tc-structure-hint" class="og-muted">{{ t('c_orgspace_gov.restructure_gloss') }}</p>
                 <p v-if="restructureForm.errors.to_structure" class="og-err" role="alert">{{ restructureForm.errors.to_structure }}</p>

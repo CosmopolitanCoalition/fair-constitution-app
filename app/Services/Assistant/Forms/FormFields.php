@@ -227,7 +227,7 @@ class FormFields
             ['name' => 'name', 'type' => 'text', 'required' => true, 'label' => 'Name of the organization', 'source' => 'typed'],
             ['name' => 'type', 'type' => 'choice', 'required' => true, 'choices' => ['political_party', 'business', 'nonprofit', 'informal'], 'label' => 'Kind of organization', 'source' => 'choice'],
             ['name' => 'jurisdiction_id', 'type' => 'id', 'required' => true, 'label' => 'Community it is registered in', 'source' => 'in_front'],
-            ['name' => 'structure', 'type' => 'choice', 'required' => false, 'choices' => ['stock', 'partnership', 'equal_partnership', 'member_owned', 'worker_owned', 'nonprofit'], 'label' => 'How it is owned', 'source' => 'choice'],
+            ['name' => 'structure', 'type' => 'choice', 'required' => false, 'choices' => ['stock', 'partnership', 'equal_partnership', 'member_owned', 'worker_owned', 'nonprofit', 'employee_owned'], 'label' => 'How it is owned', 'source' => 'choice'],
             ['name' => 'purpose', 'type' => 'text', 'required' => false, 'label' => 'Purpose', 'source' => 'typed'],
             ['name' => 'description', 'type' => 'longtext', 'required' => false, 'label' => 'Description', 'source' => 'typed'],
         ]],
@@ -283,7 +283,7 @@ class FormFields
         'F-ORG-009' => ['place' => 'organization', 'fields' => [
             ['name' => 'action', 'type' => 'choice', 'required' => true, 'choices' => ['propose', 'consent'], 'label' => 'What you do', 'source' => 'choice'],
             ['name' => 'organization_id', 'type' => 'id', 'required' => false, 'needed_when' => ['action' => ['propose']], 'label' => 'Organization', 'source' => 'in_front'],
-            ['name' => 'to_structure', 'type' => 'choice', 'required' => false, 'needed_when' => ['action' => ['propose']], 'choices' => ['stock', 'partnership', 'equal_partnership', 'member_owned', 'worker_owned', 'nonprofit'], 'label' => 'New way it is owned', 'source' => 'choice'],
+            ['name' => 'to_structure', 'type' => 'choice', 'required' => false, 'needed_when' => ['action' => ['propose']], 'choices' => ['stock', 'partnership', 'equal_partnership', 'member_owned', 'worker_owned', 'nonprofit', 'employee_owned'], 'label' => 'New way it is owned', 'source' => 'choice'],
             ['name' => 'restructure_id', 'type' => 'id', 'required' => false, 'needed_when' => ['action' => ['consent']], 'label' => 'Proposal you agree to', 'source' => 'in_front'],
         ]],
         // Rulings of 2026-12-19 (voice-ballot-kinds: the assistant acts for its person in any act the person may do).

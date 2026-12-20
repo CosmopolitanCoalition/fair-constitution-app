@@ -153,7 +153,14 @@ final class ShareIssuanceWorkflowTest extends TestCase
 
     public static function nonStockStructures(): array
     {
-        return array_map(fn ($structure) => [$structure], array_values(array_diff(Organization::STRUCTURES, ['stock'])));
+        return array_map(fn ($structure) => [$structure], array_values(array_diff(Organization::STRUCTURES, Organization::SHARE_STRUCTURES)));
+    }
+
+    /** W-0838: an employee-owned organization is a share company; it issues shares to its staff. */
+    public function test_employee_owned_organization_can_issue_shares(): void
+    {
+        DB::table('organizations')->where('id', $this->id(1))->update(['structure' => Organization::STRUCTURE_EMPLOYEE_OWNED]);
+        self::assertSame('100.000000', $this->handler->handle($this->actor(101), $this->payload())['units']);
     }
 
     #[DataProvider('nonStockStructures')]

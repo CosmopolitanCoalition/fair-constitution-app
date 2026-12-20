@@ -131,5 +131,6 @@
   "vm_offered_on": "Offered on:",
   "vm_offered_none": "Not offered on any page yet.",
   "vm_choose_pages": "Choose pages",
-  "vm_choose_pages_for": "Choose the pages that offer {title}"
+  "vm_choose_pages_for": "Choose the pages that offer {title}",
+  "structure_employee_owned": "Employee-owned"
 }

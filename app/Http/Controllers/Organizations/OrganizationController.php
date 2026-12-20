@@ -66,6 +66,7 @@ class OrganizationController extends Controller
             Organization::STRUCTURE_MEMBER_OWNED => __('Member-owned; the membership governs per its adopted rules.'),
             Organization::STRUCTURE_WORKER_OWNED => __('Worker-owned; the worker-members are the owner side.'),
             Organization::STRUCTURE_NONPROFIT => __('Nonprofit; no ownership stakes. The board governs per its charter.'),
+            Organization::STRUCTURE_EMPLOYEE_OWNED => __('Employee-owned; the staff hold the shares.'),
         ];
     }
 

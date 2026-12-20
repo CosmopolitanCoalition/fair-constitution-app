@@ -23,7 +23,7 @@ import TagChip from '@/Components/Ui/TagChip.vue';
 const { t } = useI18n();
 
 const props = defineProps({
-    /** 'stock'|'partnership'|'equal_partnership'|'member_owned'|'worker_owned'|'nonprofit' */
+    /** 'stock'|'partnership'|'equal_partnership'|'member_owned'|'worker_owned'|'nonprofit'|'employee_owned' */
     structure: { type: String, default: null },
     isCgc: { type: Boolean, default: false },
     /** org_ownership_stakes: [{ holder:{type,name,href}, units, pct }] */
@@ -44,6 +44,7 @@ const STRUCTURE_RULES = () => ({
     member_owned: t('c_institution_components.ownership_panel.rule_member_owned', 'Member-owned — changes follow the membership’s own adopted rules.'),
     worker_owned: t('c_institution_components.ownership_panel.rule_worker_owned', 'Worker-owned — the worker-members are the owner side.'),
     nonprofit: t('c_institution_components.ownership_panel.rule_nonprofit', 'Nonprofit — no ownership stakes; the board governs per its charter.'),
+    employee_owned: t('c_institution_components.ownership_panel.rule_employee_owned', 'Employee-owned. The staff hold the shares, and the share register decides.'),
 });
 
 /* A structure code ('equal_partnership') in plain words; an unknown or empty code reads "Not set". */

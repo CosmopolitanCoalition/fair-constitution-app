@@ -44,7 +44,7 @@ class OrgRestructureService
             );
         }
 
-        $lawful = ['stock', 'partnership', 'equal_partnership', 'member_owned', 'worker_owned', 'nonprofit'];
+        $lawful = \App\Models\Organization::STRUCTURES;
 
         if (! in_array($toStructure, $lawful, true)) {
             throw new InvalidArgumentException("Unknown target structure [{$toStructure}].");
@@ -288,7 +288,7 @@ class OrgRestructureService
     private function ruleFor(string $structure): string
     {
         return match ($structure) {
-            'stock' => 'unit_majority',
+            'stock', 'employee_owned' => 'unit_majority',
             'member_owned', 'worker_owned' => 'holder_majority',
             default => 'unanimity', // partnership · equal_partnership · nonprofit
         };

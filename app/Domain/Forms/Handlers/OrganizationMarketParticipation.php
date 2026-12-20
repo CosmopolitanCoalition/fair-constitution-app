@@ -108,7 +108,7 @@ class OrganizationMarketParticipation implements FormHandler
 
         // Shares are equity in a stock enterprise (Art. III §5). An org owned
         // by its members, partners or no one (nonprofit) has no shares.
-        if ((string) $org->structure !== Organization::STRUCTURE_STOCK) {
+        if (! Organization::hasShares($org->structure)) {
             throw new ConstitutionalViolation(__('Only a stock organization issues shares. Ownership elsewhere is by membership, not equity.'),
                 'Art. III §5'
             );

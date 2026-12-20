@@ -49,10 +49,23 @@ class Organization extends Model
 
     public const STRUCTURE_NONPROFIT = 'nonprofit';
 
+    /** W-0838: employee owned. A share company whose shares go to its staff. */
+    public const STRUCTURE_EMPLOYEE_OWNED = 'employee_owned';
+
     public const STRUCTURES = [
         self::STRUCTURE_STOCK, self::STRUCTURE_PARTNERSHIP, self::STRUCTURE_EQUAL_PARTNERSHIP,
         self::STRUCTURE_MEMBER_OWNED, self::STRUCTURE_WORKER_OWNED, self::STRUCTURE_NONPROFIT,
+        self::STRUCTURE_EMPLOYEE_OWNED,
     ];
+
+    /** The structures that have shares: a founding stake, share issuance and share trade. */
+    public const SHARE_STRUCTURES = [self::STRUCTURE_STOCK, self::STRUCTURE_EMPLOYEE_OWNED];
+
+    /** True when an organization of this structure has shares. */
+    public static function hasShares(?string $structure): bool
+    {
+        return in_array((string) $structure, self::SHARE_STRUCTURES, true);
+    }
 
     public const STATUS_REGISTERED = 'registered';
 
@@ -74,6 +87,7 @@ class Organization extends Model
         self::STRUCTURE_MEMBER_OWNED => OrgMembership::KIND_MEMBER,
         self::STRUCTURE_WORKER_OWNED => OrgMembership::KIND_MEMBER,
         self::STRUCTURE_NONPROFIT => OrgMembership::KIND_MEMBER,
+        self::STRUCTURE_EMPLOYEE_OWNED => OrgMembership::KIND_SHAREHOLDER,
     ];
 
     protected $fillable = [
