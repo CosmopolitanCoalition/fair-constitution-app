@@ -27,6 +27,8 @@
   "reason_no_files": "That node does not hold the map files and names no node that does.",
   "reason_link_first": "That node names another node that holds the map files. Link to that node first.",
   "reason_list_failed": "The list of map files from that node did not pass its check.",
+  "reason_bundle_failed": "The published community data did not answer, or its list did not pass its check. Nothing was downloaded. Try again later.",
+  "reason_bundle_changed": "The address of the published community data changed during the download. Start the download again.",
   "reason_stopped": "Stopped by the operator. A new fetch goes on from the files already here.",
   "reason_bad_checksum": "A file was wrong twice. It did not match the list.",
   "reason_unreachable": "The node stopped answering. A new fetch goes on from the files already here.",
