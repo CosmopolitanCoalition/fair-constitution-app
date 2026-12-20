@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
 .room-captions__row { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .room-captions__note { color: var(--gov-text-muted); margin: 0; }
 .room-captions__stage { display: grid; gap: .3rem; align-content: end; min-height: 4.6rem; background: var(--cc-black); color: var(--cc-white); border-radius: .5rem; padding: .7rem 1rem; font-size: 1.3rem; line-height: 1.4; text-align: center; }
-.room-captions__stage:focus-visible { outline: 3px solid var(--gov-focus, #1d4ed8); outline-offset: 2px; }
+.room-captions__stage:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
 .room-captions__line, .room-captions__wait { margin: 0; overflow-wrap: anywhere; }
 .room-captions__line strong { margin-inline-end: .5ch; }
 .room-captions__wait { opacity: .8; font-size: 1rem; }
