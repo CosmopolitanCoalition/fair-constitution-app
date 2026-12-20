@@ -273,6 +273,8 @@ class FirstRun
         $settings->setup_completed_at = now();
         $settings->save();
         $this->kits->forget();
+        // W-1043: the box shows the organizations its template carries from the first start.
+        app(TemplateOrganizations::class)->ensureQuietly();
 
         return $settings;
     }

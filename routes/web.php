@@ -333,12 +333,23 @@ Route::middleware('throttle:120,1,sit-public')->prefix('site')->group(function (
     Route::get('/{slug}', [$sp, 'front'])->where('slug', '[a-z0-9-]{3,40}')->name('sites.public');
     Route::get('/{slug}/files/{file}', [$sp, 'file'])->where('slug', '[a-z0-9-]{3,40}')->whereUuid('file')->name('sites.public.file');
     Route::get('/{slug}/{page}', [$sp, 'page'])->where(['slug' => '[a-z0-9-]{3,40}', 'page' => '[a-z0-9-]{1,40}'])->name('sites.public.page');
+    // W-1035: the sitemap and the robots file of a published site.
+    Route::get('/{slug}/sitemap.xml', [$sp, 'sitemap'])->where('slug', '[a-z0-9-]{3,40}')->name('sites.public.sitemap');
+    Route::get('/{slug}/robots.txt', [$sp, 'robots'])->where('slug', '[a-z0-9-]{3,40}')->name('sites.public.robots');
+    // W-1034: an old address of the site, with any number of parts (a WordPress post or picture).
+    Route::get('/{slug}/{path}', [$sp, 'old'])->where(['slug' => '[a-z0-9-]{3,40}', 'path' => '.{1,255}'])->name('sites.public.old');
 });
 Route::middleware('auth')->prefix('settings/sites')->group(function () {
     $st = \App\Http\Controllers\Personal\SitesController::class;
     Route::get('/', [$st, 'index'])->name('sites.index');
     Route::get('/list', [$st, 'list'])->middleware('throttle:60,1,sit-list')->name('sites.list');
     Route::post('/', [$st, 'create'])->middleware('throttle:20,1,sit-create')->name('sites.create');
+    // W-1034 and W-1047: bring a WordPress site or a LifterLMS course in, as drafts.
+    $si = \App\Http\Controllers\Personal\SiteImportsController::class;
+    Route::post('/imports', [$si, 'start'])->middleware('throttle:10,1,sit-import')->name('sites.imports.start');
+    Route::get('/imports/{id}', [$si, 'show'])->whereUuid('id')->middleware('throttle:120,1,sit-import-show')->name('sites.imports.show');
+    Route::post('/imports/{id}/media', [$si, 'media'])->whereUuid('id')->middleware('throttle:600,1,sit-import-media')->name('sites.imports.media');
+    Route::post('/imports/{id}/run', [$si, 'run'])->whereUuid('id')->middleware('throttle:10,1,sit-import-run')->name('sites.imports.run');
     Route::get('/{id}', [$st, 'edit'])->whereUuid('id')->name('sites.edit');
     Route::get('/{id}/data', [$st, 'data'])->whereUuid('id')->middleware('throttle:60,1,sit-data')->name('sites.data');
     Route::put('/{id}', [$st, 'settings'])->whereUuid('id')->middleware('throttle:60,1,sit-save')->name('sites.settings');
@@ -358,6 +369,9 @@ Route::middleware('auth')->prefix('settings/sites')->group(function () {
     Route::post('/{id}/hosts/{host}/check', [$st, 'checkHost'])->whereUuid('id')->whereUuid('host')->middleware('throttle:12,1,sit-host-check')->name('sites.hosts.check');
     Route::put('/{id}/hosts/{host}', [$st, 'hostShare'])->whereUuid('id')->whereUuid('host')->middleware('throttle:30,1,sit-host-share')->name('sites.hosts.share');
     Route::delete('/{id}/hosts/{host}', [$st, 'removeHost'])->whereUuid('id')->whereUuid('host')->name('sites.hosts.remove');
+    // W-1035: the old addresses the owner keeps.
+    Route::post('/{id}/redirects', [$st, 'addRedirect'])->whereUuid('id')->middleware('throttle:60,1,sit-redirect')->name('sites.redirects.add');
+    Route::delete('/{id}/redirects/{redirect}', [$st, 'removeRedirect'])->whereUuid('id')->whereUuid('redirect')->name('sites.redirects.remove');
     Route::put('/{id}/analytics', [$st, 'analytics'])->whereUuid('id')->middleware('throttle:30,1,sit-analytics')->name('sites.analytics');
 });
 // Lane long-posts (W-0749): articles. /articles/<name> is the article page, open signed out for a public article; /settings/articles is the writer's page.
@@ -518,6 +532,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/household/{id}/home', [$bh, 'household'])->whereUuid('id')->name('bodies.household');
     Route::get('/organizations/mine', [$bh, 'organizations'])->name('bodies.organizations');
     Route::get('/organizations/{organization}/members', [$bh, 'members'])->whereUuid('organization')->name('bodies.organization.members');
+});
+// W-1045: membership levels, a member list from a CSV file, and the offers a person answers.
+Route::middleware('auth')->group(function () {
+    $ml = \App\Http\Controllers\Organizations\OrgMemberLevelsController::class;
+    Route::get('/organizations/{organization}/levels', [$ml, 'index'])->whereUuid('organization')->name('organizations.levels');
+    Route::post('/organizations/{organization}/levels', [$ml, 'store'])->whereUuid('organization')->middleware('throttle:30,1,org-levels')->name('organizations.levels.store');
+    Route::post('/organizations/{organization}/members/import', [$ml, 'import'])->whereUuid('organization')->middleware('throttle:10,1,org-member-import')->name('organizations.members.import');
+    Route::get('/membership-offers', [$ml, 'offers'])->name('membership.offers');
+    Route::post('/membership-offers/{offer}/accept', [$ml, 'accept'])->whereUuid('offer')->middleware('throttle:30,1,org-offer')->name('membership.offers.accept');
+    Route::post('/membership-offers/{offer}/decline', [$ml, 'decline'])->whereUuid('offer')->middleware('throttle:30,1,org-offer')->name('membership.offers.decline');
 });
 // Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
 Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])

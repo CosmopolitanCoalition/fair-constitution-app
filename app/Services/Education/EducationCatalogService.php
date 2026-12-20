@@ -164,6 +164,66 @@ class EducationCatalogService
     }
 
     /**
+     * W-1047: a DRAFT track that a person or an organization imported (a LifterLMS course). A
+     * draft never arms the training gate and never shows on the Learn pages (both read live
+     * tracks only). Returns the id; a second call with the same key answers the same track.
+     */
+    public function draftTrack(string $trackKey, string $title, string $ownerType, string $ownerId, ?string $importId): string
+    {
+        $id = DB::table('education_tracks')->where('key', $trackKey)->whereNull('deleted_at')->value('id');
+        if ($id !== null) {
+            return (string) $id;
+        }
+        $id = (string) Str::uuid();
+        DB::table('education_tracks')->insert([
+            'id' => $id, 'key' => $trackKey, 'title' => mb_substr($title, 0, 160), 'unit_ref' => null, 'status' => 'draft', 'ordering' => 0,
+            'owner_type' => $ownerType, 'owner_id' => $ownerId, 'import_id' => $importId, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return $id;
+    }
+
+    /**
+     * W-1047: one DRAFT lesson of an imported track, its body (blocks) and its quiz. The
+     * questions are literal text, not catalog keys. Each question is
+     * ['key', 'prompt', 'choices' => [key => text], 'correct' => [key]]. A second call for the
+     * same lesson key rewrites the lesson in place.
+     *
+     * @param  list<array{kind: string, data: array<string, mixed>}>  $blocks
+     * @param  list<array{key: string, prompt: string, choices: array<string, string>, correct: list<string>}>  $questions
+     */
+    public function draftLesson(string $trackId, string $moduleKey, string $title, int $ordering, ?int $minutes, array $blocks, array $questions): string
+    {
+        $moduleId = $this->upsertModule($trackId, $moduleKey, [
+            'title' => mb_substr($title, 0, 160), 'surface_id' => null, 'minutes' => $minutes, 'status' => 'draft',
+            'ordering' => $ordering, 'updated_at' => now(),
+        ])['id'];
+        $body = DB::table('education_lesson_bodies')->where('module_id', $moduleId)->value('id');
+        if ($body === null) {
+            DB::table('education_lesson_bodies')->insert(['id' => (string) Str::uuid(), 'module_id' => $moduleId, 'blocks' => json_encode($blocks),
+                'created_at' => now(), 'updated_at' => now()]);
+        } else {
+            DB::table('education_lesson_bodies')->where('id', $body)->update(['blocks' => json_encode($blocks), 'updated_at' => now()]);
+        }
+        $weight = max((int) floor(($minutes ?? 0) / 5), 3);
+        foreach (array_values($questions) as $i => $q) {
+            $row = [
+                'prompt' => $q['prompt'], 'choices' => json_encode($q['choices']),
+                'correct_keys' => json_encode(array_values($q['correct'])), // SERVER ONLY
+                'weight' => $weight, 'ordering' => $i, 'updated_at' => now(),
+            ];
+            $existing = DB::table('education_questions')->where('module_id', $moduleId)->where('key', $q['key'])->whereNull('deleted_at')->value('id');
+            if ($existing === null) {
+                DB::table('education_questions')->insert($row + ['id' => (string) Str::uuid(), 'module_id' => $moduleId, 'key' => $q['key'], 'created_at' => now()]);
+            } else {
+                DB::table('education_questions')->where('id', $existing)->update($row);
+            }
+        }
+
+        return $moduleId;
+    }
+
+    /**
      * The single module upsert on the (track_id, key) natural key, shared by
      * both doors so no second raw upsert path exists. Insert stamps id/track/
      * key/created_at; update writes exactly the caller's fields.

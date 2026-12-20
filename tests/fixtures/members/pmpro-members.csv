@@ -1,0 +1,5 @@
+"id","username","firstname","lastname","email","membership","initial payment","fee","term","joined","expires"
+"11","ada","Ada","Lane","ada@example.org","Sustaining","25","25","Year","2025-01-04","2026-01-04"
+"12","ben","Ben","Moss","ben@example.org","Supporter","0","0","","2025-02-10","Never"
+"13","cy","Cy","Rowe","not-an-address","Supporter","0","0","","2025-03-01","Never"
+"14","dee","Dee","Hart","DEE@Example.org","Sustaining","25","25","Year","2025-04-01","2026-04-01"

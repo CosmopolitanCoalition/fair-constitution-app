@@ -75,6 +75,7 @@ class SitesController extends Controller
         $d = $request->validate([
             'title' => 'sometimes|required|string|max:200', 'description' => 'sometimes|nullable|string|max:600',
             'theme' => 'sometimes|required|string|max:8', 'accent' => 'sometimes|required|string|max:12', 'slug' => 'sometimes|required|string|max:40',
+            'share_file_id' => 'sometimes|nullable|string|max:40', 'search_hidden' => 'sometimes|boolean', // W-1035
         ]);
 
         return $this->act($request, $id, fn ($site) => $this->sites->saveSettings($request->user(), $site, $d));
@@ -98,7 +99,11 @@ class SitesController extends Controller
 
     public function savePage(Request $request, string $id, string $page): JsonResponse
     {
-        $d = $request->validate(['title' => 'sometimes|required|string|max:200', 'slug' => 'sometimes|required|string|max:40', 'blocks' => 'sometimes|nullable|array']);
+        $d = $request->validate(['title' => 'sometimes|required|string|max:200', 'slug' => 'sometimes|required|string|max:40', 'blocks' => 'sometimes|nullable|array',
+            // W-1035: the search title, description, share picture and kind of the page.
+            'seo_title' => 'sometimes|nullable|string|max:240', 'seo_description' => 'sometimes|nullable|string|max:600',
+            'share_file_id' => 'sometimes|nullable|string|max:40', 'page_kind' => 'sometimes|nullable|string|max:12',
+            'members_only' => 'sometimes|nullable|string|max:40']); // W-1045
 
         return $this->act($request, $id, fn ($site) => $this->sites->savePage($request->user(), $site, $page, $d));
     }
@@ -210,6 +215,30 @@ class SitesController extends Controller
     }
 
     /** Runs one change on a site the person edits and answers with the editor data. */
+    /** W-1035: the owner adds or changes a redirect from an old address. It goes live at the next publish. */
+    public function addRedirect(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['from' => 'required|string|max:255', 'to' => 'required|string|max:255']);
+
+        return $this->act($request, $id, function ($site) use ($d) {
+            $to = trim($d['to']);
+            $page = ltrim($to, '/');
+            // A name of a page of the site is kept as a page link, so it follows a rename of the address.
+            if (preg_match(Sites::PAGE_SLUG, $page) === 1 && \Illuminate\Support\Facades\DB::table('site_pages')->where('site_id', $site->id)->where('slug', $page)->exists()) {
+                $to = 'page:'.$page;
+            }
+            if (! app(\App\Services\Sites\SiteRedirects::class)->put((string) $site->id, $d['from'], $to)) {
+                throw new SiteRefused('Write an old path that starts with / and a page of this site or a web address.');
+            }
+        });
+    }
+
+    /** W-1035: the owner removes a redirect. */
+    public function removeRedirect(Request $request, string $id, string $redirect): JsonResponse
+    {
+        return $this->act($request, $id, fn ($site) => app(\App\Services\Sites\SiteRedirects::class)->remove((string) $site->id, $redirect));
+    }
+
     private function act(Request $request, string $id, callable $change): JsonResponse
     {
         return $this->attempt(function () use ($request, $id, $change) {

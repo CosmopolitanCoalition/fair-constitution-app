@@ -51,7 +51,7 @@ final class OrganizationDirectory
             }
         }
         $query = Organization::query()
-            ->select(['id', 'name', 'type', 'structure', 'jurisdiction_id', 'worker_count', 'board_id', 'is_cgc', 'status'])
+            ->select(array_merge(['id', 'name', 'type', 'structure', 'jurisdiction_id', 'worker_count', 'board_id', 'is_cgc', 'status'], self::carriedColumn()))
             ->selectRaw($nameKey.' as directory_name')
             ->where('status', '<>', Organization::STATUS_DISSOLVED);
 
@@ -110,11 +110,19 @@ final class OrganizationDirectory
                 'is_cgc' => (bool) $org->is_cgc,
                 'status' => $org->status,
                 'monopoly_pending' => in_array($org->id, $pending, true),
+                // W-1043: "template" for an organization the box template carries.
+                'carried_by' => $org->getAttribute('carried_by') !== null ? (string) $org->getAttribute('carried_by') : null,
                 'href' => '/organizations/'.$org->id,
             ])->all(),
             'previous' => $page->previousPageUrl(),
             'next' => $page->nextPageUrl(),
             'pageSize' => self::PAGE_SIZE,
         ];
+    }
+
+    /** W-1043: the column that marks an organization the box template carries, when the box has it. */
+    private static function carriedColumn(): array
+    {
+        return \Illuminate\Support\Facades\Schema::hasColumn('organizations', 'carried_by') ? ['carried_by'] : [];
     }
 }

@@ -1,0 +1,116 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectIfSetupIncomplete;
+use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+/**
+ * W-1034, W-1035, W-1045: the sqlite tables a site test needs. Small hand-made users,
+ * organization and connection tables, then the migrations of sites, articles and imports.
+ */
+trait SitesFixture
+{
+    protected function sitesTables(): void
+    {
+        foreach (['site_redirects', 'site_imports', 'org_member_offers', 'org_member_levels', 'article_mail_sends', 'article_mail_readers', 'article_followers', 'feed_remote_posts', 'feed_circle_links', 'feed_post_files',
+            'feed_reports', 'feed_hides', 'feed_reactions', 'feed_posts', 'feed_circle_members', 'feed_circles',
+            'site_hosts', 'site_files', 'site_pages', 'sites', 'user_integrations', 'org_staff_grants', 'org_memberships', 'organizations', 'users'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('display_name')->nullable();
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('status')->default('registered');
+            $t->boolean('is_operator')->default(false);
+            $t->string('timezone')->default('UTC');
+            $t->rememberToken();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('organizations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('status')->default('active');
+            $t->uuid('agent_user_id')->nullable();
+            $t->uuid('parent_organization_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('org_memberships', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('user_id');
+            $t->string('kind')->default('member');
+            $t->string('status')->default('active');
+            $t->timestampTz('applied_at')->nullable();
+            $t->timestampTz('accepted_at')->nullable();
+            $t->timestampTz('ended_at')->nullable();
+            $t->uuid('accepted_by_user_id')->nullable();
+            $t->string('end_reason')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('org_staff_grants', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('grantee_user_id');
+            $t->string('task');
+            $t->string('status')->default('active');
+            $t->uuid('granted_by_user_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('user_integrations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id');
+            $t->string('provider', 24);
+            $t->text('config')->nullable();
+            $t->uuid('secret_id')->nullable();
+            $t->boolean('enabled')->default(true);
+            $t->string('last_status', 12)->nullable();
+            $t->string('last_message', 200)->nullable();
+            $t->timestampTz('last_checked_at')->nullable();
+            $t->timestampsTz();
+            $t->unique(['user_id', 'provider']);
+        });
+        foreach ($this->siteMigrations() as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        Storage::fake('local');
+        config(['cga.federation_self_url' => 'https://node.example.net', 'app.url' => 'https://node.example.net']);
+    }
+
+    /** @return list<string> */
+    protected function siteMigrations(): array
+    {
+        return ['2026_12_18_140000_create_feed_posts', '2026_12_26_150000_create_post_files_and_reach', '2026_12_31_100000_create_sites',
+            '2026_12_31_110000_create_long_posts', '2027_01_24_200000_site_imports_and_redirects', '2027_01_24_200100_site_search_fields',
+            '2027_01_24_200300_org_member_levels_and_offers'];
+    }
+
+    protected function person(string $email, ?string $display = null): User
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => ucfirst((string) strtok($email, '@')), 'display_name' => $display, 'email' => $email,
+            'password' => Hash::make('pw'), 'created_at' => now(), 'updated_at' => now()]);
+
+        return User::query()->findOrFail($id);
+    }
+
+    protected function signOut(): void
+    {
+        app('auth')->forgetGuards();
+    }
+}

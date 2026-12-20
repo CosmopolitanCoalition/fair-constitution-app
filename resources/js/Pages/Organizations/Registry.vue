@@ -223,6 +223,7 @@ const JOIN_HREF = '/setup/walk/S2.7';
                             </span>
                         </span>
                         <span class="frame-row-end">
+                            <span v-if="row.carried_by === 'template'" class="frame-chip frame-chip--muted"><Icon name="building" size="sm" />{{ t('c_orgspace.reg_carried_by_template') }}</span>
                             <span v-if="row.monopoly_pending" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_institutions.registry.acquisition_review') }}</span>
                             <Link :href="row.href" class="btn btn--ghost btn--sm" :aria-label="t('c_orgspace.open_named', { name: row.name })">{{ t('c_orgspace.open') }}</Link>
                         </span>

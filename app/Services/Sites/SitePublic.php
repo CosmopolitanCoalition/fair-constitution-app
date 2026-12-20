@@ -77,16 +77,28 @@ class SitePublic
             $front,
         );
         $menu = [];
+        $mayRead = $this->memberReader($site, $preview); // W-1045: the menu shows a page for members to its members only.
         foreach ((array) ($copy['menu'] ?? []) as $item) {
-            if (is_array($item) && isset($pages[$item['slug'] ?? ''])) {
+            if (is_array($item) && isset($pages[$item['slug'] ?? '']) && $mayRead((string) ($pages[$item['slug']]['members'] ?? ''))) {
                 $menu[] = ['title' => (string) ($item['title'] ?? ''), 'url' => $ctx->pageUrl((string) $item['slug']), 'current' => $item['slug'] === $slug];
+            }
+        }
+        // W-1045: a page for members only. The editor's preview always shows it.
+        if (! $preview && ! empty($page['members'])) {
+            $refused = $this->forMembers($site, (string) $page['members'], $slug, $base, (string) ($copy['title'] ?? ''));
+            if ($refused !== null) {
+                return $refused;
             }
         }
         $theme = in_array($copy['theme'] ?? null, Sites::THEMES, true) ? $copy['theme'] : 'light';
         $nonce = base64_encode(random_bytes(16));
         $measurementId = $preview ? null : SiteAnalytics::validId($measurementId);
 
+        // W-1035: the title, description, share card, canonical address and structured data.
+        $head = app(SiteSearch::class)->head($site, $copy, $slug, $page, $ctx, request()->getSchemeAndHttpHost(), $preview);
+
         $html = view('sites.page', [
+            'head' => $head,
             'siteTitle' => (string) ($copy['title'] ?? ''),
             'description' => (string) ($copy['description'] ?? ''),
             'pageTitle' => (string) ($page['title'] ?? ''),
@@ -101,7 +113,104 @@ class SitePublic
             'preview' => $preview,
         ])->render();
 
-        return response($html, 200, $this->headers($nonce, $measurementId) + ['Content-Type' => 'text/html; charset=UTF-8']);
+        // W-1045: a page for members is never kept by a shared cache.
+        $private = ! empty($page['members']) ? ['Cache-Control' => 'private, no-store'] : [];
+
+        return response($html, 200, $this->headers($nonce, $measurementId) + ['Content-Type' => 'text/html; charset=UTF-8'] + $private);
+    }
+
+    /**
+     * W-1034: an old address of a published site. Answers a permanent redirect to where it goes
+     * now, or the plain "not found" page.
+     */
+    public function oldAddress(object $site, string $path, ?string $query, string $base): Response
+    {
+        $copy = json_decode((string) ($site->published ?? ''), true);
+        $to = is_array($copy) ? app(SiteRedirects::class)->target($site, $copy, $path, $query, $base) : null;
+
+        // The address stays relative, so a visitor on the owner's own host name stays on it.
+        return $to === null ? $this->missing() : new \Symfony\Component\HttpFoundation\RedirectResponse($to, 301, ['Cache-Control' => 'public, max-age=300']);
+    }
+
+    /**
+     * W-1045: null when the visitor may read a page for members; else the answer. On the owner's
+     * own host name no one is signed in, so the visitor goes to the same page on this node's own
+     * address, where they can sign in.
+     */
+    private function forMembers(object $site, string $members, string $slug, string $base, string $siteTitle): ?Response
+    {
+        if ((string) $site->owner_type !== 'organization') {
+            return null;
+        }
+        if ($base === '') {
+            return new \Symfony\Component\HttpFoundation\RedirectResponse(rtrim((string) config('app.url'), '/').Sites::address((string) $site->slug).'/'.$slug, 302);
+        }
+        $levels = app(\App\Services\Organizations\OrgMemberLevels::class);
+        $level = $members === 'members' ? null : $members;
+        $viewer = request()->user();
+        if ($viewer !== null && $levels->isMember((string) $viewer->getKey(), (string) $site->owner_id, $level)) {
+            return null;
+        }
+        if ($viewer === null && request()->hasSession()) {
+            // After the sign-in the person comes back to this page (CompletesSignIn: redirect()->intended()).
+            request()->session()->put('url.intended', $base.'/'.$slug);
+        }
+        $nonce = base64_encode(random_bytes(16));
+        $html = view('sites.members', [
+            'nonce' => $nonce, 'siteTitle' => $siteTitle, 'signedIn' => $viewer !== null,
+            'level' => $level === null ? null : $levels->levelName((string) $site->owner_id, $level),
+            'login' => '/login',
+        ])->render();
+
+        return response($html, $viewer === null ? 401 : 403, $this->headers($nonce, null) + ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
+    }
+
+    /**
+     * W-1045: a check "may the visitor read a page for these members?" that reads each level once.
+     *
+     * @return callable(string): bool
+     */
+    private function memberReader(object $site, bool $preview): callable
+    {
+        $known = [];
+
+        return function (string $members) use ($site, $preview, &$known): bool {
+            if ($members === '' || $preview || (string) $site->owner_type !== 'organization') {
+                return true;
+            }
+            if (! array_key_exists($members, $known)) {
+                $viewer = request()->user();
+                $known[$members] = $viewer !== null && app(\App\Services\Organizations\OrgMemberLevels::class)->isMember((string) $viewer->getKey(), (string) $site->owner_id, $members === 'members' ? null : $members);
+            }
+
+            return $known[$members];
+        };
+    }
+
+    /** W-1035: the sitemap of a published site. */
+    public function sitemap(object $site, string $base): Response
+    {
+        $copy = json_decode((string) ($site->published ?? ''), true);
+        if (! is_array($copy)) {
+            return $this->missing();
+        }
+
+        return response(app(SiteSearch::class)->sitemap($site, $copy, request()->getSchemeAndHttpHost(), $base), 200, [
+            'Content-Type' => 'application/xml; charset=UTF-8', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=300',
+        ]);
+    }
+
+    /** W-1035: the robots file of a published site. */
+    public function robots(object $site, string $base): Response
+    {
+        $copy = json_decode((string) ($site->published ?? ''), true);
+        if (! is_array($copy)) {
+            return $this->missing();
+        }
+
+        return response(app(SiteSearch::class)->robots($copy, request()->getSchemeAndHttpHost(), $base), 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=300',
+        ]);
     }
 
     /** One picture the published copy names, or the plain "not found" page. */
