@@ -576,6 +576,13 @@ class HouseholdRules
         if (! $this->hasRequestColumns()) {
             return 'This needs two people, and this box cannot save requests yet.';
         }
+        // The same adult asking for the same act again keeps the one open request. It is not saved twice.
+        $same = DB::table('household_proposals')->where('household_id', $householdId)->where('proposed_by', $byId)->where('status', 'open')
+            ->where('needs', 'two')->where('act', mb_substr($act, 0, 24))->where('payload', json_encode($payload))
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->exists();
+        if ($same) {
+            return self::SAVED;
+        }
         DB::table('household_proposals')->insert([
             'id' => (string) Str::uuid(), 'household_id' => $householdId, 'act' => mb_substr($act, 0, 24), 'payload' => json_encode($payload),
             'proposed_by' => $byId, 'agreed' => json_encode([$byId]), 'status' => 'open', 'needs' => 'two', 'setting' => $setting,

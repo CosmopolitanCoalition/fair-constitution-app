@@ -31401,10 +31401,10 @@
   {
    "id": "W-0625",
    "title": "Workout data model: exercises, programs, days, sessions, sets",
-   "phase": "F9",
-   "order": 246,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "An original model. Nothing is copied from an outside catalogue.",
    "done_when": "Run the migration and the test set: a program has days, a day has exercises and a session records sets. Deleting a program keeps the past sessions.",
@@ -31417,7 +31417,9 @@
      "wave": "F9"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: WorkoutModelTest::test_a_program_has_days_and_a_session_records_sets_and_delete_keeps_the_history (tests/Feature/WorkoutModelTest.php:131). The media, content and workout set passes on main on Enterprise (85 tests, 44 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31430,14 +31432,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge as a test person and record the result."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. WorkoutModelTest::test_a_program_has_days_and_a_session_records_sets_and_delete_keeps_the_history (tests/Feature/WorkoutModelTest.php:131)."
     }
    ],
    "build": "built_operator",
    "built_text": "Tables for exercises, programs, days, sessions and sets. WorkoutModelTest passes (5 tests).",
    "remains": "You have not seen it on a screen.",
-   "operator_step": "Open /workspace/workouts, write a program with one day and start it.",
-   "wave": "V",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /workspace/workouts, write a program with one day and start it."
   },
   {
    "id": "W-0626",
@@ -32355,10 +32359,10 @@
   {
    "id": "W-0646",
    "title": "Deck factory: a concept becomes a pitch deck with PDF export",
-   "phase": "F11",
-   "order": 276,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "A deck belongs to a content project.",
    "done_when": "Enter a concept of a few lines: a deck with a title, a problem, an answer and an ask is built. Edit one slide. Export a PDF: it opens with the same slides.",
@@ -32371,7 +32375,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: DeckFactoryTest::test_a_concept_becomes_a_deck_one_slide_is_edited_and_the_pdf_file_holds_the_same_slides (:335). The built-in PDF writer holds Western European letters; a deck in another script goes to the print view. The media, content and workout set passes on main on Enterprise (85 tests, 44 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32388,22 +32394,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build a deck from a few lines in Edge and export the PDF."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. DeckFactoryTest::test_a_concept_becomes_a_deck_one_slide_is_edited_and_the_pdf_file_holds_the_same_slides (:335). The built-in PDF writer holds Western European letters; a deck in another script goes to the print view."
     }
    ],
    "build": "built_operator",
    "built_text": "A deck in a content project: built from a concept by your model, or from a template with no model. An editor, a present view with arrow keys, and Export PDF through the print dialog. DeckFactoryTest passes (8 tests).",
    "remains": "You have not seen it on a screen. The PDF comes from the browser print dialog; no direct file.",
-   "operator_step": "Open a content project, build a deck from a few lines and export the PDF.",
-   "wave": "V",
-   "lane": "Media, content and workout"
+   "operator_step": "Open a content project, build a deck from a few lines and export the PDF."
   },
   {
    "id": "W-0647",
    "title": "Assistant tools: build a deck, draft posts, schedule a post",
-   "phase": "F11",
-   "order": 277,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The tools go through ToolCatalog and AssistantAccess.",
    "done_when": "Ask the assistant to build a deck from a note, to draft posts for a video and to schedule one post for a time. Each makes a draft and an approval card. Nothing is published without the approval.",
@@ -32419,7 +32427,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: PublishToolsTest :296, :357, :454 (a deck from a note, drafts per account, a schedule; each only after the approval). The media, content and workout set passes on main on Enterprise (85 tests, 44 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -32432,14 +32442,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ask for a deck and draft posts in Edge with the local model and read \"in 2 hours\"."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. PublishToolsTest :296, :357, :454 (a deck from a note, drafts per account, a schedule; each only after the approval)."
     }
    ],
    "build": "built_operator",
    "built_text": "Four assistant tools: build a deck from a note or a concept, draft posts for a project (one per connected account, fitted to each platform), set the time of a post, and read the queue. Each makes drafts only, after an approval card. No tool approves or sends. PublishToolsTest passes (13 tests).",
    "remains": "You have not asked the assistant on a screen. A draft made by the assistant holds no file; you add it on the posts page. Phrases such as \"in 2 hours\" are not read.",
-   "operator_step": "Ask the assistant: build a deck about <a concept>. Then: draft posts for <a project>.",
-   "wave": "V",
-   "lane": "Media, content and workout"
+   "operator_step": "Ask the assistant: build a deck about <a concept>. Then: draft posts for <a project>."
   },
   {
    "id": "W-0648",
@@ -33950,10 +33962,10 @@
   {
    "id": "W-0682",
    "title": "Household and organization contact lists",
-   "phase": "F13",
-   "order": 302,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A household or organization keeps a contact list it owns as a group, like its shared calendar and files. State today: not_built_not_tracked Size: small.",
    "done_when": "In a household, add a contact to the household contact list. A second household member sees and edits it. A person outside the household does not see it. The same works for an organization.",
@@ -33966,7 +33978,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: GroupContactsTest :132 (household) and :222 (organization). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -33979,14 +33993,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge with two test household members and one outsider."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. GroupContactsTest :132 (household) and :222 (organization)."
     }
    ],
    "build": "built_operator",
    "built_text": "A household and an organization each have a contact list. Members see it on the Contacts page as a source and can copy a contact to their own list. The assistant contact search reads the lists of the bodies a person belongs to. GroupContactsTest passes (5 tests).",
    "remains": "You have not used it. Notes and follow-ups stay personal and their forms fail on a group contact. Calls, texts and the receptionist by name still read personal contacts only. Group lists do not go to phone sync.",
-   "operator_step": "On the Contacts page choose your household as the source and add a contact.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "On the Contacts page choose your household as the source and add a contact."
   },
   {
    "id": "W-0683",
@@ -34472,10 +34488,10 @@
   {
    "id": "W-0694",
    "title": "Translate button on messages in rooms and direct conversations",
-   "phase": "F13",
-   "order": 307,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A translate control in live rooms and conversations that calls the server translation route, with the privacy rail that never cloud-translates a private room. State today: partly_built_not_tracked. Server route and privacy gate exist. No client control. Size: small.",
    "done_when": "In a public room, a message in Spanish shows a Translate control. Pressing it shows the message in the reader's language. In a private room the control does not send the text to a cloud service and says so.",
@@ -34488,7 +34504,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: MessageTranslationTest :199 and :231; tests/js/messageTranslate.test.mjs :16 and :83 (the dock and the live civic room carry the control and the privacy line). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34501,14 +34519,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Connect a local translation engine or the local model and press Translate on a test message."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. MessageTranslationTest :199 and :231; tests/js/messageTranslate.test.mjs :16 and :83 (the dock and the live civic room carry the control and the privacy line)."
     }
    ],
    "build": "built_outside",
    "built_text": "A Translate control on messages in rooms and direct conversations. Private text is translated only by an engine on the node; with none the control says so and sends nothing out. A translation is kept so a second reader does not pay again. MessageTranslationTest passes (8 tests).",
    "remains": "No real translation engine is on the node, so the control translates nothing yet. The message dock and the live civic room have no control.",
-   "operator_step": "Connect a local translation engine or a local model, then select Translate on a message.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Connect a local translation engine or a local model, then select Translate on a message."
   },
   {
    "id": "W-0695",
@@ -34636,10 +34656,10 @@
   {
    "id": "W-0698",
    "title": "Short readable links for shareable pages (elections, bills, cases, organizations, rooms, streams)",
-   "phase": "F13",
-   "order": 306,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Every shareable page (election, bill, case, organization, room, stream) uses a slug or a short base62 or Sqids id. State today: partly_built_not_tracked. Helper built, applied to support reports only. Size: medium.",
    "done_when": "Open an election, a bill, a court case, an organization, a room and a broadcast. Each address bar shows a short id or slug, not a 36-character UUID. The old UUID link still opens the same page.",
@@ -34652,7 +34672,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: ShortLinksTest :157 and :175 (six kinds open by a short address; an old row gets its code at the first opening). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34665,14 +34687,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run the backfill on a box when it is quiet and give bills, rooms and streams a short address."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. ShortLinksTest :157 and :175 (six kinds open by a short address; an old row gets its code at the first opening)."
     }
    ],
    "build": "built_operator",
    "built_text": "Elections, organizations and cases open at a short address with a random code; the long address redirects to it. A command gives codes to older rows in bounded batches. ShortLinksTest passes (8 tests).",
    "remains": "You have not opened one. The migration that added the code column took 4 minutes 56 seconds on Defiant. Older rows have no code until the backfill command runs; they open at the long address. Bills, rooms and streams have no short address yet.",
-   "operator_step": "Run the short link backfill command when the box is quiet, then open an election.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Run the short link backfill command when the box is quiet, then open an election."
   },
   {
    "id": "W-0699",
@@ -35531,10 +35555,10 @@
   {
    "id": "W-0719",
    "title": "Household: choose one or two people per setting, with no default rule",
-   "phase": "F13",
-   "order": 303,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: There is no default rule. For each setting, a household chooses whether one person or two people must act. How simple or how detailed the setup is stays the household's choice. Child accounts can be added. State today: built differently: one household-wide preset with a default; open row W-0493 does not require the per-setting rule Size: small.",
    "done_when": "Create a new household. No decision rule is preset. For each household setting (membership, shared spaces, succession, joining a node) the household can set one person or two people. Set two people on membership: adding a member waits until a second adult approves. Set one person on shared spaces: one adult can change it alone.",
@@ -35547,7 +35571,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: HouseholdRulesTest :101, :187, :149, :256; the same request is saved once (:220). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35560,22 +35586,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge with two test adults."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. HouseholdRulesTest :101, :187, :149, :256; the same request is saved once (:220)."
     }
    ],
    "build": "built_operator",
    "built_text": "Each household setting takes its own rule: one adult, or two adults. No rule is set by default; the first use of a setting asks the adults to choose. A two-person act is saved as a request that a second adult confirms. HouseholdRulesTest passes (6 tests).",
    "remains": "You have not used it. The pages for domains, the household site and payment handles answer yes or no only, with no request form. A two-person request is not announced to adults on another node. One adult can save the same request more than once.",
-   "operator_step": "On the household page change a setting, choose the two-person rule, and confirm as a second adult.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "On the household page change a setting, choose the two-person rule, and confirm as a second adult."
   },
   {
    "id": "W-0720",
    "title": "Organization staff task to grant use of organization credentials",
-   "phase": "F13",
-   "order": 304,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Granting the use of a credential an organization owns is a permission inside the organization. The organization's permission structure delegates it as a role or task. State today: partly built: only the organization agent (or household head) can grant Size: small.",
    "done_when": "In an organization, the agent grants a staff member the credentials task through staff delegation (F-ORG-011). That staff member, not the agent, can then grant another member use of an organization credential. After the task is revoked the staff member can no longer grant. Each grant and revoke shows in the organization's audit record.",
@@ -35588,7 +35616,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: OrgCredentialGrantsTest::test_the_task_goes_through_staff_delegation_and_every_grant_and_revoke_is_in_the_audit_record (:213). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35601,14 +35631,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge with a test agent and a test staff member."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. OrgCredentialGrantsTest::test_the_task_goes_through_staff_delegation_and_every_grant_and_revoke_is_in_the_audit_record (:213)."
     }
    ],
    "build": "built_operator",
    "built_text": "An organization gives a staff member the task to grant use of the organization credentials. That member grants and withdraws use; the secret is never shown. Each use is recorded for the agent. OrgCredentialGrantsTest passes.",
    "remains": "You have not used it. A staff member with the task can replace or withdraw a grant the agent made. Grants are recorded in the credential record and not in the hash-chained audit log.",
-   "operator_step": "On an organization give a staff member the credentials task, then grant a credential as that member.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "On an organization give a staff member the credentials task, then grant a credential as that member."
   },
   {
    "id": "W-0721",
@@ -36364,10 +36396,10 @@
   {
    "id": "W-0737",
    "title": "Voice watches: 'tell me when ...', list and cancel",
-   "phase": "F12",
-   "order": 293,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): 'Tell me when the package comes' or 'tell me if WAN latency tops 80 ms' composes a temporary Home Assistant automation or Zabbix trigger. 'List my watches' and 'cancel' manage them. Where: interaction-design.md section 7.",
    "done_when": "Say 'tell me if WAN latency tops 80 ms': a watch is created. 'List my watches' names it. Exceed the limit: the assistant says so. 'Cancel that watch' removes it.",
@@ -36380,7 +36412,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: VoiceWatchesTest::test_the_whole_walk_by_voice_make_list_hear_it_and_cancel (:261). The home, monitoring and single box set passes on main on Enterprise (133 tests, 29 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36397,14 +36431,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run a test Home Assistant with its demo door sensor and make, list and cancel a watch."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. VoiceWatchesTest::test_the_whole_walk_by_voice_make_list_hear_it_and_cancel (:261)."
     }
    ],
    "build": "built_outside",
    "built_text": "\"Tell me when\" and \"tell me if\" make a watch that the node itself checks. \"List my watches\" and \"cancel that watch\" work. A list at /settings/watches. VoiceWatchesTest passes (9 tests).",
    "remains": "No watch has run against a real device or monitoring service. Only Home Assistant entities and Zabbix measures can be watched.",
-   "operator_step": "With Home Assistant connected say: tell me when the front door opens.",
-   "wave": "V",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "With Home Assistant connected say: tell me when the front door opens."
   },
   {
    "id": "W-0738",
@@ -36889,10 +36925,10 @@
   {
    "id": "W-0749",
    "title": "Long posts: articles, a blog page and a newsletter",
-   "phase": "F11",
-   "order": 278,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "A long post with a title, headings, pictures and a cover. A site shows its articles as a blog. A reader follows a writer and gets new articles in the feed or by mail. Posts today are short and have no title or article page.",
    "done_when": "A person writes an article and publishes it. It shows on the site blog page and in followers' feeds. A reader who chose mail gets it by mail. The writer sees the list of followers.",
@@ -36905,7 +36941,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: LongPostsTest :158 and :232 (an article on the blog block and in a follower's feed; a confirmed reader gets one mail). The media, content and workout set passes on main on Enterprise (85 tests, 44 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36922,14 +36960,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Write and publish an article in Edge; a follower who chose mail gets it in the native inbox."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. LongPostsTest :158 and :232 (an article on the blog block and in a follower's feed; a confirmed reader gets one mail)."
     }
    ],
    "build": "built_operator",
    "built_text": "Articles at /settings/articles with a title, a cover, blocks, drafts and an edited mark. A blog block for sites. Followers. New articles by mail to a confirmed address with an unsubscribe link. LongPostsTest passes (8 tests).",
    "remains": "You have not seen it on a screen. No mail has been sent through a real mail server. An article of an organization cannot go to a community. If the mail line stops during a send, the remaining mail is not resumed.",
-   "operator_step": "Open /settings/articles, write one article and publish it to the public.",
-   "wave": "V",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /settings/articles, write one article and publish it to the public."
   },
   {
    "id": "W-0750",
@@ -36979,10 +37019,10 @@
   {
    "id": "W-0751",
    "title": "Kinds of post: short video scroll, picture set, short text, long video",
-   "phase": "F11",
-   "order": 279,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "One post store, several views: a full-screen scroll of short videos, a picture grid, a text stream, long videos, live rooms. Posts carry media today (PostMedia) and the page has one list view.",
    "done_when": "On the posts page a person switches between All, Short videos, Pictures, Text and Live. The short video view shows one video at a time and moves to the next on a swipe or a key. Each view shows only posts the person may see.",
@@ -36995,7 +37035,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: PostKindsTest :200 and :293; tests/js/postKinds.test.mjs. The media, content and workout set passes on main on Enterprise (85 tests, 44 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -37008,22 +37050,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Open /posts at phone and TV size and switch to Short videos."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. PostKindsTest :200 and :293; tests/js/postKinds.test.mjs."
     }
    ],
    "build": "built_operator",
    "built_text": "Each post has a kind. The posts page has views All, Short videos, Pictures, Text, Long videos and Live. The short video view shows one video at a time with swipe, arrow keys and remote keys. PostKindsTest passes (6 tests).",
    "remains": "You have not seen it on a phone and a TV. Older videos have no known length until the media programs run, so they show under Long videos. A live room in a public square shows only to its owner.",
-   "operator_step": "Open /posts on the phone and switch to Short videos.",
-   "wave": "V",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /posts on the phone and switch to Short videos."
   },
   {
    "id": "W-0752",
    "title": "Feed by source: places, organizations, friends, family",
-   "phase": "F11",
-   "order": 280,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The feed draws from the places a person resides in, the organizations the person is in, circles of friends, and the household. The audience kinds exist (me, household, organization, circle, community, public). This row adds the choice of source on the feed and checks each one.",
    "done_when": "A person picks one source or several. The feed shows only posts from those sources. A person who leaves an organization stops seeing its member posts.",
@@ -37036,7 +37080,9 @@
      "wave": "F11"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: FeedSourcesTest :123, :144, :190. The media, content and workout set passes on main on Enterprise (85 tests, 44 JS tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -37049,14 +37095,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Pick one source and two in Edge, and filter posts copied from linked nodes by source."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. FeedSourcesTest :123, :144, :190."
     }
    ],
    "build": "built_operator",
    "built_text": "The feed takes one source or several: places, organizations, circles, household, followed writers, public. The choice is kept per person and combines with the kind. A person who leaves an organization stops seeing its member posts at once. FeedSourcesTest passes (7 tests).",
    "remains": "You have not seen it on a screen. Posts copied from linked nodes are not filtered by source. The followed-writers source reads the older follow table and not the article followers.",
-   "operator_step": "Open /posts and pick one source, then two.",
-   "wave": "V",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /posts and pick one source, then two."
   },
   {
    "id": "W-0753",
@@ -44460,10 +44508,10 @@
   {
    "id": "W-0923",
    "title": "Phone as remote and keyboard for a TV",
-   "phase": "F29",
-   "order": 165,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Screen acts carry one kind, navigate (screenActs.js:42, ScreenActs.php:130,204,283). A phone cannot send arrow keys, Enter, Back or typed text to a paired TV; the TV has only its on-screen keyboard (TvInputHost.vue). Area: cross-device. Modes: tv, phone, cross-device. Size: M.",
    "done_when": "A remote page on the phone sends key and text acts to a chosen paired screen of the same person; the TV runs them through tvInput; a test pins the act kinds and the owner check.",
@@ -44477,7 +44525,8 @@
     }
    ],
    "evidence": [
-    "resources/js/lib/screenActs.js: an act is still only kind 'navigate'."
+    "resources/js/lib/screenActs.js: an act is still only kind 'navigate'.",
+    "Wave V, 2026-12-20: RemoteActsTest :117, :135, :160, :189; tests/js/remoteActs.test.mjs. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44487,18 +44536,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched screenActs.js and app/Services/Devices/ScreenActs.php for key or text act kinds. No hit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. RemoteActsTest :117, :135, :160, :189; tests/js/remoteActs.test.mjs."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0924",
    "title": "The remote's voice key starts the assistant",
-   "phase": "F29",
-   "order": 166,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "tvInput.js, remoteKeys.js and JarvisOverlay.vue:134-146 map arrows, Enter, Back, Escape and digits; no key starts listening. A TV without a room speaker has no spoken path from the remote. Area: household screens. Modes: tv, speech. Size: S.",
    "done_when": "A voice or assistant key of the remote (and a long press of Enter where none exists) opens the drawer listening; tested with synthetic key events.",
@@ -44511,7 +44562,9 @@
      "wave": "W6 shared screens and hand-off"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: tests/js/voiceKey.test.mjs :62, :82, :100, :154. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -44520,10 +44573,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/lib/tvInput.js and remoteKeys.js for voice, assistant and long press. No hit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/js/voiceKey.test.mjs :62, :82, :100, :154."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0925",
@@ -44561,10 +44616,10 @@
   {
    "id": "W-0926",
    "title": "Glance cards on the car home",
-   "phase": "F29",
-   "order": 167,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Car.vue shows the last four lines of talk and three ask buttons (today, tasks, mail) only (Car.vue:22,36-47). There is no next event with a navigation link, no unread count and no next civic deadline. Area: calendar. Modes: vehicle. Size: S.",
    "done_when": "The car home shows next event (with its place opened in the navigation link), unread messages count and the next civic deadline as large cards, each also readable by voice.",
@@ -44578,7 +44633,8 @@
     }
    ],
    "evidence": [
-    "resources/js/Pages/Device/Car.vue: still the talk lines, the ask buttons and one text field. No event, unread or deadline card."
+    "resources/js/Pages/Device/Car.vue: still the talk lines, the ask buttons and one text field. No event, unread or deadline card.",
+    "Wave V, 2026-12-20: CarGlanceTest :117, :189, :203; tests/js/carGlance.test.mjs. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44588,10 +44644,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched Car.vue for event, unread, deadline and card. Only the text field matched."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. CarGlanceTest :117, :189, :203; tests/js/carGlance.test.mjs."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0927",
@@ -44633,10 +44691,10 @@
   {
    "id": "W-0928",
    "title": "Connection state and failed sends in the frame",
-   "phase": "F29",
-   "order": 169,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "No page or the frame reads navigator.onLine (only VoiceLoopChip, Pair, Machines do) and app.js registers router.on('success') only (app.js:74); no handler for a failed Inertia send. The service worker shows the offline page for a page load only (sw.js pageAnswer). Area: all. Modes: phone, vehicle, tablet. Size: S.",
    "done_when": "The frame shows a plain 'no connection' line when offline; a failed send keeps the form values and offers Try again; tested by stubbing a network failure.",
@@ -44650,7 +44708,8 @@
     }
    ],
    "evidence": [
-    "resources/js/lib/navigationProgress.js: failRequest only ends the page progress indicator."
+    "resources/js/lib/navigationProgress.js: failRequest only ends the page progress indicator.",
+    "Wave V, 2026-12-20: tests/js/connection.test.mjs :45, :58, :126. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44660,18 +44719,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js for navigator.onLine and router.on handlers. No frame line for offline and no Try again for a failed send."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/js/connection.test.mjs :45, :58, :126."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0929",
    "title": "Frame keyboard shortcuts",
-   "phase": "F29",
-   "order": 170,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "AppShellV2 handles Escape only (AppShellV2.vue:317-327); CmdBar handles its own flyouts. There is no key to open the assistant, jump to a space or open search. Area: all. Modes: mouse-keyboard, monitor. Size: S.",
    "done_when": "Documented shortcuts open the assistant, move between the five spaces and focus search; they are off inside text fields and listed on a help card; a test pins them.",
@@ -44685,7 +44746,8 @@
     }
    ],
    "evidence": [
-    "resources/js/Layouts/AppShellV2.vue: onKeydown still handles Escape only."
+    "resources/js/Layouts/AppShellV2.vue: onKeydown still handles Escape only.",
+    "Wave V, 2026-12-20: tests/js/shortcuts.test.mjs :22, :33, :51, :79, :93. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44695,18 +44757,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Components/Frame, ShellV2 and Layouts for keydown handlers. Only Escape, the CmdBar flyouts and the kiosk remote keys."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/js/shortcuts.test.mjs :22, :33, :51, :79, :93."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0930",
    "title": "Frame search across pages and items",
-   "phase": "F29",
-   "order": 171,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "No search exists in AppShellV2.vue, SpaceNav.vue or SpacePages.vue. The 196 pages are found by the space menus only. Area: all. Modes: mouse-keyboard, monitor, tv, speech. Size: M.",
    "done_when": "A search field in the frame finds registry pages and the person's readable items (bills, cases, organizations, places); it works with keyboard, the TV keyboard and a spoken 'search for'.",
@@ -44721,7 +44785,8 @@
    ],
    "evidence": [
     "resources/js/Components/ShellV2/LearnFlyout.vue: the only search in the frame. It finds guides.",
-    "app/Services/Flows/Find/FlowFind.php: one matcher for typed and spoken words. It finds guided flows, not pages or items."
+    "app/Services/Flows/Find/FlowFind.php: one matcher for typed and spoken words. It finds guided flows, not pages or items.",
+    "Wave V, 2026-12-20: Frame/FrameSearchTest :132, :168, :206, :222; tests/js/frameSearch.test.mjs. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44731,18 +44796,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Components/Frame, ShellV2 and Layouts for search. Only the guide finder of the Learn menu exists."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. Frame/FrameSearchTest :132, :168, :206, :222; tests/js/frameSearch.test.mjs."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0931",
    "title": "District editing by list for keyboard, touch and TV",
-   "phase": "F29",
-   "order": 172,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The editors show only in desktop mode (EDITOR_MODES mapTools.js:16) and draw with leaflet-draw and map clicks (Districts.vue:1768-1771). A place cannot be moved between districts with the keyboard, a finger or a remote; F-ELB-008 Manual District Draw has no tool. Area: map viewer and districting. Modes: mouse-keyboard, touch, tv, monitor. Size: L.",
    "done_when": "A list editor moves a child place from one district to another with buttons and keys, shows the seat effect, and files through the same server checks; it shows on desktop, tablet and TV.",
@@ -44763,7 +44830,8 @@
    ],
    "evidence": [
     "resources/js/Components/Legislature/mapTools.js: EDITOR_MODES is still ['desktop']. Other modes get the read-only list.",
-    "resources/js/Components/Legislature/ReadOnlyMapList.vue: the list is read-only."
+    "resources/js/Components/Legislature/ReadOnlyMapList.vue: the list is read-only.",
+    "Wave V, 2026-12-20: tests/js/districtMoves.test.mjs :30, :44, :60, :80, :96; DistrictListMoveTest :79. The list editor is on the Type A district page; a real move on a PostgreSQL box is in the box regression run. The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44781,18 +44849,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Remote control after build/ye-remote: this row covers the district editor rows, which the remote reach sweep records as desktop only. No second row is added."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/js/districtMoves.test.mjs :30, :44, :60, :80, :96; DistrictListMoveTest :79. The list editor is on the Type A district page; a real move on a PostgreSQL box is in the box regression run."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0932",
    "title": "Name the district map for screen readers",
-   "phase": "F29",
-   "order": 173,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The map containers on Districts.vue:1570 and TypeBDistricts.vue:1513 have no role or aria-label, while Residency.vue:638 and ElectionDetail.vue:360 label theirs. Area: map viewer and districting. Modes: accessibility. Size: S.",
    "done_when": "Both map containers carry a role and a label that names the place and the map; an axe check of both pages passes for the map region.",
@@ -44807,7 +44877,8 @@
    ],
    "evidence": [
     "resources/js/Pages/Legislature/Districts.vue: line 1570 is still <div id=\"legislature-map\"> with no role and no label.",
-    "resources/js/Pages/Legislature/TypeBDistricts.vue: line 1513 is the same."
+    "resources/js/Pages/Legislature/TypeBDistricts.vue: line 1513 is the same.",
+    "Wave V, 2026-12-20: tests/js/mapRegionAxe.test.mjs :40 and :53 (role and label on both map containers; axe finds zero violations). The device and voice set passes on main on Enterprise (85 tests, 76 JS tests). The run on a real phone, TV remote and car screen is in the box regression run."
    ],
    "history": [
     {
@@ -44817,10 +44888,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Both containers are unchanged."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/js/mapRegionAxe.test.mjs :40 and :53 (role and label on both map containers; axe finds zero violations)."
     }
-   ],
-   "wave": "V",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0933",

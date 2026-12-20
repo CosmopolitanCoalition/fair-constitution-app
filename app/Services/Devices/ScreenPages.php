@@ -109,6 +109,43 @@ class ScreenPages
         return null;
     }
 
+    /**
+     * Work row W-0930: the pages whose name, or one of whose spoken names, holds every word of the
+     * search. A page whose name is the words comes first, then a name that starts with them, then
+     * the rest, each group by name. A page of a test world is found only on a test world.
+     *
+     * @return list<array{id: string, href: string, name: string, private: bool, kit: string, operator: bool}>
+     */
+    public static function matching(string $said, int $limit = 8): array
+    {
+        $words = array_values(array_filter(explode(' ', self::normalize($said)), fn ($w) => $w !== ''));
+        if ($words === [] || preg_match('#[/\\\\:]#', $said) === 1) {
+            return [];
+        }
+        $whole = implode(' ', $words);
+        $found = [];
+        foreach (self::rows() as $row) {
+            $name = self::normalize($row['name']);
+            $texts = array_merge([$name], $row['spoken']);
+            $best = null;
+            foreach ($texts as $text) {
+                foreach ($words as $w) {
+                    if (! str_contains($text, $w)) {
+                        continue 2;
+                    }
+                }
+                $rank = $text === $whole ? 0 : (str_starts_with($text, $whole) ? 1 : 2);
+                $best = $best === null ? $rank : min($best, $rank);
+            }
+            if ($best !== null && ($page = self::known($row)) !== null) {
+                $found[] = [$best, $name, $page];
+            }
+        }
+        usort($found, fn ($a, $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+
+        return array_map(fn ($f) => $f[2], array_slice($found, 0, max(1, $limit)));
+    }
+
     /** True when the copy of the page registry was read. False on a box that reads the registry file as text. */
     public static function fromCopy(): bool
     {

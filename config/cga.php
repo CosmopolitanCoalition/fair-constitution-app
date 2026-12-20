@@ -547,6 +547,16 @@ return [
     ],
 
     /*
+    | W-0497 - the name server of this box (php artisan node:zone-serve).
+    | port: the port it listens on inside its container. The box publishes it as port 53.
+    | hold_seconds: for how long the records of the zone are reused between questions.
+    */
+    'zone' => [
+        'port' => (int) env('CGA_ZONE_PORT', 5353),
+        'hold_seconds' => (int) env('CGA_ZONE_HOLD_SECONDS', 5),
+    ],
+
+    /*
     | W-0607 - the locked area. The seconds an unlocked area stays open with no use of it.
     | After that it closes and asks for the second unlock again.
     */

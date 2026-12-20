@@ -39,6 +39,8 @@ class OverlayController extends Controller
             'act' => \App\Services\Assistant\VoiceCommands::screenAct($uid),
             // W-0591: the next act sent to this screen by name, or asked from this screen. It is given once.
             'screen_act' => rescue(fn () => app(\App\Services\Devices\ScreenActs::class)->next($r), null, false),
+            // Work row W-0923: the keys and the text a phone sent to this screen as a remote. Each is given once, in order.
+            'screen_keys' => rescue(fn () => app(\App\Services\Devices\ScreenActs::class)->remoteNext($r), [], false),
             // Lane assistant-modes (W-0733): the mode of this display, its layout, the modes to pick from and dictated words to type.
             'display_mode' => rescue(fn () => app(\App\Services\Assistant\Modes\DisplayModes::class)->forScreen($r), null, false),
             'phone' => DB::table('user_integrations')->where('user_id', $uid)->where('provider', 'phone')->where('enabled', true)->exists()];
