@@ -3557,5 +3557,9 @@
     ":What :how. Open the Backups page to see why and to run it again.": ":What :how. Open the Backups page to see why and to run it again.",
     "A backup did not run": "A backup did not run",
     "There is no :what yet. A backup should have run by now. Open the Backups page to run one.": "There is no :what yet. A backup should have run by now. Open the Backups page to run one.",
-    ":What is from :when UTC. A newer one should have run by now. Open the Backups page to run one.": ":What is from :when UTC. A newer one should have run by now. Open the Backups page to run one."
+    ":What is from :when UTC. A newer one should have run by now. Open the Backups page to run one.": ":What is from :when UTC. A newer one should have run by now. Open the Backups page to run one.",
+    "Vote open": "Vote open",
+    "Rejected": "Rejected",
+    "Not applied": "Not applied",
+    "This act passed its vote and was not applied. The office exists already. Change the name or the kind and propose it again.": "This act passed its vote and was not applied. The office exists already. Change the name or the kind and propose it again."
 }
