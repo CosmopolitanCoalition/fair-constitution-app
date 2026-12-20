@@ -1,4 +1,4 @@
-<script setup>
+<script setup>import HelpBox from '@/Components/Ui/HelpBox.vue';
 import SortedRows from '@/Components/Ui/SortedRows.vue';
 import SortTh from '@/Components/Ui/SortTh.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -1485,10 +1485,9 @@ onBeforeUnmount(() => {
                                 <div class="relative group inline-flex items-center gap-1">
                                     <span class="text-gov-fg-muted text-[10px] uppercase font-semibold">{{ sec.title }}</span>
                                     <span v-if="sec.sub" class="text-gov-fg-subtle normal-case font-normal text-[10px]">{{ sec.sub }}</span>
-                                    <span class="text-gov-fg-subtle text-[9px] cursor-help select-none ms-0.5">?</span>
-                                    <div class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-64 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug hidden group-hover:block shadow-lg">
+                                    <HelpBox mark-class="text-gov-fg-subtle text-[9px] ms-0.5" box-class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-64 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug shadow-lg">
                                         {{ sec.tip }}
-                                    </div>
+                                    </HelpBox>
                                 </div>
                                 <span v-if="sec.rightLabel" class="text-[10px] whitespace-nowrap">
                                     <span class="text-gov-fg-muted">{{ sec.rightLabel }}</span>

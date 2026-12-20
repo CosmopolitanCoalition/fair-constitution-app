@@ -97,8 +97,7 @@
                 <span class="flex-1 leading-snug">
                     {{ t('c_shell_components.geodata_flag_queue.health_before', 'These are') }} <span class="text-gray-300">{{ t('c_shell_components.geodata_flag_queue.health_term', 'map health statistics') }}</span>{{ t('c_shell_components.geodata_flag_queue.health_after', ', not blocking errors. Most describe real-world geography the import recorded faithfully — disputed borders, island groups administered from a mainland, a source that lists the same village twice. Accepting is often the right call.') }}
                 </span>
-                <span class="text-gray-600 text-[9px] cursor-help select-none mt-0.5">?</span>
-                <div class="pointer-events-none absolute right-0 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug hidden group-hover:block shadow-lg space-y-1">
+                <HelpBox mark-class="text-gray-600 text-[9px] mt-0.5" box-class="pointer-events-none absolute right-0 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1">
                     <div>
                         <span class="text-red-300 font-semibold">{{ t('c_shell_components.geodata_flag_queue.nature_structural', 'Structural') }}</span>{{ t('c_shell_components.geodata_flag_queue.nature_structural_body', ' — the tree itself is wrong. Worth acting on; a detached parent hides its whole subtree from districting.') }}
                     </div>
@@ -111,7 +110,7 @@
                     <div class="pt-1 border-t border-gray-600 text-gray-400">
                         {{ t('c_shell_components.geodata_flag_queue.hover_before', 'Hover any check\'s') }} <span class="text-gray-300">?</span> {{ t('c_shell_components.geodata_flag_queue.hover_after', 'for what it measures and how to read it.') }}
                     </div>
-                </div>
+                </HelpBox>
             </div>
 
             <div v-if="flagsError" class="text-[11px] text-red-400 mb-2">{{ flagsError }}</div>
@@ -159,9 +158,8 @@
                           :class="natureChip(group.category)">
                         {{ natureText(group.category) }}
                     </span>
-                    <span class="text-gray-600 text-[9px] cursor-help select-none ml-0.5">?</span>
 
-                    <div class="pointer-events-none absolute left-0 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug hidden group-hover:block shadow-lg space-y-1">
+                    <HelpBox mark-class="text-gray-600 text-[9px] ml-0.5" box-class="pointer-events-none absolute left-0 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1">
                         <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.geodata_flag_queue.measures_label', 'Measures.') }}</span> {{ checkText(group.category, 'measures') }}</div>
                         <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.geodata_flag_queue.why_label', 'Why it matters.') }}</span> {{ checkText(group.category, 'why') }}</div>
                         <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.geodata_flag_queue.reading_label', 'How to read it.') }}</span> {{ checkText(group.category, 'reading') }}</div>
@@ -171,7 +169,7 @@
                         <div class="pt-1 border-t border-gray-600 text-gray-400">
                             {{ natureHint(group.category) }}
                         </div>
-                    </div>
+                    </HelpBox>
                 </div>
                 <div v-if="isCategoryOpen(group)" class="space-y-1">
                     <div v-for="flag in group.flags" :key="flag.id"
@@ -323,7 +321,7 @@
     </div>
 </template>
 
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>import HelpBox from '@/Components/Ui/HelpBox.vue';import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'

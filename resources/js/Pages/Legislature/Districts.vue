@@ -422,10 +422,9 @@
                             <div>
                                 <div class="relative group inline-flex items-center gap-1 mb-0.5">
                                     <span class="text-gray-300 text-[10px] uppercase font-semibold">{{ t('c_legislature_pages.districts.community_integrity', 'Community Integrity') }}</span>
-                                    <span class="text-gray-300 text-[9px] cursor-help select-none ms-0.5">?</span>
-                                    <div class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-56 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug hidden group-hover:block shadow-lg">
+                                    <HelpBox mark-class="text-gray-300 text-[9px] ms-0.5" box-class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-56 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug shadow-lg">
                                         {{ t('c_legislature_pages.districts.community_integrity_tip', 'Districts drawn along pre-existing administrative boundaries help preserve community integrity. Manual line-drawing is only needed when a jurisdiction has more seats than the constitutional ceiling allows and has no child subdivisions. In all other cases, sub-districts can be created along existing administrative borders.') }}
-                                    </div>
+                                    </HelpBox>
                                 </div>
                                 <div v-if="props.stats?.community_integrity" class="space-y-0.5">
                                     <div class="flex items-baseline gap-1">
@@ -460,10 +459,9 @@
                             <div>
                                 <div class="relative group inline-flex items-center gap-1 mb-0.5">
                                     <span class="text-gray-300 text-[10px] uppercase font-semibold">{{ t('c_legislature_pages.districts.constitutional_contiguity', 'Constitutional Contiguity') }}</span>
-                                    <span class="text-gray-300 text-[9px] cursor-help select-none ms-0.5">?</span>
-                                    <div class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-56 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug hidden group-hover:block shadow-lg">
+                                    <HelpBox mark-class="text-gray-300 text-[9px] ms-0.5" box-class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-56 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug shadow-lg">
                                         {{ t('c_legislature_pages.districts.contiguity_tip', 'Contiguity is considered broken only when it was achievable in the first place. Geographic impossibilities are exempt. These include island jurisdictions with no land border to any sibling, members completely surrounded by jurisdictions too large to combine without breaching the constitutional ceiling, and single-member districts, which are never constitutionally incongruous. The same applies to similarly isolated clusters that cannot reach the constitutional floor.') }}
-                                    </div>
+                                    </HelpBox>
                                 </div>
                                 <div v-if="props.stats?.contiguity" class="space-y-0.5">
                                     <div class="flex items-baseline gap-1">
@@ -511,11 +509,10 @@
                                     <div class="inline-flex items-center gap-1">
                                         <span class="text-gray-300 text-[10px] uppercase font-semibold">{{ t('c_legislature_pages.districts.population_equality', 'Population Equality') }}</span>
                                         <span class="text-gray-300 normal-case font-normal text-[10px]">{{ t('c_legislature_pages.districts.district_count_paren', { count: props.stats.population_equality.district_count }) }}</span>
-                                        <span class="text-gray-300 text-[9px] cursor-help select-none ms-0.5">?</span>
-                                        <div class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-56 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug hidden group-hover:block shadow-lg">
+                                        <HelpBox mark-class="text-gray-300 text-[9px] ms-0.5" box-class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-56 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug shadow-lg">
                                             {{ t('c_legislature_pages.districts.equality_tip', 'Measures how evenly each district\'s population-per-seat matches the ideal "one person, one vote" standard. Lower deviation means each vote carries more equal weight.') }}
                                             <span class="block mt-1 text-gray-400">{{ t('c_legislature_pages.districts.equality_tip_sub', '(Includes all sub-national districts in this map.)') }}</span>
-                                        </div>
+                                        </HelpBox>
                                     </div>
                                     <span class="text-gray-400 text-[10px] shrink-0">
                                         {{ t('c_legislature_pages.districts.avg', 'Avg') }} <span :class="qualityColor(props.stats.population_equality.avg_deviation_pct, 3, 7)">{{ props.stats.population_equality.avg_deviation_pct }}%</span>
@@ -607,10 +604,9 @@
                                 <div class="relative group flex items-baseline justify-between gap-2 mb-0.5">
                                     <div class="inline-flex items-center gap-1">
                                         <span class="text-gray-300 text-[10px] uppercase font-semibold">{{ t('c_legislature_pages.districts.shape_compactness', 'Shape Compactness') }}</span>
-                                        <span class="text-gray-300 text-[9px] cursor-help select-none ms-0.5">?</span>
-                                        <div class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-56 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug hidden group-hover:block shadow-lg">
+                                        <HelpBox mark-class="text-gray-300 text-[9px] ms-0.5" box-class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-56 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug shadow-lg">
                                             {{ t('c_legislature_pages.districts.compactness_tip', 'Measures whether the district\'s outer boundary is compact or irregular using the Convex Hull Ratio: district area divided by the area of its convex hull (1.0 = perfectly convex).') }}
-                                        </div>
+                                        </HelpBox>
                                     </div>
                                     <span v-if="props.stats?.shape_compactness" class="text-gray-400 text-[10px] shrink-0">
                                         {{ t('c_legislature_pages.districts.mean', 'Mean') }} <span class="text-gray-300">{{ props.stats.shape_compactness.mean }}</span>
@@ -652,10 +648,9 @@
                             <div v-if="optimalLabel">
                                 <div class="relative group inline-flex items-center gap-1 mb-1">
                                     <span class="text-gray-300 text-[10px] uppercase font-semibold">{{ t('c_legislature_pages.districts.uniform_political_diversity', 'Uniform Political Diversity') }}</span>
-                                    <span class="text-gray-300 text-[9px] cursor-help select-none ms-0.5">?</span>
-                                    <div class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-56 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug hidden group-hover:block shadow-lg">
+                                    <HelpBox mark-class="text-gray-300 text-[9px] ms-0.5" box-class="pointer-events-none absolute start-0 top-full mt-0.5 z-50 w-56 rounded bg-gray-700 border border-gray-600 p-1.5 text-[10px] text-gray-300 leading-snug shadow-lg">
                                         {{ t('c_legislature_pages.districts.diversity_tip', 'Tracks whether the current map produces evenly-sized districts. Optimal shows the mathematically ideal grouping for this scope. Suboptimal (if shown) is the best achievable given giants and floor exceptions. Current shows what has been committed so far.') }}
-                                    </div>
+                                    </HelpBox>
                                 </div>
                                 <div class="space-y-0.5">
                                     <div class="flex items-baseline gap-1">
@@ -1758,7 +1753,7 @@
         </div>
 </template>
 
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>import HelpBox from '@/Components/Ui/HelpBox.vue';import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
  * Legislature/Districts — THE district mapper, extracted VERBATIM from the
