@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Household\HomeHousehold;
 use App\Services\Household\HouseholdKit;
 use App\Services\Node\FirstRun;
+use App\Services\Node\FirstRunLinks;
 use App\Services\Node\NodeKits;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
@@ -71,6 +72,14 @@ class WhoWhere
         if ($settings->instance_name !== $boxName) {
             $settings->instance_name = $boxName;
             $settings->save();
+        }
+        // W-0612: the first start names the node for other nodes and turns links on, the same step the
+        // older account page (S1.3) runs. The link name comes from the box address, the machine or the box name.
+        // A box that cannot make its node key still goes on: links can be turned on later on the node page.
+        try {
+            app(FirstRunLinks::class)->turnOn($request->getHost(), $boxName, (string) $owner->id);
+        } catch (\Throwable) {
+            // Nothing: the first start never stops on the link step.
         }
         if (FirstRun::available()) {
             $this->firstRun->remember(['owner_sign_in' => (string) $data['sign_in']]);

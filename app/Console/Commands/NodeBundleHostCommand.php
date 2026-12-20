@@ -11,7 +11,9 @@ use Illuminate\Console\Command;
  * command inside the app container, and runs docker itself on the host:
  *
  *   php artisan node:bundle-host list                    every program with its compose profile, services and data folders, as JSON
- *   php artisan node:bundle-host claim                   takes the oldest waiting request and prints its plan as JSON, or {} when none waits
+ *   php artisan node:bundle-host claim [--lease=N]       takes the oldest waiting request and prints its plan as JSON, or {} when none waits.
+ *                                                        With --lease the host step holds the request N seconds: a second copy of the
+ *                                                        host step leaves that program alone until then.
  *   php artisan node:bundle-host report <id> --state=..  closes a request with what the host did and saw
  *   php artisan node:bundle-host report --program=<id> --state=..   a report the host makes on its own timer
  *
@@ -26,7 +28,8 @@ class NodeBundleHostCommand extends Command
         {--program= : The program, for a report the host makes on its own}
         {--failed : The host step did not succeed}
         {--message= : One plain line about what happened}
-        {--state= : What the host saw, as JSON}';
+        {--state= : What the host saw, as JSON}
+        {--lease= : For claim: the seconds the host step holds the request it takes}';
 
     protected $description = 'Hand bundle program requests to the host step and store what it reports';
 
@@ -44,7 +47,13 @@ class NodeBundleHostCommand extends Command
             return self::FAILURE;
         }
         if ($step === 'claim') {
-            $plan = $programs->claim();
+            $lease = $this->option('lease');
+            if ($lease !== null && (! ctype_digit((string) $lease) || (int) $lease < 1)) {
+                $this->error('The lease must be a whole number of seconds above zero.');
+
+                return self::FAILURE;
+            }
+            $plan = $programs->claim($lease === null ? null : (int) $lease);
             $this->line($plan === null ? '{}' : (string) json_encode($plan, JSON_UNESCAPED_SLASHES));
 
             return self::SUCCESS;

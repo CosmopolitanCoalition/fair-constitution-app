@@ -31,10 +31,12 @@
     ],
     "extra_answers": [],
     "modes": [
-        "real"
+        "real",
+        "practice"
     ],
+    "practice": "sample-transcript",
     "learn": "mt_learn",
-    "minutes": 4,
+    "minutes": 5,
     "group": "everyone",
     "launch": [
         {
@@ -126,6 +128,52 @@
             "lede": "mt_private_lede",
             "say": "mt_private_say",
             "handsFree": true
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "mt_check_h",
+            "lede": "mt_check_lede",
+            "say": "mt_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "errors",
+                    "q": "mt_q_errors",
+                    "answer": "yes",
+                    "options": [
+                        {
+                            "value": "yes",
+                            "label": "mt_q_errors_a"
+                        },
+                        {
+                            "value": "no",
+                            "label": "mt_q_errors_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "correct",
+                    "q": "mt_q_correct",
+                    "answer": "stays",
+                    "options": [
+                        {
+                            "value": "stays",
+                            "label": "mt_q_correct_a"
+                        },
+                        {
+                            "value": "gone",
+                            "label": "mt_q_correct_b"
+                        }
+                    ]
+                }
+            ]
         }
     ]
 }

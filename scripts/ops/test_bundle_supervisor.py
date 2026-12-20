@@ -98,6 +98,16 @@ class BundleSupervisorTest(unittest.TestCase):
         bs.consume_one(runner=r)
         self.assertIn("--failed", r.reports()[0])
 
+    def test_the_claim_names_how_long_this_step_holds_the_request(self):
+        # W-0526: a second copy of the step leaves a held program alone, so the lease is always sent.
+        r = Pretend(claim=PLAN)
+        bs.consume_one(runner=r)
+        claim = next(c for c in r.calls if "claim" in c)
+        lease = [a for a in claim if a.startswith("--lease=")]
+        self.assertEqual(lease, [f"--lease={bs.claim_lease()}"])
+        # The lease covers the longest request: the longest prepare step plus the compose command, each under the command limit.
+        self.assertGreaterEqual(bs.claim_lease(), bs.COMMAND_SECONDS * (max(len(v) for v in bs.PREPARE.values()) + 1))
+
     def test_nothing_waits(self):
         r = Pretend(claim=None)
         self.assertFalse(bs.consume_one(runner=r))

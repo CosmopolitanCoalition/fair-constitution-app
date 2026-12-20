@@ -68,6 +68,17 @@ class OutsidePostsController extends Controller
 
     public function check(Request $r): JsonResponse
     {
+        // W-0644: one text checked against several platforms at once names every problem of every platform.
+        $t = $r->validate([
+            'targets' => ['nullable', 'array', 'max:12'],
+            'targets.*.platform' => ['required_with:targets', 'string', 'max:24'],
+            'targets.*.account_kind' => ['nullable', 'string', 'max:12'],
+            'targets.*.account_ref' => ['nullable', 'string', 'max:64'],
+        ]);
+        if (! empty($t['targets'])) {
+            return $this->answer($this->posts->previewTargets($r->user(), $this->input($r, true), array_values($t['targets'])));
+        }
+
         return $this->answer($this->posts->preview($r->user(), $this->input($r, true)));
     }
 

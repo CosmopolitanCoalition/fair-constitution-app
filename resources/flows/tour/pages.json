@@ -1,0 +1,197 @@
+{
+    "about": "Work row W-1024: the page families of the box (the folders of resources/js/Pages; `top` is the pages in no folder). Each family names the flows of the tour that show its pages (`tours`), or the reason it has no tour (`reason`) with its kind: `tool` for a page that is no procedure of a person, `open` for a family that waits for a guide. App\\Services\\Flows\\Tour\\FlowTour::pageFaults is the rule: a built family with no tour and no listed reason is a fault. tests/Feature/Flows/FlowTourTest.php and `php artisan tour:prove` hold it.",
+    "version": 1,
+    "families": {
+        "Auth": {
+            "reason": "The pages of sign-in, sign-up and account recovery. The first start tour shows how the first account is made; no guide walks sign-in, a passkey or recovery.",
+            "kind": "open"
+        },
+        "Build": {
+            "reason": "The build progress page of the desk. It is no procedure of a person.",
+            "kind": "tool"
+        },
+        "Civic": {
+            "tours": [
+                "become-resident",
+                "sign-petition",
+                "start-petition"
+            ]
+        },
+        "Demo": {
+            "reason": "The console of the simulation. It is a tool of the operator.",
+            "kind": "tool"
+        },
+        "Dev": {
+            "reason": "The component kits of the developer. They are no procedure of a person.",
+            "kind": "tool"
+        },
+        "Device": {
+            "tours": [
+                "pair-screen"
+            ]
+        },
+        "Economy": {
+            "tours": [
+                "make-agreement"
+            ]
+        },
+        "Elections": {
+            "tours": [
+                "ranked-ballot",
+                "vote-referendum",
+                "stand-for-office",
+                "endorse-candidate",
+                "schedule-election",
+                "certify-election"
+            ]
+        },
+        "Executive": {
+            "tours": [
+                "executive-order",
+                "department-report",
+                "department-governors"
+            ]
+        },
+        "FirstStart": {
+            "tours": [
+                "first-start"
+            ]
+        },
+        "Flows": {
+            "tours": [
+                "first-start",
+                "add-task"
+            ]
+        },
+        "Frame": {
+            "reason": "The home pages of the four spaces and of the box. No guide walks the menu and the homes; the design lane (fleet F28) changes them.",
+            "kind": "open"
+        },
+        "Invite": {
+            "tours": [
+                "invite-household",
+                "add-person"
+            ]
+        },
+        "Judiciary": {
+            "tours": [
+                "court-hearing",
+                "judge-verdict",
+                "advocate-first-case",
+                "file-case",
+                "file-appeal",
+                "jury-service",
+                "witness-testimony",
+                "nominate-judge"
+            ]
+        },
+        "Jurisdictions": {
+            "reason": "The pages of places, unions of governments, handover and layer closing. No guide walks them.",
+            "kind": "open"
+        },
+        "Learn": {
+            "tours": [
+                "add-task"
+            ]
+        },
+        "Legislature": {
+            "tours": [
+                "chamber-vote",
+                "propose-bill",
+                "budget-act",
+                "committee-preferences",
+                "emergency-powers",
+                "speaker-session",
+                "committee-meeting"
+            ]
+        },
+        "Live": {
+            "tours": [
+                "first-live-room"
+            ]
+        },
+        "Node": {
+            "tours": [
+                "add-person",
+                "back-up-box",
+                "join-mesh",
+                "leave-mesh",
+                "connect-account"
+            ]
+        },
+        "Operator": {
+            "reason": "The pages of the operator of a box: names, identity, mesh, roles, versions. The mesh guides show linking and leaving; no guide walks the other operator pages.",
+            "kind": "open"
+        },
+        "Organizations": {
+            "tours": [
+                "start-organization",
+                "join-organization",
+                "board-election",
+                "board-chair-vote",
+                "worker-representation"
+            ]
+        },
+        "Pay": {
+            "reason": "The payment button page. No guide walks a payment.",
+            "kind": "open"
+        },
+        "Personal": {
+            "tours": [
+                "add-task",
+                "calendar-event",
+                "make-routine",
+                "voice-setup",
+                "invite-household",
+                "pair-screen",
+                "connect-account"
+            ]
+        },
+        "Proceedings": {
+            "reason": "The record of the proceedings of a body. The meeting transcript guide explains the record; no guide opens this page.",
+            "kind": "open"
+        },
+        "PublicFinance": {
+            "tours": [
+                "budget-act"
+            ]
+        },
+        "Rooms": {
+            "tours": [
+                "first-live-room",
+                "meeting-transcript"
+            ]
+        },
+        "Setup": {
+            "tours": [
+                "first-start"
+            ]
+        },
+        "Social": {
+            "reason": "Profiles, achievements and reach. No guide walks them.",
+            "kind": "open"
+        },
+        "Support": {
+            "reason": "The report and ticket pages. No guide walks a report.",
+            "kind": "open"
+        },
+        "System": {
+            "reason": "The read-only record pages: audit chain, clocks, public records, coverage. No guide walks them.",
+            "kind": "open"
+        },
+        "Tour": {
+            "tours": [
+                "first-start"
+            ]
+        },
+        "Transcripts": {
+            "tours": [
+                "meeting-transcript"
+            ]
+        },
+        "top": {
+            "reason": "The home page, the launchpad and the error page. No guide walks them.",
+            "kind": "open"
+        }
+    }
+}

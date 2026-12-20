@@ -538,6 +538,48 @@ class SharedEconomyTest extends TestCase
         $this->assertStringNotContainsString('Bo Recipient', (string) json_encode($view));
     }
 
+    public function test_two_nodes_with_their_own_currency_ids_pay_each_other_in_the_same_money(): void
+    {
+        // Each node made its own id for the money of the root place. Node B's id differs from node A's.
+        $otherId = (string) Str::uuid();
+        $this->onNode('b', function () use ($otherId) {
+            DB::table('currencies')->where('id', $this->currency)->update(['id' => $otherId]);
+            DB::table('economic_accounts')->where('currency_id', $this->currency)->update(['currency_id' => $otherId]);
+            DB::table('treasury_accounts')->where('currency_id', $this->currency)->update(['currency_id' => $otherId]);
+        });
+        $to = $this->boAddress();
+        [$problem, $entry] = $this->pay($to['address'], '12');
+        $this->assertNull($problem);
+
+        // The message names the issuer and the code. Node B takes it in its own currency.
+        $sent = collect($this->wire)->first(fn ($w) => $w['target'] === self::WIRE && $w['method'] === 'POST');
+        $body = json_decode((string) $sent['body'], true);
+        $this->assertSame([$this->currency, strtolower($this->root), 'CR'], [$body['currency'], $body['issuer'], $body['code']]);
+        $here = $this->transfer('a', $entry);
+        $there = $this->transfer('b', $entry);
+        $this->assertSame(['settled', 'settled'], [$here->status, $there->status]);
+        $this->assertSame($otherId, strtolower((string) $there->currency_id));
+        // Both nodes describe the same entry the same way, and the balances match.
+        // Each node reads its own row with its own currency table.
+        $rowA = $this->onNode('a', fn () => SharedLedger::wireRow($here));
+        $rowB = $this->onNode('b', fn () => SharedLedger::wireRow($there));
+        $this->assertSame($rowA, $rowB);
+        $this->assertSame('CR@'.strtolower($this->root), $rowB['currency']);
+        $this->assertSame('88', $this->balance('a', 'economic_accounts', $this->nodes['a']['wallet']));
+        $this->assertSame('12', $this->balance('b', 'economic_accounts', $this->nodes['b']['wallet']));
+        // The same message again gets the same answer and posts nothing again.
+        $this->forward($sent)->assertOk()->assertJsonPath('state', 'settled');
+        $this->assertSame(['mesh_credit' => 2], $this->legs('b', $entry));
+
+        // Money of another issuer or code is not this node's money: refused, and nothing is posted.
+        $message = $this->message($to['handle'], '3');
+        $this->fromA($message + ['issuer' => (string) Str::uuid(), 'code' => 'CR'])->assertStatus(409)->assertJsonPath('reason', 'unknown_currency');
+        $message = $this->message($to['handle'], '3');
+        $this->fromA($message + ['issuer' => strtolower($this->root), 'code' => 'XX'])->assertStatus(409)->assertJsonPath('reason', 'unknown_currency');
+        $this->fromA($this->message($to['handle'], '3') + ['issuer' => strtolower($this->root), 'code' => ['CR']])->assertStatus(422);
+        $this->assertSame('12', $this->balance('b', 'economic_accounts', $this->nodes['b']['wallet']));
+    }
+
     // ── 2. A repeated delivery posts once ────────────────────────────────────────────────────
 
     public function test_a_repeated_delivery_posts_once(): void

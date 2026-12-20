@@ -197,14 +197,12 @@ class FlowPracticeProofTest extends TestCase
         // Every flow file is walked by one test: the flows below here, the home flows by FlowHomeTest
         // (their tables come from migrations this fixture does not run). A flow with no practice mode has no walk.
         $walked = ['add-task', 'advocate-first-case', 'become-resident', 'board-chair-vote', 'certify-election', 'chamber-vote', 'committee-meeting', 'court-hearing', 'executive-order', 'propose-bill', 'ranked-ballot', 'sign-petition', 'speaker-session', 'stand-for-office', 'start-organization'];
-        // The first start has no practice mode (lane GF7 looked again): its screens who, start, find, restore,
-        // home, uses, places and reach write through their own addresses, which a rehearsal does not hold.
-        // A signed-in person runs it again for real from Settings (/first-start?again=1).
-        // The meeting-transcript guide (W-0967) has no practice mode: its one act saves the person's own caption
-        // language. MeetingTranscriptTest runs that act and lints the flow file.
-        $noPractice = ['first-start', 'meeting-transcript'];
+        // Work row W-1028: every flow file has a practice mode. The first start and the meeting-transcript
+        // guide are walked by TourGateFlowsTest (the first start shows its screens as samples and the node
+        // makes no answer real in practice; the caption table comes from a migration this fixture does not run).
+        $noPractice = [];
         $all = array_keys(app(FlowRegistry::class)->all());
-        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, RoleFlowsProofTest::WALKS, $noPractice)), 'A flow file no test walks.');
+        $this->assertSame([], array_values(array_diff($all, $walked, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, RoleFlowsProofTest::WALKS, TourGateFlowsTest::WALKS, $noPractice)), 'A flow file no test walks.');
         $this->assertSame([], array_values(array_intersect($walked, FlowHomeTest::WALKS)));
         $this->assertSame(array_values(array_diff($all, $noPractice)), array_keys($prover->practiceFlows()));
         $flows = array_intersect_key($prover->practiceFlows(), array_flip($walked));
@@ -264,25 +262,29 @@ class FlowPracticeProofTest extends TestCase
         $this->person('Ann');
         $this->publishTraining('F-LEG-004');
         $head = $this->chainHead();
+        $plan = app(\App\Services\Flows\Tour\FlowTour::class);
+        $walks = count($plan->walks(app(FlowRegistry::class)->get('chamber-vote'))) + count($plan->walks(app(FlowRegistry::class)->get('add-task')));
         $this->artisan('tour:prove', ['--flow' => ['chamber-vote', 'add-task']])
             ->expectsOutputToContain('GUARD  the rehearsal holds')
-            ->expectsOutputToContain('TOUR   13 chapters hold every flow file once; the tour plays 46 flows.') // W-0875: speak-in-hall
+            ->expectsOutputToContain('TOUR   13 chapters hold every flow file once; the tour plays '.count(app(FlowRegistry::class)->all()).' flows in '.count(app(\App\Services\Flows\Tour\FlowTour::class)->stops()).' walks')
             ->expectsOutputToContain('== chapter household')
             ->expectsOutputToContain('== chapter legislator')
             ->expectsOutputToContain('the audit chain head is unchanged')
-            ->expectsOutputToContain('2 of 2 flows covered')
-            ->expectsOutputToContain('2 flow(s) cannot be toured today: first-start (why_first_start), meeting-transcript (why_no_practice).')
+            ->expectsOutputToContain('steps walked in '.$walks.' walks; 2 of 2 flows covered')
+            ->expectsOutputToContain('TOUR   every flow file is played.')
+            ->expectsOutputToContain('page families:')
             ->expectsOutputToContain('TOUR   audit chain head unchanged')
             ->expectsOutputToContain('Practice is proven on this database')
             ->assertExitCode(0);
         $this->assertSame($head, $this->chainHead());
         $this->assertSame(0, DB::table('flow_runs')->count(), 'The headless tour keeps its runs in memory.');
 
-        // The walker of the tour: the first walk only, one line per step, every one passed.
+        // The walker of the tour: every walk of the flow (work row W-1029), one line per step, every one passed.
         $prover = app(PracticeProver::class);
         $lines = $prover->tour(app(FlowRegistry::class)->get('chamber-vote'), User::query()->firstOrFail());
         $this->assertSame([], array_values(array_filter($lines, fn ($l) => ! $l['ok'])));
-        $this->assertSame(['pass'], array_values(array_unique(array_column($lines, 'walk'))));
+        $this->assertSame(array_column($plan->walks(app(FlowRegistry::class)->get('chamber-vote')), 'name'), array_values(array_unique(array_column($lines, 'walk'))));
+        $this->assertGreaterThan(1, count(array_unique(array_column($lines, 'walk'))), 'more than the first walk');
         $this->assertSame($head, $this->chainHead());
     }
 

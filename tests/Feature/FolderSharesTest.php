@@ -234,6 +234,20 @@ class FolderSharesTest extends TestCase
         $this->assertNotContains($names['bo'], $share['valid']);
     }
 
+    public function test_the_settings_folder_ships_with_the_code_so_docker_never_makes_it_as_root(): void
+    {
+        // W-0729: the folder the node writes and the file server reads (read only) is part of the
+        // checkout. When the server started first, Docker made it as root and the node could not write it.
+        $dir = storage_path('app/'.trim((string) config('folders.config_dir', 'folders-config'), '/'));
+        $this->assertSame(base_path('storage/app/folders-config'), str_replace('\\', '/', $dir));
+        $this->assertFileExists($dir.'/.gitignore');
+        $this->assertStringContainsString('!folders-config/', (string) file_get_contents(base_path('storage/app/.gitignore')));
+        // The settings themselves never enter the repository: the folder keeps only its own ignore file.
+        $this->assertSame("*\n!.gitignore\n", implode("\n", array_slice(explode("\n", (string) file_get_contents($dir.'/.gitignore')), -3)));
+        // The folder in the compose file is the same one.
+        $this->assertStringContainsString('./storage/app/folders-config:/config:ro', (string) file_get_contents(base_path('docker-compose.yml')));
+    }
+
     public function test_the_generator_is_a_pure_function_of_the_node_data(): void
     {
         $a = '00000000-0000-4000-8000-00000000000a';

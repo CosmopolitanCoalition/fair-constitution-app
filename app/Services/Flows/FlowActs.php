@@ -391,9 +391,16 @@ class FlowActs
     {
         $step = $this->runs->shownStep($def, $row, $holder, $stepId);
         // Lane GF7: a server step of a hosted flow reads its data from the host (the lists the step shows).
-        if (($step['kind'] ?? null) === 'own' && ! empty($step['server'])
-            && ($data = FlowHosts::of($def)->stepData($def, $row, $holder, $stepId)) !== null) {
-            return $data;
+        if (($step['kind'] ?? null) === 'own' && ! empty($step['server'])) {
+            $host = FlowHosts::of($def);
+            // Work row W-1028: in practice the host reads inside a rehearsal, so a read that makes a
+            // row (the home household of a person) leaves nothing.
+            $data = $row->mode === 'practice'
+                ? app(Rehearsal::class)->run(fn () => $host->stepData($def, $row, $holder, $stepId))['value']
+                : $host->stepData($def, $row, $holder, $stepId);
+            if ($data !== null) {
+                return $data;
+            }
         }
         $svc = $step['read']['service'] ?? null;
         // Lane GF3-B: an own screen may read too (the ballot screens read the race they show).

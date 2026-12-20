@@ -39,7 +39,7 @@ use Illuminate\Support\Str;
  *
  * --tour (lane T1) plays the whole grand tour headless: the coverage of the tour file first (every
  * flow in exactly one chapter, a walk for each or a reason), then the flows in the order of the
- * tour, each as the tour page plays it (the first walk, on a tour run). The same guard, the same
+ * tour, each as the tour page plays it (every walk, each on its tour run). The same guard, the same
  * proof that nothing stayed and that the audit chain head is unchanged. Its last lines say the
  * steps walked, the flows covered and the flows the tour cannot play.
  *
@@ -50,7 +50,7 @@ class FlowsProvePracticeCommand extends Command
 {
     protected $signature = 'flows:prove-practice
                             {--flow=* : Only these flows (default: every flow with a practice mode)}
-                            {--tour : Lane T1: play the grand tour: the flows in the order of the tour, the first walk of each (Tour/FlowTour)}
+                            {--tour : Lane T1: play the grand tour: the flows in the order of the tour, every walk of each (Tour/FlowTour)}
                             {--as= : The person who practises: a user id or an email (default: an operator account, else any account)}
                             {--count-seconds=30 : sqlite only: the time limit of the row count of one table}
                             {--no-counts : sqlite only: do not count rows}';
@@ -89,7 +89,8 @@ class FlowsProvePracticeCommand extends Command
         $flows = $prover->practiceFlows();
         if ($tour) {
             // The coverage of the tour file: every flow in one chapter, a walk for each or a reason.
-            $faults = $plan->faults();
+            // Work row W-1024: every built page family has a tour or a listed reason.
+            $faults = array_merge($plan->faults(), $plan->pageFaults());
             foreach ($faults as $f) {
                 $this->error('TOUR   '.$f);
             }
@@ -105,7 +106,8 @@ class FlowsProvePracticeCommand extends Command
                 }
             }
             $flows = $ordered;
-            $this->info(sprintf('TOUR   %d chapters hold every flow file once; the tour plays %d flows.', count($plan->chapters()), count($flows)));
+            $this->info(sprintf('TOUR   %d chapters hold every flow file once; the tour plays %d flows in %d walks (every branch of every flow).',
+                count($plan->chapters()), count($flows), count($plan->stops())));
         }
         $only = array_values(array_filter((array) $this->option('flow')));
         foreach ($only as $id) {
@@ -136,6 +138,7 @@ class FlowsProvePracticeCommand extends Command
             $prover->watch($ledger);
         }
         $covered = 0;
+        $walked = [];
         $chapter = null;
         try {
             foreach ($flows as $def) {
@@ -147,8 +150,11 @@ class FlowsProvePracticeCommand extends Command
                 $flowStarted = microtime(true);
                 $flowFailed = $failed;
                 $flowSteps = $steps;
-                $prover->{$tour ? 'tour' : 'flow'}($def, $person, function (array $l) use (&$failed, &$steps) {
+                $prover->{$tour ? 'tour' : 'flow'}($def, $person, function (array $l) use (&$failed, &$steps, &$walked, $def) {
                     $steps++;
+                    if ($l['walk'] !== '-') {
+                        $walked[$def['id'].' '.$l['walk']] = true;
+                    }
                     $text = sprintf('%s  %-18s %-10s %-14s %-7s %6d ms  %s', $l['ok'] ? 'PASS' : 'FAIL', $l['flow'], $l['walk'], $l['step'], $l['kind'], $l['ms'], $l['note']);
                     if ($l['ok']) {
                         $this->line($text);
@@ -174,10 +180,14 @@ class FlowsProvePracticeCommand extends Command
 
         if ($tour) {
             $cannot = $plan->cannot();
-            $this->line(sprintf('TOUR   %d steps walked; %d of %d flows covered%s.', $steps, $covered, count($flows),
+            $this->line(sprintf('TOUR   %d steps walked in %d walks; %d of %d flows covered%s.', $steps, count($walked), $covered, count($flows),
                 $only !== [] ? ' (only the flows named with --flow)' : ''));
             $this->line('TOUR   '.($cannot === [] ? 'every flow file is played.'
                 : count($cannot).' flow(s) cannot be toured today: '.implode(', ', array_map(fn ($id, $why) => $id.' ('.$why.')', array_keys($cannot), $cannot)).'.'));
+            $pages = $plan->pageReport();
+            $this->line(sprintf('TOUR   %d page families: %d have a tour, %d are tools with a listed reason, %d wait for a guide%s.',
+                count($pages['toured']) + count($pages['tool']) + count($pages['open']), count($pages['toured']), count($pages['tool']), count($pages['open']),
+                $pages['open'] === [] ? '' : ' ('.implode(', ', $pages['open']).')'));
             $this->line('TOUR   audit chain head '.($headAfter === $headBefore ? 'unchanged' : 'moved by other use of the box (see CHAIN)').': '.self::head($headAfter).'.');
         }
         if ($failed === 0 && $left === 0) {

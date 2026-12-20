@@ -51,6 +51,7 @@ class NodeBundlesTest extends TestCase
             '2026_12_16_120000_create_assistant_tool_switches', '2026_12_17_110000_create_node_bundles_table'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
 
         // A pretend for the outside services. No test here calls a real address.

@@ -149,6 +149,31 @@ class AssistantModesTest extends TestCase
         $this->assertSame('turn off the light', ModeVoice::snap('turn off the light', ['lights off', 'lights on']));
     }
 
+    public function test_after_network_mode_a_spoken_request_is_read_against_the_network_words_first(): void
+    {
+        $ann = $this->person('ann@example.test');
+        [$h, $keyId] = $this->voiceKey($ann);
+        $heard = fn (): array => DB::table('assistant_messages')->where('user_id', $ann->id)->where('role', 'user')->orderBy('created_at')->pluck('body')->all();
+
+        // In the Home mode the words go on exactly as heard.
+        $this->say($h, 'server statis');
+        $this->assertSame(['server statis'], $heard());
+
+        // "network mode": the screen of the room takes the network layout, and the loop is told the network words.
+        $said = $this->say($h, 'network mode');
+        $this->assertSame('Network mode.', $said['speech']);
+        $this->assertContains('server status', $said['assistant_mode']['primed']);
+        $this->assertSame('/node/health', $this->screen($ann, $keyId)->getJson('/workspace/overlay')->json('display_mode.layout.open'));
+        $this->getJson('/api/v1/assistant/mode', $h)->assertOk()->assertJsonPath('assistant_mode.primed', $said['assistant_mode']['primed']);
+
+        // The same words heard nearly right now go on as the network phrase; split words join into the network word.
+        $this->travel(1)->seconds();
+        $this->say($h, 'server statis');
+        $this->travel(1)->seconds();
+        $this->say($h, 'is the fire wall up');
+        $this->assertSame(['server statis', 'network mode', 'server status', 'is the firewall up'], $heard());
+    }
+
     public function test_an_unknown_mode_falls_through_and_changes_nothing(): void
     {
         $ann = $this->person('ann@example.test');
@@ -266,6 +291,8 @@ class AssistantModesTest extends TestCase
         $ann = $this->person('ann@example.test');
         $bo = $this->person('bo@example.test');
         [$h, $keyId] = $this->voiceKey($ann);
+        // The page renders without a built front end.
+        $this->withoutVite();
 
         $this->own($ann)->get('/settings/assistant-modes')->assertOk()
             ->assertInertia(fn (Assert $p) => $p->component('Personal/AssistantModes')->has('modes', 7));

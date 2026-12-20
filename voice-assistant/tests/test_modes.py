@@ -36,6 +36,55 @@ class Modes(unittest.TestCase):
         self.assertEqual(modes.prompt(limit=3), "")
         self.assertEqual(modes.prompt(limit=0), "")
 
+    def test_after_network_mode_the_speech_service_gets_the_network_words_first(self):
+        """W-0733: the answer to "network mode" carries the network words. The next request's sound goes to the speech
+        service with those words as its hint, from the phrase reader of the loop."""
+        import json
+        from unittest import mock
+        from statecraft_voice import loop, wyoming
+
+        class Sock:
+            def __init__(self):
+                self.sent = b""
+
+            def sendall(self, b):
+                self.sent += b
+
+            def settimeout(self, t):
+                pass
+
+            def makefile(self, mode):
+                import io
+                return io.BytesIO((json.dumps({"type": "transcript", "data": {"text": "server status"}}) + "\n").encode())
+
+            def close(self):
+                pass
+
+        socks = []
+
+        def connect(*a, **k):
+            socks.append(Sock())
+            return socks[-1]
+
+        modes.take({"speech": "Network mode.", "assistant_mode": NETWORK})
+        with mock.patch.object(wyoming.socket, "create_connection", side_effect=connect), mock.patch.object(loop.screen, "show"):
+            phrases = loop.Phrases()
+            phrases.add(bytes(loop.RATE * 2))
+            self.assertEqual(phrases.finish(), "server status")
+        self.assertTrue(socks)
+        first = json.loads(socks[0].sent.decode("latin-1").splitlines()[0])
+        self.assertEqual(first["type"], "transcribe")
+        self.assertEqual(first["data"]["initial_prompt"], "router, packet loss, Zabbix")
+
+        # With no mode the request carries no hint.
+        modes.CURRENT["mode"] = None
+        socks.clear()
+        with mock.patch.object(wyoming.socket, "create_connection", side_effect=connect), mock.patch.object(loop.screen, "show"):
+            phrases = loop.Phrases()
+            phrases.add(bytes(loop.RATE * 2))
+            phrases.finish()
+        self.assertNotIn("initial_prompt", json.loads(socks[0].sent.decode("latin-1").splitlines()[0])["data"])
+
     def test_dictation_is_known_from_the_mode(self):
         self.assertFalse(modes.dictating())
         modes.take({"assistant_mode": DICTATION})

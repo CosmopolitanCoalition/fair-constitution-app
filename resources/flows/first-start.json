@@ -14,8 +14,8 @@
     "variants": ["box", "owner", "person"],
     "facts": ["variant"],
     "extra_answers": ["sound"],
-    "modes": ["real"],
-    "practice": null,
+    "modes": ["real", "practice"],
+    "practice": "sample-first-start",
     "launch": [],
     "steps": [
         { "id": "tap", "kind": "own", "screen": "TapToBegin", "chapter": "welcome", "overlay": true },

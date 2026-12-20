@@ -355,6 +355,10 @@ class AssistantService
     private function viaRouter(string $userId, string $message): array
     {
         $norm = $this->normalize($message);
+        // W-0519: the assistant guides setup from the first login, with no model too. A guest gets no setup list.
+        if ($this->guest === null && SetupGuide::asks($norm)) {
+            return ['tool' => 'setup_guide'] + $this->out(app(SetupGuide::class)->answer($userId), 'router');
+        }
         $best = null;
         // Lane personal-acts (W-0600): the longest phrase of a tool that acts for the person, and where it starts in the words.
         $act = null;
@@ -596,6 +600,8 @@ class AssistantService
             // Lane wj-typed-acts: an action no tool of the turn can do is answered with the page where the person does it.
             ."\nWhen no tool you have can do what the person asks, say so in one plain sentence and name the page where they can do it, with its address:\n".ActionPages::promptLines()
             .$this->rightNow($userId).$this->guide($userId).$this->remembered($userId, $message)
+            // W-0519: a question about setup carries the person's open setup steps, so the model guides from the real state.
+            .(SetupGuide::about($this->normalize($message)) ? app(SetupGuide::class)->promptLines($userId) : '')
             .(trim((string) ($chat['role'] ?? '')) !== '' ? "\n\nYour role in this conversation, set by the person:\n".mb_substr(trim((string) $chat['role']), 0, 2000) : '')
             .(trim((string) ($chat['summary'] ?? '')) !== '' ? "\n\nSummary of the earlier part of this conversation:\n".mb_substr(trim((string) $chat['summary']), 0, 6000) : '');
     }

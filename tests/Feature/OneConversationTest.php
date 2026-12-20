@@ -223,6 +223,42 @@ class OneConversationTest extends TestCase
         $this->assertSame('line '.(OneConversation::MAX_TURNS + 5), $read->json('turns.'.(OneConversation::PAGE - 1).'.text'));
     }
 
+    /**
+     * W-0588 done-when, step by step: a typed question in the drawer on a desktop, a spoken follow-up at
+     * the room display (the person signed in on the display's own session), then the drawer on a phone
+     * reads both turns in one conversation, in order, and its own next turn joins the same conversation.
+     */
+    public function test_desktop_typed_then_room_display_spoken_then_the_phone_reads_one_thread(): void
+    {
+        $ann = $this->person('ann@example.org');
+
+        $desk = $this->actingAs($ann)->postJson('/node/assistant/chat', ['message' => 'what is on my list', 'channel' => 'typed', 'device' => ['id' => 'b-desk1', 'kind' => 'desktop']])->assertOk();
+        $cid = $desk->json('conversation.id');
+        $this->flushSession();
+
+        // The room display: a kiosk session with Ann signed in. Its microphone turn is spoken. The display names itself.
+        $this->actingAs($ann)->withSession(['kiosk' => true, 'display.device' => 'living-room-tv'])
+            ->postJson('/node/assistant/chat', ['message' => 'and add bread to it', 'channel' => 'spoken', 'device' => ['id' => 'forged', 'kind' => 'phone']])
+            ->assertOk()->assertJsonPath('conversation.id', $cid);
+        $this->flushSession();
+
+        // The phone opens the drawer and reads the thread from the node.
+        $read = $this->actingAs($ann)->getJson('/assistant-conversation')->assertOk()->assertJsonPath('id', $cid)->assertJsonCount(4, 'turns');
+        $turns = $read->json('turns');
+        $this->assertSame(['what is on my list', 'and add bread to it'], [$turns[0]['text'], $turns[2]['text']]);
+        $this->assertSame(['user', 'assistant', 'user', 'assistant'], array_column($turns, 'role'));
+        $this->assertSame(['typed', 'spoken'], [$turns[0]['channel'], $turns[2]['channel']]);
+        // The display turn is marked as the display, whatever the browser claimed.
+        $this->assertSame(['desktop', 'display'], [$turns[0]['device_kind'], $turns[2]['device_kind']]);
+
+        // The phone's own next turn is the fifth line of the same conversation.
+        $this->postJson('/node/assistant/chat', ['message' => 'thanks', 'channel' => 'typed', 'device' => ['id' => 'b-phone1', 'kind' => 'phone']])
+            ->assertOk()->assertJsonPath('conversation.id', $cid);
+        $this->assertSame(1, DB::table('assistant_conversations')->where('user_id', $ann->id)->count());
+        $rows = DB::table('assistant_messages')->where('conversation_id', $cid)->orderBy('seq')->get();
+        $this->assertSame(['desktop', 'desktop', 'display', 'display', 'phone', 'phone'], $rows->pluck('device_kind')->all());
+    }
+
     public function test_a_device_names_only_its_id_and_kind(): void
     {
         $one = app(OneConversation::class);

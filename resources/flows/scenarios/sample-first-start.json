@@ -1,0 +1,95 @@
+{
+    "id": "sample-first-start",
+    "version": 1,
+    "about": "Work row W-1028: the first start as the tour plays it. No world: the screens show as samples and the node makes no answer real in practice (FlowRuns::answer). Each walk names the variant of the flow it follows.",
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "new-box",
+            "variant": "box",
+            "answers": {
+                "language": {
+                    "locale": "en"
+                },
+                "assistant": {
+                    "mode": "voice"
+                },
+                "start": {
+                    "choice": "new"
+                },
+                "uses": {
+                    "uses": [
+                        "household",
+                        "org",
+                        "business",
+                        "community"
+                    ],
+                    "steps": [
+                        "people",
+                        "reach",
+                        "organization",
+                        "community"
+                    ],
+                    "kits": [
+                        "household",
+                        "organization",
+                        "community"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "join-a-box",
+            "variant": "box",
+            "answers": {
+                "language": {
+                    "locale": "en"
+                },
+                "assistant": {
+                    "mode": "quiet"
+                },
+                "start": {
+                    "choice": "join"
+                },
+                "uses": {
+                    "uses": [
+                        "assistant"
+                    ],
+                    "steps": [],
+                    "kits": [
+                        "individual"
+                    ]
+                }
+            }
+        },
+        {
+            "name": "restore-a-backup",
+            "variant": "box",
+            "answers": {
+                "language": {
+                    "locale": "en"
+                },
+                "assistant": {
+                    "mode": "quiet"
+                },
+                "start": {
+                    "choice": "restore"
+                }
+            }
+        },
+        {
+            "name": "new-person",
+            "variant": "person",
+            "answers": {
+                "language": {
+                    "locale": "en"
+                },
+                "assistant": {
+                    "mode": "voice"
+                }
+            }
+        }
+    ]
+}

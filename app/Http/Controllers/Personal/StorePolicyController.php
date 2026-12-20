@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 /**
  * W-0522 - the policy of a shared datastore, set on the assistant tools page.
  * The head of a household sets it for the household's stores. An officer of an organization
- * sets it for the organization's stores. Everyone else reads the page and changes nothing here.
+ * sets it for the organization's stores. A serving representative sets it for the community's record (W-0522). Everyone else reads the page and changes nothing here.
  */
 class StorePolicyController extends Controller
 {
@@ -23,7 +23,7 @@ class StorePolicyController extends Controller
         // A guest on a shared display changes nothing.
         DisplaySession::refuseGuestWrite($r);
         $d = $r->validate([
-            'owner_kind' => 'required|string|in:household,organization',
+            'owner_kind' => 'required|string|in:household,organization,community',
             'owner_id' => 'required|uuid',
             'store' => 'required|string|max:64',
             'audience' => 'required|string|in:members,officers,nobody',

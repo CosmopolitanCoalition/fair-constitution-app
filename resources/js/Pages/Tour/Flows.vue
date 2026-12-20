@@ -26,10 +26,14 @@ import { unlockAudio } from '@/firstStart/sound.js';
 defineOptions({ layout: AppShellV2 });
 
 const props = defineProps({
-    /** [{ id, title, flows: [{ id, catalogue, title, minutes, plays, why, seen, open }] }] */
+    /** [{ id, title, flows: [{ id, catalogue, title, minutes, plays, why, seen, open, walks: [{ walk, label }], walks_seen }] }] */
     chapters: { type: Array, default: () => [] },
     /** How many guides the tour plays. */
     count: { type: Number, default: 0 },
+    /** How many stops the tour has: every branch of every guide (work row W-1029). */
+    stops: { type: Number, default: 0 },
+    /** The branch of the guide where this viewer stopped, when it is not the first one. */
+    resume_walk: { type: String, default: null },
     first: { type: String, default: null },
     /** The guide where this viewer stopped, or null. */
     resume: { type: String, default: null },
@@ -44,15 +48,17 @@ const titleOf = (f) => t(f.catalogue + '.' + f.title);
 const byId = computed(() => Object.fromEntries(props.chapters.flatMap((c) => c.flows).map((f) => [f.id, f])));
 const resumeFlow = computed(() => (props.resume ? byId.value[props.resume] || null : null));
 const ended = computed(() => /[?&]end=1\b/.test(String(page.url || '')) || (props.started && !props.resume));
-const href = (id) => '/tour/flows/' + id;
+const href = (id, walk) => '/tour/flows/' + id + (walk ? '?walk=' + encodeURIComponent(walk) : '');
+// Work row W-1029: the branches of a guide, when it has more than one.
+const branchesOf = (f) => ((f.walks || []).length > 1 ? f.walks : []);
 </script>
 
 <template>
     <CivicPage :title="w('title')" :area="t('c_civic_frame.area_learning')">
-        <template #intro>{{ w('intro') }} {{ w('count', { flows: count, chapters: chapters.length }) }}</template>
+        <template #intro>{{ w('intro') }} {{ w('count', { flows: count, chapters: chapters.length }) }} {{ w('branches_count', { n: stops }) }}</template>
         <template #actions>
             <template v-if="signed_in">
-                <Link v-if="resumeFlow" class="btn btn--primary" :href="href(resumeFlow.id)" @click="unlockAudio">
+                <Link v-if="resumeFlow" class="btn btn--primary" :href="href(resumeFlow.id, resume_walk)" @click="unlockAudio">
                     {{ w('resume', { title: titleOf(resumeFlow) }) }} <Icon name="arrow-right" size="sm" />
                 </Link>
                 <Link v-if="first" class="btn" :class="resumeFlow ? 'btn--ghost' : 'btn--primary'" :href="href(first)" @click="unlockAudio">
@@ -91,6 +97,14 @@ const href = (id) => '/tour/flows/' + id;
                         </span>
                         <Icon v-if="f.plays && signed_in" name="chevron-right" size="sm" class="civ-row-chev" />
                     </component>
+                    <!-- Work row W-1029: each branch of the guide, in plain words. The tour plays them one after another. -->
+                    <ul v-if="f.plays && branchesOf(f).length" class="ft-branches" :aria-label="w('branches_h', { title: titleOf(f) })">
+                        <li v-for="(b, i) in branchesOf(f)" :key="b.walk">
+                            <component :is="signed_in ? Link : 'span'" class="ft-branch" :href="signed_in ? href(f.id, i ? b.walk : null) : undefined" @click="signed_in && unlockAudio()">
+                                {{ w('branch_place', { n: i + 1, of: branchesOf(f).length }) }}: {{ w(b.label) }}<template v-if="(f.walks_seen || []).includes(b.walk)"> · {{ w('seen') }}</template>
+                            </component>
+                        </li>
+                    </ul>
                 </li>
             </ol>
         </FrameCard>
@@ -102,4 +116,6 @@ const href = (id) => '/tour/flows/' + id;
 .ft-boundary { font-weight: 600; }
 .frame-list { margin: 0; padding: 0; }
 .frame-row-main { min-inline-size: 0; overflow-wrap: anywhere; }
+.ft-branches { margin: 0 0 var(--space-2); padding-inline-start: var(--space-6); list-style: disc; }
+.ft-branch { display: inline-block; padding-block: var(--space-1); min-block-size: 1.75rem; overflow-wrap: anywhere; }
 </style>

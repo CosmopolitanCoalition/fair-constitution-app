@@ -34,6 +34,8 @@ class WhichBoxPagesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The page renders without a built front end.
+        $this->withoutVite();
         if (! function_exists('sodium_crypto_sign_keypair')) {
             $this->markTestSkipped('ext-sodium is needed to sign as the other node.');
         }

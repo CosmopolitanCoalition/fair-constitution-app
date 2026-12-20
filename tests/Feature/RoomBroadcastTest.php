@@ -122,6 +122,26 @@ class RoomBroadcastTest extends TestCase
         $this->actingAs($u)->call('POST', '/broadcasts/'.$r['id'].'/chunk', [], [], [], [], 'abc')->assertStatus(410);
     }
 
+    /** W-0542: a wide picture is the default shape, and the person who started a broadcast stops it. */
+    public function test_a_person_starts_a_wide_broadcast_and_stops_it_themselves(): void
+    {
+        $u = $this->user();
+        $r = $this->actingAs($u)->postJson('/broadcasts', ['room' => '!open:x', 'title' => 'Town hall', 'framing' => 'landscape'])->assertOk()->json('broadcast');
+        $this->assertSame(['landscape', 1280, 720, 'starting'], [$r['framing'], $r['width'], $r['height'], $r['status']]);
+        $jobs = $this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs')->assertOk()->getContent();
+        $this->assertSame([$r['id'], 'browser', '1280', '720'], array_slice(explode("\t", trim($jobs)), 0, 4));
+        // No framing named: wide.
+        $this->actingAs($u)->postJson('/broadcasts/'.$r['id'].'/stop')->assertOk();
+        $this->assertSame('landscape', $this->actingAs($u)->postJson('/broadcasts', ['room' => '!open:x'])->assertOk()->json('broadcast.framing'));
+
+        $row = DB::table('room_broadcasts')->find($r['id']);
+        $this->assertSame(['ended', 'owner'], [$row->status, $row->ended_by]);
+        $this->assertNotNull($row->ended_at);
+        $this->assertStringNotContainsString($r['id'], $this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs')->getContent());
+        // A stopped broadcast takes no more of the picture.
+        $this->actingAs($u)->call('POST', '/broadcasts/'.$r['id'].'/chunk', [], [], [], [], 'abc')->assertStatus(410);
+    }
+
     public function test_chosen_accounts_become_sealed_addresses_and_never_reach_a_page(): void
     {
         $u = $this->user();
