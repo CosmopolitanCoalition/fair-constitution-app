@@ -75,6 +75,9 @@ class ConstitutionalSettings extends Model
         'speaker_open_vote_power',
         'waiting_question_days',
         'waiting_question_minority_pct',
+        // Work row W-1059: the days a jury has to vote when the judge sets no time. Nullable: a
+        // place inherits; the default is in JuryVotes.
+        'jury_vote_default_days',
         // Wave 6 (item 7) — the activation curve + CLK-06 threshold, amendable.
         'critical_population_threshold',
         'activation_tier_enabled',
@@ -125,6 +128,7 @@ class ConstitutionalSettings extends Model
         'speaker_open_vote_power' => 'integer',
         'waiting_question_days' => 'integer',
         'waiting_question_minority_pct' => 'integer',
+        'jury_vote_default_days' => 'integer',
         'critical_population_threshold' => 'integer',
         'activation_tier_enabled' => 'integer',
         'activation_tier_k' => 'integer',

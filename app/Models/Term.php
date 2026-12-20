@@ -46,6 +46,8 @@ class Term extends Model
         'source_election_id',
         'source_appointment_id',
         'status',
+        // The term that was cut short, when this term is the rest of it (App\Support\RestOfTerm).
+        'replaces_term_id',
     ];
 
     protected $casts = [

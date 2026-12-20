@@ -770,7 +770,11 @@ class ChamberActService
 
         $starts = CarbonImmutable::now('UTC')->startOfDay();
         $years = $this->settings->resolveInt((string) $board->jurisdiction_id, 'civil_appointment_years', 10);
-        $ends = $starts->addYears($years);
+        $full = $starts->addYears($years);
+        // A replacement serves the rest of the term that was cut short (ruling 2026-12-19, W-1056).
+        $cut = \App\Support\RestOfTerm::openIn('election_board_member', 'election_board_members',
+            DB::table('election_board_members')->where('election_board_id', (string) $board->id)->pluck('id')->map(fn ($id) => (string) $id)->all(), $starts);
+        $ends = \App\Support\RestOfTerm::end($starts, $cut['ends_on'] ?? null, $full);
 
         $memberRow = ElectionBoardMember::create([
             'election_board_id' => $board->id,
@@ -791,16 +795,17 @@ class ChamberActService
             appointment: $appointment,
             starts: $starts,
             ends: $ends,
+            replacesTermId: $cut['term_id'] ?? null,
         );
 
         $this->records->publish(
             kind: 'certification',
             title: 'Election board member seated',
             body: sprintf(
-                'Appointee %s seated on board %s (civil appointment, %d years: Art. II §9).',
+                'Appointee %s seated on board %s (civil appointment, %s: Art. II §9).',
                 (string) $appointment->nominee_user_id,
                 (string) $board->id,
-                $years
+                \App\Support\RestOfTerm::length($ends, $full, $years)
             ),
             attrs: [
                 'actor_user_id' => (string) $appointment->nominee_user_id,
@@ -833,7 +838,12 @@ class ChamberActService
 
         $starts = CarbonImmutable::now('UTC')->startOfDay();
         $years = $this->settings->resolveInt((string) $legislature->jurisdiction_id, 'civil_appointment_years', 10);
-        $ends = $starts->addYears($years);
+        $full = $starts->addYears($years);
+        // A replacement serves the rest of the term that was cut short (ruling 2026-12-19, W-1056).
+        $cut = \App\Support\RestOfTerm::openIn('admin_staff', 'appointments',
+            DB::table('appointments')->where('appointable_type', (string) $appointment->appointable_type)->where('appointable_id', (string) $office->id)
+                ->pluck('id')->map(fn ($id) => (string) $id)->all(), $starts);
+        $ends = \App\Support\RestOfTerm::end($starts, $cut['ends_on'] ?? null, $full);
 
         $term = $this->openCivilTerm(
             officeKind: 'admin_staff',
@@ -845,6 +855,7 @@ class ChamberActService
             appointment: $appointment,
             starts: $starts,
             ends: $ends,
+            replacesTermId: $cut['term_id'] ?? null,
         );
 
         if ($office->status === AdminOffice::STATUS_CREATED) {
@@ -855,10 +866,10 @@ class ChamberActService
             kind: 'certification',
             title: 'Administrative office staffed',
             body: sprintf(
-                'Appointee %s seated at office %s (civil appointment, %d years: Art. II §9).',
+                'Appointee %s seated at office %s (civil appointment, %s: Art. II §9).',
                 (string) $appointment->nominee_user_id,
                 (string) $office->id,
-                $years
+                \App\Support\RestOfTerm::length($ends, $full, $years)
             ),
             attrs: [
                 'actor_user_id' => (string) $appointment->nominee_user_id,
@@ -979,6 +990,7 @@ class ChamberActService
         Appointment $appointment,
         CarbonImmutable $starts,
         CarbonImmutable $ends,
+        ?string $replacesTermId = null,
     ): Term {
         return app(\App\Services\CivilAppointmentService::class)->openCivilTerm(
             officeKind: $officeKind,
@@ -990,6 +1002,7 @@ class ChamberActService
             appointment: $appointment,
             starts: $starts,
             ends: $ends,
+            replacesTermId: $replacesTermId,
         );
     }
 

@@ -300,6 +300,10 @@ class ConstitutionalValidator
         'speaker_open_vote_power' => ['min' => 0, 'max' => 2, 'citation' => 'Art. II §3 · as implemented'],
         'waiting_question_days' => ['min' => 1, 'max' => 365, 'citation' => 'Art. II §2 · as implemented'],
         'waiting_question_minority_pct' => ['min' => 1, 'max' => 50, 'citation' => 'Art. II §2 · as implemented'],
+        // Work row W-1059 (desk, 2026-12-20): the days a jury has to vote when the judge sets no
+        // time. The default is 7 (JuryVotes). The judge may set another time for a case. One day
+        // is the floor; one year is the ceiling. The Template names no number.
+        'jury_vote_default_days' => ['min' => 1, 'max' => 365, 'citation' => 'Art. IV §4 · as implemented'],
         // ── Phase L (slice L-1) — the monetary levers ────────────────────
         // The Template is SILENT on basic income, on compensation for office,
         // and on every rate: no clause mandates, forbids or sizes any of it.

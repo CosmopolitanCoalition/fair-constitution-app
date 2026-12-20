@@ -40,6 +40,7 @@ class CivilAppointmentService
         Appointment $appointment,
         CarbonImmutable $starts,
         CarbonImmutable $ends,
+        ?string $replacesTermId = null,
     ): Term {
         $term = Term::create([
             'office_kind'           => $officeKind,
@@ -53,7 +54,7 @@ class CivilAppointmentService
             'ends_on'               => $ends->toDateString(),
             'source_appointment_id' => $appointment->id,
             'status'                => Term::STATUS_ACTIVE,
-        ]);
+        ] + ($replacesTermId !== null ? ['replaces_term_id' => $replacesTermId] : []));
 
         $appointment->forceFill([
             'status'  => Appointment::STATUS_SEATED,

@@ -112,7 +112,12 @@ class JuryDisagreementOrder implements FormHandler
         $voted = sprintf('%d of %d jurors had voted', $count['votes_cast'], $count['seated']);
         $out = ['case_id' => (string) $case->id, 'action' => $action, 'votes_cast' => $count['votes_cast'], 'seated' => $count['seated']];
 
-        $due = $action === 'more_time' && $days !== null ? $this->votes->setTime($jury, $days) : null;
+        // Work row W-1059: more time with no number of days, for a jury that has no time yet, takes the default of the place.
+        $due = match (true) {
+            $action === 'more_time' && $days !== null => $this->votes->setTime($jury, $days),
+            $action === 'more_time' => $this->votes->setDefaultTime($jury, (string) $case->jurisdiction_id),
+            default => null,
+        };
         $until = $due !== null ? ' The jurors vote by '.$due->toDateString().'.' : '';
         // The cause on the record: votes that differ, or a juror with no vote after the time. Never how a juror voted.
         $cause = match (true) {

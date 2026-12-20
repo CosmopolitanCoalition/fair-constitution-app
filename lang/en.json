@@ -3116,6 +3116,7 @@
     "criminal: will carry the double-jeopardy flag · Art. II §8": "criminal: will carry the double-jeopardy flag · Art. II §8",
     "dataset is required": "dataset is required",
     "dataset not found": "dataset not found",
+    "days a jury has to vote when the judge sets no time, default 7": "days a jury has to vote when the judge sets no time, default 7",
     "days a waiting question stays before it expires, default 30": "days a waiting question stays before it expires, default 30",
     "days of presence that confirm residency": "days of presence that confirm residency",
     "days this place waits for a node that does not answer; empty means the value of the mesh": "days this place waits for a node that does not answer; empty means the value of the mesh",

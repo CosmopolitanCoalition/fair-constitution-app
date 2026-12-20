@@ -79,6 +79,8 @@ class SettingsController extends Controller
         'speaker_open_vote_power',
         'waiting_question_days',
         'waiting_question_minority_pct',
+        // Work row W-1059: the days a jury has to vote when the judge sets no time.
+        'jury_vote_default_days',
         'critical_population_threshold',
         'activation_tier_enabled',
         'activation_tier_k',
@@ -136,6 +138,7 @@ class SettingsController extends Controller
         'speaker_open_vote_power'           => __('2: the Speaker ends or moves an open floor vote, the default · 1: moves its closing time only · 0: no power'),
         'waiting_question_days'             => __('days a waiting question stays before it expires, default 30'),
         'waiting_question_minority_pct'     => __('percent of the serving members that requires a waiting question to be put, default 20'),
+        'jury_vote_default_days'            => __('days a jury has to vote when the judge sets no time, default 7'),
         'type_b_seats_per_child'            => __('equal seats per constituent · the Type B ladder starts here'),
         'critical_population_threshold'     => __('residents that boot a place'),
         'activation_tier_enabled'           => __('activation curve on (1) or off (0)'),

@@ -59,6 +59,8 @@ use Tests\TestCase;
  *   W-1009  (night) a barred appeal, or one that affirms, sets the first case to verdict stands.
  *   W-1007  (night) the three orders also cover a juror who has not voted after the time the
  *           judge set.
+ *   W-1059  a jury with no time from the judge takes the default days of the setting.
+ *   W-1058  a case whose appeal ended before the change reads "verdict stands" when it is read.
  */
 final class CourtEveningRulingsTest extends TestCase
 {
@@ -134,9 +136,16 @@ final class CourtEveningRulingsTest extends TestCase
         {
             public ?int $days = null;
 
+            /** The default days for the vote of a jury in force for the place, or null (row W-1059). */
+            public ?int $juryDays = null;
+
             public function resolve(string $jurisdictionId, string $column): mixed
             {
-                return $column === AppealPeriod::SETTING ? $this->days : null;
+                return match ($column) {
+                    AppealPeriod::SETTING => $this->days,
+                    \App\Services\Judiciary\JuryVotes::DEFAULT_SETTING => $this->juryDays,
+                    default => null,
+                };
             }
         };
 
@@ -743,6 +752,115 @@ final class CourtEveningRulingsTest extends TestCase
         $this->refused(fn () => \App\Services\Judiciary\JuryVotes::daysIn(['jury_vote_days' => 0]));
         $this->refused(fn () => \App\Services\Judiciary\JuryVotes::daysIn(['jury_vote_days' => '1.5']));
         self::assertNull(\App\Services\Judiciary\JuryVotes::daysIn([]));
+    }
+
+    // ------------------------------------------------------------------ W-1059 a jury with no time set
+
+    public function test_a_jury_with_no_time_from_the_judge_takes_the_default_days_and_the_judge_files_an_order(): void
+    {
+        [$case, $judges, $jury] = $this->twelveJurors(11);
+        $case->forceFill(['status' => CourtCase::STATUS_HEARD])->save();
+
+        // The judge sets no time. The jury takes the default: seven days with no value in force.
+        $this->controller()->deliberation($this->req($judges[0]), $case->fresh());
+        self::assertSame(CourtCase::STATUS_DELIBERATION, $case->fresh()->status);
+        self::assertSame(now()->addDays(7)->toDateString(), \Illuminate\Support\Carbon::parse($jury->fresh()->vote_due_at)->toDateString());
+        $order = DB::table('case_filings')->where('filing_form', 'F-JDG-012')->where('case_id', (string) $case->id)->value('title');
+        self::assertStringContainsString('the default time of this place', (string) $order);
+        self::assertStringContainsString(now()->addDays(7)->toDateString(), (string) $order);
+
+        // Before the default time the silent juror opens no order.
+        $why = $this->refused(fn () => $this->controller()->juryDisagreement($this->req($judges[0], ['action' => 'end']), $case->fresh()));
+        self::assertStringContainsString(now()->addDays(7)->toDateString(), $why);
+
+        // The default time passes: eleven equal votes and one silent juror. The judge files an order.
+        $this->travel(8)->days();
+        self::assertTrue(app(\App\Services\Judiciary\JuryVotes::class)->count($jury->fresh())['not_agreed']);
+        $this->controller()->juryDisagreement($this->req($judges[0], ['action' => 'end']), $case->fresh());
+        self::assertSame(CourtCase::STATUS_DISMISSED, $case->fresh()->status);
+    }
+
+    public function test_the_default_days_of_a_jury_come_from_the_setting_and_the_judge_can_set_another_time(): void
+    {
+        $votes = app(\App\Services\Judiciary\JuryVotes::class);
+        self::assertSame(7, $votes->defaultDays($this->id(1)));
+        $this->settings->juryDays = 3;
+        self::assertSame(3, $votes->defaultDays($this->id(1)));
+        // A stored value outside the range reads as the nearest bound.
+        $this->settings->juryDays = 0;
+        self::assertSame(1, $votes->defaultDays($this->id(1)));
+        $this->settings->juryDays = 3;
+
+        [$case, $judges, $jury] = $this->twelveJurors(0);
+        $case->forceFill(['status' => CourtCase::STATUS_HEARD])->save();
+        $this->controller()->deliberation($this->req($judges[0]), $case->fresh());
+        self::assertSame(now()->addDays(3)->toDateString(), \Illuminate\Support\Carbon::parse($jury->fresh()->vote_due_at)->toDateString());
+
+        // The time of the judge wins over the default.
+        [$other, $bench, $second] = $this->twelveJurors(0);
+        $other->forceFill(['status' => CourtCase::STATUS_HEARD])->save();
+        $this->controller()->deliberation($this->req($bench[0], ['jury_vote_days' => 5]), $other->fresh());
+        self::assertSame(now()->addDays(5)->toDateString(), \Illuminate\Support\Carbon::parse($second->fresh()->vote_due_at)->toDateString());
+        // A jury that has a time keeps it.
+        self::assertNull($votes->setDefaultTime($second->fresh(), $this->id(1)));
+    }
+
+    // ------------------------------------------------------------------ W-1058 an appeal that ended before the change
+
+    public function test_a_case_whose_appeal_ended_before_the_change_reads_verdict_stands_on_the_list_the_page_and_the_assistant(): void
+    {
+        $party = $this->user(131);
+        // The old state: the first case kept the status appealed; its appeal closed with an opinion that affirmed.
+        $old = $this->kase(CourtCase::STATUS_APPEALED, CourtCase::KIND_CIVIL, [$party]);
+        $appeal = $this->kase(CourtCase::STATUS_CLOSED, CourtCase::KIND_CIVIL, [$party], ['appeal_of_case_id' => (string) $old->id]);
+        Opinion::create(['id' => $this->id($this->nextId++), 'case_id' => (string) $appeal->id, 'kind' => 'majority', 'title' => 'Appellate opinion',
+            'body' => 'Affirmed.', 'appeal_outcome' => 'affirm', 'published_at' => now()->subYear()]);
+        // An appeal that still runs, an appeal that reversed, and an appeal that was barred.
+        $running = $this->kase(CourtCase::STATUS_APPEALED, CourtCase::KIND_CIVIL, [$party]);
+        $this->kase(CourtCase::STATUS_HEARD, CourtCase::KIND_CIVIL, [$party], ['appeal_of_case_id' => (string) $running->id]);
+        $reversed = $this->kase(CourtCase::STATUS_APPEALED, CourtCase::KIND_CIVIL, [$party]);
+        $second = $this->kase(CourtCase::STATUS_CLOSED, CourtCase::KIND_CIVIL, [$party], ['appeal_of_case_id' => (string) $reversed->id]);
+        Opinion::create(['id' => $this->id($this->nextId++), 'case_id' => (string) $second->id, 'kind' => 'majority', 'title' => 'Appellate opinion',
+            'body' => 'Reversed.', 'appeal_outcome' => 'reverse', 'published_at' => now()->subYear()]);
+        $barred = $this->kase(CourtCase::STATUS_APPEALED, CourtCase::KIND_CRIMINAL, [$party]);
+        $third = $this->kase(CourtCase::STATUS_DISMISSED, CourtCase::KIND_CRIMINAL, [$party], ['appeal_of_case_id' => (string) $barred->id]);
+        DoubleJeopardyClaim::create(['id' => $this->id($this->nextId++), 'case_id' => (string) $third->id, 'status' => DoubleJeopardyClaim::STATUS_SUSTAINED]);
+        $before = DB::table('cases')->orderBy('id')->pluck('status', 'id')->all();
+
+        // The one owner.
+        $shown = \App\Services\Judiciary\CaseStanding::shown([
+            (string) $old->id => 'appealed', (string) $running->id => 'appealed', (string) $reversed->id => 'appealed',
+            (string) $barred->id => 'appealed', (string) $appeal->id => 'closed',
+        ]);
+        self::assertSame(CourtCase::STATUS_VERDICT_STANDS, $shown[(string) $old->id]);
+        self::assertSame(CourtCase::STATUS_APPEALED, $shown[(string) $running->id]);
+        self::assertSame(CourtCase::STATUS_APPEALED, $shown[(string) $reversed->id]);
+        self::assertSame(CourtCase::STATUS_VERDICT_STANDS, $shown[(string) $barred->id]);
+        self::assertSame(CourtCase::STATUS_CLOSED, $shown[(string) $appeal->id]);
+
+        // The case page.
+        $props = (new \ReflectionMethod(CaseController::class, 'caseProps'))->invoke($this->controller(), $old->fresh());
+        self::assertSame(CourtCase::STATUS_VERDICT_STANDS, $props['current_state']);
+        self::assertSame(10, $props['current_stage']);
+        $props = (new \ReflectionMethod(CaseController::class, 'caseProps'))->invoke($this->controller(), $running->fresh());
+        self::assertSame(CourtCase::STATUS_APPEALED, $props['current_state']);
+
+        // The list of cases of the court.
+        $docket = new \App\Http\Controllers\Judiciary\DocketController($this->engine, $this->createMock(RoleService::class));
+        $rows = (new \ReflectionMethod($docket, 'caseRows'))->invoke($docket, CourtCase::query()->whereIn('id', [(string) $old->id, (string) $running->id])->get());
+        $states = array_column($rows, 'state', 'id');
+        self::assertSame(CourtCase::STATUS_VERDICT_STANDS, $states[(string) $old->id]);
+        self::assertSame(CourtCase::STATUS_APPEALED, $states[(string) $running->id]);
+
+        // The assistant.
+        $answer = (new \App\Services\Assistant\Community\MyCases)->answer((string) $party->getKey());
+        $said = array_column($answer['data']['cases'], 'status', 'id');
+        self::assertSame(CourtCase::STATUS_VERDICT_STANDS, $said[(string) $old->id]);
+        self::assertSame(CourtCase::STATUS_APPEALED, $said[(string) $running->id]);
+        self::assertStringContainsString('the appeal ended and the verdict stands', $answer['text']);
+
+        // No stored row was rewritten.
+        self::assertSame($before, DB::table('cases')->orderBy('id')->pluck('status', 'id')->all());
     }
 
     public function test_a_full_jury_that_agrees_after_the_time_still_gives_its_verdict(): void

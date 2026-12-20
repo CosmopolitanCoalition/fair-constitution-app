@@ -89,6 +89,10 @@ class ConstitutionalVersionService
      *  - WAVE_Q (2026-12-19, night, the join of wave Q): the surface holds the steps
      *    VOTES_AND_BODIES, APPEAL_SHORTEST and MESH_WAIT together. Each was made on its own
      *    branch from APPEAL_PERIOD, so each has its own mark, and all stay compatible.
+     *  - JURY_TIME (2026-12-20, work row W-1059): ConstitutionalValidator::SETTING_BOUNDS gained
+     *    the bound of one NEW setting, jury_vote_default_days (the days a jury has to vote when
+     *    the judge sets no time). No existing bound, count or threshold moved, so every election
+     *    counts as before.
      *
      * ElectionVersionCompatibilityTest proves each step: it reverses the named
      * lines and reproduces the fingerprint before them.
@@ -105,9 +109,10 @@ class ConstitutionalVersionService
     public const FINGERPRINT_VOTES_BODIES_AND_APPEAL = 'cv1.5e43503712547a8da964a73444a87fcf';
     public const FINGERPRINT_MESH_WAIT = 'cv1.0f4dd58a9e41b2e5db8b1170dc1770cf';
     public const FINGERPRINT_WAVE_Q = 'cv1.69d806cf3b087492c1893e1f18be0c75';
+    public const FINGERPRINT_JURY_TIME = 'cv1.d1525ce88a23a380ac32a51cc62bb6b7';
 
     /** The reviewed fingerprint of the surface as it is now. */
-    public const FINGERPRINT_CURRENT = self::FINGERPRINT_WAVE_Q;
+    public const FINGERPRINT_CURRENT = self::FINGERPRINT_JURY_TIME;
 
     /**
      * May an election pinned at $pinned certify under the current surface.
@@ -124,7 +129,7 @@ class ConstitutionalVersionService
         // D021 and the steps after it hold the same election rules as the
         // current surface: the later steps changed no count and no threshold.
         // An election that carries one of these earlier marks therefore certifies.
-        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE, self::FINGERPRINT_FLOOR_VOTE_HOURS, self::FINGERPRINT_ELECTION_LIFECYCLE, self::FINGERPRINT_APPEAL_PERIOD, self::FINGERPRINT_VOTES_AND_BODIES, self::FINGERPRINT_APPEAL_SHORTEST, self::FINGERPRINT_VOTES_BODIES_AND_APPEAL, self::FINGERPRINT_MESH_WAIT], true)) { return true; }
+        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE, self::FINGERPRINT_FLOOR_VOTE_HOURS, self::FINGERPRINT_ELECTION_LIFECYCLE, self::FINGERPRINT_APPEAL_PERIOD, self::FINGERPRINT_VOTES_AND_BODIES, self::FINGERPRINT_APPEAL_SHORTEST, self::FINGERPRINT_VOTES_BODIES_AND_APPEAL, self::FINGERPRINT_MESH_WAIT, self::FINGERPRINT_WAVE_Q], true)) { return true; }
 
         // Across D021 itself only an STV general or special election is
         // unchanged (the tiny-chamber threshold is not part of its count).

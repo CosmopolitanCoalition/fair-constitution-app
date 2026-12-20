@@ -38,6 +38,7 @@ final class SettingLabels
         'speaker_open_vote_power' => 'Power of the Speaker over an open floor vote',
         'waiting_question_days' => 'Time a waiting question stays (days)',
         'waiting_question_minority_pct' => 'Members who can require a waiting question to be put (%)',
+        'jury_vote_default_days' => 'Time a jury has to vote when the judge sets none (days)',
         'critical_population_threshold' => 'Residents a place needs to start',
     ];
 

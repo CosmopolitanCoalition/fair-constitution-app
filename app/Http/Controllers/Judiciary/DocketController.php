@@ -349,7 +349,10 @@ class DocketController extends Controller
             ? __(':name court', ['name' => $case->jurisdiction->name])
             : __('court');
 
-        return $cases->map(function (CourtCase $case) use ($courtName) {
+        // Work row W-1058: the status as a reader sees it, one bounded read for the page.
+        $shown = \App\Services\Judiciary\CaseStanding::shown($cases->mapWithKeys(fn (CourtCase $case) => [(string) $case->id => (string) $case->status])->all());
+
+        return $cases->map(function (CourtCase $case) use ($courtName, $shown) {
             $isConstitutional = $case->kind === CourtCase::KIND_CONSTITUTIONAL;
 
             return [
@@ -360,7 +363,7 @@ class DocketController extends Controller
                 'court' => ['name' => $courtName($case)],
                 'panel' => ['summary' => $this->panelSummary($case)],
                 'severity' => $this->severityLabel($case),
-                'state' => $case->status,
+                'state' => $shown[(string) $case->id] ?? $case->status,
                 'filed_via' => $case->filed_via_form,
                 'double_jeopardy_note' => $case->kind === CourtCase::KIND_CRIMINAL
                     ? ($case->double_jeopardy_locked

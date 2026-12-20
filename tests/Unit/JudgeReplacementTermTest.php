@@ -25,6 +25,9 @@ final class JudgeReplacementTermTest extends TestCase
 
     private JudicialSeatService $seats;
 
+    /** @var list<string> the body of each public record entry, in order */
+    private array $published = [];
+
     /** @var list<array{string, string}> the term and the day each expiry clock was set for */
     private array $armed = [];
 
@@ -50,7 +53,11 @@ final class JudgeReplacementTermTest extends TestCase
         $audit = $this->createMock(AuditService::class);
         $audit->method('append')->willReturn((new AuditEntry)->forceFill(['seq' => 1]));
         $records = $this->createMock(PublicRecordService::class);
-        $records->method('publish')->willReturn((new PublicRecord)->forceFill(['id' => $this->id(900)]));
+        $records->method('publish')->willReturnCallback(function (...$args) {
+            $this->published[] = (string) ($args[2] ?? '');
+
+            return (new PublicRecord)->forceFill(['id' => $this->id(900)]);
+        });
         $settings = $this->createMock(SettingsResolver::class);
         $settings->method('resolveInt')->willReturnCallback(fn ($place, $key, $fallback) => $key === 'judicial_appointment_years' ? 10 : $fallback);
         $clocks = $this->createMock(ClockService::class);
@@ -87,6 +94,8 @@ final class JudgeReplacementTermTest extends TestCase
         $first = $this->consentAndSeat($this->id(10), 101, 1);
         $cut = Term::findOrFail($first['term_id']);
         self::assertSame('2037-02-01', $cut->ends_on->toDateString(), 'the first judge has the full ten years');
+        // Work row W-1057: the record of a full term names its years.
+        self::assertStringContainsString('(judicial appointment, 10 years: ', end($this->published));
 
         // The judge is removed three years later: the writes of OversightService (the seat closes,
         // the term moves its status and keeps its end date), then the real reopening of the seat.
@@ -103,6 +112,9 @@ final class JudgeReplacementTermTest extends TestCase
         $term = Term::findOrFail($second['term_id']);
         self::assertSame('2030-02-01', $term->starts_on->toDateString());
         self::assertSame('2037-02-01', $term->ends_on->toDateString());
+        // Work row W-1057: the record of the replacement says the rest of the term and its end date, and no number of years.
+        self::assertStringContainsString('(judicial appointment, the rest of the term, to 2037-02-01: ', end($this->published));
+        self::assertStringNotContainsString('years', end($this->published));
         $seat = JudicialSeat::findOrFail($open->id);
         self::assertSame('2037-02-01', $seat->term_ends_on->toDateString());
         self::assertNull($seat->rest_of_term_ends_on);

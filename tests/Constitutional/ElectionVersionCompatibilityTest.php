@@ -49,6 +49,9 @@ use Tests\TestCase;
  * 10. The join of all lanes of wave Q: the surface holds steps 6, 7 and 9 together. The second
  *     test reverses step 9 alone and reproduces the mark of step 8, and reverses steps 6 and 7
  *     and reproduces cv1.0f4dd58a.
+ * 11. cv1.d1525ce8 (2026-12-20, work row W-1059): ConstitutionalValidator gained the bound of the new
+ *     setting jury_vote_default_days. The second test takes the four bound lines out and
+ *     reproduces the mark of step 10.
  * No step changed an election rule. The second test proves it: it reverses exactly
  * those lines and reproduces each earlier fingerprint.
  */
@@ -70,7 +73,8 @@ class ElectionVersionCompatibilityTest extends TestCase
         $appealShortest = ConstitutionalVersionService::FINGERPRINT_APPEAL_SHORTEST;
         $votesBodiesAndAppeal = ConstitutionalVersionService::FINGERPRINT_VOTES_BODIES_AND_APPEAL;
         $meshWait = ConstitutionalVersionService::FINGERPRINT_MESH_WAIT;
-        $new = ConstitutionalVersionService::FINGERPRINT_WAVE_Q;
+        $waveQ = ConstitutionalVersionService::FINGERPRINT_WAVE_Q;
+        $new = ConstitutionalVersionService::FINGERPRINT_JURY_TIME;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
@@ -82,7 +86,8 @@ class ElectionVersionCompatibilityTest extends TestCase
         self::assertSame('cv1.30a5c9e2ba4a9c90b9a8df25046d115d', $appealShortest);
         self::assertSame('cv1.5e43503712547a8da964a73444a87fcf', $votesBodiesAndAppeal);
         self::assertSame('cv1.0f4dd58a9e41b2e5db8b1170dc1770cf', $meshWait);
-        self::assertSame('cv1.69d806cf3b087492c1893e1f18be0c75', $new);
+        self::assertSame('cv1.69d806cf3b087492c1893e1f18be0c75', $waveQ);
+        self::assertSame('cv1.d1525ce88a23a380ac32a51cc62bb6b7', $new);
         self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
 
         // The list names the service that exists, and every entry of the list exists.
@@ -107,14 +112,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -126,6 +131,7 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_JURY_TIME, $this->surface(false, false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_WAVE_Q, $this->surface(false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_VOTES_BODIES_AND_APPEAL, $this->surface(false, false, false, false, false, false, false, false, true));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_MESH_WAIT, $this->surface(false, false, false, false, false, false, true, true, false));
@@ -193,7 +199,13 @@ class ElectionVersionCompatibilityTest extends TestCase
         ."        // its place here. Zero means no wait. The Template names no number.\n"
         ."        'mesh_unreachable_wait_days' => ['min' => 0, 'max' => 365, 'citation' => 'Art. V \u{A7}2 \u{B7} as implemented'],\n";
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true): string
+    /** The one setting bound of work row W-1059 (2026-12-20), with its comment. */
+    private const JURY_TIME = "        // Work row W-1059 (desk, 2026-12-20): the days a jury has to vote when the judge sets no\n"
+        ."        // time. The default is 7 (JuryVotes). The judge may set another time for a case. One day\n"
+        ."        // is the floor; one year is the ceiling. The Template names no number.\n"
+        ."        'jury_vote_default_days' => ['min' => 1, 'max' => 365, 'citation' => 'Art. IV \u{A7}4 \u{B7} as implemented'],\n";
+
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true, bool $withoutJuryTime = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
@@ -204,6 +216,12 @@ class ElectionVersionCompatibilityTest extends TestCase
             }
             $body = str_replace("\r\n", "\n", file_get_contents(base_path($file)));
             if ($file === 'app/Services/ConstitutionalValidator.php') {
+                if ($withoutJuryTime) {
+                    // The bound of the new setting jury_vote_default_days: four lines, no other line.
+                    self::assertSame(1, substr_count($body, self::JURY_TIME));
+                    self::assertSame(1, substr_count($body, 'jury_vote_default_days'));
+                    $body = str_replace(self::JURY_TIME, '', $body);
+                }
                 if ($withoutMeshWait) {
                     // The bound of the new setting mesh_unreachable_wait_days: five lines, no other line.
                     self::assertSame(1, substr_count($body, self::MESH_WAIT));

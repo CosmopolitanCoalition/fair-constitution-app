@@ -594,7 +594,8 @@ class ThisItem
         }
         $place = $this->placeName((string) $c->jurisdiction_id);
         $party = DB::table('case_parties')->where('case_id', $c->id)->where('party_user_id', $userId)->where('status', 'active')->whereNull('deleted_at')->exists();
-        $status = (string) $c->status;
+        // Work row W-1058: the status as a reader sees it.
+        $status = \App\Services\Judiciary\CaseStanding::of((string) $c->id, (string) $c->status);
 
         return [
             'title' => (string) $c->title, 'state' => self::state('case', $status),

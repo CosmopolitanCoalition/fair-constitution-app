@@ -215,7 +215,8 @@ class BoardGovernorService
         $starts = CarbonImmutable::now('UTC')->startOfDay();
         $years = $this->settings->resolveInt((string) $department->jurisdiction_id, 'civil_appointment_years', 10);
         // A replacement serves the rest of the term of the seat (ruling 2026-12-19).
-        $ends = \App\Support\RestOfTerm::end($starts, $seat->rest_of_term_ends_on, $starts->addYears($years));
+        $full = $starts->addYears($years);
+        $ends = \App\Support\RestOfTerm::end($starts, $seat->rest_of_term_ends_on, $full);
 
         $term = $this->civil->openCivilTerm(
             officeKind: 'board_governor',
@@ -241,9 +242,9 @@ class BoardGovernorService
             title: sprintf('Governor seated — %s, seat %d', $department->name, (int) $seat->seat_no),
             body: sprintf(
                 'Appointee %s consented by majority of all serving (F-LEG-020) and seated '
-                .'(civil appointment, %d years: Art. III §4 · Art. II §9; CLK-09 armed at %s).',
+                .'(civil appointment, %s: Art. III §4 · Art. II §9; CLK-09 armed at %s).',
                 (string) $appointment->nominee_user_id,
-                $years,
+                \App\Support\RestOfTerm::length($ends, $full, $years),
                 $ends->toDateString()
             ),
             attrs: [
@@ -303,7 +304,12 @@ class BoardGovernorService
 
         $starts = CarbonImmutable::now('UTC')->startOfDay();
         $years = $this->settings->resolveInt((string) $department->jurisdiction_id, 'civil_appointment_years', 10);
-        $ends = $starts->addYears($years);
+        $full = $starts->addYears($years);
+        // A replacement serves the rest of the term that was cut short (ruling 2026-12-19, W-1056).
+        $cut = \App\Support\RestOfTerm::openIn('civil_officer', 'appointments',
+            DB::table('appointments')->where('appointable_type', (string) $appointment->appointable_type)->where('appointable_id', (string) $department->id)
+                ->pluck('id')->map(fn ($id) => (string) $id)->all(), $starts);
+        $ends = \App\Support\RestOfTerm::end($starts, $cut['ends_on'] ?? null, $full);
 
         $legislature = $this->legislatureOf((string) $department->jurisdiction_id);
 
@@ -317,15 +323,16 @@ class BoardGovernorService
             appointment: $appointment,
             starts: $starts,
             ends: $ends,
+            replacesTermId: $cut['term_id'] ?? null,
         );
 
         $this->records->publish(
             kind: 'certification',
             title: sprintf('Department civil officer seated — %s', $department->name),
             body: sprintf(
-                'Appointee %s seated (civil appointment, %d years: Art. II §9).',
+                'Appointee %s seated (civil appointment, %s: Art. II §9).',
                 (string) $appointment->nominee_user_id,
-                $years
+                \App\Support\RestOfTerm::length($ends, $full, $years)
             ),
             attrs: [
                 'actor_user_id' => (string) $appointment->nominee_user_id,
