@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 09:35 Eastern",
+ "updated_at": "2026-12-20 09:38 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -390,13 +390,13 @@
   {
    "name": "Voyager",
    "role": "PC class",
-   "code": "69d465c0e",
+   "code": "53aadb623",
    "page": "this file"
   },
   {
    "name": "Vinculum",
    "role": "Raspberry Pi 5, test bench",
-   "code": "69d465c0e",
+   "code": "53aadb623",
    "page": "this file"
   },
   {

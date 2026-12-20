@@ -50354,10 +50354,10 @@
   {
    "id": "W-1083",
    "title": "The geodata review table sorts on the server",
-   "phase": "F32",
-   "order": 132,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Code today: the review table of the setup pages loads its rows 50 at a time from the review queries over the jurisdictions of the planet (resources/js/Components/Setup/ReviewIssuesSection.vue; DataReviewService). It has no sort and is listed with that reason in tests/js/tableSort.test.mjs. A sort in the browser would order the loaded part only. The sort belongs in the review queries. Those queries are map data work, and a query over the planet follows the ETL paradigm of CLAUDE.md. The two ledger tables of the treasury page are also listed with their sort off (a cursor in the order of the chain); no change is planned for them. Size: M.",
    "done_when": "The review table sends its sort to the server through App\\Support\\TableSort and a list of columns. Each sorted page comes from a bounded query that an index serves. The table leaves the list of tables with no sort in tests/js/tableSort.test.mjs. A test sorts by two listed columns and refuses a column that is not listed.",
@@ -50373,16 +50373,19 @@
    "evidence": [
     "resources/js/Components/Setup/ReviewIssuesSection.vue",
     "tests/js/tableSort.test.mjs:28-36 (TABLES_APART)",
-    "app/Support/TableSort.php"
+    "app/Support/TableSort.php",
+    "Wave T, 2026-12-20: DataReviewSortTest, SetupSlowReadGateTest, tableSort.test.mjs pass. The nine indexes are built and valid on Voyager (939,382 map rows; the update took 306 s for the four new database changes). The plan of a page sorted by name and of a page sorted by code in reverse reads the matching index with no sort step."
    ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test and the index plan on Voyager."
     }
-   ],
-   "wave": "T",
-   "lane": "Rulings of 12-19 and the tours"
+   ]
   },
   {
    "id": "W-1084",
