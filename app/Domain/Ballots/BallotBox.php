@@ -561,6 +561,27 @@ class BallotBox
         return $new;
     }
 
+    /**
+     * Work row W-1082: takes back rows of one secrecy table that a handover wrote here from the
+     * copy and that was then refused. The caller names only ids from its own undo rows of that
+     * handover, so a ballot cast on this node is never named. Returns how many rows left.
+     *
+     * @param  list<string>  $ids
+     */
+    public function meshCopyUndo(string $table, array $ids): int
+    {
+        $ids = array_values(array_filter($ids, fn ($id) => Str::isUuid((string) $id)));
+        if ($ids === []) {
+            return 0;
+        }
+
+        return match ($table) {
+            'ballots' => Ballot::query()->whereIn('id', $ids)->where('counted', false)->toBase()->delete(),
+            'ballot_envelopes' => BallotEnvelope::query()->whereIn('id', $ids)->toBase()->delete(),
+            default => throw new RuntimeException("[$table] is not a ballot table."),
+        };
+    }
+
     /** KEK derived from the live app key (see BallotCrypto::kekFromAppKey). */
     private static function kek(): string
     {

@@ -315,22 +315,43 @@ class HandoverWire
             return $this->seekerFailed($row, __('This node could not open the sealed election keys, so nothing was taken.'));
         }
 
-        // OPEN AFTER, IN ONE STEP. The rows the other node copied here are opened (work rows
-        // W-0996 and W-0997: the place arrives with every record and every ballot, also during an
-        // election), then the keys are proven against the ballots, then the place is taken. The
-        // proof of a key needs the ballots in this node's own tables, so it cannot come before
-        // the open. All of it is one transaction: when a key is refused or a later step fails,
-        // every opened row leaves this node's tables and every row of the copy is closed in the
-        // store again, as it was before this message.
+        // OPEN AFTER, IN BOUNDED PARTS (work row W-1082). The rows the other node copied here are
+        // opened (work rows W-0996 and W-0997: the place arrives with every record and every
+        // ballot, also during an election). One message opens rows for a bounded time, in
+        // committed chunks, and answers "opening" with the progress. The other node sends the
+        // message again and this node continues where it stopped. Every written row has its undo
+        // row. When every row is open, the keys are proven against the ballots and the place is
+        // taken in one last transaction. That transaction holds the keys and the flip only, not
+        // the rows. The proof of a key needs the ballots in this node's own tables, so it cannot
+        // come before the open. When a key is refused or a step fails, the last transaction is
+        // undone and the undo rows take back every opened row and close every row of the copy
+        // in the store again, as it was before the first message (work row W-1066).
+        $restore = $copied ? app(MeshCopyRestore::class) : null;
         $stage = 'rows';
         try {
-            $export = DB::transaction(function () use ($copied, $server, $row, $sealed, $manifest, $signature, $peer, &$stage) {
-                if ($copied) {
-                    $restore = app(MeshCopyRestore::class);
-                    // Rows left aside when another place of the same node was opened are looked at again.
+            if ($restore !== null) {
+                if (($row->intake_started_at ?? null) === null) {
+                    // Rows left aside when another place of the same node was opened are looked at again, once.
                     $restore->lookAgain($server);
-                    $opened = $restore->applyFrom($server, (string) $row->jurisdiction_id, PHP_INT_MAX);
-                    if ($opened['key_failures'] > 0) {
+                    DB::table(AuthorityHandovers::TABLE)->where('id', $row->id)->update(['intake_started_at' => now(), 'updated_at' => now()]);
+                }
+                $part = $restore->applyPart($server, (string) $row->jurisdiction_id, (string) $row->id, $this->partSeconds());
+                $opened = (int) ($row->intake_opened ?? 0) + $part['applied'];
+                DB::table(AuthorityHandovers::TABLE)->where('id', $row->id)->update(['intake_opened' => $opened, 'intake_left' => $part['left'], 'updated_at' => now()]);
+                if (! $part['done']) {
+                    DB::table(AuthorityHandovers::TABLE)->where('id', $row->id)->update([
+                        'reason' => mb_substr(__('This node is opening the records of :place: :done opened, :left left. The place is taken when all are open.',
+                            ['place' => $row->place_name, 'done' => $opened, 'left' => $part['left']]), 0, 500),
+                    ]);
+
+                    return [202, ['state' => 'opening', 'opened' => $opened, 'left' => $part['left']]];
+                }
+            }
+            $export = DB::transaction(function () use ($restore, $server, $row, $sealed, $manifest, $signature, $peer, &$stage) {
+                if ($restore !== null) {
+                    // Every row is open. This run reads the election rows that wait for their key and takes the keys.
+                    $last = $restore->applyFrom($server, (string) $row->jurisdiction_id, PHP_INT_MAX);
+                    if ($last['key_failures'] > 0) {
                         $stage = 'copy_keys';
                         throw new \RuntimeException('An election key of the copy did not open the ballots of its election.');
                     }
@@ -346,8 +367,15 @@ class HandoverWire
 
                 return $export;
             });
+            $restore?->forgetUndo((string) $row->id);
         } catch (\Throwable $e) {
-            // The transaction is undone: no opened row and no key stays on this node.
+            // The last transaction is undone. The undo rows take back what the parts opened:
+            // no opened row and no key stays on this node.
+            try {
+                $restore?->undo((string) $row->id, $server);
+            } catch (\Throwable $undo) {
+                report($undo); // resend() continues the undo from where it stopped
+            }
             if ($e instanceof BallotRewrapFailed && $stage === 'keys') {
                 $this->bundles->noteRefused($sealed);
             } elseif ($stage !== 'copy_keys') {
@@ -373,6 +401,21 @@ class HandoverWire
             __('This node now holds write authority over :place. :node handed it over after its decision.', ['place' => $row->place_name, 'node' => $row->peer_name]), 'act');
 
         return [200, ['state' => 'held']];
+    }
+
+    /**
+     * Work row W-1082: the seconds one message may spend on opening rows. From the time limit of
+     * the request (three tenths, between 2 and 20 seconds); cga.handover.intake_seconds sets it.
+     */
+    private function partSeconds(): float
+    {
+        $set = config('cga.handover.intake_seconds');
+        if (is_numeric($set) && (float) $set >= 0) {
+            return (float) $set;
+        }
+        $limit = (int) ini_get('max_execution_time');
+
+        return $limit > 0 ? max(2.0, min(20.0, $limit * 0.3)) : 20.0;
     }
 
     private function seekerFailed(object $row, string $reason): array
@@ -401,6 +444,11 @@ class HandoverWire
                 $this->flips->revert($export);
             }
         }
+        // Work row W-1082: rows this node opened in parts before the cancel are taken back.
+        $restore = app(MeshCopyRestore::class);
+        if ($restore->undoReady() && $restore->hasUndo((string) $row->id)) {
+            $restore->undo((string) $row->id, $server);
+        }
         DB::table(AuthorityHandovers::TABLE)->where('id', $row->id)->update([
             'status' => 'undone', 'reason' => __(':node undid the handover before it was confirmed. It keeps write authority over the place.', ['node' => $row->peer_name]),
             'owed' => null, 'ended_at' => now(), 'updated_at' => now(),
@@ -420,6 +468,13 @@ class HandoverWire
             return 0;
         }
         $this->unreachable = [];
+        // Work row W-1082: an undo of a refused intake that a stop cut short continues here.
+        $restore = app(MeshCopyRestore::class);
+        if ($restore->undoReady()) {
+            foreach ($restore->undoLeft() as $left) {
+                $restore->undo((string) $left->id, (string) $left->peer_server_id);
+            }
+        }
         // A place this node still holds from a node whose link ended starts its way back here.
         $sent = $this->handovers->returnDue($serverId);
         // Work row W-0998: a link whose return the other node did not confirm for the wait of the mesh ends now.
@@ -531,6 +586,17 @@ class HandoverWire
         }
         if ($state === 'behind') {
             return false; // the copy did not reach the other node yet; the next send flushes it again
+        }
+        if ($state === 'opening') {
+            // Work row W-1082: the other node opens the records in bounded parts. The transfer
+            // stays owed, and the next send lets the other node continue.
+            DB::table(AuthorityHandovers::TABLE)->where('id', $row->id)->where('status', 'sending')->update([
+                'reason' => mb_substr(__(':node is opening the records of :place: :done opened, :left left.',
+                    ['node' => $row->peer_name, 'place' => $row->place_name, 'done' => (int) ($body['opened'] ?? 0), 'left' => (int) ($body['left'] ?? 0)]), 0, 500),
+                'updated_at' => now(),
+            ]);
+
+            return false;
         }
         // The operator may have undone the handover while the transfer was out. That row keeps
         // its own state and the cancel it owes.
