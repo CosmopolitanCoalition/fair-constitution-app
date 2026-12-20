@@ -40,6 +40,10 @@ import JarvisOverlay from '@/Components/Jarvis/JarvisOverlay.vue';
 import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
 import OnScreenKeyboard from '@/Components/Display/OnScreenKeyboard.vue';
 import TvInputHost from '@/Components/Display/TvInputHost.vue';
+import ConnectionLine from '@/Components/Frame/ConnectionLine.vue';
+import FrameSearch from '@/Components/Frame/FrameSearch.vue';
+import ShortcutsCard from '@/Components/Frame/ShortcutsCard.vue';
+import { SHORTCUTS_EVENT } from '@/lib/shortcuts.js';
 // Lane V1 (W-0973): the voice contract of the page in front, derived from its labelled controls.
 import PageVoice from '@/Components/Shell/PageVoice.vue';
 import Player from '@/Components/Jarvis/Player.vue';
@@ -334,6 +338,10 @@ function openLearnFromMenu() {
     closePersonMenu();
     setTimeout(() => { if (!openLearnDrawer()) router.visit(LEARN_FALLBACK_HREF); }, 0);
 }
+function openShortcutsFromMenu() {
+    closePersonMenu();
+    setTimeout(() => window.dispatchEvent(new CustomEvent(SHORTCUTS_EVENT)), 0);
+}
 function openDemoFromMenu() {
     closePersonMenu();
     setTimeout(() => { const d = document.getElementById('cmd-demo'); if (d) d.open = true; }, 0);
@@ -423,6 +431,8 @@ onBeforeUnmount(() => {
                     <WhichBox v-if="spaceId === 'box'" />
 
                     <template v-if="user">
+                        <!-- Work row W-0930: the search of the frame: pages, bills, cases, organizations and places. -->
+                        <FrameSearch />
                         <!-- Work row W-0922: on a TV or a tablet, continue the page in front on the person's own phone. -->
                         <PhoneHandoff />
                         <!-- The notifications: the latest from the notifier, and the accounts that need the person. -->
@@ -501,6 +511,10 @@ onBeforeUnmount(() => {
                                 <Btn as="a" href="/keys" variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="key">
                                     {{ t('c_frame.pg_keys') }}
                                 </Btn>
+                                <!-- Work row W-0929: the help card that lists the keyboard shortcuts of the frame. -->
+                                <Btn variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="list-checks" data-shortcuts-help @click="openShortcutsFromMenu">
+                                    {{ t('c_frame.sc_menu') }}
+                                </Btn>
                                 <!-- On a narrow phone these leave the header row (frame.css); here they stay in reach. -->
                                 <Btn as="a" href="/settings/notifier" variant="ghost" size="sm" class="frame-narrow-only" style="inline-size: 100%; justify-content: flex-start" icon="bell">
                                     {{ t('c_frame.bell') }}<template v-if="unread + noticeNeeds > 0"> ({{ unread + noticeNeeds }})</template>
@@ -555,6 +569,8 @@ onBeforeUnmount(() => {
                 <TvInputHost />
             </template>
             <Player />
+            <!-- Work row W-0928: no connection, and a send that did not reach the node. Shown in every device mode. -->
+            <ConnectionLine />
             <!-- The notice slot: one notice at a time, the most urgent first (cga/frame.css). -->
             <div v-if="!lean" class="shell-banners frame-notice-slot" style="flex-shrink: 0">
                 <EmergencyBanner :emergencies="activeEmergencies" />
@@ -599,6 +615,8 @@ onBeforeUnmount(() => {
 
             <!-- The assistant drawer: on every page, opened from the header. -->
             <AssistantDrawer />
+            <!-- Work row W-0929: the keyboard shortcuts of the frame and their help card. -->
+            <ShortcutsCard v-if="user" :setup-incomplete="setupIncomplete" />
         </template>
 
         <!-- Car mode: what the assistant heard and said, above the bar. -->
