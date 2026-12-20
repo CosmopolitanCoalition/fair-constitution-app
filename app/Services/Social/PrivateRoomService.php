@@ -7,6 +7,8 @@ use App\Models\SocialMembership;
 use App\Models\SocialSpace;
 use App\Models\User;
 use App\Services\Matrix\MatrixRoomCreationService;
+use App\Services\Rooms\RoomRules;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -134,6 +136,126 @@ class PrivateRoomService
         }
 
         return $this->roomFor($space);
+    }
+
+    // ── The rules of the room (W-0504) ───────────────────────────────────────────────────────
+
+    /** The rule store. One for this service, so its "tables are here" answer is asked once. */
+    private function roomRules(): RoomRules
+    {
+        return $this->roomRules ??= app(RoomRules::class);
+    }
+
+    private ?RoomRules $roomRules = null;
+
+    /**
+     * The time, in milliseconds, from which this member reads the messages of the room. Null when
+     * the member reads every message. With the rule "from joining" it is the time the member
+     * joined. A person who is not a member reads nothing.
+     */
+    public function sinceMs(SocialSpace $space, User $user): ?int
+    {
+        $rule = $this->roomRules()->of(RoomRules::PRIVATE_ROOM, (string) $space->id, RoomRules::ALL, $this->ownerId($space));
+        if ($rule['history'] !== RoomRules::JOINED) {
+            return null;
+        }
+        $at = SocialMembership::query()->where('space_id', (string) $space->id)->where('user_id', (string) $user->getKey())
+            ->orderByDesc('created_at')->value('created_at');
+
+        return $at === null ? PHP_INT_MAX : Carbon::parse($at)->getTimestampMs();
+    }
+
+    /**
+     * Keeps the messages a member may read. Each message holds `at`, the time the chat server
+     * gave it, in milliseconds. A message with no time is not shown under "from joining".
+     *
+     * @param  list<array<string, mixed>>  $messages
+     * @return list<array<string, mixed>>
+     */
+    public static function since(array $messages, ?int $sinceMs): array
+    {
+        return $sinceMs === null ? $messages
+            : array_values(array_filter($messages, fn ($m) => isset($m['at']) && (int) $m['at'] >= $sinceMs));
+    }
+
+    /**
+     * What the room page shows about the rules: the history rule, the admin set, the members by
+     * their membership id, and whether this person may change the rules. Null for a non-member.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function rules(SocialSpace $space, User $user): ?array
+    {
+        $members = $this->memberRows($space);
+        $uid = (string) $user->getKey();
+        if (! isset($members[$uid])) {
+            return null;
+        }
+        $store = $this->roomRules();
+        $rule = $store->of(RoomRules::PRIVATE_ROOM, (string) $space->id, RoomRules::ALL, $this->ownerId($space));
+        $admins = $store->admins($rule, array_keys($members), $this->ownerId($space));
+
+        return [
+            'history' => $rule['history'],
+            'admins' => $admins['admins'],
+            'admin_members' => array_values(array_map(fn ($id) => $members[$id], $admins['admin_ids'])),
+            'can_set' => $store->ready() && in_array($uid, $admins['admin_ids'], true),
+            'url' => '/civic/rooms/'.$space->id.'/rules',
+        ];
+    }
+
+    /**
+     * An admin changes the rules of the room. `admin_members` holds membership ids.
+     *
+     * @param  array{history?: ?string, admins?: ?string, admin_members?: list<string>}  $data
+     * @return array{ok?: true, problem?: string, status?: int}
+     */
+    public function setRules(SocialSpace $space, User $user, array $data): array
+    {
+        $view = $this->rules($space, $user);
+        if ($view === null) {
+            return ['problem' => __('Not found.'), 'status' => 404];
+        }
+        if (! $view['can_set']) {
+            return ['problem' => __('Only an admin of this room changes its rules.'), 'status' => 403];
+        }
+        $members = $this->memberRows($space);
+        $byMembership = array_flip($members);
+        $history = $data['history'] ?? null;
+        if ($history !== null && ! in_array($history, RoomRules::HISTORIES, true)) {
+            return ['problem' => __('Choose who reads the earlier messages.'), 'status' => 422];
+        }
+        $mode = $data['admins'] ?? null;
+        $ids = null;
+        if ($mode !== null) {
+            $ids = [];
+            foreach ($data['admin_members'] ?? [] as $membershipId) {
+                if (! isset($byMembership[(string) $membershipId])) {
+                    return ['problem' => __('An admin must be a person in this room.'), 'status' => 422];
+                }
+                $ids[] = (string) $byMembership[(string) $membershipId];
+            }
+            $ids = array_values(array_unique($ids));
+            $problem = $this->roomRules()->refuses((string) $mode, $ids, array_map('strval', array_keys($members)));
+            if ($problem !== null) {
+                return ['problem' => $problem, 'status' => 422];
+            }
+        }
+        $this->roomRules()->save(RoomRules::PRIVATE_ROOM, (string) $space->id, $history, $mode, $ids, (string) $user->getKey());
+
+        return ['ok' => true];
+    }
+
+    /** @return array<string, string> user id => membership id, for the members of the room now */
+    private function memberRows(SocialSpace $space): array
+    {
+        return SocialMembership::query()->where('space_id', (string) $space->id)->orderBy('created_at')->orderBy('id')->limit(500)
+            ->pluck('id', 'user_id')->map(fn ($v) => (string) $v)->all();
+    }
+
+    private function ownerId(SocialSpace $space): ?string
+    {
+        return $space->owner_user_id !== null ? (string) $space->owner_user_id : null;
     }
 
     /** A member leaves. The owner stays (room deletion is a separate, future action). */

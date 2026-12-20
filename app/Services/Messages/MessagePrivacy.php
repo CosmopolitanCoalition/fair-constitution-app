@@ -89,6 +89,24 @@ class MessagePrivacy
         return strtolower($m[1]) === strtolower($serverName);
     }
 
+    /**
+     * W-0504: sets, in an encrypted room, who reads the earlier messages. The homeserver holds the
+     * rule: "shared" is every member, "joined" is each member from the time that member joined.
+     * True when the homeserver took it.
+     */
+    public function setRoomHistory(string $roomId, bool $fromJoining): bool
+    {
+        try {
+            $this->client->sendStateEvent($roomId, 'm.room.history_visibility', '', ['history_visibility' => $fromJoining ? 'joined' : 'shared']);
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
+    }
+
     /** Takes one person out of an encrypted room. True when the homeserver did it. */
     public function removeFromRoom(string $roomId, string $userId): bool
     {

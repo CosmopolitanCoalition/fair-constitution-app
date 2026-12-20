@@ -34,6 +34,8 @@ import Icon from '@/Components/Ui/Icon.vue';
 // Lane translate-button (W-0694): the translate control under a message, and the privacy line.
 import TranslateControl from '@/Components/Messages/TranslateControl.vue';
 import TranslateNote from '@/Components/Messages/TranslateNote.vue';
+// W-0504: the rules of the room: who reads the earlier messages, and who the admins are.
+import RoomRulesPanel from '@/Components/Messages/RoomRulesPanel.vue';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -53,6 +55,8 @@ const props = defineProps({
     roomAddressNote: { type: String, default: null },
     // Setup flow 19 (W-0784): { kind: 'private', id } — the guest host panel.
     guestCall: { type: Object, default: null },
+    // W-0504: { history, admins, admin_members, can_set, url }.
+    rules: { type: Object, default: null },
 });
 
 // Lane qr-short-links: the full address of this room. It opens for members only. W-0777: the server builds it
@@ -222,6 +226,9 @@ useLiveRoom({
                         <span v-if="m.role === 'owner'" class="frame-row-end"><CivicChip tone="info" icon="key">{{ t('c_civic_frame.rb_pr_owner') }}</CivicChip></span>
                     </li>
                 </ul>
+                <RoomRulesPanel v-if="rules" class="frame-card-foot" :rules="rules" list-name="admin_members"
+                    :people="members.filter(m => m.member_id).map(m => ({ key: m.member_id, label: '@' + m.handle }))"
+                    @changed="router.reload({ only: ['rules', 'messages'] })" />
                 <p class="civ-note frame-card-foot">{{ t('c_civic.private_room.add_leave_note', 'Anyone here can add or leave at any time. When the last person leaves, the conversation is gone.') }}</p>
                 <div class="civ-actions frame-card-foot">
                     <Link href="/organizations" class="btn btn--ghost btn--sm">
