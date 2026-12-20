@@ -317,7 +317,8 @@ class ExecutiveController extends Controller
      */
     private function memberRows(Executive $executive): array
     {
-        $members = ExecutiveMember::query()
+        // W-0494: a real community lists real people only.
+        $members = \App\Support\CommunityMode::people(ExecutiveMember::query())
             ->where('executive_id', $executive->id)
             ->where('status', ExecutiveMember::STATUS_SEATED)
             ->with([

@@ -641,4 +641,95 @@ class CommunityReadToolsTest extends TestCase
             $this->assertSame('switched-off', $this->ask($ann, $id)['denied'], $id);
         }
     }
+
+    /**
+     * Wave V, W-0599: one resident of a place with data asks the six questions in plain words, with no model.
+     * Each answer holds what the page of the same thing reads, and a second resident of the same place
+     * never gets the cases or the balance of the first.
+     */
+    public function test_one_resident_asks_the_six_questions_in_words_and_each_answer_is_what_its_page_reads(): void
+    {
+        [$ann, $earth, $town] = $this->annInTown();
+        $bo = $this->person('bo@example.test');
+        $this->lives($bo, $earth, $town);
+        $cy = $this->person('cy@example.test');
+        // The data of the place.
+        $open = $this->row('elections', ['jurisdiction_id' => $town, 'kind' => 'general', 'status' => Election::STATUS_RANKED_OPEN, 'ranked_closes_at' => now()->addDays(5)->startOfHour()]);
+        $this->row('elections', ['jurisdiction_id' => $town, 'status' => Election::STATUS_FINAL]);
+        $council = $this->row('legislatures', ['jurisdiction_id' => $town, 'status' => 'active']);
+        $this->row('legislature_members', ['legislature_id' => $council, 'user_id' => $cy->id, 'seat_type' => 'a', 'seat_no' => 1, 'status' => 'seated']);
+        $water = $this->row('bills', ['legislature_id' => $council, 'title' => 'Clean Water Act', 'status' => Bill::STATUS_IN_COMMITTEE, 'introduced_at' => now()->subDay()]);
+        $items = [['kind' => 'bill_floor', 'title' => 'Vote on the Clean Water Act', 'locked' => false, 'status' => 'pending'], ['kind' => 'statement', 'title' => 'Statement on the harbour', 'locked' => false, 'status' => 'pending']];
+        $session = $this->row('legislature_sessions', ['legislature_id' => $council, 'session_no' => 3, 'status' => 'scheduled', 'scheduled_for' => now()->addDays(2)->startOfHour(), 'agenda' => json_encode($items)]);
+        $court = (string) Str::uuid();
+        $annCase = $this->row('cases', ['docket_no' => 'RT-2027-0011', 'judiciary_id' => $court, 'title' => 'Ann against the fence company', 'status' => 'accepted']);
+        $boCase = $this->row('cases', ['docket_no' => 'RT-2027-0012', 'judiciary_id' => $court, 'title' => 'Bo against the night market', 'status' => 'filed']);
+        $this->row('case_parties', ['case_id' => $annCase, 'party_role' => 'plaintiff', 'party_user_id' => $ann->id, 'status' => 'active']);
+        $this->row('case_parties', ['case_id' => $boCase, 'party_role' => 'plaintiff', 'party_user_id' => $bo->id, 'status' => 'active']);
+        $currency = $this->row('currencies', ['jurisdiction_id' => $earth, 'name' => 'Credit', 'code' => 'CRD', 'symbol' => 'C', 'precision' => 2]);
+        $annWallet = $this->wallet($ann, $currency, '125.50');
+        $boWallet = $this->wallet($bo, $currency, '9000.75');
+
+        // 1. Open elections: the open elections of her places, as the elections page lists them.
+        $said = $this->say($ann, 'Which elections are open?');
+        $this->assertSame([CommunityReadTools::ELECTIONS, null], [$said['tool'], $said['denied']]);
+        $page = Election::query()->whereIn('jurisdiction_id', [$earth, $town])->whereIn('status', OpenElections::OPEN_STAGES)->pluck('id')->map(fn ($id) => (string) $id)->all();
+        $this->assertSame([$open], $page);
+        $this->assertSame(1, substr_count($said['text'], 'Page: /elections/'));
+        $this->assertStringContainsString('Page: /elections/'.$open, $said['text']);
+
+        // 2. My representatives: the members the record page lists.
+        $said = $this->say($ann, 'Who represents me?');
+        $this->assertSame([CommunityReadTools::REPRESENTATIVES, null], [$said['tool'], $said['denied']]);
+        $page = array_column(app(RepresentativesResolver::class)->forUser($ann), 'name');
+        $this->assertSame(['Cy'], $page);
+        $this->assertStringContainsString('- Rivertown, chamber A: Cy.', $said['text']);
+
+        // 3. Bill status: the status the bill page shows.
+        $said = $this->say($ann, 'What is the status of the bill clean water');
+        $this->assertSame([CommunityReadTools::BILLS, null], [$said['tool'], $said['denied']]);
+        $this->assertSame(Bill::STATUS_IN_COMMITTEE, Bill::query()->findOrFail($water)->status);
+        $this->assertStringContainsString('- Clean Water Act (Rivertown): in committee. Page: /bills/'.$water, $said['text']);
+
+        // 4. The agenda: the items of the next session, in the order of the chamber page.
+        $said = $this->say($ann, 'What is on the meeting agenda?');
+        $this->assertSame([CommunityReadTools::MEETING, null], [$said['tool'], $said['denied']]);
+        $page = MeetingAgenda::sessionItems(DB::table('legislature_sessions')->where('id', $session)->value('agenda'));
+        $this->assertSame(['Vote on the Clean Water Act', 'Statement on the harbour'], $page);
+        $this->assertStringContainsString("- Vote on the Clean Water Act\n- Statement on the harbour", $said['text']);
+        $this->assertStringContainsString('Page: /legislatures/'.$council.'/chamber', $said['text']);
+
+        // 5. My cases: the cases she is a party to, and no case of Bo.
+        $said = $this->say($ann, 'Show my cases');
+        $this->assertSame([CommunityReadTools::CASES, null], [$said['tool'], $said['denied']]);
+        $page = CaseParty::query()->where('party_user_id', $ann->id)->where('status', CaseParty::STATUS_ACTIVE)->pluck('case_id')->map(fn ($id) => (string) $id)->all();
+        $this->assertSame([$annCase], $page);
+        $this->assertStringContainsString('RT-2027-0011 Ann against the fence company', $said['text']);
+        $this->assertStringContainsString('Page: /cases/'.$annCase, $said['text']);
+        foreach (['RT-2027-0012', 'night market', $boCase] as $hidden) {
+            $this->assertStringNotContainsString($hidden, $said['text']);
+        }
+
+        // 6. My balance: the number on her own wallet, and nothing of Bo's wallet.
+        $said = $this->say($ann, 'What is my balance?');
+        $this->assertSame([CommunityReadTools::BALANCE, null], [$said['tool'], $said['denied']]);
+        $this->assertSame($annWallet, app(AccountService::class)->accountIdFor('users', (string) $ann->id, $currency));
+        $this->assertStringContainsString('Your balance is '.MyBalance::amount(app(AccountService::class)->balance($annWallet), 2).' CRD.', $said['text']);
+        foreach (['9000', $boWallet] as $hidden) {
+            $this->assertStringNotContainsString($hidden, $said['text']);
+        }
+
+        // Bo asks the same two questions in the same place. He gets his own, and nothing of Ann's.
+        $his = $this->say($bo, 'Show my cases')['text'].$this->say($bo, 'What is my balance?')['text'];
+        $this->assertStringContainsString('RT-2027-0012 Bo against the night market', $his);
+        $this->assertStringContainsString('Your balance is 9000.75 CRD.', $his);
+        foreach (['RT-2027-0011', 'fence company', $annCase, '125.50', $annWallet] as $hidden) {
+            $this->assertStringNotContainsString($hidden, $his);
+        }
+        // Words that name another person do not open that person's cases or balance.
+        $named = $this->say($bo, 'Show my cases of Ann')['text'].$this->say($bo, 'What is my balance and the balance of Ann')['text'];
+        foreach (['RT-2027-0011', 'fence company', '125.50'] as $hidden) {
+            $this->assertStringNotContainsString($hidden, $named);
+        }
+    }
 }

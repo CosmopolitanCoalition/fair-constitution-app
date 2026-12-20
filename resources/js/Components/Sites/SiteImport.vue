@@ -78,6 +78,8 @@ function poll(id) {
 onBeforeUnmount(() => clearTimeout(timer));
 
 const items = computed(() => view.value?.report?.items || []);
+/* W-1048: the events of the export: each went into a calendar of the owner, or was left out with a reason. */
+const events = computed(() => view.value?.report?.events || []);
 const mappedText = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${k}`).join(', ') || t('c_personal.imp_nothing');
 </script>
 
@@ -111,6 +113,16 @@ const mappedText = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${k}`).j
                     </tr>
                 </tbody>
             </table>
+            <table v-if="events.length > 0" class="imp-report">
+                <caption>{{ t('c_personal.sit5_imp_events') }}</caption>
+                <thead><tr><th scope="col">{{ t('c_personal.imp_col_item') }}</th><th scope="col">{{ t('c_personal.sit5_imp_events_result') }}</th></tr></thead>
+                <tbody>
+                    <tr v-for="(e, i) in events" :key="i">
+                        <td>{{ e.title }}</td>
+                        <td>{{ e.to === 'calendar' ? t('c_personal.sit5_imp_event_kept') : e.why }}</td>
+                    </tr>
+                </tbody>
+            </table>
         </template>
         <p v-if="view && view.state === 'failed'" role="alert" class="field-error">{{ view.message }}</p>
     </form>
@@ -118,6 +130,6 @@ const mappedText = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${k}`).j
 
 <style scoped>
 .imp-report { width: 100%; border-collapse: collapse; font-size: var(--gov-fs-sm, 0.875rem); }
-.imp-report th, .imp-report td { text-align: start; vertical-align: top; padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--gov-border, #ddd); }
+.imp-report th, .imp-report td { text-align: start; vertical-align: top; padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--gov-border); }
 .imp-report ul { margin: 0; padding-inline-start: 1rem; }
 </style>

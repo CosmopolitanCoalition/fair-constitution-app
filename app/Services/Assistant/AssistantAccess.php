@@ -108,8 +108,36 @@ class AssistantAccess
         if (($sharedId = self::SHARED_STORES[$toolId] ?? null) !== null) {
             $this->recordWithheld($userId, $toolId, $sharedId, $surface);
         }
+        // W-0517: the shared stores this call reads are marked for the turn, so a note kept in the turn names its source.
+        $this->markStores($userId, $toolId, $d);
 
         return $d + ['text' => '', 'permit' => new Permit($userId, $toolId, (string) $d['need'], $d['households'], $d['writable'], false, $this->lockedView($userId, $householdId !== null))];
+    }
+
+    /**
+     * Marks, for the turn, the shared stores a call that runs may read: the store of the owner the
+     * policy answered for, and the shared rows of each household the tool reads beside the person's own.
+     *
+     * @param  array<string, mixed>  $d  the decision of the call
+     */
+    private function markStores(string $userId, string $toolId, array $d): void
+    {
+        try {
+            $turn = app(\App\Services\Assistant\Memory\StoreTurn::class);
+            if (($sharedId = self::SHARED_STORES[$toolId] ?? null) !== null) {
+                foreach ((array) ($d['households'] ?? []) as $householdId) {
+                    $turn->mark($sharedId, 'household', (string) $householdId);
+                }
+            }
+            $tool = self::tool($toolId);
+            $store = $tool !== null && ($tool['store'] ?? null) !== null ? self::store((string) $tool['store']) : null;
+            $p = $store !== null ? $this->policyFor($userId, $store, (string) ($d['need'] ?? 'read')) : null;
+            if ($p !== null && $p['allowed'] && $p['owner_id'] !== null && in_array($p['owner_kind'], StorePolicy::OWNER_KINDS, true)) {
+                $turn->mark((string) $store['id'], (string) $p['owner_kind'], (string) $p['owner_id']);
+            }
+        } catch (\Throwable) {
+            // The call still runs. A note kept in this turn then names no source store.
+        }
     }
 
     /**

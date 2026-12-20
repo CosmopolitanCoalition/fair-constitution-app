@@ -33,7 +33,8 @@ async function runSync(l) {
     if (j && j.result) notice.value = t('c_personal.hsh_sync_done', { sent: j.result.sent, received: j.result.received, conflicts: j.result.conflicts });
 }
 const choose = (c, side) => call(`/cards/${c.id}`, { side });
-const storeName = (s) => (s === 'calendar' ? t('c_personal.hsh_store_calendar') : t('c_personal.hsh_store_tasks'));
+const STORE_KEYS = { calendar: 'c_personal.hsh_store_calendar', tasks: 'c_personal.hsh_store_tasks', assistant_memory: 'c_personal.hsh_store_memory' };
+const storeName = (s) => t(STORE_KEYS[s] || STORE_KEYS.tasks);
 // The name of a field in plain words, not the name of its column.
 const FIELD_KEYS = {
     title: 'c_personal.hsh_f_title', starts_at: 'c_personal.hsh_f_starts_at', ends_at: 'c_personal.hsh_f_ends_at', all_day: 'c_personal.hsh_f_all_day',

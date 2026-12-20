@@ -239,6 +239,56 @@ class SitesController extends Controller
         return $this->act($request, $id, fn ($site) => app(\App\Services\Sites\SiteRedirects::class)->remove((string) $site->id, $redirect));
     }
 
+    /** W-1048: the owner says who one event of the calendar is for. */
+    public function eventRule(Request $request, string $id, string $event): JsonResponse
+    {
+        $d = $request->validate(['members' => 'nullable|string|max:40']);
+
+        return $this->act($request, $id, fn ($site) => app(\App\Services\Sites\SiteEvents::class)->setRule($site, $event, (string) ($d['members'] ?? '')));
+    }
+
+    /** W-1049: the entries of the forms of the site, for its editors. Reading them marks them read. */
+    public function formEntries(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['before' => 'nullable|uuid']);
+
+        return $this->attempt(function () use ($request, $id, $d) {
+            $site = $this->sites->site($request->user(), $id);
+            $forms = app(\App\Services\Sites\SiteForms::class);
+            $list = $forms->list($site, $d['before'] ?? null);
+            $forms->markRead($site, array_column($list['entries'], 'id'));
+
+            return $list;
+        });
+    }
+
+    /** W-1049: the owner removes one entry. */
+    public function removeFormEntry(Request $request, string $id, string $entry): JsonResponse
+    {
+        return $this->attempt(function () use ($request, $id, $entry) {
+            $site = $this->sites->site($request->user(), $id);
+            $forms = app(\App\Services\Sites\SiteForms::class);
+            $forms->remove($site, $entry);
+
+            return $forms->list($site);
+        });
+    }
+
+    /** W-1053: an editor picks one of their own Cloudflare connections for the edge cache of the site, or none. */
+    public function edge(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate(['integration_id' => 'nullable|uuid']);
+
+        return $this->act($request, $id, function ($site) use ($request, $d) {
+            $refused = app(\App\Services\Sites\SiteEdgeCache::class)->set($request->user(), $site, $d['integration_id'] ?? null);
+            if ($refused !== null) {
+                throw new SiteRefused($refused);
+            }
+
+            return null;
+        });
+    }
+
     private function act(Request $request, string $id, callable $change): JsonResponse
     {
         return $this->attempt(function () use ($request, $id, $change) {
@@ -269,6 +319,15 @@ class SitesController extends Controller
             'hosts' => $this->hosts->list($site),
             'host_target' => $this->hosts->target(),
             'analytics' => $this->analytics->view($user, $site),
+            // Wave V, lane 10: the calendars and events of the owner (W-1048), the count of new form entries (W-1049),
+            // the subjects of the owner's video library (W-1051) and the edge cache (W-1053).
+            'calendars' => app(\App\Services\Sites\SiteEvents::class)->calendars((string) $site->owner_type, (string) $site->owner_id),
+            'events' => app(\App\Services\Sites\SiteEvents::class)->editorList($site),
+            'event_levels' => (string) $site->owner_type === 'organization' ? app(\App\Services\Organizations\OrgMemberLevels::class)->levels((string) $site->owner_id) : [],
+            'event_members' => (string) $site->owner_type === 'organization' && \App\Services\Sites\SiteEvents::rulesReady(),
+            'form_entries_new' => \App\Services\Sites\SiteForms::ready() ? \Illuminate\Support\Facades\DB::table('site_form_entries')->where('site_id', $site->id)->whereNull('read_at')->limit(\App\Services\Sites\SiteForms::MAX_KEPT)->count() : 0,
+            'video_subjects' => app(\App\Services\Sites\SiteVideos::class)->subjects((string) $site->owner_type, (string) $site->owner_id),
+            'edge' => app(\App\Services\Sites\SiteEdgeCache::class)->view($user, $site),
         ];
     }
 }

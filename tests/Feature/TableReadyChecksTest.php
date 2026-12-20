@@ -23,6 +23,7 @@ use App\Services\Notifications\WebPushService;
 use App\Services\Notifier\Notifier;
 use App\Services\Notifier\NotifierJoinSettings;
 use App\Services\Notifier\NotifierSettings;
+use App\Services\Settings\SettingReach;
 use App\Services\Watches\Watches;
 use App\Support\ShortLinks;
 use Illuminate\Support\Facades\Schema;
@@ -140,6 +141,7 @@ class TableReadyChecksTest extends TestCase
             'NotifierJoinSettings' => [NotifierJoinSettings::class, fn () => NotifierJoinSettings::ready(), fn () => self::makeTable('notifier_settings', ['presence_entity'])],
             'NotifierSettings' => [NotifierSettings::class, fn () => NotifierSettings::ready(), fn () => self::makeTable('notifier_settings')],
             'Watches' => [Watches::class, fn () => Watches::ready(), fn () => self::makeTable(Watches::TABLE)],
+            'SettingReach' => [SettingReach::class, fn () => SettingReach::active(), fn () => self::makeTable(SettingReach::TABLE)],
             'ShortLinks' => [ShortLinks::class, fn () => ShortLinks::ready('bill'), fn () => self::makeTable('bills', [ShortLinks::COLUMN])],
         ];
     }

@@ -65,7 +65,7 @@ export const SPACE_DEFS = {
     household: {
         pages: [
             ...P('Personal', 'AssistantModes Devices DisplayBox DisplayGuest DisplayHome DisplayPicker DisplayScreens FolderShares Household Interfaces JoinApproval Sound StreamIn VoiceSounds'),
-            'Device/Car', 'Device/Pair', 'Live/Watch', 'Frame/HouseholdHome',
+            'Device/Car', 'Device/Pair', 'Device/Remote', 'Live/Watch', 'Frame/HouseholdHome',
         ],
     },
     organizations: {

@@ -234,6 +234,57 @@ class RecordTranslations
         return $made;
     }
 
+    // ── Older records ────────────────────────────────────────────────────────────────────────
+
+    /**
+     * True when records published before the languages were chosen still wait to be queued. False
+     * when the walk is finished, when no language is chosen, or when this box has no place to keep
+     * the walk yet (its database update is not applied).
+     */
+    public function backfillOpen(): bool
+    {
+        $s = $this->settings();
+
+        return $s !== null && property_exists($s, 'backfill_done') && ! (bool) $s->backfill_done && $this->languages() !== [];
+    }
+
+    /**
+     * One bounded step of the walk over the older records, from the newest to the oldest. It queues
+     * the segments of at most $limit records that the memory does not hold yet, and saves its place
+     * on the settings row, so a stop costs one step and the next sweep goes on. The newest records
+     * are queued first, because they are the ones people read.
+     *
+     * @return array{records: int, queued: int, done: bool}
+     */
+    public function backfillStep(int $limit): array
+    {
+        if (! $this->backfillOpen() || ! Schema::hasTable('public_records')) {
+            return ['records' => 0, 'queued' => 0, 'done' => true];
+        }
+        $s = $this->settings();
+        $limit = max(1, $limit);
+        $query = PublicRecord::query()->whereIn('kind', self::TRANSLATED_KINDS)->orderByDesc('seq')->limit($limit);
+        if ($s->backfill_seq !== null) {
+            $query->where('seq', '<', (int) $s->backfill_seq);
+        }
+        $records = $query->get(['seq', 'kind', 'title', 'body']);
+        $queued = 0;
+        $lowest = $s->backfill_seq;
+        DB::transaction(function () use ($records, $s, $limit, &$queued, &$lowest) {
+            foreach ($records as $record) {
+                $queued += $this->queueRecord($record);
+                $lowest = (int) $record->seq;
+            }
+            DB::table('record_translation_settings')->where('id', $s->id)->update([
+                'backfill_seq' => $lowest,
+                'backfill_done' => $records->count() < $limit,
+                'updated_at' => now(),
+            ]);
+        });
+
+        return ['records' => $records->count(), 'queued' => $queued, 'done' => $records->count() < $limit];
+    }
+
     // ── Read ─────────────────────────────────────────────────────────────────────────────────
 
     /**
@@ -433,13 +484,21 @@ class RecordTranslations
         $clean = $this->cleanLanguages($languages);
         $old = $this->settings();
         $id = $old->id ?? (string) Str::uuid();
-        DB::table('record_translation_settings')->updateOrInsert(['id' => $id], [
+        $values = [
             'languages' => json_encode($clean),
             'use_node_model' => $useNodeModel,
             'set_by' => $operator->id,
             'created_at' => $old->created_at ?? now(),
             'updated_at' => now(),
-        ]);
+        ];
+        // A language that was not chosen before: the older records are walked again, so the records
+        // published before this choice are queued for it too.
+        $before = $old !== null && $old->languages !== null ? $this->cleanLanguages((array) json_decode((string) $old->languages, true)) : [];
+        if (array_diff($clean, $before) !== [] && Schema::hasColumn('record_translation_settings', 'backfill_done')) {
+            $values['backfill_seq'] = null;
+            $values['backfill_done'] = false;
+        }
+        DB::table('record_translation_settings')->updateOrInsert(['id' => $id], $values);
     }
 
     /** Failed segments go back to pending, so the next sweep tries them again. Returns the number. */
@@ -484,6 +543,8 @@ class RecordTranslations
             'promise' => $this->promise(),
             'counts' => $counts,
             'count_cap' => self::COUNT_CAP,
+            // True while records published before a language was chosen still wait to be queued.
+            'older_records_waiting' => $this->backfillOpen(),
             'last_sweep' => $s && $s->last_sweep_at ? [
                 'at' => (string) $s->last_sweep_at,
                 'filled' => (int) $s->last_sweep_filled,

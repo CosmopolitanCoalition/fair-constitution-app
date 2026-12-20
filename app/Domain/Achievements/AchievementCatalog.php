@@ -229,9 +229,10 @@ final class AchievementCatalog
         // ── Arc 13 — Economy & work (L+M). Lane milestones (W-0706): the economy
         // pages exist now (/economy/market, /economy/help, /economy/work,
         // /economy/joint-ledgers, the budget doors of a legislature, /economy/stipend),
-        // so awaiting_ui is false for every entry whose page exists. ACH-ECO-001
-        // (no page files a tax return) and ACH-JUR-025 (no page establishes a revenue
-        // stream) stay true. Personal economy entries are written to the private,
+        // so awaiting_ui is false for every entry whose page exists. The public
+        // finance page of a place (/public-finance/{place}, W-0703) files a tax
+        // return (F-IND-018) and a revenue act sets up a revenue stream, so
+        // ACH-ECO-001 and ACH-JUR-025 are false too. Personal economy entries are written to the private,
         // node-local economy_achievements table by EconomyAchievements, never to the
         // federating ledger; place entries by PlaceMilestones.
         //
@@ -242,7 +243,7 @@ final class AchievementCatalog
         // receiving a stipend, holding a balance, or asking for help. Those
         // are jurisdiction milestones (ACH-JUR-023..026) where they carry no
         // person. ACH-ECO-001 records THAT a return was filed, never what.
-        'ACH-ECO-001' => ['title_key' => 'achievement.ach_eco_001', 'scope' => self::SCOPE_PERSONAL, 'earner' => self::EARNER_STATE,   'tier' => self::TIER_VERIFIED, 'trigger' => 'tax_filings existence only (never amount)',      'awaiting_ui' => true],
+        'ACH-ECO-001' => ['title_key' => 'achievement.ach_eco_001', 'scope' => self::SCOPE_PERSONAL, 'earner' => self::EARNER_STATE,   'tier' => self::TIER_VERIFIED, 'trigger' => 'tax_filings existence only (never amount)',      'awaiting_ui' => false],
         'ACH-ECO-002' => ['title_key' => 'achievement.ach_eco_002', 'scope' => self::SCOPE_PERSONAL, 'earner' => self::EARNER_SELF,    'tier' => self::TIER_VERIFIED, 'trigger' => 'floor vote on a budget act',                    'awaiting_ui' => false],
         'ACH-ECO-003' => ['title_key' => 'achievement.ach_eco_003', 'scope' => self::SCOPE_PERSONAL, 'earner' => self::EARNER_SUBJECT, 'tier' => self::TIER_VERIFIED, 'trigger' => 'budget authored -> budget author',              'awaiting_ui' => false],
         // The RESPONDER earns; the requester never does. assistance_requests
@@ -283,7 +284,7 @@ final class AchievementCatalog
         'ACH-JUR-022' => ['title_key' => 'achievement.ach_jur_022', 'scope' => self::SCOPE_JURISDICTION, 'earner' => self::EARNER_STATE, 'tier' => self::TIER_VERIFIED, 'trigger' => 'F-LEG-024 then CLK-03 lapse within 90 days'],
         'ACH-JUR-023' => ['title_key' => 'achievement.ach_jur_023', 'scope' => self::SCOPE_JURISDICTION, 'earner' => self::EARNER_STATE, 'tier' => self::TIER_VERIFIED, 'trigger' => 'budgets enacted',                'awaiting_ui' => false],
         'ACH-JUR-024' => ['title_key' => 'achievement.ach_jur_024', 'scope' => self::SCOPE_JURISDICTION, 'earner' => self::EARNER_STATE, 'tier' => self::TIER_VERIFIED, 'trigger' => 'ubi_disbursements run',          'awaiting_ui' => false],
-        'ACH-JUR-025' => ['title_key' => 'achievement.ach_jur_025', 'scope' => self::SCOPE_JURISDICTION, 'earner' => self::EARNER_STATE, 'tier' => self::TIER_VERIFIED, 'trigger' => 'revenue_streams established',   'awaiting_ui' => true],
+        'ACH-JUR-025' => ['title_key' => 'achievement.ach_jur_025', 'scope' => self::SCOPE_JURISDICTION, 'earner' => self::EARNER_STATE, 'tier' => self::TIER_VERIFIED, 'trigger' => 'revenue_streams established',   'awaiting_ui' => false],
         'ACH-JUR-026' => ['title_key' => 'achievement.ach_jur_026', 'scope' => self::SCOPE_JURISDICTION, 'earner' => self::EARNER_STATE, 'tier' => self::TIER_VERIFIED, 'trigger' => 'assistance_requests resolved',  'awaiting_ui' => false],
 
         // ── SYSTEM / PLANET MILESTONES — Plane B. ───────────────────────────

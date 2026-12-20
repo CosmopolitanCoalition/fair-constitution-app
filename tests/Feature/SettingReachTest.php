@@ -352,4 +352,48 @@ class SettingReachTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         (new SettingReach)->resolve(self::CHILD, 'districting_autoseed_template');
     }
+
+    /** W-0709: the stipend run of a child that amended its own floor pays that floor, not the root's new one. */
+    public function test_the_stipend_run_of_a_child_with_its_own_floor_keeps_it(): void
+    {
+        $this->amend(self::OWNER, 'civic_stipend_floor', 40);
+        $this->amend(self::ROOT, 'civic_stipend_floor', 75);
+
+        $paid = [];
+        foreach ([self::OWNER, self::SIBLING] as $place) {
+            $accounts = $this->createMock(AccountService::class);
+            $accounts->method('creditManyFromTreasury')->willReturn('group');
+            $issuance = $this->createMock(IssuanceService::class);
+            $issuance->method('mint')->willReturn('mint');
+            $stipend = new StipendService($this->createMock(LedgerService::class), $issuance, $accounts, new SettingsResolver);
+            $currency = (new Currency)->forceFill(['id' => (string) Str::uuid()]);
+            $paid[$place] = $stipend->run($place, $currency, [['account_id' => (string) Str::uuid(), 'roles' => []]], (string) Str::uuid())['total'];
+        }
+
+        $this->assertSame('40.000000', $paid[self::OWNER], 'The child that amended its own value keeps it.');
+        $this->assertSame('75.000000', $paid[self::SIBLING], 'The child that never amended it pays the root\'s new floor.');
+    }
+
+    /**
+     * W-0709 repair: a worker that started before the database update of this feature answers "no
+     * table" once. It must ask again, and then a root amendment reaches the child with no restart.
+     */
+    public function test_a_process_that_saw_no_table_reads_the_table_after_the_update(): void
+    {
+        Schema::drop(SettingReach::TABLE);
+        SettingReach::forgetActive();
+        $this->assertFalse(SettingReach::active());
+        $this->assertSame(50, (int) (new SettingsResolver)->resolve(self::CHILD, 'civic_stipend_floor'), 'Before the update the own row is read.');
+
+        // The database update lands while the process runs. Nothing resets the answer.
+        (require base_path('database/migrations/2027_01_04_200000_create_jurisdiction_own_settings.php'))->up();
+        $this->assertTrue(SettingReach::active(), 'The no was not kept.');
+        $this->amend(self::ROOT, 'civic_stipend_floor', 75);
+        $this->assertSame(75, (int) (new SettingsResolver)->resolve(self::CHILD, 'civic_stipend_floor'));
+
+        // A yes is kept: the catalog is not asked again.
+        $binding = 'settings.reach.active.'.DB::getDefaultConnection();
+        $this->assertTrue($this->app->bound($binding));
+        $this->assertTrue($this->app->make($binding));
+    }
 }

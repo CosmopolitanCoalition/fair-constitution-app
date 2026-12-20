@@ -32,5 +32,19 @@
     .site-quote { margin: 0; padding: .5rem 1rem; border-left: 4px solid var(--accent); }
     .site-quote cite { display: block; font-size: .9rem; opacity: .8; }
     .site-paging { display: flex; gap: 1rem; margin-top: 1rem; }
+    .site-month { margin: 1rem 0 .25rem; font-size: 1.1rem; }
+    .site-events { list-style: none; padding: 0; margin: 0; }
+    .site-events li { display: grid; gap: .1rem; padding: .6rem 0; border-bottom: 1px solid rgba(128, 128, 128, .3); }
+    .site-events time, .site-event-place { font-size: .9rem; opacity: .8; }
+    .site-event-when { font-weight: 600; }
+    .site-event-members { font-size: .85rem; font-weight: 600; }
+    .site-form { display: grid; gap: .9rem; max-width: 32rem; }
+    .site-form label { display: grid; gap: .25rem; font-weight: 600; }
+    .site-form input, .site-form textarea, .site-form select { font: inherit; padding: .5rem; border: 1px solid rgba(128, 128, 128, .6); border-radius: 6px; background: transparent; color: inherit; }
+    .site-form button { font: inherit; justify-self: start; padding: .6rem 1.2rem; border: 0; border-radius: 6px; background: var(--accent); color: #ffffff; font-weight: 600; cursor: pointer; }
+    .site-form-trap { position: absolute; left: -200vw; width: 1px; height: 1px; overflow: hidden; }
+    .site-form-note { padding: .6rem .9rem; border-left: 4px solid var(--accent); }
+    .site-videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
+    .site-videos video, .site-videos img { width: 100%; border-radius: 6px; background: #000000; }
     @media (max-width: 40rem) { .site-profile { flex-direction: column; } }
 </style>

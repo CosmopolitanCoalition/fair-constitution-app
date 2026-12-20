@@ -54,7 +54,7 @@ class LockedAssistantTest extends TestCase
             '2026_12_03_130000_create_assistant_conversations_and_questions', '2026_12_03_140000_create_user_integrations_table',
             '2026_12_09_120000_create_assistant_approvals_table', '2026_12_13_100000_conversation_role_usage_summary', '2026_12_12_140000_owned_credentials',
             '2026_12_13_120000_create_households', '2026_12_13_130000_assistant_approvals_carry_a_tool', '2026_12_16_110000_create_assistant_refusals_table',
-            '2026_12_22_100000_one_conversation_turns'] as $m) {
+            '2026_12_22_100000_one_conversation_turns', '2026_12_24_120000_create_personal_groupings', '2026_12_24_140000_create_locked_areas'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         // The lock itself is built elsewhere. The assistant reads this table when it exists.
@@ -220,5 +220,119 @@ class LockedAssistantTest extends TestCase
         $this->assertFalse($gate->passes($ann->id, 'note', $locked));
         $bo = $this->person('bo@example.test');
         $this->assertFalse($gate->view($bo->id)->holds('note', 'task', 'event', 'contact'));
+    }
+
+    /** A folder of $u that is locked through the locked area (W-0607), with one note in it. Returns [folder id, note id]. */
+    private function lockedFolder(User $u, ?string $household = null): array
+    {
+        $now = now();
+        $folder = (string) Str::uuid();
+        $note = (string) Str::uuid();
+        DB::table('personal_groupings')->insert(['id' => $folder, 'user_id' => $u->id, 'kind' => 'note_folder', 'name' => 'Private papers', 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('personal_notes')->insert(['id' => (string) Str::uuid(), 'user_id' => $u->id, 'title' => self::OPEN_NOTE, 'body' => 'Plant the beans in May', 'household_id' => $household, 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('personal_notes')->insert(['id' => $note, 'user_id' => $u->id, 'title' => self::TITLE, 'body' => 'The word is '.self::WORD, 'household_id' => $household, 'grouping_id' => $folder, 'created_at' => $now, 'updated_at' => $now]);
+        \App\Support\LockedArea::setPin((string) $u->id, '493817');
+        $this->assertNull(\App\Support\LockedArea::lock((string) $u->id, 'folder', $folder));
+
+        return [$folder, $note];
+    }
+
+    /**
+     * Wave V (W-0608 with W-0607): a note with a known word is in a locked folder. The shared TV
+     * and the room get no answer that uses it. The person's own device may use it after the unlock.
+     */
+    public function test_a_note_in_a_locked_folder_is_not_used_on_the_shared_tv_or_in_the_room_and_may_be_used_after_the_unlock(): void
+    {
+        $ann = $this->person('ann@example.test');
+        [, $note] = $this->lockedFolder($ann);
+        // The note has no lock of its own. The folder covers it.
+        $this->assertSame(0, DB::table('locked_areas')->where('kind', 'note')->count());
+        $this->assertSame(0, DB::table('locked_items')->count());
+
+        // The shared TV: a kiosk session signed in as Ann.
+        $this->actingAs($ann)->withSession(['kiosk' => true, 'jarvis_shell' => true]);
+        foreach (['Read my notes', 'Show my notes', 'What did I write down'] as $ask) {
+            $tv = $this->postJson('/node/assistant/chat', ['message' => $ask])->assertOk()->json();
+            $this->assertHidden(json_encode($tv), "shared TV, asked: $ask");
+        }
+        $tv = $this->postJson('/node/assistant/chat', ['message' => 'Read my notes'])->assertOk()->json();
+        $this->assertStringContainsString(self::OPEN_NOTE, $tv['text'], 'The open note is still read.');
+        $this->assertStringContainsString(LockedAnswers::CLOSED, $tv['text']);
+        // The unlock is refused on the shared TV, so the next answer is the same.
+        $this->postJson('/locked-area/unlock', ['method' => 'pin', 'code' => '493817'])->assertStatus(403);
+        $this->assertHidden(json_encode($this->postJson('/node/assistant/chat', ['message' => 'Read my notes'])->assertOk()->json()), 'shared TV after a refused unlock');
+        $this->assertHidden($this->stored($ann), 'shared TV, stored');
+
+        // The room: the voice loop of a room display, with the key of the room.
+        app('auth')->forgetGuards();
+        $this->flushSession();
+        $key = ['Authorization' => 'Bearer '.ApiKeys::issue($ann->id, 'room', ['assistant:voice'])['key'], 'Accept' => 'application/json'];
+        foreach (['Read my notes', 'What did I write down'] as $ask) {
+            $room = $this->postJson('/api/v1/assistant/voice', ['message' => $ask], $key)->assertOk()->json();
+            $this->assertHidden(json_encode($room), "room, asked: $ask");
+        }
+        $this->assertHidden($this->stored($ann), 'room, stored');
+        // The last check of every answer knows the note of the locked folder too.
+        $this->assertFalse(app(LockedAnswers::class)->passes($ann->id, 'note', $note));
+        $this->assertSame(LockedAnswers::CLOSED, app(LockedAnswers::class)->seal($ann->id, ['text' => 'It is in the '.strtolower(self::TITLE).'.', 'mode' => 'model', 'tool' => null, 'denied' => null])['text']);
+
+        // The person's own device: closed before the unlock.
+        $before = $this->actingAs($ann)->postJson('/node/assistant/chat', ['message' => 'Read my notes'])->assertOk()->json();
+        $this->assertStringContainsString(self::OPEN_NOTE, $before['text']);
+        $this->assertHidden(json_encode($before), 'own device before the unlock');
+        // After the second unlock the answer may use the note.
+        $this->postJson('/locked-area/unlock', ['method' => 'pin', 'code' => '493817'])->assertOk()->assertJsonPath('open', true);
+        $after = $this->postJson('/node/assistant/chat', ['message' => 'Read my notes'])->assertOk()->json();
+        $this->assertStringContainsString(self::TITLE, $after['text']);
+        $this->assertStringContainsString(self::WORD, $after['text']);
+        $this->assertStringNotContainsString(LockedAnswers::CLOSED, $after['text']);
+        // That turn is stored as a fixed sentence, so no other screen reads the note back.
+        $this->assertHidden($this->stored($ann), 'stored after the unlock');
+        $this->assertStringContainsString(LockedAnswers::STORED, $this->stored($ann));
+
+        // Left idle, the area closes and the answer no longer uses the note.
+        $this->travel(\App\Support\LockedArea::idleSeconds() + 5)->seconds();
+        $late = $this->postJson('/node/assistant/chat', ['message' => 'Read my notes'])->assertOk()->json();
+        $this->assertHidden(json_encode($late), 'own device after the idle time');
+    }
+
+    /**
+     * Wave V (W-0608): the shared-and-locked case. Ann shares a note with the household and keeps
+     * it in a locked folder. The assistant of Bo, a member, never uses it, also with Bo's own
+     * locked area open. A guest on the shared display is not told it.
+     */
+    public function test_a_shared_note_that_its_owner_locked_is_not_used_by_the_assistant_of_another_member(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        $h = (string) Str::uuid();
+        DB::table('households')->insert(['id' => $h, 'name' => 'Home', 'created_by' => $ann->id, 'created_at' => now(), 'updated_at' => now()]);
+        foreach ([[$ann, 'head'], [$bo, 'adult']] as [$who, $role]) {
+            DB::table('household_members')->insert(['id' => (string) Str::uuid(), 'household_id' => $h, 'user_id' => $who->id, 'role' => $role,
+                'status' => 'active', 'joined_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        }
+        // Both notes are shared with the household. One is in Ann's locked folder.
+        [, $note] = $this->lockedFolder($ann, $h);
+
+        // Bo on Bo's own device, with Bo's own locked area open.
+        \App\Support\LockedArea::setPin((string) $bo->id, '728394');
+        $this->actingAs($bo)->postJson('/locked-area/unlock', ['method' => 'pin', 'code' => '728394'])->assertOk()->assertJsonPath('open', true);
+        foreach (['Read my notes', 'What did I write down'] as $ask) {
+            $out = $this->postJson('/node/assistant/chat', ['message' => $ask])->assertOk()->json();
+            $this->assertHidden(json_encode($out), "the other member, asked: $ask");
+        }
+        $out = $this->postJson('/node/assistant/chat', ['message' => 'Read my notes'])->assertOk()->json();
+        $this->assertStringContainsString(self::OPEN_NOTE, $out['text'], 'The open shared note is still read.');
+        $this->assertHidden($this->stored($bo), 'the other member, stored');
+        // The lock is asked about the note itself, whoever reads.
+        $this->assertSame([strtolower($note)], app(LockedItems::class)->among('note', [$note]));
+        $this->assertTrue(\App\Support\LockedArea::hides(request(), $bo->id, $ann->id, 'note', $note));
+
+        // A guest on the shared display of the household.
+        $read = app(AssistantAccess::class)->callAsGuest($h, 'journal', ['action' => 'list']);
+        $this->assertTrue($read['allowed']);
+        $text = app(AssistantTools::class)->shared($read['permit'])['text'];
+        $this->assertStringContainsString(self::OPEN_NOTE, $text);
+        $this->assertHidden($text, 'guest on the shared display');
     }
 }

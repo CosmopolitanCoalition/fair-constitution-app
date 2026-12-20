@@ -2154,6 +2154,12 @@ build_interface() {
   case ",$(get_env COMPOSE_PROFILES)," in
     *",dev,"*) say "  Developer profile: the Vite dev server serves the interface (no build)."; return 0;;
   esac
+  # The USB installer (W-0813): the stick carries the built interface and the box has no network
+  # at its first run, so no build runs. CGA_INTERFACE_PREBUILT=1 with no built interface builds.
+  if [ "${CGA_INTERFACE_PREBUILT:-0}" = "1" ] && [ -f public/build/manifest.json ]; then
+    say "  $(txt S0_1_build_prebuilt "The interface on this box is already built. No build runs.")"
+    return 0
+  fi
   # The cap alone is not enough (WoS D2, 2026-09-02): V8 sizes its own heap
   # from what it believes is available and died at a 505 MB heap under a
   # 1024 MB cap. The build gets an explicit heap limit at 70% of the cap,

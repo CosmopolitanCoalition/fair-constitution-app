@@ -61,7 +61,7 @@ class BudgetAct implements FormHandler
         $action = (string) ($payload['action'] ?? 'draft');
 
         return match ($action) {
-            'draft' => $this->draft($legislature, $payload),
+            'draft' => $this->introduced($actor, $this->draft($legislature, $payload)),
             'enact' => $this->enact($legislature, $member, $payload),
             default => throw new ConstitutionalViolation(
                 __('Unknown action [:action]: draft or enact.', ['action' => $action]),
@@ -97,6 +97,26 @@ class BudgetAct implements FormHandler
             'fiscal_label'   => $fiscalLabel,
             'lines'          => count($lines),
         ];
+    }
+
+    /**
+     * Lane milestones (W-0706): the member who drafts a budget earns the private economy
+     * achievement "Introduced a budget". A savepoint keeps an award failure from undoing the draft.
+     *
+     * @param  array<string, mixed>  $recorded
+     * @return array<string, mixed>
+     */
+    private function introduced(?User $actor, array $recorded): array
+    {
+        if ($actor !== null) {
+            try {
+                DB::transaction(fn () => app(\App\Services\Milestones\EconomyAchievements::class)->awardOne('ACH-ECO-003', (string) $actor->getKey()));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return $recorded;
     }
 
     /** @return array<string, mixed> */

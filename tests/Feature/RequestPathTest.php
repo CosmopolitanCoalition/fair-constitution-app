@@ -291,6 +291,8 @@ class RequestPathTest extends TestCase
         $this->assertSame(['First', 'Second'], array_column($first['messages'], 'body'));
         $this->assertSame('@u-me:matrix.test', $first['my_mxid']);
         $this->assertNotSame('', $first['version']);
+        // Wave V, W-0694: the thread names its room, so the translate control of the dock can ask about a message.
+        $this->assertSame(self::ROOM, $first['conversation']['room']);
 
         // The dock polls again at once: the kept answer is served, with no outside call.
         $second = $this->actingAs($reader)->getJson($url)->assertOk()->json();

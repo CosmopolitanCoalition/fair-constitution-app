@@ -53,7 +53,8 @@ class LockedAreaTest extends TestCase
         foreach ([
             '2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table', '2026_12_13_120000_create_households',
             '2026_12_12_140000_owned_credentials', '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_12_180000_passkeys_and_reset_links',
-            '2026_12_24_140000_create_locked_areas',
+            '2026_12_24_140000_create_locked_areas', '2026_12_22_120000_create_person_change_feed', '2026_12_24_110000_create_labels',
+            '2026_12_24_120000_create_personal_groupings', '2026_12_03_140000_create_user_integrations_table',
         ] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
@@ -282,5 +283,205 @@ class LockedAreaTest extends TestCase
         $this->assertSame([], $this->titles());
         $this->assertTrue(LockedArea::hides(null, $b->id, $a->id, 'note', $shared));
         $this->getJson('/workspace/api/notes')->assertOk()->assertJsonPath('locked_area.exists', false);
+    }
+
+    /** Gives $u the three unlock methods: the PIN, an authenticator app and a passkey. Returns the authenticator secret. */
+    private function allMethods(User $u): string
+    {
+        $this->actingAs($u)->putJson('/locked-area/pin', ['pin' => self::PIN, 'password' => 'pw'])->assertOk();
+        $secret = Totp::newSecret();
+        DB::table('user_two_factor')->insert(['user_id' => $u->id, 'secret_encrypted' => Crypt::encryptString($secret), 'confirmed_at' => now(), 'last_step' => 0, 'created_at' => now(), 'updated_at' => now()]);
+        $this->deviceKey = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        DB::table('user_passkeys')->insert([
+            'id' => (string) Str::uuid(), 'user_id' => $u->id, 'credential_id' => $this->credentialId,
+            'public_key_pem' => openssl_pkey_get_details($this->deviceKey)['key'], 'name' => 'Laptop', 'sign_count' => 0, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return $secret;
+    }
+
+    /** The names of the signed-in person's groupings of one kind, as the list gives them. */
+    private function groupingNames(string $kind): array
+    {
+        return array_column($this->getJson("/workspace/groupings/$kind")->assertOk()->json('data'), 'name');
+    }
+
+    /**
+     * Wave V (W-0607): a locked folder. The folder and every note in it are absent until the owner
+     * unlocks on a personal device. Each unlock method the device offers opens it. It closes when
+     * idle. On a shared TV it never opens.
+     */
+    public function test_a_locked_folder_hides_its_notes_until_each_unlock_method_opens_it_and_never_on_a_shared_tv(): void
+    {
+        $a = $this->user('ann@example.test');
+        $b = $this->user('bo@example.test');
+        $secret = $this->allMethods($a);
+        $folder = $this->actingAs($a)->postJson('/workspace/groupings/note_folder', ['name' => 'Private papers'])->assertCreated()->json('data.id');
+        $other = $this->postJson('/workspace/groupings/note_folder', ['name' => 'Work'])->assertCreated()->json('data.id');
+        $inside = $this->note($a, 'Folder secret', 'Hidden words');
+        $outside = $this->note($a, 'Open note', 'Buy bread');
+        $this->postJson('/workspace/groupings/note_folder/move', ['item' => $inside, 'grouping' => $folder])->assertOk();
+
+        // Only the person's own folder is locked. A folder id that is a library id, or the folder of another person, is refused.
+        $theirs = $this->actingAs($b)->postJson('/workspace/groupings/note_folder', ['name' => 'Bo folder'])->assertCreated()->json('data.id');
+        $this->actingAs($a)->postJson('/locked-area/items', ['kind' => 'folder', 'id' => $theirs])->assertStatus(422);
+        $this->postJson('/locked-area/items', ['kind' => 'library', 'id' => $folder])->assertStatus(422);
+        $this->postJson('/locked-area/items', ['kind' => 'folder', 'id' => (string) Str::uuid()])->assertStatus(422);
+
+        // Lock the folder. The note itself has no lock row: the folder covers it.
+        $this->postJson('/locked-area/items', ['kind' => 'folder', 'id' => $folder])->assertOk()->assertJsonPath('exists', true)
+            ->assertJsonPath('methods', ['passkey' => true, 'code' => true, 'pin' => true]);
+        $this->assertSame(0, DB::table('locked_areas')->where('kind', 'note')->count());
+        $this->assertTrue(LockedArea::isLocked($a->id, 'note', $inside));
+        $this->assertFalse(LockedArea::isLocked($a->id, 'note', $outside));
+
+        $closed = function () use ($folder, $other, $inside, $outside) {
+            $list = $this->getJson('/workspace/api/notes')->assertOk();
+            $this->assertSame(['Open note'], array_column($list->json('data'), 'title'));
+            $this->assertStringNotContainsString('Folder secret', $list->getContent());
+            $this->assertStringNotContainsString('Hidden words', $list->getContent());
+            $this->assertSame(['exists' => true, 'open' => false], $list->json('locked_area'));
+            // The name of the folder is not listed, and the folder is answered as not found.
+            $this->assertSame(['Work'], $this->groupingNames('note_folder'));
+            $this->getJson("/workspace/api/notes?grouping=$folder")->assertNotFound();
+            $this->assertSame(['Open note'], array_column($this->getJson('/workspace/api/notes?grouping=default')->assertOk()->json('data'), 'title'));
+            $this->postJson('/workspace/groupings/note_folder/move', ['item' => $outside, 'grouping' => $folder])->assertNotFound();
+            // The note inside is not moved out of the folder, to another folder or to no folder.
+            $this->postJson('/workspace/groupings/note_folder/move', ['item' => $inside, 'grouping' => $other])->assertNotFound();
+            $this->postJson('/workspace/groupings/note_folder/move', ['item' => $inside, 'grouping' => null])->assertNotFound();
+            $this->assertSame($folder, DB::table('personal_notes')->where('id', $inside)->value('grouping_id'));
+            $this->patchJson("/workspace/groupings/note_folder/$folder", ['name' => 'Seen'])->assertNotFound();
+            $this->deleteJson("/workspace/groupings/note_folder/$folder")->assertNotFound();
+            // The note inside is not read, not changed and not removed.
+            $this->patchJson("/workspace/api/notes/$inside", ['title' => 'x'])->assertNotFound();
+            $this->deleteJson("/workspace/api/notes/$inside")->assertNotFound();
+            $state = $this->getJson('/locked-area/state')->assertOk()->assertJsonPath('open', false)->assertJsonPath('items', []);
+            $this->assertStringNotContainsString('Private papers', $state->getContent());
+            // The other folder still works.
+            $this->getJson("/workspace/api/notes?grouping=$other")->assertOk();
+        };
+        $open = function () use ($folder, $inside) {
+            $this->assertSame(['Folder secret', 'Open note'], $this->titles());
+            $this->assertSame(['Private papers', 'Work'], $this->groupingNames('note_folder'));
+            $this->assertSame(['Folder secret'], array_column($this->getJson("/workspace/api/notes?grouping=$folder")->assertOk()->json('data'), 'title'));
+            $this->patchJson("/workspace/api/notes/$inside", ['pinned' => true])->assertOk();
+            $state = $this->getJson('/locked-area/state')->assertOk()->assertJsonPath('open', true);
+            $this->assertSame([['kind' => 'folder', 'id' => $folder, 'title' => 'Private papers']], $state->json('items'));
+        };
+        $closed();
+
+        // Each unlock method opens the folder on the person's own device. Each time the idle time closes it again.
+        $unlocks = [
+            'pin' => fn () => $this->postJson('/locked-area/unlock', ['method' => 'pin', 'code' => self::PIN]),
+            'code' => fn () => $this->postJson('/locked-area/unlock', ['method' => 'code', 'code' => Totp::code($secret, Totp::step())]),
+            'passkey' => fn () => $this->postJson('/locked-area/passkey', $this->assertion($this->postJson('/locked-area/passkey/options')->assertOk()->json('challenge'), $this->deviceKey)),
+        ];
+        $this->assertSame(['pin', 'code', 'passkey'], array_keys($unlocks));
+        $this->assertEqualsCanonicalizing(LockedArea::METHODS, array_keys($unlocks), 'every unlock method is tried');
+        foreach ($unlocks as $method => $unlock) {
+            $unlock()->assertOk()->assertJsonPath('open', true);
+            $open();
+            // Used a short time before the limit: still open. Left idle past the limit: closed.
+            $this->travel(LockedArea::idleSeconds() - 20)->seconds();
+            $this->assertSame(['Folder secret', 'Open note'], $this->titles(), "$method: still open while in use");
+            $this->travel(LockedArea::idleSeconds() + 5)->seconds();
+            $closed();
+        }
+
+        // Another person never sees the folder or the note, also with their own area open.
+        $this->actingAs($b)->putJson('/locked-area/pin', ['pin' => '728394', 'password' => 'pw'])->assertOk();
+        $this->postJson('/locked-area/unlock', ['method' => 'pin', 'code' => '728394'])->assertOk();
+        $this->assertSame([], $this->titles());
+        $this->getJson("/workspace/api/notes?grouping=$folder")->assertNotFound();
+        $this->assertTrue(LockedArea::hides(null, $b->id, $a->id, 'note', $inside));
+
+        // The same person on a shared TV: no method opens the folder, whatever is entered.
+        $this->travel(2)->minutes();
+        $this->actingAs($a)->withSession(['kiosk' => true]);
+        $this->getJson('/locked-area/state')->assertOk()->assertJsonPath('shared_screen', true)->assertJsonPath('open', false);
+        $this->postJson('/locked-area/unlock', ['method' => 'pin', 'code' => self::PIN])->assertStatus(403);
+        $this->postJson('/locked-area/unlock', ['method' => 'code', 'code' => Totp::code($secret, Totp::step())])->assertStatus(403);
+        $this->postJson('/locked-area/passkey/options')->assertStatus(403);
+        $this->postJson('/locked-area/passkey', $this->assertion('x', $this->deviceKey))->assertStatus(403);
+        $closed();
+        // Even a session that carries an "open" mark stays closed on a shared TV.
+        $this->withSession(['kiosk' => true, 'locked_area' => ['user' => (string) $a->id, 'at' => now()->timestamp, 'by' => 'pin']]);
+        $closed();
+
+        // Back on the own device the person removes the lock while the area is open. The folder is a plain folder again.
+        $this->withSession(['kiosk' => false, 'locked_area' => null]);
+        $this->deleteJson('/locked-area/items', ['kind' => 'folder', 'id' => $folder])->assertStatus(423);
+        $this->postJson('/locked-area/unlock', ['method' => 'pin', 'code' => self::PIN])->assertOk();
+        $this->deleteJson('/locked-area/items', ['kind' => 'folder', 'id' => $folder])->assertOk()->assertJsonPath('exists', false);
+        $this->postJson('/locked-area/close')->assertOk();
+        $this->assertSame(['Folder secret', 'Open note'], $this->titles());
+        $this->assertSame(['Private papers', 'Work'], $this->groupingNames('note_folder'));
+    }
+
+    /** Wave V (W-0607): a locked media library. Its files are absent from the lists and are not served until the unlock. */
+    public function test_a_locked_library_hides_its_files_until_the_unlock(): void
+    {
+        $a = $this->user('ann@example.test');
+        $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'lck-'.Str::lower(Str::random(10));
+        mkdir($dir.DIRECTORY_SEPARATOR.'Private', 0777, true);
+        mkdir($dir.DIRECTORY_SEPARATOR.'Songs');
+        file_put_contents($dir.DIRECTORY_SEPARATOR.'Private'.DIRECTORY_SEPARATOR.'diary.mp3', 'x');
+        file_put_contents($dir.DIRECTORY_SEPARATOR.'Songs'.DIRECTORY_SEPARATOR.'tune.mp3', 'x');
+        try {
+            DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'provider' => 'media', 'config' => json_encode(['root_path' => $dir]),
+                'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+            $this->actingAs($a)->putJson('/locked-area/pin', ['pin' => self::PIN, 'password' => 'pw'])->assertOk();
+            $library = $this->postJson('/workspace/groupings/media_library', ['name' => 'Private library'])->assertCreated()->json('data.id');
+            $this->postJson('/workspace/groupings/media_library/move', ['item' => 'Private', 'grouping' => $library])->assertOk();
+            $label = $this->postJson('/labels', ['kind' => 'project', 'name' => 'Keep'])->assertCreated()->json('data.id');
+            foreach (['Private/diary.mp3', 'Songs/tune.mp3'] as $path) {
+                $this->postJson("/labels/$label/items", ['kind' => 'media', 'key' => $path])->assertOk();
+            }
+            $names = fn (string $query) => array_column($this->getJson("/workspace/media/browse?$query")->assertOk()->json('items'), 'name');
+            $this->assertSame(['Private', 'Songs'], $names('path='));
+            $this->postJson('/locked-area/items', ['kind' => 'library', 'id' => $library])->assertOk();
+
+            $closed = function () use ($names, $library, $label, $a) {
+                $this->assertSame(['Songs'], $names('path='));
+                $this->assertSame(['Songs'], $names('path=&library=all'));
+                $this->getJson('/workspace/media/browse?path=Private')->assertNotFound();
+                $this->getJson("/workspace/media/browse?path=&library=$library")->assertNotFound();
+                $this->get('/workspace/media/stream?path=Private/diary.mp3')->assertNotFound();
+                $this->get('/workspace/media/subtitles?path=Private/diary.mp3')->assertNotFound();
+                $this->assertSame(['tune.mp3'], $names("label_id=$label"));
+                $this->assertSame(['Songs/tune.mp3'], array_column($this->getJson("/labels/projects/$label/items")->assertOk()->json('items.media'), 'path'));
+                $this->assertSame([], $this->groupingNames('media_library'));
+                // A path of the locked library is not moved out of it.
+                $this->postJson('/workspace/groupings/media_library/move', ['item' => 'Private', 'grouping' => null])->assertNotFound();
+                $this->postJson('/workspace/groupings/media_library/move', ['item' => 'Private/diary.mp3', 'grouping' => null])->assertNotFound();
+                $this->assertSame(1, DB::table('media_library_items')->where('user_id', $a->id)->where('path', 'Private')->where('grouping_id', $library)->count());
+                $this->assertSame(1, DB::table('media_library_items')->where('user_id', $a->id)->count());
+                $this->get('/workspace/media/stream?path=Songs/tune.mp3')->assertOk();
+            };
+            $closed();
+            // A reader with no session of its own (the assistant in a room, a job) never finds the file by its name.
+            app('auth')->forgetGuards();
+            $this->app->instance('request', \Illuminate\Http\Request::create('/'));
+            $this->assertSame([], app(\App\Services\Media\PersonalMediaFolder::class)->find($a->id, 'diary', ['audio']));
+            $this->assertSame(['Songs/tune.mp3'], array_column(app(\App\Services\Media\PersonalMediaFolder::class)->find($a->id, 'tune', ['audio']), 'path'));
+
+            // The unlock on the person's own device shows the library and serves its files.
+            $this->actingAs($a)->postJson('/locked-area/unlock', ['method' => 'pin', 'code' => self::PIN])->assertOk();
+            $this->assertSame(['Private', 'Songs'], $names('path='));
+            $this->assertSame(['diary.mp3'], $names('path=Private'));
+            $this->assertSame(['Private'], $names("path=&library=$library"));
+            $this->get('/workspace/media/stream?path=Private/diary.mp3')->assertOk();
+            $this->assertSame(['diary.mp3', 'tune.mp3'], $names("label_id=$label"));
+            $this->assertSame(['Private library'], $this->groupingNames('media_library'));
+
+            // Idle: closed again. A shared TV: never open.
+            $this->travel(LockedArea::idleSeconds() + 5)->seconds();
+            $closed();
+            $this->withSession(['kiosk' => true, 'locked_area' => ['user' => (string) $a->id, 'at' => now()->timestamp, 'by' => 'pin']]);
+            $this->postJson('/locked-area/unlock', ['method' => 'pin', 'code' => self::PIN])->assertStatus(403);
+            $closed();
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($dir);
+        }
     }
 }

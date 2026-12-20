@@ -105,6 +105,7 @@ function pick(entry) {
         <template #actions>
             <Link :href="`${base}/present`" class="btn btn--primary btn--sm"><Icon name="play" size="sm" />{{ t('c_personal.dck_present') }}</Link>
             <Link :href="`${base}/print`" class="btn btn--ghost btn--sm"><Icon name="file-text" size="sm" />{{ t('c_personal.dck_export_pdf') }}</Link>
+            <a :href="`${base}/pdf`" class="btn btn--ghost btn--sm"><Icon name="arrow-down" size="sm" />{{ t('c_personal.dck_pdf_file') }}</a>
             <Link :href="`/workspace/content/${d.project.id}`" class="btn btn--ghost btn--sm"><Icon name="arrow-left" size="sm" />{{ t('c_personal.dck_back_to_project', { name: d.project.name }) }}</Link>
         </template>
 

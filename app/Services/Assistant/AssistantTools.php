@@ -400,8 +400,9 @@ class AssistantTools
             return ['text' => 'Saved to '.['note' => 'your notes', 'backlog' => 'the backlog', 'idea' => 'your ideas', 'scratch' => 'the scratch pad', 'decision' => 'your decisions'][$section].'.', 'data' => ['note_id' => $id]];
         }
         $rows = DB::table('personal_notes')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('household_id', $households)->orWhereIn('id', $this->sharedRows($userId, 'note', $households)))->whereNull('deleted_at')->where('status', 'active')
-            // Lane locked-area (W-0607): the assistant never reads a locked note.
-            ->tap(fn ($q) => \App\Support\LockedArea::exclude($q, null, $userId, 'note', 'personal_notes.id', 'personal_notes.user_id'))
+            // Lane locked-area (W-0607): the assistant reads a locked note, or a note in a locked folder, only on the
+            // person's own device after the second unlock. A note another person locked is never read.
+            ->tap(fn ($q) => \App\Support\LockedArea::exclude($q, ($this->lock?->closed ?? true) ? null : request(), $userId, 'note', 'personal_notes.id', 'personal_notes.user_id'))
             ->when($section !== 'note', fn ($q) => $q->where('section', $section))
             // Lane locked-assistant (W-0608): a locked note is left out while the locked area is closed.
             ->tap(fn ($q) => $this->unlocked($q, 'note'))
