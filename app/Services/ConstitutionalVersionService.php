@@ -95,7 +95,7 @@ class ConstitutionalVersionService
     public const FINGERPRINT_APPEAL_PERIOD = 'cv1.8d1286a4948c7b741e4d715a2b8754b0';
     public const FINGERPRINT_VOTES_AND_BODIES = 'cv1.735ecaf3635f667fa0e5a2bc5a197b73';
     public const FINGERPRINT_APPEAL_SHORTEST = 'cv1.30a5c9e2ba4a9c90b9a8df25046d115d';
-    public const FINGERPRINT_VOTES_BODIES_AND_APPEAL = 'cv1.TBD';
+    public const FINGERPRINT_VOTES_BODIES_AND_APPEAL = 'cv1.5e43503712547a8da964a73444a87fcf';
 
     /** The reviewed fingerprint of the surface as it is now. */
     public const FINGERPRINT_CURRENT = self::FINGERPRINT_VOTES_BODIES_AND_APPEAL;

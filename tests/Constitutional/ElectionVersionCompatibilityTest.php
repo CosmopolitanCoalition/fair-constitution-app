@@ -71,7 +71,7 @@ class ElectionVersionCompatibilityTest extends TestCase
         self::assertSame('cv1.8d1286a4948c7b741e4d715a2b8754b0', $appealPeriod);
         self::assertSame('cv1.735ecaf3635f667fa0e5a2bc5a197b73', $votesAndBodies);
         self::assertSame('cv1.30a5c9e2ba4a9c90b9a8df25046d115d', $appealShortest);
-        self::assertSame('cv1.TBD', $new);
+        self::assertSame('cv1.5e43503712547a8da964a73444a87fcf', $new);
         self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
 
         // The list names the service that exists, and every entry of the list exists.
