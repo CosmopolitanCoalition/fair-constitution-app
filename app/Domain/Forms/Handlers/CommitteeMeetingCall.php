@@ -60,6 +60,8 @@ class CommitteeMeetingCall implements FormHandler
             'agenda'              => array_values((array) ($payload['agenda'] ?? [])),
             'status'              => CommitteeMeeting::STATUS_SCHEDULED,
         ]);
+        // Work row W-0918: a called meeting reaches the members seated on the committee, after the commit.
+        \App\Services\Notifier\CivicSignals::after('meetingCalled', (string) $meeting->id);
 
         return [
             'committee_id'      => (string) $committee->id,

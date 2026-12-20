@@ -85,13 +85,17 @@ class Notifier
      *   own       the channels the caller shows itself (the display shows a ringing timer). They are recorded as sent, never held.
      *   push      the phone notice of the caller: category, event, context and expires_seconds. The phone gets the words of that notice.
      *   members   "officers": a household reaches its adults only. An organization always reaches its officers.
+     *
+     * Work row W-0919: one more option.
+     *   open      the address of the item the signal is about, a page of this node ("/elections/<id>"). The phone
+     *             notice opens it. Any other address is left out and the notice opens the record of the notifier.
      */
     public function signal(string $source, string $audienceKind, ?string $audienceId, int $priority, string $title, string $body = '', ?string $key = null, array $options = []): ?string
     {
         if (! in_array($audienceKind, AudienceMembers::KINDS, true) || ! in_array($priority, self::PRIORITIES, true)) {
             throw new InvalidArgumentException('Unknown signal audience or priority.');
         }
-        if ($audienceKind !== 'node' && ! Str::isUuid((string) $audienceId)) {
+        if (! in_array($audienceKind, ['node', 'people'], true) && ! Str::isUuid((string) $audienceId)) {
             throw new InvalidArgumentException('This signal needs a person or a household.');
         }
         $title = mb_substr(trim($title), 0, 160);
@@ -107,7 +111,7 @@ class Notifier
         $route = self::route($options);
         $fields = [
             'kind' => 'signal', 'source' => mb_substr(trim($source) !== '' ? trim($source) : 'system', 0, 40),
-            'audience_kind' => $audienceKind, 'audience_id' => $audienceKind === 'node' ? null : $audienceId,
+            'audience_kind' => $audienceKind, 'audience_id' => in_array($audienceKind, ['node', 'people'], true) ? null : $audienceId,
             'priority' => $priority, 'correlation_key' => $key, 'title' => $title,
             'body' => trim($body) === '' ? null : mb_substr(trim($body), 0, 2000), 'room_id' => $roomId,
             'created_by' => isset($options['by']) && Str::isUuid((string) $options['by']) ? (string) $options['by'] : null,
@@ -121,7 +125,9 @@ class Notifier
             $signal->route = json_encode($route);
         }
         $members = in_array($options['members'] ?? 'all', AudienceMembers::MEMBERS, true) ? (string) ($options['members'] ?? 'all') : 'all';
-        $people = $this->members->of($audienceKind, $audienceKind === 'node' ? null : $audienceId, $members);
+        // Work row W-0918: a civic signal names its people (option people); they are read as real accounts, bounded.
+        $people = $audienceKind === 'people' ? $this->members->people((array) ($options['people'] ?? []))
+            : $this->members->of($audienceKind, $audienceKind === 'node' ? null : $audienceId, $members);
         if ($people === []) {
             return $signal->id;
         }
@@ -484,11 +490,15 @@ class Notifier
     /**
      * The route the options name, or null when they name none. Unknown channels and categories are left out.
      *
-     * @return array{channels?: list<string>, own?: list<string>, push?: array<string, mixed>}|null
+     * @return array{channels?: list<string>, own?: list<string>, push?: array<string, mixed>, open?: string}|null
      */
     private static function route(array $options): ?array
     {
         $route = [];
+        // Work row W-0919: the address of the item, a page of this node only.
+        if (($open = self::localPath($options['open'] ?? null)) !== null) {
+            $route['open'] = $open;
+        }
         foreach (['channels', 'own'] as $field) {
             if (isset($options[$field]) && is_array($options[$field])) {
                 $route[$field] = array_values(array_intersect(NotifierSettings::CHANNELS, array_map('strval', $options[$field])));
@@ -505,6 +515,12 @@ class Notifier
         }
 
         return $route === [] ? null : $route;
+    }
+
+    /** Work row W-0919: a page of this node ("/x/y?z"), or null for any other address. */
+    public static function localPath(mixed $path): ?string
+    {
+        return is_string($path) && strlen($path) <= 300 && preg_match('#^/(?![/\\\\])[^\s]*$#', $path) === 1 && ! str_contains($path, '..') ? $path : null;
     }
 
     /** @return array<string, mixed> the route stored on a signal, or an empty array */

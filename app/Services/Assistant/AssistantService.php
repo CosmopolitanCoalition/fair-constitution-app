@@ -158,6 +158,13 @@ class AssistantService
                 ? app(Voice\RoomVoice::class)->typed($userId, $message, (string) $chat['screen']['path']) : null) !== null) {
             return $this->answered($room, Brain\BrainRoster::RULES);
         }
+        // Work row W-1027: in the drawer of a phone or a desktop browser, a command of the page in front ("press save",
+        // "go to the members tab", "set name to Ann") acts on that page, as on a box display. The drawer sent the labelled
+        // controls of its page with the turn (Voice\PageVoice::typed). Words that name no control of the page go on.
+        if (($chat['commands'] ?? false) === true && $this->guest === null && $picture === null && is_array($chat['screen']['voice'] ?? null)
+            && ($page = rescue(fn () => app(Voice\PageVoice::class)->typed($userId, $message, (array) $chat['screen']), null)) !== null) {
+            return $this->answered($page, Brain\BrainRoster::RULES);
+        }
         // The brain for this turn (W-0564). The owner's coding agent answers when the owner chose it.
         // A guest turn never goes to it. A turn with a picture stays with the model: the agent takes no pictures.
         $choice = is_string($chat['brain'] ?? null) ? $chat['brain'] : null;
@@ -843,7 +850,7 @@ class AssistantService
             if ($outside) {
                 $lines[] = ReadContent::CARD_LINE;
             }
-            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'title' => mb_substr('Run: '.$name, 0, 200),
+            $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'tool' => $toolId, 'title' => mb_substr('Run: '.$name, 0, 200),
                 'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' ? 'high' : 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
         } elseif ($outside && ! str_contains((string) $a->detail, ReadContent::CARD_LINE)) {

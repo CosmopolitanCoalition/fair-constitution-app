@@ -11,7 +11,7 @@ import { computed, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useAssistant } from '@/composables/useAssistant';
 // Lane voice-join: the reply is confirmed the way the node says (a sound, a sentence or both).
-import { confirmCarReply } from '@/lib/carReply.js';
+import { carApproval, confirmCarReply } from '@/lib/carReply.js';
 
 /**
  * @param {import('vue').ComputedRef<string>} path  the address of the page, with no query
@@ -53,7 +53,23 @@ export function useCarVoice(path, thinking) {
         heard.value = '';
         await send(said, { path: path.value });
         await confirmCarReply(thread.value, readAloud);
+        // Work row W-0917: a card of normal risk waits for a spoken yes or no. The car listens once more, inside the window.
+        if (carApproval(thread.value) === 'voice' && speechSupported.value) listenForAnswer();
     });
+
+    /* The answer to a card: the car listens again after the question is read, so the driver says yes or no without a press. */
+    function listenForAnswer() {
+        const start = () => { if (!listening.value) { heard.value = ''; showReply.value = true; startListening((text) => { heard.value = text; }); } };
+        try {
+            const synth = window.speechSynthesis;
+            if (synth?.speaking) {
+                const wait = () => (synth.speaking ? setTimeout(wait, 250) : start());
+                setTimeout(wait, 250);
+                return;
+            }
+        } catch { /* this browser does not read aloud */ }
+        start();
+    }
 
     return { listening, speechSupported, heard, lastReply, showReply, talk };
 }

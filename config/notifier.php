@@ -15,6 +15,9 @@ return [
     'speech_late_minutes' => (int) env('NOTIFIER_SPEECH_LATE_MINUTES', 10),
     // The most people one signal to the whole node reaches.
     'node_audience_max' => (int) env('NOTIFIER_NODE_AUDIENCE_MAX', 500),
+    // Work row W-0918: the most people one civic signal reaches (a ballot opening, a chamber vote, a hearing). They are
+    // read in bounded chunks by the place, the body or the case, never over every account.
+    'civic_audience_max' => (int) env('NOTIFIER_CIVIC_AUDIENCE_MAX', 5000),
     // The most held rows one release pass handles.
     'release_batch' => (int) env('NOTIFIER_RELEASE_BATCH', 200),
     // The record keeps each row this many days.

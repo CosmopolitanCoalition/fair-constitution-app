@@ -115,7 +115,7 @@ class NoticeBridge
         }
 
         return $this->notifier->toPerson($uid, 'tasks', 2, __('Reminder'), Str::limit((string) ($task->title ?? ''), 120), $key, [
-            'channels' => ['push'],
+            'channels' => ['push'], 'open' => \App\Services\Notifications\AppNotificationService::taskPath((string) $task->id), // W-0919
             'push' => ['category' => 'reminders', 'event' => 'task:'.$task->id.':'.$task->remind_at, 'context' => ['task_id' => (string) $task->id], 'expires_seconds' => 3600],
         ]) !== null;
     }
@@ -138,7 +138,7 @@ class NoticeBridge
         }
 
         return $this->notifier->toPerson($uid, 'clocks', 2, __('Civic deadline'), '', $key, [
-            'channels' => ['push'],
+            'channels' => ['push'], 'open' => \App\Services\Notifications\AppNotificationService::clockPath($timer), // W-0919
             'push' => ['category' => 'clocks', 'event' => 'clock:'.$timer->id.':'.$at, 'context' => ['timer_id' => (string) $timer->id, 'fires_at' => $at],
                 'expires_seconds' => max(60, now()->diffInSeconds($timer->fires_at, false))],
         ]) !== null;

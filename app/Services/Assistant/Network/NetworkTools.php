@@ -264,7 +264,7 @@ class NetworkTools
         DB::table('assistant_approvals')->where('user_id', $userId)->where('tool', self::ACK)->where('status', 'pending')
             ->update(['status' => 'rejected', 'decided_via' => 'replaced', 'decided_at' => now(), 'updated_at' => now()]);
         $card = $this->approvals->create($userId, [
-            'kind' => 'tool', 'risk' => 'normal', 'minutes' => max(1, (int) config('network_voice.card_minutes', 10)),
+            'kind' => 'tool', 'risk' => 'normal', 'minutes' => max(1, (int) config('network_voice.card_minutes', 10)), 'tool' => self::ACK,
             'title' => mb_substr('Acknowledge in Zabbix: '.self::clean((string) $p->host).': '.self::clean((string) $p->name), 0, 200),
             'detail' => 'The box tells Zabbix that this problem is acknowledged, with the note: "'.$this->note($userId).'" Nothing else changes in Zabbix.',
         ]);

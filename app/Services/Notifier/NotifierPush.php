@@ -34,6 +34,8 @@ class NotifierPush
             return null;
         }
         $push = $this->routedPush((string) $row->signal_id);
+        // Work row W-0919: the notice opens its item, a page of this node. With none it opens the record of the notifier.
+        $open = rescue(fn () => Notifier::localPath(Notifier::routeOf(DB::table('notifier_signals')->where('id', $row->signal_id)->first() ?? (object) [])['open'] ?? null), null, false);
         if ($push !== null) {
             $inner = (object) ['id' => $delivery->id ?? null, 'category' => (string) $push['category'], 'event_key' => (string) $delivery->event_key,
                 'context' => json_encode(is_array($push['context'] ?? null) ? $push['context'] : [])];
@@ -43,7 +45,7 @@ class NotifierPush
 
         return [
             'title' => Str::limit((string) $row->title, 120), 'body' => Str::limit((string) ($row->body ?? ''), 240),
-            'url' => '/settings/notifier', 'tag' => 'wos-'.$delivery->event_key,
+            'url' => $open ?? '/settings/notifier', 'tag' => 'wos-'.$delivery->event_key,
             'kind' => 'notifier', 'urgent' => (int) $row->priority === 1,
         ];
     }

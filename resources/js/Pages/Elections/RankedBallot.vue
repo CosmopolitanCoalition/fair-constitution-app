@@ -20,6 +20,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { noneWord } from '@/lib/emptyValue.js';
 import { useI18n } from 'vue-i18n';
 import { Link, router, usePage } from '@inertiajs/vue3';
+// Work row W-0921: on a shared display the ballot and the vote are marked on the person's own phone.
+import OwnPhoneCard from '@/Components/Frame/OwnPhoneCard.vue';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
 import CivicSteps from '@/Components/Community/CivicSteps.vue';
@@ -36,6 +38,9 @@ import RankList from '@/Components/Electoral/RankList.vue';
 import StvBar from '@/Components/Electoral/StvBar.vue';
 import { useAnnounce } from '@/composables/useAnnounce';
 import { usePageVoice } from '@/composables/usePageVoice.js';
+
+// The prop ownPhone ({ url, note }) is set on a TV kiosk session only (App\Support\OwnPhone).
+const ownPhone = computed(() => { const own = usePage().props?.ownPhone; return own && typeof own.url === 'string' && own.url !== '' ? own : null; });
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -72,7 +77,7 @@ const constitutionError = computed(() => page.props.errors?.constitution ?? null
 const isRanked = computed(() => props.race.phase === 'ranked');
 const committedNow = computed(() => receiptHash.value !== null);
 const votedEarlier = computed(() => props.alreadyVoted !== null && !committedNow.value);
-const showBallotArea = computed(() => isRanked.value && !committedNow.value && !votedEarlier.value);
+const showBallotArea = computed(() => isRanked.value && !committedNow.value && !votedEarlier.value && !ownPhone.value);
 
 /* Client-side window-close disable (UX only — the engine is the boundary). */
 const windowClosed = ref(false);
@@ -296,6 +301,9 @@ const aggScale = computed(() =>
             <p class="civ-note">{{ t('c_civic_frame.rb_how') }}</p>
         </FrameCard>
 
+        <!-- Work row W-0921: a shared display shows the card instead of the ballot and the referendum question. -->
+        <OwnPhoneCard v-if="ownPhone && isRanked" :card="ownPhone" />
+
         <!-- ============================== window closed (phase ≠ ranked) -->
         <Banner v-if="!isRanked && !committedNow" tone="warning" role="status" icon="clock" :title="t('c_elections.ranked.closed_title', 'The ranked window is not open.')">
             <template v-if="race.phase === 'approval'">
@@ -408,6 +416,7 @@ const aggScale = computed(() =>
             <!-- Lane GF9: vote on this question with a guide, or practise it on a sample first. -->
             <FlowLaunchCards surface="elections.ranked-ballot.referendum" :subject="'referendum:' + referendum.id" :level="4" />
             <p v-if="referendumVoted" class="frame-card-foot"><CivicChip tone="ok" icon="check-circle">{{ t('c_civic_frame.rb_ref_voted') }}</CivicChip></p>
+            <p v-else-if="isRanked && ownPhone" class="civ-note frame-card-foot" data-own-phone-note>{{ t('c_frame.own_phone_above') }}</p>
             <form v-else-if="isRanked" class="civ-form frame-card-foot" @submit.prevent="commitReferendum">
                 <fieldset class="rb-choice">
                     <legend>{{ t('c_civic_frame.rb_ref_choose') }}</legend>

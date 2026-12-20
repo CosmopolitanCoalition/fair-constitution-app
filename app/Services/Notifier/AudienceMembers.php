@@ -23,10 +23,31 @@ use Illuminate\Support\Facades\Schema;
  */
 class AudienceMembers
 {
-    public const KINDS = ['person', 'household', 'guests', 'node', 'organization'];
+    public const KINDS = ['person', 'household', 'guests', 'node', 'organization', 'people'];
 
     /** The ways a body is narrowed: every member, or only the people who act for it. */
     public const MEMBERS = ['all', 'officers'];
+
+    /**
+     * Work row W-0918: the people a civic signal names (the members of a chamber, the parties of a case), as real
+     * accounts that still exist. Read by id in bounded chunks, at most civic_audience_max.
+     *
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    public function people(array $ids): array
+    {
+        $max = max(1, (int) config('notifier.civic_audience_max', 5000));
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('strval', $ids), fn ($v) => \Illuminate\Support\Str::isUuid($v)))), 0, $max);
+        $out = [];
+        foreach (array_chunk($ids, 500) as $chunk) {
+            foreach (RealPeople::query()->whereIn('id', $chunk)->orderBy('id')->pluck('id') as $v) {
+                $out[] = (string) $v;
+            }
+        }
+
+        return $out;
+    }
 
     /** @return list<string> */
     public function of(string $kind, ?string $id, string $members = 'all'): array

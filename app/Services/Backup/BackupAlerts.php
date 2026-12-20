@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Services\Backup;
+
+use App\Services\Notifier\Notifier;
+use App\Support\RealPeople;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Work row W-0920: a failed or missed backup tells the owner of the box.
+ *
+ *   failed()  a backup, its check or its copy to the second place failed: one P2 signal to the
+ *             operator of the box. Called by the backup commands, the check and the delivery.
+ *   missed()  the newest backup of a kind is older than its schedule allows (people: hourly;
+ *             messages and files: nightly), or there is no people backup on a box that has run
+ *             longer than that: one P2 signal. Called by the scheduler each hour (routes/console.php).
+ *
+ * Each problem raises one signal: the key names the action, the kind and the backup, and a second
+ * call with the same key within two days sends nothing. The notifier applies the rules of the
+ * operator (quiet hours, presence). The words name the backup and never its contents or a key.
+ */
+class BackupAlerts
+{
+    public const OPEN = '/node/backups';
+
+    /** The most operators one alert reaches. */
+    private const OPERATORS = 20;
+
+    private const KIND_WORDS = ['people' => 'the people backup', 'matrix' => 'the messages backup', 'files' => 'the files backup', 'database' => 'the database backup'];
+
+    private const ACTION_WORDS = ['make' => 'did not finish', 'check' => 'failed its check', 'deliver' => 'did not reach the second place'];
+
+    public function __construct(private readonly BackupStore $store) {}
+
+    /** A backup, its check or its delivery failed. Returns the signal id, or null when nothing was sent. */
+    public function failed(string $action, string $kind, string $backup = ''): ?string
+    {
+        $what = self::KIND_WORDS[$kind] ?? 'a backup';
+        $how = self::ACTION_WORDS[$action] ?? 'failed';
+
+        return $this->raise('backup:failed:'.$action.':'.$kind.':'.$backup, __('A backup failed'),
+            __(':What :how. Open the Backups page to see why and to run it again.', ['What' => ucfirst($what), 'how' => $how]));
+    }
+
+    /**
+     * The scheduled check: a kind whose newest backup is older than its limit raises one signal for
+     * that backup. Returns the kinds that were reported.
+     *
+     * @return list<string>
+     */
+    public function missed(): array
+    {
+        $reported = [];
+        foreach ($this->limits() as $kind => $hours) {
+            $made = $this->madeAt($kind);
+            if ($made !== null && $made->gt(now()->subHours($hours))) {
+                continue;
+            }
+            // Every box has people, so a box with no people backup missed one. A box with no messages or files
+            // backup has nothing of that kind to back up (the command ends with "Nothing to back up").
+            if ($made === null && ($kind !== 'people' || ! $this->runningLongerThan($hours))) {
+                continue;
+            }
+            $what = self::KIND_WORDS[$kind];
+            $body = $made === null
+                ? __('There is no :what yet. A backup should have run by now. Open the Backups page to run one.', ['what' => substr($what, 4)])
+                : __(':What is from :when UTC. A newer one should have run by now. Open the Backups page to run one.', ['What' => ucfirst($what), 'when' => $made->utc()->format('Y-m-d H:i')]);
+            if ($this->raise('backup:missed:'.$kind.':'.($made?->format('YmdHis') ?? 'none'), __('A backup did not run'), $body) !== null) {
+                $reported[] = $kind;
+            }
+        }
+
+        return $reported;
+    }
+
+    /** @return array<string, int> the hours each kind may be old before it counts as missed */
+    public function limits(): array
+    {
+        return array_map('intval', (array) config('backup.missed_hours', ['people' => 3, 'matrix' => 26, 'files' => 26]));
+    }
+
+    /** The time the newest backup of a kind was made: the manifest's time, else the folder name. */
+    public function madeAt(string $kind): ?Carbon
+    {
+        $dir = $this->store->newest($kind);
+        if ($dir === null) {
+            return null;
+        }
+        $at = $this->store->manifest($dir)['made_at'] ?? null;
+
+        return rescue(fn () => is_string($at) ? Carbon::parse($at) : Carbon::createFromFormat('Ymd\THis\Z', basename($dir), 'UTC'), null, false) ?: null;
+    }
+
+    /** The operators of this box: real people only, at most OPERATORS. */
+    public function operators(): array
+    {
+        if (! Schema::hasColumn('users', 'is_operator')) {
+            return [];
+        }
+
+        return RealPeople::query()->where('is_operator', true)->orderBy('id')->limit(self::OPERATORS)->pluck('id')->map(fn ($v) => (string) $v)->all();
+    }
+
+    /** True when the first operator account is older than the limit: the box has been running long enough to have a backup. */
+    private function runningLongerThan(int $hours): bool
+    {
+        $first = Schema::hasColumn('users', 'is_operator') ? RealPeople::query()->where('is_operator', true)->min('created_at') : null;
+
+        return $first !== null && Carbon::parse($first)->lt(now()->subHours($hours));
+    }
+
+    private function raise(string $key, string $title, string $body): ?string
+    {
+        if (! Notifier::ready() || ($people = $this->operators()) === []) {
+            return null;
+        }
+        $key = mb_substr($key, 0, 120);
+        // One signal for each problem: a second call with the same key in two days sends nothing.
+        if (! Cache::add('backup-alert:'.sha1($key), 1, now()->addDays(2))) {
+            return null;
+        }
+
+        return app(Notifier::class)->signal('backup', 'people', null, 2, $title, $body, $key, ['people' => $people, 'open' => self::OPEN]);
+    }
+
+    /** The hook a backup step calls. A fault of the alert never changes the result of the backup. */
+    public static function report(string $action, string $kind, string $backup = ''): void
+    {
+        rescue(fn () => app(self::class)->failed($action, $kind, $backup), null, false);
+    }
+}

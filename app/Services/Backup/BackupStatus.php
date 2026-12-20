@@ -141,6 +141,11 @@ class BackupStatus
                 'detail' => $problems ? mb_substr(implode(' ', array_slice($problems, 0, 5)), 0, 1000) : null, 'finished_at' => now(), 'updated_at' => now()]);
         }
 
+        // Work row W-0920: a failed check tells the owner.
+        if ($problems) {
+            BackupAlerts::report('check', $kind, basename($dir));
+        }
+
         return ['status' => $problems ? 'failed' : 'done', 'backup' => basename($dir), 'problems' => $problems];
     }
 

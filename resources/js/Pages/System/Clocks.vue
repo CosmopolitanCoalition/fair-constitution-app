@@ -9,8 +9,8 @@ const localeFmt = useLocaleFormat();
  * mockup's four families, with a LIVE column straight off clock_timers
  * (armed count + the soonest real fires_at, never a recomputed date).
  */
-import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { computed, nextTick, onMounted } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
@@ -24,6 +24,15 @@ import { referenceLabel } from '@/lib/referenceLabels.js';
 defineOptions({ layout: AppShellV2 });
 
 const { t } = useI18n();
+
+// Work row W-0919: a deadline notice whose act has no page of its own opens this page on its clock
+// (/system/clocks?clock=CLK-04). That clock row is marked and scrolled into view.
+const clockInFront = (() => {
+    const url = String(usePage().url || '');
+    const id = url.includes('?') ? new URLSearchParams(url.slice(url.indexOf('?') + 1).split('#')[0]).get('clock') : null;
+    return id && /^CLK-\d{2}$/.test(id) ? id : null;
+})();
+onMounted(() => { if (clockInFront) nextTick(() => document.getElementById('clock-' + clockInFront)?.scrollIntoView?.({ block: 'center' })); });
 
 const props = defineProps({
     surface: { type: Object, required: true },
@@ -175,7 +184,7 @@ const firesWord = (wf) => (wf ? referenceLabel(wf, { translate: (key, fallback) 
         <FrameCard v-for="fam in families" :key="fam.name" :title="`${fam.label} · ${t('c_system.clocks.family_count', '{n} clocks', { named: { n: fam.rows.length } })}`">
             <p class="civ-note">{{ fam.desc }}</p>
             <ul class="frame-list frame-card-foot">
-                <li v-for="row in fam.rows" :key="row.id">
+                <li v-for="row in fam.rows" :key="row.id" :id="'clock-' + row.id" :data-clock-in-front="clockInFront === row.id ? '' : null" :aria-current="clockInFront === row.id ? 'true' : null">
                     <div class="frame-row ck-row">
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ t('c_system.clocks.' + row.id, row.name) }}</span>
