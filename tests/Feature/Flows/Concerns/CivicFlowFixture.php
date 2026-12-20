@@ -89,6 +89,8 @@ trait CivicFlowFixture
             Schema::dropIfExists('double_jeopardy_claim_votes');
             Schema::dropIfExists('double_jeopardy_claims');
             (require base_path('database/migrations/2027_01_17_100000_court_rulings_of_the_evening.php'))->up();
+            // Answers 2026-12-19, night: the time the judge sets for a jury, and the case status verdict_stands.
+            (require base_path('database/migrations/2027_01_18_110000_court_desk_choices.php'))->up();
         }
         // The two tables the training gate reads to know a training is published (TrainingGateService::hasLiveTraining).
         Schema::create('education_tracks', function ($t) {
