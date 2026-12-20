@@ -770,7 +770,7 @@ onBeforeUnmount(() => {
                         <button type="button" class="fs-btn fs-btn--ghost" data-tour="summary-repeat" @click="player.repeat()">{{ t('btn_repeat') }}</button>
                     </div>
                 </section>
-                <section v-else-if="view" :key="tour ? state.at + ':' + tourDraw : state.at" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
+                <section v-else-if="view" :key="tour ? state.at + ':' + tourDraw : state.at + (state.run?.live ? ':' + state.run.live : '')" class="fs-screen" :class="started ? (dir === 'back' ? 'in-back' : 'in-next') : ''" aria-labelledby="fs-h">
                     <p v-if="sampleOnly" class="fs-note" data-fs-sample>{{ t('practice_sample_screen') }}</p>
                     <div :inert="sampleOnly"><component :is="view" :flow="flow" /></div>
                     <!-- Lane D1: the source note of the step, a small disclosure. Closed until the person opens it. -->
