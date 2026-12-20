@@ -554,7 +554,8 @@ class MeshRulingsTwoBoxTest extends TestCase
         $this->assertSame('unreachable', $result['status']);
         $this->assertFalse($result['authenticated']);
 
-        // Box B comes back. It lost the copy it kept of box A while it was away.
+        // Box B comes back an hour later. It lost the copy it kept of box A while it was away.
+        $this->travel(1)->hours();
         $this->down['b'] = false;
         $this->on('b', function () {
             DB::table('mesh_copy_rows')->delete();
