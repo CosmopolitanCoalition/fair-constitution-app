@@ -36166,10 +36166,10 @@
   {
    "id": "W-0733",
    "title": "Assistant modes: Home, Network, Dictation, Developer, Comms, Media, Studio",
-   "phase": "F12",
-   "order": 289,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Seen on the box vinculum (read over SSH 2026-12-13, structure only): Home, Network Ops, Dictation, Developer, Comms, Media Center and Studio. Each mode is a screen layout, a router state and a primed vocabulary. Only a P1 alert may change the screen unasked. Where: interaction-design.md section 4.",
    "done_when": "Say 'network mode': the screen changes to the network layout and network words are recognised first. Only a top-priority alert changes the screen without a request.",
@@ -36182,7 +36182,9 @@
      "wave": "F12"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: AssistantModesTest and voice-assistant test_modes: network mode changes the screen and the heard words; only a top-priority alert changes the screen unasked. The home set with the wider sample passes on main on Enterprise in one run (178 tests), after the repair of the test environment."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36203,14 +36205,16 @@
     {
      "date": "2026-12-20",
      "note": "Desk error corrected: the row was marked done by a script while its test set failed on main (3 failures in AssistantModesTest and VoicePhraseOrderTest when run after BrainVoicesTest). The row is open; its builder repairs the fault."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. AssistantModesTest and voice-assistant test_modes: network mode changes the screen and the heard words; only a top-priority alert changes the screen unasked."
     }
    ],
    "build": "built_operator",
    "built_text": "Seven modes as data: Home, Network, Dictation, Developer, Comms, Media, Studio, editable at /settings/assistant-modes. Saying a mode name changes the layout and the primed words. Only a top-priority alert may change the screen unasked. AssistantModesTest passes (7 tests).",
    "remains": "You have not seen a mode change on a screen. Whether the speech program on the box uses the primed words is not verified. A request such as \"turn on dark mode\" is now answered with the list of modes.",
-   "operator_step": "Say: network mode. Then edit one mode on the settings page.",
-   "wave": "U",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Say: network mode. Then edit one mode on the settings page."
   },
   {
    "id": "W-0734",
