@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 /**
  * System/CoverageOps — the dense build-team drift matrix (design contract:
  * mockups/v3/shared/coverage-ops.html).
@@ -97,10 +99,10 @@ const tone = (s) =>
         <Card as="section" :title="t('c_system.coverage_ops.nav_rows_title', 'Registry nav rows → routes')">
             <!-- W-0338: these tables scroll sideways at narrow widths; the wrapper is a named, focusable region. -->
             <div class="table-wrap" tabindex="0" role="region" :aria-label="t('c_system.coverage_ops.nav_rows_region', 'Registry nav rows (scrollable)')">
-                <table class="table">
-                    <thead><tr><th>{{ t('c_system.coverage_ops.col_id', 'ID') }}</th><th>{{ t('c_system.coverage_ops.col_section', 'Section') }}</th><th>{{ t('c_system.coverage_ops.col_href', 'Href') }}</th><th>{{ t('c_system.coverage_ops.col_roles', 'Roles') }}</th><th>{{ t('c_system.coverage_ops.col_status', 'Status') }}</th></tr></thead>
+                <SortedRows :rows="navMatrix" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="table">
+                    <thead><tr><SortTh :sort="tableSort" col="id">{{ t('c_system.coverage_ops.col_id', 'ID') }}</SortTh><SortTh :sort="tableSort" col="section">{{ t('c_system.coverage_ops.col_section', 'Section') }}</SortTh><SortTh :sort="tableSort" col="href">{{ t('c_system.coverage_ops.col_href', 'Href') }}</SortTh><SortTh :sort="tableSort" col="roles" :value="(r) => (r.roles ? r.roles.join('/') : null)">{{ t('c_system.coverage_ops.col_roles', 'Roles') }}</SortTh><SortTh :sort="tableSort" col="status">{{ t('c_system.coverage_ops.col_status', 'Status') }}</SortTh></tr></thead>
                     <tbody>
-                        <tr v-for="r in navMatrix" :key="r.section + ':' + r.id">
+                        <tr v-for="r in sortedRows" :key="r.section + ':' + r.id">
                             <td class="mono">{{ r.id }}</td>
                             <td class="mono">{{ r.section }}</td>
                             <td class="mono">{{ r.href ?? noneWord() }}</td>
@@ -108,34 +110,34 @@ const tone = (s) =>
                             <td><StatusBadge :tone="tone(r.status)">{{ r.status }}</StatusBadge></td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
             </div>
         </Card>
 
         <!-- ─────────────────────────────── surfaces → nav ── -->
         <Card as="section" :title="t('c_system.coverage_ops.surfaces_title', 'Registered surfaces → menu id (SurfaceMeta::ids())')">
             <div class="table-wrap" tabindex="0" role="region" :aria-label="t('c_system.coverage_ops.surfaces_region', 'Registered surfaces (scrollable)')">
-                <table class="table">
-                    <thead><tr><th>{{ t('c_system.coverage_ops.col_surface_id', 'Surface id') }}</th><th>{{ t('c_system.coverage_ops.col_module', 'Module') }}</th><th>{{ t('c_system.coverage_ops.col_nav', 'Nav') }}</th><th>{{ t('c_system.coverage_ops.col_status', 'Status') }}</th></tr></thead>
+                <SortedRows :rows="surfaceMatrix" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="table">
+                    <thead><tr><SortTh :sort="tableSort" col="id">{{ t('c_system.coverage_ops.col_surface_id', 'Surface id') }}</SortTh><SortTh :sort="tableSort" col="module">{{ t('c_system.coverage_ops.col_module', 'Module') }}</SortTh><SortTh :sort="tableSort" col="nav">{{ t('c_system.coverage_ops.col_nav', 'Nav') }}</SortTh><SortTh :sort="tableSort" col="navStatus">{{ t('c_system.coverage_ops.col_status', 'Status') }}</SortTh></tr></thead>
                     <tbody>
-                        <tr v-for="s in surfaceMatrix" :key="s.id">
+                        <tr v-for="s in sortedRows" :key="s.id">
                             <td class="mono">{{ s.id }}</td>
                             <td class="mono">{{ s.module ?? noneWord() }}</td>
                             <td class="mono">{{ s.nav ?? noneWord() }}</td>
                             <td><StatusBadge :tone="tone(s.navStatus)">{{ s.navStatus }}</StatusBadge></td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
             </div>
         </Card>
 
         <!-- ─────────────────────────────── tour stops → routes ── -->
         <Card as="section" :title="t('c_system.coverage_ops.tour_title', 'Tour stops → routes')">
             <div class="table-wrap" tabindex="0" role="region" :aria-label="t('c_system.coverage_ops.tour_region', 'Tour stops (scrollable)')">
-                <table class="table">
-                    <thead><tr><th>{{ t('c_system.coverage_ops.col_hash', '#') }}</th><th>{{ t('c_system.coverage_ops.col_act', 'Act') }}</th><th>{{ t('c_system.coverage_ops.col_stop', 'Stop') }}</th><th>{{ t('c_system.coverage_ops.col_href', 'Href') }}</th><th>{{ t('c_system.coverage_ops.col_status', 'Status') }}</th></tr></thead>
+                <SortedRows :rows="tourMatrix" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="table">
+                    <thead><tr><SortTh :sort="tableSort" col="i">{{ t('c_system.coverage_ops.col_hash', '#') }}</SortTh><SortTh :sort="tableSort" col="act">{{ t('c_system.coverage_ops.col_act', 'Act') }}</SortTh><SortTh :sort="tableSort" col="title">{{ t('c_system.coverage_ops.col_stop', 'Stop') }}</SortTh><SortTh :sort="tableSort" col="href">{{ t('c_system.coverage_ops.col_href', 'Href') }}</SortTh><SortTh :sort="tableSort" col="served">{{ t('c_system.coverage_ops.col_status', 'Status') }}</SortTh></tr></thead>
                     <tbody>
-                        <tr v-for="t in tourMatrix" :key="t.i">
+                        <tr v-for="t in sortedRows" :key="t.i">
                             <td class="mono">{{ t.i }}</td>
                             <td>{{ t.act }}</td>
                             <td>{{ t.title }}</td>
@@ -143,7 +145,7 @@ const tone = (s) =>
                             <td><StatusBadge :tone="t.served ? 'success' : 'danger'">{{ t.served ? 'served' : 'dead' }}</StatusBadge></td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
             </div>
         </Card>
     </PageScaffold>

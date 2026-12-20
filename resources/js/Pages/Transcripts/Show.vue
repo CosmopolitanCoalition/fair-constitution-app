@@ -17,6 +17,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { inForce } from '@/lib/meetingTranscript.js';
+import { languageName } from '@/lib/messageLanguage.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 
@@ -28,7 +29,7 @@ const props = defineProps({
     languages: { type: Array, default: () => [] },
     first: { type: Object, default: () => ({ lines: [], next: null, total: 0, note: null }) },
 });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const lf = useLocaleFormat(); // dates in the app language
 const w = (key, values) => t('c_transcript.' + key, values);
 const base = '/transcripts/' + props.transcript.id;
@@ -155,6 +156,11 @@ const remove = () => act(async () => {
                     <p class="tr-line__first"><span class="muted">{{ w('first_line') }}:</span> <del>{{ line.original }}</del></p>
                 </template>
                 <p v-else class="tr-line__text">{{ line.text }}</p>
+                <!-- Work row W-1020: a translated line names its first language, and its first text opens by a press. -->
+                <details v-if="line.translated || (inForce(line) && inForce(line).translated)" class="tr-line__first">
+                    <summary>{{ w('line_original_language', { language: line.language ? languageName(line.language, locale) : w('caption_spoken') }) }} · {{ w('line_show_original') }}</summary>
+                    <p :lang="line.language || undefined">{{ inForce(line) ? inForce(line).original : line.original }}</p>
+                </details>
                 <template v-if="mayCorrect(line)">
                     <form v-if="editing === line.id" class="tr-edit" @submit.prevent="saveEdit(line)">
                         <Field :label="w('correct_label')" :hint="w('correct_note')">

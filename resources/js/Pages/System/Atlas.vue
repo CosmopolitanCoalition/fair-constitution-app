@@ -1,4 +1,7 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
  * System/Atlas — the public world-metrics surface (ATLAS_DESIGN.md, lane 4).
@@ -810,21 +813,21 @@ const heroStats = computed(() => {
                 {{ t('c_system.atlas.dir_gloss', 'The servers keeping the mesh alive, and the residents who run them. Open an operator to reach their public profile.') }}
             </p>
             <div class="civ-scroll frame-card-foot">
-                <table class="at-table">
+                <SortedRows :rows="directory" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="at-table">
                     <thead>
                         <tr>
-                            <th scope="col">{{ t('c_system.atlas.col_node', 'Node') }}</th>
-                            <th scope="col">{{ t('c_system.atlas.col_where', 'Where') }}</th>
-                            <th scope="col">{{ t('c_system.atlas.col_operator', 'Operator') }}</th>
-                            <th scope="col">{{ t('c_system.atlas.col_status', 'Status') }}</th>
-                            <th scope="col">{{ t('c_system.atlas.col_role', 'Role') }}</th>
-                            <th scope="col">{{ t('c_system.atlas.col_residents', 'Residents') }}</th>
-                            <th scope="col">{{ t('c_system.atlas.col_uptime', 'Uptime') }}</th>
-                            <th scope="col">{{ t('c_system.atlas.col_sync', 'Sync') }}</th>
+                            <SortTh :sort="tableSort" col="label" scope="col">{{ t('c_system.atlas.col_node', 'Node') }}</SortTh>
+                            <SortTh :sort="tableSort" col="place" scope="col">{{ t('c_system.atlas.col_where', 'Where') }}</SortTh>
+                            <SortTh :sort="tableSort" col="operator" scope="col">{{ t('c_system.atlas.col_operator', 'Operator') }}</SortTh>
+                            <SortTh :sort="tableSort" col="status" scope="col">{{ t('c_system.atlas.col_status', 'Status') }}</SortTh>
+                            <SortTh :sort="tableSort" col="role" scope="col">{{ t('c_system.atlas.col_role', 'Role') }}</SortTh>
+                            <SortTh :sort="tableSort" col="residents" scope="col">{{ t('c_system.atlas.col_residents', 'Residents') }}</SortTh>
+                            <SortTh :sort="tableSort" col="uptimePct" scope="col">{{ t('c_system.atlas.col_uptime', 'Uptime') }}</SortTh>
+                            <SortTh :sort="tableSort" col="syncSeq" scope="col">{{ t('c_system.atlas.col_sync', 'Sync') }}</SortTh>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="n in directory" :key="n.label">
+                        <tr v-for="n in sortedRows" :key="n.label">
                             <td :data-label="t('c_system.atlas.col_node', 'Node')">
                                 <strong>{{ n.label }}</strong>
                                 <CivicChip v-if="n.self" tone="info" icon="home">{{ t('c_system.atlas.this_node', 'this node') }}</CivicChip>
@@ -844,7 +847,7 @@ const heroStats = computed(() => {
                             <td :data-label="t('c_system.atlas.col_sync', 'Sync')" class="mono">{{ dash(n.syncSeq) }}</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
             </div>
         </FrameCard>
         <EmptyState v-else icon="globe" :title="t('c_civic_frame.rc_at_no_nodes')" />

@@ -23,12 +23,15 @@ class ResidentWalletOnboardingTest extends TestCase
     {
         parent::setUp();
         $this->openRepairWorld();
-        config(['cache.default' => 'array', 'queue.default' => 'sync', 'session.driver' => 'array', 'cga.residency_instant' => true]);
+        config(['cache.default' => 'array', 'queue.default' => 'sync', 'session.driver' => 'array']);
         $this->withoutVite();
         $this->scope = (string) Str::uuid();
         DB::table('jurisdictions')->insert(['id' => $this->scope, 'name' => 'Test Earth', 'slug' => 'test-earth',
             'adm_level' => 0, 'population' => 1000, 'created_at' => now(), 'updated_at' => now()]);
         $this->resident = User::factory()->create();
+        // Ruling 2026-12-19, night: a home is confirmed at once only for a person with an accepted identity proof.
+        DB::table('users')->where('id', $this->resident->id)->update(['identity_verified_at' => now(), 'identity_verified_via' => 'attestation']);
+        $this->resident = $this->resident->fresh();
         $this->currency = Currency::create(['jurisdiction_id' => $this->scope, 'name' => 'Test credits', 'code' => 'TST', 'symbol' => 'T']);
     }
 
@@ -86,6 +89,37 @@ class ResidentWalletOnboardingTest extends TestCase
         app(ResidencyService::class)->verify($claim->fresh());
         self::assertSame(1, DB::table('economic_accounts')->count());
         self::assertSame(0, DB::table('ledger_entries')->count());
+    }
+
+    /** W-1016: one verified home and one unverified home; the value of the box confirms nothing. */
+    public function test_a_home_is_confirmed_at_once_only_where_residency_is_verified(): void
+    {
+        config(['cga.residency' . '_instant' => true]);
+        $service = app(ResidencyService::class);
+        $plain = User::factory()->create();
+        $claimOf = fn (User $u) => ResidencyClaim::create(['user_id' => $u->id, 'jurisdiction_id' => $this->scope,
+            'status' => ResidencyClaim::STATUS_PING_MONITORING, 'declared_at' => now(), 'ping_consent_at' => now()]);
+
+        $verified = $claimOf($this->resident);
+        self::assertTrue(ResidencyService::verifiedPerson($this->resident));
+        self::assertSame(0, $service->thresholdDays($verified));
+        $service->verify($verified);
+        self::assertSame(ResidencyClaim::STATUS_ACTIVE, $verified->fresh()->status);
+
+        $unverified = $claimOf($plain);
+        self::assertFalse(ResidencyService::verifiedPerson($plain));
+        self::assertSame(ResidencyService::DEFAULT_THRESHOLD_DAYS, $service->thresholdDays($unverified));
+        try {
+            $service->verify($unverified);
+            self::fail('A claim with no proof and no check-in days was confirmed.');
+        } catch (\App\Domain\Engine\ConstitutionalViolation) {
+        }
+        self::assertSame(ResidencyClaim::STATUS_PING_MONITORING, $unverified->fresh()->status);
+        self::assertSame(0, DB::table('residency_confirmations')->where('user_id', $plain->id)->count());
+
+        // A proof that the box does not accept is no proof.
+        DB::table('users')->where('id', $plain->id)->update(['identity_verified_at' => now(), 'identity_verified_via' => null]);
+        self::assertFalse(ResidencyService::verifiedPerson($plain->fresh()));
     }
 
     public function test_currency_arriving_after_residency_can_be_recovered_without_reconfirming(): void

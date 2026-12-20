@@ -541,6 +541,8 @@ class CaseController extends Controller
             ?? ($case->judiciary?->jurisdiction?->name !== null
                 ? __(':name court', ['name' => $case->judiciary->jurisdiction->name])
                 : __('court'));
+        // Work row W-1058: a case whose appeal ended with the verdict in force reads "verdict stands".
+        $shown = \App\Services\Judiciary\CaseStanding::of((string) $case->id, (string) $case->status);
 
         return [
             'id' => (string) $case->id,
@@ -553,8 +555,8 @@ class CaseController extends Controller
             'court' => ['name' => $courtName],
             'double_jeopardy' => (bool) $case->double_jeopardy_locked,
             'jury_entitled' => (bool) $case->jury_entitled,
-            'current_stage' => self::STATUS_STAGE[$case->status] ?? 1,
-            'current_state' => $case->status,
+            'current_stage' => self::STATUS_STAGE[$shown] ?? 1,
+            'current_state' => $shown,
             'accusation' => $case->statement_of_claim,
             'filed_at' => $case->created_at?->toDateString(),
             'filed_by_label' => $case->filed_via_form !== null

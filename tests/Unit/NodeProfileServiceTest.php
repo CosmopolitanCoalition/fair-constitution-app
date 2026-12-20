@@ -26,9 +26,20 @@ class NodeProfileServiceTest extends TestCase
     {
         $svc = new NodeProfileService();
 
-        $this->assertSame('simulation', $svc->normalize(['community'], [])['scopes']['community']['mode']);
-        $this->assertSame('real', $svc->normalize(['community'], ['community' => ['mode' => 'real']])['scopes']['community']['mode']);
-        $this->assertSame('simulation', $svc->normalize(['community'], ['community' => ['mode' => 'bogus']])['scopes']['community']['mode']);
+        // Work row W-1023 (the demo data boundary): the simulation is the default on a demo class box only.
+        \App\Support\InstanceClass::override(\App\Support\InstanceClass::SCALE_DEMO);
+        try {
+            $this->assertSame('simulation', $svc->normalize(['community'], [])['scopes']['community']['mode']);
+            $this->assertSame('real', $svc->normalize(['community'], ['community' => ['mode' => 'real']])['scopes']['community']['mode']);
+            $this->assertSame('simulation', $svc->normalize(['community'], ['community' => ['mode' => 'bogus']])['scopes']['community']['mode']);
+
+            // A live box is a real community when no mode is saved.
+            \App\Support\InstanceClass::override(\App\Support\InstanceClass::PRODUCTION);
+            $this->assertSame('real', $svc->normalize(['community'], [])['scopes']['community']['mode']);
+            $this->assertSame('real', $svc->normalize(['community'], ['community' => ['mode' => 'bogus']])['scopes']['community']['mode']);
+        } finally {
+            \App\Support\InstanceClass::flush();
+        }
     }
 
     public function test_scope_is_kept_only_for_hosted_kits_and_trimmed(): void

@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * Lane text-translation (W-0637). One translation beside its source, line by line.
@@ -81,16 +83,16 @@ const review = reviewed => send(`${base.value}/review`, 'POST', { reviewed }, re
                 <EmptyState v-if="!rows.length" icon="file-text" :title="onlyFlagged ? t('c_personal.ttr_no_flags') : t('c_me_content.tr_no_lines_title')" :body="onlyFlagged ? t('c_me_content.tr_no_flagged_body') : t('c_me_content.tr_no_lines_body')">
                     <Btn v-if="onlyFlagged" variant="ghost" size="sm" @click="onlyFlagged = false">{{ t('c_me_content.tr_show_all') }}</Btn>
                 </EmptyState>
-                <table v-stack-table v-else class="ttr-table me-table">
+                <SortedRows v-else :rows="rows" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="ttr-table me-table">
                     <thead>
                         <tr>
-                            <th scope="col">{{ t('c_personal.ttr_col_n') }}</th>
-                            <th scope="col">{{ t('c_personal.ttr_col_source') }}</th>
-                            <th scope="col">{{ t('c_personal.ttr_col_text') }}</th>
+                            <SortTh :sort="tableSort" col="n" scope="col">{{ t('c_personal.ttr_col_n') }}</SortTh>
+                            <SortTh :sort="tableSort" col="source" scope="col">{{ t('c_personal.ttr_col_source') }}</SortTh>
+                            <SortTh :sort="tableSort" col="text" scope="col">{{ t('c_personal.ttr_col_text') }}</SortTh>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="r in rows" :key="r.n" :class="{ 'ttr-flagged': r.flags.length }">
+                        <tr v-for="r in sortedRows" :key="r.n" :class="{ 'ttr-flagged': r.flags.length }">
                             <td :data-label="t('c_personal.ttr_col_n')">{{ r.n + 1 }}</td>
                             <td :data-label="t('c_personal.ttr_col_source')">{{ r.source ?? '' }}</td>
                             <td :data-label="t('c_personal.ttr_col_text')">
@@ -102,7 +104,7 @@ const review = reviewed => send(`${base.value}/review`, 'POST', { reviewed }, re
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
             </section>
 
             <aside class="tr-zone-side" :aria-label="t('c_me_content.tr_controls')">

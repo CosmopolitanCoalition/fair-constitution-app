@@ -143,18 +143,19 @@ class ReachController extends Controller
             ->value('state');
 
         return [
-            'enabled'      => (bool) config('cga.activation_tier.enabled', false),
+            'enabled'      => (bool) $settings->resolveInt($jurisdictionId, 'activation_tier_enabled', 0),
             'threshold'    => $threshold,
             'verified'     => $hidden ? null : $verified,
             'remaining'    => ($hidden || $verified === null) ? null : max(0, $threshold - $verified),
             'count_hidden' => $hidden,
             'state'        => $activationState ?? 'boundary_loaded',
             'params'       => ActivationTierService::clampParams([
-                'enabled'  => (bool) config('cga.activation_tier.enabled', false),
-                'k'        => (int) config('cga.activation_tier.k', 1),
-                'exponent' => (int) config('cga.activation_tier.exponent', 3),
-                'floor'    => (int) config('cga.activation_tier.floor', 5),
-                'cap'      => (int) config('cga.activation_tier.cap', 9),
+                // The constitutional settings of the place; no value of the box is read (W-1012).
+                'enabled'  => (bool) $settings->resolveInt($jurisdictionId, 'activation_tier_enabled', 0),
+                'k'        => $settings->resolveInt($jurisdictionId, 'activation_tier_k', ActivationTierService::DEFAULTS['k']),
+                'exponent' => $settings->resolveInt($jurisdictionId, 'activation_tier_exponent', ActivationTierService::DEFAULTS['exponent']),
+                'floor'    => $settings->resolveInt($jurisdictionId, 'activation_tier_floor', ActivationTierService::DEFAULTS['floor']),
+                'cap'      => $settings->resolveInt($jurisdictionId, 'activation_tier_cap', ActivationTierService::DEFAULTS['cap']),
             ]),
         ];
     }

@@ -75,7 +75,7 @@ test('the PHP-readable map agrees with the registry and the catalog', () => {
 // the education registry load from source so the demo-note logic is real.
 const dict = { 'c_learn.ui.lesson_video_demo_note': 'This lesson shows the general demo recording, not a video made for this lesson.' };
 
-async function mountLesson(t, { surfaceId, video, videoBaseUrl = null }) {
+async function mountLesson(t, { surfaceId, video, videoBaseUrl = null, instance = {} }) {
     const nodes = el => [el, ...el.children.flatMap(nodes)];
     const text = el => el.tag === '#comment' ? '' : [el.text, ...el.children.map(text)].join(' ');
     const matches = (el, selector) => selector.startsWith('.') ? String(el.props.class ?? '').split(' ').includes(selector.slice(1)) : el.tag === selector;
@@ -152,7 +152,7 @@ async function mountLesson(t, { surfaceId, video, videoBaseUrl = null }) {
         track: { key: 't', title: 'Track' },
         modules: [], questions: [],
         module: { key: 'm', title: 'Module', surface_id: surfaceId, minutes: 5, completed: false },
-        video, videoBaseUrl, quiz: null, auth: {},
+        video, videoBaseUrl, quiz: null, auth: {}, instance,
     });
     app.config.warnHandler = m => warnings.push(m);
     app.mount(root);
@@ -162,8 +162,18 @@ async function mountLesson(t, { surfaceId, video, videoBaseUrl = null }) {
         one: selector => nodes(root).find(el => matches(el, selector)) };
 }
 
-test('Lesson mounts the player with the resolved film and shows the demo note for defaults', async t => {
+// Work row W-1023 (the demo data boundary): the general demo recording shows on a demo class box only.
+test('Lesson on a live box shows no demo recording and no demo note', async t => {
     const f = await mountLesson(t, { surfaceId: 'auth/register', video: { id: 'v-committees' }, videoBaseUrl: null });
+    assert.equal(f.one('.player-stub'), undefined, 'the stand-in film is not shown on a live box');
+    assert.doesNotMatch(f.text(), /demo recording/);
+    assert.deepEqual(f.warnings, []);
+    const g = await mountLesson(t, { surfaceId: 'auth/register', video: { id: 'v-committees' }, videoBaseUrl: null, instance: { demo: false, sandbox: true } });
+    assert.ok(g.one('.player-stub'), 'a sandbox box is a demo class box');
+});
+
+test('Lesson mounts the player with the resolved film and shows the demo note for defaults', async t => {
+    const f = await mountLesson(t, { surfaceId: 'auth/register', video: { id: 'v-committees' }, videoBaseUrl: null, instance: { demo: true } });
     const stub = f.one('.player-stub');
     assert.ok(stub, 'the player must mount when a video is present');
     assert.equal(stub.props['data-video-id'], 'v-committees');

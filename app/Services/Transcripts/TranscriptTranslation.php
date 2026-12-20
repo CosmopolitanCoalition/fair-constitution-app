@@ -17,8 +17,10 @@ use Illuminate\Support\Facades\DB;
  *              "Assistant model" connection, then a cloud engine of this box
  *   none       the captions stay in the spoken language, and the page says so
  *
- * The text of a private room never goes to an outside service (the rule of
- * MessageTranslateEngines): only the built-in means count there.
+ * The level of the room chose the means (ServiceChoices, work row W-1020): the provider means
+ * count only when the level chose an outside account, and the account is the one the level named.
+ * The text of a private room goes to an outside service only when its level chose that; with no
+ * such choice only the built-in means count there.
  *
  * Lines are translated in bounded batches. Each batch is saved when it ends, so a stop loses one batch.
  */
@@ -36,8 +38,12 @@ class TranscriptTranslation
      */
     public function pick(object $t, bool $open = true): ?array
     {
-        $private = (bool) $t->is_private;
-        $owner = $t->started_by_user_id === null ? null : (string) $t->started_by_user_id;
+        // Work row W-1020: the level of the room chose the means (ServiceChoices). A private room uses an
+        // outside service only when its level chose that. A transcript from before the levels reads as before.
+        $levels = ($t->service_level ?? null) !== null;
+        $private = (bool) $t->is_private && ! (bool) ($t->outside_allowed ?? false);
+        $owner = $levels ? ($t->translation_account_user_id ?? $t->started_by_user_id) : $t->started_by_user_id;
+        $owner = $owner === null ? null : (string) $owner;
         $node = rescue(fn () => app(TranslationProvider::class), null, false);
         $nodeReady = $node !== null && $node->name() !== MessageTranslateEngines::STUB;
         if ($nodeReady && ! $node->isCloud()) {
@@ -51,7 +57,7 @@ class TranscriptTranslation
         } elseif ($this->accounts->saved($owner, 'local_model')) {
             return ['means' => MeetingTranscripts::BUILT_IN, 'via' => 'model', 'provider' => 'local-model'];
         }
-        if ($private) {
+        if ($private || ($levels && ($t->translation_means ?? null) !== MeetingTranscripts::PROVIDER)) {
             return null;
         }
         if ($open) {

@@ -198,55 +198,6 @@ return [
     'dev_time' => env('CGA_DEV_TIME', false),
 
     /*
-    | CLK-06 critical-population fallback (WI-6). The activation threshold
-    | resolves per jurisdiction at evaluation time:
-    | constitutional_settings.critical_population_threshold (own row →
-    | ancestor walk) → this value. Dev default 1 — a single verified
-    | resident activates a jurisdiction. Production tiers (player
-    | population pegged against real population per jurisdiction, owner
-    | ruling #15) land in a later phase.
-    */
-    'critical_population_default' => env('CGA_CRITICAL_POPULATION', 1),
-
-    /*
-    | Phase I activation tier curve (owner ruling #15 — the "later phase"
-    | named above). Fallbacks for the constitutional_settings columns of the
-    | same names; resolution order is
-    |   critical_population_threshold (explicit per-jurisdiction override)
-    |     → activation_tier_* (cascade, in practice one planet-root row)
-    |       → these values.
-    |
-    | threshold(P) = clamp(ceil(k · P^(1/exponent)), floor, cap), where P is
-    | REAL population and the count compared against it is PLAYER population.
-    |
-    | enabled = false preserves today's dev posture exactly: one verified
-    | resident activates. Turn it on for a populated instance.
-    |
-    | These are cousins of the legislature sizing law, NOT the same dial —
-    | floor/cap here are RESIDENTS, not seats. See ActivationTierService.
-    */
-    'activation_tier' => [
-        'enabled'  => env('CGA_ACTIVATION_TIER', false),
-        'k'        => env('CGA_ACTIVATION_TIER_K', 1),
-        'exponent' => env('CGA_ACTIVATION_TIER_EXPONENT', 3),
-        'floor'    => env('CGA_ACTIVATION_TIER_FLOOR', 5),
-        'cap'      => env('CGA_ACTIVATION_TIER_CAP', 9),
-    ],
-
-    /*
-    | Election demo compression (WI-B7). False (default) = constitutional
-    | phase windows (approval_min_days / ranked_window_days resolved per
-    | jurisdiction). A positive integer N compresses every phase boundary
-    | to N minutes from now for live demos — read as an int by
-    | ElectionLifecycleService::defaultDates() (minute spacing) and as a
-    | bool by the F-ELB-001 handler (skips the approval_min_days floor).
-    | Compression is CONFIG, never data: no election row ever records that
-    | its windows were compressed-by-right — re-running without the env
-    | var restores constitutional timing everywhere.
-    */
-    'election_demo_compression' => env('CGA_ELECTION_DEMO_COMPRESSION', false),
-
-    /*
     | Position-tag vocabulary (FE-B3). The fixed chip-toggle set offered by
     | F-IND-011/F-CAN-001 (PHASE_B_DESIGN_frontend.md §B.2 — "fixed
     | vocabulary (config)"). Operational chrome, not constitutional: the
@@ -314,13 +265,6 @@ return [
     // DemoMode C + A): a signed-in user's filings are real writes, voided at
     // session end. Off = a scale_demo box behaves like production for filings.
     'demo_session_capture' => filter_var(env('CGA_DEMO_SESSION_CAPTURE', true), FILTER_VALIDATE_BOOL),
-
-    // Residency confirmation posture for a BETA / demo box (operator ruling 2026-09-10:
-    // "the 30 days on residency verification is gating far too much. Since this is Beta
-    // lets make it instant"). true = a declared claim confirms at once; the constitutional
-    // residency_confirmation_days setting (default 30, amendable) is untouched and rules
-    // again the moment this is off. Set CGA_RESIDENCY_INSTANT=true in .env on the beta box.
-    'residency_instant' => filter_var(env('CGA_RESIDENCY_INSTANT', false), FILTER_VALIDATE_BOOL),
 
     /*
     | Peer-signature replay window in seconds (Phase F). A signed peer request

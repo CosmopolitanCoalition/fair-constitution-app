@@ -521,6 +521,27 @@ li:first-child > .btn.btn--row.frame-row { border-block-start: 0; }
 }
 .table td.mono, .table th.mono { font-family: var(--font-mono); font-size: var(--text-xs); }
 
+/* The sort button of a column head (Ui/DataTable, Ui/SortTh; lib/tableSort.js). It reads as the
+   head it replaces. The arrow is the state: up for ascending, down for descending, both for no sort.
+   The state is also in aria-sort and in the status line, so the arrow is not the only sign. */
+.table-sort {
+  display: inline-flex; align-items: center; gap: 0.35em;
+  margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit;
+  cursor: pointer;
+}
+.table-sort::after { content: "\2195"; opacity: 0.45; font-size: 0.9em; }
+.table-sort[data-dir="asc"]::after { content: "\25B2"; opacity: 1; }
+.table-sort[data-dir="desc"]::after { content: "\25BC"; opacity: 1; }
+.table-sort:hover, .table-sort:focus-visible { text-decoration: underline; }
+.table-sort__place { font-size: 0.8em; opacity: 0.8; }
+:is([data-screen="touch"], [data-screen="tv"]) .table-sort { min-block-size: var(--frame-target, 3rem); }
+/* The "Sort" list. It shows where the head row is not on the screen: the stacked form of a table. */
+.table-sort-pick { display: none; align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); font-size: var(--text-sm); }
+@media (max-width: 40rem) {
+  .table-sort-pick--stack { display: flex; }
+}
+
 /* Horizontal stepper (setup-wizard pattern) */
 .stepper { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; margin: 0; list-style: none; counter-reset: step; }
 .stepper-step {

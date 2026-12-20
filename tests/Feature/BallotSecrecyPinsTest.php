@@ -66,7 +66,7 @@ class BallotSecrecyPinsTest extends TestCase
         ['kind' => 'route', 'name' => 'assistant-ballot-cards.refuse', 'method' => 'POST', 'auth' => true, 'holds' => 'a refused ballot card, the seal destroyed'],
         ['kind' => 'route', 'name' => 'workspace.overlay.decide', 'method' => 'POST', 'auth' => true, 'holds' => 'the general approval card, which destroys a ballot seal and casts nothing'],
         ['kind' => 'route', 'name' => 'node.assistant.chat', 'method' => 'POST', 'auth' => true, 'holds' => 'a ranking stated in words, kept only under the card seal'],
-        ['kind' => 'route', 'name' => 'system.audit-chain', 'method' => 'GET', 'auth' => true, 'holds' => 'the chain viewer: time, event and refusal text of every entry, no actor, no payload'],
+        ['kind' => 'route', 'name' => 'system.audit-chain', 'method' => 'GET', 'auth' => true, 'holds' => 'the chain viewer: time, event and refusal text of every entry, how an act was confirmed (never for a ballot), no actor, no other payload'],
         ['kind' => 'command', 'name' => 'engine:file', 'holds' => 'any form, ballots included, filed as any person named by a shell holder'],
         ['kind' => 'command', 'name' => 'ballot:receipt', 'holds' => 'a local commitment or a receipt check, no database'],
         ['kind' => 'command', 'name' => 'elections:receipt-check', 'holds' => 'the console twin of the hash lookup'],
@@ -431,6 +431,16 @@ class BallotSecrecyPinsTest extends TestCase
             $payload = json_decode((string) DB::table('audit_log')->where('actor_user_id', $who->id)->where('event', 'ballot.committed')->value('payload'), true);
             $this->assertSame(['race_id', 'envelope_id'], array_keys($payload));
         }
+        // Ruling voice-mark-public: how a ballot was confirmed is never kept and never shown. The engine writes no
+        // mark for a ballot at any level, and the read gives nothing for a ballot record that holds one.
+        foreach (\App\Domain\Engine\ConfirmedBy::BALLOT_FORMS as $form) {
+            foreach (['screen', 'voice', 'voice_print', 'biometric'] as $level) {
+                $this->assertNull(\App\Domain\Engine\ConfirmedBy::by($level, fn () => \App\Domain\Engine\ConfirmedBy::forFiling($form, true, true)), $form.' '.$level);
+                $this->assertNull(\App\Domain\Engine\ConfirmedBy::of($level, $form, true), $form.' '.$level);
+            }
+        }
+        $this->assertSame(['F-IND-007', 'F-IND-008'], \App\Domain\Engine\ConfirmedBy::BALLOT_FORMS);
+        $this->assertSame(0, DB::table('audit_log')->where('payload', 'like', '%_confirmed_by%')->whereIn('ref', \App\Domain\Engine\ConfirmedBy::BALLOT_FORMS)->count());
 
         // No log line, no queued job and no session value holds a ballot value or a person ranked.
         $log = $this->logText();

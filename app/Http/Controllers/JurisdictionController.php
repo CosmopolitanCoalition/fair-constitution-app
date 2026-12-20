@@ -225,6 +225,14 @@ class JurisdictionController extends Controller
             $props['holder'] = null;
         }
 
+        // Ruling box-settings-constitutional (2026-12-19, night): every open seat of the place, with
+        // the way to stand for it. A handful of counts by key; null when the place has no body.
+        $props['open_seats'] = rescue(function () use ($jurisdiction) {
+            $rows = app(\App\Services\Institutions\InstitutionOpenings::class)->openSeats((string) $jurisdiction->id);
+
+            return $rows === [] ? null : ['title' => __('Open seats'), 'intro' => __('These seats wait for a person. Each row says how to stand.'), 'rows' => $rows];
+        }, null, false);
+
         return Inertia::render('Jurisdictions/Home', $props);
     }
 

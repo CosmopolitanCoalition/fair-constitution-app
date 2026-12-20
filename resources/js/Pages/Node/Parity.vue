@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * Lane parity-page (W-0632, W-0536). The parity page of the home assistant's features.
@@ -120,19 +122,19 @@ async function copy() {
             <div v-for="g in byGroup" :key="g.group" class="pty-group">
                 <h4>{{ groupName(g.group) }}</h4>
                 <div class="pty-scroll">
-                    <table v-stack-table class="pty-table">
+                    <SortedRows :rows="g.rows" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="pty-table">
                         <thead>
                             <tr>
-                                <th scope="col">{{ t('c_personal.pty_col_feature') }}</th>
-                                <th scope="col">{{ t('c_personal.pty_col_rows') }}</th>
-                                <th scope="col">{{ t('c_personal.pty_col_statecraft') }}</th>
-                                <th scope="col">{{ t('c_personal.pty_col_built') }}</th>
-                                <th scope="col">{{ t('c_personal.pty_col_mark') }}</th>
-                                <th scope="col">{{ t('c_personal.pty_col_work') }}</th>
+                                <SortTh :sort="tableSort" col="name" scope="col">{{ t('c_personal.pty_col_feature') }}</SortTh>
+                                <SortTh :sort="tableSort" col="rows" :value="(r) => r.rows.join(', ')" scope="col">{{ t('c_personal.pty_col_rows') }}</SortTh>
+                                <SortTh :sort="tableSort" col="link" :value="(r) => linkText(r)" scope="col">{{ t('c_personal.pty_col_statecraft') }}</SortTh>
+                                <SortTh :sort="tableSort" col="built" scope="col">{{ t('c_personal.pty_col_built') }}</SortTh>
+                                <SortTh :sort="tableSort" col="mark" :value="(r) => markText(r)" scope="col">{{ t('c_personal.pty_col_mark') }}</SortTh>
+                                <SortTh :sort="tableSort" col="work_row" scope="col">{{ t('c_personal.pty_col_work') }}</SortTh>
                             </tr>
                         </thead>
                         <tbody>
-                            <template v-for="r in g.rows" :key="r.id">
+                            <template v-for="r in sortedRows" :key="r.id">
                                 <tr>
                                     <th scope="row">{{ r.name }}</th>
                                     <td>{{ r.rows.join(', ') }}</td>
@@ -170,7 +172,7 @@ async function copy() {
                                 </tr>
                             </template>
                         </tbody>
-                    </table>
+                    </table></SortedRows>
                 </div>
             </div>
         </section>
@@ -179,18 +181,18 @@ async function copy() {
             <h3 id="pty-package">{{ t('c_personal.pty_package_title') }}</h3>
             <p class="muted">{{ t('c_personal.pty_package_note') }}</p>
             <div tabindex="0" role="region" :aria-label="t('c_frame.scroll_box')" class="pty-scroll">
-                <table v-stack-table class="pty-table">
+                <SortedRows :rows="state.package" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="pty-table">
                     <thead>
                         <tr>
-                            <th scope="col">{{ t('c_personal.pty_col_group') }}</th>
-                            <th scope="col">{{ t('c_personal.pty_col_service') }}</th>
-                            <th scope="col">{{ t('c_personal.pty_col_tab') }}</th>
-                            <th scope="col">{{ t('c_personal.pty_col_voice') }}</th>
-                            <th scope="col">{{ t('c_personal.pty_col_routine') }}</th>
+                            <SortTh :sort="tableSort" col="group" :value="(p) => groupName(p.group)" scope="col">{{ t('c_personal.pty_col_group') }}</SortTh>
+                            <SortTh :sort="tableSort" col="service" :value="(p) => p.service.exists" scope="col">{{ t('c_personal.pty_col_service') }}</SortTh>
+                            <SortTh :sort="tableSort" col="tab" :value="(p) => p.tab.exists" scope="col">{{ t('c_personal.pty_col_tab') }}</SortTh>
+                            <SortTh :sort="tableSort" col="voice" :value="(p) => p.voice.exists" scope="col">{{ t('c_personal.pty_col_voice') }}</SortTh>
+                            <SortTh :sort="tableSort" col="routine" :value="(p) => p.routine.exists" scope="col">{{ t('c_personal.pty_col_routine') }}</SortTh>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="p in state.package" :key="p.group">
+                        <tr v-for="p in sortedRows" :key="p.group">
                             <th scope="row">{{ groupName(p.group) }}</th>
                             <td v-for="part in ['service', 'tab', 'voice', 'routine']" :key="part">
                                 <span class="settings-pill">{{ p[part].exists ? t('c_personal.pty_exists_yes') : t('c_personal.pty_exists_no') }}</span>
@@ -198,7 +200,7 @@ async function copy() {
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
             </div>
         </section>
 
@@ -208,17 +210,17 @@ async function copy() {
             <p class="muted">{{ t('c_personal.rpk_parity_note') }}</p>
             <p v-if="!(state.flows || []).length" class="muted">{{ t('c_personal.rpk_parity_none') }}</p>
             <div v-else class="pty-scroll">
-                <table v-stack-table class="pty-table">
+                <SortedRows :rows="state.flows" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="pty-table">
                     <thead>
                         <tr>
-                            <th scope="col">{{ t('c_personal.rpk_parity_col_flow') }}</th>
-                            <th scope="col">{{ t('c_personal.rpk_parity_col_group') }}</th>
-                            <th scope="col">{{ t('c_personal.rpk_parity_col_routine') }}</th>
-                            <th scope="col">{{ t('c_personal.rpk_parity_col_covered') }}</th>
+                            <SortTh :sort="tableSort" col="name" scope="col">{{ t('c_personal.rpk_parity_col_flow') }}</SortTh>
+                            <SortTh :sort="tableSort" col="group" scope="col">{{ t('c_personal.rpk_parity_col_group') }}</SortTh>
+                            <SortTh :sort="tableSort" col="exists" scope="col">{{ t('c_personal.rpk_parity_col_routine') }}</SortTh>
+                            <SortTh :sort="tableSort" col="covered" scope="col">{{ t('c_personal.rpk_parity_col_covered') }}</SortTh>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="f in state.flows" :key="f.routine_id">
+                        <tr v-for="f in sortedRows" :key="f.routine_id">
                             <th scope="row">{{ f.name }}</th>
                             <td>{{ f.group ? t(`c_personal.rpk_group_${f.group}`) : '' }}</td>
                             <td>
@@ -231,7 +233,7 @@ async function copy() {
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
             </div>
         </section>
     </NodeFrame>

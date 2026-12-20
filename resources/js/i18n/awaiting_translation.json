@@ -376,6 +376,23 @@
     "c_system.json": [
       "clocks.CLK-23"
     ],
+    "c_ui_a.json": [
+      "confirmed_by.biometric",
+      "confirmed_by.label",
+      "confirmed_by.screen",
+      "confirmed_by.unknown",
+      "confirmed_by.voice",
+      "confirmed_by.voice_print",
+      "data_table.ascending",
+      "data_table.descending",
+      "data_table.sort_cleared",
+      "data_table.sort_label",
+      "data_table.sort_none",
+      "data_table.sort_place",
+      "data_table.sorted_and",
+      "data_table.sorted_ascending",
+      "data_table.sorted_descending"
+    ],
     "places.json": [
       "map_remote_enter",
       "map_remote_move",

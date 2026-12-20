@@ -49,7 +49,10 @@ final class CommunityMode
      * The mode of the Community kit, or null when the kit is off.
      * A saved choice wins. A node with no saved choice runs the default of defaultMode(): a real
      * community on a fresh box (W-0779, design S3.1), the simulation where simulated people exist.
-     * A read that fails answers `simulation`, so a broken settings table never hides a person.
+     * The simulation shows only on a demo class box (DemoBox, work row W-1023): on a live box the
+     * mode is `real`, whatever was saved and whichever person rows exist.
+     * A read that fails answers `simulation` on a demo class box, so a broken settings table never
+     * hides a person there, and `real` on a live box.
      * The read never creates the settings row.
      */
     public static function current(): ?string
@@ -71,9 +74,13 @@ final class CommunityMode
                 $scopes = is_string($raw) ? json_decode($raw, true) : (is_array($raw) ? $raw : null);
                 $saved = is_array($scopes) ? ($scopes['community']['mode'] ?? null) : null;
                 $mode = in_array($saved, [self::REAL, self::SIMULATION], true) ? $saved : self::defaultMode();
+                // Work row W-1023: the simulation shows only on a demo class box. A live box is a real community.
+                if ($mode === self::SIMULATION && ! DemoBox::is()) {
+                    $mode = self::REAL;
+                }
             }
         } catch (\Throwable) {
-            $mode = self::SIMULATION;
+            $mode = self::failed();
         }
 
         $app->instance(self::MEMO, ['mode' => $mode, 'at' => microtime(true)]);
@@ -89,16 +96,34 @@ final class CommunityMode
      * A simulated person whose account was removed (deleted_at set) does not count: a box whose
      * simulated people were all removed is a real community again (wave V7).
      * A read that fails answers `simulation`, so a broken table never hides a person.
+     * A live box (not a demo class box) answers `real` and reads nothing (W-1023).
      */
     public static function defaultMode(): string
     {
+        // Work row W-1023: a live box never defaults to the simulation.
+        if (! DemoBox::is()) {
+            return self::REAL;
+        }
         try {
             $simulated = DB::table('users')->whereRaw("email LIKE '%.invalid'")->whereNull('deleted_at')->exists();
         } catch (\Throwable) {
-            return self::SIMULATION;
+            return self::failed();
         }
 
         return $simulated ? self::SIMULATION : self::REAL;
+    }
+
+    /**
+     * The answer when a read fails. On a demo class box it is `simulation`, so a broken settings
+     * table never hides a person. A live box shows no simulation (W-1023): it answers `real`.
+     */
+    private static function failed(): string
+    {
+        try {
+            return DemoBox::is() ? self::SIMULATION : self::REAL;
+        } catch (\Throwable) {
+            return self::REAL;
+        }
     }
 
     /** True when civic reads keep real people only. */
@@ -201,6 +226,10 @@ final class CommunityMode
         $kits->forget();
         if (! $kits->on('community')) {
             throw new InvalidArgumentException('Switch the Community kit on first.');
+        }
+        // Work row W-1023: the simulation is a choice of a demo class box only.
+        if ($mode === self::SIMULATION && ! DemoBox::is()) {
+            throw new InvalidArgumentException('This box is a live box. The simulation runs only on a demo box.');
         }
 
         $profile = app(NodeProfileService::class);

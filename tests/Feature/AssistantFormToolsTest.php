@@ -269,7 +269,7 @@ class AssistantFormToolsTest extends TestCase
 
         $this->tool($u->id, FormTools::FILE_TOOL, $args);
         $this->assertStringContainsString('Filed:', (string) $this->decideWaiting($u->id, true));
-        $this->assertArrayNotHasKey('_confirmed_by', $this->payloads['F-IND-004']);
+        $this->assertSame('screen', $this->payloads['F-IND-004']['_confirmed_by'] ?? null, 'the record says the filing was approved on a screen');
     }
 
     public function test_without_approval_nothing_is_filed(): void

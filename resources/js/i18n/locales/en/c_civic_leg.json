@@ -462,6 +462,8 @@
   "pd_signers_prev": "Earlier names",
   "pd_signers_next": "More names",
   "pd_signers_page": "Page {page} of {pages}. {total} people signed.",
+  "pd_signers_col_name": "Name",
+  "pd_signers_col_date": "Signed on",
   "pd_audit_title": "Signature check",
   "pd_audit_ok": "Check passed: enough valid signatures",
   "pd_audit_failed": "Check failed: too few valid signatures",

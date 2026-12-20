@@ -26,9 +26,18 @@ class DemoDisplayPagesTest extends TestCase
 
     private string $placeId;
 
+    protected function tearDown(): void
+    {
+        \App\Support\InstanceClass::flush();
+        \App\Support\CommunityMode::flush();
+        parent::tearDown();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
+        // Work row W-1023: the simulation and the display demo run on a demo class box only.
+        \App\Support\InstanceClass::override(\App\Support\InstanceClass::SCALE_DEMO);
         Schema::dropIfExists('instance_settings');
         Schema::create('instance_settings', function ($t) {
             $t->uuid('id')->primary();

@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 /**
  * ShellV2/DevClockControls — advance the world, on screen. (P2 + P3, plan D2.)
  *
@@ -244,20 +246,20 @@ const shiftedRows = computed(() =>
                     {{ t('c_shell_components.dev_clock_controls.plan_in', { days: plan.days }) }} <strong>{{ plan.total_timers }}</strong> {{ t('c_shell_components.dev_clock_controls.plan_timers_due', 'timer(s) come due.') }}
                 </p>
 
-                <table v-if="plan.timers.length" class="clockctl-table">
+                <SortedRows v-if="plan.timers.length" :rows="plan.timers" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="clockctl-table">
                     <caption class="sr-only">{{ t('c_shell_components.dev_clock_controls.plan_caption', 'Timers that would come due, grouped by clock and place') }}</caption>
                     <thead>
-                        <tr><th>{{ t('c_shell_components.dev_clock_controls.col_clock', 'Clock') }}</th><th>{{ t('c_shell_components.dev_clock_controls.col_place', 'Place') }}</th><th>{{ t('c_shell_components.dev_clock_controls.col_due', 'Due') }}</th><th>{{ t('c_shell_components.dev_clock_controls.col_window', 'Window') }}</th></tr>
+                        <tr><SortTh :sort="tableSort" col="clock_id">{{ t('c_shell_components.dev_clock_controls.col_clock', 'Clock') }}</SortTh><SortTh :sort="tableSort" col="jurisdiction_name">{{ t('c_shell_components.dev_clock_controls.col_place', 'Place') }}</SortTh><SortTh :sort="tableSort" col="due">{{ t('c_shell_components.dev_clock_controls.col_due', 'Due') }}</SortTh><SortTh :sort="tableSort" col="earliest">{{ t('c_shell_components.dev_clock_controls.col_window', 'Window') }}</SortTh></tr>
                     </thead>
                     <tbody>
-                        <tr v-for="tm in plan.timers" :key="tm.clock_id + (tm.jurisdiction_id || '')">
+                        <tr v-for="tm in sortedRows" :key="tm.clock_id + (tm.jurisdiction_id || '')">
                             <td>{{ tm.clock_id }}</td>
                             <td>{{ tm.jurisdiction_name || t('c_shell_components.dev_clock_controls.all_places', 'all places') }}</td>
                             <td>{{ tm.due }}</td>
                             <td class="clockctl-dim">{{ tm.earliest }} → {{ tm.latest }}</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
 
                 <details class="clockctl-cols">
                     <summary>{{ t('c_shell_components.dev_clock_controls.cols_summary', 'Deadline columns that would move') }}</summary>

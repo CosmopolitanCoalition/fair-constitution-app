@@ -75,6 +75,7 @@ export const SPACE_RULES = [
     ['/post-reach', 'none'],
     ['/outside-posts', 'none'],
     ['/message-translation', 'none'],
+    ['/transcript-services', 'none'],
     ['/assistant-conversation', 'none'],
     ['/frame', 'none'],
     ['/locked-area', 'none'],

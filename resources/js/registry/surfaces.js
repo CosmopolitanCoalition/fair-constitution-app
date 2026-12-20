@@ -404,8 +404,10 @@ const PAGE_ROWS = [
     { id: 'judiciary-kit', label: 'Judiciary kit', icon: 'scale', href: '/dev/judiciary-kit', area: 'build-team', contract: null, sandbox: true },
     { id: 'building', label: 'Build progress', icon: 'check', href: '/building', area: 'build-team', contract: null },
     { id: 'translations', label: 'Translations', icon: 'globe', href: '/system/translations', area: 'build-team', labelKey: 'c_personal.prg_translations' },
-    /* The console that fills a test world with simulated people. */
-    { id: 'simworld', label: 'Simulated world', icon: 'users', href: '/simworld', area: 'build-team', labelKey: 'c_personal.prg_simworld' },
+    /* The console that fills a test world with simulated people. A demo class box only
+       (`demoBox: true`, work row W-1023): MenuNav hides the row on a live box, and the
+       address answers "not found" there. */
+    { id: 'simworld', label: 'Simulated world', icon: 'users', href: '/simworld', area: 'build-team', labelKey: 'c_personal.prg_simworld', demoBox: true },
 ];
 
 /* ------------------------------------------------------------- the menus
@@ -767,14 +769,11 @@ export const TOUR = [
     { act: 'Run a box', href: '/operator/versioning', title: 'Versions & upgrades', blurb: 'What code this node is running. One world can span versions, so it has to be legible.' },
     { act: 'Run a box', href: '/operator/operations', title: 'Day-to-day operations', blurb: 'Backups, queues and the jobs that keep the clocks turning.' },
     { act: 'Run a box', href: '/operator/federation', title: 'Federation console', blurb: 'Peering, Full Faith & Credit, and which instance is authoritative for what.' },
-    /* The LIVE CIVIC ROOM keystone (lane 3, Slice 6 — landed 0f6ea40, desk-
-       unblocked). The meeting UUID is a lane-3 demo artifact (San Marino's
-       Committee on Public Works hearing): a public gallery read, walkable
-       logged-out, so it is a stable param stop rather than parent-reached. The
-       coverage instrument confirms it resolves via /rooms/committee/{meeting}.
-       More variants (a live legislative session) land as lane 3's step 5
-       completes — appended under this act as they announce. */
-    { act: 'Live rooms', href: '/rooms/committee/019fae79-aceb-73a8-a87a-8e25969f1e62', title: 'A live committee hearing', blurb: 'A committee meets in the open. Anyone may watch, residents may testify, and every word goes on the permanent record. The chair runs the room; the system runs the bureaucracy.' },
+    /* The live civic rooms. Work row W-1023 (the demo data boundary): this stop held the id of
+       one demo meeting, a row that exists only on a box where the room demo was run. The stop
+       now opens the list of live rooms, which reads the rooms of the box itself. The stop keeps
+       its place and its words, so the tour text of every language stays right. */
+    { act: 'Live rooms', href: '/rooms', title: 'A live committee hearing', blurb: 'A committee meets in the open. Anyone may watch, residents may testify, and every word goes on the permanent record. The chair runs the room; the system runs the bureaucracy.' },
 ];
 
 /* The first-visit track — a stranger's short arc through the tour, a subset of

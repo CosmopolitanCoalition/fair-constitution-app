@@ -15,12 +15,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * institutions:demo-room — seed the LIVE CIVIC ROOM keystone the tour opens.
+ * institutions:demo-room — seed one live committee hearing on a demo class box.
  *
- * The tour (resources/js/registry/surfaces.js) links one committee hearing at a
- * FIXED meeting UUID. Nothing seeded that row, so the stop hit a 404 on any box
- * where the sim had not run and seated a chamber. This command builds the whole
- * chain the room needs, keyed on that exact UUID:
+ * Work row W-1023 (the demo data boundary): the tour no longer holds the id of
+ * this meeting. Its "A live committee hearing" stop opens the list of live rooms
+ * (/rooms), which reads the rooms of the box itself, so a live box shows no demo
+ * row. On a demo class box this command gives that list one hearing to open. It
+ * builds the whole chain the room needs, keyed on one fixed UUID:
  *
  *   jurisdiction -> active legislature -> seated members -> a seated committee
  *   with a chair -> committee seats -> the scheduled meeting (TOUR_MEETING_ID).
@@ -39,9 +40,9 @@ class RoomsDemoCommand extends Command
     use GuardsSyntheticData;
 
     /**
-     * The tour's committee hearing. This value MUST equal the href UUID in
-     * resources/js/registry/surfaces.js (the "A live committee hearing" stop).
-     * RoomsDemoTest pins the match.
+     * The demo committee hearing. The id is fixed so a second run finds the same
+     * meeting. No page address of the app holds this id (W-1023): RoomsDemoTest
+     * pins that the page registry does not name it.
      */
     public const TOUR_MEETING_ID = '019fae79-aceb-73a8-a87a-8e25969f1e62';
 
@@ -55,7 +56,7 @@ class RoomsDemoCommand extends Command
         {--jurisdiction=smr-1-san-marino : slug of the jurisdiction whose hearing to seed}
         {--fresh : clear rows this command previously seeded first}';
 
-    protected $description = 'Seed the live committee hearing the tour opens, at its fixed meeting UUID, so the room resolves without a prior sim run.';
+    protected $description = 'Seed one live committee hearing on a demo class box, at its fixed meeting UUID, so the list of live rooms has a hearing without a prior sim run.';
 
     public function handle(): int
     {

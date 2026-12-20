@@ -3,6 +3,7 @@
    inline default, so a page that moved its words into the catalogue still renders English.
    Also stands in for the small modules a page imports that the bare vm cannot load. */
 import { readdirSync, readFileSync } from 'node:fs';
+import { h } from 'vue';
 
 let cache = null;
 export function englishCatalogue() {
@@ -38,7 +39,7 @@ export function useI18nStub() {
 /* Pure page helpers (no imports of their own) load as themselves. */
 const tradeStates = await import(new URL('../../../resources/js/lib/tradeStates.js', import.meta.url));
 const PURE = {};
-for (const file of ['Components/Community/civicWords.js', 'Components/Community/legWords.js', 'lib/referenceLabels.js']) {
+for (const file of ['Components/Community/civicWords.js', 'Components/Community/legWords.js', 'lib/referenceLabels.js', 'lib/tableSort.js']) {
     PURE[file.replace(/\.js$/, '')] = await import(new URL('../../../resources/js/' + file, import.meta.url));
 }
 
@@ -47,6 +48,15 @@ export function stubFor(name) {
     if (name.endsWith('/lib/tradeStates.js')) return { ...tradeStates };
     for (const [file, mod] of Object.entries(PURE)) if (name.replace(/\.js$/, '').endsWith('/' + file)) return { ...mod };
     if (name === 'vue-i18n') return { useI18n: useI18nStub };
+    // The sort parts of a table a page writes by hand (W-1018): the rows in their first order and a plain head cell.
+    // tests/js/tableSort.test.mjs mounts the real parts.
+    if (name.endsWith('/Ui/SortedRows.vue')) {
+        return { default: { props: ['rows'], setup: (p, { slots }) => () => slots.default?.({
+            rows: Array.isArray(p.rows) ? p.rows : Object.values(p.rows ?? {}),
+            sort: { register() {}, forget() {}, press() {}, dir: () => 'none', aria: () => 'none', place: () => 0 },
+        }) } };
+    }
+    if (name.endsWith('/Ui/SortTh.vue')) return { default: { props: ['sort', 'col', 'value', 'label'], setup: (_, { slots }) => () => h('th', { scope: 'col' }, slots.default?.()) } };
     if (name.replace(/\.js$/, '').endsWith('/lib/emptyValue')) return emptyValueStub();
     if (name.endsWith('/lib/csrf') || name === '@/lib/csrf') return { csrfFetch: async () => ({ ok: true, json: async () => ({}) }) };
     if (name.endsWith('useLocaleFormat')) return { useLocaleFormat: () => ({ date: (d) => String(d), dateTime: (d) => String(d), number: (v) => String(v), time: (d) => String(d) }) };

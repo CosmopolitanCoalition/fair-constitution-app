@@ -113,7 +113,7 @@ const fmt = (n) => localeFmt.number(Number(n));
         <DataTable
             v-else-if="stakes.length"
             :columns="[
-                { key: 'holder', label: t('c_institution_components.ownership_panel.col_holder', 'Holder') },
+                { key: 'holder', label: t('c_institution_components.ownership_panel.col_holder', 'Holder'), sortValue: (row) => row.holder?.name },
                 { key: 'units', label: t('c_institution_components.ownership_panel.col_units', 'Units'), mono: true, align: 'right' },
                 { key: 'pct', label: '%', mono: true, align: 'right' },
             ]"

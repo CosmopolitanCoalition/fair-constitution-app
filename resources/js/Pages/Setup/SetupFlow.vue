@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 // W-0611 - setup as one flow. Step 1 reviews the geography. Step 2 locks it (an operator act,
 // recorded with who and when). Step 3 starts district generation through the existing start
@@ -174,23 +176,23 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
                 <p class="text-gov-fg-strong text-sm">{{ t('c_personal.sfl_places', { n: fmt.number(geo.places), people: fmt.number(geo.population) }) }}</p>
                 <p v-if="geo.counts_state === 'computing'" class="text-gov-fg-muted text-xs">{{ t('c_personal.sfl_counting') }}</p>
                 <p v-else-if="geo.counts_at" class="text-gov-fg-muted text-xs">{{ t('c_personal.sfl_counted_at', { at: fmt.dateTime(geo.counts_at) }) }}</p>
-                <table v-stack-table v-if="geo.levels && geo.levels.length" class="mt-3 text-sm text-gov-fg-strong w-full">
+                <SortedRows v-if="geo.levels && geo.levels.length" :rows="geo.levels" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="mt-3 text-sm text-gov-fg-strong w-full">
                     <caption class="sr-only">{{ t('c_personal.sfl_levels') }}</caption>
                     <thead>
                         <tr class="text-gov-fg-muted text-xs text-left">
-                            <th scope="col" class="py-1">{{ t('c_personal.sfl_level') }}</th>
-                            <th scope="col" class="py-1">{{ t('c_personal.sfl_count') }}</th>
-                            <th scope="col" class="py-1">{{ t('c_personal.sfl_with_people') }}</th>
+                            <SortTh :sort="tableSort" col="level" scope="col" class="py-1">{{ t('c_personal.sfl_level') }}</SortTh>
+                            <SortTh :sort="tableSort" col="count" scope="col" class="py-1">{{ t('c_personal.sfl_count') }}</SortTh>
+                            <SortTh :sort="tableSort" col="with_pop" scope="col" class="py-1">{{ t('c_personal.sfl_with_people') }}</SortTh>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="l in geo.levels" :key="l.level" class="border-t border-gov-border">
+                        <tr v-for="l in sortedRows" :key="l.level" class="border-t border-gov-border">
                             <td class="py-1">{{ l.label }}</td>
                             <td class="py-1">{{ fmt.number(l.count) }}</td>
                             <td class="py-1">{{ fmt.number(l.with_pop) }}</td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
                 <p v-if="geo.jurisdiction_map" class="text-gov-fg-strong text-sm mt-3">{{ t('c_personal.sfl_map_version', { name: geo.jurisdiction_map.name, v: geo.jurisdiction_map.version }) }}</p>
                 <p v-if="geo.map_data_run" class="text-gov-fg-strong text-sm">{{ t('c_personal.sfl_map_run', { status: geo.map_data_run.status, phase: geo.map_data_run.phase }) }}</p>
             </template>

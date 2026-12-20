@@ -13,9 +13,9 @@ const results = new Map(); // "kind|source|message|target" -> translated text
 /** The status of one conversation or room. Loaded once; every message on the page shares it. */
 export function translateStatus(kind, source) {
     const key = `${kind}|${source}`;
-    if (!source) return reactive({ loaded: true, available: false, failed: true, always: [] });
+    if (!source) return reactive({ loaded: true, available: false, failed: true, always: [], all: false });
     if (statuses.has(key)) return statuses.get(key);
-    const s = reactive({ loaded: false, failed: false, available: false, private: true, e2ee: false, browser_only: false, reason: null, target: null, always: [] });
+    const s = reactive({ loaded: false, failed: false, available: false, private: true, e2ee: false, browser_only: false, reason: null, target: null, always: [], all: false });
     statuses.set(key, s);
     fetch(`/message-translation/status?kind=${encodeURIComponent(kind)}&source=${encodeURIComponent(source)}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
         .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))

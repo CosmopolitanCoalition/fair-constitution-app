@@ -23,9 +23,18 @@ use Tests\TestCase;
  */
 class DemoDisplaySwitchTest extends TestCase
 {
+    protected function tearDown(): void
+    {
+        \App\Support\InstanceClass::flush();
+        \App\Support\CommunityMode::flush();
+        parent::tearDown();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
+        // Work row W-1023: the simulation and the display demo run on a demo class box only.
+        \App\Support\InstanceClass::override(\App\Support\InstanceClass::SCALE_DEMO);
         Schema::dropIfExists('users');
         Schema::create('users', function ($t) {
             $t->uuid('id')->primary();
@@ -142,6 +151,27 @@ class DemoDisplaySwitchTest extends TestCase
         $this->assertFalse(DemoDisplayMode::active());
 
         $this->postJson('/node/community-demo', [])->assertStatus(422);
+    }
+
+    /** Work row W-1023 (the demo data boundary): a live box shows no made-up government. */
+    public function test_a_live_box_refuses_the_display_demo_and_shows_none(): void
+    {
+        $operator = $this->person('op@example.test', true);
+        // The switch was turned on while the box was a demo class box.
+        $this->actingAs($operator)->postJson('/node/community-demo', ['on' => true])->assertOk()->assertJsonPath('demoDisplay.active', true);
+
+        // The box is a live box now.
+        \App\Support\InstanceClass::override(\App\Support\InstanceClass::PRODUCTION);
+        DemoDisplayMode::flush();
+        $this->assertTrue($this->stored(), 'the stored switch is as it was');
+        $this->assertFalse(DemoDisplayMode::active(), 'a live box shows no made-up office or person');
+        $this->assertFalse(DemoDisplayMode::shared('/elections/abc')['banner']);
+
+        // Off is never refused. On is refused with a plain sentence.
+        $this->postJson('/node/community-demo', ['on' => false])->assertOk()->assertJsonPath('demoDisplay.on', false);
+        $this->postJson('/node/community-demo', ['on' => true])->assertStatus(422)
+            ->assertJsonPath('message', 'This box is a live box. The display demo runs only on a demo box.');
+        $this->assertFalse($this->stored());
     }
 
     public function test_only_the_operator_flips_the_switch(): void

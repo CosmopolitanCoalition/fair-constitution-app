@@ -51,11 +51,11 @@ class ScenarioPresetService
     {
         return [
             'election' => [
-                'label' => 'Run a live election (San Marino, compressed phases)',
+                'label' => 'Run a live election (San Marino)',
                 'command' => 'elections:demo',
                 'args' => ['slug' => self::SM],
                 'lights' => ['election:approval', 'election:ranked', 'election:certifying', 'bicameral'],
-                'detail' => 'Approval → finalists → ranked → certified, ~2 minutes per phase, real ballots, real count. San Marino seats both chambers.',
+                'detail' => 'Approval → finalists → ranked → certified, real ballots, real count. San Marino seats both chambers.',
             ],
             'election-instant' => [
                 'label' => 'Land a finished election (certified + successor open)',

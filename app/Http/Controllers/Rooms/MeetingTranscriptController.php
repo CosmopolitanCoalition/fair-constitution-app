@@ -18,7 +18,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * App\Services\Transcripts\MeetingTranscripts; this class reads the request and answers.
  *
  *   GET    /rooms/transcript/panel?kind=&id=     what a person in the room sees: on or off, who may turn it
- *   POST   /rooms/transcript/on | off            the presiding role or the owner of the room
+ *   POST   /rooms/transcript/on | off            the presiding role or the owner of the room. Off in a public
+ *                                                body: only with the power the body gave, and with a reason
  *   POST   /rooms/transcript/audio               one bounded piece of the person's own microphone audio (WAV)
  *   GET    /rooms/transcript/captions            the lines after a place, in the caption language
  *   POST   /rooms/transcript/language            the caption language of the person
@@ -58,9 +59,11 @@ class MeetingTranscriptController extends Controller
     public function off(Request $request): JsonResponse
     {
         $ref = $this->ref($request);
+        // Work row W-1019: the presiding person of a public body gives a written reason.
+        $data = $request->validate(['reason' => ['sometimes', 'nullable', 'string', 'max:'.MeetingTranscripts::REASON_MAX]]);
 
-        return $this->answer(function () use ($request, $ref) {
-            $this->transcripts->turnOff($request->user(), $ref);
+        return $this->answer(function () use ($request, $ref, $data) {
+            $this->transcripts->turnOff($request->user(), $ref, $data['reason'] ?? null);
 
             return $this->transcripts->state($request->user(), $ref);
         });

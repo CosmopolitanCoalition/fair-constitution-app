@@ -70,6 +70,8 @@ class DeliberationOrder implements FormHandler
 
         $this->cases->enterDeliberation($case);
         $due = $days !== null ? $this->votes->setTime($jury, $days) : null;
+        // Work row W-1059: with no time from the judge the jury takes the default of the place.
+        $default = $due === null && $jury !== null ? $this->votes->setDefaultTime($jury, (string) $case->jurisdiction_id) : null;
 
         $this->filings->docket($case->refresh(), [
             'filing_form' => 'F-JDG-012',
@@ -77,7 +79,8 @@ class DeliberationOrder implements FormHandler
             'filed_by_user_id' => (string) $actor->getKey(),
             'filed_by_role' => 'R-19',
             'title' => $due === null
-                ? 'Deliberation order: the case is submitted'
+                ? ($default === null ? 'Deliberation order: the case is submitted'
+                    : sprintf('Deliberation order: the case is submitted. The jurors vote by %s, the default time of this place', $default->toDateString()))
                 : sprintf('Deliberation order: the case is submitted. The court sets a time for the jury: the jurors vote by %s', $due->toDateString()),
             'enforce_attach_window' => false,
         ]);
@@ -85,7 +88,7 @@ class DeliberationOrder implements FormHandler
         return [
             'case_id' => (string) $case->id,
             'status' => (string) $case->refresh()->status,
-            'jury_vote_due_at' => $due?->toIso8601String(),
+            'jury_vote_due_at' => ($due ?? $default)?->toIso8601String(),
         ];
     }
 }

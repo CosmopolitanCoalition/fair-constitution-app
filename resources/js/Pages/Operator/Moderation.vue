@@ -96,7 +96,7 @@ const legalBases = [
                         { key: 'name', label: t('c_operator_pages.moderation.col_carveout', 'Carve-out') },
                         { key: 'who', label: t('c_operator_pages.moderation.col_who', 'Who may invoke') },
                         { key: 'logged', label: t('c_operator_pages.moderation.col_logged_q', 'Logged?') },
-                        { key: 'count', label: t('c_operator_pages.moderation.col_on_box', 'On this box') },
+                        { key: 'count', label: t('c_operator_pages.moderation.col_on_box', 'On this box'), sortValue: (row) => (row.logged ? moderation?.carveout_counts?.[row.key] ?? 0 : null) },
                     ]"
                     :rows="carveouts"
                     row-key="key"
@@ -123,7 +123,7 @@ const legalBases = [
                     :columns="[
                         { key: 'name', label: t('c_operator_pages.moderation.col_legal_basis', 'Legal basis') },
                         { key: 'effect', label: t('c_operator_pages.moderation.col_what', 'What it does') },
-                        { key: 'count', label: t('c_operator_pages.moderation.col_on_box', 'On this box') },
+                        { key: 'count', label: t('c_operator_pages.moderation.col_on_box', 'On this box'), sortValue: (row) => moderation?.legal_counts?.[row.key] ?? 0 },
                     ]"
                     :rows="legalBases"
                     row-key="key"

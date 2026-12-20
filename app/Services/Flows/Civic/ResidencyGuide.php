@@ -55,7 +55,7 @@ final class ResidencyGuide
     {
         $practice = Rehearsal::open();
         $line = [ChamberVoteGuide::class, 'line'];
-        $rule = $this->residency->rule();
+        $rule = $this->residency->rule(null, $holder->user);
         $lines = [$rule['instant'] ? $line('res_rule_instant') : $line('res_rule_days', ['n' => (int) $rule['days']])];
         if ($practice) {
             $lines[] = $line('res_rule_practice');

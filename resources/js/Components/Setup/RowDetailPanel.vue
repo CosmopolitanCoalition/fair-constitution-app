@@ -1,4 +1,7 @@
-<script setup>import { noneWord } from '@/lib/emptyValue.js';
+<script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
+import { noneWord } from '@/lib/emptyValue.js';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { computed, ref, watch } from 'vue'
@@ -177,22 +180,22 @@ watch(
 
                 <div v-if="detail.siblings?.length">
                     <div class="text-gov-fg-muted text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.siblings_at_level', 'Siblings at this level') }}</div>
-                    <table class="w-full text-xs font-mono">
+                    <SortedRows :rows="detail.siblings" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="w-full text-xs font-mono">
                         <thead class="text-gov-fg-subtle text-[10px] uppercase">
                             <tr>
-                                <th class="text-left py-1">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</th>
-                                <th class="text-right py-1">{{ t('c_setup_components.row_detail_panel.label_population', 'Population') }}</th>
-                                <th class="text-right py-1">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</th>
+                                <SortTh :sort="tableSort" col="name" class="text-left py-1">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</SortTh>
+                                <SortTh :sort="tableSort" col="population" class="text-right py-1">{{ t('c_setup_components.row_detail_panel.label_population', 'Population') }}</SortTh>
+                                <SortTh :sort="tableSort" col="area_km2" class="text-right py-1">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</SortTh>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="s in detail.siblings" :key="s.id" class="border-t border-gov-border">
+                            <tr v-for="s in sortedRows" :key="s.id" class="border-t border-gov-border">
                                 <td class="py-1 text-gov-fg-strong truncate max-w-[220px]">{{ s.name }}</td>
                                 <td class="py-1 text-right" :class="s.population > 0 ? 'text-status-success' : 'text-gov-fg-muted'">{{ fmtInt(s.population) }}</td>
                                 <td class="py-1 text-right text-gov-fg-muted">{{ fmtInt(s.area_km2) }}</td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table></SortedRows>
                 </div>
             </template>
 
@@ -218,22 +221,22 @@ watch(
                 <div>
                     <div class="text-gov-fg-muted text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.children_largest_first', 'Children (largest first)') }}</div>
                     <div class="bg-gov-surface-2 rounded max-h-60 overflow-y-auto">
-                        <table class="w-full text-xs font-mono">
+                        <SortedRows :rows="detail.children" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="w-full text-xs font-mono">
                             <thead class="text-gov-fg-subtle text-[10px] uppercase sticky top-0 bg-gov-surface-2">
                                 <tr>
-                                    <th class="text-left py-1 px-2">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</th>
-                                    <th class="text-right py-1 px-2">{{ t('c_setup_components.row_detail_panel.label_population', 'Population') }}</th>
-                                    <th class="text-right py-1 px-2">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</th>
+                                    <SortTh :sort="tableSort" col="name" class="text-left py-1 px-2">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</SortTh>
+                                    <SortTh :sort="tableSort" col="population" class="text-right py-1 px-2">{{ t('c_setup_components.row_detail_panel.label_population', 'Population') }}</SortTh>
+                                    <SortTh :sort="tableSort" col="area_km2" class="text-right py-1 px-2">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</SortTh>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="c in detail.children" :key="c.id" class="border-t border-gov-border">
+                                <tr v-for="c in sortedRows" :key="c.id" class="border-t border-gov-border">
                                     <td class="py-1 px-2 text-gov-fg-strong truncate max-w-[220px]">{{ c.name }}</td>
                                     <td class="py-1 px-2 text-right" :class="c.population > 0 ? 'text-status-success' : 'text-status-danger'">{{ fmtInt(c.population) }}</td>
                                     <td class="py-1 px-2 text-right text-gov-fg-muted">{{ fmtInt(c.area_km2) }}</td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table></SortedRows>
                     </div>
                 </div>
             </template>
@@ -330,22 +333,22 @@ watch(
 
                 <div v-if="detail.siblings?.length">
                     <div class="text-gov-fg-muted text-[10px] uppercase tracking-wider mb-1">{{ t('c_setup_components.row_detail_panel.siblings_under_sovereign', { sovereign: detail.sovereign }) }}</div>
-                    <table class="w-full text-xs font-mono">
+                    <SortedRows :rows="detail.siblings" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="w-full text-xs font-mono">
                         <thead class="text-gov-fg-subtle text-[10px] uppercase">
                             <tr>
-                                <th class="text-left py-1">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</th>
-                                <th class="text-right py-1">{{ t('c_setup_components.row_detail_panel.label_population', 'Population') }}</th>
-                                <th class="text-right py-1">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</th>
+                                <SortTh :sort="tableSort" col="name" class="text-left py-1">{{ t('c_setup_components.row_detail_panel.label_name', 'Name') }}</SortTh>
+                                <SortTh :sort="tableSort" col="population" class="text-right py-1">{{ t('c_setup_components.row_detail_panel.label_population', 'Population') }}</SortTh>
+                                <SortTh :sort="tableSort" col="area_km2" class="text-right py-1">{{ t('c_setup_components.row_detail_panel.label_area_km2', 'Area km²') }}</SortTh>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="s in detail.siblings" :key="s.id" class="border-t border-gov-border">
+                            <tr v-for="s in sortedRows" :key="s.id" class="border-t border-gov-border">
                                 <td class="py-1 text-gov-fg-strong truncate max-w-[220px]">{{ s.name }}</td>
                                 <td class="py-1 text-right text-status-success">{{ fmtInt(s.population) }}</td>
                                 <td class="py-1 text-right text-gov-fg-muted">{{ fmtInt(s.area_km2) }}</td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table></SortedRows>
                 </div>
             </template>
 

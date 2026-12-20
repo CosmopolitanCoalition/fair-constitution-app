@@ -50,10 +50,10 @@ const CLASS_LABELS = computed(() => ({
 const clockLabel = (id) => referenceLabel(id, { translate: (key, fallback) => t(key, fallback) });
 
 const rosterColumns = computed(() => [
-    { key: 'member', label: t('c_references.board_strip.col_member', 'Member') },
-    { key: 'seat_type', label: t('c_references.board_strip.col_seat_type', 'Seat type') },
-    { key: 'term', label: t('c_references.board_strip.col_term', 'Term'), mono: true },
-    { key: 'status', label: t('c_references.board_strip.col_status', 'Status') },
+    { key: 'member', label: t('c_references.board_strip.col_member', 'Member'), sortValue: (row) => row.holder?.name },
+    { key: 'seat_type', label: t('c_references.board_strip.col_seat_type', 'Seat type'), sortValue: (row) => seatTypeLabel(row) },
+    { key: 'term', label: t('c_references.board_strip.col_term', 'Term'), mono: true, sortValue: (row) => row.term?.starts_on },
+    { key: 'status', label: t('c_references.board_strip.col_status', 'Status'), sortValue: (row) => statusBadge(row).text },
 ]);
 
 const ownerSide = computed(() => props.seats.filter((s) => s.seat_class !== 'worker_elected'));

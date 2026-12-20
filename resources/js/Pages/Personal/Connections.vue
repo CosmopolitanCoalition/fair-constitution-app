@@ -19,6 +19,7 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
 // Lane connections-scopes (W-0509): every outside service with its owner, scopes, uses, last use and stop control.
 import ServiceScopes from '@/Components/Connections/ServiceScopes.vue';
+import TranscriptServices from '@/Components/Connections/TranscriptServices.vue';
 import '../../../css/cga/box-space.css';
 
 const props = defineProps({ scopes: Array, keys: Array, secrets: Array, shared: Array, incoming: Array, organizations: Array, pending: Array, twoFactorOn: Boolean, types: Array });
@@ -212,6 +213,8 @@ const decide = (id, verb) => run(async () => { await call(`/drafts/${id}/${verb}
         </section>
 
         <ServiceScopes />
+        <!-- Work row W-1020: the transcription and translation service each level chose. -->
+        <TranscriptServices />
 
         <!-- Stored credentials. -->
         <section class="frame-card" aria-labelledby="secrets-title">

@@ -27,9 +27,14 @@ use Illuminate\Support\Str;
  * in the repo. The command is idempotent: a second run without --reset keeps
  * the account and its residency and does not rotate the password. Pass --reset
  * to rotate the password and rebuild the residency.
+ *
+ * Work row W-1023 (the demo data boundary): the account is a made-up resident, so the command
+ * runs only on a demo class box (scale_demo or sandbox). A live box refuses it.
  */
 final class A11ySweepAccountCommand extends Command
 {
+    use \App\Console\Concerns\GuardsSyntheticData;
+
     protected $signature = 'a11y:sweep-account {--reset : Rotate the password and rebuild the residency}';
 
     protected $description = 'Create or reset the throwaway resident for the a11y signed-in sweep (idempotent).';
@@ -43,6 +48,11 @@ final class A11ySweepAccountCommand extends Command
         ResidencyService $residency,
         RoleService $roles,
     ): int {
+        // Work row W-1023: the test resident and its residency are made on a demo class box only.
+        if (! $this->guardSyntheticData()) {
+            return self::FAILURE;
+        }
+
         $jur = DB::table('jurisdictions')->where('slug', self::JURISDICTION_SLUG)->first(['id', 'name']);
         if ($jur === null) {
             $this->error('Jurisdiction not found: ' . self::JURISDICTION_SLUG);

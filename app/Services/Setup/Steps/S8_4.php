@@ -43,7 +43,7 @@ class S8_4 extends BaseStepPage
         $checkIn = $user === null ? null : rescue(fn () => $residency->checkIn($user), null, false);
 
         return $this->shape(
-            $residency->rule(),
+            $residency->rule(null, $user),
             $checkIn,
             $this->declaresHere($ctx),
             (bool) rescue(fn () => app(AddressLookup::class)->available(), false, false),
@@ -52,7 +52,8 @@ class S8_4 extends BaseStepPage
 
     public function sample(array $ctx): array
     {
-        $instant = (bool) config('cga.residency_instant', false);
+        // The sample shows the rule of a person with no proof: the check-ins over the set days.
+        $instant = false;
 
         return $this->shape(
             ['instant' => $instant, 'days' => $instant ? 0 : ResidencyService::DEFAULT_THRESHOLD_DAYS],

@@ -104,6 +104,46 @@ final class PetitionSignersTest extends TestCase
         self::assertSame(2, PetitionSigners::page($petition, 99)['page']);
     }
 
+    /** Ruling petition-signer-order (row W-1018): the list sorts on the server, by the columns the table lists. */
+    public function test_the_list_sorts_on_the_server_by_a_listed_column_and_never_by_a_name_from_the_request(): void
+    {
+        $petition = $this->petition();
+        foreach ([[21, 'cora', 3], [22, 'Abel', 1], [23, 'Bo', 2]] as [$n, $name, $days]) {
+            $this->signer($n, $name);
+            PetitionSignature::query()->where('user_id', $this->id($n))->update(['signed_at' => now()->subDays($days)]);
+        }
+        $names = fn (mixed $sort) => array_column(PetitionSigners::page($petition, 1, null, $sort)['items'], 'name');
+
+        self::assertSame(['Abel', 'Bo', 'cora'], $names('name'), 'By name, with no regard for capital letters.');
+        self::assertSame(['cora', 'Bo', 'Abel'], $names('-name'));
+        self::assertSame(['cora', 'Bo', 'Abel'], $names('signed_on'), 'The first signer first.');
+        self::assertSame(['Abel', 'Bo', 'cora'], $names('-signed_on'));
+        self::assertSame('-signed_on', PetitionSigners::page($petition, 1, null, '-signed_on')['sort']);
+
+        // A key that is not a column of the table is left out: the list has its first order and the answer names no sort.
+        $first = $names(null);
+        foreach (['user_id', 'petition_signatures.user_id', 'signed_at', 'name;drop table users', '1', ['name'], str_repeat('name,', 80)] as $bad) {
+            $page = PetitionSigners::page($petition, 1, null, $bad);
+            self::assertSame($first, array_column($page['items'], 'name'), json_encode($bad));
+            self::assertSame('', $page['sort'], json_encode($bad));
+        }
+        // A listed key beside a key that is not listed still sorts. The list holds at most three columns.
+        self::assertSame('name', PetitionSigners::page($petition, 1, null, 'email,name,name')['sort']);
+        self::assertSame([['key' => 'a', 'dir' => 'asc'], ['key' => 'b', 'dir' => 'desc'], ['key' => 'c', 'dir' => 'asc']],
+            \App\Support\TableSort::read('a,-b,c,d', ['a' => 'x', 'b' => 'x', 'c' => 'x', 'd' => 'x']));
+
+        // Pages of a sorted list: each live signer is on one page.
+        for ($i = 1; $i <= PetitionSigners::PER_PAGE; $i++) {
+            $this->signer(200 + $i, 'Same Name');
+        }
+        $all = [];
+        foreach ([1, 2] as $n) {
+            $all = array_merge($all, PetitionSigners::page($petition, $n, null, 'name')['items']);
+        }
+        self::assertCount(PetitionSigners::PER_PAGE + 3, $all);
+        self::assertSame('Abel', $all[0]['name']);
+    }
+
     public function test_the_petition_page_and_the_guide_tell_the_person_before_signing_that_the_name_is_public(): void
     {
         $page = (string) file_get_contents(resource_path('js/Pages/Civic/PetitionDetail.vue'));

@@ -75,6 +75,9 @@ class ConstitutionalSettings extends Model
         'speaker_open_vote_power',
         'waiting_question_days',
         'waiting_question_minority_pct',
+        // Work row W-1059: the days a jury has to vote when the judge sets no time. Nullable: a
+        // place inherits; the default is in JuryVotes.
+        'jury_vote_default_days',
         // Wave 6 (item 7) — the activation curve + CLK-06 threshold, amendable.
         'critical_population_threshold',
         'activation_tier_enabled',
@@ -82,6 +85,15 @@ class ConstitutionalSettings extends Model
         'activation_tier_exponent',
         'activation_tier_floor',
         'activation_tier_cap',
+        // Operator ruling 2026-12-19, night (rubric box-settings-constitutional): the count of confirmed
+        // residents at which each institution opens, and the smallest election board. Nullable: a place
+        // inherits; the defaults are in InstitutionBreakpoints.
+        'breakpoint_committees',
+        'breakpoint_executive',
+        'breakpoint_court',
+        'breakpoint_departments',
+        'breakpoint_election_board',
+        'election_board_min_members',
         'last_amended_by_act_id',
         'last_amended_at',
         // Phase E (PHASE_E_DESIGN_challenge_law §E.5) — the two-door amendment
@@ -125,12 +137,19 @@ class ConstitutionalSettings extends Model
         'speaker_open_vote_power' => 'integer',
         'waiting_question_days' => 'integer',
         'waiting_question_minority_pct' => 'integer',
+        'jury_vote_default_days' => 'integer',
         'critical_population_threshold' => 'integer',
         'activation_tier_enabled' => 'integer',
         'activation_tier_k' => 'integer',
         'activation_tier_exponent' => 'integer',
         'activation_tier_floor' => 'integer',
         'activation_tier_cap' => 'integer',
+        'breakpoint_committees' => 'integer',
+        'breakpoint_executive' => 'integer',
+        'breakpoint_court' => 'integer',
+        'breakpoint_departments' => 'integer',
+        'breakpoint_election_board' => 'integer',
+        'election_board_min_members' => 'integer',
         'last_amended_at' => 'datetime',
     ];
 

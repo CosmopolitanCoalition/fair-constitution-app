@@ -192,9 +192,13 @@ class AdvocateController extends Controller
      */
     private function myCaseRows(\Illuminate\Support\Collection $cases): array
     {
-        return $cases->map(function (CourtCase $case) {
-            [$stateLabel, $stateTone, $nextAction] = $this->stateLabels()[$case->status]
-                ?? [\App\Support\StatusWords::word((string) $case->status), 'neutral', __('Awaiting court action')];
+        // Work row W-1058: the status as a reader sees it.
+        $shown = \App\Services\Judiciary\CaseStanding::shown($cases->mapWithKeys(fn (CourtCase $case) => [(string) $case->id => (string) $case->status])->all());
+
+        return $cases->map(function (CourtCase $case) use ($shown) {
+            $status = $shown[(string) $case->id] ?? (string) $case->status;
+            [$stateLabel, $stateTone, $nextAction] = $this->stateLabels()[$status]
+                ?? [\App\Support\StatusWords::word($status), 'neutral', __('Awaiting court action')];
 
             return [
                 'id' => (string) $case->id,

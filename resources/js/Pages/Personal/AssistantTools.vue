@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * The assistant tools page (W-0525). It lists every tool the assistant has, in plain words:
@@ -181,16 +183,16 @@ async function flip(kind, id, on, box = null) {
             </div>
             <h3>{{ t('c_personal.apm_refusals') }}</h3>
             <EmptyState v-if="!state.refusals.length" icon="check" :title="t('c_personal.apm_refusals_none')" />
-            <table v-stack-table v-else class="me-table">
-                <thead><tr><th scope="col">{{ t('c_personal.apm_col_when') }}</th><th scope="col">{{ t('c_personal.apm_col_what') }}</th><th scope="col">{{ t('c_personal.apm_col_why') }}</th></tr></thead>
+            <SortedRows v-else :rows="state.refusals" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="me-table">
+                <thead><tr><SortTh :sort="tableSort" col="at" scope="col">{{ t('c_personal.apm_col_when') }}</SortTh><SortTh :sort="tableSort" col="tool" :value="(r) => (r.tool ? toolName(r.tool) : r.store)" scope="col">{{ t('c_personal.apm_col_what') }}</SortTh><SortTh :sort="tableSort" col="reason" :value="(r) => refusedWhy(r.reason)" scope="col">{{ t('c_personal.apm_col_why') }}</SortTh></tr></thead>
                 <tbody>
-                    <tr v-for="(r, i) in state.refusals" :key="i">
+                    <tr v-for="(r, i) in sortedRows" :key="i">
                         <td :data-label="t('c_personal.apm_col_when')">{{ when(r.at) }}</td>
                         <td :data-label="t('c_personal.apm_col_what')">{{ r.tool ? toolName(r.tool) : (r.store || t('c_personal.apm_no_tool')) }}</td>
                         <td :data-label="t('c_personal.apm_col_why')">{{ refusedWhy(r.reason) }}<template v-if="r.owner"> {{ t('c_personal.rrl_refusal_owner', { name: r.owner }) }}</template></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></SortedRows>
         </section>
 
         <section v-if="owners.length" class="frame-card" aria-labelledby="rrl-policy">

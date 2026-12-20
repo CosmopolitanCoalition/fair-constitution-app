@@ -103,6 +103,19 @@ class SettingsBoundsTest extends TestCase
             'speaker_open_vote_power',
             'waiting_question_days',
             'waiting_question_minority_pct',
+            // Work row W-1059 (desk, 2026-12-20): a jury with no time from the judge takes a default
+            // number of days, so a silent juror always has a time. 1 to 365, default 7.
+            'jury_vote_default_days',
+            // Operator ruling 2026-12-19, night (rubric box-settings-constitutional): "All four are
+            // constitutional questions. Institutions start at once and scale with the real population;
+            // branches come online at population breakpoints." The five breakpoints and the smallest
+            // election board are amendable settings.
+            'breakpoint_committees',
+            'breakpoint_executive',
+            'breakpoint_court',
+            'breakpoint_departments',
+            'breakpoint_election_board',
+            'election_board_min_members',
             // Phase L (slice L-1) — the monetary levers, added under
             // constitutional review per this test's own instruction.
             // Rationale: the nine economy columns setup-wizard-v2 shipped were
@@ -187,6 +200,54 @@ class SettingsBoundsTest extends TestCase
                 } catch (ConstitutionalViolation $e) {
                     $this->addToAssertionCount(1);
                 }
+            }
+        }
+    }
+
+    /** Work row W-1059: the default days for the vote of a jury, one day to one year, default seven. */
+    public function test_the_default_time_of_a_jury_is_bounded(): void
+    {
+        $this->assertSame(7, \App\Services\Judiciary\JuryVotes::DEFAULT_DAYS);
+        $this->change('jury_vote_default_days', 1);
+        $this->change('jury_vote_default_days', 365);
+
+        foreach ([0, 366] as $value) {
+            try {
+                $this->change('jury_vote_default_days', $value);
+                $this->fail("jury_vote_default_days={$value} was accepted");
+            } catch (ConstitutionalViolation $e) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    /** Operator ruling 2026-12-19, night (rubric box-settings-constitutional): the breakpoints and the smallest board. */
+    public function test_the_institution_breakpoints_and_the_smallest_election_board_are_bounded(): void
+    {
+        $this->assertSame(3, \App\Services\Institutions\InstitutionBreakpoints::BOARD_MIN_DEFAULT);
+        foreach (\App\Services\Institutions\InstitutionBreakpoints::SETTINGS as $institution => $key) {
+            $default = \App\Services\Institutions\InstitutionBreakpoints::DEFAULTS[$institution];
+            $this->change($key, 1);
+            $this->change($key, $default);
+            $this->change($key, 1000000);
+            foreach ([0, 1000001] as $value) {
+                try {
+                    $this->change($key, $value);
+                    $this->fail("{$key}={$value} was accepted");
+                } catch (ConstitutionalViolation $e) {
+                    $this->addToAssertionCount(1);
+                }
+            }
+        }
+        $this->change('election_board_min_members', 3);
+        $this->change('election_board_min_members', 5);
+        $this->change('election_board_min_members', 99);
+        foreach ([2, 100] as $value) {
+            try {
+                $this->change('election_board_min_members', $value);
+                $this->fail("election_board_min_members={$value} was accepted");
+            } catch (ConstitutionalViolation $e) {
+                $this->addToAssertionCount(1);
             }
         }
     }

@@ -26,9 +26,19 @@ class CommunityModeTest extends TestCase
 {
     private string $place;
 
+    protected function tearDown(): void
+    {
+        \App\Support\InstanceClass::flush();
+        \App\Support\GameMode::flush();
+        \App\Support\CommunityMode::flush();
+        parent::tearDown();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
+        // Work row W-1023: the simulation and the display demo run on a demo class box only.
+        \App\Support\InstanceClass::override(\App\Support\InstanceClass::SCALE_DEMO);
         Schema::dropIfExists('users');
         Schema::create('users', function ($t) {
             $t->uuid('id')->primary();
@@ -131,6 +141,46 @@ class CommunityModeTest extends TestCase
     private function seatedCount(string $legislature): int
     {
         return CommunityMode::people(DB::table('legislature_members'))->where('legislature_id', $legislature)->count();
+    }
+
+    /** Work row W-1023 (the demo data boundary): a live box shows no simulation, whatever was saved. */
+    public function test_a_live_box_shows_no_simulated_person_and_refuses_the_simulation(): void
+    {
+        \App\Support\InstanceClass::override(\App\Support\InstanceClass::PRODUCTION);
+        \App\Support\GameMode::override(\App\Support\GameMode::PRODUCTION);
+        $this->assertFalse(\App\Support\DemoBox::is());
+        // The saved choice says simulation, and simulated people exist in the tables.
+        $this->profile(['individual', 'community'], ['community' => ['scope' => 'Our town', 'mode' => 'simulation']]);
+        $operator = $this->person('op@example.test', true);
+        $real = $this->person('rosa@example.test');
+        $sim = $this->person('sim-a@sim.invalid');
+        $legislature = (string) Str::uuid();
+        $race = (string) Str::uuid();
+        foreach ([$real, $sim] as $p) {
+            $this->enrol($p, $legislature, $race);
+        }
+
+        $this->assertSame('real', CommunityMode::current());
+        $this->assertSame('real', CommunityMode::defaultMode());
+        $this->assertFalse(CommunityMode::simulated());
+        $this->assertFalse(CommunityMode::shared('/elections/abc')['banner']);
+        // The counts and the lists of a civic page hold real people only.
+        $this->assertSame(1, CivicPopulation::of($this->place));
+        $this->assertSame(1, CivicPopulation::forDisplay($this->place));
+        $this->assertSame(1, $this->seatedCount($legislature));
+        $this->assertSame(['Rosa'], $this->ballotNames($race));
+
+        // The operator cannot switch a live box to the simulation. A real community stays a choice.
+        $this->actingAs($operator)->postJson('/node/community-mode', ['mode' => 'simulation'])->assertStatus(422)
+            ->assertJsonPath('message', 'This box is a live box. The simulation runs only on a demo box.');
+        $this->postJson('/node/community-mode', ['mode' => 'real'])->assertOk()->assertJsonPath('community.mode', 'real');
+        $this->assertSame(2, DB::table('legislature_members')->count(), 'no row was removed');
+
+        // The same box as a declared playground shows the simulation again.
+        \App\Support\GameMode::override(\App\Support\GameMode::SANDBOX);
+        $this->profile(['individual', 'community'], ['community' => ['scope' => 'Our town', 'mode' => 'simulation']]);
+        $this->assertSame('simulation', CommunityMode::current());
+        $this->assertSame(2, $this->seatedCount($legislature));
     }
 
     public function test_real_mode_leaves_simulated_people_out_and_switching_back_restores_them(): void

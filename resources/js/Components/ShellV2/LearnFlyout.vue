@@ -130,12 +130,21 @@ const reportHref = computed(() => {
    note shows only when the authored fallback film stands in for a
    not-yet-recorded lesson film AND no assignment overrides it. */
 const assignedVideo = computed(() => surface.value?.video ?? null);
+/* Work row W-1023 (the demo data boundary): the general demo recording stands in for a lesson
+   film on a demo class box only. On a live box the chip opens the plain library and no demo
+   note shows. */
+const demoBox = computed(() => {
+    const instance = page.props.shellInstance ?? page.props.instance ?? {};
+    return instance.demo === true || instance.sandbox === true;
+});
+const authoredIsDefault = computed(() => education.value?.video?.source === 'default');
 const videoHref = computed(() => {
-    const id = assignedVideo.value?.id || education.value?.video?.id;
+    const authored = authoredIsDefault.value && !demoBox.value ? null : education.value?.video?.id;
+    const id = assignedVideo.value?.id || authored;
     return id ? '/videos?v=' + encodeURIComponent(id) : '/videos';
 });
 const videoIsDefault = computed(() =>
-    !assignedVideo.value && education.value?.video?.source === 'default');
+    !assignedVideo.value && authoredIsDefault.value && demoBox.value);
 </script>
 
 <template>

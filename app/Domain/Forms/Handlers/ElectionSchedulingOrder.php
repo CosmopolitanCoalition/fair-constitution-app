@@ -33,9 +33,8 @@ use Illuminate\Support\Str;
  *  - dates UTC + ordered: approval_opens_at < finalist_cutoff_at ≤
  *    ranked_opens_at < ranked_closes_at;
  *  - finalist_cutoff_at ≥ approval_opens_at + approval_min_days and ranked
- *    window = ranked_window_days (per-jurisdiction resolved; the dev demo
- *    compresses via config('cga.election_demo_compression') — config,
- *    never data);
+ *    window = ranked_window_days (per-jurisdiction resolved, on every
+ *    box: no value of the box shortens a phase);
  *  - schedule ≤ lockstep expiry (legislature.term_ends_on) — Art. II §2;
  *  - specials: ranked window ∈ [vacancy.declared_at + special_election_
  *    min_days, + max_days] — out-of-window REJECTED, Art. II §5 (CLK-04);
@@ -94,13 +93,10 @@ class ElectionSchedulingOrder implements FormHandler
         }
 
         $jurisdictionId = (string) $election->jurisdiction_id;
-        $compressed = (bool) config('cga.election_demo_compression', false);
 
         self::assertWindowOrdering($dates);
 
-        if (! $compressed) {
-            $this->assertPhaseLengths($dates, $jurisdictionId);
-        }
+        $this->assertPhaseLengths($dates, $jurisdictionId);
 
         $this->assertLockstepCeiling($election, $dates);
 

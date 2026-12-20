@@ -49,6 +49,8 @@ const sections = computed(() => SITEMAP.filter(s => !['node', 'build-team'].incl
 })).filter(s => s.items.length));
 const hostSections = computed(() => SITEMAP.filter(s => ['node', 'build-team'].includes(s.key)).map(s => ({
     ...s, items: s.items.filter(i => i.href && (!i.sandbox || instance.value.localTools === true)
+        // Work row W-1023: a page of demo data shows on a demo class box only.
+        && (!i.demoBox || instance.value.demo === true || instance.value.sandbox === true)
         && (s.key !== 'node' || ['setup-wizard', 'operator-home'].includes(i.id))),
 })));
 // Two pages of the full map that also show as shortcuts. Their addresses come from the registry.

@@ -27,13 +27,21 @@ use Illuminate\Support\Facades\DB;
  *     agree has no verdict: the jurors go on.
  *   - Operator answer 2026-12-19, night (rubric juror-no-vote, row W-1007): the judge sets a time
  *     for the jury (juries.vote_due_at). After that time a seated juror with no vote makes the
- *     jury count as not in agreement, and the three orders of the judge apply. The code holds
- *     no number of days: each time is the choice of the judge.
+ *     jury count as not in agreement, and the three orders of the judge apply.
+ *   - Work row W-1059: a jury that starts to deliberate with no time from the judge takes the
+ *     default number of days, the amendable setting `jury_vote_default_days` (7 with no value
+ *     in force; the range is ConstitutionalValidator::SETTING_BOUNDS). A silent juror therefore
+ *     always has a time. The judge may still set another time.
  *   - The chain keeps that a juror voted and how many have voted. It does not keep the vote of a
  *     juror: the deliberation of a jury has no record.
  */
 class JuryVotes
 {
+    public const DEFAULT_SETTING = 'jury_vote_default_days';
+
+    /** The days with no value in force for the place. */
+    public const DEFAULT_DAYS = 7;
+
     public function __construct(
         private readonly CaseService $cases,
         private readonly AuditService $audit,
@@ -182,6 +190,25 @@ class JuryVotes
         $jury->forceFill(['vote_due_at' => $due])->save();
 
         return $due;
+    }
+
+    /** The default days in force for the place of a case, inside the range of the bounds. */
+    public function defaultDays(?string $jurisdictionId): int
+    {
+        $bounds = \App\Services\ConstitutionalValidator::SETTING_BOUNDS[self::DEFAULT_SETTING];
+        $days = $jurisdictionId === null ? self::DEFAULT_DAYS
+            : app(\App\Services\SettingsResolver::class)->resolveInt($jurisdictionId, self::DEFAULT_SETTING, self::DEFAULT_DAYS);
+
+        return max((int) $bounds['min'], min((int) $bounds['max'], $days));
+    }
+
+    /**
+     * A jury that starts to deliberate with no time from the judge takes the default (W-1059).
+     * A jury that already has a time keeps it.
+     */
+    public function setDefaultTime(Jury $jury, ?string $jurisdictionId): ?Carbon
+    {
+        return $jury->vote_due_at !== null ? null : $this->setTime($jury, $this->defaultDays($jurisdictionId));
     }
 
     /**

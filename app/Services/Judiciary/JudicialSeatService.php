@@ -407,8 +407,8 @@ class JudicialSeatService
                 'title' => sprintf('Judge seated - court %s, seat %d', (string) $judiciary->id, (int) $seat->seat_number),
                 'body'  => sprintf(
                     'Appointee %s consented by majority of all serving (F-LEG-021) and seated '
-                    .'(judicial appointment, %d years - Art. IV Sec 1 / Art. II Sec 9; CLK-09 armed at %s).',
-                    $uid, $years, $endsOn
+                    .'(judicial appointment, %s - Art. IV Sec 1 / Art. II Sec 9; CLK-09 armed at %s).',
+                    $uid, \App\Support\RestOfTerm::length($seatEnds, $ends, $years), $endsOn
                 ),
                 'attrs' => [
                     'actor_user_id'   => $uid,
@@ -515,7 +515,8 @@ class JudicialSeatService
         $starts = CarbonImmutable::now('UTC')->startOfDay();
         $years = $this->settings->resolveInt((string) $judiciary->jurisdiction_id, 'judicial_appointment_years', 10);
         // A replacement serves the rest of the term of the seat (ruling 2026-12-19).
-        $ends = \App\Support\RestOfTerm::end($starts, $seat->rest_of_term_ends_on, $starts->addYears($years));
+        $full = $starts->addYears($years);
+        $ends = \App\Support\RestOfTerm::end($starts, $seat->rest_of_term_ends_on, $full);
 
         $legislature = $this->charteringChamber($judiciary);
 
@@ -557,9 +558,9 @@ class JudicialSeatService
             title: sprintf('Judge seated — court %s, seat %d', (string) $judiciary->id, (int) $seat->seat_number),
             body: sprintf(
                 'Appointee %s consented by majority of all serving (F-LEG-021) and seated '
-                .'(judicial appointment, %d years: Art. IV §1 · Art. II §9; CLK-09 armed at %s).',
+                .'(judicial appointment, %s: Art. IV §1 · Art. II §9; CLK-09 armed at %s).',
                 (string) $appointment->nominee_user_id,
-                $years,
+                \App\Support\RestOfTerm::length($ends, $full, $years),
                 $ends->toDateString()
             ),
             attrs: [

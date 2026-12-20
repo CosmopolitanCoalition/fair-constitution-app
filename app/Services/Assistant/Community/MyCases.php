@@ -68,6 +68,14 @@ final class MyCases
             return ['text' => 'You are not a party to a case. Page: '.self::PAGE, 'data' => ['cases' => [], 'href' => self::PAGE]];
         }
 
+        // Work row W-1058: the status as a reader sees it (a case whose appeal ended with the verdict in force).
+        $shown = \App\Services\Judiciary\CaseStanding::shown($rows->mapWithKeys(fn ($c) => [(string) $c->id => (string) $c->status])->all());
+        $rows = $rows->map(function ($c) use ($shown) {
+            $c->status = $shown[(string) $c->id] ?? $c->status;
+
+            return $c;
+        })->sortBy(fn ($c) => in_array((string) $c->status, CourtCase::TERMINAL_STATUSES, true) ? 1 : 0)->values();
+
         $lines = [];
         $data = [];
         foreach ($rows->take(self::CAP) as $c) {

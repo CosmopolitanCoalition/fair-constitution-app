@@ -35,9 +35,20 @@ class SimConsoleController extends Controller
         private readonly SimSnapshot $snap,
     ) {}
 
+    /**
+     * Work row W-1023 (the demo data boundary): the console and its two read addresses show the
+     * counts and the place names of a simulated world. A live box has no such page: it answers
+     * "not found". A demo class box (scale_demo or sandbox) keeps the public read.
+     */
+    private function demoBoxOnly(): void
+    {
+        abort_unless(\App\Support\DemoBox::is(), 404);
+    }
+
     /** The page shell. Data arrives from the poll below. */
     public function show(): Response
     {
+        $this->demoBoxOnly();
         // The console is public-read (Art. II §2 — a citizen may watch the
         // machinery). The DRIVE controls are not: only a signed-in operator sees
         // them, and only a synthetic-safe world may run them. A non-operator sees
@@ -55,6 +66,7 @@ class SimConsoleController extends Controller
     /** Polled every 2 s; progress aggregates are shared across viewers. */
     public function progress(): JsonResponse
     {
+        $this->demoBoxOnly();
         return response()->json($this->snapshot());
     }
 
@@ -223,6 +235,7 @@ class SimConsoleController extends Controller
      */
     public function rails(): JsonResponse
     {
+        $this->demoBoxOnly();
         $activeMaps = (int) DB::table('legislature_district_maps')
             ->where('status', 'active')
             ->whereNull('deleted_at')

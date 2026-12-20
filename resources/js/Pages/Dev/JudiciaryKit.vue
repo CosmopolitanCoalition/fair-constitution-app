@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 /**
  * Dev/JudiciaryKit — FE-E1 fixture-first harness (/dev/judiciary-kit,
  * dev-gated). Renders the Phase E judiciary component kit in every state
@@ -113,12 +115,12 @@ const overridePin = {
                 panelSize=3 still renders 3
             </p>
             <div class="table-wrap" tabindex="0" role="region" :aria-label="t('c_operator_pages.judiciary_kit.table_region', 'Results table (scrollable)')">
-                <table class="table">
+                <SortedRows :rows="panelPins" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="table">
                     <thead>
-                        <tr><th scope="col">{{ t('c_operator_pages.judiciary_kit.th_case', 'Case') }}</th><th scope="col" class="mono">{{ t('c_operator_pages.judiciary_kit.th_size', 'size') }}</th><th scope="col" class="mono">{{ t('c_operator_pages.judiciary_kit.th_full', 'full') }}</th><th scope="col">{{ t('c_operator_pages.judiciary_kit.th_pin', 'Pin') }}</th></tr>
+                        <tr><SortTh :sort="tableSort" col="label" scope="col">{{ t('c_operator_pages.judiciary_kit.th_case', 'Case') }}</SortTh><SortTh :sort="tableSort" col="size" scope="col" class="mono">{{ t('c_operator_pages.judiciary_kit.th_size', 'size') }}</SortTh><SortTh :sort="tableSort" col="full" scope="col" class="mono">{{ t('c_operator_pages.judiciary_kit.th_full', 'full') }}</SortTh><SortTh :sort="tableSort" col="holds" :value="(pin) => pin.size === pin.expectedSize && pin.full === pin.expectedFull" scope="col">{{ t('c_operator_pages.judiciary_kit.th_pin', 'Pin') }}</SortTh></tr>
                     </thead>
                     <tbody>
-                        <tr v-for="pin in panelPins" :key="pin.label">
+                        <tr v-for="pin in sortedRows" :key="pin.label">
                             <td data-no-i18n>{{ pin.label }}</td>
                             <td class="mono" data-no-i18n>{{ pin.size }}</td>
                             <td class="mono" data-no-i18n>{{ pin.full }}</td>
@@ -130,7 +132,7 @@ const overridePin = {
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
             </div>
             <Banner v-if="!panelPinsGreen" tone="emergency" :title="t('c_operator_pages.judiciary_kit.pin_broken_banner', 'Panel pin broken. The component recomputed a size instead of reading the snapshot.')" />
         </Card>
