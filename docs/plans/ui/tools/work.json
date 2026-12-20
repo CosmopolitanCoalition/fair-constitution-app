@@ -22317,10 +22317,10 @@
   {
    "id": "W-0493",
    "title": "Household kit: presets, succession triggers, shared spaces",
-   "phase": "F6",
-   "order": 216,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "A household can choose a delegation preset, name succession triggers, and share a calendar, tasks and files. A family that runs as a business can switch on the organization toolkit.",
    "depends_on": [
@@ -22329,7 +22329,8 @@
    ],
    "detail": "Built on the organizations module (Phase 4). Shared files and shared CRM are not built there yet.",
    "evidence": [
-    "docs/architecture/NODE_PARADIGM.md"
+    "docs/architecture/NODE_PARADIGM.md",
+    "Wave U, 2026-12-20: HouseholdKitTest, HouseholdTest, HouseholdFilesTest. The household lane set passes on main on Enterprise (124 tests; the voice loop python tests pass). The run on real boxes and devices is in the box regression run."
    ],
    "sources": [
     {
@@ -22403,14 +22404,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk /household in Edge as a test head of household: preset, successor, shared file, business toolkit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. HouseholdKitTest, HouseholdTest, HouseholdFilesTest."
     }
    ],
    "build": "built_operator",
    "built_text": "A household can pick how it decides (one head, adults together, any adult), and the app enforces that choice. It can name a successor with an explicit hand-over, share calendars, tasks, notes and files, and turn on the business toolkit with one setting.",
    "remains": "The operator has not walked the household kit page in a browser. Two extras are outside the done-when and still missing: assistant tools for the kit and a notice to the named successor. Open point: in a household of two adults, the named person can record that the other cannot act and then take over alone.",
-   "operator_step": "On Defiant, open /household. Pick a decision preset, name a successor, add a shared file and turn on the business toolkit. Check that each one shows.",
-   "wave": "U",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "On Defiant, open /household. Pick a decision preset, name a successor, add a shared file and turn on the business toolkit. Check that each one shows."
   },
   {
    "id": "W-0494",
@@ -24263,10 +24266,10 @@
   {
    "id": "W-0519",
    "title": "Assistant from the first login: operator key in onboarding",
-   "phase": "F6",
-   "order": 213,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "After account creation the operator's key offers the assistant at once, including in the from-scratch flow. The assistant guides setup. The user can move to their own or a community key later.",
    "depends_on": [
@@ -24275,7 +24278,8 @@
    ],
    "detail": "Extends onboarding step 7 (page 13).",
    "evidence": [
-    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio"
+    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
+    "Wave U, 2026-12-20: AssistantFromFirstLoginTest (a new account meets the assistant at once; it guides setup with no model; the person moves to an own key later). The household lane set passes on main on Enterprise (124 tests; the voice loop python tests pass). The run on real boxes and devices is in the box regression run."
    ],
    "sources": [
     {
@@ -24333,14 +24337,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Set the local model as the node key, make a new test account, and check that the assistant greets it."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. AssistantFromFirstLoginTest (a new account meets the assistant at once; it guides setup with no model; the person moves to an own key later)."
     }
    ],
    "build": "built_outside",
    "built_text": "After sign-up, a first-login step offers the assistant on a model that the operator shares with the node. Each person has a daily usage limit. The person can move to their own key later.",
    "remains": "No real model has been called. The node needs a real model provider account and key before the assistant can answer at first login and guide setup.",
-   "operator_step": "Add a model provider key for the node on Defiant at /connections. Then create a new account and check that the assistant greets you and guides setup.",
-   "wave": "U",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Add a model provider key for the node on Defiant at /connections. Then create a new account and check that the assistant greets you and guides setup."
   },
   {
    "id": "W-0520",
@@ -24795,10 +24801,10 @@
   {
    "id": "W-0526",
    "title": "Install, remove and check bundles",
-   "phase": "F6",
-   "order": 212,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "Picking a bundle on the Tools to add page starts its containers from a compose profile, runs a health check, and shows the result. Removing a bundle stops it and keeps native data. Memory and disk numbers come from measurement, not estimates.",
    "depends_on": [
@@ -24808,7 +24814,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave U, 2026-12-20: NodeBundleProgramsTest and NodeBundlesTest (start, health result, remove keeps the data, measured or estimate, two host steps do not close each other's request). The household lane set passes on main on Enterprise (124 tests; the voice loop python tests pass). The run on real boxes and devices is in the box regression run."
    ],
    "sources": [
     {
@@ -24858,13 +24865,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Install bundle_supervisor.py on a box over SSH, add one bundle at /node/bundles, and fix the two-copies close."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. NodeBundleProgramsTest and NodeBundlesTest (start, health result, remove keeps the data, measured or estimate, two host steps do not close each other's request)."
     }
    ],
    "build": "built_operator",
    "built_text": "Adding or removing a bundle on the bundles page records a start or stop request. A separate program on the host carries out the request, runs a health check and reports measured memory and disk. Removing a bundle keeps its data. The page marks figures as measured or estimated.",
-   "remains": "Install and start scripts/ops/bundle_supervisor.py on Defiant. Then add one bundle at /node/bundles and check that it shows healthy with measured memory and disk. Open point: two copies of the host program running at once can close each other's request.",
-   "wave": "U",
-   "lane": "Household, life areas and node setup"
+   "remains": "Install and start scripts/ops/bundle_supervisor.py on Defiant. Then add one bundle at /node/bundles and check that it shows healthy with measured memory and disk. Open point: two copies of the host program running at once can close each other's request."
   },
   {
    "id": "W-0527",
@@ -26731,17 +26740,18 @@
   {
    "id": "W-0551",
    "title": "Voice loop quality (Voyager rows J-0001 to J-0023)",
-   "phase": "F8",
-   "order": 236,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "Long listening, approval without the wake word, microphone closes after an answer, failures say why, and speech accuracy is measured.",
    "depends_on": [],
    "detail": "Partly built: phrase-by-phrase transcription, spoken approve and reject.",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
-    "docs/architecture/JARVIS_MERGE_PLAN.md"
+    "docs/architecture/JARVIS_MERGE_PLAN.md",
+    "Wave U, 2026-12-20: VoiceLoopTest and voice-assistant test_voice_loop (approval with no wake word, failures say why, accuracy measured, the microphone closes after an answer that asked nothing). The household lane set passes on main on Enterprise (124 tests; the voice loop python tests pass). The run on real boxes and devices is in the box regression run."
    ],
    "sources": [
     {
@@ -26819,14 +26829,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Copy the new voice program to each box, restart the service, and measure speech accuracy with software-fed samples."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. VoiceLoopTest and voice-assistant test_voice_loop (approval with no wake word, failures say why, accuracy measured, the microphone closes after an answer that asked nothing)."
     }
    ],
    "build": "built_outside",
    "built_text": "Long listening, yes or no without the wake word, the microphone closing after an answer, plain failure sentences and an accuracy number are built and tested.",
    "remains": "The voice program on Defiant still runs the older version, and the new merged version has never run.",
-   "operator_step": "Copy the new voice program to its folder on Defiant, restart the voice service, and talk to it in the room.",
-   "wave": "U",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Copy the new voice program to its folder on Defiant, restart the voice service, and talk to it in the room."
   },
   {
    "id": "W-0552",
@@ -30703,10 +30715,10 @@
   {
    "id": "W-0612",
    "title": "First run turns links on and names the node",
-   "phase": "F6",
-   "order": 214,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Today a new node gives other nodes no address to answer to.",
    "done_when": "Finish the first run on a new node: it has a name, links are on and the reach document answers with that name.",
@@ -30719,7 +30731,9 @@
      "wave": "F6"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: FirstRunLinksTest::test_the_new_first_start_names_the_node_and_turns_links_on. The household lane set passes on main on Enterprise (124 tests; the voice loop python tests pass). The run on real boxes and devices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30748,22 +30762,24 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: Flag from the review of 2026-12-19. The new first start saves the box name and closes setup step S1.3, and it does not turn links on. FirstRunLinks::turnOn is called only by the older step app/Services/Setup/Steps/S1_3.php. app/Services/FirstStart/WhoWhere.php and SetupClosure.php do not call it. tests/Feature/FirstRunLinksTest.php covers the older step only."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. FirstRunLinksTest::test_the_new_first_start_names_the_node_and_turns_links_on."
     }
    ],
    "build": "built_outside",
    "built_text": "The first run asks for a node name, with a default taken from the machine name. It turns links on, and the reach document answers with that name.",
    "remains": "This has not been tried on a fresh node. Only tests on the demo box prove it.",
-   "operator_step": "Install a fresh node, finish the first run, then open /.well-known/cga-reach on it and check that it shows the chosen name.",
-   "wave": "U",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Install a fresh node, finish the first run, then open /.well-known/cga-reach on it and check that it shows the chosen name."
   },
   {
    "id": "W-0613",
    "title": "The saved outside address becomes the address other nodes answer to",
-   "phase": "F6",
-   "order": 215,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The address is saved on the reach page.",
    "done_when": "Save an outside address on the reach page. Read the reach document: it gives that address. A linked node sends its next delivery to that address.",
@@ -30778,7 +30794,9 @@
      "wave": "F6"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ReachAddressTwoBoxTest::test_the_saved_outside_address_is_where_the_linked_box_sends_its_next_delivery. The household lane set passes on main on Enterprise (124 tests; the voice loop python tests pass). The run on real boxes and devices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30803,14 +30821,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Save an outside address on Voyager and check that Vinculum sends its next delivery there."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ReachAddressTwoBoxTest::test_the_saved_outside_address_is_where_the_linked_box_sends_its_next_delivery."
     }
    ],
    "build": "built_outside",
    "built_text": "The reach document and the address given to other nodes follow the address saved on the reach page. A linked node updates its stored address from the signed reach document.",
    "remains": "No real second node has sent a delivery to the saved address. A simulated second node proves it only in tests. Open point: the address is given out before the reach check passes.",
-   "operator_step": "Save the outside address on Defiant at /node/reach, then check that a real linked second node sends its next delivery to that address.",
-   "wave": "U",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Save the outside address on Defiant at /node/reach, then check that a real linked second node sends its next delivery to that address."
   },
   {
    "id": "W-0614",
@@ -30872,10 +30892,10 @@
   {
    "id": "W-0615",
    "title": "A new node is approved by the body it joins; the owners can change the setting",
-   "phase": "F6",
-   "order": 217,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruled 2026-12-13 (gp-handshake): approve each new node first. A node that joins a household, an organization or a community is accepted by the decision rule of that body. Today any node that can reach this one becomes a known node with no approval.",
    "done_when": "A new node asks to join a household: the decision rule of the household decides. The same for an organization and a community. Before approval the node is not a known node. The owners switch the setting to accept with no approval: the next node is accepted at once.",
@@ -30891,7 +30911,9 @@
      "wave": "F6"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: JoinApprovalTest (community, household by its rule, organization, one person, accept at once). The household lane set passes on main on Enterprise (124 tests; the voice loop python tests pass). The run on real boxes and devices is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30916,14 +30938,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ask from Vinculum to join a test household on Voyager, approve under its rule, then switch to accept at once."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. JoinApprovalTest (community, household by its rule, organization, one person, accept at once)."
     }
    ],
    "build": "built_outside",
    "built_text": "A new node is not known until the body it joins approves it. A household, an organization, a community or one person decides by its own rule. Owners can record a setting that accepts new nodes at once. The setting is on /settings/join-approval.",
    "remains": "No real second node has asked to join. Only tests prove it. Flag for the operator: approval by a household or one person trusts the node for the whole node, not only for that body. Open points: a refused node can ask again with no limit, and the handshake answer shows whether a named person exists.",
-   "operator_step": "From a second machine, ask to join a household on Defiant. Approve it under the household's rule, then turn on accept-at-once at /settings/join-approval and check that the next node joins at once.",
-   "wave": "U",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "From a second machine, ask to join a household on Defiant. Approve it under the household's rule, then turn on accept-at-once at /settings/join-approval and check that the next node joins at once."
   },
   {
    "id": "W-0616",
