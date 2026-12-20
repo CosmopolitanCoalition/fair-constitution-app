@@ -165,6 +165,17 @@ const diffRows = (diff) =>
                 </li>
             </ul>
 
+            <!-- Row W-0710: a passed union holds a copy of each member's records, with history. -->
+            <template v-if="p.record_copies">
+                <h3 class="civ-section-title">{{ t('c_personal.mdl_union_copies_title') }}</h3>
+                <p class="civ-note">{{ t('c_personal.mdl_union_copies_body', { place: p.record_copies.union }) }}</p>
+                <ul class="frame-list">
+                    <li v-for="m in p.record_copies.members" :key="m.id" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ t('c_personal.mdl_union_copies_row', { place: m.name, committees: m.committees, orders: m.orders, court: m.court_records }) }}</span></span>
+                    </li>
+                </ul>
+            </template>
+
             <div v-if="door.seat" class="civ-form frame-card-foot">
                 <h3 class="civ-section-title">{{ t('c_jurisdictions.union_formation.move_forward', 'Move this process forward') }}</h3>
                 <form class="civ-form" @submit.prevent="applicantReferendum(p)">
