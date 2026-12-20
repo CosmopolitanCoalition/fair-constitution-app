@@ -37,7 +37,7 @@ class SignPetitionFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->bootCivic(['petitions', 'petition_signatures']);
+        $this->bootCivic(['petitions', 'petition_signatures', 'referendum_questions', 'election_races']);
     }
 
     protected function tearDown(): void
@@ -80,17 +80,31 @@ class SignPetitionFlowTest extends TestCase
         $this->assertSame('accepted', $act['status'], $this->told($act));
         $this->assertTrue($act['practice']);
         $this->assertSame('F-IND-010', $act['form']);
-        $this->assertSame(['accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
-        $this->assertSame(['Sample resident D'], array_column($act['others'], 'by'));
+        // Work row W-0870: the last sample resident signs, the sample board audits (F-ELB-005), the question goes on the ballot.
+        $this->assertSame(['accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
+        $this->assertSame(['Sample resident D', 'Sample election board member', 'Sample election board member'], array_column($act['others'], 'by'));
+        $this->assertSame('F-ELB-005', $act['others'][1]['form']);
+        $this->assertSame(1, $act['others'][2]['attached'], $this->told($act['others']));
 
         $this->postJson(self::F.'next'.self::P, ['from' => 'sign'])->assertOk()->assertJsonPath('at', 'count');
         $count = $this->getJson(self::F.'steps/count'.self::P)->assertOk()->json();
         $this->assertSame(['have' => 5, 'need' => 5], $this->line($count, 'pt_count')['args']);
-        $this->assertContains('pt_n_reached', $this->keys($count));
+        // The board's audit and the ballot came right after the threshold (work row W-0870): signing is closed.
+        $this->assertContains('pt_status_on_ballot', $this->keys($count));
+        $this->assertContains('pt_n_closed', $this->keys($count));
         $this->assertContains('pt_you_signed', $this->keys($count));
         $this->assertContains('pt_public', $this->keys($count));
 
-        $this->postJson(self::F.'next'.self::P, ['from' => 'count'])->assertOk()->assertJsonPath('at', 'check');
+        // Work row W-0870: after the threshold the practice goes on: the board's audit and the referendum.
+        $this->postJson(self::F.'next'.self::P, ['from' => 'count'])->assertOk()->assertJsonPath('at', 'board');
+        $board = $this->getJson(self::F.'steps/board'.self::P)->assertOk()->json();
+        $this->assertTrue($board['audited'], json_encode($board));
+        $this->assertSame(['checked' => 5, 'valid' => 5, 'passed' => true], $board['audit']);
+        $this->assertSame(['checked' => 5, 'valid' => 5, 'need' => 5], $this->line($board, 'pt_b_audit')['args']);
+        $this->assertSame(['status' => 'scheduled', 'threshold' => 'majority', 'on_election' => true], $board['referendum']);
+        $this->assertContains('pt_status_on_ballot', $this->keys($board));
+        $this->assertContains('pt_b_ref_open', $this->keys($board));
+        $this->postJson(self::F.'next'.self::P, ['from' => 'board'])->assertOk()->assertJsonPath('at', 'check');
         $this->putJson(self::F.'answer'.self::P, ['step' => 'check', 'answer' => ['values' => [
             'who' => 'resident', 'secret' => 'open', 'threshold' => 'share', 'back' => 'while-gathering']]])->assertOk()
             ->assertJsonPath('answers.check.right', 4)->assertJsonPath('answers.check.passed', true);
@@ -102,6 +116,18 @@ class SignPetitionFlowTest extends TestCase
         $this->assertSame($head, $this->chainHead());
         $this->assertSame(0, DB::table('petitions')->count());
         $this->assertSame(0, DB::table('residency_confirmations')->count());
+        $this->assertSame(0, DB::table('referendum_questions')->count());
+        $this->assertSame(0, DB::table('election_boards')->count());
+    }
+
+    /** Work row W-0870: the move that puts a petition on the ballot is a move of a practice world only. */
+    public function test_the_ballot_move_is_refused_outside_a_practice_world(): void
+    {
+        [$petition] = $this->realPetition();
+        $out = app(PetitionFlow::class)->run('petition.ballot', \App\Services\Flows\FlowHolder::person($this->person('Ann')), ['petition_id' => $petition]);
+        $this->assertSame('refused', $out['status']);
+        $this->assertSame('gathering', DB::table('petitions')->where('id', $petition)->value('status'));
+        $this->assertSame(0, DB::table('referendum_questions')->count());
     }
 
     public function test_real_mode_refuses_a_person_who_does_not_live_in_the_place_with_the_reason(): void

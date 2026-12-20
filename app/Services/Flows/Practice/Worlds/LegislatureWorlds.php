@@ -31,7 +31,10 @@ use Illuminate\Support\Str;
  *                  `members` are residents, and one petition (`title`) gathering signatures. The
  *                  threshold is the engine's own math (PetitionService::thresholdCount) over the
  *                  sample `population` at the default 5 percent. Every member but the last one has
- *                  signed already; the last one signs by script after the person.
+ *                  signed already; the last one signs by script after the person. With `board`
+ *                  (work row W-0870) the place has an active election board where that cast member
+ *                  holds a seat, and a general election taking candidacies, which carries a
+ *                  referendum question once one is queued.
  */
 final class LegislatureWorlds
 {
@@ -127,7 +130,28 @@ final class LegislatureWorlds
                 'user_id' => (string) $cast[$name]['user']->getKey(), 'association_id' => $residency[$name], 'signed_at' => $now]);
         }
 
-        return ['id' => $petition, 'jurisdiction_id' => $place];
+        // Work row W-0870: the election board of the place and its next election. The cast member
+        // named in `board` holds a seat; the board audits the signatures (F-ELB-005) after the
+        // threshold, and the next general election carries the referendum question.
+        $board = is_string($with['board'] ?? null) && isset($cast[$with['board']]) ? $cast[$with['board']]['user'] : null;
+        $out = ['id' => $petition, 'jurisdiction_id' => $place];
+        if ($board !== null) {
+            $boardId = (string) Str::uuid();
+            DB::table('election_boards')->insert(['id' => $boardId, 'jurisdiction_id' => $place, 'is_bootstrap' => false,
+                'status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
+            DB::table('election_board_members')->insert(['id' => (string) Str::uuid(), 'election_board_id' => $boardId,
+                'user_id' => (string) $board->getKey(), 'status' => 'seated', 'term_starts_on' => $now->toDateString(),
+                'created_at' => $now, 'updated_at' => $now]);
+            SampleOffices::trained($board, 'F-ELB-005');
+            SampleOffices::forget($board);
+            $election = (string) Str::uuid();
+            DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'kind' => 'general', 'voting_method' => 'stv_droop',
+                'status' => \App\Models\Election::STATUS_APPROVAL_OPEN, 'trigger' => 'scheduled', 'election_board_id' => $boardId,
+                'approval_opens_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+            $out += ['board_id' => $boardId, 'election_id' => $election];
+        }
+
+        return $out;
     }
 
     /**

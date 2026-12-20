@@ -17,6 +17,10 @@
         {
             "as": "member-d",
             "name": "Sample resident D"
+        },
+        {
+            "as": "board-a",
+            "name": "Sample election board member"
         }
     ],
     "world": [
@@ -32,7 +36,8 @@
                     "member-c",
                     "member-d"
                 ],
-                "population": 100
+                "population": 100,
+                "board": "board-a"
             }
         }
     ],
@@ -46,6 +51,28 @@
             "label": "pt_other_signed",
             "act": {
                 "form": "F-IND-010",
+                "payload": {
+                    "petition_id": "world.petition.id"
+                }
+            }
+        },
+        {
+            "after": "sign",
+            "by": "board-a",
+            "label": "pt_board_audited",
+            "act": {
+                "form": "F-ELB-005",
+                "payload": {
+                    "petition_id": "world.petition.id"
+                }
+            }
+        },
+        {
+            "after": "sign",
+            "by": "board-a",
+            "label": "pt_board_ballot",
+            "act": {
+                "service": "petition.ballot",
                 "payload": {
                     "petition_id": "world.petition.id"
                 }

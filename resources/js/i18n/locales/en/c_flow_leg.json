@@ -308,5 +308,19 @@
     "cm_offer_alt": "You are the alternate chair of the committee {place}.",
     "pt_offer_work": "A petition takes names in {place}.",
     "sp_offer_role": "You became Speaker of the chamber of {place}.",
-    "src_tie": "The Speaker does not vote on an act, except to break a tie."
+    "src_tie": "The Speaker does not vote on an act, except to break a tie.",
+    "pt_board_h": "The board checks the petition",
+    "pt_board_say": "After the threshold, the election board checks each signature. Then the question goes to a referendum.",
+    "pt_board_lede": "The election board audits every signature. A petition that still meets the threshold goes to review, and then the people vote on it in a referendum.",
+    "pt_board_audited": "{by} audited the signatures.",
+    "pt_board_ballot": "The question was put on the ballot of the next election.",
+    "pt_b_wait": "The election board has not audited the signatures yet.",
+    "pt_b_audit": "The board checked {checked} signatures. {valid} are valid. The threshold is {need}.",
+    "pt_b_failed": "Too few signatures are valid. The petition ends here.",
+    "pt_b_review": "The valid signatures meet the threshold. The petition waits for its review.",
+    "pt_b_ref_queued": "A referendum question is ready. It goes on the ballot of the next election.",
+    "pt_b_ref_open": "The referendum is open: the question is on the ballot of the next election.",
+    "pt_b_ref_none": "No referendum question yet.",
+    "pt_b_ref_threshold_majority": "It passes with a majority of the votes cast.",
+    "pt_b_ref_threshold_supermajority": "It passes only with a supermajority of the votes cast."
 }

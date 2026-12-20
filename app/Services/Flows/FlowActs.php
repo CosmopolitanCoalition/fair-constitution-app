@@ -115,6 +115,9 @@ class FlowActs
         'committee.closed' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteeMeetingFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'petition.read' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'petition.count' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionFlow::class, 'sample_only' => true, 'reads_answers' => []],
+        // Work row W-0870: the board's audit and the referendum; the move that puts a sample petition on the sample ballot.
+        'petition.board' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionFlow::class, 'sample_only' => true, 'reads_answers' => []],
+        'petition.ballot' => ['writes' => true, 'fields' => ['petition_id'], 'class' => Civic\PetitionFlow::class],
         // Lane GF5-C (Flows/Home): the home and personal flows. Their reads see the person's own rows, so none is kept.
         'routines.save' => ['writes' => true, 'fields' => ['name', 'steps', 'line', 'start', 'phrase', 'time'], 'class' => Home\RoutineGuide::class],
         'routines.run' => ['writes' => true, 'fields' => ['name'], 'class' => Home\RoutineGuide::class],

@@ -64,7 +64,7 @@ final class Scenarios
         // Lane GF5-A (Worlds/LegislatureWorlds): a chamber with its Speaker, a committee with its chair, a petition.
         'leg-session' => ['with' => ['members'], 'names' => []],
         'leg-committee' => ['with' => ['name', 'bill', 'members'], 'names' => ['name', 'bill']],
-        'leg-petition' => ['with' => ['title', 'members', 'population'], 'names' => ['title']],
+        'leg-petition' => ['with' => ['title', 'members', 'population', 'board'], 'names' => ['title']],
         // Lane GF5-C (Flows\Home\HomeWorlds): a sample screen waiting to be paired, a sample event today.
         'screen' => ['with' => ['name'], 'names' => ['name']],
         'event' => ['with' => ['title', 'at'], 'names' => ['title']],
@@ -102,7 +102,7 @@ final class Scenarios
     ];
 
     /** The `with` keys that name cast members: one name, or a list of names. */
-    public const CAST_KEYS = ['members', 'speaker', 'absent', 'judges', 'advocate', 'client'];
+    public const CAST_KEYS = ['members', 'speaker', 'absent', 'judges', 'advocate', 'client', 'board'];
 
     /** The password text of a sample person: no hash of any password, so no sign-in can match it. */
     public const NO_SIGN_IN = '!practice: a sample person does not sign in';
