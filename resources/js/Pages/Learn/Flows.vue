@@ -106,6 +106,8 @@ const progressOf = (id) => (props.progress && props.progress.flows ? props.progr
     <CivicPage :surface="surface" :title="t('c_flow_launch.title')" :area="t('c_civic_frame.area_learning')">
         <template #intro>{{ t('c_flow_launch.intro') }}</template>
         <template #about><p>{{ t('c_flow_launch.about') }}</p></template>
+        <!-- Lane T1: the grand tour plays every guide one after another, with a voice (Pages/Tour/Flows.vue). -->
+        <template #actions><a class="btn btn--ghost" href="/tour/flows">{{ t('c_flow_tour.title') }}</a></template>
 
         <section class="frame-card flow-find-card">
             <FlowFinder field-id="learn-page-find" :list="false" :places="[]" :delay="findDelay" @found="(list) => { found = list; }" />
