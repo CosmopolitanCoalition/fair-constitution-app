@@ -1,0 +1,36 @@
+{
+    "id": "sample-hall",
+    "version": 1,
+    "cast": [
+        {
+            "as": "resident-a",
+            "name": "Sample resident A"
+        }
+    ],
+    "world": [
+        {
+            "make": "more-town",
+            "as": "town",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "resident-a"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.town.id"
+    },
+    "prove": [
+        {
+            "name": "testimony",
+            "answers": {
+                "speak": {
+                    "title": "Sample statement on the town square",
+                    "body": "Sample testimony. The town square needs more benches and shade."
+                }
+            }
+        }
+    ]
+}

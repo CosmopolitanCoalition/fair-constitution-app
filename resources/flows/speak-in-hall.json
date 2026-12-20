@@ -1,0 +1,227 @@
+{
+    "id": "speak-in-hall",
+    "version": 1,
+    "title": "hl_title",
+    "catalogue": "c_flow_more",
+    "spoken_names": [
+        "speak in the hall",
+        "public hall",
+        "give testimony in the hall",
+        "file testimony"
+    ],
+    "keywords": [
+        "hall",
+        "testimony",
+        "speak",
+        "statement",
+        "public record"
+    ],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-03"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-hall",
+    "learn": "hl_learn",
+    "minutes": 5,
+    "group": "resident",
+    "launch": [
+        {
+            "surface": "civic.halls.speak",
+            "label": "hl_launch",
+            "subject": "jurisdiction"
+        }
+    ],
+    "done": "/civic/halls",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "learn",
+            "title": "hl_what_h",
+            "lede": "hl_what_lede",
+            "say": "hl_what_say",
+            "cite": [
+                "founding:I",
+                "founding:II.2"
+            ],
+            "handsFree": true
+        },
+        {
+            "id": "hall",
+            "kind": "info",
+            "chapter": "hall",
+            "title": "hl_hall_h",
+            "lede": "hl_hall_lede",
+            "say": "hl_hall_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "hall.open"
+            },
+            "cite": [
+                "founding:I"
+            ]
+        },
+        {
+            "id": "remove",
+            "kind": "info",
+            "chapter": "hall",
+            "title": "hl_remove_h",
+            "lede": "hl_remove_lede",
+            "say": "hl_remove_say",
+            "cite": [
+                "founding:I"
+            ],
+            "handsFree": true
+        },
+        {
+            "id": "speak",
+            "kind": "input",
+            "chapter": "speak",
+            "title": "hl_speak_h",
+            "lede": "hl_speak_lede",
+            "say": "hl_speak_say",
+            "fields": [
+                {
+                    "name": "title",
+                    "type": "text",
+                    "label": "hl_speak_title",
+                    "required": true,
+                    "max": 300
+                },
+                {
+                    "name": "body",
+                    "type": "textarea",
+                    "label": "hl_speak_body",
+                    "required": true,
+                    "max": 20000
+                }
+            ],
+            "valid": {
+                "all": [
+                    {
+                        "set": "answers.speak.title"
+                    },
+                    {
+                        "set": "answers.speak.body"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "file",
+            "kind": "act",
+            "chapter": "speak",
+            "title": "hl_file_h",
+            "lede": "hl_file_lede",
+            "say": "hl_file_say",
+            "act": {
+                "service": "hall.speak",
+                "label": "hl_file_button",
+                "payload": {
+                    "jurisdiction_id": "facts.subject.id",
+                    "title": "answers.speak.title",
+                    "body": "answers.speak.body"
+                }
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "shown",
+            "kind": "info",
+            "chapter": "speak",
+            "title": "hl_shown_h",
+            "lede": "hl_shown_lede",
+            "say": "hl_shown_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "hall.shown"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "hl_check_h",
+            "lede": "hl_check_lede",
+            "say": "hl_check_say",
+            "questions": [
+                {
+                    "id": "who",
+                    "q": "hl_q_who",
+                    "answer": "anyone",
+                    "options": [
+                        {
+                            "value": "anyone",
+                            "label": "hl_q_who_anyone"
+                        },
+                        {
+                            "value": "members",
+                            "label": "hl_q_who_members"
+                        }
+                    ]
+                },
+                {
+                    "id": "seal",
+                    "q": "hl_q_seal",
+                    "answer": "resident",
+                    "options": [
+                        {
+                            "value": "resident",
+                            "label": "hl_q_seal_resident"
+                        },
+                        {
+                            "value": "anyone",
+                            "label": "hl_q_seal_anyone"
+                        }
+                    ]
+                },
+                {
+                    "id": "remove",
+                    "q": "hl_q_remove",
+                    "answer": "order",
+                    "options": [
+                        {
+                            "value": "view",
+                            "label": "hl_q_remove_view"
+                        },
+                        {
+                            "value": "order",
+                            "label": "hl_q_remove_order"
+                        }
+                    ]
+                },
+                {
+                    "id": "record",
+                    "q": "hl_q_record",
+                    "answer": "stays",
+                    "options": [
+                        {
+                            "value": "stays",
+                            "label": "hl_q_record_stays"
+                        },
+                        {
+                            "value": "edit",
+                            "label": "hl_q_record_edit"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -59,12 +59,12 @@ final class Scenarios
             'casts' => ['owners', 'worker_side']],
         // Lane GF5-B (Worlds\CitizenWorlds): a sample town, an election in its approval phase, an advocate's case.
         'town' => ['with' => ['town', 'region'], 'names' => ['town', 'region']],
-        'open-election' => ['with' => ['place'], 'names' => ['place']],
+        'open-election' => ['with' => ['place', 'board'], 'names' => ['place']],
         'advocate-case' => ['with' => ['title', 'court', 'judges', 'client'], 'names' => ['title', 'court']],
         // Lane GF5-A (Worlds/LegislatureWorlds): a chamber with its Speaker, a committee with its chair, a petition.
         'leg-session' => ['with' => ['members'], 'names' => []],
         'leg-committee' => ['with' => ['name', 'bill', 'members'], 'names' => ['name', 'bill']],
-        'leg-petition' => ['with' => ['title', 'members', 'population'], 'names' => ['title']],
+        'leg-petition' => ['with' => ['title', 'members', 'population', 'board'], 'names' => ['title']],
         // Lane GF5-C (Flows\Home\HomeWorlds): a sample screen waiting to be paired, a sample event today.
         'screen' => ['with' => ['name'], 'names' => ['name']],
         'event' => ['with' => ['title', 'at'], 'names' => ['title']],
@@ -82,9 +82,9 @@ final class Scenarios
         'witness-case' => ['with' => ['title', 'court', 'judges'], 'names' => ['title', 'court']],
         'appeal-case' => ['with' => ['title', 'court', 'judges'], 'names' => ['title', 'court']],
         // Lane GF9 (Worlds\MoreWorlds): referendum, petition start, committees, emergency powers, a department's board.
-        'more-referendum' => ['with' => ['members'], 'names' => []],
+        'more-referendum' => ['with' => ['members', 'super'], 'names' => []],
         'more-town' => ['with' => ['members'], 'names' => []],
-        'more-committees' => ['with' => ['members', 'speaker', 'panel'], 'names' => []],
+        'more-committees' => ['with' => ['members', 'speaker', 'panel', 'elected'], 'names' => []],
         'more-emergency' => ['with' => ['members'], 'names' => []],
         'more-department' => ['with' => ['members', 'residents'], 'names' => []],
         // Lane GF12 (Worlds\OrgWorlds): a sample organization to join, its board elections, an agreement, an endorsement.
@@ -94,7 +94,7 @@ final class Scenarios
         'org2-agreement' => ['with' => ['party'], 'names' => []],
         'org2-endorse' => ['with' => ['members'], 'names' => []],
         // Lane GF14 (Worlds\RoleWorlds): a court to file before, a chamber's budget, a court seat to nominate to, a department report, an election to schedule.
-        'role-court' => ['with' => [], 'names' => []],
+        'role-court' => ['with' => ['judges', 'members'], 'names' => []],
         'role-budget' => ['with' => ['members'], 'names' => []],
         'role-bench' => ['with' => ['members', 'judges', 'council', 'residents'], 'names' => []],
         'role-department' => ['with' => [], 'names' => []],
@@ -102,7 +102,7 @@ final class Scenarios
     ];
 
     /** The `with` keys that name cast members: one name, or a list of names. */
-    public const CAST_KEYS = ['members', 'speaker', 'absent', 'judges', 'advocate', 'client'];
+    public const CAST_KEYS = ['members', 'speaker', 'absent', 'judges', 'advocate', 'client', 'board'];
 
     /** The password text of a sample person: no hash of any password, so no sign-in can match it. */
     public const NO_SIGN_IN = '!practice: a sample person does not sign in';

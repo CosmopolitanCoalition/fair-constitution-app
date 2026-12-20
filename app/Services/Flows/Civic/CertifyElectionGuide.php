@@ -2,11 +2,14 @@
 
 namespace App\Services\Flows\Civic;
 
+use App\Jobs\Elections\TabulateRaceJob;
 use App\Models\Candidacy;
 use App\Models\Election;
+use App\Models\ElectionAudit;
 use App\Models\Tabulation;
 use App\Domain\Forms\Support\RaceFootprint;
 use App\Services\Flows\FlowHolder;
+use App\Services\Flows\Practice\Rehearsal;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,6 +28,14 @@ use Illuminate\Support\Facades\DB;
  *                  protected counting service's, run by the count job. This file never counts.
  *   cert.certify   files F-ELB-004 on that election.
  *   cert.seated    (read) the winners the certification seated and the next election it opened.
+ *   cert.audit     (work row W-0876) files F-ELB-006 on the newest certified election of the board:
+ *                  an audit re-run of the stored ballots, with its cause. The order dispatches the
+ *                  re-count to the count queue (CertificationPipeline::beginAuditRerun). A practice
+ *                  world has no queue, so in a practice the re-count of each race runs here at once,
+ *                  through the same count job (TabulateRaceJob, kind audit_rerun).
+ *   cert.recount   (read) the newest audit of the board: its cause, the count again as the re-run
+ *                  recorded it, and the outcome (the result reaffirmed, or corrected and waiting for a
+ *                  new certification).
  *
  * Every id is found here at the moment of filing. Every gate is the engine's.
  */
@@ -36,7 +47,7 @@ final class CertifyElectionGuide
         'cert_cand_none', 'cert_cand_who', 'cert_cand_home_yes', 'cert_cand_home_no', 'cert_closed_none', 'cert_closed_at',
         'cert_closed_open', 'cert_closed_clock', 'cert_count_none', 'cert_count_race', 'cert_count_round_elect',
         'cert_count_round_out', 'cert_count_elected', 'cert_seated_none', 'cert_seated_who', 'cert_seated_oath', 'cert_seated_next',
-        'cert_seated_wait',
+        'cert_seated_wait', 'cert_audit_none', 'cert_audit_cause', 'cert_audit_pending', 'cert_audit_reaffirmed', 'cert_audit_corrected',
     ];
 
     public const WHO = ['R-08'];
@@ -53,6 +64,8 @@ final class CertifyElectionGuide
             'cert.count' => $this->count($board),
             'cert.certify' => $this->certify($board, $holder),
             'cert.seated' => $this->seated($board),
+            'cert.audit' => $this->audit($board, $holder, $payload),
+            'cert.recount' => $this->recount($board),
         };
     }
 
@@ -196,25 +209,80 @@ final class CertifyElectionGuide
             if ($tab === null) {
                 continue;
             }
-            $names = DB::table('candidacies as c')->join('users as u', 'u.id', '=', 'c.user_id')->where('c.race_id', $race->id)
-                ->get(['c.id', 'u.name', 'u.display_name'])->mapWithKeys(fn ($r) => [(string) $r->id => (string) ($r->display_name ?: $r->name)])->all();
-            $rounds = DB::table('tabulation_rounds')->where('tabulation_id', $tab->id)->orderBy('round_no')->get()->map(fn ($r) => [
-                'round_no' => (int) $r->round_no, 'action' => (string) $r->action, 'candidacy_id' => (string) $r->candidacy_id,
-                'tallies' => is_string($r->tallies) ? json_decode($r->tallies, true) : (array) $r->tallies,
-                'transfer' => is_string($r->transfer) ? json_decode($r->transfer, true) : null,
-            ])->all();
-            $elected = DB::table('race_results')->where('tabulation_id', $tab->id)->whereNotNull('seat_no')->orderBy('seat_no')
-                ->get(['candidacy_id'])->map(fn ($r) => ['candidacy_id' => (string) $r->candidacy_id])->all();
-            $shown = CivicFiling::display(['seats' => $tab->seats, 'quota' => $tab->quota, 'total_valid' => $tab->total_valid,
-                'rounds' => $rounds, 'elected' => $elected], $names);
-            $lines[] = self::line('cert_count_race', ['seats' => $shown['seats'], 'total' => $shown['total'], 'quota' => $shown['quota']]);
-            foreach ($shown['rounds'] as $r) {
-                $lines[] = self::line($r['action'] === 'elect' ? 'cert_count_round_elect' : 'cert_count_round_out', ['n' => $r['n'], 'name' => $r['who']]);
-            }
-            $lines[] = self::line('cert_count_elected', ['names' => implode(', ', $shown['elected'])]);
+            array_push($lines, ...$this->countLines($race, $tab));
         }
 
         return ['status' => 'read', 'lines' => $lines === [] ? [self::line('cert_count_none')] : $lines];
+    }
+
+    /** The lines of one recorded count of a race: seats, quota, each round, who was elected. */
+    private function countLines(object $race, object $tab): array
+    {
+        $lines = [];
+        $names = DB::table('candidacies as c')->join('users as u', 'u.id', '=', 'c.user_id')->where('c.race_id', $race->id)
+            ->get(['c.id', 'u.name', 'u.display_name'])->mapWithKeys(fn ($r) => [(string) $r->id => (string) ($r->display_name ?: $r->name)])->all();
+        $rounds = DB::table('tabulation_rounds')->where('tabulation_id', $tab->id)->orderBy('round_no')->get()->map(fn ($r) => [
+            'round_no' => (int) $r->round_no, 'action' => (string) $r->action, 'candidacy_id' => (string) $r->candidacy_id,
+            'tallies' => is_string($r->tallies) ? json_decode($r->tallies, true) : (array) $r->tallies,
+            'transfer' => is_string($r->transfer) ? json_decode($r->transfer, true) : null,
+        ])->all();
+        $elected = DB::table('race_results')->where('tabulation_id', $tab->id)->whereNotNull('seat_no')->orderBy('seat_no')
+            ->get(['candidacy_id'])->map(fn ($r) => ['candidacy_id' => (string) $r->candidacy_id])->all();
+        $shown = CivicFiling::display(['seats' => $tab->seats, 'quota' => $tab->quota, 'total_valid' => $tab->total_valid,
+            'rounds' => $rounds, 'elected' => $elected], $names);
+        $lines[] = self::line('cert_count_race', ['seats' => $shown['seats'], 'total' => $shown['total'], 'quota' => $shown['quota']]);
+        foreach ($shown['rounds'] as $r) {
+            $lines[] = self::line($r['action'] === 'elect' ? 'cert_count_round_elect' : 'cert_count_round_out', ['n' => $r['n'], 'name' => $r['who']]);
+        }
+        $lines[] = self::line('cert_count_elected', ['names' => implode(', ', $shown['elected'])]);
+
+        return $lines;
+    }
+
+    private function audit(?object $board, FlowHolder $holder, array $payload): array
+    {
+        $e = $board === null ? null : $this->elections($board)->where('status', Election::STATUS_CERTIFIED)
+            ->orderByDesc('certified_at')->orderByDesc('id')->first();
+        if ($e === null) {
+            return ['status' => 'refused', 'reason' => 'No certified election of this board can be audited now. Nothing was filed.', 'who' => self::WHO];
+        }
+        $filed = CivicFiling::file('F-ELB-006', $holder->user, ['election_id' => (string) $e->id, 'jurisdiction_id' => (string) $e->jurisdiction_id,
+            'cause' => trim((string) ($payload['cause'] ?? ''))]);
+        if ($filed['status'] === 'accepted' && Rehearsal::open()) {
+            $order = ElectionAudit::query()->where('election_id', (string) $e->id)->whereNull('resolved_at')->orderByDesc('ordered_at')->orderByDesc('id')->first();
+            foreach ($order === null ? [] : DB::table('election_races')->where('election_id', $e->id)->whereNull('deleted_at')
+                ->when($order->race_id !== null, fn ($q) => $q->where('id', $order->race_id))->orderBy('id')->pluck('id') as $race) {
+                app()->call([new TabulateRaceJob((string) $race, Tabulation::KIND_AUDIT_RERUN, (string) $order->id), 'handle']);
+            }
+        }
+
+        return $filed;
+    }
+
+    private function recount(?object $board): array
+    {
+        $order = $board === null ? null : ElectionAudit::query()->whereIn('election_id', $this->elections($board)->select('id'))
+            ->orderByDesc('ordered_at')->orderByDesc('id')->first();
+        if ($order === null) {
+            return ['status' => 'read', 'lines' => [self::line('cert_audit_none')]];
+        }
+        $lines = [self::line('cert_audit_cause', ['cause' => (string) $order->cause])];
+        foreach (DB::table('election_races')->where('election_id', $order->election_id)->whereNull('deleted_at')
+            ->when($order->race_id !== null, fn ($q) => $q->where('id', $order->race_id))->orderBy('id')->get() as $race) {
+            $tab = DB::table('tabulations')->where('race_id', $race->id)->where('kind', Tabulation::KIND_AUDIT_RERUN)
+                ->where('status', Tabulation::STATUS_COMPLETE)->orderByDesc('completed_at')->orderByDesc('id')->first();
+            if ($tab !== null) {
+                array_push($lines, ...$this->countLines($race, $tab));
+            }
+        }
+        $lines[] = self::line(match ($order->outcome) {
+            ElectionAudit::OUTCOME_REAFFIRMED => 'cert_audit_reaffirmed',
+            ElectionAudit::OUTCOME_CORRECTED => 'cert_audit_corrected',
+            default => 'cert_audit_pending',
+        });
+
+        return ['status' => 'read', 'audit_id' => (string) $order->id, 'outcome' => $order->outcome,
+            'election' => (string) DB::table('elections')->where('id', $order->election_id)->value('status'), 'lines' => $lines];
     }
 
     private function certify(?object $board, FlowHolder $holder): array

@@ -133,7 +133,14 @@ trait CivicFlowFixture
             $m->shouldReceive('resolve')->andReturnNull();
             $m->shouldReceive('warm')->andReturnNull();
         });
-        $this->mock(ClockService::class, fn (MockInterface $m) => $m->shouldReceive('arm')->andReturn(new ClockTimer));
+        // The timer the double hands back counts as saved: a caller that writes more on it (a remedy
+        // writes its days on CLK-12) saves nowhere.
+        $this->mock(ClockService::class, fn (MockInterface $m) => $m->shouldReceive('arm')->andReturnUsing(function () {
+            $timer = new ClockTimer;
+            $timer->exists = true;
+
+            return $timer;
+        }));
         $this->mock(AchievementService::class, function (MockInterface $m) {
             $m->shouldReceive('awardSelf')->andReturn(false);
             $m->shouldReceive('awardSubject')->andReturn(false); // a petition that meets its threshold awards its creator

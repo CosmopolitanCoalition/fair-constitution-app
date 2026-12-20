@@ -1,12 +1,49 @@
 {
     "id": "sample-file-case",
     "version": 1,
-    "cast": [],
+    "cast": [
+        {
+            "as": "judge-a",
+            "name": "Sample judge A"
+        },
+        {
+            "as": "judge-b",
+            "name": "Sample judge B"
+        },
+        {
+            "as": "judge-c",
+            "name": "Sample judge C"
+        },
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        },
+        {
+            "as": "member-c",
+            "name": "Sample member C"
+        }
+    ],
     "world": [
         {
             "make": "role-court",
             "as": "court",
-            "for": "holder"
+            "for": "holder",
+            "with": {
+                "judges": [
+                    "judge-a",
+                    "judge-b",
+                    "judge-c"
+                ],
+                "members": [
+                    "member-a",
+                    "member-b",
+                    "member-c"
+                ]
+            }
         }
     ],
     "subject": {
@@ -26,6 +63,40 @@
                     "title": "Sample claim about a fence",
                     "statement": "Sample statement. A neighbour built a fence on my land. I ask the court to have it moved."
                 }
+            }
+        },
+        {
+            "name": "file-a-challenge",
+            "answers": {
+                "kind": {
+                    "value": "challenge"
+                },
+                "law": {
+                    "id": "read.law.items.0.id",
+                    "name": "read.law.items.0.name"
+                },
+                "claim": {
+                    "title": "Sample challenge of the permit act",
+                    "statement": "Sample statement. The act asks for a permit before a resident speaks in the town square. That limits the freedom of expression of Art. I."
+                }
+            }
+        }
+    ],
+    "moves": [
+        {
+            "after": "challenge",
+            "by": "judge-a",
+            "label": "chg_move_bench",
+            "act": {
+                "service": "ch.bench"
+            }
+        },
+        {
+            "after": "challenge",
+            "by": "member-a",
+            "label": "chg_move_overrule",
+            "act": {
+                "service": "ch.overrule"
             }
         }
     ]

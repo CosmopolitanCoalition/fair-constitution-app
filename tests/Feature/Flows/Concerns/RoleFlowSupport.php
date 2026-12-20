@@ -34,6 +34,8 @@ trait RoleFlowSupport
     protected const ROLE_FLOW_TABLES = [
         'cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'judicial_nominations', 'appropriations', 'department_reports',
         'matrix_identities', 'social_profiles',
+        // Work row W-0874: the constitutional challenge path of file-case, its finding and its remedy.
+        'constitutional_challenges', 'constitutional_findings', 'remedy_recommendations', 'finding_offending_laws',
     ];
 
     protected function bootRole(): void
@@ -86,6 +88,8 @@ trait RoleFlowSupport
             $t->uuid('panel_id');
             $t->uuid('jurisdiction_id');
         });
+        // Work row W-0874: the columns a later migration gives the laws of a finding.
+        (require base_path('database/migrations/2027_01_04_120000_court_chain_multi_law_findings.php'))->up();
         \App\Services\Flows\Offers\OfferFacts::reset();
         ExoFlowSupport::pgLocks();
         $this->mock(\App\Services\AchievementService::class, function ($m) {

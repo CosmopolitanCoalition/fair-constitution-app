@@ -73,6 +73,9 @@ class SpokenFlowsTest extends TestCase
     use CivicFlowFixture;
     use SpokenWalk;
 
+    /** Work row W-1028: the tables of the meeting-transcript migration, as TourGateFlowsTest makes them. */
+    private const TRANSCRIPT_TABLES = ['meeting_caption_choices', 'meeting_transcript_translations', 'meeting_transcript_chunks', 'meeting_transcript_segments', 'meeting_transcripts'];
+
     private ?string $carry = null;
 
     private User $ann;
@@ -95,6 +98,8 @@ class SpokenFlowsTest extends TestCase
             'laws', 'law_versions', 'executive_orders', 'departments', 'emergency_powers', 'tabulations', 'tabulation_rounds', 'race_results',
             'election_audits', 'election_certifications', 'vacancies', 'legislature_district_maps', 'legislature_districts',
             'org_ownership_stakes', 'org_contracts', 'org_document_packages', 'referendum_questions',
+            // Work row W-0875: the public hall of speak-in-hall.
+            'social_spaces', 'social_subforums', 'social_threads', 'social_posts', 'social_profiles',
         ], foreignKeys: true);
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
         Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
@@ -117,6 +122,11 @@ class SpokenFlowsTest extends TestCase
         (require base_path('database/migrations/2026_12_09_120000_create_assistant_approvals_table.php'))->up();
         (require base_path('database/migrations/2026_12_13_130000_assistant_approvals_carry_a_tool.php'))->up();
         (require base_path('database/migrations/2026_12_23_160000_assistant_approvals_carry_a_seal.php'))->up();
+        // Work row W-1028: the meeting-transcript guide has a practice mode; its act reads the caption table.
+        foreach (self::TRANSCRIPT_TABLES as $table) {
+            Schema::dropIfExists($table);
+        }
+        (require base_path('database/migrations/2027_01_17_100000_create_meeting_transcripts_tables.php'))->up();
         $this->app->instance(FlowRegistry::class, new FlowRegistry(resource_path('flows')));
         $this->app->instance(Scenarios::class, new Scenarios(resource_path('flows/scenarios')));
         $this->app->instance(BoardChairElection::class, new class implements FormHandler
@@ -162,6 +172,9 @@ class SpokenFlowsTest extends TestCase
         Schema::dropIfExists('personal_tasks');
         Schema::dropIfExists('assistant_approvals');
         Schema::dropIfExists('legislature_type_b_panel_jurisdictions');
+        foreach (self::TRANSCRIPT_TABLES as $table) {
+            Schema::dropIfExists($table);
+        }
         $this->dropCivic();
         parent::tearDown();
     }
@@ -290,7 +303,7 @@ class SpokenFlowsTest extends TestCase
         $this->assertSame(['add-person', 'add-task', 'advocate-first-case', 'back-up-box', 'become-resident', 'board-chair-vote', 'board-election', 'budget-act', 'calendar-event', 'certify-election', 'chamber-vote',
             'committee-meeting', 'committee-preferences', 'connect-account', 'court-hearing', 'department-governors', 'department-report', 'emergency-powers', 'endorse-candidate',
             'executive-order', 'file-appeal', 'file-case', 'first-live-room', 'first-start', 'invite-household', 'join-mesh', 'join-organization', 'judge-verdict', 'jury-service', 'leave-mesh', 'make-agreement', 'make-routine', 'meeting-transcript', 'nominate-judge', 'pair-screen', 'propose-bill', 'ranked-ballot',
-            'schedule-election', 'sign-petition', 'speaker-session', 'stand-for-office', 'start-organization', 'start-petition', 'voice-setup', 'vote-referendum', 'witness-testimony', 'worker-representation'], array_keys($flows));
+            'schedule-election', 'sign-petition', 'speak-in-hall', 'speaker-session', 'stand-for-office', 'start-organization', 'start-petition', 'voice-setup', 'vote-referendum', 'witness-testimony', 'worker-representation'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
         $this->assertSame(['one', [14]], SpokenAnswers::option('fifteen', array_fill(0, 15, 'x')), 'a list of fifteen guides is answered by number');
         $this->assertSame(['one', ['ranked-ballot']], SpokenIntents::resolve('vote', $flows, $words));
@@ -337,7 +350,7 @@ class SpokenFlowsTest extends TestCase
         $this->assertStringContainsString($this->t('c_flow', 'spoken_list'), $list['speech']);
         $this->assertStringContainsString('11: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
         $this->assertTrue($list['follow']);
-        $again = $this->on('46', null, 'option'); // a number past the 45 guides
+        $again = $this->on((string) (count($flows) + 1), null, 'option'); // a number past the last guide
         $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $again['speech']);
         $this->assertSame(0, DB::table('flow_runs')->count(), 'nothing started on an answer that fits nothing');
         $started = $this->on('eleven', 'floor'); // lanes GF11, GF12 and GF14: add-person, back-up-box, board-election and budget-act come before it
@@ -964,7 +977,7 @@ class SpokenFlowsTest extends TestCase
         }
         // Every practice flow file is walked by voice: these here, the home flows in FlowHomeTest (their tables).
         $practice = array_keys(array_filter(app(SpokenFlows::class)->spokenFlows(), fn ($d) => in_array('practice', (array) ($d['modes'] ?? []), true)));
-        $here = array_values(array_diff($practice, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, RoleFlowsProofTest::WALKS));
+        $here = array_values(array_diff($practice, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, RoleFlowsProofTest::WALKS, TourGateFlowsTest::WALKS)); // W-1028: the gate flows of the tour walk in their own test
         $this->assertSame([], array_values(array_diff(FlowHomeTest::WALKS, $practice)));
         $before = $this->everything();
         $head = $this->chainHead();

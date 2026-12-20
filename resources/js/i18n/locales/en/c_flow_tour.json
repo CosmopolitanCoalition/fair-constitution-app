@@ -82,6 +82,8 @@
   "walk_back_up_box__second_now": "The second copy is made now",
   "walk_chamber_vote__pass": "The vote passes",
   "walk_chamber_vote__quorum": "Too few members are present, and the vote does not count",
+  "walk_file_case__file_a_civil_case": "A resident files a civil case",
+  "walk_file_case__file_a_challenge": "A resident challenges a law, and the court and the chamber answer",
   "walk_chamber_vote__split": "The two chambers do not agree",
   "walk_jury_service__no_conflict": "The jurors agree on a verdict",
   "walk_jury_service__split": "One juror votes differently from the others",

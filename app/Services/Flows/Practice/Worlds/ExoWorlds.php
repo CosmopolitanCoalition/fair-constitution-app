@@ -108,6 +108,7 @@ final class ExoWorlds
         DB::table('election_board_members')->insert(['id' => $member, 'election_board_id' => $board, 'user_id' => (string) $holder->getKey(),
             'status' => 'seated', 'term_starts_on' => $now->toDateString(), 'created_at' => $now, 'updated_at' => $now]);
         SampleOffices::trained($holder, 'F-ELB-004');
+        SampleOffices::trained($holder, 'F-ELB-006');
         SampleOffices::forget($holder);
 
         // Everyone in the world lives in the place: the voters, the candidates and the applicant.
@@ -151,6 +152,10 @@ final class ExoWorlds
         $lifecycle->closeRanked($model);
         $lifecycle->markTabulating($model);
         app()->call([new TabulateRaceJob($race), 'handle']);
+        // Work row W-0876: the count finished when the vote closed, before this request. An audit the
+        // person orders now compares its re-run with a count that is earlier than the order
+        // (TabulateRaceJob::resolveAudit reads the prior count as one completed before the order).
+        DB::table('tabulations')->where('race_id', $race)->update(['completed_at' => $now->copy()->subSeconds(30)]);
 
         // The next election takes candidacies: one waits for the board.
         $next = (string) Str::uuid();
@@ -195,10 +200,22 @@ final class ExoWorlds
             if ($key === 'holder') {
                 SampleOffices::trained($user, 'F-LEG-003');
             }
+            // Work row W-0878: every member moves and votes in the open sitting.
+            SampleOffices::trained($user, 'F-LEG-007');
+            SampleOffices::trained($user, 'F-LEG-004');
             SampleOffices::forget($user);
         }
+        // Work row W-0878: the chamber sits now, every member present, so a motion can be made.
+        $session = (string) Str::uuid();
+        DB::table('legislature_sessions')->insert(['id' => $session, 'legislature_id' => $legislature, 'session_no' => 1,
+            'status' => \App\Models\LegislatureSession::STATUS_OPEN, 'scheduled_for' => $now, 'opened_at' => $now, 'serving_at_open' => count($members),
+            'quorum_required' => intdiv(count($members), 2) + 1, 'agenda' => '[]', 'created_at' => $now, 'updated_at' => $now]);
+        foreach ($members as $memberId) {
+            DB::table('session_attendance')->insert(['id' => (string) Str::uuid(), 'session_id' => $session, 'member_id' => $memberId,
+                'status' => 'present', 'recorded_via_form' => 'F-LEG-002', 'recorded_at' => $now]);
+        }
 
-        return ['id' => $legislature, 'jurisdiction_id' => $place, 'member_id' => $members['holder']];
+        return ['id' => $legislature, 'jurisdiction_id' => $place, 'member_id' => $members['holder'], 'session_id' => $session];
     }
 
     /** A sample chamber of one house, active, with no member yet. */

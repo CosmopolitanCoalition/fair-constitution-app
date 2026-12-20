@@ -21,7 +21,8 @@ use Ramsey\Uuid\Uuid;
  *                  person declares a home in the sample town by its name. Nothing else is made: the
  *                  person's own claim is the act of the flow.
  *   open-election  a sample town, the person's active residency in it, and a sample general
- *                  election in its approval phase (the only phase that takes a candidacy).
+ *                  election in its approval phase (the only phase that takes a candidacy). With
+ *                  `board` the town's election board runs it (work row W-0872).
  *   advocate-case  a sample town and its appointed court of five seats: the cast `judges` hold the
  *                  first seats (a panel of three), the person practising is an advocate registered
  *                  with the court (and holds the sample training of the advocate track, as every
@@ -82,7 +83,7 @@ final class CitizenWorlds
 
         return match ($make) {
             'town' => $this->town($with, $key),
-            'open-election' => $this->openElection($with, $key, $holder->user),
+            'open-election' => $this->openElection($with, $key, $holder->user, $cast),
             'advocate-case' => $this->advocateCase($with, $key, $holder->user, $cast),
         };
     }
@@ -104,7 +105,8 @@ final class CitizenWorlds
         return ['town_id' => $town, 'region_id' => $region];
     }
 
-    private function openElection(array $with, \Closure $key, ?User $holder): array
+    /** @param  array<string, array{user: User, name: string, acts?: bool}>  $cast */
+    private function openElection(array $with, \Closure $key, ?User $holder, array $cast = []): array
     {
         $place = $key('place');
         $this->place($place, (string) ($with['place'] ?? 'Sample town'), 4);
@@ -124,6 +126,27 @@ final class CitizenWorlds
             SampleOffices::forget($holder);
         }
         self::$elections[$election] = true;
+
+        // Work row W-0870 sibling W-0872: with `board`, the place's election board (the cast member
+        // holds a seat and the sample training) runs the election, and the election has one
+        // at-large race of the town, the footprint the board's validation reads (F-ELB-002).
+        $board = is_string($with['board'] ?? null) && isset($cast[$with['board']]) ? $cast[$with['board']]['user'] : null;
+        if ($board !== null) {
+            $boardId = $key('board');
+            DB::table('election_boards')->insert(['id' => $boardId, 'jurisdiction_id' => $place, 'is_bootstrap' => false,
+                'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('election_board_members')->insert(['id' => $key('board-member'), 'election_board_id' => $boardId,
+                'user_id' => (string) $board->getKey(), 'status' => 'seated', 'term_starts_on' => now()->toDateString(),
+                'created_at' => now(), 'updated_at' => now()]);
+            DB::table('elections')->where('id', $election)->update(['election_board_id' => $boardId]);
+            DB::table('election_races')->insert(['id' => $key('race'), 'election_id' => $election, 'jurisdiction_id' => $place,
+                'seat_kind' => 'type_b', 'seats' => 5, 'finalist_count' => 5, 'electorate_type' => 'residents',
+                'status' => Election::STATUS_APPROVAL_OPEN, 'created_at' => now(), 'updated_at' => now()]);
+            SampleOffices::trained($board, 'F-ELB-002');
+            SampleOffices::forget($board);
+
+            return ['election_id' => $election, 'jurisdiction_id' => $place, 'board_id' => $boardId];
+        }
 
         return ['election_id' => $election, 'jurisdiction_id' => $place];
     }

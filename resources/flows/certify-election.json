@@ -7,7 +7,12 @@
         "certify the election",
         "count and certify"
     ],
-    "keywords": ["results", "count", "tally", "election board"],
+    "keywords": [
+        "results",
+        "count",
+        "tally",
+        "election board"
+    ],
     "catalogue": "c_flow_exo",
     "screens": "flows",
     "runs": "flow_runs",
@@ -30,7 +35,7 @@
     ],
     "practice": "sample-count",
     "learn": "cert_learn",
-    "minutes": 7,
+    "minutes": 8,
     "group": "elections",
     "launch": [
         {
@@ -46,7 +51,10 @@
     ],
     "done": "/board",
     "offer": [
-        { "role": "R-08", "reason": "cert_offer_role" }
+        {
+            "role": "R-08",
+            "reason": "cert_offer_role"
+        }
     ],
     "steps": [
         {
@@ -182,6 +190,51 @@
             "screen": "ExoFacts",
             "read": {
                 "service": "cert.seated"
+            }
+        },
+        {
+            "id": "audit",
+            "kind": "act",
+            "chapter": "audit",
+            "title": "cert_audit_h",
+            "lede": "cert_audit_lede",
+            "say": "cert_audit_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "act": {
+                "service": "cert.audit",
+                "label": "cert_audit_button",
+                "payload": {
+                    "board_id": "facts.subject.id"
+                },
+                "fixed": {
+                    "cause": "Sample cause: a voter asked the board to check the count."
+                }
+            },
+            "cite": [
+                "founding:II.2"
+            ]
+        },
+        {
+            "id": "recount",
+            "kind": "info",
+            "chapter": "audit",
+            "title": "cert_recount_h",
+            "lede": "cert_recount_lede",
+            "say": "cert_recount_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "cert.recount"
+            },
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
             }
         },
         {

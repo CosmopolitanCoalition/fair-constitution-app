@@ -82,13 +82,101 @@ class CertifyElectionFlowTest extends TestCase
         $this->assertSame('F-ELB-004', $walk['acts']['certify']['form']);
         $this->assertTrue($walk['acts']['certify']['practice']);
         $this->assertContains('cert_seated_who', $this->keys($walk['reads']['seated']), json_encode($walk['reads']['seated']));
+        // The sample ballots hold no tie (A 4, B 2, C 1; A's surplus moves, C is out), so every rebuild of the world counts the same.
+        $this->assertSame(['names' => 'Sample candidate A, Sample candidate B'], $this->line($count, 'cert_count_elected')['args']);
+        // Work row W-0876: the board orders an audit (F-ELB-006), the stored ballots are counted again
+        // through the same count job, and the person reads the count again: it matches, the result stands.
+        $audit = $walk['acts']['audit'];
+        $this->assertSame('accepted', $audit['status'], $this->told($audit));
+        $this->assertSame('F-ELB-006', $audit['form']);
+        $this->assertTrue($audit['practice']);
+        $recount = $walk['reads']['recount'];
+        $this->assertSame(['reaffirmed', 'certified'], [$recount['outcome'], $recount['election']], json_encode($recount));
+        $this->assertSame(['cause' => 'Sample cause: a voter asked the board to check the count.'], $this->line($recount, 'cert_audit_cause')['args']);
+        $this->assertSame($this->line($count, 'cert_count_race')['args'], $this->line($recount, 'cert_count_race')['args'], 'the same count again');
+        $this->assertSame($this->line($count, 'cert_count_elected')['args'], $this->line($recount, 'cert_count_elected')['args'], json_encode([$count['lines'], $recount['lines']]));
+        $this->assertContains('cert_audit_reaffirmed', $this->keys($recount));
         $this->postJson('/api/flows/certify-election/finish'.self::P)->assertOk()->assertJsonPath('completion.passed', true);
 
         $this->assertSame($before, $this->everything());
         $this->assertSame([], $this->reported);
         $this->assertSame($head, $this->chainHead());
         $this->assertSame(0, DB::table('tabulations')->count());
+        $this->assertSame(0, DB::table('election_audits')->count());
         $this->assertNotContains('R-08', app(RoleService::class)->rolesFor($ann));
+    }
+
+    /**
+     * Work row W-0876: a real board member certifies a real counted election through the flow. The
+     * certification is accepted, it stays, and the winners take their seats. The audit steps are for
+     * the practice only.
+     */
+    public function test_a_board_member_certifies_a_real_counted_election_through_the_flow(): void
+    {
+        $now = now();
+        $ann = $this->person('Ann');
+        $place = (string) Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $place, 'name' => 'Riverton', 'slug' => 'riverton']);
+        $legislature = (string) Str::uuid();
+        DB::table('legislatures')->insert(['id' => $legislature, 'jurisdiction_id' => $place, 'term_number' => 1, 'status' => 'active',
+            'total_seats' => 5, 'type_a_seats' => 5, 'type_b_seats' => 0, 'quorum_required' => 3, 'created_at' => $now, 'updated_at' => $now]);
+        $board = (string) Str::uuid();
+        DB::table('election_boards')->insert(['id' => $board, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'is_bootstrap' => false,
+            'status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('election_board_members')->insert(['id' => (string) Str::uuid(), 'election_board_id' => $board, 'user_id' => $ann->id,
+            'status' => 'seated', 'term_starts_on' => $now->toDateString(), 'created_at' => $now, 'updated_at' => $now]);
+        $people = ['Cy' => null, 'Di' => null, 'Ed' => null, 'Fo' => null, 'Gu' => null];
+        foreach (array_keys($people) as $n) {
+            $people[$n] = $this->person($n);
+            DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $people[$n]->id, 'jurisdiction_id' => $place,
+                'days_confirmed' => 30, 'confirmed_at' => $now, 'voting_right_active' => true, 'candidacy_right_active' => true, 'is_active' => true,
+                'depth' => 0, 'created_at' => $now, 'updated_at' => $now]);
+        }
+        $election = (string) Str::uuid();
+        $race = (string) Str::uuid();
+        DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'kind' => 'general', 'voting_method' => 'stv_droop',
+            'status' => 'ranked_open', 'trigger' => 'scheduled', 'election_board_id' => $board, 'legislature_id' => $legislature,
+            'ranked_opens_at' => $now->copy()->subDays(7), 'ranked_closes_at' => $now->copy()->subMinute(), 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seat_kind' => 'type_b',
+            'seats' => 2, 'finalist_count' => 3, 'electorate_type' => 'residents', 'status' => 'ranked_open', 'created_at' => $now, 'updated_at' => $now]);
+        $cand = [];
+        foreach (['Cy', 'Di', 'Ed'] as $i => $n) {
+            $cand[$n] = (string) Str::uuid();
+            DB::table('candidacies')->insert(['id' => $cand[$n], 'election_id' => $election, 'race_id' => $race, 'user_id' => $people[$n]->id,
+                'status' => 'finalist', 'residency_attested_at' => $now, 'validated_at' => $now->copy()->subMinutes(60 - $i), 'created_at' => $now, 'updated_at' => $now]);
+        }
+        foreach (['Cy' => ['Cy', 'Ed'], 'Di' => ['Di', 'Cy'], 'Ed' => ['Ed', 'Di'], 'Fo' => ['Cy', 'Di'], 'Gu' => ['Cy', 'Di']] as $voter => $order) {
+            $cast = \App\Services\Flows\Civic\CivicFiling::file('F-IND-007', $people[$voter], ['race_id' => $race, 'jurisdiction_id' => $place,
+                'rankings' => array_map(fn ($n) => $cand[$n], $order)]);
+            $this->assertSame('accepted', $cast['status'], $this->told($cast));
+        }
+        $lifecycle = app(\App\Services\ElectionLifecycleService::class);
+        $model = \App\Models\Election::query()->findOrFail($election);
+        $lifecycle->closeRanked($model);
+        $lifecycle->markTabulating($model);
+        app()->call([new \App\Jobs\Elections\TabulateRaceJob($race), 'handle']);
+        $this->actingAs($ann);
+
+        // The test queue runs a job at once. The job that reshapes the halls after an act reads tables this fixture does not hold;
+        // it is held here and checked as sent. The certification itself runs in full.
+        \Illuminate\Support\Facades\Bus::fake([\App\Jobs\EvaluateSocialStructureJob::class]);
+        $walk = $this->walk('certify-election', '?subject=election_board:'.$board, ['decide' => ['value' => 'validate']], 'check');
+        $this->assertTrue($walk['reads']['board']['may_act'], json_encode($walk['reads']['board']));
+        $this->assertContains('cert_count_elected', $this->keys($walk['reads']['count']));
+        $act = $walk['acts']['certify'];
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame('F-ELB-004', $act['form']);
+        $this->assertArrayNotHasKey('practice', $act);
+        $this->assertSame('certified', DB::table('elections')->where('id', $election)->value('status'));
+        $this->assertSame(1, DB::table('election_certifications')->where('election_id', $election)->where('status', 'certified')->count());
+        $this->assertSame(1, DB::table('audit_log')->where('ref', 'F-ELB-004')->where('rejected', false)->where('actor_user_id', $ann->id)->count());
+        $this->assertSame(2, DB::table('candidacies')->where('race_id', $race)->where('status', 'elected')->count());
+        $this->assertContains('cert_seated_who', $this->keys($walk['reads']['seated']));
+        // The audit steps are the practice's only.
+        $this->assertArrayNotHasKey('audit', $walk['acts']);
+        $this->assertArrayNotHasKey('recount', $walk['reads']);
+        $this->assertSame(0, DB::table('election_audits')->count());
+        \Illuminate\Support\Facades\Bus::assertDispatched(\App\Jobs\EvaluateSocialStructureJob::class);
     }
 
     public function test_real_mode_tells_a_person_with_no_board_seat_and_the_engine_refuses_with_the_reason(): void

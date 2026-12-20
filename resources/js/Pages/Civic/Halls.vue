@@ -14,6 +14,7 @@ import CivicPage from '@/Components/Community/CivicPage.vue';
 import CivicChip from '@/Components/Community/CivicChip.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import Field from '@/Components/Ui/Field.vue';
 
 defineOptions({ layout: AppShellV2 });
@@ -76,6 +77,8 @@ const scoped = (path) => (scope.value ? `${path}?jurisdiction=${encodeURICompone
 
         <p v-if="flashStatus" class="civ-actions" role="status"><CivicChip tone="ok">{{ flashStatus }}</CivicChip></p>
         <p v-if="constitutionError" class="civ-actions" role="alert"><CivicChip tone="bad">{{ t('c_civic_frame.rb_not_filed') }}</CivicChip><span>{{ constitutionError }}</span></p>
+
+        <FlowLaunchCards surface="civic.halls.speak" :subject="selectedPlace?.id ? 'jurisdiction:' + selectedPlace.id : ''" :level="3" />
 
         <FrameCard :title="t('c_civic.halls.deliberation', 'Deliberation')">
             <dl class="civ-stats">

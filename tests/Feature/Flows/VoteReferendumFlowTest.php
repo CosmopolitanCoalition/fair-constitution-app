@@ -78,6 +78,16 @@ class VoteReferendumFlowTest extends TestCase
         $this->assertSame('F-IND-008', $act['form']);
         $this->assertTrue($act['practice']);
         $this->assertContains('rf_count_absent', $this->keys($walk['reads']['result']));
+        // Work row W-0873: the sample supermajority question ends at 60 percent yes and fails, and the result screen says why.
+        $other = $walk['reads']['result']['other'];
+        $this->assertSame(['passed' => false, 'threshold' => 'supermajority', 'yes' => 3, 'no' => 2, 'pct' => 60, 'required' => 4, 'cast' => 5],
+            array_diff_key($other, ['lines' => 1]));
+        $result = $walk['reads']['result'];
+        $this->assertSame(['yes' => 3, 'no' => 2, 'pct' => 60], $this->line($result, 'rf_out_count')['args']);
+        $this->assertSame(['required' => 4, 'cast' => 5], $this->line($result, 'rf_out_need_super')['args']);
+        $this->assertSame(['yes' => 3, 'required' => 4], $this->line($result, 'rf_out_failed_super')['args']);
+        $this->assertContains('rf_out_other', $this->keys($result));
+        $this->assertNull($result['outcome'], 'the open question has no result yet');
         // The run never keeps the choice.
         $this->assertStringNotContainsString('"yes"', (string) DB::table('flow_runs')->value('answers'));
         $this->postJson('/api/flows/vote-referendum/finish'.self::P)->assertOk()->assertJsonPath('completion.passed', true);
@@ -86,6 +96,7 @@ class VoteReferendumFlowTest extends TestCase
         $this->assertSame([], $this->reported);
         $this->assertSame($head, $this->chainHead());
         $this->assertSame(0, DB::table('ballot_envelopes')->count());
+        $this->assertSame(0, DB::table('referendum_questions')->count());
     }
 
     public function test_real_mode_tells_a_person_who_does_not_live_there_and_the_engine_refuses_with_the_reason(): void

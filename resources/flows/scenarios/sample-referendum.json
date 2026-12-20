@@ -8,7 +8,7 @@
     ],
     "world": [
         { "make": "more-referendum", "as": "ref", "for": "holder",
-            "with": { "members": ["resident-a", "resident-b", "resident-c"] } }
+            "with": { "members": ["resident-a", "resident-b", "resident-c"], "super": { "yes": 3, "no": 2 } } }
     ],
     "subject": { "id": "world.ref.id" },
     "moves": [

@@ -87,6 +87,7 @@ class FlowActs
         'candidacy.open' => ['writes' => false, 'fields' => [], 'class' => Civic\CandidacyGuide::class],
         'candidacy.declare' => ['writes' => true, 'fields' => ['office', 'office_name', 'attest', 'platform_statement'], 'class' => Civic\CandidacyGuide::class, 'forms' => ['F-IND-011']],
         'candidacy.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\CandidacyGuide::class],
+        'candidacy.board' => ['writes' => true, 'fields' => [], 'class' => Civic\CandidacyGuide::class, 'forms' => ['F-ELB-002']],
         'advocate.gate' => ['writes' => false, 'fields' => [], 'class' => Civic\AdvocateGuide::class],
         'advocate.case' => ['writes' => false, 'fields' => [], 'class' => Civic\AdvocateGuide::class, 'sample_only' => true, 'reads_answers' => []],
         // Lane GF5-A: the speaker-session, committee-meeting and sign-petition flows (Civic/SpeakerSessionFlow, CommitteeMeetingFlow, PetitionFlow).
@@ -115,6 +116,9 @@ class FlowActs
         'committee.closed' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteeMeetingFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'petition.read' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionFlow::class, 'sample_only' => true, 'reads_answers' => []],
         'petition.count' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionFlow::class, 'sample_only' => true, 'reads_answers' => []],
+        // Work row W-0870: the board's audit and the referendum; the move that puts a sample petition on the sample ballot.
+        'petition.board' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionFlow::class, 'sample_only' => true, 'reads_answers' => []],
+        'petition.ballot' => ['writes' => true, 'fields' => ['petition_id'], 'class' => Civic\PetitionFlow::class],
         // Lane GF5-C (Flows/Home): the home and personal flows. Their reads see the person's own rows, so none is kept.
         'routines.save' => ['writes' => true, 'fields' => ['name', 'steps', 'line', 'start', 'phrase', 'time'], 'class' => Home\RoutineGuide::class],
         'routines.run' => ['writes' => true, 'fields' => ['name'], 'class' => Home\RoutineGuide::class],
@@ -162,6 +166,9 @@ class FlowActs
         'cert.count' => ['writes' => false, 'fields' => [], 'class' => Civic\CertifyElectionGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'cert.certify' => ['writes' => true, 'fields' => ['board_id'], 'class' => Civic\CertifyElectionGuide::class, 'forms' => ['F-ELB-004']],
         'cert.seated' => ['writes' => false, 'fields' => [], 'class' => Civic\CertifyElectionGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        // Work row W-0876: the board orders an audit re-run (F-ELB-006) and reads the count again.
+        'cert.audit' => ['writes' => true, 'fields' => ['board_id', 'cause'], 'class' => Civic\CertifyElectionGuide::class, 'forms' => ['F-ELB-006']],
+        'cert.recount' => ['writes' => false, 'fields' => [], 'class' => Civic\CertifyElectionGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'org.place' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
         'org.found' => ['writes' => true, 'fields' => ['subject', 'name', 'type', 'structure', 'purpose'], 'class' => Civic\OrganizationFoundingGuide::class, 'forms' => ['F-IND-012']],
         'org.made' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
@@ -170,6 +177,10 @@ class FlowActs
         'bill.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'bill.introduce' => ['writes' => true, 'fields' => ['legislature_id', 'title', 'law_text', 'act_type'], 'class' => Civic\BillProposalGuide::class, 'forms' => ['F-LEG-003']],
         'bill.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        // Work row W-0878: the member amends the bill (F-LEG-007, kind amendment); the practice carries it to a law.
+        'bill.amend' => ['writes' => true, 'fields' => ['legislature_id', 'amendment_text'], 'class' => Civic\BillProposalGuide::class, 'forms' => ['F-LEG-007']],
+        'bill.carry' => ['writes' => true, 'fields' => ['legislature_id'], 'class' => Civic\BillProposalGuide::class, 'forms' => ['F-LEG-007', 'F-LEG-004']],
+        'bill.law' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
         // Lane GF6-A: the court room guides (Civic/CourtRoomGuide): juror, witness, judge's verdict, appeal.
         'jury.summons' => ['writes' => false, 'fields' => [], 'class' => Civic\CourtRoomGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'jury.screening' => ['writes' => true, 'fields' => ['case_id', 'q1', 'q2', 'q3', 'q4', 'q5'], 'class' => Civic\CourtRoomGuide::class],
@@ -186,10 +197,17 @@ class FlowActs
         'ps.place' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionStartGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'ps.file' => ['writes' => true, 'fields' => ['jurisdiction_id', 'title', 'law_text', 'act_type'], 'class' => Civic\PetitionStartGuide::class, 'forms' => ['F-IND-009']],
         'ps.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\PetitionStartGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        // Work row W-0875: speak in the public hall and file the statement as testimony (F-SOC-001 then F-SOC-002).
+        'hall.open' => ['writes' => false, 'fields' => [], 'class' => Civic\HallGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'hall.speak' => ['writes' => true, 'fields' => ['jurisdiction_id', 'title', 'body'], 'class' => Civic\HallGuide::class, 'forms' => ['F-SOC-001', 'F-SOC-002']],
+        'hall.shown' => ['writes' => false, 'fields' => [], 'class' => Civic\HallGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'cp.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'cp.committees' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'cp.file' => ['writes' => true, 'fields' => ['legislature_id', 'rankings'], 'class' => Civic\CommitteePreferenceGuide::class, 'forms' => ['F-LEG-010']],
         'cp.assigned' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        // Work row W-0877: the first day of a new member: the oath and seating, and the legislature training.
+        'cp.oath' => ['writes' => true, 'fields' => ['legislature_id'], 'class' => Civic\CommitteePreferenceGuide::class, 'forms' => ['F-LEG-001']],
+        'cp.training' => ['writes' => false, 'fields' => [], 'class' => Civic\CommitteePreferenceGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'em.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\EmergencyPowersGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'em.declare' => ['writes' => true, 'fields' => ['legislature_id', 'cause', 'label', 'methods', 'duration_days'], 'class' => Civic\EmergencyPowersGuide::class, 'forms' => ['F-LEG-024']],
         'em.vote' => ['writes' => true, 'fields' => ['legislature_id', 'kind', 'value'], 'class' => Civic\EmergencyPowersGuide::class, 'forms' => ['F-LEG-004']],
@@ -228,6 +246,15 @@ class FlowActs
         'fc.court' => ['writes' => false, 'fields' => [], 'class' => Civic\CaseFilingGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'fc.file' => ['writes' => true, 'fields' => ['judiciary_id', 'kind', 'severity', 'title', 'statement'], 'class' => Civic\CaseFilingGuide::class, 'forms' => ['F-IND-017']],
         'fc.docket' => ['writes' => false, 'fields' => [], 'class' => Civic\CaseFilingGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        // Work row W-0874: the constitutional challenge path of file-case (F-IND-016), and the sample court and chamber after it.
+        'ch.laws' => ['writes' => false, 'fields' => [], 'class' => Civic\ChallengeGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'ch.file' => ['writes' => true, 'fields' => ['judiciary_id', 'law_id', 'statement'], 'class' => Civic\ChallengeGuide::class, 'forms' => ['F-IND-016']],
+        'ch.court' => ['writes' => false, 'fields' => [], 'class' => Civic\ChallengeGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'ch.finding' => ['writes' => false, 'fields' => [], 'class' => Civic\ChallengeGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'ch.remedy' => ['writes' => false, 'fields' => [], 'class' => Civic\ChallengeGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'ch.override' => ['writes' => false, 'fields' => [], 'class' => Civic\ChallengeGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'ch.bench' => ['writes' => true, 'fields' => [], 'class' => Civic\ChallengeGuide::class, 'forms' => ['F-JDG-001', 'F-JDG-004', 'F-JDG-005']],
+        'ch.overrule' => ['writes' => true, 'fields' => [], 'class' => Civic\ChallengeGuide::class, 'forms' => ['F-LEG-035', 'F-LEG-004']],
         'bg.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\BudgetActGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'bg.draft' => ['writes' => true, 'fields' => ['legislature_id', 'period', 'purpose', 'amount'], 'class' => Civic\BudgetActGuide::class, 'forms' => ['F-LEG-039']],
         'bg.enact' => ['writes' => true, 'fields' => ['legislature_id'], 'class' => Civic\BudgetActGuide::class, 'forms' => ['F-LEG-039']],

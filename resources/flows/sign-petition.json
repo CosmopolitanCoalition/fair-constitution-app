@@ -7,7 +7,11 @@
         "a petition",
         "petition"
     ],
-    "keywords": ["signature", "initiative", "sign"],
+    "keywords": [
+        "signature",
+        "initiative",
+        "sign"
+    ],
     "starter": true,
     "catalogue": "c_flow_leg",
     "screens": "flows",
@@ -41,7 +45,10 @@
         }
     ],
     "offer": [
-        { "work": "petition", "reason": "pt_offer_work" }
+        {
+            "work": "petition",
+            "reason": "pt_offer_work"
+        }
     ],
     "done": "/civic/petitions",
     "steps": [
@@ -107,6 +114,24 @@
             "when": {
                 "set": "facts.subject.named"
             }
+        },
+        {
+            "id": "board",
+            "kind": "info",
+            "chapter": "check",
+            "title": "pt_board_h",
+            "say": "pt_board_say",
+            "lede": "pt_board_lede",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "petition.board"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "cite": [
+                "founding:II.6"
+            ]
         },
         {
             "id": "check",

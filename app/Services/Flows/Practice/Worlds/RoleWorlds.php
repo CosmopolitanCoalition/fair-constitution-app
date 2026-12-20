@@ -21,6 +21,9 @@ use Ramsey\Uuid\Uuid;
  * row the person holds for real.
  *
  *   role-court       a sample town where the person lives, and its appointed court. No case yet.
+ *                    With `judges` the cast judges hold seats of the court; with `members` the town
+ *                    has a chamber of those cast members and one law in force that it enacted, which
+ *                    a resident may challenge (work row W-0874).
  *   role-budget      a sample town, its legislature of one chamber (the person and the cast
  *                    `members` hold seats), its delegated executive, and its currency (the town is
  *                    the top of its own sample tree, so the currency is the root's).
@@ -55,7 +58,7 @@ final class RoleWorlds
         $key = fn (string $part): string => Uuid::uuid5(Uuid::NAMESPACE_URL, 'statecraft-practice:'.$make.':'.$holder->getKey().':'.$part)->toString();
 
         return match ($make) {
-            'role-court' => $this->court($holder, $key),
+            'role-court' => $this->court($holder, $key, $cast, $names('judges'), $names('members')),
             'role-budget' => $this->budget($holder, $cast, $names('members'), $key),
             'role-bench' => $this->bench($holder, $cast, $names('members'), $names('judges'), $names('council'), $names('residents'), $key),
             'role-department' => $this->department($holder, $key),
@@ -63,7 +66,7 @@ final class RoleWorlds
         };
     }
 
-    private function court(User $holder, \Closure $key): array
+    private function court(User $holder, \Closure $key, array $cast = [], array $judges = [], array $members = []): array
     {
         $now = now();
         $place = $this->place($key('place'), 'Sample town');
@@ -71,8 +74,38 @@ final class RoleWorlds
         $court = $key('court');
         DB::table('judiciaries')->insert(['id' => $court, 'jurisdiction_id' => $place, 'court_name' => 'Sample town court', 'type' => 'appointed',
             'min_judges' => 5, 'judge_count' => 5, 'term_years' => 10, 'status' => 'appointed', 'created_at' => $now, 'updated_at' => $now]);
+        $out = ['id' => $court, 'judiciary_id' => $court, 'jurisdiction_id' => $place];
 
-        return ['id' => $court, 'judiciary_id' => $court, 'jurisdiction_id' => $place];
+        // Work row W-0874: the bench, the town's chamber and one law in force, for a constitutional challenge.
+        // Every judge and member files in the practice (the court's chain and the override vote), so each holds the sample training.
+        foreach ($judges as $i => $n) {
+            DB::table('judicial_seats')->insert(['id' => $key('seat:'.$n), 'judiciary_id' => $court, 'user_id' => (string) $cast[$n]['user']->getKey(),
+                'seat_number' => $i + 1, 'status' => 'seated', 'seat_class' => 'committee_nominated', 'term_starts_on' => $now->toDateString(),
+                'term_ends_on' => $now->copy()->addYears(10)->toDateString(), 'created_at' => $now, 'updated_at' => $now]);
+            foreach (['F-JDG-001', 'F-JDG-004', 'F-JDG-005'] as $form) {
+                SampleOffices::trained($cast[$n]['user'], $form);
+            }
+            SampleOffices::forget($cast[$n]['user']);
+        }
+        if ($members !== []) {
+            $legislature = $key('legislature:town');
+            $this->legislature($legislature, $place, count($members));
+            foreach ($members as $i => $n) {
+                $this->member($legislature, $cast[$n]['user'], $key('member:town:'.$n), $i + 1, 'F-LEG-035');
+                SampleOffices::trained($cast[$n]['user'], 'F-LEG-004');
+            }
+            $law = $key('law');
+            $title = 'Sample act: residents need a permit to speak in the town square';
+            DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'act_number' => 'Act '.$now->year.'-1',
+                'title' => $title, 'kind' => 'ordinary', 'scale' => json_encode([$place]), 'origin' => 'bill', 'status' => 'in_force',
+                'current_version_no' => 1, 'effective_at' => $now, 'enacted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+            $text = 'Sample text of a sample law. A resident asks the town for a permit before speaking in the town square. It has no effect.';
+            DB::table('law_versions')->insert(['id' => $key('law-version'), 'law_id' => $law, 'version_no' => 1, 'text' => $text,
+                'text_hash' => hash('sha256', $text), 'source' => 'enactment', 'created_at' => $now]);
+            $out += ['legislature_id' => $legislature, 'law_id' => $law];
+        }
+
+        return $out;
     }
 
     private function budget(User $holder, array $cast, array $members, \Closure $key): array
