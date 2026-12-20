@@ -145,3 +145,52 @@ test('the map pages give their map the remote mode', async () => {
     const words = JSON.parse(await read('resources/js/i18n/locales/en/places.json'));
     for (const k of ['map_remote_enter', 'map_remote_move', 'map_remote_zoom']) assert.ok(words[k], k);
 });
+
+// W-0975. The two maps of the residency page and the small map of the setup steps take the same remote mode.
+test('W-0975 the residency maps and the setup mini map take the remote mode: OK enters, the arrows pan, Back leaves', async () => {
+    const residency = await read('resources/js/Pages/Civic/Residency.vue');
+    assert.match(residency, /import \{ attachMapRemote, mapRemoteWords \} from '@\/lib\/mapRemote'/);
+    assert.match(residency, /pickerRemoteOff = attachMapRemote\(pickerMap, mapRemoteWords\(t\)\);/, 'the map where a person marks a home');
+    assert.match(residency, /mapRemoteOff = attachMapRemote\(map, mapRemoteWords\(t\)\);/, 'the map of the home boundary');
+    assert.equal((residency.match(/\bL\.map\(/g) || []).length, 2, 'the page has two maps and both are held above');
+    assert.match(residency, /pickerRemoteOff\?\.\(\); pickerRemoteOff = null;\r?\n    if \(pickerMap\) pickerMap\.remove\(\);/, 'the remote mode ends with the map');
+    assert.match(residency, /mapRemoteOff\?\.\(\); mapRemoteOff = null;\r?\n    if \(map\) map\.remove\(\);/);
+    const mini = await read('resources/js/Components/Setup/MiniMap.vue');
+    assert.match(mini, /import \{ attachMapRemote, mapRemoteWords \} from '@\/lib\/mapRemote'/);
+    assert.match(mini, /remoteOff = attachMapRemote\(map, mapRemoteWords\(t\)\)/);
+    assert.match(mini, /role="region" :aria-label="t\('c_setup_components\.mini_map\.label'\)"/, 'the stop of the arrows has a name');
+    const words = JSON.parse(await read('resources/js/i18n/locales/en/c_setup_components.json'));
+    assert.ok(words['mini_map.label']);
+
+    // These three maps are made with Leaflet's own keys off (keyboard: false) and, for the mini map, with the
+    // drag off. The remote mode needs neither: it moves the view itself. The scene is such a map.
+    const s = scene('tv');
+    s.keyboard.on = false;
+    s.box.tabIndex = -1;
+    attachMapRemote(s.map, { enter: 'E', move: 'M', zoom: 'Z' }, s.doc);
+    assert.equal(s.box.tabIndex, 0, 'on a television the map is a stop of the arrows');
+    s.heard.focus();
+    assert.equal(s.press('ArrowDown').taken, 0, 'not entered: the arrows go on to the next control');
+    assert.equal(s.press('Enter').taken, 1, 'OK enters');
+    s.press('ArrowLeft'); s.press('ArrowDown');
+    assert.deepEqual(s.acts, [['pan', -1600 * MAP_PAN_PART, 0], ['pan', 0, 800 * MAP_PAN_PART]], 'the arrows pan');
+    assert.equal(s.press('Escape').taken, 1, 'Back leaves');
+    assert.equal(s.box.dataset.tvKeys, undefined);
+    assert.equal(s.press('ArrowLeft').taken, 0, 'after Back the arrows move the focus again');
+
+    // Off a television the three maps stay as they were: no stop, no keys.
+    for (const device of ['desktop', 'phone', 'tablet']) {
+        const o = scene(device);
+        o.keyboard.on = false;
+        o.box.tabIndex = -1;
+        attachMapRemote(o.map, {}, o.doc);
+        o.heard.focus();
+        assert.equal(o.box.tabIndex, -1, device + ': the map is not a stop');
+        assert.equal(o.keyboard.on, false, device + ': the keys of Leaflet stay off');
+        assert.equal(o.press('Enter').taken, 0);
+    }
+
+    // The sweep holds the list of maps with keys off at empty.
+    const sweep = await read('tests/js/remoteReachSweep.test.mjs');
+    assert.match(sweep, /const MAPS_KEYS_OFF = \{\};/);
+});

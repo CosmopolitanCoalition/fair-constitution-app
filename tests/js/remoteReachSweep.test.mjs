@@ -66,12 +66,8 @@ test('the editor rows that are left show in the desktop mode only', () => {
 /* A MAP TAKES THE ARROWS. Leaflet's own keys hold the focus in the map. Every map either has the
    remote mode (lib/mapRemote.js) or has Leaflet's keys off, so its box is not a stop and its zoom
    buttons are reached. */
-const MAPS_KEYS_OFF = {
-    // The two residency maps: zoom by the buttons; the remote does not move them. Place is picked by search or by "use my location".
-    'resources/js/Pages/Civic/Residency.vue': 2,
-    // The small map of the setup steps: a picture with no controls.
-    'resources/js/Components/Setup/MiniMap.vue': 1,
-};
+// W-0975: the list is empty. The two residency maps and the small map of the setup steps took the remote mode.
+const MAPS_KEYS_OFF = {};
 
 test('every map has the remote mode, or has no keys of its own', () => {
     const bad = [], off = {};

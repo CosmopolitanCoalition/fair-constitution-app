@@ -95,6 +95,7 @@
   "log_tail_panel.log_tail": "Log tail",
   "log_tail_panel.no_log_output": "No log output yet.",
   "log_tail_panel.show_debug": "Show DEBUG",
+  "mini_map.label": "Map of the place that loads now",
   "mini_map.loading_map": "Loading map…",
   "mini_map.no_geometry": "No geometry available",
   "mini_map.preparing": "Preparing next jurisdiction…",

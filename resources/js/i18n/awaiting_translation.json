@@ -391,6 +391,7 @@
       "worker_activity.waiting"
     ],
     "c_setup_components.json": [
+      "mini_map.label",
       "review_issues_section.fixed_order_area",
       "review_issues_section.fixed_order_gap"
     ],
