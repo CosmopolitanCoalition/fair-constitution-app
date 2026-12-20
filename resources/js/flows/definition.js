@@ -132,6 +132,9 @@ export const FIELD_TYPES = Object.freeze(['text', 'textarea', 'number', 'date', 
 export const ID = /^[a-z][a-z0-9-]{0,39}$/;
 const KEY = /^[a-z0-9_]+$/;
 const ROLE = /^R-\d{2}$/;
+/** Work row W-0856: the role ids App\Services\RoleService::derive can give (RoleService::derivableRoles).
+ *  tests/js/flowEngine.test.mjs reads RoleService.php and holds the two lists equal. */
+export const ROLES = Object.freeze(Array.from({ length: 31 }, (_, i) => 'R-' + String(i + 1).padStart(2, '0')));
 const AUDIENCE = ['anyone', 'person', 'box'];
 const FORM = /^F-[A-Z]{3}-\d{3}$/;
 
@@ -168,6 +171,7 @@ export function validate(def, env = {}) {
     if (def.presentation !== undefined && !PRESENTATIONS.includes(def.presentation)) fault('presentation must be one of ' + PRESENTATIONS.join(', ') + '.');
     if (def.listed !== undefined && typeof def.listed !== 'boolean') fault('listed is true or false.');
     if (!list(def.audience) || !def.audience.length || def.audience.some((a) => !AUDIENCE.includes(a) && !ROLE.test(a))) fault('audience must list anyone, person, box or role ids.');
+    if (list(def.audience)) for (const a of def.audience) if (ROLE.test(a) && !ROLES.includes(a)) fault('audience: ' + a + ' is not a role RoleService derives.');
     if (typeof def.space !== 'string' || def.space === '') fault('space is required.');
     if (def.variants !== undefined && !list(def.variants)) fault('variants must be a list of names.');
     if (!list(def.facts ?? [])) fault('facts must be a list of names.');
@@ -193,6 +197,7 @@ export function validate(def, env = {}) {
         if (!Array.isArray(def.offer)) fault('offer is a list of rules.');
         else def.offer.forEach((r, i) => {
             for (const m of offerFaults(r)) fault('offer ' + (i + 1) + ': ' + m);
+            if (r && typeof r.role === 'string' && ROLE.test(r.role) && !ROLES.includes(r.role)) fault('offer ' + (i + 1) + ': ' + r.role + ' is not a role RoleService derives.');
             if (r && typeof r === 'object') key(r.reason, 'offer ' + (i + 1) + ' reason');
         });
         if ((def.runs ?? 'flow_runs') !== 'flow_runs') fault('offer is for a flow of the flow page.');

@@ -46,6 +46,27 @@ class FlowLinterTest extends TestCase
         $this->assertEqualsCanonicalizing($ids, app(FlowRegistry::class)->ids(), 'the registry loads every file');
     }
 
+    /**
+     * Work row W-0856: a role id in the audience or in an offer rule names a role RoleService
+     * derives. R-99 is refused; R-31 (the last derived role) is accepted. The list is derive() itself.
+     */
+    public function test_a_role_that_role_service_does_not_derive_is_refused(): void
+    {
+        $base = $this->def('chamber-vote');
+        $v = app(FlowValidator::class);
+        $broken = function (callable $mutate) use ($base, $v): string {
+            $d = $base;
+            $mutate($d);
+
+            return implode("\n", $v->validate($d));
+        };
+        $this->assertSame('', $broken(function (&$d) {}), 'the file as it is');
+        $this->assertMatchesRegularExpression('/audience: R-99 is not a role RoleService derives/', $broken(function (&$d) { $d['audience'] = ['R-99']; }));
+        $this->assertMatchesRegularExpression('/offer 1: R-99 is not a role RoleService derives/', $broken(function (&$d) { $d['offer'] = [['role' => 'R-99', 'reason' => $d['offer'][0]['reason']]]; }));
+        $this->assertSame('', $broken(function (&$d) { $d['audience'] = ['R-31']; }), 'R-31 is derived');
+        $this->assertSame(array_map(fn ($n) => sprintf('R-%02d', $n), range(1, 31)), \App\Services\RoleService::derivableRoles());
+    }
+
     public function test_a_broken_definition_is_refused_with_the_reason(): void
     {
         $base = $this->def('add-task');

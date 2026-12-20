@@ -153,6 +153,24 @@ class RoleService implements ResolvesRoles
     }
 
     /**
+     * Work row W-0856: every role id the derivation can give, in order (R-01 to R-31). Read from
+     * derive() itself with every fact true, so it never drifts from it. The flow linter checks a
+     * flow's audience and offer roles against this list (Flows\FlowValidator).
+     *
+     * @return list<string>
+     */
+    public static function derivableRoles(): array
+    {
+        static $roles = null;
+        if ($roles === null) {
+            $n = (new \ReflectionMethod(self::class, 'derive'))->getNumberOfParameters();
+            $roles = array_values(array_unique(self::derive(...array_fill(0, $n, true))));
+        }
+
+        return $roles;
+    }
+
+    /**
      * The pure derivation function — kept static and DB-free so the
      * constitutional test suite can pin it exhaustively
      * (tests/Constitutional/RightsAutomaticTest.php).

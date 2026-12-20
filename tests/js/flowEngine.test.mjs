@@ -24,7 +24,7 @@ import test from 'node:test';
 import { parse, compileScript } from '@vue/compiler-sfc';
 import { evaluate, check } from '../../resources/js/flows/condition.js';
 import * as engine from '../../resources/js/flows/engine.js';
-import { validate, SCREEN_DIRS } from '../../resources/js/flows/definition.js';
+import { validate, SCREEN_DIRS, ROLES } from '../../resources/js/flows/definition.js';
 import { createNavigator } from '../../resources/js/flows/navigator.js';
 import { existsSync } from 'node:fs';
 
@@ -101,6 +101,25 @@ test('the linter refuses a broken definition and says why', () => {
     assert.match(broken((d) => { d.launch = [{ surface: 'Me Tasks', label: 'add_task_launch' }]; }), /surface is a dotted name/);
     assert.match(broken((d) => { d.launch[0].show = 'sometimes'; }), /show is always, may-act or first/);
     assert.match(broken((d) => { delete d.learn; }), /learn is required/);
+});
+
+test('W-0856: the linter refuses a role that RoleService does not derive', () => {
+    const base = json('resources/flows/chamber-vote.json');
+    const env = envFor(base, 'chamber-vote.json');
+    const broken = (mutate) => {
+        const d = structuredClone(base);
+        mutate(d);
+        return validate(d, env).join('\n');
+    };
+    assert.equal(broken(() => {}), '', 'the file as it is');
+    assert.match(broken((d) => { d.audience = ['R-99']; }), /audience: R-99 is not a role RoleService derives/);
+    assert.match(broken((d) => { d.offer = [{ role: 'R-99', reason: d.offer[0].reason }]; }), /offer 1: R-99 is not a role RoleService derives/);
+    assert.equal(broken((d) => { d.audience = ['R-31']; }), '', 'R-31 is derived');
+    // The list is the one RoleService::derive gives: every `$roles[] = 'R-..'` of RoleService.php.
+    const php = readFileSync(new URL('../../app/Services/RoleService.php', import.meta.url), 'utf8');
+    const body = php.slice(php.indexOf('public static function derive('));
+    const derived = [...new Set([...body.matchAll(/\$roles(?:\[\]\s*=|\s*=\s*\[)\s*'(R-\d{2})'/g)].map((m) => m[1]))].sort();
+    assert.deepEqual([...ROLES].sort(), derived);
 });
 
 test('the proof flow: the branch, Back across it, resume', () => {

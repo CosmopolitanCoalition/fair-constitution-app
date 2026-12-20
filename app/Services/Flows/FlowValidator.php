@@ -2,6 +2,7 @@
 
 namespace App\Services\Flows;
 
+use App\Services\RoleService;
 use App\Domain\Forms\FormRegistry;
 use App\Services\Flows\Practice\RehearsalScan;
 use App\Services\Flows\Practice\Scenarios;
@@ -136,6 +137,12 @@ class FlowValidator
         if (! $audienceOk) {
             $fault('audience must list anyone, person, box or role ids.');
         }
+        // Work row W-0856: a role id names a role RoleService derives.
+        foreach ($audienceOk ? $def['audience'] : [] as $a) {
+            if (preg_match(self::ROLE, $a) && ! in_array($a, RoleService::derivableRoles(), true)) {
+                $fault('audience: '.$a.' is not a role RoleService derives.');
+            }
+        }
         if (! is_string($def['space'] ?? null) || $def['space'] === '') {
             $fault('space is required.');
         }
@@ -223,6 +230,11 @@ class FlowValidator
                 foreach ($def['offer'] as $i => $rule) {
                     foreach (Offers\OfferRules::faults($rule) as $m) {
                         $fault('offer '.($i + 1).': '.$m);
+                    }
+                    // Work row W-0856: the role of an offer rule is a role RoleService derives.
+                    $role = is_array($rule) ? ($rule['role'] ?? null) : null;
+                    if (is_string($role) && preg_match(self::ROLE, $role) && ! in_array($role, RoleService::derivableRoles(), true)) {
+                        $fault('offer '.($i + 1).': '.$role.' is not a role RoleService derives.');
                     }
                     $key(is_array($rule) ? ($rule['reason'] ?? null) : null, 'offer '.($i + 1).' reason');
                 }
