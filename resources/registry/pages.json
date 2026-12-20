@@ -114,6 +114,7 @@
     {"id":"display-screens","href":"/display/screens","label":"Screens","area":"screens","kit":"individual","operator":false,"sandbox":false,"spoken":["screens","display screens"]},
     {"id":"display-box","href":"/display/box","label":"Display box","area":"screens","kit":"individual","operator":false,"sandbox":false,"spoken":["display box"]},
     {"id":"broadcast-send","href":"/broadcasts/send","label":"Send a stream from another tool","area":"screens","kit":"individual","operator":false,"sandbox":false,"spoken":["send a stream from another tool","broadcast send"]},
+    {"id":"device-remote","href":"/remote","label":"Remote for a screen","area":"screens","kit":"individual","operator":false,"sandbox":false,"spoken":["remote for a","device remote"]},
     {"id":"device-pair","href":"/pair","label":"Connect this screen","area":"screens","kit":"individual","operator":false,"sandbox":false,"spoken":["connect this","device pair"]},
     {"id":"device-car","href":"/car","label":"Car screen","area":"screens","kit":"individual","operator":false,"sandbox":false,"spoken":["car","device car"]},
     {"id":"live-rooms","href":"/rooms","label":"Live rooms","area":"rooms","kit":"community","operator":false,"sandbox":false,"spoken":["meetings","live rooms"]},

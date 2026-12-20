@@ -219,6 +219,12 @@ Route::middleware('auth')->prefix('settings/interfaces')->group(function () {
 Route::get('/pair', [\App\Http\Controllers\Device\DevicePairController::class, 'page'])->middleware('throttle:30,1,dvs-pair-page')->name('device.pair');
 Route::post('/pair/enter', [\App\Http\Controllers\Device\DevicePairController::class, 'enter'])->middleware('throttle:40,1,dvs-pair-enter')->name('device.pair.enter');
 Route::get('/car', [\App\Http\Controllers\Device\DevicePairController::class, 'car'])->middleware('auth')->name('device.car');
+// Work row W-0923: the phone as a remote and a keyboard for one of the person's own paired screens.
+Route::middleware('auth')->prefix('remote')->group(function () {
+    $rmt = \App\Http\Controllers\Device\RemoteController::class;
+    Route::get('/', [$rmt, 'page'])->name('device.remote');
+    Route::post('/{id}', [$rmt, 'send'])->whereUuid('id')->middleware('throttle:600,1,rmt-send')->name('device.remote.send');
+});
 // Assistant memory: the person reads, edits, pins and deletes what the assistant remembers about them, and switches memory on or off.
 Route::middleware('auth')->prefix('settings/memory')->group(function () {
     $m = \App\Http\Controllers\Personal\MemoryController::class;

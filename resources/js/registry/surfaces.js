@@ -198,6 +198,8 @@ const PAGE_ROWS = [
     { id: 'display-screens', label: 'Screens', icon: 'home', href: '/display/screens', area: 'screens', labelKey: 'c_personal.lay_title' },
     { id: 'display-box', label: 'Display box', icon: 'sliders', href: '/display/box', area: 'screens', labelKey: 'c_personal.dbx_title' },
     { id: 'broadcast-send', label: 'Send a stream from another tool', icon: 'play', href: '/broadcasts/send', area: 'screens', labelKey: 'c_personal.prg_broadcast_send' },
+    /* Work row W-0923: the phone as a remote and a keyboard for one of the person's own screens. */
+    { id: 'device-remote', label: 'Remote for a screen', icon: 'sliders', href: '/remote', area: 'screens', labelKey: 'c_personal.prg_device_remote' },
     /* Pages a screen or a car opens by itself. A person does not pick them from a menu. */
     { id: 'device-pair', label: 'Connect this screen', icon: 'plus', href: '/pair', area: 'screens', labelKey: 'c_personal.prg_device_pair', sitemap: false },
     { id: 'device-car', label: 'Car screen', icon: 'message-square', href: '/car', area: 'screens', labelKey: 'c_personal.prg_device_car', sitemap: false },

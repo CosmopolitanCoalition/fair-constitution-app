@@ -126,6 +126,7 @@ export const SPACE_RULES = [
     ['/device', 'household'],
     ['/kiosk', 'household'],
     ['/car', 'household'],
+    ['/remote', 'household'],
     ['/settings/join-approval', 'household'],
     ['/settings/folders', 'household'],
     ['/settings/interfaces', 'household'],
