@@ -42,7 +42,11 @@ class InstitutionOpeningsTest extends TestCase
         Schema::dropIfExists('institution_openings');
         (require base_path('database/migrations/2027_01_19_100000_institution_breakpoints.php'))->up();
         // The real resolver: the settings of the place decide (the fixture stands in one that answers defaults).
-        $this->app->instance(SettingsResolver::class, new SettingsResolver);
+        // Its one-read prefetch is written for PostgreSQL; here each setting is read by itself, with the same result.
+        $this->app->instance(SettingsResolver::class, new class extends SettingsResolver
+        {
+            public function warm(string $jurisdictionId, array $columns): void {}
+        });
         $this->app->forgetInstance(InstitutionOpenings::class);
 
         $this->place = (string) Str::uuid();
