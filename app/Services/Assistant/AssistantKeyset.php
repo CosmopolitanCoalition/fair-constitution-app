@@ -19,7 +19,12 @@ use Illuminate\Support\Str;
  * A person has three kinds of source and sets their order:
  *   self_hosted  a model on the node or the home network (the "Local model" connection, no key)
  *   own_key      the person's own cloud key, held as an owned credential (the "Assistant model" connection)
- *   subkey       a share of a key that the node operator, a household head or an organization issued
+ *   subkey       a share of a key that a community, a household or an organization issued
+ *
+ * The three issuers: the community of this box (its operator shares a key of their own with any
+ * account on the box), a household (its head, with a member) and an organization (its agent, with
+ * a member, and only a key the organization owns). A share lends compute only: its grant has the
+ * one use "assistant", so the receiver can neither read the key nor attach it to anything else.
  *
  * A subkey is a credential grant with one use, "assistant", plus limits. The node opens the key
  * through CredentialAccess at the moment of the call and sends the request itself. The receiver
@@ -486,7 +491,8 @@ class AssistantKeyset
             return (string) (DB::table('organizations')->where('id', $s->issuer_id)->value('name') ?? 'your organization');
         }
 
-        return 'the box operator';
+        // The operator shares for the community this box hosts.
+        return 'the community of this box';
     }
 
     /**
@@ -499,7 +505,7 @@ class AssistantKeyset
         $uid = (string) $user->id;
         $as = [];
         if ($user->is_operator ?? false) {
-            $as[] = ['type' => 'operator', 'id' => null, 'label' => 'This box'];
+            $as[] = ['type' => 'operator', 'id' => null, 'label' => 'The community of this box'];
         }
         $heads = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')
             ->where('m.user_id', $uid)->where('m.status', 'active')->where('m.role', 'head')->orderBy('h.name')->get(['h.id', 'h.name']);
