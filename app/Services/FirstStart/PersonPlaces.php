@@ -53,9 +53,12 @@ class PersonPlaces
      * Replaces the person's places with the given list, in the given order.
      *
      * @param  list<array{label: string, mode: string, lat?: mixed, lng?: mixed, jurisdiction_id?: ?string}>  $places
-     * @return array{places: list<array<string, mixed>>, residency: string, unplaced: list<int>}
+     * @return array{places: list<array<string, mixed>>, residency: string, rule: ?array{instant: bool, days: int}, unplaced: list<int>}
      *               residency: 'confirmed', 'waiting', 'kept' (the claim was already there), 'none' (no fixed home),
      *               or 'not_recorded' (the claim could not be filed; the places are still saved).
+     *               rule: what ResidencyService::rule gives for the home and this person (instant: the
+     *               person is verified; days: the check-in days the place asks for), or null with no
+     *               fixed home. The page shows it as given.
      *               unplaced: the positions whose point no loaded boundary holds. They are not saved.
      */
     public function save(User $user, array $places): array
@@ -126,6 +129,7 @@ class PersonPlaces
         return [
             'places' => array_map(fn ($r) => $this->shape($r, $chains[$r['id']] ?? null), $rows),
             'residency' => $residency,
+            'rule' => $home === null ? null : rescue(fn () => $this->residency->rule($home, $user->fresh() ?? $user), null, false),
             'unplaced' => $unplaced,
         ];
     }

@@ -154,6 +154,8 @@ class FirstStartWhoWhereTest extends TestCase
             $m->shouldReceive('ancestorChain')->andReturnUsing(fn (string $id) => self::chainFor($id));
             $m->shouldReceive('locateJurisdiction')->andReturnUsing(fn (float $lat, float $lng) => (object) ['id' => self::J_WORK, 'name' => 'Harbor Row', 'slug' => 'harbor-row', 'adm_level' => 6]);
             $m->shouldReceive('openClaimFor')->andReturn(null);
+            // The rule the page shows: the server's answer, passed through as it is.
+            $m->shouldReceive('rule')->andReturn(['instant' => false, 'days' => 30]);
             $expect = $m->shouldReceive('declareHome')->times($declares);
             if ($home !== null) {
                 $expect->withArgs(fn (User $u, string $id) => $id === $home);
@@ -278,6 +280,7 @@ class FirstStartWhoWhereTest extends TestCase
         ]])->assertOk()->json();
 
         $this->assertSame('confirmed', $out['residency']);
+        $this->assertSame(['instant' => false, 'days' => 30], $out['rule'], 'the rule is the answer of the residency service');
         $this->assertSame(['Home', 'Work', 'Second home'], array_column($out['places'], 'label'));
         $this->assertSame([true, false, false], array_column($out['places'], 'is_home'));
         $this->assertSame(['Willow Bend', 'Marrowford', 'Velmora', 'Earth'], array_column($out['places'][0]['chain'], 'name'));
@@ -302,6 +305,7 @@ class FirstStartWhoWhereTest extends TestCase
         $out = $this->postJson('/first-start/places', ['places' => [['label' => 'The van', 'mode' => 'move']]])->assertOk()->json();
 
         $this->assertSame('none', $out['residency']);
+        $this->assertNull($out['rule'], 'no fixed home, no rule to show');
         $this->assertNull($out['places'][0]['jurisdiction_id']);
         $this->assertNull($out['places'][0]['chain']);
         $this->assertFalse($out['places'][0]['is_home']);
