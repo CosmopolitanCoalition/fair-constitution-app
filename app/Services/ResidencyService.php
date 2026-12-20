@@ -489,8 +489,9 @@ class ResidencyService implements ResidencyHandlerDelegate
             ? $person
             : rescue(fn () => DB::table('users')->where('id', $person)->first(['identity_verified_at', 'identity_verified_via']), null, false);
 
-        return $row !== null && $row->identity_verified_at !== null
-            && in_array((string) $row->identity_verified_via, self::ACCEPTED_PROOFS, true);
+        // A box whose users table has no proof columns holds no verified person.
+        return $row !== null && data_get($row, 'identity_verified_at') !== null
+            && in_array((string) data_get($row, 'identity_verified_via'), self::ACCEPTED_PROOFS, true);
     }
 
     /**
