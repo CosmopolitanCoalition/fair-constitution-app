@@ -179,6 +179,7 @@
   "bc_board_why": "The organization has {workers} workers. The first worker seat comes at {min} workers. The worker side grows with the workforce. At {par} workers it is as large as the owner side.",
   "bc_board_rule": "By that rule this board has {n} worker seats.",
   "bc_board_next": "The next worker seat comes at {n} workers.",
+  "bc_board_parity": "The board is at parity: the worker side and the owner side each hold {n} seats.",
   "bc_board_side_owner": "Owner side",
   "bc_board_side_worker": "Worker side",
   "bc_board_side_governor": "Governors",

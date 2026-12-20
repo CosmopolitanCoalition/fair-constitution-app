@@ -36,7 +36,8 @@ use Tests\TestCase;
  *
  *   - practice: the whole walk on the sample board. The board screen reads who sits on the board
  *     and the Art. III section 6 worker-side math with the thresholds in force; the person opens the
- *     joint chair ballot, ranks and casts; the four sample members cast after; nothing stays. The
+ *     joint chair ballot, ranks and casts; the five sample members cast after; nothing stays. The
+ *     sample board is at parity (work row W-0864): 2,000 workers, three owner and three worker seats. The
  *     F-ORG-010 handler is a stub here (the chair vote service needs PostgreSQL); the engine, the
  *     sample world and the rehearsal are the real ones. The check questions are graded and the
  *     finished practice records its completion;
@@ -340,17 +341,18 @@ class BoardChairFlowTest extends TestCase
         $this->assertTrue($board['open']);
         $this->assertFalse($board['vote_open']);
         $this->assertSame('Sample workshop', $board['organization']);
-        // The worker side, from the real thresholds and the Art. III section 6 math: 1,050 workers, 3 owner seats -> 2 worker seats.
-        $this->assertSame([1050, 100, 2000, 2, 3], [$board['workers'], $board['first_worker_seat_at'], $board['parity_at'],
+        // The worker side, from the real thresholds and the Art. III section 6 math (work row W-0864):
+        // 2,000 workers, 3 owner seats -> 3 worker seats, parity. No next worker seat exists.
+        $this->assertSame([2000, 100, 2000, 3, 3], [$board['workers'], $board['first_worker_seat_at'], $board['parity_at'],
             $board['worker_seats_by_rule'], $board['owner_seats']]);
         // The snapshot column is CoDeterminationService's alone; the step does not echo it.
         $this->assertArrayNotHasKey('worker_seats', $board);
-        $this->assertSame(1684, $board['next_worker_seat_at']);
+        $this->assertNull($board['next_worker_seat_at']);
         $this->assertSame('worker', $board['my_side']);
         $members = collect($board['members']);
-        $this->assertCount(5, $members);
+        $this->assertCount(6, $members);
         $this->assertSame(3, $members->where('side', 'owner')->count());
-        $this->assertSame(2, $members->where('side', 'worker')->count());
+        $this->assertSame(3, $members->where('side', 'worker')->count(), 'the worker side equals the owner side');
         $this->assertSame('Ann', $members->firstWhere('mine', true)['name']);
 
         $this->putJson(self::FLOW.'/answer'.$q, ['step' => 'board', 'answer' => ['why' => 'open', 'organization_id' => $board['organization_id'], 'vote_open' => false]])->assertOk();
@@ -370,12 +372,12 @@ class BoardChairFlowTest extends TestCase
         self::$did = [];
         $others = $this->postJson(self::FLOW.'/acts/cast'.$q)->assertOk()->assertJsonPath('act.status', 'accepted')
             ->assertJsonPath('act.practice', true)->json('act.others');
-        $this->assertSame(['Sample owner member 1', 'Sample owner member 2', 'Sample owner member 3', 'Sample worker member'], array_column($others, 'by'));
+        $this->assertSame(['Sample owner member 1', 'Sample owner member 2', 'Sample owner member 3', 'Sample worker member', 'Sample worker member 3'], array_column($others, 'by'));
         $this->assertSame(['accepted'], array_values(array_unique(array_column($others, 'status'))));
 
-        // The cast request replayed the person's open, filed the person's cast, then the four sample casts; all inside the rehearsal.
+        // The cast request replayed the person's open, filed the person's cast, then the five sample casts; all inside the rehearsal.
         $this->assertSame([['open', null, true], ['cast', $pick, true]], array_slice(self::$did, 0, 2));
-        $this->assertCount(6, self::$did);
+        $this->assertCount(7, self::$did);
         $this->assertSame(['cast'], array_values(array_unique(array_column(array_slice(self::$did, 1), 0))));
         $this->assertSame([true], array_values(array_unique(array_column(self::$did, 2))));
 
