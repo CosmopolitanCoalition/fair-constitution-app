@@ -191,7 +191,15 @@ class MeshRulingsTwoBoxTest extends TestCase
             }
         }
         $path = (string) parse_url($r->url(), PHP_URL_PATH);
-        $answer = $this->on($to, fn () => $this->call('POST', $path, server: $server, content: $r->body()));
+        try {
+            $answer = $this->on($to, fn () => $this->call('POST', $path, server: $server, content: $r->body()));
+        } catch (\Throwable $e) {
+            $this->faults[] = $path.' on box '.$to.' threw: '.$e->getMessage().' at '.$e->getFile().':'.$e->getLine();
+            throw $e;
+        }
+        if ($answer->getStatusCode() >= 400 && str_contains($path, 'mesh-resync')) {
+            $this->faults[] = $path.' on box '.$to.' answered '.$answer->getStatusCode().': '.mb_substr((string) $answer->getContent(), 0, 400);
+        }
         if ($answer->getStatusCode() >= 500 && $answer->getStatusCode() !== 503) {
             $this->faults[] = $path.' on box '.$to.': '.($answer->exception?->getMessage() ?? $answer->getStatusCode()).' at '.($answer->exception?->getFile() ?? '').':'.($answer->exception?->getLine() ?? '');
         }
@@ -555,10 +563,12 @@ class MeshRulingsTwoBoxTest extends TestCase
         [$error, $result] = app(MeshResync::class)->start($owner, $this->ids['b']['server_id']);
         $this->assertNull($error);
         // The two boxes authenticate again, compare their records and bring them in step.
-        $this->assertTrue($result['authenticated']);
+        $this->assertSame([], $this->faults);
+        $this->assertTrue($result['authenticated'], $result['sentence']);
         $this->assertGreaterThan(0, $result['rows_behind']);
         $this->assertGreaterThan(0, $result['rows_sent']);
-        $this->assertSame('in_step', $result['status']);
+        $this->assertSame([], $this->faults);
+        $this->assertSame('in_step', $result['status'], $result['sentence']);
         $this->assertStringContainsString('The two boxes are in step.', $result['sentence']);
         // The page states the result: it reads the newest result per node.
         $this->assertSame($result['sentence'], app(MeshResync::class)->latest()[$this->ids['b']['server_id']]['sentence']);
