@@ -3,6 +3,8 @@
  * Frame/HouseholdHome — the Household space home (lane F1, GET /spaces/household).
  * The person's household: its people, its rooms and its accounts, read from the household
  * tables. No room, person or place is made up: an empty household shows the step that fills it.
+ * W-0831: the home also shows what the household shares (the coming events of its calendars, the
+ * open tasks of its lists and its notes, read by Bodies/BodyAgenda) and links its files.
  */
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -11,6 +13,7 @@ import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SpacePages from '@/Components/Frame/SpacePages.vue';
+import BodyAgenda from '@/Components/Bodies/BodyAgenda.vue';
 import { STATE_LOOK, accountName } from '@/lib/accountsKeys.js';
 
 defineProps({
@@ -60,6 +63,17 @@ const { t } = useI18n({ useScope: 'global' });
                 <EmptyState v-else icon="home" :title="t('c_frame.hh_rooms_none')" :body="t('c_frame.hh_rooms_none_body')">
                     <Link href="/household#rooms" class="btn btn--ghost btn--sm">{{ t('c_frame.hh_rooms_add') }}</Link>
                 </EmptyState>
+            </FrameCard>
+
+            <FrameCard :title="t('c_frame.hh_shared')" more="/household#shared" :more-label="t('c_frame.open')" data-section="household-shared">
+                <BodyAgenda :key="current.id" :src="`/household/${current.id}/home`" />
+                <Link href="/household#shared" class="frame-row" data-row="household-files">
+                    <Icon name="folder" size="sm" />
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t('c_frame.hh_files') }}</span>
+                        <span class="frame-row-s">{{ t('c_frame.hh_files_note') }}</span>
+                    </span>
+                </Link>
             </FrameCard>
 
             <FrameCard :title="t('c_frame.pg_keys')" more="/keys?owner=household" :more-label="t('c_frame.open')">
