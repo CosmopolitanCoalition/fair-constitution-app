@@ -82,5 +82,6 @@
   "dkind_custom_form": "Own form",
   "dkind_other": "Other",
   "doc_active": "In use",
-  "doc_retired": "Retired"
+  "doc_retired": "Retired",
+  "reg_carried_by_template": "Carried by the box template"
 }
