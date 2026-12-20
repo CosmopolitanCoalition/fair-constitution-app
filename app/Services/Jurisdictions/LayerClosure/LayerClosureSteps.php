@@ -28,6 +28,12 @@ use Illuminate\Support\Str;
  * - copy_committees, copy_orders, copy_cases: one copy per record for the former child, with the
  *   record's history and the source. The original is not changed.
  * - list_cases: each open case of the closed court is listed to wait for its justices' order.
+ * - resize_type_b: the level above now holds the former children as its own constituents. Its
+ *   Type B seats are computed again with the one Type B ladder (TypeBSeatLadder::apportion),
+ *   over its direct children as they stand now. The seat law itself is not changed here.
+ *
+ * A copy step with a source place (a union, LayerClosures::beginUnion) reads the records of that
+ * place and writes the copies to its target: the same copy in reverse.
  */
 class LayerClosureSteps
 {
@@ -42,6 +48,9 @@ class LayerClosureSteps
 
     /** The status a closed legislature, executive or court carries. Each of the three tables has it. */
     public const CLOSED_STATUS = 'dissolved';
+
+    /** What the last batch changed, for its audit entry (the Type B resize). */
+    private ?array $detail = null;
 
     public function __construct(private readonly LayerClosures $closures) {}
 
@@ -68,6 +77,7 @@ class LayerClosureSteps
      */
     public function runBatch(string $closureId, string $stepKey): array
     {
+        $this->detail = null;
         $closure = $this->closures->find($closureId);
         $step = $closure === null ? null : DB::table('layer_closure_steps')
             ->where('closure_id', $closureId)->where('step_key', $stepKey)->lockForUpdate()->first();
@@ -94,6 +104,7 @@ class LayerClosureSteps
             'close_executive' => $this->closeInstitutions($closure, $step, 'executive', 'executives', $n),
             'close_judiciary' => $this->closeInstitutions($closure, $step, 'judiciary', 'judiciaries', $n),
             'end_appointments' => $this->endAppointments($closure, $step, $n),
+            'resize_type_b' => $this->resizeTypeB($closure, $step),
             'copy_laws' => $this->countLaws($closure, $step),
             'copy_committees' => $this->copyBatch($closure, $step, 'committee', $n),
             'copy_orders' => $this->copyBatch($closure, $step, 'executive_order', $n),
@@ -211,7 +222,8 @@ class LayerClosureSteps
     private function copyBatch(object $closure, object $step, string $type, int $n): array
     {
         $target = (string) $step->target_jurisdiction_id;
-        $source = $this->sourceQuery($closure, $type);
+        $from = self::sourceOf($closure, $step);
+        $source = $this->sourceQuery($from, $type);
         if ($source === null) {
             return [0, 0, 0, true, $step->cursor, null];
         }
@@ -235,11 +247,11 @@ class LayerClosureSteps
                 'process_id' => (string) $closure->process_id,
                 'source_type' => $type,
                 'source_id' => (string) $row->id,
-                'source_jurisdiction_id' => (string) $closure->intermediary_jurisdiction_id,
+                'source_jurisdiction_id' => $from,
                 'target_jurisdiction_id' => $target,
                 'title' => Str::limit($this->titleOf($type, $row), 250, ''),
                 'source_status' => isset($row->status) ? Str::limit((string) $row->status, 24, '') : null,
-                'snapshot' => json_encode($this->snapshot($closure, $type, $row), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR),
+                'snapshot' => json_encode($this->snapshot($closure, $from, $type, $row), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR),
                 'copied_at' => $now,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -250,16 +262,23 @@ class LayerClosureSteps
         }
 
         $done = DB::table('layer_record_copies')->where('closure_id', (string) $closure->id)
-            ->where('source_type', $type)->where('target_jurisdiction_id', $target)->count();
+            ->where('source_type', $type)->where('target_jurisdiction_id', $target)->where('source_jurisdiction_id', $from)->count();
         $cursor = $rows->isEmpty() ? $step->cursor : (string) $rows->last()->id;
 
         return [count($insert), $done, $source()->count(), $rows->count() < $n, $cursor, null];
     }
 
-    /** The source rows of one copy kind, as a fresh query each call, or null when the table is absent. */
-    private function sourceQuery(object $closure, string $type): ?\Closure
+    /** The place a copy step reads from: its own source (a union member), else the closed layer. */
+    public static function sourceOf(object $closure, object $step): string
     {
-        $place = (string) $closure->intermediary_jurisdiction_id;
+        $own = $step->source_jurisdiction_id ?? null;
+
+        return $own !== null && $own !== '' ? (string) $own : (string) $closure->intermediary_jurisdiction_id;
+    }
+
+    /** The source rows of one copy kind, as a fresh query each call, or null when the table is absent. */
+    private function sourceQuery(string $place, string $type): ?\Closure
+    {
         [$table, $parentTable, $parentKey] = match ($type) {
             'committee' => ['committees', 'legislatures', 'legislature_id'],
             'executive_order' => ['executive_orders', 'executives', 'executive_id'],
@@ -300,7 +319,7 @@ class LayerClosureSteps
     }
 
     /** The record and its history, as it stands now. */
-    private function snapshot(object $closure, string $type, object $row): array
+    private function snapshot(object $closure, string $from, string $type, object $row): array
     {
         $record = (array) $row;
         $history = match ($type) {
@@ -313,7 +332,7 @@ class LayerClosureSteps
             'source' => [
                 'type' => $type,
                 'id' => (string) $row->id,
-                'jurisdiction_id' => (string) $closure->intermediary_jurisdiction_id,
+                'jurisdiction_id' => $from,
                 'process_id' => (string) $closure->process_id,
                 'closed_on' => (string) $closure->closed_on,
                 'mirrored' => true,
@@ -368,6 +387,59 @@ class LayerClosureSteps
         }
 
         return $out;
+    }
+
+    // ------------------------------------------------------------------ the level above
+
+    /**
+     * The level above holds the former children now. Its Type B seats are computed again from its
+     * direct children with the one ladder. The closed layer is no longer a constituent. Reads one
+     * parent's children only.
+     *
+     * @return array{0:int,1:int,2:int,3:bool,4:?string,5:?string}
+     */
+    private function resizeTypeB(object $closure, object $step): array
+    {
+        $parent = $closure->encompassing_jurisdiction_id !== null ? (string) $closure->encompassing_jurisdiction_id : null;
+        if ($parent === null || ! Schema::hasTable('legislatures') || ! Schema::hasColumn('legislatures', 'type_b_seats')) {
+            return [0, 0, 0, true, null, null];
+        }
+        $leg = DB::table('legislatures')->where('jurisdiction_id', $parent)->whereNull('deleted_at')
+            ->orderBy('created_at')->first();
+        if ($leg === null) {
+            return [0, 0, 0, true, null, null];
+        }
+
+        $children = DB::table('jurisdictions')->where('parent_id', $parent)->whereNull('deleted_at')
+            ->where('id', '!=', (string) $closure->intermediary_jurisdiction_id)
+            ->when(Schema::hasColumn('jurisdictions', 'lifecycle_status'), fn ($q) => $q->where(fn ($w) => $w->whereNull('lifecycle_status')->orWhere('lifecycle_status', '!=', 'disintermediated')))
+            ->pluck(Schema::hasColumn('jurisdictions', 'population') ? 'population' : 'id');
+        $populations = Schema::hasColumn('jurisdictions', 'population')
+            ? $children->map(fn ($p) => (int) $p)->values()->all()
+            : $children->map(fn () => 0)->values()->all();
+
+        $startingRep = Schema::hasTable('constitutional_settings') && Schema::hasColumn('constitutional_settings', 'type_b_seats_per_child')
+            ? (int) (DB::table('constitutional_settings')->where('jurisdiction_id', $parent)->value('type_b_seats_per_child') ?? 5)
+            : 5;
+        $typeA = (int) ($leg->type_a_seats ?? 0);
+        $ladder = \App\Services\Legislature\TypeBSeatLadder::apportion($typeA, $populations, $startingRep, (int) array_sum(array_map(fn ($p) => max(0, $p), $populations)));
+
+        $old = (int) $leg->type_b_seats;
+        $new = (int) $ladder['seats'];
+        $total = max(0, (int) ($leg->total_seats ?? ($typeA + $old)) - $old + $new);
+        $update = ['type_b_seats' => $new, 'updated_at' => now()];
+        foreach (['total_seats' => $total, 'quorum_required' => \App\Support\QuorumLaw::required($total),
+            'type_b_rep_floor' => $ladder['rep_floor'], 'type_b_needs_districting' => $ladder['needs_districting']] as $col => $value) {
+            if (Schema::hasColumn('legislatures', $col)) {
+                $update[$col] = $value;
+            }
+        }
+        DB::table('legislatures')->where('id', $leg->id)->update($update);
+
+        $this->detail = ['legislature_id' => (string) $leg->id, 'constituents' => count($populations), 'type_b_before' => $old,
+            'type_b_after' => $new, 'rep_floor' => (int) $ladder['rep_floor'], 'needs_districting' => (bool) $ladder['needs_districting'], 'total_seats' => $total];
+
+        return [1, 1, 1, true, null, null];
     }
 
     // ------------------------------------------------------------------ open cases
@@ -444,7 +516,7 @@ class LayerClosureSteps
 
     private function result(object $closure, object $step, int $batch, int $done, int $total, string $state): array
     {
-        return [
+        return array_filter([
             'closure_id' => (string) $closure->id,
             'process_id' => (string) $closure->process_id,
             'step' => (string) $step->step_key,
@@ -454,6 +526,7 @@ class LayerClosureSteps
             'total' => $total,
             'state' => $state,
             'closure' => (string) DB::table('layer_closures')->where('id', $closure->id)->value('status'),
-        ];
+            'detail' => $this->detail,
+        ], fn ($v) => $v !== null);
     }
 }

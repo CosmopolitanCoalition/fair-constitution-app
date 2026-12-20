@@ -44,6 +44,18 @@ class BrainVoicesTest extends TestCase
     /** When true, the local model server answers every chat call with an error. */
     private bool $localDown = false;
 
+    /** When true, the local model asks for a tool in every round, so it never finishes (a request beyond it). */
+    private bool $localLoops = false;
+
+    /**
+     * The test double of a local model server that unloads its model (W-0744). Null: the plain fake.
+     * Else: 'until' is the app-clock second the model stays loaded to, and 'chats' holds, for each chat
+     * call, whether the model was loaded when the call came (true) or had to be loaded first (false).
+     *
+     * @var array{until: ?int, unload_s: int, chats: list<bool>}|null
+     */
+    private ?array $ollama = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -76,14 +88,29 @@ class BrainVoicesTest extends TestCase
             if (str_contains($r->url(), 'cloud.example.test')) {
                 return Http::response(['choices' => [['message' => ['role' => 'assistant', 'content' => 'Your dog is called Rex.']]], 'usage' => ['prompt_tokens' => 20, 'completion_tokens' => 5]]);
             }
+            $clock = now()->getTimestamp();
             if (str_contains($r->url(), '/api/generate')) {
+                if ($this->ollama !== null) {
+                    $this->ollama['until'] = $clock + $this->ollama['unload_s'];
+                }
+
                 return Http::response(['model' => 'model-local', 'done' => true]);
             }
             if (str_contains($r->url(), '/api/ps')) {
-                return Http::response(['models' => [['name' => 'model-local', 'model' => 'model-local', 'expires_at' => now()->addSeconds(240)->toIso8601String()]]]);
+                $until = $this->ollama !== null ? $this->ollama['until'] : $clock + 240;
+
+                return Http::response(['models' => [['name' => 'model-local', 'model' => 'model-local', 'expires_at' => date(DATE_ATOM, (int) $until)]]]);
             }
             if ($this->localDown) {
                 return Http::response(['error' => 'down'], 500);
+            }
+            if ($this->ollama !== null) {
+                $this->ollama['chats'][] = $this->ollama['until'] !== null && $clock <= $this->ollama['until'];
+                $this->ollama['until'] = $clock + $this->ollama['unload_s'];
+            }
+            if ($this->localLoops) {
+                return Http::response(['choices' => [['message' => ['role' => 'assistant', 'content' => null, 'tool_calls' => [
+                    ['id' => 'c'.Str::random(6), 'type' => 'function', 'function' => ['name' => 'tasks', 'arguments' => json_encode(['action' => 'list'])]]]]]]]);
             }
 
             return Http::response(['choices' => [['message' => ['role' => 'assistant', 'content' => 'The local model answers.']]], 'usage' => ['prompt_tokens' => 10, 'completion_tokens' => 4]]);
@@ -143,6 +170,8 @@ class BrainVoicesTest extends TestCase
         $this->assertSame(['target' => 'local', 'carry' => false], BrainSwitch::parse('Switch to local.'));
         $this->assertSame(['target' => 'local', 'carry' => true], BrainSwitch::parse('switch to the local and carry on'));
         $this->assertSame(['target' => 'back', 'carry' => false], BrainSwitch::parse('Switch back'));
+        $this->assertSame(['target' => 'back', 'carry' => false], BrainSwitch::parse('go back to the previous model'));
+        $this->assertNull(BrainSwitch::parse('go back'), 'A bare "go back" is the back of the display (W-0735).');
         $this->assertNull(BrainSwitch::parse('What is on today'));
 
         $ann = $this->person('ann@example.test');
@@ -152,6 +181,8 @@ class BrainVoicesTest extends TestCase
         $this->assertTrue($switch->claims($ann->id, 'switch to the main model'));
         $this->assertTrue($switch->claims($ann->id, 'switch to the office model'), 'A model the person lacks is refused, not passed on.');
         $this->assertFalse($switch->claims($ann->id, 'switch to the calendar on the tv'), 'A page stays with the page commands.');
+        $this->assertFalse($switch->claims($ann->id, 'go back'), 'On a box with brains, "go back" stays the back of the display.');
+        $this->assertSame('', app(\App\Services\Assistant\VoiceCommands::class)->handle($ann->id, 'go back', 'UTC'));
     }
 
     public function test_a_spoken_switch_changes_the_voice_named_in_the_reply_and_says_one_line(): void
@@ -321,6 +352,82 @@ class BrainVoicesTest extends TestCase
         Cache::flush();
         app(BrainRoster::class)->save($ann->id, BrainRoster::LOCAL, ['paid' => true]);
         $this->assertSame(['checked' => 1, 'sent' => 0], $keep->sweep());
+    }
+
+    public function test_a_request_beyond_the_local_model_gets_an_offer_of_the_paid_model_and_no_silent_switch(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->models($ann);
+        app(BrainRoster::class)->save($ann->id, 'own', ['paid' => true]);
+        [$h] = $this->voiceKey($ann);
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'switch to local', 'session' => 'sess-b'], $h)->assertOk()->assertJson(['mode' => 'switch']);
+        // The local model works, but it cannot finish this request: it asks for a tool in every round until the rounds run out.
+        $this->localLoops = true;
+
+        $offer = $this->postJson('/api/v1/assistant/voice', ['message' => 'Plan my whole year of meals', 'session' => 'sess-b'], $h)->assertOk()->json();
+        $this->assertSame('offer', $offer['mode']);
+        $this->assertSame('The local model cannot do that. I can ask the main model. It is a paid connection. Shall I?', $offer['speech']);
+        $this->assertSame('approval-pending', $offer['denied']);
+        $this->assertGreaterThan(1, count($this->sentTo('192.168.1.50')), 'The local model was asked first, in several rounds.');
+        $this->assertSame([], $this->sentTo('cloud.example.test'), 'Nothing goes to the paid model before the yes.');
+        $this->assertSame('local', DB::table('assistant_brain_switches')->where('user_id', $ann->id)->value('brain'), 'The brain is never switched silently.');
+
+        $yes = $this->postJson('/api/v1/assistant/voice', ['message' => 'yes', 'session' => 'sess-b', 'wakeless' => true], $h)->assertOk()->json();
+        $this->assertSame('Approved. Your dog is called Rex.', $yes['speech']);
+        $this->assertCount(1, $this->sentTo('cloud.example.test'));
+        $this->assertSame('local', DB::table('assistant_brain_switches')->where('user_id', $ann->id)->value('brain'), 'The yes answers one request; the conversation keeps the local model.');
+    }
+
+    public function test_a_turn_that_waits_on_a_card_is_not_beyond_the_model(): void
+    {
+        $this->assertTrue(BrainSwitch::cannot(['mode' => 'model', 'beyond' => true]));
+        $this->assertFalse(BrainSwitch::cannot(['mode' => 'model', 'beyond' => false]));
+        $this->assertFalse(BrainSwitch::cannot(['mode' => 'model', 'text' => 'Here you are.']));
+
+        // The rounds ran out while a card waits: the model is not offered away from the card.
+        config(['assistant.max_tool_rounds' => 1]);
+        $this->localLoops = true;
+        $brain = new \App\Services\Assistant\Brain\ModelBrain(['endpoint' => self::LOCAL, 'model' => 'model-local', 'key' => '']);
+        $turn = ['system' => 'x', 'history' => [], 'message' => 'm', 'tools' => [['type' => 'function']], 'outside' => false];
+        $plain = $brain->answer($turn, fn () => ['text' => 'ok']);
+        $this->assertTrue($plain['beyond']);
+        $carded = $brain->answer($turn, fn () => ['text' => 'A card waits.', 'denied' => 'approval-pending', 'approval' => ['id' => 'a1']]);
+        $this->assertFalse($carded['beyond']);
+    }
+
+    public function test_after_thirty_idle_minutes_a_spoken_request_finds_the_local_model_loaded(): void
+    {
+        // The double unloads the model after five idle minutes, the default of the local model server.
+        $this->ollama = ['until' => null, 'unload_s' => 300, 'chats' => []];
+        $ann = $this->person('ann@example.test');
+        $this->models($ann);
+        [$h, $keyId] = $this->voiceKey($ann);
+        $this->postJson('/api/v1/assistant/voices', ['voices' => ['en_GB-alan-low', 'en_US-ryan-medium']], $h)->assertOk();
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'switch to local', 'session' => 'sess-c'], $h)->assertOk()->assertJson(['mode' => 'switch']);
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'Tell me a short story', 'session' => 'sess-c'], $h)->assertOk()->assertJson(['text' => 'The local model answers.']);
+        $this->assertSame([false], $this->ollama['chats'], 'The first request loads the model.');
+
+        // Thirty idle minutes. The display repeats its state every 30 seconds; the scheduler runs the keep-loaded command every minute.
+        for ($half = 1; $half <= 60; $half++) {
+            $this->travel(30)->seconds();
+            $this->postJson('/api/v1/assistant/presence', ['state' => 'idle', 'beat' => true], $h)->assertOk();
+            if ($half % 2 === 0) {
+                $this->artisan('assistant:keep-local-loaded')->assertSuccessful();
+            }
+            $this->assertGreaterThanOrEqual(now()->getTimestamp(), (int) $this->ollama['until'], "The model stayed loaded at second {$half}x30.");
+        }
+        $keeps = count($this->sentTo('/api/generate'));
+        $this->assertGreaterThanOrEqual(6, $keeps);
+        $this->assertLessThanOrEqual(30, $keeps, 'At most one keep-loaded call a minute.');
+
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'Tell me another story', 'session' => 'sess-c'], $h)->assertOk()->assertJson(['text' => 'The local model answers.']);
+        $this->assertSame([false, true], $this->ollama['chats'], 'After 30 idle minutes the request finds the model loaded: no load delay.');
+        $this->assertSame([], $this->sentTo('cloud.example.test'), 'No call went to the paid model.');
+
+        // The double is real: with no keep-loaded call the model unloads, and the next request has to load it.
+        $this->travel(6)->minutes();
+        $this->postJson('/api/v1/assistant/voice', ['message' => 'And one more', 'session' => 'sess-c'], $h)->assertOk();
+        $this->assertSame([false, true, false], $this->ollama['chats']);
     }
 
     public function test_a_local_model_connection_at_a_public_address_is_never_kept_loaded(): void

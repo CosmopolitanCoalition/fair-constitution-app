@@ -230,6 +230,72 @@ class ExecutiveAlterationService
     }
 
     /**
+     * An office election has ended (certified). A passed alteration that
+     * waited for it now applies: its own election is scheduled through the
+     * conversion path. When the ended election already had the asked shape,
+     * the alteration is in effect through it. Returns the alteration moved,
+     * or null when none waited.
+     */
+    public function onOfficeElectionEnded(Executive $executive, Legislature $legislature, Election $ended): ?ExecutiveAlteration
+    {
+        if (! Schema::hasTable('executive_alterations')) {
+            return null;
+        }
+
+        $alteration = ExecutiveAlteration::query()
+            ->where('executive_id', (string) $executive->id)
+            ->where('status', ExecutiveAlteration::STATUS_WAITING)
+            ->orderBy('decided_at')
+            ->orderBy('created_at')
+            ->first();
+
+        if ($alteration === null) {
+            return null;
+        }
+
+        $payload = ['target_type' => (string) $alteration->target_type, 'member_count' => (int) $alteration->member_count];
+
+        if ($this->raceMatches($ended, $payload)) {
+            $election = $ended;
+        } else {
+            $this->formation->scheduleConversionElection($executive, $legislature, $payload);
+            $election = $this->pendingElection($executive);
+        }
+
+        $matches = $election !== null && $this->raceMatches($election, $payload);
+
+        if (! $matches) {
+            return null;
+        }
+
+        $alteration->forceFill([
+            'status' => ExecutiveAlteration::STATUS_SCHEDULED,
+            'election_id' => (string) $election->id,
+            'note' => null,
+        ])->save();
+
+        $this->audit->append(
+            module: 'executive',
+            event: 'executive.alteration_applied',
+            payload: [
+                'executive_id' => (string) $executive->id,
+                'process_id' => (string) $alteration->process_id,
+                'alteration_id' => (string) $alteration->id,
+                'target_type' => $payload['target_type'],
+                'member_count' => $payload['member_count'],
+                'prior_type' => $alteration->prior_type,
+                'election_id' => (string) $election->id,
+                'after_election_id' => (string) $ended->id,
+                'status' => $alteration->status,
+            ],
+            ref: 'F-LEG-015',
+            jurisdictionId: (string) $legislature->jurisdiction_id,
+        );
+
+        return $alteration;
+    }
+
+    /**
      * The alterations of one office, newest first, for the office page.
      *
      * @return list<array<string, mixed>>
