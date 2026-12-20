@@ -309,7 +309,8 @@
                     "fields": [
                         "endpoint",
                         "model",
-                        "vision"
+                        "vision",
+                        "context"
                     ]
                 },
                 {
@@ -364,6 +365,7 @@
                         "endpoint",
                         "model",
                         "vision",
+                        "context",
                         "secret"
                     ]
                 },
