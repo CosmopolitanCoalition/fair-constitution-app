@@ -68,10 +68,13 @@ class AssistantFloorVoteTest extends TestCase
         return $row + ['published' => $published];
     }
 
-    /** The record entries of the floor vote form, oldest first: [actor, rejected, how it was confirmed]. */
+    /**
+     * The record entries of the floor vote filings, oldest first: [actor, rejected, how it was confirmed].
+     * The entry of the same form that marks the voter present is left out.
+     */
     private function filings(): array
     {
-        return DB::table('audit_log')->where('ref', 'F-LEG-004')->orderBy('seq')->get()
+        return DB::table('audit_log')->where('ref', 'F-LEG-004')->where(fn ($q) => $q->where('event', 'vote.cast')->orWhere('rejected', true))->orderBy('seq')->get()
             ->map(fn ($e) => [(string) $e->actor_user_id, (bool) $e->rejected, json_decode((string) $e->payload, true)['_confirmed_by'] ?? null])->all();
     }
 
