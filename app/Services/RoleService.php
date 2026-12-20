@@ -61,7 +61,10 @@ use Illuminate\Support\Facades\DB;
  *   R-23 Org agent     — organizations.agent_user_id points at the user on
  *                        an active org (the minimal Phase B substrate
  *                        gating F-ORG-002; full org module is Phase D)
- *   R-24 Org member    — any org_memberships row status 'active' (Phase D)
+ *   R-24 Org member    — any org_memberships row status 'active' (Phase D),
+ *                        or an open stake the person holds in an organization:
+ *                        holding shares is membership (operator ruling
+ *                        2026-12-19, rubric shareholder-board-race)
  *   R-25 Worker        — any org_workers row status 'active' (Phase D)
  *   R-26 Owner board   — a SEATED board_seats row seat_class
  *                        'owner_elected' (Phase D)
@@ -557,7 +560,12 @@ class RoleService implements ResolvesRoles
     // Phase D fact queries (organizations §D.3 — derived, never stored)
     // -------------------------------------------------------------------------
 
-    /** R-24: any active org membership on a non-dissolved org. */
+    /**
+     * R-24: any active org membership on a non-dissolved org, or an open stake the
+     * person holds in one. Holding shares is membership in a share organization; no
+     * work role and no residency are needed (operator ruling 2026-12-19, rubric
+     * shareholder-board-race).
+     */
     private function hasOrgMembership(string $userId): bool
     {
         return DB::table('org_memberships as m')
@@ -567,7 +575,15 @@ class RoleService implements ResolvesRoles
             ->whereNull('m.deleted_at')
             ->where('o.status', '!=', 'dissolved')
             ->whereNull('o.deleted_at')
-            ->exists();
+            ->exists()
+            || DB::table('org_ownership_stakes as s')
+                ->join('organizations as o', 'o.id', '=', 's.organization_id')
+                ->where('s.holder_type', 'users')
+                ->where('s.holder_id', $userId)
+                ->whereNull('s.ended_at')
+                ->where('o.status', '!=', 'dissolved')
+                ->whereNull('o.deleted_at')
+                ->exists();
     }
 
     /** R-25: any active worker registration (F-IND-014, countersigned). */

@@ -38,6 +38,7 @@ class BoardSeat extends Model
         'appointment_id',
         'elected_in_race_id',
         'term_id',
+        'rest_of_term_ends_on',
         'is_chair',
         'status',
     ];
@@ -45,6 +46,7 @@ class BoardSeat extends Model
     protected $casts = [
         'seat_no'  => 'integer',
         'is_chair' => 'boolean',
+        'rest_of_term_ends_on' => 'date',
     ];
 
     public function board(): BelongsTo

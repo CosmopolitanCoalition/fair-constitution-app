@@ -102,6 +102,10 @@ class OrgBoardSeatingService
                         break; // every vacant seat of the class is filled
                     }
 
+                    // A replacement serves the rest of the term of the seat (ruling 2026-12-19);
+                    // a seat with nothing carried takes the full cycle.
+                    $endsOn = \App\Support\RestOfTerm::end($window['starts_on'], $seat->rest_of_term_ends_on, $window['ends_on']);
+
                     $term = Term::create([
                         'office_kind'        => 'board_seat',
                         'office_type'        => 'board_seats',
@@ -111,7 +115,7 @@ class OrgBoardSeatingService
                         'legislature_id'     => null,
                         'term_class'         => 'org_cycle',
                         'starts_on'          => $window['starts_on']->toDateString(),
-                        'ends_on'            => $window['ends_on']->toDateString(),
+                        'ends_on'            => $endsOn->toDateString(),
                         'source_election_id' => (string) $election->id,
                         'status'             => Term::STATUS_ACTIVE,
                     ]);
@@ -120,6 +124,7 @@ class OrgBoardSeatingService
                         'holder_user_id'     => (string) $candidacy->user_id,
                         'elected_in_race_id' => (string) $race->id,
                         'term_id'            => (string) $term->id,
+                        'rest_of_term_ends_on' => null,
                         'status'             => BoardSeat::STATUS_SEATED,
                     ])->save();
 
@@ -134,6 +139,7 @@ class OrgBoardSeatingService
                         'candidacy_id' => (string) $candidacy->id,
                         'race_id'      => (string) $race->id,
                         'term_id'      => (string) $term->id,
+                        'ends_on'      => $endsOn->toDateString(),
                     ];
                 }
 

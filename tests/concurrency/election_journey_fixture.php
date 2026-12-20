@@ -176,6 +176,7 @@ function createSchema(): void
         "CREATE TABLE org_staff_grants (id uuid PRIMARY KEY, grantee_user_id uuid, organization_id uuid, status text, deleted_at timestamptz)",
         "CREATE TABLE org_memberships (id uuid PRIMARY KEY, user_id uuid, organization_id uuid, status text, deleted_at timestamptz)",
         "CREATE TABLE org_workers (id uuid PRIMARY KEY, user_id uuid, status text, deleted_at timestamptz)",
+        "CREATE TABLE org_ownership_stakes (id uuid PRIMARY KEY, organization_id uuid, holder_type text, holder_id uuid, ended_at timestamptz)",
         "CREATE TABLE boards (id uuid PRIMARY KEY, boardable_type text, status text, deleted_at timestamptz)",
         "CREATE TABLE board_seats (id uuid PRIMARY KEY, board_id uuid, holder_user_id uuid, seat_class text, is_chair boolean DEFAULT false, status text, deleted_at timestamptz)",
         "CREATE TABLE admin_offices (id uuid PRIMARY KEY, status text, deleted_at timestamptz)",

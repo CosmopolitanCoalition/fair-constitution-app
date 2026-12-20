@@ -69,9 +69,18 @@ final class BoardElectionSurfaceTest extends TestCase
         $schema->create('org_memberships', function (Blueprint $t) {
             $t->uuid('id')->primary();
             $t->uuid('organization_id');
+            $t->uuid('user_id')->nullable();
             $t->string('kind');
             $t->string('status');
             $t->softDeletes();
+        });
+        // Holding shares is membership (ruling 2026-12-19): the count of the owners' side reads the stakes.
+        $schema->create('org_ownership_stakes', function (Blueprint $t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->string('holder_type');
+            $t->uuid('holder_id');
+            $t->timestampTz('ended_at')->nullable();
         });
         $schema->create('org_workers', function (Blueprint $t) {
             $t->uuid('id')->primary();

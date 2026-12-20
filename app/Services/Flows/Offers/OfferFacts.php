@@ -200,7 +200,12 @@ final class OfferFacts
             'R-24' => DB::table('org_memberships as m')->join('organizations as o', 'o.id', '=', 'm.organization_id')
                 ->where('m.user_id', $uid)->where('m.status', 'active')->whereNull('m.deleted_at')
                 ->where('o.status', '!=', 'dissolved')->whereNull('o.deleted_at')
-                ->orderByDesc('m.accepted_at')->first(['o.name as place', 'm.accepted_at as since']),
+                ->orderByDesc('m.accepted_at')->first(['o.name as place', 'm.accepted_at as since'])
+                // Holding shares is membership (operator ruling 2026-12-19, rubric shareholder-board-race).
+                ?? DB::table('org_ownership_stakes as s')->join('organizations as o', 'o.id', '=', 's.organization_id')
+                    ->where('s.holder_type', 'users')->where('s.holder_id', $uid)->whereNull('s.ended_at')
+                    ->where('o.status', '!=', 'dissolved')->whereNull('o.deleted_at')
+                    ->orderByDesc('s.as_of')->first(['o.name as place', 's.as_of as since']),
             // A worker of an organization or of a department: the employer is the place.
             'R-25' => DB::table('org_workers as w')
                 ->leftJoin('organizations as o', fn ($j) => $j->on('o.id', '=', 'w.employer_id')->where('w.employer_type', 'organizations'))

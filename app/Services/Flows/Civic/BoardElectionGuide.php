@@ -94,7 +94,7 @@ final class BoardElectionGuide
             'items' => $items, 'lines' => []];
     }
 
-    /** @return list<string> the organizations where the person is an active member or worker */
+    /** @return list<string> the organizations where the person is an active member or worker, or holds shares */
     public static function orgsOf(string $uid): array
     {
         $members = DB::table('org_memberships')->where('user_id', $uid)->where('status', OrgMembership::STATUS_ACTIVE)->whereNull('deleted_at')
@@ -102,7 +102,11 @@ final class BoardElectionGuide
         $workers = DB::table('org_workers')->where('user_id', $uid)->where('employer_type', OrgWorker::EMPLOYER_ORGANIZATIONS)
             ->where('status', OrgWorker::STATUS_ACTIVE)->whereNull('deleted_at')->pluck('employer_id')->all();
 
-        return array_values(array_unique(array_map('strval', [...$members, ...$workers])));
+        // Holding shares is membership (operator ruling 2026-12-19, rubric shareholder-board-race).
+        $holders = DB::table('org_ownership_stakes')->where('holder_type', 'users')->where('holder_id', $uid)->whereNull('ended_at')
+            ->pluck('organization_id')->all();
+
+        return array_values(array_unique(array_map('strval', [...$members, ...$workers, ...$holders])));
     }
 
     private function none(string $why, string $key): array

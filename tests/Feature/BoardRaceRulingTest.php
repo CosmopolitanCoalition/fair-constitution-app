@@ -156,6 +156,74 @@ class BoardRaceRulingTest extends TestCase
         $this->assertSame(1, DB::table('candidacies')->where('user_id', $bo->id)->count());
     }
 
+    /**
+     * Operator ruling 2026-12-19, night (rubric shareholder-board-race, work row W-1005): holding shares
+     * is membership in a share organization. No work role and no residency are needed.
+     */
+    public function test_a_person_who_only_holds_shares_stands_and_votes_on_the_owners_side_and_a_person_with_nothing_is_refused(): void
+    {
+        $ann = $this->person('Ann');
+        $place = $this->realPlace('Riverton', [$ann]);
+        $org = $this->realOrg($place, $ann, 'stock');
+        $bo = $this->person('Bo'); // holds shares: no membership row, no worker row, no residency anywhere
+        DB::table('org_ownership_stakes')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'holder_type' => 'users',
+            'holder_id' => $bo->id, 'units' => 10, 'acquired_via' => 'issue', 'as_of' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $cy = $this->person('Cy'); // sold every share: the stake is closed
+        DB::table('org_ownership_stakes')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'holder_type' => 'users',
+            'holder_id' => $cy->id, 'units' => 10, 'acquired_via' => 'issue', 'as_of' => now()->subYear(), 'ended_at' => now()->subDay(),
+            'created_at' => now(), 'updated_at' => now()]);
+        $di = $this->person('Di'); // no stake, no membership
+        foreach ([$bo, $cy, $di] as $person) {
+            $this->assertSame(0, DB::table('org_memberships')->where('user_id', $person->id)->count());
+            $this->assertSame(0, DB::table('org_workers')->where('user_id', $person->id)->count());
+            $this->assertSame(0, DB::table('residency_confirmations')->where('user_id', $person->id)->count());
+        }
+        $roles = app(\App\Services\RoleService::class);
+        $this->assertContains('R-24', $roles->rolesFor($bo), 'holding shares is membership');
+        $this->assertNotContains('R-24', $roles->rolesFor($cy));
+        $this->assertNotContains('R-24', $roles->rolesFor($di));
+        $engine = app(ConstitutionalEngine::class);
+
+        // Stand: the owners' election is in its nomination phase.
+        [$race] = $this->realBoardRace($org, $place, 'owners', 2, [$this->person('Ed'), $this->person('Flo')]);
+        $election = (string) DB::table('election_races')->where('id', $race)->value('election_id');
+        DB::table('elections')->where('id', $election)->update(['status' => Election::STATUS_APPROVAL_OPEN]);
+        $engine->file('F-IND-011', $bo, ['election_id' => $election]);
+        $this->assertSame(Candidacy::STATUS_VALIDATED, DB::table('candidacies')->where('user_id', $bo->id)->value('status'));
+        foreach ([$cy, $di] as $person) {
+            $this->turnedAway(fn () => $engine->file('F-IND-011', $person, ['election_id' => $election]));
+        }
+        $this->assertSame(0, DB::table('candidacies')->whereIn('user_id', [$cy->id, $di->id])->count());
+
+        // Vote: the ranked window opens.
+        DB::table('elections')->where('id', $election)->update(['status' => Election::STATUS_RANKED_OPEN]);
+        $finalist = (string) DB::table('candidacies')->where('race_id', $race)->where('status', Candidacy::STATUS_FINALIST)->value('id');
+        $engine->file('F-IND-007', $bo, ['race_id' => $race, 'rankings' => [$finalist]]);
+        $this->assertSame(1, DB::table('ballot_envelopes')->where('race_id', $race)->where('user_id', $bo->id)->count());
+        foreach ([$cy, $di] as $person) {
+            $this->turnedAway(fn () => $engine->file('F-IND-007', $person, ['race_id' => $race, 'rankings' => [$finalist]]));
+        }
+        $this->assertSame(1, DB::table('ballot_envelopes')->where('race_id', $race)->count());
+
+        // The guided flow of the board election finds the organization of the holder.
+        $this->assertSame([$org], \App\Services\Flows\Civic\BoardElectionGuide::orgsOf((string) $bo->id));
+        $this->assertSame([], \App\Services\Flows\Civic\BoardElectionGuide::orgsOf((string) $cy->id));
+
+        // The workers' side stays the workers' side: shares give no place in it.
+        [$workersRace, $workerCandidacies] = $this->realBoardRace($this->realOrg($place, $ann, 'stock', 'business', 'Riverton Mill'), $place, 'workers', 2, [$this->person('Gus')]);
+        $this->turnedAway(fn () => $engine->file('F-IND-007', $bo, ['race_id' => $workersRace, 'rankings' => $workerCandidacies]));
+    }
+
+    private function turnedAway(callable $fn): void
+    {
+        try {
+            $fn();
+            $this->fail('A person with no place in the board race was accepted.');
+        } catch (ConstitutionalViolation $e) {
+            $this->assertNotSame('', $e->getMessage());
+        }
+    }
+
     private function refused(callable $fn): void
     {
         try {

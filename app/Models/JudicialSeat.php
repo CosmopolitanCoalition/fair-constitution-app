@@ -60,6 +60,7 @@ class JudicialSeat extends Model
         'term_id',
         'term_starts_on',
         'term_ends_on',
+        'rest_of_term_ends_on',
         'status',
     ];
 
@@ -67,6 +68,7 @@ class JudicialSeat extends Model
         'seat_number' => 'integer',
         'term_starts_on' => 'date',
         'term_ends_on' => 'date',
+        'rest_of_term_ends_on' => 'date',
     ];
 
     public function judiciary(): BelongsTo
