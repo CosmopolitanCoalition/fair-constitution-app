@@ -95,10 +95,10 @@ class WebPushService
         return $plain;
     }
 
-    /** True when the database has the vault tables and the two sealed columns. Read once for each process and connection. */
+    /** True when the database has the vault tables and the two sealed columns. A yes is kept for each process and connection; a no is read again. */
     private static function vaultReady(): bool
     {
-        return self::$vault[DB::getDefaultConnection()] ??= Schema::hasTable('credential_owner_keys') && Schema::hasColumn('web_push_keys', 'sealed_key');
+        return (self::$vault[DB::getDefaultConnection()] ?? false) ?: (self::$vault[DB::getDefaultConnection()] = Schema::hasTable('credential_owner_keys') && Schema::hasColumn('web_push_keys', 'sealed_key'));
     }
 
     /** @var array<string, bool> */

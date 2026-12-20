@@ -109,7 +109,7 @@ final class OfferFacts
     public static function has(string $table): bool
     {
         try {
-            return self::$tables[$table] ??= Schema::hasTable($table);
+            return (self::$tables[$table] ?? false) ?: (self::$tables[$table] = Schema::hasTable($table));
         } catch (\Throwable) {
             return false;
         }

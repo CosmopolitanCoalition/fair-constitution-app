@@ -443,7 +443,7 @@ class BrainRoster
             return (bool) rescue(fn () => Schema::hasTable($name), false, false);
         }
 
-        return self::$tables[$name] ??= (bool) rescue(fn () => Schema::hasTable($name), false, false);
+        return (self::$tables[$name] ?? false) ?: (self::$tables[$name] = (bool) rescue(fn () => Schema::hasTable($name), false, false));
     }
 
     private static function column(string $table, string $column): bool
@@ -453,6 +453,6 @@ class BrainRoster
             return (bool) rescue(fn () => Schema::hasColumn($table, $column), false, false);
         }
 
-        return self::$tables[$k] ??= (bool) rescue(fn () => Schema::hasColumn($table, $column), false, false);
+        return (self::$tables[$k] ?? false) ?: (self::$tables[$k] = (bool) rescue(fn () => Schema::hasColumn($table, $column), false, false));
     }
 }

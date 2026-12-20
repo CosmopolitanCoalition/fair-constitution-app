@@ -25,7 +25,7 @@ class NotifierJoinSettings
 
     public static function ready(): bool
     {
-        return self::$ready[DB::getDefaultConnection()] ??= Schema::hasTable('notifier_settings') && Schema::hasColumn('notifier_settings', 'presence_entity');
+        return (self::$ready[DB::getDefaultConnection()] ?? false) ?: (self::$ready[DB::getDefaultConnection()] = Schema::hasTable('notifier_settings') && Schema::hasColumn('notifier_settings', 'presence_entity'));
     }
 
     /** Forgets what was read about the table. Tests that build the table call this. */

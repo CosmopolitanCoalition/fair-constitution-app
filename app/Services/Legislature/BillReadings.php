@@ -95,7 +95,7 @@ class BillReadings
     public static function available(): bool
     {
         try {
-            return self::$ready[DB::getDefaultConnection()] ??= Schema::hasTable(self::TABLE) && Schema::hasTable(self::OBJECTIONS);
+            return (self::$ready[DB::getDefaultConnection()] ?? false) ?: (self::$ready[DB::getDefaultConnection()] = Schema::hasTable(self::TABLE) && Schema::hasTable(self::OBJECTIONS));
         } catch (\Throwable) {
             return false;
         }

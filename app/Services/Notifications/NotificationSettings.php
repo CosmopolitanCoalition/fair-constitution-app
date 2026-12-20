@@ -35,7 +35,7 @@ class NotificationSettings
     public const URGENT = ['calls', 'test', 'notifier'];
 
     /**
-     * Whether the database has the settings table. Read once for each process and connection.
+     * Whether the database has the settings table. A yes is kept for each process and connection; a no is read again.
      *
      * @var array<string, bool>
      */
@@ -43,7 +43,7 @@ class NotificationSettings
 
     private static function ready(): bool
     {
-        return self::$ready[DB::getDefaultConnection()] ??= Schema::hasTable('notification_settings');
+        return (self::$ready[DB::getDefaultConnection()] ?? false) ?: (self::$ready[DB::getDefaultConnection()] = Schema::hasTable('notification_settings'));
     }
 
     /** Forgets what was read about the table. Tests that build the table call this. */

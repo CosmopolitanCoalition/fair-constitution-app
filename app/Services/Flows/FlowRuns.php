@@ -36,7 +36,7 @@ class FlowRuns
     public static function available(): bool
     {
         try {
-            return self::$ready ??= Schema::hasTable(self::TABLE);
+            return (self::$ready ?? false) ?: (self::$ready = Schema::hasTable(self::TABLE));
         } catch (\Throwable) {
             return false;
         }
