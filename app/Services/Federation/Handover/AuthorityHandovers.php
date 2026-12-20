@@ -72,15 +72,6 @@ class AuthorityHandovers
     /** The link scope a node needs to ask for a place: it is a member node of this community. */
     public const LINK_SCOPE = 'members';
 
-    /**
-     * Election states from the opening of voting until certification. A handover that a node asks
-     * for waits for them (holderRefusal). The return of a place when a link ends does not wait
-     * (operator ruling 2026-12-19, night, rubric mesh-leave-during-election, work row W-0997): the
-     * rows of the election, its ballots and its key travel with the place (MeshCopy), and the node
-     * that takes the place runs the election on.
-     */
-    public const VOTING_STATUSES = ['approval_open', 'finalist_cutoff', 'ranked_open', 'voting_closed', 'tabulating', 'audit_rerun'];
-
     /** Holder states in which the decision or the transfer is still running. */
     public const OPEN_HOLDER = ['deciding', 'sending'];
 
@@ -100,7 +91,6 @@ class AuthorityHandovers
 
     private const BOARD_LIMIT = 100;
 
-    private const CHUNK = 1000;
 
     public function __construct(
         private readonly JoinLinks $links,
@@ -183,7 +173,14 @@ class AuthorityHandovers
 
     /**
      * Why this node cannot hand this place over now, in one plain sentence, or null. The place
-     * must exist, this node must hold it, and no election inside it may be in its voting period.
+     * must exist and this node must hold it.
+     *
+     * An election in its voting period does not hold a handover (operator ruling 2026-12-19,
+     * night, rubric mesh-leave-during-election: no wait; work row W-1067). The rule is the same
+     * for a handover a node asks for and a vote decides, and for the return of a place when a
+     * link ends (work row W-0997). The rows of the election, its ballots and its key travel with
+     * the place: HandoverWire::deliver sends the copy first, the open hour of the ballot rows
+     * included, and the node that takes the place runs the election on under its own key.
      */
     public function holderRefusal(string $jurisdictionId): ?string
     {
@@ -194,26 +191,8 @@ class AuthorityHandovers
         if ($place->authoritative_server_id !== null) {
             return 'This node does not hold this place, so it cannot hand it over.';
         }
-        if ($this->votingElectionIn((string) $place->id)) {
-            return 'An election in this place is in its voting period. The place can be handed over after the election is certified.';
-        }
 
         return null;
-    }
-
-    /** True when an election in the place or a place inside it is between the opening of voting and certification. */
-    public function votingElectionIn(string $rootId): bool
-    {
-        if (! Schema::hasTable('elections')) {
-            return false;
-        }
-        foreach (array_chunk($this->partition->descendants($rootId), self::CHUNK) as $chunk) {
-            if (DB::table('elections')->whereIn('jurisdiction_id', $chunk)->whereIn('status', self::VOTING_STATUSES)->whereNull('deleted_at')->exists()) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /** The legislature that decides for the place, or null when none is seated and the operator board decides. */

@@ -827,24 +827,31 @@ class AuthorityHandoverTest extends TestCase
         $this->assertNull(app(\App\Services\Federation\Handover\HandoverWriteGate::class)->refusal('F-LEG-047', ['legislature_id' => $legislature], true));
     }
 
-    // ── 6. A place with an open vote is refused ──────────────────────────────────────────────
+    // ── 6. An election in its voting period does not hold a handover by vote ─────────────────
 
-    public function test_a_place_with_an_election_in_its_voting_period_is_refused_with_the_reason(): void
+    /**
+     * Operator ruling 2026-12-19, night (rubric mesh-leave-during-election): no wait. Work row
+     * W-1067: a handover a node asks for follows the same rule as the return at a link end. This
+     * test pinned the refusal before; it pins the new rule now.
+     */
+    public function test_a_place_with_an_election_in_its_voting_period_is_handed_over_by_vote_with_no_wait(): void
     {
         $this->link($this->birch);
         DB::table('elections')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->town, 'status' => 'ranked_open', 'created_at' => now(), 'updated_at' => now()]);
-
-        $wire = (string) Str::uuid();
-        $this->deliver($this->birch, ['type' => 'request', 'wire_id' => $wire, 'jurisdiction_id' => $this->region, 'reasons' => 'Our community meets here.'])
-            ->assertOk()->assertJsonPath('state', 'refused')
-            ->assertJsonPath('reason', 'An election in this place is in its voting period. The place can be handed over after the election is certified.');
-        $row = DB::table('authority_handovers')->where('wire_id', $wire)->first();
-        $this->assertSame('refused', $row->status);
-        $this->assertNull($this->holderOf($this->region));
-
-        // A certified election no longer holds it back.
-        DB::table('elections')->update(['status' => 'certified']);
         $this->assertNull(app(AuthorityHandovers::class)->holderRefusal($this->region));
+
+        // The request is taken and waits for the decision, as with no election.
+        $ann = $this->person('Ann', true);
+        $row = $this->birchAsks($this->region);
+        $this->assertSame('deciding', $row->status);
+        $this->assertNull($row->reason);
+
+        // The vote passes during the voting period, and the place moves when Birch confirms.
+        $this->actingAs($ann)->post("/handovers/{$row->id}/board", ['decision' => 'yes'])->assertRedirect()->assertSessionHasNoErrors();
+        app('auth')->forgetGuards();
+        $this->assertSame('confirmed', $this->row($row->id)->status);
+        $this->assertSame($this->birch['server_id'], $this->holderOf($this->region));
+        $this->assertSame($this->birch['server_id'], $this->holderOf($this->town));
     }
 
     // ── 7. With no legislature the operator board decides ────────────────────────────────────

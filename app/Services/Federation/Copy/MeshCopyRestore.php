@@ -3,7 +3,6 @@
 namespace App\Services\Federation\Copy;
 
 use App\Domain\Ballots\BallotBox;
-use App\Domain\Ballots\BallotCrypto;
 use App\Jobs\Federation\MeshCopyApplyJob;
 use App\Models\Election;
 use App\Models\User;
@@ -32,8 +31,9 @@ use Illuminate\Support\Str;
  * HOW A ROW IS OPENED. Tables are opened in the order of the config, parents first. A sealed row
  * is opened with this node's key. Only the copied columns that this node's table has are written.
  * A row this node already holds is replaced only when the copy is newer by the row's own time of
- * change; a row with no such time is kept as it is. With a place given, a row that names a place
- * outside it is left in the store. A person this node does not know arrives as a record with no
+ * change; a row with no such time is kept as it is. With a place given, a row of a place outside
+ * it is left in the store. A row with no place column is placed by its parent row (MeshCopyPlace,
+ * work row W-1066): the race of a ballot, the legislature of a member, the vote of a cast. A person this node does not know arrives as a record with no
  * sign-in: the name only, no email address and no password. An election key is wrapped under
  * this node's own key by the existing re-wrap, which fails closed.
  *
@@ -49,8 +49,14 @@ class MeshCopyRestore
     /** The mark of a row that names a place outside the place being opened. It stays in the store. */
     private const OUTSIDE = 'outside the place';
 
+    /** The reason of a row whose parent row is not open on this box. The row stays in the store and is tried again. */
+    private const NO_PARENT = 'The record this row belongs to is not open on this box.';
+
     /** Per table: the columns this node's table has. */
     private array $columns = [];
+
+    /** The places of the rows of one run. */
+    private MeshCopyPlace $places;
 
     public function __construct(
         private readonly MeshCopyCapture $capture,
@@ -74,7 +80,8 @@ class MeshCopyRestore
         $budget = $chunks ?? max(1, (int) config('cga.mesh_copy.chunks_per_run', 40));
         $inside = $rootId !== null ? array_flip(array_map('strtolower', $this->partition->descendants($rootId))) : null;
         $tables = $this->capture->tables();
-        $keys = []; // store row id => [election id, raw key]
+        $keys = []; // store row id => [election id, key sealed to this node]
+        $this->places = new MeshCopyPlace;
 
         foreach ([false, true] as $again) {
             foreach ($tables as $table => $conf) {
@@ -146,17 +153,17 @@ class MeshCopyRestore
         if (! is_array($data) || strtolower((string) ($data['id'] ?? '')) !== $pk) {
             throw new \RuntimeException('The copied row does not match its id.');
         }
+        if ($inside !== null && $table !== 'users' && $this->outside($table, $data, $inside, (string) $row->source_server_id)) {
+            return 'outside';
+        }
         if (! empty($conf['held'])) {
             $this->ballots->meshCopyRestore($table, [$data]);
 
             return 'applied';
         }
-        if ($inside !== null && isset($data['jurisdiction_id']) && is_string($data['jurisdiction_id']) && ! isset($inside[strtolower($data['jurisdiction_id'])])) {
-            return 'outside';
-        }
-        $rawKey = $table === 'elections' && is_string($data['_k_e'] ?? null) ? $data['_k_e'] : null;
+        $sealedKey = $table === 'elections' && is_string($data['_k_s'] ?? null) ? $data['_k_s'] : null;
         $clean = array_intersect_key(MeshCopy::copied($conf, $data), array_flip($this->columnsOf($table)));
-        unset($clean['_k_e']);
+        unset($clean['_k_s']);
         if ($table === 'users') {
             return $this->person($clean, $serverId);
         }
@@ -172,8 +179,8 @@ class MeshCopyRestore
             unset($clean['id']);
             DB::table($table)->where('id', $pk)->update($clean);
         }
-        if ($rawKey !== null) {
-            $keys[(int) $row->id] = [$pk, $rawKey];
+        if ($sealedKey !== null) {
+            $keys[(int) $row->id] = [$pk, $sealedKey];
 
             return 'wait';
         }
@@ -188,15 +195,52 @@ class MeshCopyRestore
         if (in_array('deleted_at', $columns, true) || in_array($table, BallotBox::MESH_COPY_TABLES, true) || $table === 'users') {
             return 'kept';
         }
-        if ($inside !== null && in_array('jurisdiction_id', $columns, true)) {
-            $place = DB::table($table)->where('id', $pk)->value('jurisdiction_id');
-            if ($place !== null && ! isset($inside[strtolower((string) $place)])) {
+        if ($inside !== null) {
+            // The row this node holds names the place, by its own column or by its parent row.
+            $held = DB::table($table)->where('id', $pk)->first();
+            $place = $held !== null ? $this->places->of($table, (array) $held) : null;
+            if ($place !== null && $place !== MeshCopyPlace::MISSING && ! isset($inside[$place])) {
                 return 'outside';
             }
         }
         DB::table($table)->where('id', $pk)->delete();
 
         return 'applied';
+    }
+
+    /**
+     * True when a row belongs to a place outside the place being opened (work row W-1066). The
+     * place is the row's own place column, or the place of its parent row on this node. A parent
+     * row that was left in the store for another place keeps its child rows there too. A parent
+     * row that is not on this node for another reason is a fault of this row: it is tried again
+     * after the others.
+     */
+    private function outside(string $table, array $data, array $inside, string $serverId): bool
+    {
+        $parent = null;
+        $place = $this->places->of($table, $data, $parent);
+        if ($place === null) {
+            return false; // the row names no place and no parent
+        }
+        if ($place !== MeshCopyPlace::MISSING) {
+            return ! isset($inside[$place]);
+        }
+        [$parentTable, $parentId] = $parent;
+        $kept = DB::table('mesh_copy_rows')->where('source_server_id', $serverId)->where('table_name', $parentTable)->where('row_pk', $parentId)
+            ->whereNull('applied_at')->value('error');
+        if ($kept === self::OUTSIDE) {
+            return true;
+        }
+        throw new \RuntimeException(self::NO_PARENT);
+    }
+
+    /**
+     * Rows left aside for another place are looked at again. The caller opens a place of the
+     * same node next (a handover, a return, or the operator opens the copy).
+     */
+    public function lookAgain(string $serverId): void
+    {
+        DB::table('mesh_copy_rows')->where('source_server_id', $serverId)->whereNull('applied_at')->where('error', self::OUTSIDE)->update(['error' => null]);
     }
 
     /** A person of the other node. A person this node knows is never changed. */
@@ -221,27 +265,17 @@ class MeshCopyRestore
         return 'applied';
     }
 
-    /** Wraps one election key under this node's key. True when the key stands. */
-    private function takeKey(string $electionId, string $rawB64, string $serverId): bool
+    /**
+     * Hands one sealed election key to the holder of the keys (BallotKeyRewrapService), which
+     * wraps it under this node's key and proves it against the ballots. True when the key stands.
+     * This class never holds the raw key.
+     */
+    private function takeKey(string $electionId, string $sealedKey, string $serverId): bool
     {
         try {
-            $raw = base64_decode($rawB64, true);
             $election = Election::query()->find($electionId);
-            if ($election === null || $raw === false || strlen($raw) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
-                return false;
-            }
-            if ($election->ballot_key_wrapped !== null) {
-                try {
-                    if (hash_equals($raw, BallotCrypto::unwrapDataKey((string) $election->ballot_key_wrapped, BallotCrypto::kekFromAppKey((string) config('app.key'))))) {
-                        return true; // this node already holds this key
-                    }
-                } catch (\Throwable) {
-                    // The stored key is wrapped for another node. The re-wrap below replaces it.
-                }
-            }
-            app(BallotKeyRewrapService::class)->adopt($election, $raw, null, $serverId);
 
-            return true;
+            return $election !== null && app(BallotKeyRewrapService::class)->adoptSealed($election, $sealedKey, $serverId);
         } catch (\Throwable $e) {
             report($e);
 
@@ -306,7 +340,7 @@ class MeshCopyRestore
         }
 
         // Rows left aside for another place are looked at again for this one.
-        DB::table('mesh_copy_rows')->where('source_server_id', $serverId)->whereNull('applied_at')->where('error', self::OUTSIDE)->update(['error' => null]);
+        $this->lookAgain($serverId);
 
         return [null, $this->finishOpen($serverId, $rootId, (string) $by->id)];
     }
