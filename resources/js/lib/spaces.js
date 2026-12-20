@@ -112,6 +112,8 @@ export const SPACE_RULES = [
     ['/videos', 'me'],
     ['/achievements', 'me'],
     ['/economy/wallet', 'me'],
+    // W-0830: the car page is the person's own assistant, tasks and day, so it opens the Me space.
+    ['/car', 'me'],
     /* ---- Household: the people you live with, rooms, screens and sound */
     ['/spaces/household', 'household'],
     ['/household', 'household'],
@@ -123,7 +125,6 @@ export const SPACE_RULES = [
     ['/pair', 'household'],
     ['/device', 'household'],
     ['/kiosk', 'household'],
-    ['/car', 'household'],
     ['/settings/join-approval', 'household'],
     ['/settings/folders', 'household'],
     ['/settings/interfaces', 'household'],

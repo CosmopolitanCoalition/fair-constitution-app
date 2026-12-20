@@ -99,6 +99,9 @@ test('the pages the navigation names sit in their own space, and the first page 
     assert.equal(spaceOfUrl('/settings/sound'), 'household');
     assert.equal(spaceOfUrl('/settings/domains'), 'box');
     assert.equal(spaceOfUrl('/bills/abc'), 'community');
+    // W-0830: the car page opens the Me space. W-0833: the community day page opens the Community space.
+    assert.equal(spaceOfUrl('/car'), 'me');
+    assert.equal(spaceOfUrl('/civic'), 'community');
     assert.equal(spaceOfUrl('/'), 'none');
 });
 

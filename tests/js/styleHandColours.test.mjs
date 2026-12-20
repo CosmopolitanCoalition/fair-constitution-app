@@ -16,6 +16,9 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const PAGE_FOLDERS = [
     'Civic', 'Economy', 'Elections', 'Executive', 'Judiciary', 'Organizations', 'Learn', 'Social',
     'System', 'Setup', 'Dev', 'Demo', 'Tour', 'Invite', 'Live', 'Build',
+    // W-0830 and W-0831: the Me pages and the Household pages (both live in Pages/Personal), the space
+    // homes, the box pages and the device pages. Each holds no hand-written colour.
+    'Personal', 'Frame', 'Node', 'Device',
 ].map((name) => `resources/js/Pages/${name}`);
 
 // Component folders that another pin or another owner covers. Every other entry of
