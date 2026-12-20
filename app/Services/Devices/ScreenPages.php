@@ -51,6 +51,12 @@ class ScreenPages
         'household' => ['household', '/household'],
         'settings' => ['settings-home', '/settings'],
         'display home' => ['display-home', '/display/home'],
+        // Work row W-0912: the community pages a person names most, also on a box with no copy of the registry.
+        'bills' => ['bills', '/legislature/bills'],
+        'ballot' => ['ranked-ballot', '/elections/ranked-ballot'],
+        'docket' => ['public-docket', '/judiciary/docket'],
+        'court docket' => ['public-docket', '/judiciary/docket'],
+        'petitions' => ['petitions', '/civic/petitions'],
     ];
 
     /** The areas of the registry whose pages show no person's own items. */

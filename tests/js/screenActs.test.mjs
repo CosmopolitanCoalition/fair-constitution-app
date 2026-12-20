@@ -128,7 +128,8 @@ test('every spoken page word of the node names a row of the page registry', asyn
         assert.ok(row.includes(`href: '${href}'`), `"${word}": the address of ${id} is not ${href} in the registry`);
         assert.equal(safeAddress(href), true, href);
     }
-    for (const word of ['calendar', 'tasks', 'notes', 'messages', 'home', 'film']) {
+    // Work row W-0912: the community pages a person names most are in the list.
+    for (const word of ['calendar', 'tasks', 'notes', 'messages', 'home', 'film', 'bills', 'ballot', 'court docket', 'petitions']) {
         assert.ok(pairs.some(p => p[1] === word), `the word "${word}" is known`);
     }
 });

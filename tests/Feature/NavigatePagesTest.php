@@ -223,7 +223,10 @@ class NavigatePagesTest extends TestCase
         $ann = $this->person('ann@example.test');
 
         // A voice device has no browser session. The person's room display opens the page.
-        foreach (['Open my tasks' => '/workspace/tasks', 'Go to settings' => '/settings', 'Take me to the elections page' => '/elections'] as $words => $href) {
+        // Work row W-0912: the community pages open by voice on a box with no model. Each word is held to the page registry (tests/js/screenActs.test.mjs).
+        foreach (['Open my tasks' => '/workspace/tasks', 'Go to settings' => '/settings', 'Take me to the elections page' => '/elections',
+            'Open bills' => '/legislature/bills', 'Open my ballot' => '/elections/ranked-ballot', 'Open the court docket' => '/judiciary/docket',
+            'Open petitions' => '/civic/petitions'] as $words => $href) {
             $reply = app(AssistantService::class)->reply((string) $ann->id, $words);
             $this->assertSame([ScreenActs::TOOL, null], [$reply['tool'], $reply['denied']], $words);
             $this->assertStringEndsWith('on your display.', $reply['text']);
