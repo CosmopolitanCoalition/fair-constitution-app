@@ -6877,6 +6877,17 @@ watch([pendingAdd, editingDistrictId], refreshJursLabels, { flush: 'post' })
 .lm-listedit--dark { border-color: #1f2937; color: #e5e7eb; flex-shrink: 0; }
 .lm-listedit--dark .lm-listedit-open:focus-visible { outline-color: #fbbf24; }
 [data-device="tv"] .lm-listedit-open { font-size: 1.15rem; min-block-size: 3.5rem; }
+/* Work row W-0934: a tablet of 1024 by 600. While the list editor is open it takes the place of the
+   read-only list, so the buttons of a move have the whole panel under the head. On a short screen the
+   head also gives up its figures and notes. The map keeps its place and its pan and zoom by finger. */
+.lm-readonly:has(> .lm-listedit[open]) .lm-readonly-list { display: none; }
+.lm-readonly:has(> .lm-listedit[open]) .lm-listedit { flex: 1 1 auto; max-block-size: none; min-block-size: 0; }
+@media (max-height: 700px) {
+    .lm-readonly:has(> .lm-listedit[open]) .lm-readonly-stats,
+    .lm-readonly:has(> .lm-listedit[open]) .lm-readonly-map,
+    .lm-readonly:has(> .lm-listedit[open]) .lm-readonly-link,
+    .lm-readonly:has(> .lm-listedit[open]) .lm-readonly-note { display: none; }
+}
 .lm-split--readonly .lm-mapwrap { min-block-size: 0; }
 .lm-split--readonly .lm-mapside { flex: 1 1 auto; min-block-size: 0; }
 
