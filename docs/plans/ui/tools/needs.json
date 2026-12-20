@@ -2776,5 +2776,101 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Translate the line in the next translation pass."
+ },
+ "W-1069": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the owner act, the voucher act and the setting, and the plain text in first start. Change the row if the operator chooses another option."
+ },
+ "W-1070": {
+  "group": "operator_run",
+  "thing": "His decision on the seat count of a place with few confirmed residents (the seat law is his)",
+  "step": "Read the report and say what the seat count is.",
+  "desk_can": "Write the report with the example and the two rulings."
+ },
+ "W-1071": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Nothing now. Keep the note."
+ },
+ "W-1072": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Create the forming board at the opening, build the guided step and test it."
+ },
+ "W-1073": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "List the readers of the two law ids, give each the opening record, and test it."
+ },
+ "W-1074": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Compare the counts of the first real community with the defaults and write the result."
+ },
+ "W-1075": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Read the callers, choose by the ruling, and pin the outcome with a test."
+ },
+ "W-1076": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the three paths on the acts each body already has, and test each."
+ },
+ "W-1077": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the link, read it in ServiceChoices, and test it."
+ },
+ "W-1078": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Change the roster entry and its source."
+ },
+ "W-1079": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the control to the shared parts and test it."
+ },
+ "W-1080": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Set the two levels at the two callers and test them."
+ },
+ "W-1081": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Open each part in the browser, one page at a time, and keep the pictures."
+ },
+ "W-1082": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Measure the intake of a large place on a test box, then bound it or record the proof."
+ },
+ "W-1083": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the server sort to the review queries with a bounded plan, and test it."
+ },
+ "W-1084": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the file from the test names in the code, time one run, and use it at the next close."
  }
 }

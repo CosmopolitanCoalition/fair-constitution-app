@@ -4224,6 +4224,447 @@
      }
     }
    ]
+  },
+  {
+   "date": "2026-12-20",
+   "basis": "List pass L7 of 2026-12-20 after wave R, fleet F32: what the read of the wave R code (build/yr-follow ebb58ee69) against the closed rows left open. Each row names the code that was read.",
+   "fleet_update": {
+    "id": "F32",
+    "needs": "One row waits for his decision on the seat count of a place with few residents (W-1070). Nothing else from the operator. One row is deferred by his word (later). One row is deferred until the next translation pass. One row is a deferred note (W-1071)."
+   },
+   "rows": [
+    {
+     "id": "W-1069",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "build",
+     "status": "open",
+     "title": "A way to verify a resident: the owner of a box verifies its people, and verified residents vouch",
+     "detail": "Open question (rubric residency-who-verifies). The question says that the desk builds its first option unless the operator chooses another: the owner of a box verifies the people of that box, a verified resident can vouch for another person, and the number of vouchers is a setting. Code today: a home is confirmed at once only for a person whose account holds an accepted proof (app/Services/ResidencyService.php:464-495; the proofs are bridge and attestation). No screen and no act writes that proof. Until this row is built every new resident waits the set days (30 by default), the owner of a new box included, and the first council seat opens only after that. First start does not say this. A different answer to the question changes this row. Size: M.",
+     "done_when": "The owner of a box verifies a person of that box by one act, and the act is in the record. A verified resident vouches for another person, and the person is verified when the number of vouchers reaches a setting with bounds. A verified person who declares a home is a resident at once. A person with no verification waits the set days. First start and the residency page state in plain words how long a new resident waits and how to be verified. Tests: the owner verifies one person; vouchers below the number do not verify; vouchers at the number do.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "No screen or act verifies a resident",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/ResidencyService.php:464-495",
+      "docs/plans/ui/tools/gen_app_rubric.py: question residency-who-verifies"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build the owner act, the voucher act and the setting, and the plain text in first start. Change the row if the operator chooses another option."
+     }
+    },
+    {
+     "id": "W-1070",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "verify",
+     "status": "open",
+     "title": "Report for the operator: the first chamber sizes from the map population, not from the confirmed residents",
+     "detail": "Code today: the chamber of a place sizes from the map population of the place (the cube-root law over its own row). The count of confirmed residents is not read (docs/architecture/INSTITUTION_BREAKPOINTS.md, section \"Conflict with the seat law\", item 2; app/Services/ActivationService.php, seat plan). A place with a map population of 50,000 and one confirmed resident shows a chamber of 37 seats and 36 open seats. The operator ruled on 2026-09-20 (CLAUDE.md, distinct representation ceiling) that a body cannot size to more seats than the population can supply distinct people. The executive opened at a breakpoint already follows that ruling for its members (app/Services/Institutions/InstitutionOpenings.php:269-270). The seat law is the operator's. The desk changes nothing here. Size: S for the report.",
+     "done_when": "A report is given to the operator with three facts: what the code does, one real example with its numbers, and the two rulings that meet (the cube-root law over the map population, and the ruling of 2026-09-20). The operator says what the seat count of a place with few residents is. His answer is recorded, and a build row follows if the code must change.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "The chamber of a place with one resident can show 37 seats",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "docs/architecture/INSTITUTION_BREAKPOINTS.md: Conflict with the seat law",
+      "app/Services/ActivationService.php",
+      "app/Services/Institutions/InstitutionOpenings.php:269-270, 405-420"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "group": "operator_run",
+      "thing": "His decision on the seat count of a place with few confirmed residents (the seat law is his)",
+      "step": "Read the report and say what the seat count is.",
+      "desk_can": "Write the report with the example and the two rulings."
+     },
+     "blocker": "operator_run"
+    },
+    {
+     "id": "W-1071",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "debt",
+     "status": "deferred",
+     "title": "Note: a second chamber by population conflicts with the Type B law; no setting was built",
+     "detail": "The research of the breakpoints proposed a second chamber at 20,000 residents. In the code a place has a second chamber (Type B) when it has child places, and population is not read (CLAUDE.md, Bicameral Support; docs/architecture/INSTITUTION_BREAKPOINTS.md, section \"Conflict with the seat law\", item 1). A population breakpoint for the second chamber changes the seat law. Wave R added no setting. This row is a note. It is deferred. Nothing is built from it.",
+     "done_when": "The row closes when the operator rules on a second chamber by population, or when the proposed line is removed from the breakpoints document.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "A second chamber by population was proposed and not built",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "docs/architecture/INSTITUTION_BREAKPOINTS.md:34 and section \"Conflict with the seat law\"",
+      "app/Services/Institutions/InstitutionBreakpoints.php:36-45 (no setting for a second chamber)"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Nothing now. Keep the note."
+     }
+    },
+    {
+     "id": "W-1072",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "build",
+     "status": "open",
+     "title": "The election board that opens at its breakpoint gets a board and a guided step for the legislature to name its members",
+     "detail": "Code today: when the residents reach breakpoint_election_board, the opening is recorded and announced with the smallest number of members, and no board row is created (app/Services/Institutions/InstitutionOpenings.php:372-383). The note tells the legislature to name the members by its act. The page gives no step for that. The first board (the system) keeps running the elections. Size: M.",
+     "done_when": "At the breakpoint a forming election board of the place exists. A member of the legislature opens a guided step from the open seats card, names the members, and the legislature adopts them by its act. When the seated members reach election_board_min_members the board takes over from the first board. A test passes the breakpoint, names the members through the step and reads the board that took over.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "The election board opening creates no board",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Institutions/InstitutionOpenings.php:372-383",
+      "app/Services/Legislature/ElectionBoardTransitionService.php",
+      "app/Services/Legislature/ChamberActService.php"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Create the forming board at the opening, build the guided step and test it."
+     }
+    },
+    {
+     "id": "W-1073",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "fix",
+     "status": "open",
+     "title": "The executive and the court that the system opens at a breakpoint carry no law id",
+     "detail": "Code today: an executive or a court that a legislature creates by an act carries the id of that law. The executive opened at a breakpoint is set to delegated with no delegation_law_id (app/Services/Institutions/InstitutionOpenings.php:258-295), and the court is set to creating with no law (InstitutionOpenings.php:297-345). The cause is in the table institution_openings and in the audit entry only. A reader or a later act that asks for the law of the institution finds none. Size: S.",
+     "done_when": "Each reader of the law of an executive or of a court gives a plain answer for an institution that the system opened: the opening record with its setting and its count of residents. No page and no act fails on the missing law id. A test opens both at a breakpoint and reads the page of each and one later act on each.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "System-opened institutions have no law id",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Institutions/InstitutionOpenings.php:258-345",
+      "app/Services/Executive/ExecutiveFormationService.php",
+      "app/Services/Judiciary/JudiciaryFormationService.php"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "List the readers of the two law ids, give each the opening record, and test it."
+     }
+    },
+    {
+     "id": "W-1074",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "research",
+     "status": "open",
+     "title": "Review the breakpoint defaults after the first real community",
+     "detail": "The defaults (committees 3,500; executive 5,000; court 5,000; departments 8,000; election board 20,000) come from the whole populations of real places (docs/architecture/INSTITUTION_BREAKPOINTS.md). The count that the code compares is the confirmed residents on a node, which is a part of the population of the place (app/Services/Institutions/InstitutionBreakpoints.php:9-14). A place of 50,000 people with 200 confirmed residents opens none of these. The numbers can be changed by an act; the defaults are the desk's first numbers. The review needs the counts of one real community. Size: S.",
+     "done_when": "After the first real community holds confirmed residents, the desk compares its counts with the defaults and writes one of two results in this row: the defaults stay, with the reason; or new defaults are proposed, with the counts that support them.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "The defaults come from whole populations; a node holds a part",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "docs/architecture/INSTITUTION_BREAKPOINTS.md:24-34",
+      "app/Services/Institutions/InstitutionBreakpoints.php:47-54"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Compare the counts of the first real community with the defaults and write the result."
+     }
+    },
+    {
+     "id": "W-1075",
+     "fleet": "F32",
+     "lane": 6,
+     "kind": "fix",
+     "status": "open",
+     "title": "Decide: keep or remove the settings that let an act set the start of a place above one resident",
+     "detail": "Ruling (rubric box-settings-constitutional): institutions start at once. Code today: with no act the start threshold is 1. The settings critical_population_threshold and activation_tier_enabled, _k, _exponent, _floor and _cap stay amendable (app/Services/ActivationService.php:105-160; app/Models/ConstitutionalSettings.php:82-87; bounds in app/Services/ConstitutionalValidator.php:268-273). A valid act can therefore set the start of a place above 1, up to 1,000,000,000. The settings page lists them. Size: S.",
+     "done_when": "One of two outcomes is in the code and in this row. Either the six settings are removed, no code reads them, and the start is 1 in every place. Or they stay, and the row records why an act may delay the start of a place. A test pins the outcome.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "An act can still set a start above 1",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/ActivationService.php:105-160",
+      "app/Models/ConstitutionalSettings.php:82-87",
+      "app/Services/ConstitutionalValidator.php:268-273",
+      "app/Http/Controllers/Legislature/SettingsController.php:84-89"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Read the callers, choose by the ruling, and pin the outcome with a test."
+     }
+    },
+    {
+     "id": "W-1076",
+     "fleet": "F32",
+     "lane": 8,
+     "kind": "build",
+     "status": "open",
+     "title": "A committee, a court and a public board have a path to give the presiding person the power to stop the transcript",
+     "detail": "Code today: the transcript of a public body stops only when the body gave that power (app/Services/Transcripts/TranscriptPower.php). A legislature gives or takes back the power by a motion (kinds transcript_power and transcript_power_end). A committee, a court and a public board have no act that writes the power, so their transcript can never be turned off. Size: M.",
+     "done_when": "A committee decides by a vote of the committee, a court by an order of its presiding judge or its panel, and a public board by a vote of the board. Each decision writes the power through TranscriptPower with the act that decided it. The power can be taken back the same way. One test for each of the three bodies gives the power, stops the transcript with a reason, and takes the power back.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "Only a legislature can give the transcript power",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Transcripts/TranscriptPower.php:17-24",
+      "app/Models/Motion.php",
+      "app/Services/Transcripts/MeetingTranscripts.php"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build the three paths on the acts each body already has, and test each."
+     }
+    },
+    {
+     "id": "W-1077",
+     "fleet": "F32",
+     "lane": 8,
+     "kind": "build",
+     "status": "open",
+     "title": "A call room names the household it belongs to",
+     "detail": "Code today: a room holds no household. The transcript service of a private room is found through its owner: the first household of the owner that holds a choice, by the day the owner joined (app/Services/Transcripts/ServiceChoices.php:93-126). A person in two households cannot say which household a call belongs to, and a call of a household that another member starts can take another choice. Size: M.",
+     "done_when": "A person who opens a private room can name one of their households for it, and the room keeps that link. The transcript service of the room is the choice of that household. A room with no link works as today. A test gives one person two households with two services, opens one room for each, and reads which service each room used.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "A room has no link to a household",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Transcripts/ServiceChoices.php:93-126"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Add the link, read it in ServiceChoices, and test it."
+     }
+    },
+    {
+     "id": "W-1078",
+     "fleet": "F32",
+     "lane": 9,
+     "kind": "fix",
+     "status": "open",
+     "title": "The roster of the browser sweep names a live room, not the old demo meeting address",
+     "detail": "Code today: since wave R the old tour stop with the id of a demo meeting opens the list of live rooms (resources/js/registry/surfaces.js; app/Console/Commands/RoomsDemoCommand.php). The roster file of the browser sweep still holds the old address /civic/rooms/80774986-0953-47a5-9abb-016a4b84b059 (tests/browser/roster/param-ids.json:189-191). The sweep opens an address that redirects. Size: S.",
+     "done_when": "The roster entry for /civic/rooms/{space} is made from a room that exists on the box of the sweep, or the entry names the list of rooms. A search of tests/browser finds no fixed demo meeting id.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "param-ids.json holds the old demo meeting address",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "tests/browser/roster/param-ids.json:189-191",
+      "resources/js/registry/surfaces.js"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Change the roster entry and its source."
+     }
+    },
+    {
+     "id": "W-1079",
+     "fleet": "F32",
+     "lane": 7,
+     "kind": "build",
+     "status": "open",
+     "title": "A second sort column can be added by touch and by a remote",
+     "detail": "Code today: a press with the Shift key adds a second sort column (resources/js/Components/Ui/DataTable.vue:25-27, 77). The Sort list of the phone form holds one column in one direction (DataTable.vue:82-84). A finger and the OK key of a remote have no Shift key, so a phone, a tablet and a TV sort by one column only. Size: S.",
+     "done_when": "A control that needs no keyboard adds a second sort column and removes it, in the shared table and in SortedRows. It works by touch, by the OK key of a remote and by a screen reader. A test adds a second column with no Shift key and reads the order of the rows.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "A second sort column needs the Shift key",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "resources/js/Components/Ui/DataTable.vue:25-27, 77, 82-84",
+      "resources/js/Components/Ui/SortedRows.vue",
+      "resources/js/lib/tableSort.js"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Add the control to the shared parts and test it."
+     }
+    },
+    {
+     "id": "W-1080",
+     "fleet": "F32",
+     "lane": 5,
+     "kind": "build",
+     "status": "open",
+     "title": "A caller sets the confirmation levels voice print and other biometric",
+     "detail": "Code today: the record of an act can hold the levels voice_print and biometric (app/Domain/Engine/ConfirmedBy.php:35-59). No caller sets either. A spoken yes is always recorded as voice, also when the voice of the person was matched to a stored voice print (app/Services/Display/VoicePrints.php). A passkey that checks the person on the device is recorded as screen. Size: M.",
+     "done_when": "A spoken yes whose voice matched the stored voice print of the person is recorded as voice print. An act confirmed by a device check of the person (a passkey with user verification) is recorded as other biometric. A spoken yes with no match stays voice. A test files one act for each of the two levels and reads the value on the record page.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "No caller sets voice print or biometric",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Domain/Engine/ConfirmedBy.php:35-59",
+      "app/Services/Display/VoicePrints.php",
+      "app/Http/Controllers/Auth/PasskeySignInController.php"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Set the two levels at the two callers and test them."
+     }
+    },
+    {
+     "id": "W-1081",
+     "fleet": "F32",
+     "lane": 9,
+     "kind": "verify",
+     "status": "open",
+     "title": "The parts of wave R are checked in a browser by the desk",
+     "detail": "Wave R was tested by its unit, feature and script tests. No record shows that a part was opened in a browser. The parts: the sort heads of the shared table; the Sort list of the phone form; the confirmation mark on the audit page and on the history of the person; the open seats card on the page of a place; the transcript service part on the connections page; the mesh panel. Standing rule: a fix is not done without a picture of the page after it.",
+     "done_when": "Each of the six parts is opened in the signed-in browser on a box that holds the wave R code, in a wide form and in a phone form. A picture of each is kept. Each fault found is fixed or gets its own row.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "Wave R was not checked in a browser",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "resources/js/Components/Ui/DataTable.vue",
+      "resources/js/Components/Ui/ConfirmedByMark.vue",
+      "resources/js/Pages/Jurisdictions/Home.vue",
+      "resources/js/Components/Connections/TranscriptServices.vue",
+      "resources/js/Pages/Operator/Mesh.vue"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Open each part in the browser, one page at a time, and keep the pictures."
+     }
+    },
+    {
+     "id": "W-1082",
+     "fleet": "F32",
+     "lane": 1,
+     "kind": "fix",
+     "status": "open",
+     "title": "The intake of a handover is bounded for a large place, or proven on a real box",
+     "detail": "Code today: the receiving node opens every copied row of the place, proves the keys and takes the place in one transaction (app/Services/Federation/Handover/HandoverWire.php:327-340; applyFrom is called with no limit on the chunks). That gives the rule of row W-1066: a refused key leaves no opened row. For a large place the one transaction has no bound on its size or its time. Standing rule (CLAUDE.md, the ETL paradigm): bulk work is done in bounded, committed, resumable pieces with visible progress. Size: M.",
+     "done_when": "One of two outcomes. Either the intake runs in bounded steps that can resume, shows its progress, and a refused key still leaves no opened row of the place. Or the one transaction is kept and is proven on a real box with a place of the largest size a node holds, with the time and the memory recorded in this row. The proof on two real boxes is row W-1063.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "The handover intake is one transaction of unbounded size",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Federation/Handover/HandoverWire.php:280-340",
+      "app/Services/Federation/Copy/MeshCopyRestore.php:74-110"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Measure the intake of a large place on a test box, then bound it or record the proof."
+     }
+    },
+    {
+     "id": "W-1083",
+     "fleet": "F32",
+     "lane": 7,
+     "kind": "build",
+     "status": "open",
+     "title": "The geodata review table sorts on the server",
+     "detail": "Code today: the review table of the setup pages loads its rows 50 at a time from the review queries over the jurisdictions of the planet (resources/js/Components/Setup/ReviewIssuesSection.vue; DataReviewService). It has no sort and is listed with that reason in tests/js/tableSort.test.mjs. A sort in the browser would order the loaded part only. The sort belongs in the review queries. Those queries are map data work, and a query over the planet follows the ETL paradigm of CLAUDE.md. The two ledger tables of the treasury page are also listed with their sort off (a cursor in the order of the chain); no change is planned for them. Size: M.",
+     "done_when": "The review table sends its sort to the server through App\\Support\\TableSort and a list of columns. Each sorted page comes from a bounded query that an index serves. The table leaves the list of tables with no sort in tests/js/tableSort.test.mjs. A test sorts by two listed columns and refuses a column that is not listed.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "The geodata review table has no sort",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "resources/js/Components/Setup/ReviewIssuesSection.vue",
+      "tests/js/tableSort.test.mjs:28-36 (TABLES_APART)",
+      "app/Support/TableSort.php"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Add the server sort to the review queries with a bounded plan, and test it."
+     }
+    },
+    {
+     "id": "W-1084",
+     "fleet": "F32",
+     "lane": 9,
+     "kind": "ops",
+     "status": "open",
+     "title": "Every wave close runs the ballot secrecy, election and navigation tests from one file the desk reads",
+     "detail": "Two wave closes missed a failing test (desk, 2026-12-20). The test filter of a close is chosen for each close. Code today: no file names the tests that every close runs (scripts/test holds run_js_tests.mjs and js_test_probe.mjs only). Size: S.",
+     "done_when": "A file (scripts/test/wave_close_filter.txt or a like name) lists the tests that every wave close runs: the ballot secrecy pins, the election tests and the navigation tests. The desk reads the file at each close and adds the tests of the changed parts to it. The file states the time the list took at its last run. A close that leaves the list out is not a close.",
+     "sources": [
+      {
+       "list": "desk",
+       "ref": "list-pass-7-2026-12-20",
+       "title": "Two wave closes missed a failing test",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "scripts/test/",
+      "tests/Feature/BallotSecrecyPinsTest.php"
+     ],
+     "why": "From the list pass after wave R (build/yr-follow ebb58ee69). The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Write the file from the test names in the code, time one run, and use it at the next close."
+     }
+    }
+   ]
   }
  ]
 }
