@@ -93,8 +93,31 @@ class Approvals
         // W-0602: a ballot card that is decided here, or is past its time, loses its sealed choices at once.
         // A yes given here casts nothing: a ballot is approved only on its own card, which shows every choice.
         BallotSeal::destroyDecided($uid, $id);
+        if ($decided) {
+            $this->routineGoesOn($uid, $id);
+        }
 
         return $decided;
+    }
+
+    /**
+     * Work row W-0601: a card of a routine step was decided, on a screen or by voice. The run that
+     * waits for it goes on when this request ends, not at the next minute of the clock. By then the
+     * caller has run the approved tool, so the run reads its answer and the tool runs once.
+     * The clock still looks each minute, so a run this call misses is not lost.
+     */
+    private function routineGoesOn(string $uid, string $id): void
+    {
+        try {
+            if (DB::table('assistant_approvals')->where('id', $id)->where('user_id', $uid)->value('kind') !== 'routine') {
+                return;
+            }
+            \Illuminate\Support\defer(function () use ($uid) {
+                rescue(fn () => app(\App\Services\Routines\Routines::class)->resumeWaiting($uid), null, false);
+            })->always();
+        } catch (\Throwable) {
+            // The clock goes on with the run within a minute.
+        }
     }
 
     /**
