@@ -569,6 +569,19 @@ class ConstitutionalValidator
             );
         }
 
+        // Work row W-0712 (operator ruling C5): a place may choose no Type B seats at all. The
+        // value 0 passes only with the consent of the constituent places (the two-door
+        // amendment). A filing without that consent is refused. The ladder of 5 to 2 is unchanged.
+        if ($key === 'type_b_seats_per_child' && ($value === 0 || $value === 0.0)) {
+            if (($payload['requires_constituent_consent'] ?? false) !== true) {
+                throw new ConstitutionalViolation(__('Zero Type B seats needs the consent of a supermajority of the constituent places. A single legislature cannot set it alone.'),
+                    'Art. V §3'
+                );
+            }
+
+            return;
+        }
+
         $bounds = self::SETTING_BOUNDS[$key];
         $citation = $bounds['citation'];
 

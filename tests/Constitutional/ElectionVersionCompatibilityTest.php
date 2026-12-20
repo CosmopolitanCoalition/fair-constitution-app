@@ -88,7 +88,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         $juryTime = ConstitutionalVersionService::FINGERPRINT_JURY_TIME;
         $institutions = ConstitutionalVersionService::FINGERPRINT_INSTITUTIONS;
         $waveR = ConstitutionalVersionService::FINGERPRINT_WAVE_R;
-        $new = ConstitutionalVersionService::FINGERPRINT_RESIDENT_VERIFICATION;
+        $residentVerification = ConstitutionalVersionService::FINGERPRINT_RESIDENT_VERIFICATION;
+        $waveV = ConstitutionalVersionService::FINGERPRINT_WAVE_V;
+        $new = ConstitutionalVersionService::FINGERPRINT_TYPE_B_ZERO;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
@@ -104,7 +106,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         self::assertSame('cv1.d1525ce88a23a380ac32a51cc62bb6b7', $juryTime);
         self::assertSame('cv1.80194be8d87bd1733d1a21c80c2b5aee', $institutions);
         self::assertSame('cv1.61ed98d16b9a2eed116389e3b19f4990', $waveR);
-        self::assertSame('cv1.3e20e1e63b000c56b12b88e620e55e26', $new);
+        self::assertSame('cv1.3e20e1e63b000c56b12b88e620e55e26', $residentVerification);
+        self::assertSame('cv1.1a2de01cf87909026221f685a815ef14', $waveV);
+        self::assertSame('cv1.1b6be733ea942591ffc2a7939b42492c', $new);
         self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
 
         // The list names the service that exists, and every entry of the list exists.
@@ -129,14 +133,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -148,6 +152,8 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_TYPE_B_ZERO, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_WAVE_V, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_RESIDENT_VERIFICATION, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_WAVE_R, $this->surface(false, false, false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_JURY_TIME, $this->surface(false, false, false, false, false, false, false, false, false, false, true));
@@ -251,7 +257,34 @@ class ElectionVersionCompatibilityTest extends TestCase
         ."        // never a condition of the vote or of candidacy (Art. I). The Template names no number.\n"
         ."        'residency_vouchers_required' => ['min' => 1, 'max' => 20, 'citation' => 'Art. I \u{B7} as implemented'],\n";
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true, bool $withoutJuryTime = true, bool $withoutInstitutions = true, bool $withoutResidentVerification = true): string
+    /** The two unmarked changes of waves U and V (work rows W-0714 and W-0918): [text now, text before]. */
+    private const WAVE_V_COMMENT = [
+        "     * currency's identity, not a lever, and they change through a currency\n     * definition act of the root (CurrencyService::define) rather than F-LEG-031. SETTING_BOUNDS\n",
+        "     * currency's identity, not a lever, and they change through F-LEG-040\n     * (Currency Definition, root-only) rather than F-LEG-031. SETTING_BOUNDS\n",
+    ];
+
+    private const WAVE_V_SIGNAL = "            // Work row W-0918: a ballot window that opens reaches the residents who may vote, after the commit.\n"
+        ."            if (in_array(\$to, [Election::STATUS_APPROVAL_OPEN, Election::STATUS_RANKED_OPEN], true)) {\n"
+        ."                \\App\\Services\\Notifier\\CivicSignals::after('ballotOpened', (string) \$fresh->id);\n"
+        ."            }\n"
+        ."\n";
+
+    /** The one block of work row W-0712 (2026-12-20) in checkSettingChange, with its comment. */
+    private const TYPE_B_ZERO = "        // Work row W-0712 (operator ruling C5): a place may choose no Type B seats at all. The\n"
+        ."        // value 0 passes only with the consent of the constituent places (the two-door\n"
+        ."        // amendment). A filing without that consent is refused. The ladder of 5 to 2 is unchanged.\n"
+        ."        if (\$key === 'type_b_seats_per_child' && (\$value === 0 || \$value === 0.0)) {\n"
+        ."            if ((\$payload['requires_constituent_consent'] ?? false) !== true) {\n"
+        ."                throw new ConstitutionalViolation(__('Zero Type B seats needs the consent of a supermajority of the constituent places. A single legislature cannot set it alone.'),\n"
+        ."                    'Art. V \u{A7}3'\n"
+        ."                );\n"
+        ."            }\n"
+        ."\n"
+        ."            return;\n"
+        ."        }\n"
+        ."\n";
+
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true, bool $withoutJuryTime = true, bool $withoutInstitutions = true, bool $withoutResidentVerification = true, bool $withoutWaveV = true, bool $withoutTypeBZero = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
@@ -269,7 +302,24 @@ class ElectionVersionCompatibilityTest extends TestCase
                 }
                 self::assertSame(3, substr_count($body, "config('cga.election_demo_compression'"));
             }
+            if ($withoutWaveV && $file === 'app/Services/ElectionLifecycleService.php') {
+                // The one signal of work row W-0918: five lines, no other line.
+                self::assertSame(1, substr_count($body, self::WAVE_V_SIGNAL));
+                self::assertSame(1, substr_count($body, 'CivicSignals'));
+                $body = str_replace(self::WAVE_V_SIGNAL, '', $body);
+            }
             if ($file === 'app/Services/ConstitutionalValidator.php') {
+                if ($withoutWaveV) {
+                    // Two comment lines of work row W-0714. No line of code.
+                    self::assertSame(1, substr_count($body, self::WAVE_V_COMMENT[0]));
+                    $body = str_replace(self::WAVE_V_COMMENT[0], self::WAVE_V_COMMENT[1], $body);
+                }
+                if ($withoutTypeBZero) {
+                    // The one block for the value 0 of type_b_seats_per_child: thirteen lines, no other line.
+                    self::assertSame(1, substr_count($body, self::TYPE_B_ZERO));
+                    self::assertSame(0, substr_count(str_replace(self::TYPE_B_ZERO, '', $body), 'Zero Type B seats'));
+                    $body = str_replace(self::TYPE_B_ZERO, '', $body);
+                }
                 if ($withoutResidentVerification) {
                     // The bound of the new setting residency_vouchers_required: five lines, no other line.
                     self::assertSame(1, substr_count($body, self::RESIDENT_VERIFICATION));

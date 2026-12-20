@@ -251,6 +251,11 @@ class SettingsController extends Controller
             return back()->with('status', __('The age of majority act is filed. It takes effect only when the chamber adopts it.'));
         }
 
+        // Work row W-0712: zero Type B seats is a two-door amendment. The register files it
+        // with the mark that the constituent places must also consent.
+        $twoDoorZero = $validated['setting_key'] === \App\Services\Legislature\TypeBResize::SETTING
+            && \App\Services\Legislature\TypeBResize::needsConstituentDoor($validated['setting_key'], $value);
+
         try {
             $this->engine->file('F-LEG-031', $request->user(), [
                 'jurisdiction_id' => (string) $legislature->jurisdiction_id,
@@ -259,11 +264,15 @@ class SettingsController extends Controller
                 // number so the bounds check compares like with like.
                 'value'           => is_numeric($value) ? $value + 0 : $value,
                 'title'           => $validated['title'] ?? "Amend {$validated['setting_key']}",
-            ]);
+            ] + ($twoDoorZero ? ['requires_constituent_consent' => true] : []));
         } catch (ConstitutionalViolation $violation) {
             return back()->withErrors([
                 'constitution' => $violation->getMessage().' ('.$violation->citation.')',
             ]);
+        }
+
+        if ($twoDoorZero) {
+            return back()->with('status', __('The amendment for zero Type B seats is filed. It needs a supermajority of the chamber and then the consent of a supermajority of the member places.'));
         }
 
         return back()->with(

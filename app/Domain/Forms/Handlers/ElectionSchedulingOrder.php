@@ -441,6 +441,15 @@ class ElectionSchedulingOrder implements FormHandler
                 \App\Services\ConstitutionalDefaults::HARD_CEILING
             );
 
+            // Work row W-0712: zero binds only the place that amended its own setting to
+            // zero. A zero that reaches a place from a parent does not remove its races.
+            if ($typeBMax < 1) {
+                $own = \Illuminate\Support\Facades\DB::table('constitutional_settings')
+                    ->where('jurisdiction_id', (string) $election->jurisdiction_id)
+                    ->value('type_b_seats_per_child');
+                $typeBMax = ($own !== null && (int) $own === 0) ? 0 : \App\Services\ConstitutionalDefaults::HARD_CEILING;
+            }
+
             $summaries = [];
 
             foreach ($specs as $spec) {
