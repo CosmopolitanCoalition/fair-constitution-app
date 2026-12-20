@@ -153,9 +153,9 @@ final class CivilReplacementTermTest extends TestCase
         $acts = (string) file_get_contents($root.'/app/Services/Legislature/ChamberActService.php');
         $governors = (string) file_get_contents($root.'/app/Services/Executive/BoardGovernorService.php');
         self::assertSame(2, substr_count($acts, '\App\Support\RestOfTerm::openIn('));
-        self::assertSame(2, substr_count($acts, "\\App\\Support\\RestOfTerm::end(\$starts, \$cut['ends_on'] ?? null, \$full)"));
+        self::assertSame(2, substr_count($acts, "\\App\\Support\\RestOfTerm::end(\$starts, \$cut['until'] ?? null, \$full)"));
         self::assertSame(1, substr_count($governors, '\App\Support\RestOfTerm::openIn('));
-        self::assertSame(1, substr_count($governors, "\\App\\Support\\RestOfTerm::end(\$starts, \$cut['ends_on'] ?? null, \$full)"));
+        self::assertSame(1, substr_count($governors, "\\App\\Support\\RestOfTerm::end(\$starts, \$cut['until'] ?? null, \$full)"));
         // No seating of a civil appointment sets the end at the start plus the full years with no read of the cut term.
         self::assertStringNotContainsString('$ends = $starts->addYears($years);', $acts);
         self::assertStringNotContainsString('$ends = $starts->addYears($years);', $governors);
@@ -168,8 +168,8 @@ final class CivilReplacementTermTest extends TestCase
                 'starts_on' => '2026-01-01', 'ends_on' => $ends, 'status' => $status]);
         }
         $ids = [$this->id(801), $this->id(802), $this->id(803), $this->id(804)];
-        self::assertSame(['term_id' => $this->id(702), 'ends_on' => '2034-01-01'], RestOfTerm::openIn('admin_staff', 'appointments', $ids, $today));
-        self::assertSame(['term_id' => $this->id(701), 'ends_on' => '2036-01-01'], RestOfTerm::openIn('admin_staff', 'appointments', [$this->id(801), $this->id(803)], $today));
+        self::assertSame(['term_id' => $this->id(702), 'until' => '2034-01-01'], RestOfTerm::openIn('admin_staff', 'appointments', $ids, $today));
+        self::assertSame(['term_id' => $this->id(701), 'until' => '2036-01-01'], RestOfTerm::openIn('admin_staff', 'appointments', [$this->id(801), $this->id(803)], $today));
         self::assertNull(RestOfTerm::openIn('admin_staff', 'appointments', [$this->id(803), $this->id(804)], $today));
         self::assertNull(RestOfTerm::openIn('civil_officer', 'appointments', $ids, $today));
         self::assertSame('10 years', RestOfTerm::length($today->addYears(10), $today->addYears(10), 10));

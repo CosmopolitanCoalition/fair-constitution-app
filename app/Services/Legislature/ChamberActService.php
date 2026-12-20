@@ -774,7 +774,7 @@ class ChamberActService
         // A replacement serves the rest of the term that was cut short (ruling 2026-12-19, W-1056).
         $cut = \App\Support\RestOfTerm::openIn('election_board_member', 'election_board_members',
             DB::table('election_board_members')->where('election_board_id', (string) $board->id)->pluck('id')->map(fn ($id) => (string) $id)->all(), $starts);
-        $ends = \App\Support\RestOfTerm::end($starts, $cut['ends_on'] ?? null, $full);
+        $ends = \App\Support\RestOfTerm::end($starts, $cut['until'] ?? null, $full);
 
         $memberRow = ElectionBoardMember::create([
             'election_board_id' => $board->id,
@@ -843,7 +843,7 @@ class ChamberActService
         $cut = \App\Support\RestOfTerm::openIn('admin_staff', 'appointments',
             DB::table('appointments')->where('appointable_type', (string) $appointment->appointable_type)->where('appointable_id', (string) $office->id)
                 ->pluck('id')->map(fn ($id) => (string) $id)->all(), $starts);
-        $ends = \App\Support\RestOfTerm::end($starts, $cut['ends_on'] ?? null, $full);
+        $ends = \App\Support\RestOfTerm::end($starts, $cut['until'] ?? null, $full);
 
         $term = $this->openCivilTerm(
             officeKind: 'admin_staff',

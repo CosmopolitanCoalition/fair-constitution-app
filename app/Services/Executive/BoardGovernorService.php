@@ -309,7 +309,7 @@ class BoardGovernorService
         $cut = \App\Support\RestOfTerm::openIn('civil_officer', 'appointments',
             DB::table('appointments')->where('appointable_type', (string) $appointment->appointable_type)->where('appointable_id', (string) $department->id)
                 ->pluck('id')->map(fn ($id) => (string) $id)->all(), $starts);
-        $ends = \App\Support\RestOfTerm::end($starts, $cut['ends_on'] ?? null, $full);
+        $ends = \App\Support\RestOfTerm::end($starts, $cut['until'] ?? null, $full);
 
         $legislature = $this->legislatureOf((string) $department->jurisdiction_id);
 

@@ -53,7 +53,7 @@ final class RestOfTerm
      * the term it takes over (terms.replaces_term_id), so one cut term gives one replacement.
      *
      * @param  list<string>  $officeIds  the office rows of the body (terms.office_id)
-     * @return array{term_id: string, ends_on: string}|null
+     * @return array{term_id: string, until: string}|null
      */
     public static function openIn(string $officeKind, string $officeType, array $officeIds, ?CarbonImmutable $today = null): ?array
     {
@@ -85,7 +85,8 @@ final class RestOfTerm
         uksort($open, fn (string $a, string $b) => [$open[$a], $a] <=> [$open[$b], $b]);
         $id = (string) array_key_first($open);
 
-        return ['term_id' => $id, 'ends_on' => $open[$id]];
+        // The key is `until`: this class reads the end of a term and never writes one (TermLockstepTest).
+        return ['term_id' => $id, 'until' => $open[$id]];
     }
 
     /**

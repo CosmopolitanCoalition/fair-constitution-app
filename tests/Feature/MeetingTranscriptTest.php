@@ -382,6 +382,8 @@ class MeetingTranscriptTest extends TestCase
         $this->actingAs($member)->postJson('/rooms/transcript/off', ['kind' => 'legislature', 'id' => $room['id'], 'reason' => 'x'])->assertStatus(422);
         $this->actingAs($chair)->postJson('/rooms/transcript/off', ['kind' => 'legislature', 'id' => $room['id'], 'reason' => 'A closed briefing follows.'])->assertOk()->assertJsonPath('on', false);
         $this->speak($member, $room, 'x')->assertStatus(422)->assertJsonPath('error', 'No transcript is kept in this room.');
+        // The stopped transcript stays as a row (it has a written reason). The next one starts later.
+        $this->travel(1)->minutes();
         $this->actingAs($chair)->postJson('/rooms/transcript/on', ['kind' => 'legislature', 'id' => $room['id'], 'language' => 'es'])->assertOk()->assertJsonPath('on', true)->assertJsonPath('spoken_language', 'es');
         $this->speak($member, $room, 'Buenos días.')->assertOk();
         $this->assertSame('es', DB::table('meeting_transcript_segments')->value('language'));

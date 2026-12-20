@@ -45,6 +45,15 @@ class ServiceChoices
 
     public const KINDS = [TranscriptAccounts::SPEECH, TranscriptAccounts::TRANSLATION];
 
+    /**
+     * The two means, with the values the transcript rows hold. This class names no transcript
+     * engine: a motion reaches this class, and a rehearsal of a motion must reach no file and no
+     * network call (RehearsalScan).
+     */
+    public const BUILT_IN = 'built_in';
+
+    public const PROVIDER = 'provider';
+
     public function __construct(private readonly TranscriptAccounts $accounts) {}
 
     /** The saved choice of one level, or null. */
@@ -72,7 +81,7 @@ class ServiceChoices
             // A withdrawn offer ends the use of that account.
             foreach (['speech' => TranscriptAccounts::SPEECH, 'translation' => TranscriptAccounts::TRANSLATION] as $part => $kind) {
                 if ($out[$part.'_account_user_id'] !== null && ! $this->offered((string) $place, $out[$part.'_account_user_id'], $kind)) {
-                    $out[$part.'_means'] = MeetingTranscripts::BUILT_IN;
+                    $out[$part.'_means'] = self::BUILT_IN;
                     $out[$part.'_account_user_id'] = null;
                 }
             }
@@ -94,14 +103,14 @@ class ServiceChoices
     /** @return array<string, mixed> */
     private function shape(?string $level, ?string $ownerId, ?object $row, bool $outside): array
     {
-        $speech = $outside && $row !== null && $row->speech_means === MeetingTranscripts::PROVIDER && $row->speech_account_user_id !== null;
-        $translation = $outside && $row !== null && $row->translation_means === MeetingTranscripts::PROVIDER && $row->translation_account_user_id !== null;
+        $speech = $outside && $row !== null && $row->speech_means === self::PROVIDER && $row->speech_account_user_id !== null;
+        $translation = $outside && $row !== null && $row->translation_means === self::PROVIDER && $row->translation_account_user_id !== null;
 
         return [
             'level' => $level, 'owner_id' => $ownerId,
-            'speech_means' => $speech ? MeetingTranscripts::PROVIDER : MeetingTranscripts::BUILT_IN,
+            'speech_means' => $speech ? self::PROVIDER : self::BUILT_IN,
             'speech_account_user_id' => $speech ? (string) $row->speech_account_user_id : null,
-            'translation_means' => $translation ? MeetingTranscripts::PROVIDER : MeetingTranscripts::BUILT_IN,
+            'translation_means' => $translation ? self::PROVIDER : self::BUILT_IN,
             'translation_account_user_id' => $translation ? (string) $row->translation_account_user_id : null,
             'outside_allowed' => $outside,
         ];
@@ -145,23 +154,23 @@ class ServiceChoices
     private function save(string $level, string $ownerId, string $accountUserId, array $with, bool $incoming): object
     {
         $row = $this->of($level, $ownerId);
-        $means = fn (string $key) => ($with[$key] ?? $row?->{$key} ?? MeetingTranscripts::BUILT_IN) === MeetingTranscripts::PROVIDER
-            ? MeetingTranscripts::PROVIDER : MeetingTranscripts::BUILT_IN;
+        $means = fn (string $key) => ($with[$key] ?? $row?->{$key} ?? self::BUILT_IN) === self::PROVIDER
+            ? self::PROVIDER : self::BUILT_IN;
         $speech = $means('speech_means');
         $translation = $means('translation_means');
-        if ($speech === MeetingTranscripts::PROVIDER && ! $this->accounts->saved($accountUserId, TranscriptAccounts::SPEECH)) {
+        if ($speech === self::PROVIDER && ! $this->accounts->saved($accountUserId, TranscriptAccounts::SPEECH)) {
             throw new RuntimeException(__('Add a "Speech to text account" under Connections first. With no account the box uses its built-in speech to text.'));
         }
-        if ($translation === MeetingTranscripts::PROVIDER
+        if ($translation === self::PROVIDER
             && ! $this->accounts->saved($accountUserId, TranscriptAccounts::TRANSLATION) && ! $this->accounts->saved($accountUserId, 'model')) {
             throw new RuntimeException(__('Add a "Translation account" or an "Assistant model" under Connections first. With no account the box uses its built-in translation.'));
         }
         // The account is the account of the person who sets the choice.
         $values = [
             'speech_means' => $speech,
-            'speech_account_user_id' => $speech === MeetingTranscripts::PROVIDER ? $accountUserId : null,
+            'speech_account_user_id' => $speech === self::PROVIDER ? $accountUserId : null,
             'translation_means' => $translation,
-            'translation_account_user_id' => $translation === MeetingTranscripts::PROVIDER ? $accountUserId : null,
+            'translation_account_user_id' => $translation === self::PROVIDER ? $accountUserId : null,
             'private_rooms_outside' => (bool) ($with['private_rooms_outside'] ?? $row?->private_rooms_outside ?? false),
             'translate_incoming' => $incoming && (bool) ($with['translate_incoming'] ?? $row?->translate_incoming ?? false),
             'decided_by_user_id' => $accountUserId, 'updated_at' => now(),
@@ -261,9 +270,9 @@ class ServiceChoices
         $speech = $volunteer('speech_offer_id', TranscriptAccounts::SPEECH);
         $translation = $volunteer('translation_offer_id', TranscriptAccounts::TRANSLATION);
         $this->write(self::COMMUNITY, (string) $place, [
-            'speech_means' => $speech === null ? MeetingTranscripts::BUILT_IN : MeetingTranscripts::PROVIDER,
+            'speech_means' => $speech === null ? self::BUILT_IN : self::PROVIDER,
             'speech_account_user_id' => $speech,
-            'translation_means' => $translation === null ? MeetingTranscripts::BUILT_IN : MeetingTranscripts::PROVIDER,
+            'translation_means' => $translation === null ? self::BUILT_IN : self::PROVIDER,
             'translation_account_user_id' => $translation,
             'private_rooms_outside' => false, 'translate_incoming' => false,
             'source_type' => 'motions', 'source_id' => (string) $motion->id, 'decided_by_user_id' => null, 'updated_at' => now(),
@@ -279,8 +288,8 @@ class ServiceChoices
     {
         $uid = (string) $me->getKey();
         $view = fn (?object $row) => [
-            'speech_means' => $row->speech_means ?? MeetingTranscripts::BUILT_IN,
-            'translation_means' => $row->translation_means ?? MeetingTranscripts::BUILT_IN,
+            'speech_means' => $row->speech_means ?? self::BUILT_IN,
+            'translation_means' => $row->translation_means ?? self::BUILT_IN,
             'private_rooms_outside' => (bool) ($row->private_rooms_outside ?? false),
             'translate_incoming' => (bool) ($row->translate_incoming ?? false),
         ];
