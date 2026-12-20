@@ -411,6 +411,11 @@ class AssistantService
         if ($best !== null && $best['tool'] === Network\NetworkTools::ACK && ! Voice\PhraseOrder::startsCommand($norm, ['acknowledge', 'ack'])) {
             $best = Voice\PhraseOrder::bestWithout($norm, [Network\NetworkTools::ACK], fn (string $p): string => $this->normalize($p));
         }
+        // Work row W-0915: "email", "text" and "call" are the mail, text and phone tools only when the words are a request of that
+        // tool ("text Sam saying I am late"). Other words that hold them ("what is the context", "recall my notes") go on.
+        if ($best !== null && in_array($best['tool'], CommsTools::TOOLS, true) && CommsTools::words($best['tool'], $message) === null) {
+            $best = null;
+        }
         // W-0591: words that name no page keep the answer they had before the page tool ("show my open tasks" lists the tasks).
         $pageTool = null;
         if ($best !== null && $best['tool'] === 'show_page' && ((\App\Services\Devices\ScreenPages::find((string) (\App\Services\Devices\ScreenActs::words($norm)['page'] ?? '')) === null
@@ -489,6 +494,8 @@ class AssistantService
             'nvc_problems', 'nvc_ack', 'nvc_graph', 'nvc_ap' => ['text' => $message],
             // Lane voice-join: the screen tools read the layout, the tile, the page and the mode from the person's own words.
             'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode' => ['text' => $message],
+            // Work row W-0915: the person, the subject and the words, with capital letters kept.
+            'draft_mail', 'texts', 'phone' => CommsTools::words($best['tool'], $message) ?? [],
             default => [],
         };
 
@@ -747,6 +754,10 @@ class AssistantService
         // Lane publish-tools (W-0647): the values are read from the words, the note or the project in front, so the card shows every value.
         if (in_array($toolId, Publish\PublishTools::TOOLS, true)) {
             $args = app(Publish\PublishTools::class)->prepared($userId, $toolId, $args, $this->screen);
+        }
+        // Work row W-0915: a name is resolved to the contact and its address or number, so the card says where it goes.
+        if (in_array($toolId, CommsTools::TOOLS, true)) {
+            $args = app(CommsTools::class)->prepared($userId, $toolId, $args);
         }
         if (($need = $this->tools->missing($userId, $toolId, $args)) !== null) {
             // Lane N1: a form with a guided page names it, so the person can do the act there (an endorsement, a ranking).
@@ -1028,6 +1039,10 @@ When the person tells you a lasting fact about themselves that will help later, 
             // Lane personal-acts (W-0600).
             'pac_invite' => ['email' => ['type' => 'string', 'description' => 'The email address of the person to invite'], 'role' => ['type' => 'string', 'enum' => ['adult', 'child', 'guest']], 'household' => ['type' => 'string', 'description' => 'The full name of the household. The person must be its head']],
             'pac_message' => ['to' => ['type' => 'string', 'description' => 'The full name of one of the person\'s own conversations or contacts'], 'text' => ['type' => 'string', 'description' => 'The full text of the message, at most 300 characters']],
+            // Work row W-0915.
+            'draft_mail' => ['to' => ['type' => 'string', 'description' => 'The full name of one of the person\'s contacts, or an email address'], 'subject' => ['type' => 'string', 'description' => 'The subject. Leave out to use the first words of the mail'], 'body' => ['type' => 'string', 'description' => 'The full text of the mail, as the person said it']],
+            'texts' => ['to' => ['type' => 'string', 'description' => 'The full name of one of the person\'s contacts, or a number with its country code'], 'body' => ['type' => 'string', 'description' => 'The full text of the message, at most 1600 characters']],
+            'phone' => ['to' => ['type' => 'string', 'description' => 'The full name of one of the person\'s contacts, or a number with its country code']],
             'pac_post' => ['audience' => ['type' => 'string', 'description' => 'Who reads the post: Only me, Public, or a kind and a name, for example Household: Lake house'], 'text' => ['type' => 'string', 'description' => 'The full text of the post, at most 300 characters']],
             'pac_setting' => ['setting' => ['type' => 'string', 'enum' => array_keys(PersonalActs::SETTINGS)], 'value' => ['type' => 'string', 'description' => 'The new value: light, dark or device for the theme, on or off for a switch, a time as HH:MM, the English name of a language, or a time zone such as Europe/Paris']],
             'pac_device' => ['device' => ['type' => 'string', 'description' => 'The full name of one of the person\'s own connected devices'], 'action' => ['type' => 'string', 'enum' => ['on', 'off', 'level']], 'level' => ['type' => 'integer', 'description' => 'The level to set, when the action is level']],

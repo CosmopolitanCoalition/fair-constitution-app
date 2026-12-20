@@ -171,8 +171,9 @@ class ToolCatalogTest extends TestCase
         $this->assertContains('tasks', $offered);
 
         // A tool with no handler is never offered, and an unknown id is refused.
-        $this->assertNotContains('texts', $offered);
-        $this->assertSame('not-built', $this->called($a, 'texts'));
+        // Work row W-0915 built the texts tool; the provider admin tool still has no handler.
+        $this->assertNotContains('admin', $offered);
+        $this->assertSame('not-built', $this->called($a, 'admin'));
         $this->flip($a, ['scope' => 'me', 'kind' => 'tool', 'id' => 'nope', 'on' => false])->assertStatus(422);
         $this->flip($a, ['scope' => 'me', 'kind' => 'toolkit', 'id' => 'nope', 'on' => false])->assertStatus(422);
     }

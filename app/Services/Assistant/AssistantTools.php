@@ -46,6 +46,8 @@ class AssistantTools
         'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode',
         // Lane routine-pack (W-0677).
         'rpk_routines',
+        // Work row W-0915: mail, a text and a phone call. Each runs only after its approval card.
+        'draft_mail', 'texts', 'phone',
     ];
 
     /** Lane locked-assistant (W-0608): what the running call may know about the person's locked area. Set by run(). */
@@ -102,6 +104,10 @@ class AssistantTools
         // Lane publish-tools (W-0647): the deck and post tools check the project, the note, the accounts, the post and the time before the card.
         if (in_array($toolId, Publish\PublishTools::TOOLS, true)) {
             return app(Publish\PublishTools::class)->missing($userId, $toolId, $args);
+        }
+        // Work row W-0915: mail, a text and a call check the person, the address or number, the words and the line before the card.
+        if (in_array($toolId, CommsTools::TOOLS, true)) {
+            return app(CommsTools::class)->missing($userId, $toolId, $args);
         }
         if ($toolId !== 'schedule') {
             return null;
@@ -262,6 +268,8 @@ class AssistantTools
             'vcj_layout', 'vcj_place', 'vcj_close', 'vcj_back', 'vcj_undo', 'vcj_mode' => app(\App\Services\Display\DisplayActs::class)->run($userId, $permit->toolId, $args),
             // Lane routine-pack (W-0677): list the person's routines with how each one starts, or start one by its name.
             'rpk_routines' => app(\App\Services\Routines\Pack\RoutineStarter::class)->tool($userId, $args),
+            // Work row W-0915: an approved mail goes to the outgoing mail, an approved text is sent, an approved call is dialled.
+            'draft_mail', 'texts', 'phone' => app(CommsTools::class)->run($userId, $permit->toolId, $args),
             default => ['text' => 'That tool is not built yet.', 'data' => []],
         });
     }
