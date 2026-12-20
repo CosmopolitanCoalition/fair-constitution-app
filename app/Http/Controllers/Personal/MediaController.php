@@ -28,7 +28,10 @@ class MediaController extends Controller
         // Lane labels-projects (W-0604): with a label chosen, the list is the files the person put under that label.
         $labelId = $r->query('label_id');
         if ($labelId !== null && $labelId !== '') {
-            return ['path' => '', 'items' => app(\App\Services\Labels\Labels::class)->media((string) $r->user()->id, is_string($labelId) ? $labelId : null)];
+            $labelled = app(\App\Services\Labels\Labels::class)->media((string) $r->user()->id, is_string($labelId) ? $labelId : null);
+
+            // W-0604 with W-0605: with a library chosen too, the label view holds the files of that library only.
+            return ['path' => '', 'items' => array_values(app(\App\Services\Personal\Groupings::class)->mediaFilter((string) $r->user()->id, is_string($r->query('library')) ? $r->query('library') : null, $labelled))];
         }
         $root = $this->root($r, $i);
         $rel = trim((string) $r->query('path', ''), '/');
