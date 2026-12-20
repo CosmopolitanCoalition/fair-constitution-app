@@ -32,8 +32,9 @@ use Illuminate\Support\Facades\Event;
  * The limits are set just before the first statement of the request on each connection, so a
  * request that never reads the database never opens a connection for them.
  *
- * check(), called between the steps of the heavy reading pages, stops the page when PHP reports
- * that the browser has left, or when the page has worked longer than cga.page_abort.read_budget_ms.
+ * check(), called between the steps of the heavy reading pages, stops the page when the browser
+ * has left (PHP's connection_aborted(), or ClientSocketProbe, which sees the closed FastCGI
+ * connection without a write), or when the page has worked longer than cga.page_abort.read_budget_ms.
  * It never stops a request that changes data, a request that has written, or a request with an
  * open transaction.
  */
@@ -220,7 +221,12 @@ final class PageAbort
         if (! $this->safe || $this->wrote || $this->transactionOpen()) {
             return null;
         }
-        if ($this->closed || connection_aborted() === 1) {
+        if (! $this->closed && (connection_aborted() === 1 || app(ClientSocketProbe::class)->gone())) {
+            // PHP sees the browser leave only on a write. The probe reads the closed FastCGI
+            // connection from the kernel, so a page that is still reading stops too.
+            $this->closed = true;
+        }
+        if ($this->closed) {
             return 'client_gone';
         }
         $budget = $this->budgetMs();
