@@ -403,5 +403,13 @@
     "gv_nom_seated": "{name} is seated: {yes} yes, {no} no. The term ends on {date}.",
     "gv_nom_operating": "Every governor seat is filled. The department now operates.",
     "src_limit": "Emergency powers last at most ninety days, unless the limit is amended.",
-    "src_petition": "Residents can make a law directly with a petition that a set share of the people of their place sign."
+    "src_petition": "Residents can make a law directly with a petition that a set share of the people of their place sign.",
+    "rf_out_other": "Another question in the sample town is already counted. It needed a supermajority.",
+    "rf_out_text": "The question: {text}",
+    "rf_out_count": "Yes {yes}, no {no}: {pct} percent yes.",
+    "rf_out_need_majority": "To pass it needed {required} yes votes of the {cast} votes cast: a majority.",
+    "rf_out_need_super": "To pass it needed {required} yes votes of the {cast} votes cast: a supermajority.",
+    "rf_out_passed": "It passed with {yes} yes votes. It becomes law.",
+    "rf_out_failed": "It failed: {yes} yes votes is less than the {required} it needed.",
+    "rf_out_failed_super": "It failed. More than half voted yes, but {yes} yes votes is less than the {required} a supermajority needs. A change of this kind needs a supermajority, the same as in the legislature."
 }

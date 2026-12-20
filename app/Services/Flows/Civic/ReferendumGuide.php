@@ -21,7 +21,10 @@ use Illuminate\Support\Facades\DB;
  *   rf.ballot    (read) the two answers of the ballot and the question id the screen keeps.
  *   rf.result    (read) whether the person's ballot is in the box, how many ballots are in, and
  *                how the count works: yes against the votes cast (yes plus no). A resident who
- *                does not vote is not counted (ruling 2026-12-19, `referendum-non-voter`).
+ *                does not vote is not counted (ruling 2026-12-19, `referendum-non-voter`). A question
+ *                that is certified shows its result: the yes share, the yes votes it needed, and
+ *                why it passed or failed (work row W-0873). In practice the result screen also
+ *                shows the sample supermajority question that was certified in the sample town.
  *
  * "Resident" here is the election owner's rule (RaceFootprint::userAssociatedWith): an active
  * association with the question's place, which a resident of any place inside it holds
@@ -34,6 +37,9 @@ final class ReferendumGuide
         'rf_need_super', 'rf_open_until', 'rf_closed', 'rf_you_voted', 'rf_you_resident', 'rf_you_not_resident', 'rf_yes', 'rf_no',
         'rf_ballot_text', 'rf_in_box', 'rf_not_in_box', 'rf_count_ballots', 'rf_count_need', 'rf_count_absent', 'rf_count_pass',
         'rf_count_shield', 'rf_count_secret',
+        // Work row W-0873: the result of a counted question, and why it passed or failed.
+        'rf_out_other', 'rf_out_text', 'rf_out_count', 'rf_out_need_majority', 'rf_out_need_super', 'rf_out_passed', 'rf_out_failed',
+        'rf_out_failed_super',
     ];
 
     public function run(string $id, FlowHolder $holder, array $payload): array
@@ -135,7 +141,9 @@ final class ReferendumGuide
         $st = $this->state($q, $holder);
         $ballots = BallotEnvelope::query()->where('kind', BallotEnvelope::KIND_REFERENDUM)->where('referendum_question_id', $q->id)->count();
 
-        return ['status' => 'read', 'voted' => $st['voted'], 'lines' => [
+        $outcome = $this->outcome($q);
+        $other = $this->otherOutcome($q);
+        $lines = [
             self::line($st['voted'] ? 'rf_in_box' : 'rf_not_in_box'),
             self::line('rf_count_secret'),
             self::line('rf_count_ballots', ['n' => $ballots]),
@@ -144,7 +152,62 @@ final class ReferendumGuide
             self::line('rf_count_absent'),
             self::line('rf_count_pass'),
             self::line('rf_count_shield'),
-        ]];
+        ];
+        // The screen says the result and why: the question's own, then in practice the sample supermajority question.
+        foreach ([$outcome, $other['other'] ?? null] as $o) {
+            if ($o !== null) {
+                array_push($lines, ...$o['lines']);
+            }
+        }
+
+        return ['status' => 'read', 'voted' => $st['voted'], 'lines' => $lines, 'outcome' => $outcome] + $other;
+    }
+
+    /** Work row W-0873: in practice, the sample supermajority question that the sample town already certified. */
+    private function otherOutcome(ReferendumQuestion $q): array
+    {
+        if (! \App\Services\Flows\Practice\Rehearsal::open()) {
+            return [];
+        }
+        $other = ReferendumQuestion::query()->where('jurisdiction_id', (string) $q->jurisdiction_id)->where('id', '!=', (string) $q->id)
+            ->whereIn('status', [ReferendumQuestion::STATUS_PASSED, ReferendumQuestion::STATUS_FAILED])->orderBy('created_at')->first();
+        $out = $other !== null ? $this->outcome($other) : null;
+
+        return $out === null ? [] : ['other' => ['lines' => array_merge([self::line('rf_out_other')], $out['lines'])] + $out];
+    }
+
+    /**
+     * The result of a certified question: the count, the share of yes, the yes votes it needed of the
+     * votes cast (the same two PROTECTED functions as the certification, ReferendumService::requiredOfVotesCast)
+     * and why it passed or failed. Null while the question is not certified.
+     *
+     * @return array{passed: bool, threshold: string, yes: int, no: int, pct: int, required: int, cast: int, lines: list<array>}|null
+     */
+    private function outcome(ReferendumQuestion $q): ?array
+    {
+        if (! in_array($q->status, [ReferendumQuestion::STATUS_PASSED, ReferendumQuestion::STATUS_FAILED], true)) {
+            return null;
+        }
+        $yes = (int) $q->yes_count;
+        $no = (int) $q->no_count;
+        $settings = app(\App\Services\SettingsResolver::class);
+        $needs = \App\Services\ReferendumService::requiredOfVotesCast($yes, $no,
+            $settings->resolveInt((string) $q->jurisdiction_id, 'supermajority_numerator', 2),
+            $settings->resolveInt((string) $q->jurisdiction_id, 'supermajority_denominator', 3));
+        $super = $q->threshold === ReferendumQuestion::THRESHOLD_SUPERMAJORITY;
+        $required = $super ? $needs['supermajority'] : $needs['majority'];
+        $passed = $q->status === ReferendumQuestion::STATUS_PASSED;
+        $pct = $needs['cast'] > 0 ? (int) round($yes * 100 / $needs['cast']) : 0;
+        $lines = [
+            self::line('rf_out_text', ['text' => (string) $q->question]),
+            self::line('rf_out_count', ['yes' => $yes, 'no' => $no, 'pct' => $pct]),
+            self::line($super ? 'rf_out_need_super' : 'rf_out_need_majority', ['required' => $required, 'cast' => $needs['cast']]),
+            self::line($passed ? 'rf_out_passed' : ($super && $yes >= $needs['majority'] ? 'rf_out_failed_super' : 'rf_out_failed'),
+                ['yes' => $yes, 'required' => $required]),
+        ];
+
+        return ['passed' => $passed, 'threshold' => (string) $q->threshold, 'yes' => $yes, 'no' => $no, 'pct' => $pct,
+            'required' => $required, 'cast' => $needs['cast'], 'lines' => $lines];
     }
 
     private static function line(string $key, array $args = []): array

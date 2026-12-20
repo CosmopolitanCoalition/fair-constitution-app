@@ -29,7 +29,12 @@ use Ramsey\Uuid\Uuid;
  *
  *   more-referendum  a sample place where the person and the cast `members` live. A sample petition
  *                    of the first member reached the ballot: its question is on a sample election
- *                    whose vote is open now.
+ *                    whose vote is open now. With `super` ({yes, no}, work row W-0873) a second sample
+ *                    question of the place needed a supermajority: its vote is closed, its counted
+ *                    result is the sample `yes` and `no`, and the real certification of the
+ *                    referendum (ReferendumService::certifyForElection, the two PROTECTED threshold
+ *                    functions) decides it. The world writes the counted result and does not count
+ *                    sealed ballots: the count of a referendum runs only in the box's tally job.
  *   more-town        a sample place where the person and the cast `members` live. No petition yet.
  *   more-committees  a sample legislature of two chambers. The person and the cast `members` hold
  *                    seats; the last `panel` members sit in the panel chamber (Type B), the rest in
@@ -62,7 +67,7 @@ final class MoreWorlds
         $key = fn (string $part): string => Uuid::uuid5(Uuid::NAMESPACE_URL, 'statecraft-practice:'.$make.':'.$holder->getKey().':'.$part)->toString();
 
         return match ($make) {
-            'more-referendum' => $this->referendum($holder, $cast, $names('members'), $key),
+            'more-referendum' => $this->referendum($holder, $cast, $names('members'), $key, (array) ($with['super'] ?? [])),
             'more-town' => $this->town($holder, $cast, $names('members'), $key),
             'more-committees' => $this->committees($holder, $cast, $names('members'), $with, $key),
             'more-emergency' => $this->emergency($holder, $cast, $names('members'), $key),
@@ -70,7 +75,7 @@ final class MoreWorlds
         };
     }
 
-    private function referendum(User $holder, array $cast, array $names, \Closure $key): array
+    private function referendum(User $holder, array $cast, array $names, \Closure $key, array $super = []): array
     {
         $now = now();
         $place = $this->place($key('place'), 'Sample town');
@@ -94,8 +99,34 @@ final class MoreWorlds
             'threshold' => ReferendumQuestion::THRESHOLD_MAJORITY, 'election_id' => $election, 'status' => ReferendumQuestion::STATUS_SCHEDULED,
             'created_at' => $now, 'updated_at' => $now]);
         DB::table('petitions')->where('id', $petition)->update(['referendum_question_id' => $question]);
+        $out = ['id' => $question, 'question_id' => $question, 'election_id' => $election, 'jurisdiction_id' => $place];
 
-        return ['id' => $question, 'question_id' => $question, 'election_id' => $election, 'jurisdiction_id' => $place];
+        // Work row W-0873: a supermajority question of the place, voted and counted, that the certification decides.
+        if (isset($super['yes'], $super['no'])) {
+            $yes = max(0, (int) $super['yes']);
+            $no = max(0, (int) $super['no']);
+            $closed = $key('super-election');
+            DB::table('elections')->insert(['id' => $closed, 'jurisdiction_id' => $place, 'kind' => 'general', 'voting_method' => 'stv_droop',
+                'status' => Election::STATUS_TABULATING, 'trigger' => 'scheduled', 'ranked_opens_at' => $now->copy()->subDays(8),
+                'ranked_closes_at' => $now->copy()->subDay(), 'created_at' => $now, 'updated_at' => $now]);
+            $text = 'Sample question: shall the sample town change its charter to elect its board every three years?';
+            $law = 'Sample text of a sample charter change. It has no effect.';
+            $superPetition = $key('super-petition');
+            DB::table('petitions')->insert(['id' => $superPetition, 'creator_user_id' => (string) $holder->getKey(),
+                'jurisdiction_id' => $place, 'title' => $text, 'law_text' => $law, 'act_type' => 'supermajority', 'scale' => json_encode([$place]),
+                'population_basis' => 1 + count($names), 'threshold_pct' => 5.00, 'threshold_count' => PetitionService::thresholdCount(1 + count($names), 5.00),
+                'status' => Petition::STATUS_ON_BALLOT, 'created_at' => $now, 'updated_at' => $now]);
+            $superQuestion = $key('super-question');
+            DB::table('referendum_questions')->insert(['id' => $superQuestion, 'jurisdiction_id' => $place, 'origin' => ReferendumQuestion::ORIGIN_PETITION,
+                'petition_id' => $superPetition, 'question' => $text, 'law_text' => $law, 'act_type' => 'supermajority',
+                'threshold' => ReferendumQuestion::THRESHOLD_SUPERMAJORITY, 'election_id' => $closed, 'status' => ReferendumQuestion::STATUS_VOTED,
+                'yes_count' => $yes, 'no_count' => $no, 'eligible_population' => 1 + count($names), 'created_at' => $now, 'updated_at' => $now]);
+            DB::table('petitions')->where('id', $superPetition)->update(['referendum_question_id' => $superQuestion]);
+            app(\App\Services\ReferendumService::class)->certifyForElection(Election::query()->findOrFail($closed), null);
+            $out['super_question_id'] = $superQuestion;
+        }
+
+        return $out;
     }
 
     private function town(User $holder, array $cast, array $names, \Closure $key): array

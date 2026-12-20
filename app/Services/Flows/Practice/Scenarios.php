@@ -82,7 +82,7 @@ final class Scenarios
         'witness-case' => ['with' => ['title', 'court', 'judges'], 'names' => ['title', 'court']],
         'appeal-case' => ['with' => ['title', 'court', 'judges'], 'names' => ['title', 'court']],
         // Lane GF9 (Worlds\MoreWorlds): referendum, petition start, committees, emergency powers, a department's board.
-        'more-referendum' => ['with' => ['members'], 'names' => []],
+        'more-referendum' => ['with' => ['members', 'super'], 'names' => []],
         'more-town' => ['with' => ['members'], 'names' => []],
         'more-committees' => ['with' => ['members', 'speaker', 'panel'], 'names' => []],
         'more-emergency' => ['with' => ['members'], 'names' => []],
