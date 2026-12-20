@@ -183,6 +183,61 @@ class HouseholdRulesTest extends TestCase
         $this->assertSame('one', $this->rule($hid, 'membership'));
     }
 
+    /** Wave V, W-0719: each of the four named settings takes "one person" or "two people", each on its own. */
+    public function test_each_of_the_four_settings_takes_one_person_or_two_people(): void
+    {
+        $this->rulesOn();
+        [$a, $b] = [$this->user('ann@example.test'), $this->user('bo@example.test')];
+        $hid = (string) app(Households::class)->home($a->id)->id;
+        $this->assertSame(0, DB::table('household_setting_rules')->where('household_id', $hid)->count(), 'a new household has no preset rule');
+        $this->actingAs($a)->postJson("/household/$hid/invite", ['email' => $b->email, 'role' => 'adult'])->assertOk();
+        $this->actingAs($b)->postJson("/household/$hid/respond", ['accept' => true])->assertOk();
+        $this->assertSame(0, DB::table('household_setting_rules')->where('household_id', $hid)->count(), 'a second adult joining sets no rule');
+
+        $four = ['membership', 'shared_spaces', 'succession', 'joining'];
+        foreach ($four as $setting) {
+            $this->assertContains($setting, HouseholdRules::SETTINGS);
+            // One setting at a time: two people here, and the other settings stay as they were.
+            $before = DB::table('household_setting_rules')->where('household_id', $hid)->where('setting', '!=', $setting)->pluck('rule', 'setting')->all();
+            $this->actingAs($a)->postJson("/household/$hid/rules", ['rules' => [$setting => 'two']])->assertOk();
+            $this->assertSame('two', $this->rule($hid, $setting), $setting);
+            $this->assertSame($before, DB::table('household_setting_rules')->where('household_id', $hid)->where('setting', '!=', $setting)->pluck('rule', 'setting')->all());
+        }
+
+        // A second household chooses one person for each of the four, one at a time.
+        [$c, $d] = [$this->user('cy@example.test'), $this->user('di@example.test')];
+        $other = (string) app(Households::class)->home($c->id)->id;
+        $this->actingAs($c)->postJson("/household/$other/invite", ['email' => $d->email, 'role' => 'adult'])->assertOk();
+        $this->actingAs($d)->postJson("/household/$other/respond", ['accept' => true])->assertOk();
+        foreach ($four as $setting) {
+            $this->actingAs($d)->postJson("/household/$other/rules", ['rules' => [$setting => 'one']])->assertOk();
+            $this->assertSame('one', $this->rule($other, $setting), $setting);
+        }
+        $this->assertSame('two', $this->rule($hid, 'membership'), 'the first household keeps its own choice');
+    }
+
+    /** Wave V, W-0719: the same adult asking twice for the same act keeps one open request. */
+    public function test_the_same_request_is_saved_once(): void
+    {
+        $this->rulesOn();
+        [$a, $b, $c, $d] = [$this->user('ann@example.test'), $this->user('bo@example.test'), $this->user('cy@example.test'), $this->user('di@example.test')];
+        $hid = $this->household($a, [[$b, 'adult']]);
+        $this->actingAs($a)->postJson("/household/$hid/rules", ['rules' => ['membership' => 'two']])->assertOk();
+        $open = fn () => DB::table('household_proposals')->where('household_id', $hid)->where('needs', 'two')->where('status', 'open')->count();
+
+        $this->actingAs($a)->postJson("/household/$hid/invite", ['email' => $c->email, 'role' => 'adult'])->assertStatus(422)->assertJsonPath('message', HouseholdRules::SAVED);
+        $this->actingAs($a)->postJson("/household/$hid/invite", ['email' => $c->email, 'role' => 'adult'])->assertStatus(422)->assertJsonPath('message', HouseholdRules::SAVED);
+        $this->assertSame(1, $open());
+        // Another act, or the same act by the other adult, is its own request.
+        $this->actingAs($a)->postJson("/household/$hid/invite", ['email' => $d->email, 'role' => 'adult'])->assertStatus(422);
+        $this->assertSame(2, $open());
+
+        // One confirmation adds the member once.
+        $request = DB::table('household_proposals')->where('household_id', $hid)->where('needs', 'two')->where('status', 'open')->orderBy('created_at')->first();
+        $this->actingAs($b)->postJson("/household/$hid/kit/proposals/{$request->id}/agree")->assertOk();
+        $this->assertSame(1, DB::table('household_members')->where('household_id', $hid)->where('status', 'invited')->count());
+    }
+
     public function test_a_request_ends_after_its_time(): void
     {
         $this->rulesOn();

@@ -63,7 +63,27 @@ class ContentDecksController extends Controller
     /** The print view: one slide per landscape page, for the browser's print dialog and "Save as PDF". */
     public function printView(Request $r, string $id, string $deck)
     {
-        return Inertia::render('Personal/DeckPrint', ['deck' => $this->seen($r, $id, $deck)]);
+        return Inertia::render('Personal/DeckPrint', ['deck' => $this->seen($r, $id, $deck), 'no_file' => $r->query('file') === 'none']);
+    }
+
+    /**
+     * The PDF file of the deck: one page for each slide, in the order of the deck. A deck with a
+     * letter the built-in writer cannot write goes to the print view, where the browser writes it.
+     */
+    public function pdf(Request $r, string $id, string $deck)
+    {
+        $file = $this->decks->pdfFile($r->user(), $id, $deck);
+        abort_if($file === null, 404);
+        if ($file['bytes'] === null) {
+            return redirect("/workspace/content/$id/decks/$deck/print?file=none");
+        }
+
+        return response($file['bytes'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$file['name'].'"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function data(Request $r, string $id, string $deck): JsonResponse

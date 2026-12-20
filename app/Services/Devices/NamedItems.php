@@ -146,6 +146,53 @@ class NamedItems
         return [];
     }
 
+    /**
+     * Work row W-0930: the items of the public record whose name holds the words, for the search
+     * of the frame: bills, cases, organizations and places. The words need no kind word.
+     * The same bounds hold as for find(): only the places of the person are read, by indexed keys,
+     * and each kind gives at most $each rows. A person with no place finds no item.
+     *
+     * @return list<array{kind: string, name: string, href: string}>
+     */
+    public static function search(string $said, ?string $userId, int $each = 4): array
+    {
+        $name = ScreenPages::normalize($said);
+        if ($userId === null || mb_strlen($name) < 2 || preg_match('#[/\\\\:]#', $said) === 1) {
+            return [];
+        }
+        $each = max(1, min(self::LIMIT, $each));
+        $out = [];
+        try {
+            $places = self::places($userId);
+        } catch (\Throwable) {
+            $places = [];
+        }
+        if ($places === []) {
+            return [];
+        }
+        $kinds = [
+            'bill' => fn () => self::bills($name, false, $places),
+            'case' => fn () => self::byName('cases', 'title', '/cases/', $name, false, 'created_at', 'jurisdiction_id', $places),
+            'organization' => fn () => self::byName('organizations', 'name', '/organizations/', $name, false, 'created_at', 'jurisdiction_id', $places),
+            'place' => fn () => self::communityRows($name, $places, false)->map(fn ($r) => ['name' => (string) $r->name, 'href' => '/jurisdictions/'.$r->slug])->all(),
+        ];
+        foreach ($kinds as $kind => $read) {
+            try {
+                $rows = $read();
+            } catch (\Throwable) {
+                // A box whose tables for this kind are absent knows no item of the kind.
+                $rows = [];
+            }
+            foreach (array_slice($rows, 0, $each) as $row) {
+                if (ScreenPages::allowsAddress($row['href'])) {
+                    $out[] = ['kind' => $kind, 'name' => $row['name'], 'href' => $row['href']];
+                }
+            }
+        }
+
+        return $out;
+    }
+
     /** @return list<array{name: string, href: string}> */
     private static function byName(string $table, string $column, string $prefix, string $name, bool $exact, string $newest, string $key, array $ids): array
     {
@@ -199,14 +246,14 @@ class NamedItems
      * The communities with civic institutions that carry the full name: one of the places, or a direct
      * child of one. The query is bounded by id and by the indexed parent_id.
      */
-    private static function communityRows(string $name, array $places): \Illuminate\Support\Collection
+    private static function communityRows(string $name, array $places, bool $exact = true): \Illuminate\Support\Collection
     {
         if (! Schema::hasTable('jurisdictions') || $places === []) {
             return collect();
         }
         $q = DB::table('jurisdictions')->where(fn ($w) => $w->whereIn('id', $places)->orWhereIn('parent_id', $places))
             ->whereNull('deleted_at')->where('is_civic_active', true);
-        self::whereName($q, 'name', $name, true);
+        self::whereName($q, 'name', $name, $exact);
 
         return $q->limit(self::LIMIT)->get(['id', 'name', 'slug']);
     }

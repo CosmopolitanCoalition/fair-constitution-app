@@ -446,6 +446,10 @@ class AssistantService
         if ($best === null && ($screenAct = \App\Services\Display\DisplayActs::routed($userId, Network\NetworkTools::normal($message))) !== null) {
             $best = ['tool' => $screenAct, 'p' => ''];
         }
+        // Work row W-0930: "search for housing" opens the search page of the frame. No other tool took the words.
+        if ($best === null && $this->guest === null && \App\Services\Devices\ScreenActs::searchWords($norm) !== null) {
+            $best = ['tool' => 'show_page', 'p' => ''];
+        }
         if ($best === null && preg_match('/\b(task|todo|to do)s?\b/', $norm)) {
             $best = ['tool' => 'tasks', 'p' => ''];
         }
@@ -1041,7 +1045,8 @@ When the person tells you a lasting fact about themselves that will help later, 
             'contacts' => ['query' => ['type' => 'string']],
             'schedule' => ['title' => ['type' => 'string'], 'starts_at' => ['type' => 'string', 'description' => 'Start, as YYYY-MM-DD HH:MM in the person\'s own time zone'], 'minutes' => ['type' => 'integer', 'description' => 'Length in minutes, default 60'], 'location' => ['type' => 'string']],
             'journal' => ['action' => ['type' => 'string', 'enum' => ['add', 'list']], 'section' => ['type' => 'string', 'enum' => ['note', 'backlog', 'idea', 'scratch', 'decision']], 'body' => ['type' => 'string']],
-            'show_page' => ['page' => ['type' => 'string', 'description' => 'The page to open: calendar, tasks, notes, messages, home, media, or the id of a page'], 'device' => ['type' => 'string', 'description' => 'The name of a paired screen. Leave out to open the page on the screen the person asks from']],
+            'show_page' => ['page' => ['type' => 'string', 'description' => 'The page to open: calendar, tasks, notes, messages, home, media, or the id of a page'], 'device' => ['type' => 'string', 'description' => 'The name of a paired screen. Leave out to open the page on the screen the person asks from'],
+                'query' => ['type' => 'string', 'description' => 'Only with the page "search": the words to search for']],
             // form-tools lane (W-0596)
             'frm_forms_here' => ['place' => ['type' => 'string', 'enum' => ['community', 'organization', 'court', 'personal'], 'description' => 'Keep the list to the forms of what is in front of the person. Leave out for every form']],
             'frm_file_form' => ['form_id' => ['type' => 'string', 'description' => 'The id of the form, for example F-IND-010'], 'values' => ['type' => 'object', 'description' => 'The field values by field name. Use only values the person gave or ids of the item on the page in front. Never a password, a key or a ballot choice'], 'leave_out' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Field names the person said to leave out, when the tool offered that for a field']],
