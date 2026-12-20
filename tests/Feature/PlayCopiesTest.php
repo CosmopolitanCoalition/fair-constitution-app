@@ -347,6 +347,73 @@ class PlayCopiesTest extends TestCase
         $this->assertNull($items['talk.mp4']['play']);
     }
 
+    /**
+     * W-0745 done-when: an AVI file, a WMV file and a file with an AC3 sound track each play from a
+     * copy that keeps the sound, and a file the browser plays still uses the browser player.
+     */
+    public function test_an_avi_a_wmv_and_an_ac3_file_each_play_from_a_copy_with_sound_and_an_mp4_plays_directly(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $root = $this->mediaFolder($ann);
+        file_put_contents($root.DIRECTORY_SEPARATOR.'clip.wmv', str_repeat("\x03", 64));
+        file_put_contents($root.DIRECTORY_SEPARATOR.'dvd.mp4', str_repeat("\x04", 64));
+        $this->workerOn();
+        // The fake probe: the AVI holds MPEG-4 and AC3, the WMV holds WMV2 and WMA, dvd.mp4 holds H.264 and AC3, talk.mp4 H.264 and AAC.
+        $facts = [
+            'film.avi' => ['avi', 'mpeg4', 'ac3'],
+            'clip.wmv' => ['asf', 'wmv2', 'wmav2'],
+            'dvd.mp4' => ['mov,mp4,m4a,3gp,3g2,mj2', 'h264', 'ac3'],
+            'talk.mp4' => ['mov,mp4,m4a,3gp,3g2,mj2', 'h264', 'aac'],
+        ];
+        $this->fake->respond('ffprobe', function (array $argv) use ($facts) {
+            if (! in_array('json', $argv, true)) {
+                return new MediaRunResult(0, "90\n");
+            }
+            [$box, $video, $audio] = $facts[basename((string) end($argv))];
+
+            return new MediaRunResult(0, (string) json_encode([
+                'streams' => [['codec_type' => 'video', 'codec_name' => $video], ['codec_type' => 'audio', 'codec_name' => $audio]],
+                'format' => ['format_name' => $box],
+            ]));
+        });
+        $this->fake->respond('ffmpeg', function (array $argv) {
+            file_put_contents((string) end($argv), 'made');
+
+            return new MediaRunResult(0);
+        });
+
+        // The browser plays the MP4 with AAC sound itself: no job, the direct stream.
+        $this->actingAs($ann)->postJson('/workspace/media/play', ['path' => 'talk.mp4'])->assertOk()
+            ->assertJsonPath('mode', 'direct')->assertJsonPath('src', '/workspace/media/stream?path=talk.mp4');
+
+        $worker = app(MediaWorker::class);
+        foreach (['film.avi', 'clip.wmv', 'dvd.mp4'] as $name) {
+            $this->fake->calls = [];
+            $jid = (string) $this->postJson('/workspace/media/play', ['path' => $name])->assertOk()->assertJsonPath('mode', 'wait')->json('job.id');
+            for ($i = 0; $i < 10 && DB::table('media_jobs')->where('id', $jid)->value('state') === 'running'; $i++) {
+                $worker->step($jid);
+            }
+            $this->assertSame('done', DB::table('media_jobs')->where('id', $jid)->value('state'), $name);
+
+            // Every piece of the copy keeps the first sound track and codes it as AAC, which the browser plays.
+            $pieces = array_filter($this->fake->callsOf('ffmpeg'), fn ($c) => in_array('-c:v', $c['argv'], true));
+            $this->assertNotEmpty($pieces, $name);
+            foreach ($pieces as $call) {
+                $argv = implode(' ', $call['argv']);
+                $this->assertStringContainsString('-map 0:a:0?', $argv, $name);
+                $this->assertStringContainsString('-c:a aac', $argv, $name);
+                $this->assertStringContainsString('-c:v libx264', $argv, $name);
+            }
+
+            $row = DB::table('media_play_files')->where('owner_id', $ann->id)->where('path', $name)->first();
+            $this->assertSame(PlayCheck::CONVERT, $row->verdict, $name);
+            $this->postJson('/workspace/media/play', ['path' => $name])->assertOk()
+                ->assertJsonPath('mode', 'copy')->assertJsonPath('src', '/workspace/media/play/copy/'.$row->id);
+            $this->get('/workspace/media/play/copy/'.$row->id)->assertOk();
+        }
+        $this->assertSame(3, DB::table('media_jobs')->count(), 'One copy job for each file the browser cannot decode, none for the MP4.');
+    }
+
     public function test_the_probe_answer_reads_the_container_and_the_codecs(): void
     {
         $probe = fn (string $box, ?string $video, ?string $audio) => PlayCheck::fromProbe((string) json_encode([

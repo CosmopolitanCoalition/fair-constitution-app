@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-20 10:25 Eastern",
+ "updated_at": "2026-12-20 11:29 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Wave T runs with 4 of its 10 lanes (operator order): guided flows, every device and voice acts, courts and legislature, rulings and tours.",
-  "what": "The other 6 lanes start when the operator says so, after his usage reset. Goal of wave T: at least 55 of 65 rows closed. Usage at the start: all models 93 percent, Mythos 96 percent."
+  "name": "Wave U",
+  "what": "Wave T is joined: 60 rows closed, 6 of its rows stay open (2 wait on a question, 1 on a host, 3 are desk steps). Wave U runs with 10 lanes. A separate regression agent updates Voyager and Vinculum after each push and runs the tests there; it can only reopen a row."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
@@ -390,19 +390,19 @@
   {
    "name": "Voyager",
    "role": "PC class",
-   "code": "53aadb623",
+   "code": "2ad743642",
    "page": "this file"
   },
   {
    "name": "Vinculum",
    "role": "Raspberry Pi 5, test bench",
-   "code": "53aadb623",
+   "code": "2ad743642",
    "page": "this file"
   },
   {
    "name": "Discovery",
    "role": "small Raspberry Pi",
-   "code": "69d465c0e",
+   "code": "1f09cf87b",
    "page": "repository only"
   },
   {

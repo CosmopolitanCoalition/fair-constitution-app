@@ -407,8 +407,8 @@ class ConstitutionalValidator
      * source instead of three drifting copies.
      *
      * NOTE currency_name/code/symbol are deliberately ABSENT: they are the
-     * currency's identity, not a lever, and they change through F-LEG-040
-     * (Currency Definition, root-only) rather than F-LEG-031. SETTING_BOUNDS
+     * currency's identity, not a lever, and they change through a currency
+     * definition act of the root (CurrencyService::define) rather than F-LEG-031. SETTING_BOUNDS
      * could not express them anyway — free text has neither a whitelist nor
      * a numeric range, and every bounded key must carry one.
      */
