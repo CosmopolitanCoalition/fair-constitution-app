@@ -20,6 +20,7 @@ use App\Services\RoleService;
 use App\Services\SessionService;
 use Database\Seeders\ClockRegistrySeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\Feature\Concerns\ChamberFixture;
 use Tests\Feature\Flows\Concerns\CivicFlowFixture;
@@ -131,6 +132,78 @@ class ChamberVoteRulingsTest extends TestCase
             } catch (ConstitutionalViolation $e) {
                 $this->assertStringContainsString('1 to 168 hours', $e->getMessage());
             }
+        }
+    }
+
+    /**
+     * W-0938: the legislature adopts floor-vote hours of 12 by the setting-change act's enactment
+     * path. The Speaker then asks for 48 hours and is refused with a plain reason, and asks for 6
+     * and is accepted. The Speaker's move of an open vote is held inside the same 12 hours.
+     */
+    public function test_the_hours_the_legislature_adopted_bind_the_closing_time_the_speaker_asks_for(): void
+    {
+        $this->pgTables(['constitutional_settings', 'setting_changes', 'laws']);
+        (require database_path('migrations/2027_01_15_100000_floor_vote_closing_time.php'))->up();
+        Schema::dropIfExists(\App\Services\Settings\SettingReach::TABLE);
+        (require database_path('migrations/2027_01_04_200000_create_jurisdiction_own_settings.php'))->up();
+        \App\Services\Settings\SettingReach::forgetActive();
+        // The real settings reader: the adopted value is read back through it.
+        $this->app->instance(\App\Services\SettingsResolver::class, $this->app->build(\App\Services\SettingsResolver::class));
+
+        try {
+            [$floor, $members, $session] = $this->chamber(present: [], speaker: 'eve');
+            $engine = app(ConstitutionalEngine::class);
+            $place = (string) $floor->jurisdiction_id;
+            $votes = app(ChamberVoteService::class);
+
+            // Before any adoption the Speaker has the range of the setting: 48 hours is accepted.
+            $this->assertNull($votes->adoptedClosingHours($place));
+            $wide = $votes->open(ChamberVote::BODY_LEGISLATURE, (string) $floor->legislature_id, 'procedural_motion', closesAt: now()->addHours(48));
+            $this->assertSame(48 * 3600, (int) $wide->opened_at->diffInSeconds($wide->closes_at));
+
+            // The legislature adopts 12 hours: the enactment path of the setting-change act.
+            DB::table('constitutional_settings')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $place]);
+            $law = (string) Str::uuid();
+            DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $place, 'legislature_id' => (string) $floor->legislature_id,
+                'act_number' => 'A-1', 'title' => 'Amend floor_vote_hours', 'kind' => 'setting_change', 'scale' => json_encode([$place]),
+                'origin' => 'bill', 'status' => 'in_force', 'current_version_no' => 1, 'effective_at' => now(), 'enacted_at' => now()]);
+            // The clock timers re-derive in a queued job; the test reads only the setting.
+            \Illuminate\Support\Facades\Bus::fake([\App\Jobs\Clocks\RederiveClockTimersJob::class]);
+            app()->build(\App\Services\EnactmentService::class)->applySettingChangeForKey($place, (string) $floor->legislature_id,
+                ChamberVoteService::CLOSING_SETTING, 12, \App\Models\Law::query()->findOrFail($law));
+            $this->assertSame(12, $votes->adoptedClosingHours($place));
+
+            // A question waits. The Speaker asks for 48 hours: refused with a plain reason.
+            $engine->file('F-LEG-007', $this->userOf($members['ann']), ['session_id' => $session, 'jurisdiction_id' => $place,
+                'kind' => 'procedural', 'text' => 'Meet on Tuesdays.', 'open_vote' => false]);
+            $motion = DB::table('motions')->where('text', 'Meet on Tuesdays.')->first();
+            try {
+                $engine->file('F-SPK-011', $this->userOf($members['eve']), ['motion_id' => $motion->id, 'jurisdiction_id' => $place,
+                    'closes_at' => now()->addHours(48)->toIso8601String()]);
+                $this->fail('The Speaker set a closing time later than the hours the legislature adopted.');
+            } catch (ConstitutionalViolation $e) {
+                $this->assertStringContainsString('The legislature adopted floor votes of 12 hours.', $e->getMessage());
+                $this->assertNull(DB::table('motions')->where('id', $motion->id)->value('vote_id'));
+            }
+
+            // The Speaker asks for 6 hours: accepted.
+            $engine->file('F-SPK-011', $this->userOf($members['eve']), ['motion_id' => $motion->id, 'jurisdiction_id' => $place,
+                'closes_at' => now()->addHours(6)->toIso8601String()]);
+            $vote = ChamberVote::query()->findOrFail(DB::table('motions')->where('id', $motion->id)->value('vote_id'));
+            $this->assertEqualsWithDelta(6 * 3600, now()->diffInSeconds($vote->closes_at), 5);
+
+            // The Speaker's move of the open vote is held inside the same 12 hours.
+            try {
+                $votes->moveClosingTime($vote, now()->addHours(30), 'F-SPK-012', $members['eve']);
+                $this->fail('The Speaker moved the closing time past the hours the legislature adopted.');
+            } catch (ConstitutionalViolation $e) {
+                $this->assertStringContainsString('12 hours', $e->getMessage());
+            }
+            $moved = $votes->moveClosingTime($vote, now()->addHours(10), 'F-SPK-012', $members['eve']);
+            $this->assertEqualsWithDelta(10 * 3600, now()->diffInSeconds($moved->closes_at), 5);
+        } finally {
+            Schema::dropIfExists(\App\Services\Settings\SettingReach::TABLE);
+            \App\Services\Settings\SettingReach::forgetActive();
         }
     }
 
@@ -292,6 +365,41 @@ class ChamberVoteRulingsTest extends TestCase
 
         $this->expectException(ConstitutionalViolation::class);
         $engine->file('F-LEG-005', $this->userOf($members['cy']), ['vote_id' => (string) $vote->id, 'value' => 'yes']);
+    }
+
+    /**
+     * W-0940: the minutes of a committee meeting list each vote cast during the meeting with its
+     * result. The chair types nothing about the vote.
+     */
+    public function test_the_minutes_of_a_committee_meeting_list_each_vote_cast_in_it_with_its_result(): void
+    {
+        [$floor, $members] = $this->chamber(present: []);
+        [$committee, $vote] = $this->committee($floor, $members, ['ann', 'bo', 'cy']);
+        $engine = app(ConstitutionalEngine::class);
+        $chair = $this->userOf($members['ann']);
+
+        $engine->file('F-CHR-005', $chair, ['committee_id' => $committee]);
+        $engine->file('F-LEG-005', $this->userOf($members['ann']), ['vote_id' => (string) $vote->id, 'value' => 'yes']);
+        $engine->file('F-LEG-005', $this->userOf($members['bo']), ['vote_id' => (string) $vote->id, 'value' => 'yes']);
+        $engine->file('F-LEG-005', $this->userOf($members['cy']), ['vote_id' => (string) $vote->id, 'value' => 'no']);
+        $this->assertSame(ChamberVote::OUTCOME_ADOPTED, $vote->fresh()->outcome);
+
+        // The chair files the minutes with no text: the vote list is the record.
+        $meeting = (string) DB::table('committee_meetings')->where('committee_id', $committee)->value('id');
+        $engine->file('F-CHR-006', $chair, ['meeting_id' => $meeting, 'minutes_body' => '']);
+
+        $record = DB::table('committee_meetings')->where('id', $meeting)->value('minutes_record_id');
+        $body = (string) DB::table('public_records')->where('id', $record)->value('body');
+        $this->assertStringContainsString('Votes cast in this meeting:', $body);
+        $this->assertStringContainsString('- Park Benches Act: adopted (yes 2, no 1, abstain 0)', $body);
+
+        // With the chair's own text, the text comes first and the vote list follows.
+        $engine->file('F-CHR-005', $chair, ['committee_id' => $committee]);
+        $second = (string) DB::table('committee_meetings')->where('committee_id', $committee)->where('status', 'open')->value('id');
+        $engine->file('F-CHR-006', $chair, ['meeting_id' => $second, 'minutes_body' => 'No vote today.']);
+        $quiet = (string) DB::table('public_records')
+            ->where('id', DB::table('committee_meetings')->where('id', $second)->value('minutes_record_id'))->value('body');
+        $this->assertSame('No vote today.', $quiet, 'a vote cast in an earlier meeting is not in the minutes of a later one');
     }
 
     // ── speaker-puts-question ───────────────────────────────────────────────────────────────────

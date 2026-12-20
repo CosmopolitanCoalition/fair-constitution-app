@@ -19,7 +19,7 @@ import { createLoader, mount, settle } from './lib/sfcMount.mjs';
 import { englishCatalogue } from './lib/enI18nStub.mjs';
 import * as engine from '../../resources/js/flows/engine.js';
 import { createNavigator } from '../../resources/js/flows/navigator.js';
-import { createTourPlayer, readSteps, readingMs, resolveRead, tourKey, tourWord } from '../../resources/js/flows/tourPlayer.js';
+import { createTourPlayer, readSteps, readingMs, resolveRead, summaryText, tourKey, tourWord, TOUR_CONTROLS } from '../../resources/js/flows/tourPlayer.js';
 import { createTourListener } from '../../resources/js/flows/tourListen.js';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
@@ -32,12 +32,17 @@ const defOf = (id) => json('resources/flows/' + id + '.json');
 const FACTS = { mode: 'practice', variant: null, signed_in: true, subject: { named: true } };
 const ORDER = TOUR.chapters.flatMap((c) => c.flows).filter((id) => !(id in TOUR.cannot));
 
-/** The script of a flow, as App\Services\Flows\Tour\FlowTour::script makes it. */
-function scriptOf(def) {
-    const walk = json('resources/flows/scenarios/' + def.practice + '.json').prove[0];
-    const checks = {};
-    for (const s of def.steps) if (s.kind === 'check') checks[s.id] = Object.fromEntries(s.questions.map((q) => [q.id, q.answer]));
-    return { walk: walk.name, answers: walk.answers || {}, sealed: walk.sealed || {}, expect: walk.expect || {}, checks };
+const walksOf = (def) => json('resources/flows/scenarios/' + def.practice + '.json').prove || [];
+/** The right answers of the check questions: on the node only (the fake server and the viewer of a test know them). */
+const rightOf = (def) => Object.fromEntries(def.steps.filter((s) => s.kind === 'check').map((s) => [s.id, Object.fromEntries(s.questions.map((q) => [q.id, q.answer]))]));
+/** Every stop of the tour: each walk of each flow, as App\Services\Flows\Tour\FlowTour::stops lists them. */
+const STOPS = ORDER.flatMap((id) => walksOf(defOf(id)).map((w, n) => ({ flow: id, walk: w.name, n })));
+
+/** The script of a walk of a flow, as App\Services\Flows\Tour\FlowTour::script makes it: no right answer of a check is in it. */
+function scriptOf(def, n = 0) {
+    const walk = walksOf(def)[n];
+    return { walk: walk.name, variant: walk.variant ?? null, answers: walk.answers || {}, sealed: walk.sealed || {}, expect: walk.expect || {},
+        checks: def.steps.filter((s) => s.kind === 'check').map((s) => s.id) };
 }
 
 /** What the steps read: every path a script names holds a value. */
@@ -58,7 +63,9 @@ function readsOf(script) {
 
 /** A fake flow API over the server rules (engine.js; App\Services\Flows\FlowRuns), for a tour run. */
 function server(def, script) {
-    const run = { id: 'r1', flow: def.id, version: 1, mode: 'practice', subject: 'tour', variant: null, signed_in: true, at: engine.firstStep(def.steps, {}, FACTS),
+    // The facts of this run: a walk may name the variant of the flow it follows.
+    const FACTS = { mode: 'practice', variant: script.variant ?? null, signed_in: true, subject: { named: true } };
+    const run = { id: 'r1', flow: def.id, version: 1, mode: 'practice', subject: 'tour', variant: FACTS.variant, signed_in: true, at: engine.firstStep(def.steps, {}, FACTS),
         answers: {}, acts: {}, pass: 1, finished: false };
     const reads = readsOf(script);
     const calls = { acts: [], answers: [], reads: [], sealed: {} };
@@ -66,13 +73,16 @@ function server(def, script) {
     const stepOf = (id) => def.steps.find((s) => s.id === id);
     const refuse = (m) => { throw new Error(m); };
     return {
-        run, calls,
+        run, calls, facts: FACTS,
         api: {
             answer: async (id, values) => {
                 const s = stepOf(id);
                 calls.answers.push(id);
                 if (JSON.stringify(values).includes('"read.')) refuse('An answer that names a read was not read: ' + id);
-                if (s.kind === 'check') {
+                if (s.kind === 'check' && values.watch === true) {
+                    // FlowRuns::watched: the node answers the check of a tour run; no value comes back.
+                    run.answers[id] = { values: {}, right: s.questions.length, of: s.questions.length, passed: true, again: [], watched: true };
+                } else if (s.kind === 'check') {
                     const again = s.questions.filter((q) => values.values?.[q.id] !== q.answer).map((q) => q.id);
                     run.answers[id] = { values: values.values, right: s.questions.length - again.length, of: s.questions.length, passed: again.length === 0, again };
                 } else run.answers[id] = values;
@@ -115,8 +125,8 @@ async function until(fn, turns = 4000) {
     return fn();
 }
 
-function playerOf(def, { watch = true, hooks = {}, sleep = async () => {} } = {}) {
-    const script = scriptOf(def);
+function playerOf(def, { watch = true, hooks = {}, sleep = async () => {}, walk = 0 } = {}) {
+    const script = scriptOf(def, walk);
     const srv = server(def, script);
     const nav = createNavigator({ definition: def, run: structuredClone(srv.run), api: srv.api });
     const seen = { ended: [], redraws: 0, said: 0, hushed: 0, need: 0 };
@@ -140,8 +150,8 @@ test('every flow file is in exactly one chapter, and the chapters come in the or
     for (const c of TOUR.chapters) assert.ok(WORDS[c.title], 'the title of chapter ' + c.id);
 });
 
-test('a flow the tour cannot play is named with its reason; every other flow has a walk the tour can play', () => {
-    assert.deepEqual(Object.keys(TOUR.cannot).sort(), ['first-start', 'meeting-transcript']);
+test('the tour plays every flow file: no flow is named as one it cannot play, and every flow has a walk', () => {
+    assert.deepEqual(Object.keys(TOUR.cannot), [], 'work row W-1028: the tour plays the first start and the meeting transcript guide');
     for (const [id, why] of Object.entries(TOUR.cannot)) {
         assert.ok(WORDS[why], 'the reason of ' + id);
         assert.ok(!(defOf(id).modes || []).includes('practice'), id + ' has a practice mode now: take it off `cannot`');
@@ -153,14 +163,35 @@ test('a flow the tour cannot play is named with its reason; every other flow has
         assert.ok(json('resources/flows/scenarios/' + def.practice + '.json').prove?.[0], id + ' has a `prove` walk');
         assert.ok(def.holders.includes('person'), id + ' is held by a person');
     }
-    assert.equal(ORDER.length, FLOW_IDS.length - 2);
+    assert.equal(ORDER.length, FLOW_IDS.length);
+});
+
+test('every branch of a flow has its plain words, and the script of a walk holds no right answer of a check (W-1029, W-1030)', () => {
+    for (const id of ORDER) {
+        const def = defOf(id);
+        const walks = walksOf(def);
+        assert.equal(new Set(walks.map((w) => w.name)).size, walks.length, id + ': a walk name once');
+        if (walks.length > 1) {
+            for (const w of walks) {
+                const key = 'walk_' + id.replaceAll('-', '_') + '__' + w.name.replaceAll('-', '_');
+                assert.ok(WORDS[key], 'c_flow_tour.' + key);
+            }
+        }
+        for (const w of walks) if (w.variant) assert.ok((def.variants || []).includes(w.variant), id + ' ' + w.name + ': the variant is one of the flow');
+        const text = JSON.stringify(scriptOf(def));
+        for (const answers of Object.values(rightOf(def))) assert.ok(!text.includes(JSON.stringify(answers)), id + ': no right answers in the script');
+    }
+    assert.ok(STOPS.length > ORDER.length);
+    const php = read('app/Services/Flows/Tour/FlowTour.php');
+    assert.doesNotMatch(php.slice(php.indexOf('public function script(')).split('public function around(')[0], /\['answer'\]/, 'FlowTour::script reads no right answer');
 });
 
 /* ------------------------------------------------------------ 2. the player plays every flow */
 
-for (const id of ORDER) {
-    test(`the tour plays ${id} to its end: every answer from the script, every act once`, async () => {
-        const p = playerOf(defOf(id));
+for (const { flow: id, walk, n } of STOPS) {
+    test(`the tour plays ${id} (${walk}) to its end: every answer from the script, every act once`, async () => {
+        const p = playerOf(defOf(id), { walk: n });
+        const FACTS = p.srv.facts;
         p.player.play();
         assert.ok(await until(() => ['ended', 'stopped', 'waiting'].includes(p.tour.status)), 'the tour came to a rest');
         assert.equal(p.tour.status, 'ended', `stopped at ${p.nav.state.at}: ${p.nav.state.error}`);
@@ -209,9 +240,12 @@ test('a check step waits for the viewer; Next goes on when the viewer has answer
     assert.equal(p.nav.state.at, 'check');
 
     // The viewer answers on the screen (the Check screen keeps the picks), then Next.
-    await p.nav.answer({ values: p.script.checks.check });
+    await p.nav.answer({ values: rightOf(def).check });
     assert.equal(await p.player.nextStep(), 'finished');
-    assert.equal(p.tour.status, 'ended');
+    // Work row W-1022: the summary of the guide shows first; the next guide opens after the time to read it.
+    assert.equal(p.tour.status, 'summary');
+    await until(() => p.tour.status === 'ended');
+    assert.deepEqual(p.seen.ended, ['finished']);
 
     // In "watch" the same flow ends with no viewer.
     const w = playerOf(def, { watch: true });
@@ -219,6 +253,9 @@ test('a check step waits for the viewer; Next goes on when the viewer has answer
     await until(() => w.tour.status === 'ended');
     assert.ok(w.srv.calls.answers.includes('check'));
     assert.equal(w.srv.run.answers.check.passed, true);
+    // Work row W-1030: the node answered. The page sent no option and got none back.
+    assert.deepEqual(w.srv.run.answers.check.values, {});
+    assert.equal(w.srv.run.answers.check.watched, true);
 });
 
 /* ------------------------------------------------------------ 4. the controls */
@@ -268,6 +305,94 @@ test('pause, one step back, one step on, skip this guide', async () => {
     assert.deepEqual(q.seen.ended, ['skipped']);
     assert.deepEqual(q.srv.calls.acts, []);
     assert.equal(q.player.command('sing'), false);
+});
+
+test('W-1022: the word repeat says the line of the step again and the tour stays on that step', async () => {
+    const lists = Object.fromEntries(TOUR_CONTROLS.map((k) => [k, WORDS['words_' + k]]));
+    assert.equal(tourWord('Repeat', lists), 'repeat');
+    assert.equal(tourWord('say that again', lists), 'repeat');
+    assert.equal(tourWord('please repeat the bill', lists), null, 'only a whole phrase counts');
+
+    // The voice speaks and does not end: the tour waits on the first step.
+    let voice = true;
+    const p = playerOf(defOf('chamber-vote'), { hooks: { voice: () => voice, speaking: () => voice }, sleep: () => new Promise((r) => setTimeout(r, 2)) });
+    p.player.play();
+    await tick();
+    assert.equal(p.nav.state.at, 'floor');
+    assert.equal(p.seen.said, 1);
+
+    // Said: repeat. The line is said again, the tour plays on and stays on the step.
+    const hushed = p.seen.hushed;
+    assert.equal(p.player.command('repeat'), true);
+    assert.equal(p.seen.said, 2, 'the line of the step is said again');
+    assert.ok(p.seen.hushed > hushed, 'the line that was being said stops first');
+    assert.equal(p.tour.status, 'playing');
+    for (let i = 0; i < 50; i++) await tick();
+    assert.equal(p.nav.state.at, 'floor', 'the tour stays on that step while the line is said');
+    assert.deepEqual(p.srv.calls.answers, []);
+
+    // Paused: repeat says the line again and the tour stays paused on the step.
+    p.player.pause();
+    p.player.repeat();
+    assert.equal(p.seen.said, 3);
+    assert.equal(p.tour.status, 'paused');
+    for (let i = 0; i < 20; i++) await tick();
+    assert.equal(p.nav.state.at, 'floor');
+
+    // The voice ends: the tour goes on from the same step, to the end.
+    voice = false;
+    p.player.play();
+    await until(() => p.tour.status === 'ended', 200000);
+    assert.deepEqual(p.seen.ended, ['finished']);
+});
+
+test('W-1022: when a guide ends the screen shows and the voice says a short summary, then the next guide opens', async () => {
+    // The words of the summary: what the guide did, the branch, and the guide that comes next.
+    const w = (k, a = {}) => WORDS[k].replace(/\{(\w+)\}/g, (_, n) => a[n]);
+    const text = summaryText({ title: 'A vote of the chamber', branch: WORDS.walk_chamber_vote__pass, acts: ['Open the vote', 'Cast the votes'], next: 'Add a task', w });
+    assert.ok(text.includes('You saw the guide A vote of the chamber.'));
+    assert.ok(text.includes(WORDS.walk_chamber_vote__pass));
+    assert.ok(text.includes('Open the vote; Cast the votes'));
+    assert.ok(text.includes('Nothing was saved.'));
+    assert.ok(text.includes('Next: Add a task.'));
+    assert.ok(summaryText({ title: 'X', w }).includes(WORDS.sum_last), 'the last guide says the tour is over');
+    assert.ok(summaryText({ title: 'X', w }).includes(WORDS.sum_no_acts));
+
+    // The guide ends: status summary, the summary is shown and said, then the next guide opens by itself.
+    const spoken = [];
+    const p = playerOf(defOf('add-task'), { hooks: { summary: () => 'The summary.', speak: (t) => spoken.push(t) }, sleep: () => new Promise((r) => setTimeout(r, 1)) });
+    p.player.play();
+    assert.ok(await until(() => p.tour.status === 'summary', 200000));
+    assert.equal(p.tour.summary, 'The summary.');
+    assert.deepEqual(spoken, ['The summary.']);
+    assert.deepEqual(p.seen.ended, [], 'the next guide waits for the time to read');
+    assert.ok(await until(() => p.tour.status === 'ended', 200000));
+    assert.deepEqual(p.seen.ended, ['finished'], 'after the time to read, the next guide opens');
+
+    // Repeat on the summary says it again. Pause holds it. Next opens the next guide at once.
+    let voice = true;
+    const q = playerOf(defOf('add-task'), { hooks: { summary: () => 'The summary.', speak: (t) => spoken.push(t), voice: () => voice, speaking: () => voice },
+        sleep: () => new Promise((r) => setTimeout(r, 2)) });
+    voice = false;
+    q.player.play();
+    await until(() => q.tour.status === 'summary', 200000);
+    voice = true;
+    q.player.repeat();
+    assert.equal(spoken.filter((t) => t === 'The summary.').length, 3, 'repeat says the summary again');
+    q.player.pause();
+    assert.equal(q.tour.held, true);
+    voice = false;
+    for (let i = 0; i < 50; i++) await tick();
+    assert.equal(q.tour.status, 'summary', 'a held summary waits for Next');
+    assert.equal(q.player.command('next'), true);
+    assert.equal(q.tour.status, 'ended', 'Next opens the next guide at once');
+    assert.deepEqual(q.seen.ended, ['finished']);
+
+    // Skip leaves the guide with no summary.
+    const r = playerOf(defOf('add-task'));
+    r.player.command('skip');
+    assert.equal(r.tour.status, 'ended');
+    assert.deepEqual(r.seen.ended, ['skipped']);
 });
 
 test('a step that does not go on stops the tour; it never loops', async () => {
@@ -374,8 +499,9 @@ test('the flow page in the tour: the tour bar, Play, and Next is one step on wit
     const { Page, log } = await page(def, srv);
     const chapters = TOUR.chapters.map((c) => ({ id: c.id, title: c.title,
         flows: c.flows.map((id) => ({ id, catalogue: defOf(id).catalogue, title: defOf(id).title, minutes: 1, plays: !(id in TOUR.cannot), why: TOUR.cannot[id] || null })) }));
+    const walks = walksOf(def).map((w) => ({ walk: w.name, label: 'walk_add_task__' + w.name.replaceAll('-', '_') }));
     const tour = { flow: 'add-task', script, index: ORDER.indexOf('add-task'), of: ORDER.length, prev: ORDER[ORDER.indexOf('add-task') - 1], next: ORDER[ORDER.indexOf('add-task') + 1],
-        chapter: 'household', chapters };
+        walk: walks[0].walk, walk_index: 0, walk_of: walks.length, walks, next_stop: { flow: 'add-task', walk: walks[1].walk }, chapter: 'household', chapters };
     const m = mount(Page, { definition: def, run: structuredClone(srv.run), signed_in: true, tour });
     await settle(12);
     assert.deepEqual(m.errors, []);
@@ -383,6 +509,8 @@ test('the flow page in the tour: the tour bar, Play, and Next is one step on wit
     assert.ok(text.includes(WORDS.banner), 'the tour says that its people and places are samples');
     assert.ok(text.includes('Guide ' + (tour.index + 1) + ' of ' + ORDER.length));
     assert.ok(text.includes(WORDS.ch_household));
+    // Work row W-1029: the bar names the branch that plays, in plain words, and lists the branches.
+    assert.ok(text.includes('Branch 1 of ' + walks.length) && text.includes(WORDS.walk_add_task__no_day), 'the bar shows which branch plays');
     assert.equal(m.find((n) => String(n.props?.class || '').split(' ').includes('fs-practice')).length, 0, 'the tour bar stands where the practice banner stands');
     assert.equal(m.find((n) => String(n.props?.class || '').split(' ').includes('ft-bar')).length, 1);
     // After a page load no touch has come: the tour waits for Play, and says that the sound starts then.
@@ -392,7 +520,7 @@ test('the flow page in the tour: the tour bar, Play, and Next is one step on wit
     assert.ok(!text.includes(CAT['c_flow.btn_skip']), 'no "Skip for now" in the tour: the tour has its own skip');
     // The guides of the picker: only the ones the tour plays.
     const options = m.find((n) => n.tag === 'option');
-    assert.equal(options.length, ORDER.length);
+    assert.equal(options.length, ORDER.length + walks.length, 'the guides and the branches of this guide');
 
     // Next: one step on. The tour keeps the sample answer of the script and goes on.
     const next = m.find((n) => n.props.id === 'fs-next')[0];
@@ -420,8 +548,17 @@ test('the page says the tour words in English with no raw key, and the door stat
     for (const key of [...door.matchAll(/\bw\('([a-z_]+)'/g), ...bar.matchAll(/\bw\('([a-z_]+)'/g)].map((x) => x[1])) {
         if (!key.endsWith('_')) assert.ok(WORDS[key], 'c_flow_tour.' + key);
     }
-    for (const s of ['paused', 'playing', 'answer', 'act', 'check', 'wait_check', 'stopped', 'ended', 'sound']) assert.ok(WORDS['st_' + s], 'st_' + s);
+    for (const s of ['paused', 'playing', 'answer', 'act', 'check', 'wait_check', 'stopped', 'ended', 'sound', 'summary', 'summary_held']) assert.ok(WORDS['st_' + s], 'st_' + s);
+    for (const k of ['sum_h', 'sum_open_next', 'sum_done', 'sum_branch', 'sum_acts', 'sum_no_acts', 'sum_next', 'sum_last', 'words_repeat']) assert.ok(WORDS[k], k);
     const run = read('resources/js/Pages/Flows/Run.vue');
-    assert.match(run, /if \(player\) \{ tourOpen\(props\.tour\.next\); return \}/, 'a flow of the tour ends by opening the next one');
+    assert.match(run, /if \(player\) \{ tourOpen\(tourNext\(\)\); return \}/, 'a flow of the tour ends by opening the next stop');
+    assert.match(run, /'\?walk=' \+ encodeURIComponent\(walk\)/, 'the next branch of a flow opens by its name');
+    // Work row W-1022: the page shows the summary, says it, offers the next guide, and Repeat goes to the player.
+    assert.match(run, /tourState\.status === 'summary'/, 'the summary shows in the step area');
+    assert.match(run, /summary: \(\) => tourSummary\(\),\s*speak: \(text\) => say\(text\)/, 'the summary is made from the flow and said');
+    assert.match(run, /data-tour="summary-next" @click="player\.nextStep\(\)"/, 'the summary offers the next guide');
+    assert.match(run, /function sayAgain\(\) \{\s*if \(player\) player\.repeat\(\)/, 'Say it again in the tour is the repeat of the player');
+    assert.match(run, /TOUR_CONTROLS\.map\(\(k\) => \[k, tt\('c_flow_tour\.words_' \+ k\)\]\)/, 'the microphone hears the word repeat');
+    assert.match(door, /w\('branch_place'/, 'the door lists the branches of a guide');
     assert.match(run, /const heard = ref\(Boolean\(props\.tour\) && sound\.unlocked\(\)\)/, 'the tour plays by itself only after a touch');
 });

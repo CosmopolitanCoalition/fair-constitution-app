@@ -141,7 +141,17 @@ class FlowRuns
         $extra = in_array($stepId, (array) ($def['extra_answers'] ?? []), true) && FlowPath::step($def, $stepId) === null;
         $step = $extra ? ['id' => $stepId, 'kind' => 'own', 'server' => true] : $this->shownStep($def, $row, $holder, $stepId);
         $host = FlowHosts::of($def);
-        if (($step['kind'] ?? null) === 'own' && ! empty($step['server']) && $host->serves($def, $stepId)) {
+        // Work row W-1028: a practice run makes nothing real. The answer of a server step is kept in
+        // the practice run only: the host writes no setting and closes no setup step.
+        $real = (string) $row->mode !== 'practice';
+        if (($step['kind'] ?? null) === 'check' && is_array($answer) && ($answer['watch'] ?? null) === true) {
+            // Work row W-1030: in "watch" the node answers the check step of a tour run itself. The
+            // right answers stay on the node: the kept answer holds the score and no values.
+            if (! Tour\FlowTour::is($row)) {
+                throw new FlowRefusal('Answer every question.', 422);
+            }
+            $clean = self::watched($step);
+        } elseif ($real && ($step['kind'] ?? null) === 'own' && ! empty($step['server']) && $host->serves($def, $stepId)) {
             $clean = $host->stepAnswer($def, $row, $holder, $stepId, $this->clean($step, $answer)) ?? [];
             $clean = $this->clean($step, $clean);
         } else {
@@ -152,7 +162,9 @@ class FlowRuns
         $answers[$stepId] = $clean;
         $this->write($row->id, ['answers' => self::encode($answers), 'flow_version' => (int) ($def['version'] ?? 1)]);
         $kept = $this->fresh($row);
-        $host->kept($def, $kept, $holder, $stepId, $clean);
+        if ($real) {
+            $host->kept($def, $kept, $holder, $stepId, $clean);
+        }
 
         return $kept;
     }
@@ -338,6 +350,17 @@ class FlowRuns
         $mark = (float) ($step['pass'] ?? 1);
 
         return ['values' => $kept, 'right' => $right, 'of' => $of, 'passed' => $of > 0 && $right >= (int) ceil($mark * $of - 1e-9), 'again' => $again];
+    }
+
+    /**
+     * Work row W-1030: the kept answer of a check step the node answered itself (the "watch" mode of
+     * the grand tour). Passed, with the full score and no values: the page learns no right option.
+     */
+    public static function watched(array $step): array
+    {
+        $of = count((array) ($step['questions'] ?? []));
+
+        return ['values' => new \stdClass, 'right' => $of, 'of' => $of, 'passed' => $of > 0, 'again' => [], 'watched' => true];
     }
 
     private function cleanChoice(array $step, array $answer): array

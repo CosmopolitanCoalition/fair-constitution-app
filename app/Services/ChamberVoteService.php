@@ -834,7 +834,46 @@ class ChamberVoteService
             );
         }
 
+        $this->assertInsideAdoptedHours($bodyType, $jurisdictionId, $openedAt, $at);
+
         return $at;
+    }
+
+    /**
+     * W-0938 (ruling floor-vote-closing): "set by the Speaker, or by the legislature in its rules
+     * if it votes on that." The hours of a floor vote that the legislature adopted by its own act
+     * (F-LEG-031, recorded in jurisdiction_own_settings for its place), or null when it adopted
+     * none. One read of one row by its unique pair. A place that adopted nothing leaves the
+     * Speaker the range of the setting.
+     */
+    public function adoptedClosingHours(?string $jurisdictionId): ?int
+    {
+        if ($jurisdictionId === null || $jurisdictionId === '' || ! \App\Services\Settings\SettingReach::active()) {
+            return null;
+        }
+
+        $adopted = DB::table(\App\Services\Settings\SettingReach::TABLE)
+            ->where('jurisdiction_id', $jurisdictionId)
+            ->where('setting_key', self::CLOSING_SETTING)
+            ->exists();
+
+        return $adopted ? $this->closingHours($jurisdictionId) : null;
+    }
+
+    /** A closing time the Speaker asks for is at most the hours the legislature adopted. */
+    private function assertInsideAdoptedHours(string $bodyType, ?string $jurisdictionId, \Carbon\CarbonInterface $openedAt, \Carbon\CarbonInterface $at): void
+    {
+        if ($bodyType !== ChamberVote::BODY_LEGISLATURE) {
+            return;
+        }
+
+        $hours = $this->adoptedClosingHours($jurisdictionId);
+        if ($hours !== null && $at->greaterThan($openedAt->copy()->addHours($hours))) {
+            throw new ConstitutionalViolation(
+                __('The legislature adopted floor votes of :hours hours. A closing time later than :hours hours after the vote opens is refused.', ['hours' => $hours]),
+                'Art. II §2 · as implemented'
+            );
+        }
     }
 
     /**
@@ -979,6 +1018,12 @@ class ChamberVoteService
                     __('The new closing time of this vote is later than now and at most :max hours after the vote opened.', ['max' => (int) $bounds['max']]),
                     $bounds['citation']
                 );
+            }
+
+            // The Speaker's act moves the time inside the hours the legislature adopted. A vote
+            // of the legislature itself (an adopted motion) is the legislature's own word.
+            if ($movedBy === 'F-SPK-012') {
+                $this->assertInsideAdoptedHours((string) $fresh->body_type, $fresh->jurisdiction_id !== null ? (string) $fresh->jurisdiction_id : null, $fresh->opened_at, $at);
             }
 
             $from = $fresh->closes_at;
