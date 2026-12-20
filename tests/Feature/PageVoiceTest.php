@@ -31,11 +31,22 @@ class PageVoiceTest extends TestCase
     {
         parent::setUp();
         Schema::dropIfExists('assistant_approvals');
+        Schema::dropIfExists('users');
+        Schema::create('users', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('email')->unique();
+            $t->string('password');
+            $t->string('locale')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
         foreach (['2026_12_09_120000_create_assistant_approvals_table', '2026_12_13_130000_assistant_approvals_carry_a_tool',
             '2026_12_23_160000_assistant_approvals_carry_a_seal'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         $this->uid = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $this->uid, 'name' => 'Ann', 'email' => 'ann@example.test', 'password' => 'x', 'created_at' => now(), 'updated_at' => now()]);
         SpokenLexicon::forget();
     }
 

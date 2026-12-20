@@ -18,6 +18,7 @@ import FilterBar from '@/Components/Ui/FilterBar.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import { useAnnounce } from '@/composables/useAnnounce';
 import { useJourneyNudge } from '@/composables/useJourneyNudge';
+import { usePageVoice } from '@/composables/usePageVoice.js';
 
 defineOptions({ layout: AppShellV2 });
 const props = defineProps({
@@ -38,6 +39,10 @@ const { t } = useI18n();
 const page = usePage();
 const nudge = useJourneyNudge('election');
 const { announce } = useAnnounce();
+/* Lane V1 (W-0962): the standings hold the person's own approvals, which are a ballot. That part gives
+   no voice entry and no text to the screen report. The search, the filters and the links of the page
+   take voice commands by their names, as on every page. */
+usePageVoice({ sealed: true });
 const flash = computed(() => page.props.flash?.status ?? null);
 const errors = computed(() => page.props.errors ?? {});
 const phase = computed(() => props.race?.phase ?? 'approval');
@@ -217,7 +222,7 @@ function loadEndorsements(candidateId, url = null) {
             </form>
 
             <p role="status" aria-live="polite">{{ saving ? t('c_elections.open.saving', 'Saving your approval…') : loading ? t('c_elections.open.loading', 'Loading…') : t('c_elections.open.page_count', '{n} candidates on this page. Search and page through the entire race.', { named: { n: standings.length } }) }}</p>
-            <section class="frame-card ob-standings" :aria-busy="busy" aria-labelledby="ob-standings-h">
+            <section class="frame-card ob-standings" :aria-busy="busy" aria-labelledby="ob-standings-h" data-voice-sealed>
                 <div class="ob-pad">
                     <h2 id="ob-standings-h" class="civ-section-title">{{ t('c_elections.open.standings', 'Standings') }} <span class="civ-note">{{ approvalOpen ? t('c_elections.open.updated_daily', 'Updated daily · as of {when}', { named: { when: race.asOf ?? t('c_elections.open.first_update_pending', 'the first update is pending') } }) : t('c_elections.open.frozen_cutoff', 'Frozen at the finalist cutoff') }}</span></h2>
                     <p v-if="approvable" class="civ-note">{{ t('c_elections.open.toggle_hint', 'Toggle a candidate\'s switch to save or withdraw your approval.') }}</p>

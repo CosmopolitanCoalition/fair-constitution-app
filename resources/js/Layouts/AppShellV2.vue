@@ -40,6 +40,8 @@ import JarvisOverlay from '@/Components/Jarvis/JarvisOverlay.vue';
 import DisplayAlerts from '@/Components/Display/DisplayAlerts.vue';
 import OnScreenKeyboard from '@/Components/Display/OnScreenKeyboard.vue';
 import TvInputHost from '@/Components/Display/TvInputHost.vue';
+// Lane V1 (W-0973): the voice contract of the page in front, derived from its labelled controls.
+import PageVoice from '@/Components/Shell/PageVoice.vue';
 import Player from '@/Components/Jarvis/Player.vue';
 import DockHost from '@/Components/Shell/DockHost.vue';
 import DemoSessionBanner from '@/Components/ShellV2/DemoSessionBanner.vue';
@@ -537,6 +539,8 @@ onBeforeUnmount(() => {
             <TourBar />
         </header>
 
+        <!-- Lane V1: every page in the shell takes voice commands by the names of its own controls. -->
+        <PageVoice />
         <main id="main" class="main-content" :class="mainClass">
             <template v-if="!lean">
                 <JarvisOverlay v-if="page.props.jarvis && !framed" />

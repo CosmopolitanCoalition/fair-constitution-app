@@ -7,6 +7,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import CallCard from '@/Components/Jarvis/CallCard.vue';
 import { holdForPage, sayToPage } from '@/lib/spokenAct';
 import { runScreenAct } from '@/lib/screenActs';
+import { PAGE_ACT, pageVoiceNow } from '@/lib/pageVoice.js';
 import { player } from '@/lib/player';
 import { csrfFetch } from '@/lib/csrf';
 import { wapi } from '@/lib/workspaceApi';
@@ -90,6 +91,8 @@ function follow(a) {
     } else if (a.act === 'panel') setPanel(a.arg);
     else if (a.act === 'chat') onPage('/workspace/jarvis', 'chat', a.arg);
     else if (a.act === 'draft') onPage('/workspace/jarvis', 'draft', a.arg);
+    // Lane V1 (W-0973): a spoken command for a control of the page in front. The shell runs it (Components/Shell/PageVoice.vue).
+    else if (a.act === PAGE_ACT) sayToPage(PAGE_ACT, a.arg);
 }
 function take(j) {
     presence.value = j.presence; card.value = j.card; pending.value = j.pending; hasPhone.value = j.phone;
@@ -157,14 +160,23 @@ function words(node) {
 }
 function reportScreen() {
     if (!page.props.kiosk) return;
+    // Lane V1 (W-0973): the labelled controls of the page, each a name and a kind, so the page takes voice commands.
+    const voice = pageVoiceNow();
     const main = document.querySelector('main')?.cloneNode(true);
-    main?.querySelectorAll('nav, button, select, input, textarea, svg, [data-jarvis-card]').forEach(n => n.remove());
+    // A part that shows a ballot never leaves the page. A page with such a part reports no text at all.
+    main?.querySelectorAll('nav, button, select, input, textarea, svg, [data-jarvis-card], [data-voice-sealed]').forEach(n => n.remove());
     csrfFetch('/workspace/overlay/ui', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        path: page.url.split('?')[0], title: document.title.slice(0, 200), text: words(main).replace(/\s+/g, ' ').slice(0, 3000),
+        path: page.url.split('?')[0], title: document.title.slice(0, 200), text: voice?.sealed ? '' : words(main).replace(/\s+/g, ' ').slice(0, 3000),
+        ...(voice ? { voice } : {}),
     }) }).catch(() => {});
 }
-onMounted(() => { window.addEventListener('keydown', onKey); poll(); report = setInterval(reportScreen, 8000); setTimeout(reportScreen, 1500); });
-onBeforeUnmount(() => clearInterval(report));
+// A new page is reported soon after it shows, so its controls take voice commands at once.
+let offVisit = null;
+onMounted(() => {
+    window.addEventListener('keydown', onKey); poll(); report = setInterval(reportScreen, 8000); setTimeout(reportScreen, 1500);
+    offVisit = router.on('finish', () => setTimeout(reportScreen, 700));
+});
+onBeforeUnmount(() => { clearInterval(report); offVisit?.(); });
 onBeforeUnmount(() => { alive = false; clearTimeout(timer); window.removeEventListener('keydown', onKey); roomLoopState.value = null; });
 </script>
 

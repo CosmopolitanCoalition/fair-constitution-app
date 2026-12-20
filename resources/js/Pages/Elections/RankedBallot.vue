@@ -35,6 +35,7 @@ import BallotReceipt from '@/Components/Electoral/BallotReceipt.vue';
 import RankList from '@/Components/Electoral/RankList.vue';
 import StvBar from '@/Components/Electoral/StvBar.vue';
 import { useAnnounce } from '@/composables/useAnnounce';
+import { usePageVoice } from '@/composables/usePageVoice.js';
 
 /* Phase-2 restyle wave: the v3 player chrome (MASTER_PLAN). */
 defineOptions({ layout: AppShellV2 });
@@ -56,6 +57,11 @@ const props = defineProps({
 const { t } = useI18n();
 const page = usePage();
 const { announce } = useAnnounce();
+/* Lane V1 (W-0962): this page shows a ballot. Its choices give no voice entry and no text to the
+   screen report (data-voice-sealed below). By voice the ballot is ranked, read back and cast in the
+   sealed turns of the ballot guide: "rank Maria first", "read my ballot", "cast my ballot". The
+   other controls of the page take voice commands by their names, as on every page. */
+usePageVoice({ sealed: true });
 
 const flashStatus = computed(() => page.props.flash?.status ?? null);
 const receiptHash = computed(() => page.props.flash?.receipt_hash ?? null);
@@ -328,7 +334,7 @@ const aggScale = computed(() =>
         </FrameCard>
 
         <!-- ======================================= the ballot area ======= -->
-        <div v-if="showBallotArea" id="ballot-area" class="civ-split">
+        <div v-if="showBallotArea" id="ballot-area" class="civ-split" data-voice-sealed>
             <FrameCard :title="t('c_elections.ranked.finalists_title', 'Finalists')">
                 <p class="civ-note">{{ t('c_civic_frame.rb_finalists_note', { n: race.finalist_count }) }}</p>
                 <ul class="frame-list">
@@ -371,7 +377,7 @@ const aggScale = computed(() =>
         </div>
 
         <!-- ======================================= review & commit ======= -->
-        <div v-if="showBallotArea && reviewing" ref="reviewCard" data-rb="review-card" tabindex="-1" class="rb-review-card">
+        <div v-if="showBallotArea && reviewing" ref="reviewCard" data-rb="review-card" tabindex="-1" class="rb-review-card" data-voice-sealed>
             <FrameCard :title="t('c_elections.ranked.review_title', 'Review and commit')">
                 <ol class="rb-review">
                     <li v-for="entry in ranking" :key="entry.id">
