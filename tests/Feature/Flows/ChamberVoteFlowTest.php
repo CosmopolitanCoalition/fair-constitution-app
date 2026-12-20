@@ -194,6 +194,54 @@ class ChamberVoteFlowTest extends TestCase
         $this->assertSame([], $this->reported);
     }
 
+    /**
+     * Work row W-0862: the practice branch with two chambers. Chamber A (the person practising and two
+     * sample members) adopts the bill; chamber B (two sample members) votes no. Each chamber passes on
+     * its own, so the act fails, and the result screen says so.
+     */
+    public function test_practice_shows_two_chambers_that_do_not_agree_and_the_act_fails(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $before = $this->everything();
+
+        foreach (['floor', 'quorum', 'threshold'] as $from) {
+            $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => $from])->assertOk();
+        }
+        $this->putJson('/api/flows/chamber-vote/answer'.self::P, ['step' => 'branch', 'answer' => ['value' => 'split']])->assertOk();
+        // After the choice the screens read the vote of the legislature of two chambers.
+        $threshold = $this->getJson('/api/flows/chamber-vote/steps/threshold'.self::P)->assertOk()->json();
+        $this->assertContains('leg_lane_a', $this->keys($threshold));
+        $this->assertContains('leg_lane_b', $this->keys($threshold));
+        $this->assertContains('leg_t_two', $this->keys($threshold));
+
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'branch'])->assertOk()->assertJsonPath('at', 'value');
+        $this->putJson('/api/flows/chamber-vote/answer'.self::P, ['step' => 'value', 'answer' => ['value' => 'yes']])->assertOk();
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'value'])->assertOk()->assertJsonPath('at', 'why');
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'why'])->assertOk()->assertJsonPath('at', 'cast-split');
+
+        $act = $this->postJson('/api/flows/chamber-vote/acts/cast-split'.self::P)->assertOk()->json('act');
+        $this->assertSame('accepted', $act['status'], $this->told($act));
+        $this->assertSame(['accepted', 'accepted', 'accepted', 'accepted'], array_column($act['others'], 'status'), $this->told($act['others']));
+        $this->assertSame(['leg_other_yes', 'leg_other_yes', 'leg_other_no', 'leg_other_no'], array_column($act['others'], 'label'));
+
+        $this->postJson('/api/flows/chamber-vote/next'.self::P, ['from' => 'cast-split'])->assertOk()->assertJsonPath('at', 'result');
+        $result = $this->getJson('/api/flows/chamber-vote/steps/result'.self::P)->assertOk()->json();
+        $this->assertSame('failed', $result['outcome']);
+        $keys = $this->keys($result);
+        // Chamber A: three yes of three. Chamber B: two no of two.
+        $tallies = array_values(array_map(fn ($l) => (array) $l['args'], array_filter($result['lines'], fn ($l) => $l['key'] === 'leg_r_tally')));
+        $this->assertSame([['yes' => 3, 'no' => 0, 'abstain' => 0], ['yes' => 0, 'no' => 2, 'abstain' => 0]], $tallies);
+        $this->assertContains('leg_r_lane_passed', $keys);
+        $this->assertContains('leg_r_lane_failed', $keys);
+        $this->assertContains('leg_r_split', $keys, 'the result screen says the act fails');
+        $this->assertContains('leg_r_bill_failed', $keys);
+        $this->assertNotContains('leg_r_adopted', $keys);
+
+        $this->assertSame($before, $this->everything());
+        $this->assertSame([], $this->reported);
+    }
+
     public function test_real_mode_tells_a_person_with_no_seat_and_the_engine_refuses_with_the_reason(): void
     {
         [$vote, $members] = $this->realChamber();

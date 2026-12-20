@@ -30,7 +30,7 @@
     ],
     "practice": "sample-chamber",
     "learn": "leg_learn",
-    "minutes": 7,
+    "minutes": 8,
     "group": "legislator",
     "launch": [
         {
@@ -108,8 +108,8 @@
             "kind": "choice",
             "chapter": "vote",
             "title": "leg_branch_h",
-            "say": "leg_branch_say",
-            "lede": "leg_branch_lede",
+            "say": "leg_branch_say_split",
+            "lede": "leg_branch_lede_split",
             "when": {
                 "eq": [
                     "facts.mode",
@@ -126,6 +126,11 @@
                     "value": "quorum",
                     "label": "leg_branch_quorum",
                     "desc": "leg_branch_quorum_d"
+                },
+                {
+                    "value": "split",
+                    "label": "leg_branch_split",
+                    "desc": "leg_branch_split_d"
                 }
             ],
             "valid": {
@@ -196,9 +201,12 @@
                     },
                     {
                         "not": {
-                            "eq": [
+                            "in": [
                                 "answers.branch.value",
-                                "quorum"
+                                [
+                                    "quorum",
+                                    "split"
+                                ]
                             ]
                         }
                     }
@@ -244,6 +252,33 @@
             ]
         },
         {
+            "id": "cast-split",
+            "kind": "act",
+            "chapter": "vote",
+            "title": "leg_cast_h",
+            "say": "leg_cast_say",
+            "lede": "leg_cast_lede",
+            "when": {
+                "eq": [
+                    "answers.branch.value",
+                    "split"
+                ]
+            },
+            "act": {
+                "form": "F-LEG-004",
+                "label": "leg_cast_button",
+                "payload": {
+                    "vote_id": "facts.subject.split_id",
+                    "value": "answers.value.value",
+                    "explanation": "answers.why.explanation"
+                }
+            },
+            "cite": [
+                "founding:II.2",
+                "founding:V.3"
+            ]
+        },
+        {
             "id": "result",
             "kind": "info",
             "chapter": "result",
@@ -265,6 +300,12 @@
                     {
                         "eq": [
                             "answers.cast-short.status",
+                            "accepted"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.cast-split.status",
                             "accepted"
                         ]
                     }
@@ -302,6 +343,12 @@
                                 {
                                     "eq": [
                                         "answers.cast-short.status",
+                                        "accepted"
+                                    ]
+                                },
+                                {
+                                    "eq": [
+                                        "answers.cast-split.status",
                                         "accepted"
                                     ]
                                 }
