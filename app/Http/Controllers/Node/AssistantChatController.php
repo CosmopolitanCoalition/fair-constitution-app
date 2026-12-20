@@ -90,7 +90,12 @@ class AssistantChatController extends Controller
         // The thread on the node is the history. A box that stores no conversation uses what the drawer sent.
         $history = $turn['conversation'] !== null ? $turn['history'] : ($data['history'] ?? []);
         $carried = $one->carried($turn);
-        $done = fn (array $out): JsonResponse => response()->json($one->finish($turn, $uid, $out, $channel, $device));
+        // Work row W-0917: in the car a card of normal risk is answered by a spoken yes inside a window; a high-risk card goes to the phone.
+        $car = app(\App\Services\Assistant\Voice\CarApprovals::class);
+        $done = fn (array $out): JsonResponse => response()->json($one->finish($turn, $uid, $car->after($uid, $device, $out), $channel, $device));
+        if (($answered = $car->answer($uid, $device, $channel, $data['message'])) !== null) {
+            return $done($answered);
+        }
 
         // W-0552 - the node owner asks for a maintenance action by name. It comes from the fixed catalogue, never from command text.
         if (($admin = app(\App\Services\Admin\AdminCommands::class)->chat($request, $data['message'])) !== null) {

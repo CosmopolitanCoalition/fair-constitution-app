@@ -3522,5 +3522,12 @@
     "A file has another sha256 than its manifest line: :file": "A file has another sha256 than its manifest line: :file",
     "The bundle was not written.": "The bundle was not written.",
     "Bundle written: :files files, :bytes bytes (:gb GB), manifest sha256 :sha.": "Bundle written: :files files, :bytes bytes (:gb GB), manifest sha256 :sha.",
-    "Copy the folder :dir to a web host that answers byte ranges. Set its address as CGA_BASELINE_BUNDLE_URL on the boxes that download it.": "Copy the folder :dir to a web host that answers byte ranges. Set its address as CGA_BASELINE_BUNDLE_URL on the boxes that download it."
+    "Copy the folder :dir to a web host that answers byte ranges. Set its address as CGA_BASELINE_BUNDLE_URL on the boxes that download it.": "Copy the folder :dir to a web host that answers byte ranges. Set its address as CGA_BASELINE_BUNDLE_URL on the boxes that download it.",
+    "A request waits for your approval": "A request waits for your approval",
+    "Tool: :tool. Open the assistant to approve or reject it.": "Tool: :tool. Open the assistant to approve or reject it.",
+    "Approve it on your phone.": "Approve it on your phone.",
+    "Say yes to approve it, or no.": "Say yes to approve it, or no.",
+    "That request is no longer waiting.": "That request is no longer waiting.",
+    "Rejected. Nothing was done.": "Rejected. Nothing was done.",
+    "Approved.": "Approved."
 }
