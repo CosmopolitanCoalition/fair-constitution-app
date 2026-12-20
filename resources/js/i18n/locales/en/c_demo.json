@@ -72,5 +72,9 @@
   "demo_dept_justice": "Department of Justice",
   "demo_dept_culture": "Department of Culture",
   "demo_show_all": "Show all {n}",
-  "demo_show_fewer": "Show fewer"
+  "demo_show_fewer": "Show fewer",
+  "demo_detail_title_legislature": "The legislature of {place}",
+  "demo_detail_title_executive": "The executive of {place}",
+  "demo_detail_title_court": "The court of {place}",
+  "demo_detail_lede": "This page shows made-up data. {place} has no standing government yet. The operator turns the demo off on the node page."
 }

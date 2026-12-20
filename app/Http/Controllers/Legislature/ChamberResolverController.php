@@ -85,6 +85,11 @@ class ChamberResolverController extends Controller
             return redirect("/legislatures/{$associated}/{$target}");
         }
 
+        // W-0828: with the display demo on, the made-up chamber of the node's own place.
+        if ($sub === '' && ($demo = \App\Services\Demo\Display\DemoDisplayPages::detailHref('legislature')) !== null) {
+            return redirect($demo);
+        }
+
         // 4 — honest empty state on the Chamber page shape.
         return Inertia::render('Legislature/Chamber', [
             'surface'       => SurfaceMeta::for('legislature/legislature-home'),

@@ -2273,6 +2273,10 @@ Route::delete('/api/export/jurisdictions/{exportId}', [JurisdictionController::c
 Route::post('/api/import/jurisdictions', [JurisdictionController::class, 'importMaps'])
     ->middleware('auth')->name('jurisdictions.import'); // restore runs pg_restore; auth + operator check in the handler
 
+// W-0828: the legislature, executive and court detail pages of the display-only demo (public read; 404 with the demo off).
+Route::get('/demo/{kind}', [\App\Http\Controllers\Demo\DemoInstitutionController::class, 'show'])
+    ->where('kind', 'legislature|executive|court')->middleware('throttle:120,1,demo-detail')->name('demo.institution');
+
 // Legislature browser
 // WI-9: /legislatures is the multi-legislature index (the sidebar's entry
 // point — no UUID memorization). Registered before the {legislature_id}

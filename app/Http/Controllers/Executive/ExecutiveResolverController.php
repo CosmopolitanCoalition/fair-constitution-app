@@ -55,6 +55,11 @@ class ExecutiveResolverController extends Controller
         $executiveId = $seats->first() ?? $this->publicReadExecutiveId($user);
 
         if ($executiveId === null) {
+            // W-0828: with the display demo on, the made-up executive of the node's own place.
+            if (($demo = \App\Services\Demo\Display\DemoDisplayPages::detailHref('executive')) !== null) {
+                return redirect($demo);
+            }
+
             return redirect('/civic')->with(
                 'status',
                 __('No executive office in your association chain yet. Offices form when a legislature delegates one.')
