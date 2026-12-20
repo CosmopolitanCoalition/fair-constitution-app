@@ -2904,6 +2904,74 @@
      "why": "A partial term counts toward a term limit only when more than half was served. The code holds no term limit of any kind (a search of app, the schema and the pages finds none), so the counting rule has nothing to act on. The ruling stays in _ANS for the day a term limit is built."
     }
    ]
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "The operator named the laptop copy on the E: drive as the fifth box (spoken, 2026-12-19, night). The copy on the C: drive is his to delete.",
+   "fleet_update": {
+    "id": "F26",
+    "add_lanes": [
+     "The laptop: the fifth box and a Windows template."
+    ]
+   },
+   "rows": [
+    {
+     "id": "W-1025",
+     "fleet": "F26",
+     "lane": 6,
+     "title": "The laptop on the E: drive runs as the fifth box and joins every wave close",
+     "kind": "build",
+     "status": "open",
+     "detail": "Today the laptop holds the newest code (every change is written there first) but its app is off: Docker Desktop is not running and localhost:8080 gives no answer. The laptop also runs the builds, the JS tests and the agents, so a running stack competes with them for memory. Size: M.",
+     "done_when": "Docker Desktop runs on the laptop. The app on the E: drive answers on localhost:8080 with 0 pending database changes and a current interface. The wave close updates it with the other four boxes and runs the practice proof on it. The Status tab lists it as box five with its code version.",
+     "why": "His order: the E: drive copy is the fifth box.",
+     "depends_on": [],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"I'm deleting the app on the C drive. So the one on the E drive will be the 5th box. We'll go ahead and get that one ready at some point. Which will probably be great because then maybe we'll be able to create like a Windows template or something.\"",
+       "wave": "F26"
+      }
+     ],
+     "need": {
+      "group": "operator_run",
+      "thing": "His word on when the laptop starts to run the app",
+      "step": "Say \"start the fifth box\". Docker Desktop must be allowed to run on the laptop.",
+      "desk_can": "Start the stack, update the database and the interface, add the laptop to the wave close."
+     }
+    },
+    {
+     "id": "W-1026",
+     "fleet": "F26",
+     "lane": 6,
+     "title": "A Windows template made from the fifth box",
+     "kind": "build",
+     "status": "open",
+     "detail": "The laptop is the one Windows machine in the set. Once it runs the app, its steps become the Windows install path: what a person with a Windows PC does from a blank state to the first start screen. Size: L.",
+     "done_when": "One written and scripted path installs the app on Windows from nothing to the first start screen. The desk runs it on the laptop in a clean folder and records each step and its time. What still needs a blank Windows machine is stated in this row.",
+     "why": "His words: \"maybe we'll be able to create like a Windows template\".",
+     "depends_on": [
+      "W-1025"
+     ],
+     "evidence": [],
+     "sources": [
+      {
+       "list": "operator",
+       "ref": "Spoken 2026-12-19, night",
+       "title": "\"I'm deleting the app on the C drive. So the one on the E drive will be the 5th box. We'll go ahead and get that one ready at some point. Which will probably be great because then maybe we'll be able to create like a Windows template or something.\"",
+       "wave": "F26"
+      }
+     ],
+     "need": {
+      "group": "none",
+      "thing": "Nothing from the operator",
+      "step": "Nothing.",
+      "desk_can": "Write and run the Windows path on the laptop after W-1025."
+     }
+    }
+   ]
   }
  ]
 }

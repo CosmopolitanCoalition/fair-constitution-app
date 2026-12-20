@@ -2734,5 +2734,17 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Write the list and the check, then run every tour in order and record each result."
+ },
+ "W-1025": {
+  "group": "operator_run",
+  "thing": "His word on when the laptop starts to run the app",
+  "step": "Say \"start the fifth box\". Docker Desktop must be allowed to run on the laptop.",
+  "desk_can": "Start the stack, update the database and the interface, add the laptop to the wave close."
+ },
+ "W-1026": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write and run the Windows path on the laptop after W-1025."
  }
 }

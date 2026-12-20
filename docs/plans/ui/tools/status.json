@@ -1,0 +1,170 @@
+{
+ "updated_at": "2026-12-20 00:33 Eastern",
+ "updated_by": "desk",
+ "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
+ "now": {
+  "name": "Wave P",
+  "started": "2026-12-19 night",
+  "lanes": [
+   {
+    "name": "The grand tour: one runner plays every flow with voice and text",
+    "branch": "build/yt-tour",
+    "rows": [
+     "W-1022",
+     "W-1024"
+    ],
+    "state": "building"
+   },
+   {
+    "name": "Every screen takes voice commands; the ballot and endorsement pages by voice",
+    "branch": "build/yv-screens",
+    "rows": [
+     "W-0973",
+     "W-0962",
+     "W-0993"
+    ],
+    "state": "building"
+   },
+   {
+    "name": "Two faults: the device page error and the unsteady JS test run",
+    "branch": "build/yp-faults",
+    "rows": [
+     "W-0994",
+     "W-0995"
+    ],
+    "state": "building"
+   },
+   {
+    "name": "The list: 24 answers recorded, fleet F32 added, this Status tab",
+    "branch": "main",
+    "rows": [],
+    "state": "done"
+   }
+  ],
+  "close": "When the three lanes report: merge, test the joined code with the constitutional set, update the boxes, run the practice proof, update this tab."
+ },
+ "last_closed": {
+  "name": "Wave N",
+  "when": "2026-12-19 evening",
+  "result": "On GitHub main. PHP 2,812 tests, 0 failures. JS 1702, 0 failures. Practice proof 618 steps on Voyager and Vinculum."
+ },
+ "next": [
+  {
+   "name": "Wave Q: the rulings in the code, part 1",
+   "what": "Mesh copy at once and leaving; vote closing times; chair for the day; waiting questions; the renewal limit; rest of the term; a shareholder votes and stands; the four court choices.",
+   "rows": [
+    "W-0996",
+    "W-0997",
+    "W-0998",
+    "W-0999",
+    "W-1000",
+    "W-1001",
+    "W-1002",
+    "W-1003",
+    "W-0939",
+    "W-1004",
+    "W-1005",
+    "W-1006",
+    "W-1007",
+    "W-1008",
+    "W-1009"
+   ]
+  },
+  {
+   "name": "Wave R: the rulings in the code, part 2",
+   "what": "How a record was confirmed; institutions that scale with population; election demo shortening removed; tables sort; public transcript rule; service per level; the demo data boundary.",
+   "rows": [
+    "W-1010",
+    "W-1011",
+    "W-1012",
+    "W-1013",
+    "W-1014",
+    "W-1015",
+    "W-1016",
+    "W-1017",
+    "W-1018",
+    "W-1019",
+    "W-1020",
+    "W-1023"
+   ]
+  },
+  {
+   "name": "Wave S: first start and the design",
+   "what": "The first-start walks in a browser and the open design rows that need nothing from the operator.",
+   "fleets": [
+    "F19",
+    "F28"
+   ]
+  },
+  {
+   "name": "Wave T: every device and the guided flows",
+   "what": "The open rows of the two fleets that need nothing from the operator.",
+   "fleets": [
+    "F29",
+    "F30"
+   ]
+  },
+  {
+   "name": "The tours gate",
+   "what": "The desk runs every tour end to end on a box, by voice with text. Then the operator is walked through.",
+   "rows": [
+    "W-1024"
+   ]
+  },
+  {
+   "name": "The snapshot",
+   "what": "The installer that starts with the intro screen and carries the base.",
+   "rows": [
+    "W-0985",
+    "W-0813",
+    "W-0791",
+    "W-0815"
+   ]
+  },
+  {
+   "name": "Real installs, then accounts",
+   "what": "Voyager, Vinculum and Discovery made again from the installer; then the outside accounts, streaming and meeting calls first.",
+   "fleets": [
+    "F26",
+    "F16"
+   ]
+  }
+ ],
+ "expect": [
+  "After wave P: a Tour page that plays the built flows one after another; voice commands on ordinary pages; the device page error gone.",
+  "After waves Q and R: the 24 rulings of the night are in the code, each row closed on evidence.",
+  "No question is open. A new question appears on the Open Questions tab with a link, never in chat first."
+ ],
+ "boxes": [
+  {
+   "name": "Voyager",
+   "role": "PC class",
+   "code": "30f8abc2c",
+   "page": "this file"
+  },
+  {
+   "name": "Vinculum",
+   "role": "Raspberry Pi 5, test bench",
+   "code": "30f8abc2c",
+   "page": "this file"
+  },
+  {
+   "name": "Discovery",
+   "role": "small Raspberry Pi",
+   "code": "30f8abc2c",
+   "page": "repository only"
+  },
+  {
+   "name": "Defiant",
+   "role": "demo",
+   "code": "30f8abc2c",
+   "page": "this file"
+  },
+  {
+   "name": "Laptop (E: drive)",
+   "role": "fifth box; writes the code; app not running yet (W-1025)",
+   "code": "always the newest",
+   "page": "this file"
+  }
+ ]
+}

@@ -28,7 +28,8 @@ and the question list (every question is either answered or shown as open on
 the page; see check_questions). The generator refuses to write when --check
 fails.
 """
-import json, io, sys, os
+import json
+import re, io, sys, os
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 QUESTIONS = [
@@ -1456,6 +1457,36 @@ for _r in ACCOUNT_LATER:
 ACCOUNT_SHEET = ACCOUNT_SHEET + service_rows() + PAYMENT_ROWS + ACCOUNT_LATER
 
 
+def load_status():
+    p = os.path.join(_HERE, 'status.json')
+    if not os.path.exists(p):
+        return {}
+    with io.open(p, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def fleet_of_rows(work):
+    """The fleet of every row, closed rows included (a closed row has phase 'done';
+    its fleet is kept by the lane lists, else by the source wave)."""
+    m = {}
+    for it in work.get('items', []):
+        for sc in it.get('sources') or []:
+            if not isinstance(sc, dict):
+                continue
+            wv = str(sc.get('wave') or '')
+            if re.match(r'^F\d+$', wv):
+                m[it['id']] = wv
+    for ph in work.get('phases', []):
+        for ln in ph.get('lanes') or []:
+            if isinstance(ln, dict):
+                for rid in ln.get('rows') or []:
+                    m[rid] = ph['id']
+    for it in work.get('items', []):
+        if it.get('phase') and it['phase'] != 'done':
+            m[it['id']] = it['phase']
+    return m
+
+
 def load_needs():
     path = os.path.join(_HERE, 'needs.json')
     if not os.path.exists(path):
@@ -1586,7 +1617,8 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
 <div class="tiles" id="tiles"></div>
 <div class="note" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole list in one sortable table. Open items carry the order of operations, which is what the desk does next: first the fleets whose open rows need nothing from the operator, then the other fleets; inside a fleet the rows that need nothing come first. The blocker column names the outside part a row waits on: a second node, a provider account, a device or an operator run. The Plan tab shows the grand plan: the stages in order, the fleets of each stage, the lanes of each fleet and the rows that cover each lane. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>.</div>
 <div class="views" role="tablist">
-  <button class="view-btn" role="tab" data-v="work" aria-selected="true">Work</button>
+  <button class="view-btn" role="tab" data-v="status" aria-selected="true">Status</button>
+  <button class="view-btn" role="tab" data-v="work" aria-selected="false">Work</button>
   <button class="view-btn" role="tab" data-v="plan" aria-selected="false">Plan</button>
   <button class="view-btn" role="tab" data-v="questions" aria-selected="false">Open Questions</button>
   <button class="view-btn" role="tab" data-v="need_account" aria-selected="false">Needs you: accounts</button>
@@ -1612,7 +1644,7 @@ const SLB={open:'open',blocked:'blocked',awaiting_go:'awaiting GO',deferred:'def
 const items=D.items;
 const phaseName={};D.phases.forEach(p=>phaseName[p.id]=p.name);
 const isAct=it=>ACT.indexOf(it.status)>=0;
-let view='work',q='',showDone=false,sortKey='order',sortDir=1,qShowResolved=false;
+let view='status',q='',showDone=false,sortKey='order',sortDir=1,qShowResolved=false;
 let flt={phase:'all',kind:'all',status:'all',blocker:'all',build:'all'};
 const tilesEl=document.getElementById('tiles');
 function hi(t){if(!q)return esc(t);const s=String(t==null?'':t);const i=s.toLowerCase().indexOf(q);if(i<0)return esc(s);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length));}
@@ -1650,6 +1682,7 @@ function renderTiles(){
   tilesEl.innerHTML=h;
 }
 function ctrlHTML(){
+  if(view==='status')return '';
   if(view==='work'){
     const sel=(id,cur,vals,lab)=>`<label class="flab">${id[0].toUpperCase()+id.slice(1)} <select id="f_${id}">`+vals.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v==='all'?'all':(lab?lab(v):v))}</option>`).join('')+`</select></label>`;
     const phs=['all'].concat(D.phases.filter(p=>p.id!=='done'&&(p.stage||items.some(it=>it.phase===p.id&&isAct(it)))).map(p=>p.id));
@@ -1722,6 +1755,38 @@ function deskNextHTML(){
   const sn=o.snapshot;
   if(sn){h+=`<br><b>${esc(sn.title)}.</b> ${esc(sn.when)}<ol style="margin:.3rem 0 .2rem;padding-left:1.4rem">`+(sn.steps||[]).map(x=>`<li>${esc(x.t)} <span class="mono">${(x.rows||[]).map(esc).join(', ')}</span></li>`).join('')+`</ol>${esc(sn.after||'')}`;}
   return h+'</div>';
+}
+// Status tab (operator order 2026-12-19, night): what runs now, what is next, what to expect, and every
+// fleet with its closed and open rows. status.json is written by the desk; the row states come from the list.
+function statusView(){
+  const S=D.status||{},F=D.fleetOf||{},byId={};items.forEach(x=>byId[x.id]=x);
+  const pill=id=>{const it=byId[id];if(!it)return `<span class="srcbadge">${esc(id)}</span>`;return `<span class="srcbadge" title="${esc(it.title)}">${esc(id)}</span><span class="pill p-${it.status}">${SLB[it.status]||it.status}</span>`;};
+  const rowsLine=a=>(a&&a.length)?`<div style="margin:.25rem 0">${a.map(pill).join(' ')}</div>`:'';
+  const need=id=>((D.needs||{})[id]||{group:'none'}).group;
+  const fl=id=>{const a=items.filter(x=>x.phase===id&&isAct(x)&&x.status!=='deferred');return a.length+' open, '+a.filter(x=>need(x.id)==='none').length+' need nothing from the operator';};
+  let h=`<div class="note" style="border-inline-start-color:var(--good)"><b>Last updated: ${esc(S.updated_at||'not set')}.</b> ${esc(S.rule||'')}</div>`;
+  const n=S.now;
+  if(n){h+=`<h3>Running now: ${esc(n.name)}</h3><div class="tblwrap"><table class="wtable"><thead><tr><th>Lane</th><th>Branch</th><th>State</th><th>Rows and their state in the list</th></tr></thead><tbody>`;
+    (n.lanes||[]).forEach(l=>{h+=`<tr><td>${esc(l.name)}</td><td class="mono">${esc(l.branch||'')}</td><td><b>${esc(l.state||'')}</b></td><td>${(l.rows||[]).map(pill).join(' ')}</td></tr>`;});
+    h+=`</tbody></table></div><p class="stamp">${esc(n.close||'')}</p>`;}
+  const lc=S.last_closed;if(lc)h+=`<h3>Last closed: ${esc(lc.name)} (${esc(lc.when||'')})</h3><p>${esc(lc.result||'')}</p>`;
+  if(S.next&&S.next.length){h+='<h3>Next, in this order</h3><ol style="padding-left:1.4rem">';
+    S.next.forEach(w=>{h+=`<li style="margin:.4rem 0"><b>${esc(w.name)}.</b> ${esc(w.what||'')}${rowsLine(w.rows)}${(w.fleets||[]).map(f=>`<div class="meta">${esc(phaseName[f]||f)}: ${fl(f)}</div>`).join('')}</li>`;});
+    h+='</ol>';}
+  if(S.expect&&S.expect.length)h+='<h3>What to expect</h3><ul>'+S.expect.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+  if(S.boxes&&S.boxes.length){h+='<h3>The boxes</h3><div class="tblwrap"><table class="wtable"><thead><tr><th>Box</th><th>Role</th><th>Code</th></tr></thead><tbody>'+S.boxes.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.role||'')}</td><td class="mono">${esc(b.code||'')}</td></tr>`).join('')+'</tbody></table></div>';}
+  const run={};((n||{}).lanes||[]).forEach(l=>{if(l.state!=='done')(l.rows||[]).forEach(r=>{if(F[r])run[F[r]]=1;});});
+  const order=[];(D.stages||[]).forEach(s=>s.fleets.forEach(f=>order.push([f,s.name])));
+  h+='<h3>Every fleet, in the order of the stages</h3><div class="tblwrap"><table class="wtable"><thead><tr><th>Fleet</th><th>Stage</th><th>State</th><th>Closed</th><th>Open</th><th>Need nothing</th><th>Wait for the operator</th><th>Deferred</th></tr></thead><tbody>';
+  order.forEach(([f,sn])=>{
+    const mine=items.filter(x=>F[x.id]===f);const cl=mine.filter(x=>x.status==='done'||x.status==='moot').length;
+    const op=mine.filter(x=>isAct(x)&&x.status!=='deferred');const df=mine.filter(x=>x.status==='deferred').length;
+    const free=op.filter(x=>need(x.id)==='none').length;
+    const stt=run[f]?'running now':(!op.length?(cl?'complete':'empty'):(cl?'worked on, rows remain':'not started'));
+    h+=`<tr><td>${esc(phaseName[f]||f)}</td><td>${esc(sn)}</td><td><b>${stt}</b></td><td>${cl}</td><td>${op.length}</td><td>${free}</td><td>${op.length-free}</td><td>${df}</td></tr>`;});
+  const old=items.filter(x=>!F[x.id]&&(x.status==='done'||x.status==='moot')).length;
+  h+=`</tbody></table></div><p class="stamp">Closed rows from the time before the fleets: ${old} (Archive tab). A closed row keeps its fleet in this table.</p>`;
+  return h;
 }
 function workView(){
   const rows=workRows();
@@ -1843,6 +1908,7 @@ function render(){
     b.querySelectorAll('.havebox').forEach(c=>c.addEventListener('change',e=>{const t=e.target.dataset.t;try{if(e.target.checked){HAVE[t]=1;localStorage.setItem('cga4have_'+t,'1');}else{delete HAVE[t];localStorage.removeItem('cga4have_'+t);}}catch(x){}}));
     const hx=document.getElementById('haveexport');if(hx)hx.addEventListener('click',()=>{const L=['CGA NEEDS — the operator has these now'].concat(Object.keys(HAVE).sort().map(t=>'- '+t));const o=document.getElementById('haveout');o.textContent=L.join('\n');o.classList.remove('hidden');try{navigator.clipboard.writeText(o.textContent);}catch(x){}});
     return;}
+  if(view==='status'){b.innerHTML=statusView();return;}
   if(view==='work'){b.innerHTML=workView();
     b.querySelectorAll('.wtable th').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=1;}render();}));
     b.querySelectorAll('tr.wrow').forEach(tr=>tr.addEventListener('click',()=>{const dr=b.querySelector('tr.drow[data-for="'+CSS.escape(tr.dataset.id)+'"]');if(dr)dr.classList.toggle('hidden');}));
@@ -1905,7 +1971,8 @@ def build_html(work):
             'phases': work.get('phases', []), 'stages': work.get('stages', []),
             'items': work.get('items', []), 'questions': QUESTIONS,
             'needs': load_needs(), 'futureFleets': FUTURE_FLEETS, 'accountSheet': ACCOUNT_SHEET,
-            'deskOrder': work.get('desk_order') or {}}
+            'deskOrder': work.get('desk_order') or {},
+            'status': load_status(), 'fleetOf': fleet_of_rows(work)}
     acts = [it for it in work.get('items', []) if it.get('status') in ACTIONABLE]
     qopen = len([x for x in QUESTIONS if x['status'] == 'open'])
     stamp = ('As of %s · main @ %s · %d open work items · %d open questions · one file'

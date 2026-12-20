@@ -2461,6 +2461,15 @@
             "W-0806"
           ],
           "kind": "desk"
+        },
+        {
+          "n": 6,
+          "text": "The laptop: the fifth box and a Windows template.",
+          "rows": [
+            "W-1025",
+            "W-1026"
+          ],
+          "kind": "desk"
         }
       ]
     },
@@ -38972,7 +38981,7 @@
       "id": "W-0815",
       "title": "Raspberry Pi (ARM) installer: a card that opens on the Statecraft intro, then the first start, then home, for the Pi 5 and the Pi 3B+",
       "phase": "F26",
-      "order": 446,
+      "order": 447,
       "kind": "build",
       "status": "open",
       "blocker": "operator_run",
@@ -39013,7 +39022,7 @@
       "id": "W-0816",
       "title": "First published release with checksums",
       "phase": "F26",
-      "order": 447,
+      "order": 448,
       "kind": "ops",
       "status": "open",
       "blocker": "operator_run",
@@ -39047,7 +39056,7 @@
       "id": "W-0817",
       "title": "All four boxes made again from the packages",
       "phase": "F26",
-      "order": 448,
+      "order": 449,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -39078,7 +39087,7 @@
       "id": "W-0818",
       "title": "The operator's personal data onto Voyager, by the operator",
       "phase": "F27",
-      "order": 452,
+      "order": 454,
       "kind": "ops",
       "status": "open",
       "blocker": "operator_run",
@@ -39112,7 +39121,7 @@
       "id": "W-0819",
       "title": "The Glendora box joins as a second household",
       "phase": "F27",
-      "order": 453,
+      "order": 455,
       "kind": "ops",
       "status": "open",
       "blocker": "second_node",
@@ -39147,7 +39156,7 @@
       "id": "W-0820",
       "title": "Isolation proof between two households",
       "phase": "F27",
-      "order": 451,
+      "order": 453,
       "kind": "verify",
       "status": "open",
       "blocker": "none",
@@ -39182,7 +39191,7 @@
       "id": "W-0821",
       "title": "Remote hands: a network KVM and a switched power outlet for the boxes",
       "phase": "F27",
-      "order": 455,
+      "order": 457,
       "kind": "ops",
       "status": "open",
       "blocker": "device",
@@ -39306,7 +39315,7 @@
       "id": "W-0825",
       "title": "The Barcelona box: a different family in a different community chain",
       "phase": "F27",
-      "order": 454,
+      "order": 456,
       "kind": "ops",
       "status": "open",
       "blocker": "second_node",
@@ -39337,7 +39346,7 @@
       "id": "W-0826",
       "title": "Biographer",
       "phase": "F27",
-      "order": 456,
+      "order": 458,
       "kind": "feature",
       "status": "open",
       "blocker": "operator_run",
@@ -45470,7 +45479,7 @@
       "id": "W-0986",
       "title": "Accounts go in on the live boxes: streaming and Matrix meeting calls first",
       "phase": "F26",
-      "order": 449,
+      "order": 450,
       "kind": "verify",
       "status": "open",
       "blocker": "provider_account",
@@ -45499,7 +45508,7 @@
       "id": "W-0987",
       "title": "The operator sets up his organization on the live mesh",
       "phase": "F26",
-      "order": 450,
+      "order": 451,
       "kind": "verify",
       "status": "open",
       "blocker": "operator_run",
@@ -46684,6 +46693,62 @@
         {
           "date": "2026-12-19",
           "note": "Desk 2026-12-19: added. From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today."
+        }
+      ]
+    },
+    {
+      "id": "W-1025",
+      "title": "The laptop on the E: drive runs as the fifth box and joins every wave close",
+      "phase": "F26",
+      "order": 452,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "Today the laptop holds the newest code (every change is written there first) but its app is off: Docker Desktop is not running and localhost:8080 gives no answer. The laptop also runs the builds, the JS tests and the agents, so a running stack competes with them for memory. Size: M.",
+      "done_when": "Docker Desktop runs on the laptop. The app on the E: drive answers on localhost:8080 with 0 pending database changes and a current interface. The wave close updates it with the other four boxes and runs the practice proof on it. The Status tab lists it as box five with its code version.",
+      "depends_on": [],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night",
+          "title": "\"I'm deleting the app on the C drive. So the one on the E drive will be the 5th box. We'll go ahead and get that one ready at some point. Which will probably be great because then maybe we'll be able to create like a Windows template or something.\"",
+          "wave": "F26"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. His order: the E: drive copy is the fifth box."
+        }
+      ]
+    },
+    {
+      "id": "W-1026",
+      "title": "A Windows template made from the fifth box",
+      "phase": "F26",
+      "order": 446,
+      "kind": "build",
+      "status": "open",
+      "blocker": "none",
+      "detail": "The laptop is the one Windows machine in the set. Once it runs the app, its steps become the Windows install path: what a person with a Windows PC does from a blank state to the first start screen. Size: L.",
+      "done_when": "One written and scripted path installs the app on Windows from nothing to the first start screen. The desk runs it on the laptop in a clean folder and records each step and its time. What still needs a blank Windows machine is stated in this row.",
+      "depends_on": [
+        "W-1025"
+      ],
+      "sources": [
+        {
+          "list": "operator",
+          "ref": "Spoken 2026-12-19, night",
+          "title": "\"I'm deleting the app on the C drive. So the one on the E drive will be the 5th box. We'll go ahead and get that one ready at some point. Which will probably be great because then maybe we'll be able to create like a Windows template or something.\"",
+          "wave": "F26"
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "Desk 2026-12-19: added. His words: \"maybe we'll be able to create like a Windows template\"."
         }
       ]
     }
