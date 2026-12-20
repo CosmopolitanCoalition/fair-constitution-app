@@ -2479,6 +2479,125 @@
      ]
     }
    }
+  },
+  {
+   "date": "2026-12-20",
+   "basis": "Desk review after wave P of 2026-12-19/20 (lane L5): build/yp-faults, build/yv-screens and build/yt-tour on main 1e53ac504 (merge 17dd54303). Each done-when was read against the code. No test was run; tests are named from the code.",
+   "rows": {
+    "W-0973": {
+     "verdict": "done",
+     "note": "The voice commands of a page are derived from the labelled controls of the page itself, so no page writes a list by hand. Every page that mounts in the one shell reports its controls. The coverage test lists 16 pages with a frame of their own, each with the reason it takes no page command, and fails for a new page file with no entry. The node acts on spoken words that name a control of the page in front. One test speaks a command on a ballot page, an endorsement page and a bill page. A room display reports its controls through the overlay; the same commands in the assistant drawer on a phone and a desktop are row W-1027. Read on main 1e53ac504. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "resources/js/lib/pageVoice.js: the contract of a page, derived from its controls",
+      "resources/js/Components/Shell/PageVoice.vue",
+      "resources/js/Layouts/AppShellV2.vue: the contract is mounted beside every page",
+      "app/Services/Assistant/Voice/PageVoice.php: press, open, tab, set, focus, next page, what can I say here",
+      "app/Http/Controllers/Personal/OverlayController.php:51-55: the display reports its controls",
+      "tests/js/pageVoiceCoverage.test.mjs: every page mounts in the shell that holds the voice contract, or is listed with its reason",
+      "tests/js/pageVoice.test.mjs: one command on a ballot page, on an endorsement page and on a bill page acts on the page",
+      "tests/Feature/PageVoiceTest.php::test_a_command_acts_on_a_control_of_the_page_in_front_by_its_name",
+      "tests/Feature/PageVoiceTest.php::test_a_secret_field_takes_no_value_and_a_ballot_page_is_sealed",
+      "tests/Feature/PageVoiceTest.php::test_a_control_that_files_is_pressed_only_after_the_card_is_approved_and_once"
+     ]
+    },
+    "W-0993": {
+     "verdict": "done",
+     "note": "The served lists hold the sentences of each civic act with the guide each one opens (key acts). The fixture of the voice loop and the two tests that pinned the served lists changed in the same commit (b44f04a3f). The voice loop routes the sentences from its own lists, and a loop test starts the real ballot guide from the sentence I want to vote. Read on main 1e53ac504. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Flows/Spoken/SpokenLexicon.php:340: served() holds acts",
+      "voice-assistant/statecraft_voice/flows.py",
+      "voice-assistant/tests/test_flows_voice.py::test_the_sentences_of_a_civic_act_open_its_real_guide_from_the_served_lists",
+      "voice-assistant/tests/test_flows_voice.py::test_i_want_to_vote_starts_the_real_ballot_guide",
+      "tests/Feature/Flows/RankedBallotFlowTest.php::test_the_free_sentences_of_a_civic_act_open_its_real_guide_and_other_words_pass"
+     ]
+    },
+    "W-0994": {
+     "verdict": "done",
+     "note": "Cause, recorded in commit 718ca888c: on Voyager the sound server gave no answer to the volume read. The device service waited 6 seconds and closed the connection with no answer, so the node answered 502. The gate looked only at the display session and the person, so a PC and a second screen passed it and each asked again every 6 seconds. Fix: only the browser on the box itself passes the gate; another browser gets 403 at once and no call to the device service is made; the controls are drawn only for the display of the box; the page stops for good on 403. The state read waits a short time, one answer serves the next callers, and a service that is down answers 503 at once. The sound server of Voyager is still at fault: that repair, and the measure of the state read on its own display, are row W-1032. Read on main 1e53ac504. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Assistant/RoomDevices.php: local() and polled()",
+      "app/Http/Controllers/Personal/DeviceController.php:19-34",
+      "resources/js/lib/devicePoll.js",
+      "device-control/device_control.py",
+      "device-control/test_state_poll.py",
+      "tests/Feature/RoomDeviceLocalDisplayTest.php::test_a_browser_that_is_not_on_the_box_gets_403_and_no_call_is_made",
+      "tests/Feature/RoomDeviceLocalDisplayTest.php::test_a_service_with_no_answer_gives_503_at_once_and_is_left_alone",
+      "tests/Feature/RoomDeviceLocalDisplayTest.php::test_the_display_of_the_box_gets_the_state_and_one_answer_serves_the_next_callers",
+      "tests/js/devicePoll.test.mjs"
+     ]
+    },
+    "W-0995": {
+     "verdict": "done",
+     "note": "Cause, recorded in commit 804c769d6: the command ran 11 files at one time on the PC (cores less one) with no regard for memory. A file needs up to 540 MB and a build beside it needs 3 GB. Windows recorded low virtual memory on 2026-12-19 from 16:48 to 16:55. Fix: one process per file; the number of files at one time comes from the cores; each file is charged its peak memory of the last run and the sum stays inside a share of the free memory, read again before each start; a file above the share runs alone; a failure names its file and its reason. The commit records that five copies at one time passed on the PC. This review made no run under load. Read on main 1e53ac504. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "scripts/test/run_js_tests.mjs",
+      "scripts/test/js_test_probe.mjs",
+      "package.json:8: npm test runs the runner",
+      "tests/js/jsTestRunner.test.mjs",
+      "tests/js/lib/sfcMount.mjs"
+     ]
+    },
+    "W-0962": {
+     "verdict": "partly",
+     "note": "Built: with the ranked ballot page in front, or with no screen, the words rank, read my ballot and cast my ballot open the real ballot guide at its ranking step for the race of that page. The order is said in sealed turns, read back in private and cast once on a clear yes through the cast step of the guide. The order is kept nowhere outside the ballot store. The ballot pages are sealed: they report no choice and no text. The endorse and withdraw buttons of the endorsement page are marked as filing, so a spoken press makes the approval card first. Not built: the ranking on the ballot page does not change when the person ranks by voice, and the open ballot page takes no word that marks or clears an approval. Read on main 1e53ac504. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Flows/Spoken/SpokenFlows.php:234-272: ballotTurn",
+      "app/Services/Flows/Spoken/SpokenLexicon.php:66-70: the words of a ballot",
+      "app/Services/Flows/Spoken/SpokenIntents.php:71-75",
+      "resources/js/Pages/Elections/RankedBallot.vue: usePageVoice({ sealed: true })",
+      "resources/js/Pages/Elections/OpenBallot.vue",
+      "resources/js/Components/Civic/CivicEndorsements.vue: data-voice=\"act\"",
+      "tests/Feature/Flows/RankedBallotFlowTest.php::test_the_words_of_a_ballot_said_outside_the_guide_rank_read_back_and_cast_once",
+      "voice-assistant/tests/test_flows_voice.py::test_a_ballot_order_said_outside_a_flow_is_written_nowhere_on_this_box",
+      "tests/js/pageVoice.test.mjs: the ballot pages are sealed and the endorsement buttons are marked as filing"
+     ],
+     "old_title": "The ballot page and the endorsement page used by hand take voice commands",
+     "old_done_when": "A person has the ranked ballot page, the open ballot page or the endorsement page open and speaks. The page moves a candidate up or down, marks or clears an approval, reads the present order back in private, and casts on a spoken yes. The act is filed once through the same path as a hand cast. The order of a ballot is kept nowhere outside the ballot store. The registry of row W-0973 lists the commands of the three pages. A test speaks one command on each of the three pages and the page acts on it.",
+     "new_title": "On the ballot page the spoken ranking shows in the ranking on the screen, and the open ballot page takes spoken approvals",
+     "new_done_when": "A person has the ranked ballot page open on the own screen and ranks by voice. After each spoken change the ranking on that screen shows the same order as the read-back. The order reaches only the screen of that person, and it is kept nowhere outside the ballot store. A person has the open ballot page open and says a word that marks or clears an approval; the page shows the mark. The cast stays one cast on a clear yes through the same path as a hand cast. A test speaks one ranking on the ranked ballot page and one approval on the open ballot page, and reads the result from the page."
+    },
+    "W-1022": {
+     "verdict": "partly",
+     "note": "Built: the grand tour. It opens from the menu (page row tour-flows, The grand tour) and by voice (the spoken names grand tour and tour flows of the page registry). The door page /tour/flows lists 13 chapters. A flow plays on the flow page as a practice run with the subject tour: each step is said by the voice and shown as text, the tour gives the sample answer, does the act in a rehearsal that rolls back, and goes on. The controls are Play, Pause, Back, Next and Skip, by a button, the media keys of a remote, and the spoken words next, back, pause, play and skip. At the end of a flow the next flow opens. A tour run records no completion and no training. The JS test plays every flow of the tour to its end from the script, and tests the spoken words and the microphone. The command tour:prove plays the whole tour with no screen. The desk reports that tour:prove walked 425 steps and 45 of 45 flows on Voyager and on Vinculum with the head of the audit chain unchanged. Not built: the word repeat (Play says the line again only from a pause), and a short summary at the end of a flow before the next one opens. The other gaps have their own rows: W-1028 (the 2 flows the tour cannot play), W-1029 (the other branches of a flow), W-1030 (the check answers in the script), W-1031 (the look on a box screen with sound). Read on main 1e53ac504. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "app/Services/Flows/Tour/FlowTour.php",
+      "app/Http/Controllers/Flows/FlowTourController.php",
+      "routes/web.php:130-131",
+      "app/Console/Commands/TourProveCommand.php",
+      "app/Console/Commands/FlowsProvePracticeCommand.php: --tour",
+      "resources/js/flows/tourPlayer.js",
+      "resources/js/flows/tourListen.js",
+      "resources/js/Components/Flows/FlowTourBar.vue",
+      "resources/js/Pages/Tour/Flows.vue",
+      "resources/js/Pages/Flows/Run.vue: the tour prop",
+      "resources/js/registry/surfaces.js:336: the menu row tour-flows",
+      "resources/registry/pages.json:198: the spoken names of the tour",
+      "resources/js/i18n/locales/en/c_flow_tour.json",
+      "tests/js/flowTour.test.mjs",
+      "tests/Feature/Flows/FlowTourTest.php::test_the_script_of_a_flow_is_its_first_proof_walk_and_the_right_answers_of_its_checks"
+     ],
+     "old_title": "Tour runner: a tour mode that runs a built guided flow from start to end with voice and text on the screen",
+     "old_done_when": "A tour mode opens from one place in the menu and by voice. In it a flow runs from its first step to its last: each step is spoken, the same words are on the screen, and the screen shows the real page of the step. The person says or presses next, back, repeat or stop. The tour of one flow ends on a short summary and offers the next flow. A test runs one flow in tour mode on a screen and by voice alone. This row is part of the gate before the snapshot (W-0985).",
+     "new_title": "Tour runner: the word repeat, and a short summary at the end of each guide before the next one opens",
+     "new_done_when": "In the tour the viewer says or presses repeat. The line of the step on screen is said again and the tour stays on that step. When a guide ends, the screen shows and the voice says a short summary of what the guide did, and offers the next guide. The next guide opens on next, or after the time to read. A JS test covers the word repeat and the summary. This row is part of the gate before the snapshot (W-0985)."
+    },
+    "W-1024": {
+     "verdict": "partly",
+     "note": "Built: one file gives the order of every tour, resources/flows/tour/tour.json, 13 chapters from the box to the mesh. Every flow file is in exactly one chapter. A test and tour:prove fail when a flow file is in no chapter, is in two chapters, or has no walk and no listed reason. 2 flows are listed as not toured: first-start and meeting-transcript (row W-1028). The desk reports that tour:prove walked 45 of 45 flows on Voyager and on Vinculum. Not built: no check covers a built page family. Not done: the desk has not run the tours on a screen with the voice. Read on main 1e53ac504. This review ran no test; the tests are named from the code.",
+     "evidence": [
+      "resources/flows/tour/tour.json",
+      "app/Services/Flows/Tour/FlowTour.php:126-183: faults()",
+      "tests/Feature/Flows/FlowTourTest.php::test_every_flow_is_in_exactly_one_chapter_and_has_a_walk_the_tour_can_play_or_a_reason",
+      "tests/Feature/Flows/FlowTourTest.php::test_the_chapters_come_in_the_order_of_a_first_time_viewer",
+      "tests/Feature/Flows/FlowTourTest.php::test_a_tour_file_that_misses_a_flow_names_one_twice_or_hides_a_playable_flow_is_a_fault",
+      "tests/js/flowTour.test.mjs"
+     ],
+     "old_title": "Tour order and coverage: every flow in resources/flows/ and every built page family has a tour, lined up end to end",
+     "old_done_when": "One list gives the order of every tour, from the first start to the last civic role. A check fails when a flow file in resources/flows/ or a built page family is not in the list. The desk runs the whole list end to end in tour mode on a box, by voice with the text on the screen, and records the result for each tour in this row. This row is part of the gate before the snapshot (W-0985).",
+     "new_title": "Tours: a check for page families with no tour, and the desk run of every tour on a box screen with the voice",
+     "new_done_when": "A check fails when a built page family has no tour and no listed reason. The check for the flow files is built. After the first look (W-1031), the desk runs the whole list end to end in tour mode on the own screen of a box, with the voice and the text on the screen, and records the result for each tour in this row. This row is part of the gate before the snapshot (W-0985)."
+    }
+   }
   }
  ]
 }

@@ -2453,12 +2453,6 @@
   "step": "Nothing.",
   "desk_can": "Build it and test it."
  },
- "W-0973": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
  "W-0974": {
   "group": "device",
   "thing": "Your TV remote and the TV-class screen",
@@ -2542,24 +2536,6 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Run the recorded sample on each box over the network and record the seconds for one piece. The three boxes must be on."
- },
- "W-0993": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Build it and test it."
- },
- "W-0994": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Read the logs of Voyager over the network, repeat the request from the PC and from the display of the box, fix the cause and test it."
- },
- "W-0995": {
-  "group": "none",
-  "thing": "Nothing from the operator",
-  "step": "Nothing.",
-  "desk_can": "Repeat the run under load on the PC, find the files that fail, set the number of files at one time from the machine and test three runs."
  },
  "W-0996": {
   "group": "none",
