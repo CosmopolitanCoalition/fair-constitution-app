@@ -190,6 +190,7 @@
     {"id":"economy-linked","href":"/economy/linked","label":"Payments between linked boxes","area":"market","kit":"community","operator":false,"sandbox":false,"spoken":["payments between linked boxes","economy linked"]},
     {"id":"economy-help","href":"/economy/help","label":"Give and find help","area":"market","kit":"community","operator":false,"sandbox":false,"spoken":["give and find help","economy help"]},
     {"id":"resident-agreements","href":"/economy/resident-agreements","label":"Agreements between people","area":"market","kit":"community","operator":false,"sandbox":false,"spoken":["agreements between people","resident agreements"]},
+    {"id":"search","href":"/search","label":"Search","area":"help","kit":"individual","operator":false,"sandbox":false,"spoken":[]},
     {"id":"role-explorer","href":"/explore","label":"Explore civic roles","area":"help","kit":"individual","operator":false,"sandbox":false,"spoken":["explore civic roles","role explorer"]},
     {"id":"journeys","href":"/journeys","label":"Journeys","area":"help","kit":"individual","operator":false,"sandbox":false,"spoken":[]},
     {"id":"tour-index","href":"/tour","label":"Tour stops","area":"help","kit":"individual","operator":false,"sandbox":false,"spoken":["tour stops","tour index"]},

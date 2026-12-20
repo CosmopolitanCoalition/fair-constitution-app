@@ -325,6 +325,8 @@ const PAGE_ROWS = [
     { id: 'economy-help', label: 'Give and find help', icon: 'users', href: '/economy/help', area: 'market', labelKey: 'c_personal.prg_economy_help' },
     { id: 'resident-agreements', label: 'Agreements between people', icon: 'file-text', href: '/economy/resident-agreements', area: 'market', labelKey: 'c_personal.prg_resident_agreements' },
     /* ---- Learn & help */
+    /* Work row W-0930: the search of the frame: pages of this registry and the items a person can read. */
+    { id: 'search', label: 'Search', icon: 'search', href: '/search', area: 'help', labelKey: 'c_frame.search_title' },
     { id: 'role-explorer', label: 'Explore civic roles', icon: 'users', href: '/explore', area: 'help', contract: null },
     { id: 'journeys', label: 'Journeys', icon: 'list-checks', href: '/journeys', area: 'help', contract: 'index.html#journeys-h' },
     /* 'tour:start' is not an address. It starts the tour from the menu. The list of stops is the page below it. */

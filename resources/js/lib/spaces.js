@@ -110,6 +110,7 @@ export const SPACE_RULES = [
     ['/connections', 'me'],
     ['/assistant-keys', 'me'],
     ['/settings', 'me'],
+    ['/search', 'me'],
     ['/system/app', 'me'],
     ['/videos', 'me'],
     ['/achievements', 'me'],

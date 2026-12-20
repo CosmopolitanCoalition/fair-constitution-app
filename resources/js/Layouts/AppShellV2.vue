@@ -431,10 +431,10 @@ onBeforeUnmount(() => {
                     <WhichBox v-if="spaceId === 'box'" />
 
                     <template v-if="user">
-                        <!-- Work row W-0930: the search of the frame: pages, bills, cases, organizations and places. -->
-                        <FrameSearch />
                         <!-- Work row W-0922: on a TV or a tablet, continue the page in front on the person's own phone. -->
                         <PhoneHandoff />
+                        <!-- Work row W-0930: the search of the frame: pages, bills, cases, organizations and places. -->
+                        <FrameSearch />
                         <!-- The notifications: the latest from the notifier, and the accounts that need the person. -->
                         <details class="popover frame-bell" @toggle="onBell">
                             <summary class="frame-icon-btn" :aria-label="t('c_frame.bell')" :title="t('c_frame.bell')">

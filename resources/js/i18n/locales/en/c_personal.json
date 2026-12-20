@@ -10386,5 +10386,11 @@
   "dle_confirm": "Save: move {place} to {district}",
   "dle_cancel": "Cancel",
   "dle_saved": "{place} moved. {from}: {fromSeats} seats. {to}: {toSeats} seats.",
-  "dle_refused": "The move was not saved."
+  "dle_refused": "The move was not saved.",
+  "dmap_districts": "District map of {place}",
+  "dmap_panels": "Legislative panel map of {place}",
+  "lrn_search_learn": "This page finds the pages of this box, and the bills, cases, organizations and places of the communities you live in.",
+  "lrn_search_s1_do": "Type 2 letters or more and select Search.",
+  "lrn_search_s1_detail": "Search shows the pages first, then the bills, the cases, the organizations and the places.",
+  "lrn_search_not": "This page does not search your messages, your notes or your files."
 }

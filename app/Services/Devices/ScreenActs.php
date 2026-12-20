@@ -51,6 +51,9 @@ class ScreenActs
     /** A screen is online when its poll was seen within this many seconds. */
     public const ONLINE_SECONDS = 90;
 
+    /** Work row W-0930: the id of the search page in the page registry. */
+    public const SEARCH_PAGE = 'search';
+
     /** Work row W-0923: the kinds of act a phone sends as a remote. A page is opened by the kind "navigate". */
     public const REMOTE_KINDS = ['key', 'text'];
 
@@ -96,6 +99,18 @@ class ScreenActs
             return self::refuse('Tell me which page to open. For example: show my calendar.', 'no-page');
         }
         $page = ScreenPages::find($said);
+        // Work row W-0930: the search page opens with the words the person searches for.
+        $query = is_scalar($args['query'] ?? null) ? mb_substr(trim((string) $args['query']), 0, 80) : '';
+        if ($page !== null && $page['id'] === self::SEARCH_PAGE && $query !== '') {
+            // The address fits the column of the act (200 characters). Long words are cut.
+            while (strlen($page['href'].'?q='.rawurlencode($query)) > 190) {
+                $query = mb_substr($query, 0, -1);
+            }
+            $page['href'] .= '?q='.rawurlencode($query);
+            $page['name'] = 'the search for '.$query;
+            // The address holds the words of the person. Only the person signed in on a screen gets it, and the act ends in a minute.
+            $page['private'] = true;
+        }
         if ($page === null && ($item = NamedItems::find($said, $userId)) !== null) {
             // Work row W-0913: the words name an item of the public record (a bill, a case, an election, an organization, a community).
             if (isset($item['many'])) {
@@ -162,6 +177,10 @@ class ScreenActs
      */
     public static function words(string $norm): array
     {
+        // Work row W-0930: "search for housing" opens the search page of the frame with those words.
+        if (($query = self::searchWords($norm)) !== null) {
+            return ['page' => self::SEARCH_PAGE, 'query' => $query];
+        }
         if (preg_match('/\b(?:take me to|navigate to|switch to|show|open|put|go to|bring up|display)(?: me)?(?: up)? (.+)$/', $norm, $m) !== 1) {
             return [];
         }
@@ -171,6 +190,20 @@ class ScreenActs
         }
 
         return ['page' => $rest];
+    }
+
+    /**
+     * Work row W-0930: the words a person searches for, or null when the words are not "search for ...".
+     * The words are already in lower case with no punctuation.
+     */
+    public static function searchWords(string $norm): ?string
+    {
+        if (preg_match('/^(?:please )?(?:search|look) for (.+)$/', trim($norm), $m) !== 1) {
+            return null;
+        }
+        $query = mb_substr(trim($m[1]), 0, 80);
+
+        return mb_strlen($query) >= 2 ? $query : null;
     }
 
     /**
