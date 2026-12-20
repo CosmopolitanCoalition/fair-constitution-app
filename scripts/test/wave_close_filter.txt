@@ -1,0 +1,6 @@
+# The wave-close test set (work row W-1084). Every wave close runs this list. A close that leaves it out is not a close.
+# One line that is not a comment: the phpunit filter. Use it as: ~/vt.sh <branch> --filter "<the line>"
+# The desk adds the tests of the changed parts of a wave to the filter of that close (join with |). It never takes a word out.
+# The words below always stay: tests/js/waveCloseFilter.test.mjs fails when one is removed.
+# Last run: not yet measured. Write the date and the minutes here after each close.
+Tests.Constitutional|Ballot|Secrecy|Election|Nav|AuditChain|FormRegistry|FormCoverage|ElectionVersion|SchemaRules|Security|PhpCatalogue|ServerSentence|Flow|Tour|Practice
