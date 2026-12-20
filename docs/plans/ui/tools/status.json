@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 00:33 Eastern",
+ "updated_at": "2026-12-20 00:55 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -13,7 +13,7 @@
      "W-1022",
      "W-1024"
     ],
-    "state": "building"
+    "state": "building; its test run is in progress"
    },
    {
     "name": "Every screen takes voice commands; the ballot and endorsement pages by voice",
@@ -23,7 +23,7 @@
      "W-0962",
      "W-0993"
     ],
-    "state": "building"
+    "state": "built and tested on its branch (PHP 2009 tests, 0 failures; JS 1720, 0 failures); joins main at the wave close"
    },
    {
     "name": "Two faults: the device page error and the unsteady JS test run",
