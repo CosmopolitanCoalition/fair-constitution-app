@@ -5,9 +5,11 @@
  * The step line (CivicSteps) shows where the walk is. Each step then says what
  * happens in the world, the person's part in it, and links to the page where it
  * happens (config/cga/journeys.php carries the content; the controller turns legacy
- * string steps into {label}). Progress is saved on the server (journey_progress,
- * POST/DELETE /journeys/{id}/steps); finishing the walk adds the medal and freezes
- * the steps. A medal never changes a vote, a seat, or what a person may do.
+ * string steps into {label}). Work row W-0850: the arc opens its guided flow
+ * (journey.flow), and a step is marked from the person's filed record, never by
+ * hand. "Check my record" (POST /journeys/{id}/steps, no step) brings the saved
+ * progress up to the record; finishing the walk adds the medal and freezes the
+ * steps. A medal never changes a vote, a seat, or what a person may do.
  */
 import { computed } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
@@ -28,7 +30,7 @@ const { t } = useI18n();
 
 const props = defineProps({
     surface: { type: Object, required: true },
-    /** From config/cga/journeys.php: {id, title, steps: [{label, what, you, href, form}], status, cls}. */
+    /** From config/cga/journeys.php: {id, title, steps: [{label, what, you, href, form}], status, cls, flow: {id, href, practice}|null}. */
     journey: { type: Object, required: true },
     /** The viewer's saved progress: {stepsDone: int[], completedAt}. */
     progress: { type: Object, default: () => ({ stepsDone: [], completedAt: null }) },
@@ -70,6 +72,8 @@ const steps = computed(() =>
 );
 
 const live = computed(() => props.journey.status === 'live');
+const retired = computed(() => props.journey.status === 'retired');
+const flow = computed(() => props.journey.flow ?? null);
 /* 'awarded': the server gives the medal and no step is marked by hand; its steps are read only. */
 const awarded = computed(() => props.journey.status === 'awarded');
 const stepsDone = computed(() => props.progress?.stepsDone ?? []);
@@ -85,28 +89,24 @@ const stepLabel = (step, index) => t('c_journeys.' + props.journey.id + '.step.'
 const lineSteps = computed(() => steps.value.map((step, index) => ({ key: 's' + index, label: stepLabel(step, index) })));
 const lineCurrent = computed(() => (nextIndex.value >= 0 ? 's' + nextIndex.value : null));
 
-function toggleStep(index) {
+/* Work row W-0850: the steps follow the filed record. This asks the server to save what the record holds now. */
+function checkRecord() {
     if (!live.value || !signedIn.value) return;
-    if (complete.value && isDone(index)) return; // frozen after completion (the server rejects too)
-    const marking = !isDone(index);
-    const options = {
+    router.post(`/journeys/${props.journey.id}/steps`, {}, {
         preserveScroll: true,
-        onSuccess: () => announce(marking ? t('c_civic.journey.marked_done', 'Step marked done — saved to your progress.') : t('c_civic.journey.marked_not_done', 'Step marked not done.')),
-    };
-    if (marking) {
-        router.post(`/journeys/${props.journey.id}/steps`, { step: index }, options);
-    } else {
-        router.delete(`/journeys/${props.journey.id}/steps`, { data: { step: index }, ...options });
-    }
+        onSuccess: () => announce(t('c_civic.journey.checked')),
+    });
 }
 </script>
 
 <template>
     <CivicPage :surface="surface" :title="t('c_journeys.' + journey.id + '.title', journey.title)" :area="t('c_civic_frame.area_learning')">
         <template #intro>
-            {{ t('c_civic.journey.intro', 'Follow the real thing as it moves through the world. Each step tells you what happens, what your part is, and where to go. Mark a step when you have done it.') }}
+            {{ t('c_civic.journey.intro_flow') }}
         </template>
         <template #actions>
+            <Link v-if="flow" :href="flow.href" class="btn btn--primary" data-journey="open-flow"><Icon name="play" size="sm" /> {{ t('c_civic.journey.open_flow') }}</Link>
+            <Link v-if="flow?.practice" :href="flow.practice" class="btn btn--secondary" data-journey="practice-flow">{{ t('c_civic.journey.practice_flow') }}</Link>
             <Link :href="learn.href" class="btn btn--secondary"><Icon name="book-open" size="sm" /> {{ t('c_civic_frame.ra_jy_lesson') }}</Link>
             <Link href="/journeys" class="btn btn--ghost">{{ t('c_civic.journey.all_journeys', 'All journeys') }}</Link>
         </template>
@@ -114,7 +114,10 @@ function toggleStep(index) {
             <p>{{ t('c_civic_frame.ra_jy_about') }}</p>
         </template>
 
-        <Banner v-if="!live && !awarded" tone="info">
+        <Banner v-if="retired" tone="info">
+            {{ t('c_civic.journey.retired') }}
+        </Banner>
+        <Banner v-else-if="!live && !awarded" tone="info">
             {{ t('c_civic.journey.not_live', 'This journey is not live in this world yet. Its steps are shown for reading and cannot be marked.') }}
         </Banner>
 
@@ -135,6 +138,10 @@ function toggleStep(index) {
             </div>
             <p class="ra-gap"><strong>{{ t('c_civic.journey.your_part_label', 'Your part:') }}</strong> {{ yourPart }}.</p>
             <p class="civ-note ra-gap">{{ t('c_civic_frame.ra_jy_reading_never_gates') }}</p>
+            <p v-if="live" class="civ-note ra-gap">{{ t('c_civic.journey.from_record') }}</p>
+            <p v-if="live && signedIn && !complete" class="civ-actions ra-gap">
+                <Btn variant="ghost" size="sm" icon="refresh-cw" data-journey="check-record" @click="checkRecord">{{ t('c_civic.journey.check_record') }}</Btn>
+            </p>
             <p v-if="!signedIn" class="civ-note ra-gap">
                 {{ t('c_civic.journey.read_without_account', 'You can read every step without an account.') }}
                 <Link :href="`/continue?to=${encodeURIComponent('/journeys/' + journey.id)}`">{{ t('c_civic.journey.sign_in_save', 'Sign in to save your progress.') }}</Link>
@@ -156,10 +163,6 @@ function toggleStep(index) {
                             <span v-if="step.you" class="frame-row-s"><strong>{{ t('c_civic.journey.your_part_label', 'Your part:') }}</strong> {{ t('c_journeys.' + journey.id + '.step.' + index + '.you', step.you) }}</span>
                             <span class="civ-actions ra-gap-s">
                                 <Link v-if="step.href" :href="step.href" class="btn btn--secondary btn--sm">{{ t('c_civic.journey.go_there', 'Go there') }} <Icon name="arrow-right" size="sm" /></Link>
-                                <template v-if="live && signedIn">
-                                    <Btn v-if="!isDone(index)" variant="ghost" size="sm" @click="toggleStep(index)">{{ t('c_civic.journey.mark_done', 'Mark done') }}</Btn>
-                                    <Btn v-else-if="!complete" variant="ghost" size="sm" icon="check" @click="toggleStep(index)">{{ t('c_civic.journey.done_undo', 'Done · undo') }}</Btn>
-                                </template>
                             </span>
                         </span>
                         <span class="frame-row-end">

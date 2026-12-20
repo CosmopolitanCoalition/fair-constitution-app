@@ -18,8 +18,15 @@
 |   title     denormalized onto the achievement row at earn time
 |   steps     the arc, in order (0-based indexes are what journey_progress
 |             stores in steps_done)
-|   status    'live' | 'planned' | 'awarded'. Only live journeys accept step
-|             marking; an awarded journey is completed by the server only
+|   flow      Work row W-0850: the guided flow the arc opens
+|             (resources/flows/<flow>.json, page /flows/<flow>). Null only on a
+|             retired arc and on the community-walk medal, whose walk is setup
+|             step S8.6 (/setup/walk/S8.6).
+|   status    'live' | 'planned' | 'awarded' | 'retired'. A live arc's steps are
+|             marked from the person's filed record (JourneyService::recordedSteps),
+|             never by hand. An awarded journey is completed by the server only.
+|             A retired arc has no guided flow: it is not listed and its steps
+|             are not marked; a medal earned before stays on the ledger.
 |   cls       interaction class (§7 honest map) — display grouping only
 */
 
@@ -38,6 +45,7 @@ return [
      */
     'become-a-resident' => [
         'title'  => 'Becoming a resident',
+        'flow'   => 'become-resident',
         // Step 5 added at @lane-06's suggestion (their worksheet section A-4), and
         // they were right that it was the one worth not losing: you declare ONE
         // place and discover you are represented in four, from your castello to
@@ -94,6 +102,7 @@ return [
 
     'election' => [
         'title'  => 'An election, end to end',
+        'flow'   => 'ranked-ballot',
         'steps'  => [
             [
                 'label' => 'Approval',
@@ -151,6 +160,7 @@ return [
 
     'committee-session' => [
         'title'  => 'A committee session, live',
+        'flow'   => 'committee-meeting',
         'steps'  => [
             [
                 'label' => 'Convene',
@@ -208,6 +218,7 @@ return [
 
     'bill' => [
         'title'  => 'A bill becomes law',
+        'flow'   => 'propose-bill',
         'steps'  => [
             [
                 'label' => 'Introduced',
@@ -258,6 +269,7 @@ return [
 
     'court-case' => [
         'title'  => 'A court case, end to end',
+        'flow'   => 'file-case',
         'steps'  => [
             [
                 'label' => 'Filed',
@@ -329,6 +341,7 @@ return [
 
     'budget' => [
         'title'  => 'Enacting a budget',
+        'flow'   => 'budget-act',
         'steps'  => [
             [
                 'label' => 'Revenue',
@@ -376,6 +389,7 @@ return [
 
     'start-org' => [
         'title'  => 'Starting an organization',
+        'flow'   => 'start-organization',
         'steps'  => [
             [
                 'label' => 'Register',
@@ -419,6 +433,7 @@ return [
 
     'board-meeting' => [
         'title'  => 'Holding a board meeting',
+        'flow'   => 'board-chair-vote',
         'steps'  => [
             [
                 'label' => 'Convene',
@@ -462,6 +477,7 @@ return [
 
     'form-a-group' => [
         'title'  => 'An informal group forms and meets',
+        'flow'   => 'start-organization',
         'steps'  => [
             [
                 'label' => 'Create',
@@ -505,6 +521,7 @@ return [
 
     'mutual-aid' => [
         'title'  => 'Asking for and giving help',
+        'flow'   => null,
         'steps'  => [
             [
                 'label' => 'Post request',
@@ -538,12 +555,13 @@ return [
         // LIVE 2026-07-26. This was the 0-of-4 arc — a player could SEE
         // assistance requests on the market page and post, answer or resolve
         // none of them. F-IND-022/023/024 closed it.
-        'status' => 'live',
+        'status' => 'retired',
         'cls'    => 'people',
     ],
 
     'petition-to-referendum' => [
         'title'  => 'From a petition to a referendum',
+        'flow'   => 'start-petition',
         'steps'  => [
             [
                 'label' => 'Petition',
@@ -601,6 +619,7 @@ return [
 
     'public-service' => [
         'title'  => 'A government creates a public service',
+        'flow'   => null,
         'steps'  => [
             [
                 'label' => 'Charter CGC',
@@ -631,12 +650,13 @@ return [
                 'form'  => 'F-LEG-026',
             ],
         ],
-        'status' => 'live',
+        'status' => 'retired',
         'cls'    => 'gov-orgs-people',
     ],
 
     'stipend-and-tax' => [
         'title'  => 'The money between a person and their government',
+        'flow'   => null,
         'steps'  => [
             [
                 'label' => 'Stipend run',
@@ -673,12 +693,13 @@ return [
         // step to make it flippable, which would have taught "government pays
         // you": half the lesson, and the wrong half. The arc stayed right and
         // waited for the app. F-IND-022/023/024 made it whole.
-        'status' => 'live',
+        'status' => 'retired',
         'cls'    => 'gov-orgs-people',
     ],
 
     'two-governments' => [
         'title'  => 'Two governments meet, trade, and merge',
+        'flow'   => null,
         'steps'  => [
             [
                 'label' => 'Discover a peer',
@@ -709,7 +730,7 @@ return [
                 'form'  => 'F-LEG-029',
             ],
         ],
-        'status' => 'live',
+        'status' => 'retired',
         'cls'    => 'gov-gov',
     ],
 
@@ -726,6 +747,7 @@ return [
      */
     'set-up-your-node' => [
         'title'  => 'Set up your box',
+        'flow'   => 'first-start',
         'steps'  => [
             [
                 'label' => 'Finish setting up',
@@ -741,6 +763,7 @@ return [
 
     'get-started' => [
         'title'  => 'Get started',
+        'flow'   => 'first-start',
         'steps'  => [
             [
                 'label' => 'Finish getting started',
@@ -761,6 +784,7 @@ return [
      */
     'community-walk' => [
         'title'  => 'Walk the community tools',
+        'flow'   => null,
         'steps'  => [
             [
                 'label' => 'Finish the walk',

@@ -5,7 +5,14 @@ namespace App\Services;
 use App\Models\Achievement;
 use App\Models\JourneyProgress;
 use App\Models\User;
+use App\Domain\Forms\FormRegistry;
+use App\Services\Demo\DemoSessionService;
+use App\Services\Flows\FlowActs;
+use App\Services\Flows\FlowRegistry;
+use App\Support\DemoMode;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -18,12 +25,19 @@ use Illuminate\Validation\ValidationException;
  *    chain. Completion is a LEDGER EVENT: once a journey completes, its
  *    steps freeze and the medal is permanent.
  *
+ * Work row W-0850: each live arc opens its guided flow (config `flow`), and a step is marked from
+ * the person's filed record (recordedSteps), never by hand. A real run of the flow that finishes
+ * brings the arc up to the record (FlowRuns -> syncForFlow).
+ *
  * Soft-gate rule: journeys nudge, they NEVER block — nothing here grants
  * or denies any capability. An achievement never changes a vote, a seat, or
  * what you are allowed to do.
  */
 class JourneyService
 {
+    /** Work row W-0850: the reason a hand mark is refused. */
+    public const NOT_ON_RECORD = 'A step is marked from your record when the act is filed. Open the guided flow to do it.';
+
     public function __construct(
         private readonly AuditService $audit,
         private readonly AchievementService $achievements,
@@ -40,10 +54,126 @@ class JourneyService
     }
 
     /**
-     * Mark one 0-based step done. Validates the journey is live and the
-     * step in range, unions the step into steps_done, and — when the whole
-     * arc is done and not yet completed — sets completed_at AND appends the
-     * achievement row idempotently, all in one transaction.
+     * Work row W-0850: the steps the person's own record holds, 0-based, in order. A journey step is
+     * marked from the filed record, never by hand:
+     *
+     *   - a step that names a form is done when the chain holds an accepted filing of that form by
+     *     the person (audit_log: actor_user_id, ref = the canonical form id, not rejected);
+     *   - every step is done when the person finished the arc's guided flow for real (flow_runs:
+     *     mode real, finished, with an accepted act) and the chain holds an accepted filing by the
+     *     person of a form that flow files. Steps another office files (a panel order, a count) are
+     *     the person's part in that flow.
+     *
+     * A filing of a demo session that was voided (DemoMode, DemoSessionService::void) is not on the
+     * record: its act was removed with the session, so its step is not done.
+     *
+     * Read only. Bounded by one person and one arc: the forms of one arc and one flow.
+     *
+     * @return list<int>
+     */
+    public function recordedSteps(User $user, string $journeyId): array
+    {
+        $journey = config("cga.journeys.{$journeyId}");
+        if (! is_array($journey) || ($journey['status'] ?? null) !== 'live') {
+            return [];
+        }
+        $steps = array_values((array) ($journey['steps'] ?? []));
+        $stepForms = array_map(fn ($step) => is_array($step) ? self::canonicalForm($step['form'] ?? null) : null, $steps);
+        $flowId = is_string($journey['flow'] ?? null) ? $journey['flow'] : null;
+        $flowForms = $flowId !== null ? self::flowForms($flowId) : [];
+
+        $forms = array_values(array_unique(array_filter(array_merge($stepForms, $flowForms))));
+        $filed = $forms === [] ? [] : $this->acceptedFilings($user, $forms);
+
+        $flowDone = false;
+        if ($flowId !== null && array_intersect($flowForms, array_keys($filed)) !== [] && Schema::hasTable('flow_runs')) {
+            $runs = DB::table('flow_runs')
+                ->where('user_id', (string) $user->id)
+                ->where('flow_id', $flowId)
+                ->where('mode', 'real')
+                ->whereNotNull('finished_at')
+                ->limit(50)
+                ->pluck('acts');
+            foreach ($runs as $acts) {
+                $acts = is_string($acts) ? json_decode($acts, true) : (array) $acts;
+                foreach ((array) $acts as $act) {
+                    if (is_array($act) && ($act['status'] ?? null) === 'accepted' && empty($act['practice'])) {
+                        $flowDone = true;
+                        break 2;
+                    }
+                }
+            }
+        }
+
+        $done = [];
+        foreach ($stepForms as $i => $form) {
+            if ($flowDone || ($form !== null && ($filed[$form] ?? []) !== [])) {
+                $done[] = $i;
+            }
+        }
+
+        return $done;
+    }
+
+    /**
+     * Work row W-0850: writes the steps the record holds into journey_progress. When every step is
+     * on the record, the journey completes and the medal is appended (once). A completed journey is
+     * frozen: nothing changes. A step that left the record (a voided demo act) leaves the progress.
+     *
+     * On a demo box the writes belong to the person's demo session (the engine's own posture), so the
+     * progress and the medal are removed with the session.
+     */
+    public function syncFromRecord(User $user, string $journeyId): ?JourneyProgress
+    {
+        $journey = $this->liveJourneyOrFail($journeyId);
+        $recorded = $this->recordedSteps($user, $journeyId);
+
+        return DB::transaction(function () use ($user, $journeyId, $journey, $recorded) {
+            // A failure rolls the savepoint back, and the setting with it. On success it is cleared here.
+            $demo = $this->joinDemoSession($user);
+            $progress = $this->lockedProgress($user, $journeyId);
+            if ($progress->completed_at === null && ($progress->exists || $recorded !== [])) {
+                $progress->steps_done = $recorded;
+                if (count($recorded) === count($journey['steps'])) {
+                    $progress->completed_at = now();
+                    $this->recordAchievement($user, $journeyId, $journey['title']);
+                }
+                $progress->save();
+            }
+            if ($demo) {
+                DB::statement("SELECT set_config(?, '', true)", [DemoMode::GUC]);
+            }
+
+            return $progress->exists ? $progress : null;
+        });
+    }
+
+    /**
+     * Work row W-0850: the journeys whose guided flow is $flowId are brought up to the record. Called
+     * when a real run of that flow finishes (FlowRuns). Never throws: a journey is a nudge, and a
+     * failure here must not undo the flow's own finish.
+     */
+    public function syncForFlow(User $user, string $flowId): void
+    {
+        foreach ((array) config('cga.journeys', []) as $id => $journey) {
+            if (! is_array($journey) || ($journey['flow'] ?? null) !== $flowId || ($journey['status'] ?? null) !== 'live') {
+                continue;
+            }
+            if (! Schema::hasTable('journey_progress')) {
+                return;
+            }
+            try {
+                $this->syncFromRecord($user, (string) $id);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+    }
+
+    /**
+     * Mark one 0-based step done. Work row W-0850: only a step the person's record holds is marked;
+     * the call brings the whole arc up to the record (syncFromRecord). A step the record does not
+     * hold is refused with the reason. Completion appends the medal, as before.
      */
     public function markStep(User $user, string $journeyId, int $step): JourneyProgress
     {
@@ -54,58 +184,29 @@ class JourneyService
                 'step' => "Journey [{$journeyId}] has no step {$step}.",
             ]);
         }
+        if (! in_array($step, $this->recordedSteps($user, $journeyId), true)) {
+            throw ValidationException::withMessages([
+                'step' => self::NOT_ON_RECORD,
+            ]);
+        }
 
-        return DB::transaction(function () use ($user, $journeyId, $step, $journey) {
-            $progress = $this->lockedProgress($user, $journeyId);
-
-            $done = array_values(array_unique(array_map('intval', $progress->steps_done ?? [])));
-            if (! in_array($step, $done, true)) {
-                $done[] = $step;
-                sort($done);
-                $progress->steps_done = $done;
-            }
-
-            if ($progress->completed_at === null && count($done) === count($journey['steps'])) {
-                $progress->completed_at = now();
-                $this->recordAchievement($user, $journeyId, $journey['title']);
-            }
-
-            $progress->save();
-
-            return $progress;
-        });
+        return $this->syncFromRecord($user, $journeyId);
     }
 
     /**
-     * Un-mark a step — allowed only while the journey is NOT completed.
-     * Completion is a ledger event, never undone; after it, steps stay
-     * frozen (422 on any attempt).
+     * Work row W-0850: a step is never un-marked by hand. The progress follows the record
+     * (syncFromRecord); a completed journey is frozen on the ledger.
      */
     public function unmarkStep(User $user, string $journeyId, int $step): ?JourneyProgress
     {
         $this->liveJourneyOrFail($journeyId);
+        $progress = $this->progress($user, $journeyId);
 
-        return DB::transaction(function () use ($user, $journeyId, $step) {
-            $progress = $this->progress($user, $journeyId);
-
-            if ($progress === null) {
-                return null; // nothing marked — no-op
-            }
-
-            if ($progress->completed_at !== null) {
-                throw ValidationException::withMessages([
-                    'step' => 'This journey is complete: its steps are frozen on your record.',
-                ]);
-            }
-
-            $progress->steps_done = array_values(array_filter(
-                array_map('intval', $progress->steps_done ?? []),
-                fn (int $done) => $done !== $step,
-            ));
-            $progress->save();
-
-            return $progress;
-        });
+        throw ValidationException::withMessages([
+            'step' => $progress?->completed_at !== null
+                ? 'This journey is complete: its steps are frozen on your record.'
+                : self::NOT_ON_RECORD,
+        ]);
     }
 
     /** Every medal the user has earned, newest first (plain arrays). */
@@ -126,6 +227,107 @@ class JourneyService
     }
 
     // ─────────────────────────────────────────────────────────── internals
+
+    /** The canonical id of a step's form, or null (no form, or an id the registry does not know). */
+    private static function canonicalForm(mixed $form): ?string
+    {
+        return is_string($form) && FormRegistry::exists($form) ? FormRegistry::canonical($form) : null;
+    }
+
+    /**
+     * The engine forms a guided flow files: each act step's form, and the forms its service names
+     * (FlowActs::SERVICES `forms`).
+     *
+     * @return list<string>
+     */
+    public static function flowForms(string $flowId): array
+    {
+        $def = app(FlowRegistry::class)->get($flowId);
+        if ($def === null) {
+            return [];
+        }
+        $out = [];
+        foreach ((array) ($def['steps'] ?? []) as $step) {
+            $act = is_array($step) ? ($step['act'] ?? null) : null;
+            if (! is_array($act)) {
+                continue;
+            }
+            if (is_string($act['form'] ?? null)) {
+                $out[] = self::canonicalForm($act['form']);
+            }
+            if (is_string($act['service'] ?? null)) {
+                foreach ((array) (FlowActs::SERVICES[$act['service']]['forms'] ?? []) as $form) {
+                    $out[] = self::canonicalForm($form);
+                }
+            }
+        }
+
+        return array_values(array_unique(array_filter($out)));
+    }
+
+    /**
+     * The person's accepted filings of the given forms: form => list of filing times. A filing of a
+     * voided (or voiding) demo session is left out.
+     *
+     * @param  list<string>  $forms
+     * @return array<string, list<Carbon>>
+     */
+    private function acceptedFilings(User $user, array $forms): array
+    {
+        if (! Schema::hasTable('audit_log')) {
+            return [];
+        }
+        $rows = DB::table('audit_log')
+            ->where('actor_user_id', (string) $user->id)
+            ->where('rejected', false)
+            ->whereIn('ref', $forms)
+            ->get(['ref', 'occurred_at', 'payload']);
+
+        $sessions = [];
+        foreach ($rows as $row) {
+            $payload = is_string($row->payload) ? json_decode($row->payload, true) : (array) $row->payload;
+            $session = is_array($payload) ? ($payload['_demo']['session'] ?? null) : null;
+            $row->demo = is_string($session) ? $session : null;
+            if ($row->demo !== null) {
+                $sessions[$row->demo] = true;
+            }
+        }
+        $voided = [];
+        if ($sessions !== [] && Schema::hasTable('demo_sessions')) {
+            $voided = DB::table('demo_sessions')
+                ->whereIn('id', array_keys($sessions))
+                ->where(fn ($q) => $q->whereNotNull('voided_at')->orWhereNotNull('void_started_at'))
+                ->pluck('id')->map(fn ($id) => (string) $id)->flip()->all();
+        }
+
+        $out = [];
+        foreach ($rows as $row) {
+            if ($row->demo !== null && isset($voided[$row->demo])) {
+                continue;
+            }
+            $out[(string) $row->ref][] = Carbon::parse($row->occurred_at);
+        }
+
+        return $out;
+    }
+
+    /**
+     * On a demo box the journey writes belong to the person's demo session, as an engine filing's
+     * do (ConstitutionalEngine): the capture trigger records them and the void removes them.
+     */
+    private function joinDemoSession(User $user): bool
+    {
+        if (! DemoMode::active() || DB::getDriverName() !== 'pgsql') {
+            return false;
+        }
+        $id = app(DemoSessionService::class)->currentId((string) $user->id);
+        if ($id === null) {
+            return false;
+        }
+        DB::statement('SELECT set_config(?, ?, true)', [DemoMode::GUC, $id]);
+
+        return true;
+    }
 
     /** @return array{title: string, steps: list<string>, status: string, cls: string} */
     private function liveJourneyOrFail(string $journeyId): array

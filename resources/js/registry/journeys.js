@@ -7,7 +7,8 @@
    The CLIENT rendering source for the journeys engine: display data only
    (titles, interaction-class grouping, arcs, rooms, your-part copy, earn
    copy). The SERVER validation source is config/cga/journeys.php — step
-   marking is validated there, never here. status: 'live' | 'planned' | 'awarded'
+   marking is validated there, never here. status: 'live' | 'planned' | 'awarded' | 'retired'
+   (retired, W-0850: the arc has no guided flow and is not listed)
    ('built-layer' / 'planned-layer' in the mockup fixtures).
 
    Soft-gate rule: journeys nudge, they NEVER block. A medal never changes
@@ -116,7 +117,7 @@ export const JOURNEYS = [
     },
     {
         id: 'mutual-aid', cls: 'people', clsLabel: CLASS_LABELS.people,
-        flagship: false, status: 'live',
+        flagship: false, status: 'retired',
         title: 'Asking for and giving help',
         yourPart: 'you do this one: post a request for help, or answer a neighbour’s',
         rail: ['Post request', 'A neighbor responds', 'Coordinate', 'Resolved'],
@@ -134,7 +135,7 @@ export const JOURNEYS = [
     },
     {
         id: 'public-service', cls: 'gov-orgs-people', clsLabel: CLASS_LABELS['gov-orgs-people'],
-        flagship: false, status: 'live',
+        flagship: false, status: 'retired',
         title: 'A government creates a public service',
         yourPart: null,
         rail: ['Charter CGC', 'Board of Governors', 'Serves the public', 'Monopoly path (opt.)'],
@@ -143,7 +144,7 @@ export const JOURNEYS = [
     },
     {
         id: 'stipend-and-tax', cls: 'gov-orgs-people', clsLabel: CLASS_LABELS['gov-orgs-people'],
-        flagship: false, status: 'live',
+        flagship: false, status: 'retired',
         title: 'The money between a person and their government',
         yourPart: 'this one comes to you: the stipend lands in your wallet, and you file the tax side yourself',
         rail: ['Stipend run', 'Your receipt', 'Tax filing', 'Public ledger'],
@@ -152,7 +153,7 @@ export const JOURNEYS = [
     },
     {
         id: 'two-governments', cls: 'gov-gov', clsLabel: CLASS_LABELS['gov-gov'],
-        flagship: false, status: 'live',
+        flagship: false, status: 'retired',
         title: 'Two governments meet, trade, and merge',
         yourPart: null,
         rail: ['Discover a peer', 'Trust each other’s records', 'Trade talks', 'Union or border'],

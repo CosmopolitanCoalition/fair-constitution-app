@@ -181,6 +181,7 @@ class FlowRuns
             $this->write($row->id, ['at' => $from, 'finished_at' => now()]);
             if ($row->finished_at === null) {
                 app(PracticeCompletions::class)->record($def, $this->fresh($row), $holder);
+                self::journeysAfter($def, $row, $holder);
             }
         } else {
             $this->write($row->id, ['at' => $next]);
@@ -230,6 +231,18 @@ class FlowRuns
         return $this->fresh($row);
     }
 
+    /**
+     * Work row W-0850: a real run of a person that finishes brings the journeys of its flow up to
+     * the person's filed record (JourneyService::syncForFlow). A practice run marks no journey step.
+     */
+    private static function journeysAfter(array $def, object $row, FlowHolder $holder): void
+    {
+        if ((string) $row->mode !== 'real' || ! $holder->isPerson()) {
+            return;
+        }
+        app(\App\Services\JourneyService::class)->syncForFlow($holder->user, (string) ($def['id'] ?? ''));
+    }
+
     /** Ends the run. A practice run of a person records its completion (PracticeCompletions). */
     public function finish(object $row, ?array $def = null, ?FlowHolder $holder = null): object
     {
@@ -237,6 +250,7 @@ class FlowRuns
             $this->write($row->id, ['finished_at' => now()]);
             if ($def !== null && $holder !== null) {
                 app(PracticeCompletions::class)->record($def, $this->fresh($row), $holder);
+                self::journeysAfter($def, $row, $holder);
             }
         }
 
