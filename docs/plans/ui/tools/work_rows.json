@@ -1998,6 +1998,912 @@
      }
     }
    ]
+  },
+  {
+   "date": "2026-12-19",
+   "basis": "The operator's 24 spoken answers of 2026-12-19, night, recorded in _ANS in gen_app_rubric.py. Each answer that changes code has one row, or an open row that already covers it. The code was read for each before the row was written.",
+   "stage": {
+    "id": "ST",
+    "name": "Now: the rulings of 2026-12-19, night",
+    "fleets": [
+     "F32"
+    ],
+    "after": "SR"
+   },
+   "fleet": {
+    "id": "F32",
+    "name": "F32 Rulings of 2026-12-19, night",
+    "stage": "ST",
+    "goal": "The code does what the operator ruled on the night of 2026-12-19 for the mesh, votes and bodies, terms, organizations, courts, the trail of authentication, institutions that scale with population, tables, and transcripts. Every built flow has a tour with voice and text, lined up end to end. The tours are the gate before the snapshot.",
+    "needs": "Nothing from the operator. One row is deferred by his word (later).",
+    "lanes": [
+     "Mesh: records copied at once, leaving, the box that cannot be reached.",
+     "Votes and bodies.",
+     "Terms and organizations.",
+     "Courts.",
+     "The trail of authentication.",
+     "Institutions scale with population.",
+     "Tables.",
+     "Transcripts and translation.",
+     "Tours: the gate before the snapshot."
+    ]
+   },
+   "rows": [
+    {
+     "id": "W-0996",
+     "fleet": "F32",
+     "lane": 1,
+     "title": "Community records are copied to the mesh at once, so a box that leaves or dies loses nothing",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric mesh-leave-during-election): No wait. \"any action taken on a community ... on someone's node should sync to the mesh as instantly as humanly possible and be recorded so that even if the node were to explode, it wouldn't be a problem.\" Code today: What is copied: the signed tail of the audit record and the public records, sent on the heartbeat clock CLK-20 at an interval and by the command federation:sync:push (app/Services/Federation/FederationSyncService.php:17-30, app/Jobs/Federation/FederationHeartbeatJob.php). What is not copied: ballots, the election keys, residency rows and the other working rows of a community. They stay on the one box that holds the place. The election keys move only in a handover (app/Services/Federation/OperationalBundleService.php:13-30). A handover sends a manifest and expects that the other box already holds the rows from a shared seed (app/Services/Federation/PartitionExportService.php:9-18). A box that is destroyed takes the working rows of its communities with it. Size: L.",
+     "done_when": "A test with two linked boxes files an act on a community on box A. Box B holds the record of that act, sealed where it is private, before the filing answers or within a stated number of seconds. The test then removes box A. Box B opens the community with every record up to the last act, and an open election continues with the ballots already cast. The row states which kinds of rows are copied and how the private ones are sealed.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "mesh-leave-during-election",
+       "title": "Answer of 2026-12-19, night: No wait. \"any action taken on a community ... on someone's node should sync to the mesh as instantly as humanly possible and be recorded so that even if the node were to explode, it wouldn't be a problem.\"",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Federation/FederationSyncService.php",
+      "app/Services/Federation/OperationalBundleService.php",
+      "app/Services/Federation/PartitionExportService.php",
+      "app/Jobs/Federation/FederationHeartbeatJob.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric mesh-leave-during-election. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Design the copy of the working rows with the sealing of ballots and keys, build it, and test it with two boxes on the PC."
+     }
+    },
+    {
+     "id": "W-0997",
+     "fleet": "F32",
+     "lane": 1,
+     "title": "A box leaves the mesh during an election with no wait",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric mesh-leave-during-election): No wait. \"any action taken on a community ... on someone's node should sync to the mesh as instantly as humanly possible and be recorded so that even if the node were to explode, it wouldn't be a problem.\" Code today: A handover and the return of a place wait while an election of the place is between the opening of voting and certification (app/Services/Federation/Handover/AuthorityHandovers.php:71-72, 188, 194, 410). The owner is told to end the link after the election is certified. Size: M.",
+     "done_when": "A test opens the voting of an election in a place that box A holds for box B, and the owner of box A ends the link. The link ends in that step. Box B runs the election to certification with the ballots cast before the link ended. The count on box B reproduces every ballot.",
+     "depends_on": [
+      "W-0996"
+     ],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "mesh-leave-during-election",
+       "title": "Answer of 2026-12-19, night: No wait. \"any action taken on a community ... on someone's node should sync to the mesh as instantly as humanly possible and be recorded so that even if the node were to explode, it wouldn't be a problem.\"",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Federation/Handover/AuthorityHandovers.php",
+      "app/Services/Flows/Box/LeaveMeshGuide.php",
+      "resources/flows/leave-mesh.json"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric mesh-leave-during-election. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Remove the wait once the records are copied at once, and test the election on the other box."
+     }
+    },
+    {
+     "id": "W-0998",
+     "fleet": "F32",
+     "lane": 1,
+     "title": "When the other box cannot be reached: a resync and re-authentication procedure, with a wait period that is a setting of the mesh",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric mesh-handback-unreachable): A resync with re-authentication, as when trust in a domain relationship is lost. A wait period is accepted (\"set something that seems reasonable\"). It is a mesh-level setting of the node operators; a standing government of the community can override it. Code today: When the other box does not answer, the return waits with no end and the place takes no new changes (app/Services/Federation/Handover/HandoverWire.php:542-560, app/Services/Federation/Handover/HandoverWriteGate.php:105). No setting holds a wait period. No procedure brings two boxes back in step after one was away: the owner can only send the step again or undo it (AuthorityHandovers.php:283-297). No setting exists that the node operators of a mesh agree on together. Size: L.",
+     "done_when": "A mesh-level setting holds the wait period. The desk sets the first value at 7 days. The node operators change it by agreement, and a seated legislature of the community can set another value for its place. A test takes box B offline and ends the link on box A: the link ends after the wait period and the place stays readable. A second test brings box B back: the two boxes authenticate again, compare their records, bring them in step, and the page states the result.",
+     "depends_on": [
+      "W-0996"
+     ],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "mesh-handback-unreachable",
+       "title": "Answer of 2026-12-19, night: A resync with re-authentication, as when trust in a domain relationship is lost. A wait period is accepted (\"set something that seems reasonable\"). It is a mesh-level setting of the node operators; a standing government of the community can override it.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Federation/Handover/HandoverWire.php",
+      "app/Services/Federation/Handover/HandoverWriteGate.php",
+      "app/Services/Federation/Handover/AuthorityHandovers.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric mesh-handback-unreachable. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build the mesh-level setting, the wait and the resync procedure, and test them with two boxes on the PC."
+     }
+    },
+    {
+     "id": "W-0999",
+     "fleet": "F32",
+     "lane": 2,
+     "title": "A renewal of emergency powers ends at most 90 days after the day of its vote",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric emergency-renewal-total): A renewal reaches at most 90 days into the future from the day of the vote. \"You can only renew up to 90 days into the future.\" No other limit. Code today: A renewal adds its days to the present end date, not to the day of the vote (app/Services/EmergencyPowerService.php:303-304). The check holds only each extension to 90 days (EmergencyPowerService.php:79-85, 234). Ten renewals of 90 days voted in one week move the end about 900 days ahead. This is not yet the rule he gave. Size: S.",
+     "done_when": "The new end date is the earlier of the present end plus the extension and the day of the vote plus the resolved maximum (90 days at most). A test invokes powers for 90 days and adopts three renewals of 90 days on day 15: the end is day 105. A renewal that would not move the end later is refused before the vote with a plain reason.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "emergency-renewal-total",
+       "title": "Answer of 2026-12-19, night: A renewal reaches at most 90 days into the future from the day of the vote. \"You can only renew up to 90 days into the future.\" No other limit.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/EmergencyPowerService.php",
+      "tests/Constitutional"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric emergency-renewal-total. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Change the end date rule and pin it in a constitutional test."
+     }
+    },
+    {
+     "id": "W-1000",
+     "fleet": "F32",
+     "lane": 2,
+     "title": "Every vote of a committee, a board and an organization has a closing time",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric vote-closing-committee-board): Every vote of every body has an eventual end. \"you have to eventually end the vote at some point.\" Code today: Only a vote of the whole legislature gets a closing time. A committee or board vote keeps the time its caller gives, or none (app/Services/ChamberVoteService.php:765-776). The clock CLK-23 and the close rule act only on a vote that has a closing time (ChamberVoteService.php:797-800, 837-856). A committee or board vote with one silent member stays open with no end. Size: M.",
+     "done_when": "A vote of any body cannot be opened with no closing time. A committee vote and a board vote take the hours their body set, or a default the desk sets as a setting. The clock closes each at its time by the same close rule. A test opens a committee vote and a board vote, leaves one member silent, moves the clock past the closing time, and both votes close with a result.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "vote-closing-committee-board",
+       "title": "Answer of 2026-12-19, night: Every vote of every body has an eventual end. \"you have to eventually end the vote at some point.\"",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/ChamberVoteService.php",
+      "app/Services/Legislature/CommitteeService.php",
+      "app/Services/Organizations/OrgBoardService.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric vote-closing-committee-board. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Give every body a closing time and test the clock close."
+     }
+    },
+    {
+     "id": "W-1001",
+     "fleet": "F32",
+     "lane": 2,
+     "title": "A committee with a quorum present meets with the next member in rank order as chair for the day",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric committee-no-chair): A quorum of the members can meet. The next member in rank order is the chair for the day. Vacancies follow the procedures of the founding text. Code today: Only the chair, or the alternate when the chair is absent, opens a committee meeting (app/Domain/Forms/Handlers/CommitteeMeetingOpen.php:13-20, 57, 77). A committee that lost both cannot meet and cannot vote. Size: M.",
+     "done_when": "When the chair and the alternate are absent or their seats are vacant, and a majority of the members of the committee is present, the next member in the rank order of the committee opens the meeting and presides for that day. The record names that member as chair for the day. The power ends when the meeting closes. A test removes the chair and the alternate, marks a majority present, and the next member opens a meeting and puts a vote. With less than a majority present the act is refused.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "committee-no-chair",
+       "title": "Answer of 2026-12-19, night: A quorum of the members can meet. The next member in rank order is the chair for the day. Vacancies follow the procedures of the founding text.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Domain/Forms/Handlers/CommitteeMeetingOpen.php",
+      "app/Services/Legislature/CommitteeService.php",
+      "resources/flows/committee-meeting.json"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric committee-no-chair. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build the chair for the day and test it."
+     }
+    },
+    {
+     "id": "W-1002",
+     "fleet": "F32",
+     "lane": 2,
+     "title": "A waiting question stays a set number of days; a significant minority forces it to the vote; otherwise it expires",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric waiting-question-timer): A question stays on the pile for a set number of days. A significant minority of members can require that it be put. Otherwise it expires. The referee may queue by priority and consolidate similar questions. Code today: A motion filed without its vote waits until the Speaker puts it (app/Domain/Forms/Handlers/QuestionPutToVote.php:13-18). A motion has no expiry state and no date to expire on (app/Models/Motion.php:58-64). No act lets members force a waiting question to the vote. Size: M.",
+     "done_when": "Two settings hold the number of days and the share of members. The desk sets the first values at 30 days and one fifth of the serving members. A waiting question shows the day it expires. When the set share of members asks for it, the question goes to the vote with no act of the Speaker. A question not put by its day is marked expired on the record. Tests cover the three cases: forced, put by the Speaker, expired.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "waiting-question-timer",
+       "title": "Answer of 2026-12-19, night: A question stays on the pile for a set number of days. A significant minority of members can require that it be put. Otherwise it expires. The referee may queue by priority and consolidate similar questions.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Domain/Forms/Handlers/QuestionPutToVote.php",
+      "app/Models/Motion.php",
+      "app/Services/SessionService.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric waiting-question-timer. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build the two settings, the forcing act and the expiry on the clock, and test them."
+     }
+    },
+    {
+     "id": "W-1003",
+     "fleet": "F32",
+     "lane": 2,
+     "title": "The referee consolidates similar waiting questions and orders the pile by priority",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric waiting-question-timer): A question stays on the pile for a set number of days. A significant minority of members can require that it be put. Otherwise it expires. The referee may queue by priority and consolidate similar questions. Code today: The Speaker puts one waiting question at a time (app/Domain/Forms/Handlers/QuestionPutToVote.php). No act joins two questions and no field holds a priority (app/Models/Motion.php). Size: M.",
+     "done_when": "The Speaker joins two or more waiting questions into one question. The record keeps each original with its mover and links it to the joined question. The Speaker sets the order of the waiting pile, and the page shows that order. The Speaker cannot change the text of a question and cannot remove one. A test joins two questions and puts the joined question to the vote.",
+     "depends_on": [
+      "W-1002"
+     ],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "waiting-question-timer",
+       "title": "Answer of 2026-12-19, night: A question stays on the pile for a set number of days. A significant minority of members can require that it be put. Otherwise it expires. The referee may queue by priority and consolidate similar questions.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Domain/Forms/Handlers/QuestionPutToVote.php",
+      "app/Models/Motion.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric waiting-question-timer. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build the join act and the order of the pile, and test them."
+     }
+    },
+    {
+     "id": "W-1004",
+     "fleet": "F32",
+     "lane": 3,
+     "title": "A replacement for an appointed judge, a governor or a board member serves the rest of the term",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric replacement-term): The replacement serves the rest of the term, never a new full term. Uniform for judges, governors and boards. Code today: Every seating sets the end of the term at the start plus the full length. A judge: app/Services/Judiciary/JudicialSeatService.php:363, 513. A governor: app/Services/Executive/BoardGovernorService.php:217, 304. A board member: the day of certification plus the cycle months of the board (app/Services/Organizations/OrgBoardSeatingService.php:77). No path reads the end date of the term of the person who left. Size: M.",
+     "done_when": "When a seat is filled after its holder left before the end of the term, the new term ends on the end date of the term that was cut short. A seat filled after a term ran to its end gets a full term. One test for each of the three: a judge, a governor and a board member leave in the middle of a term, and each replacement ends on the first end date.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "replacement-term",
+       "title": "Answer of 2026-12-19, night: The replacement serves the rest of the term, never a new full term. Uniform for judges, governors and boards.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Judiciary/JudicialSeatService.php",
+      "app/Services/Executive/BoardGovernorService.php",
+      "app/Services/Organizations/OrgBoardSeatingService.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric replacement-term. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Change the three seatings and test each."
+     }
+    },
+    {
+     "id": "W-1005",
+     "fleet": "F32",
+     "lane": 3,
+     "title": "A person who holds shares votes and stands in the board race of a share organization",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric shareholder-board-race): Holding shares is membership in a share organization. No work role and no residency are needed; location is not relevant. Code today: The class check of a board race already admits a person with an open stake (app/Services/Organizations/OrgElectorateService.php:55-80). The ballot form asks first for the role of a voter, an organization member or a worker (app/Domain/Forms/Handlers/BallotSubmission.php:61-67). The member role comes only from an active membership row (app/Services/RoleService.php:560), so a person who holds only shares is refused before the class check. Size: S.",
+     "done_when": "A person with an open stake in a share organization, no membership row, no worker row and no residency casts a ballot and declares a candidacy on the owners' side of its board race. A test does both. A person with no stake and no membership is still refused.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "shareholder-board-race",
+       "title": "Answer of 2026-12-19, night: Holding shares is membership in a share organization. No work role and no residency are needed; location is not relevant.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/RoleService.php",
+      "app/Services/Organizations/OrgElectorateService.php",
+      "app/Domain/Forms/Handlers/BallotSubmission.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric shareholder-board-race. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Derive the member role from an open stake, and test the ballot and the candidacy."
+     }
+    },
+    {
+     "id": "W-1006",
+     "fleet": "F32",
+     "lane": 4,
+     "title": "The shortest appeal period a legislature can set is 7 days; no limit stays the default",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric appeal-period-shortest): Desk sets a sensible value: the default stays no limit; the shortest period a legislature can set is 7 days. \"These are constitutional questions. These are beyond me.\" Code today: The setting appeal_period_days takes 0 to 3650, where 0 is no limit (app/Services/ConstitutionalValidator.php:287). A legislature can set 1 day. Size: S.",
+     "done_when": "The setting takes 0 (no limit) or 7 to 3650. A value of 1 to 6 is refused with a plain reason. The default stays 0. A test covers 0, 6, 7 and 3650.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "appeal-period-shortest",
+       "title": "Answer of 2026-12-19, night: Desk sets a sensible value: the default stays no limit; the shortest period a legislature can set is 7 days. \"These are constitutional questions. These are beyond me.\"",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/ConstitutionalValidator.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric appeal-period-shortest. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Change the bound and test it."
+     }
+    },
+    {
+     "id": "W-1007",
+     "fleet": "F32",
+     "lane": 4,
+     "title": "The three orders of the judge cover a juror who does not vote",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric juror-no-vote): Desk choice, by his word: the three orders of the judge also cover a juror who does not vote. Code today: The jury counts as not in agreement only when the votes cast hold more than one outcome (app/Services/Judiciary/JuryVotes.php:127-128, 152). With 11 votes for one outcome and one juror silent the jury is not split and has no verdict (JuryVotes.php:96), so the judge has no order to use. Size: S.",
+     "done_when": "The judge sets a time for the jury. After that time a seated juror who has not voted makes the jury count as not in agreement, and the judge can file each of the three orders. A test seats 12 jurors, casts 11 equal votes, passes the time, and the judge files an order. Before the time the order is refused.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "juror-no-vote",
+       "title": "Answer of 2026-12-19, night: Desk choice, by his word: the three orders of the judge also cover a juror who does not vote.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Judiciary/JuryVotes.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric juror-no-vote. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Add the time and the silent-juror case, and test the three orders."
+     }
+    },
+    {
+     "id": "W-1008",
+     "fleet": "F32",
+     "lane": 4,
+     "title": "A double jeopardy claim is taken at any time before the case closes, on any kind of case that can punish a person",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric jeopardy-claim-when): Desk choice, by his word: a claim may be filed at any time before the case closes. No outcome is fixed in code; the panel decides. Code today: The court takes the claim only on a criminal case, or the appeal of one, that it has not yet decided (app/Services/Judiciary/DoubleJeopardyClaims.php:27, 112, 117). After the verdict the claim is refused. On another kind of case no claim is possible. Size: S.",
+     "done_when": "The claim is accepted on any case that can end in a penalty for a person, while the case is not closed, also after the verdict. The panel decides each claim; the code fixes no outcome. A test files a claim after the verdict and before the close, and the panel votes on it. A claim on a closed case is refused with a plain reason.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "jeopardy-claim-when",
+       "title": "Answer of 2026-12-19, night: Desk choice, by his word: a claim may be filed at any time before the case closes. No outcome is fixed in code; the panel decides.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Judiciary/DoubleJeopardyClaims.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric jeopardy-claim-when. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Widen the two gates and test them."
+     }
+    },
+    {
+     "id": "W-1009",
+     "fleet": "F32",
+     "lane": 4,
+     "title": "When an appeal is barred or confirms the verdict, the first case shows \"verdict stands\"",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric barred-appeal-record): Desk choice, by his word: the first case shows that the verdict stands. Code today: An appeal sets the first case to the status appealed (app/Services/Judiciary/CaseService.php:172, 191). When the appeal ends because it is barred, or confirms the verdict, the first case keeps that status and only its record gains the line that the verdict stands. Size: S.",
+     "done_when": "When the appeal of a case ends with the verdict in force, the list of cases and the case page show \"verdict stands\" for the first case. The record keeps the line about the appeal. A test covers a barred appeal and an appeal that confirms the verdict.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "barred-appeal-record",
+       "title": "Answer of 2026-12-19, night: Desk choice, by his word: the first case shows that the verdict stands.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Judiciary/CaseService.php",
+      "app/Services/Judiciary/DoubleJeopardyClaims.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric barred-appeal-record. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Add the mark and test both ways an appeal leaves the verdict in force."
+     }
+    },
+    {
+     "id": "W-1010",
+     "fleet": "F32",
+     "lane": 5,
+     "title": "Each record keeps and shows how it was confirmed: screen, voice, voice print, other biometric, or unknown",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric voice-mark-public): Yes. Each record keeps and shows how it was confirmed: the level of authentication used. He named voice print, thumbprint, eye scan, other biometric and unknown. Code today: The engine writes one mark, voice, into the record of a filing confirmed by a spoken yes (app/Domain/Engine/ConfirmedBy.php:16, app/Domain/Engine/ConstitutionalEngine.php:200, 235). A filing from a screen has no mark. No value exists for a voice print or another biometric. No page shows the mark. A ballot carries no mark. Size: M.",
+     "done_when": "Every record of an act holds one value for how it was confirmed: screen, voice, voice print, other biometric, or unknown for a record made before this change. The public record of an act and the person's own history show the value in plain words. A ballot still carries no mark. A test files one act by screen and one by voice and reads both values on the record page.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "voice-mark-public",
+       "title": "Answer of 2026-12-19, night: Yes. Each record keeps and shows how it was confirmed: the level of authentication used. He named voice print, thumbprint, eye scan, other biometric and unknown.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Domain/Engine/ConfirmedBy.php",
+      "app/Domain/Engine/ConstitutionalEngine.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric voice-mark-public. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Widen the mark, show it on the record pages, and test it."
+     }
+    },
+    {
+     "id": "W-1011",
+     "fleet": "F32",
+     "lane": 6,
+     "title": "Research: the population breakpoints at which each institution comes online, with sources",
+     "kind": "research",
+     "status": "open",
+     "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: No list of breakpoints exists. The one population gate is the number of residents at which a place starts its institutions, from a curve over the real population (app/Services/ActivationService.php:96-160). The executive, the courts and the departments are created by acts of a legislature, not by population. Size: M.",
+     "done_when": "A table in the row lists each institution (a council, a full legislature, an executive, a court, departments, an election board) with the population at which it comes online and the form it takes below that number, for example a council for 15 people. Each number has a named source on real places of that size, with a link. The numbers are first targets for settings.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "box-settings-constitutional",
+       "title": "Answer of 2026-12-19, night: All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/ActivationService.php",
+      "config/cga.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Research the sizes of real governing bodies of small places and write the table with sources."
+     }
+    },
+    {
+     "id": "W-1012",
+     "fleet": "F32",
+     "lane": 6,
+     "title": "The population breakpoints are constitutional settings; the activation tier is removed as a setting of the box",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: The curve that sets the starting population reads its values from the constitutional settings first and falls back to the configuration of the box (app/Services/ActivationService.php:133-157, config/cga.php:212-235). The owner of a box changes the outcome by editing that configuration, with no vote. Size: M.",
+     "done_when": "Each breakpoint of row W-1011 is a constitutional setting with its bounds, changed only by a valid act. The activation tier keys are removed from the configuration of the box, and no code reads them. A test changes a breakpoint by an act and the outcome follows. A search of the code finds no read of cga.activation_tier.",
+     "depends_on": [
+      "W-1011"
+     ],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "box-settings-constitutional",
+       "title": "Answer of 2026-12-19, night: All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/ActivationService.php",
+      "config/cga.php",
+      "app/Services/ConstitutionalValidator.php",
+      "app/Models/ConstitutionalSettings.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Move the values to the settings and remove the box keys."
+     }
+    },
+    {
+     "id": "W-1013",
+     "fleet": "F32",
+     "lane": 6,
+     "title": "Institutions start at once in every place, and the open seats are announced",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: A place starts its institutions only when its count of confirmed residents reaches a threshold (app/Services/ActivationService.php:96-130). Below the threshold a place has no body and no open seat. Size: L.",
+     "done_when": "A place with one confirmed resident has its first body in the form the breakpoints give for that size, and the page of the place lists every open seat with the way to stand for it. No threshold of residents stops the start. A test confirms the first resident of an empty place and reads the open seats on its page.",
+     "depends_on": [
+      "W-1012"
+     ],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "box-settings-constitutional",
+       "title": "Answer of 2026-12-19, night: All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/ActivationService.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Remove the starting threshold, build the small forms and the list of open seats, and test it."
+     }
+    },
+    {
+     "id": "W-1014",
+     "fleet": "F32",
+     "lane": 6,
+     "title": "The executive, the courts and the departments come online by themselves at the population breakpoints",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: An executive, a court and a department exist only after a legislature creates each by an act. No clock or job creates one when the population grows (app/Services/ActivationService.php). Size: L.",
+     "done_when": "When the confirmed population of a place passes a breakpoint, the institution of that breakpoint opens with its seats announced, and the record states the population and the setting that caused it. A legislature can still create one earlier by an act. A test raises the population of a place across two breakpoints and reads the two new institutions and their open seats.",
+     "depends_on": [
+      "W-1012",
+      "W-1013"
+     ],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "box-settings-constitutional",
+       "title": "Answer of 2026-12-19, night: All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/ActivationService.php",
+      "app/Services/ClockService.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build the breakpoint check on the clock and test it."
+     }
+    },
+    {
+     "id": "W-1015",
+     "fleet": "F32",
+     "lane": 6,
+     "title": "Remove the demo mode that shortens election periods",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: The box value CGA_ELECTION_DEMO_COMPRESSION shortens every phase of an election to minutes (config/cga.php:237-247). The scheduling order, the co-determination job and the elections demo command read it (app/Domain/Forms/Handlers/ElectionSchedulingOrder.php:97, app/Jobs/Organizations/EvaluateCoDeterminationJob.php:103, app/Console/Commands/ElectionsDemoCommand.php:450). Size: S.",
+     "done_when": "The key is removed from the configuration and no code reads it. An election uses the periods of the constitutional settings on every box (the default interval is 5 years). A tour and a practice run show a short election only inside their own boundary (row W-1023). A search of the code finds no read of election_demo_compression, and the election tests pass.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "box-settings-constitutional",
+       "title": "Answer of 2026-12-19, night: All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "config/cga.php",
+      "app/Domain/Forms/Handlers/ElectionSchedulingOrder.php",
+      "app/Jobs/Organizations/EvaluateCoDeterminationJob.php",
+      "app/Console/Commands/ElectionsDemoCommand.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Remove the key and its readers, and move the demo command to the tour boundary."
+     }
+    },
+    {
+     "id": "W-1016",
+     "fleet": "F32",
+     "lane": 6,
+     "title": "Residency is confirmed at once only where it is verified",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: The box value CGA_RESIDENCY_INSTANT confirms every declared home at once, with no check (config/cga.php:323, app/Services/ResidencyService.php:463, 519, 585). With the value off, a home is confirmed after the days of check-ins. Size: M.",
+     "done_when": "A declared home is confirmed at once only when the claim carries a verification that the box accepts (an outside identity check or another accepted proof). A claim with no verification is confirmed by the check-ins over the set days. The box value no longer confirms a claim by itself. A test declares one verified home and one unverified home and reads the two outcomes.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "box-settings-constitutional",
+       "title": "Answer of 2026-12-19, night: All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/ResidencyService.php",
+      "config/cga.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Tie the instant path to a verification and test both paths."
+     }
+    },
+    {
+     "id": "W-1017",
+     "fleet": "F32",
+     "lane": 6,
+     "title": "The smallest election board is a constitutional setting",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric box-settings-constitutional): All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified. Code today: The smallest election board, 3 members, is read from the configuration of the box (app/Services/Legislature/ElectionBoardTransitionService.php:17, 83). Size: S.",
+     "done_when": "The number is a constitutional setting with bounds and the default 3, changed only by a valid act. The box key is removed. A test sets 5 by an act, and a board of 4 does not take over.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "box-settings-constitutional",
+       "title": "Answer of 2026-12-19, night: All four are constitutional questions. Institutions start at once and scale with the real population; branches come online at population breakpoints (to research). The demo mode that shortens election periods is removed. Instant residency holds where residency is verified.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Legislature/ElectionBoardTransitionService.php",
+      "app/Services/ConstitutionalValidator.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Move the value to the settings and test it."
+     }
+    },
+    {
+     "id": "W-1018",
+     "fleet": "F32",
+     "lane": 7,
+     "title": "Every table sorts by any column, and by more than one column",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric petition-signer-order): Any order (\"who cares\"). Tables sort by any column, here and everywhere. Code today: No table of the app sorts on a click. The shared table part has no sorting (resources/js/Components/Ui/DataTable.vue) and 16 pages use it. 23 more files draw their own table with no sorting (a search for the table tag under resources/js). The list of petition signers comes in the order of the account numbers. Size: M.",
+     "done_when": "A click on a column header sorts the table by that column, a second click turns the order, and a click with the shift key adds a second column. The control works by keyboard and names its state for a screen reader. The 16 pages get it through the shared part. Each of the 23 other tables uses the shared part or the same sorting. A list that the server pages, such as the petition signers, sorts on the server. The row lists the 39 files, each marked done.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "petition-signer-order",
+       "title": "Answer of 2026-12-19, night: Any order (\"who cares\"). Tables sort by any column, here and everywhere.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "resources/js/Components/Ui/DataTable.vue"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric petition-signer-order. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build sorting in the shared part, move the other tables to it, and check each page in the browser."
+     }
+    },
+    {
+     "id": "W-1019",
+     "fleet": "F32",
+     "lane": 8,
+     "title": "The transcript of a public body cannot be turned off by the presiding person unless the body gave that power; the reason is entered in the record",
+     "kind": "fix",
+     "status": "open",
+     "detail": "Ruling (rubric public-transcript-off): The presiding person cannot turn off the transcript of a public body, unless the body gave that power, and then the reason is entered in the record. Private and organization rooms set their own rule. Code today: The presiding role of a body turns its transcript off with no reason and with no decision of the body (app/Services/Transcripts/MeetingTranscripts.php:104-107, 253-257). Size: S.",
+     "done_when": "For a legislature, a committee, a court and a public board, turning the transcript off is refused unless the body adopted a rule that gives its presiding person that power. With the rule, the act needs a written reason, and the reason is on the public record of the meeting. A private room and an organization room keep their own setting. Tests cover: refused with no rule, refused with no reason, accepted with both.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "public-transcript-off",
+       "title": "Answer of 2026-12-19, night: The presiding person cannot turn off the transcript of a public body, unless the body gave that power, and then the reason is entered in the record. Private and organization rooms set their own rule.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Transcripts/MeetingTranscripts.php",
+      "app/Http/Controllers/Rooms/MeetingTranscriptController.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric public-transcript-off. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Add the rule of the body and the reason, and test the three cases."
+     }
+    },
+    {
+     "id": "W-1020",
+     "fleet": "F32",
+     "lane": 8,
+     "title": "The service for transcription and translation is chosen per level: community, household, person; a person can have all incoming text translated",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric transcript-outside-service): Each level chooses its own means: the community chooses the community's service, a household its own, a person their own. A private room may use an outside service if it chooses. The original speaker and language stay identifiable. Code today: A transcript uses the outside accounts of the person who turned it on (app/Services/Transcripts/TranscriptAccounts.php:14-19). A community and a household hold no choice of their own. The sound and text of a private room never go to an outside service. A reader translates a message by a press, and keeps languages to always translate for one conversation only (app/Services/Messages/Translation/MessageTranslations.php:17-24). Size: L.",
+     "done_when": "A community sets the transcription service and the translation service of its public bodies by a decision of the community, and a volunteer can offer one. A household sets its own for its rooms. A person sets their own, with one choice to translate all incoming text into their language. A private room uses an outside service only when its owner chose that. Every translated line shows the original speaker and the original language, and the original text can be opened. A test sets a different service at each of the three levels and reads which one each room used.",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "transcript-outside-service",
+       "title": "Answer of 2026-12-19, night: Each level chooses its own means: the community chooses the community's service, a household its own, a person their own. A private room may use an outside service if it chooses. The original speaker and language stay identifiable.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Transcripts/TranscriptAccounts.php",
+      "app/Services/Transcripts/MeetingTranscripts.php",
+      "app/Services/Messages/Translation/MessageTranslations.php",
+      "app/Services/Messages/Translation/MessageTranslateEngines.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric transcript-outside-service. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build the three levels of choice and the personal choice for incoming text, and test them with the engine of the box."
+     }
+    },
+    {
+     "id": "W-1021",
+     "fleet": "F32",
+     "lane": 8,
+     "title": "Later: several microphones in one room give one line per spoken sentence, and a line carries the name of the speaker by voice",
+     "kind": "build",
+     "status": "deferred",
+     "detail": "Ruling (rubric transcript-shared-device): Accept for now. Deduplication and voice recognition come later, with voice print. Code today: Each device sends the sound of its own microphone, and each line is written under the name the device is signed in with. Members who share one device are written under the name of the room. Two devices in one room write the same sentence twice. Size: M.",
+     "done_when": "Two devices in one room produce one line for one spoken sentence. A line from a shared device carries the name of the member whose voice print matches, or the name of the room when no print matches. A test plays one recording into two devices and reads one line.",
+     "depends_on": [
+      "W-0976"
+     ],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "transcript-shared-device",
+       "title": "Answer of 2026-12-19, night: Accept for now. Deduplication and voice recognition come later, with voice print.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Transcripts/MeetingTranscripts.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric transcript-shared-device. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Wait for the research on telling voices apart (W-0976), then build it."
+     }
+    },
+    {
+     "id": "W-1022",
+     "fleet": "F32",
+     "lane": 9,
+     "title": "Tour runner: a tour mode that runs a built guided flow from start to end with voice and text on the screen",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric box-settings-constitutional): \"when we're getting ready to go through this entire thing, I expect you to have all those tours lined up end to end. And you can literally voice walk me through with text on the screen every single aspect of every single flow that is built when we're saying we're ready.\" He also said: \"write that down\". Demo data is active only in the tour mode; outside it everything is live. Code today: No tour mode exists. 47 guided flows are in resources/flows/ and 45 practice scenarios are in resources/flows/scenarios/. A practice run plays one flow on sample data inside one transaction that always rolls back (app/Services/Flows/Practice/Rehearsal.php). No part runs the flows one after another, and no part speaks each step and shows its text while it does the step. Size: L.",
+     "done_when": "A tour mode opens from one place in the menu and by voice. In it a flow runs from its first step to its last: each step is spoken, the same words are on the screen, and the screen shows the real page of the step. The person says or presses next, back, repeat or stop. The tour of one flow ends on a short summary and offers the next flow. A test runs one flow in tour mode on a screen and by voice alone. This row is part of the gate before the snapshot (W-0985).",
+     "depends_on": [],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "box-settings-constitutional",
+       "title": "Answer of 2026-12-19, night: \"when we're getting ready to go through this entire thing, I expect you to have all those tours lined up end to end. And you can literally voice walk me through with text on the screen every single aspect of every single flow that is built when we're saying we're ready.\" He also said: \"write that down\". Demo data is active only in the tour mode; outside it everything is live.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "resources/flows",
+      "app/Services/Flows/Practice/Rehearsal.php",
+      "app/Services/Flows/FlowSpeech.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build the runner on the practice parts and the speech parts that exist, and check it on a box screen by capture."
+     }
+    },
+    {
+     "id": "W-1023",
+     "fleet": "F32",
+     "lane": 9,
+     "title": "Demo data is active only inside the tour mode; outside it everything is live",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric box-settings-constitutional): \"when we're getting ready to go through this entire thing, I expect you to have all those tours lined up end to end. And you can literally voice walk me through with text on the screen every single aspect of every single flow that is built when we're saying we're ready.\" He also said: \"write that down\". Demo data is active only in the tour mode; outside it everything is live. Code today: Sample data for practice lives inside a transaction that rolls back (app/Services/Flows/Practice/Rehearsal.php). Other demo data is written into the live tables by commands (for example app/Console/Commands/ElectionsDemoCommand.php, PhaseDDemoCommand.php), and a demo session of a visitor is removed by a schedule (demo:void-expired in routes/console.php:300). Outside a practice run a page can show demo rows beside real rows. Size: M.",
+     "done_when": "A tour reads and writes only tour data, and leaves no row behind when it ends or is stopped. Outside the tour mode no page, count or search shows a tour row or a demo row. A test runs a tour that files acts, stops it in the middle, and finds no new row in the live tables. A second test reads the home page and one list page outside the tour and finds no demo row. This row is part of the gate before the snapshot (W-0985).",
+     "depends_on": [
+      "W-1022"
+     ],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "box-settings-constitutional",
+       "title": "Answer of 2026-12-19, night: \"when we're getting ready to go through this entire thing, I expect you to have all those tours lined up end to end. And you can literally voice walk me through with text on the screen every single aspect of every single flow that is built when we're saying we're ready.\" He also said: \"write that down\". Demo data is active only in the tour mode; outside it everything is live.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "app/Services/Flows/Practice/Rehearsal.php",
+      "app/Console/Commands/ElectionsDemoCommand.php",
+      "routes/console.php"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Build the boundary on the rehearsal transaction and test it."
+     }
+    },
+    {
+     "id": "W-1024",
+     "fleet": "F32",
+     "lane": 9,
+     "title": "Tour order and coverage: every flow in resources/flows/ and every built page family has a tour, lined up end to end",
+     "kind": "build",
+     "status": "open",
+     "detail": "Ruling (rubric box-settings-constitutional): \"when we're getting ready to go through this entire thing, I expect you to have all those tours lined up end to end. And you can literally voice walk me through with text on the screen every single aspect of every single flow that is built when we're saying we're ready.\" He also said: \"write that down\". Demo data is active only in the tour mode; outside it everything is live. Code today: No list sets an order of the flows for a walk, and no check finds a flow or a page family with no tour. The flows in resources/flows/ number 47. Size: L.",
+     "done_when": "One list gives the order of every tour, from the first start to the last civic role. A check fails when a flow file in resources/flows/ or a built page family is not in the list. The desk runs the whole list end to end in tour mode on a box, by voice with the text on the screen, and records the result for each tour in this row. This row is part of the gate before the snapshot (W-0985).",
+     "depends_on": [
+      "W-1022",
+      "W-1023"
+     ],
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "box-settings-constitutional",
+       "title": "Answer of 2026-12-19, night: \"when we're getting ready to go through this entire thing, I expect you to have all those tours lined up end to end. And you can literally voice walk me through with text on the screen every single aspect of every single flow that is built when we're saying we're ready.\" He also said: \"write that down\". Demo data is active only in the tour mode; outside it everything is live.",
+       "wave": "F32"
+      }
+     ],
+     "evidence": [
+      "resources/flows"
+     ],
+     "why": "From the operator's spoken answer of 2026-12-19, night, rubric box-settings-constitutional. The code was read first; the detail states what it does today.",
+     "need": {
+      "desk_can": "Write the list and the check, then run every tour in order and record each result."
+     }
+    }
+   ],
+   "reuse": [
+    {
+     "id": "W-0939",
+     "lane": 2,
+     "why": "The operator answered rubric speaker-early-close on 2026-12-19, night: either the Speaker or a vote of the legislature may end or move an open vote, and a legislature may vote to change that power. This row now holds that work. Code today: the Speaker closes a vote only when its time has passed or every member has voted (app/Domain/Forms/Handlers/VoteClosing.php:13-18, app/Services/ChamberVoteService.php:837-856).",
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "speaker-early-close",
+       "title": "Answer of 2026-12-19, night: Either the Speaker or a vote of the legislature may end or move an open vote. A legislature may vote to change that power.",
+       "wave": "F32"
+      }
+     ],
+     "title": "The Speaker or a vote of the legislature ends or moves an open floor vote; the legislature may change that power",
+     "done_when": "The Speaker ends an open floor vote or sets a new closing time for it, and the record names the Speaker and the time. A motion of members does the same by a vote of the legislature. The result is computed by the one close rule, against all serving members. A legislature adopts a rule that limits or removes the power of the Speaker, and the act is then refused. Tests: a vote with one silent member closes after the act of the Speaker; the same by a vote of the legislature; the act is refused after the rule.",
+     "old_title": "The Speaker moves the closing time of an open floor vote, if the operator rules so",
+     "old_done_when": "Rubric question speaker-early-close is answered. If the answer allows it, F-SPK-012 takes a new closing time inside the range for an open vote, the outcome is computed by the same close rules, and a test shows a vote with one silent member closes after the act. If the answer is no, this row closes with the answer recorded."
+    },
+    {
+     "id": "W-0985",
+     "lane": 9,
+     "why": "The operator said on 2026-12-19, night, that the tours come before he walks the whole app. The tours (W-1022, W-1024, W-1023) are a gate before the snapshot.",
+     "sources": [
+      {
+       "list": "rubric",
+       "ref": "box-settings-constitutional",
+       "title": "Answer of 2026-12-19, night: \"when we're getting ready to go through this entire thing, I expect you to have all those tours lined up end to end. And you can literally voice walk me through with text on the screen every single aspect of every single flow that is built when we're saying we're ready.\" He also said: \"write that down\". Demo data is active only in the tour mode; outside it everything is live.",
+       "wave": "F32"
+      }
+     ],
+     "done_when": "First the tours gate: rows W-1022, W-1024 and W-1023 are done, and the desk has run every tour end to end. Then the desk records in this row the count of open rows that need nothing from the operator. When each such row is an installer row of fleet F26 or is deferred, the desk tags the commit as the snapshot, records the hash here, and starts rows W-0813 and W-0815.",
+     "old_title": "Snapshot gate: every remaining open row needs an account or a device from the operator",
+     "old_done_when": "The desk records in this row the count of open rows that need nothing from the operator. When each such row is an installer row of this fleet or is deferred, the desk tags the commit as the snapshot, records the hash here, and starts rows W-0813 and W-0815."
+    }
+   ],
+   "no_row": [
+    {
+     "ref": "order-override-meaning",
+     "why": "Override is the same procedure as strike, which is built. Nothing to build."
+    },
+    {
+     "ref": "order-strike-during-review",
+     "why": "No rule is built. The court decides what it does with the case."
+    },
+    {
+     "ref": "bill-readings-block",
+     "why": "Keep it as built."
+    },
+    {
+     "ref": "office-training-second-visit",
+     "why": "Correct as built."
+    },
+    {
+     "ref": "hung-jury-retrial",
+     "why": "Case by case. No rule is built."
+    },
+    {
+     "ref": "replacement-term (term limits)",
+     "why": "A partial term counts toward a term limit only when more than half was served. The code holds no term limit of any kind (a search of app, the schema and the pages finds none), so the counting rule has nothing to act on. The ruling stays in _ANS for the day a term limit is built."
+    }
+   ]
   }
  ]
 }
