@@ -8,8 +8,10 @@
  * Props
  *   places  the places so far: WhereStep results ({ label, mode, lat?, lng?, jurisdiction_id?, chain })
  * Emits
- *   done  { places: [{ id, label, mode, jurisdiction_id, is_home, chain }], residency, unplaced }
+ *   done  { places: [{ id, label, mode, jurisdiction_id, is_home, chain }], residency, rule, unplaced }
  *         residency: 'confirmed' | 'waiting' | 'kept' | 'none' | 'not_recorded'
+ *         rule: { instant, days } from the server (ResidencyService::rule), or null. instant means the
+ *         person is verified. The page shows the rule as given and computes nothing.
  *   done  { places: [], residency: 'none', unplaced: [], skipped: true } when skipped with no place
  */
 import { computed, nextTick, onMounted, ref } from 'vue';
@@ -76,6 +78,7 @@ async function save() {
     <section v-else class="max-w-2xl mx-auto w-full grid gap-6">
         <h1 ref="heading" tabindex="-1" class="text-3xl font-semibold text-gov-fg">{{ t('c_firststart.places_title') }}</h1>
         <p class="text-lg text-gov-fg-muted">{{ t('c_firststart.places_intro') }}</p>
+        <p data-places-rule class="text-gov-fg-muted">{{ t('c_firststart.places_rule') }}</p>
         <div v-if="error" role="alert" class="text-status-danger text-lg">{{ error }}</div>
 
         <p v-if="!list.length" class="text-gov-fg-muted">{{ t('c_firststart.places_empty') }}</p>
@@ -100,6 +103,9 @@ async function save() {
         <div v-if="saved" role="status" class="grid gap-2 text-lg">
             <p v-if="saved.residency !== 'none'" :class="saved.residency === 'not_recorded' ? 'text-status-warning' : 'text-status-success'">
                 {{ t('c_firststart.places_residency_' + saved.residency, { place: homeName }) }}
+            </p>
+            <p v-if="saved.rule && saved.residency !== 'not_recorded'" data-places-rule-status class="text-gov-fg-muted">
+                {{ saved.rule.instant ? t('c_firststart.places_rule_verified') : t('c_firststart.places_rule_days', { days: saved.rule.days }) }}
             </p>
             <p v-if="saved.unplaced.length" class="text-status-warning">{{ t('c_firststart.places_unplaced') }}</p>
             <button data-fs-next type="button" class="btn btn--primary min-h-14 text-lg" @click="emit('done', saved)">{{ t('c_firststart.continue') }}</button>
