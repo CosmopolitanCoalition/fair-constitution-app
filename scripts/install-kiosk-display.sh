@@ -301,9 +301,12 @@ name=$(printf '%s' "$name" | tr -cd 'A-Za-z0-9 ._-' | cut -c1-60 | sed 's/ /%20/
 profile="${XDG_DATA_HOME:-$HOME/.local/share}/statecraft-kiosk/profile"
 mkdir -p "$profile"
 . "$lib"
+# The desk driver port (KIOSK_DRIVE_PORT, off by default): 127.0.0.1 only, a port number only.
+drive_flags=$(screen_drive_flags "$(setting KIOSK_DRIVE_PORT)")
 screen_target() { SCREEN_URL="$url/pair?name=$name&layout=$layout&kind=tv"; }
 screen_browser() {
-  exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" \
+  # $drive_flags is empty, or the two fixed flags of the desk driver port. It is not quoted on purpose.
+  exec "$browser" --ozone-platform=wayland --user-data-dir="$profile" $drive_flags \
     --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
     --disable-session-crashed-bubble --overscroll-history-navigation=0 "$1"
 }
