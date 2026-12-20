@@ -235,6 +235,7 @@ class SetupStage8StepsTest extends TestCase
         $this->assertSame('not_started', SetupSteps::handler('S8.4')->probe($person));
 
         $this->claim($person, $town, 'ping_monitoring', 12);
+        try { app(\App\Services\ResidencyService::class)->checkIn($person); } catch (\Throwable $e) { $this->fail('DEBUG '.get_class($e).': '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine()); }
         $this->assertSame('running', SetupSteps::handler('S8.4')->probe($person));
         $this->actingAs($person)->getJson('/api/setup/checkin')->assertOk()->assertJson([
             'state' => 'waiting', 'place' => ['id' => $town, 'name' => 'Riverside'], 'days' => 12, 'window' => 30,
