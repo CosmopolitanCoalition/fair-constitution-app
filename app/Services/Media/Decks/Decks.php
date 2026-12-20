@@ -76,6 +76,7 @@ class Decks
         private readonly MediaOwnerFolder $folder,
         private readonly TranslationModel $models,
         private readonly DeckDrafter $drafter,
+        private readonly DeckPdfWriter $pdf,
     ) {}
 
     public function ready(): bool
@@ -146,6 +147,31 @@ class Decks
             'layouts' => self::LAYOUTS,
             'slides' => $slides,
         ];
+    }
+
+    /**
+     * The PDF file of one deck: one page for each slide, in the order of the deck. Null when the
+     * person does not see the deck. 'bytes' is null when the writer cannot write a letter of the
+     * deck. The print view serves that deck.
+     *
+     * @return array{name: string, bytes: ?string}|null
+     */
+    public function pdfFile(User $user, string $projectId, string $deckId): ?array
+    {
+        $view = $this->view($user, $projectId, $deckId);
+        if ($view === null) {
+            return null;
+        }
+        $pictures = [];
+        foreach ($view['slides'] as $s) {
+            $pic = $s['picture_path'] === null ? null : $this->picture($user, $projectId, $deckId, $s['id']);
+            if ($pic !== null) {
+                $pictures[$s['id']] = $pic['path'];
+            }
+        }
+        $name = trim((string) preg_replace('/[^A-Za-z0-9]+/', '-', $view['name']), '-');
+
+        return ['name' => ($name === '' ? 'deck' : substr($name, 0, 80)).'.pdf', 'bytes' => $this->pdf->write($view, $pictures)];
     }
 
     // ── Building ─────────────────────────────────────────────────────────────────────────────

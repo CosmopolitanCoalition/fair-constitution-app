@@ -6,6 +6,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\User;
 use App\Services\Media\Decks\Decks;
+use App\Services\Media\Decks\BuiltInDeckPdf;
 use App\Services\Media\Decks\DeckShape;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -93,6 +94,7 @@ class DeckFactoryTest extends TestCase
             $t->softDeletesTz();
         });
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        $this->withoutVite();
         Storage::fake('local');
         Queue::fake();
         // No call may reach a real service. Only the fake local model answers.
@@ -323,6 +325,137 @@ class DeckFactoryTest extends TestCase
             });
         $this->actingAs($ann)->get("/workspace/content/$pid/decks/$deckId/present")->assertOk()
             ->assertInertia(fn (Assert $p) => $p->component('Personal/DeckPresent')->has('deck.slides', 6));
+    }
+
+    /**
+     * W-0646 done-when, in its order: a concept of a few lines makes a deck with a title, a
+     * problem, an answer and an ask. One slide is edited. The exported PDF file opens with the
+     * same slides: one page for each slide, in the order of the deck, with the edited text.
+     */
+    public function test_a_concept_becomes_a_deck_one_slide_is_edited_and_the_pdf_file_holds_the_same_slides(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->model($ann);
+        $pid = $this->project($ann);
+        $this->modelSays($this->goodDraft());
+        $deckId = (string) $this->actingAs($ann)->postJson("/workspace/content/$pid/decks", ['concept' => self::CONCEPT])->assertOk()->json('id');
+        $base = "/workspace/content/$pid/decks/$deckId";
+        $slides = $this->slides($deckId);
+        $roles = array_keys(DeckShape::ROLES);
+        foreach (['title', 'problem', 'answer', 'ask'] as $part) {
+            $this->assertSame('Heading of '.$part, $slides[array_search($part, $roles, true)]->heading, "The deck has the $part slide.");
+        }
+
+        // Edit one slide: the problem.
+        $this->actingAs($ann)->patchJson("$base/slides/{$slides[1]->id}", ['layout' => 'statement', 'heading' => 'Tools sit unused (most days)', 'body' => "A drill runs 13 minutes in its life.\nCaf\u{e9}s lend cups. Why not tools?"])
+            ->assertOk()->assertJsonPath('deck.slides.1.heading', 'Tools sit unused (most days)');
+
+        $res = $this->actingAs($ann)->get("$base/pdf")->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringContainsString('attachment; filename="Tool-Shed.pdf"', (string) $res->headers->get('Content-Disposition'));
+        $pdf = (string) $res->getContent();
+        $pages = $this->pdfPages($pdf);
+        $now = $this->slides($deckId);
+        $this->assertCount(count($now), $pages, 'One page for each slide.');
+        foreach ($now as $i => $s) {
+            $this->assertStringContainsString((string) $s->heading, $pages[$i], 'Page '.($i + 1).' holds the heading of slide '.($i + 1).'.');
+            if ((string) $s->notes !== '') {
+                $this->assertStringNotContainsString((string) $s->notes, $pages[$i], 'Speaker notes are not written.');
+            }
+        }
+        $this->assertStringContainsString('Tools sit unused (most days)', $pages[1]);
+        $this->assertStringContainsString('A drill runs 13 minutes in its life.', $pages[1]);
+        $this->assertStringContainsString("Caf\u{e9}s lend cups. Why not tools?", $pages[1]);
+        $this->assertStringNotContainsString('Heading of problem', $pdf);
+
+        // A new order of the slides is the order of the pages.
+        $ids = array_map(fn ($s) => (string) $s->id, $now);
+        $this->actingAs($ann)->postJson("$base/order", ['order' => array_reverse($ids)])->assertOk();
+        $again = $this->pdfPages((string) $this->actingAs($ann)->get("$base/pdf")->assertOk()->getContent());
+        $this->assertStringContainsString('Heading of ask', $again[0]);
+        $this->assertStringContainsString('Heading of title', $again[5]);
+
+        // A stranger gets no file.
+        $this->actingAs($this->person('sam@example.test'))->get("$base/pdf")->assertNotFound();
+    }
+
+    public function test_a_slide_picture_is_in_the_pdf_file_and_a_deck_in_another_script_goes_to_the_print_view(): void
+    {
+        $writer = new BuiltInDeckPdf;
+        $jpeg = tempnam(sys_get_temp_dir(), 'dck');
+        // The head of a JPEG picture, 3 points wide and 2 high, in grey. A reader takes the size from it.
+        file_put_contents($jpeg, "\xFF\xD8\xFF\xC0\x00\x0B\x08\x00\x02\x00\x03\x01\x01\x11\x00\xFF\xD9");
+        $deck = ['name' => 'Shed', 'slides' => [
+            ['id' => 'a', 'layout' => 'picture_text', 'heading' => 'The shed', 'body' => 'One room.', 'notes' => ''],
+            ['id' => 'b', 'layout' => 'two_columns', 'heading' => 'Two sides', 'body' => "Lend\n\nBorrow", 'notes' => ''],
+        ]];
+        $pdf = (string) $writer->write($deck, ['a' => $jpeg]);
+        @unlink($jpeg);
+        $pages = $this->pdfPages($pdf);
+        $this->assertCount(2, $pages);
+        $this->assertStringContainsString('/P Do', $pages[0], 'The picture is drawn on its slide.');
+        $this->assertStringContainsString('/Subtype /Image /Width 3 /Height 2 /ColorSpace /DeviceGray', $pdf);
+        $this->assertStringContainsString('Lend', $pages[1]);
+        $this->assertStringContainsString('Borrow', $pages[1]);
+
+        // The standard fonts hold no Greek letters: the writer says so and writes nothing wrong.
+        $this->assertNull($writer->write(['name' => 'Shed', 'slides' => [['id' => 'a', 'layout' => 'title', 'heading' => "\u{391}\u{3b3}\u{3bf}\u{3c1}\u{3ac}", 'body' => '']]]));
+        $ann = $this->person('ann@example.test');
+        $pid = $this->project($ann);
+        $deckId = (string) $this->actingAs($ann)->postJson("/workspace/content/$pid/decks", ['concept' => "\u{391}\u{3b3}\u{3bf}\u{3c1}\u{3ac} \u{3b5}\u{3c1}\u{3b3}\u{3b1}\u{3bb}\u{3b5}\u{3af}\u{3c9}\u{3bd}."])->assertOk()->json('id');
+        $this->actingAs($ann)->get("/workspace/content/$pid/decks/$deckId/pdf")->assertRedirect("/workspace/content/$pid/decks/$deckId/print?file=none");
+        $this->actingAs($ann)->get("/workspace/content/$pid/decks/$deckId/print?file=none")->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->component('Personal/DeckPrint')->where('no_file', true)->has('deck.slides', 6));
+    }
+
+    /**
+     * Opens a PDF file the way a reader does: the cross-reference table is followed to every
+     * object, the page tree gives the pages in order, and the text of each page is read from its
+     * drawing commands.
+     *
+     * @return list<string> the text of each page, in page order
+     */
+    private function pdfPages(string $pdf): array
+    {
+        $this->assertStringStartsWith('%PDF-1.4', $pdf);
+        $this->assertStringEndsWith("%%EOF\n", $pdf);
+        $this->assertSame(1, preg_match('/startxref\n(\d+)\n%%EOF\n$/', $pdf, $m));
+        $xref = (int) $m[1];
+        $this->assertSame('xref', substr($pdf, $xref, 4), 'startxref points at the table.');
+        $this->assertSame(1, preg_match('/\Gxref\n0 (\d+)\n/', $pdf, $m, 0, $xref));
+        $count = (int) $m[1];
+        $rows = str_split(substr($pdf, $xref + strlen($m[0]), 20 * $count), 20);
+        $objects = [];
+        foreach ($rows as $n => $row) {
+            if ($n === 0) {
+                continue;
+            }
+            $at = (int) substr($row, 0, 10);
+            $head = "$n 0 obj\n";
+            $this->assertSame($head, substr($pdf, $at, strlen($head)), "Object $n is where the table says.");
+            $objects[$n] = substr($pdf, $at + strlen($head), strpos($pdf, "\nendobj\n", $at) - $at - strlen($head));
+        }
+        $this->assertSame(1, preg_match('/\/Root (\d+) 0 R/', substr($pdf, $xref), $m));
+        $this->assertSame(1, preg_match('/\/Pages (\d+) 0 R/', $objects[(int) $m[1]], $m));
+        $tree = $objects[(int) $m[1]];
+        $this->assertSame(1, preg_match('/\/Count (\d+) \/Kids \[([^\]]*)\]/', $tree, $m));
+        preg_match_all('/(\d+) 0 R/', $m[2], $kids);
+        $this->assertCount((int) $m[1], $kids[1]);
+        $pages = [];
+        foreach ($kids[1] as $kid) {
+            $page = $objects[(int) $kid];
+            $this->assertStringContainsString('/MediaBox [0 0 960 540]', $page, 'A landscape page, 16 by 9.');
+            $this->assertSame(1, preg_match('/\/Contents (\d+) 0 R/', $page, $c));
+            $content = $objects[(int) $c[1]];
+            $this->assertSame(1, preg_match('/^<< \/Length (\d+) >>\nstream\n/', $content, $l));
+            $stream = substr($content, strlen($l[0]), (int) $l[1]);
+            $this->assertSame("\nendstream", substr($content, strlen($l[0]) + (int) $l[1]), 'The stream has the length it states.');
+            // The strings of the text commands, with the escapes taken off, as text of the page.
+            preg_match_all('/\((.*)\) Tj ET$/m', $stream, $t);
+            $text = implode(' ', array_map(fn ($x) => mb_convert_encoding(strtr($x, ['\\(' => '(', '\\)' => ')', '\\\\' => '\\']), 'UTF-8', 'Windows-1252'), $t[1]));
+            $pages[] = $text.(str_contains($stream, '/P Do') ? ' /P Do' : '');
+        }
+
+        return $pages;
     }
 
     public function test_a_stranger_cannot_read_or_change_the_deck(): void
