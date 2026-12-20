@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\User;
+use App\Services\Assistant\AssistantKeyset;
 use App\Services\Assistant\OneConversation;
 use App\Services\Assistant\Upkeep\ConversationUpkeep;
+use App\Services\Node\NodeChoices;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\Request as OutRequest;
 use Illuminate\Support\Facades\DB;
@@ -301,6 +303,63 @@ class ConversationUpkeepTest extends TestCase
         $this->postJson('/assistant-conversation/upkeep/settings', ['percent' => 30])->assertOk()->assertJsonPath('meter.limit_tokens', 60)->assertJsonPath('meter.percent', 30);
         $this->postJson('/assistant-conversation/upkeep/settings', ['percent' => 5])->assertStatus(422);
         $this->postJson('/assistant-conversation/upkeep/settings', ['percent' => null])->assertOk()->assertJsonPath('meter.percent', 50);
+    }
+
+    public function test_the_size_written_on_the_answering_model_connection_sets_the_limit(): void
+    {
+        // The field reads plain numbers. A value that is no size, or out of range, is no size.
+        $this->assertSame(8192, AssistantKeyset::contextOf('8192'));
+        $this->assertSame(8192, AssistantKeyset::contextOf('8,192'));
+        $this->assertSame(200000, AssistantKeyset::contextOf('200k'));
+        foreach (['', 'big', '12', '-4000', '99999999', null, ['400']] as $bad) {
+            $this->assertNull(AssistantKeyset::contextOf($bad));
+        }
+
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        $uid = (string) $ann->id;
+        $upkeep = app(ConversationUpkeep::class);
+        // No connection of her own: the size set for the box applies.
+        $this->assertSame(200, $upkeep->contextTokens(null, $uid));
+        $this->assertSame(100, $upkeep->limit($uid));
+
+        // Ann has a local model with a size of 400 tokens, and her assistant uses the local model.
+        DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $uid, 'provider' => 'local_model', 'enabled' => true,
+            'config' => json_encode(['endpoint' => 'https://model.example.test/v1', 'model' => 'm-local', 'context' => '400']), 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame(200, $upkeep->contextTokens(null, $uid), 'the local model is not the one that answers yet');
+        app(NodeChoices::class)->put($uid, 'voice', ['brain' => 'local']);
+        $this->assertSame(400, $upkeep->contextTokens(null, $uid));
+        $this->assertSame(200, $upkeep->limit($uid));
+        // Another person keeps the size of the box. A connection that is switched off does not count.
+        $this->assertSame(100, $upkeep->limit((string) $bo->id));
+
+        // Four exchanges are 108 tokens: past the box limit of 100, under her limit of 200. Nothing folds.
+        for ($i = 1; $i <= 4; $i++) {
+            $this->chat($ann, $this->question($i));
+        }
+        Http::assertSent(fn (OutRequest $r) => ($r['model'] ?? null) === 'm-local');
+        $this->assertSame(0, $this->summaryRequests());
+        $this->assertSame(0, DB::table('assistant_conversation_summaries')->count());
+        $this->actingAs($ann)->getJson('/assistant-conversation/upkeep')->assertOk()
+            ->assertJsonPath('meter.context_tokens', 400)->assertJsonPath('meter.limit_tokens', 200)->assertJsonPath('meter.size_tokens', 108);
+
+        // The eighth exchange passes 200 tokens. The older turns fold now.
+        for ($i = 5; $i <= 8; $i++) {
+            $this->chat($ann, $this->question($i));
+        }
+        $this->assertSame(1, DB::table('assistant_conversation_summaries')->where('user_id', $uid)->count());
+
+        // An empty size field, or the connection switched off, gives the size of the box again.
+        DB::table('user_integrations')->where('user_id', $uid)->update(['config' => json_encode(['endpoint' => 'https://model.example.test/v1', 'model' => 'm-local', 'context' => ''])]);
+        $this->assertSame(200, $upkeep->contextTokens(null, $uid));
+        DB::table('user_integrations')->where('user_id', $uid)->update(['enabled' => false, 'config' => json_encode(['endpoint' => 'https://model.example.test/v1', 'model' => 'm-local', 'context' => '400'])]);
+        $this->assertSame(200, $upkeep->contextTokens(null, $uid));
+
+        // The connection form of both model connections asks for the size. It is a plain text field.
+        $fields = collect(\App\Services\Integrations\Integrations::catalog())->keyBy('id');
+        foreach (['local_model', 'model'] as $provider) {
+            $this->assertContains('context', array_column($fields[$provider]['fields'], 'key'), $provider);
+        }
     }
 
     public function test_the_always_first_note_is_sent_first_with_its_cap(): void
