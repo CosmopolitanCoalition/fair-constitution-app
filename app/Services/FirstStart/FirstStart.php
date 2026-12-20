@@ -300,9 +300,13 @@ class FirstStart
      * Lane S7: a restore on a new box brought the people of the backup back. The box run keeps the
      * answer of the restore screen and ends: the people sign in with their earlier accounts, and the
      * owner who opens the first start again sees the restore as done. Safe to call twice.
+     *
+     * W-0837: the restore also finishes the box setup (finishRestoredSetup). The person rows of the
+     * setup progress come back with the backup (PeopleBackup::PARENTS, setup_progress).
      */
     public function restoredBox(): void
     {
+        $this->finishRestoredSetup();
         if (! self::available()) {
             return;
         }
@@ -331,5 +335,42 @@ class FirstStart
         $answers['restore']['restored'] = true;
         DB::table(FlowRuns::TABLE)->where('id', $box->id)->update(['answers' => FlowRuns::encode($answers), 'at' => 'restore',
             'finished_at' => $box->finished_at ?? now(), 'updated_at' => now()]);
+    }
+
+    /**
+     * W-0837: a restore on a new box finishes the box setup, not only the sign-in. The box half of
+     * the first run is what the restored box is: its kind (S1.2, the kind the box was installed as),
+     * its owner (S1.3, the restored operator, else the first restored person) and the end of the
+     * setup (S1.4, FirstRun::finish). Each part is written only when it is empty, so a second call
+     * changes nothing. A box with no restored person is left as it is. Never throws.
+     */
+    private function finishRestoredSetup(): void
+    {
+        if (! FirstRun::available() || FirstRun::wizardRunning()) {
+            return;
+        }
+        rescue(function () {
+            $people = User::query()->orderBy('created_at')->orderBy('id');
+            $owner = (\Illuminate\Support\Facades\Schema::hasColumn('users', 'is_operator')
+                ? (clone $people)->where('is_operator', true)->first() : null) ?? $people->first();
+            if ($owner === null) {
+                return;
+            }
+            $settings = \App\Models\InstanceSettings::current();
+            if ($settings->isSetupComplete()) {
+                return;
+            }
+            if ($settings->first_run_owner_id === null) {
+                DB::table('instance_settings')->where('id', $settings->id)->whereNull('first_run_owner_id')
+                    ->update(['first_run_owner_id' => (string) $owner->id]);
+            }
+            $firstRun = app(FirstRun::class);
+            $settings = $firstRun->choose(\App\Services\Satellite\NodeKind::current(), (string) $owner->id);
+            if (empty(FirstRun::record($settings)['restored_at'])) {
+                $settings = $firstRun->remember(['restored_at' => now()->toIso8601String()]);
+            }
+            $firstRun->profileDone($settings);
+            $firstRun->finish(\App\Models\InstanceSettings::current());
+        }, null, false);
     }
 }
