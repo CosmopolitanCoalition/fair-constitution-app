@@ -101,7 +101,8 @@ class JudiciaryController extends Controller
         $jurisdiction = $judiciary->jurisdiction;
         $legislature = $judiciary->sourceLegislature;
 
-        $judgesOnBench = JudicialSeat::query()
+        // W-0494: a real community counts real people only.
+        $judgesOnBench = \App\Support\CommunityMode::people(JudicialSeat::query())
             ->where('judiciary_id', $judiciary->id)
             ->where('status', JudicialSeat::STATUS_SEATED)
             ->count();
