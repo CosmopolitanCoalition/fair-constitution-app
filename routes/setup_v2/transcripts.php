@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Rooms\LiveCaptionController;
 use App\Http\Controllers\Rooms\MeetingTranscriptController;
 use App\Http\Controllers\Rooms\TranscriptServiceController;
 use Illuminate\Support\Facades\Route;
@@ -19,7 +20,13 @@ Route::get('/transcripts/{transcript}', [MeetingTranscriptController::class, 'sh
 Route::get('/transcripts/{transcript}/lines', [MeetingTranscriptController::class, 'lines'])->whereUuid('transcript')->middleware('throttle:120,1,transcript-lines')->name('transcripts.lines');
 Route::get('/transcripts/{transcript}/download', [MeetingTranscriptController::class, 'download'])->whereUuid('transcript')->middleware('throttle:20,1,transcript-download')->name('transcripts.download');
 
+// Work row W-0935: live captions. Reading follows the transcript rule: public for a public body, members only for a private room.
+// A page with captions on reads every two seconds.
+Route::get('/rooms/captions', [LiveCaptionController::class, 'show'])->middleware('throttle:240,1,live-captions')->name('transcripts.live-captions');
+
 Route::middleware('auth')->group(function () {
+    Route::post('/rooms/captions/on', [LiveCaptionController::class, 'on'])->middleware('throttle:30,1,live-captions-turn')->name('transcripts.live-captions.on');
+    Route::post('/rooms/captions/off', [LiveCaptionController::class, 'off'])->middleware('throttle:30,1,live-captions-turn')->name('transcripts.live-captions.off');
     Route::post('/rooms/transcript/on', [MeetingTranscriptController::class, 'on'])->middleware('throttle:30,1,transcript-turn')->name('transcripts.on');
     Route::post('/rooms/transcript/off', [MeetingTranscriptController::class, 'off'])->middleware('throttle:30,1,transcript-turn')->name('transcripts.off');
     // One piece for each few seconds of speech of one person: the limit leaves room for the shortest piece length.

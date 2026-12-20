@@ -12,4 +12,6 @@ return [
     'lanes' => env('CGA_TRANSCRIPT_LANES'),
     // The megabytes of audio that may wait on the disk.
     'backlog_mb' => env('CGA_TRANSCRIPT_BACKLOG_MB'),
+    // Work row W-0935: the seconds of room audio in one piece for live captions that are not kept.
+    'caption_seconds' => env('CGA_CAPTION_SECONDS'),
 ];
