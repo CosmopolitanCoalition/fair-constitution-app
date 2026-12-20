@@ -203,7 +203,10 @@ class ExportSections
             $members = DB::table('dm_members')->where('conversation_id', $cid)->orderBy('created_at')->limit(500)->get(['label', 'role', 'left_at'])->map(fn ($m) => (array) $m)->all();
             $list[] = ['id' => (string) $c->id, 'kind' => $c->kind, 'title' => $c->title, 'created_at' => $c->created_at, 'members' => $members];
             $messages = [];
-            foreach (DB::table('dm_messages')->where('conversation_id', $cid)->whereNull('deleted_at')->orderBy('seq')->cursor() as $m) {
+            // W-0504: the copy holds what the person reads in the conversation. Under the rule "from joining" that starts at the time the person joined.
+            $mine = DB::table('dm_members')->where('conversation_id', $cid)->where('user_id', $userId)->whereNull('left_at')->first();
+            $after = $mine !== null ? app(\App\Services\Rooms\RoomRules::class)->conversationFloor($c, $mine) : PHP_INT_MAX;
+            foreach (DB::table('dm_messages')->where('conversation_id', $cid)->whereNull('deleted_at')->where('seq', '>', $after)->orderBy('seq')->cursor() as $m) {
                 // The same opening as MessagePrivacy::open. It is used directly when that service cannot start here.
                 $body = $privacy !== null ? (string) rescue(fn () => $privacy->open((string) $cid, $m->body_sealed), '', false)
                     : ($m->body_sealed ? (string) (SecretVault::open('dm:'.$cid, (string) $m->body_sealed) ?? '') : '');

@@ -38,6 +38,8 @@ import RankList from '@/Components/Electoral/RankList.vue';
 import StvBar from '@/Components/Electoral/StvBar.vue';
 import { useAnnounce } from '@/composables/useAnnounce';
 import { usePageVoice } from '@/composables/usePageVoice.js';
+import { useSpoken } from '@/lib/spokenAct.js';
+import { BALLOT_ACT, rankedFromVoice } from '@/lib/ballotVoice.js';
 
 // The prop ownPhone ({ url, note }) is set on a TV kiosk session only (App\Support\OwnPhone).
 const ownPhone = computed(() => { const own = usePage().props?.ownPhone; return own && typeof own.url === 'string' && own.url !== '' ? own : null; });
@@ -174,6 +176,30 @@ function commit() {
         },
     );
 }
+
+/* --------------------------------------------------- ranking by voice -- */
+
+/* Work row W-0962: words of a ballot said or typed in the assistant drawer of this page ("rank Maria
+   first", "cast my ballot"). The node answers with the order that waits, and this page shows it in its
+   own ranking list, so the list holds the order a read-back says. The order came in the answer to this
+   page only and stays page-local, as a ranking made by hand. "Cast my ballot" opens the review card.
+   After a spoken yes cast the ballot, the page reads its state again and shows the committed card. */
+useSpoken(BALLOT_ACT, (arg) => {
+    if (!showBallotArea.value) return;
+    const said = rankedFromVoice(arg, { electionId: props.race.election_id, raceId: props.race.id, finalists: props.finalists, current: ranking.value });
+    if (!said) return;
+    if (said.reload) {
+        ranking.value = [];
+        reviewing.value = false;
+        router.reload({ onFinish: () => announce(t('c_civic_frame.rb_voice_cast')) });
+        return;
+    }
+    if (said.ranking === null) return;
+    ranking.value = said.ranking;
+    reviewing.value = said.review;
+    announce(t('c_civic_frame.rb_voice_order', { n: said.ranking.length }));
+    if (said.review) focusOn('[data-rb="review-card"]');
+});
 
 /* -------------------------------------------------- write-in search ---- */
 

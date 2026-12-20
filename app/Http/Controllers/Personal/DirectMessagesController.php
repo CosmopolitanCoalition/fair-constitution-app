@@ -144,6 +144,20 @@ class DirectMessagesController extends Controller
         return $this->answer($this->messages()->leave($r->user(), $id));
     }
 
+    /** An admin of a group sets who reads the earlier messages and who the admins are (W-0504). */
+    public function rules(Request $r, string $id): JsonResponse
+    {
+        DisplaySession::refuseGuestWrite($r);
+        $d = $r->validate([
+            'history' => 'nullable|string|max:8',
+            'admins' => 'nullable|string|max:8',
+            'admin_ids' => 'nullable|array|max:'.\App\Services\Rooms\RoomRules::MAX_FEW,
+            'admin_ids.*' => 'uuid',
+        ]);
+
+        return $this->answer($this->messages()->setRules($r->user(), $id, $d['history'] ?? null, $d['admins'] ?? null, $d['admin_ids'] ?? []));
+    }
+
     public function block(Request $r, string $id): JsonResponse
     {
         DisplaySession::refuseGuestWrite($r);

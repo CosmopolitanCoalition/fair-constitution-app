@@ -94,6 +94,16 @@ class MessageSources
             || ! in_array($content['msgtype'] ?? '', ['m.text', 'm.notice', 'm.emote'], true) || ! is_string($content['body'] ?? null)) {
             return null;
         }
+        // W-0504: a member of a private room does not get the text of a message from before the time that member joined, when the room has that rule.
+        $room = $place['room'] ?? null;
+        if ($room !== null && $room->entity_type === MatrixRoom::ENTITY_SOCIAL_SPACE && $room->entity_id !== null) {
+            // The reader is a member of the room (place() checked it). A node with no table of private rooms has no rule to ask.
+            $space = rescue(fn () => \App\Models\SocialSpace::query()->find((string) $room->entity_id), null, false);
+            $since = $space !== null ? app(\App\Services\Social\PrivateRoomService::class)->sinceMs($space, $me) : null;
+            if ($since !== null && (! isset($event['origin_server_ts']) || (int) $event['origin_server_ts'] < $since)) {
+                return null;
+            }
+        }
 
         return $content['body'];
     }

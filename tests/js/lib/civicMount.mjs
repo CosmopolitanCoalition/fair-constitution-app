@@ -55,6 +55,9 @@ export async function mountCivic(path, props = {}, { page = {}, stubs = {}, url 
             '@/Components/Ui/ReferenceText.vue': { default: passSlot('span') },
             '@/lib/frameTitle.js': { claimFrameTitle: () => {} },
             '@/lib/areaWords.js': { areaWord: () => '' },
+            // Work row W-0962: a page that takes a spoken act listens on the window (lib/spokenAct.js). A test that gives
+            // an act passes its own stand-in (tests/js/ballotVoice.test.mjs).
+            '@/lib/spokenAct.js': { useSpoken: () => {}, sayToPage: () => {}, holdForPage: () => {} },
             '@/composables/useAnnounce': { useAnnounce: () => ({ announce: (text) => posts.push({ kind: 'announce', data: text }) }) },
             '@/composables/useLocaleFormat': { useLocaleFormat: () => ({ date: String, dateTime: String, number: String, time: String }) },
             '../../../css/cga/community.css': {},

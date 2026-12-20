@@ -58,10 +58,7 @@
             "title": "fc_what_h",
             "lede": "fc_what_lede",
             "say": "fc_what_say",
-            "cite": [
-                "founding:I",
-                "founding:IV.4"
-            ],
+            "cite": ["founding:I"],
             "handsFree": true
         },
         {
@@ -217,10 +214,7 @@
                     "statement": "answers.claim.statement"
                 }
             },
-            "cite": [
-                "founding:I",
-                "founding:IV.4"
-            ],
+            "cite": ["founding:I"],
             "when": {
                 "ne": [
                     "answers.kind.value",
@@ -250,10 +244,7 @@
                     "challenge"
                 ]
             },
-            "cite": [
-                "founding:I",
-                "founding:IV.5"
-            ]
+            "cite": ["founding:IV.5"]
         },
         {
             "id": "docket",
@@ -391,10 +382,7 @@
             "title": "fc_after_h",
             "lede": "fc_after_lede",
             "say": "fc_after_say",
-            "cite": [
-                "founding:IV.1",
-                "founding:IV.4"
-            ],
+            "cite": ["founding:IV.4"],
             "handsFree": true
         },
         {

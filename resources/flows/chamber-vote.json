@@ -61,10 +61,7 @@
             "read": {
                 "service": "chamber.floor"
             },
-            "cite": [
-                "law:rules_of_order",
-                "founding:II.2"
-            ]
+            "cite": ["law:rules_of_order"]
         },
         {
             "id": "quorum",
@@ -85,7 +82,7 @@
             ]
         },
         {
-            "id": "threshold", "source": { "article": "II.2", "line": "src_threshold" },
+            "id": "threshold", "source": { "article": "II.2", "line": "src_threshold", "clause": "Peg Quorum Requirement to Full Membership" },
             "kind": "info",
             "chapter": "count",
             "title": "leg_threshold_h",

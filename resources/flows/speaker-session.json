@@ -68,10 +68,7 @@
             "read": {
                 "service": "speaker.chamber"
             },
-            "cite": [
-                "founding:II.3",
-                "founding:II.2"
-            ]
+            "cite": ["founding:II.3"]
         },
         {
             "id": "open",
@@ -146,10 +143,7 @@
             },
             "when": {
                 "set": "facts.subject.named"
-            },
-            "cite": [
-                "founding:II.2"
-            ]
+            }
         },
         {
             "id": "floor",
@@ -218,10 +212,7 @@
             },
             "when": {
                 "set": "facts.subject.named"
-            },
-            "cite": [
-                "founding:II.3"
-            ]
+            }
         },
         {
             "id": "result",
@@ -293,7 +284,7 @@
             ],
             "source": {
                 "article": "II.3",
-                "line": "src_tie"
+                "line": "src_tie", "clause": "Tie-Breaking Vote"
             }
         },
         {

@@ -26,10 +26,9 @@
     ],
     "done": "/",
     "steps": [
-        { "id": "what", "kind": "info", "chapter": "learn", "title": "bg_what_h", "lede": "bg_what_lede", "say": "bg_what_say",
-            "cite": ["founding:II.9"], "handsFree": true },
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "bg_what_h", "lede": "bg_what_lede", "say": "bg_what_say", "handsFree": true },
         { "id": "chamber", "kind": "info", "chapter": "chamber", "title": "bg_chamber_h", "lede": "bg_chamber_lede", "say": "bg_chamber_say",
-            "screen": "ExoFacts", "read": { "service": "bg.chamber" }, "cite": ["founding:II.9"] },
+            "screen": "ExoFacts", "read": { "service": "bg.chamber" } },
         { "id": "lines", "kind": "input", "chapter": "draft", "title": "bg_lines_h", "lede": "bg_lines_lede", "say": "bg_lines_say",
             "fields": [
                 { "name": "period", "type": "text", "label": "bg_lines_period_field", "required": true, "max": 64 },
@@ -40,11 +39,10 @@
         { "id": "draft", "kind": "act", "chapter": "draft", "title": "bg_draft_h", "lede": "bg_draft_lede", "say": "bg_draft_say",
             "act": { "service": "bg.draft", "label": "bg_draft_button",
                 "payload": { "legislature_id": "facts.subject.id", "period": "answers.lines.period", "purpose": "answers.lines.purpose",
-                    "amount": "answers.lines.amount" } },
-            "cite": ["founding:II.9"] },
+                    "amount": "answers.lines.amount" } } },
         { "id": "enact", "kind": "act", "chapter": "move", "title": "bg_enact_h", "lede": "bg_enact_lede", "say": "bg_enact_say",
             "act": { "service": "bg.enact", "label": "bg_enact_button", "payload": { "legislature_id": "facts.subject.id" } },
-            "cite": ["founding:II.2", "founding:II.9"] },
+            "cite": ["founding:II.2"] },
         { "id": "stance", "kind": "choice", "chapter": "vote", "title": "bg_stance_h", "lede": "bg_stance_lede", "say": "bg_stance_say",
             "options": [
                 { "value": "yes", "label": "bg_stance_yes" },
@@ -59,7 +57,7 @@
         { "id": "result", "kind": "info", "chapter": "result", "title": "bg_result_h", "lede": "bg_result_lede", "say": "bg_result_say",
             "screen": "ExoFacts", "read": { "service": "bg.result" } },
         { "id": "spend", "kind": "info", "chapter": "result", "title": "bg_spend_h", "lede": "bg_spend_lede", "say": "bg_spend_say",
-            "cite": ["founding:II.9", "founding:III"], "handsFree": true },
+            "cite": ["founding:II.9"], "handsFree": true },
         { "id": "check", "kind": "check", "chapter": "check", "title": "bg_check_h", "lede": "bg_check_lede", "say": "bg_check_say",
             "questions": [
                 { "id": "who", "q": "bg_q_who", "answer": "member",

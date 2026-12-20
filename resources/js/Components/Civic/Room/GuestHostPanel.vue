@@ -17,6 +17,8 @@ import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf.js';
 import QrCode from '@/Components/Sharing/QrCode.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import { useSpoken } from '@/lib/spokenAct';
+import { LIVE_PART, liveGuestStep } from '@/lib/liveRoomActs.js';
 
 const props = defineProps({
     kind: { type: String, required: true },
@@ -84,6 +86,17 @@ const cancelLink = (link) => act(async () => {
 const seatAct = (seat, action) => act(() => call('/rooms/guests/' + encodeURIComponent(seat.id) + '/' + action));
 const setStopped = (stopped) => act(() => call('/rooms/guests/stop', { kind: props.kind, id: props.id, stopped }));
 const removeAll = () => act(() => call('/rooms/guests/remove-all', { kind: props.kind, id: props.id }));
+
+// Work row W-0545: "invite a guest" and "let them in" by voice, in a person's own room. The panel opens, makes a guest
+// link with the choices shown (this call only), or admits each guest that waits. The server checks each request as a press.
+useSpoken(LIVE_PART, async (said) => {
+    if (said !== 'invite' && said !== 'admit') return;
+    open.value = true;
+    await load();
+    const step = liveGuestStep(said, { canInvite: !!data.value?.can_invite, canManage: !!data.value?.can_manage, waiting: data.value?.waiting?.length ?? 0 });
+    if (step === 'link') await makeLink();
+    else if (step === 'admit') for (const seat of [...data.value.waiting]) await seatAct(seat, 'admit');
+});
 
 async function copy(url) {
     try { await navigator.clipboard.writeText(url); } catch { /* the link is on screen to copy by hand */ }

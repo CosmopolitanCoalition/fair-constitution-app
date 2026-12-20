@@ -192,10 +192,7 @@
                     "structure": "answers.structure.value",
                     "purpose": "answers.name.purpose"
                 }
-            },
-            "cite": [
-                "founding:I"
-            ]
+            }
         },
         {
             "id": "made",
@@ -260,10 +257,7 @@
                 "payload": {
                     "owner_seats": "answers.seats.owner_seats"
                 }
-            },
-            "cite": [
-                "founding:III.6"
-            ]
+            }
         },
         {
             "id": "codet",

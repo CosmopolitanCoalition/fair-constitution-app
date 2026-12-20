@@ -506,6 +506,30 @@ class NotifierJoinTest extends TestCase
         $this->assertSame(2, DB::table('notifier_signals')->where('source', 'watch')->count(), 'A watch that tells every time raises one signal each time it is met.');
     }
 
+    /**
+     * Work row W-0963: a signal that names a page of this node (the training of a new office) carries the address
+     * in the record the notifications page reads, so a tap on the row opens it. An address of another site is left out.
+     */
+    public function test_a_signal_with_the_address_of_a_page_carries_it_in_the_record_of_the_person(): void
+    {
+        $a = $this->person('ann-open@example.test');
+        app(NotifierPresence::class)->mark($a->id, 'home');
+        app(Notifier::class)->toPerson($a->id, 'learn', 2, 'Complete the training of your new office', 'Open this notice to start the training.',
+            'office-training:legislature:1', ['open' => '/flows/chamber-vote?mode=practice']);
+        app(Notifier::class)->toPerson($a->id, 'laundry', 2, 'The dryer is done');
+        app(Notifier::class)->toPerson($a->id, 'other', 2, 'Another site', '', null, ['open' => 'https://elsewhere.example.org/x']);
+
+        $record = collect($this->actingAs($a)->getJson('/settings/notifier/data')->assertOk()->json('record'));
+        $training = $record->where('title', 'Complete the training of your new office');
+        $this->assertNotEmpty($training);
+        $this->assertSame(['/flows/chamber-vote?mode=practice'], $training->pluck('open')->unique()->values()->all());
+        $this->assertSame([null], $record->where('title', 'The dryer is done')->pluck('open')->unique()->values()->all());
+        $this->assertSame([null], $record->where('title', 'Another site')->pluck('open')->unique()->values()->all());
+        // The page draws the row as a link to that address.
+        $page = (string) file_get_contents(resource_path('js/Pages/Personal/Notifier.vue'));
+        $this->assertStringContainsString('<Link v-if="r.open" :href="r.open" class="frame-row-t" data-notice-open>{{ r.title }}</Link>', $page);
+    }
+
     public function test_the_notifier_page_carries_the_join_choices(): void
     {
         $a = $this->person('ann@example.test');

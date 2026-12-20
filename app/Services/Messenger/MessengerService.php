@@ -56,6 +56,8 @@ class MessengerService
             return $room === null ? null : [
                 'kind' => 'private', 'matrix_room_id' => $room->matrix_room_id, 'title' => (string) $space->title,
                 'href' => '/civic/rooms/'.$space->id, 'jurisdiction_id' => null,
+                // W-0504: under the rule "from joining" the member reads from the time that member joined.
+                'since_ms' => $this->rooms->sinceMs($space, $user),
             ];
         }
         if ($kind === 'commons') {
@@ -96,7 +98,13 @@ class MessengerService
     {
         $uid = (string) $user->getKey();
 
-        return Cache::remember("messenger.list.$uid", 8, function () use ($user, $following, $reads, $baselineMs) {
+        // W-0504: the kept list is used only while no rule of a room changed since it was made.
+        $rules = \App\Services\Rooms\RoomRules::stamp();
+        $kept = Cache::get("messenger.list.$uid");
+        if (is_array($kept) && ($kept['rules'] ?? null) === $rules) {
+            return ['rows' => $kept['rows'], 'reachable' => $kept['reachable']];
+        }
+        $fresh = (function () use ($user, $following, $reads, $baselineMs) {
             $me = $this->posting->matrixUserId($user);
             $down = false;
             $rows = [];
@@ -109,7 +117,7 @@ class MessengerService
                 $messages = [];
                 if (! $down && microtime(true) < $deadline) {
                     try {
-                        $messages = $this->map((array) ($this->client->getMessages($c['matrix_room_id'], 'b', null, 10)['chunk'] ?? []));
+                        $messages = PrivateRoomService::since($this->map((array) ($this->client->getMessages($c['matrix_room_id'], 'b', null, 10)['chunk'] ?? [])), $c['since_ms'] ?? null);
                     } catch (Throwable $e) {
                         $down = true;
                     }
@@ -126,7 +134,10 @@ class MessengerService
             usort($rows, fn ($a, $b) => ((int) $b['last_at']) <=> ((int) $a['last_at']));
 
             return ['rows' => $rows, 'reachable' => ! $down];
-        });
+        })();
+        Cache::put("messenger.list.$uid", $fresh + ['rules' => $rules], 8);
+
+        return $fresh;
     }
 
     /**
@@ -165,6 +176,9 @@ class MessengerService
                 Cache::forget($key.'.busy');
             }
         }
+
+        // W-0504: the kept answer is the answer of the room. What one member may read of it is decided here, for each reader.
+        $messages = PrivateRoomService::since($messages, $conversation['since_ms'] ?? null);
 
         return [
             'messages' => $messages,

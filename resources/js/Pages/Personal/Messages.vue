@@ -24,6 +24,8 @@ import Field from '@/Components/Ui/Field.vue';
 // Lane translate-button (W-0694): the translate control under a message, and the privacy line.
 import TranslateControl from '@/Components/Messages/TranslateControl.vue';
 import TranslateNote from '@/Components/Messages/TranslateNote.vue';
+// W-0504: the rules of a group: who reads the earlier messages, and who the admins are.
+import RoomRulesPanel from '@/Components/Messages/RoomRulesPanel.vue';
 import CarSayIt from '@/Components/Ui/CarSayIt.vue'; // lane F29-W3: "Say it" in a car, through the frame's voice button
 
 const props = defineProps({ list: Object, blocks: Array, reports: Array, groups: Object, new_encryption: Object, file_max_mb: Number, open: String });
@@ -337,6 +339,10 @@ onBeforeUnmount(() => clearInterval(timer));
                         <span class="frame-row-end"><Btn variant="ghost" size="sm" :disabled="busy" @click="block(m.user_id)">{{ t('c_personal.dmx_block_person', { name: m.label }) }}</Btn></span>
                     </li>
                 </ul>
+
+                <RoomRulesPanel v-if="current.rules" class="car-hide" :rules="current.rules" list-name="admin_ids" :encrypted="!!current.encryption?.end_to_end"
+                    :people="current.members.filter(m => m.user_id).map(m => ({ key: m.user_id, label: m.me ? t('c_personal.dmx_you') : m.label }))"
+                    @changed="r => { current.rules = r; openRow(current.id); }" />
 
                 <form v-if="reportFor" class="me-form car-hide" @submit.prevent="report">
                     <p v-if="reportFor.id" class="muted">{{ t('c_personal.dmx_report_message', { name: reportFor.sender }) }}</p>

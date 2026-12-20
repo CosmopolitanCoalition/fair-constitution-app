@@ -28,7 +28,7 @@
     "steps": [
         { "id": "what", "kind": "info", "chapter": "learn", "title": "em_what_h", "lede": "em_what_lede", "say": "em_what_say",
             "cite": ["founding:II.7"], "handsFree": true },
-        { "id": "limits", "source": { "article": "II.7", "line": "src_limit" }, "kind": "info", "chapter": "learn", "title": "em_limits_h", "lede": "em_limits_lede", "say": "em_limits_say",
+        { "id": "limits", "source": { "article": "II.7", "line": "src_limit", "clause": ["Definition and Limits of Emergency Powers", "Maximum Duration of Emergency Powers"] }, "kind": "info", "chapter": "learn", "title": "em_limits_h", "lede": "em_limits_lede", "say": "em_limits_say",
             "cite": ["founding:II.7"], "handsFree": true },
         { "id": "chamber", "kind": "info", "chapter": "chamber", "title": "em_chamber_h", "lede": "em_chamber_lede", "say": "em_chamber_say",
             "screen": "ExoFacts", "read": { "service": "em.chamber" }, "cite": ["founding:VII"] },
@@ -61,8 +61,7 @@
         { "id": "vote", "kind": "act", "chapter": "vote", "title": "em_vote_h", "lede": "em_vote_lede", "say": "em_vote_say",
             "when": { "eq": ["answers.declare.status", "accepted"] },
             "act": { "service": "em.vote", "label": "em_vote_button",
-                "payload": { "legislature_id": "facts.subject.id", "value": "answers.stance.value" }, "fixed": { "kind": "invoke" } },
-            "cite": ["founding:VII"] },
+                "payload": { "legislature_id": "facts.subject.id", "value": "answers.stance.value" }, "fixed": { "kind": "invoke" } } },
         { "id": "result", "kind": "info", "chapter": "vote", "title": "em_result_h", "lede": "em_result_lede", "say": "em_result_say",
             "screen": "ExoFacts", "read": { "service": "em.power" } },
         { "id": "next", "kind": "choice", "chapter": "renew", "title": "em_next_h", "lede": "em_next_lede", "say": "em_next_say",
@@ -104,7 +103,7 @@
             "when": { "eq": ["answers.next.value", "end"] },
             "screen": "ExoFacts", "read": { "service": "em.power" } },
         { "id": "end", "kind": "info", "chapter": "end", "title": "em_end_h", "lede": "em_end_lede", "say": "em_end_say",
-            "cite": ["founding:II.7", "founding:IV"], "handsFree": true },
+            "cite": ["founding:II.7"], "handsFree": true },
         { "id": "check", "kind": "check", "chapter": "check", "title": "em_check_h", "lede": "em_check_lede", "say": "em_check_say",
             "questions": [
                 { "id": "cause", "q": "em_q_cause", "answer": "disaster",

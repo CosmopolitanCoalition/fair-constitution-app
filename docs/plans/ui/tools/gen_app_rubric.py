@@ -11,6 +11,9 @@ migrate_to_work.py; since then rows are added to it directly, statuses change
 through apply_work_changes.py (work_overrides.json), and the grand plan
 (stages, fleets, blockers, merges) is applied by apply_work_plan.py
 (work_plan.json):
+  FOR YOU   rows of wave X-3 only, sorted by op_rank, grouped by op_group, with
+            op_step, a link from op_link and the address of the box, and op_ready.
+  QA        rows of wave QA: quality checks. They are not open work.
   WORK      the sortable order of operations. Default. Done and moot hidden.
   PLAN      the grand plan: stages, fleets, the lanes of each fleet and the
             rows that cover each lane.
@@ -1022,6 +1025,15 @@ _ANS = {
  'public-transcript-off':('own','The presiding person cannot turn off the transcript of a public body, unless the body gave that power, and then the reason is entered in the record. Private and organization rooms set their own rule.','"there would have to be a reason for why it was turned off, and that would have to be entered in the record ... I don\'t even think that should be removable, except if empowered by the legislature or whatever the public body is ... for private and organizational, again, it\'s just whatever they decide to do." (2026-12-19, spoken, night)'),
  'transcript-shared-device':('own','Accept for now. Deduplication and voice recognition come later, with voice print.','"you\'ll have to have some deduplication stuff, I guess ... we\'ll just accept it as for now." (2026-12-19, spoken, night)'),
  'transcript-outside-service':('own',"Each level chooses its own means: the community chooses the community's service, a household its own, a person their own. A private room may use an outside service if it chooses.",'"the community chooses the community translation mechanisms. The households choose their household translation mechanisms ... their own internal services or external services if they choose ... someone\'s like, oh, I want to translate all incoming texts for me. I mean, that\'s up to them." (2026-12-19, spoken, night)'),
+ 'mesh-ballot-copy-hour':('own','A ballot goes to the other boxes at once, sealed. The copies of one batch need one common key to open. That key goes out when the batch holds a set number of ballots (example 20) or after one hour, whichever is first. The fact that a person voted goes at once, so the people of a lost batch can be found and asked to vote again; asking a person again is the last resort. If a sealed copy at once is not possible with secrecy, the batch of 20 or one hour stands.','"batching with an instant sync if possible. Otherwise, something that allows us to know who voted so we can go back to those people ... all of them are missing some common piece of information that they all depend on to unlock ... you\'re just getting the one key at the end of a batch or at the end of the hour" (2026-12-20, spoken)'),
+ 'mesh-copy-holder-can-read':('own','Public community records copy to every box, open. For the private records of a person or an organization, the owner chooses to keep them sealed or not, and the box that receives chooses what it accepts: sealed records it cannot open, records it could open, or public records only. This is part of the permission system. A warrant key is a matter for a jurisdiction, not for him.','"a user should be able to choose if they wish to keep it on a box encrypted or unencrypted, and a receiver should have the option to say if they will accept encrypted stuff they can\'t see or encrypted stuff they could open ... or ... public only ... a negotiation between the two sides" (2026-12-20, spoken)'),
+ 'residency-who-verifies':('own','Residency is instant where a person declares their address, for now. Nobody verifies yet. The 30 days and the identity check come back when outside identity services of a jurisdiction are connected.','"we\'re just going to assume instant residency wherever people declare their address ... once we have the external connections to identity services ... then we can start ... as long as it\'s instant for now." (2026-12-20, spoken)'),
+ 'chamber-size-few-residents':('own','Desk reading: the maps made from the real-world population stay; they are the ideal maps and the founding maps. A place whose government is not active shows them as a simulation. The number of people on the mesh in a place is a separate number, shown beside the map population. A government that forms gets its tools as it needs them: when its people reach a number that needs more seats, districts or a panel, the place is told, a suggested founding map from the real-world map and the declared homes is shown, and the place accepts it or makes its own through an election board.','"we\'re going to show the populations of everything as the data shows it now ... on mesh population of that location, that would be a separate number ... these are the ideal maps ... and the founding maps ... your population is of such a number that you should have 10 representatives ... Here is the suggested district." (2026-12-20, spoken)'),
+ 'real-database-tests-flows':('yes-always','Yes, on all five boxes. Time rule: a box that takes more than double the average of the others is a problem; past about an hour and a half, look for signs of motion (progress that can be seen); do not wait where no progress shows.','"you can test on all of the boxes ... if a box is more than double the average of the 5, then we got a problem ... I don\'t mind waiting for a reason, but I don\'t want to wait if there\'s no progress" (2026-12-20, spoken)'),
+ 'map-bundle-host':('own','Every box that can hold the map data serves it itself. A box that lacks a resource takes it from the nearest box in the mesh that serves it. Outside map libraries are a fallback the node operator can turn on. The same rule holds for every resource, not only map data (a video on a drive of Voyager plays on Discovery from Voyager).','"all of these boxes can serve the map data locally, so therefore they should just serve the map data locally ... if it can\'t, it should look for something as local as possible in the mesh ... externally accessible, which should be enableable fallbacks in the node operator settings ... that\'s not only for map data, that\'s for all of it." (2026-12-20, spoken)'),
+ 'membership-nine-functions':('own','New rows are allowed for these. What the desk can build without him goes at the end of wave W. What needs him or an outside account goes after wave X.','"You are welcome to put those things after wave X ... Unless it\'s something that you can actually build without me. Then you can put it at the end of W" (2026-12-20, spoken)'),
+ 'site-operations-four-functions':('own','Desk reading: his rule for new work of this kind, given in the same answer, covers these four: buildable without him at the end of wave W, the rest after wave X.','"Anything new that you want to add has to happen at wave X when it comes to this kind of stuff. Unless it\'s something that you can actually build without me." (2026-12-20, spoken)'),
+ 'audience-mail-files-room-messages':('own','Room messages follow the standard rules of messaging: the admins of a room set who sees the history (the earlier history, or only from the time a person joined), and the room decides who its admins are (everybody, one person, or a few). This holds in the whole messaging system: the Matrix rooms, live chat and live rooms. A person who opens their own mail or file while others are in the room chose that. Desk reading for the part he did not name: mail stays with its owner and a file stays with its household or organization.','"standard messaging rules apply ... different choices about if you want to see like prior history or this history going forward or not. And the rules about who gets to set that setting are decided by the admin, and some rooms have decisions where everyone\'s an admin, and some rooms decide where only one person\'s an admin ... all of those systems should be existing in the entire messaging system: matrix protocol, live chat, live rooms" (2026-12-20, spoken)'),
 }
 for _q in QUESTIONS:
     a = _ANS.get(_q['id'])
@@ -1038,6 +1050,18 @@ for _q in QUESTIONS:
 ACTIONABLE = ('open', 'blocked', 'awaiting_go', 'deferred')
 # What an open row waits on. One real outside part, or none (desk or build work).
 BLOCKERS = ('none', 'second_node', 'provider_account', 'device', 'operator_run')
+# Operator order 2026-12-20: a row whose remaining part is only a look by the operator at a thing the
+# desk built is a quality check. It carries wave 'QA', shows on the QA tab, and is not open work.
+QA_WAVE = 'QA'
+# The groups of the "For you" tab, in the order of ease for the operator (row field `op_group`).
+OP_GROUPS = [['first', 'First: the live room'], ['chair', 'From your chair'],
+             ['signin', 'Needs a sign-in at a provider'], ['getup', 'Needs you to get up'], ['later', 'Later']]
+DEFAULT_BOX = 'http://192.168.1.210:8080'
+
+
+def is_open_work(it):
+    """An open row of the list of work. A quality check (wave QA) is not open work."""
+    return it.get('status') in ACTIONABLE and it.get('wave') != QA_WAVE
 
 
 def check_work(work):
@@ -1627,10 +1651,12 @@ h1{font-size:1.55rem;font-weight:600;margin:0 0 .3rem}
 <div class="note" style="border-inline-start-color:var(--good)"><b>One file to pay attention to.</b> The Work tab is the whole list in one sortable table. Open items carry the order of operations, which is what the desk does next: first the fleets whose open rows need nothing from the operator, then the other fleets; inside a fleet the rows that need nothing come first. The blocker column names the outside part a row waits on: a second node, a provider account, a device or an operator run. The Plan tab shows the grand plan: the stages in order, the fleets of each stage, the lanes of each fleet and the rows that cover each lane. The Open Questions tab is the operator's decision channel, unchanged. The Archive tab holds every done and moot item, grouped by its original list and wave. Source of the rows is <code>work.json</code>.</div>
 <div class="views" role="tablist">
   <button class="view-btn" role="tab" data-v="status" aria-selected="true">Status</button>
+  <button class="view-btn" role="tab" data-v="foryou" aria-selected="false">For you</button>
   <button class="view-btn" role="tab" data-v="work" aria-selected="false">Work</button>
   <button class="view-btn" role="tab" data-v="plan" aria-selected="false">Plan</button>
   <button class="view-btn" role="tab" data-v="questions" aria-selected="false">Open Questions</button>
   <button class="view-btn" role="tab" data-v="need_account" aria-selected="false">Needs you: accounts</button>
+  <button class="view-btn" role="tab" data-v="qa" aria-selected="false">QA</button>
   <button class="view-btn" role="tab" data-v="archive" aria-selected="false">Archive</button>
 </div>
 <div class="controls">
@@ -1652,7 +1678,9 @@ const isActS=st=>['open','blocked','awaiting_go','deferred'].indexOf(st)>=0;
 const SLB={open:'open',blocked:'blocked',awaiting_go:'awaiting GO',deferred:'deferred',done:'done',moot:'moot'};
 const items=D.items;
 const phaseName={};D.phases.forEach(p=>phaseName[p.id]=p.name);
-const isAct=it=>ACT.indexOf(it.status)>=0;
+// A quality check (wave QA) is not open work: it shows on the QA tab only.
+const isQA=it=>it.wave==='QA';
+const isAct=it=>ACT.indexOf(it.status)>=0&&!isQA(it);
 let view='status',q='',showDone=false,sortKey='order',sortDir=1,qShowResolved=false;
 let flt={phase:'all',kind:'all',status:'all',blocker:'all',build:'all'};
 const tilesEl=document.getElementById('tiles');
@@ -1698,7 +1726,7 @@ function ctrlHTML(){
     const kinds=['all'].concat([...new Set(items.map(i=>i.kind))].sort());
     const stats=['all'].concat([...new Set(items.map(i=>i.status))].sort());
     const blks=['all'].concat([...new Set(items.filter(i=>showDone||isAct(i)).map(i=>i.blocker||''))].sort());
-    return sel('wave',flt.wave||'all',['all','T','U','V','W','X'],v=>'Wave '+v)+sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+sel('build',flt.build,['all','built_operator','built_outside','partly','none'],v=>BLB[v]||v)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
+    return sel('wave',flt.wave||'all',['all','T','U','V','W','X-0','X-1','X-2','X-3','X-4'],v=>'Wave '+v)+sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+sel('build',flt.build,['all','built_operator','built_outside','partly','none'],v=>BLB[v]||v)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
   }
   if(view==='questions'){return `<button class="chip" id="qres" aria-pressed="${qShowResolved}">Show resolved</button>`;}
   return '';
@@ -1716,6 +1744,7 @@ function cmp(a,b){
 function workRows(){
   const wantSt=flt.status!=='all';
   return items.filter(it=>{
+    if(isQA(it))return false;
     if(!showDone&&!isAct(it)&&!(wantSt&&flt.status===it.status))return false;
     if((flt.wave||'all')!=='all'&&it.wave!==flt.wave)return false;
     if(flt.phase!=='all'&&it.phase!==flt.phase)return false;
@@ -1815,6 +1844,37 @@ function workView(){
   h+='</tbody></table></div>';
   if(!rows.length)h+='<div class="detail">No items match.</div>';
   return h;
+}
+// For you tab (operator order 2026-12-20): only the rows where an act of the operator blocks the desk
+// (wave X-3), in the order of ease for him: op_rank ascending, rows with no rank last. Each link is
+// the address of his box plus the path in op_link. The address is kept in this page.
+let BOX=D.defaultBox;try{BOX=localStorage.getItem('cga4box')||D.defaultBox;}catch(e){}
+const boxBase=()=>String(BOX||'').trim().replace(/\/+$/,'');
+const opLink=it=>{const p=String(it.op_link||'').trim();if(!p)return '<span class="stamp">no page yet</span>';const u=boxBase()+(p[0]==='/'?p:'/'+p);return `<a class="oplink" data-p="${esc(p[0]==='/'?p:'/'+p)}" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`;};
+const hit=it=>!q||(it.id+' '+it.title+' '+(it.op_step||'')+' '+(it.done_when||'')).toLowerCase().indexOf(q)>=0;
+function forYouView(){
+  const rk=it=>typeof it.op_rank==='number'?it.op_rank:1e9;
+  const rows=items.filter(it=>it.wave==='X-3'&&ACT.indexOf(it.status)>=0&&hit(it)).sort((a,b)=>rk(a)-rk(b)||(a.id<b.id?-1:1));
+  const known={};D.opGroups.forEach(g=>known[g[0]]=1);
+  let h=`<div class="qbar"><label class="flab">Address of your box <input type="text" id="boxaddr" value="${esc(BOX)}" style="min-width:18rem;font:inherit;padding:.25rem .5rem;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink)"></label><span class="qhint">Each link below is this address plus the page of the row. The address is kept in this page.</span></div>`;
+  h+=`<p class="stamp">${rows.length} rows wait for an act of yours · ${rows.filter(it=>it.op_ready===true).length} are ready now · easiest first</p>`;
+  const part=(name,list)=>{if(!list.length)return '';
+    let o=`<h3>${esc(name)} · ${list.length}</h3><div class="tblwrap"><table class="wtable"><thead><tr><th>#</th><th>id</th><th>title</th><th>what you do</th><th>where</th><th>state</th></tr></thead><tbody>`;
+    list.forEach(it=>{o+=`<tr><td class="c-order">${typeof it.op_rank==='number'?it.op_rank:'—'}</td><td class="c-id">${esc(it.id)}</td><td class="c-title">${hi(it.title)}</td><td>${hi(it.op_step||'')}</td><td>${opLink(it)}</td><td>${it.op_ready===true?'<span class="pill p-done">ready</span>':'<span class="pill p-partial">the desk prepares this first</span>'}</td></tr>`;});
+    return o+'</tbody></table></div>';};
+  D.opGroups.forEach(g=>{h+=part(g[1],rows.filter(it=>it.op_group===g[0]));});
+  h+=part('No group yet',rows.filter(it=>!known[it.op_group]));
+  if(!rows.length)h+='<div class="detail">No row waits for an act of yours.</div>';
+  return h;
+}
+// QA tab: quality checks. The operator meets them by use; they are not open work.
+function qaView(){
+  const rows=items.filter(it=>isQA(it)&&hit(it)).sort((a,b)=>a.id<b.id?-1:1);
+  let h=`<p class="stamp">${rows.length} quality checks · not open work · not counted in any total of open work</p>`;
+  if(!rows.length)return h+'<div class="detail">No quality check.</div>';
+  h+='<div class="tblwrap"><table class="wtable"><thead><tr><th>id</th><th>title</th><th>what to check</th></tr></thead><tbody>';
+  rows.forEach(it=>{h+=`<tr><td class="c-id">${esc(it.id)}</td><td class="c-title">${hi(it.title)}</td><td>${hi(it.op_step||it.done_when||'')}</td></tr>`;});
+  return h+'</tbody></table></div>';
 }
 function archiveView(){
   const LORD=['screens','caps','debt','fleet','punch','review'];
@@ -1920,6 +1980,10 @@ function render(){
     const hx=document.getElementById('haveexport');if(hx)hx.addEventListener('click',()=>{const L=['CGA NEEDS — the operator has these now'].concat(Object.keys(HAVE).sort().map(t=>'- '+t));const o=document.getElementById('haveout');o.textContent=L.join('\n');o.classList.remove('hidden');try{navigator.clipboard.writeText(o.textContent);}catch(x){}});
     return;}
   if(view==='status'){b.innerHTML=statusView();return;}
+  if(view==='foryou'){b.innerHTML=forYouView();
+    const bx=document.getElementById('boxaddr');if(bx)bx.addEventListener('input',e=>{BOX=e.target.value;try{localStorage.setItem('cga4box',BOX);}catch(x){}b.querySelectorAll('a.oplink').forEach(a=>{const u=boxBase()+a.dataset.p;a.href=u;a.textContent=u;});});
+    return;}
+  if(view==='qa'){b.innerHTML=qaView();return;}
   if(view==='work'){b.innerHTML=workView();
     b.querySelectorAll('.wtable th').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=1;}render();}));
     b.querySelectorAll('tr.wrow').forEach(tr=>tr.addEventListener('click',()=>{const dr=b.querySelector('tr.drow[data-for="'+CSS.escape(tr.dataset.id)+'"]');if(dr)dr.classList.toggle('hidden');}));
@@ -2010,8 +2074,9 @@ def build_html(work):
             'items': work.get('items', []), 'questions': QUESTIONS,
             'needs': load_needs(), 'futureFleets': FUTURE_FLEETS, 'accountSheet': ACCOUNT_SHEET,
             'deskOrder': work.get('desk_order') or {},
-            'status': load_status(), 'fleetOf': fleet_of_rows(work)}
-    acts = [it for it in work.get('items', []) if it.get('status') in ACTIONABLE]
+            'status': load_status(), 'fleetOf': fleet_of_rows(work),
+            'opGroups': OP_GROUPS, 'defaultBox': DEFAULT_BOX}
+    acts = [it for it in work.get('items', []) if is_open_work(it)]
     qopen = len([x for x in QUESTIONS if x['status'] == 'open'])
     stamp = ('As of %s · %s @ %s · %d open work items · %d open questions · one file'
              % (work.get('asOf'), branch, head, len(acts), qopen))
@@ -2092,6 +2157,14 @@ def selftest():
     assert any('no ruling text' in x for x in f), f
     assert any('does not exist' in x for x in f), f
     assert check_questions() == [], ('the real question list failed its check', check_questions()[:10])
+    # a quality check (wave QA) is not open work; the page stamp does not count it
+    qa = json.loads(json.dumps(good))
+    assert [is_open_work(x) for x in qa['items']] == [True, False]
+    assert '1 open work items' in build_html(qa)
+    qa['items'][0]['wave'] = QA_WAVE
+    assert check_work(qa) == [], check_work(qa)
+    assert [is_open_work(x) for x in qa['items']] == [False, False]
+    assert '0 open work items' in build_html(qa)
     # the page stamp: the commit comes from git; with no git it is `head` of work.json
     assert code_head('zz', git=lambda *a: None) == ('main', 'zz')
     assert code_head('zz', git=lambda *a: {'--short=9': 'abc123def', '--abbrev-ref': 'main'}[a[1]]) == ('main', 'abc123def')
@@ -2129,7 +2202,7 @@ def main():
                 for x in qfaults:
                     print('  -', x)
             sys.exit(1)
-        acts = [it for it in work['items'] if it['status'] in ACTIONABLE]
+        acts = [it for it in work['items'] if is_open_work(it)]
         print('work.json OK ·', len(work.get('items', [])), 'items ·', len(acts), 'open ·',
               len(work.get('phases', [])), 'phases ·', len(work.get('stages', [])), 'stages')
         print('blockers ·', ' · '.join('%s %d' % (b, sum(1 for it in acts if it.get('blocker') == b)) for b in BLOCKERS))

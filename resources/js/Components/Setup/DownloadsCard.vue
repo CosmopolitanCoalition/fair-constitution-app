@@ -133,7 +133,7 @@ export const COPY_REASONS = ['not_trusted', 'page_invalid', 'step_failed', 'stop
 
 /** The reasons of a download that stopped (BaselineFetch, BaselineLoad), each with a sentence in c_mapserve. */
 export const BASELINE_REASONS = ['stopped', 'not_trusted', 'manifest_missing', 'no_space', 'page_invalid', 'page_refused', 'unreachable',
-    'disk', 'bad_checksum', 'link_first', 'list_failed', 'step_failed', 'load_failed', 'load_checksum', 'accept_failed', 'not_accepted'];
+    'disk', 'bad_checksum', 'link_first', 'list_failed', 'step_failed', 'load_failed', 'load_checksum', 'accept_failed', 'not_accepted', 'bundle_failed', 'bundle_changed'];
 
 /** The catalogue key of the problem line of a row. */
 export function problemKey(row) {

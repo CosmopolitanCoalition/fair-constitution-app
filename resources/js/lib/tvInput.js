@@ -3,6 +3,11 @@
    the on-screen keyboard for a text field. It acts only when the device mode is "tv". In the
    other four modes every function here returns at once and touches nothing.
 
+   A TEXT FIELD AND THE REMOTE (the operator's report from a box display, 2026-12-20). An arrow
+   that reaches a text field only gives it the focus. The keyboard stays closed, so the next
+   arrow moves on. OK (Enter) opens the keyboard. Back (Escape) closes it and the focus is still
+   in the field. The keyboard asks focusByRemote() when a field takes the focus.
+
    The value of a field is never read into a log and never leaves the field. */
 import { keyboardWanted } from './displayShell.js';
 import { HOLD_MS, askVoice, isVoiceKey } from './voiceKey.js';
@@ -224,6 +229,15 @@ function partBeside(el, active, layer) {
     return r && r.right > r.left && r.bottom > r.top ? plainBox(r) : null;
 }
 
+/* The control an arrow is giving the focus to right now. It is set only for the time of that one
+   focus call, so a focus by touch, by a page or by the Tab key is never taken for the remote. */
+let arriving = null;
+
+/** True while an arrow of the remote gives the focus to `el`. The on-screen keyboard stays closed then. */
+export function focusByRemote(el) {
+    return !!el && arriving === el;
+}
+
 function move(e, dir, doc, win) {
     const active = doc.activeElement;
     const tag = tagOf(active), type = typeOf(active);
@@ -253,7 +267,8 @@ function move(e, dir, doc, win) {
     }
     if (target) {
         e.preventDefault();
-        target.focus({ preventScroll: true });
+        arriving = target;
+        try { target.focus({ preventScroll: true }); } finally { arriving = null; }
         // This also scrolls every scrolling box around the control, so the control is in view.
         target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
         return 'move';

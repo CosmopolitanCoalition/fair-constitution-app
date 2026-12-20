@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Address\AddressBook;
 use App\Services\Household\HouseholdFiles;
 use App\Services\Household\Households;
+use App\Services\Rooms\RoomRules;
 use App\Support\RealPeople;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
@@ -104,7 +105,7 @@ class DirectMessages
                 ->orWhere(fn ($x) => $x->where('c.last_activity_ms', $cursor[0])->where('c.id', '<', $cursor[1]))))
             ->orderByDesc('c.last_activity_ms')->orderByDesc('c.id')->limit($limit + 1)
             ->get([
-                'c.id', 'c.kind', 'c.title', 'c.mode', 'c.last_seq', 'c.last_activity_ms', 'm.last_read_seq', 'm.muted_at',
+                'c.id', 'c.kind', 'c.title', 'c.mode', 'c.last_seq', 'c.last_activity_ms', 'm.last_read_seq', 'm.muted_at', 'm.id as member_row',
                 'lm.body_sealed as last_body', 'lm.kind as last_kind', 'lm.sender_user_id as last_sender', 'lm.sender_label as last_label', 'lm.deleted_at as last_deleted',
             ]);
         $more = $rows->count() > $limit;
@@ -113,9 +114,12 @@ class DirectMessages
         $others = $this->otherLabels($rows->where('kind', 'direct')->pluck('id')->all(), $uid);
         // In a group the last message of a person I blocked is not shown to me, here as in the conversation.
         $blocked = $rows->contains('kind', 'group') ? $this->blockedIds($uid) : [];
-        $data = $rows->map(function ($r) use ($uid, $others, $blocked) {
+        // W-0504: in a group with the rule "from joining", a member sees nothing of the time before that member joined.
+        $floors = $this->floors($rows->where('kind', 'group')->where('mode', '!=', MessagePrivacy::MATRIX)->pluck('member_row', 'id')->all());
+        $data = $rows->map(function ($r) use ($uid, $others, $blocked, $floors) {
             $preview = null;
-            $hidden = $r->kind === 'group' && $r->last_sender !== null && in_array((string) $r->last_sender, $blocked, true);
+            $floor = $floors[(string) $r->id] ?? 0;
+            $hidden = ($r->kind === 'group' && $r->last_sender !== null && in_array((string) $r->last_sender, $blocked, true)) || (int) $r->last_seq <= $floor;
             if ($r->mode !== MessagePrivacy::MATRIX && $r->last_kind !== null && $r->last_deleted === null && ! $hidden) {
                 $text = $r->last_kind === 'text' ? $this->privacy->open((string) $r->id, $r->last_body) : '';
                 $preview = ['kind' => (string) $r->last_kind, 'mine' => (string) $r->last_sender === $uid, 'sender' => (string) $r->last_label, 'text' => mb_strimwidth($text, 0, 120, '...')];
@@ -127,7 +131,7 @@ class DirectMessages
                 'title' => $r->kind === 'direct' ? ($others[(string) $r->id] ?? '') : (string) $r->title,
                 'encryption' => $this->privacy->label((string) $r->mode),
                 'muted' => $r->muted_at !== null,
-                'unread' => $r->mode === MessagePrivacy::MATRIX ? 0 : max(0, (int) $r->last_seq - (int) $r->last_read_seq),
+                'unread' => $r->mode === MessagePrivacy::MATRIX ? 0 : max(0, (int) $r->last_seq - max((int) $r->last_read_seq, $floor)),
                 'preview' => $preview,
                 'at_ms' => (int) $r->last_activity_ms,
             ];
@@ -310,7 +314,10 @@ class DirectMessages
         }
         $limit = max(1, min(100, $limit));
         $blocked = $c->kind === 'group' ? $this->blockedIds($uid) : [];
+        // W-0504: under the rule "from joining" the member reads the messages after the one that was last when that member joined.
+        $floor = $this->floor($c, $m);
         $rows = DB::table('dm_messages')->where('conversation_id', $c->id)->whereNull('deleted_at')
+            ->when($floor > 0, fn ($q) => $q->where('seq', '>', $floor))
             ->when($before !== null, fn ($q) => $q->where('seq', '<', $before))
             // In a group the messages of a person I blocked are not shown to me.
             ->when($blocked !== [], fn ($q) => $q->where(fn ($w) => $w->whereNull('sender_user_id')->orWhereNotIn('sender_user_id', $blocked)))
@@ -320,7 +327,7 @@ class DirectMessages
 
         return [
             'conversation' => $detail,
-            'messages' => array_reverse($this->shapes($c, $rows, $uid)),
+            'messages' => array_reverse($this->shapes($c, $rows, $uid, $floor)),
             'next_before' => $more && $rows->isNotEmpty() ? (int) $rows->last()->seq : null,
         ];
     }
@@ -544,8 +551,11 @@ class DirectMessages
             return null;
         }
 
+        $floor = $this->floor($found[0], $found[1]);
+
         return DB::table('dm_attachments as a')->join('dm_messages as g', 'g.id', '=', 'a.message_id')
-            ->where('a.id', $fileId)->where('a.conversation_id', $id)->whereNull('g.deleted_at')->select('a.*')->first();
+            ->where('a.id', $fileId)->where('a.conversation_id', $id)->whereNull('g.deleted_at')
+            ->when($floor > 0, fn ($q) => $q->where('g.seq', '>', $floor))->select('a.*')->first();
     }
 
     /**
@@ -936,6 +946,8 @@ class DirectMessages
             'last_seq' => (int) $c->last_seq,
             'last_read_seq' => (int) $m->last_read_seq,
             'file_max_mb' => self::maxFileMb(),
+            // W-0504: who reads the earlier messages, who the admins are, and whether this person sets it. Null for two people.
+            'rules' => $this->rulesView($c, $members, $uid),
             'members' => $members->map(fn ($x) => [
                 'user_id' => $x->user_id !== null ? (string) $x->user_id : null, 'label' => (string) $x->label,
                 'me' => (string) $x->user_id === $uid, 'other_box' => $x->user_id === null,
@@ -1005,7 +1017,7 @@ class DirectMessages
                         'id' => (string) Str::uuid(), 'conversation_id' => $id, 'user_id' => $member['user_id'] ?? null,
                         'remote_address' => $member['remote_address'] ?? null, 'remote_server_id' => $member['remote_server_id'] ?? null,
                         'label' => (string) $member['label'], 'role' => (string) $member['role'], 'last_read_seq' => 0, 'created_at' => $now, 'updated_at' => $now,
-                    ]);
+                    ] + ($this->hasJoinedSeq() ? ['joined_seq' => 0] : []));
                 }
             });
         } catch (QueryException $e) {
@@ -1063,7 +1075,7 @@ class DirectMessages
      * @param  Collection<int, object>  $rows
      * @return list<array<string, mixed>> in the order of $rows
      */
-    private function shapes(object $c, Collection $rows, string $uid): array
+    private function shapes(object $c, Collection $rows, string $uid, int $floor = 0): array
     {
         if ($rows->isEmpty()) {
             return [];
@@ -1073,7 +1085,7 @@ class DirectMessages
         $replies = $replyIds === [] ? collect() : DB::table('dm_messages')->whereIn('id', $replyIds)->where('conversation_id', $cid)->get()->keyBy('id');
         $files = DB::table('dm_attachments')->whereIn('message_id', $rows->pluck('id')->all())->get()->keyBy('message_id');
 
-        return $rows->map(function ($r) use ($cid, $uid, $replies, $files) {
+        return $rows->map(function ($r) use ($cid, $uid, $replies, $files, $floor) {
             $reply = $r->reply_to_id !== null ? ($replies[$r->reply_to_id] ?? null) : null;
             $file = $files[$r->id] ?? null;
 
@@ -1086,7 +1098,8 @@ class DirectMessages
                 'body' => $this->privacy->open($cid, $r->body_sealed),
                 'reply_to' => $reply === null ? null : [
                     'id' => (string) $reply->id, 'sender' => (string) $reply->sender_label,
-                    'body' => $reply->deleted_at !== null ? '' : mb_strimwidth($this->privacy->open($cid, $reply->body_sealed), 0, 140, '...'),
+                    // W-0504: the text of an answered message from before the member joined is not shown.
+                    'body' => $reply->deleted_at !== null || (int) $reply->seq <= $floor ? '' : mb_strimwidth($this->privacy->open($cid, $reply->body_sealed), 0, 140, '...'),
                 ],
                 'file' => $file === null ? null : [
                     'id' => (string) $file->id, 'name' => (string) $file->name, 'mime' => (string) $file->mime, 'bytes' => (int) $file->bytes,
@@ -1170,12 +1183,15 @@ class DirectMessages
             return;
         }
         $have = DB::table('dm_members')->where('user_id', $uid)->whereIn('conversation_id', $groups)->pluck('conversation_id')->map(fn ($v) => (string) $v)->all();
-        foreach (array_diff($groups, $have) as $conversationId) {
+        $new = array_values(array_diff($groups, $have));
+        // W-0504: the number of the last message at the time the person joins. The rule "from joining" reads after it.
+        $last = $new !== [] && $this->hasJoinedSeq() ? DB::table('dm_conversations')->whereIn('id', $new)->pluck('last_seq', 'id')->all() : null;
+        foreach ($new as $conversationId) {
             try {
                 DB::table('dm_members')->insert([
                     'id' => (string) Str::uuid(), 'conversation_id' => $conversationId, 'user_id' => $uid, 'label' => $this->nameOf($me),
                     'role' => 'member', 'last_read_seq' => 0, 'created_at' => now(), 'updated_at' => now(),
-                ]);
+                ] + ($last !== null ? ['joined_seq' => (int) ($last[$conversationId] ?? 0)] : []));
             } catch (QueryException) {
                 // Another request added the row first.
             }
@@ -1227,6 +1243,125 @@ class DirectMessages
         return ['problem' => $sentence, 'status' => $status];
     }
 
+    // ── The rules of a group (W-0504) ────────────────────────────────────────────────────────
+
+    private ?RoomRules $roomRules = null;
+
+    private bool $joinedSeq = false;
+
+    private function roomRules(): RoomRules
+    {
+        return $this->roomRules ??= app(RoomRules::class);
+    }
+
+    /** True when the members table holds the join number. Only a true answer is kept. */
+    private function hasJoinedSeq(): bool
+    {
+        return $this->joinedSeq = $this->joinedSeq || Schema::hasColumn('dm_members', 'joined_seq');
+    }
+
+    /** The first history rule of a conversation: an encrypted room starts "from joining", sealed storage starts with all of it. */
+    private function firstHistory(object $c): string
+    {
+        return $c->mode === MessagePrivacy::MATRIX ? RoomRules::JOINED : RoomRules::ALL;
+    }
+
+    /** The message number a member reads after. 0 when the member reads every message. */
+    private function floor(object $c, object $m): int
+    {
+        return $this->roomRules()->conversationFloor($c, $m);
+    }
+
+    /**
+     * The floors of one page of the list.
+     *
+     * @param  array<string, string>  $memberRows  conversation id => this person's member row id, for sealed groups
+     * @return array<string, int> conversation id => floor, for the groups with the rule "from joining"
+     */
+    private function floors(array $memberRows): array
+    {
+        $joined = $this->roomRules()->joinedOnly(RoomRules::CONVERSATION, array_map('strval', array_keys($memberRows)));
+        if ($joined === []) {
+            return [];
+        }
+        $out = [];
+        foreach (DB::table('dm_members')->whereIn('id', array_values(array_intersect_key($memberRows, array_flip($joined))))->get() as $m) {
+            $out[(string) $m->conversation_id] = $this->roomRules()->joinFloor($m);
+        }
+
+        return $out;
+    }
+
+    /**
+     * What the page shows about the rules of a group. Null for a conversation of two people: both
+     * are in it from its first message, so there is no earlier history and nothing to set.
+     *
+     * @param  Collection<int, object>  $members  the members who are in the conversation now
+     * @return array<string, mixed>|null
+     */
+    private function rulesView(object $c, Collection $members, string $uid): ?array
+    {
+        if ($c->kind !== 'group') {
+            return null;
+        }
+        $store = $this->roomRules();
+        $ids = $members->pluck('user_id')->filter()->map(fn ($v) => (string) $v)->values()->all();
+        $rule = $store->of(RoomRules::CONVERSATION, (string) $c->id, $this->firstHistory($c), (string) $c->created_by);
+        $admins = $store->admins($rule, $ids, (string) $c->created_by);
+
+        return [
+            'history' => $rule['history'],
+            'admins' => $admins['admins'],
+            'admin_ids' => $admins['admin_ids'],
+            'can_set' => $store->ready() && in_array($uid, $admins['admin_ids'], true),
+            'url' => '/messages/'.$c->id.'/rules',
+        ];
+    }
+
+    /**
+     * An admin of a group changes its rules. A null value keeps what the group has.
+     *
+     * @param  list<string>  $adminIds
+     */
+    public function setRules(User $me, string $id, ?string $history, ?string $mode, array $adminIds): array
+    {
+        $uid = (string) $me->id;
+        $found = $this->mine($uid, $id);
+        if ($found === null) {
+            return ['missing' => true];
+        }
+        [$c] = $found;
+        if ($c->kind !== 'group') {
+            return $this->no(__('A conversation of two people has no rules to set.'));
+        }
+        $store = $this->roomRules();
+        if (! $store->ready()) {
+            return $this->no(__('This box is not ready for room rules yet.'), 503);
+        }
+        $members = DB::table('dm_members')->where('conversation_id', $c->id)->whereNull('left_at')->whereNotNull('user_id')
+            ->limit(max(2, (int) config('messages.group_max', 50)) + 1)->pluck('user_id')->map(fn ($v) => (string) $v)->all();
+        $rule = $store->of(RoomRules::CONVERSATION, (string) $c->id, $this->firstHistory($c), (string) $c->created_by);
+        if (! in_array($uid, $store->admins($rule, $members, (string) $c->created_by)['admin_ids'], true)) {
+            return $this->no(__('Only an admin of this group changes its rules.'), 403);
+        }
+        if ($history !== null && ! in_array($history, RoomRules::HISTORIES, true)) {
+            return $this->no(__('Choose who reads the earlier messages.'));
+        }
+        $adminIds = array_values(array_unique(array_map('strval', $adminIds)));
+        if ($mode !== null && ($problem = $store->refuses($mode, $adminIds, $members)) !== null) {
+            return $this->no($problem);
+        }
+        // An encrypted room keeps its history rule on the homeserver. The rule is stored here only when the homeserver took it.
+        if ($history !== null && $history !== $rule['history'] && $c->mode === MessagePrivacy::MATRIX && $c->matrix_room_id !== null
+            && ! $this->privacy->setRoomHistory((string) $c->matrix_room_id, $history === RoomRules::JOINED)) {
+            return $this->no(__('The chat server did not take the change. Try again.'), 503);
+        }
+        $store->save(RoomRules::CONVERSATION, (string) $c->id, $history, $mode, $mode !== null ? $adminIds : null, $uid);
+        $fresh = $this->mine($uid, $id);
+
+        return ['rules' => $this->rulesView($fresh[0], DB::table('dm_members')->where('conversation_id', $c->id)->whereNull('left_at')->limit(max(2, (int) config('messages.group_max', 50)) + 1)->get(), $uid)];
+    }
+
     private static function nowMs(): int
     {
         return (int) floor(microtime(true) * 1000);
@@ -1247,7 +1382,7 @@ class DirectMessages
         if ($found === null) {
             return null;
         }
-        [$c] = $found;
+        [$c, $m] = $found;
         if ($c->mode === MessagePrivacy::MATRIX) {
             return ['e2ee' => true, 'body' => null];
         }
@@ -1257,7 +1392,9 @@ class DirectMessages
         if (! Str::isUuid($messageId)) {
             return null;
         }
-        $row = DB::table('dm_messages')->where('id', $messageId)->where('conversation_id', $c->id)->whereNull('deleted_at')->first(['body_sealed']);
+        $floor = $this->floor($c, $m);
+        $row = DB::table('dm_messages')->where('id', $messageId)->where('conversation_id', $c->id)->whereNull('deleted_at')
+            ->when($floor > 0, fn ($q) => $q->where('seq', '>', $floor))->first(['body_sealed']);
 
         return $row === null ? null : ['e2ee' => false, 'body' => $this->privacy->open((string) $c->id, $row->body_sealed)];
     }

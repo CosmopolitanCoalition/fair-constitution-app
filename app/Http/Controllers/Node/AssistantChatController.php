@@ -111,7 +111,7 @@ class AssistantChatController extends Controller
             // The guide tool (flw_guide) follows the switches of the tool catalog like every other tool.
             if ($display === null && $keeps
                 && rescue(fn () => (bool) app(\App\Services\Assistant\AssistantAccess::class)->decide((string) $request->user()->getKey(), \App\Services\Flows\Spoken\TypedGuides::TOOL)['allowed'], false, false)
-                && ($guide = rescue(fn () => app(\App\Services\Flows\Spoken\TypedGuides::class)->turn($request->user(), $data['message'], $data['guide'] ?? null), null)) !== null) {
+                && ($guide = rescue(fn () => app(\App\Services\Flows\Spoken\TypedGuides::class)->turn($request->user(), $data['message'], $data['guide'] ?? null, $data['screen'] ?? null, $channel === 'spoken'), null)) !== null) {
                 return $done($guide);
             }
 

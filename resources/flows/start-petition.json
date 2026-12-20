@@ -22,16 +22,16 @@
     ],
     "done": "/",
     "steps": [
-        { "id": "what", "source": { "article": "II.6", "line": "src_petition" }, "kind": "info", "chapter": "learn", "title": "ps_what_h", "lede": "ps_what_lede", "say": "ps_what_say",
+        { "id": "what", "source": { "article": "II.6", "line": "src_petition", "clause": "Creation of Laws by Petition" }, "kind": "info", "chapter": "learn", "title": "ps_what_h", "lede": "ps_what_lede", "say": "ps_what_say",
             "cite": ["founding:II.6"], "handsFree": true },
         { "id": "place", "kind": "info", "chapter": "place", "title": "ps_place_h", "lede": "ps_place_lede", "say": "ps_place_say",
-            "screen": "ExoFacts", "read": { "service": "ps.place" }, "cite": ["founding:I"] },
+            "screen": "ExoFacts", "read": { "service": "ps.place" } },
         { "id": "kind", "kind": "choice", "chapter": "draft", "title": "ps_kind_h", "lede": "ps_kind_lede", "say": "ps_kind_say",
             "options": [
                 { "value": "ordinary", "label": "ps_kind_ordinary_o", "desc": "ps_kind_ordinary_d" },
                 { "value": "supermajority", "label": "ps_kind_super_o", "desc": "ps_kind_super_d" }
             ],
-            "valid": { "set": "answers.kind.value" }, "cite": ["founding:VII"] },
+            "valid": { "set": "answers.kind.value" } },
         { "id": "draft", "kind": "input", "chapter": "draft", "title": "ps_draft_h", "lede": "ps_draft_lede", "say": "ps_draft_say",
             "fields": [
                 { "name": "title", "type": "text", "label": "ps_draft_title", "required": true, "max": 200 },
@@ -45,7 +45,7 @@
         { "id": "mine", "kind": "info", "chapter": "share", "title": "ps_mine_h", "lede": "ps_mine_lede", "say": "ps_mine_say",
             "screen": "ExoFacts", "read": { "service": "ps.mine" } },
         { "id": "next", "kind": "info", "chapter": "share", "title": "ps_next_h", "lede": "ps_next_lede", "say": "ps_next_say",
-            "cite": ["founding:II.6", "founding:IV"], "handsFree": true },
+            "cite": ["founding:II.6"], "handsFree": true },
         { "id": "check", "kind": "check", "chapter": "check", "title": "ps_check_h", "lede": "ps_check_lede", "say": "ps_check_say",
             "questions": [
                 { "id": "who", "q": "ps_q_who", "answer": "resident",

@@ -158,7 +158,9 @@ class VoiceCommands
             'page' => fn () => app(Voice\PageVoice::class)->handle($uid, $raw),
             // Work row W-0914: with a live civic room in front, "raise my hand", "lower my hand", "join the hearing", "leave the room"
             // and "mute me" act in that room (Voice\RoomVoice). With no room in front the words go on ("mute me" to a phone call).
-            'room' => fn () => app(Voice\RoomVoice::class)->spoken($uid, $raw),
+            // Work row W-0545: then the person's own room: "start my personal room", and with a private room in front "go live",
+            // "turn on my camera", "invite a guest" and "end the call" (Voice\PersonalRoomVoice). A live civic room is asked first.
+            'room' => fn () => app(Voice\RoomVoice::class)->spoken($uid, $raw) ?? app(Voice\PersonalRoomVoice::class)->spoken($uid, $raw),
             'lists' => fn () => $this->lists($uid, $t),
             'calendar' => fn () => $this->calendar($uid, $t),
             'player' => fn () => $this->player($uid, $t),

@@ -9,7 +9,7 @@
  * game gates governance powers, not presence. No SFU reachable degrades to
  * text-only (never an error).
  */
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Banner from '@/Components/Ui/Banner.vue';
@@ -19,6 +19,8 @@ import { focusConversation } from '@/lib/messengerStore.js';
 import { useRoomParticipants } from '@/composables/useRoomParticipants.js';
 import { useSpoken } from '@/lib/spokenAct';
 import { ROOM_ACT, callStep } from '@/lib/roomActs.js';
+import { sayToPage } from '@/lib/spokenAct';
+import { LIVE_ACT, LIVE_PART, liveCallStep } from '@/lib/liveRoomActs.js';
 import ChamberStage from './ChamberStage.vue';
 import VoiceControls from './VoiceControls.vue';
 import BroadcastPanel from './BroadcastPanel.vue';
@@ -134,6 +136,30 @@ useSpoken(ROOM_ACT, (act) => {
     if (step === 'join') onJoin();
     else if (step === 'leave') leave();
     else if (step === 'toggleMic') toggleMic();
+});
+// Work row W-0545: the spoken acts of a person's own room ("start my personal room", "turn on my camera", "mute me",
+// "end the call"). This component is the one taker of the act: it does the call part and passes the act on to the
+// broadcast panel and the guest panel. The camera and microphone wanted at a join go on when the call is connected.
+let wanted = { mic: null, camera: null };
+function applyMedia(want) {
+    if (want.mic === 'on' && !micEnabled.value) toggleMic();
+    if (want.mic === 'off' && micEnabled.value) toggleMic();
+    if (want.camera === 'on' && !cameraEnabled.value) toggleCamera();
+    if (want.camera === 'off' && cameraEnabled.value) toggleCamera();
+}
+watch(rawState, (state) => {
+    if (state !== 'connected' || (wanted.mic === null && wanted.camera === null)) return;
+    const want = wanted;
+    wanted = { mic: null, camera: null };
+    applyMedia(want);
+});
+useSpoken(LIVE_ACT, (act) => {
+    if (props.callMode !== 'private') return;
+    const step = liveCallStep(act, { inCall: mine.value && rawState.value === 'connected', micOn: micEnabled.value, cameraOn: cameraEnabled.value });
+    if (step.leave) leave();
+    else if (step.join) { wanted = { mic: step.mic, camera: step.camera }; if (!mine.value) onJoin(); }
+    else applyMedia(step);
+    sayToPage(LIVE_PART, act);
 });
 </script>
 

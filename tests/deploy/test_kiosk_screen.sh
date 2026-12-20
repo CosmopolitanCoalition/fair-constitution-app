@@ -37,6 +37,15 @@
 #                         on tty1 (a process above the install, or a person signed in there) the screen
 #                         is not started; a desktop login screen that is on or runs: not started, a
 #                         restart of the box is asked.
+#  (14) the desk driver port (W-0740)  KIOSK_DRIVE_PORT is empty in the example and no browser gets
+#                         a debugging flag by default; a port number gives the port on 127.0.0.1
+#                         only, for kiosk.sh (the name "statecraft" only) and for the start program
+#                         of the installer; an address, a host name, a flag or a number out of range
+#                         is refused, said in a log line, and the port stays off.
+#  (15) camera            the browser of the node page gets the camera and microphone options: no
+#                         question on the screen, sound with no press; an http address that is not
+#                         this box is named as the one trusted address; localhost and https are not
+#                         named; a second name gets none; an empty camera file and CAMERA=no turn it off.
 #
 # Run from the repo:  bash tests/deploy/test_kiosk_screen.sh
 #
@@ -461,6 +470,114 @@ assert_contains "it asks for a restart of the box"  "$WS/out" "Restart the box t
 rm -f "$WS/state/dm_active"
 run_install
 assert_contains "after the restart (no login screen runs): the screen is started" "$WS/log" "SYSTEMCTL start statecraft-kiosk.service"
+
+echo "(14) the desk driver port"
+assert_contains "the example has the setting, empty" "$REPO/scripts/kiosk-display.conf.example" "KIOSK_DRIVE_PORT="
+assert_eq "empty in the example = off by default" "$(sed -n 's/^KIOSK_DRIVE_PORT=//p' "$REPO/scripts/kiosk-display.conf.example")" ""
+assert_contains "the reason is written beside the setting" "$REPO/scripts/kiosk-display.conf.example" "through an SSH tunnel, by a person who already has the account"
+# No script in the display folder and no installer line names another listen address.
+for f in "$KIOSK" "$LIB" "$INSTALL"; do
+  n=$(grep -c -- '--remote-debugging-address=' "$f"); m=$(grep -c -- '--remote-debugging-address=127\.0\.0\.1' "$f")
+  assert_eq "$(basename "$f"): every debugging address is 127.0.0.1" "$n" "$m"
+  assert_absent "$(basename "$f"): no flag that opens the port to other origins" "$f" "remote-allow-origins"
+done
+assert_eq "the address is written in one place only" "$(cat "$KIOSK" "$INSTALL" | grep -c -- '--remote-debugging-address=')" "0"
+# drive_run VALUE [name] [where]: kiosk.sh with the setting; where = env (default), user (the file in ~/.config) .
+drive_run() {
+  WS=$(make_ws 200)
+  mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/run"
+  printf 'statecraft=http://localhost:8080/workspace\nreference=https://reference.test\n' > "$WS/home/.config/statecraft-kiosk/urls.conf"
+  local envport="$1"
+  if [[ "${3:-env}" == user ]]; then printf 'KIOSK_DRIVE_PORT=%s\r\n' "$1" > "$WS/home/.config/statecraft-kiosk/kiosk.conf"; envport=""; fi
+  env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=3 KIOSK_DRIVE_PORT="$envport" sh "$KIOSK" "${2:-statecraft}" 2> "$WS/err"
+}
+drive_run ""
+assert_absent "kiosk.sh, nothing set: no debugging flag" "$WS/log" "remote-debugging"
+assert_contains "kiosk.sh keeps its own profile folder (the port needs one)" "$WS/log" "--user-data-dir=$WS/home/.config/statecraft-kiosk/profile-statecraft"
+drive_run 9222
+assert_contains "kiosk.sh, a port: the address is 127.0.0.1" "$WS/log" "--remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 "
+assert_eq "one address flag for each browser start" "$(grep -c '^BROWSER' "$WS/log")" "$(grep -c -- '--remote-debugging-address=127\.0\.0\.1 ' "$WS/log")"
+drive_run 9333 statecraft user
+assert_contains "kiosk.sh reads the setting from its settings file" "$WS/log" "--remote-debugging-address=127.0.0.1 --remote-debugging-port=9333 "
+drive_run 9222 reference
+assert_absent "the second window gets no port" "$WS/log" "remote-debugging"
+for bad in "0.0.0.0" "0.0.0.0:9222" "192.0.2.7:9222" "9222 --remote-debugging-address=0.0.0.0" "--remote-debugging-address=0.0.0.0" "box.example.org" "9222;id" "80" "70000" "99999999999999999999" "-1" "9222.5"; do
+  drive_run "$bad"
+  assert_absent "refused: '$bad' gives no debugging flag" "$WS/log" "remote-debugging"
+  assert_absent "refused: '$bad' puts no other address on the command line" "$WS/log" "0.0.0.0"
+  assert_contains "refused: '$bad' is said" "$WS/err" "KIOSK_DRIVE_PORT is not a whole number from 1024 to 65535; the desk driver port stays off"
+  [[ "$(grep -c '^BROWSER http://localhost:8080/workspace ' "$WS/log")" -ge 1 ]] && pass "refused: '$bad' still opens the page" || fail "refused: '$bad' the page did not open"
+done
+drive_run "0.0.0.0:9222" statecraft user
+assert_absent "refused from the settings file too" "$WS/log" "remote-debugging"
+# The start program of the installer reads the same setting from /etc/statecraft-kiosk/kiosk.conf.
+WS=$(make_ws 200)
+APP="$WS/app"; mkdir -p "$APP/scripts" "$APP/kiosk"
+cp "$INSTALL" "$APP/scripts/"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/"
+STAGE="$WS/stage"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= KIOSK_NODE_URL=http://localhost:8181 sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1
+CONF="$STAGE/etc/statecraft-kiosk/kiosk.conf"; LAUNCH="$STAGE/usr/local/bin/statecraft-kiosk-browser"
+[[ -f "$LAUNCH" ]] && pass "the start program is staged" || fail "no staged start program (see $WS/out)"
+launch_run() {
+  : > "$WS/log"; echo 0 > "$WS/codes.pos"
+  env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" STATECRAFT_KIOSK_CONF="$CONF" \
+    STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" KIOSK_ROUNDS=3 sh "$LAUNCH" 2> "$WS/err"
+}
+assert_eq "the written settings file keeps the port off" "$(sed -n 's/^KIOSK_DRIVE_PORT=//p' "$CONF")" ""
+launch_run
+assert_absent "start program, nothing set: no debugging flag" "$WS/log" "remote-debugging"
+assert_contains "the start program has its own profile folder" "$WS/log" "--user-data-dir=$WS/home/.local/share/statecraft-kiosk/profile"
+echo "KIOSK_DRIVE_PORT=9222" >> "$CONF"
+launch_run
+assert_contains "start program, a port: the address is 127.0.0.1" "$WS/log" "--remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 "
+echo "KIOSK_DRIVE_PORT=0.0.0.0:9222" >> "$CONF"
+launch_run
+assert_absent "start program: an address is refused" "$WS/log" "remote-debugging"
+assert_contains "start program: it is said" "$WS/err" "the desk driver port stays off"
+echo "(15) camera and microphone of the box"
+kiosk_run() { # kiosk_run NAME URLS-LINE [camera-file-content|-]
+  WS=$(make_ws 200 200)
+  mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/run"
+  printf '%s\n' "$2" | tr ' ' '\n' > "$WS/home/.config/statecraft-kiosk/urls.conf"
+  [[ "${3:--}" == "-" ]] || printf '%s' "${3#EMPTY}" > "$WS/home/.config/statecraft-kiosk/camera"
+  env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=3 sh "$KIOSK" "$1" 2> "$WS/err"
+}
+kiosk_run statecraft "statecraft=http://localhost:8080/workspace"
+assert_contains "the node page gets the camera with no question" "$WS/log" "--use-fake-ui-for-media-stream"
+assert_contains "the sound of a call plays with no press" "$WS/log" "--autoplay-policy=no-user-gesture-required"
+assert_absent "localhost is not named as a trusted address" "$WS/log" "--unsafely-treat-insecure-origin-as-secure"
+kiosk_run statecraft "statecraft=http://192.168.1.20:8080/workspace?x=1"
+assert_contains "an http home-network address is named, with no path" "$WS/log" "--unsafely-treat-insecure-origin-as-secure=http://192.168.1.20:8080 "
+kiosk_run statecraft "statecraft=https://node.example.org/workspace"
+assert_contains "an https address gets the camera" "$WS/log" "--use-fake-ui-for-media-stream"
+assert_absent "an https address is not named as a trusted address" "$WS/log" "--unsafely-treat-insecure-origin-as-secure"
+kiosk_run reference "statecraft=http://localhost:8080/workspace reference=http://192.168.1.30/page"
+assert_contains "the second name opens its page" "$WS/log" "BROWSER http://192.168.1.30/page"
+assert_absent "the second name gets no camera" "$WS/log" "--use-fake-ui-for-media-stream"
+assert_absent "the second name is not a trusted address" "$WS/log" "--unsafely-treat-insecure-origin-as-secure"
+kiosk_run reference "reference=http://192.168.1.30/page" "reference"
+assert_contains "a name in the camera file gets the camera" "$WS/log" "--unsafely-treat-insecure-origin-as-secure=http://192.168.1.30 "
+kiosk_run statecraft "statecraft=http://localhost:8080/workspace" "EMPTY"
+assert_absent "an empty camera file turns the camera off" "$WS/log" "--use-fake-ui-for-media-stream"
+# The start program of a box with no desktop reads the same function and the setting CAMERA.
+WS=$(make_ws 200 200)
+APP="$WS/app"; mkdir -p "$APP/scripts" "$APP/kiosk"
+cp "$INSTALL" "$APP/scripts/install-kiosk-display.sh"; cp "$REPO/scripts/kiosk-display.conf.example" "$APP/scripts/"; cp "$LIB" "$APP/kiosk/screen-wait.sh"
+printf 'APP_KEY=x\nNGINX_HOST_PORT=127.0.0.1:8181\n' > "$APP/.env"
+STAGE="$WS/stage"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_OWNER=roomtester KIOSK_YES=1 KIOSK_USER= sh "$APP/scripts/install-kiosk-display.sh" --stage "$STAGE" > "$WS/out" 2>&1
+LAUNCH="$STAGE/usr/local/bin/statecraft-kiosk-browser"
+CONF="$STAGE/etc/statecraft-kiosk/kiosk.conf"
+sed -i 's#^NODE_URL=.*#NODE_URL=http://192.168.1.20:8181#' "$CONF"
+: > "$WS/log"; echo 0 > "$WS/codes.pos"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" STATECRAFT_KIOSK_CONF="$CONF" STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" KIOSK_ROUNDS=3 sh "$LAUNCH" 2> "$WS/err"
+assert_contains "the start program gives the pair page the camera" "$WS/log" "--use-fake-ui-for-media-stream"
+assert_contains "the start program names the http node address" "$WS/log" "--unsafely-treat-insecure-origin-as-secure=http://192.168.1.20:8181 "
+echo "CAMERA=no" >> "$CONF"
+: > "$WS/log"; echo 0 > "$WS/codes.pos"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" STATECRAFT_KIOSK_CONF="$CONF" STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" KIOSK_ROUNDS=3 sh "$LAUNCH" 2> "$WS/err"
+assert_contains "CAMERA=no: the page still opens" "$WS/log" "BROWSER http://192.168.1.20:8181/pair"
+assert_absent "CAMERA=no: no camera option" "$WS/log" "--use-fake-ui-for-media-stream"
 
 echo ""
 if [[ "$FAILS" -gt 0 ]]; then echo "$FAILS check(s) failed."; exit 1; fi
