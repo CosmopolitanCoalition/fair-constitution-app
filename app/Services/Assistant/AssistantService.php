@@ -995,7 +995,8 @@ When the person tells you a lasting fact about themselves that will help later, 
         // Each line is told only when the permission check allows its tool now. Shared rows come only from the households the check names.
         $agenda = $this->access->decide($userId, 'agenda', $this->display);
         if ($agenda['allowed']) {
-            $calendars = $agenda['households'] === [] ? [] : DB::table('personal_calendars')->whereIn('household_id', $agenda['households'])->pluck('id')->all();
+            // W-0504: the audience check names the shared calendars, the same way the agenda tool reads them.
+            $calendars = $agenda['households'] === [] ? [] : app(\App\Services\Sharing\Audience::class)->readable($userId, 'calendar', $agenda['households']);
             $e = DB::table('personal_events')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('calendar_id', $calendars))->whereNull('deleted_at')->where('status', '!=', 'cancelled')
                 // Lane locked-assistant (W-0608): this line of facts never names a locked event, on any surface.
                 ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $userId, 'event', 'id', true))->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $userId, 'calendar', 'calendar_id', true))
@@ -1004,7 +1005,8 @@ When the person tells you a lasting fact about themselves that will help later, 
         }
         $tasks = $this->access->decide($userId, 'tasks', $this->display);
         if ($tasks['allowed']) {
-            $lists = $tasks['households'] === [] ? [] : DB::table('task_projects')->whereIn('household_id', $tasks['households'])->pluck('id')->all();
+            // W-0504: the audience check names the shared task lists.
+            $lists = $tasks['households'] === [] ? [] : app(\App\Services\Sharing\Audience::class)->readable($userId, 'task_list', $tasks['households']);
             $line .= ' Open tasks: '.DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', $lists))->whereNull('deleted_at')->where('status', 'open')
                 // Lane locked-assistant (W-0608): this line of facts never counts a locked task, on any surface.
                 ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $userId, 'task', 'id', true))->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $userId, 'task_list', 'project_id', true))->count().'.';
