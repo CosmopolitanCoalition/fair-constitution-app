@@ -42,7 +42,7 @@ class EconomyAchievements
         'trades_sold' => ['ACH-ECO-006', 'marketplace_orders'],
         'joint_ledgers' => ['ACH-ECO-008', 'joint_ledger_parties'],
         'work_postings' => ['ACH-ECO-007', 'work_postings'],
-        'budget_votes' => ['ACH-ECO-002', 'vote_casts'],
+        'budget_votes' => ['ACH-ECO-002', 'chamber_vote_proposals'],
     ];
 
     /**
@@ -101,7 +101,9 @@ class EconomyAchievements
      * work_postings: the person is the agent of the organization that posted. The table keeps no
      * poster, so the agent at the time of the sweep stands for the organization.
      * budget_votes: a member's vote cast in the chamber vote of a budget enactment (F-LEG-039).
-     * Yes, no and abstain all count: the act is taking part, never the side.
+     * Yes, no and abstain all count: the act is taking part, never the side. The walk is over
+     * the budget enactment proposals, a small table read by its key. The votes of one batch of
+     * proposals are then read by vote id (votersOf). The large table of votes is never walked.
      *
      * @return array{0: Builder, 1: string}|null
      */
@@ -114,16 +116,43 @@ class EconomyAchievements
                     ->select('w.id as k_id', 'o.agent_user_id as usr', 'w.created_at as ts'),
                 'w.id',
             ] : null,
-            'budget_votes' => Schema::hasTable('chamber_vote_proposals') && Schema::hasTable('legislature_members') ? [
-                DB::table('vote_casts as c')
-                    ->join('chamber_vote_proposals as p', 'p.vote_id', '=', 'c.vote_id')
-                    ->join('legislature_members as m', 'm.id', '=', 'c.member_id')
-                    ->where('p.kind', \App\Models\ChamberVoteProposal::KIND_BUDGET_ENACTMENT)->whereNotNull('m.user_id')
-                    ->select('c.id as k_id', 'm.user_id as usr', 'c.cast_at as ts'),
-                'c.id',
+            'budget_votes' => Schema::hasTable('vote_casts') && Schema::hasTable('legislature_members') ? [
+                DB::table('chamber_vote_proposals')
+                    ->where('kind', \App\Models\ChamberVoteProposal::KIND_BUDGET_ENACTMENT)->whereNotNull('vote_id')
+                    ->select('id as k_id', 'vote_id as vote'),
+                'id',
             ] : null,
             default => null,
         };
+    }
+
+    /** The most votes read in one query: one chamber vote holds at most one vote for each member. */
+    private const VOTES_PER_READ = 20;
+
+    /**
+     * The members who voted in these chamber votes: person => the time of the first vote. The
+     * votes are read by vote id, a few votes at a time.
+     *
+     * @param  list<string>  $voteIds
+     * @return array<string, \Carbon\CarbonInterface>
+     */
+    private function votersOf(array $voteIds): array
+    {
+        $firsts = [];
+        foreach (array_chunk(array_values(array_unique($voteIds)), self::VOTES_PER_READ) as $ids) {
+            $rows = DB::table('vote_casts as c')->join('legislature_members as m', 'm.id', '=', 'c.member_id')
+                ->whereIn('c.vote_id', $ids)->whereNotNull('m.user_id')
+                ->get(['m.user_id as usr', 'c.cast_at as ts']);
+            foreach ($rows as $row) {
+                $ts = $row->ts === null ? Carbon::now() : Carbon::parse($row->ts);
+                $usr = (string) $row->usr;
+                if (! isset($firsts[$usr]) || $ts->lt($firsts[$usr])) {
+                    $firsts[$usr] = $ts;
+                }
+            }
+        }
+
+        return $firsts;
     }
 
     /** Award one personal economy achievement to one person now. False when the person holds it already. */
@@ -171,10 +200,13 @@ class EconomyAchievements
             $accounts = $direct ? [] : $rows->pluck('acct')->filter()->map(fn ($a) => (string) $a)->unique()->values()->all();
             $owners = $accounts === [] ? collect() : DB::table('economic_account_bindings')
                 ->where('owner_type', 'users')->whereIn('account_id', $accounts)->pluck('owner_id', 'account_id');
-            $firsts = [];
+            $firsts = $source === 'budget_votes' ? $this->votersOf($rows->pluck('vote')->filter()->map(fn ($v) => (string) $v)->all()) : [];
             foreach ($rows as $row) {
                 $scanned++;
                 $cursor = (string) $row->k_id;
+                if ($source === 'budget_votes') {
+                    continue; // the voters of this batch are read above
+                }
                 $owner = $direct ? ($row->usr ?? null) : ($owners[(string) $row->acct] ?? null);
                 if ($owner === null) {
                     continue;
