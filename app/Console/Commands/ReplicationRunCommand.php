@@ -45,7 +45,7 @@ class ReplicationRunCommand extends Command
 
         $started = microtime(true);
         $upkeep = $owner->upkeep();
-        $this->line("Copies stopped because their link ended: {$upkeep['stopped']}. Deletes confirmed by holders: {$upkeep['told']}.");
+        $this->line("Copies stopped because their link ended: {$upkeep['stopped']}. Deletes confirmed by holders: {$upkeep['told']}. Failing boxes: {$upkeep['failing']}. Copies repaired elsewhere: {$upkeep['moved']}.");
 
         $maxParts = max(0, (int) $this->option('parts'));
         // One question travels as one small request, so the round is sized by the cores of this box.
