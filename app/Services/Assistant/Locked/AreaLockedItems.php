@@ -51,6 +51,25 @@ class AreaLockedItems extends TableLockedItems
                 $by[(string) $row->kind][] = $id;
             }
         }
+        // W-0607: a note in a locked folder is a locked note. Its id joins the list, so every
+        // read of the assistant leaves it out and the last check knows its title.
+        $folders = $by['folder'] ?? [];
+        if ($folders !== [] && LockedArea::foldersReady()) {
+            try {
+                $inside = DB::table('personal_notes')->where('user_id', $userId)->whereIn('grouping_id', $folders)->limit(self::MOST + 1)->pluck('id');
+            } catch (\Throwable) {
+                return null;
+            }
+            if ($inside->count() > self::MOST) {
+                return null;
+            }
+            foreach ($inside as $id) {
+                $id = strtolower((string) $id);
+                if (! in_array($id, $by['note'] ?? [], true)) {
+                    $by['note'][] = $id;
+                }
+            }
+        }
 
         return $by;
     }
@@ -65,6 +84,12 @@ class AreaLockedItems extends TableLockedItems
         try {
             $more = DB::table('locked_areas')->where('kind', $kind)->whereIn('item_id', $ids)->limit(200)->pluck('item_id')
                 ->map(fn ($id) => strtolower((string) $id))->all();
+            if ($kind === 'note' && LockedArea::foldersReady()) {
+                // W-0607: a note in a folder that its owner locked.
+                $inFolder = DB::table('personal_notes as n')->join('locked_areas as la', fn ($j) => $j->on('la.item_id', '=', 'n.grouping_id')->on('la.user_id', '=', 'n.user_id'))
+                    ->where('la.kind', 'folder')->whereIn('n.id', $ids)->limit(200)->pluck('n.id')->map(fn ($id) => strtolower((string) $id))->all();
+                $more = array_merge($more, $inFolder);
+            }
         } catch (\Throwable) {
             // The lock cannot be read. Every item asked about is treated as locked.
             return $ids;
