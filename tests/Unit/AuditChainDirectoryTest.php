@@ -71,7 +71,13 @@ final class AuditChainDirectoryTest extends TestCase
         $queries = DB::getQueryLog(); self::assertCount($expected, $queries);
         foreach ($queries as $query) {
             self::assertMatchesRegularExpression('/^select .* from "audit_log" .*limit (1|26)$/', $query['query']);
-            foreach (['count(', 'max(', 'offset', 'payload', 'actor_user_id', 'select *'] as $forbidden) self::assertStringNotContainsString($forbidden, $query['query']);
+            // Ruling voice-mark-public (2026-12-19, W-1010): the reader takes one stored mark by its JSON path (how the act
+            // was confirmed) and a yes or no that the entry has an actor. No other part of the payload and no actor id is read.
+            $read = $query['query'];
+            foreach (['json_extract("payload", \'$."_confirmed_by"\') as "confirmed_mark"', '"payload"->>\'_confirmed_by\' as "confirmed_mark"', '(actor_user_id is not null) as by_person'] as $allowed) {
+                $read = str_replace($allowed, '', $read);
+            }
+            foreach (['count(', 'max(', 'offset', 'payload', 'actor_user_id', 'select *'] as $forbidden) self::assertStringNotContainsString($forbidden, $read);
         }
     }
 
@@ -105,7 +111,10 @@ final class AuditChainDirectoryTest extends TestCase
         $props = $this->props('/system/audit-chain?seq=4&entries_cursor=ignored&jurisdiction=fixture-place', 'entries');
         self::assertSame(['entries'], array_keys($props)); $receipt = $props['entries'];
         self::assertSame(['status' => 'found', 'seq' => '4'], $receipt['selection']); self::assertCount(1, $receipt['data']);
-        self::assertSame(['seq', 'occurred_at', 'module', 'event', 'ref', 'hash', 'prev_hash', 'rejected', 'blocked_reason'], array_keys($receipt['data'][0]));
+        self::assertSame(['seq', 'occurred_at', 'module', 'event', 'ref', 'hash', 'prev_hash', 'rejected', 'blocked_reason', 'confirmed_by'], array_keys($receipt['data'][0]));
+        self::assertSame('unknown', $receipt['data'][0]['confirmed_by'], 'An entry with an actor and no mark reads as unknown.');
+        self::assertStringNotContainsString('private_fixture', (string) json_encode($receipt));
+        self::assertStringNotContainsString('synthetic-private-actor', (string) json_encode($receipt));
         self::assertTrue($receipt['data'][0]['rejected']); self::assertSame('Synthetic refusal', $receipt['data'][0]['blocked_reason']);
         self::assertSame(['previous' => null, 'next' => null], $receipt['pages']);
         self::assertStringNotContainsString('private_fixture', json_encode($props));
