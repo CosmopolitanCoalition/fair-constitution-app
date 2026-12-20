@@ -193,6 +193,7 @@ class SatelliteNodeTest extends TestCase
 
     protected function tearDown(): void
     {
+        VoiceRelay::$engineProbe = null;
         if ($this->mediaBase !== '') {
             $this->removeTree($this->mediaBase);
         }
@@ -576,6 +577,37 @@ class SatelliteNodeTest extends TestCase
     }
 
     // ── (d) Voice ────────────────────────────────────────────────────────────────────────────
+
+    public function test_the_automatic_voice_choice_reads_the_host_and_the_installed_speech_engine(): void
+    {
+        // W-0550: a host with the memory and the cores, like an 8 GB helper box.
+        config(['satellite.voice.memory_share' => 0.25, 'satellite.voice.appetite_mb' => 1, 'satellite.voice.min_cores' => 1]);
+        app(NodeKind::class)->set(NodeKind::SATELLITE, (string) $this->annA->id);
+        $this->assertSame('auto', VoiceRelay::choice());
+
+        // No speech engine is installed here: the speech goes to the main node, and the page says so.
+        VoiceRelay::$engineProbe = fn () => false;
+        $this->assertSame(VoiceRelay::MAIN, VoiceRelay::effective());
+        $this->assertTrue(VoiceRelay::sendsToMain());
+        $this->assertSame(VoiceRelay::MAIN, VoiceRelay::view()['auto_would']);
+
+        // The speech engine is installed and answers: this box makes the text itself.
+        VoiceRelay::$engineProbe = fn () => true;
+        $this->assertSame(VoiceRelay::HERE, VoiceRelay::effective());
+        $this->assertSame(VoiceRelay::HERE, VoiceRelay::view()['auto_would']);
+
+        // A host too small sends to the main node even with the engine there.
+        config(['satellite.voice.appetite_mb' => 100000000]);
+        $this->assertSame(VoiceRelay::MAIN, VoiceRelay::effective());
+
+        // The owner's own choice of this box wins over the probe.
+        VoiceRelay::$engineProbe = fn () => false;
+        VoiceRelay::save(VoiceRelay::HERE);
+        $this->assertSame(VoiceRelay::HERE, VoiceRelay::effective());
+        // A full node always processes speech itself.
+        app(NodeKind::class)->set(NodeKind::FULL, (string) $this->annA->id);
+        $this->assertSame(VoiceRelay::HERE, VoiceRelay::effective());
+    }
 
     public function test_the_voice_choice_follows_the_host_numbers_given_to_it(): void
     {

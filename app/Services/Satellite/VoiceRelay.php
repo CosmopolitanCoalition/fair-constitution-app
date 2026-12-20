@@ -22,7 +22,8 @@ use Illuminate\Support\Str;
  * speech into text, and the relay of the speech to the main node.
  *
  * One setting, instance_settings.satellite_voice:
- *   auto   the box decides from the host: the memory and the cores read from the host now
+ *   auto   the box decides from the host: the memory and the cores read from the host now, and
+ *          whether the speech engine of this box is installed and answers (W-0550)
  *   here   the speech engines of this box make the text and the speech
  *   main   the box sends the speech to the person's main node
  * A full node always processes speech itself.
@@ -116,8 +117,48 @@ class VoiceRelay
             return $choice;
         }
         $h = self::host();
+        if (self::decide($h['memory_mb'], $h['cores']) !== self::HERE) {
+            return self::MAIN;
+        }
 
-        return self::decide($h['memory_mb'], $h['cores']);
+        // W-0550: the host could run the speech engines, but they must also be installed and answer
+        // here. A helper box with the memory and no speech engine sends its speech to the main node.
+        return self::engineHere() ? self::HERE : self::MAIN;
+    }
+
+    /** Test seam: replaces the probe of the local speech engine. Returns true when it answers. */
+    public static ?\Closure $engineProbe = null;
+
+    /** Seconds one probe result of the local speech engine is kept. */
+    private const ENGINE_PROBE_TTL = 300;
+
+    /**
+     * Does the speech to text engine of this box answer? A short connection to its port, kept for
+     * a few minutes so a spoken turn does not wait on it each time. Both answers expire.
+     */
+    public static function engineHere(): bool
+    {
+        if (self::$engineProbe !== null) {
+            return (bool) (self::$engineProbe)();
+        }
+        $host = (string) config('assistant.voice.whisper_host');
+        $port = (int) config('assistant.voice.whisper_port');
+        if ($host === '' || $port < 1) {
+            return false;
+        }
+        try {
+            return (bool) \Illuminate\Support\Facades\Cache::remember('satellite.voice.engine_here', self::ENGINE_PROBE_TTL, function () use ($host, $port) {
+                $s = @stream_socket_client('tcp://'.$host.':'.$port, $errno, $error, 1);
+                if ($s === false) {
+                    return 0;
+                }
+                fclose($s);
+
+                return 1;
+            });
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     public static function sendsToMain(): bool
@@ -142,7 +183,9 @@ class VoiceRelay
     {
         $h = self::host();
 
-        return ['choice' => self::choice(), 'effective' => self::effective(), 'auto_would' => self::decide($h['memory_mb'], $h['cores']),
+        $auto = self::decide($h['memory_mb'], $h['cores']) === self::HERE && self::engineHere() ? self::HERE : self::MAIN;
+
+        return ['choice' => self::choice(), 'effective' => self::effective(), 'auto_would' => $auto,
             'host' => $h, 'available' => self::available()];
     }
 
