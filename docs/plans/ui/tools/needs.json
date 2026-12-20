@@ -2560,5 +2560,179 @@
   "thing": "Nothing from the operator",
   "step": "Nothing.",
   "desk_can": "Repeat the run under load on the PC, find the files that fail, set the number of files at one time from the machine and test three runs."
+ },
+ "W-0996": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Design the copy of the working rows with the sealing of ballots and keys, build it, and test it with two boxes on the PC."
+ },
+ "W-0997": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Remove the wait once the records are copied at once, and test the election on the other box."
+ },
+ "W-0998": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the mesh-level setting, the wait and the resync procedure, and test them with two boxes on the PC."
+ },
+ "W-0999": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Change the end date rule and pin it in a constitutional test."
+ },
+ "W-1000": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Give every body a closing time and test the clock close."
+ },
+ "W-1001": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the chair for the day and test it."
+ },
+ "W-1002": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the two settings, the forcing act and the expiry on the clock, and test them."
+ },
+ "W-1003": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the join act and the order of the pile, and test them."
+ },
+ "W-1004": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Change the three seatings and test each."
+ },
+ "W-1005": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Derive the member role from an open stake, and test the ballot and the candidacy."
+ },
+ "W-1006": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Change the bound and test it."
+ },
+ "W-1007": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the time and the silent-juror case, and test the three orders."
+ },
+ "W-1008": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Widen the two gates and test them."
+ },
+ "W-1009": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the mark and test both ways an appeal leaves the verdict in force."
+ },
+ "W-1010": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Widen the mark, show it on the record pages, and test it."
+ },
+ "W-1011": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Research the sizes of real governing bodies of small places and write the table with sources."
+ },
+ "W-1012": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Move the values to the settings and remove the box keys."
+ },
+ "W-1013": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Remove the starting threshold, build the small forms and the list of open seats, and test it."
+ },
+ "W-1014": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the breakpoint check on the clock and test it."
+ },
+ "W-1015": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Remove the key and its readers, and move the demo command to the tour boundary."
+ },
+ "W-1016": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Tie the instant path to a verification and test both paths."
+ },
+ "W-1017": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Move the value to the settings and test it."
+ },
+ "W-1018": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build sorting in the shared part, move the other tables to it, and check each page in the browser."
+ },
+ "W-1019": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Add the rule of the body and the reason, and test the three cases."
+ },
+ "W-1020": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the three levels of choice and the personal choice for incoming text, and test them with the engine of the box."
+ },
+ "W-1021": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Wait for the research on telling voices apart (W-0976), then build it."
+ },
+ "W-1022": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the runner on the practice parts and the speech parts that exist, and check it on a box screen by capture."
+ },
+ "W-1023": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Build the boundary on the rehearsal transaction and test it."
+ },
+ "W-1024": {
+  "group": "none",
+  "thing": "Nothing from the operator",
+  "step": "Nothing.",
+  "desk_can": "Write the list and the check, then run every tour in order and record each result."
  }
 }
