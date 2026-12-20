@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Ballot;
 use App\Models\ElectionRace;
+use App\Models\ReferendumQuestion;
 use App\Services\AuditService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -36,6 +37,12 @@ use Illuminate\Support\Facades\DB;
  * Root hash = sha256 of the ascending-sorted hashes concatenated — a
  * compact integrity anchor, not a Merkle tree (at Phase B scale the full
  * list IS the inclusion proof; the read endpoint serves it verbatim).
+ *
+ * W-0761: a referendum ballot has no race. Each referendum question gets its own
+ * publication (publishQuestion), the same event with `referendum_question_id`
+ * in place of `race_id`, written by the tally just before it counts the question.
+ * checkReceipt() checks a receipt against one published entry alone: the hash
+ * is in the list and the list gives the published root.
  *
  * Idempotent per race (one publication entry, ever) — re-dispatch and
  * retry-after-CLUSTER both converge. Queued on `long-running` alongside
@@ -95,6 +102,69 @@ class PublishBallotHashesJob implements ShouldQueue
             actorId: null,
             jurisdictionId: $race->jurisdiction_id,
         );
+    }
+
+    /**
+     * W-0761: publishes the sorted hash list and root of one referendum question.
+     * Called by ReferendumService::tallyForElection before the question is counted.
+     * Idempotent per question (one publication entry, ever).
+     */
+    public static function publishQuestion(ReferendumQuestion $question, AuditService $audit): void
+    {
+        $published = DB::table('audit_log')
+            ->where('module', 'elections')
+            ->where('event', self::EVENT)
+            ->where('payload->referendum_question_id', (string) $question->id)
+            ->exists();
+
+        if ($published) {
+            return;
+        }
+
+        // The same physical re-order as a race. PostgreSQL only: the statement exists nowhere else.
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            DB::statement('CLUSTER ballots USING ballots_ballot_hash_unique');
+        }
+
+        $hashes = Ballot::query()
+            ->where('referendum_question_id', (string) $question->id)
+            ->orderBy('ballot_hash')
+            ->pluck('ballot_hash')
+            ->all();
+        sort($hashes, SORT_STRING);
+
+        $audit->append(
+            module: 'elections',
+            event: self::EVENT,
+            payload: [
+                'election_id'            => $question->election_id,
+                'referendum_question_id' => (string) $question->id,
+                'ballot_count'           => count($hashes),
+                'root_hash'              => self::rootHash($hashes),
+                'ballot_hashes'          => $hashes,
+            ],
+            ref: 'WF-CIV-04',
+            actorId: null,
+            jurisdictionId: $question->jurisdiction_id !== null ? (string) $question->jurisdiction_id : null,
+        );
+    }
+
+    /**
+     * W-0761: does this receipt hash stand in this published entry? Reads the
+     * public payload alone: the hash is in the list, and the list gives the
+     * root the entry states (a changed list fails).
+     *
+     * @param  array<string, mixed>  $payload  the payload of one ballot_hashes.published entry
+     */
+    public static function checkReceipt(string $ballotHash, array $payload): bool
+    {
+        $hashes = $payload['ballot_hashes'] ?? null;
+        $root = $payload['root_hash'] ?? null;
+        if (! is_array($hashes) || ! is_string($root)) {
+            return false;
+        }
+
+        return in_array($ballotHash, $hashes, true) && hash_equals($root, self::rootHash($hashes));
     }
 
     /**
