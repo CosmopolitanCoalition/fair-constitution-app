@@ -37,6 +37,9 @@ class DirectMessagesTest extends TestCase
     /** When true, the faked homeserver answers. When false, every outside request fails. */
     private bool $matrixUp = false;
 
+    /** W-0504: when true, the faked homeserver takes a change of the history rule of a room. */
+    private bool $stateUp = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -114,7 +117,9 @@ class DirectMessagesTest extends TestCase
         });
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_120000_create_personal_notes_table',
             '2026_12_12_140000_owned_credentials', '2026_12_12_230000_credential_types', '2026_12_13_120000_create_households',
-            '2026_12_18_150000_create_addresses_and_credential_assets', '2026_12_19_100000_create_direct_messages'] as $m) {
+            '2026_12_18_150000_create_addresses_and_credential_assets', '2026_12_19_100000_create_direct_messages',
+            // W-0504: the rules of a room, and the join number of a member.
+            '2027_01_26_110000_room_rules'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         DB::table('instance_settings')->insert([
@@ -137,6 +142,9 @@ class DirectMessagesTest extends TestCase
             }
             if ($this->matrixUp && str_contains($url, '/_matrix/client/v3/createRoom')) {
                 return Http::response(['room_id' => '!made:node.test']);
+            }
+            if ($this->matrixUp && $this->stateUp && str_contains($url, '/state/m.room.history_visibility')) {
+                return Http::response(['event_id' => '$state:node.test']);
             }
             if ($this->matrixUp && str_contains($url, '/kick')) {
                 return Http::response([]);
@@ -615,5 +623,170 @@ class DirectMessagesTest extends TestCase
         $trip = (string) $this->actingAs($ann)->postJson('/messages', ['title' => 'Trip', 'addresses' => [$this->at('cy'), $this->at('bo')]])->assertCreated()->json('conversation.id');
         $this->actingAs($cy)->postJson("/messages/$trip/leave")->assertOk();
         $this->actingAs($cy)->getJson("/messages/$trip")->assertNotFound();
+    }
+
+    // ── W-0504: the rules of a group (operator ruling 2026-12-20) ────────────────────────────
+
+    /** Ann's household group with Bo in it. @return array{0: User, 1: User, 2: object, 3: string} */
+    private function homeGroup(): array
+    {
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        $home = app(Households::class)->home($ann->id);
+        $this->actingAs($ann)->postJson("/household/{$home->id}/invite", ['email' => $bo->email, 'role' => 'adult', 'relationship' => 'partner'])->assertOk();
+        $this->actingAs($bo)->postJson("/household/{$home->id}/respond", ['accept' => true])->assertOk();
+        $group = (string) $this->actingAs($ann)->postJson('/messages', ['household_id' => $home->id])->assertCreated()->json('conversation.id');
+
+        return [$ann, $bo, $home, $group];
+    }
+
+    private function rulesOf(User $reader, string $conversation): ?array
+    {
+        return $this->actingAs($reader)->getJson("/messages/$conversation")->assertOk()->json('conversation.rules');
+    }
+
+    private function listRow(User $reader, string $conversation): array
+    {
+        return collect($this->actingAs($reader)->getJson('/messages/list')->assertOk()->json('data'))->firstWhere('id', $conversation);
+    }
+
+    public function test_an_admin_sets_the_history_rule_of_a_group_and_a_person_who_is_not_an_admin_cannot(): void
+    {
+        [$ann, $bo, , $group] = $this->homeGroup();
+        $cy = $this->person('cy@example.test');
+
+        // The first rule: every member reads the earlier messages, and the person who made the group is the one admin.
+        $first = $this->rulesOf($ann, $group);
+        $this->assertSame(['all', 'one', [$ann->id], true], [$first['history'], $first['admins'], $first['admin_ids'], $first['can_set']]);
+        $this->assertFalse($this->rulesOf($bo, $group)['can_set']);
+
+        // Bo is in the group and is not an admin. Cy is not in the group.
+        $this->actingAs($bo)->postJson("/messages/$group/rules", ['history' => 'joined'])->assertStatus(403);
+        $this->actingAs($cy)->postJson("/messages/$group/rules", ['history' => 'joined'])->assertNotFound();
+        $this->assertSame('all', $this->rulesOf($bo, $group)['history']);
+        $this->actingAs($ann)->postJson("/messages/$group/rules", ['history' => 'sometimes'])->assertStatus(422);
+
+        $set = $this->actingAs($ann)->postJson("/messages/$group/rules", ['history' => 'joined'])->assertOk()->json('rules');
+        $this->assertSame(['joined', 'one', [$ann->id]], [$set['history'], $set['admins'], $set['admin_ids']]);
+        $this->assertSame('joined', $this->rulesOf($bo, $group)['history'], 'every member reads the rule');
+
+        // A conversation of two people has no rules: both are in it from its first message.
+        $pair = $this->talk($ann, 'cy');
+        $this->assertNull($this->rulesOf($ann, $pair));
+        $this->actingAs($ann)->postJson("/messages/$pair/rules", ['history' => 'joined'])->assertStatus(422);
+    }
+
+    public function test_a_person_who_joins_a_group_reads_the_earlier_messages_only_when_the_rule_says_so(): void
+    {
+        [$ann, $bo, $home, $group] = $this->homeGroup();
+        $early = (string) $this->write($ann, $group, 'early word')->assertCreated()->json('message.id');
+        $file = $this->actingAs($ann)->post("/messages/$group/messages", ['file' => UploadedFile::fake()->createWithContent('plan.pdf', str_repeat('x', 2048))], ['Accept' => 'application/json'])
+            ->assertCreated()->json('message.file');
+        $this->actingAs($ann)->postJson("/messages/$group/rules", ['history' => 'joined'])->assertOk();
+
+        // Cy joins the household, and with it the group, after the two messages.
+        $cy = $this->person('cy@example.test');
+        $this->actingAs($ann)->postJson("/household/{$home->id}/invite", ['email' => $cy->email, 'role' => 'adult', 'relationship' => 'partner'])->assertOk();
+        $this->actingAs($cy)->postJson("/household/{$home->id}/respond", ['accept' => true])->assertOk();
+
+        // "From joining": nothing of the time before. The list shows no last message and counts nothing as unread.
+        $row = $this->listRow($cy, $group);
+        $this->assertSame([null, 0], [$row['preview'], $row['unread']]);
+        $this->assertSame([], $this->texts($cy, $group));
+        $this->actingAs($cy)->get($file['url'])->assertNotFound();
+        $this->assertNull(app(DirectMessages::class)->translationSource($cy, $group, $early), 'the translate control gets no earlier text');
+
+        // A message after the join is read. An answer to an earlier message shows no text of that message.
+        $this->write($bo, $group, 'late word', ['reply_to' => $early])->assertCreated();
+        $seen = $this->actingAs($cy)->getJson("/messages/$group")->assertOk()->json('messages');
+        $this->assertSame(['late word'], array_column($seen, 'body'));
+        $this->assertSame('', $seen[0]['reply_to']['body']);
+        $row = $this->listRow($cy, $group);
+        $this->assertSame(['late word', 1], [$row['preview']['text'], $row['unread']]);
+        // A member who was there reads all of it.
+        $this->assertSame(['early word', '', 'late word'], $this->texts($bo, $group));
+        $this->actingAs($bo)->get($file['url'])->assertOk();
+
+        // The copy of the account holds what the person reads, no more.
+        $copy = app(\App\Services\Account\ExportSections::class);
+        $export = fn (User $who) => array_column(json_decode((string) $copy->build('messages', (string) $who->id)["messages/$group.json"], true), 'body');
+        $this->assertSame(['late word'], $export($cy));
+        $this->assertCount(3, $export($bo));
+
+        // "Earlier history": the admin opens it, and the same person reads the earlier messages too.
+        $this->actingAs($ann)->postJson("/messages/$group/rules", ['history' => 'all'])->assertOk();
+        $this->assertSame(['early word', '', 'late word'], $this->texts($cy, $group));
+        $this->actingAs($cy)->get($file['url'])->assertOk();
+        $this->assertSame('early word', app(DirectMessages::class)->translationSource($cy, $group, $early)['body']);
+    }
+
+    public function test_the_admins_of_a_group_are_everybody_one_person_or_a_few_and_an_admin_changes_the_set(): void
+    {
+        [$ann, $bo, $home, $group] = $this->homeGroup();
+        $cy = $this->person('cy@example.test');
+        $this->actingAs($ann)->postJson("/household/{$home->id}/invite", ['email' => $cy->email, 'role' => 'adult', 'relationship' => 'partner'])->assertOk();
+        $this->actingAs($cy)->postJson("/household/{$home->id}/respond", ['accept' => true])->assertOk();
+        $this->actingAs($cy)->getJson('/messages/list')->assertOk();
+        $outsider = $this->person('di@example.test');
+        $set = fn (User $by, array $body) => $this->actingAs($by)->postJson("/messages/$group/rules", $body);
+
+        // Everybody: every member is an admin, so Bo and Cy now set the rules.
+        $set($bo, ['admins' => 'everyone'])->assertStatus(403);
+        $rules = $set($ann, ['admins' => 'everyone'])->assertOk()->json('rules');
+        $this->assertSame('everyone', $rules['admins']);
+        $this->assertEqualsCanonicalizing([$ann->id, $bo->id, $cy->id], $rules['admin_ids']);
+        $this->assertTrue($this->rulesOf($cy, $group)['can_set']);
+        $set($cy, ['history' => 'joined'])->assertOk();
+
+        // One person: Bo names Bo. Ann, who made the group, is no longer an admin.
+        $set($bo, ['admins' => 'one', 'admin_ids' => [$ann->id, $bo->id]])->assertStatus(422);
+        $set($bo, ['admins' => 'one', 'admin_ids' => [$outsider->id]])->assertStatus(422);
+        $rules = $set($bo, ['admins' => 'one', 'admin_ids' => [$bo->id]])->assertOk()->json('rules');
+        $this->assertSame(['one', [$bo->id]], [$rules['admins'], $rules['admin_ids']]);
+        $set($ann, ['history' => 'all'])->assertStatus(403);
+        $set($cy, ['admins' => 'everyone'])->assertStatus(403);
+        $this->assertFalse($this->rulesOf($ann, $group)['can_set']);
+
+        // A few: Bo names Ann and Bo. Cy is not an admin.
+        $set($bo, ['admins' => 'few', 'admin_ids' => [$bo->id]])->assertStatus(422);
+        $rules = $set($bo, ['admins' => 'few', 'admin_ids' => [$ann->id, $bo->id]])->assertOk()->json('rules');
+        $this->assertSame('few', $rules['admins']);
+        $this->assertEqualsCanonicalizing([$ann->id, $bo->id], $rules['admin_ids']);
+        $set($ann, ['history' => 'all'])->assertOk();
+        $set($cy, ['history' => 'joined'])->assertStatus(403);
+        $this->assertSame('all', $this->rulesOf($cy, $group)['history'], 'the history rule stays when the admin set changes');
+
+        // A room is never left with no admin: the one admin leaves the group, and the person who made it is the admin again.
+        $trip = (string) $this->actingAs($ann)->postJson('/messages', ['title' => 'Trip', 'addresses' => [$this->at('bo'), $this->at('cy')]])->assertCreated()->json('conversation.id');
+        $this->actingAs($ann)->postJson("/messages/$trip/rules", ['admins' => 'one', 'admin_ids' => [$bo->id]])->assertOk();
+        $this->actingAs($ann)->postJson("/messages/$trip/rules", ['history' => 'joined'])->assertStatus(403);
+        $this->actingAs($bo)->postJson("/messages/$trip/leave")->assertOk();
+        $this->assertSame([$ann->id], $this->rulesOf($ann, $trip)['admin_ids']);
+        $this->actingAs($ann)->postJson("/messages/$trip/rules", ['history' => 'joined'])->assertOk();
+    }
+
+    public function test_an_encrypted_group_keeps_its_history_rule_on_the_homeserver(): void
+    {
+        config(['matrix.appservice.as_token' => 'as-test', 'matrix.appservice.hs_token' => 'hs-test']);
+        $this->matrixUp = true;
+        $ann = $this->person('ann@example.test');
+        $this->person('bo@example.test');
+        $this->person('cy@example.test');
+        $trip = $this->actingAs($ann)->postJson('/messages', ['title' => 'Trip', 'addresses' => [$this->at('bo'), $this->at('cy')]])->assertCreated()->json('conversation');
+        $this->assertSame('matrix', $trip['encryption']['mode']);
+        // The room is made with history from the invitation on, so the first rule is "from joining".
+        $this->assertSame('joined', $trip['rules']['history']);
+
+        // The homeserver does not take the change: nothing is stored, and the page says so.
+        $this->actingAs($ann)->postJson("/messages/{$trip['id']}/rules", ['history' => 'all'])->assertStatus(503);
+        $this->assertSame('joined', $this->rulesOf($ann, $trip['id'])['history']);
+
+        $this->stateUp = true;
+        $this->actingAs($ann)->postJson("/messages/{$trip['id']}/rules", ['history' => 'all'])->assertOk();
+        $this->assertSame('all', $this->rulesOf($ann, $trip['id'])['history']);
+        Http::assertSent(fn ($request) => $request->method() === 'PUT' && str_contains($request->url(), '/state/m.room.history_visibility')
+            && ($request->data()['history_visibility'] ?? null) === 'shared');
+        $this->actingAs($ann)->postJson("/messages/{$trip['id']}/rules", ['history' => 'joined'])->assertOk();
+        Http::assertSent(fn ($request) => $request->method() === 'PUT' && ($request->data()['history_visibility'] ?? null) === 'joined');
     }
 }

@@ -1001,6 +1001,8 @@ Route::middleware('auth')->prefix('messages')->group(function () {
     Route::post('/{id}/read', [$d, 'read'])->whereUuid('id')->middleware('throttle:240,1,dmx-read')->name('messages.read');
     Route::post('/{id}/mute', [$d, 'mute'])->whereUuid('id')->middleware('throttle:30,1,dmx-mute')->name('messages.mute');
     Route::post('/{id}/leave', [$d, 'leave'])->whereUuid('id')->middleware('throttle:30,1,dmx-leave')->name('messages.leave');
+    // W-0504: an admin of a group sets who reads the earlier messages and who the admins are.
+    Route::post('/{id}/rules', [$d, 'rules'])->whereUuid('id')->middleware('throttle:30,1,dmx-rules')->name('messages.rules');
     Route::post('/{id}/block', [$d, 'block'])->whereUuid('id')->middleware('throttle:30,1,dmx-block')->name('messages.block');
     Route::post('/{id}/report', [$d, 'report'])->whereUuid('id')->middleware('throttle:10,1,dmx-report')->name('messages.report');
     Route::post('/{id}/call', [$d, 'call'])->whereUuid('id')->middleware('throttle:20,1,dmx-call')->name('messages.call');
@@ -3310,6 +3312,9 @@ Route::middleware('auth')->prefix('civic')->name('civic.')->group(function () {
         ->whereUuid('space')->name('rooms.post');
     Route::post('/rooms/{space}/leave', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'leave'])
         ->whereUuid('space')->name('rooms.leave');
+    // W-0504: an admin of the room sets who reads the earlier messages and who the admins are.
+    Route::post('/rooms/{space}/rules', [\App\Http\Controllers\Civic\PrivateRoomController::class, 'rules'])
+        ->whereUuid('space')->middleware('throttle:30,1,room-rules')->name('rooms.rules');
     Route::post('/matrix/private-call-token', \App\Http\Controllers\Matrix\PrivateCallTokenController::class)
         ->name('matrix.private-call-token');
 

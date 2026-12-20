@@ -142,6 +142,15 @@ class MeetingTranscripts
             return ! $t->is_private || ($user !== null && (string) $t->started_by_user_id === (string) $user->getKey());
         }
         $ref['private'] = (bool) $t->is_private || (bool) $ref['private'];
+        // W-0504: in a private room with the rule "from joining", a member does not read the transcript of a call that ended before that member joined.
+        if ($user !== null && $t->room_kind === 'private' && ($t->closed_at ?? null) !== null) {
+            // A node with no table of private rooms has no such room and no rule to ask.
+            $space = rescue(fn () => \App\Models\SocialSpace::query()->find((string) $t->room_id), null, false);
+            $since = $space !== null ? app(\App\Services\Social\PrivateRoomService::class)->sinceMs($space, $user) : null;
+            if ($since !== null && \Illuminate\Support\Carbon::parse($t->closed_at)->getTimestampMs() < $since) {
+                return false;
+            }
+        }
 
         return $this->mayRead($user, $ref);
     }
