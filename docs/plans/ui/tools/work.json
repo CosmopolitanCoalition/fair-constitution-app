@@ -48885,10 +48885,10 @@
   {
    "id": "W-1034",
    "title": "Bring a WordPress site into a node site: pages, posts, media, menus and old addresses",
-   "phase": "F33",
-   "order": 458,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Websites on a node are built (row W-0748): a block page builder, a public front door, own host names. Nothing reads a WordPress export today. Elementor pages are stored as layout data inside WordPress; the import maps them to the node's block kinds and reports what it could not map. Size: L.",
    "done_when": "A command and a page take a WordPress export file and its media folder and make a draft node site: every page and post, the media, the menus, and a redirect for each old address. A report lists each page with what was mapped and what was not. A test imports a sample export with Elementor layouts. Nothing is published without the owner.",
@@ -48901,23 +48901,27 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: SiteWordPressImportTest (pages, posts, media, menu and a redirect per old address; a report; nothing made twice; public only when the owner publishes). The first start and websites set passes on main on Enterprise (73 tests). The run with a real export file is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order: migrate the content of the Elementor sites."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SiteWordPressImportTest (pages, posts, media, menu and a redirect per old address; a report; nothing made twice; public only when the owner publishes)."
     }
-   ],
-   "wave": "U",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1035",
    "title": "Search engine functions on a node site: titles, descriptions, sitemap, robots file, redirects, share cards, structured data",
-   "phase": "F33",
-   "order": 459,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Read first what the Sites code gives today (app/Services/Sites, resources/views/sites). The WordPress sites use a plugin for these functions. Size: M.",
    "done_when": "Each page of a node site has a title and description the owner can set, a share card, and structured data for its kind. The site serves a sitemap and a robots file. Old addresses redirect. A test reads each of these from a sample site. The row lists what existed before and what was added.",
@@ -48930,15 +48934,19 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: SiteSearchTest (title, description, share card and structured data per page; sitemap and robots; hidden from search; old addresses redirect). The first start and websites set passes on main on Enterprise (73 tests). The run with a real export file is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order: migrate the functions of what the SEO does."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SiteSearchTest (title, description, share card and structured data per page; sitemap and robots; hidden from search; old addresses redirect)."
     }
-   ],
-   "wave": "U",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1036",
@@ -49195,10 +49203,10 @@
   {
    "id": "W-1043",
    "title": "Templates carry the Coalition and the Foundation as community organizations, with the constitutional parts",
-   "phase": "F33",
-   "order": 462,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Every node starts with every part (ruling 2026-12-13). He wants the two organizations present in each template, so a box that joins the community finds them, and a household or organization box still carries the constitutional parts. Size: M.",
    "done_when": "A box made from any template (PC, Raspberry Pi, cloud) shows the Cosmopolitan Party Foundation and the Cosmopolitan Coalition of United Earth as organizations from the first start, marked as carried by the template, with no made-up members. The constitutional engine is present on a box used only for a household or an organization. A test makes a fresh box and reads both.",
@@ -49211,15 +49219,19 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: TemplateOrganizationsTest (a fresh box shows the Foundation and the Coalition, carried by the template, with no members; a later run writes nothing). The first start and websites set passes on main on Enterprise (73 tests). The run with a real export file is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His words."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. TemplateOrganizationsTest (a fresh box shows the Foundation and the Coalition, carried by the template, with no members; a later run writes nothing)."
     }
-   ],
-   "wave": "U",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1044",
@@ -49317,10 +49329,10 @@
   {
    "id": "W-1047",
    "title": "Courses from LifterLMS become node learning tracks",
-   "phase": "F33",
-   "order": 465,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Both sites run LifterLMS 11.1.4. The node has education tracks, lessons and completion. Read first what the node already does for this (organizations, education, calendar, sites, payments), then build only what is missing. Size: M.",
    "done_when": "An import reads a LifterLMS course export and makes a draft track with its lessons, media and quizzes. A report lists what was not mapped.",
@@ -49335,15 +49347,19 @@
      "wave": "F33"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: SiteLifterLmsImportTest (a course export becomes a draft track with lessons, media and quizzes; nothing twice; a draft never arms the training gate). The first start and websites set passes on main on Enterprise (73 tests). The run with a real export file is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. The function exists on the two WordPress sites today (desk read of 2026-12-19, plugin folders only)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SiteLifterLmsImportTest (a course export becomes a draft track with lessons, media and quizzes; nothing twice; a draft never arms the training gate)."
     }
-   ],
-   "wave": "U",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1048",
