@@ -34,12 +34,12 @@ class ConversationUpkeep
     /** Roughly four characters make one token. The same estimate the model brain uses. */
     private const CHARS_PER_TOKEN = 4;
 
-    /** Whether this box has the tables of this lane. Read once in a process. */
-    private static ?bool $ready = null;
+    /** True once this process has seen the tables of this lane. Only a yes is kept: a no is read again on the next call. */
+    private static bool $ready = false;
 
     public function ready(): bool
     {
-        if (self::$ready === null || app()->runningUnitTests()) {
+        if (! self::$ready || app()->runningUnitTests()) {
             self::$ready = (bool) rescue(fn () => Schema::hasTable('assistant_conversation_summaries') && Schema::hasColumn('assistant_conversations', 'summary_seq')
                 && Schema::hasColumn('assistant_messages', 'seq'), false, false);
         }

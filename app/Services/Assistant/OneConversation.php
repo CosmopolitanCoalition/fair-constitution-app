@@ -39,13 +39,17 @@ class OneConversation
 
     private const KINDS = ['phone', 'tablet', 'desktop', 'tv', 'car', 'display', 'voice'];
 
-    /** Whether this box has the columns the one conversation needs. Read once in a process. */
-    private static ?bool $ready = null;
+    /**
+     * True once this process has seen the columns the one conversation needs. Only a yes is kept: a no is read
+     * again on the next call, so a long-running worker that started before the database update stores turns
+     * as soon as the update lands, without a restart.
+     */
+    private static bool $ready = false;
 
     /** True when the tables and columns exist. A box before its database update keeps answering without storing. */
     public function ready(): bool
     {
-        if (self::$ready === null || app()->runningUnitTests()) {
+        if (! self::$ready || app()->runningUnitTests()) {
             // The columns of 2026_12_22 are the newest this class needs. A missing table reads as a missing column.
             self::$ready = (bool) rescue(fn () => Schema::hasColumn('assistant_messages', 'seq') && Schema::hasColumn('assistant_conversations', 'revision'), false, false);
         }
