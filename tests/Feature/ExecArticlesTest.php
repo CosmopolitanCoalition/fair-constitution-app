@@ -778,6 +778,36 @@ class ExecArticlesTest extends TestCase
         $this->assertSame([2, 1], array_column($page['articles'][0]['versions'], 'version_no'));
     }
 
+    public function test_the_adopted_article_and_its_version_history_show_on_the_places_articles_page_and_its_menu_leads_there(): void
+    {
+        $this->withoutVite();
+        [$leg] = $this->placeWith(0);
+        $ann = $this->person('ann@example.test');
+        $this->seat($ann, $leg);
+
+        // Adopted by the legislature supermajority, then amended the same way.
+        $result = app(AdditionalArticleAct::class)->handle($ann, ['action' => 'propose', 'legislature_id' => (string) $leg->id,
+            'article_action' => 'add', 'title' => 'Plain language', 'body' => 'Public notices use plain language.']);
+        $this->closeChamberVote(ArticleProposal::query()->findOrFail($result['proposal_id']), ChamberVote::OUTCOME_ADOPTED);
+        $lawId = (string) ArticleProposal::query()->whereKey($result['proposal_id'])->value('law_id');
+        $amend = app(AdditionalArticleAct::class)->handle($ann, ['action' => 'propose', 'legislature_id' => (string) $leg->id,
+            'article_action' => 'amend', 'law_id' => $lawId, 'body' => 'Public notices use plain language and large print.']);
+        $this->closeChamberVote(ArticleProposal::query()->findOrFail($amend['proposal_id']), ChamberVote::OUTCOME_ADOPTED);
+
+        $this->get('/jurisdictions/riverland/articles')->assertOk()->assertInertia(fn ($p) => $p->component('Jurisdictions/Articles')
+            ->where('place.name', 'Riverland')
+            ->where('path', 'chamber')
+            ->where('articles.0.title', 'Plain language')
+            ->where('articles.0.versions.0.version_no', 2)
+            ->where('articles.0.versions.0.text', 'Public notices use plain language and large print.')
+            ->where('articles.0.versions.1.version_no', 1)
+            ->where('articles.0.versions.1.text', 'Public notices use plain language.'));
+
+        // The place's government menu holds the link to the articles page.
+        $tools = \App\Support\JurisdictionContext::tools(['slug' => 'riverland', 'legislature_id' => (string) $leg->id]);
+        $this->assertContains('/jurisdictions/riverland/articles', array_column($tools, 'href'));
+    }
+
     public function test_a_repeal_keeps_the_history(): void
     {
         [$leg] = $this->placeWith(0);
