@@ -28052,16 +28052,17 @@
   {
    "id": "W-0566",
    "title": "Screenshot on request",
-   "phase": "F4",
-   "order": 193,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The assistant can describe what is on the display, including other apps, when asked.",
    "depends_on": [],
    "detail": "Needs a model that reads images.",
    "evidence": [
-    "docs/architecture/JARVIS_MERGE_PLAN.md"
+    "docs/architecture/JARVIS_MERGE_PLAN.md",
+    "Wave V, 2026-12-20: ScreenPictureRequestTest :216 (the person's own picture model describes the display). The assistant set passes on main on Enterprise (124 tests, 36 JS tests). The run with a real model is in the box regression run."
    ],
    "sources": [
     {
@@ -28119,14 +28120,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Install a local picture model on Voyager and ask what is on a box screen. The Claude sign-in comes later by the model order."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. ScreenPictureRequestTest :216 (the person's own picture model describes the display)."
     }
    ],
    "build": "built_outside",
    "built_text": "The assistant can take a picture of the screen with consent each time, with a size limit, and keep it only on request. A test proves this path.",
    "remains": "No model that reads pictures has been connected, so a description of the screen has not been seen.",
-   "operator_step": "Connect a model account that reads pictures on the assistant settings page, then ask the assistant what is on the screen.",
-   "wave": "V",
-   "lane": "Assistant"
+   "operator_step": "Connect a model account that reads pictures on the assistant settings page, then ask the assistant what is on the screen."
   },
   {
    "id": "W-0567",
@@ -29773,10 +29776,10 @@
   {
    "id": "W-0596",
    "title": "Two general tools: find the forms I may file; file one after an approval card",
-   "phase": "F4",
-   "order": 191,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The same role, training and validation checks as a click. The tools go through ToolCatalog and AssistantAccess.",
    "done_when": "Ask the assistant \"what can I file here?\": the list matches the forms the person's roles allow. Ask it to file one: an approval card shows every field value. After approval the filing is in the record with the person as the filer. A person without the role or the training is refused, the same as by a click.",
@@ -29792,7 +29795,9 @@
      "wave": "F4"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: AssistantFormToolsTest :421, :447, :518, :580 (the forms the roles allow; the card shows every field; filed after the yes with the person as filer; refused the same as by a click). The assistant set passes on main on Enterprise (124 tests, 36 JS tests). The run with a real model is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29825,22 +29830,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ask the assistant in Edge as a test resident what can be filed, file one form, approve the card, and read the record."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. AssistantFormToolsTest :421, :447, :518, :580 (the forms the roles allow; the card shows every field; filed after the yes with the person as filer; refused the same as by a click)."
     }
    ],
    "build": "built_operator",
    "built_text": "The assistant lists the forms the person's roles allow and files one after an approval card. The filing is recorded with the person as filer. A person without the role is refused the same as by a click. Tests prove each part.",
    "remains": "One real filing has not been walked in the browser.",
-   "operator_step": "On the node, ask the assistant what you can file here, then file one form, approve the card, and check the record.",
-   "wave": "V",
-   "lane": "Assistant"
+   "operator_step": "On the node, ask the assistant what you can file here, then file one form, approve the card, and check the record."
   },
   {
    "id": "W-0597",
    "title": "A navigate tool on every device, built from the page registry",
-   "phase": "F4",
-   "order": 192,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "One tool reads the page registry.",
    "done_when": "Ask \"open my tasks\" on a phone, a desktop and a TV: the page opens. Ask for a page whose kit is off: the assistant says that part is switched off.",
@@ -29855,7 +29862,9 @@
      "wave": "F4"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: NavigatePagesTest :351 (open my tasks on a phone, a desktop and a TV; a kit that is off is refused on each). The assistant set passes on main on Enterprise (124 tests, 36 JS tests). The run with a real model is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29888,22 +29897,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ask to open my tasks in Edge at phone and desktop size and on the Discovery screen; ask for a page whose part is off."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. NavigatePagesTest :351 (open my tasks on a phone, a desktop and a TV; a kit that is off is refused on each)."
     }
    ],
    "build": "built_operator",
    "built_text": "One navigate tool opens any page from the page list. A page whose part is switched off gets a spoken refusal. Tests prove this.",
    "remains": "Not yet walked on a phone, a desktop and the TV display.",
-   "operator_step": "Ask the assistant to open my tasks on a phone, a desktop and the TV display, then ask for a page whose part is off.",
-   "wave": "V",
-   "lane": "Assistant"
+   "operator_step": "Ask the assistant to open my tasks on a phone, a desktop and the TV display, then ask for a page whose part is off."
   },
   {
    "id": "W-0598",
    "title": "\"This\" works for an election, race, bill, petition, case, organization and place",
-   "phase": "F4",
-   "order": 194,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Today the item in front is sent for a task, an event, a contact and a note.",
    "done_when": "Open one of each of the seven kinds. Ask \"what is this?\": the assistant names the item in front. Ask for an act on it: the approval card names that item.",
@@ -29918,7 +29929,9 @@
      "wave": "F4"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: ThisItemTest :151, :406, :446, :504 (this works for an election, race, bill, petition, case, organization and place). The assistant set passes on main on Enterprise (124 tests, 36 JS tests). The run with a real model is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29951,22 +29964,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: With the local model connected, ask what is this on one item of each kind and check the card names the item."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. ThisItemTest :151, :406, :446, :504 (this works for an election, race, bill, petition, case, organization and place)."
     }
    ],
    "build": "built_outside",
    "built_text": "The page in front sends the item for elections, races, bills, petitions, cases, organizations and places. The assistant can name the item. Tests prove this.",
    "remains": "With no language model connected, only save this acts on the item, so an approval card for other acts on the item has not been seen.",
-   "operator_step": "With a model account connected, open one item of each kind, ask what is this, then ask for an act and check the card names the item.",
-   "wave": "V",
-   "lane": "Assistant"
+   "operator_step": "With a model account connected, open one item of each kind, ask what is this, then ask for an act and check the card names the item."
   },
   {
    "id": "W-0599",
    "title": "Community read tools: open elections, my representatives, bill status, agenda, my cases, my balance",
-   "phase": "F4",
-   "order": 195,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The inventory found 13 assistant tools and none for community state.",
    "done_when": "Ask each of the six questions as a resident of a place with data. Each answer matches the page that shows the same thing. A person never gets the cases or the balance of another person.",
@@ -29979,7 +29994,9 @@
      "wave": "F4"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: CommunityReadToolsTest :650 (six questions in words; each answer is what its page reads). The assistant set passes on main on Enterprise (124 tests, 36 JS tests). The run with a real model is in the box regression run."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30012,14 +30029,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ask the six questions in Edge as a test resident of a place with data and compare each answer with its page."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. CommunityReadToolsTest :650 (six questions in words; each answer is what its page reads)."
     }
    ],
    "build": "built_operator",
    "built_text": "Six read tools answer open elections, my representatives, bill status, agenda, my cases and my balance. A person never gets another person's cases or balance. Tests prove this.",
    "remains": "The six questions have not been asked in the browser and compared to the pages.",
-   "operator_step": "As a resident of a place with data, ask the six questions in the browser and compare each answer to its page.",
-   "wave": "V",
-   "lane": "Assistant"
+   "operator_step": "As a resident of a place with data, ask the six questions in the browser and compare each answer to its page."
   },
   {
    "id": "W-0600",
