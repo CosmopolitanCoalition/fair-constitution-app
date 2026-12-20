@@ -4,8 +4,9 @@
  * when it has a `tour` prop (App\Http\Controllers\Flows\FlowTourController::play).
  *
  * The tour plays ONE flow on its practice run: for each step it waits until the assistant line is
- * said, does what a person would do, shows it, and goes on. The script is the first `prove` walk of
- * the flow's scenario (App\Services\Flows\Tour\FlowTour::script): no second script is written.
+ * said, does what a person would do, shows it, and goes on. The script is a `prove` walk of the
+ * flow's scenario (App\Services\Flows\Tour\FlowTour::script): no second script is written. A
+ * flow with more than one walk has one tour run per walk: each walk is a branch of the flow.
  *
  *   an info step, or an own step with no answer in the script   the tour goes on
  *   a choice, input or own step with an answer in the script     the tour keeps that answer, the
@@ -13,7 +14,9 @@
  *   an act step                                                  the tour does the act (rehearsed on the
  *                                                                server: nothing is saved), shows its answer, goes on
  *   a check step                                                 the tour waits for the viewer; in "watch"
- *                                                                it gives the right answers itself
+ *                                                                the node answers it (the page sends
+ *                                                                { watch: true }; the right answers
+ *                                                                never come to the page, work row W-1030)
  *
  * An answer of the script that is a text "read.<step>.<path>" is the value at that path in what the
  * step read (`*` takes every item of a list), as App\Services\Flows\Practice\PracticeProver::resolve
@@ -21,7 +24,7 @@
  *
  * createTourPlayer({ nav, script, tour, hooks, sleep })
  *   nav      the navigator of the page (flows/navigator.js)
- *   script   { answers, sealed, checks }
+ *   script   { answers, sealed }
  *   tour     an object to keep the state in (Run.vue passes a reactive one):
  *            status  'paused' | 'playing' | 'waiting' (the viewer answers a check) | 'stopped' (a step
  *                    did not go on) | 'ended' (the flow is over)
@@ -117,7 +120,6 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
     const state = nav.state;
     const answers = script.answers || {};
     const sealedOf = script.sealed || {};
-    const checks = script.checks || {};
     Object.assign(tour, { status: 'paused', doing: '' });
     // Each control starts a new turn: a wait of an older turn ends without doing anything more.
     let turn = 0;
@@ -160,7 +162,9 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
 
     async function go(s) {
         const open = state.run.answers?.[s.id] === undefined;
-        const r = s.optional && open && ANSWERED.includes(s.kind) ? await nav.skip() : await nav.next({ decided: true });
+        // An optional step the script does not answer is passed with "Skip for now" (an own screen too:
+        // its rule may need an answer the tour does not give).
+        const r = s.optional && open && (ANSWERED.includes(s.kind) || s.kind === 'own') ? await nav.skip() : await nav.next({ decided: true });
         return r === 'finished' ? 'finished' : r === 'moved' ? 'moved' : 'stop';
     }
 
@@ -204,7 +208,8 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
                     return 'wait';
                 }
                 tour.doing = 'check';
-                if (!(await keep(s, { values: checks[id] || {} }, mine, linger))) return 'stop';
+                // The node answers the check of a tour run itself: no right answer is on the page.
+                if (!(await keep(s, { watch: true }, mine, linger))) return 'stop';
             }
         } else if (Object.prototype.hasOwnProperty.call(answers, id)) {
             tour.doing = 'answer';

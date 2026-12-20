@@ -133,5 +133,15 @@
   "svc_failed": "The change was not saved. Try again.",
   "line_original_language": "First language: {language}",
   "line_show_original": "Show the first text",
-  "line_hide_original": "Hide the first text"
+  "line_hide_original": "Hide the first text",
+  "ch_check": "Check",
+  "mt_check_h": "Two questions",
+  "mt_check_lede": "Answer each question. A wrong answer is asked again.",
+  "mt_check_say": "Two questions on what you saw.",
+  "mt_q_errors": "Can the text of a transcript hold errors?",
+  "mt_q_errors_a": "Yes. It is made by speech to text.",
+  "mt_q_errors_b": "No. It is always exact.",
+  "mt_q_correct": "What happens to the first line when a line is corrected?",
+  "mt_q_correct_a": "It stays. The correction is a new marked line.",
+  "mt_q_correct_b": "It is removed."
 }

@@ -16,7 +16,8 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
-    /** The `tour` prop of the page: { flow, index, of, chapter, chapters: [{ id, title, flows: [{ id, catalogue, title, plays }] }] }. */
+    /** The `tour` prop of the page: { flow, index, of, walk, walk_index, walk_of, walks: [{ walk, label }], chapter,
+     *  chapters: [{ id, title, flows: [{ id, catalogue, title, plays }] }] }. */
     info: { type: Object, required: true },
     /** The state of the player (flows/tourPlayer.js): { status, doing }. */
     state: { type: Object, required: true },
@@ -31,6 +32,9 @@ const emit = defineEmits(['skip', 'go', 'watch', 'listen'])
 const { t } = useI18n()
 const w = (key, args) => t('c_flow_tour.' + key, args || {})
 const chapter = computed(() => (props.info.chapters || []).find((c) => c.id === props.info.chapter) || null)
+// Work row W-1029: the branch of the flow that plays, in plain words. A flow with one branch shows none.
+const branches = computed(() => ((props.info.walks || []).length > 1 ? props.info.walks : []))
+const branch = computed(() => branches.value.find((b) => b.walk === props.info.walk) || null)
 const status = computed(() => {
     const s = props.state
     if (s.status === 'playing' && s.doing) return w('st_' + s.doing)
@@ -46,6 +50,10 @@ const status = computed(() => {
         <p class="ft-place">
             <span>{{ w('place', { n: info.index + 1, of: info.of }) }}</span>
             <span v-if="chapter">{{ w(chapter.title) }}</span>
+        </p>
+        <p v-if="branch" class="ft-place" data-tour="branch">
+            <span>{{ w('branch_place', { n: info.walk_index + 1, of: info.walk_of }) }}</span>
+            <span>{{ w(branch.label) }}</span>
         </p>
         <p class="ft-status" role="status">{{ status }}</p>
         <details class="ft-more">
@@ -63,6 +71,12 @@ const status = computed(() => {
                     <optgroup v-for="c in info.chapters" :key="c.id" :label="w(c.title)">
                         <option v-for="f in c.flows.filter((x) => x.plays)" :key="f.id" :value="f.id">{{ t(f.catalogue + '.' + f.title) }}</option>
                     </optgroup>
+                </select>
+            </label>
+            <label v-if="branches.length" class="fs-field ft-pick">
+                <span class="fs-h2">{{ w('branch_pick') }}</span>
+                <select class="fs-inp" data-tour="branch-pick" :value="info.walk" @change="emit('go', { flow: info.flow, walk: $event.target.value })">
+                    <option v-for="b in branches" :key="b.walk" :value="b.walk">{{ w(b.label) }}</option>
                 </select>
             </label>
             <p class="ft-row"><a class="fs-btn fs-btn--text" href="/tour/flows">{{ w('leave') }}</a></p>

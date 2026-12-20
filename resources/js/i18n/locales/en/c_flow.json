@@ -240,5 +240,6 @@
   "spoken_words_page_to": "to; as; equal to; equals; with",
   "spoken_words_ballot_rank": "[i] rank {name}; my (order|ranking) is {name}",
   "spoken_words_ballot_read": "(read|read back|say|tell me) [me] my (ballot|order|ranking) [again|back]; what is my (order|ranking|ballot)",
-  "spoken_words_ballot_cast": "cast (my ballot|my vote|the ballot) [now]; (file|send|submit) my (ballot|vote) [now]"
+  "spoken_words_ballot_cast": "cast (my ballot|my vote|the ballot) [now]; (file|send|submit) my (ballot|vote) [now]",
+  "practice_sample_screen": "This screen is a sample. Its controls do not work here, and nothing on this box changes."
 }
