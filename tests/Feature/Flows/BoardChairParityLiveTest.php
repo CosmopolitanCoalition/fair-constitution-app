@@ -73,7 +73,8 @@ class BoardChairParityLiveTest extends TestCase
             $this->assertSame(ChamberVote::STATUS_CLOSED, $vote->status, 'the sixth cast closes the vote');
             $this->assertSame(6, DB::table('vote_casts')->where('vote_id', $vote->id)->count());
             $this->assertSame(7, DB::table('audit_log')->where('ref', 'F-ORG-010')->where('rejected', false)
-                ->whereIn('actor_user_id', array_map(fn ($m) => $m['user']->id, $members))->count(), 'one open and six casts, all accepted');
+                ->where('module', '!=', 'records')
+                ->whereIn('actor_user_id', array_map(fn ($m) => $m['user']->id, $members))->count(), 'one open and six casts, all accepted (the records ledger writes its own line)');
 
             $this->actingAs($members['worker-1']['user']);
             $result = $this->getJson(self::FLOW.'steps/result')->assertOk()->json();

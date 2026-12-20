@@ -38,9 +38,10 @@ use Tests\TestCase;
  *     and the Art. III section 6 worker-side math with the thresholds in force; the person opens the
  *     joint chair ballot, ranks and casts; the five sample members cast after; nothing stays. The
  *     sample board is at parity (work row W-0864): 2,000 workers, three owner and three worker seats. The
- *     F-ORG-010 handler is a stub here (the chair vote service needs PostgreSQL); the engine, the
- *     sample world and the rehearsal are the real ones. The check questions are graded and the
- *     finished practice records its completion;
+ *     practice F-ORG-010 handler is a stub; the engine, the sample world and the rehearsal are the
+ *     real ones. The check questions are graded and the finished practice records its completion;
+ *   - real mode at parity (work row W-0864): six members walk the flow with the real F-ORG-010
+ *     handler and the real chair vote service, and the sixth cast closes the vote;
  *   - real mode is honest about the gate: a person with no seat on a board reads why, the act steps
  *     are not on the path, and a filing that names the board all the same is refused by the real
  *     F-ORG-010 handler with its reason ("Only a currently seated member ...");
@@ -431,5 +432,104 @@ class BoardChairFlowTest extends TestCase
         $this->assertSame(['refused', 'Only a currently seated member of this board may participate.'], [$r['status'], $r['reason']]);
         $this->assertSame(0, DB::table('chamber_votes')->count());
         $this->assertSame(0, DB::table('vote_casts')->count());
+    }
+
+    /**
+     * Work row W-0864: a real chair vote of a board at worker parity, through the flow, with the real
+     * F-ORG-010 handler and the real chair vote service. 2,000 workers and three owner seats give three
+     * worker seats (Art. III section 6). Each of the six members walks the flow in real mode: the first
+     * opens the joint ballot, each ranks and casts, and the sixth cast closes the vote.
+     */
+    public function test_a_board_at_parity_elects_its_chair_through_the_flow_in_real_mode(): void
+    {
+        $this->pgTables(['chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'constitutional_settings', 'public_records']);
+        $place = (string) Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $place, 'name' => 'Testville', 'slug' => 'testville-'.Str::lower(Str::random(6)), 'created_at' => now(), 'updated_at' => now()]);
+        $org = (string) Str::uuid();
+        $board = (string) Str::uuid();
+        $owners = ['owner-1', 'owner-2', 'owner-3'];
+        $workerSide = array_map(fn ($i) => 'worker-'.$i, range(1, \App\Services\Organizations\CoDeterminationService::workerSeats(2000, count($owners))));
+        $this->assertCount(3, $workerSide, 'parity: as many worker seats as owner seats');
+        DB::table('boards')->insert(['id' => $board, 'boardable_type' => Board::BOARDABLE_ORGANIZATIONS, 'boardable_id' => $org,
+            'owner_seats' => 3, 'worker_seats' => 0, 'worker_headcount' => 2000, 'composition_valid' => true,
+            'status' => Board::STATUS_ACTIVE, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('organizations')->insert(['id' => $org, 'jurisdiction_id' => $place, 'type' => 'business', 'name' => 'Parity works',
+            'slug' => 'parity-'.$org, 'worker_count' => 2000, 'is_active' => true, 'is_registered' => true,
+            'status' => Organization::STATUS_ACTIVE, 'board_id' => $board, 'created_at' => now(), 'updated_at' => now()]);
+        $members = [];
+        $seatNo = 0;
+        foreach ([[BoardSeat::CLASS_OWNER_ELECTED, $owners], [BoardSeat::CLASS_WORKER_ELECTED, $workerSide]] as [$class, $refs]) {
+            foreach ($refs as $ref) {
+                $user = $this->person('Parity '.$ref);
+                $seat = (string) Str::uuid();
+                DB::table('board_seats')->insert(['id' => $seat, 'board_id' => $board, 'seat_class' => $class, 'seat_no' => ++$seatNo,
+                    'holder_user_id' => $user->id, 'is_chair' => false, 'status' => BoardSeat::STATUS_SEATED, 'created_at' => now(), 'updated_at' => now()]);
+                $members[$ref] = ['user' => $user, 'seat' => $seat];
+            }
+        }
+
+        // The board screen shows the worker side equal to the owner side.
+        $this->actingAs($members['worker-1']['user']);
+        $read = $this->getJson(self::FLOW.'/steps/board')->assertOk()->json();
+        $this->assertSame([2000, 3, 3, null], [$read['workers'], $read['owner_seats'], $read['worker_seats_by_rule'], $read['next_worker_seat_at']]);
+        $this->assertSame(['owner' => 3, 'worker' => 3], array_count_values(array_column($read['members'], 'side')));
+
+        // owner-1 is ranked first by four of six.
+        $orders = [
+            'worker-1' => ['owner-1', 'worker-1'], 'owner-1' => ['owner-1', 'worker-2'], 'owner-2' => ['owner-1', 'owner-2'],
+            'worker-3' => ['owner-1', 'worker-3'], 'owner-3' => ['worker-2', 'owner-1'], 'worker-2' => ['worker-2', 'owner-3'],
+        ];
+        $first = true;
+        foreach ($orders as $who => $order) {
+            $this->actingAs($members[$who]['user']);
+            $acts = $this->realWalk([
+                'board' => ['why' => 'open', 'organization_id' => $org, 'vote_open' => ! $first],
+                'rank' => ['rankings' => array_map(fn ($k) => $members[$k]['seat'], $order), 'names' => $order],
+            ]);
+            if ($first) {
+                $this->assertSame('accepted', $acts['open-ballot']['status'] ?? null, json_encode($acts));
+            } else {
+                $this->assertArrayNotHasKey('open-ballot', $acts, 'an open ballot is not opened again');
+            }
+            $this->assertSame('accepted', $acts['cast']['status'] ?? null, $who.': '.json_encode($acts));
+            $first = false;
+        }
+
+        $vote = DB::table('chamber_votes')->where('body_type', \App\Models\ChamberVote::BODY_BOARD)->where('body_id', $board)->where('vote_type', 'board_chair_elect')->first();
+        $this->assertSame(\App\Models\ChamberVote::STATUS_CLOSED, $vote->status, 'the sixth cast closes the vote');
+        $this->assertSame(6, DB::table('vote_casts')->where('vote_id', $vote->id)->count());
+        $this->assertSame(7, DB::table('audit_log')->where('ref', 'F-ORG-010')->where('rejected', false)->where('module', '!=', 'records')->count(), 'one open and six casts, all accepted (the records ledger writes its own line)');
+
+        $this->actingAs($members['worker-1']['user']);
+        $result = $this->getJson(self::FLOW.'/steps/result')->assertOk()->json();
+        $this->assertSame('closed', $result['state'], json_encode($result));
+        $this->assertSame('Parity owner-1', $result['winner']);
+    }
+
+    /** Walks the flow in real mode from its first step to its end. Answers the act records by step. */
+    private function realWalk(array $answers): array
+    {
+        $def = app(FlowRegistry::class)->get('board-chair-vote');
+        $kinds = array_column($def['steps'], 'kind', 'id');
+        $at = (string) $def['steps'][0]['id'];
+        $acts = [];
+        for ($i = 0; $i < 30; $i++) {
+            if (array_key_exists($at, $answers)) {
+                $this->putJson(self::FLOW.'/answer', ['step' => $at, 'answer' => $answers[$at]])->assertOk();
+            }
+            if ($kinds[$at] === 'act') {
+                $acts[$at] = $this->postJson(self::FLOW.'/acts/'.$at)->assertOk()->json('act');
+            }
+            if ($kinds[$at] === 'check') {
+                return $acts;
+            }
+            $next = $this->postJson(self::FLOW.'/next', ['from' => $at])->assertOk()->json();
+            if (($next['finished'] ?? false) === true) {
+                return $acts;
+            }
+            $at = (string) $next['at'];
+        }
+
+        return $acts;
     }
 }
