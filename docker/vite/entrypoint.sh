@@ -40,7 +40,8 @@ if [ "$NEED_INSTALL" = "1" ]; then
     echo "[vite-entrypoint]   stamped hash: ${HAVE:-<missing>}" >&2
     echo "[vite-entrypoint]   desired hash: $WANT" >&2
     npm install --no-audit --no-fund --loglevel=warn
-    echo "$WANT" > "$STAMP"
+    # The stamp is the hash after the install: an install may write the lock file, and the next start must see no difference.
+    cat package.json package-lock.json 2>/dev/null | sha256sum | cut -d' ' -f1 > "$STAMP"
     echo "[vite-entrypoint] npm install complete — stamp updated" >&2
 else
     echo "[vite-entrypoint] node_modules up to date (hash $WANT) — skipping install" >&2
