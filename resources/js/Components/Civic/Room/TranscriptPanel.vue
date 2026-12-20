@@ -38,6 +38,8 @@ const w = (key, values) => t('c_transcript.' + key, values);
 // Work row W-1020: a translated line names its first language, and its first text opens by a press.
 const opened = ref(new Set());
 const toggleOriginal = (id) => { const next = new Set(opened.value); next.has(id) ? next.delete(id) : next.add(id); opened.value = next; };
+// The level whose service this room uses: the community, a household or a person.
+const levelNote = computed(() => ({ community: w('level_community'), household: w('level_household'), person: w('level_person') }[state.value?.service_level] || null));
 const firstLanguage = (line) => (line.language ? languageName(line.language, locale.value) : w('caption_spoken'));
 const call = useCall();
 const lf = useLocaleFormat(); // dates in the app language
@@ -192,7 +194,7 @@ onBeforeUnmount(() => {
         </form>
         <p v-if="error" role="alert">{{ error }}</p>
         <p v-if="state.by_rule" class="transcript-panel__note">{{ w('by_rule') }}</p>
-        <p v-if="state.service_level" class="transcript-panel__note">{{ w('level_' + state.service_level) }}</p>
+        <p v-if="levelNote" class="transcript-panel__note">{{ levelNote }}</p>
         <p v-for="line in state.notes" :key="line" class="transcript-panel__note">{{ line }}</p>
         <p v-if="state.waiting > 0 && on" class="transcript-panel__note">{{ w('waiting', { count: state.waiting }) }}</p>
         <p v-if="on && state.send_audio" class="transcript-panel__note" role="status">

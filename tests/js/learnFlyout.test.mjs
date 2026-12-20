@@ -125,8 +125,14 @@ test('page guidance and references render inside Learn; the main page keeps its 
 
 test('the video chip deep-links the surface film and notes the demo fallback', async t => {
     const f = await fixture(t);
-    // economy/work has no per-surface film -> the demo default, so the chip
+    // Work row W-1023 (the demo data boundary): on a live box the general demo recording does not
+    // stand in for a film. The chip opens the plain library and no demo note shows.
+    assert.equal(f.nodes().find(el => el.tag === 'a' && String(el.props.href ?? '').startsWith('/videos?v=')), undefined);
+    assert.ok(f.nodes().some(el => el.tag === 'a' && el.props.href === '/videos'));
+    assert.doesNotMatch(f.text(f.one('#cmd-learn')), /demo recording/);
+    // On a demo class box: economy/work has no per-surface film -> the demo default, so the chip
     // carries that id and the honest demo note appears.
+    f.page.props.instance = { demo: true }; await flush();
     const chip = f.nodes().find(el => el.tag === 'a' && String(el.props.href ?? '').startsWith('/videos?v='));
     assert.ok(chip, 'the video chip must deep-link to a film');
     assert.match(chip.props.href, /^\/videos\?v=v-/);
