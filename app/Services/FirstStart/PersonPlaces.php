@@ -130,6 +130,13 @@ class PersonPlaces
             'places' => array_map(fn ($r) => $this->shape($r, $chains[$r['id']] ?? null), $rows),
             'residency' => $residency,
             'rule' => $home === null ? null : rescue(fn () => $this->residency->rule($home, $user->fresh() ?? $user), null, false),
+            // Work row W-1069: how the person was verified ('first_start' for the first owner of the box,
+            // 'owner', 'vouch'), or null. The page states the first owner's line only on this answer.
+            'verified_via' => rescue(function () use ($user) {
+                $fresh = $user->fresh() ?? $user;
+
+                return \App\Services\Residency\ResidentVerification::verified($fresh) ? (string) $fresh->identity_verified_via : null;
+            }, null, false),
             'unplaced' => $unplaced,
         ];
     }

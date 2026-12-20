@@ -310,6 +310,7 @@
   "places_residency_kept": "Your home in {place} was already recorded.",
   "places_residency_not_recorded": "Your places are saved. Your residency could not be recorded now. You can record it later on the residency page.",
   "places_rule": "A home you state is confirmed after the set number of check-in days, unless your residency is verified. The first owner of a box is verified by the first start.",
+  "places_rule_first_owner": "You are the first owner of this box, so first start verifies you. Your home is confirmed at once. Other people wait the set days unless you verify them or residents vouch for them.",
   "places_rule_days": "Your residency is not verified. This place asks for {days} check-in days.",
   "places_rule_verified": "Your residency is verified. A home you state is confirmed at once.",
   "places_unplaced": "One place could not be found on this box's map and was not saved.",

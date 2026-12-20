@@ -12,6 +12,7 @@
  *         residency: 'confirmed' | 'waiting' | 'kept' | 'none' | 'not_recorded'
  *         rule: { instant, days } from the server (ResidencyService::rule), or null. instant means the
  *         person is verified. The page shows the rule as given and computes nothing.
+ *         verified_via: 'first_start' | 'owner' | 'vouch' | null, from the server.
  *   done  { places: [], residency: 'none', unplaced: [], skipped: true } when skipped with no place
  */
 import { computed, nextTick, onMounted, ref } from 'vue';
@@ -106,6 +107,10 @@ async function save() {
             </p>
             <p v-if="saved.rule && saved.residency !== 'not_recorded'" data-places-rule-status class="text-gov-fg-muted">
                 {{ saved.rule.instant ? t('c_firststart.places_rule_verified') : t('c_firststart.places_rule_days', { days: saved.rule.days }) }}
+            </p>
+            <!-- W-1069: the first owner of the box is verified by the first start (the server says how). -->
+            <p v-if="saved.rule && saved.rule.instant && saved.verified_via === 'first_start'" data-places-rule-first-owner class="text-gov-fg-muted">
+                {{ t('c_firststart.places_rule_first_owner') }}
             </p>
             <p v-if="saved.unplaced.length" class="text-status-warning">{{ t('c_firststart.places_unplaced') }}</p>
             <button data-fs-next type="button" class="btn btn--primary min-h-14 text-lg" @click="emit('done', saved)">{{ t('c_firststart.continue') }}</button>
