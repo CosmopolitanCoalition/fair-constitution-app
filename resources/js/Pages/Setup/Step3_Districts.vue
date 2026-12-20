@@ -1,4 +1,7 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -1289,18 +1292,18 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
                     <div class="max-h-64 overflow-y-auto">
-                        <table class="w-full text-xs text-left">
+                        <SortedRows :rows="reviewItems" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="w-full text-xs text-left">
                             <thead class="text-gov-fg-muted uppercase">
                                 <tr>
-                                    <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_legislature', 'Legislature') }}</th>
-                                    <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_kind', 'Kind') }}</th>
-                                    <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_status', 'Status') }}</th>
-                                    <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_reason', 'Reason') }}</th>
+                                    <SortTh :sort="tableSort" col="jurisdiction_name" class="py-1 pr-2">{{ t('c_setup.step3_districts.th_legislature', 'Legislature') }}</SortTh>
+                                    <SortTh :sort="tableSort" col="kind" class="py-1 pr-2">{{ t('c_setup.step3_districts.th_kind', 'Kind') }}</SortTh>
+                                    <SortTh :sort="tableSort" col="status" class="py-1 pr-2">{{ t('c_setup.step3_districts.th_status', 'Status') }}</SortTh>
+                                    <SortTh :sort="tableSort" col="reason" class="py-1 pr-2">{{ t('c_setup.step3_districts.th_reason', 'Reason') }}</SortTh>
                                     <th class="py-1 text-right">{{ t('c_setup.step3_districts.th_action', 'Action') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="text-gov-fg-strong">
-                                <tr v-for="it in reviewItems" :key="it.legislature_id" class="border-t border-gov-border">
+                                <tr v-for="it in sortedRows" :key="it.legislature_id" class="border-t border-gov-border">
                                     <td class="py-1.5 pr-2 whitespace-nowrap">
                                         <a :href="`/legislatures/${it.jurisdiction_slug}`" target="_blank"
                                            class="text-status-warning hover:text-[var(--status-warning-fg)] underline-offset-2 hover:underline">
@@ -1322,7 +1325,7 @@ onBeforeUnmount(() => {
                                     </td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table></SortedRows>
                     </div>
                 </div>
 
@@ -1348,18 +1351,18 @@ onBeforeUnmount(() => {
                         </button>
                     </div>
                     <div class="max-h-64 overflow-y-auto">
-                        <table class="w-full text-xs text-left">
+                        <SortedRows :rows="driftItems" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="w-full text-xs text-left">
                             <thead class="text-gov-fg-muted uppercase">
                                 <tr>
-                                    <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_legislature', 'Legislature') }}</th>
-                                    <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_expected', 'Expected') }}</th>
-                                    <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_seated', 'Seated') }}</th>
-                                    <th class="py-1 pr-2">{{ t('c_setup.step3_districts.th_net_drift', 'Net drift') }}</th>
+                                    <SortTh :sort="tableSort" col="jurisdiction_name" class="py-1 pr-2">{{ t('c_setup.step3_districts.th_legislature', 'Legislature') }}</SortTh>
+                                    <SortTh :sort="tableSort" col="seats_expected" class="py-1 pr-2">{{ t('c_setup.step3_districts.th_expected', 'Expected') }}</SortTh>
+                                    <SortTh :sort="tableSort" col="seats_seated" class="py-1 pr-2">{{ t('c_setup.step3_districts.th_seated', 'Seated') }}</SortTh>
+                                    <SortTh :sort="tableSort" col="drift" class="py-1 pr-2">{{ t('c_setup.step3_districts.th_net_drift', 'Net drift') }}</SortTh>
                                     <th class="py-1 text-right">{{ t('c_setup.step3_districts.th_action', 'Action') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="text-gov-fg-strong">
-                                <tr v-for="it in driftItems" :key="it.legislature_id" class="border-t border-gov-border">
+                                <tr v-for="it in sortedRows" :key="it.legislature_id" class="border-t border-gov-border">
                                     <td class="py-1.5 pr-2 whitespace-nowrap">
                                         <a :href="it.map_id ? `/legislatures/${it.jurisdiction_slug}/districts?map=${it.map_id}` : `/legislatures/${it.jurisdiction_slug}`"
                                            target="_blank"
@@ -1384,7 +1387,7 @@ onBeforeUnmount(() => {
                                     </td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table></SortedRows>
                     </div>
                 </div>
             </section>

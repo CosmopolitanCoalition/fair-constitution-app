@@ -1,4 +1,6 @@
 <script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
 import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 /**
  * Lane node-watch-copies (W-0742, W-0668): the "Watch and copies" page.
@@ -183,13 +185,13 @@ function runDrill() {
                     <span class="muted">{{ t('c_personal.nwc_home_next', { n: h.every_hours, at: when(h.next_run_at) }) }}</span>
                 </p>
                 <p v-if="!h.link_stands" class="settings-notice settings-notice--error">{{ t('c_personal.nwc_home_link_gone') }}</p>
-                <table v-stack-table v-if="h.copies.length" class="nwc-table">
+                <SortedRows v-if="h.copies.length" :rows="h.copies" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="nwc-table">
                     <thead><tr>
-                        <th scope="col">{{ t('c_personal.nwc_col_date') }}</th><th scope="col">{{ t('c_personal.nwc_col_size') }}</th>
-                        <th scope="col">{{ t('c_personal.nwc_col_state') }}</th><th scope="col"><span class="visually-hidden">{{ t('c_personal.nwc_col_actions') }}</span></th>
+                        <SortTh :sort="tableSort" col="made_at" scope="col">{{ t('c_personal.nwc_col_date') }}</SortTh><SortTh :sort="tableSort" col="bytes" scope="col">{{ t('c_personal.nwc_col_size') }}</SortTh>
+                        <SortTh :sort="tableSort" col="status" scope="col">{{ t('c_personal.nwc_col_state') }}</SortTh><th scope="col"><span class="visually-hidden">{{ t('c_personal.nwc_col_actions') }}</span></th>
                     </tr></thead>
                     <tbody>
-                        <tr v-for="c in h.copies" :key="c.id">
+                        <tr v-for="c in sortedRows" :key="c.id">
                             <td>{{ when(c.made_at) }}</td>
                             <td>{{ size(c.bytes) }}</td>
                             <td>
@@ -200,7 +202,7 @@ function runDrill() {
                             <td><Btn v-if="operator" variant="secondary" :disabled="busy" @click="removeCopy(c)">{{ t('c_personal.nwc_remove') }}</Btn></td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
                 <Btn v-if="operator && h.status === 'active'" variant="secondary" :disabled="busy" @click="stopHome(h)">{{ t('c_personal.nwc_home_stop') }}</Btn>
             </div>
             <Btn v-if="operator && copies.homes.length" variant="secondary" :disabled="busy" @click="sendNow">{{ t('c_personal.nwc_send_now') }}</Btn>

@@ -72,7 +72,7 @@ const termColumns = computed(() => [
     { key: 'rendering', label: t('c_system.translation_review.col_in', 'In {name}', { named: { name: props.language.name } }) },
     { key: 'state', label: t('c_system.translation_review.col_state', 'State') },
     { key: 'context', label: t('c_system.translation_review.col_context', 'What it means here') },
-    ...(props.canVerify ? [{ key: 'act', label: t('c_system.translation_review.col_act', 'Is this right?') }] : []),
+    ...(props.canVerify ? [{ key: 'act', label: t('c_system.translation_review.col_act', 'Is this right?'), sortable: false }] : []),
 ]);
 
 function href(m) {

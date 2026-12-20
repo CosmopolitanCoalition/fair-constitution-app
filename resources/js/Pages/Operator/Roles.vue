@@ -157,15 +157,15 @@ const CHANNEL_COLUMNS = [
     { key: 'kind', label: t('c_operator_pages.roles.col_consent', 'Consent') },
     { key: 'what', label: t('c_operator_pages.roles.col_what', 'What it does') },
     { key: 'state', label: t('c_operator_pages.roles.col_on_node', 'On this node') },
-    { key: 'actions', label: t('c_operator_pages.roles.col_actions', 'Actions') },
+    { key: 'actions', label: t('c_operator_pages.roles.col_actions', 'Actions'), sortable: false },
 ];
 const PENDING_COLUMNS = [
     { key: 'capability', label: t('c_operator_pages.roles.col_channel', 'Channel') },
     { key: 'requested_by_server_id', label: t('c_operator_pages.roles.col_requested_by', 'Requested by'), mono: true },
     { key: 'consent_leg', label: t('c_operator_pages.roles.col_consent_leg', 'Consent leg') },
-    { key: 'meters', label: t('c_operator_pages.roles.col_meters', 'Meters') },
+    { key: 'meters', label: t('c_operator_pages.roles.col_meters', 'Meters'), sortValue: (row) => ['meter_a', 'meter_b', 'meter_c'].filter((m) => row[m]).length },
     { key: 'created_at', label: t('c_operator_pages.roles.col_opened', 'Opened') },
-    { key: 'actions', label: t('c_operator_pages.roles.col_actions', 'Actions') },
+    { key: 'actions', label: t('c_operator_pages.roles.col_actions', 'Actions'), sortable: false },
 ];
 
 /* The lifecycle explainer (mirrors the mockup's §3 strip word-for-word). */

@@ -1,4 +1,7 @@
-<script setup>import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
+<script setup>
+import SortedRows from '@/Components/Ui/SortedRows.vue';
+import SortTh from '@/Components/Ui/SortTh.vue';
+import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow form of the tables below
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
@@ -376,7 +379,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                     { key: 'locale', label: t('c_system.translations.wcol_language', 'Language'), mono: true },
                     { key: 'state', label: t('c_system.translations.wcol_state', 'State') },
                     { key: 'namespace', label: t('c_system.translations.wcol_area', 'Area'), mono: true },
-                    { key: 'bar', label: t('c_system.translations.wcol_progress', 'Progress') },
+                    { key: 'bar', label: t('c_system.translations.wcol_progress', 'Progress'), sortValue: (row) => workerPct(row) },
                     { key: 'done', label: t('c_system.translations.wcol_done', 'Done'), align: 'right' },
                     { key: 'rate', label: t('c_system.translations.wcol_rate', '/sec'), align: 'right' },
                     { key: 'device', label: t('c_system.translations.wcol_on', 'On'), mono: true },
@@ -437,21 +440,21 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             </div>
 
             <div class="table-wrap">
-                <table class="tmatrix">
+                <SortedRows :rows="matrix" :pick="false" v-slot="{ rows: sortedRows, sort: tableSort }"><table class="tmatrix">
                     <caption class="visually-hidden">
                         {{ t('c_system.translations.matrix_caption', 'Translation coverage by language and kind of content') }}
                     </caption>
                     <thead>
                         <tr>
-                            <th scope="col">{{ t('c_system.translations.th_language', 'Language') }}</th>
-                            <th v-for="m in modalities" :key="m.id" scope="col">
+                            <SortTh :sort="tableSort" col="code" scope="col">{{ t('c_system.translations.th_language', 'Language') }}</SortTh>
+                            <SortTh :sort="tableSort" :col="'m_' + m.id" :value="(r) => (r.cells[m.id].state === 'none' ? null : r.cells[m.id].pct)" :label="m.label" v-for="m in modalities" :key="m.id" scope="col">
                                 <Hint v-if="m.basis" :text="m.basis" :label="m.label">{{ m.label }}</Hint><template v-else>{{ m.label }}</template>
-                            </th>
-                            <th scope="col">{{ t('c_system.translations.th_overall', 'Overall') }}</th>
+                            </SortTh>
+                            <SortTh :sort="tableSort" col="overall" scope="col">{{ t('c_system.translations.th_overall', 'Overall') }}</SortTh>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="r in matrix" :key="r.code">
+                        <tr v-for="r in sortedRows" :key="r.code">
                             <th scope="row" class="lang-cell">
                                 <Link :href="`/system/translations/review/${r.code}`">
                                     <span class="lang-native" :dir="langOf(r.code).dir" :lang="r.code">
@@ -481,7 +484,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </table></SortedRows>
             </div>
 
             <p class="citation">
@@ -763,17 +766,17 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
             <!-- RUNS -->
             <h3>{{ t('c_system.translations.pkg_runs_title', 'Recent runs') }}</h3>
             <p v-if="!pkgRuns.length" class="muted">{{ t('c_system.translations.pkg_no_runs', 'No package runs yet.') }}</p>
-            <table v-stack-table v-else class="pkg-table">
+            <SortedRows v-else :rows="pkgRuns" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="pkg-table">
                 <thead>
                     <tr>
-                        <th scope="col">{{ t('c_system.translations.pkg_col_kind', 'Kind') }}</th>
-                        <th scope="col">{{ t('c_system.translations.pkg_col_locale', 'Language') }}</th>
-                        <th scope="col">{{ t('c_system.translations.pkg_col_status', 'Status') }}</th>
+                        <SortTh :sort="tableSort" col="kind" scope="col">{{ t('c_system.translations.pkg_col_kind', 'Kind') }}</SortTh>
+                        <SortTh :sort="tableSort" col="locale" :value="(r) => pkgRunLocale(r)" scope="col">{{ t('c_system.translations.pkg_col_locale', 'Language') }}</SortTh>
+                        <SortTh :sort="tableSort" col="status" scope="col">{{ t('c_system.translations.pkg_col_status', 'Status') }}</SortTh>
                         <th scope="col">{{ t('c_system.translations.pkg_col_action', 'Action') }}</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="r in pkgRuns" :key="r.run">
+                    <tr v-for="r in sortedRows" :key="r.run">
                         <td>{{ r.kind }}</td>
                         <td><span data-no-i18n>{{ pkgRunLocale(r) }}</span></td>
                         <td>
@@ -808,18 +811,18 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                 <!-- Lane language-pack: the counts of each file. -->
                                 <template v-if="r.report.per_file?.length">
                                     <h4>{{ t('c_personal.lpk_per_file_title', 'Each file') }}</h4>
-                                    <table v-stack-table class="pkg-table">
+                                    <SortedRows :rows="r.report.per_file" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="pkg-table">
                                         <thead>
                                             <tr>
-                                                <th scope="col">{{ t('c_personal.lpk_col_file', 'File') }}</th>
-                                                <th scope="col">{{ t('c_personal.lpk_col_added', 'New') }}</th>
-                                                <th scope="col">{{ t('c_personal.lpk_col_changed', 'Changed') }}</th>
-                                                <th scope="col">{{ t('c_personal.lpk_col_left', 'Left as they are') }}</th>
-                                                <th scope="col">{{ t('c_personal.lpk_col_refused', 'Refused') }}</th>
+                                                <SortTh :sort="tableSort" col="file" scope="col">{{ t('c_personal.lpk_col_file', 'File') }}</SortTh>
+                                                <SortTh :sort="tableSort" col="added" scope="col">{{ t('c_personal.lpk_col_added', 'New') }}</SortTh>
+                                                <SortTh :sort="tableSort" col="changed" scope="col">{{ t('c_personal.lpk_col_changed', 'Changed') }}</SortTh>
+                                                <SortTh :sort="tableSort" col="left" :value="(f) => (f.same ?? 0) + (f.unchanged ?? 0)" scope="col">{{ t('c_personal.lpk_col_left', 'Left as they are') }}</SortTh>
+                                                <SortTh :sort="tableSort" col="rejected" scope="col">{{ t('c_personal.lpk_col_refused', 'Refused') }}</SortTh>
                                             </tr>
                                         </thead>
                                         <tbody data-no-i18n>
-                                            <tr v-for="(f, i) in r.report.per_file" :key="'f' + i">
+                                            <tr v-for="(f, i) in sortedRows" :key="'f' + i">
                                                 <td><code>{{ f.file }}</code></td>
                                                 <td>{{ f.added }}</td>
                                                 <td>{{ f.changed }}</td>
@@ -827,7 +830,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                                                 <td>{{ f.rejected }}</td>
                                             </tr>
                                         </tbody>
-                                    </table>
+                                    </table></SortedRows>
                                 </template>
                                 <template v-if="r.report.placeholders?.length">
                                     <h4>{{ t('c_personal.lpk_placeholders_title', 'Placeholders that do not match') }}</h4>
@@ -886,7 +889,7 @@ onUnmounted(() => { if (pkgTimer) clearInterval(pkgTimer); });
                         </td>
                     </tr>
                 </tbody>
-            </table>
+            </table></SortedRows>
 
             <!-- REQUEST A LANGUAGE -->
             <h3 id="lpk-request">{{ t('c_system.translations.pkg_request_title', 'Request a language') }}</h3>

@@ -202,9 +202,9 @@ const combined = computed(() => {
 
             <DataTable
                 :columns="[
-                    { key: 'jurisdiction', label: t('c_institution_components.constituent_consent_panel.col_jurisdiction', 'Constituent legislature') },
+                    { key: 'jurisdiction', label: t('c_institution_components.constituent_consent_panel.col_jurisdiction', 'Constituent legislature'), sortValue: (row) => jurName(row) },
                     { key: 'result', label: t('c_institution_components.constituent_consent_panel.col_result', 'Consent') },
-                    ...(hasVoteLinks ? [{ key: 'record', label: t('c_institution_components.constituent_consent_panel.col_record', 'Chamber vote') }] : []),
+                    ...(hasVoteLinks ? [{ key: 'record', label: t('c_institution_components.constituent_consent_panel.col_record', 'Chamber vote'), sortValue: (row) => row.chamber_vote?.summary }] : []),
                 ]"
                 :rows="consents"
                 :caption="t('c_institution_components.constituent_consent_panel.table_caption', 'Constituent consents: each constituent legislature votes as a body')"
