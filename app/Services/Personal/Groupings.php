@@ -2,6 +2,7 @@
 
 namespace App\Services\Personal;
 
+use App\Support\LockedArea;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -15,6 +16,10 @@ use Illuminate\Support\Str;
  *
  * Every read and every write names the owner in the query. A grouping of another person is
  * answered as not found.
+ *
+ * W-0607: a note folder or a media library that its owner locked is absent while the locked area
+ * is closed for the request that runs now. Its name is not listed, it is answered as not found,
+ * and the media files placed in it are left out of every listing.
  */
 class Groupings
 {
@@ -45,10 +50,53 @@ class Groupings
      */
     public function all(string $userId, string $kind): array
     {
+        $hidden = $this->hidden($userId, $kind);
+
+        return array_values(array_filter($this->every($userId, $kind), fn ($g) => ! in_array(strtolower($g['id']), $hidden, true)));
+    }
+
+    /**
+     * Every grouping of one person and one kind, the locked ones too. For checks inside this class only.
+     *
+     * @return list<array{id: string, name: string}>
+     */
+    private function every(string $userId, string $kind): array
+    {
         $this->kind($kind);
 
         return DB::table(self::TABLE)->where('user_id', $userId)->where('kind', $kind)->orderBy('name')->limit(self::MAX_PER_KIND)->get(['id', 'name'])
             ->map(fn ($g) => ['id' => (string) $g->id, 'name' => (string) $g->name])->all();
+    }
+
+    /**
+     * The ids of the person's groupings of this kind that are locked and closed for the request that runs now (W-0607).
+     *
+     * @return list<string>
+     */
+    private function hidden(string $userId, string $kind, bool $use = false): array
+    {
+        $lockKind = array_search($kind, LockedArea::GROUPINGS, true);
+        if ($lockKind === false) {
+            return [];
+        }
+        $locked = LockedArea::lockedGroupings($userId, $lockKind);
+
+        return $locked !== [] && LockedArea::closedNow($userId, $use) ? $locked : [];
+    }
+
+    /**
+     * True when this media path is in a library its owner locked and the locked area is closed
+     * for the request that runs now (W-0607). A reader with no session always finds it closed.
+     */
+    public function mediaHidden(string $userId, string $path): bool
+    {
+        $hidden = $this->hidden($userId, 'media_library', true);
+        if ($hidden === []) {
+            return false;
+        }
+        $library = $this->libraryOf(trim($path, '/'), $this->mediaPlaces($userId));
+
+        return $library !== null && in_array(strtolower($library), $hidden, true);
     }
 
     /**
@@ -59,7 +107,7 @@ class Groupings
     public function create(string $userId, string $kind, string $name): array
     {
         $name = $this->name($name);
-        $have = $this->all($userId, $kind);
+        $have = $this->every($userId, $kind);
         abort_if(count($have) >= self::MAX_PER_KIND, 422, 'You have the most that one list can hold. Delete one first.');
         $this->refuseSameName($have, $name, null);
         $id = (string) Str::uuid();
@@ -77,7 +125,7 @@ class Groupings
     {
         $g = $this->own($userId, $kind, $id);
         $name = $this->name($name);
-        $this->refuseSameName($this->all($userId, $kind), $name, (string) $g->id);
+        $this->refuseSameName($this->every($userId, $kind), $name, (string) $g->id);
         DB::table(self::TABLE)->where('id', $g->id)->where('user_id', $userId)->update(['name' => $name, 'updated_at' => now()]);
 
         return ['id' => (string) $g->id, 'name' => $name];
@@ -108,11 +156,15 @@ class Groupings
         }
         $table = self::KINDS[$kind]['table'];
         if ($table === null) {
+            // W-0607: a path in a locked library is not moved out of it while the locked area is closed.
+            abort_if($this->mediaHidden($userId, $item), 404, 'Item not found.');
             $this->placeMedia($userId, $item, $groupingId);
 
             return;
         }
         abort_unless(Str::isUuid($item), 404, 'Item not found.');
+        // W-0607: a locked note, or a note in a locked folder, is not moved while the locked area is closed.
+        abort_if($kind === 'note_folder' && LockedArea::isLocked($userId, 'note', $item) && LockedArea::closedNow($userId, true), 404, 'Item not found.');
         // Only the owner of the item places it. A shared item stays where its owner put it.
         $mine = DB::table($table)->where('id', $item)->where('user_id', $userId)->whereNull('deleted_at');
         abort_unless((clone $mine)->exists(), 404, 'Item not found.');
@@ -135,7 +187,7 @@ class Groupings
         if ($grouping === 'default') {
             // An item that names a grouping the person no longer has (a copy from another node, or a
             // grouping deleted at the same moment) counts as an item with no grouping, so no item is lost from every list.
-            $have = array_column($this->all($userId, $kind), 'id');
+            $have = array_column($this->every($userId, $kind), 'id');
 
             return $q->where(fn ($w) => $w->whereNull('grouping_id')->orWhereNotIn('grouping_id', $have)->orWhere('user_id', '!=', $userId));
         }
@@ -154,6 +206,12 @@ class Groupings
      */
     public function mediaFilter(string $userId, ?string $grouping, array $items): array
     {
+        // W-0607: the items of a locked library are left out while the locked area is closed.
+        $hidden = $this->hidden($userId, 'media_library', true);
+        if ($hidden !== []) {
+            $placed = $this->mediaPlaces($userId);
+            $items = array_values(array_filter($items, fn ($it) => ! in_array(strtolower((string) $this->libraryOf((string) ($it['path'] ?? ''), $placed)), $hidden, true)));
+        }
         if ($grouping === null || $grouping === '') {
             return $items;
         }
@@ -169,12 +227,29 @@ class Groupings
             $it['library'] = $library;
             if ($grouping === 'all' || $library === $want) {
                 $out[] = $it;
-            } elseif ($want !== null && ! empty($it['dir']) && $this->folderHolds($path, $want, $places)) {
+            } elseif ($want !== null && ! empty($it['dir']) && ! in_array(strtolower((string) $library), $hidden, true) && $this->folderHolds($path, $want, $places)) {
                 $out[] = $it;
             }
         }
 
         return $out;
+    }
+
+    /**
+     * One check for many media paths of one person (W-0607): true for a path in a locked library
+     * while the locked area is closed for the request that runs now. The placed paths are read once.
+     *
+     * @return callable(string): bool
+     */
+    public function mediaHiddenCheck(string $userId): callable
+    {
+        $hidden = $this->hidden($userId, 'media_library', true);
+        if ($hidden === []) {
+            return fn (string $path): bool => false;
+        }
+        $places = $this->mediaPlaces($userId);
+
+        return fn (string $path): bool => in_array(strtolower((string) $this->libraryOf(trim($path, '/'), $places)), $hidden, true);
     }
 
     /** The grouping of this id, kind and owner. Another person's grouping is answered as not found. */
@@ -184,6 +259,8 @@ class Groupings
         abort_unless(Str::isUuid($id), 404, 'Not found.');
         $g = DB::table(self::TABLE)->where('id', $id)->where('user_id', $userId)->where('kind', $kind)->first();
         abort_unless($g, 404, 'Not found.');
+        // W-0607: a locked folder or library is answered as not found while the locked area is closed.
+        abort_if(in_array(strtolower((string) $g->id), $this->hidden($userId, $kind, true), true), 404, 'Not found.');
 
         return $g;
     }

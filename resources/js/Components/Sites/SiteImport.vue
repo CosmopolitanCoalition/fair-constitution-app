@@ -87,6 +87,16 @@ const rows = computed(() => (view.value?.report?.items || []).map((it) => ({
     mapped: mappedText(it.mapped),
     not_mapped: it.not_mapped || [],
 })));
+/* W-1048: the events of the export: each went into a calendar of the owner, or was left out with a reason. */
+const eventRows = computed(() => (view.value?.report?.events || []).map((e, i) => ({
+    key: i,
+    title: e.title,
+    result: e.to === 'calendar' ? t('c_personal.sit5_imp_event_kept') : e.why,
+})));
+const eventColumns = computed(() => [
+    { key: 'title', label: t('c_personal.imp_col_item') },
+    { key: 'result', label: t('c_personal.sit5_imp_events_result') },
+]);
 const columns = computed(() => [
     { key: 'title', label: t('c_personal.imp_col_item') },
     { key: 'new', label: t('c_personal.imp_col_new') },
@@ -120,6 +130,10 @@ const columns = computed(() => [
                     <ul v-else class="imp-list"><li v-for="n in row.not_mapped" :key="n">{{ n }}</li></ul>
                 </template>
             </DataTable>
+            <template v-if="eventRows.length > 0">
+                <h4>{{ t('c_personal.sit5_imp_events') }}</h4>
+                <DataTable :columns="eventColumns" :rows="eventRows" row-key="key" :caption="t('c_personal.sit5_imp_events')" />
+            </template>
         </template>
         <p v-if="view && view.state === 'failed'" role="alert" class="field-error">{{ view.message }}</p>
     </form>

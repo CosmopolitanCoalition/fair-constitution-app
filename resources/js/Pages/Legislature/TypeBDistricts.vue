@@ -1510,7 +1510,8 @@
                      regardless of whether the wizard bar is showing above it. -->
                 <div class="lm-mapside flex-1 relative flex flex-col min-w-0 overflow-hidden">
 
-                <div id="legislature-map" class="w-full flex-1"></div>
+                <!-- Work row W-0932: the map is a named region. The name holds the place and the kind of map. -->
+                <div id="legislature-map" class="w-full flex-1" role="region" :aria-label="t('c_personal.dmap_panels', { place: scope.name })"></div>
                 <!-- Phase H — split-line draw hint (on the map, where the action is). -->
                 <div v-if="drawMode && drawMethod === 'split'"
                      class="absolute top-3 left-1/2 -translate-x-1/2 z-[900] pointer-events-none">

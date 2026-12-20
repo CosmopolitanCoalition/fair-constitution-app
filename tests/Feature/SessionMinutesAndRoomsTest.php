@@ -17,6 +17,7 @@ use App\Services\ConstitutionalValidator;
 use App\Services\Education\TrainingGateService;
 use App\Services\Legislature\MinutesDraftBuilder;
 use App\Services\Legislature\RecordCompleteness;
+use App\Services\Rooms\InstitutionRooms;
 use App\Services\SettingsResolver;
 use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
@@ -299,6 +300,53 @@ class SessionMinutesAndRoomsTest extends TestCase
         $this->withoutVite();
         $this->get("/rooms/institution/judiciary/{$this->court}")->assertOk()
             ->assertInertia(fn ($page) => $page->component('Rooms/StandingRooms')->where('canArrange', false)->where('rooms.0.name', 'Courtroom 2'));
+    }
+
+    /**
+     * W-0696, the court path of the done-when. A seated judge opens the court's rooms page, adds a
+     * second courtroom with a name and a category, adds a third and reorders them. /rooms lists
+     * the new rooms under that court. A member of the legislature holds no office of the court
+     * and cannot add a room there.
+     */
+    public function test_a_judge_opens_the_court_page_adds_a_second_courtroom_and_reorders(): void
+    {
+        $url = "/rooms/institution/judiciary/{$this->court}";
+        $jo = $this->user('jo');
+        $this->withoutVite();
+
+        // The officer opens the institution page: the controls are on, and the category list is there.
+        $this->actingAs($jo)->get($url)->assertOk()->assertInertia(fn ($page) => $page->component('Rooms/StandingRooms')
+            ->where('canArrange', true)->where('institution.title', 'Testland Court')->where('categories', InstitutionRooms::categories()));
+        $this->assertContains('courts', InstitutionRooms::categories());
+
+        $this->actingAs($jo)->postJson($url, ['action' => 'add', 'name' => 'Courtroom 1', 'category' => 'courts'])->assertOk();
+        $rooms = $this->actingAs($jo)->postJson($url, ['action' => 'add', 'name' => 'Courtroom 2', 'category' => 'courts'])->assertOk()->json('rooms');
+        $this->assertSame(['Courtroom 1', 'Courtroom 2'], array_column($rooms, 'name'));
+        $this->assertSame(['courts', 'courts'], array_column($rooms, 'category'));
+        // A category outside the list is refused before anything is filed.
+        $this->actingAs($jo)->postJson($url, ['action' => 'add', 'name' => 'Vault', 'category' => 'boards'])->assertStatus(422);
+
+        $rooms = $this->actingAs($jo)->postJson($url, ['action' => 'reorder', 'order' => [$rooms[1]['id'], $rooms[0]['id']]])->assertOk()->json('rooms');
+        $this->assertSame(['Courtroom 2', 'Courtroom 1'], array_column($rooms, 'name'));
+
+        // /rooms lists the new rooms under that court, in the new order.
+        $request = Request::create('/rooms?jurisdiction=testland&section=chambers');
+        $request->setUserResolver(fn () => null);
+        $response = (new RoomDirectoryController)->index($request);
+        $props = (new ReflectionProperty($response, 'props'))->getValue($response);
+        $court = collect($props['standingRooms'])->firstWhere('type', 'judiciary');
+        $this->assertSame($this->court, $court['id']);
+        $this->assertSame('Testland Court', $court['title']);
+        $this->assertSame(['Courtroom 2', 'Courtroom 1'], array_column($court['rooms'], 'name'));
+
+        // A person without that role: the Speaker of the legislature is no judge of this court.
+        $this->actingAs($this->user('ann'))->postJson($url, ['action' => 'add', 'name' => 'Courtroom 3', 'category' => 'courts'])->assertStatus(422);
+        // A plain resident with no office at all.
+        $this->actingAs($this->user('bo'))->postJson($url, ['action' => 'add', 'name' => 'Courtroom 3', 'category' => 'courts'])->assertStatus(422);
+        $this->assertSame(2, DB::table('institution_rooms')->where('institution_id', $this->court)->count());
+        $this->assertTrue(DB::table('audit_log')->where('ref', 'F-SPK-010')->where('rejected', true)->exists(), 'The refusal is recorded.');
+        // The same person sees the page with no controls.
+        $this->actingAs($this->user('bo'))->get($url)->assertOk()->assertInertia(fn ($page) => $page->where('canArrange', false));
     }
 
     // -------------------------------------------------------------------------

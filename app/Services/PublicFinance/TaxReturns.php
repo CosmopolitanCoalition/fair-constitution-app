@@ -118,6 +118,17 @@ class TaxReturns
 
         $settled = $this->settle($filingId, $levy, filter_var($p['pay'] ?? true, FILTER_VALIDATE_BOOLEAN));
 
+        // Lane milestones (W-0706): a person who files their own return earns the private economy
+        // achievement at once. It keeps the fact of the filing only, never the base or the amount.
+        // A savepoint keeps an award failure from undoing the return.
+        if ($ownerType === 'users') {
+            try {
+                DB::transaction(fn () => app(\App\Services\Milestones\EconomyAchievements::class)->awardOne('ACH-ECO-001', (string) $ownerId));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         return [
             'action'            => $existing === null ? 'return_filed' : 'return_amended',
             'filing_id'         => $filingId,

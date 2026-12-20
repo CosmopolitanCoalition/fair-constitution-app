@@ -1,0 +1,40 @@
+{{-- W-1049: a form of the owner. It posts to this node only. Every value is printed with {{ }}. --}}
+<h2>{{ $b['title'] }}</h2>
+@if ($b['state'] === 'sent')
+    <p class="site-form-note" role="status">{{ $b['thanks'] }}</p>
+@else
+    @if ($b['state'] !== '')
+        <p class="site-form-note" role="alert">{{ $b['problem'] }}</p>
+    @endif
+    @if ($b['intro'] !== '')
+        <p>{{ $b['intro'] }}</p>
+    @endif
+    @if ($b['action'] === null)
+        <p class="site-form-note">Visitors fill in this form on the published page.</p>
+    @else
+        <form class="site-form" method="post" action="{{ $b['action'] }}">
+            <input type="hidden" name="stamp" value="{{ $b['stamp'] }}">
+            <div class="site-form-trap" aria-hidden="true">
+                <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            </div>
+            @foreach ($b['fields'] as $f)
+                <label>
+                    <span>{{ $f['label'] }}@if ($f['required']) (required)@endif</span>
+                    @if ($f['type'] === 'long')
+                        <textarea name="f[{{ $f['id'] }}]" rows="6" maxlength="{{ $f['max'] }}" @if ($f['required']) required @endif></textarea>
+                    @elseif ($f['type'] === 'choice')
+                        <select name="f[{{ $f['id'] }}]" @if ($f['required']) required @endif>
+                            <option value="">Choose</option>
+                            @foreach ($f['options'] as $option)
+                                <option value="{{ $option }}">{{ $option }}</option>
+                            @endforeach
+                        </select>
+                    @else
+                        <input type="{{ $f['type'] === 'email' ? 'email' : ($f['type'] === 'phone' ? 'tel' : 'text') }}" name="f[{{ $f['id'] }}]" maxlength="{{ $f['max'] }}" @if ($f['required']) required @endif>
+                    @endif
+                </label>
+            @endforeach
+            <button type="submit">{{ $b['button'] }}</button>
+        </form>
+    @endif
+@endif

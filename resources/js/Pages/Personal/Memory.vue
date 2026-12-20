@@ -41,6 +41,8 @@ const setOn = on => call('/switch', 'POST', { on }, on ? t('c_personal.mem_now_o
 const confirm = m => call(`/${m.id}/confirm`, 'POST', null, t('c_personal.mem_kept'));
 const remove = m => call(`/${m.id}`, 'DELETE', null, t('c_personal.mem_deleted'));
 const pin = m => call(`/${m.id}`, 'PATCH', { pinned: !m.pinned });
+// W-0517: a note whose source store the person may not read now shows why, and no text.
+const closedText = m => (m.closed === 'sealed' ? t('c_personal.mem_closed_sealed') : m.closed === 'lost' ? t('c_personal.mem_closed_lost') : t('c_personal.mem_unreadable'));
 const startEdit = m => { editing.value = { id: m.id, text: m.text, kind: m.kind }; };
 const saveEdit = () => call(`/${editing.value.id}`, 'PATCH', { text: editing.value.text, kind: editing.value.kind }, t('c_personal.mem_saved')).then(() => { if (!error.value) editing.value = null; });
 const clearAll = () => { if (window.confirm(t('c_personal.mem_clear_ask'))) call('/clear', 'POST', null, t('c_personal.mem_cleared')); };
@@ -87,7 +89,7 @@ const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getT
             <ul class="frame-list">
                 <li v-for="m in proposed" :key="m.id" class="frame-row">
                     <span class="frame-row-main">
-                        <span class="frame-row-t">{{ m.text }}</span>
+                        <span v-if="m.readable" class="frame-row-t">{{ m.text }}</span><span v-else class="frame-row-t"><em>{{ closedText(m) }}</em></span>
                         <span class="frame-row-s">{{ t(`c_personal.mem_kind_${m.kind}`) }} · {{ t('c_personal.mem_sure', { n: m.confidence }) }}</span>
                         <span v-if="m.said" class="frame-row-s">{{ t('c_personal.cxm_from_turn', { said: m.said, day: day(m.created_at) }) }}</span>
                     </span>
@@ -123,7 +125,7 @@ const day = iso => { const d = new Date(iso); return iso && !Number.isNaN(d.getT
                     </form>
                     <template v-else>
                         <span class="frame-row-main">
-                            <span v-if="m.readable" class="frame-row-t">{{ m.text }}</span><span v-else class="frame-row-t"><em>{{ t('c_personal.mem_unreadable') }}</em></span>
+                            <span v-if="m.readable" class="frame-row-t">{{ m.text }}</span><span v-else class="frame-row-t"><em>{{ closedText(m) }}</em></span>
                             <span class="frame-row-s">{{ t(`c_personal.mem_kind_${m.kind}`) }} · {{ m.source === 'owner' ? t('c_personal.mem_source_owner') : t('c_personal.mem_source_assistant') }} · {{ m.last_used_at ? t('c_personal.mem_last_used', { day: day(m.last_used_at) }) : t('c_personal.mem_never_used') }}</span>
                             <span class="frame-row-s">{{ m.said ? t('c_personal.cxm_from_turn', { said: m.said, day: day(m.created_at) }) : t('c_personal.cxm_added_on', { day: day(m.created_at) }) }}</span>
                         </span>

@@ -71,9 +71,9 @@ class SettingReach
     }
 
     /**
-     * Whether the own-settings table exists on the current connection. The answer is
-     * kept on the application container, so it is asked once per application. The
-     * check is one catalog read through PDO. It reads no data row, so it is not
+     * Whether the own-settings table exists on the current connection. A yes is kept
+     * on the application container for the life of the application. A no is never
+     * kept: the next call asks again. The check is one catalog read through PDO. It reads no data row, so it is not
      * written to the query log. The answer is kept per database connection name.
      */
     public static function active(): bool
@@ -84,8 +84,12 @@ class SettingReach
             return (bool) $app->make($binding);
         }
 
+        // Only a yes is kept. A no is asked again on the next call, so a worker that
+        // started before the database update sees the table without a restart.
         $on = self::probe();
-        $app->instance($binding, $on);
+        if ($on) {
+            $app->instance($binding, true);
+        }
 
         return $on;
     }

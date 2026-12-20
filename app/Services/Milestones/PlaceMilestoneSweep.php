@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
  * Lane milestones (W-0706): the backfill and repair pass for place milestones.
  *
  * Each source is one small institutional table: elections, legislatures, courts, judge seats,
- * budgets, stipend runs, and the published resident counts. No source is a table of people.
+ * budgets, stipend runs, revenue streams, public requests for help, and the published resident counts. No source is a table of people.
  * The resident counts are the daily reach snapshots, which already hold no number below the
  * k-anonymity floor; this pass reads only rows at or above the floor and not suppressed.
  *
@@ -84,6 +84,20 @@ class PlaceMilestoneSweep
                     ->where('verified_residents', '>=', LegitimacyService::K_ANON_FLOOR)
                     ->select('id as k_id', 'jurisdiction_id as jur', 'as_of_date as ts', 'verified_residents as n'),
                 'id', 'legitimacy_snapshots',
+            ] : null,
+            // An enacted revenue act writes the stream as active under its act (FinanceActSchedules).
+            Catalog::SOURCE_REVENUE_STREAMS => Schema::hasTable('revenue_streams') ? [
+                DB::table('revenue_streams')->where('status', 'active')->whereNotNull('enacting_act_id')->whereNull('deleted_at')
+                    ->select('id as k_id', 'jurisdiction_id as jur', 'created_at as ts'),
+                'id', 'revenue_streams',
+            ] : null,
+            // Only a request its writer made public counts, so a private request never shows through
+            // a milestone. The row names the place and the date. The person is not read.
+            Catalog::SOURCE_AID_REQUESTS => Schema::hasTable('assistance_requests') ? [
+                DB::table('assistance_requests')->where('status', 'resolved')->where('privacy', 'public')
+                    ->whereNotNull('jurisdiction_id')->whereNull('deleted_at')
+                    ->select('id as k_id', 'jurisdiction_id as jur', 'updated_at as ts'),
+                'id', 'assistance_requests',
             ] : null,
             default => null,
         };

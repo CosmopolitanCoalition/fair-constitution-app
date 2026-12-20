@@ -22,5 +22,7 @@ export const renameGrouping = async (kind, id, name) => (await call(kind, `/${id
 export const deleteGrouping = (kind, id) => call(kind, `/${id}`, 'DELETE');
 /** Moves one item. A null grouping is the default one. The item is an id, or a path for media. */
 export const moveToGrouping = (kind, item, grouping) => call(kind, '/move', 'POST', { item, grouping: grouping || null });
+/** The locked-area kind of a grouping kind (W-0607): a note folder and a media library can be locked. A contact book cannot. */
+export const lockKindOf = kind => ({ note_folder: 'folder', media_library: 'library' })[kind] || null;
 /** True when the view value names one grouping, not "all" and not "default". */
 export const isOneGrouping = view => view !== 'all' && view !== 'default';

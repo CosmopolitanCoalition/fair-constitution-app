@@ -17,7 +17,9 @@ use Illuminate\Support\Str;
  * is private. Only the person sees them, until the person chooses to show one on their profile.
  *
  * The proof is the person's own economy record: a tax return filed, an answer to a request for
- * help, a listing, a settled trade, a joint ledger. Economy records name an account, never a
+ * help, a listing, a settled trade, a joint ledger, a work posting, a vote on a budget, a budget
+ * drafted. Three acts award at once, where the act is filed: the tax return (TaxReturns), the
+ * budget draft (the F-LEG-039 handler), and nothing else waits longer than the nightly sweep. Economy records name an account, never a
  * person. The account is tied to a person by economic_account_bindings, read for one batch of
  * accounts at a time. Only the fact of the act is kept: never an amount, never a balance.
  * Receiving a stipend or asking for help earns nothing (the agency rule of the K-2 catalog).
@@ -39,7 +41,16 @@ class EconomyAchievements
         'trades_bought' => ['ACH-ECO-006', 'marketplace_orders'],
         'trades_sold' => ['ACH-ECO-006', 'marketplace_orders'],
         'joint_ledgers' => ['ACH-ECO-008', 'joint_ledger_parties'],
+        'work_postings' => ['ACH-ECO-007', 'work_postings'],
+        'budget_votes' => ['ACH-ECO-002', 'chamber_vote_proposals'],
     ];
+
+    /**
+     * Sources whose rows name the person directly (column usr), with no account between. A member's
+     * vote in a chamber is a public act of a named member. A work posting is made by the agent of
+     * the organization, who is named on the organization's public page.
+     */
+    private const PERSON_SOURCES = ['work_postings', 'budget_votes'];
 
     public static function ready(): bool
     {
@@ -59,7 +70,13 @@ class EconomyAchievements
     public function queryFor(string $source): ?array
     {
         $table = self::SOURCES[$source][1] ?? null;
-        if ($table === null || ! Schema::hasTable($table) || ! Schema::hasTable('economic_account_bindings')) {
+        if ($table === null || ! Schema::hasTable($table)) {
+            return null;
+        }
+        if (in_array($source, self::PERSON_SOURCES, true)) {
+            return $this->personQueryFor($source);
+        }
+        if (! Schema::hasTable('economic_account_bindings')) {
             return null;
         }
 
@@ -76,6 +93,72 @@ class EconomyAchievements
             'joint_ledgers' => [DB::table('joint_ledger_parties')->select('id as k_id', 'account_id as acct', 'created_at as ts'), 'id'],
             default => null,
         };
+    }
+
+    /**
+     * A fresh query for a source that names the person: k_id, usr (the person), ts.
+     *
+     * work_postings: the person is the agent of the organization that posted. The table keeps no
+     * poster, so the agent at the time of the sweep stands for the organization.
+     * budget_votes: a member's vote cast in the chamber vote of a budget enactment (F-LEG-039).
+     * Yes, no and abstain all count: the act is taking part, never the side. The walk is over
+     * the budget enactment proposals, a small table read by its key. The votes of one batch of
+     * proposals are then read by vote id (votersOf). The large table of votes is never walked.
+     *
+     * @return array{0: Builder, 1: string}|null
+     */
+    private function personQueryFor(string $source): ?array
+    {
+        return match ($source) {
+            'work_postings' => Schema::hasTable('organizations') ? [
+                DB::table('work_postings as w')->join('organizations as o', 'o.id', '=', 'w.organization_id')
+                    ->whereNull('w.deleted_at')->whereNotNull('o.agent_user_id')
+                    ->select('w.id as k_id', 'o.agent_user_id as usr', 'w.created_at as ts'),
+                'w.id',
+            ] : null,
+            'budget_votes' => Schema::hasTable('vote_casts') && Schema::hasTable('legislature_members') ? [
+                DB::table('chamber_vote_proposals')
+                    ->where('kind', \App\Models\ChamberVoteProposal::KIND_BUDGET_ENACTMENT)->whereNotNull('vote_id')
+                    ->select('id as k_id', 'vote_id as vote'),
+                'id',
+            ] : null,
+            default => null,
+        };
+    }
+
+    /** The most votes read in one query: one chamber vote holds at most one vote for each member. */
+    private const VOTES_PER_READ = 20;
+
+    /**
+     * The members who voted in these chamber votes: person => the time of the first vote. The
+     * votes are read by vote id, a few votes at a time.
+     *
+     * @param  list<string>  $voteIds
+     * @return array<string, \Carbon\CarbonInterface>
+     */
+    private function votersOf(array $voteIds): array
+    {
+        $firsts = [];
+        foreach (array_chunk(array_values(array_unique($voteIds)), self::VOTES_PER_READ) as $ids) {
+            $rows = DB::table('vote_casts as c')->join('legislature_members as m', 'm.id', '=', 'c.member_id')
+                ->whereIn('c.vote_id', $ids)->whereNotNull('m.user_id')
+                ->get(['m.user_id as usr', 'c.cast_at as ts']);
+            foreach ($rows as $row) {
+                $ts = $row->ts === null ? Carbon::now() : Carbon::parse($row->ts);
+                $usr = (string) $row->usr;
+                if (! isset($firsts[$usr]) || $ts->lt($firsts[$usr])) {
+                    $firsts[$usr] = $ts;
+                }
+            }
+        }
+
+        return $firsts;
+    }
+
+    /** Award one personal economy achievement to one person now. False when the person holds it already. */
+    public function awardOne(string $key, string $userId, ?\Carbon\CarbonInterface $at = null): bool
+    {
+        return $userId !== '' && $this->awardMany($key, [$userId => $at ?? Carbon::now()]) > 0;
     }
 
     /**
@@ -113,14 +196,18 @@ class EconomyAchievements
             $batches++;
 
             // Accounts of this batch -> their people, one indexed read.
-            $accounts = $rows->pluck('acct')->filter()->map(fn ($a) => (string) $a)->unique()->values()->all();
+            $direct = in_array($source, self::PERSON_SOURCES, true);
+            $accounts = $direct ? [] : $rows->pluck('acct')->filter()->map(fn ($a) => (string) $a)->unique()->values()->all();
             $owners = $accounts === [] ? collect() : DB::table('economic_account_bindings')
                 ->where('owner_type', 'users')->whereIn('account_id', $accounts)->pluck('owner_id', 'account_id');
-            $firsts = [];
+            $firsts = $source === 'budget_votes' ? $this->votersOf($rows->pluck('vote')->filter()->map(fn ($v) => (string) $v)->all()) : [];
             foreach ($rows as $row) {
                 $scanned++;
                 $cursor = (string) $row->k_id;
-                $owner = $owners[(string) $row->acct] ?? null;
+                if ($source === 'budget_votes') {
+                    continue; // the voters of this batch are read above
+                }
+                $owner = $direct ? ($row->usr ?? null) : ($owners[(string) $row->acct] ?? null);
                 if ($owner === null) {
                     continue;
                 }

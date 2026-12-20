@@ -31,6 +31,8 @@ final class PlaceMilestoneCatalog
     public const SOURCE_BUDGETS         = 'budgets';
     public const SOURCE_STIPEND_RUNS    = 'stipend_runs';
     public const SOURCE_RESIDENT_COUNTS = 'resident_counts';
+    public const SOURCE_REVENUE_STREAMS = 'revenue_streams';
+    public const SOURCE_AID_REQUESTS    = 'aid_requests';
 
     /** The order the sweep reads its sources in. */
     public const SOURCES = [
@@ -41,6 +43,8 @@ final class PlaceMilestoneCatalog
         self::SOURCE_BUDGETS,
         self::SOURCE_STIPEND_RUNS,
         self::SOURCE_RESIDENT_COUNTS,
+        self::SOURCE_REVENUE_STREAMS,
+        self::SOURCE_AID_REQUESTS,
     ];
 
     /**
@@ -54,6 +58,8 @@ final class PlaceMilestoneCatalog
         'MLS-JUD-001' => ['name' => 'c_personal.mls_name_first_judge', 'description' => 'c_personal.mls_desc_first_judge', 'event' => 'The first judge takes a seat in a court of the place.', 'source' => self::SOURCE_JUDICIAL_SEATS],
         'ACH-JUR-023' => ['name' => 'c_personal.mls_name_first_budget', 'description' => 'c_personal.mls_desc_first_budget', 'event' => 'F-LEG-039 enacts the first budget of the place.', 'source' => self::SOURCE_BUDGETS],
         'ACH-JUR-024' => ['name' => 'c_personal.mls_name_first_stipend', 'description' => 'c_personal.mls_desc_first_stipend', 'event' => 'The civic stipend runs for the place for the first time.', 'source' => self::SOURCE_STIPEND_RUNS],
+        'ACH-JUR-025' => ['name' => 'c_personal.mls_name_first_revenue', 'description' => 'c_personal.mls_desc_first_revenue', 'event' => 'An enacted revenue act sets up the first revenue stream of the place.', 'source' => self::SOURCE_REVENUE_STREAMS],
+        'ACH-JUR-026' => ['name' => 'c_personal.mls_name_first_aid', 'description' => 'c_personal.mls_desc_first_aid', 'event' => 'The first public request for help in the place is marked as answered.', 'source' => self::SOURCE_AID_REQUESTS],
         'MLS-RES-100' => ['name' => 'c_personal.mls_name_res_100', 'description' => 'c_personal.mls_desc_res_100', 'event' => 'The published resident count reaches 100.', 'source' => self::SOURCE_RESIDENT_COUNTS, 'min_residents' => 100],
         'MLS-RES-1000' => ['name' => 'c_personal.mls_name_res_1000', 'description' => 'c_personal.mls_desc_res_1000', 'event' => 'The published resident count reaches 1,000.', 'source' => self::SOURCE_RESIDENT_COUNTS, 'min_residents' => 1000],
         'MLS-RES-10000' => ['name' => 'c_personal.mls_name_res_10000', 'description' => 'c_personal.mls_desc_res_10000', 'event' => 'The published resident count reaches 10,000.', 'source' => self::SOURCE_RESIDENT_COUNTS, 'min_residents' => 10000],

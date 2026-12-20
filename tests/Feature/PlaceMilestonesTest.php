@@ -320,6 +320,196 @@ class PlaceMilestonesTest extends TestCase
             $this->assertTrue(\App\Domain\Milestones\PlaceMilestoneCatalog::matchesAchievementCatalog($key), "$key is not a jurisdiction entry of the K-2 catalog.");
         }
         $this->assertFalse(\App\Domain\Achievements\AchievementCatalog::get('ACH-JUR-024')['awaiting_ui'], 'The stipend page exists.');
-        $this->assertTrue(\App\Domain\Achievements\AchievementCatalog::get('ACH-ECO-001')['awaiting_ui'], 'No page files a tax return yet.');
+        $this->assertFalse(\App\Domain\Achievements\AchievementCatalog::get('ACH-ECO-001')['awaiting_ui'], 'The public finance page files a tax return.');
+    }
+
+    /**
+     * W-0706: a tax return found by the sweep earns the person's achievement (the filing itself awards
+     * at once, PublicFinanceTest). The other economy acts and the two public finance milestones that
+     * had no award now have one.
+     */
+    public function test_a_tax_return_a_work_posting_a_budget_vote_and_a_budget_draft_earn_their_achievements(): void
+    {
+        $this->economyTables();
+        $ann = $this->user('ann@example.test');
+        $bo = $this->user('bo@example.test');
+        $account = (string) Str::uuid();
+        DB::table('economic_account_bindings')->insert(['id' => (string) Str::uuid(), 'account_id' => $account, 'owner_type' => 'users', 'owner_id' => $ann->id, 'created_at' => now(), 'updated_at' => now()]);
+
+        // A tax return of Ann's account.
+        DB::table('tax_filings')->insert(['id' => (string) Str::uuid(), 'account_id' => $account, 'period' => '2027', 'created_at' => now(), 'updated_at' => now()]);
+        $this->artisan('milestones:sweep', ['--source' => 'tax_filings'])->assertExitCode(0);
+        $this->assertTrue(DB::table('economy_achievements')->where('user_id', $ann->id)->where('award_key', 'ACH-ECO-001')->exists());
+
+        // A work posting of the organization Ann is the agent of.
+        $org = (string) Str::uuid();
+        DB::table('organizations')->insert(['id' => $org, 'name' => 'Bakery', 'agent_user_id' => $ann->id]);
+        DB::table('work_postings')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'title' => 'Baker', 'created_at' => now(), 'updated_at' => now()]);
+        $this->artisan('milestones:sweep', ['--source' => 'work_postings'])->assertExitCode(0);
+        $this->assertTrue(DB::table('economy_achievements')->where('user_id', $ann->id)->where('award_key', 'ACH-ECO-007')->exists());
+
+        // Bo, a member, votes on a budget enactment. A vote on another kind of act earns nothing.
+        $member = (string) Str::uuid();
+        DB::table('legislature_members')->insert(['id' => $member, 'user_id' => $bo->id]);
+        [$budgetVote, $otherVote] = [(string) Str::uuid(), (string) Str::uuid()];
+        DB::table('chamber_vote_proposals')->insert([
+            ['id' => (string) Str::uuid(), 'kind' => 'budget_enactment', 'vote_id' => $budgetVote],
+            ['id' => (string) Str::uuid(), 'kind' => 'committee_creation', 'vote_id' => $otherVote],
+        ]);
+        DB::table('vote_casts')->insert(['id' => (string) Str::uuid(), 'vote_id' => $otherVote, 'member_id' => $member, 'value' => 'yes', 'cast_at' => now()]);
+        $this->artisan('milestones:sweep', ['--source' => 'budget_votes'])->assertExitCode(0);
+        $this->assertFalse(DB::table('economy_achievements')->where('user_id', $bo->id)->exists());
+        DB::table('vote_casts')->insert(['id' => (string) Str::uuid(), 'vote_id' => $budgetVote, 'member_id' => $member, 'value' => 'no', 'cast_at' => now()]);
+        $this->artisan('milestones:sweep', ['--source' => 'budget_votes'])->assertExitCode(0);
+        $this->assertSame(['ACH-ECO-002'], DB::table('economy_achievements')->where('user_id', $bo->id)->pluck('award_key')->all());
+        // The row holds the fact only: it does not say how the member voted.
+        $this->assertFalse(Schema::hasColumn('economy_achievements', 'value'));
+
+        // The F-LEG-039 handler awards the member who drafts a budget.
+        $handler = (string) file_get_contents(base_path('app/Domain/Forms/Handlers/BudgetAct.php'));
+        $this->assertStringContainsString("'draft' => \$this->introduced(\$actor, \$this->draft(\$legislature, \$payload))", $handler);
+        $this->assertTrue(app(EconomyAchievements::class)->awardOne('ACH-ECO-003', (string) $bo->id));
+        $this->assertFalse(app(EconomyAchievements::class)->awardOne('ACH-ECO-003', (string) $bo->id), 'Once per person.');
+
+        // Every achievement stays private: nobody else sees one until the person shows it.
+        $this->assertSame([], app(EconomyAchievements::class)->mergeForProfile([], (string) $ann->id, false));
+        $this->assertCount(2, app(EconomyAchievements::class)->mergeForProfile([], (string) $ann->id, true));
+    }
+
+    public function test_the_first_revenue_stream_and_the_first_answered_public_request_are_place_milestones(): void
+    {
+        $this->economyTables();
+        $town = $this->place('town');
+        $stream = (string) Str::uuid();
+        DB::table('revenue_streams')->insert([
+            ['id' => (string) Str::uuid(), 'jurisdiction_id' => $town, 'status' => 'proposed', 'enacting_act_id' => null, 'created_at' => '2027-01-02 00:00:00'],
+            ['id' => $stream, 'jurisdiction_id' => $town, 'status' => 'active', 'enacting_act_id' => (string) Str::uuid(), 'created_at' => '2027-01-05 00:00:00'],
+        ]);
+        DB::table('assistance_requests')->insert([
+            ['id' => (string) Str::uuid(), 'jurisdiction_id' => $town, 'privacy' => 'private', 'status' => 'resolved', 'updated_at' => '2027-01-03 00:00:00'],
+            ['id' => (string) Str::uuid(), 'jurisdiction_id' => $town, 'privacy' => 'public', 'status' => 'open', 'updated_at' => '2027-01-04 00:00:00'],
+        ]);
+        $this->artisan('milestones:sweep', ['--source' => 'revenue_streams'])->assertExitCode(0);
+        $this->artisan('milestones:sweep', ['--source' => 'aid_requests'])->assertExitCode(0);
+        $this->assertSame(['ACH-JUR-025'], DB::table('place_milestones')->where('jurisdiction_id', $town)->pluck('milestone_key')->all(),
+            'A proposed stream, a private request and an open request earn nothing.');
+        $this->assertSame($stream, (string) DB::table('place_milestones')->where('jurisdiction_id', $town)->value('source_id'));
+
+        DB::table('assistance_requests')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $town, 'privacy' => 'public', 'status' => 'resolved', 'updated_at' => '2027-01-06 00:00:00']);
+        $this->artisan('milestones:sweep', ['--source' => 'aid_requests'])->assertExitCode(0);
+        $json = $this->getJson('/jurisdictions/town/milestones/data')->assertOk()->json();
+        $this->assertSame(['ACH-JUR-025', 'ACH-JUR-026'], collect($json['items'])->pluck('id')->sort()->values()->all());
+        $this->assertStringNotContainsString('user', json_encode($json));
+        $this->assertStringNotContainsString('account', json_encode($json));
+        // The direct door for a revenue act: once per place.
+        $village = $this->place('village');
+        $this->assertTrue($this->milestones()->afterRevenueStream($village, (string) Str::uuid()));
+        $this->assertFalse($this->milestones()->afterRevenueStream($village, (string) Str::uuid()));
+    }
+
+    /** W-0706: the stipend clock job calls the door after it pays a place, and the milestone shows on the public wall with no person. */
+    public function test_the_stipend_job_awards_the_first_stipend_milestone_and_the_wall_shows_it(): void
+    {
+        $job = (string) file_get_contents(base_path('app/Jobs/Clocks/RunCivicStipendJob.php'));
+        $this->assertMatchesRegularExpression('/if \(\$this->payJurisdiction\(\$jurisdictionId, \$periodDays\)\) \{.*?->afterStipendRun\(\$jurisdictionId\)/s', $job);
+
+        $town = $this->place('town');
+        DB::table('ubi_disbursements')->insert(['id' => (string) Str::uuid(), 'jurisdiction_id' => $town, 'ran_at' => '2027-01-04 10:00:00', 'created_at' => now()]);
+        $this->assertTrue($this->milestones()->afterStipendRun($town));
+        $json = $this->getJson('/jurisdictions/town/milestones/data')->assertOk()->json();
+        $this->assertSame(['ACH-JUR-024'], array_column($json['items'], 'id'));
+        $this->assertStringNotContainsString('user', json_encode($json));
+    }
+
+    /** No catalog entry waits for a page, every entry marked earnable has an award path, and the place page links to the wall. */
+    public function test_no_catalog_entry_waits_for_a_page_and_each_economy_entry_has_an_award(): void
+    {
+        $waiting = array_keys(array_filter(\App\Domain\Achievements\AchievementCatalog::AWARDS, fn (array $a): bool => ($a['awaiting_ui'] ?? false) === true));
+        $this->assertSame([], $waiting, 'No catalog entry carries awaiting_ui = true.');
+        foreach (['ACH-ECO-001' => 'public-finance.show', 'ACH-JUR-025' => 'public-finance.show', 'ACH-JUR-024' => 'milestones.place'] as $key => $route) {
+            $this->assertNotNull(app('router')->getRoutes()->getByName($route), "The page of $key exists.");
+        }
+
+        // Personal economy entries: the sweep sources and the two direct awards cover all eight.
+        $awarded = array_values(array_unique(array_column(EconomyAchievements::SOURCES, 0)));
+        $awarded[] = 'ACH-ECO-003'; // the F-LEG-039 handler
+        sort($awarded);
+        $this->assertSame(['ACH-ECO-001', 'ACH-ECO-002', 'ACH-ECO-003', 'ACH-ECO-004', 'ACH-ECO-005', 'ACH-ECO-006', 'ACH-ECO-007', 'ACH-ECO-008'], $awarded);
+        $this->assertStringContainsString("awardOne('ACH-ECO-001'", (string) file_get_contents(base_path('app/Services/PublicFinance/TaxReturns.php')));
+        // Place economy entries ACH-JUR-023 to 026 are all in the place catalog with a source the sweep reads.
+        foreach (['ACH-JUR-023', 'ACH-JUR-024', 'ACH-JUR-025', 'ACH-JUR-026'] as $key) {
+            $entry = \App\Domain\Milestones\PlaceMilestoneCatalog::get($key);
+            $this->assertContains($entry['source'], \App\Domain\Milestones\PlaceMilestoneCatalog::SOURCES);
+        }
+        // Each milestone name and description is in the English catalogue.
+        $words = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_personal.json')), true);
+        foreach (\App\Domain\Milestones\PlaceMilestoneCatalog::MILESTONES as $key => $m) {
+            foreach ([$m['name'], $m['description']] as $k) {
+                $this->assertArrayHasKey(substr($k, strlen('c_personal.')), $words, "$key: $k");
+            }
+        }
+        // The place page offers the wall.
+        $home = (string) file_get_contents(resource_path('js/Pages/Jurisdictions/Home.vue'));
+        $this->assertStringContainsString("'milestones'", $home);
+        $this->assertStringContainsString('"/jurisdictions/{$slug}/milestones"', (string) file_get_contents(base_path('app/Support/JurisdictionContext.php')));
+    }
+
+    /** The economy tables the new sources read, with the columns those reads use. */
+    private function economyTables(): void
+    {
+        $make = function (string $name, \Closure $columns): void {
+            Schema::dropIfExists($name);
+            Schema::create($name, $columns);
+        };
+        $make('tax_filings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('account_id');
+            $t->string('period')->nullable();
+            $t->timestampsTz();
+        });
+        $make('organizations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->uuid('agent_user_id')->nullable();
+        });
+        $make('work_postings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->string('title');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        $make('legislature_members', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id')->nullable();
+        });
+        $make('chamber_vote_proposals', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('kind');
+            $t->uuid('vote_id')->nullable();
+        });
+        $make('vote_casts', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('vote_id');
+            $t->uuid('member_id');
+            $t->string('value');
+            $t->timestampTz('cast_at')->nullable();
+        });
+        $make('revenue_streams', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+            $t->string('status');
+            $t->uuid('enacting_act_id')->nullable();
+            $t->timestampTz('created_at')->nullable();
+            $t->softDeletesTz();
+        });
+        $make('assistance_requests', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->string('privacy');
+            $t->string('status');
+            $t->timestampTz('updated_at')->nullable();
+            $t->softDeletesTz();
+        });
     }
 }

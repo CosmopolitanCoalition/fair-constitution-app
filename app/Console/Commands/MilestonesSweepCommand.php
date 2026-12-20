@@ -25,7 +25,7 @@ use Illuminate\Console\Command;
 class MilestonesSweepCommand extends Command
 {
     protected $signature = 'milestones:sweep
-        {--source= : One source (place: elections, legislatures, judiciaries, judicial_seats, budgets, stipend_runs, resident_counts; economy: tax_filings, help_answers, listings, trades_bought, trades_sold, joint_ledgers)}
+        {--source= : One source (place: elections, legislatures, judiciaries, judicial_seats, budgets, stipend_runs, resident_counts, revenue_streams, aid_requests; economy: tax_filings, help_answers, listings, trades_bought, trades_sold, joint_ledgers, work_postings, budget_votes)}
         {--batch= : Rows per batch (default: from the host)}
         {--max-batches= : Stop each source after this many batches; the next run resumes}
         {--fresh : Forget the saved cursors first}';

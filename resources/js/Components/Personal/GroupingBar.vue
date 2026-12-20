@@ -8,14 +8,15 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
-import { addGrouping, deleteGrouping, isOneGrouping, listGroupings, renameGrouping } from '@/lib/groupings';
+import { addGrouping, deleteGrouping, isOneGrouping, listGroupings, lockKindOf, renameGrouping } from '@/lib/groupings';
+import { lockedCall } from '@/lib/lockedArea';
 
 const props = defineProps({
     kind: { type: String, required: true },
     modelValue: { type: String, default: 'all' },
     groupings: { type: Array, default: () => [] },
 });
-const emit = defineEmits(['update:modelValue', 'update:groupings']);
+const emit = defineEmits(['update:modelValue', 'update:groupings', 'locked']);
 const { t } = useI18n();
 const busy = ref(false), error = ref(''), editing = ref(false);
 const newName = ref(''), rename = ref('');
@@ -43,6 +44,15 @@ const saveName = () => act(async () => {
     await renameGrouping(props.kind, chosen.value.id, rename.value);
     rename.value = '';
     await read();
+});
+// W-0607: lock the chosen folder or library. While the locked area is closed it then leaves this
+// list, so the list goes back to "all". The page hears "locked" and reads its items again.
+const lockKind = computed(() => lockKindOf(props.kind));
+const lock = () => act(async () => {
+    await lockedCall('/items', 'POST', { kind: lockKind.value, id: chosen.value.id });
+    emit('update:modelValue', 'all');
+    await read();
+    emit('locked');
 });
 const remove = () => act(async () => {
     await deleteGrouping(props.kind, chosen.value.id);
@@ -78,7 +88,9 @@ const remove = () => act(async () => {
                 </Field>
                 <Btn variant="secondary" type="submit" :disabled="busy">{{ t('c_personal.fld_rename') }}</Btn>
                 <Btn variant="secondary" :disabled="busy" @click="remove">{{ t('c_personal.fld_delete', { name: chosen.name }) }}</Btn>
+                <Btn v-if="lockKind" variant="secondary" :disabled="busy" @click="lock">{{ t('c_personal.fld_lock', { name: chosen.name }) }}</Btn>
             </form>
+            <p v-if="chosen && lockKind" class="muted">{{ t('c_personal.fld_lock_hint') }} <a href="/settings/locked-area">{{ t('c_personal.lck_title') }}</a></p>
             <p v-if="chosen" class="muted">{{ t('c_personal.fld_delete_hint') }}</p>
             <p v-else class="muted">{{ t('c_personal.fld_pick_hint') }}</p>
         </div>

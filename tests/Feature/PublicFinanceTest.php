@@ -796,4 +796,49 @@ class PublicFinanceLedgerRecorder extends LedgerService
 
         return (string) Str::uuid();
     }
+
+    // ── Lane milestones (W-0706): the awards that public finance earns at once ──
+
+    public function test_a_filed_return_earns_the_private_achievement_and_an_enacted_revenue_act_puts_the_milestone_on_the_wall(): void
+    {
+        foreach (['2026_09_13_182000_achievement_sweep_cursors', '2027_01_04_190000_create_place_milestones_and_economy_achievements'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+
+        // A revenue act is enacted: the first-revenue milestone of the place is on its public wall, with no person.
+        $schedules = $this->schedules();
+        $legislature = (new Legislature())->forceFill(['id' => (string) Str::uuid(), 'jurisdiction_id' => $this->place]);
+        $input = ['name' => 'Road fund', 'base' => 'income', 'rate_percent' => '10', 'payer_kind' => 'residents', 'period_kind' => 'year', 'starts_on' => '2027-01-01'];
+        $act = $schedules->propose($legislature, $this->member(), 'revenue', $input);
+        $this->assertSame([], $this->getJson('/jurisdictions/riverton/milestones/data')->assertOk()->json('items'), 'A proposed act earns nothing.');
+        $schedules->onBillResolved((new Bill())->forceFill(['id' => $act['bill_id'], 'status' => Bill::STATUS_ENACTED]), (new Law())->forceFill(['id' => (string) Str::uuid()]));
+        $wall = $this->getJson('/jurisdictions/riverton/milestones/data')->assertOk()->json();
+        $this->assertSame(['ACH-JUR-025'], array_column($wall['items'], 'id'));
+        $this->assertStringNotContainsString('user', json_encode($wall));
+        $row = DB::table('place_milestones')->where('jurisdiction_id', $this->place)->first();
+        $this->assertSame((string) DB::table('revenue_streams')->value('id'), (string) $row->source_id);
+        // A second stream of the same place earns nothing more.
+        $again = $schedules->propose($legislature, $this->member(), 'revenue', ['name' => 'School fund'] + $input);
+        $schedules->onBillResolved((new Bill())->forceFill(['id' => $again['bill_id'], 'status' => Bill::STATUS_ENACTED]), (new Law())->forceFill(['id' => (string) Str::uuid()]));
+        $this->assertSame(1, DB::table('place_milestones')->count());
+
+        // A resident files a tax return: the personal economy achievement is earned at once.
+        $levy = (string) DB::table('levies')->value('id');
+        $resident = $this->user('resident@example.test');
+        $this->fund('users', $resident->id, '500');
+        $this->assertSame(0, DB::table('economy_achievements')->count());
+        app(TaxReturn::class)->handle($resident, ['action' => 'file', 'levy_id' => $levy, 'period' => '2027', 'declared_sealed' => TaxReturns::seal('1200')]);
+        $earned = DB::table('economy_achievements')->where('user_id', $resident->id)->get();
+        $this->assertSame(['ACH-ECO-001'], $earned->pluck('award_key')->all());
+        $this->assertFalse((bool) $earned[0]->shown_on_profile, 'Private until the person shows it.');
+        // The row keeps the fact only: no base, no amount.
+        $this->assertSame([], array_values(array_intersect(array_keys((array) $earned[0]), ['declared', 'assessed', 'paid', 'amount'])));
+        // The person sees it on their own page. An amended return earns nothing more.
+        $this->assertSame('ACH-ECO-001', $this->actingAs($resident)->getJson('/settings/economy-achievements/data')->assertOk()->json('earned.0.award_key'));
+        app(TaxReturn::class)->handle($resident, ['action' => 'file', 'levy_id' => $levy, 'period' => '2027', 'declared_sealed' => TaxReturns::seal('1500'), 'amend' => true]);
+        $this->assertSame(1, DB::table('economy_achievements')->count());
+        // The page that files a return exists, so the catalog entry no longer waits for a page.
+        $this->assertFalse(\App\Domain\Achievements\AchievementCatalog::get('ACH-ECO-001')['awaiting_ui']);
+        $this->assertNotNull(app('router')->getRoutes()->getByName('public-finance.show'));
+    }
 }
