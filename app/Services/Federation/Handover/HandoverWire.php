@@ -272,8 +272,9 @@ class HandoverWire
     }
 
     /**
-     * Takes a place from its signed manifest and its sealed keys: the keys first, fail closed,
-     * then the existing flip. `$gave` is set for a return: this node's own earlier handover of
+     * Takes a place from its signed manifest and its sealed keys: the checks first, then the
+     * copied rows, the keys and the existing flip in one transaction, fail closed (work row
+     * W-1066). `$gave` is set for a return: this node's own earlier handover of
      * the place, which is closed as returned.
      */
     private function intake(FederationPeer $peer, string $server, object $row, array $body, ?object $gave): array
@@ -295,50 +296,71 @@ class HandoverWire
             return $this->refused($server, 'refused_entry', 'place manifest names places outside the asked place', 422, 'invalid');
         }
 
-        // Work rows W-0996 and W-0997: the rows the other node copied here are opened before the
-        // keys, so the place arrives with every record and every ballot, also during an election.
-        // A copy that does not reach the mark the sender names is not complete yet: nothing is
-        // taken and the sender sends the rest first.
+        // Work row W-1066. CHECK FIRST: what can be proven without a write is proven before a row
+        // is opened. The copy must reach the mark the sender names (a copy that does not is not
+        // complete: nothing is taken and the sender sends the rest first), and the sealed keys
+        // must open with this node's key and name this place.
+        $copied = false;
         if (isset($body['copy_through']) && is_numeric($body['copy_through'])) {
             $store = app(MeshCopyStore::class);
             if ($store->ready()) {
                 if ($store->holds($server)['through_seq'] < (int) $body['copy_through']) {
                     return [409, ['state' => 'behind']];
                 }
-                try {
-                    $opened = app(MeshCopyRestore::class)->applyFrom($server, (string) $row->jurisdiction_id, PHP_INT_MAX);
-                } catch (\Throwable $e) {
-                    report($e);
-
-                    return $this->seekerFailed($row, __('This node could not open the records of the place that :node copied, so nothing was taken.', ['node' => $row->peer_name]));
-                }
-                if ($opened['key_failures'] > 0) {
-                    return $this->seekerFailed($row, __('This node could not take the election keys. The counted results of an election did not come out the same with the re-wrapped key, so nothing was taken.'));
-                }
+                $copied = true;
             }
         }
-
-        try {
-            $this->bundles->openAndApply($sealed, $server, null);
-        } catch (BallotRewrapFailed $e) {
-            return $this->seekerFailed($row, __('This node could not take the election keys. The counted results of an election did not come out the same with the re-wrapped key, so nothing was taken.'));
-        } catch (\Throwable $e) {
-            report($e);
-
+        $bundle = $this->bundles->read($sealed);
+        if ($bundle === null || ($bundle['root'] !== null && strtolower($bundle['root']) !== strtolower((string) $row->jurisdiction_id))) {
             return $this->seekerFailed($row, __('This node could not open the sealed election keys, so nothing was taken.'));
         }
 
+        // OPEN AFTER, IN ONE STEP. The rows the other node copied here are opened (work rows
+        // W-0996 and W-0997: the place arrives with every record and every ballot, also during an
+        // election), then the keys are proven against the ballots, then the place is taken. The
+        // proof of a key needs the ballots in this node's own tables, so it cannot come before
+        // the open. All of it is one transaction: when a key is refused or a later step fails,
+        // every opened row leaves this node's tables and every row of the copy is closed in the
+        // store again, as it was before this message.
+        $stage = 'rows';
         try {
-            $export = $this->flips->importFlip($manifest, $signature, $peer);
-        } catch (\Throwable $e) {
-            report($e);
+            $export = DB::transaction(function () use ($copied, $server, $row, $sealed, $manifest, $signature, $peer, &$stage) {
+                if ($copied) {
+                    $restore = app(MeshCopyRestore::class);
+                    // Rows left aside when another place of the same node was opened are looked at again.
+                    $restore->lookAgain($server);
+                    $opened = $restore->applyFrom($server, (string) $row->jurisdiction_id, PHP_INT_MAX);
+                    if ($opened['key_failures'] > 0) {
+                        $stage = 'copy_keys';
+                        throw new \RuntimeException('An election key of the copy did not open the ballots of its election.');
+                    }
+                }
+                $stage = 'keys';
+                $this->bundles->openAndApply($sealed, $server, null);
+                $stage = 'flip';
+                $export = $this->flips->importFlip($manifest, $signature, $peer);
+                DB::table(AuthorityHandovers::TABLE)->where('id', $row->id)->update([
+                    'status' => 'held', 'reason' => null, 'owed' => null, 'partition_export_id' => (string) $export->id,
+                    'decided_at' => $row->decided_at ?? now(), 'confirmed_at' => now(), 'updated_at' => now(),
+                ]);
 
-            return $this->seekerFailed($row, __('This node could not take the place from the signed manifest, so nothing was taken.'));
+                return $export;
+            });
+        } catch (\Throwable $e) {
+            // The transaction is undone: no opened row and no key stays on this node.
+            if ($e instanceof BallotRewrapFailed && $stage === 'keys') {
+                $this->bundles->noteRefused($sealed);
+            } elseif ($stage !== 'copy_keys') {
+                report($e);
+            }
+
+            return $this->seekerFailed($row, match (true) {
+                $stage === 'rows' => __('This node could not open the records of the place that :node copied, so nothing was taken.', ['node' => $row->peer_name]),
+                $stage === 'copy_keys', $e instanceof BallotRewrapFailed => __('This node could not take the election keys. The counted results of an election did not come out the same with the re-wrapped key, so nothing was taken.'),
+                $stage === 'keys' => __('This node could not open the sealed election keys, so nothing was taken.'),
+                default => __('This node could not take the place from the signed manifest, so nothing was taken.'),
+            });
         }
-        DB::table(AuthorityHandovers::TABLE)->where('id', $row->id)->update([
-            'status' => 'held', 'reason' => null, 'owed' => null, 'partition_export_id' => (string) $export->id,
-            'decided_at' => $row->decided_at ?? now(), 'confirmed_at' => now(), 'updated_at' => now(),
-        ]);
         if ($gave !== null) {
             DB::table(AuthorityHandovers::TABLE)->where('id', $gave->id)->where('status', 'confirmed')
                 ->update(['status' => 'returned', 'reason' => __('The link with :node ended. :node handed the place back.', ['node' => $row->peer_name]), 'updated_at' => now()]);

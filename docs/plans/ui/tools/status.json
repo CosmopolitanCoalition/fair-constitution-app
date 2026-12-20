@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-19 22:44 Eastern",
+ "updated_at": "2026-12-19 23:47 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -8,12 +8,12 @@
   "lanes": [
    {
     "name": "Mesh faults found at the close of wave Q: records opened before the key check; a handover by vote during voting",
-    "branch": "build/yr-mesh-faults",
+    "branch": "main",
     "rows": [
      "W-1066",
      "W-1067"
     ],
-    "state": "building"
+    "state": "done and on main: the election key is opened only by the four allowed files again, the ballot secrecy test passes unchanged (one full run: PHP 1,610 tests, 0 failures); both rows built. The rows close in the list pass at the wave close"
    },
    {
     "name": "Institutions start at once and scale with the population; election demo shortening removed",
@@ -27,7 +27,7 @@
      "W-1016",
      "W-1017"
     ],
-    "state": "building"
+    "state": "built on its branch, waits for the join (PHP 2,240 tests, 0 failures). Breakpoints by confirmed residents, each a setting: council from the first resident, committees 3,500, executive 5,000, court 5,000, departments 8,000, election board 20,000; sources in docs/architecture/INSTITUTION_BREAKPOINTS.md. Nothing closes when the population falls. Election demo shortening and the instant residency box setting are removed. Reported, not changed: a second chamber by population conflicts with the seat law; a chamber sizes from the map population, not from residents"
    },
    {
     "name": "How a record was confirmed is kept and shown; tables sort by any column",
@@ -36,7 +36,7 @@
      "W-1010",
      "W-1018"
     ],
-    "state": "building"
+    "state": "built on its branch, waits for the join: the way an act was confirmed is kept and shown (never for a ballot); 35 tables sort, 5 stay apart with a listed reason. JS 1,794 tests, 0 failures. Two tests were changed to match the ruling voice-mark-public. Not checked in a browser. The full PHP run comes at the join"
    },
    {
     "name": "Transcripts of public bodies; service per level; the demo data boundary; four small follow-ups of wave Q",
@@ -58,7 +58,7 @@
  "last_closed": {
   "name": "Wave Q",
   "when": "2026-12-19 22:44 Eastern",
-  "result": "On GitHub main 76f077b2d. One full run of the four joined lanes: PHP 2,724 tests, 0 failures. JS 1,784 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: 4 database changes in 15 seconds, six pages answer 200. 15 rows closed on evidence; 13 rows added for what is left. Not proven on two real boxes (W-1063) and not seen in a browser (W-1061, W-1062)."
+  "result": "On GitHub main 76f077b2d. One full run of the four joined lanes: PHP 2,724 tests, 0 failures. JS 1,784 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: 4 database changes in 15 seconds, six pages answer 200. 15 rows closed on evidence; 13 rows added for what is left. Not proven on two real boxes (W-1063) and not seen in a browser (W-1061, W-1062). CORRECTION: the close did not run the ballot secrecy test. That test fails on main since wave Q (two new files open an election key). The repair is in wave R, lane 1."
  },
  "next": [
   {
@@ -110,7 +110,7 @@
  "expect": [
   "Now on every box: the rulings of the night for mesh, votes, terms, shares and courts are in the code. The Tour page at /tour/flows plays 45 flows.",
   "After wave R: the other rulings of the night are in the code. Then wave S (first start and design) if usage remains.",
-  "2 questions are open, both from the mesh copy: #q-mesh-ballot-copy-hour and #q-mesh-copy-holder-can-read. The desk goes on with its recommendation until an answer comes."
+  "3 questions are open: #q-residency-who-verifies (new: who may verify a resident), #q-mesh-ballot-copy-hour and #q-mesh-copy-holder-can-read. The desk goes on with its recommendation until an answer comes."
  ],
  "boxes": [
   {

@@ -112,6 +112,50 @@ class OperationalBundleService
     }
 
     /**
+     * INBOUND, before anything is applied (work row W-1066): reads the sealed bundle and changes
+     * nothing. Returns the place it names, the node it comes from and its number of election
+     * keys, or null when this node cannot open it or it is not a bundle. The keys themselves are proven
+     * by openAndApply, against the ballots.
+     *
+     * @return array{root: ?string, from: string, elections: int}|null
+     */
+    public function read(string $sealedB64): ?array
+    {
+        try {
+            $payload = json_decode($this->identity->openSealed($sealedB64), true);
+        } catch (\Throwable) {
+            return null;
+        }
+        if (! is_array($payload) || ($payload['schema'] ?? null) !== self::SCHEMA) {
+            return null;
+        }
+        $keys = is_array($payload['election_keys'] ?? null) ? $payload['election_keys'] : [];
+        return ['root' => ($payload['root_jurisdiction_id'] ?? null) ?: null, 'from' => (string) ($payload['from_server_id'] ?? ''), 'elections' => count($keys)];
+    }
+
+    /**
+     * INBOUND: records a bundle whose keys this node refused, when the caller undid the whole
+     * step that applied it (work row W-1066: HandoverWire::intake undoes the opened rows, and the
+     * failed row openAndApply wrote goes with them). Nothing else changes.
+     */
+    public function noteRefused(string $sealedB64): void
+    {
+        $read = $this->read($sealedB64);
+        if ($read === null) {
+            return;
+        }
+        OperationalPartitionExport::create([
+            'root_jurisdiction_id' => $read['root'],
+            'direction'            => OperationalPartitionExport::DIRECTION_INBOUND,
+            'peer_server_id'       => $read['from'] !== '' ? $read['from'] : null,
+            'election_count'       => $read['elections'],
+            'applied_count'        => 0,
+            'sealed_fingerprint'   => null,
+            'status'               => OperationalPartitionExport::STATUS_FAILED,
+        ]);
+    }
+
+    /**
      * INBOUND (gaining side): open the sealed bundle and re-wrap every election's
      * key under OUR KEK via BallotKeyRewrapService::adopt. ATOMIC + fail-closed: if
      * ANY election's re-wrap cannot reproduce its certified count, the whole apply
