@@ -292,7 +292,8 @@ class ResultsController extends Controller
                 'attested' => $certified,
             ]);
 
-        $candidates = Candidacy::query()
+        // W-0494: a real community lists real people only.
+        $candidates = \App\Support\CommunityMode::people(Candidacy::query())
             ->where('race_id', (string) $race->id)
             ->with('user:id,name,display_name')
             ->orderBy('created_at')
