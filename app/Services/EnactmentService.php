@@ -90,6 +90,10 @@ class EnactmentService
             $this->applySettingChange($bill, $law);
         }
 
+        // Work row W-0717: an act that names a draft district map by its id makes that map
+        // the next map of the legislature. It takes effect when the term ends.
+        app(\App\Services\Legislature\NextDistrictMap::class)->onLawEnacted($law, (string) $version->law_text);
+
         return $law;
     }
 
