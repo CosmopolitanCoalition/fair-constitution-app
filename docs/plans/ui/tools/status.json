@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-19 22:44 Eastern",
+ "updated_at": "2026-12-19 22:59 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -13,7 +13,7 @@
      "W-1066",
      "W-1067"
     ],
-    "state": "building"
+    "state": "both rows built on its branch. FAULT FOUND ON MAIN: the mesh copy of wave Q added two files that open an election key; the ballot secrecy test that names the allowed files fails. The lane now moves the key handling back into the allowed files; the test is not changed"
    },
    {
     "name": "Institutions start at once and scale with the population; election demo shortening removed",
@@ -58,7 +58,7 @@
  "last_closed": {
   "name": "Wave Q",
   "when": "2026-12-19 22:44 Eastern",
-  "result": "On GitHub main 76f077b2d. One full run of the four joined lanes: PHP 2,724 tests, 0 failures. JS 1,784 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: 4 database changes in 15 seconds, six pages answer 200. 15 rows closed on evidence; 13 rows added for what is left. Not proven on two real boxes (W-1063) and not seen in a browser (W-1061, W-1062)."
+  "result": "On GitHub main 76f077b2d. One full run of the four joined lanes: PHP 2,724 tests, 0 failures. JS 1,784 tests, 0 failures. Practice proof 618 steps and tour proof 425 steps (45 of 45 flows) on Voyager and Vinculum; the audit chain head is unchanged. Defiant: 4 database changes in 15 seconds, six pages answer 200. 15 rows closed on evidence; 13 rows added for what is left. Not proven on two real boxes (W-1063) and not seen in a browser (W-1061, W-1062). CORRECTION: the close did not run the ballot secrecy test. That test fails on main since wave Q (two new files open an election key). The repair is in wave R, lane 1."
  },
  "next": [
   {
