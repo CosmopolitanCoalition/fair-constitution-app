@@ -96,6 +96,8 @@ class OutsidePostQueueTest extends TestCase
             $t->softDeletesTz();
         });
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        // The work folder has no built front end: the page renders without the Vite manifest.
+        $this->withoutVite();
         Cache::flush();
         // No test reaches a real service.
         Http::preventStrayRequests();
