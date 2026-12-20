@@ -3,6 +3,7 @@
 namespace App\Services\Flows\Spoken\Screens;
 
 use App\Services\Flows\Spoken\SpokenAnswers;
+use App\Services\Flows\Spoken\SpokenLexicon;
 use App\Services\Flows\Spoken\SpokenScreen;
 use App\Services\Flows\Spoken\SpokenStep;
 
@@ -50,7 +51,14 @@ final class RankingSpoken implements SpokenScreen
             return ['say' => [$step->t('spoken_read_failed')]];
         }
         $order = $this->pending($step, $list);
-        $yes = $order !== [] ? SpokenAnswers::yesNo($said) : null;
+        // Lane V1 (W-0962): "read my ballot" reads the held order back in a private turn; "cast my ballot" is the yes to it.
+        $word = $secret ? (SpokenLexicon::current()->ballot(SpokenAnswers::norm($said))['kind'] ?? null) : null;
+        if ($word === 'read' || ($word === 'cast' && $order === [])) {
+            return $order !== []
+                ? ['say' => $this->readBack($step, $list, $order), 'sealed' => true, 'private' => true, 'wants' => 'yes']
+                : ['say' => [$step->t('spoken_rank_none'), $step->t('spoken_rank_how')], 'sealed' => true, 'wants' => 'names'];
+        }
+        $yes = $order !== [] ? ($word === 'cast' ? true : SpokenAnswers::yesNo($said)) : null;
         if ($yes === true) {
             $ids = array_map(fn ($i) => $list[$i]['id'], $order);
             $names = array_map(fn ($i) => $list[$i]['name'], $order);
@@ -86,8 +94,25 @@ final class RankingSpoken implements SpokenScreen
             return ['say' => array_merge($faults, [$step->t('spoken_rank_how')]), 'pending' => null, 'sealed' => $secret, 'private' => $secret, 'wants' => 'names'];
         }
 
+        // Lane V1 (W-0962): one name with a place ("rank Maria second") moves that name in the held order.
+        if ($secret && $order !== [] && count($r['order']) === 1 && ($place = self::place($said)) !== null) {
+            $kept = array_values(array_filter($order, fn ($i) => $i !== $r['order'][0]));
+            array_splice($kept, min($place - 1, count($kept)), 0, [$r['order'][0]]);
+            $r['order'] = $kept;
+        }
+
         return ['say' => $this->readBack($step, $list, $r['order']), 'pending' => ['order' => array_map(fn ($i) => $list[$i]['id'], $r['order'])],
             'sealed' => $secret, 'private' => $secret, 'wants' => 'yes'];
+    }
+
+    /** The place said last in the words ("second", "2", "number two"), or null. */
+    private static function place(string $said): ?int
+    {
+        $tokens = explode(' ', SpokenAnswers::norm($said));
+        $last = (string) end($tokens);
+        $n = ctype_digit($last) ? (int) $last : SpokenLexicon::current()->number($last);
+
+        return $n !== null && $n >= 1 && $n <= 50 ? $n : null;
     }
 
     private static function secret(SpokenStep $step): bool

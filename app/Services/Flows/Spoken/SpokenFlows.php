@@ -201,6 +201,9 @@ class SpokenFlows
 
             return $def === null ? $this->pass() : $this->start($user, $holder, $def, 'real');
         }
+        if ($intent['kind'] === 'ballot') {
+            return $this->ballotTurn($user, $holder, $intent, $said);
+        }
         [$kind, $ids] = SpokenIntents::resolve($intent['name'], $this->spokenFlows(), $this->words, ! empty($intent['loose']));
         if ($kind === 'none') {
             // Not the name of a guide: the words go on to the assistant.
@@ -217,6 +220,55 @@ class SpokenFlows
         }
 
         return $this->start($user, $holder, $this->flows->get($ids[0]), $intent['mode']);
+    }
+
+    /**
+     * Lane V1 (W-0962): the words of a ballot said outside the guide, with the ballot page in front or
+     * with no screen: "rank Maria first", "read my ballot", "cast my ballot". The real ballot guide opens
+     * at its ranking step for the race open to the person, and the words are heard there. Nothing new
+     * decides or files: the order is held in the closed token, read back in a private turn, and cast by
+     * the cast step of the guide on a clear yes (hearAct). With several races open, the election of the
+     * ballot page in front names the race; with none in front the guide asks which. With no race open
+     * the words go on.
+     */
+    private function ballotTurn(User $user, FlowHolder $holder, array $intent, string $said): array
+    {
+        $def = $this->spokenFlows()[(string) $intent['flow']] ?? null;
+        $race = $def !== null ? FlowPath::step($def, 'race') : null;
+        $rank = $def !== null ? FlowPath::step($def, 'rank') : null;
+        $contract = $race !== null ? SpokenScreens::of($race) : null;
+        if ($rank === null || $contract === null) {
+            return $this->pass();
+        }
+        $row = $this->runs->row($def, $holder, 'real', '');
+        $answer = $contract->ask($this->ctx($def, $row, $holder, $race, $this->fresh($def, $row)))['answer'] ?? null;
+        if (! is_array($answer) || ($answer['why'] ?? null) !== 'open') {
+            // No race is open to the person now: these are not the words of a ballot. The run stays as it is.
+            return $this->pass();
+        }
+        if ($row->finished_at !== null || FlowRuns::currentActs($row) !== []) {
+            // A run that is finished, or that cast in this pass, starts a new pass: its cast step may file again.
+            $row = $this->runs->restart($row, $def, $holder);
+        }
+        $state = $this->fresh($def, $row);
+        $row = $this->runs->answer($def, $row, $holder, 'race', $answer);
+        if (! isset($answer['race_id'])) {
+            $election = \App\Services\Assistant\Voice\PageVoice::ballotInFront((string) $user->getKey());
+            $races = FlowPath::step($def, 'which') !== null ? (array) ($this->acts->read($def, $row, $holder, 'which')['races'] ?? []) : [];
+            $hit = array_values(array_filter($races, fn ($r) => $election !== null && strtolower((string) ($r['election_id'] ?? '')) === $election));
+            if (count($hit) !== 1) {
+                return $this->present($user, $holder, $def, $this->runs->moveTo($def, $row, $holder, 'which'), $state, [$this->startLine($def, 'real')]);
+            }
+            $row = $this->runs->answer($def, $row, $holder, 'which', ['race_id' => $hit[0]['race_id'], 'election_id' => $hit[0]['election_id'], 'jurisdiction_id' => $hit[0]['jurisdiction_id']]);
+        }
+        $row = $this->runs->moveTo($def, $row, $holder, 'rank');
+        $state = ['step' => 'rank', 'pass' => (int) $row->pass] + $state;
+        if (($intent['word'] ?? null) !== 'rank') {
+            // "Read my ballot" or "cast my ballot" with no order held yet: the ranking step is said.
+            return $this->present($user, $holder, $def, $row, $state, []);
+        }
+
+        return $this->hearOwn($user, $holder, $def, $row, $state, $rank, $said, null);
     }
 
     /** A list of guides was read out: the answer names one. */

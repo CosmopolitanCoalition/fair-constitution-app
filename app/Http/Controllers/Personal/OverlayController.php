@@ -25,6 +25,8 @@ class OverlayController extends Controller
             $card = $q ? ['type' => 'question', 'id' => $q->id, 'title' => $q->question, 'options' => json_decode($q->options ?? 'null', true) ?: []] : null;
         }
 
+        // Lane V1 (W-0973): a press of a control that files, approved by the person, goes to the page now, once.
+        rescue(fn () => app(\App\Services\Assistant\Voice\PageVoice::class)->due($uid), null, false);
         // Lane wi-voice-state-card: a screen bound to a box shows the voice loop of its own box. A browser that is not bound shows the newest loop.
         $screen = \App\Services\Assistant\Voice\VoiceBox::ofScreen($r);
 
@@ -44,7 +46,17 @@ class OverlayController extends Controller
     /** The display says what it shows, so "what is on my screen" has an answer. Held one minute, never stored. */
     public function screen(Request $r)
     {
-        $d = $r->validate(['path' => 'required|string|max:200', 'title' => 'nullable|string|max:200', 'text' => 'nullable|string|max:4000']);
+        $d = $r->validate(['path' => 'required|string|max:200', 'title' => 'nullable|string|max:200', 'text' => 'nullable|string|max:4000',
+            // Lane V1 (W-0973): the labelled controls of the page in front, each a name and a kind (Voice\PageVoice).
+            'voice' => 'nullable|array', 'voice.sealed' => 'nullable|boolean', 'voice.controls' => 'nullable|array|max:'.\App\Services\Assistant\Voice\PageVoice::MAX,
+            'voice.controls.*.n' => 'required|string|max:120', 'voice.controls.*.k' => 'required|string|max:12', 'voice.controls.*.x' => 'nullable|boolean']);
+        if (array_key_exists('voice', $d)) {
+            $d['voice'] = \App\Services\Assistant\Voice\PageVoice::clean($d['voice'], $d['path']);
+            if ($d['voice']['sealed']) {
+                // A page that shows a ballot reports no words of it.
+                $d['text'] = '';
+            }
+        }
         if ($r->session()->get('kiosk')) {
             \Illuminate\Support\Facades\Cache::put('jarvis:ui:'.$r->user()->id, $d, 60);
             app(\App\Services\Assistant\ScreenContext::class)->saw((string) $r->user()->id, $d['path']);
