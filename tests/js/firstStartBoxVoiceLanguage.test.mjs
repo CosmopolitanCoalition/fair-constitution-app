@@ -156,6 +156,14 @@ test('the flow page shows the plain line under the caption when the box has no v
     await settle(4);
     const line = m.find((n) => n.props['data-no-box-voice'] !== undefined);
     assert.equal(line.length, 1);
-    assert.equal(line[0].props.role, 'status');
+    // The page has one status region. That region says the line; the line on the screen is not a second one.
+    assert.equal(line[0].props.role, undefined, 'the line on the screen is no live region of its own');
+    await new Promise((r) => setTimeout(r, 120));
+    await settle(2);
+    const live = m.find((n) => n.props['data-fs-live'] !== undefined);
+    assert.equal(live.length, 1, 'one live region');
+    assert.equal(live[0].props.role, 'status');
+    const words = (n) => (n.type === 'text' ? n.text : (n.children || []).map(words).join(''));
+    assert.ok(words(live[0]).includes('This box has no voice for አማርኛ.'), 'the one live region says the line');
     assert.ok(m.text().includes('This box has no voice for አማርኛ.'));
 });
