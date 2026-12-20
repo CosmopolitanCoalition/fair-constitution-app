@@ -41476,10 +41476,10 @@
   {
    "id": "W-0856",
    "title": "The flow linter refuses a role that does not exist",
-   "phase": "F30",
-   "order": 40,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "NEW. The author contract at the top of steps.js (lines 5-60) moves to the flow schema. A check script validates every flow file: form ids exist in FormRegistry::FORMS (app/Domain/Forms/FormRegistry.php:60), handlers exist (HANDLERS at 373), roles exist in RoleService (app/Services/RoleService.php:200-345), text keys exist, cite refs exist, handsFree only on allowed steps. Calls: FormRegistry, RoleService. Size: S. Space: all.",
    "done_when": "The check fails on a flow whose audience or offer rule names a role id that RoleService does not derive (for example R-99), and a test holds it.",
@@ -41497,7 +41497,8 @@
     "app/Services/Flows/FlowValidator.php line 55 and 132: an audience role is checked against the pattern R-NN only, not against the roles RoleService derives",
     "tests/Feature/Flows/FlowLinterTest.php::test_every_flow_file_is_sound",
     "tests/Feature/Flows/FlowLinterTest.php::test_a_broken_definition_is_refused_with_the_reason (F-LEG-020 has no handler)",
-    "tests/js/flowEngine.test.mjs::the linter: every flow file in resources/flows is sound"
+    "tests/js/flowEngine.test.mjs::the linter: every flow file in resources/flows is sound",
+    "Wave T, 2026-12-20: FlowLinterTest::test_a_role_that_role_service_does_not_derive_is_refused; tests/js/flowEngine.test.mjs. The guided flows set passes on main on Enterprise (133 tests)."
    ],
    "history": [
     {
@@ -41507,10 +41508,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The linter fails on F-LEG-020 and passes the shipped flows. A role id that does not exist, such as R-99, passes. Former title: Flow author contract, linter and tests. Former done-when: the check fails on a flow that names F-LEG-020 (no handler) or an unknown role, and passes on all shipped flows."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. FlowLinterTest::test_a_role_that_role_service_does_not_derive_is_refused; tests/js/flowEngine.test.mjs."
     }
-   ],
-   "wave": "T",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0857",
@@ -41734,10 +41737,10 @@
   {
    "id": "W-0862",
    "title": "Chamber vote practice: a two-chamber split",
-   "phase": "F30",
-   "order": 42,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Proves a gated office act. Steps: 1 register attendance (F-LEG-002); 2 the motion or bill on the floor; 3 how the threshold works: majority or 2/3 of ALL serving members, quorum = majority of all serving (ConstitutionalValidator.php:27); bicameral: both lanes pass independently (ChamberVoteService.php:27-52, 122-123); 4 cast (F-LEG-004, Handlers\\FloorVoteCast); 5 result and what happens next. Practice: 5-member chamber, simulated votes, one-member and two-member unanimity case (ruling 2026-09-20). Gated by the legislature track (education.php:64). Single person on a multi-person event. Calls: F-LEG-002, F-LEG-004, ChamberVoteService::cast. Role: R-09. Size: M. Space: community.",
    "done_when": "The practice run of chamber-vote has a branch with two chambers where one chamber adopts, the other fails, and the result screen says the act fails.",
@@ -41755,7 +41758,8 @@
     "app/Services/Flows/Civic/ChamberVoteGuide.php: the reads of the flow",
     "tests/Feature/Flows/ChamberVoteFlowTest.php::test_real_mode_tells_a_person_with_no_seat_and_the_engine_refuses_with_the_reason (a trained member casts for real; vote_casts holds it)",
     "tests/Feature/Flows/ChamberVoteFlowTest.php::test_practice_shows_a_vote_that_fails_on_quorum",
-    "app/Services/Flows/Practice/Worlds/ChamberWorld.php line 49: the sample chamber has type_b_seats 0, one chamber only"
+    "app/Services/Flows/Practice/Worlds/ChamberWorld.php line 49: the sample chamber has type_b_seats 0, one chamber only",
+    "Wave T, 2026-12-20: ChamberVoteFlowTest::test_practice_shows_two_chambers_that_do_not_agree_and_the_act_fails. The guided flows set passes on main on Enterprise (133 tests)."
    ],
    "history": [
     {
@@ -41765,18 +41769,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. A real floor vote through the flow is built. Practice has a pass branch and a quorum fail branch, and no two-chamber split. Former title: Pilot 2: a chamber floor vote under quorum and supermajority. Former done-when: a seated member casts a real floor vote through the flow; the practice run shows a bicameral split where one chamber fails and the act fails."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ChamberVoteFlowTest::test_practice_shows_two_chambers_that_do_not_agree_and_the_act_fails."
     }
-   ],
-   "wave": "T",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0863",
    "title": "Hearing flow: start with the acceptance of the case; practice a jury that does not agree",
-   "phase": "F30",
-   "order": 43,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Proves service steps beside forms. Steps: 1 accept the case and panel (F-JDG-001); 2 hearing order (F-JDG-011); 3 a motion or evidence ruling (F-JDG-014); 4 deliberation order (F-JDG-012); 5 the verdict (CaseService::recordVerdict, app/Services/Judiciary/CaseService.php:355, not a form: panel majority, jury unanimous); 6 opinion (F-JDG-003). Practice: a simulated case with two advocates and a 5-judge panel. Cite Art. IV §4. Gated by the judiciary track (education.php:108-111). Calls: F-JDG-001, F-JDG-011, F-JDG-014, F-JDG-012, CaseService::recordVerdict, F-JDG-003. Role: R-19. Size: L. Space: community.",
    "done_when": "The court-hearing flow has a first step that accepts the case and forms its panel (F-JDG-001). A practice run of jury-service has one juror vote differently, shows that no verdict is recorded, and shows what the judge may do then (row W-0981).",
@@ -41796,7 +41802,8 @@
     "tests/Feature/Flows/CourtHearingFlowTest.php::test_real_mode_tells_a_person_with_no_seat_and_the_engine_refuses_with_the_reason (a panel judge opens the hearing for real)",
     "tests/Feature/Flows/JuryServiceFlowTest.php: the sample judge records a unanimous jury verdict; no walk refuses a jury that is not unanimous",
     "resources/flows/court-hearing.json:103, 385",
-    "app/Services/Judiciary/JuryVotes.php:93"
+    "app/Services/Judiciary/JuryVotes.php:93",
+    "Wave T, 2026-12-20: CourtHearingFlowTest (the accept step, every severity, the whole court on a constitutional question); JuryServiceFlowTest (one juror votes differently and no verdict is recorded). The guided flows set passes on main on Enterprise (133 tests)."
    ],
    "history": [
     {
@@ -41810,18 +41817,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. The premise changed. The hearing flow starts at the hearing order and its decision step files the vote of each judge. A jury verdict needs every juror to agree; a jury that does not agree gets no verdict and no refusal. The tests are named from the code. This review ran no test. Former title: Hearing flow: accept the case, and the jury rule in practice. Former done-when: The court-hearing flow begins with the acceptance of the case and its panel (F-JDG-001); a practice branch records a jury verdict that is not unanimous, is refused, and shows the rule."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. CourtHearingFlowTest (the accept step, every severity, the whole court on a constitutional question); JuryServiceFlowTest (one juror votes differently and no verdict is recorded)."
     }
-   ],
-   "wave": "T",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0864",
    "title": "Board chair practice: a board at worker parity",
-   "phase": "F30",
-   "order": 44,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Proves the organization side. Steps: 1 the board and its seats (owner and worker seats, CoDeterminationService::recompute, app/Services/Organizations/CoDeterminationService.php:114); 2 the chair election opens (OrgBoardService::openChairElection, app/Services/Organizations/OrgBoardService.php:269); 3 rank or vote (F-ORG-010, Handlers\\BoardChairElection); 4 result (resolveChairVote 311). Practice: a 7-seat board with simulated members. Cite Art. III §6. F-ORG is never gated (education.php:36). Calls: CoDeterminationService::recompute, OrgBoardService::openChairElection, F-ORG-010. Role: R-26. Size: M. Space: organizations.",
    "done_when": "The practice board has 2000 or more workers and shows worker seats equal to owner seats; a test holds a real chair vote accepted through the flow.",
@@ -41839,7 +41848,8 @@
     "app/Services/Flows/Civic/BoardFlow.php: files F-ORG-010",
     "tests/Feature/Flows/BoardChairFlowTest.php::test_practice_walks_the_sample_board_and_leaves_nothing (1,050 workers give 2 worker seats)",
     "tests/Feature/Flows/BoardChairFlowTest.php::test_a_person_with_no_seat_is_told_why_and_the_real_handler_refuses_a_filing_with_its_reason",
-    "resources/flows/scenarios/sample-board.json line 17: workers 1050, below the parity threshold of 2000"
+    "resources/flows/scenarios/sample-board.json line 17: workers 1050, below the parity threshold of 2000",
+    "Wave T, 2026-12-20: BoardChairFlowTest::test_a_board_at_parity_elects_its_chair_through_the_flow_in_real_mode. The guided flows set passes on main on Enterprise (133 tests)."
    ],
    "history": [
     {
@@ -41849,10 +41859,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The flow and its practice are built. The sample board has 1,050 workers, so it does not show the parity seats. No test holds a real accepted chair vote. Former title: Pilot 4: an organization board chair vote. Former done-when: a board member casts a real chair vote through the flow; the practice board with 2000+ workers shows the parity seats."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. BoardChairFlowTest::test_a_board_at_parity_elects_its_chair_through_the_flow_in_real_mode."
     }
-   ],
-   "wave": "T",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0865",
@@ -41896,10 +41908,10 @@
   {
    "id": "W-0866",
    "title": "Office cards show the open work rows",
-   "phase": "F30",
-   "order": 45,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "REFACTOR. Each office card lists up to six registry pages (resources/js/Pages/Frame/CommunityHome.vue:30-34, 57-68) from the derived roles (app/Http/Controllers/Frame/SpacesController.php:43-47, 129). Add per office: the open tasks that need an act (an open floor vote, a hearing set, a certification due) as rows that start the matching flow at the right step with subject_ref set. Calls: SpacesController::community, OfficesHeldResolver. Size: M. Space: community.",
    "done_when": "On the community home, the office card of a member with an open floor vote shows one row that names the bill and opens the chamber-vote flow at the cast step.",
@@ -41917,7 +41929,8 @@
     "resources/flows/chamber-vote.json line 47: offer rule work open-vote",
     "tests/Feature/Flows/FlowOffersTest.php::test_open_work_offers_the_act_with_its_subject_and_a_person_without_a_seat_gets_none (start_href /flows/chamber-vote?subject=vote:<id>)",
     "resources/js/Components/Flows/FlowOffers.vue: used by resources/js/Pages/Personal/Home.vue and resources/js/Pages/Learn/Flows.vue only",
-    "resources/js/Pages/Frame/CommunityHome.vue: the office cards hold no offer row; one card links to /learn/flows"
+    "resources/js/Pages/Frame/CommunityHome.vue: the office cards hold no offer row; one card links to /learn/flows",
+    "Wave T, 2026-12-20: ChamberVoteFlowTest::test_the_office_card_names_the_open_vote_and_opens_the_flow_at_the_vote_step; tests/js/officeWork.test.mjs. The guided flows set passes on main on Enterprise (133 tests)."
    ],
    "history": [
     {
@@ -41927,10 +41940,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. A member with an open vote gets an offer that opens the chamber vote flow with the vote set. It shows on Today and Learn, not on the office card, it does not name the bill, and it opens at the first step. Former title: \"Your offices\" rows launch the office flows. Former done-when: a member with an open floor vote sees one row \"Vote on <bill>\" that opens Pilot 2 at the cast step."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. ChamberVoteFlowTest::test_the_office_card_names_the_open_vote_and_opens_the_flow_at_the_vote_step; tests/js/officeWork.test.mjs."
     }
-   ],
-   "wave": "T",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0867",
