@@ -28,13 +28,19 @@ use Tests\TestCase;
  * is approved on a screen, or it is read back in full first and then confirmed by a clear yes
  * (rulings flow-voice-only-acts and voice-real-civic-act, 2026-12-19).
  *
+ * A confirmation by voice after the read-back is allowed also for these important acts. It files
+ * once, and the record carries the voice mark.
+ *
  * A market order is placed by typed words against the real handler and the real market service.
- * The order row is equal to the row the market page writes.
+ * The order row is equal to the row the market page writes. Each of the five forms is filed by voice
+ * after the read-back: an order and an asset registration land; a share trade, a transfer and a share
+ * issuance reach their handler, which refuses on the facts of this fixture, and the refusal is the one
+ * record with the voice mark.
  *
  * Runs on the sqlite fixture connection with tables made by hand, as OrgProceedingsTest does: the
  * economy migration holds PostgreSQL statements. Two parts are doubles: the audit append writes
  * one plain row, and every signed-in person holds R-01 (the handler asks for no other role).
- * Not covered here: the capture of a demo session. It is a PostgreSQL trigger.
+ * The capture of a demo session is a PostgreSQL trigger. Its test is AssistantMarketOrderDemoCaptureTest.
  */
 class AssistantMarketOrderTest extends TestCase
 {
@@ -42,7 +48,7 @@ class AssistantMarketOrderTest extends TestCase
     {
         parent::setUp();
         config(['cga.demo_session_capture' => false]);
-        foreach (['marketplace_orders', 'marketplace_listings', 'economic_account_bindings', 'economic_accounts', 'currencies', 'jurisdictions', 'instance_settings', 'audit_log', 'users'] as $table) {
+        foreach (['asset_transfers', 'assets', 'share_offers', 'organizations', 'marketplace_orders', 'marketplace_listings', 'economic_account_bindings', 'economic_accounts', 'currencies', 'jurisdictions', 'instance_settings', 'audit_log', 'users'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::create('users', function ($t) {
@@ -113,6 +119,7 @@ class AssistantMarketOrderTest extends TestCase
             $t->string('kind')->default('user');
             $t->uuid('currency_id');
             $t->string('status')->default('open');
+            $t->string('balance')->default('0');
             $t->timestampsTz();
             $t->softDeletesTz();
         });
@@ -144,6 +151,46 @@ class AssistantMarketOrderTest extends TestCase
             $t->string('price');
             $t->string('status')->default('placed');
             $t->timestampsTz();
+        });
+
+        // Work row W-0910: the tables the other economy forms read before they act or refuse.
+        Schema::create('assets', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('owner_account_id');
+            $t->string('kind', 16);
+            $t->string('name', 160);
+            $t->text('description')->nullable();
+            $t->text('attributes')->nullable();
+            $t->string('quantity')->default('1');
+            $t->string('origin', 16)->default('crafted');
+            $t->uuid('created_by_account_id')->nullable();
+            $t->uuid('jurisdiction_id')->nullable();
+            $t->string('status', 16)->default('held');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('asset_transfers', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('asset_id');
+            $t->uuid('from_account_id')->nullable();
+            $t->uuid('to_account_id');
+            $t->string('quantity');
+            $t->uuid('order_id')->nullable();
+            $t->uuid('contract_id')->nullable();
+            $t->timestampTz('created_at');
+        });
+        Schema::create('share_offers', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->string('status')->default('open');
+            $t->timestampsTz();
+        });
+        Schema::create('organizations', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('status')->default('active');
+            $t->timestampsTz();
+            $t->softDeletesTz();
         });
 
         $this->app->instance(AuditService::class, new class extends AuditService
@@ -288,5 +335,118 @@ class AssistantMarketOrderTest extends TestCase
         $this->assertStringContainsString('was refused.', $ran);
         $this->assertStringContainsString('You cannot buy your own listing.', $ran);
         $this->assertSame(0, DB::table('marketplace_orders')->count());
+    }
+
+    /** One filing of any form through the assistant tool. */
+    private function form(string $uid, string $form, array $values): array
+    {
+        $m = new \ReflectionMethod(AssistantService::class, 'runTool');
+
+        return $m->invoke(app(AssistantService::class), $uid, FormTools::FILE_TOOL, ['form_id' => $form, 'values' => $values], 'model');
+    }
+
+    /** The records of one form on the chain: [rejected, the mark of the confirmation]. */
+    private function records(string $form): array
+    {
+        return DB::table('audit_log')->where('ref', $form)->orderBy('seq')->get()
+            ->map(fn ($e) => [(bool) $e->rejected, json_decode((string) $e->payload, true)['_confirmed_by'] ?? null])->all();
+    }
+
+    /**
+     * The voice gate of one card: a bare yes decides nothing, the read-back says the form and the plain
+     * label, words that are not a clear yes and a yes of another key decide nothing, the clear yes of
+     * the same key approves. Returns the approval id.
+     */
+    private function byVoice(User $u, string $formName, string $label): string
+    {
+        $approvals = app(Approvals::class);
+        $id = (string) DB::table('assistant_approvals')->where('user_id', $u->id)->where('status', 'pending')->value('id');
+        $this->assertSame('high', DB::table('assistant_approvals')->where('id', $id)->value('risk'));
+        $this->assertNull($approvals->spoken($u->id, 'yes', 'key-one'), 'a yes before the read-back decides nothing');
+        $read = (string) $approvals->spoken($u->id, 'approve', 'key-one');
+        $this->assertStringContainsString('Form: '.$formName.'.', $read);
+        $this->assertStringContainsString($label, $read);
+        $this->assertStringEndsWith('Shall I do it?', $read);
+        foreach ([['okay', 'key-one'], ['yes', 'key-two']] as [$words, $key]) {
+            $this->assertNull($approvals->spoken($u->id, $words, $key));
+        }
+        $this->assertSame('pending', DB::table('assistant_approvals')->where('id', $id)->value('status'));
+        $this->assertSame('Approved.', $approvals->spoken($u->id, 'Yes.', 'key-one'));
+
+        return $id;
+    }
+
+    public function test_a_market_order_by_voice_after_the_read_back_files_once_with_the_voice_mark(): void
+    {
+        // Rulings flow-voice-only-acts and voice-real-civic-act (2026-12-19): a yes after the read-back confirms an important act.
+        $listing = $this->listing();
+        $ann = $this->person('Ann');
+        $this->tool($ann->id, ['action' => 'order', 'listing_id' => $listing]);
+        $id = $this->byVoice($ann, 'Marketplace Listing / Order', 'Listing you order from');
+        $this->assertSame(0, DB::table('marketplace_orders')->count(), 'the approval itself orders nothing');
+        $ran = (string) app(AssistantService::class)->runApproved($ann->id, $id);
+        $this->assertStringContainsString('Filed: Marketplace Listing / Order', $ran);
+        $this->assertNull(app(AssistantService::class)->runApproved($ann->id, $id));
+        $this->assertSame([$listing, 'placed'], [(string) $this->orderOf($ann)['listing_id'], $this->orderOf($ann)['status']]);
+        $this->assertSame(1, DB::table('marketplace_orders')->count());
+        $this->assertSame([[false, 'voice']], $this->records('F-IND-022'));
+    }
+
+    public function test_an_asset_registration_by_voice_files_once_with_the_voice_mark(): void
+    {
+        $this->listing();
+        $ann = $this->person('Ann');
+        $asked = $this->form($ann->id, 'F-IND-024', ['name' => 'Oak table', 'kind' => 'physical']);
+        $this->assertSame('approval-pending', $asked['denied'], (string) $asked['text']);
+        $this->assertStringContainsString('Name of the thing you register: Oak table', (string) $asked['approval']['detail']);
+        $id = $this->byVoice($ann, 'Asset Registration / Transfer', 'Name of the thing you register');
+        $ran = (string) app(AssistantService::class)->runApproved($ann->id, $id);
+        $this->assertStringContainsString('Filed: Asset Registration', $ran);
+        $this->assertNull(app(AssistantService::class)->runApproved($ann->id, $id));
+        $account = DB::table('economic_account_bindings')->where('owner_id', $ann->id)->value('account_id');
+        $this->assertSame([['Oak table', $account, 'physical']], DB::table('assets')->get()->map(fn ($a) => [$a->name, $a->owner_account_id, $a->kind])->all());
+        $this->assertSame(1, DB::table('asset_transfers')->count());
+        $this->assertSame([[false, 'voice']], $this->records('F-IND-024'));
+    }
+
+    public function test_a_share_trade_a_transfer_and_a_share_issuance_by_voice_reach_the_handler_once_with_the_voice_mark(): void
+    {
+        // The handler of each form decides. Here each refuses on the facts (no such offer, no money in the wallet, no role of
+        // the organization's agent), and the refusal is the record: one entry, with the mark that the yes was spoken after the read-back.
+        $this->listing();
+        [$ann, $bo] = [$this->person('Ann'), $this->person('Bo')];
+        $boAccount = (string) DB::table('economic_account_bindings')->where('owner_id', $bo->id)->value('account_id');
+        $cases = [
+            'F-IND-021' => ['Share Trade', ['action' => 'buy_shares', 'offer_id' => (string) Str::uuid()], 'Offer you buy from or cancel', 'Unknown share offer.'],
+            'F-IND-023' => ['Funds Transfer', ['to_account_id' => $boAccount, 'amount' => '5'], 'Account you send to', 'Insufficient balance'],
+            'F-ORG-008' => ['Organization Market Participation', ['action' => 'issue_shares', 'organization_id' => (string) Str::uuid(), 'holder_type' => 'users', 'holder_id' => (string) $ann->id, 'units' => '10'],
+                'Organization that issues the shares', 'requires role R-23 or R-31'],
+        ];
+        foreach ($cases as $form => [$name, $values, $label, $why]) {
+            $asked = $this->form($ann->id, $form, $values);
+            $this->assertSame('approval-pending', $asked['denied'], $form.': '.$asked['text']);
+            $this->assertSame('high', $asked['approval']['risk'], $form);
+            $id = $this->byVoice($ann, $name, $label);
+            $ran = (string) app(AssistantService::class)->runApproved($ann->id, $id);
+            $this->assertStringContainsString('was refused.', $ran, $form);
+            $this->assertStringContainsString($why, $ran, $form);
+            $this->assertNull(app(AssistantService::class)->runApproved($ann->id, $id), $form.' runs once');
+            $this->assertSame([[true, 'voice']], $this->records($form), $form);
+        }
+        $this->assertSame('0', (string) DB::table('economic_accounts')->where('id', $boAccount)->value('balance'), 'no money moved');
+    }
+
+    public function test_a_spoken_no_files_none_of_the_economy_forms(): void
+    {
+        $listing = $this->listing();
+        $ann = $this->person('Ann');
+        $this->tool($ann->id, ['action' => 'order', 'listing_id' => $listing]);
+        $approvals = app(Approvals::class);
+        $approvals->spoken($ann->id, 'approve', 'key-one');
+        $this->assertNotNull($approvals->spoken($ann->id, 'no', 'key-one'));
+        $this->assertSame('rejected', DB::table('assistant_approvals')->value('status'));
+        $this->assertNull(app(AssistantService::class)->runApproved($ann->id, (string) DB::table('assistant_approvals')->value('id')));
+        $this->assertSame(0, DB::table('marketplace_orders')->count());
+        $this->assertSame([], $this->records('F-IND-022'));
     }
 }
