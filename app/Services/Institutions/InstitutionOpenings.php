@@ -68,6 +68,35 @@ class InstitutionOpenings
         private readonly SettingsResolver $settings,
     ) {}
 
+    /**
+     * Work row W-1073: the opening record of an executive or a court that the system opened at
+     * its population breakpoint. Such an institution carries no law id: the opening is its
+     * cause. The answer holds the setting, its value and the count of confirmed residents.
+     * Null when the institution was created by an act of the legislature, or when this box has
+     * no table of openings. One row read by the unique key (place, institution).
+     *
+     * @return array{institution: string, cause: string, setting: ?string, breakpoint: ?int, residents: int, opened_at: ?string}|null
+     */
+    public function openingOf(string $institution, string $jurisdictionId, string $subjectId): ?array
+    {
+        if (! $this->ready() || ! in_array($institution, [InstitutionBreakpoints::EXECUTIVE, InstitutionBreakpoints::COURT], true)) {
+            return null;
+        }
+        $row = DB::table('institution_openings')->where('jurisdiction_id', $jurisdictionId)->where('institution', $institution)->first();
+        if ($row === null || $row->cause !== self::CAUSE_POPULATION || (string) $row->subject_id !== $subjectId) {
+            return null;
+        }
+
+        return [
+            'institution' => (string) $row->institution,
+            'cause' => (string) $row->cause,
+            'setting' => $row->setting_key !== null ? (string) $row->setting_key : null,
+            'breakpoint' => $row->breakpoint !== null ? (int) $row->breakpoint : null,
+            'residents' => (int) $row->residents,
+            'opened_at' => $row->opened_at !== null ? \Illuminate\Support\Carbon::parse($row->opened_at)->toIso8601String() : null,
+        ];
+    }
+
     /** True when the table of openings is on this box. */
     public function ready(): bool
     {
