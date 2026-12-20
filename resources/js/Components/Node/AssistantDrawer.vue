@@ -10,7 +10,7 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import BallotCards from '@/Components/Assistant/BallotCards.vue';
 import ConversationMeter from '@/Components/Assistant/ConversationMeter.vue'; // Lane convo-upkeep (W-0631)
 import { useVoiceConfirmSounds } from '@/composables/useVoiceConfirmSounds.js'; // Lane voice-sounds (W-0731)
-import { relayNote } from '@/lib/answeredBy'; // Lane typed-relay
+import { answeredLabel, relayNote } from '@/lib/answeredBy'; // Lane typed-relay; W-0523 the status line
 // Lane wi-voice-state-card: the word for what the assistant does now, and the card of a record it made.
 import AssistantStateBadge from '@/Components/Assistant/AssistantStateBadge.vue';
 import ResultCard from '@/Components/Assistant/ResultCard.vue';
@@ -55,6 +55,14 @@ async function removeNow() {
     working.value = false;
 }
 const draft = ref('');
+// W-0523: the status line names what answered the last reply (the rules, a local model, the node's model and so on).
+const lastAnswered = computed(() => {
+    for (let i = thread.value.length - 1; i >= 0; i--) {
+        const m = thread.value[i];
+        if (m.role === 'assistant' && !m.pending) return answeredLabel(m, t);
+    }
+    return '';
+});
 const log = ref(null);
 const nowState = computed(() => assistantState({ loop: roomLoopState.value, micOn: listening.value, pending: thread.value.some(m => m.pending) }));
 const path = computed(() => (page.url || '').split('#')[0]);
@@ -116,9 +124,10 @@ function onKey(e) { if (e.key === 'Escape') close(); }
         </header>
         <AssistantStateBadge v-if="nowState" :state="nowState" class="drawer-state" />
         <p class="drawer-context muted">{{ t('c_node.drawer.here', 'You are on') }}: <strong>{{ title }}</strong></p>
-        <p class="drawer-status" role="status">
-            {{ t('c_node.drawer.status', 'Not connected yet. It will use only what you may use.') }}
-            <Link href="/node/assistant">{{ t('c_node.drawer.setup', 'Set it up') }}</Link>
+        <!-- W-0523: what answered the last turn, from the node's reply. Before the first answer, the rule the assistant follows. -->
+        <p class="drawer-status" role="status" data-drawer-status>
+            {{ lastAnswered || t('c_personal.asd_status_rule') }}
+            <Link href="/assistant-keys">{{ t('c_personal.asd_status_choose') }}</Link>
         </p>
         <div ref="log" class="drawer-log" aria-live="polite">
             <p v-if="!thread.length" class="muted">{{ t('c_node.drawer.empty', 'Ask in your own words, or pick a start below.') }}</p>

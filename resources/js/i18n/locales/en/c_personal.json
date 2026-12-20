@@ -10254,5 +10254,7 @@
   "mrl_resync_title": "Resync with a box",
   "mrl_resync_intro": "Use this after a box was away. The two boxes prove their keys again, compare the records they keep of each other, and send what is missing.",
   "mrl_resync_never": "No resync yet.",
-  "mrl_resync_button": "Resync"
+  "mrl_resync_button": "Resync",
+  "asd_status_rule": "The assistant uses only what you may use.",
+  "asd_status_choose": "Choose the model"
 }
