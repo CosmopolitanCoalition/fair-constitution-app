@@ -311,6 +311,10 @@ class ResourceOffers
                 if (($problem = $this->mayUse($offer, $link, (int) $use->amount)) !== null) {
                     return $problem;
                 }
+                // W-0503: the accepted amount is a signed grant in the consent ledger, before the use counts.
+                if (($problem = $this->settleGrant($by, $link, (string) $use->resource, (int) $use->amount)) !== null) {
+                    return $problem;
+                }
             }
             // The status check is part of the update, so two answers at the same moment make one decision.
             $changed = DB::table(self::USES)->where('id', $use->id)->where('status', 'asked')->update([
@@ -333,8 +337,35 @@ class ResourceOffers
         }
         $changed = DB::table(self::USES)->where('id', $use->id)->whereIn('status', ['asked', 'accepted'])
             ->update(['status' => 'ended', 'ended_at' => now(), 'updated_at' => now()]);
+        if ($changed === 1 && $use->status === 'accepted') {
+            $link = DB::table('peer_links')->where('id', $use->link_id)->first();
+            if ($link !== null) {
+                $this->settleGrant(null, $link, (string) $use->resource, 0);
+            }
+        }
 
         return $changed === 1 ? null : 'This has already ended.';
+    }
+
+    /**
+     * W-0503: the grant of this node's resource on a link on this box holds the amount the
+     * accepted uses of that kind add up to, $more included. The consent ledger signs it. Links
+     * to other nodes are kept by ResourceOfferWire, which grants the amount it offers there.
+     */
+    private function settleGrant(?User $by, object $link, string $resource, int $more): ?string
+    {
+        if ($link->direction !== 'local' || ! isset(self::RESOURCES[$resource])) {
+            return null;
+        }
+        $scope = self::RESOURCES[$resource]['scope'];
+        $ledger = app(\App\Services\Consent\ConsentLedger::class);
+        if (! $ledger->ready()) {
+            return null;
+        }
+        $kinds = array_keys(array_filter(self::RESOURCES, fn ($r) => $r['scope'] === $scope));
+        $amount = (int) DB::table(self::USES)->where('link_id', $link->id)->whereIn('resource', $kinds)->where('status', 'accepted')->sum('amount') + $more;
+
+        return $ledger->settleNodeGrant($by, (string) $link->id, $scope, $amount);
     }
 
     // resource-offers lane (W-0506): a take that arrives from a linked node (ResourceOfferWire).
@@ -535,7 +566,10 @@ class ResourceOffers
 
     /**
      * The relationship chart: one entry per active link this person stands on, with what the
-     * link allows and what is used through it. The link list comes from JoinLinks.
+     * link allows and what is shared through it. The link list comes from JoinLinks. What is
+     * shared, lent and how much comes from the consent ledger only (W-0503): the signed grants
+     * this person gives or receives on the link. A grant of storage or compute with an amount is
+     * what is lent through the link.
      *
      * @return list<array<string, mixed>>
      */
@@ -545,23 +579,37 @@ class ResourceOffers
         if ($active === []) {
             return [];
         }
-        $ids = array_map(fn ($l) => $l['id'], $active);
-        $lent = [];
-        foreach (DB::table(self::USES)->whereIn('link_id', $ids)->where('status', 'accepted')->limit(self::LIST_LIMIT * 5)->get(['link_id', 'resource', 'amount']) as $u) {
-            $lent[$u->link_id][$u->resource] = ($lent[$u->link_id][$u->resource] ?? 0) + (int) $u->amount;
+        $ledger = app(\App\Services\Consent\ConsentLedger::class);
+        $grants = [];
+        if ($ledger->ready()) {
+            $view = $ledger->view($by);
+            foreach (['given' => true, 'received' => false] as $key => $given) {
+                foreach ($view[$key] ?? [] as $g) {
+                    if (($g['status'] ?? '') === 'active' && isset($g['link_id'])) {
+                        $grants[$g['link_id']][$g['id']] = [
+                            'id' => $g['id'], 'given' => $given, 'what' => $g['what'], 'verbs' => $g['verbs'], 'amount' => $g['amount'] ?? null,
+                            'expires_at' => $g['expires_at'], 'from' => $g['from'], 'to' => $g['to'],
+                        ];
+                    }
+                }
+            }
         }
+        $bases = ['storage' => 'disk', 'compute' => 'memory'];
         $nodes = [];
         foreach ($active as $l) {
+            $shared = array_values($grants[$l['id']] ?? []);
             $uses = [];
-            foreach ($lent[$l['id']] ?? [] as $resource => $amount) {
-                $uses[] = ['resource' => $resource, 'base' => self::RESOURCES[$resource]['base'] ?? 'disk', 'amount' => $amount];
+            foreach ($shared as $g) {
+                if ($g['what']['type'] === 'kind' && isset($bases[$g['what']['id']]) && $g['amount'] !== null) {
+                    $uses[] = ['resource' => $g['what']['id'], 'base' => $bases[$g['what']['id']], 'amount' => (int) $g['amount'], 'given' => $g['given']];
+                }
             }
             $nodes[] = [
                 'id' => $l['id'], 'kind' => $l['kind'], 'my_side' => $l['my_side'],
                 // The name of the other side of the link.
                 'label' => $l['my_side'] === 'requester' ? $l['target'] : $l['who'],
                 'who' => $l['who'], 'target' => $l['target'], 'node' => $l['node'],
-                'scopes' => $l['scopes'], 'since' => $l['since'], 'can_end' => $l['can_end'], 'uses' => $uses,
+                'scopes' => $l['scopes'], 'since' => $l['since'], 'can_end' => $l['can_end'], 'uses' => $uses, 'grants' => $shared,
             ];
         }
 

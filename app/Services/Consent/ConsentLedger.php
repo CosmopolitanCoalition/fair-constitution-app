@@ -18,7 +18,9 @@ use Illuminate\Support\Str;
  * The consent ledger (W-0503): the record of what one party lets another party do with its data.
  *
  * A grant says who gives, who receives, what (a datastore or a kind of data), which verbs
- * (read, call, sync, moderate), until when, and under which link. A grant always hangs on an
+ * (read, call, sync, moderate), how much (an amount, or none for no limit), until when, and
+ * under which link. A resource offer to a linked node is a grant of its kind with the amount
+ * of the offer. A grant always hangs on an
  * approved link (JoinLinks). With no link there is no grant.
  *
  * Every step is one entry: the grant, a change, the withdrawal by the giver, or the release by
@@ -57,6 +59,8 @@ class ConsentLedger
     private const LIST_LIMIT = 200;
 
     private ?string $own = null;
+
+    private ?bool $amountColumn = null;
 
     /** @var array<string, ?string> public keys by server id, read once per request */
     private array $keys = [];
@@ -170,8 +174,14 @@ class ConsentLedger
      *
      * @param  list<string>  $verbs
      */
-    public function grant(User $by, string $linkId, string $whatType, string $whatId, array $verbs, ?int $days): ?string
+    public function grant(User $by, string $linkId, string $whatType, string $whatId, array $verbs, ?int $days, ?int $amount = null): ?string
     {
+        if ($amount !== null && $amount < 0) {
+            return 'Give an amount of zero or more, or no amount.';
+        }
+        if ($amount !== null && $this->amountValue(null) === []) {
+            return 'This box needs its database update before a grant can name an amount.';
+        }
         if (! $this->ready()) {
             return 'This box is not ready for sharing yet.';
         }
@@ -220,7 +230,7 @@ class ConsentLedger
         $grantId = (string) Str::uuid();
         $terms = [
             'link' => (string) $link->wire_id, 'grantor' => $grantor, 'grantee' => $grantee, 'grantor_side' => $side,
-            'what' => ['type' => $whatType, 'id' => $whatId], 'verbs' => $verbs, 'expires_at' => $this->expiry($days),
+            'what' => ['type' => $whatType, 'id' => $whatId], 'verbs' => $verbs, 'expires_at' => $this->expiry($days), 'amount' => $amount,
         ];
         $remote = $grantee['server'] !== $own ? (string) $grantee['server'] : null;
         try {
@@ -237,12 +247,19 @@ class ConsentLedger
     }
 
     /**
-     * The giver changes the verbs and the end date of a grant that is on.
+     * The giver changes the verbs, the end date and the amount of a grant that is on. An amount
+     * of false keeps the amount the grant has.
      *
      * @param  list<string>  $verbs
      */
-    public function change(User $by, string $grantId, array $verbs, ?int $days): ?string
+    public function change(User $by, string $grantId, array $verbs, ?int $days, int|false|null $amount = false): ?string
     {
+        if (is_int($amount) && $amount < 0) {
+            return 'Give an amount of zero or more, or no amount.';
+        }
+        if (is_int($amount) && $this->amountValue(null) === []) {
+            return 'This box needs its database update before a grant can name an amount.';
+        }
         $g = $this->grantFor($by, $grantId, 'grantor');
         if ($g === null) {
             return 'This is not yours to change.';
@@ -260,6 +277,9 @@ class ConsentLedger
         $terms = $this->termsOf($g);
         $terms['verbs'] = $verbs;
         $terms['expires_at'] = $this->expiry($days);
+        if ($amount !== false) {
+            $terms['amount'] = $amount;
+        }
         $remote = $terms['grantee']['server'] !== $this->ownServer() ? (string) $terms['grantee']['server'] : null;
         try {
             $entry = $this->append((string) $g->id, 'change', $terms['grantor'], $terms, $this->nameOf($by), $remote);
@@ -269,7 +289,7 @@ class ConsentLedger
         DB::table('consent_grants')->where('id', $g->id)->where('status', 'active')->update([
             'verbs' => json_encode($verbs), 'expires_at' => $terms['expires_at'],
             'grantor_seq' => $entry['seq'], 'head_entry_id' => $entry['id'], 'updated_at' => now(),
-        ]);
+        ] + $this->amountValue($terms['amount'] ?? null));
         if ($remote !== null) {
             $this->deliverOwed($remote);
         }
@@ -293,7 +313,59 @@ class ConsentLedger
         return $g === null ? 'This was not shared with you.' : $this->close($by, $g, 'release');
     }
 
-    private function close(User $by, object $g, string $action): ?string
+    /**
+     * The grant of this node's own resource of one kind on one link, kept at the amount the node
+     * offers there. With no grant and an amount, the grant is made. A new amount is a signed
+     * change. An amount of zero withdraws the grant. The node is the giver, so the act needs no
+     * person when a grant already stands; a new grant needs the operator who offers.
+     */
+    public function settleNodeGrant(?User $by, string $linkId, string $kind, int $amount): ?string
+    {
+        if (! $this->ready() || ! in_array($kind, self::KINDS, true)) {
+            return 'This box is not ready for sharing yet.';
+        }
+        $own = $this->ownServer();
+        $g = $own === null ? null : DB::table('consent_grants')->where('link_id', $linkId)->where('status', 'active')
+            ->where('what_type', 'kind')->where('what_id', $kind)->where('grantor_type', 'node')->where('grantor_server_id', $own)->first();
+        $amount = max(0, $amount);
+        // A box whose database update has not added the amount column keeps grants with no amount.
+        $counted = $this->amountValue(null) !== [];
+        if ($g === null) {
+            if ($amount === 0) {
+                return null;
+            }
+
+            return $by === null ? 'Only the owner of this box can offer it.' : $this->grant($by, $linkId, 'kind', $kind, ['sync'], null, $counted ? $amount : null);
+        }
+        $name = $by !== null ? $this->nameOf($by) : $this->nodeName();
+        if ($amount === 0) {
+            return $this->close($name, $g, 'withdraw');
+        }
+        if (($g->amount ?? null) !== null && (int) $g->amount === $amount) {
+            return null;
+        }
+        if (! $counted) {
+            return null;
+        }
+        $terms = $this->termsOf($g);
+        $terms['amount'] = $amount;
+        $remote = $terms['grantee']['server'] !== $own ? (string) $terms['grantee']['server'] : null;
+        try {
+            $entry = $this->append((string) $g->id, 'change', $terms['grantor'], $terms, $name, $remote);
+        } catch (\Throwable) {
+            return 'The change could not be signed. Nothing was changed.';
+        }
+        DB::table('consent_grants')->where('id', $g->id)->where('status', 'active')->update([
+            'grantor_seq' => $entry['seq'], 'head_entry_id' => $entry['id'], 'updated_at' => now(),
+        ] + $this->amountValue($amount));
+        if ($remote !== null) {
+            $this->deliverOwed($remote);
+        }
+
+        return null;
+    }
+
+    private function close(User|string $by, object $g, string $action): ?string
     {
         // The stop comes first. The status check is part of the update, so a grant ends once.
         $changed = DB::table('consent_grants')->where('id', $g->id)->where('status', 'active')
@@ -307,7 +379,7 @@ class ConsentLedger
         $other = $action === 'withdraw' ? $terms['grantee'] : $terms['grantor'];
         $remote = $other['server'] !== $this->ownServer() ? (string) $other['server'] : null;
         try {
-            $entry = $this->append((string) $g->id, $action, $actor, $terms, $this->nameOf($by), $remote);
+            $entry = $this->append((string) $g->id, $action, $actor, $terms, is_string($by) ? $by : $this->nameOf($by), $remote);
         } catch (\Throwable) {
             return 'The sharing has stopped on this box. The signed record of it could not be written.';
         }
@@ -394,6 +466,7 @@ class ConsentLedger
                     'by' => is_string($shown['by'] ?? null) ? $shown['by'] : null,
                     'verbs' => $this->cleanVerbs((array) ($shown['verbs'] ?? [])),
                     'expires_at' => is_string($shown['expires_at'] ?? null) ? $shown['expires_at'] : null,
+                    'amount' => is_int($shown['amount'] ?? null) ? $shown['amount'] : null,
                     'sound' => $problem === null, 'problem' => $problem, 'not_told' => $row->owed_server_id !== null,
                 ];
             })->values()->all();
@@ -573,7 +646,7 @@ class ConsentLedger
             DB::table('consent_grants')->where('id', $grant->id)->where('status', 'active')->where('grantor_seq', '<', $b['seq'])->update([
                 'verbs' => json_encode($b['verbs']), 'expires_at' => $b['expires_at'],
                 'grantor_seq' => $b['seq'], 'head_entry_id' => $entryId, 'updated_at' => now(),
-            ]);
+            ] + $this->amountValue($b['amount'] ?? null));
 
             return;
         }
@@ -668,7 +741,7 @@ class ConsentLedger
                 'grant' => $grantId, 'action' => $action, 'link' => $terms['link'], 'signer' => $server,
                 'grantor' => $terms['grantor'], 'grantee' => $terms['grantee'], 'grantor_side' => $terms['grantor_side'],
                 'what' => $terms['what'], 'verbs' => array_values($terms['verbs']), 'expires_at' => $terms['expires_at'],
-                'by' => $byName, 'at' => $at,
+                'amount' => $terms['amount'] ?? null, 'by' => $byName, 'at' => $at,
             ], self::JSON);
             $id = (string) Str::uuid();
             try {
@@ -752,7 +825,8 @@ class ConsentLedger
             && ($body['what']['id'] ?? null) === (string) $g->what_id
             && $verbs === $this->cleanVerbs($this->listOf($g->verbs))
             && count($verbs) === count($this->listOf($g->verbs))
-            && ($body['expires_at'] ?? null) === ($g->expires_at !== null ? (string) $g->expires_at : null);
+            && ($body['expires_at'] ?? null) === ($g->expires_at !== null ? (string) $g->expires_at : null)
+            && ($body['amount'] ?? null) === (($g->amount ?? null) !== null ? (int) $g->amount : null);
     }
 
     /**
@@ -771,7 +845,9 @@ class ConsentLedger
         $grantor = $this->readParty($body['grantor'] ?? null);
         $grantee = $this->readParty($body['grantee'] ?? null);
         $verbs = $body['verbs'] ?? null;
-        $ok = is_string($body['chain'] ?? null) && strlen($body['chain']) <= 120
+        $amount = $body['amount'] ?? null;
+        $ok = ($amount === null || (is_int($amount) && $amount >= 0))
+            && is_string($body['chain'] ?? null) && strlen($body['chain']) <= 120
             && is_int($body['seq'] ?? null) && $body['seq'] >= 1
             && is_string($prev) && ($prev === '' || preg_match('/^[0-9a-f]{64}$/', $prev) === 1)
             && is_string($body['grant'] ?? null) && Str::isUuid($body['grant'])
@@ -792,7 +868,7 @@ class ConsentLedger
             'chain' => $body['chain'], 'seq' => $body['seq'], 'prev' => $prev, 'grant' => $body['grant'], 'action' => $body['action'],
             'link' => $body['link'], 'signer' => $body['signer'], 'grantor' => $grantor, 'grantee' => $grantee,
             'grantor_side' => $body['grantor_side'], 'what' => ['type' => $what['type'], 'id' => $what['id']],
-            'verbs' => $this->cleanVerbs($verbs), 'expires_at' => $expires, 'at' => $at,
+            'verbs' => $this->cleanVerbs($verbs), 'expires_at' => $expires, 'amount' => $amount, 'at' => $at,
         ];
     }
 
@@ -975,9 +1051,9 @@ class ConsentLedger
         $named = ! \App\Services\Mesh\LinkedItems::isType((string) $g->what_type) || (string) $g->grantor_server_id === $this->ownServer();
 
         return [
-            'id' => (string) $g->id,
+            'id' => (string) $g->id, 'link_id' => (string) $g->link_id,
             'what' => ['type' => (string) $g->what_type, 'id' => (string) $g->what_id, 'label' => $named ? $this->storeName((string) $g->what_type, (string) $g->what_id) : null],
-            'verbs' => $this->listOf($g->verbs), 'expires_at' => $g->expires_at, 'status' => $status,
+            'verbs' => $this->listOf($g->verbs), 'expires_at' => $g->expires_at, 'amount' => ($g->amount ?? null) !== null ? (int) $g->amount : null, 'status' => $status,
             'from' => (string) $g->grantor_name, 'to' => (string) $g->grantee_name, 'node' => $link->peer_name, 'link_kind' => (string) $link->kind,
             'since' => $g->created_at, 'ended_at' => $g->ended_at, 'not_told' => $owed,
             'sound' => $g->status !== 'active' || $this->headSound($g),
@@ -1020,6 +1096,7 @@ class ConsentLedger
             'grantor_side' => (string) $g->grantor_side,
             'what' => ['type' => (string) $g->what_type, 'id' => (string) $g->what_id],
             'verbs' => $this->listOf($g->verbs), 'expires_at' => $g->expires_at !== null ? (string) $g->expires_at : null,
+            'amount' => ($g->amount ?? null) !== null ? (int) $g->amount : null,
         ];
     }
 
@@ -1034,7 +1111,20 @@ class ConsentLedger
             'what_type' => $terms['what']['type'], 'what_id' => $terms['what']['id'],
             'verbs' => json_encode(array_values($terms['verbs'])), 'expires_at' => $terms['expires_at'], 'status' => 'active',
             'grantor_seq' => $seq, 'head_entry_id' => $entryId, 'created_at' => now(), 'updated_at' => now(),
-        ];
+        ] + $this->amountValue($terms['amount'] ?? null);
+    }
+
+    /**
+     * The amount column of a grant row. A box whose database update has not added the column
+     * stores no amount; a grant that names one is refused there by the check of its signed entry.
+     *
+     * @return array<string, ?int>
+     */
+    private function amountValue(?int $amount): array
+    {
+        $this->amountColumn ??= Schema::hasColumn('consent_grants', 'amount');
+
+        return $this->amountColumn ? ['amount' => $amount] : [];
     }
 
     /** Narrows a query to one party. A party with no server is on this node. */

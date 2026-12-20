@@ -38,6 +38,10 @@ const day = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ?
 const ITEM_KINDS = { cal: 'calendar', note: 'note', file: 'file' };
 const whatName = w => (w.type === 'kind' ? t(`c_personal.cns_kind_${w.id}`) : (w.label || (ITEM_KINDS[w.type] ? t(`c_personal.lsh_kind_${ITEM_KINDS[w.type]}`) : t('c_me.cns_item'))));
 const verbNames = list => (list || []).map(v => t(`c_personal.cns_verb_${v}`)).join(', ');
+// W-0503: how much a grant allows. A grant of disk or memory counts bytes; another grant counts units.
+const howMuch = g => (g.what?.type === 'kind' && ['storage', 'compute'].includes(g.what.id)
+    ? t('c_personal.cns_how_much_gb', { gb: Math.round((g.amount / 1073741824) * 10) / 10 })
+    : t('c_personal.cns_how_much', { amount: g.amount }));
 const until = g => (g.expires_at ? t('c_personal.cns_until', { day: day(g.expires_at) }) : t('c_personal.cns_until_withdrawn'));
 // Lane R1b: each state is a chip with a mark and a word, never a colour alone.
 const chip = s => ({ active: ['frame-chip--ok', 'check'], expired: ['frame-chip--warn', 'clock'], link_ended: ['frame-chip--warn', 'alert-triangle'] }[s] || ['frame-chip--muted', 'minus']);
@@ -114,6 +118,7 @@ async function history(g) {
                             </span>
                             <span class="frame-row-s">
                                 {{ list.given ? t('c_personal.cns_they_may', { verbs: verbNames(g.verbs) }) : t('c_personal.cns_you_may', { verbs: verbNames(g.verbs) }) }}
+                                <template v-if="g.amount !== null && g.amount !== undefined"> · {{ howMuch(g) }}</template>
                                 · {{ until(g) }} · {{ t('c_personal.cns_since', { day: day(g.since) }) }}
                             </span>
                             <span v-if="!g.sound" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ t('c_personal.cns_not_sound') }}</span>
