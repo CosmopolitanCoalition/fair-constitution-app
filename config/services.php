@@ -50,6 +50,16 @@ return [
         'url' => env('DEVICE_CONTROL_URL'),
         'token' => env('DEVICE_CONTROL_TOKEN'),
         'user' => env('DEVICE_CONTROL_USER'),
+        // W-0994. More addresses of this box as the web server sees its own browser (comma list). The host of
+        // the url and the loopback addresses always count.
+        'local_addresses' => env('DEVICE_CONTROL_LOCAL_ADDRESSES', ''),
+        // The network prefix of the containers beside the app (a proxy in front of the web server).
+        'local_prefix' => (int) env('DEVICE_CONTROL_LOCAL_PREFIX', 16),
+        // Seconds: the wait for one state read, the time one answer serves every screen, and the time the
+        // service is left alone after it gave no answer.
+        'state_seconds' => (int) env('DEVICE_CONTROL_STATE_SECONDS', 3),
+        'state_keep_seconds' => (int) env('DEVICE_CONTROL_STATE_KEEP_SECONDS', 2),
+        'down_seconds' => (int) env('DEVICE_CONTROL_DOWN_SECONDS', 15),
     ],
 
     'cloudflare' => [

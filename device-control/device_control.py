@@ -17,6 +17,7 @@ import json
 import os
 import re
 import subprocess
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -56,8 +57,11 @@ def run(*args, timeout=6):
     return subprocess.run(args, env=ENV, capture_output=True, text=True, timeout=timeout)
 
 
+READ_SECONDS = 2   # W-0994: a healthy sound server answers a read in well under a second
+
+
 def sink_state():
-    out = run("wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@").stdout
+    out = run("wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@", timeout=READ_SECONDS).stdout
     m = re.search(r"Volume:\s*([0-9.]+)", out)
     return {"volume": round(float(m.group(1)) * 100) if m else 0, "muted": "[MUTED]" in out}
 
@@ -71,7 +75,7 @@ def sources():
 
 
 def mic_state():
-    return {"muted": "[MUTED]" in run("wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@").stdout}
+    return {"muted": "[MUTED]" in run("wpctl", "get-volume", "@DEFAULT_AUDIO_SOURCE@", timeout=READ_SECONDS).stdout}
 
 
 def set_mic(mute):
@@ -111,6 +115,40 @@ def set_camera(enable):
 
 def state():
     return {"speaker": sink_state(), "mic": {"muted": mic_state()["muted"]}, "camera": camera_state()}
+
+
+# W-0994: on 2026-12-19 the sound server of a box stopped answering the volume read for seconds at a time.
+# Each read then waited the whole time limit, raised, and the connection closed with no answer. Each screen
+# asked again every 6 seconds, so the reads piled up. Now one read runs at a time, its answer is kept for
+# STATE_KEEP seconds for the callers that come next, a failed read is remembered for STATE_DOWN seconds, and
+# the caller gets a plain 503 at once in that time.
+STATE_KEEP = 2.0
+STATE_DOWN = 10.0
+_state_lock = threading.Lock()
+_state_kept = {"at": 0.0, "value": None, "failed_at": 0.0}
+
+
+def forget_state():
+    """After an action the next read asks the sound server again."""
+    _state_kept.update(at=0.0, value=None, failed_at=0.0)
+
+
+def polled_state(now=time.monotonic):
+    """(200, state) or (503, error). Never raises and never starts a second read while one runs."""
+    with _state_lock:
+        t = now()
+        if _state_kept["value"] is not None and t - _state_kept["at"] < STATE_KEEP:
+            return 200, _state_kept["value"]
+        if _state_kept["failed_at"] and t - _state_kept["failed_at"] < STATE_DOWN:
+            return 503, {"error": "audio", "retry_seconds": int(STATE_DOWN)}
+        try:
+            value = state()
+        except Exception as e:   # the sound server gave no answer in time, or the program is absent
+            _state_kept.update(value=None, failed_at=now())
+            print("state: the sound server gave no answer (%s)" % type(e).__name__, flush=True)
+            return 503, {"error": "audio", "retry_seconds": int(STATE_DOWN)}
+        _state_kept.update(at=now(), value=value, failed_at=0.0)
+        return 200, value
 
 
 def lines(*args):
@@ -163,7 +201,12 @@ class H(BaseHTTPRequestHandler):
         if not route:
             self._send(404, {"error": "not found"})
         elif self._auth():
-            self._send(200, route())
+            if route is state:
+                return self._send(*polled_state())
+            try:
+                self._send(200, route())
+            except Exception:
+                self._send(503, {"error": "unavailable"})
 
     def do_POST(self):
         if not self._auth():
@@ -192,6 +235,13 @@ class H(BaseHTTPRequestHandler):
         if part in ("drives", "bluetooth"):
             return self._send(*removable.handle(part, d, conf()))
         act = d.get("action")
+        try:
+            return self._act(act, d)
+        except Exception as e:   # W-0994: a sound server that gives no answer gets a plain answer, not a cut connection
+            print("act: the sound server gave no answer (%s)" % type(e).__name__, flush=True)
+            return self._send(503, {"error": "audio"})
+
+    def _act(self, act, d):
         if act == "volume" and isinstance(d.get("value"), (int, float)):
             v = max(0, min(100, int(d["value"])))
             run("wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", "%.2f" % (v / 100))
@@ -203,7 +253,8 @@ class H(BaseHTTPRequestHandler):
             set_camera(d["value"])
         else:
             return self._send(400, {"error": "action"})
-        self._send(200, state())
+        forget_state()
+        self._send(*polled_state())
 
 
 def local_peer(peer, conf_now):
