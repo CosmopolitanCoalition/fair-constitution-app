@@ -52,6 +52,11 @@ final class LessonPractice
     public static function column(): bool
     {
         try {
+            // Only a yes is kept, and only on a box. A test run makes and drops tables in one process, so it reads each time.
+            if (app()->runningUnitTests()) {
+                return Schema::hasTable('education_modules') && Schema::hasColumn('education_modules', 'practice_flow');
+            }
+
             return (self::$column ?? false) ?: (self::$column = Schema::hasTable('education_modules') && Schema::hasColumn('education_modules', 'practice_flow'));
         } catch (\Throwable) {
             return false;

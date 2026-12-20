@@ -43,6 +43,8 @@ use Mockery\MockInterface;
  */
 trait CivicFlowFixture
 {
+    use PracticeTables;
+
     use BaselineTables, RefusalWords;
 
     /** The tables the role derivation reads (RoleService::rolesFor), beside the ones a flow writes. */
@@ -69,14 +71,10 @@ trait CivicFlowFixture
         $this->pgTables(array_values(array_unique(array_merge(['users', 'instance_settings', 'audit_log', 'public_records', 'jurisdictions'], self::ROLE_TABLES, $tables))), $foreignKeys);
         // Ruling 2026-12-19 (rubric replacement-term): the end date a reopened seat carries (a column of a later migration).
         (require base_path('database/migrations/2027_01_18_100000_seats_carry_the_rest_of_the_term.php'))->up();
-        foreach (['org_staff_grants', 'flow_runs', 'flow_completions', 'education_tracks', 'education_modules'] as $table) {
-            Schema::dropIfExists($table);
-        }
+        Schema::dropIfExists('org_staff_grants');
         (require base_path('database/migrations/2026_09_13_190000_org_staff_grants.php'))->up();
-        (require base_path('database/migrations/2027_01_13_100000_create_flow_runs_table.php'))->up();
-        (require base_path('database/migrations/2027_01_13_110000_create_flow_completions_table.php'))->up();
-        // The first-try counts of a later migration: the code writes them on the first finish.
-        (require base_path('database/migrations/2027_01_14_100100_add_first_try_to_flow_completions.php'))->up();
+        // The run tables and the lesson tables of the practice path, from the one builder (Concerns/PracticeTables).
+        $this->makePracticeTables();
         // Ruling 2026-12-19: the vote of each judge of a panel (a table of a later migration).
         if (in_array('verdicts', $tables, true)) {
             Schema::dropIfExists('judgment_votes');
@@ -96,20 +94,6 @@ trait CivicFlowFixture
             // Answers 2026-12-19, night: the time the judge sets for a jury, and the case status verdict_stands.
             (require base_path('database/migrations/2027_01_18_110000_court_desk_choices.php'))->up();
         }
-        // The two tables the training gate reads to know a training is published (TrainingGateService::hasLiveTraining).
-        Schema::create('education_tracks', function ($t) {
-            $t->uuid('id')->primary();
-            $t->string('key');
-            $t->string('status');
-            $t->timestampTz('deleted_at')->nullable();
-        });
-        Schema::create('education_modules', function ($t) {
-            $t->uuid('id')->primary();
-            $t->uuid('track_id');
-            $t->string('status');
-            $t->timestampTz('deleted_at')->nullable();
-        });
-        FlowRuns::forget();
         DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Test box', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('audit_log')->insert(['id' => (string) Str::uuid(), 'module' => 'system', 'event' => 'genesis', 'payload' => '{}',
             'prev_hash' => str_repeat('0', 64), 'hash' => hash('sha256', 'genesis')]);
@@ -169,9 +153,7 @@ trait CivicFlowFixture
     {
         // Lane Q2: the standing check of the words of every refusal the test's runs hold.
         $this->assertRefusalsInPlainWords();
-        Schema::dropIfExists('flow_runs');
-        Schema::dropIfExists('flow_completions');
-        FlowRuns::forget();
+        $this->dropPracticeTables();
         app(RoleService::class)->flush();
     }
 

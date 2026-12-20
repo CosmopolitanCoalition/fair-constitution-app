@@ -40,6 +40,8 @@ use Tests\TestCase;
  */
 class FlowHomeTest extends TestCase
 {
+    use \Tests\Feature\Flows\Concerns\PracticeTables;
+
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
@@ -54,8 +56,6 @@ class FlowHomeTest extends TestCase
         '2026_12_16_110000_create_assistant_refusals_table', '2026_12_16_120000_create_assistant_tool_switches',
         '2026_12_17_120000_create_device_pairings', '2026_12_19_130000_add_layout_to_device_pairings', '2026_12_22_130000_create_screen_acts',
         '2026_12_27_180000_device_owner_room_level', '2027_01_05_100000_create_sign_in_tries',
-        '2027_01_13_100000_create_flow_runs_table', '2027_01_13_110000_create_flow_completions_table',
-        '2027_01_14_100100_add_first_try_to_flow_completions',
     ];
 
     protected function setUp(): void
@@ -97,6 +97,8 @@ class FlowHomeTest extends TestCase
         foreach (self::MIGRATIONS as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
+        // The run tables and the lesson tables of the practice path, from the one builder (Concerns/PracticeTables).
+        $this->makePracticeTables();
         FlowRuns::forget();
         $this->app->instance(FlowRegistry::class, new FlowRegistry(resource_path('flows')));
         $this->app->instance(Scenarios::class, new Scenarios(resource_path('flows/scenarios')));

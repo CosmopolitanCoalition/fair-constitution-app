@@ -50,6 +50,8 @@ use Tests\TestCase;
  */
 class RankedBallotFlowTest extends TestCase
 {
+    use \Tests\Feature\Flows\Concerns\PracticeTables;
+
     use Concerns\BaselineTables;
 
     private const FLOW = '/api/flows/ranked-ballot';
@@ -67,11 +69,8 @@ class RankedBallotFlowTest extends TestCase
         // rules, check constraints and unique indexes (Concerns/BaselineTables), so a sample row
         // PostgreSQL would refuse is refused here too.
         $this->pgTables(['users', 'jurisdictions', 'residency_confirmations', 'elections', 'election_races', 'candidacies', 'ballot_envelopes', 'ballots']);
-        (require base_path('database/migrations/2027_01_13_100000_create_flow_runs_table.php'))->up();
-        (require base_path('database/migrations/2027_01_13_110000_create_flow_completions_table.php'))->up();
-        // The first-try counts of a later migration: the code writes them on the first finish.
-        (require base_path('database/migrations/2027_01_14_100100_add_first_try_to_flow_completions.php'))->up();
-        FlowRuns::forget();
+        // The run tables and the lesson tables of the practice path, from the one builder (Concerns/PracticeTables).
+        $this->makePracticeTables();
 
         $this->app->instance(FlowRegistry::class, new FlowRegistry(resource_path('flows')));
         $this->app->instance(Scenarios::class, new Scenarios(resource_path('flows/scenarios')));
@@ -116,9 +115,7 @@ class RankedBallotFlowTest extends TestCase
 
     protected function tearDown(): void
     {
-        Schema::dropIfExists('flow_runs');
-        Schema::dropIfExists('flow_completions');
-        FlowRuns::forget();
+        $this->dropPracticeTables();
         parent::tearDown();
     }
 

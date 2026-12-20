@@ -43,6 +43,8 @@ use Tests\TestCase;
  */
 class FlowBoxTest extends TestCase
 {
+    use \Tests\Feature\Flows\Concerns\PracticeTables;
+
     use RefusalWords, SpokenWalk;
 
     /** The flows this test walks end to end. FlowPracticeProofTest walks every other flow file. */
@@ -55,8 +57,6 @@ class FlowBoxTest extends TestCase
         '2026_12_14_170000_create_backup_delivery_tables', '2026_12_15_110000_household_relationship_roles_and_link_invites',
         '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_100000_create_item_audiences',
         '2026_12_25_150000_create_node_connections', '2026_12_27_100000_create_relationship_roles',
-        '2027_01_13_100000_create_flow_runs_table', '2027_01_13_110000_create_flow_completions_table',
-        '2027_01_14_100100_add_first_try_to_flow_completions',
     ];
 
     protected function setUp(): void
@@ -128,6 +128,8 @@ class FlowBoxTest extends TestCase
         foreach (self::MIGRATIONS as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
+        // The run tables and the lesson tables of the practice path, from the one builder (Concerns/PracticeTables).
+        $this->makePracticeTables();
         DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Sample box of the test', 'map_mode' => 'physical_earth', 'time_mode' => 'real',
             'created_at' => now(), 'updated_at' => now()]);
         config(['cga.federation_self_url' => 'https://elm.example.test', 'cga.registration' => 'open']);
