@@ -111,6 +111,17 @@ class FinanceActSchedules
             ? $this->writeRevenue($row, $schedule, $law)
             : $this->writeBorrowing($row, $schedule, $law);
 
+        if ($row->kind === 'revenue') {
+            // Lane milestones (W-0706): the place's first revenue stream. A savepoint keeps a
+            // milestone failure from undoing the enactment.
+            try {
+                DB::transaction(fn () => app(\App\Services\Milestones\PlaceMilestones::class)
+                    ->afterRevenueStream((string) $row->jurisdiction_id, $resultId));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         DB::table('finance_act_schedules')->where('id', $row->id)->update([
             'status'     => 'in_force',
             'law_id'     => (string) $law->id,
