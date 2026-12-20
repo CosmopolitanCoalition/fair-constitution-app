@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-19 22:59 Eastern",
+ "updated_at": "2026-12-19 23:05 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -8,12 +8,12 @@
   "lanes": [
    {
     "name": "Mesh faults found at the close of wave Q: records opened before the key check; a handover by vote during voting",
-    "branch": "build/yr-mesh-faults",
+    "branch": "main",
     "rows": [
      "W-1066",
      "W-1067"
     ],
-    "state": "both rows built on its branch. FAULT FOUND ON MAIN: the mesh copy of wave Q added two files that open an election key; the ballot secrecy test that names the allowed files fails. The lane now moves the key handling back into the allowed files; the test is not changed"
+    "state": "done and on main: the election key is opened only by the four allowed files again, the ballot secrecy test passes unchanged (one full run: PHP 1,610 tests, 0 failures); both rows built. The rows close in the list pass at the wave close"
    },
    {
     "name": "Institutions start at once and scale with the population; election demo shortening removed",
