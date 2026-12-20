@@ -240,6 +240,31 @@ mkdir -p /var/www/html/scripts/etl/control 2>/dev/null || true
 chgrp -R www-data /var/www/html/scripts/etl/control 2>/dev/null || true
 chmod -R 0775     /var/www/html/scripts/etl/control 2>/dev/null || true
 
+# ── Home file share settings folder (W-0729) ──────────────────────────────
+# `php artisan folders:generate` (www-data) writes the share settings into
+# storage/app/folders-config; the folders container reads it read-only. When the
+# folders container started before the folder existed, Docker made it as root and
+# the node could not write it. This step runs as root at every app start (a fresh
+# install and every box update restart the app), so it makes the folder with the
+# owner www-data before the folders bundle can start, and gives an existing
+# root-owned folder back to www-data. The folder is not in git: a box update never
+# writes under storage/app.
+FOLDERS_CONFIG=/var/www/html/storage/app/folders-config
+if [ ! -d "$FOLDERS_CONFIG" ]; then
+    mkdir -p "$FOLDERS_CONFIG" 2>/dev/null || true
+    chown www-data:www-data "$FOLDERS_CONFIG" 2>/dev/null || true
+    chmod 0750 "$FOLDERS_CONFIG" 2>/dev/null || true
+fi
+if [ -d "$FOLDERS_CONFIG" ] && ! su -s /bin/sh www-data -c "test -w '$FOLDERS_CONFIG'" 2>/dev/null; then
+    if chown -R www-data:www-data "$FOLDERS_CONFIG" 2>/dev/null && su -s /bin/sh www-data -c "test -w '$FOLDERS_CONFIG'" 2>/dev/null; then
+        echo "[entrypoint] home file share settings folder: the owner was corrected to www-data" >&2
+    else
+        echo "[entrypoint] home file share settings folder $FOLDERS_CONFIG cannot be written by the app and its owner could not be changed. Give it to www-data on the host." >&2
+    fi
+elif [ ! -d "$FOLDERS_CONFIG" ]; then
+    echo "[entrypoint] home file share settings folder $FOLDERS_CONFIG could not be made. Make it on the host, owned by www-data." >&2
+fi
+
 # .env must be readable AND writable by the FPM user. On a host with a
 # restrictive umask (e.g. 077) deploy.sh's `cp .env.example .env` yields mode
 # 600 owned by the host uid, so www-data can't read it → MissingAppKeyException

@@ -35,7 +35,9 @@
 #                 A batch the old code cannot take back needs a person.
 #   back_migrate  migrate:rollback of the ONE batch this run added. When it fails, the run stops
 #                 and the box needs a person. Data is never dropped on the script's own judgement.
-#   back_code     git reset --hard to the recorded commit
+#   back_code     git reset --hard to the recorded commit, then the files a failed switch wrote are
+#                 removed: only the paths the new commit adds that were not on disk before the
+#                 switch (they were untracked then). Never a blanket clean.
 #   back_packages the packages of the old commit, when they changed
 #   back_interface the saved interface build and locale files (public/build, public/i18n) are put
 #                 back, or rebuilt from the old code
@@ -408,7 +410,45 @@ back_code() {
   [ "$CODE_BACK" = 1 ] && return 0
   STEP=back_code
   run_cmd back_code 120 git reset --hard -q "$FROM" || needs_person
+  remove_switch_created
   CODE_BACK=1
+}
+
+# The paths the switch adds: in the new commit, not in the recorded one. A path of them that is
+# on disk before the switch was untracked then and is kept. A failed switch can leave the others
+# as untracked files, which a reset does not remove (on a box: migrations that then show as
+# pending). The rollback removes exactly those, and the folders made for them when empty.
+SWITCH_ADDED=(); declare -A SWITCH_KEPT=(); declare -A SWITCH_NEW_DIRS=()
+record_switch_paths() {
+  local p d
+  while IFS= read -r -d '' p; do
+    [ -n "$p" ] || continue
+    SWITCH_ADDED+=("$p")
+    if [ -e "$p" ] || [ -L "$p" ]; then SWITCH_KEPT["$p"]=1; fi
+    d="$(dirname -- "$p")"
+    while [ "$d" != "." ] && [ "$d" != "/" ] && [ ! -e "$d" ]; do
+      SWITCH_NEW_DIRS["$d"]=1
+      d="$(dirname -- "$d")"
+    done
+  done < <(git diff --name-only --no-renames --diff-filter=A -z "$FROM" "$TO" 2>/dev/null)
+  return 0
+}
+remove_switch_created() {
+  local p n=0 d
+  for p in ${SWITCH_ADDED[@]+"${SWITCH_ADDED[@]}"}; do
+    [ -n "${SWITCH_KEPT[$p]:-}" ] && continue
+    if [ -L "$p" ] || [ -f "$p" ]; then
+      # A file git tracks at the recorded commit is never removed.
+      git ls-files --error-unmatch -- "$p" >/dev/null 2>&1 && continue
+      rm -f -- "$p" && n=$((n + 1))
+    fi
+  done
+  # The deepest folders first. rmdir removes a folder only when it is empty.
+  while IFS= read -r d; do
+    [ -n "$d" ] && rmdir -- "$d" 2>/dev/null || true
+  done < <(for d in "${!SWITCH_NEW_DIRS[@]}"; do printf '%s\n' "$d"; done | awk '{ print length($0) "\t" $0 }' | sort -rn | cut -f2-)
+  if [ "$n" -gt 0 ]; then say "  Removed $n file(s) that the failed switch had written."; fi
+  return 0
 }
 back_packages() {
   [ "$PACKAGES_BACK" = 1 ] && return 0
@@ -596,6 +636,7 @@ STEP=batch
 OLD_BATCH_READ="$(max_batch batch)" || { log_tail batch; refuse "The migration batch could not be read. Nothing was changed."; }
 
 STEP=switch
+record_switch_paths
 if git symbolic-ref -q HEAD >/dev/null 2>&1; then
   step_or_roll run_cmd switch 120 git merge --ff-only -q "$TO"
 else
