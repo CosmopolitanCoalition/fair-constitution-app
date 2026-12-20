@@ -100,7 +100,7 @@ class TemplateOrganizationsTest extends TestCase
             $t->string('status')->nullable();
             $t->softDeletesTz();
         });
-        (require base_path('database/migrations/2027_01_24_170000_organizations_carried_by.php'))->up();
+        (require base_path('database/migrations/2027_01_24_200200_organizations_carried_by.php'))->up();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         $this->withoutVite();
     }

@@ -9,7 +9,7 @@ rows; this table does not.
 
 | Function | Node | Where |
 |---|---|---|
-| Levels | Built. An organization keeps up to 40 named levels. An active membership carries its level. | `app/Services/Organizations/OrgMemberLevels.php:64` (list), `:75` (add); `database/migrations/2027_01_24_180000_org_member_levels_and_offers.php` |
+| Levels | Built. An organization keeps up to 40 named levels. An active membership carries its level. | `app/Services/Organizations/OrgMemberLevels.php:64` (list), `:75` (add); `database/migrations/2027_01_24_200300_org_member_levels_and_offers.php` |
 | Dues | Built, one policy per organization. A member pays dues as an ordinary transfer of kind `dues`. There is no dues engine and no schedule. | `app/Http/Controllers/Organizations/OrgEconomyController.php:148` (pay), `:203` (policy); `app/Domain/Forms/Handlers/FundsTransfer.php:83` |
 | Approval | Built. A person applies; the agent or a person with the membership task accepts or declines. | `app/Services/Organizations/OrgMembershipService.php:39` (apply), `:90` (accept); `app/Domain/Organizations/StaffTask.php:22` |
 | Invite only | Built. An officer makes an invite link; the link files a request, it never makes a member. An imported list makes offers. | `app/Services/Invites/OrganizationInvites.php:54`; `app/Services/Organizations/OrgMemberLevels.php:187` (offers), `:202` (accept) |

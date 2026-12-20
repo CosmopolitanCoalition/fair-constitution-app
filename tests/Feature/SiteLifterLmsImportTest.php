@@ -68,7 +68,7 @@ class SiteLifterLmsImportTest extends TestCase
             $t->timestamps();
             $t->softDeletes();
         });
-        (require base_path('database/migrations/2027_01_24_190000_imported_courses.php'))->up();
+        (require base_path('database/migrations/2027_01_24_200400_imported_courses.php'))->up();
     }
 
     private function questions(string $moduleId): array
