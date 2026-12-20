@@ -269,6 +269,37 @@ class RelationshipRolesTest extends TestCase
         $this->assertSame([['act' => 'person_invite', 'word' => 'child']], app(Ties::class)->rules($hid));
     }
 
+    /**
+     * W-0492 done-when, last sentence: the R-xx civic roles stay unchanged for organizations. A word on
+     * a tie or on a household membership is never a civic role, and the role derivation reads no
+     * relationship table.
+     */
+    public function test_relationship_words_leave_the_civic_roles_unchanged(): void
+    {
+        $a = $this->user('ann@example.test');
+        $b = $this->user('bo@example.test');
+        $this->tie($a, $b, 'coworker', 'coworker');
+        $hid = app(Households::class)->home($a->id)->id;
+        $this->actingAs($a)->postJson("/household/$hid/invite", ['email' => $b->email, 'role' => 'adult', 'relationship' => 'partner'])->assertOk();
+        $this->actingAs($b)->postJson("/household/$hid/respond", ['accept' => true])->assertOk();
+        // The word is stored on the membership.
+        $this->assertSame('partner', DB::table('household_members')->where('household_id', $hid)->where('user_id', $b->id)->value('relationship'));
+        $this->assertSame('partner', app(Ties::class)->memberWord($hid, $b->id));
+
+        // The role derivation reads none of the relationship tables.
+        $source = (string) file_get_contents(app_path('Services/RoleService.php'));
+        foreach (['relationship_names', 'relationship_vocab', 'household_relationship_rules', 'peer_links', 'household_members', 'Ties'] as $table) {
+            $this->assertStringNotContainsString($table, $source, "RoleService reads $table.");
+        }
+        // The civic roles stay what the civic facts give: an organization member is R-24, with or without a tie word.
+        $this->assertSame(['R-01'], \App\Services\RoleService::derive(true, false, false));
+        $this->assertContains('R-24', \App\Services\RoleService::derive(true, false, false, hasOrgMembership: true));
+        foreach (\App\Services\RoleService::derive(true, false, false, hasOrgMembership: true) as $role) {
+            $this->assertMatchesRegularExpression('/^R-\d{2}$/', $role);
+        }
+        $this->assertNotContains('partner', \App\Services\RoleService::derive(true, false, false, hasOrgMembership: true));
+    }
+
     public function test_a_person_with_no_account_joins_by_a_link_made_for_their_email(): void
     {
         $a = $this->user('ann@example.test');
