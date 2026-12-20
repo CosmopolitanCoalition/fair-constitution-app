@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 00:55 Eastern",
+ "updated_at": "2026-12-20 01:01 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -13,7 +13,7 @@
      "W-1022",
      "W-1024"
     ],
-    "state": "building; its test run is in progress"
+    "state": "built and tested on its branch (PHP 1751 tests, 0 failures; JS 1760, 0 failures); plays 45 of 47 flows; not yet run on a real box; joins main at the wave close"
    },
    {
     "name": "Every screen takes voice commands; the ballot and endorsement pages by voice",
