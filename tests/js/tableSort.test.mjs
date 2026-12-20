@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
 import { stubFor } from './lib/enI18nStub.mjs';
-import { MAX_COLUMNS, ariaSort, compareValues, decodeSort, encodeSort, nextSort, sortRows, valueAt } from '../../resources/js/lib/tableSort.js';
+import { MAX_COLUMNS, ariaSort, compareValues, decodeSort, encodeSort, nextSort, setLevel, sortRows, valueAt } from '../../resources/js/lib/tableSort.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const JS = path.join(ROOT, 'resources', 'js');
@@ -234,6 +234,67 @@ test('Ui/SortedRows with Ui/SortTh: the same sort for a table a page writes by h
     assert.equal(status(root), 'Sorted by Size, descending.');
     assert.deepEqual(sent, ['made', 'size', '-size']);
     assert.equal(copies[0].id, 1, 'the list of the page is not changed');
+});
+
+/* ---- work row W-1079: a second sort column with no keyboard ---- */
+test('setLevel: the "Then by" list sets and removes the second column', () => {
+    const first = [{ key: 'n', dir: 'asc' }];
+    assert.deepEqual(setLevel(first, 1, '-name'), [{ key: 'n', dir: 'asc' }, { key: 'name', dir: 'desc' }]);
+    assert.deepEqual(setLevel(setLevel(first, 1, 'name'), 1, ''), first, 'none at the second level keeps the first column');
+    assert.deepEqual(setLevel(first, 1, 'n'), first, 'the first column is not taken again');
+    assert.deepEqual(setLevel(first, 0, ''), [], 'none at the first level ends the sort');
+    assert.deepEqual(setLevel([], 1, 'name'), [{ key: 'name', dir: 'asc' }], 'with no first column the pick is the first column');
+    assert.deepEqual(setLevel([{ key: 'n', dir: 'asc' }, { key: 'name', dir: 'asc' }], 0, '-x'), [{ key: 'x', dir: 'desc' }, { key: 'name', dir: 'asc' }], 'a new first column keeps the second');
+});
+
+test('Ui/DataTable: the "Then by" list adds a second column with no Shift key and removes it', async (t) => {
+    const DataTable = await part('Components/Ui/DataTable.vue');
+    const sent = [];
+    const root = mount(t, { setup: () => () => Vue.h(DataTable, {
+        columns: [{ key: 'name', label: 'Name' }, { key: 'n', label: 'Count' }],
+        rows: [{ name: 'Cora', n: 2 }, { name: 'abel', n: 2 }, { name: 'Bo', n: 1 }],
+        stack: false, onSort: (text) => sent.push(text),
+    }) });
+    await Vue.nextTick();
+    const then = () => nodesOf(root).find((el) => el.tag === 'label' && 'data-sort-then' in el.props);
+    assert.ok(!then(), 'no second column before a first one');
+
+    // A finger or the OK key of a remote presses the head: no Shift key.
+    sortButton(heads(root)[1]).props.onClick({}); await Vue.nextTick();
+    assert.ok(then(), 'the list is drawn at every width, also when the table does not stack');
+    const select = nodesOf(then()).find((el) => el.tag === 'select');
+    assert.deepEqual(nodesOf(select).filter((el) => el.tag === 'option').map((o) => o.props.value), ['', 'name', '-name'], 'the first column is not offered again');
+    select.props.onChange({ target: { value: 'name' } }); await Vue.nextTick();
+    assert.deepEqual(bodyRows(root).map((r) => r[0]), ['Bo', 'abel', 'Cora'], 'Count, then Name');
+    assert.equal(status(root), 'Sorted by Count, ascending. Then: Sorted by Name, ascending.');
+    assert.match(textOf(heads(root)[0]), /Sort level 2, ascending/);
+
+    // The same list takes the second column away.
+    nodesOf(then()).find((el) => el.tag === 'select').props.onChange({ target: { value: '' } }); await Vue.nextTick();
+    assert.deepEqual(bodyRows(root).map((r) => r[0]), ['Bo', 'Cora', 'abel'], 'Count only: equal rows keep their order');
+    assert.deepEqual(sent, ['n', 'n,name', 'n']);
+});
+
+test('Ui/SortedRows: the "Then by" list adds a second column with no Shift key', async (t) => {
+    const SortedRows = await part('Components/Ui/SortedRows.vue');
+    const SortTh = await part('Components/Ui/SortTh.vue');
+    const sent = [];
+    const copies = [{ id: 1, kind: 'b', bytes: 900 }, { id: 2, kind: 'a', bytes: 12000 }, { id: 3, kind: 'a', bytes: 50 }];
+    const root = mount(t, { setup: () => () => Vue.h(SortedRows, { rows: copies, onSort: (text) => sent.push(text) }, {
+        default: ({ rows, sort }) => Vue.h('table', [
+            Vue.h('thead', [Vue.h('tr', [
+                Vue.h(SortTh, { sort, col: 'kind', label: 'Kind' }, () => 'Kind'),
+                Vue.h(SortTh, { sort, col: 'bytes', label: 'Size' }, () => 'Size'),
+            ])]),
+            Vue.h('tbody', rows.map((c) => Vue.h('tr', { key: c.id }, [Vue.h('td', c.kind), Vue.h('td', String(c.bytes))]))),
+        ]),
+    }) });
+    await Vue.nextTick();
+    sortButton(heads(root)[0]).props.onClick({}); await Vue.nextTick();
+    const select = nodesOf(nodesOf(root).find((el) => el.tag === 'label' && 'data-sort-then' in el.props)).find((el) => el.tag === 'select');
+    select.props.onChange({ target: { value: '-bytes' } }); await Vue.nextTick();
+    assert.deepEqual(bodyRows(root).map((r) => r[1]), ['12000', '50', '900'], 'Kind, then Size descending');
+    assert.deepEqual(sent, ['kind', 'kind,-bytes']);
 });
 
 /* ---- every table of the app ---- */

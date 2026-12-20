@@ -41,6 +41,14 @@ use Illuminate\Support\Str;
  * and each row inside it has its own savepoint, so one row that cannot be written costs one row.
  * A stop costs one chunk. A row that failed is tried once more after the others, because the row
  * it points to may have arrived later. What still fails keeps its reason in the store.
+ *
+ * A HANDOVER IN PARTS (work row W-1082). applyPart opens the rows of a handover for a number of
+ * seconds and returns. Each chunk is committed, so the next message of the handover continues
+ * where this one stopped. Each row this node's tables got or lost is written to
+ * handover_intake_undo in the same step as the row. undo reads those rows newest first, in
+ * committed chunks, and puts this node's tables and the store back as they were before the
+ * handover. The election keys are not taken in a part: HandoverWire takes them with the flip in
+ * one last transaction, when every row is open.
  */
 class MeshCopyRestore
 {
@@ -52,11 +60,20 @@ class MeshCopyRestore
     /** The reason of a row whose parent row is not open on this box. The row stays in the store and is tried again. */
     private const NO_PARENT = 'The record this row belongs to is not open on this box.';
 
+    /** The mark of an election row that is open and waits for its key (a handover in parts). */
+    private const WAITS = 'The election key of this row is taken in the last step of the handover.';
+
     /** Per table: the columns this node's table has. */
     private array $columns = [];
 
     /** The places of the rows of one run. */
     private MeshCopyPlace $places;
+
+    /** Work row W-1082: the handover whose rows are written to the undo table, or null. */
+    private ?string $undoFor = null;
+
+    /** Work row W-1082: the time at which a part stops, or null. */
+    private ?float $stopAt = null;
 
     public function __construct(
         private readonly MeshCopyCapture $capture,
@@ -69,11 +86,12 @@ class MeshCopyRestore
     /**
      * Opens the rows kept for one node, at most $chunks chunks.
      *
-     * @return array{applied: int, kept: int, failed: int, left: int, key_failures: int}
+     * @return array{applied: int, kept: int, failed: int, left: int, key_failures: int, done: bool}
      */
     public function applyFrom(string $serverId, ?string $rootId, ?int $chunks = null): array
     {
-        $out = ['applied' => 0, 'kept' => 0, 'failed' => 0, 'left' => 0, 'key_failures' => 0];
+        // done: the run read every table to its end. False when the time of a part ran out.
+        $out = ['applied' => 0, 'kept' => 0, 'failed' => 0, 'left' => 0, 'key_failures' => 0, 'done' => true];
         if (! $this->store->ready() || ! Str::isUuid($serverId)) {
             return $out;
         }
@@ -83,13 +101,20 @@ class MeshCopyRestore
         $keys = []; // store row id => [election id, key sealed to this node]
         $this->places = new MeshCopyPlace;
 
-        foreach ([false, true] as $again) {
+        // A part of a handover reads each row once. The rows that failed and the election rows that
+        // wait for their key are read again in the last step of the handover, which is a full run.
+        foreach ($this->undoFor !== null ? [false] : [false, true] as $again) {
             foreach ($tables as $table => $conf) {
                 $after = 0;
                 while ($budget > 0) {
+                    // A part opens one chunk at least, so every message of a handover moves forward.
+                    if ($this->stopAt !== null && $budget < PHP_INT_MAX && microtime(true) >= $this->stopAt) {
+                        $out['done'] = false;
+                        break 3;
+                    }
                     $rows = DB::table('mesh_copy_rows')->where('source_server_id', $serverId)->whereNull('applied_at')->where('table_name', $table)
                         ->where('id', '>', $after)->when($again, fn ($q) => $q->whereNotNull('error')->where('error', '<>', self::OUTSIDE), fn ($q) => $q->whereNull('error'))
-                        ->orderBy('id')->limit(self::CHUNK)->get();
+                        ->orderBy('id')->limit($this->chunk())->get();
                     if ($rows->isEmpty()) {
                         break;
                     }
@@ -106,7 +131,13 @@ class MeshCopyRestore
                                 continue;
                             }
                             if ($result === 'wait') {
-                                continue; // an election row: it is marked after its key is taken
+                                // An election row: it is marked after its key is taken. In a part of a
+                                // handover it gets a mark, so the next part does not read it again.
+                                if ($this->undoFor !== null) {
+                                    DB::table('mesh_copy_rows')->where('id', $row->id)->update(['error' => self::WAITS]);
+                                }
+
+                                continue;
                             }
                             if ($result === 'outside') {
                                 // The row stays in the store for the place it belongs to.
@@ -125,7 +156,8 @@ class MeshCopyRestore
         }
 
         // The election keys, after the ballots are in: wrapped under this node's key, proven against the ballots.
-        foreach ($keys as $storeId => [$electionId, $raw]) {
+        // In a part of a handover no key is taken: the ballots may not all be in yet.
+        foreach ($this->undoFor !== null ? [] : $keys as $storeId => [$electionId, $raw]) {
             if ($this->takeKey($electionId, $raw, $serverId)) {
                 DB::table('mesh_copy_rows')->where('id', $storeId)->update(['applied_at' => now(), 'error' => null]);
                 $out['applied']++;
@@ -146,7 +178,7 @@ class MeshCopyRestore
     {
         $pk = (string) $row->row_pk;
         if ($row->op === 'D') {
-            return $this->deleteRow($table, $pk, $inside);
+            return $this->deleteRow($table, $pk, $inside, $row);
         }
         $json = $row->sealed ? $this->identity->openSealed((string) $row->payload) : (string) $row->payload;
         $data = json_decode($json, true);
@@ -157,7 +189,9 @@ class MeshCopyRestore
             return 'outside';
         }
         if (! empty($conf['held'])) {
-            $this->ballots->meshCopyRestore($table, [$data]);
+            if ($this->ballots->meshCopyRestore($table, [$data]) > 0) {
+                $this->note($row, $table, $pk, 'I');
+            }
 
             return 'applied';
         }
@@ -165,18 +199,26 @@ class MeshCopyRestore
         $clean = array_intersect_key(MeshCopy::copied($conf, $data), array_flip($this->columnsOf($table)));
         unset($clean['_k_s']);
         if ($table === 'users') {
-            return $this->person($clean, $serverId);
+            $result = $this->person($clean, $serverId);
+            if ($result === 'applied') {
+                $this->note($row, $table, $pk, 'I');
+            }
+
+            return $result;
         }
 
         $timed = in_array('updated_at', $this->columnsOf($table), true);
-        $known = DB::table($table)->where('id', $pk)->first($timed ? ['id', 'updated_at'] : ['id']);
+        $known = DB::table($table)->where('id', $pk)->first($this->undoFor !== null ? ['*'] : ($timed ? ['id', 'updated_at'] : ['id']));
         $result = 'applied';
         if ($known === null) {
             DB::table($table)->insert($clean);
+            $this->note($row, $table, $pk, 'I');
         } elseif (! $timed || ($known->updated_at !== null && isset($clean['updated_at']) && Carbon::parse($known->updated_at)->gt(Carbon::parse($clean['updated_at'])))) {
             $result = 'kept'; // this node's row is newer, or the row has no time of change
         } else {
             unset($clean['id']);
+            // Only the earlier values of the columns the copy writes are kept for the undo.
+            $this->note($row, $table, $pk, 'U', array_intersect_key((array) $known, $clean));
             DB::table($table)->where('id', $pk)->update($clean);
         }
         if ($sealedKey !== null) {
@@ -189,7 +231,7 @@ class MeshCopyRestore
     }
 
     /** A row the other node deleted. Only a table with no soft delete loses the row here. */
-    private function deleteRow(string $table, string $pk, ?array $inside): string
+    private function deleteRow(string $table, string $pk, ?array $inside, object $row): string
     {
         $columns = $this->columnsOf($table);
         if (in_array('deleted_at', $columns, true) || in_array($table, BallotBox::MESH_COPY_TABLES, true) || $table === 'users') {
@@ -203,9 +245,168 @@ class MeshCopyRestore
                 return 'outside';
             }
         }
+        if ($this->undoFor !== null) {
+            $gone = DB::table($table)->where('id', $pk)->first();
+            if ($gone !== null) {
+                $this->note($row, $table, $pk, 'D', (array) $gone);
+            }
+        }
         DB::table($table)->where('id', $pk)->delete();
 
         return 'applied';
+    }
+
+    // ── A handover in parts (work row W-1082) ────────────────────────────────────────────────
+
+    /**
+     * Opens the rows of one handover for at most $seconds seconds. Every chunk is committed and
+     * every written row has its undo row. No election key is taken. `done` is true when every
+     * table was read to its end: the caller then takes the keys and the place.
+     *
+     * @return array{applied: int, kept: int, failed: int, left: int, key_failures: int, done: bool}
+     */
+    public function applyPart(string $serverId, string $rootId, string $handoverId, float $seconds): array
+    {
+        $this->undoFor = $handoverId;
+        $this->stopAt = microtime(true) + max(0.0, $seconds);
+        try {
+            return $this->applyFrom($serverId, $rootId, PHP_INT_MAX);
+        } finally {
+            $this->undoFor = null;
+            $this->stopAt = null;
+        }
+    }
+
+    /** The rows of one committed chunk. cga.mesh_copy.chunk_rows sets it. */
+    private function chunk(): int
+    {
+        return max(1, (int) config('cga.mesh_copy.chunk_rows', self::CHUNK));
+    }
+
+    /** True when this node has the undo table of a handover in parts. */
+    public function undoReady(): bool
+    {
+        try {
+            return $this->store->ready() && Schema::hasTable('handover_intake_undo');
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** True when rows of this handover are open in this node's tables and can be taken back. */
+    public function hasUndo(string $handoverId): bool
+    {
+        return DB::table('handover_intake_undo')->where('handover_id', $handoverId)->exists();
+    }
+
+    /** Handovers that ended with no place taken and still have rows to take back (a stop in the middle of an undo). */
+    public function undoLeft(int $limit = 20): array
+    {
+        return DB::table('handover_intake_undo as u')->join(AuthorityHandovers::TABLE.' as h', 'h.id', '=', 'u.handover_id')
+            ->whereNotIn('h.status', array_merge(AuthorityHandovers::OPEN_SEEKER, ['held']))
+            ->select('h.id', 'h.peer_server_id')->distinct()->limit($limit)->get()->all();
+    }
+
+    /**
+     * Takes back every row a handover opened: newest first, in committed chunks. A row this node
+     * got is deleted, a changed row gets its earlier values, a deleted row comes back, and the
+     * row of the copy is closed in the store again. A stop costs one chunk: the next call
+     * continues. Returns the number of rows taken back.
+     */
+    public function undo(string $handoverId, string $serverId): int
+    {
+        $count = 0;
+        do {
+            $rows = DB::table('handover_intake_undo')->where('handover_id', $handoverId)->orderByDesc('id')->limit($this->chunk())->get();
+            if ($rows->isEmpty()) {
+                break;
+            }
+            DB::transaction(function () use ($rows) {
+                foreach ($rows as $u) {
+                    try {
+                        DB::transaction(fn () => $this->undoRow($u));
+                    } catch (\Throwable $e) {
+                        report($e); // the row stays as it is; the others are still taken back
+                    }
+                }
+                $store = $rows->pluck('store_row_id')->filter()->all();
+                if ($store !== []) {
+                    DB::table('mesh_copy_rows')->whereIn('id', $store)->update(['applied_at' => null, 'error' => null]);
+                }
+                DB::table('handover_intake_undo')->whereIn('id', $rows->pluck('id')->all())->delete();
+            });
+            $count += $rows->count();
+        } while (true);
+
+        // The marks the parts left on rows they did not open are cleared, in bounded steps by the store's id.
+        $after = 0;
+        do {
+            $ids = DB::table('mesh_copy_rows')->where('source_server_id', $serverId)->whereNull('applied_at')->whereNotNull('error')
+                ->where('id', '>', $after)->orderBy('id')->limit($this->chunk() * 5)->pluck('id');
+            if ($ids->isEmpty()) {
+                break;
+            }
+            DB::table('mesh_copy_rows')->whereIn('id', $ids->all())->update(['error' => null]);
+            $after = (int) $ids->last();
+        } while (true);
+
+        return $count;
+    }
+
+    /** The place is taken: the undo rows of the handover are not needed. Deleted in bounded steps. */
+    public function forgetUndo(string $handoverId): void
+    {
+        do {
+            $ids = DB::table('handover_intake_undo')->where('handover_id', $handoverId)->orderBy('id')->limit($this->chunk() * 5)->pluck('id');
+            if ($ids->isNotEmpty()) {
+                DB::table('handover_intake_undo')->whereIn('id', $ids->all())->delete();
+            }
+        } while ($ids->isNotEmpty());
+    }
+
+    private function undoRow(object $u): void
+    {
+        $table = (string) $u->table_name;
+        $pk = (string) $u->row_pk;
+        if (! isset($this->capture->tables()[$table])) {
+            return;
+        }
+        if ($u->op === 'I') {
+            if (in_array($table, BallotBox::MESH_COPY_TABLES, true)) {
+                $this->ballots->meshCopyUndo($table, [$pk]);
+            } elseif ($table === 'users') {
+                // Only the record with no sign-in that the copy made. A person this node knows is never deleted.
+                DB::table('users')->where('id', $pk)->where('email', $pk.'@copied.invalid')->delete();
+            } else {
+                DB::table($table)->where('id', $pk)->delete();
+            }
+
+            return;
+        }
+        $before = json_decode((string) $u->before, true);
+        if (! is_array($before)) {
+            return;
+        }
+        if ($u->op === 'U') {
+            unset($before['id']);
+            if ($before !== []) {
+                DB::table($table)->where('id', $pk)->update($before);
+            }
+        } elseif (! DB::table($table)->where('id', $pk)->exists()) {
+            DB::table($table)->insert($before);
+        }
+    }
+
+    /** Writes the undo row of one written row, in the same step as the row. Nothing outside a part of a handover. */
+    private function note(object $row, string $table, string $pk, string $op, ?array $before = null): void
+    {
+        if ($this->undoFor === null) {
+            return;
+        }
+        DB::table('handover_intake_undo')->insert([
+            'handover_id' => $this->undoFor, 'store_row_id' => (int) $row->id, 'table_name' => $table, 'row_pk' => $pk, 'op' => $op,
+            'before' => $before !== null ? json_encode($before, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) : null, 'created_at' => now(),
+        ]);
     }
 
     /**

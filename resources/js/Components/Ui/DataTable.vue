@@ -23,7 +23,8 @@
  * SORTING (work row W-1018, ruling petition-signer-order: "tables sort by any column, here
  * and everywhere"). Each column head with a name is a button. A press sorts by the column, a
  * second press turns the order, a third press ends the sort. A press with the Shift key adds the
- * column after the ones that sort now. Enter and Space on the button do the same, and so do a
+ * column after the ones that sort now. With no keyboard (a finger, the OK key of a remote, a screen
+ * reader) the "Then by" list beside the table adds a second column and removes it (work row W-1079). Enter and Space on the button do the same, and so do a
  * finger and the OK key of a remote. The head tells a screen reader its state (aria-sort), and a
  * status line says the new order after each press. In the stacked form the head row is not on
  * the screen, so a "Sort" list above the table does the same work.
@@ -39,7 +40,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ariaSort, decodeSort, encodeSort, nextSort, sortPlace, sortRows, sortWords } from '@/lib/tableSort.js';
+import { ariaSort, decodeSort, encodeSort, nextSort, setLevel, sortPlace, sortRows, sortWords } from '@/lib/tableSort.js';
 
 const { t } = useI18n();
 
@@ -79,9 +80,12 @@ const dirOf = (col) => state.value.find((s) => s.key === col.key)?.dir ?? 'none'
 const placeOf = (col) => (state.value.length > 1 ? sortPlace(state.value, col.key) : 0);
 // aria-sort belongs on one column head at a time: the first column of the sort.
 const ariaOf = (col) => (state.value[0]?.key === col.key ? ariaSort(state.value, col.key) : 'none');
-/** The "Sort" list of the stacked form: one column in one direction, or no sort. */
-const picked = computed(() => (state.value.length === 1 ? encodeSort(state.value) : ''));
-const pick = (event) => apply(decodeSort(event.target.value));
+/** The "Sort" list of the stacked form: the first column in one direction, or no sort. */
+const picked = computed(() => encodeSort(state.value.slice(0, 1)));
+const pick = (event) => apply(setLevel(state.value, 0, event.target.value));
+/** Work row W-1079: the "Then by" list, at every width: the second column, or none. */
+const second = computed(() => encodeSort(state.value.slice(1, 2)));
+const pickSecond = (event) => apply(setLevel(state.value, 1, event.target.value));
 
 // A scroll container that overflows is a scrollable region. WCAG 2.1.1 wants
 // it reachable by keyboard, so give it tabindex 0 and an accessible name WHEN
@@ -126,6 +130,18 @@ onBeforeUnmount(() => {
                 <template v-for="col in sortCols" :key="col.key">
                     <option :value="col.key">{{ col.label }} ▲</option>
                     <option :value="'-' + col.key">{{ col.label }} ▼</option>
+                </template>
+            </select>
+        </label>
+        <label v-if="sortCols.length > 1 && rows.length > 1 && state.length" class="table-sort-then" data-sort-then>
+            <span>{{ t('c_ui_a.data_table.sort_then', 'Then by') }}</span>
+            <select :value="second" @change="pickSecond">
+                <option value="">{{ t('c_ui_a.data_table.sort_then_none', 'No second column') }}</option>
+                <template v-for="col in sortCols" :key="col.key">
+                    <template v-if="col.key !== state[0].key">
+                        <option :value="col.key">{{ col.label }} ▲</option>
+                        <option :value="'-' + col.key">{{ col.label }} ▼</option>
+                    </template>
                 </template>
             </select>
         </label>

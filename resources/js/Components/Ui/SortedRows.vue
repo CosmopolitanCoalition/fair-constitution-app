@@ -20,12 +20,15 @@
  * column sorts by ('name', 'report.added'); `value` gives another value. This part draws the status
  * line a screen reader hears and, for the stacked form of a table, the "Sort" list.
  *
+ * With no keyboard (a finger, the OK key of a remote, a screen reader) the "Then by" list adds a
+ * second column to the sort and removes it (work row W-1079).
+ *
  * A table the server pages gives `remote` and `sort` (the text form the server sent) and listens
  * to @sort. Its rows stay in the order they came in.
  */
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ariaSort, decodeSort, encodeSort, nextSort, sortPlace, sortRows, sortWords } from '@/lib/tableSort.js';
+import { ariaSort, decodeSort, encodeSort, nextSort, setLevel, sortPlace, sortRows, sortWords } from '@/lib/tableSort.js';
 
 const { t } = useI18n();
 
@@ -70,8 +73,11 @@ const shown = computed(() => {
     if (props.remote) return list.value;
     return sortRows(list.value, state.value, values);
 });
-const picked = computed(() => (state.value.length === 1 ? encodeSort(state.value) : ''));
-const onPick = (event) => apply(decodeSort(event.target.value));
+const picked = computed(() => encodeSort(state.value.slice(0, 1)));
+const onPick = (event) => apply(setLevel(state.value, 0, event.target.value));
+/** Work row W-1079: the "Then by" list, at every width: the second column, or none. */
+const second = computed(() => encodeSort(state.value.slice(1, 2)));
+const onSecond = (event) => apply(setLevel(state.value, 1, event.target.value));
 </script>
 
 <template>
@@ -82,6 +88,18 @@ const onPick = (event) => apply(decodeSort(event.target.value));
             <template v-for="(c, key) in cols" :key="key">
                 <option :value="key">{{ c.label || key }} ▲</option>
                 <option :value="'-' + key">{{ c.label || key }} ▼</option>
+            </template>
+        </select>
+    </label>
+    <label v-if="Object.keys(cols).length > 1 && list.length > 1 && state.length" class="table-sort-then" data-sort-then>
+        <span>{{ t('c_ui_a.data_table.sort_then', 'Then by') }}</span>
+        <select :value="second" @change="onSecond">
+            <option value="">{{ t('c_ui_a.data_table.sort_then_none', 'No second column') }}</option>
+            <template v-for="(c, key) in cols" :key="key">
+                <template v-if="key !== state[0].key">
+                    <option :value="key">{{ c.label || key }} ▲</option>
+                    <option :value="'-' + key">{{ c.label || key }} ▼</option>
+                </template>
             </template>
         </select>
     </label>

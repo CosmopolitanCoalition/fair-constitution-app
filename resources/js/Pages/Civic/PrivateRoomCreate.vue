@@ -24,7 +24,9 @@ defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
 
 // One field creates the room; store() lands back on the inbox with the invite-link share step open.
-const form = useForm({ name: '' });
+// Work row W-1077: the person may name one of their households for the room.
+const props = defineProps({ households: { type: Array, default: () => [] } });
+const form = useForm({ name: '', household_id: null });
 function start() {
     form.post('/civic/rooms');
 }
@@ -60,6 +62,20 @@ const steps = [
                             :aria-invalid="invalid ? 'true' : undefined"
                             :aria-describedby="describedBy"
                         />
+                    </template>
+                </Field>
+
+                <Field
+                    v-if="props.households.length"
+                    :label="t('places.message_new.household_label', 'Household of this room')"
+                    :hint="t('places.message_new.household_hint', 'A room of a household uses the transcript service that household chose. Leave it empty for a room of your own.')"
+                    :error="form.errors.household_id"
+                >
+                    <template #control="{ id, invalid, describedBy }">
+                        <select :id="id" v-model="form.household_id" class="field-input" :aria-invalid="invalid ? 'true' : undefined" :aria-describedby="describedBy">
+                            <option :value="null">{{ t('places.message_new.household_none', 'No household') }}</option>
+                            <option v-for="h in props.households" :key="h.id" :value="h.id">{{ h.name }}</option>
+                        </select>
                     </template>
                 </Field>
 

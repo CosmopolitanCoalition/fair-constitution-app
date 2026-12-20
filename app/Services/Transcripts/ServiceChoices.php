@@ -87,6 +87,14 @@ class ServiceChoices
 
             return $out;
         }
+        // Work row W-1077: a room that names its household uses the choice of that household,
+        // whoever turns the transcript on. A household with no choice uses the built-in service.
+        $named = $this->householdOfRoom($ref);
+        if ($named !== null) {
+            $row = $this->of(self::HOUSEHOLD, $named);
+
+            return $this->shape(self::HOUSEHOLD, $named, $row, (bool) ($row->private_rooms_outside ?? false));
+        }
         if ($ownerUserId === null) {
             return $this->shape(null, null, null, false);
         }
@@ -113,6 +121,17 @@ class ServiceChoices
             'translation_account_user_id' => $translation ? (string) $row->translation_account_user_id : null,
             'outside_allowed' => $outside,
         ];
+    }
+
+    /** The household a private room names, when that household still exists. Null: the room has no link. */
+    private function householdOfRoom(array $ref): ?string
+    {
+        $id = $ref['household_id'] ?? null;
+        if (! is_string($id) || $id === '') {
+            return null;
+        }
+
+        return rescue(fn () => DB::table('households')->where('id', $id)->whereNull('deleted_at')->exists(), false, false) ? $id : null;
     }
 
     /** The choice of the first household of this person that holds one (by the day the person joined, then the id). */

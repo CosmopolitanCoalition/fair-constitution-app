@@ -55,6 +55,8 @@ class ExecutiveController extends Controller
             'executive' => $this->executiveHeader($executive),
             'machine' => config('cga.state_machines.executive_office'),
             'delegation' => $this->delegationProps($executive),
+            // Work row W-1073: an executive the system opened at its breakpoint has no delegation act; its opening is the cause.
+            'opening' => $this->openingProps($executive),
             'conversion' => $this->conversionProps($executive),
             'members' => $this->memberRows($executive),
             'departmentsSummary' => $this->departmentsSummary($executive),
@@ -115,6 +117,19 @@ class ExecutiveController extends Controller
                 : null,
             'number' => $executive->term_number,
         ];
+    }
+
+    /**
+     * Work row W-1073: the opening record of an executive the system opened at its population
+     * breakpoint (the setting, its value, the count of residents). Null when an act delegated it.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function openingProps(Executive $executive): ?array
+    {
+        return $executive->delegation_law_id === null
+            ? app(\App\Services\Institutions\InstitutionOpenings::class)->openingOf('executive', (string) $executive->jurisdiction_id, (string) $executive->id)
+            : null;
     }
 
     /**

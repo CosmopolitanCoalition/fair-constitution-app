@@ -125,6 +125,7 @@ export default {
         "F-CHR-004": "Committee Report Filing",
         "F-CHR-005": "Committee Meeting Open",
         "F-CHR-006": "Committee Meeting Adjournment",
+        "F-CHR-007": "Transcript Power Decision",
         "F-EXE-001": "Board of Governors Nomination",
         "F-EXE-002": "Department Policy Proposal",
         "F-EXE-003": "Board Member Removal Request",

@@ -12,6 +12,12 @@ use Illuminate\Support\Str;
  */
 class Approvals
 {
+    /**
+     * Work row W-1080: the request was approved with a passkey whose device checked the person
+     * (user verification). The act it runs is recorded at the level biometric (ConfirmedBy).
+     */
+    public const VIA_BIOMETRIC = 'bio';
+
     public function create(string $uid, array $d, ?string $keyId = null): object
     {
         $id = (string) Str::uuid();

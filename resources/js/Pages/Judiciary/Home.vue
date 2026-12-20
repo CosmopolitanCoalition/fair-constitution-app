@@ -62,6 +62,8 @@ const props = defineProps({
     panelRule: { type: Object, default: () => ({ rows: [] }) },
     /** { act:{act_number,href,enacted_at,effective_on}, nomination_mode, judge_count, vote: VoteTallyProps|null } | null. */
     creation: { type: Object, default: null },
+    /* Work row W-1073: the opening at the population breakpoint, when no act created the court. */
+    opening: { type: Object, default: null },
     /** F-LEG-021 ×N consent rows. */
     nominations: { type: Array, default: () => [] },
     nominationContext: { type: Object, default: () => ({}) },
@@ -224,6 +226,10 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
                 <p v-if="nominationModeLabel">
                     {{ t('c_institutions.judiciary_home.nomination_intro', { count: creation.judge_count, s: creation.judge_count === 1 ? '' : 's', mode: nominationModeLabel }) }} {{ t('c_institutions.judiciary_home.nomination_intro_after', "Equal numbers from each constituent jurisdiction are mandatory; where a constituent declines, the legislature's judicial committee supplies the nomination in its stead.") }}
                 </p>
+            </template>
+            <template v-else-if="opening">
+                <p class="civ-note" data-opening>{{ t('c_institutions.opening.court_body', { residents: opening.residents, setting: opening.setting, breakpoint: opening.breakpoint }) }}</p>
+                <p v-if="opening.opened_at" class="civ-note">{{ t('c_institutions.opening.opened_at', { at: opening.opened_at }) }}</p>
             </template>
             <EmptyState v-else icon="scale" :title="t('c_civic_frame.ju_no_creation')" :body="t('c_civic_frame.ju_no_creation_body')">
                 <Link v-if="creationDeepLink" :href="creationDeepLink" class="btn btn--secondary btn--sm">{{ t('c_civic_frame.ju_propose_creation') }}</Link>

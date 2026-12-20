@@ -4622,6 +4622,18 @@
    ],
    "uniques": 2
   },
+  "handover_intake_undo": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "handover_id",
+    "op",
+    "row_pk",
+    "table_name"
+   ],
+   "uniques": 0
+  },
   "home_room_devices": {
    "checks": 0,
    "closed_lists": {},
@@ -10594,6 +10606,39 @@
     "body_kind",
     "decided_at",
     "given",
+    "id"
+   ],
+   "uniques": 1
+  },
+  "transcript_power_questions": {
+   "checks": 2,
+   "closed_lists": {
+    "transcript_power_questions_body_check": {
+     "column": "body_kind",
+     "nullable": false,
+     "source": "2027_01_21_110000_transcript_power_questions.php",
+     "values": [
+      "committee",
+      "court",
+      "board"
+     ]
+    },
+    "transcript_power_questions_status_check": {
+     "column": "status",
+     "nullable": false,
+     "source": "2027_01_21_110000_transcript_power_questions.php",
+     "values": [
+      "open",
+      "adopted",
+      "failed"
+     ]
+    }
+   },
+   "partial_uniques": {},
+   "required": [
+    "body_id",
+    "body_kind",
+    "give",
     "id"
    ],
    "uniques": 1
