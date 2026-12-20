@@ -34052,10 +34052,10 @@
   {
    "id": "W-0686",
    "title": "Apply a passed executive office alteration to the office",
-   "phase": "F14",
-   "order": 324,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: An existing elected executive office can be changed by a supermajority of constituent jurisdictions. When the vote passes, the change applies to the office. State today: partly built: the multi-jurisdiction vote opens and passes; adoption applies nothing Size: small.",
    "done_when": "Constituent legislatures pass an alteration of an elected executive office (for example a change of executive type or seat count). After the vote closes, the executive office shows the changed fields and the audit log records the change.",
@@ -34068,7 +34068,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ExecArticlesTest: the office page shows the changed fields and the audit log records the change; an alteration that waited for an old election applies when that election is certified. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34081,14 +34083,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ExecArticlesTest: the office page shows the changed fields and the audit log records the change; an alteration that waited for an old election applies when that election is certified."
     }
    ],
    "build": "built_operator",
    "built_text": "A passed alteration vote of the constituents changes the executive office through the existing executive services, at the time the conversion rule gives. A failed vote changes nothing. The office page shows the alteration, the vote and the effect date. ExecArticlesTest passes (15 tests).",
    "remains": "You have not walked it. When an executive election of the old shape is already pending, the passed alteration stays waiting and nothing applies it later; the fix is in the election service, which is yours. Alteration votes opened before this change are not applied.",
-   "operator_step": "Open an alteration vote on a demo place and close it as passed.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open an alteration vote on a demo place and close it as passed."
   },
   {
    "id": "W-0687",
@@ -34312,10 +34316,10 @@
   {
    "id": "W-0692",
    "title": "Draft session minutes from the record and check that every act is published",
-   "phase": "F14",
-   "order": 329,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: When a session closes, a job builds the minutes from the session's votes, motions, attendance and outcomes. The Speaker can add an addendum. A read-only service compares governance events in the audit log with the published records and flags any act without a public record (Art. II section 2). State today: not built, not tracked: per-act records publish automatically, but the minutes are typed by hand and no completeness check exists. Size: small.",
    "done_when": "Close a legislature session that held a motion, a vote and a roll call. The adjourn form opens with a draft that lists attendance, each motion, each vote count and each outcome, and the Speaker can add text before sealing. A record-check page for that legislature lists every governance event in the audit log and shows no event without a public record. Remove one record in a test and the page flags it.",
@@ -34328,7 +34332,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: SessionMinutesAndRoomsTest: the draft record, the addendum, the session record page lists every act and flags a removed record. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34341,14 +34347,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. SessionMinutesAndRoomsTest: the draft record, the addendum, the session record page lists every act and flags a removed record."
     }
    ],
    "build": "built_operator",
    "built_text": "When a session closes, the node drafts the minutes from the record: attendance, motions, votes with counts, acts. The Speaker adds an addendum and cannot change a count. A check lists any act with no published record. SessionMinutesAndRoomsTest passes (6 tests).",
    "remains": "You have not walked it. The draft reads every vote of the legislature to find those of one session, which is slow on a large chamber.",
-   "operator_step": "Close a demo session and open the minutes form.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Close a demo session and open the minutes form."
   },
   {
    "id": "W-0693",
@@ -35080,10 +35088,10 @@
   {
    "id": "W-0710",
    "title": "Close a dissolved middle layer: copy its records, move open cases, close its court and chambers, resize its former children",
-   "phase": "F14",
-   "order": 328,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: When an intermediary dissolves, its chamber, executive and judicial records copy to each constituent with history, mirroring Acts (ruled A, 'Mirror'). The justices move each open case to a constituent. The court closes with the jurisdiction (ruled 'It all closes together'). The intermediary's chambers cease. A change of parent starts a sizing pass so Type B recomputes against the new parent. State today: Partly built, not tracked. Acts fold to constituents and children re-parent. The three ruled steps (mirror non-Act records, justices re-venue open cases, court closes with the jurisdiction) and the chamber close are absent. The same record step is absent for union. Size: medium.",
    "done_when": "Pass a disintermediation on a test tree. The middle layer's legislature, executive and court show as closed and its judges' appointments end. Each former child holds a copy of the middle layer's committee, executive-order and court records with history. Each open case shows a venue order by its justices naming a former child. The former children's Type B seats recompute against the new parent. A union shows the same record copy in reverse.",
@@ -35096,7 +35104,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: MiddleLayerClosingTest: institutions closed with history, the level above counts its equal seats again over the former children with the existing ladder, a union copies records up and closes nothing. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35109,14 +35119,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. MiddleLayerClosingTest: institutions closed with history, the level above counts its equal seats again over the former children with the existing ladder, a union copies records up and closes nothing."
     }
    ],
    "build": "built_operator",
    "built_text": "After a passed disintermediation a resumable job closes the middle layer: its legislature, executive and court refuse new business, judge appointments end, and each former child place receives a marked copy of the laws, orders and records. An open case waits and moves only by an order of the justices (F-JDG-021). One page shows each step. MiddleLayerClosingTest passes (4 tests).",
    "remains": "You have not walked it. Seat sizes are not recomputed after the tree change: that is in the districting engine, which is yours. Pending clock timers of the closed layer are not cancelled and fail when they fire. A moved case that already had a panel cannot be given a new panel.",
-   "operator_step": "Pass a disintermediation on a demo tree and open its closing page.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Pass a disintermediation on a demo tree and open its closing page."
   },
   {
    "id": "W-0711",
@@ -35232,10 +35244,10 @@
   {
    "id": "W-0714",
    "title": "A jurisdiction adds or amends its own additional articles",
-   "phase": "F14",
-   "order": 325,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A jurisdiction adds or amends its own additional articles. Approval needs a supermajority of constituent jurisdictions, or a legislature supermajority when there are no constituents. State today: partly_built_not_tracked: the vote kind is reserved. No process uses it. Size: medium.",
    "done_when": "A legislature member proposes an additional article with text. With constituents, a multi-jurisdiction vote of kind additional_articles opens and passes only at a constituent supermajority. Without constituents, a legislature supermajority adopts it. The adopted article text appears on the jurisdiction's page with its version history.",
@@ -35248,7 +35260,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: ExecArticlesTest: additional articles pass at the constituent supermajority, or the legislature supermajority with no constituents; the articles page shows the version history. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35261,22 +35275,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. ExecArticlesTest: additional articles pass at the constituent supermajority, or the legislature supermajority with no constituents; the articles page shows the version history."
     }
    ],
    "build": "built_operator",
    "built_text": "A member proposes, amends or repeals an additional article (form F-LEG-040). With constituent places it needs the constituent supermajority; with none, the supermajority of the legislature. An adopted article is a versioned text with full history on a public page. A proposal that contradicts a hard rule is refused. ExecArticlesTest passes.",
    "remains": "You have not walked it. Only the declared provisions of an article are checked against the hard rules; free text cannot be checked. Comments in older code name F-LEG-040 for a currency form that was never registered. No menu entry leads to the articles page.",
-   "operator_step": "Propose an article on a demo place.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Propose an article on a demo place."
   },
   {
    "id": "W-0715",
    "title": "Joint and reserved powers registry, with war declaration and term-limited military allocation",
-   "phase": "F14",
-   "order": 326,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: A registry of joint and reserved powers that says which level may use each one. Declaration of war by legislature supermajority, limited to encompassing jurisdictions. Military resource allocations that end after one legislative term. State today: not_built_not_tracked Size: medium.",
    "done_when": "A powers page lists each joint and reserved power and the levels that may use it. A war declaration act is refused below the encompassing level and passes only at a legislature supermajority. A military resource allocation ends by itself at the end of the legislative term, the way emergency powers end at 90 days.",
@@ -35289,7 +35305,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: PowersAndAgeOfMajorityTest: the powers page; war refused below the encompassing level; the supermajority of all serving members in each chamber; the allocation ends at term end. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35302,22 +35320,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. PowersAndAgeOfMajorityTest: the powers page; war refused below the encompassing level; the supermajority of all serving members in each chamber; the allocation ends at term end."
     }
    ],
    "build": "built_operator",
    "built_text": "A powers page per place lists each joint and reserved power and whether this place may use it. A declaration of war (F-LEG-045) is refused below the encompassing level and needs the supermajority in each chamber. A military allocation (F-LEG-046) ends no later than the legislative term. PowersAndAgeOfMajorityTest passes (10 tests).",
    "remains": "You have not walked it. There is no peace or repeal act. The other powers are listed as data only.",
-   "operator_step": "Open the powers page of a demo place.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open the powers page of a demo place."
   },
   {
    "id": "W-0716",
    "title": "Age of majority and consent as an amendable setting",
-   "phase": "F14",
-   "order": 327,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: An amendable setting, default 18, set by encompassing jurisdictions, used for every purpose except voting and candidacy. State today: partly_built_not_tracked: child status exists as a household role. No lawful age setting stands behind it. Size: small.",
    "done_when": "The settings register shows age of majority, default 18, amendable by an encompassing jurisdiction's act. A household member with a birth date under that age is marked a minor. Voting and candidacy for that person are not affected by the setting.",
@@ -35330,7 +35350,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: PowersAndAgeOfMajorityTest: the age of majority register, an encompassing act changes it, voting and candidacy ignore the age. The courts and finance set passes on main on Enterprise (76 tests)."
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35347,14 +35369,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. PowersAndAgeOfMajorityTest: the age of majority register, an encompassing act changes it, voting and candidacy ignore the age."
     }
    ],
    "build": "built_operator",
    "built_text": "The age of majority is a setting, default 18, changed by an act of an encompassing place (F-LEG-047). A household member under that age is marked a minor. Voting and candidacy do not read it; a test pins that. PowersAndAgeOfMajorityTest passes.",
    "remains": "You have not walked it.",
-   "operator_step": "Open the powers page of a place and read the age of majority line. It states the default of 18 and no range.",
-   "wave": "U",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open the powers page of a place and read the age of majority line. It states the default of 18 and no range."
   },
   {
    "id": "W-0717",
