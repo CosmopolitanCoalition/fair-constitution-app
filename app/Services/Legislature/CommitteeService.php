@@ -108,6 +108,10 @@ class CommitteeService
                 'agenda'              => [],
                 'status'              => CommitteeMeeting::STATUS_SCHEDULED,
             ]);
+            if ($live === null) {
+                // Work row W-0918: a meeting called now reaches the members seated on the committee, after the commit.
+                \App\Services\Notifier\CivicSignals::after('meetingCalled', (string) $meeting->id);
+            }
 
             // Ruling committee-no-chair: the record names the member who presides for the day.
             if ($chairForTheDay) {

@@ -205,6 +205,9 @@ class ChamberVoteService
             'status'              => ChamberVote::STATUS_OPEN,
         ]);
 
+        // Work row W-0918: a called vote reaches the serving members of the body, after the commit.
+        \App\Services\Notifier\CivicSignals::after('voteCalled', (string) $vote->id);
+
         foreach ($lanes as $lane => $thresholds) {
             ChamberVoteTally::create([
                 'vote_id'         => $vote->id,

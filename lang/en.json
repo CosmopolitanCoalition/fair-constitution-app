@@ -3529,5 +3529,20 @@
     "Say yes to approve it, or no.": "Say yes to approve it, or no.",
     "That request is no longer waiting.": "That request is no longer waiting.",
     "Rejected. Nothing was done.": "Rejected. Nothing was done.",
-    "Approved.": "Approved."
+    "Approved.": "Approved.",
+    "A ballot is open": "A ballot is open",
+    "The ranked ballot of an election in your place is open. You can rank the finalists now.": "The ranked ballot of an election in your place is open. You can rank the finalists now.",
+    "The open ballot of an election in your place is open. You can mark the candidates you approve now.": "The open ballot of an election in your place is open. You can mark the candidates you approve now.",
+    "A committee vote is called": "A committee vote is called",
+    "A vote is open in a committee you sit on. Cast your vote before it closes.": "A vote is open in a committee you sit on. Cast your vote before it closes.",
+    "A chamber vote is called": "A chamber vote is called",
+    "A vote is open in your legislature. Cast your vote before it closes.": "A vote is open in your legislature. Cast your vote before it closes.",
+    "A committee meeting is called": "A committee meeting is called",
+    "A meeting of a committee you sit on is called for :when (UTC).": "A meeting of a committee you sit on is called for :when (UTC).",
+    "A hearing is set": "A hearing is set",
+    "A hearing is set in a case you take part in. The arguments are open.": "A hearing is set in a case you take part in. The arguments are open.",
+    "You are summoned for a jury": "You are summoned for a jury",
+    "A court drew you for the jury pool of a case. Open the case to see your summons.": "A court drew you for the jury pool of a case. Open the case to see your summons.",
+    "A petition reached its threshold": "A petition reached its threshold",
+    "A petition you made or signed has enough signatures. The election board checks the signatures next.": "A petition you made or signed has enough signatures. The election board checks the signatures next."
 }

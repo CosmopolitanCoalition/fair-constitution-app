@@ -95,7 +95,7 @@ class Notifier
         if (! in_array($audienceKind, AudienceMembers::KINDS, true) || ! in_array($priority, self::PRIORITIES, true)) {
             throw new InvalidArgumentException('Unknown signal audience or priority.');
         }
-        if ($audienceKind !== 'node' && ! Str::isUuid((string) $audienceId)) {
+        if (! in_array($audienceKind, ['node', 'people'], true) && ! Str::isUuid((string) $audienceId)) {
             throw new InvalidArgumentException('This signal needs a person or a household.');
         }
         $title = mb_substr(trim($title), 0, 160);
@@ -111,7 +111,7 @@ class Notifier
         $route = self::route($options);
         $fields = [
             'kind' => 'signal', 'source' => mb_substr(trim($source) !== '' ? trim($source) : 'system', 0, 40),
-            'audience_kind' => $audienceKind, 'audience_id' => $audienceKind === 'node' ? null : $audienceId,
+            'audience_kind' => $audienceKind, 'audience_id' => in_array($audienceKind, ['node', 'people'], true) ? null : $audienceId,
             'priority' => $priority, 'correlation_key' => $key, 'title' => $title,
             'body' => trim($body) === '' ? null : mb_substr(trim($body), 0, 2000), 'room_id' => $roomId,
             'created_by' => isset($options['by']) && Str::isUuid((string) $options['by']) ? (string) $options['by'] : null,
@@ -125,7 +125,9 @@ class Notifier
             $signal->route = json_encode($route);
         }
         $members = in_array($options['members'] ?? 'all', AudienceMembers::MEMBERS, true) ? (string) ($options['members'] ?? 'all') : 'all';
-        $people = $this->members->of($audienceKind, $audienceKind === 'node' ? null : $audienceId, $members);
+        // Work row W-0918: a civic signal names its people (option people); they are read as real accounts, bounded.
+        $people = $audienceKind === 'people' ? $this->members->people((array) ($options['people'] ?? []))
+            : $this->members->of($audienceKind, $audienceKind === 'node' ? null : $audienceId, $members);
         if ($people === []) {
             return $signal->id;
         }
