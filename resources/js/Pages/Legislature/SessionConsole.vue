@@ -219,6 +219,39 @@ function putQuestion(motionId) {
         onFinish: () => { putting.value = null; },
     });
 }
+/* Ruling speaker-early-close: the Speaker ends an open vote now, or sets a new closing time (F-SPK-012). */
+const moveHours = ref(props.voteClosing?.hours ?? null);
+function endVote(voteId) {
+    closingVote.value = voteId;
+    router.post(`/votes/${voteId}/end`, {}, { preserveScroll: true, onFinish: () => { closingVote.value = null; } });
+}
+function moveVote(voteId) {
+    closingVote.value = voteId;
+    router.post(`/votes/${voteId}/move`, { closes_in_hours: moveHours.value || null }, { preserveScroll: true, onFinish: () => { closingVote.value = null; } });
+}
+/* Ruling waiting-question-timer: a member asks that a waiting question be put (F-LEG-053); the Speaker
+   joins waiting questions and sets their order (F-SPK-013). */
+const arranging = ref(false);
+const joinPicked = ref([]);
+function demandQuestion(motionId) {
+    putting.value = motionId;
+    router.post(`/motions/${motionId}/demand`, {}, { preserveScroll: true, onFinish: () => { putting.value = null; } });
+}
+function arrange(payload) {
+    arranging.value = true;
+    router.post(`/legislatures/${props.legislature.id}/waiting-questions`, payload, {
+        preserveScroll: true,
+        onSuccess: () => { joinPicked.value = []; },
+        onFinish: () => { arranging.value = false; },
+    });
+}
+function joinQuestions() {
+    arrange({ join: joinPicked.value });
+}
+function moveFirst(motionId) {
+    const waiting = props.motions.filter((m) => m.waiting).map((m) => m.id);
+    arrange({ order: [motionId, ...waiting.filter((id) => id !== motionId)] });
+}
 const closingVote = ref(null);
 function closeVote(voteId) {
     closingVote.value = voteId;
@@ -549,6 +582,20 @@ function adjourn() {
                                     {{ t('c_civic_frame.ses_close_vote') }}
                                 </Btn>
                             </div>
+                            <!-- Ruling speaker-early-close: the Speaker ends an open vote or moves its closing time. -->
+                            <div v-if="(motion.can_end || motion.can_move) && !motion.can_close" class="civ-actions ses-gap">
+                                <Btn v-if="motion.can_end" variant="secondary" size="sm" :disabled="closingVote === motion.vote.vote_id" @click="endVote(motion.vote.vote_id)">
+                                    {{ t('c_civic_frame.ses_end_vote') }}
+                                </Btn>
+                                <template v-if="motion.can_move">
+                                    <label class="field-label ses-inline-label" :for="'move-hours-' + motion.id">{{ t('c_civic_frame.ses_move_hours') }}</label>
+                                    <input :id="'move-hours-' + motion.id" v-model.number="moveHours" class="field-input ses-auto" type="number" inputmode="numeric" min="1" :max="voteClosing.max" />
+                                    <Btn variant="secondary" size="sm" :disabled="closingVote === motion.vote.vote_id || !moveHours" @click="moveVote(motion.vote.vote_id)">
+                                        {{ t('c_civic_frame.ses_move_vote') }}
+                                    </Btn>
+                                </template>
+                            </div>
+                            <p v-if="(motion.can_end || motion.can_move) && !motion.can_close" class="civ-note">{{ t('c_civic_frame.ses_end_rule') }}</p>
                             <!-- Lane GF4: vote on this motion with a guide, or practise a floor vote on a sample. -->
                             <FlowLaunchCards v-if="motion.vote.outcome === 'pending'" surface="legislature.session.open-vote" :subject="'vote:' + motion.vote.vote_id" :level="4" />
                             <details v-if="motion.casts?.length" class="about-surface ses-gap">
@@ -561,6 +608,20 @@ function adjourn() {
                         <!-- F-SPK-011: a question with no vote waits for the Speaker. -->
                         <template v-else-if="motion.waiting">
                             <p class="civ-note ses-gap">{{ t('c_civic_frame.ses_waiting') }}</p>
+                            <!-- Ruling waiting-question-timer: the day it expires, and the members who ask that it be put. -->
+                            <p v-if="motion.expires_on" class="civ-note">{{ t('c_civic_frame.ses_expires', { date: motion.expires_on }) }}</p>
+                            <p v-if="motion.demands_needed" class="civ-note">{{ t('c_civic_frame.ses_demands', { n: motion.demands, needed: motion.demands_needed }) }}</p>
+                            <div v-if="motion.can_demand && can.vote" class="civ-actions ses-gap">
+                                <Btn variant="secondary" size="sm" :disabled="putting === motion.id" @click="demandQuestion(motion.id)">{{ t('c_civic_frame.ses_demand') }}</Btn>
+                            </div>
+                            <div v-if="motion.can_arrange" class="civ-actions ses-gap">
+                                <label v-if="motion.can_join" class="field-label ses-inline-label">
+                                    <input v-model="joinPicked" type="checkbox" :value="motion.id" /> {{ t('c_civic_frame.ses_join_pick') }}
+                                </label>
+                                <Btn variant="secondary" size="sm" :disabled="arranging" @click="moveFirst(motion.id)">{{ t('c_civic_frame.ses_move_first') }}</Btn>
+                                <Btn v-if="joinPicked.length > 1 && joinPicked.includes(motion.id)" variant="primary" size="sm" :disabled="arranging" @click="joinQuestions">{{ t('c_civic_frame.ses_join') }}</Btn>
+                            </div>
+                            <p v-if="motion.can_arrange" class="civ-note">{{ t('c_civic_frame.ses_join_rule') }}</p>
                             <div v-if="motion.can_put" class="civ-actions ses-gap">
                                 <label class="field-label ses-inline-label" :for="'put-hours-' + motion.id">{{ t('c_civic_frame.ses_put_hours', { min: voteClosing.min, max: voteClosing.max }) }}</label>
                                 <input :id="'put-hours-' + motion.id" v-model.number="putHours" class="field-input ses-auto" type="number" inputmode="numeric" :min="voteClosing.min" :max="voteClosing.max" />
@@ -569,6 +630,8 @@ function adjourn() {
                                 </Btn>
                             </div>
                         </template>
+                        <p v-else-if="motion.status === 'consolidated'" class="civ-note ses-gap">{{ t('c_civic_frame.ses_joined') }}</p>
+                        <p v-else-if="motion.status === 'expired'" class="civ-note ses-gap">{{ t('c_civic_frame.ses_expired') }}</p>
                     </li>
                 </ul>
                 <EmptyState v-else icon="file-text" :title="t('c_legislature_workspace.session_console.no_motions', 'No motions this session.')" />

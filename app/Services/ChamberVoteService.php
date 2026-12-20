@@ -72,6 +72,28 @@ class ChamberVoteService
 
     public const CLOSING_DEFAULT_HOURS = 24;
 
+    /**
+     * Ruling vote-closing-committee-board (operator, 2026-12-19, night): "you have to eventually
+     * end the vote at some point." Every vote of every body has a closing time. The amendable
+     * setting that holds the hours a vote of a committee or a board stays open, and its default.
+     */
+    public const BODY_CLOSING_SETTING = 'body_vote_hours';
+
+    public const BODY_CLOSING_DEFAULT_HOURS = 72;
+
+    /**
+     * Ruling speaker-early-close (operator, 2026-12-19, night): the Speaker or a vote of the
+     * legislature ends or moves an open floor vote, and the legislature may change that power.
+     * The amendable setting: 2 the Speaker ends or moves (the default), 1 moves only, 0 no power.
+     */
+    public const SPEAKER_POWER_SETTING = 'speaker_open_vote_power';
+
+    public const SPEAKER_POWER_END_AND_MOVE = 2;
+
+    public const SPEAKER_POWER_MOVE = 1;
+
+    public const SPEAKER_POWER_NONE = 0;
+
     /** The constitutional clock that closes a vote at its closing time (CloseDueChamberVotesJob). */
     public const CLOSING_CLOCK = 'CLK-23';
 
@@ -209,7 +231,7 @@ class ChamberVoteService
                     fn (string $lane) => ['lane' => $lane] + $lanes[$lane],
                     array_keys($lanes)
                 ),
-            ] + ($closesAt !== null ? ['closes_at' => $closesAt->format(DateTimeInterface::ATOM)] : []),
+            ] + ['closes_at' => $closesAt->format(DateTimeInterface::ATOM)],
             ref: 'WF-LEG-06',
             jurisdictionId: $jurisdictionId,
         );
@@ -661,7 +683,7 @@ class ChamberVoteService
      */
     public function close(ChamberVote $vote, ?LegislatureMember $closer = null, ?string $closedBy = null): ChamberVote
     {
-        $run = function () use ($vote, $closedBy): ChamberVote {
+        $run = function () use ($vote, $closedBy, $closer): ChamberVote {
             $fresh = ChamberVote::query()->whereKey($vote->id)->lockForUpdate()->firstOrFail();
 
             if ($fresh->status !== ChamberVote::STATUS_OPEN) {
@@ -732,7 +754,8 @@ class ChamberVoteService
                     ),
                     'failing_lanes' => $outcome === ChamberVote::OUTCOME_ADOPTED ? [] : $failingLanes,
                     'why'           => $outcome === ChamberVote::OUTCOME_ADOPTED ? [] : $failureReasons,
-                ] + ($closedBy !== null ? ['closed_by' => $closedBy] : []),
+                ] + ($closedBy !== null ? ['closed_by' => $closedBy] : [])
+                  + ($closer !== null ? ['closed_by_member_id' => (string) $closer->id] : []),
                 ref: 'WF-LEG-06',
                 jurisdictionId: (string) $fresh->jurisdiction_id,
             );
@@ -757,8 +780,28 @@ class ChamberVoteService
      */
     public function closingHours(string $jurisdictionId): int
     {
-        $bounds = ConstitutionalValidator::SETTING_BOUNDS[self::CLOSING_SETTING];
-        $hours = $this->settings->resolveInt($jurisdictionId, self::CLOSING_SETTING, self::CLOSING_DEFAULT_HOURS);
+        return $this->closingHoursFor(ChamberVote::BODY_LEGISLATURE, $jurisdictionId);
+    }
+
+    /** The setting that holds the hours a vote of this kind of body stays open. */
+    public static function closingSettingFor(string $bodyType): string
+    {
+        return $bodyType === ChamberVote::BODY_LEGISLATURE ? self::CLOSING_SETTING : self::BODY_CLOSING_SETTING;
+    }
+
+    /**
+     * The hours a vote of this kind of body stays open in this place: the floor vote setting for
+     * a legislature, the body vote setting for a committee, a board, an organization or a
+     * household. A body with no place (a household) takes the default.
+     */
+    public function closingHoursFor(string $bodyType, ?string $jurisdictionId): int
+    {
+        $setting = self::closingSettingFor($bodyType);
+        $default = $setting === self::CLOSING_SETTING ? self::CLOSING_DEFAULT_HOURS : self::BODY_CLOSING_DEFAULT_HOURS;
+        $bounds = ConstitutionalValidator::SETTING_BOUNDS[$setting];
+        $hours = $jurisdictionId === null || $jurisdictionId === ''
+            ? $default
+            : $this->settings->resolveInt($jurisdictionId, $setting, $default);
 
         return max((int) $bounds['min'], min((int) $bounds['max'], $hours));
     }
@@ -767,31 +810,54 @@ class ChamberVoteService
      * The closing time of a new vote. A floor vote (a vote of the whole legislature) always has
      * one: the time asked for when the vote is opened (the Speaker's act), or the opening time
      * plus the setting. A time asked for must lie inside the range of the setting, counted from
-     * the opening, so nobody can close a vote at once or keep it open without end. A committee
-     * or board vote keeps the time its caller gives, or none.
+     * the opening, so nobody can close a vote at once or keep it open without end. A vote of a
+     * committee or a board has one too (ruling vote-closing-committee-board): the time its
+     * caller gives, inside the range of the body vote setting, or the opening time plus that
+     * setting. No vote of any body opens with no closing time.
      */
-    private function closingTime(string $bodyType, string $jurisdictionId, \Carbon\CarbonInterface $openedAt, ?DateTimeInterface $asked): ?\Carbon\CarbonInterface
+    private function closingTime(string $bodyType, string $jurisdictionId, \Carbon\CarbonInterface $openedAt, ?DateTimeInterface $asked): \Carbon\CarbonInterface
     {
-        if ($bodyType !== ChamberVote::BODY_LEGISLATURE) {
-            return $asked !== null ? \Illuminate\Support\Carbon::instance($asked) : null;
-        }
-
         if ($asked === null) {
-            return $openedAt->copy()->addHours($this->closingHours($jurisdictionId));
+            return $openedAt->copy()->addHours($this->closingHoursFor($bodyType, $jurisdictionId));
         }
 
-        $bounds = ConstitutionalValidator::SETTING_BOUNDS[self::CLOSING_SETTING];
+        $bounds = ConstitutionalValidator::SETTING_BOUNDS[self::closingSettingFor($bodyType)];
         $at = \Illuminate\Support\Carbon::instance($asked);
 
         if ($at->lessThan($openedAt->copy()->addHours((int) $bounds['min']))
             || $at->greaterThan($openedAt->copy()->addHours((int) $bounds['max']))) {
             throw new ConstitutionalViolation(
-                __('The closing time of a floor vote is from :min to :max hours after the vote opens.', ['min' => (int) $bounds['min'], 'max' => (int) $bounds['max']]),
+                $bodyType === ChamberVote::BODY_LEGISLATURE
+                    ? __('The closing time of a floor vote is from :min to :max hours after the vote opens.', ['min' => (int) $bounds['min'], 'max' => (int) $bounds['max']])
+                    : __('The closing time of this vote is from :min to :max hours after the vote opens.', ['min' => (int) $bounds['min'], 'max' => (int) $bounds['max']]),
                 $bounds['citation']
             );
         }
 
         return $at;
+    }
+
+    /**
+     * Votes opened before every vote had a closing time: each open vote with none gets its
+     * opening time plus the hours of its body, a bounded chunk at each sweep of the clock
+     * (CloseDueChamberVotesJob). A vote whose time is then past closes in the same sweep.
+     *
+     * @return int the votes given a closing time
+     */
+    public function giveMissingClosingTimes(int $limit): int
+    {
+        $done = 0;
+        $rows = ChamberVote::query()->where('status', ChamberVote::STATUS_OPEN)->whereNull('closes_at')
+            ->orderBy('id')->limit(max(1, $limit))->get(['id', 'body_type', 'jurisdiction_id', 'opened_at', 'created_at']);
+
+        foreach ($rows as $row) {
+            $from = $row->opened_at ?? $row->created_at ?? now();
+            $done += ChamberVote::query()->whereKey($row->id)->whereNull('closes_at')->update([
+                'closes_at' => \Illuminate\Support\Carbon::parse($from)->addHours($this->closingHoursFor((string) $row->body_type, $row->jurisdiction_id !== null ? (string) $row->jurisdiction_id : null)),
+            ]);
+        }
+
+        return $done;
     }
 
     /** Whether the closing time of the vote has passed. A vote with no closing time has none to pass. */
@@ -848,6 +914,91 @@ class ChamberVoteService
             }
 
             return $this->close($fresh, $closer, $closedBy);
+        };
+
+        return DB::transactionLevel() > 0 ? $run() : DB::transaction($run);
+    }
+
+    // =========================================================================
+    // End or move an open vote (ruling speaker-early-close, operator 2026-12-19, night)
+    // =========================================================================
+
+    /**
+     * The power of the Speaker over an open floor vote in this place: 2 ends or moves it (the
+     * default), 1 moves its closing time only, 0 none. The legislature changes it by the
+     * setting-change act (F-LEG-031). A vote of the legislature keeps the power in every case.
+     */
+    public function speakerPower(string $jurisdictionId): int
+    {
+        $power = $this->settings->resolveInt($jurisdictionId, self::SPEAKER_POWER_SETTING, self::SPEAKER_POWER_END_AND_MOVE);
+
+        return max(self::SPEAKER_POWER_NONE, min(self::SPEAKER_POWER_END_AND_MOVE, $power));
+    }
+
+    /**
+     * End an open vote now, before its closing time. The outcome is the one rule of close():
+     * quorum and the yes votes needed are of ALL serving members, so a member who did not vote
+     * counts as a no. Returns null when the vote is not open. The caller holds the authority:
+     * the Speaker's act (F-SPK-012) or an adopted motion of the legislature.
+     */
+    public function endNow(ChamberVote $vote, string $closedBy, ?LegislatureMember $closer = null): ?ChamberVote
+    {
+        $run = function () use ($vote, $closedBy, $closer): ?ChamberVote {
+            $fresh = ChamberVote::query()->whereKey($vote->id)->lockForUpdate()->first();
+
+            if ($fresh === null || $fresh->status !== ChamberVote::STATUS_OPEN) {
+                return null;
+            }
+
+            return $this->close($fresh, $closer, $closedBy);
+        };
+
+        return DB::transactionLevel() > 0 ? $run() : DB::transaction($run);
+    }
+
+    /**
+     * Set a new closing time for an open vote. The new time is later than now and at most the
+     * top of the range of the setting, counted from the opening of the vote, so no act keeps a
+     * vote open without end. The record names who moved it, the old time and the new time.
+     */
+    public function moveClosingTime(ChamberVote $vote, DateTimeInterface $to, string $movedBy, ?LegislatureMember $mover = null): ChamberVote
+    {
+        $run = function () use ($vote, $to, $movedBy, $mover): ChamberVote {
+            $fresh = ChamberVote::query()->whereKey($vote->id)->lockForUpdate()->firstOrFail();
+
+            if ($fresh->status !== ChamberVote::STATUS_OPEN) {
+                throw new ConstitutionalViolation(__('This vote is closed already.'), 'Art. II §2 · as implemented');
+            }
+
+            $bounds = ConstitutionalValidator::SETTING_BOUNDS[self::closingSettingFor((string) $fresh->body_type)];
+            $at = \Illuminate\Support\Carbon::instance($to);
+            $last = $fresh->opened_at->copy()->addHours((int) $bounds['max']);
+
+            if (! $at->greaterThan(now()) || $at->greaterThan($last)) {
+                throw new ConstitutionalViolation(
+                    __('The new closing time of this vote is later than now and at most :max hours after the vote opened.', ['max' => (int) $bounds['max']]),
+                    $bounds['citation']
+                );
+            }
+
+            $from = $fresh->closes_at;
+            $fresh->forceFill(['closes_at' => $at])->save();
+
+            $this->audit->append(
+                module: 'legislature',
+                event: 'vote.closing_moved',
+                payload: [
+                    'vote_id'   => (string) $fresh->id,
+                    'from'      => $from?->format(DateTimeInterface::ATOM),
+                    'to'        => $at->format(DateTimeInterface::ATOM),
+                    'moved_by'  => $movedBy,
+                    'moved_at'  => now()->format(DateTimeInterface::ATOM),
+                ] + ($mover !== null ? ['moved_by_member_id' => (string) $mover->id] : []),
+                ref: 'WF-LEG-06',
+                jurisdictionId: (string) $fresh->jurisdiction_id,
+            );
+
+            return $fresh;
         };
 
         return DB::transactionLevel() > 0 ? $run() : DB::transaction($run);

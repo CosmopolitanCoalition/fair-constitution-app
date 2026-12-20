@@ -285,6 +285,15 @@ class ConstitutionalValidator
         // closed case. 0 means no limit, which is also the reading of an empty value (the default).
         // Ten years is the ceiling, the longest term of a judge.
         'appeal_period_days' => ['min' => 0, 'max' => 3650, 'citation' => 'Art. II §8 · as implemented'],
+        // Operator rulings 2026-12-19, night (rubric vote-closing-committee-board, speaker-early-close,
+        // waiting-question-timer). The hours a vote of a committee or a board stays open (default 72).
+        // The power of the Speaker over an open floor vote: 2 ends or moves it (the default), 1 moves
+        // its closing time only, 0 none. The days a waiting question stays (default 30), and the
+        // share of the serving members, in percent, that requires that it be put (default 20).
+        'body_vote_hours' => ['min' => 1, 'max' => 720, 'citation' => 'Art. II §2 · as implemented'],
+        'speaker_open_vote_power' => ['min' => 0, 'max' => 2, 'citation' => 'Art. II §3 · as implemented'],
+        'waiting_question_days' => ['min' => 1, 'max' => 365, 'citation' => 'Art. II §2 · as implemented'],
+        'waiting_question_minority_pct' => ['min' => 1, 'max' => 50, 'citation' => 'Art. II §2 · as implemented'],
         // ── Phase L (slice L-1) — the monetary levers ────────────────────
         // The Template is SILENT on basic income, on compensation for office,
         // and on every rate: no clause mandates, forbids or sizes any of it.

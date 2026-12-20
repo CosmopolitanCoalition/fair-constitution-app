@@ -93,6 +93,13 @@ class SettingsBoundsTest extends TestCase
             // Operator ruling 2026-12-19 (rubric appeal-time-limit): "the appeals rules would be
             // something to have a setting about instead of an arbitrary number." 0 = no limit.
             'appeal_period_days',
+            // Operator rulings 2026-12-19, night. vote-closing-committee-board: "you have to eventually
+            // end the vote at some point." speaker-early-close: "A legislature may vote to change that
+            // power." waiting-question-timer: a set number of days, and a significant minority.
+            'body_vote_hours',
+            'speaker_open_vote_power',
+            'waiting_question_days',
+            'waiting_question_minority_pct',
             // Phase L (slice L-1) — the monetary levers, added under
             // constitutional review per this test's own instruction.
             // Rationale: the nine economy columns setup-wizard-v2 shipped were
@@ -157,6 +164,28 @@ class SettingsBoundsTest extends TestCase
         $this->change('approval_min_days', 30);
 
         $this->expectNotToPerformAssertions();
+    }
+
+    /** Operator rulings 2026-12-19, night: the four settings of votes and bodies, each inside its range. */
+    public function test_the_settings_of_votes_and_bodies_are_bounded(): void
+    {
+        $this->assertSame(72, \App\Services\ChamberVoteService::BODY_CLOSING_DEFAULT_HOURS);
+        $this->assertSame(30, \App\Services\SessionService::WAITING_DEFAULT_DAYS);
+        $this->assertSame(20, \App\Services\SessionService::WAITING_DEFAULT_MINORITY_PCT);
+        $ranges = ['body_vote_hours' => [1, 720], 'speaker_open_vote_power' => [0, 2], 'waiting_question_days' => [1, 365], 'waiting_question_minority_pct' => [1, 50]];
+
+        foreach ($ranges as $key => [$min, $max]) {
+            $this->change($key, $min);
+            $this->change($key, $max);
+            foreach ([$min - 1, $max + 1] as $value) {
+                try {
+                    $this->change($key, $value);
+                    $this->fail("{$key}={$value} was accepted");
+                } catch (ConstitutionalViolation $e) {
+                    $this->addToAssertionCount(1);
+                }
+            }
+        }
     }
 
     /** Operator ruling 2026-12-19 (rubric bill-readings): one to three readings, default three. */

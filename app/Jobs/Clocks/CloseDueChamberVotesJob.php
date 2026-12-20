@@ -16,6 +16,11 @@ use Illuminate\Support\Facades\Log;
 /**
  * CLK-23, Floor Vote Closing (operator ruling floor-vote-closing, 2026-12-19).
  *
+ * Ruling vote-closing-committee-board (2026-12-19, night): a vote of a committee and of a board
+ * closes here too, by the same rule. Its closing time is the opening time plus the amendable
+ * setting body_vote_hours. A motion of an organization or a household closes in the same sweep
+ * (BodyProceedings::closeDueMotions).
+ *
  * A floor vote closes at its closing time (chamber_votes.closes_at, set when the vote opens:
  * the Speaker's time, or the opening time plus the amendable setting floor_vote_hours). This job
  * closes every open vote whose closing time has passed. The outcome is the rule of
@@ -52,6 +57,14 @@ class CloseDueChamberVotesJob implements ShouldQueue
         }
 
         self::sweep($votes, HostCapacity::clockSweepBudget(), HostCapacity::sweepChunk());
+
+        // The motions of organizations and households that are due (the same rule, their own table).
+        if (\Illuminate\Support\Facades\Schema::hasTable('body_motions')) {
+            $motions = app(\App\Services\Proceedings\BodyProceedings::class)->closeDueMotions(HostCapacity::sweepChunk());
+            if ($motions['closed'] + $motions['failed'] > 0) {
+                Log::info('CloseDueChamberVotesJob: body motions closed', $motions);
+            }
+        }
     }
 
     /**
@@ -65,6 +78,10 @@ class CloseDueChamberVotesJob implements ShouldQueue
         $afterAt = null;
         $afterId = null;
         $now = now();
+
+        // Ruling vote-closing-committee-board (2026-12-19, night): every vote has a closing time.
+        // An open vote from before that rule gets its time here, one bounded chunk a sweep.
+        $votes->giveMissingClosingTimes($chunk);
 
         while ($closed + $failed < $budget) {
             $query = ChamberVote::query()

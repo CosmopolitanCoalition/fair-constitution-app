@@ -97,7 +97,8 @@ class FormFields
         'F-LEG-005' => ['fields' => ['vote_id' => ['label' => 'Committee vote'], 'value' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['yes', 'no', 'abstain'], 'label' => 'Your vote'], 'explanation' => ['label' => 'Your reason, for the record']]],
         'F-SPK-004' => ['fields' => ['vote_id' => ['label' => 'Tied vote'], 'value' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['yes', 'no'], 'label' => 'Your tie-breaking vote'], 'explanation' => ['label' => 'Your reason, for the record']]],
         'F-LEG-001' => ['fields' => ['legislature_id' => ['label' => 'Legislature whose oath you take']]],
-        'F-LEG-002' => ['fields' => ['session_id' => ['label' => 'Session you attend']]],
+        'F-LEG-002' => ['fields' => ['session_id' => ['label' => 'Session you attend'], 'committee_id' => ['label' => 'Committee you are present at today, in place of a session']]],
+        'F-LEG-007' => ['fields' => ['target_vote_id' => ['label' => 'Open floor vote the motion ends or moves', 'source' => 'in_front'], 'target_closes_at' => ['type' => 'text', 'label' => 'New day and time that vote closes, when the motion moves it']]],
         'F-LEG-003' => ['fields' => ['law_text' => ['label' => 'Text of the bill'], 'act_type' => ['label' => 'Kind of act'], 'scope_judiciary_id' => ['label' => 'Court that hears a challenge to it'], 'scale' => ['label' => 'Communities it applies to'], 'effective_at' => ['label' => 'Day it takes effect']]],
         'F-LEG-006' => ['fields' => ['body' => ['label' => 'Your statement for the public record']]],
         'F-JDG-011' => ['fields' => ['case_id' => ['label' => 'Case whose hearing you open']]],
@@ -247,6 +248,15 @@ class FormFields
         ]],
         'F-SPK-012' => ['place' => 'community', 'fields' => [
             ['name' => 'vote_id', 'type' => 'id', 'required' => true, 'label' => 'Floor vote you close', 'source' => 'in_front'],
+            ['name' => 'action', 'type' => 'choice', 'required' => false, 'choices' => ['close', 'end', 'move'], 'label' => 'What you do: close a vote that is due, end an open vote now, or move its closing time', 'source' => 'choice'],
+            ['name' => 'closes_at', 'type' => 'text', 'required' => false, 'label' => 'New day and time the vote closes, when you move it', 'source' => 'typed'],
+        ]],
+        'F-SPK-013' => ['place' => 'community', 'fields' => [
+            ['name' => 'join', 'type' => 'list', 'required' => false, 'label' => 'Waiting questions you join into one', 'source' => 'in_front'],
+            ['name' => 'order', 'type' => 'list', 'required' => false, 'label' => 'Waiting questions in the order you set, first to last', 'source' => 'in_front'],
+        ]],
+        'F-LEG-053' => ['place' => 'community', 'fields' => [
+            ['name' => 'motion_id', 'type' => 'id', 'required' => true, 'label' => 'Waiting question you ask to be put to the vote', 'source' => 'in_front'],
         ]],
         'F-SOC-001' => ['place' => 'community', 'fields' => [
             ['name' => 'jurisdiction_id', 'type' => 'id', 'required' => true, 'label' => 'Community', 'source' => 'in_front'],

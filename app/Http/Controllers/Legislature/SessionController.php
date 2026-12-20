@@ -98,7 +98,7 @@ class SessionController extends Controller
             'legislature'   => $this->legislatureProps($legislature),
             'session'       => $session !== null ? $this->sessionProps($session) : null,
             'dueBanner'     => $this->dueBanner($legislature),
-            'motions'       => $session !== null ? $this->motionRows($session, $isSpeaker) : [],
+            'motions'       => $session !== null ? $this->motionRows($session, $isSpeaker, $viewer) : [],
             // Ruling floor-vote-closing: the hours a floor vote stays open here, and the range the Speaker may set.
             'voteClosing'   => [
                 'hours' => app(\App\Services\ChamberVoteService::class)->closingHours((string) $legislature->jurisdiction_id),
@@ -241,6 +241,10 @@ class SessionController extends Controller
             'committee_id'    => $request->input('committee_id'),
             'amendment_text'  => $request->input('amendment_text'),
             'open_vote'       => ! $request->boolean('wait_for_speaker'),
+            // Ruling speaker-early-close: a motion that ends an open floor vote or moves its closing time.
+            'target_vote_id'   => $request->input('target_vote_id'),
+            'target_closes_at' => $request->filled('target_closes_in_hours')
+                ? now()->addHours((int) $request->input('target_closes_in_hours'))->toIso8601String() : null,
         ]);
 
         return back()->with('status', $request->boolean('wait_for_speaker')
@@ -272,6 +276,69 @@ class SessionController extends Controller
         ]);
 
         return back()->with('status', __('The vote is closed. The result is on the record.'));
+    }
+
+    /** F-SPK-012 with action 'end' (ruling speaker-early-close): the Speaker ends an open vote now. */
+    public function endVote(Request $request, ChamberVote $vote): RedirectResponse
+    {
+        $this->engine->file('F-SPK-012', $request->user(), [
+            'vote_id'         => (string) $vote->id,
+            'jurisdiction_id' => (string) $vote->jurisdiction_id,
+            'action'          => 'end',
+        ]);
+
+        return back()->with('status', __('The vote is closed. The result is on the record.'));
+    }
+
+    /** F-SPK-012 with action 'move' (ruling speaker-early-close): the Speaker sets a new closing time. */
+    public function moveVote(Request $request, ChamberVote $vote): RedirectResponse
+    {
+        $validated = $request->validate(['closes_in_hours' => ['required', 'integer', 'min:1']]);
+
+        $this->engine->file('F-SPK-012', $request->user(), [
+            'vote_id'         => (string) $vote->id,
+            'jurisdiction_id' => (string) $vote->jurisdiction_id,
+            'action'          => 'move',
+            'closes_at'       => now()->addHours((int) $validated['closes_in_hours'])->toIso8601String(),
+        ]);
+
+        return back()->with('status', __('The closing time of the vote is moved. The new time is on the record.'));
+    }
+
+    /** F-LEG-053 (ruling waiting-question-timer): a member requires that a waiting question be put. */
+    public function demandQuestion(Request $request, Motion $motion): RedirectResponse
+    {
+        $session = $motion->session()->firstOrFail();
+
+        $this->engine->file('F-LEG-053', $request->user(), [
+            'motion_id'       => (string) $motion->id,
+            'jurisdiction_id' => (string) $session->legislature?->jurisdiction_id,
+        ]);
+
+        return back()->with('status', Motion::query()->whereKey($motion->id)->value('vote_id') !== null
+            ? __('Enough members asked. The question is put. Its vote is open.')
+            : __('Your request is on the record. The question is put when enough members ask.'));
+    }
+
+    /** F-SPK-013 (ruling waiting-question-timer): the Speaker joins waiting questions or sets their order. */
+    public function arrangeQuestions(Request $request, Legislature $legislature): RedirectResponse
+    {
+        $validated = $request->validate([
+            'join'    => ['nullable', 'array'],
+            'join.*'  => ['uuid'],
+            'order'   => ['nullable', 'array'],
+            'order.*' => ['uuid'],
+        ]);
+
+        $this->engine->file('F-SPK-013', $request->user(), [
+            'jurisdiction_id' => (string) $legislature->jurisdiction_id,
+            'join'            => array_values($validated['join'] ?? []),
+            'order'           => array_values($validated['order'] ?? []),
+        ]);
+
+        return back()->with('status', ($validated['join'] ?? []) !== []
+            ? __('The questions are joined into one. Each original stays on the record.')
+            : __('The order of the waiting questions is set.'));
     }
 
     /** F-LEG-006 — statement into the immutable public record. */
@@ -508,16 +575,42 @@ class SessionController extends Controller
         return $items;
     }
 
-    private function motionRows(LegislatureSession $session, bool $isSpeaker = false): array
+    private function motionRows(LegislatureSession $session, bool $isSpeaker = false, ?\App\Models\LegislatureMember $viewer = null): array
     {
         $service = app(\App\Services\ChamberVoteService::class);
-
-        return Motion::query()
+        $sessions = app(\App\Services\SessionService::class);
+        $place = (string) $session->legislature?->jurisdiction_id;
+        $power = $place !== '' ? $service->speakerPower($place) : 0;
+        // Ruling waiting-question-timer: the waiting pile of the chamber in the order the Speaker
+        // set, also the questions that wait from an earlier sitting. Then the motions of this sitting.
+        $waiting = $sessions->waitingQuestions((string) $session->legislature_id)->load('movedBy.user:id,display_name');
+        $serving = \App\Models\LegislatureMember::query()->where('legislature_id', $session->legislature_id)
+            ->whereIn('status', \App\Models\LegislatureMember::CURRENT_STATUSES)->pluck('id')->map(fn ($id) => (string) $id)->all();
+        $needed = $place !== '' ? $sessions::demandsNeeded(count($serving), $sessions->minorityPct($place)) : 1;
+        $rest = Motion::query()
             ->where('session_id', $session->id)
+            ->whereNotIn('id', $waiting->pluck('id')->all())
             ->with(['movedBy.user:id,display_name', 'vote.tallies'])
             ->orderByDesc('created_at')
-            ->get()
+            ->get();
+
+        return $waiting->concat($rest)
             ->map(fn (Motion $motion) => [
+                // Ruling waiting-question-timer: the day a waiting question expires, the members who
+                // asked that it be put, and its place in the pile.
+                'expires_on' => $motion->isWaiting() && $place !== '' ? $sessions->expiryOf($motion, $place)->toDateString() : null,
+                'demands'    => $motion->isWaiting() ? count(array_intersect((array) ($motion->put_demands ?? []), $serving)) : null,
+                'demands_needed' => $motion->isWaiting() ? $needed : null,
+                'can_demand' => $motion->isWaiting() && $viewer !== null && ! in_array((string) $viewer->id, (array) ($motion->put_demands ?? []), true),
+                'can_arrange' => $isSpeaker && $motion->isWaiting(),
+                'can_join'   => $isSpeaker && $motion->isWaiting() && in_array($motion->kind, Motion::JOINABLE_KINDS, true),
+                'joined_into' => $motion->consolidated_into_id !== null ? (string) $motion->consolidated_into_id : null,
+                // Ruling speaker-early-close: the Speaker ends an open vote or moves its closing time,
+                // unless the legislature limited or removed that power.
+                'can_end'    => $isSpeaker && $motion->vote !== null && $motion->vote->status === ChamberVote::STATUS_OPEN
+                    && $power >= \App\Services\ChamberVoteService::SPEAKER_POWER_END_AND_MOVE,
+                'can_move'   => $isSpeaker && $motion->vote !== null && $motion->vote->status === ChamberVote::STATUS_OPEN
+                    && $power >= \App\Services\ChamberVoteService::SPEAKER_POWER_MOVE,
                 'id'      => (string) $motion->id,
                 'kind'    => $motion->kind,
                 'text'    => $motion->text,

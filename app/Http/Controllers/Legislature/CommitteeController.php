@@ -308,6 +308,13 @@ class CommitteeController extends Controller
         $isMember    = $viewer !== null && in_array((string) $viewer->id, $memberIds, true);
         $isChair     = $viewer !== null && (string) $committee->chair_member_id === (string) $viewer->id;
         $isAlternate = $viewer !== null && (string) $committee->alternate_member_id === (string) $viewer->id;
+        // Ruling committee-no-chair (2026-12-19, night): the members present today, and the member
+        // who presides over the open meeting for the day. That member holds the chair until it closes.
+        $committees  = app(\App\Services\Legislature\CommitteeService::class);
+        $presentIds  = \Illuminate\Support\Facades\Schema::hasTable('committee_attendance') ? $committees->presentToday($committee) : [];
+        $chairForDay = \App\Services\Legislature\CommitteeService::chairForTheDayOf((string) $committee->id);
+        $isChairForDay = $viewer !== null && $chairForDay !== null && $chairForDay === (string) $viewer->id;
+        $isChair     = $isChair || $isChairForDay;
 
         $billDirectory = $recordDirectories->bills($request, $committee, $selectedMeeting ? (string) $meeting->id : null, $recordCursors['bills_cursor']);
         $reportDirectory = $recordDirectories->reports($request, $committee, $selectedMeeting ? (string) $meeting->id : null, $recordCursors['reports_cursor']);
@@ -365,6 +372,11 @@ class CommitteeController extends Controller
                 'adjourn'      => ! $readOnly && ($isChair || $isAlternate) && $meeting?->status === CommitteeMeeting::STATUS_OPEN,
                 // Ruling committee-vote-needs-meeting: the chair (or the alternate) opens a meeting now, also only for a vote.
                 'openNow'      => ! $readOnly && ($isChair || $isAlternate) && ! $meetingOpen && $committee->status === Committee::STATUS_SEATED,
+                // Ruling committee-no-chair: a member marks presence for today; with a majority present and
+                // the chair and the alternate absent, the next member in rank order opens the meeting.
+                'markPresent'  => ! $readOnly && $isMember && ! in_array((string) $viewer?->id, $presentIds, true),
+                'openAsChairForDay' => ! $readOnly && $isMember && ! $isChair && ! $isAlternate && ! $meetingOpen
+                    && $committee->status === Committee::STATUS_SEATED && in_array((string) $viewer?->id, $presentIds, true),
                 'vote'         => ! $readOnly && ($isMember || ($isSpeaker && $isMember)),
                 'refer'        => ! $readOnly && ($isChair || $isAlternate),
                 'fileReport'   => ! $readOnly && ($isChair || $isAlternate),
@@ -372,10 +384,13 @@ class CommitteeController extends Controller
             ],
             // A committee vote is cast only while a meeting of the committee is open (the rule is the vote service's).
             'meetingOpen' => $meetingOpen,
+            'presence'    => ['present' => count($presentIds), 'members' => count($memberIds), 'needed' => intdiv(count($memberIds), 2) + 1,
+                'chair_for_day' => $chairForDay !== null],
             'alternateOnly' => $isAlternate && ! $isChair,
             'urls' => [
                 'meetings' => "/committees/{$committee->id}/meetings",
                 'openNow'  => "/committees/{$committee->id}/meetings/open-now",
+                'present'  => "/committees/{$committee->id}/present",
                 'reports'  => "/committees/{$committee->id}/reports",
                 'cast'     => "/committees/{$committee->id}/votes",  // + /{vote}/cast
                 'room'     => $meeting ? "/rooms/committee/{$meeting->id}" : null,
@@ -457,6 +472,20 @@ class CommitteeController extends Controller
         ]);
 
         return back()->with('status', __('Committee meeting opened. The members can vote now.'));
+    }
+
+    /**
+     * F-LEG-002 with a committee (ruling committee-no-chair, 2026-12-19, night): a member marks
+     * presence at the committee for today.
+     */
+    public function markPresent(Request $request, Committee $committee): RedirectResponse
+    {
+        $this->engine->file('F-LEG-002', $request->user(), [
+            'committee_id'    => (string) $committee->id,
+            'jurisdiction_id' => (string) $committee->legislature()->value('jurisdiction_id'),
+        ]);
+
+        return back()->with('status', __('You are marked present at this committee for today.'));
     }
 
     /** F-CHR-006 — Committee Meeting Adjournment + Minutes (open → adjourned). */

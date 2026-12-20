@@ -2203,6 +2203,18 @@
    ],
    "uniques": 1
   },
+  "committee_attendance": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "committee_id",
+    "id",
+    "member_id",
+    "present_on"
+   ],
+   "uniques": 2
+  },
   "committee_meetings": {
    "checks": 1,
    "closed_lists": {
@@ -6918,7 +6930,7 @@
     "motions_kind_check": {
      "column": "kind",
      "nullable": false,
-     "source": "2027_01_15_110000_bills_get_readings.php",
+     "source": "2027_01_18_100000_votes_and_bodies_rulings.php",
      "values": [
       "procedural",
       "referral",
@@ -6928,13 +6940,15 @@
       "adjourn",
       "replace_speaker",
       "other",
-      "waive_reading"
+      "waive_reading",
+      "end_vote",
+      "move_vote"
      ]
     },
     "motions_status_check": {
      "column": "status",
      "nullable": false,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_18_100000_votes_and_bodies_rulings.php",
      "values": [
       "submitted",
       "recognized",
@@ -6942,7 +6956,9 @@
       "voted",
       "adopted",
       "failed",
-      "withdrawn"
+      "withdrawn",
+      "expired",
+      "consolidated"
      ]
     }
    },

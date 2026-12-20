@@ -29,6 +29,11 @@ use Tests\TestCase;
  *  5. cv1.8d1286a4 (2026-12-19, operator ruling appeal-time-limit):
  *     ConstitutionalValidator gained the bound of the new setting appeal_period_days.
  *     The second test takes the four bound lines out and reproduces cv1.21746034.
+ *  6. cv1.735ecaf3 (2026-12-19, night, operator rulings vote-closing-committee-board,
+ *     speaker-early-close, waiting-question-timer): ConstitutionalValidator gained the
+ *     bounds of four new settings (body_vote_hours, speaker_open_vote_power,
+ *     waiting_question_days, waiting_question_minority_pct). The second test takes the nine
+ *     lines out and reproduces cv1.8d1286a4.
  * No step changed an election rule. The second test proves it: it reverses exactly
  * those lines and reproduces each earlier fingerprint.
  */
@@ -45,14 +50,16 @@ class ElectionVersionCompatibilityTest extends TestCase
         $translatorSafe = ConstitutionalVersionService::FINGERPRINT_TRANSLATOR_SAFE;
         $floorVoteHours = ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS;
         $lifecycle = ConstitutionalVersionService::FINGERPRINT_ELECTION_LIFECYCLE;
-        $new = ConstitutionalVersionService::FINGERPRINT_APPEAL_PERIOD;
+        $appealPeriod = ConstitutionalVersionService::FINGERPRINT_APPEAL_PERIOD;
+        $new = ConstitutionalVersionService::FINGERPRINT_VOTES_AND_BODIES;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
         self::assertSame('cv1.4aefb74ffb400d052f72a79b45477338', $translatorSafe);
         self::assertSame('cv1.e7394a4e3a53a5a68786540d13c9fff3', $floorVoteHours);
         self::assertSame('cv1.21746034a0105238e83e908187c8ed43', $lifecycle);
-        self::assertSame('cv1.8d1286a4948c7b741e4d715a2b8754b0', $new);
+        self::assertSame('cv1.8d1286a4948c7b741e4d715a2b8754b0', $appealPeriod);
+        self::assertSame('cv1.735ecaf3635f667fa0e5a2bc5a197b73', $new);
         self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
 
         // The list names the service that exists, and every entry of the list exists.
@@ -77,14 +84,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -96,6 +103,7 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_VOTES_AND_BODIES, $this->surface(false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_APPEAL_PERIOD, $this->surface(false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_ELECTION_LIFECYCLE, $this->surface(false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_FLOOR_VOTE_HOURS, $this->surface(false, false, false, false));
@@ -124,7 +132,18 @@ class ElectionVersionCompatibilityTest extends TestCase
         ."        // Ten years is the ceiling, the longest term of a judge.\n"
         ."        'appeal_period_days' => ['min' => 0, 'max' => 3650, 'citation' => 'Art. II \u{A7}8 \u{B7} as implemented'],\n";
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true): string
+    /** The four setting bounds of the operator rulings of 2026-12-19, night, with their comment. */
+    private const VOTES_AND_BODIES = "        // Operator rulings 2026-12-19, night (rubric vote-closing-committee-board, speaker-early-close,\n"
+        ."        // waiting-question-timer). The hours a vote of a committee or a board stays open (default 72).\n"
+        ."        // The power of the Speaker over an open floor vote: 2 ends or moves it (the default), 1 moves\n"
+        ."        // its closing time only, 0 none. The days a waiting question stays (default 30), and the\n"
+        ."        // share of the serving members, in percent, that requires that it be put (default 20).\n"
+        ."        'body_vote_hours' => ['min' => 1, 'max' => 720, 'citation' => 'Art. II \u{A7}2 \u{B7} as implemented'],\n"
+        ."        'speaker_open_vote_power' => ['min' => 0, 'max' => 2, 'citation' => 'Art. II \u{A7}3 \u{B7} as implemented'],\n"
+        ."        'waiting_question_days' => ['min' => 1, 'max' => 365, 'citation' => 'Art. II \u{A7}2 \u{B7} as implemented'],\n"
+        ."        'waiting_question_minority_pct' => ['min' => 1, 'max' => 50, 'citation' => 'Art. II \u{A7}2 \u{B7} as implemented'],\n";
+
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutVotesAndBodies = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
@@ -135,6 +154,14 @@ class ElectionVersionCompatibilityTest extends TestCase
             }
             $body = str_replace("\r\n", "\n", file_get_contents(base_path($file)));
             if ($file === 'app/Services/ConstitutionalValidator.php') {
+                if ($withoutVotesAndBodies) {
+                    // The bounds of the four new settings: nine lines, no other line.
+                    self::assertSame(1, substr_count($body, self::VOTES_AND_BODIES));
+                    foreach (['body_vote_hours', 'speaker_open_vote_power', 'waiting_question_days', 'waiting_question_minority_pct'] as $key) {
+                        self::assertSame(1, substr_count($body, $key));
+                    }
+                    $body = str_replace(self::VOTES_AND_BODIES, '', $body);
+                }
                 if ($withoutAppealPeriod) {
                     // The bound of the new setting appeal_period_days: four lines, no other line.
                     self::assertSame(1, substr_count($body, self::APPEAL_PERIOD));

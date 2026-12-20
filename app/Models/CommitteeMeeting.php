@@ -29,6 +29,8 @@ class CommitteeMeeting extends Model
         'adjourned_at',
         'status',
         'minutes_record_id',
+        // Ruling committee-no-chair (2026-12-19, night): the member who presides for the day.
+        'chair_for_day_member_id',
     ];
 
     protected $casts = [

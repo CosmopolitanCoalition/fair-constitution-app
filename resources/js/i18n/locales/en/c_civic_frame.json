@@ -760,5 +760,18 @@
   "rd_rs_steps_label": "The path of a restoration",
   "rd_rs_step_declared": "A condition is declared",
   "rd_rs_step_confirmed": "A court confirms the condition",
-  "rd_bs_no_focus_body": "No place has begun waking up yet. Every boundary is dormant. Open a place from the places browser and follow its wake-up link."
+  "rd_bs_no_focus_body": "No place has begun waking up yet. Every boundary is dormant. Open a place from the places browser and follow its wake-up link.",
+  "ses_expires": "This question waits until {date}. Then it expires.",
+  "ses_demands": "{n} of {needed} members asked that it be put to the vote. When {needed} ask, its vote opens.",
+  "ses_demand": "Ask that it be put to the vote",
+  "ses_join_pick": "Join with other questions",
+  "ses_join": "Join the selected questions into one",
+  "ses_join_rule": "The Speaker joins questions of the same kind into one question and sets their order. The Speaker cannot change a question or remove it. Each original stays on the record.",
+  "ses_move_first": "Put first in the order",
+  "ses_end_vote": "End the vote now",
+  "ses_move_hours": "Hours from now to the new closing time",
+  "ses_move_vote": "Set the new closing time",
+  "ses_end_rule": "The Speaker ends an open vote or moves its closing time. A member who did not vote counts as a no. A vote of the chamber does the same, and the chamber can change this power by its rules.",
+  "ses_joined": "The Speaker joined this question into another question.",
+  "ses_expired": "This question expired. Nobody put it to the vote in time."
 }

@@ -2625,6 +2625,14 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('motion')->name('motions.put');                           // F-SPK-011
     Route::post('/votes/{vote}/close', [SessionController::class, 'closeVote'])
         ->whereUuid('vote')->name('votes.close');                             // F-SPK-012
+    Route::post('/votes/{vote}/end', [SessionController::class, 'endVote'])
+        ->whereUuid('vote')->name('votes.end');                               // F-SPK-012 (action end)
+    Route::post('/votes/{vote}/move', [SessionController::class, 'moveVote'])
+        ->whereUuid('vote')->name('votes.move');                              // F-SPK-012 (action move)
+    Route::post('/motions/{motion}/demand', [SessionController::class, 'demandQuestion'])
+        ->whereUuid('motion')->name('motions.demand');                        // F-LEG-053
+    Route::post('/legislatures/{legislature}/waiting-questions', [SessionController::class, 'arrangeQuestions'])
+        ->whereUuid('legislature')->name('legislatures.waiting-questions');   // F-SPK-013
 
     Route::get('/legislatures/{legislature}/institution-acts', [\App\Http\Controllers\Legislature\InstitutionActController::class, 'show'])
         ->whereUuid('legislature')->name('institution-acts.show')->withoutMiddleware('auth');
@@ -2837,6 +2845,8 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('committee')->name('committees.meetings');                // F-CHR-001
     Route::post('/committees/{committee}/meetings/open-now', [\App\Http\Controllers\Legislature\CommitteeController::class, 'openMeetingNow'])
         ->whereUuid('committee')->name('committees.meetings.open-now');       // F-CHR-005 (a meeting opened now, also only for a vote)
+    Route::post('/committees/{committee}/present', [\App\Http\Controllers\Legislature\CommitteeController::class, 'markPresent'])
+        ->whereUuid('committee')->name('committees.present');                 // F-LEG-002 (presence at a committee for today)
     Route::post('/meetings/{meeting}/agenda', [\App\Http\Controllers\Legislature\CommitteeController::class, 'meetingAgenda'])
         ->whereUuid('meeting')->name('meetings.agenda');                      // F-CHR-002
     Route::post('/meetings/{meeting}/open', [\App\Http\Controllers\Legislature\CommitteeController::class, 'openMeeting'])

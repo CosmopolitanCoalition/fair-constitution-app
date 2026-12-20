@@ -109,5 +109,8 @@ class EvaluateClocksJob implements ShouldQueue
         // closing time close. The job watches chamber_votes.closes_at, bounded
         // and resumable; it needs no armed timer.
         \App\Jobs\Clocks\CloseDueChamberVotesJob::dispatch();
+        // Ruling waiting-question-timer (2026-12-19, night): a waiting question past its day
+        // expires. The job watches motions.expires_at, bounded and resumable; no armed timer.
+        ExpireWaitingQuestionsJob::dispatch();
     }
 }

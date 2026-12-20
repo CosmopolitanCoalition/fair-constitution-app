@@ -269,8 +269,8 @@ class ChamberVoteRulingsTest extends TestCase
         }
         $this->assertSame(ChamberVote::OUTCOME_ADOPTED, $vote->fresh()->outcome);
 
-        // A committee vote has no closing time of its own: the meeting rule holds it.
-        $this->assertNull($vote->fresh()->closes_at);
+        // Ruling vote-closing-committee-board (2026-12-19, night): a committee vote has a closing time too.
+        $this->assertNotNull($vote->fresh()->closes_at);
     }
 
     public function test_a_meeting_that_was_called_opens_for_the_vote_and_a_closed_meeting_does_not_count(): void
@@ -358,7 +358,8 @@ class ChamberVoteRulingsTest extends TestCase
         }
         $this->assertSame(ChamberVote::STATUS_OPEN, $vote->fresh()->status, 'one member has not voted and the closing time has not passed');
 
-        // Not due: the Speaker cannot end the vote early.
+        // Not due: the act that closes a due vote does not end the vote early. (The Speaker ends
+        // an open vote by the same form with action 'end': ruling speaker-early-close.)
         try {
             $file('eve');
             $this->fail('The Speaker closed a vote that was not due.');
