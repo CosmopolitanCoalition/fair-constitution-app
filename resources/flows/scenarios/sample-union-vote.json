@@ -1,0 +1,131 @@
+{
+    "id": "sample-union-vote",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        },
+        {
+            "as": "council-a",
+            "name": "Sample council member A"
+        },
+        {
+            "as": "council-b",
+            "name": "Sample council member B"
+        },
+        {
+            "as": "council-c",
+            "name": "Sample council member C"
+        },
+        {
+            "as": "council-d",
+            "name": "Sample council member D"
+        },
+        {
+            "as": "council-e",
+            "name": "Sample council member E"
+        },
+        {
+            "as": "council-f",
+            "name": "Sample council member F"
+        }
+    ],
+    "world": [
+        {
+            "make": "role-union",
+            "as": "union",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "member-a",
+                    "member-b"
+                ],
+                "first": [
+                    "council-a",
+                    "council-b",
+                    "council-c"
+                ],
+                "second": [
+                    "council-d",
+                    "council-e",
+                    "council-f"
+                ]
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.union.id",
+        "legislature_id": "world.union.legislature_id"
+    },
+    "moves": [
+        {
+            "after": "cast",
+            "by": "member-a",
+            "label": "un_move_voted",
+            "act": {
+                "service": "un.cast",
+                "payload": {
+                    "union_id": "world.union.id",
+                    "legislature_id": "world.union.legislature_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "member-b",
+            "label": "un_move_voted",
+            "act": {
+                "service": "un.cast",
+                "payload": {
+                    "union_id": "world.union.id",
+                    "legislature_id": "world.union.legislature_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "council-a",
+            "label": "un_move_agreed",
+            "act": {
+                "service": "un.consent",
+                "payload": {
+                    "union_id": "world.union.id",
+                    "legislature_id": "world.union.legislature_b"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "council-d",
+            "label": "un_move_agreed",
+            "act": {
+                "service": "un.consent",
+                "payload": {
+                    "union_id": "world.union.id",
+                    "legislature_id": "world.union.legislature_c"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "join-and-both-chambers-agree",
+            "answers": {
+                "value": {
+                    "value": "yes"
+                }
+            }
+        }
+    ]
+}

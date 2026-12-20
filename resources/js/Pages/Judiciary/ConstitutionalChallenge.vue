@@ -28,6 +28,8 @@ import Field from '@/Components/Ui/Field.vue';
 import Art4Section5Tracker from '@/Components/Judiciary/Art4Section5Tracker.vue';
 // Court chain lane (W-0688): every law a finding names, each with its own windows.
 import FindingLawWindows from '@/Components/Judiciary/FindingLawWindows.vue';
+// Work row W-0886: the judge's guide for this challenge (finding, remedy, the judicial remedy).
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import '../../../css/cga/community-courts.css';
 
 defineOptions({ layout: AppShellV2 });
@@ -98,6 +100,8 @@ function submitFiling() {
         <Art4Section5Tracker :challenge="challenge" :machine="machine" :file-form="null" :can="can" />
         <!-- The laws a finding names, each with its own windows. -->
         <FindingLawWindows :challenge-id="challenge?.id ?? null" :data="findingLaws" />
+        <!-- A judge of the court that hears the challenge is offered the guide. -->
+        <FlowLaunchCards v-if="challenge?.id" surface="judiciary.challenge.judge" :subject="'challenge:' + challenge.id" :level="3" />
 
         <!-- ============================================ file a challenge === -->
         <div v-if="fileFormMeta && isAssociated" id="file-challenge">

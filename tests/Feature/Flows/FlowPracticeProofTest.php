@@ -43,6 +43,7 @@ class FlowPracticeProofTest extends TestCase
         Schema::dropIfExists('personal_tasks');
         $this->bootCivic([
             'legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts',
+            'matrix_identities', 'social_profiles', // work rows W-0889, W-0891: the floor of a sitting and of a court room
             'cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'verdicts',
             'election_races', 'ballot_envelopes', 'ballots', 'legislature_district_jurisdictions',
             // Lane GF5-B: the window of a residency claim (ResidencyService::thresholdDays).
@@ -220,7 +221,7 @@ class FlowPracticeProofTest extends TestCase
 
         // Every act and every scripted move of every flow ran (the walker says so when one did not), in each walk it is on.
         $acts = array_values(array_filter($lines, fn ($l) => $l['kind'] === 'act'));
-        $this->assertCount(40, $acts); // W-0878 1 (the amendment of the bill), W-0876 1 (the audit of the certified election), W-0862 1 (the two-chamber cast), W-0863 1 (the acceptance that forms the panel), lane GF6-B 6 (an order, a candidacy decision and a certification, a founding and its board, a bill), 11, lane GF5-B 6 (two declarations of a home, two candidacies, a motion and evidence), lane GF5-A 13 (speaker-session 6, committee-meeting 6, sign-petition 1)
+        $this->assertCount(45, $acts); // W-0889 1 (the Speaker recognizes a hand), W-0891 1 (the judge calls a person to the stand), W-0885 3 (the registration, the case for the client and the brief of the advocate), W-0878 1 (the amendment of the bill), W-0876 1 (the audit of the certified election), W-0862 1 (the two-chamber cast), W-0863 1 (the acceptance that forms the panel), lane GF6-B 6 (an order, a candidacy decision and a certification, a founding and its board, a bill), 11, lane GF5-B 6 (two declarations of a home, two candidacies, a motion and evidence), lane GF5-A 13 (speaker-session 6, committee-meeting 6, sign-petition 1)
         $this->assertContains('accepted, 10 scripted moves', array_column($acts, 'note')); // the nine sample ballots and the count
         $this->assertSame($before, $this->everything(), 'A proof walk leaves no row.');
         $this->assertSame($head, $this->chainHead(), 'A proof walk leaves no audit entry.');
