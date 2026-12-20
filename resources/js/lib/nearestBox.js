@@ -69,6 +69,12 @@ function compareNumbers(a, b) {
     return a === b ? 0 : a < b ? -1 : 1;
 }
 
+/** The boxes that offer a datastore, in the same shape. With no datastore, every box. */
+export function offering(boxes, store = null) {
+    const list = cleanBoxes(boxes);
+    return store ? list.filter(b => b.datastores.includes(store)) : list;
+}
+
 /** The box in use: the first box in the order that answers. Null when none answers. */
 export function currentBox(boxes, timings = {}, pick = null) {
     return orderBoxes(boxes, timings, pick).find(b => !failed(timings, b)) || null;

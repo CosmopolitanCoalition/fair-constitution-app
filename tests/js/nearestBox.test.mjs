@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
     TIERS, WELL_KNOWN_PATH, baseOf, cleanBoxes, currentBox, fetchOptionsFor, listOrigins, measure, mergeList, nextBox,
-    onList, orderBoxes, readStore, storageKey, tryBoxes, writeStore,
+    offering, onList, orderBoxes, readStore, storageKey, tryBoxes, writeStore,
 } from '../../resources/js/lib/nearestBox.js';
 
 const HERE = 'https://rivers.example.test';
@@ -156,4 +156,31 @@ test('a fresh list keeps the pick while the picked box is still on it', () => {
     const gone = mergeList(state, { boxes: BOXES.filter(b => b.server_id !== 'county') }, 100);
     assert.equal(gone.pick, null);
     assert.equal(gone.chain, null);
+});
+
+test('a client for a datastore connects to the nearest box that offers it and fails over to the next', async () => {
+    const list = [
+        { ...box('me', 'this_box', 5), datastores: ['notes'] },
+        box('first', 'home', 5, 'https://first.example.test'),
+        box('second', 'home', 5, 'https://second.example.test'),
+        { ...box('county', 'tree', 3, 'https://county.example.test'), datastores: ['notes'] },
+        box('planet', 'tree', 1, 'https://earth.example.test'),
+    ];
+    // This box does not offer calendars, so the nearest box that does is the first of the home mesh.
+    assert.deepEqual(ids(orderBoxes(offering(list, 'calendar'))), ['first', 'second', 'planet']);
+    assert.deepEqual(ids(offering(list)), ids(cleanBoxes(list)), 'with no datastore every box counts');
+    assert.equal(currentBox(offering(list, 'calendar')).server_id, 'first');
+    // The first box stops answering. The request goes to the next box that offers calendars.
+    const asked = [];
+    const result = await tryBoxes(orderBoxes(offering(list, 'calendar')), async b => {
+        asked.push(b.server_id);
+        if (b.server_id === 'first') throw new Error('down');
+        return b.server_id;
+    });
+    assert.deepEqual(asked, ['first', 'second']);
+    assert.equal(result.value, 'second');
+    // The person picks the planet box. It is used while it answers; when it does not, the nearest one is used again.
+    assert.equal(currentBox(offering(list, 'calendar'), {}, 'planet').server_id, 'planet');
+    assert.equal(currentBox(offering(list, 'calendar'), { planet: { ms: null, failed: true } }, 'planet').server_id, 'first');
+    assert.deepEqual(ids(offering(list, 'notes')), ['me', 'county']);
 });
