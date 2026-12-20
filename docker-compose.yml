@@ -523,6 +523,38 @@ services:
     volumes:
       - ./storage/app/relay/cgapass.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
 
+  # --- Name server (opt-in: `--profile names`) ----------------------------
+  # W-0497. The box answers DNS questions about its own zone: its own names, the delegation
+  # to each box below it, and the places below it that no other box holds. Off by default:
+  #   docker compose --profile names up -d names
+  # It answers only for its own zone and looks up no other name. Port 53 (UDP and TCP) must be
+  # open at the router, and the box above this one must hold the delegation (it does when it
+  # approves the join request of this box).
+  names:
+    security_opt:
+      - no-new-privileges:true
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: ${CONTAINER_PREFIX:-fc}_names
+    restart: unless-stopped
+    profiles: ["names"]
+    mem_limit: ${MEM_NAMES:-128m}
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+      - ./docker/php/entrypoint.sh:/usr/local/bin/fc-entrypoint.sh:ro
+    command: php artisan node:zone-serve --port=5353
+    ports:
+      - "${NAMES_PORT:-53}:5353/udp"
+      - "${NAMES_PORT:-53}:5353/tcp"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - fc_network
+
   # --- Mail server (opt-in: `--profile mail`) -----------------------------
   # Lane node-mail (W-0501). Postfix on the node domain. Off by default:
   #   docker compose exec app php artisan node:mail-config   # writes the settings files
