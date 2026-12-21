@@ -123,7 +123,7 @@ class CopiesController extends Controller
     private function answer(Request $r, ?string $error): JsonResponse
     {
         return $error !== null
-            ? response()->json(['message' => $error], 422)
+            ? response()->json(['message' => __($error)], 422)
             : response()->json($this->lists($r));
     }
 }

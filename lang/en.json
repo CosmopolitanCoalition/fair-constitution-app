@@ -3575,5 +3575,12 @@
     "your courts": "your courts",
     "your jurisdiction": "your jurisdiction",
     "≥3, odd, severity-scaled · Art. IV §4": "≥3, odd, severity-scaled · Art. IV §4",
-    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4"
+    "≥3, odd, severity-scaled · CLK-16 · Art. IV §4": "≥3, odd, severity-scaled · CLK-16 · Art. IV §4",
+    "This box needs its database update before an offer can have hours or a speed limit.": "This box needs its database update before an offer can have hours or a speed limit.",
+    "Give the first hour and the last hour, or leave both empty.": "Give the first hour and the last hour, or leave both empty.",
+    "Choose two different hours between 0 and 23.": "Choose two different hours between 0 and 23.",
+    "Only a relay offer has a speed limit.": "Only a relay offer has a speed limit.",
+    "Enter a speed limit of more than zero, or leave it empty.": "Enter a speed limit of more than zero, or leave it empty.",
+    "Only the operator of this box chooses what it keeps for other boxes.": "Only the operator of this box chooses what it keeps for other boxes.",
+    "Choose closed or open.": "Choose closed or open."
 }
