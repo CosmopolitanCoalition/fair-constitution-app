@@ -359,4 +359,44 @@ class PersonalActsTest extends TestCase
         Http::assertSent(fn (OutRequest $r) => $r->url() === 'http://192.168.50.9/rpc/Switch.Set?id=0&on=false');
         Http::assertNotSent(fn (OutRequest $r) => str_contains($r->url(), 'on=true'));
     }
+
+    /**
+     * The done-when of W-0600 in one walk: the person asks for the five acts in typed words. Each one
+     * shows an approval card, nothing happens before the answer, and the act happens after the approval.
+     */
+    public function test_the_five_acts_asked_in_words_each_show_a_card_and_then_happen(): void
+    {
+        $ann = $this->person('Ann');
+        $bo = $this->person('Bo Lee');
+        $cy = $this->person('Cy Roe');
+        $home = app(Households::class)->home((string) $ann->id);
+        $talk = $this->conversation($ann, 'Ann', $bo, 'Bo Lee');
+        $this->device($ann, 'Lamp');
+
+        $walk = [
+            ['pac_invite', 'Invite '.$cy->email.' to my household as a guest', 'Invited '.$cy->email,
+                fn () => DB::table('household_members')->where('household_id', $home->id)->where('user_id', $cy->id)->where('status', 'invited')->count()],
+            ['pac_message', 'Send a message to Bo Lee: The train is late.', 'Sent to Bo Lee.',
+                fn () => DB::table('dm_messages')->where('conversation_id', $talk)->where('sender_user_id', $ann->id)->count()],
+            ['pac_post', 'Write a post to my household: The garden is open.', 'Posted',
+                fn () => DB::table('feed_posts')->where('author_id', $ann->id)->where('body', 'The garden is open.')->count()],
+            ['pac_setting', 'Change my theme to dark', 'Changed theme to dark.',
+                fn () => ThemeChoice::for((string) $ann->id) === ThemeChoice::DARK ? 1 : 0],
+            ['pac_device', 'Switch on the lamp', 'The lamp is on.',
+                fn () => count(Http::recorded(fn (OutRequest $r) => $r->url() === 'http://192.168.50.9/rpc/Switch.Set?id=0&on=true'))],
+        ];
+        foreach ($walk as [$tool, $words, $answer, $done]) {
+            $said = $this->says($ann, $words);
+            $this->assertSame($tool, $said['tool'], $words);
+            $this->assertSame('approval-pending', $said['denied'], $words);
+            $card = $this->card($ann);
+            $this->assertSame((string) $card->id, (string) $said['approval']['id'], "{$tool}: the reply carries the card that waits.");
+            $this->assertSame($tool, (string) $card->tool, "{$tool}: the card names its tool.");
+            $this->assertSame(0, $done(), "{$tool}: nothing happens before the approval.");
+            $this->assertStringContainsString($answer, (string) $this->decide($ann, (string) $card->id, true), $tool);
+            $this->assertSame(1, $done(), "{$tool}: the act happened once after the approval.");
+            $this->assertSame(0, DB::table('assistant_approvals')->where('user_id', $ann->id)->where('status', 'pending')->count(), "{$tool}: no card is left.");
+        }
+        $this->assertSame(5, $this->filed($ann), 'Five acts, five cards.');
+    }
 }

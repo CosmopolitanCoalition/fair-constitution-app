@@ -97,6 +97,7 @@ const PAGE_ROWS = [
     { id: 'workspace-labels', label: 'Labels, tags and projects', icon: 'list-checks', href: '/labels', area: 'workspace', labelKey: 'c_personal.lbl_title' },
     { id: 'workspace-inbox', label: 'Inbox', icon: 'mail', href: '/workspace/inbox', area: 'workspace' },
     { id: 'workspace-receptionist', label: 'Receptionist', icon: 'users', href: '/workspace/receptionist', area: 'workspace' },
+    { id: 'workspace-dashboards', label: 'Dashboards', icon: 'list-checks', href: '/workspace/dashboards', area: 'workspace', labelKey: 'c_personal.dsh_title' },
     { id: 'workspace-routines', label: 'Routines', icon: 'clock', href: '/workspace/routines', area: 'workspace', labelKey: 'c_personal.prg_routines' },
     { id: 'workspace-routine-editor', label: 'Workflow editor', icon: 'clock', href: '/workspace/routines/editor', area: 'workspace', labelKey: 'c_personal.wfe_title' },
     { id: 'workspace-screen-pictures', label: 'Kept screen pictures', icon: 'image', href: '/workspace/screen-pictures', area: 'workspace', labelKey: 'c_personal.prg_screen_pictures' },
@@ -521,7 +522,7 @@ const JARVIS_MENU = [
     ['home', [['workspace-home', '⌂'], ['workspace-questions', '?']]],
     ['talk', [['workspace-jarvis', '✦'], ['workspace-voice', '●'], ['workspace-phone', '☎'], ['workspace-receptionist', '☏'],
         ['workspace-texts', '✉'], ['workspace-inbox', '✉'], ['workspace-contacts', '☺']]],
-    ['plan', [['workspace-calendar', '▦'], ['workspace-tasks', '✓'], ['workspace-notes', '✎'], ['workspace-timers', '◷'], ['workspace-workouts', '◆']]],
+    ['plan', [['workspace-calendar', '▦'], ['workspace-tasks', '✓'], ['workspace-routines', '↻'], ['workspace-dashboards', '▥'], ['workspace-notes', '✎'], ['workspace-timers', '◷'], ['workspace-workouts', '◆']]],
     ['media', [['workspace-media', '▶'], ['workspace-music', '♪'], ['workspace-content', '✂']]],
     ['system', [['node-health', '◔'], ['workspace-devices', '⌂'], ['workspace-pipelines', '⇄'], ['workspace-services', '⚙'], ['machines', '▤'], ['display-screens', '▣'], ['display-box', '⏏']]],
 ];
@@ -530,7 +531,7 @@ const JARVIS_MENU = [
 const TILE_MENU = [
     'workspace-phone', 'workspace-calendar', 'workspace-texts', 'workspace-contacts', 'workspace-inbox', 'workspace-jarvis',
     'workspace-voice', 'workspace-pipelines', 'workspace-media', 'workspace-notes', 'workspace-tasks', 'node-health',
-    'workspace-devices', 'workspace-questions', 'workspace-services',
+    'workspace-devices', 'workspace-questions', 'workspace-services', 'workspace-routines', 'workspace-dashboards',
 ];
 
 /* Lane body-homes (W-0624): the bodies menu. One entry for each household and each organization

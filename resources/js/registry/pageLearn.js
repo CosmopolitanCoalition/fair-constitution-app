@@ -55,6 +55,7 @@ export const PAGE_LEARN = {
     'workspace-labels': { controls: ['c_personal.lbl_save', 'c_personal.lbl_change', 'c_personal.lbl_restore'], go: ['workspace-notes', 'workspace-tasks'] },
     'workspace-inbox': { controls: ['c_personal.mail_only_unread', 'c_personal.mail_save_draft', 'c_personal.mail_ask'], go: ['workspace-labels'] },
     'workspace-receptionist': { controls: ['c_personal.rcp_on', 'c_personal.rcp_add', 'c_personal.rcp_notice'], go: ['workspace-calendar', 'workspace-connections'] },
+    'workspace-dashboards': { controls: ['c_frame.open'], go: ['workspace-calendar', 'workspace-tasks', 'workspace-routines'] },
     'workspace-routines': { controls: ['c_personal.vrt_save', 'c_personal.vrt_run', 'c_personal.rtn_approve'], go: ['settings-tools'] },
     'workspace-routine-editor': { controls: ['c_personal.wfe_add_step', 'c_personal.wfe_test_run', 'c_personal.wfe_save'], go: ['workspace-routines', 'settings-tools'] },
     'workspace-screen-pictures': { controls: ['c_personal.shr_page_download', 'c_personal.shr_page_delete'], go: ['workspace-jarvis'] },

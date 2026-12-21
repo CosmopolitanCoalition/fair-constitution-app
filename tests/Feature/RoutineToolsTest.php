@@ -9,6 +9,7 @@ use App\Services\Assistant\ToolCatalog;
 use App\Services\Node\NodeChoices;
 use App\Services\Routines\Routines;
 use App\Services\Routines\RoutineTools;
+use App\Support\ApiKeys;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -369,5 +370,50 @@ class RoutineToolsTest extends TestCase
         $this->actingAs($a)->postJson('/workspace/routines', ['name' => 'Bad', 'steps' => [['kind' => 'tool', 'tool' => 'tasks', 'args' => ['action' => 'erase']]]])->assertStatus(422);
         $this->actingAs($a)->postJson('/workspace/routines', ['name' => 'Bad', 'steps' => [['kind' => 'tool', 'tool' => 'contacts']]])->assertStatus(422);
         $this->assertSame(1, DB::table('routines')->count());
+    }
+
+    /**
+     * Work row W-0601: the card of a waiting step is decided away from the routines page: on the
+     * approval card of any screen, or by voice. The run goes on when that request ends. The clock is
+     * not needed, the tool runs once, and a no stops the run at once.
+     */
+    public function test_a_card_decided_on_another_screen_or_by_voice_moves_the_run_on_at_once(): void
+    {
+        $a = $this->person('a@example.test');
+        $id = $this->routine($a, 'Shopping', [$this->addTaskStep('Buy milk'), ['kind' => 'say', 'text' => 'End']]);
+        $start = function () use ($a, $id): object {
+            $this->actingAs($a)->postJson("/workspace/routines/$id/run")->assertOk();
+
+            return DB::table('routine_runs')->where('routine_id', $id)->where('status', 'waiting')->first();
+        };
+
+        // A yes on the approval card of a screen. The card answers with what the tool said.
+        $run = $start();
+        $ran = $this->actingAs($a)->postJson('/workspace/overlay/decide', ['id' => (string) $run->waiting_approval_id, 'approve' => true])->assertOk()->json('ran');
+        $this->assertStringContainsString('Buy milk', (string) $ran);
+        $done = DB::table('routine_runs')->where('id', $run->id)->first();
+        $this->assertSame('done', $done->status, 'The run went on with no pass of the clock.');
+        $this->assertStringContainsString('End.', (string) $done->said);
+        $this->assertSame(['0 approved', '1 ran'], $this->outcomes($id));
+        $this->assertSame(1, DB::table('personal_tasks')->where('user_id', $a->id)->count(), 'The approved tool ran once.');
+        $this->assertSame(0, app(Routines::class)->resumeWaiting(), 'Nothing is left for the clock.');
+
+        // A no on the card stops the run at once, and nothing is added.
+        $run = $start();
+        $this->actingAs($a)->postJson('/workspace/overlay/decide', ['id' => (string) $run->waiting_approval_id, 'approve' => false])->assertOk();
+        $this->assertSame('rejected', DB::table('routine_runs')->where('id', $run->id)->value('status'));
+        $this->assertSame(1, DB::table('personal_tasks')->where('user_id', $a->id)->count());
+
+        // A spoken yes through the room voice call of the person.
+        $run = $start();
+        $key = ['Authorization' => 'Bearer '.ApiKeys::issue($a->id, 't', ['assistant:voice'])['key'], 'Accept' => 'application/json'];
+        $said = (string) $this->postJson('/api/v1/assistant/voice', ['message' => 'Approve.'], $key)->assertOk()->json('text');
+        $this->assertStringStartsWith('Approved.', $said);
+        $this->assertSame('done', DB::table('routine_runs')->where('id', $run->id)->value('status'), 'The run went on when the voice call ended.');
+        $this->assertSame(2, DB::table('personal_tasks')->where('user_id', $a->id)->count(), 'The step of this run ran once.');
+        $this->assertSame(0, app(Routines::class)->resumeWaiting());
+
+        // A card that is not of a routine starts no run.
+        $this->assertSame(0, DB::table('routine_runs')->where('status', 'waiting')->count());
     }
 }

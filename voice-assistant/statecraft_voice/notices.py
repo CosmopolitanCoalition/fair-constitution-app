@@ -6,6 +6,11 @@ hands it out, so two rooms never say the same line.
 
 The setting "notices_s" is the wait between two asks. 0 turns the asking off. A node without the
 notifier answers 404: the thread then waits ten times longer before it asks again. No audio is sent.
+
+Work row W-0557: the same thread asks for the results of the person's scheduled routines that no room
+has read yet (.../assistant/routines/unspoken). The node hands each result out once, so one room reads
+it. A notifier line is said before a routine result. A node without routines answers 404 for that call
+alone: the notifier lines are still said.
 """
 import json
 import queue
@@ -25,8 +30,13 @@ def _url():
     return settings()["api_url"].rsplit("/voice", 1)[0] + "/notifier/unspoken"
 
 
-def _post(timeout=6):
-    req = urllib.request.Request(_url(), b"{}", {"Authorization": "Bearer " + api_key(), "Content-Type": "application/json", "Accept": "application/json"})
+def _routines_url():
+    # .../api/v1/assistant/voice -> .../api/v1/assistant/routines/unspoken
+    return settings()["api_url"].rsplit("/voice", 1)[0] + "/routines/unspoken"
+
+
+def _post(timeout=6, url=None):
+    req = urllib.request.Request(url or _url(), b"{}", {"Authorization": "Bearer " + api_key(), "Content-Type": "application/json", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read() or b"{}")
 
@@ -36,12 +46,21 @@ def fetch():
     try:
         out = _post()
     except urllib.error.HTTPError as e:
-        return [], "missing" if e.code == 404 else "error"
+        return routine_lines(), "missing" if e.code == 404 else "error"
     except Exception:
         return [], "error"
     lines = [d for d in (out.get("data") or []) if isinstance(d, dict) and str(d.get("said") or "").strip()]
     lines.sort(key=lambda d: int(d.get("priority") or 2))
-    return [str(d["said"]).strip()[:400] for d in lines], None
+    return [str(d["said"]).strip()[:400] for d in lines] + routine_lines(), None
+
+
+def routine_lines():
+    """What the person's scheduled routines said since the last ask. A failure gives none."""
+    try:
+        out = _post(url=_routines_url())
+    except Exception:
+        return []
+    return [str(d["said"]).strip()[:400] for d in (out.get("data") or []) if isinstance(d, dict) and str(d.get("said") or "").strip()]
 
 
 def _run():

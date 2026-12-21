@@ -418,6 +418,30 @@ class AssistantBallotPathTest extends TestCase
         $this->assertNoChoiceIn($this->kept(), $e, 'A store');
     }
 
+    /**
+     * Work row W-0525 beside W-0602: the dry run of the tools page never carries a ballot. Asked with
+     * a ranking, the ballot tool is not run, no card and no seal is made, nothing is cast and no
+     * store or log line keeps the ranking.
+     */
+    public function test_a_dry_run_of_the_ballot_tool_casts_nothing_makes_no_card_and_keeps_no_ranking(): void
+    {
+        $e = $this->election('ranked_open');
+        $ann = $this->person('Ann');
+        $this->livesIn($ann, $e['place']);
+        Log::info('ballot path test: this line shows the log file is the one searched');
+
+        foreach ([['race' => $e['race'], 'first' => $e['names'][2], 'second' => $e['names'][0]], ['choices' => $e['ids'][1]], []] as $values) {
+            $dry = $this->actingAs($ann)->postJson('/settings/tools/dry', ['id' => BallotTools::CAST, 'values' => $values])->assertOk()->json('dry');
+            $this->assertSame('would_change', $dry['outcome'], 'The ballot tool is never run by a dry run.');
+        }
+        $this->assertSame(0, DB::table('assistant_approvals')->count(), 'No card is made.');
+        $this->assertSame(0, DB::table('ballot_envelopes')->count(), 'Nothing is cast.');
+        $this->assertSame([], $this->ballotStore($e['race']));
+        $kept = $this->kept();
+        $this->assertStringContainsString('this line shows the log file is the one searched', $kept);
+        $this->assertNoChoiceIn($kept, $e, 'A store or the log, after a dry run of the ballot tool,');
+    }
+
     public function test_a_second_cast_is_refused_as_the_page_refuses_it(): void
     {
         $e = $this->election('ranked_open');

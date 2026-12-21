@@ -194,6 +194,11 @@ Route::middleware('auth')->prefix('settings/tools')->group(function () {
     Route::get('/', [$tc, 'page'])->name('settings.tools');
     Route::get('/list', [$tc, 'index'])->name('settings.tools.list');
     Route::post('/switch', [$tc, 'set'])->middleware('throttle:60,1,jv-tool-switch')->name('settings.tools.switch');
+    // Work row W-0525: the dry run of a tool, and the drafted tools of the person.
+    Route::post('/dry', [$tc, 'dry'])->middleware('throttle:30,1,jv-tool-dry')->name('settings.tools.dry');
+    Route::post('/drafts', [$tc, 'draft'])->middleware('throttle:20,1,jv-tool-draft')->name('settings.tools.drafts.store');
+    Route::post('/drafts/{id}/publish', [$tc, 'publish'])->whereUuid('id')->middleware('throttle:20,1,jv-tool-draft')->name('settings.tools.drafts.publish');
+    Route::delete('/drafts/{id}', [$tc, 'withdraw'])->whereUuid('id')->middleware('throttle:20,1,jv-tool-draft')->name('settings.tools.drafts.withdraw');
 });
 // Store policy (W-0522): a household head or an organization officer sets who the assistant reads a shared store for, and the rule for after a member leaves.
 Route::post('/settings/tools/store-policy', [\App\Http\Controllers\Personal\StorePolicyController::class, 'save'])->middleware(['auth', 'throttle:30,1,jv-rolerail-save'])->name('settings.tools.store-policy');
@@ -1060,6 +1065,8 @@ Route::middleware('auth')->prefix('workspace')->group(function () {
     Route::get('/voice', [$jv, 'voice'])->name('workspace.voice');
     Route::get('/calendar', [$w, 'calendar'])->name('workspace.calendar');
     Route::get('/tasks', [$w, 'tasks'])->name('workspace.tasks');
+    // Work row W-0557: the dashboards of the person, worked out from the records of this node.
+    Route::get('/dashboards', [\App\Http\Controllers\Personal\DashboardsController::class, 'page'])->name('workspace.dashboards');
     Route::get('/contacts', [$w, 'contacts'])->name('workspace.contacts');
     Route::get('/inbox', [$w, 'inbox'])->name('workspace.inbox');
     Route::get('/notes', [$w, 'notes'])->name('workspace.notes');

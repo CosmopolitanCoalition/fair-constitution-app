@@ -14,6 +14,8 @@
   "pg_me_home": "Today",
   "pg_me_calendar": "Calendar",
   "pg_me_tasks": "Tasks",
+  "pg_me_routines": "Routines",
+  "pg_me_dashboards": "Dashboards",
   "pg_me_messages": "Messages",
   "pg_me_media": "Media",
   "pg_me_assistant": "Assistant",

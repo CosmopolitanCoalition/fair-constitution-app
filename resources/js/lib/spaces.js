@@ -268,6 +268,9 @@ export const SPACES = [
             ['home', '/workspace', 'c_frame.pg_me_home', 'Today'],
             ['calendar', '/workspace/calendar', 'c_frame.pg_me_calendar', 'Calendar'],
             ['tasks', '/workspace/tasks', 'c_frame.pg_me_tasks', 'Tasks'],
+            // Work row W-0557: the routines and the dashboards of the person have their menu entry.
+            ['routines', '/workspace/routines', 'c_frame.pg_me_routines', 'Routines'],
+            ['dashboards', '/workspace/dashboards', 'c_frame.pg_me_dashboards', 'Dashboards'],
             ['messages', '/messages', 'c_frame.pg_me_messages', 'Messages'],
             ['media', '/workspace/media', 'c_frame.pg_me_media', 'Media'],
             ['assistant', '/workspace/jarvis', 'c_frame.pg_me_assistant', 'Assistant'],
