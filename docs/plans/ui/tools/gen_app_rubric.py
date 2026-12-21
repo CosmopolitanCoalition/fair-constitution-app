@@ -11,7 +11,7 @@ migrate_to_work.py; since then rows are added to it directly, statuses change
 through apply_work_changes.py (work_overrides.json), and the grand plan
 (stages, fleets, blockers, merges) is applied by apply_work_plan.py
 (work_plan.json):
-  FOR YOU   rows of wave X-3 only, sorted by op_rank, grouped by op_group, with
+  FOR YOU   rows of wave Z only, sorted by op_rank, grouped by op_group, with
             op_step, a link from op_link and the address of the box, and op_ready.
   QA        rows of wave QA: quality checks. They are not open work.
   WORK      the sortable order of operations. Default. Done and moot hidden.
@@ -1038,6 +1038,10 @@ _ANS = {
  'membership-nine-functions':('own','New rows are allowed for these. What the desk can build without him goes at the end of wave W. What needs him or an outside account goes after wave X.','"You are welcome to put those things after wave X ... Unless it\'s something that you can actually build without me. Then you can put it at the end of W" (2026-12-20, spoken)'),
  'site-operations-four-functions':('own','Desk reading: his rule for new work of this kind, given in the same answer, covers these four: buildable without him at the end of wave W, the rest after wave X.','"Anything new that you want to add has to happen at wave X when it comes to this kind of stuff. Unless it\'s something that you can actually build without me." (2026-12-20, spoken)'),
  'audience-mail-files-room-messages':('own','Room messages follow the standard rules of messaging: the admins of a room set who sees the history (the earlier history, or only from the time a person joined), and the room decides who its admins are (everybody, one person, or a few). This holds in the whole messaging system: the Matrix rooms, live chat and live rooms. A person who opens their own mail or file while others are in the room chose that. Desk reading for the part he did not name: mail stays with its owner and a file stays with its household or organization.','"standard messaging rules apply ... different choices about if you want to see like prior history or this history going forward or not. And the rules about who gets to set that setting are decided by the admin, and some rooms have decisions where everyone\'s an admin, and some rooms decide where only one person\'s an admin ... all of those systems should be existing in the entire messaging system: matrix protocol, live chat, live rooms" (2026-12-20, spoken)'),
+ 'ballot-batch-of-one':('as-built','Keep it as built. At one hour the batch goes, also with one ballot.','"keep as built. The ballot is the ballot. It\'s gonna send what it\'s gonna send." (2026-12-20, spoken)'),
+ 'zero-panel-seats-serving-members':('next-election','The seats of the serving panel members end at the next general election of the chamber. Until then they serve.','"I would imagine they would serve out until their next election ... I would say their seats end at the next general election" (2026-12-20, spoken)'),
+ 'go-live-by-voice-confirm':('confirm','After "go live" the assistant asks the person to confirm which accounts go live, then starts.','"That is a confirm which accounts you would like to go live on" (2026-12-20, spoken)'),
+ 'merge-start-pages':('merge-all','Merge the pairs. Where two pages do the same things, compare their features and make one page. Make it more simple.','"Yes, please merge ... If things are doing the same things, cross-reference their features, merge them together. Please make it more simple." (2026-12-20, spoken)'),
 }
 for _q in QUESTIONS:
     a = _ANS.get(_q['id'])
@@ -1730,7 +1734,7 @@ function ctrlHTML(){
     const kinds=['all'].concat([...new Set(items.map(i=>i.kind))].sort());
     const stats=['all'].concat([...new Set(items.map(i=>i.status))].sort());
     const blks=['all'].concat([...new Set(items.filter(i=>showDone||isAct(i)).map(i=>i.blocker||''))].sort());
-    return sel('wave',flt.wave||'all',['all','T','U','V','W','X-0','X-1','X-2','X-3','X-4'],v=>'Wave '+v)+sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+sel('build',flt.build,['all','built_operator','built_outside','partly','none'],v=>BLB[v]||v)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
+    return sel('wave',flt.wave||'all',['all','X','Y','Z'],v=>'Wave '+v)+sel('phase',flt.phase,phs,v=>phaseName[v]||v)+sel('kind',flt.kind,kinds)+sel('status',flt.status,stats,v=>SLB[v]||v)+sel('blocker',flt.blocker,blks)+sel('build',flt.build,['all','built_operator','built_outside','partly','none'],v=>BLB[v]||v)+`<button class="chip" id="showdone" aria-pressed="${showDone}">Show done and moot</button><button class="chip" id="showchanged" aria-pressed="${showChanged}">Changed only</button>`;
   }
   if(view==='questions'){return `<button class="chip" id="qres" aria-pressed="${qShowResolved}">Show resolved</button>`;}
   return '';
@@ -1850,7 +1854,7 @@ function workView(){
   return h;
 }
 // For you tab (operator order 2026-12-20): only the rows where an act of the operator blocks the desk
-// (wave X-3), in the order of ease for him: op_rank ascending, rows with no rank last. Each link is
+// (wave Z), in the order of ease for him: op_rank ascending, rows with no rank last. Each link is
 // the address of his box plus the path in op_link. The address is kept in this page.
 let BOX=D.defaultBox;try{BOX=localStorage.getItem('cga4box')||D.defaultBox;}catch(e){}
 const boxBase=()=>String(BOX||'').trim().replace(/\/+$/,'');
@@ -1858,7 +1862,7 @@ const opLink=it=>{const p=String(it.op_link||'').trim();if(!p)return '<span clas
 const hit=it=>!q||(it.id+' '+it.title+' '+(it.op_step||'')+' '+(it.done_when||'')).toLowerCase().indexOf(q)>=0;
 function forYouView(){
   const rk=it=>typeof it.op_rank==='number'?it.op_rank:1e9;
-  const rows=items.filter(it=>it.wave==='X-3'&&ACT.indexOf(it.status)>=0&&hit(it)).sort((a,b)=>rk(a)-rk(b)||(a.id<b.id?-1:1));
+  const rows=items.filter(it=>it.wave==='Z'&&ACT.indexOf(it.status)>=0&&hit(it)).sort((a,b)=>rk(a)-rk(b)||(a.id<b.id?-1:1));
   const known={};D.opGroups.forEach(g=>known[g[0]]=1);
   let h=`<div class="qbar"><label class="flab">Address of your box <input type="text" id="boxaddr" value="${esc(BOX)}" style="min-width:18rem;font:inherit;padding:.25rem .5rem;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink)"></label><span class="qhint">Each link below is this address plus the page of the row. The address is kept in this page.</span></div>`;
   h+=`<p class="stamp">${rows.length} rows wait for an act of yours · ${rows.filter(it=>it.op_ready===true).length} are ready now · easiest first</p>`;

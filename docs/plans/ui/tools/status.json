@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-20 21:07 Eastern",
+ "updated_at": "2026-12-20 21:47 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "After wave W",
-  "what": "Waves T to W: 225 rows closed since wave T started. Wave U has 1 row open, wave V 1, wave T 4, wave W 17 (12 wait for a real run on a box, 5 guided flow rows are not started). The live room is proven on Defiant with one real stream to YouTube, confirmed by the operator. All four boxes hold the last push. No agent runs: by the operator's order nothing new starts before the usage reset on Tuesday 11:00. 4 questions are open."
+  "name": "Waves X, Y, Z",
+  "what": "Every open row is now in one of three waves, on the operator's order of 2026-12-20. Wave X: the desk builds these (20). Wave Y: the desk does these as the user on a box (40). Wave Z: these need the operator, or wait on a row that does (64). Waves T to W have no open row. The four questions are answered. No agent runs; nothing new starts before the operator's word."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
@@ -13,63 +13,25 @@
  },
  "next": [
   {
-   "name": "Wave T: 4 rows open",
-   "what": "First start, installers and websites 2. Home, monitoring and single box 1. Guided flows 1.",
-   "rows": [
-    "W-0670",
-    "W-0779",
-    "W-0828",
-    "W-0867"
-   ]
-  },
-  {
-   "name": "Wave U: 1 rows open",
-   "what": "Rulings of 12-19 and the tours 1.",
-   "rows": [
-    "W-1024"
-   ]
-  },
-  {
-   "name": "Wave V: 1 rows open",
-   "what": "First start, installers and websites 1.",
-   "rows": [
-    "W-0813"
-   ]
-  },
-  {
-   "name": "Wave W: 17 rows open",
-   "what": "Guided flows 5. Household, life areas and node setup 3. First start, installers and websites 3. Media, content and workout 2. Every device and voice acts 2. Mesh between nodes 1. Home, monitoring and single box 1.",
+   "name": "Wave X: the desk builds these: 20 rows open",
+   "what": "Your step or your ruling 8. Guided flows 5. Mesh between nodes 1. Deferred by you 1. Household, life areas and node setup 1. Your account or key 1. Every device and voice acts 1. First start, installers and websites 1. Your device 1.",
    "rows": [
     "W-0506",
-    "W-0553",
-    "W-0575",
+    "W-0508",
     "W-0579",
-    "W-0628",
-    "W-0629",
+    "W-0616",
+    "W-0700",
+    "W-0711",
+    "W-0727",
     "W-0743",
-    "W-0814",
+    "W-0828",
+    "W-0859",
+    "W-0868",
     "W-0892",
     "W-0894",
     "W-0895",
     "W-0897",
     "W-0898",
-    "W-0935",
-    "W-1025",
-    "W-1026",
-    "W-1032"
-   ]
-  },
-  {
-   "name": "After wave W: the desk builds these: 11 rows open",
-   "what": "",
-   "rows": [
-    "W-0508",
-    "W-0616",
-    "W-0700",
-    "W-0711",
-    "W-0727",
-    "W-0859",
-    "W-0868",
     "W-0911",
     "W-0925",
     "W-1052",
@@ -77,8 +39,8 @@
    ]
   },
   {
-   "name": "After wave W: the desk does these as the user on a box: 26 rows open",
-   "what": "",
+   "name": "Wave Y: the desk does these as the user on a box: 40 rows open",
+   "what": "Your device 10. Your step or your ruling 9. Your account or key 7. First start, installers and websites 5. Home, monitoring and single box 2. Household, life areas and node setup 2. Media, content and workout 2. Guided flows 1. Every device and voice acts 1. Rulings of 12-19 and the tours 1.",
    "rows": [
     "W-0527",
     "W-0532",
@@ -86,45 +48,44 @@
     "W-0544",
     "W-0548",
     "W-0552",
+    "W-0553",
     "W-0554",
     "W-0564",
+    "W-0575",
     "W-0582",
     "W-0610",
     "W-0623",
+    "W-0628",
+    "W-0629",
     "W-0641",
     "W-0645",
     "W-0650",
     "W-0665",
     "W-0668",
+    "W-0670",
     "W-0680",
     "W-0702",
     "W-0723",
     "W-0730",
     "W-0740",
     "W-0742",
+    "W-0779",
     "W-0793",
     "W-0794",
     "W-0795",
-    "W-0849"
+    "W-0813",
+    "W-0814",
+    "W-0849",
+    "W-0867",
+    "W-0935",
+    "W-1024",
+    "W-1025",
+    "W-1026",
+    "W-1032"
    ]
   },
   {
-   "name": "These wait on another row: 9 rows open",
-   "what": "",
-   "rows": [
-    "W-0545",
-    "W-0683",
-    "W-0738",
-    "W-0983",
-    "W-1039",
-    "W-1046",
-    "W-1054",
-    "W-1104",
-    "W-1105"
-   ]
-  },
-  {
-   "name": "These need you (see the For you tab): 55 rows open",
+   "name": "Wave Z: these need you (see the For you tab), or wait on a row that does: 64 rows open",
    "what": "",
    "rows": [
     "W-0489",
@@ -135,6 +96,7 @@
     "W-0513",
     "W-0539",
     "W-0543",
+    "W-0545",
     "W-0547",
     "W-0549",
     "W-0568",
@@ -148,8 +110,10 @@
     "W-0667",
     "W-0673",
     "W-0677",
+    "W-0683",
     "W-0713",
     "W-0724",
+    "W-0738",
     "W-0739",
     "W-0741",
     "W-0750",
@@ -174,12 +138,18 @@
     "W-0968",
     "W-0970",
     "W-0976",
+    "W-0983",
     "W-1037",
     "W-1038",
+    "W-1039",
     "W-1040",
     "W-1041",
     "W-1042",
+    "W-1046",
     "W-1050",
+    "W-1054",
+    "W-1104",
+    "W-1105",
     "W-1106",
     "W-1107"
    ]
