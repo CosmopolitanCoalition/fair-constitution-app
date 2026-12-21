@@ -93,6 +93,10 @@ test('the pages the navigation names sit in their own space, and the first page 
         assert.equal(currentSpacePage(space.id, space.pages[0][1]), 'home', space.id + ' home is current at its address');
     }
     assert.equal(currentSpacePage('me', '/keys?owner=me'), 'keys');
+    // W-0545: the person's own room is reached from the Me menu, so a remote reaches it on a box display.
+    assert.ok(SPACES[0].pages.some(([key, href]) => key === 'room' && href === '/civic/rooms/mine'), 'My room is in the Me menu');
+    assert.equal(spaceOfUrl('/civic/rooms/mine'), 'me');
+    assert.equal(spaceOfUrl('/civic/rooms'), 'community');
     assert.equal(currentSpacePage('me', '/workspace/tasks'), 'tasks');
     assert.equal(spaceOfUrl('/keys?owner=household'), 'household');
     assert.equal(spaceOfUrl('/keys'), 'me');

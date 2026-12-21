@@ -142,6 +142,29 @@ class RoomBroadcastTest extends TestCase
         $this->actingAs($u)->call('POST', '/broadcasts/'.$r['id'].'/chunk', [], [], [], [], 'abc')->assertStatus(410);
     }
 
+    /** W-0545: a piece that was on its way when the person pressed Stop does not mark the broadcast live again. */
+    public function test_a_late_piece_does_not_mark_a_stopped_broadcast_live_again(): void
+    {
+        $u = $this->user();
+        $r = $this->actingAs($u)->postJson('/broadcasts', ['room' => '!open:x', 'title' => 'Town hall'])->assertOk()->json('broadcast');
+        // The request of the piece read the row before the stop.
+        $before = DB::table('room_broadcasts')->find($r['id']);
+        $this->assertNotSame('ended', $before->status);
+        $dir = (string) config('room_broadcast.pipes');
+        @mkdir($dir, 0777, true);
+        touch($dir.'/'.$r['id'].'.fifo');
+        $this->actingAs($u)->postJson('/broadcasts/'.$r['id'].'/stop')->assertOk();
+
+        app(Broadcasts::class)->chunk($before, 'abc');
+
+        $row = DB::table('room_broadcasts')->find($r['id']);
+        $this->assertSame('ended', $row->status);
+        $this->assertNotNull($row->ended_at);
+        $this->assertStringNotContainsString($r['id'], $this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs')->getContent());
+        @unlink($dir.'/'.$r['id'].'.fifo');
+        @rmdir($dir);
+    }
+
     public function test_chosen_accounts_become_sealed_addresses_and_never_reach_a_page(): void
     {
         $u = $this->user();

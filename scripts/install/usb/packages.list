@@ -15,3 +15,8 @@ earlyoom
 # The screen of the box (scripts/install-kiosk-display.sh).
 cage
 chromium
+# The screen share of a call on that screen (kiosk/screen-wait.sh, screen_share_setup).
+xdg-desktop-portal
+xdg-desktop-portal-wlr
+pipewire
+wireplumber

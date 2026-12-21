@@ -87,4 +87,6 @@ screen_browser() {
     --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
     --disable-session-crashed-bubble --overscroll-history-navigation=0 $(screen_media_flags "$url") "$1"
 }
+# The screen share of a call needs no chooser on this display (screen-wait.sh).
+screen_share_setup
 screen_supervise "$url"

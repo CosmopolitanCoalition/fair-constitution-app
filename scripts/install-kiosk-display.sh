@@ -224,6 +224,19 @@ if [ -z "$stage" ]; then
       fail "no known package program on this box. Install by hand:$missing"
     fi
   fi
+  # The screen share of a call (W-0545): the desktop portal gives the browser the picture of the
+  # screen. The screen works without it, so a failed install here is a note, not a stop.
+  if [ ! -e /usr/share/xdg-desktop-portal/portals/wlr.portal ]; then
+    share_pkgs="xdg-desktop-portal xdg-desktop-portal-wlr pipewire wireplumber"
+    if [ "$install_packages" = yes ] && command -v apt-get >/dev/null 2>&1; then
+      say "Installing: $share_pkgs"
+      # shellcheck disable=SC2086
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $share_pkgs \
+        || say "Note: the screen share programs could not be installed. A call on this screen cannot share the screen. Run: sudo apt-get install $share_pkgs"
+    else
+      say "Note: a call on this screen cannot share the screen until these programs are installed: $share_pkgs"
+    fi
+  fi
   command -v cage >/dev/null 2>&1 || fail "cage is still absent after the install"
   [ -n "$(find_browser)" ] || fail "no browser found. Install Chromium, or set BROWSER in the settings file."
   command -v systemctl >/dev/null 2>&1 || fail "this script needs systemd (systemctl)"
@@ -312,6 +325,8 @@ screen_browser() {
     --kiosk --noerrdialogs --disable-infobars --no-first-run --password-store=basic \
     --disable-session-crashed-bubble --overscroll-history-navigation=0 $(screen_media_flags "$url") "$1"
 }
+# The screen share of a call needs no chooser on this display (screen-wait.sh).
+screen_share_setup
 screen_supervise "$url/pair"
 LAUNCH
 say "Start program: $root$LAUNCHER (with $root$LIB)"
