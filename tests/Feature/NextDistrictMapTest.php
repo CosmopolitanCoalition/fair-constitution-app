@@ -185,6 +185,16 @@ class NextDistrictMapTest extends TestCase
         self::assertSame($empty, (string) $next->pick(self::LEG)->map_id);
         self::assertNull($next->applyAtTermBoundary(Legislature::query()->findOrFail(self::LEG)));
         self::assertSame('active', $this->mapStatus(self::MAP_NOW));
+
+        // A map the race plan refuses (a district above the district ceiling) is not applied.
+        DB::table('legislature_district_maps')->where('id', $empty)->delete();
+        $over = (string) Str::uuid();
+        $this->map($over, 'Draft with a district of 14', 'draft', now()->addMinutes(2), [14]);
+        self::assertSame($over, (string) $next->pick(self::LEG)->map_id);
+        self::assertNull($next->applyAtTermBoundary(Legislature::query()->findOrFail(self::LEG)));
+        self::assertSame('draft', $this->mapStatus($over));
+        self::assertSame('active', $this->mapStatus(self::MAP_NOW));
+        self::assertSame(self::MAP_NOW, $this->planMap());
     }
 
     // ── fixture ──────────────────────────────────────────────────────────────

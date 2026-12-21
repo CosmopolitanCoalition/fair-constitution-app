@@ -259,6 +259,19 @@ final class NextDistrictMap
                 return null;
             }
 
+            // A map the race plan refuses (a district with no seat, or with more seats than one
+            // district may hold) would stop the first election of the new term. It stays the
+            // pick and the current map stays active (the same bound as
+            // ElectionLifecycleService::racePlan).
+            $ceiling = \App\Services\ConstitutionalDefaults::ceiling((string) $legislature->jurisdiction_id);
+            $refused = DB::table('legislature_districts')->where('map_id', $mapId)->whereNull('deleted_at')
+                ->where(fn ($q) => $q->where('seats', '<', 1)->orWhere('seats', '>', $ceiling))
+                ->exists();
+
+            if ($refused) {
+                return null;
+            }
+
             $earlier = $this->activeMapId($legislatureId);
             $today = now()->toDateString();
 
