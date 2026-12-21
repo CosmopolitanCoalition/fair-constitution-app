@@ -42178,10 +42178,10 @@
   {
    "id": "W-0850",
    "title": "Journey pages use the guided flow engine",
-   "phase": "F30",
-   "order": 38,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "REFACTOR. The step list is code today: STEPS in resources/js/firstStart/steps.js:74-114 holds functions for when/valid/say. A guided flow needs a data file per flow (proposed resources/flows/<flow-id>.json, read by a server FlowRegistry and served to the page). Each file holds id, audience roles, space, practice scenario id, steps [{id, screen, say, cite[], act:{form|service}, when, valid, handsFree}]. Conditions move from JS functions to a small declarative rule set (answer equals / in / exists, role held, mode) evaluated by one shared evaluator in JS and PHP. The first start stays the flow \"first-start\"; its STEPS become first-start.json with the same order and branches. Seed content: the 17 existing journey arcs in config/cga/journeys.php:39-762 (each step already names href + form) convert into flow files. Calls: FlowRegistry (new), resources/js/firstStart/steps.js. Size: L. Space: all. Merged 2026-12-18 with the interaction-modes proposal \"Civic journeys run like first start\": First start speaks each step with captions and sound (FirstStart/Flow.vue:91-107). Civic journeys are cards with links and a manual done toggle (Journey.vue header; JourneyService::markStep JourneyService.php:48, called by JourneysController.php:125). There is no narration, no in-place form and no check of the real record.",
    "done_when": "Each journey arc of config/cga/journeys.php either opens its guided flow or is retired; a journey step is marked done from the filed record, not by hand; a guided flow runs in demo mode on a scale_demo box and its acts are removed with the demo session.",
@@ -42201,7 +42201,8 @@
     "tests/js/firstStartSteps.test.mjs: reads resources/flows/first-start.json through the engine (the file was edited in commit c0fea20ba, so it is not unchanged)",
     "tests/js/flowEngine.test.mjs::the first start is a flow file like the others: no adapter, no page of its own",
     "tests/Feature/Flows/FlowLinterTest.php::test_the_path_of_the_first_start_data_file_matches_the_page",
-    "resources/js/Pages/Civic/Journey.vue and app/Services/JourneyService.php (markStep): the 17 journey arcs of config/cga/journeys.php are still cards with a manual done toggle"
+    "resources/js/Pages/Civic/Journey.vue and app/Services/JourneyService.php (markStep): the 17 journey arcs of config/cga/journeys.php are still cards with a manual done toggle",
+    "Wave T, 2026-12-20: Voyager at b8932ce24, real database, 2026-12-20: JourneyDemoFlowTest, BoardChairParityLiveTest, BecomeResidentLiveTest, JourneyFromRecordTest OK (9 tests, 213 assertions, none skipped). A voided demo act no longer leaves its journey step done (JourneyService::acceptedFilings). W-0850 proof on Voyager"
    ],
    "history": [
     {
@@ -42211,10 +42212,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The flow data files and the first start part are built. The journey pages are unchanged and no flow code reads demo mode. Former title: Flow definitions become data files, one per flow. Former done-when: first-start runs from first-start.json; tests/js/firstStartSteps.test.mjs passes unchanged against the data file; a second flow file loads with no code change. Also: A journey step opens its form in place (the same engine call as its page), speaks and captions its text, and marks itself done from the filed record; works in demo mode on phone, tablet, TV and desktop."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave T on a passing test. Voyager at b8932ce24, real database, 2026-12-20: JourneyDemoFlowTest, BoardChairParityLiveTest, BecomeResidentLiveTest, JourneyFromRecordTest OK (9 tests, 213 assertions, none skipped). A voided demo act no longer leaves its journey step done (JourneyService::acceptedFilings)."
     }
-   ],
-   "wave": "T",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0851",

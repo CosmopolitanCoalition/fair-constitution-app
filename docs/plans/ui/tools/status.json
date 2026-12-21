@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 19:35 Eastern",
+ "updated_at": "2026-12-20 19:38 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -13,13 +13,12 @@
  },
  "next": [
   {
-   "name": "Wave T: 5 rows open",
-   "what": "First start, installers and websites 2. Guided flows 2. Home, monitoring and single box 1.",
+   "name": "Wave T: 4 rows open",
+   "what": "First start, installers and websites 2. Home, monitoring and single box 1. Guided flows 1.",
    "rows": [
     "W-0670",
     "W-0779",
     "W-0828",
-    "W-0850",
     "W-0867"
    ]
   },
