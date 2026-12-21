@@ -276,7 +276,11 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
                 for (let attempt = 0; attempt < 3; attempt++) {
                     try { await post(`/broadcasts/${info.id}/chunk`, e.data, false); failures = 0; return; }
                     catch (err) {
-                        if (err.status === 410 || err.status === 404) { broadcast.error = 'The broadcast was ended.'; stopBroadcast(true); return; }
+                        if (err.status === 410 || err.status === 404) {
+                            // After the person's own Stop a piece that was on its way is refused too. That is no fault and no notice.
+                            if (refusalIsNews(run, info.id)) { broadcast.error = 'The broadcast was ended.'; stopBroadcast(true); }
+                            return;
+                        }
                         await new Promise((ok) => setTimeout(ok, 500));
                     }
                 }
@@ -297,6 +301,15 @@ export async function startBroadcast({ room, jurisdictionId = null, title, accou
         broadcast.info = null;
         broadcast.phase = 'idle';
     }
+}
+
+/**
+ * The box refused a piece because the broadcast is ended. It is news only while this page still
+ * sends that broadcast (another person ended it, or the box closed it). `current` is what this
+ * page sends now, or null after its own Stop.
+ */
+export function refusalIsNews(current, id) {
+    return Boolean(current) && current.id === id;
 }
 
 export async function stopBroadcast(alreadyEnded = false) {
