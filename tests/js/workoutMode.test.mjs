@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { KEY_STEPS, STEPS, chartPoints, keyStep, restLeft, setsOf } from '../../resources/js/lib/workoutMode.js';
+import { KEY_STEPS, STEPS, chartPoints, keyStep, programsAfterChange, restLeft, rowTarget, setsOf, videoLink } from '../../resources/js/lib/workoutMode.js';
 
 test('the remote keys send the workout steps', () => {
     assert.equal(keyStep({ key: 'Enter' }), 'done');
@@ -26,7 +26,94 @@ test('keys in a field, keys with a modifier and Enter on another control are lef
     assert.equal(keyStep({ key: 'Enter', ctrlKey: true }), null);
     assert.equal(keyStep({ key: 'Enter', defaultPrevented: true }), null);
     assert.equal(keyStep({ key: 'Enter' }, { onOtherControl: true }), null);
-    assert.equal(keyStep({ key: 'ArrowRight' }, { onOtherControl: true }), 'next');
+    // W-0628: on another button, left and right move the focus between the buttons and send no step.
+    assert.equal(keyStep({ key: 'ArrowRight' }, { onOtherControl: true }), null);
+    assert.equal(keyStep({ key: 'ArrowLeft' }, { onOtherControl: true }), null);
+    // The media keys of a remote still step from any button.
+    assert.equal(keyStep({ key: 'MediaTrackNext' }, { onOtherControl: true }), 'next');
+    assert.equal(keyStep({ key: 'MediaPlayPause' }, { onOtherControl: true }), 'toggle');
+});
+
+test('left and right move the focus along the row of the other buttons (W-0628)', () => {
+    // The row during a workout: Back, Next, Pause, End.
+    const all = [true, true, true, true];
+    assert.equal(rowTarget('ArrowRight', 0, all), 1);
+    assert.equal(rowTarget('ArrowRight', 2, all), 3);
+    assert.equal(rowTarget('ArrowLeft', 3, all), 2);
+    // The focus stops at the two ends of the row.
+    assert.equal(rowTarget('ArrowRight', 3, all), null);
+    assert.equal(rowTarget('ArrowLeft', 0, all), null);
+    // A button that is switched off is passed over: "Back" on the first exercise, "Next" in a free workout.
+    assert.equal(rowTarget('ArrowLeft', 2, [false, true, true, true]), 1);
+    assert.equal(rowTarget('ArrowLeft', 1, [false, true, true, true]), null);
+    assert.equal(rowTarget('ArrowRight', 0, [true, false, true, true]), 2);
+    assert.equal(rowTarget('ArrowLeft', 3, [false, false, false, true]), null);
+    // In a right-to-left layout the focus moves the way the arrow points.
+    assert.equal(rowTarget('ArrowRight', 1, all, true), 0);
+    assert.equal(rowTarget('ArrowLeft', 1, all, true), 2);
+    // Other keys are not row keys: up and down stay with the focus keys of the screen.
+    for (const key of ['ArrowUp', 'ArrowDown', 'Enter', 'Tab']) assert.equal(rowTarget(key, 1, all), null, key);
+    // Every button of the row is reached from the first one with the right key, and back with the left key.
+    let at = 0; const seen = [0];
+    for (let to = rowTarget('ArrowRight', at, all); to !== null; to = rowTarget('ArrowRight', at, all)) { at = to; seen.push(at); }
+    assert.deepEqual(seen, [0, 1, 2, 3]);
+    for (let to = rowTarget('ArrowLeft', at, all); to !== null; to = rowTarget('ArrowLeft', at, all)) at = to;
+    assert.equal(at, 0);
+});
+
+test('workout mode binds the row keys to the row of the other buttons (W-0628)', async () => {
+    const page = await readFile(new URL('../../resources/js/Pages/Personal/WorkoutMode.vue', import.meta.url), 'utf8');
+    // The row of Back, Next, Pause and End is marked, and the key handler reads that mark.
+    assert.match(page, /class="wm-more" data-wm-row role="group"/);
+    assert.match(page, /closest\?\.\('\[data-wm-row\]'\)/);
+    assert.match(page, /rowTarget\(e\.key,/);
+    // The key is taken on every screen, so the TV focus engine does not move the focus a second time.
+    const handler = page.slice(page.indexOf('function onKey'), page.indexOf('useChangeFeed('));
+    assert.ok(handler.indexOf('rowTarget(') < handler.indexOf('keyStep(e,'), 'the row keys are read before the step keys');
+    assert.match(handler, /e\.preventDefault\(\);\s*e\.stopPropagation\(\);\s*if \(to !== null\) buttons\[to\]\.focus\(\);/);
+    // The line under the buttons says so, from the catalogue.
+    assert.match(page, /t\('c_me_workouts\.keys_row_hint'\)/);
+    const en = JSON.parse(await readFile(new URL('../../resources/js/i18n/locales/en/c_me_workouts.json', import.meta.url), 'utf8'));
+    assert.ok(en.keys_row_hint.length > 10);
+});
+
+test('a video link opens only an http or https address (W-0626)', async () => {
+    assert.equal(videoLink('https://video.example.org/watch?v=1'), 'https://video.example.org/watch?v=1');
+    assert.equal(videoLink('  http://video.example.org/a  '), 'http://video.example.org/a');
+    for (const bad of [null, undefined, '', 'javascript:alert(1)', 'ftp://example.org/v', 'data:text/html,x', '//example.org/v', 'https://', 'https://exa mple.org', 42]) {
+        assert.equal(videoLink(bad), null, String(bad));
+    }
+    // The entry of the exercise list opens the link in a new tab, and only through this check.
+    const page = await readFile(new URL('../../resources/js/Pages/Personal/Workouts.vue', import.meta.url), 'utf8');
+    assert.match(page, /const safeLink = videoLink;/);
+    assert.match(page, /<a v-if="safeLink\(x\.link\)"[^>]*:href="safeLink\(x\.link\)" target="_blank" rel="noopener noreferrer"/);
+    // The entry shows the name, the muscles and the equipment, and a link field the person fills.
+    assert.match(page, /\{\{ x\.name \}\}/);
+    assert.match(page, /x\.muscles \|\|/);
+    assert.match(page, /x\.equipment \|\|/);
+    assert.match(page, /<input :id="id" type="url"[^>]*\n?[^>]*:value="linkDraft\[x\.id\] \?\? \(x\.link \|\| ''\)"/);
+});
+
+test('the workouts page follows a program change on another screen (W-0627)', async () => {
+    const list = [{ id: 'p1' }, { id: 'p2' }];
+    // No program is open: only the lists load again.
+    assert.equal(programsAfterChange(null, { ids: ['p1'], removed: [], all: false }, list), null);
+    // The open program changed: it is read again. Another program changed: nothing to do.
+    assert.equal(programsAfterChange('p1', { ids: ['p1'], removed: [], all: false }, list), 'read');
+    assert.equal(programsAfterChange('p1', { ids: ['p2'], removed: [], all: false }, list), null);
+    assert.equal(programsAfterChange('p1', { ids: [], removed: [], all: true }, list), 'read');
+    // The open program was deleted, or is no longer shared with this person: it closes.
+    assert.equal(programsAfterChange('p1', { ids: ['p1'], removed: ['p1'], all: false }, list), 'close');
+    assert.equal(programsAfterChange('p3', { ids: ['p3'], removed: [], all: false }, list), 'close');
+
+    const page = await readFile(new URL('../../resources/js/Pages/Personal/Workouts.vue', import.meta.url), 'utf8');
+    assert.match(page, /useChangeFeed\(\['workout'\]/);
+    // The program being written is never replaced by a change from another screen.
+    const follow = page.slice(page.indexOf("useChangeFeed(['workout']"), page.indexOf('onMounted(load)'));
+    assert.ok(!/edit\.value\s*=/.test(follow), 'the feed handler does not touch the program being written');
+    // After "Who can see this" is saved, the owner's page tells the household's screens.
+    assert.match(page, /<WhoCanSee v-if="open\.own && canChange" kind="program" :id="open\.id" @saved="tellShared\(open\.id\)" \/>/);
+    assert.match(page, /programs\/\$\{id\}\/shared/);
 });
 
 test('every step a key sends is a step the node accepts', async () => {
@@ -65,4 +152,27 @@ test('the chart points stay inside the box and skip empty values', () => {
     assert.equal(points[2].y, 12, 'The highest value sits at the top.');
     assert.deepEqual(chartPoints([7], 320, 120).points, [{ x: 160, y: 60, i: 0, v: 7 }]);
     assert.deepEqual(chartPoints([], 320, 120).points, []);
+});
+
+test('the page of one exercise shows a list and a chart of weight and repetitions by date (W-0630)', async () => {
+    const page = await readFile(new URL('../../resources/js/Pages/Personal/WorkoutExercise.vue', import.meta.url), 'utf8');
+    // Two charts: the heaviest weight and the total repetitions of each workout, oldest first.
+    assert.match(page, /key: 'weight'[^\n]*chartPoints\(points\.value\.map\(p => p\.top_weight_kg\)/);
+    assert.match(page, /key: 'reps'[^\n]*chartPoints\(points\.value\.map\(p => p\.total_reps\)/);
+    assert.match(page, /<section v-for="c in charts"/);
+    assert.match(page, /<svg class="wx-chart"/);
+    // Each point of a chart names its date and its value.
+    assert.match(page, /<title>\{\{ when\(points\[p\.i\]\.date\) \}\}: \{\{ p\.v \}\} \{\{ c\.unit \}\}<\/title>/);
+    // The list: one row for each workout with its date, the weight, the repetitions and every set.
+    assert.match(page, /<li v-for="p in newestFirst"/);
+    assert.match(page, /\{\{ when\(p\.date\) \}\}/);
+    assert.match(page, /wkt_top_weight', \{ n: p\.top_weight_kg \}/);
+    assert.match(page, /wkt_total_reps', \{ n: p\.total_reps \}/);
+    assert.match(page, /<li v-for="\(s, i\) in p\.sets"/);
+    // Three workouts give three points on each chart, in the order of their dates.
+    const weights = chartPoints([40, 42.5, 45]).points, reps = chartPoints([16, 15, 12]).points;
+    assert.equal(weights.length, 3);
+    assert.ok(weights[0].x < weights[1].x && weights[1].x < weights[2].x);
+    assert.ok(weights[0].y > weights[2].y, 'a heavier weight sits higher');
+    assert.ok(reps[0].y < reps[2].y, 'fewer repetitions sit lower');
 });

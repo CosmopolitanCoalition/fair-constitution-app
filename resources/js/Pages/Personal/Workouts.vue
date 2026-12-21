@@ -17,6 +17,8 @@ import Field from '@/Components/Ui/Field.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import WhoCanSee from '@/Components/Sharing/WhoCanSee.vue';
 import { csrfFetch } from '@/lib/csrf';
+import { videoLink, programsAfterChange } from '@/lib/workoutMode.js';
+import { useChangeFeed } from '@/composables/useChangeFeed.js';
 
 const { t, locale } = useI18n();
 const st = ref({ exercises: [], programs: [], history: [], running: null, can_change: true });
@@ -139,7 +141,7 @@ const dropOwn = x => {
     act(async () => { await api(`/workspace/workouts/exercises/${x.id}`, 'DELETE'); await reload(); }, t('c_personal.wkm_deleted'));
 };
 /* Only an http or https address is shown as a link. The server checks the same. */
-const safeLink = u => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null);
+const safeLink = videoLink;
 
 const plan = e => [
     t('c_personal.wkm_plan_sets', { n: e.sets }),
@@ -158,6 +160,19 @@ const setText = s => [t('c_personal.wkm_set_n', { n: s.set_number }), s.reps !==
 const linkOpen = ref({}); // the exercises whose video link field is open
 const goTo = async id => { await nextTick(); document.getElementById(id)?.scrollIntoView({ block: 'start' }); document.getElementById(id)?.focus?.(); };
 const newProgramHere = () => { newProgram(); goTo('wkm-edit'); };
+
+/* W-0627: a change on another screen (the person's own, or the owner of a shared program) loads the
+   lists again with no reload. A program being written here is never replaced. The open program is
+   read again when it changed, and closes when it was deleted or is no longer shared with this person. */
+const tellShared = id => { csrfFetch(`/workspace/workouts/programs/${id}/shared`, { method: 'POST', headers: JSON_HEAD }, t).catch(() => {}); };
+useChangeFeed(['workout'], async changes => {
+    try {
+        await reload();
+        const next = programsAfterChange(open.value?.id ?? null, changes, st.value.programs);
+        if (next === 'close') open.value = null;
+        else if (next === 'read') open.value = (await api(`/workspace/workouts/programs/${open.value.id}`)).program;
+    } catch { /* the next change or a reload shows it */ }
+});
 
 onMounted(load);
 </script>
@@ -282,7 +297,7 @@ onMounted(load);
             </div>
             <div class="frame-card-foot">
                 <Btn v-if="open.own && canChange" variant="secondary" :disabled="busy" @click="editProgram"><Icon name="sliders" size="sm" />{{ t('c_personal.wkm_edit') }}</Btn>
-                <WhoCanSee v-if="open.own && canChange" kind="program" :id="open.id" />
+                <WhoCanSee v-if="open.own && canChange" kind="program" :id="open.id" @saved="tellShared(open.id)" />
             </div>
         </section>
 

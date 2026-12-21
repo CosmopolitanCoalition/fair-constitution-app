@@ -9,6 +9,7 @@
  * The sound at the end of the rest is the ring of the person's timers (Components/Timers).
  *
  * Remote keys: OK is "set done", right is "next", left is "back", play or pause pauses.
+ * On the row of the other buttons, left and right move the focus between the buttons (W-0628).
  * The words "done", "next" and "pause" act on the node while a workout runs.
  *
  * Lane R1c: the page is read at arm's length on a phone and across a room on a TV. Very large
@@ -24,7 +25,7 @@ import Field from '@/Components/Ui/Field.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { clockOffset, formatLeft } from '@/lib/timerClock.js';
-import { keyStep, restLeft, setsOf } from '@/lib/workoutMode.js';
+import { keyStep, restLeft, rowTarget, setsOf } from '@/lib/workoutMode.js';
 import { useChangeFeed } from '@/composables/useChangeFeed.js';
 
 const { t } = useI18n();
@@ -131,6 +132,17 @@ function onKey(e) {
     const typing = !!el?.closest?.('input, textarea, select, [contenteditable="true"]');
     const main = mainBtn();
     const onOtherControl = !!el && el !== document.body && el !== main && !!el.closest?.('a, button, summary');
+    // W-0628: on the row of the other buttons, left and right move the focus between the buttons.
+    // The key is taken here on every screen, so the TV focus engine does not move the focus a second time.
+    const row = !typing && !e.ctrlKey && !e.altKey && !e.metaKey && !e.defaultPrevented ? el?.closest?.('[data-wm-row]') : null;
+    if (row && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const buttons = [...row.querySelectorAll('button, a[href]')];
+        const to = rowTarget(e.key, buttons.indexOf(el.closest('button, a[href]')), buttons.map(b => !b.disabled), getComputedStyle(row).direction === 'rtl');
+        e.preventDefault();
+        e.stopPropagation();
+        if (to !== null) buttons[to].focus();
+        return;
+    }
     let s = keyStep(e, { typing, onOtherControl });
     if (!s) return;
     // OK on the main button does what the button says (resume a paused workout, end a finished plan).
@@ -256,14 +268,14 @@ const setLine = s => [s.reps !== null ? t('c_personal.wkt_reps_n', { n: s.reps }
                     </div>
                 </div>
 
-                <div v-if="canChange" class="wm-more" role="group" :aria-label="t('c_me_workouts.other_steps')">
+                <div v-if="canChange" class="wm-more" data-wm-row role="group" :aria-label="t('c_me_workouts.other_steps')">
                     <Btn variant="secondary" class="wm-btn" :disabled="busy || freeWorkout || live.index === 0" @click="step('back')"><Icon name="arrow-left" />{{ t('c_personal.wkt_back') }}</Btn>
                     <Btn variant="secondary" class="wm-btn" :disabled="busy || freeWorkout || live.plan_done" @click="step('next')">{{ t('c_personal.wkt_next') }}<Icon name="arrow-right" /></Btn>
                     <Btn v-if="!live.paused" variant="secondary" class="wm-btn" :disabled="busy" @click="step('pause')"><Icon name="clock" />{{ t('c_personal.wkt_pause') }}</Btn>
                     <Btn v-if="!live.plan_done" variant="secondary" class="wm-btn" :disabled="busy" @click="step('end')"><Icon name="flag" />{{ t('c_personal.wkt_end') }}</Btn>
                 </div>
                 <p v-if="live.next_name && !live.plan_done" class="wm-line">{{ t('c_personal.wkt_next_up', { name: live.next_name }) }}</p>
-                <p v-if="canChange" class="wm-note tv-keys">{{ t('c_personal.wkt_keys_hint') }}</p>
+                <p v-if="canChange" class="wm-note tv-keys">{{ t('c_personal.wkt_keys_hint') }} {{ t('c_me_workouts.keys_row_hint') }}</p>
             </section>
 
             <section v-if="doneSets.length" class="frame-card" aria-labelledby="wm-sets">

@@ -5,6 +5,7 @@
   "exercise_n": "Exercise {n}",
   "free_title": "Free workout",
   "history_none_body": "Workouts you finish or stop show here, with their sets.",
+  "keys_row_hint": "On the other buttons, left and right move between the buttons.",
   "library_none": "No exercises yet",
   "library_none_body": "Add an exercise of your own below.",
   "loading": "Loading your workout",

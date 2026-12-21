@@ -145,6 +145,71 @@ class AssistantKeyset
         return ['llm' => null, 'stopped' => $stopped];
     }
 
+    /** The smallest and the largest context size a connection may name, in tokens. */
+    public const CONTEXT_MIN = 256;
+
+    public const CONTEXT_MAX = 4000000;
+
+    /**
+     * Work row W-0631: the context size the person wrote on a model connection, in tokens, or
+     * null when the field is empty or not a number in range. "8192", "8,192" and "8k" are read.
+     */
+    public static function contextOf(mixed $value): ?int
+    {
+        if (! is_string($value) && ! is_int($value)) {
+            return null;
+        }
+        $v = strtolower(str_replace([',', ' ', '_'], '', trim((string) $value)));
+        if (preg_match('/^(\d{1,7})(k?)$/', $v, $m) !== 1) {
+            return null;
+        }
+        $n = (int) $m[1] * ($m[2] === 'k' ? 1000 : 1);
+
+        return $n >= self::CONTEXT_MIN && $n <= self::CONTEXT_MAX ? $n : null;
+    }
+
+    /**
+     * Work row W-0631: the context size of the model connection that answers this person's
+     * conversation, or null when that connection names none (the size set for the box then
+     * applies). The connections are read in the order resolve() tries them, from their saved
+     * settings only: no key is opened and no use of a credential is written. A key shared with
+     * the person carries no size, so it answers null.
+     */
+    public function contextSize(string $userId, ?string $choice = null): ?int
+    {
+        return rescue(function () use ($userId, $choice): ?int {
+            $config = function (string $provider, bool $needsKey) use ($userId): ?array {
+                $row = DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->first(['enabled', 'config', 'secret_id']);
+                $c = $row !== null && $row->enabled ? (json_decode((string) $row->config, true) ?: []) : [];
+
+                return ! empty($c['endpoint']) && ! empty($c['model']) && (! $needsKey || $row->secret_id) ? $c : null;
+            };
+            if (Brain\BrainRoster::named($choice)) {
+                return $choice === Brain\BrainRoster::OWN ? self::contextOf(($config('model', true) ?? [])['context'] ?? null) : null;
+            }
+            $brain = in_array($choice, ['main', 'local'], true) ? $choice : ($this->choices->get($userId, 'voice')['brain'] ?? 'main');
+            $order = $this->order($userId);
+            if ($brain === 'local') {
+                $order = array_values(array_unique(array_merge(['self_hosted'], $order)));
+            }
+            foreach ($order as $kind) {
+                $c = match ($kind) {
+                    'self_hosted' => $config('local_model', false),
+                    'own_key' => $config('model', true),
+                    default => null,
+                };
+                if ($c !== null) {
+                    return self::contextOf($c['context'] ?? null);
+                }
+                if ($kind === 'subkey' && ($this->liveSubkeys($userId)->isNotEmpty() || app(SubkeyRelay::class)->heldBy($userId)->isNotEmpty())) {
+                    return null;
+                }
+            }
+
+            return null;
+        }, null, false);
+    }
+
     /** True when a saved "can this model see pictures" setting says yes. An empty or unknown value means no. */
     public static function takesPictures(mixed $value): bool
     {

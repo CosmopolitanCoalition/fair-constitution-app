@@ -10,6 +10,10 @@ namespace App\Services\Workouts;
  * null, so the same words go on to the commands that took them before (the player, for example).
  * "resume" acts only while the workout is paused; otherwise it goes on as well.
  *
+ * During a live workout "done", "next" and "pause" need no wake word (wakeless()). The room voice
+ * loop reads live() to know when to hear them. With no live workout words without the wake word
+ * do nothing.
+ *
  * Nothing the person said is kept. The step is written to the workout like a press on a screen.
  */
 class SpokenWorkout
@@ -36,6 +40,31 @@ class SpokenWorkout
         $out = $this->live->act($uid, $act);
 
         return $out['error'] ?? $out['said'];
+    }
+
+    /** The steps that need no wake word while the speaker has a live workout (W-0629). "back" and "end" keep the wake word. */
+    public const WAKELESS = ['done', 'next', 'pause', 'resume'];
+
+    /**
+     * Words that came without the wake word. During the speaker's own live workout "done", "next"
+     * and "pause" act, and "resume" acts on a paused workout. Returns what to say back. Null when
+     * the words name no such step or the speaker has no live workout: the words are then ignored
+     * by the caller, so with no workout the same words do nothing.
+     */
+    public function wakeless(string $uid, string $words): ?string
+    {
+        $t = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', strtolower(str_replace("'", '', $words)))));
+        if ($t === '' || ! in_array(self::act($t), self::WAKELESS, true)) {
+            return null;
+        }
+
+        return $this->handle($uid, $t);
+    }
+
+    /** True while this person has a live workout. The room voice loop asks, so it knows when to hear the workout words. */
+    public function live(string $uid): bool
+    {
+        return $this->live->liveRow($uid) !== null;
     }
 
     /** The workout step these words name, or null. */

@@ -1208,6 +1208,7 @@ Route::middleware('auth')->prefix('workspace/workouts')->group(function () {
     Route::put('/programs/{id}', [$wk, 'updateProgram'])->whereUuid('id')->middleware('throttle:30,1,wkm-prog-save')->name('workspace.workouts.programs.update');
     Route::delete('/programs/{id}', [$wk, 'destroyProgram'])->whereUuid('id')->middleware('throttle:30,1,wkm-prog-delete')->name('workspace.workouts.programs.destroy');
     Route::post('/programs/{id}/copy', [$wk, 'copyProgram'])->whereUuid('id')->middleware('throttle:20,1,wkm-prog-copy')->name('workspace.workouts.programs.copy');
+    Route::post('/programs/{id}/shared', [$wk, 'sharedProgram'])->whereUuid('id')->middleware('throttle:30,1,wkm-prog-shared')->name('workspace.workouts.programs.shared');
     Route::get('/programs/{id}/export', [$wk, 'exportProgram'])->whereUuid('id')->middleware('throttle:30,1,wkm-prog-export')->name('workspace.workouts.programs.export');
     Route::post('/sessions', [$wk, 'startSession'])->middleware('throttle:30,1,wkm-sess-start')->name('workspace.workouts.sessions.start');
     Route::get('/sessions/{id}', [$wk, 'session'])->whereUuid('id')->middleware('throttle:120,1,wkm-sess-read')->name('workspace.workouts.sessions.show');

@@ -55,10 +55,18 @@ class ConversationUpkeep
         return $n === 0 ? 0 : intdiv($n + self::CHARS_PER_TOKEN - 1, self::CHARS_PER_TOKEN);
     }
 
-    /** The context size of the model, in tokens. A model array that carries its own size wins. */
-    public function contextTokens(?array $llm = null): int
+    /**
+     * The context size of the model, in tokens. A model array that carries its own size wins. With
+     * a person, the size written on the model connection that answers that person's conversation
+     * wins over the size set for the box (AssistantKeyset::contextSize; $brain is the connection the
+     * conversation was switched to, or null). A connection with no size uses the size of the box.
+     */
+    public function contextTokens(?array $llm = null, ?string $userId = null, ?string $brain = null): int
     {
         $own = is_numeric($llm['context'] ?? null) ? (int) $llm['context'] : 0;
+        if ($own <= 0 && $userId !== null) {
+            $own = (int) (app(\App\Services\Assistant\AssistantKeyset::class)->contextSize($userId, $brain) ?? 0);
+        }
 
         return max(1, $own > 0 ? $own : (int) config('assistant.upkeep.context_tokens', 8192));
     }
@@ -72,10 +80,10 @@ class ConversationUpkeep
         return min(0.9, max(0.1, $f));
     }
 
-    /** The size in tokens past which older turns are folded. */
-    public function limit(string $userId): int
+    /** The size in tokens past which older turns are folded. $brain is the connection the conversation was switched to, or null. */
+    public function limit(string $userId, ?string $brain = null): int
     {
-        return max(1, (int) floor($this->contextTokens() * $this->fraction($userId)));
+        return max(1, (int) floor($this->contextTokens(null, $userId, $brain) * $this->fraction($userId)));
     }
 
     /** The number of stored turns one request sends with it: the smaller of the two caps on history. */
@@ -136,7 +144,7 @@ class ConversationUpkeep
     public function plan(object $conversation, string $userId, bool $evenUnderLimit = false): ?Collection
     {
         $pending = $this->pending($conversation, $userId)->values();
-        $limit = $this->limit($userId);
+        $limit = $this->limit($userId, isset($conversation->brain) && is_string($conversation->brain) ? $conversation->brain : null);
         // A request sends only the newest turns of the window. A turn outside the summary and outside the
         // window would reach the model in no form, so passing the window makes a fold due too.
         $window = $this->window();
@@ -348,7 +356,7 @@ class ConversationUpkeep
         $first = $this->alwaysFirst($userId, false);
         $base = [
             'ready' => $this->ready(), 'conversation' => null,
-            'context_tokens' => $this->contextTokens(), 'percent' => (int) round($this->fraction($userId) * 100), 'limit_tokens' => $this->limit($userId),
+            'context_tokens' => $this->contextTokens(null, $userId), 'percent' => (int) round($this->fraction($userId) * 100), 'limit_tokens' => $this->limit($userId),
             'size_tokens' => 0, 'size_estimated' => true, 'turns_outside' => 0,
             'first_tokens' => $first !== null ? self::tokens($first['text']) : 0,
             'last' => null, 'used' => ['in' => 0, 'out' => 0, 'estimated_tokens' => 0, 'estimated' => false],
@@ -361,8 +369,12 @@ class ConversationUpkeep
         $pending = $this->pending($c, $userId);
         $estimatedTokens = (int) ($c->estimated_tokens ?? 0);
 
+        // The size of the model connection that answers this conversation (W-0631).
+        $brain = isset($c->brain) && is_string($c->brain) ? $c->brain : null;
+
         return array_merge($base, [
             'conversation' => (string) $c->id,
+            'context_tokens' => $this->contextTokens(null, $userId, $brain), 'limit_tokens' => $this->limit($userId, $brain),
             'size_tokens' => $this->size($c, $pending),
             'turns_outside' => $pending->count(),
             'last' => ((int) $c->last_in_tokens + (int) $c->last_out_tokens) > 0 ? ['in' => (int) $c->last_in_tokens, 'out' => (int) $c->last_out_tokens, 'estimated' => (bool) $c->last_estimated] : null,
