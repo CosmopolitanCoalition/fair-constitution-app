@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-20 19:38 Eastern",
+ "updated_at": "2026-12-20 19:47 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Waves U and V",
-  "what": "Wave V: 8 of 10 lanes are joined and closed; guided flows and rulings build. Wave U: 8 guided flow rows wait on a test repair. The desk also prepares the operator's first test (the live room) and a driver for the box display. Rows close on passing tests on Enterprise; the box runs on Voyager and Vinculum can only reopen a row."
+  "name": "Wave W, and the stream test on Defiant",
+  "what": "Wave V: 1 row open (the USB installer run in a virtual machine). Wave W: 8 lanes are built and reviewed; the builders report 38 rows done and 14 left for a real box run; all 8 are joined on main on Enterprise and the tests run; rows close when they pass. The guided flows lane of wave W waits on a test repair. On Defiant an agent proves the live room on the box display and ends with one real 10 second stream. 4 questions are open."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
