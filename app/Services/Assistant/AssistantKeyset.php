@@ -145,7 +145,6 @@ class AssistantKeyset
         return ['llm' => null, 'stopped' => $stopped];
     }
 
-    /** True when a saved "can this model see pictures" setting says yes. An empty or unknown value means no. */
     /** The smallest and the largest context size a connection may name, in tokens. */
     public const CONTEXT_MIN = 256;
 
@@ -211,6 +210,7 @@ class AssistantKeyset
         }, null, false);
     }
 
+    /** True when a saved "can this model see pictures" setting says yes. An empty or unknown value means no. */
     public static function takesPictures(mixed $value): bool
     {
         return $value === true || (is_scalar($value) && in_array(strtolower(trim((string) $value)), ['yes', 'y', 'true', '1', 'on'], true));
