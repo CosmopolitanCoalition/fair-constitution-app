@@ -93,6 +93,7 @@ return [
             ['name' => 'value', 'type' => 'text', 'required' => true, 'label' => 'Value', 'source' => 'typed'],
             ['name' => 'jurisdiction_id', 'type' => 'id', 'required' => false, 'label' => 'Jurisdiction', 'source' => 'in_front'],
             ['name' => 'title', 'type' => 'text', 'required' => false, 'label' => 'Title', 'source' => 'typed'],
+            ['name' => 'requires_constituent_consent', 'type' => 'boolean', 'required' => false, 'label' => 'Requires constituent consent', 'source' => 'typed'],
         ],
     ],
     'F-ELB-001' => [
@@ -360,6 +361,7 @@ return [
             ['name' => 'scope_judiciary_id', 'type' => 'id', 'required' => false, 'label' => 'Scope judiciary', 'source' => 'typed'],
             ['name' => 'targets_setting_key', 'type' => 'text', 'required' => false, 'label' => 'Targets setting key', 'source' => 'typed'],
             ['name' => 'proposed_value', 'type' => 'text', 'required' => false, 'label' => 'Proposed value', 'source' => 'typed'],
+            ['name' => 'requires_constituent_consent', 'type' => 'boolean', 'required' => false, 'label' => 'Requires constituent consent', 'source' => 'typed'],
             ['name' => 'targets_challenge_id', 'type' => 'id', 'required' => false, 'label' => 'Targets challenge', 'source' => 'typed'],
             ['name' => 'effective_at', 'type' => 'text', 'required' => false, 'label' => 'Effective at', 'source' => 'typed'],
             ['name' => 'targets_finding_law_id', 'type' => 'id', 'required' => false, 'label' => 'Targets finding law', 'source' => 'typed'],
@@ -1448,6 +1450,7 @@ return [
             ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case', 'source' => 'in_front'],
             ['name' => 'title', 'type' => 'text', 'required' => false, 'label' => 'Title', 'source' => 'typed'],
             ['name' => 'body', 'type' => 'longtext', 'required' => false, 'label' => 'Body', 'source' => 'typed'],
+            ['name' => 'attachment', 'type' => 'object', 'required' => false, 'label' => 'Attachment', 'source' => 'typed'],
         ],
     ],
     'F-ADV-003' => [
@@ -1458,6 +1461,7 @@ return [
             ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case', 'source' => 'in_front'],
             ['name' => 'title', 'type' => 'text', 'required' => false, 'label' => 'Title', 'source' => 'typed'],
             ['name' => 'body', 'type' => 'longtext', 'required' => false, 'label' => 'Body', 'source' => 'typed'],
+            ['name' => 'attachment', 'type' => 'object', 'required' => false, 'label' => 'Attachment', 'source' => 'typed'],
         ],
     ],
     'F-ADV-004' => [
@@ -1468,6 +1472,7 @@ return [
             ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case', 'source' => 'in_front'],
             ['name' => 'title', 'type' => 'text', 'required' => false, 'label' => 'Title', 'source' => 'typed'],
             ['name' => 'body', 'type' => 'longtext', 'required' => false, 'label' => 'Body', 'source' => 'typed'],
+            ['name' => 'attachment', 'type' => 'object', 'required' => false, 'label' => 'Attachment', 'source' => 'typed'],
         ],
     ],
     'F-ADV-005' => [
