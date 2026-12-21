@@ -168,9 +168,86 @@ class WakeWords(unittest.TestCase):
         self.assertFalse(b.feed(b"box_name", 0.8))   # nothing wakes, and nothing fails
 
     def test_the_names_come_from_the_settings_with_the_older_setting_read_as_aliases(self):
-        self.assertEqual(wakewords.names(dict(config.DEFAULTS)), ["hey_jarvis"])
+        # Order of 2026-12-20: the word of a box is "computer"; "hey_jarvis" stays as an alias.
+        self.assertEqual(wakewords.names(dict(config.DEFAULTS)), ["computer", "hey_jarvis"])
         self.assertEqual(wakewords.names({"wake_model": "box_name", "wake_aliases": ["hey_jarvis", "box_name"]}), ["box_name", "hey_jarvis"])
         self.assertEqual(wakewords.names({"wake_model": "", "wake_aliases": ["hey_jarvis"], "wake_words": ["other"]}), ["hey_jarvis", "other"])
+
+    def test_the_word_computer_wakes_the_box_and_hey_jarvis_still_works(self):
+        # The engine is a fake: this proves the settings and the loading, not the hearing of a real model.
+        self.model("computer", "Computer")
+        b = self.bank(dict(config.DEFAULTS))
+        self.assertEqual(b.report, {"active": ["Computer", "Hey Jarvis"], "missing": []})
+        self.assertTrue(b.feed(b"computer", 0.8))
+        self.assertEqual(b.last, "computer")
+        self.assertTrue(b.feed(b"hey_jarvis", 0.8))
+        self.assertEqual(b.last, "hey_jarvis")
+
+    def test_with_no_model_for_computer_the_box_says_so_and_hey_jarvis_still_wakes_it(self):
+        b = self.bank(dict(config.DEFAULTS))
+        self.assertEqual(b.report, {"active": ["Hey Jarvis"], "missing": [{"name": "Computer", "reason": "not_found"}]})
+        self.assertIn("The wake word model for Computer is missing, so", self.lines[0])
+        self.assertTrue(b.feed(b"hey_jarvis", 0.8))
+
+    def test_the_box_tells_the_words_it_holds(self):
+        self.model("computer", "Computer")
+        self.model("Bad Name", "Bad")          # not a model name: left out
+        shelf = wakewords.shelf(self.conf)
+        self.assertEqual(shelf, [{"name": "computer", "word": "Computer"}, {"name": "hey_jarvis", "word": "Hey Jarvis"}])
+        for i in range(30):
+            self.model("word_%02d" % i, "Word %d" % i)
+        self.assertEqual(len(wakewords.shelf(self.conf)), wakewords.SHELF_MAX)
+
+    def test_the_word_is_a_setting_of_the_box_and_only_a_word_on_the_box_is_taken(self):
+        path = os.path.join(self.conf, "settings.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"wake_cutoff": 0.9}, f)
+        self.assertFalse(wakewords.choose("computer", path, self.conf))    # no files for it on this box
+        self.assertFalse(wakewords.choose("../secret", path, self.conf))   # not a model name
+        self.model("computer", "Computer")
+        self.assertFalse(wakewords.choose("computer", path, self.conf))    # it is the word already (the default)
+        self.assertTrue(wakewords.choose("hey_jarvis", path, self.conf))
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"wake_cutoff": 0.9, "wake_model": "hey_jarvis"})   # the other settings stay
+        self.assertTrue(wakewords.choose("", path, self.conf))             # no word of its own: the aliases still wake it
+        self.assertTrue(wakewords.choose("computer", path, self.conf))
+        self.assertFalse(os.path.exists(path + ".new"))
+
+    def test_the_box_takes_the_word_a_person_chose_on_the_node(self):
+        self.model("computer", "Computer")
+        path = os.path.join(self.conf, "settings.json")
+        sent, answers = [], [{"ok": True}, {"ok": True, "wake_model": "hey_jarvis"}, {"ok": True, "wake_model": "not_here"}]
+
+        def cfg():
+            d = dict(config.DEFAULTS)
+            try:
+                with open(path, encoding="utf-8") as f:
+                    d.update(json.load(f))
+            except OSError:
+                pass
+            return d
+
+        def post(body):
+            sent.append(body)
+            if not answers:
+                raise OSError("the node is away")
+            return answers.pop(0)
+
+        sync = wakewords.Sync(post, cfg, log=self.lines.append, settings_file=path, conf_dir=self.conf)
+        b = self.bank(cfg())
+        self.assertFalse(sync.once(b))                       # the node names no word: nothing changes
+        self.assertEqual(sent[0], {"active": ["Computer", "Hey Jarvis"], "missing": [], "model": "computer",
+                                   "available": [{"name": "computer", "word": "Computer"}, {"name": "hey_jarvis", "word": "Hey Jarvis"}]})
+        self.assertTrue(sync.once(b))                        # a person chose Hey Jarvis on the node
+        self.assertEqual(cfg()["wake_model"], "hey_jarvis")
+        self.assertIn("the word of this box is now Hey Jarvis, as chosen on the node", self.lines)
+        b = self.bank(cfg())
+        self.assertEqual(b.report, {"active": ["Hey Jarvis"], "missing": []})
+        self.assertFalse(sync.once(b))                       # a word that is not on this box is not taken
+        self.assertEqual(cfg()["wake_model"], "hey_jarvis")
+        self.assertEqual(sent[2]["model"], "hey_jarvis")
+        self.assertFalse(sync.once(b))                       # the node is away: nothing changes, nothing fails
+        self.assertTrue(any("wake words not reported" in line for line in self.lines))
 
     def test_each_problem_is_one_plain_sentence(self):
         for reason in ("not_found", "not_loaded"):

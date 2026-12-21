@@ -46,6 +46,10 @@ async function call(method, path, body) {
 const saveMine = () => call('PUT', '/settings/voice-sounds', { sounds: !!state.value.mine.sounds, speak_confirmations: !!state.value.mine.speak_confirmations });
 const saveRoom = (r) => call('PUT', `/settings/voice-sounds/rooms/${r.id}`, { sounds: !!r.sounds, speak_confirmations: !!r.speak_confirmations,
     ...(state.value.speech.rooms_ready ? { speed: r.speed ?? null, volume: r.volume ?? null } : {}) });
+/* W-0743: the word of a room box is a setting of the box. A person chooses one of the words the box holds;
+   the box takes it at its next report and the row then shows it. */
+const wordOf = (b) => b.asked ?? b.model ?? '';
+const saveWord = (b, word) => call('PUT', `/settings/voice-sounds/boxes/${b.id}/wake-word`, { word });
 const saveSpeech = () => { const m = state.value.speech.mine; return call('PUT', '/settings/voice-sounds/speech', { speed: m.speed ?? null, volume: m.volume ?? null, voice: m.voice ?? null }); };
 const volumeSteps = () => { const v = state.value.speech.volume, out = []; for (let n = v.min; n <= v.max; n += 10) out.push(n); return out; };
 const voiceLabel = (v) => t('c_personal.vsn_voice_option', { about: t('c_personal.vsn_voice_' + v.about), quality: t('c_personal.vsn_quality_' + v.quality), mb: v.mb });
@@ -176,6 +180,15 @@ const when = (s) => { const d = new Date(Number(s) * 1000); return Number.isNaN(
                             <span class="frame-row-s">{{ t('c_personal.vsn_reported', { when: when(b.at) }) }}</span>
                             <span v-if="b.active.length" class="frame-row-s">{{ t('c_personal.vsn_wake_active', { words: b.active.join(', ') }) }}</span>
                             <span v-for="m in b.missing" :key="m.name" class="frame-row-s">{{ m.text }}</span>
+                            <label v-if="b.model !== null && b.model !== undefined" class="frame-row-s vsn-word">
+                                <span>{{ t('c_personal.vsn_word_label') }}</span>
+                                <select class="field-input" :value="wordOf(b)" :disabled="busy" @change="saveWord(b, $event.target.value)">
+                                    <option value="">{{ t('c_personal.vsn_word_none') }}</option>
+                                    <option v-if="b.model && !b.available.some(a => a.name === b.model)" :value="b.model" disabled>{{ t('c_personal.vsn_word_absent', { name: b.model }) }}</option>
+                                    <option v-for="a in b.available" :key="a.name" :value="a.name">{{ a.word }}</option>
+                                </select>
+                            </label>
+                            <span v-if="b.asked !== null && b.asked !== undefined" class="frame-row-s" role="status">{{ t('c_personal.vsn_word_waits') }}</span>
                         </span>
                         <span v-if="!b.active.length" role="alert" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.vsn_wake_no_word') }}</span>
                     </li>
@@ -184,3 +197,8 @@ const when = (s) => { const d = new Date(Number(s) * 1000); return Number.isNaN(
         </div>
     </div>
 </template>
+
+<style scoped>
+.vsn-word { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, .5rem); }
+.vsn-word select { min-block-size: var(--target-min, 2.75rem); max-inline-size: 100%; }
+</style>

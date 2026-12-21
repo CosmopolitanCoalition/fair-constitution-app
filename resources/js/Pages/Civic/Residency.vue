@@ -44,6 +44,7 @@ import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { addProtomapsBasemap } from '@/lib/protomapsBasemap.js';
 import { currentLocation } from '@/lib/locationPermission';
+import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n();
@@ -431,6 +432,7 @@ async function addBasemap(target) {
 
 const pickerEl = ref(null);
 let pickerMap = null;
+let pickerRemoteOff = null;
 let pickerPin = null;
 
 function setPickerPin(lat, lng) {
@@ -464,14 +466,17 @@ async function mountPickerMap() {
         // container (Map.Keyboard.addHooks), making the map itself focusable
         // while it also holds focusable descendants (zoom links, attribution).
         // axe flags that as a focusable element with focusable descendants.
-        // Arrow-key panning is not a needed path here: the picker is reached by
-        // "Use my current location" and search-by-name, and clicking drops the
-        // pin. Disabling the handler leaves the container non-focusable.
+        // Off a television the picker is reached by "Use my current location"
+        // and search-by-name, and a click drops the pin, so the container
+        // stays non-focusable there.
         keyboard: false,
         zoomControl: true,
         attributionControl: true,
         worldCopyJump: true,
     });
+    // TV remote (W-0975): OK enters the map, the arrows move it, Back leaves it.
+    // On a television only, the map becomes a stop of the arrows.
+    pickerRemoteOff = attachMapRemote(pickerMap, mapRemoteWords(t));
     pickerMap.attributionControl.setPrefix(
         '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>',
     );
@@ -486,6 +491,7 @@ async function mountPickerMap() {
 }
 
 function unmountPickerMap() {
+    pickerRemoteOff?.(); pickerRemoteOff = null;
     if (pickerMap) pickerMap.remove();
     pickerMap = null;
     pickerPin = null;
@@ -495,6 +501,7 @@ function unmountPickerMap() {
 
 const mapEl = ref(null);
 let map = null;
+let mapRemoteOff = null;
 let boundaryLayer = null;
 
 async function mountMap() {
@@ -504,14 +511,15 @@ async function mountMap() {
     if (!mapEl.value || map) return;
 
     map = L.map(mapEl.value, {
-        // keyboard: false — see the picker map. This is a display-only boundary
-        // view; arrow-key panning is not needed, so the container stays a
-        // non-focusable region and does not hold focus with focusable children.
+        // keyboard: false — see the picker map. Off a television this is a
+        // display-only boundary view and the container stays a non-focusable region.
         keyboard: false,
         zoomControl: true,
         attributionControl: true,
         worldCopyJump: true,
     });
+    // TV remote (W-0975): the same remote mode as the other maps.
+    mapRemoteOff = attachMapRemote(map, mapRemoteWords(t));
     map.attributionControl.setPrefix(
         '<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>',
     );
@@ -547,6 +555,7 @@ async function mountMap() {
 }
 
 function unmountMap() {
+    mapRemoteOff?.(); mapRemoteOff = null;
     if (map) map.remove();
     map = null;
     boundaryLayer = null;

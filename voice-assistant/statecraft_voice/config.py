@@ -19,9 +19,12 @@ DEFAULTS = {
     "live_port": 10301,          # streaming speech to text for the words on screen; 0 turns it off
     "dictate_max_s": 600,        # longest dictation
     "wake_words": ["hey_jarvis"],  # older setting: its names count as aliases (wakewords.py)
-    # Lane voice-sounds (W-0743): the model trained on the name of this box, and more words that also wake it.
-    "wake_model": "",
+    # Lane voice-sounds (W-0743): the word of this box, and more words that also wake it. Order of
+    # 2026-12-20: the word is "computer", with no name for the assistant; "hey_jarvis" stays as an alias.
+    # A person changes the word of a box on the node (Settings, Voice sounds); the loop writes it here.
+    "wake_model": "computer",
     "wake_aliases": ["hey_jarvis"],
+    "wake_check_s": 60,          # seconds between two questions to the node for a new word of this box
     "wake_cutoff": 0.8,          # probability needed to wake
     "wake_cutoff_speaking": 0.8,  # same while the assistant speaks: its own voice is echo cancelled
     "silence_ms": 1400,          # quiet that ends a request

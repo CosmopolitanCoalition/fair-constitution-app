@@ -18,6 +18,7 @@
  */
 import { computed, reactive, ref, watch } from 'vue';
 import { Link, router, useForm, usePage, useRemember } from '@inertiajs/vue3';
+import { FILE_ACCEPT, PHOTO_ACCEPT, fileProblem, filingBody, sizeParts, takesFile } from '@/lib/filingFiles.js';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
@@ -157,6 +158,22 @@ function chooseCase(item) {
 }
 function clearCase() { filingForm.case_id = ''; selectedCase.value = null; }
 
+/* W-0936: a photo or a file with evidence or a brief. One file a filing. The server reads the kind from
+   the bytes and checks the size again; the page says a problem before the upload starts. */
+const attachment = ref(null);
+const attachmentError = ref('');
+const takesAttachment = computed(() => takesFile(composerType.value));
+function pickAttachment(event) {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = ''; // the same file can be chosen again after it was removed
+    const problem = fileProblem(file, props.composer.files?.max_bytes ?? 0);
+    attachmentError.value = problem ? t('c_civic_courts.ff_problem_' + problem, { mb: Math.floor((props.composer.files?.max_bytes ?? 0) / 1048576) }) : '';
+    attachment.value = problem ? null : file;
+}
+function removeAttachment() { attachment.value = null; attachmentError.value = ''; }
+const attachmentSize = computed(() => { const p = sizeParts(attachment.value?.size ?? 0); return t('c_civic_courts.ff_' + p.key, { n: p.n }); });
+watch(takesAttachment, (takes) => { if (!takes) removeAttachment(); });
+
 const activeHint = computed(
     () => props.composer.types.find((ct) => ct.id === composerType.value)?.hint ?? '',
 );
@@ -197,14 +214,12 @@ function submitFiling() {
     /* F-ADV-002/003/004 — append to an existing case under the attach-window. */
     router.post(
         `/cases/${filingForm.case_id}/filings`,
-        {
-            form_id: composerType.value,
-            title: filingForm.title,
-            body: filingForm.body,
-        },
+        filingBody(composerType.value, filingForm.title, filingForm.body, attachment.value),
         {
             ...options,
-            onSuccess: () => filingForm.reset('title', 'body'),
+            // A file is sent as a form with parts.
+            forceFormData: !!attachment.value && takesAttachment.value,
+            onSuccess: () => { filingForm.reset('title', 'body'); removeAttachment(); },
         },
     );
 }
@@ -430,6 +445,28 @@ function submitFiling() {
                     </template>
                 </Field>
 
+                <!-- W-0936: a photo from the camera of a phone, or a file, with evidence or a brief. -->
+                <fieldset v-if="takesAttachment" class="av-picker av-file">
+                    <legend>{{ t('c_civic_courts.ff_legend') }}</legend>
+                    <p class="cj-reason">{{ t('c_civic_courts.ff_hint', { mb: Math.floor((composer.files?.max_bytes ?? 0) / 1048576) }) }}</p>
+                    <div v-if="attachment" class="selected-case" role="status">
+                        <strong>{{ t('c_civic_courts.ff_chosen', { name: attachment.name }) }}</strong>
+                        <span>{{ attachmentSize }}</span>
+                        <button type="button" class="btn btn--ghost btn--sm" @click="removeAttachment">{{ t('c_civic_courts.ff_remove') }}</button>
+                    </div>
+                    <div v-else class="av-file-fields">
+                        <label class="av-file-field">
+                            <span>{{ t('c_civic_courts.ff_take_photo') }}</span>
+                            <input type="file" class="field-input" :accept="PHOTO_ACCEPT" capture="environment" :disabled="!can.file || filingBusy" @change="pickAttachment" />
+                        </label>
+                        <label class="av-file-field">
+                            <span>{{ t('c_civic_courts.ff_choose_file') }}</span>
+                            <input type="file" class="field-input" :accept="FILE_ACCEPT" :disabled="!can.file || filingBusy" @change="pickAttachment" />
+                        </label>
+                    </div>
+                    <p v-if="attachmentError || filingForm.errors.attachment" role="alert">{{ attachmentError || filingForm.errors.attachment }}</p>
+                </fieldset>
+
                 <div class="civ-actions">
                     <button type="submit" class="btn btn--primary" :disabled="!can.file || filingBusy">
                         {{ filingBusy ? t('c_institutions.advocate_console.submitting', 'Submitting…') : t('c_institutions.advocate_console.submit_docket', 'Submit to the docket') }}
@@ -467,4 +504,7 @@ function submitFiling() {
 .av-picker > legend { font-weight: 600; padding: 0; margin-block-end: var(--space-2); }
 .selected-case { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); border-radius: var(--radius-md); background: var(--gov-surface); overflow-wrap: anywhere; }
 .selected-case .btn { align-self: flex-start; }
+.av-file-fields { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.av-file-field { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
+.av-file-field input { min-block-size: var(--target-min, 2.75rem); max-inline-size: 100%; }
 </style>

@@ -200,6 +200,10 @@ onBeforeUnmount(() => {
         <p v-if="on && state.send_audio" class="transcript-panel__note" role="status">
             {{ sending === 'refused' ? w('mic_refused') : (micLive ? w('sending') : w('not_sending')) }}
         </p>
+        <!-- W-0935: a person in the room reads live captions and the room does not record. Every person in the room sees it. -->
+        <p v-else-if="state.captions_wanted" class="transcript-panel__note" role="status">
+            {{ !state.send_audio ? w('captions_read') : (sending === 'refused' ? w('mic_refused') : (micLive ? w('captions_sending') : w('captions_not_sending'))) }}
+        </p>
 
         <form v-if="state.can_turn && settingsOpen" class="transcript-panel__settings" @submit.prevent="turnOn">
             <label>

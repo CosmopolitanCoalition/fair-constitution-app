@@ -16,6 +16,7 @@ import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 // Setup flow 19 (W-0784): 'Invite a guest' for a person in the hearing.
 import GuestHostPanel from '@/Components/Civic/Room/GuestHostPanel.vue';
 import TranscriptPanel from '@/Components/Civic/Room/TranscriptPanel.vue';
+import RoomCaptions from '@/Components/Civic/Room/RoomCaptions.vue';
 import { personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import TranslateControl from '@/Components/Messages/TranslateControl.vue';
 import TranslateNote from '@/Components/Messages/TranslateNote.vue';
@@ -130,6 +131,8 @@ useSpoken(ROOM_ACT, (act) => {
             :pseudonym="voice.myMxid" :subject-user-id="voice.myUserId"
             :variant="variant" :roster="seating" :floor-holder="floorHolder" :display-names="displayNames" />
         <CivicFloor v-else :variant="variant" :roster="seating" :floor-holder="floorHolder" />
+        <!-- W-0935: live captions, directly under the stage. Any person who may read the room turns them on. -->
+        <RoomCaptions v-if="guestCall" :kind="guestCall.kind" :id="guestCall.id" />
         <GuestHostPanel v-if="voice.enabled && voice.myUserId && guestCall" :kind="guestCall.kind" :id="guestCall.id" />
         <!-- W-0967: the transcript of the sitting. Everyone sees whether it is kept. -->
         <TranscriptPanel v-if="guestCall" :kind="guestCall.kind" :id="guestCall.id" :call-room="voice.roomId || null" :signed-in="!!voice.myUserId" />

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Rooms;
 
 use App\Http\Controllers\Controller;
 use App\Services\Rooms\GuestCalls;
+use App\Services\Transcripts\LiveCaptions;
 use App\Services\Transcripts\MeetingTranscripts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *   GET    /rooms/transcript/panel?kind=&id=     what a person in the room sees: on or off, who may turn it
  *   POST   /rooms/transcript/on | off            the presiding role or the owner of the room. Off in a public
  *                                                body: only with the power the body gave, and with a reason
- *   POST   /rooms/transcript/audio               one bounded piece of the person's own microphone audio (WAV)
+ *   POST   /rooms/transcript/audio               one bounded piece of the person's own microphone audio (WAV). In a room
+ *                                                that does not record it feeds the live captions (LiveCaptions, W-0935)
  *   GET    /rooms/transcript/captions            the lines after a place, in the caption language
  *   POST   /rooms/transcript/language            the caption language of the person
  *   GET    /transcripts/{id}                     the transcript page, under the record of the body
@@ -33,11 +35,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class MeetingTranscriptController extends Controller
 {
-    public function __construct(private readonly MeetingTranscripts $transcripts) {}
+    public function __construct(private readonly MeetingTranscripts $transcripts, private readonly LiveCaptions $captions) {}
 
     public function panel(Request $request): JsonResponse
     {
-        return response()->json($this->transcripts->state($request->user(), $this->ref($request)) + ['languages' => self::languages()]);
+        return response()->json($this->state($request, $this->ref($request)) + ['languages' => self::languages()]);
     }
 
     public function on(Request $request): JsonResponse
@@ -52,7 +54,7 @@ class MeetingTranscriptController extends Controller
         return $this->answer(function () use ($request, $ref, $data) {
             $this->transcripts->turnOn($request->user(), $ref, $data);
 
-            return $this->transcripts->state($request->user(), $ref);
+            return $this->state($request, $ref);
         });
     }
 
@@ -65,7 +67,7 @@ class MeetingTranscriptController extends Controller
         return $this->answer(function () use ($request, $ref, $data) {
             $this->transcripts->turnOff($request->user(), $ref, $data['reason'] ?? null);
 
-            return $this->transcripts->state($request->user(), $ref);
+            return $this->state($request, $ref);
         });
     }
 
@@ -79,7 +81,15 @@ class MeetingTranscriptController extends Controller
             return response()->json(['error' => __('This piece of audio is too long.')], 422);
         }
 
-        return $this->answer(fn () => $this->transcripts->accept($request->user(), $ref, (string) $file->get()));
+        return $this->answer(function () use ($request, $ref, $file) {
+            // Work row W-0935: the room does not record and a person reads live captions. The piece becomes one
+            // caption line that is not kept (LiveCaptions). A room that records takes the transcript path as before.
+            if (! $this->captions->kept($ref) && $this->captions->wanted($ref)) {
+                return $this->captions->take($request->user(), $ref, (string) $file->get());
+            }
+
+            return $this->transcripts->accept($request->user(), $ref, (string) $file->get());
+        });
     }
 
     public function captions(Request $request): JsonResponse
@@ -88,7 +98,7 @@ class MeetingTranscriptController extends Controller
         $data = $request->validate(['after' => ['sometimes', 'integer', 'min:0'], 'language' => ['sometimes', 'string', 'max:12']]);
         abort_unless($this->transcripts->mayRead($request->user(), $ref), 403, __('The transcript of a private room is read only by its members.'));
         $t = $this->transcripts->active($ref);
-        $state = $this->transcripts->state($request->user(), $ref);
+        $state = $this->state($request, $ref);
         $only = ['on' => $state['on'], 'send_audio' => $state['send_audio'], 'chunk_seconds' => $state['chunk_seconds']];
         if ($t === null) {
             return response()->json($only + ['lines' => [], 'last' => (int) ($data['after'] ?? 0), 'note' => null]);
@@ -187,6 +197,26 @@ class MeetingTranscriptController extends Controller
 
             return ['ok' => true];
         });
+    }
+
+    /**
+     * The state of the transcript, with the live captions of the room laid over it (work row W-0935): while a
+     * person reads captions in a room that does not record, the device of each speaker sends its audio in the
+     * short pieces of captions. The panel says so to every person in the room.
+     *
+     * @return array<string, mixed>
+     */
+    private function state(Request $request, array $ref): array
+    {
+        $state = $this->transcripts->state($request->user(), $ref);
+        $captions = $this->captions->state($request->user(), $ref);
+        $state['captions_wanted'] = $captions['wanted'] && ! $captions['kept'];
+        if ($captions['send_audio']) {
+            $state['send_audio'] = true;
+            $state['chunk_seconds'] = $captions['seconds'];
+        }
+
+        return $state;
     }
 
     /** The languages of the registry, for the caption picker. */

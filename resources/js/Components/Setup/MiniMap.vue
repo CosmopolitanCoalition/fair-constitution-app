@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
 
 const { t } = useI18n()
 
@@ -27,6 +28,7 @@ const status = ref('idle')   // idle | loading | polygon | overlay | empty | err
 const errorMsg = ref('')
 
 let map          = null
+let remoteOff    = null
 let polygonLayer = null
 let rasterLayer  = null
 let rasterBlobUrl = null
@@ -212,6 +214,9 @@ onMounted(() => {
         keyboard:        false,
         tap:             false,
     }).setView([0, 0], 2)
+    // TV remote (W-0975): the same remote mode as the other maps. OK enters, the arrows move the
+    // picture, Back leaves. Off a television this stays a picture with no controls and no stop.
+    remoteOff = attachMapRemote(map, mapRemoteWords(t))
 
     // No base tiles — just the polygon + raster on a dark backdrop.
     if (props.jurisdictionId) requestLoad(props.jurisdictionId)
@@ -221,6 +226,7 @@ onBeforeUnmount(() => {
     activeLoadId++
     if (unlockTimer) { clearTimeout(unlockTimer); unlockTimer = null }
     destroyLayers()
+    if (remoteOff) { remoteOff(); remoteOff = null }
     if (map) { map.remove(); map = null }
 })
 
@@ -229,7 +235,7 @@ watch(() => props.jurisdictionId, (id) => requestLoad(id))
 
 <template>
     <div class="relative w-full h-full">
-        <div ref="mapContainer" class="absolute inset-0 rounded-md bg-gray-950" />
+        <div ref="mapContainer" class="absolute inset-0 rounded-md bg-gray-950" role="region" :aria-label="t('c_setup_components.mini_map.label')" />
         <div
             v-if="status === 'idle'"
             class="absolute inset-0 flex items-center justify-center text-gray-400 text-xs"

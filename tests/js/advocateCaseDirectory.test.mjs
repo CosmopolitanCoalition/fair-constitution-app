@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
 import { stubFor } from './lib/enI18nStub.mjs';
+import * as filingFiles from '../../resources/js/lib/filingFiles.js'; // W-0936: the page reads the real file rules
 
 const id = n => `70000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const row = n => ({ id: id(n), title: 'Same case title', docket_no: `Docket ${n}`, status: 'paneled', state: 'Paneled', href: '/cases/' + id(n) });
@@ -64,7 +65,7 @@ async function fixture(t, { registered = true } = {}) {
                 get(url, data, options) { reads.push({ url, data, options }); options.onStart?.(); },
                 post(url, data, options) { filings.push({ url, data: copy(data), options }); options.onStart?.(); },
             },
-        } : stubFor(name) ?? { default: name.endsWith('/Field.vue') ? Field : Card };
+        } : name === '@/lib/filingFiles.js' ? filingFiles : stubFor(name) ?? { default: name.endsWith('/Field.vue') ? Field : Card };
         return new vm.SyntheticModule(Object.keys(values), function () { for (const [key, value] of Object.entries(values)) this.setExport(key, value); }, { context });
     });
     await module.evaluate();

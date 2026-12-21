@@ -1,4 +1,4 @@
-<script setup>
+<script setup>import HelpBox from '@/Components/Ui/HelpBox.vue';
 import SortedRows from '@/Components/Ui/SortedRows.vue';
 import SortTh from '@/Components/Ui/SortTh.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -669,10 +669,9 @@ onBeforeUnmount(() => {
                         <SortTh :sort="tableSort" col="with_pop" :value="(l) => Number(l.with_pop)" :label="t('c_shell_components.geodata_pull_panel.col_populated', 'Populated / Jurisdictions')" class="py-1 text-right font-semibold">
                             <span class="relative group inline-flex items-center gap-1 cursor-help">
                                 {{ t('c_shell_components.geodata_pull_panel.col_populated', 'Populated / Jurisdictions') }}
-                                <span class="text-gray-600 text-[9px]">?</span>
-                                <div class="pointer-events-none absolute right-0 top-full mt-0.5 z-50 w-64 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 normal-case tracking-normal font-normal text-left leading-snug hidden group-hover:block shadow-lg">
+                                <HelpBox inside mark-class="text-gray-600 text-[9px]" box-class="pointer-events-none absolute right-0 top-full mt-0.5 z-50 w-64 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 normal-case tracking-normal font-normal text-left leading-snug shadow-lg">
                                     {{ t('c_shell_components.geodata_pull_panel.col_populated_hint', 'Right-hand number is how many jurisdictions exist at this level. Left is how many carry a population. A jurisdiction can legitimately hold zero — a neighbourhood smaller than a 100 m raster pixel that falls between populated pixels reads zero and is still a real place.') }}
-                                </div>
+                                </HelpBox>
                             </span>
                         </SortTh>
                         <SortTh :sort="tableSort" col="pop_sum" :value="(l) => Number(l.pop_sum)" class="py-1 text-right font-semibold">{{ t('c_shell_components.geodata_pull_panel.col_population', 'Population') }}</SortTh>
@@ -712,10 +711,9 @@ onBeforeUnmount(() => {
                             :class="earthPopulation > 0 ? 'text-emerald-300' : 'text-gray-600'">
                             <span class="relative group inline-flex items-center gap-1 cursor-help">
                                 {{ localeFmt.number(earthPopulation) }}
-                                <span class="text-gray-600 text-[9px] font-normal">?</span>
-                                <div class="pointer-events-none absolute right-0 bottom-full mb-0.5 z-50 w-64 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 font-normal text-left leading-snug hidden group-hover:block shadow-lg">
+                                <HelpBox mark-class="text-gray-600 text-[9px] font-normal" box-class="pointer-events-none absolute right-0 bottom-full mb-0.5 z-50 w-64 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 font-normal text-left leading-snug shadow-lg">
                                     {{ t('c_shell_components.geodata_pull_panel.earth_rollup', { level: rollupLevel }) }}
-                                </div>
+                                </HelpBox>
                             </span>
                         </td>
                     </tr>

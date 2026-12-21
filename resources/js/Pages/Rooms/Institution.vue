@@ -17,6 +17,7 @@ import LiveRoom from '@/Components/Civic/Room/LiveRoom.vue';
 // Setup flow 19 (W-0784): 'Invite a guest' for a person in the room.
 import GuestHostPanel from '@/Components/Civic/Room/GuestHostPanel.vue';
 import TranscriptPanel from '@/Components/Civic/Room/TranscriptPanel.vue';
+import RoomCaptions from '@/Components/Civic/Room/RoomCaptions.vue';
 import { isGuestIdentity, personLabel } from '@/Components/Civic/Room/roomPresentation.js';
 import { useLiveRoom } from '@/composables/useLiveRoom';
 // Lane translate-button (W-0694): the translate control under a message, and the privacy line.
@@ -111,6 +112,8 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
                     :floor-holder="floorHolder" :active-witness="activeWitness" :display-names="displayNames" />
                 <CivicFloor v-else :variant="variant" :roster="seating" :floor-holder="floorHolder" :active-witness="activeWitness" />
             </div>
+            <!-- W-0935: live captions, directly under the stage. Any person who may read the room turns them on. -->
+            <RoomCaptions v-if="guestCall" :kind="guestCall.kind" :id="guestCall.id" />
             <p v-if="rosterTruncated" class="civ-note">{{ t('c_rooms.roster_preview', { count: rosterLimit }, 'This view shows up to {count} assigned seats. Open the official workspace for the full membership. Other callers appear as they join.') }}</p>
             <GuestHostPanel v-if="voice.myUserId && mayJoin && guestCall" :kind="guestCall.kind" :id="guestCall.id" />
             <!-- W-0967: the transcript of the room. Everyone sees whether it is kept. -->

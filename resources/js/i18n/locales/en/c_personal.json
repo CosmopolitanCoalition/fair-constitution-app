@@ -10784,5 +10784,9 @@
   "pmg_rooms_failed": "The rooms could not be read. Load the page again.",
   "pmg_rooms_empty": "You are in no private room yet.",
   "pmg_rooms_new": "Start a private room",
-  "pmg_rooms_mine": "Open my personal room"
+  "pmg_rooms_mine": "Open my personal room",
+  "vsn_word_label": "The word of this box",
+  "vsn_word_none": "No word of its own (the other words still wake it)",
+  "vsn_word_absent": "{name} (its model is not on this box)",
+  "vsn_word_waits": "The box takes the new word in about one minute. Press Refresh to see it."
 }

@@ -731,6 +731,8 @@ Route::middleware('auth')->group(function () {
     // Lane voice-quality: the person's speed, speech volume and voice, and one sample sentence in a voice.
     Route::put('/settings/voice-sounds/speech', [$vsn, 'saveSpeech'])->middleware('throttle:30,1,jv-vsn-speech')->name('settings.voice-sounds.speech');
     Route::post('/settings/voice-sounds/hear', [$vsn, 'hear'])->middleware('throttle:10,1,jv-vsn-hear')->name('settings.voice-sounds.hear');
+    // W-0743: the word of a room box is a setting of the box; a person chooses it here and the box takes it.
+    Route::put('/settings/voice-sounds/boxes/{box}/wake-word', [$vsn, 'saveWakeWord'])->where('box', '[a-f0-9]{16}')->middleware('throttle:30,1,jv-vsn-word')->name('settings.voice-sounds.wake-word');
     Route::put('/settings/voice-sounds/rooms/{room}', [$vsn, 'saveRoom'])->whereUuid('room')->middleware('throttle:30,1,jv-vsn-room')->name('settings.voice-sounds.room');
     Route::get('/voice-sounds/{name}.wav', [$vsn, 'sound'])->where('name', 'wake|acknowledge|done|error|notice|dictation_start|dictation_end')->middleware('throttle:120,1,jv-vsn-sound')->name('voice-sounds.file');
 });
@@ -3214,6 +3216,9 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('case')->name('judiciary.cases.warrants');                    // F-JDG-010
     Route::post('/cases/{case}/filings', [\App\Http\Controllers\Judiciary\CaseController::class, 'filing'])
         ->whereUuid('case')->name('judiciary.cases.filings.store');               // F-ADV-002/003/004
+    // Work row W-0936: one file of the docket. The docket of a case is public (Art. II §2), and so is a file on it.
+    Route::get('/cases/{case}/attachments/{attachment}', [\App\Http\Controllers\Judiciary\CaseController::class, 'attachment'])
+        ->whereUuid(['case', 'attachment'])->middleware('throttle:120,1,case-attachment')->name('judiciary.cases.attachments.show')->withoutMiddleware('auth');
     Route::post('/cases/{case}/hearing', [\App\Http\Controllers\Judiciary\CaseController::class, 'hearing'])
         ->whereUuid('case')->name('judiciary.cases.hearing');                     // F-JDG-011
     Route::post('/cases/{case}/deliberation', [\App\Http\Controllers\Judiciary\CaseController::class, 'deliberation'])

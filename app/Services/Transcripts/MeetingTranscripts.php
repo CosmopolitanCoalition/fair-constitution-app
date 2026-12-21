@@ -173,6 +173,12 @@ class MeetingTranscripts
             ->orderByDesc('started_at')->orderByDesc('created_at')->orderByDesc('closed_at')->first();
     }
 
+    /** The last transcript of the room, on or closed, or null. For LiveCaptions (work row W-0935), which asks if the room records. */
+    public function current(array $ref): ?object
+    {
+        return $this->latest($ref);
+    }
+
     /** True when the record rule of the body keeps a transcript with no act of a person. */
     public function byRule(array $ref, ?object $latest): bool
     {

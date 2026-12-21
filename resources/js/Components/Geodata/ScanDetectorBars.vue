@@ -1,4 +1,4 @@
-<script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
+<script setup>import HelpBox from '@/Components/Ui/HelpBox.vue';import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
  * The acceptance scan's six detector bars.
@@ -82,7 +82,17 @@ function natureChip(key) {
                               :class="natureChip(d.key)">
                             {{ natureBadge(d.key).text }}
                         </span>
-                        <span class="text-gray-600 text-[9px] cursor-help select-none">?</span>
+                        <HelpBox mark-class="text-gray-600 text-[9px]" box-class="pointer-events-none absolute left-4 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1">
+                            <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.scan_detector_bars.measures_label', 'Measures.') }}</span> {{ describeCheck(d.key).measures }}</div>
+                            <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.scan_detector_bars.why_label', 'Why it matters.') }}</span> {{ describeCheck(d.key).why }}</div>
+                            <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.scan_detector_bars.reading_label', 'How to read it.') }}</span> {{ describeCheck(d.key).reading }}</div>
+                            <div v-if="describeCheck(d.key).remedy">
+                                <span class="text-gray-400 font-semibold">{{ t('c_shell_components.scan_detector_bars.remedy_label', 'Default remedy.') }}</span> {{ describeCheck(d.key).remedy }}
+                            </div>
+                            <div class="pt-1 border-t border-gray-600 text-gray-400">
+                                {{ natureBadge(d.key).hint }}
+                            </div>
+                        </HelpBox>
                     </span>
                     <span class="tabular-nums shrink-0 ml-3"
                           :class="d.state === 'error' ? 'text-red-400'
@@ -101,17 +111,6 @@ function natureChip(key) {
                     <div v-else-if="d.state === 'error'" class="h-full w-full rounded bg-red-900" />
                 </div>
 
-                <div class="pointer-events-none absolute left-4 top-full mt-0.5 z-50 w-72 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug hidden group-hover:block shadow-lg space-y-1">
-                    <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.scan_detector_bars.measures_label', 'Measures.') }}</span> {{ describeCheck(d.key).measures }}</div>
-                    <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.scan_detector_bars.why_label', 'Why it matters.') }}</span> {{ describeCheck(d.key).why }}</div>
-                    <div><span class="text-gray-400 font-semibold">{{ t('c_shell_components.scan_detector_bars.reading_label', 'How to read it.') }}</span> {{ describeCheck(d.key).reading }}</div>
-                    <div v-if="describeCheck(d.key).remedy">
-                        <span class="text-gray-400 font-semibold">{{ t('c_shell_components.scan_detector_bars.remedy_label', 'Default remedy.') }}</span> {{ describeCheck(d.key).remedy }}
-                    </div>
-                    <div class="pt-1 border-t border-gray-600 text-gray-400">
-                        {{ natureBadge(d.key).hint }}
-                    </div>
-                </div>
             </li>
         </ul>
     </div>

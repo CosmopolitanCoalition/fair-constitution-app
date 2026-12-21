@@ -236,6 +236,62 @@ class VoiceSoundsTest extends TestCase
         $this->assertStringContainsString('is missing, so', $box['missing'][0]['text']);
     }
 
+    /** W-0743: the word of a box is a setting of the box. A person chooses it on the page and the box takes it. */
+    public function test_a_person_chooses_the_word_of_a_box_and_the_box_takes_it_at_its_next_report(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        [$h, $keyId] = $this->voiceKey($ann);
+        $this->roomWithMicrophone($ann, $keyId);
+        $shelf = [['name' => 'computer', 'word' => 'Computer'], ['name' => 'hey_jarvis', 'word' => 'Hey Jarvis']];
+        $report = fn (string $model, array $active) => $this->postJson('/api/v1/assistant/wake-words',
+            ['active' => $active, 'missing' => [], 'model' => $model, 'available' => $shelf], $h)->assertOk()->json();
+
+        // The box tells its word and the words it holds. The node names no other word.
+        $this->assertSame(['ok' => true], $report('computer', ['Computer', 'Hey Jarvis']));
+        $box = $this->actingAs($ann)->getJson('/settings/voice-sounds/data')->assertOk()->json('boxes.0');
+        $this->assertSame(['computer', $shelf, null], [$box['model'], $box['available'], $box['asked']]);
+        $this->assertMatchesRegularExpression('/^[a-f0-9]{16}$/', $box['id']);
+        $this->assertStringNotContainsString($keyId, json_encode($box), 'the id of the key is never on the page');
+        $url = '/settings/voice-sounds/boxes/'.$box['id'].'/wake-word';
+
+        // A word the box does not hold, a name that is no model name, and the box of another person: refused.
+        $this->actingAs($ann)->putJson($url, ['word' => 'atlas'])->assertStatus(422);
+        $this->actingAs($ann)->putJson($url, ['word' => '../x'])->assertStatus(422);
+        $this->actingAs($bo)->putJson($url, ['word' => 'hey_jarvis'])->assertStatus(422);
+
+        // Ann chooses Hey Jarvis. The page says the box has not taken it yet.
+        $asked = $this->actingAs($ann)->putJson($url, ['word' => 'hey_jarvis'])->assertOk()->json('boxes.0');
+        $this->assertSame(['computer', 'hey_jarvis'], [$asked['model'], $asked['asked']]);
+        // The next report of the box gets the word. The box writes it and reports it: the wish is done.
+        $this->assertSame(['ok' => true, 'wake_model' => 'hey_jarvis'], $report('computer', ['Computer', 'Hey Jarvis']));
+        $this->assertSame(['ok' => true], $report('hey_jarvis', ['Hey Jarvis']));
+        $done = $this->actingAs($ann)->getJson('/settings/voice-sounds/data')->json('boxes.0');
+        $this->assertSame(['hey_jarvis', null, ['Hey Jarvis']], [$done['model'], $done['asked'], $done['active']]);
+
+        // Back to the word computer, then no word of its own: the aliases still wake the box.
+        $this->actingAs($ann)->putJson($url, ['word' => 'computer'])->assertOk();
+        $this->assertSame(['ok' => true, 'wake_model' => 'computer'], $report('hey_jarvis', ['Hey Jarvis']));
+        $this->assertSame(['ok' => true], $report('computer', ['Computer', 'Hey Jarvis']));
+        $this->actingAs($ann)->putJson($url, ['word' => ''])->assertOk();
+        $this->assertSame(['ok' => true, 'wake_model' => ''], $report('computer', ['Computer', 'Hey Jarvis']));
+        $this->assertSame(['ok' => true], $report('', ['Hey Jarvis']));
+
+        // An older loop tells no word: the page offers no choice for that box, and a choice is refused.
+        $this->postJson('/api/v1/assistant/wake-words', ['active' => ['Hey Jarvis'], 'missing' => []], $h)->assertOk()->assertExactJson(['ok' => true]);
+        $this->assertNull($this->actingAs($ann)->getJson('/settings/voice-sounds/data')->json('boxes.0.model'));
+        $this->actingAs($ann)->putJson($url, ['word' => 'computer'])->assertStatus(422);
+
+        // The loop and the node agree on what a model name is and on the most words of a box.
+        $loop = (string) file_get_contents(base_path('voice-assistant/statecraft_voice/wakewords.py'));
+        $this->assertStringContainsString('NAME = re.compile(r"'.substr(WakeWordReports::NAME, 1, -1).'")', $loop);
+        $this->assertStringContainsString('SHELF_MAX = '.WakeWordReports::MAX_AVAILABLE, $loop);
+        // The word of a box is "computer" unless its owner changes it, and "hey_jarvis" stays as an alias.
+        $config = (string) file_get_contents(base_path('voice-assistant/statecraft_voice/config.py'));
+        $this->assertStringContainsString('"wake_model": "computer",', $config);
+        $this->assertStringContainsString('"wake_aliases": ["hey_jarvis"],', $config);
+    }
+
     public function test_the_wake_word_sentences_match_the_loop_and_every_sound_file_is_served(): void
     {
         $loop = (string) file_get_contents(base_path('voice-assistant/statecraft_voice/wakewords.py'));

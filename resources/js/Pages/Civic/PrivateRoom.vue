@@ -23,6 +23,7 @@ import InviteButton from '@/Components/Invite/InviteButton.vue';
 // Setup flow 19 (W-0784): 'Invite a guest' for a member of the room.
 import GuestHostPanel from '@/Components/Civic/Room/GuestHostPanel.vue';
 import TranscriptPanel from '@/Components/Civic/Room/TranscriptPanel.vue';
+import RoomCaptions from '@/Components/Civic/Room/RoomCaptions.vue';
 // Lane qr-short-links (W-0702): the room's own short address as a QR code, to open it on another device.
 import QrCode from '@/Components/Sharing/QrCode.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
@@ -170,6 +171,8 @@ useLiveRoom({
                     :title="room.title"
                     :chat-key="'private:' + room.id"
                 />
+                <!-- W-0935: live captions, directly under the stage. A member of the room turns them on; nothing is kept unless the room keeps a transcript. -->
+                <RoomCaptions v-if="guestCall && roomId" :kind="guestCall.kind" :id="guestCall.id" />
                 </template>
                 <template #chat>
 

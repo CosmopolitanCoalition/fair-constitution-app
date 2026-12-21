@@ -10,6 +10,7 @@ use App\Models\User;
  * F-ADV-003 evidence, F-ADV-004 brief): resolve the case + the actor's
  * registered advocate, check that the advocate is joined to the case (operator
  * ruling 2026-12-19), then append the filing under the attach-window gate.
+ * Evidence and a brief may carry one file (work row W-0936, FilingAttachments).
  *
  * @property-read \App\Services\Judiciary\CaseFilingService $filings
  */
@@ -35,11 +36,18 @@ trait DocketsAdvocateFilings
             'body' => isset($payload['body']) ? (string) $payload['body'] : null,
         ]);
 
-        return [
+        $recorded = [
             'case_id' => (string) $case->id,
             'filing_id' => (string) $filing->id,
             'filing_kind' => $filingKind,
             'advocate_id' => (string) $advocate->id,
         ];
+        // Work row W-0936: a photo or a file with evidence or a brief. The file moves under its case and
+        // its row is written inside this filing; the record keeps its name, kind, size and SHA-256.
+        if (is_array($payload['attachment'] ?? null)) {
+            $recorded['attachment'] = app(\App\Services\Judiciary\FilingAttachments::class)->attach($filing, $payload['attachment'], (string) $actor->getKey());
+        }
+
+        return $recorded;
     }
 }

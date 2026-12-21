@@ -248,6 +248,11 @@ class AdvocateController extends Controller
 
         return [
             'types' => $types,
+            // Work row W-0936: the forms that take a photo or a file, and the most bytes of one file on this box.
+            'files' => [
+                'forms' => \App\Services\Judiciary\FilingAttachments::FORMS,
+                'max_bytes' => app(\App\Services\Judiciary\FilingAttachments::class)->maxBytes(),
+            ],
         ];
     }
 

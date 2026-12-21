@@ -323,27 +323,42 @@ class Mic:
 class Detectors(wakewords.Bank):
     """Lane voice-sounds (W-0743): the model trained on the box name and every alias (wakewords.py).
     Each word that loads wakes the box. A missing model is logged and reported in a plain sentence.
-    The words that work are sent to the node once each time they change, for the settings page."""
-    SENT = {"report": None}
+    The words that work are sent to the node each time they change and every wake_check_s seconds,
+    for the settings page. The answer of the node names the word a person chose for this box there:
+    it is written to settings.json and the words load again (wakewords.Sync)."""
 
     def __init__(self):
         from pymicro_wakeword import MicroWakeWord, MicroWakeWordFeatures
+        self._sync = wakewords.Sync(lambda body: screen.post("wake-words", body), settings, log=log)
+        self._ask = threading.Event()   # the words changed: tell the node now
+        self._again = False             # a person chose another word: load the words again
         super().__init__(MicroWakeWord, MicroWakeWordFeatures, settings(), log=log)
+        threading.Thread(target=self._talk, daemon=True).start()
 
     def reset(self):
         self.cfg = settings()
+        before = self.report
         super().reset()
-        if self.report != Detectors.SENT["report"]:
-            Detectors.SENT["report"] = self.report
-            body = dict(self.report)
-            threading.Thread(target=lambda: _report_words(body), daemon=True).start()
+        if self.report != before:
+            self._ask.set()
 
+    def feed(self, chunk, cutoff):
+        if self._again:
+            self._again = False
+            self.reset()
+        return super().feed(chunk, cutoff)
 
-def _report_words(body):
-    try:
-        screen.post("wake-words", body)
-    except Exception as e:
-        log("wake words not reported:", type(e).__name__)
+    def _talk(self):
+        """One small request each wake_check_s seconds, and at once when the words changed."""
+        while True:
+            self._ask.clear()
+            if self._sync.once(self):
+                self._again = True
+            try:
+                wait = max(10.0, float(settings().get("wake_check_s") or 60))
+            except (TypeError, ValueError):
+                wait = 60.0
+            self._ask.wait(wait)
 
 
 def record(mic, wait_s, silence_ms, max_s=None, before="", state="listening", window=None, start_after=0.0, mode_read=None):

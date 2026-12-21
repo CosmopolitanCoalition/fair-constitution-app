@@ -1,4 +1,4 @@
-<script setup>
+<script setup>import HelpBox from '@/Components/Ui/HelpBox.vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
@@ -1920,20 +1920,19 @@ onBeforeUnmount(() => {
                          class="rounded-md border border-status-warning/70 bg-status-warning/15 px-3 py-2 text-xs text-[var(--status-warning-fg)] flex items-center gap-2 flex-wrap">
                         <span class="relative group inline-flex items-center gap-1">
                             ⚑ {{ t('c_setup.step2_map_data.flag_count', { n: flagState.open, s: flagState.open === 1 ? '' : 's' }) }}
-                            <span class="text-status-warning/70 text-[10px] cursor-help select-none">?</span>
 
                             <!-- The count alone reads as "the import failed N times",
                                  which it almost never means. At world scale most of
                                  these describe real geography — see lib/mapHealth.js
                                  for the per-check prose this summarises. -->
-                            <div class="pointer-events-none absolute left-0 top-full mt-1 z-50 w-80 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug hidden group-hover:block shadow-lg space-y-1 normal-case font-normal">
+                            <HelpBox mark-class="text-status-warning/70 text-[10px]" box-class="pointer-events-none absolute left-0 top-full mt-1 z-50 w-80 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1 normal-case font-normal">
                                 <div class="text-gray-200 font-semibold">{{ t('c_setup.step2_map_data.tooltip_title', 'These are statistics, not failures.') }}</div>
                                 <div v-html="t('c_setup.step2_map_data.tooltip_p1', 'Seven checks measure the health of the imported map, the same way the district mapping tool measures population equality and shape compactness. Only <span class=&quot;text-red-300&quot;>orphaned rows</span> describes something the import got wrong.')"></div>
                                 <div v-html="t('c_setup.step2_map_data.tooltip_p2', 'The rest describe the world: disputed borders that must coexist in one game space, island groups administered from a distant mainland, a national source that records the same village at two levels, a country the population raster doesn\'t cover. <span class=&quot;text-gray-400&quot;>Accepting is frequently the correct resolution.</span>')"></div>
                                 <div class="pt-1 border-t border-gray-600 text-gray-400">
                                     {{ t('c_setup.step2_map_data.tooltip_p3', 'A large count is normal on a full-planet import. What matters is whether the structural check is clear — open the viewer and read each check\'s own explainer.') }}
                                 </div>
-                            </div>
+                            </HelpBox>
                         </span>
                         <span v-if="flagState.critical > 0"
                               class="px-1.5 py-0 rounded text-[10px] bg-red-900 text-red-200 border border-red-700">

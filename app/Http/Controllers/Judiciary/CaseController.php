@@ -153,6 +153,8 @@ class CaseController extends Controller
             'panel' => $this->panelProps($case),
             'motions' => $this->filingRows($case, CaseFiling::KIND_MOTION),
             'evidence' => $this->filingRows($case, CaseFiling::KIND_EVIDENCE),
+            // Work row W-0936: the briefs of the case, each with the file its advocate attached.
+            'briefs' => $this->filingRows($case, CaseFiling::KIND_BRIEF),
             // Ruling 2026-12-19: the testimony the court recorded in the hearing (the last 50 entries).
             'testimony' => $this->testimonyRows($case),
             'jury' => $this->juryProps($case, $isJudge),
@@ -314,14 +316,54 @@ class CaseController extends Controller
             return back()->withErrors(['constitution' => __('A case filing is a motion, evidence, or a brief.')]);
         }
 
-        $this->engine->file($formId, $request->user(), [
-            'case_id' => (string) $case->id,
-            'judiciary_id' => (string) $case->judiciary_id,
-            'title' => (string) $request->input('title', ''),
-            'body' => (string) $request->input('body', ''),
-        ]);
+        // Work row W-0936: a photo or a file with evidence or a brief. The file waits in a folder of its own
+        // until the engine takes the filing; a filing that is refused leaves no file.
+        $attachments = app(\App\Services\Judiciary\FilingAttachments::class);
+        $held = null;
+        if ($request->hasFile('attachment') || $request->has('attachment')) {
+            if (! in_array($formId, \App\Services\Judiciary\FilingAttachments::FORMS, true)) {
+                return back()->withErrors(['attachment' => __('A file goes with evidence or with a brief.')]);
+            }
+            $file = $request->file('attachment');
+            if (! $file instanceof \Illuminate\Http\UploadedFile) {
+                return back()->withErrors(['attachment' => __('The file did not arrive whole. Send it again.')]);
+            }
+            try {
+                $held = $attachments->hold($file);
+            } catch (\RuntimeException $e) {
+                return back()->withErrors(['attachment' => $e->getMessage()]);
+            }
+        }
 
-        return back()->with('status', __('Filing added to the case docket under the attach-window (Art. IV §4).'));
+        try {
+            $this->engine->file($formId, $request->user(), array_filter([
+                'case_id' => (string) $case->id,
+                'judiciary_id' => (string) $case->judiciary_id,
+                'title' => (string) $request->input('title', ''),
+                'body' => (string) $request->input('body', ''),
+                'attachment' => $held,
+            ], fn ($value) => $value !== null));
+        } catch (\Throwable $e) {
+            $attachments->discard($held);
+            throw $e;
+        }
+
+        return back()->with('status', $held === null
+            ? __('Filing added to the case docket under the attach-window (Art. IV §4).')
+            : __('Filing added to the case docket with its file, under the attach-window (Art. IV §4).'));
+    }
+
+    /**
+     * GET /cases/{case}/attachments/{attachment} — one file of the docket (work row W-0936). The docket of a
+     * case is public, and so is a file on it. A picture and a PDF show in the page; every other kind downloads.
+     */
+    public function attachment(CourtCase $case, string $attachment): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $files = app(\App\Services\Judiciary\FilingAttachments::class);
+        $row = $files->find((string) $case->id, $attachment);
+        abort_if($row === null, 404);
+
+        return $files->send($row);
     }
 
     /** F-JDG-011 — open arguments (paneled/jury_empaneled → heard). */
@@ -699,13 +741,20 @@ class CaseController extends Controller
             ->pluck('body')
             ->all();
 
-        return CaseFiling::query()
+        $filings = CaseFiling::query()
             ->where('case_id', (string) $case->id)
             ->where('filing_kind', $kind)
             ->orderBy('seq')
-            ->get()
+            ->get();
+        // Work row W-0936: the photo or the file an advocate attached to evidence or a brief.
+        $files = in_array($kind, [CaseFiling::KIND_EVIDENCE, CaseFiling::KIND_BRIEF], true)
+            ? app(\App\Services\Judiciary\FilingAttachments::class)->forFilings((string) $case->id, $filings->map(fn (CaseFiling $f) => (string) $f->id)->all())
+            : [];
+
+        return $filings
             ->map(fn (CaseFiling $filing) => [
                 'id' => (string) $filing->id,
+                'attachments' => $files[(string) $filing->id] ?? [],
                 'title' => $filing->title ?? ucfirst($kind),
                 'filed_by' => $filing->filed_by_role ?? '—',
                 'ruling' => $filing->ruling,

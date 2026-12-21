@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Cache;
  *   small box      fewer than two cores or less than 1500 MB: the work runs, slowly, and the page says so.
  *
  * Env overrides (config/transcripts.php): CGA_TRANSCRIPT_CHUNK_SECONDS, CGA_TRANSCRIPT_LANES,
- * CGA_TRANSCRIPT_BACKLOG_MB.
+ * CGA_TRANSCRIPT_BACKLOG_MB, CGA_CAPTION_SECONDS.
  */
 class TranscriptSizing
 {
@@ -35,6 +35,21 @@ class TranscriptSizing
         }
 
         return max(8, min(30, (int) round(48 / $this->host->cores())));
+    }
+
+    /**
+     * Work row W-0935: the seconds of room audio in one piece for live captions that are not kept.
+     * Shorter than a transcript piece, so the words show within a few seconds: 3 on a box of six
+     * cores or more, up to 10 on a box of one core. Never longer than a transcript piece.
+     */
+    public function captionSeconds(): int
+    {
+        $set = self::set('caption_seconds');
+        if ($set !== null) {
+            return max(2, min(30, $set));
+        }
+
+        return min($this->chunkSeconds(), max(3, min(10, (int) round(16 / $this->host->cores()))));
     }
 
     public function lanes(): int
