@@ -107,7 +107,7 @@ const send = () => act(async () => {
                     <p>{{ t('c_personal.phn_share_message_body') }}</p>
                     <div v-if="conversations === null" class="frame-card-foot"><Btn variant="secondary" :disabled="busy || !text.trim()" @click="loadConversations">{{ t('c_personal.phn_share_message_pick') }}</Btn></div>
                     <EmptyState v-else-if="!conversations.length" icon="message-square" :title="t('c_personal.phn_share_message_none')" :body="t('c_me_posts.share_none_body')">
-                        <a href="/civic/rooms" class="btn btn--ghost btn--sm">{{ t('c_personal.phn_share_message_rooms') }}</a>
+                        <a href="/messages" class="btn btn--ghost btn--sm">{{ t('c_personal.phn_share_message_rooms') }}</a>
                     </EmptyState>
                     <form v-else class="me-form" @submit.prevent="send">
                         <Field :label="t('c_personal.phn_share_message_to')">

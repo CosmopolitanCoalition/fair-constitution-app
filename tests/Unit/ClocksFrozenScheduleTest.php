@@ -78,14 +78,27 @@ class ClocksFrozenScheduleTest extends TestCase
             'geodata:pump', 'autoscale:progress-snapshot', 'MaintainSimulationStatisticsJob',
         ]);
 
-        config(['cga.engine_pumps' => true]);
-        foreach ($pumps as $name => $event) {
-            $this->assertTrue($event->filtersPass($this->app), $name.' should run by default');
-        }
+        // W-0575: the two simulation entries also need a simulation run in flight. This test is about
+        // the switch, so it gives them one run.
+        \Illuminate\Support\Facades\Schema::dropIfExists('sim_runs');
+        \Illuminate\Support\Facades\Schema::create('sim_runs', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('status');
+        });
+        \Illuminate\Support\Facades\DB::table('sim_runs')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'status' => 'running']);
 
-        config(['cga.engine_pumps' => false]);
-        foreach ($pumps as $name => $event) {
-            $this->assertFalse($event->filtersPass($this->app), $name.' should skip when pumps are off');
+        try {
+            config(['cga.engine_pumps' => true]);
+            foreach ($pumps as $name => $event) {
+                $this->assertTrue($event->filtersPass($this->app), $name.' should run by default');
+            }
+
+            config(['cga.engine_pumps' => false]);
+            foreach ($pumps as $name => $event) {
+                $this->assertFalse($event->filtersPass($this->app), $name.' should skip when pumps are off');
+            }
+        } finally {
+            \Illuminate\Support\Facades\Schema::dropIfExists('sim_runs');
         }
     }
 

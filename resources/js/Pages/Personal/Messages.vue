@@ -27,8 +27,12 @@ import TranslateNote from '@/Components/Messages/TranslateNote.vue';
 // W-0504: the rules of a group: who reads the earlier messages, and who the admins are.
 import RoomRulesPanel from '@/Components/Messages/RoomRulesPanel.vue';
 import CarSayIt from '@/Components/Ui/CarSayIt.vue'; // lane F29-W3: "Say it" in a car, through the frame's voice button
+import RoomsList from '@/Components/Messages/RoomsList.vue'; // W-0579: the private rooms, once a page of their own
+import { usePage } from '@inertiajs/vue3';
 
-const props = defineProps({ list: Object, blocks: Array, reports: Array, groups: Object, new_encryption: Object, file_max_mb: Number, open: String });
+const props = defineProps({ list: Object, blocks: Array, reports: Array, groups: Object, new_encryption: Object, file_max_mb: Number, open: String, created_room: String });
+// W-0579: the one-time status line of the rooms (a room was made, a room was left) is shown here now.
+const flashStatus = computed(() => usePage().props.flash?.status ?? null);
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const call = useCall();
@@ -237,6 +241,7 @@ onBeforeUnmount(() => clearInterval(timer));
             <a href="#dmx-new" class="btn btn--primary btn--sm car-hide"><Icon name="plus" size="sm" />{{ t('c_personal.dmx_new') }}</a>
         </template>
         <p v-if="notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ notice }}</p>
+        <p v-if="flashStatus && !notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ flashStatus }}</p>
         <p v-if="error" role="alert" class="frame-chip frame-chip--warn dmx-note"><Icon name="alert-triangle" size="sm" />{{ error }}</p>
 
         <div class="dmx-layout" :class="{ 'dmx-layout--open': current }">
@@ -277,6 +282,9 @@ onBeforeUnmount(() => clearInterval(timer));
                     </ul>
                     <div v-if="next" class="frame-card-foot"><Btn variant="secondary" size="sm" :disabled="busy" @click="moreRows">{{ t('c_personal.dmx_more') }}</Btn></div>
                 </section>
+
+                <!-- W-0579: the private rooms of the person. Their own page (/civic/rooms) redirects here. -->
+                <RoomsList :created="created_room" />
 
                 <section class="frame-card car-hide" aria-labelledby="dmx-new">
                     <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="dmx-new">{{ t('c_personal.dmx_new') }}</h2></div>

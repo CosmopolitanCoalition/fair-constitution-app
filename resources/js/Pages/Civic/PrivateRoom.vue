@@ -132,7 +132,7 @@ useLiveRoom({
         <template v-if="!locked" #intro><Icon :name="isGroup ? 'users' : 'user'" size="sm" /> {{ memberLine }}</template>
         <template v-if="!locked" #actions>
             <InviteButton :spec="{ kind: 'space', space_id: room.id }" :label="t('c_civic.private_room.invite_friend', 'Invite a friend')" />
-            <Link href="/civic/rooms" class="btn btn--ghost">{{ t('c_civic.private_room.all_messages', 'All messages') }}</Link>
+            <Link href="/messages" class="btn btn--ghost">{{ t('c_civic.private_room.all_messages', 'All messages') }}</Link>
             <button v-if="!room.is_owner" type="button" class="btn btn--ghost" @click="leave">{{ t('c_civic.private_room.leave', 'Leave') }}</button>
         </template>
 
@@ -141,7 +141,7 @@ useLiveRoom({
                 <span class="frame-empty-art" aria-hidden="true"><Icon name="lock" size="sm" /></span>
                 <div>
                     <p class="civ-note" style="color: var(--gov-fg-muted)">{{ t('c_civic.private_room.locked_body', 'You need an invite to join. Ask whoever shared it to send you a fresh link.') }}</p>
-                    <div class="frame-card-foot"><Link href="/civic/rooms" class="btn btn--secondary btn--sm">{{ t('c_civic.private_room.back_to_messages', 'Back to your messages') }}</Link></div>
+                    <div class="frame-card-foot"><Link href="/messages" class="btn btn--secondary btn--sm">{{ t('c_civic.private_room.back_to_messages', 'Back to your messages') }}</Link></div>
                 </div>
             </div>
         </FrameCard>

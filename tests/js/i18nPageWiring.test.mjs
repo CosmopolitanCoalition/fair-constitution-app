@@ -29,7 +29,7 @@ const AREAS = ['Civic', 'Legislature', 'Elections'];
 
 // Pages this item wired, by area. The no-leak check runs against these.
 const WIRED = {
-    Civic: ['Journeys.vue', 'PrivateRooms.vue', 'PrivateRoomCreate.vue'],
+    Civic: ['Journeys.vue', 'PrivateRoomCreate.vue'], // W-0579: the rooms list is part of Personal/Messages now
     Legislature: ['SessionArchive.vue', 'Index.vue'],
     Elections: ['CandidacyRegistration.vue', 'Results.vue', 'RankedBallot.vue',
         'OpenBallot.vue', 'BoardConsole.vue', 'VacancyCountback.vue'],

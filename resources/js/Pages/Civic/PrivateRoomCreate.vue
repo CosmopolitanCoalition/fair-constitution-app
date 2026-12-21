@@ -83,7 +83,7 @@ const steps = [
                     <button type="submit" class="btn btn--primary" :disabled="form.processing || !form.name.trim()">
                         <Icon name="message-square" size="sm" /> {{ t('places.message_new.submit', 'Start the conversation') }}
                     </button>
-                    <Link href="/civic/rooms" class="btn btn--ghost">{{ t('places.message_new.cancel', 'Cancel') }}</Link>
+                    <Link href="/messages" class="btn btn--ghost">{{ t('places.message_new.cancel', 'Cancel') }}</Link>
                 </div>
             </form>
         </FrameCard>

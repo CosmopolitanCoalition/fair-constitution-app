@@ -33,7 +33,7 @@ const ICON = { chambers: 'landmark', committees: 'users', courts: 'scale', board
         <template #actions>
             <Link v-if="selectedPlace" :href="'/jurisdictions/' + selectedPlace.slug" class="btn btn--ghost">{{ t('c_civic.directory.place_overview', 'Place overview') }}</Link>
             <Link href="/jurisdictions" class="btn btn--ghost">{{ t('c_civic.directory.choose_another', 'Choose another place') }}</Link>
-            <Link href="/civic/rooms" class="btn btn--ghost">{{ t('c_civic.directory.private_messages', 'Private messages & groups') }}</Link>
+            <Link href="/messages" class="btn btn--ghost">{{ t('c_civic.directory.private_messages', 'Private messages & groups') }}</Link>
         </template>
 
         <FrameCard v-if="!selectedPlace" :title="t('c_civic.directory.nav_location', 'Room location')">
