@@ -24,7 +24,7 @@ class PictureBlock extends BaseBlock
             return null;
         }
 
-        return ['url' => $ctx->fileUrl((string) $file), 'alt' => (string) ($data['alt'] ?? ''), 'caption' => (string) ($data['caption'] ?? '')];
+        return ['url' => $ctx->fileUrl((string) $file), 'srcset' => $ctx->srcset((string) $file), 'alt' => (string) ($data['alt'] ?? ''), 'caption' => (string) ($data['caption'] ?? '')];
     }
 
     public function files(array $data): array

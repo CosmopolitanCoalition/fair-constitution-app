@@ -342,6 +342,8 @@ class Sites
         foreach ($files as $path) {
             Storage::disk($this->disk())->delete((string) $path);
         }
+        // W-1102: the smaller copies of the pictures are in the folder of the site.
+        Storage::disk($this->disk())->deleteDirectory('sites/'.$site->id);
         foreach ($hosts as $host) {
             SiteHosts::forget((string) $host);
         }
@@ -378,13 +380,18 @@ class Sites
         if (! is_string($stored) || $stored === '') {
             throw new SiteRefused('The picture could not be saved. Try again.');
         }
+        // W-1102: a large picture gets smaller copies now, so a page can serve the one that fits.
+        $sizes = SitePictureSizes::ready() ? app(SitePictureSizes::class)->make($this->disk(), $stored) : null;
         try {
             DB::table('site_files')->insert([
                 'id' => $id, 'site_id' => $site->id, 'name' => $name, 'mime' => $mime, 'bytes' => $bytes, 'sha256' => $sha,
                 'path' => $stored, 'in_media' => $inMedia, 'created_by' => (string) $by->getKey(), 'created_at' => now(), 'updated_at' => now(),
-            ]);
+            ] + ($sizes !== null ? ['width' => $sizes['width'], 'widths' => $sizes['widths'] !== [] ? implode(',', $sizes['widths']) : null] : []));
         } catch (\Throwable $e) {
             Storage::disk($this->disk())->delete($stored);
+            if ($sizes !== null) {
+                app(SitePictureSizes::class)->remove($this->disk(), $stored, implode(',', $sizes['widths']));
+            }
             throw $e;
         }
 
@@ -404,6 +411,7 @@ class Sites
         $file = $this->file($site, $fileId);
         DB::table('site_files')->where('id', $file->id)->delete();
         Storage::disk($this->disk())->delete((string) $file->path);
+        app(SitePictureSizes::class)->remove($this->disk(), (string) $file->path, $file->widths ?? null); // W-1102: its smaller copies
     }
 
     /** One file of the site, or a refusal. */
@@ -468,6 +476,9 @@ class Sites
             'pages' => $out,
             'files' => array_values(array_unique(array_merge(array_values(array_intersect($named, $have)), array_column($media, 'id')))),
             'media' => $media,
+            // W-1102: the width of each picture that has smaller copies, and the widths of the copies.
+            'sizes' => $files->filter(fn ($f) => ($f->widths ?? null) !== null && ($f->width ?? null) !== null)
+                ->mapWithKeys(fn ($f) => [(string) $f->id => (int) $f->width.':'.(string) $f->widths])->all(),
         ] + (SiteSearch::ready() ? [
             // W-1035: the share card picture of the site and the search engine choice.
             'share' => (string) ($site->share_file_id ?? ''),
@@ -486,7 +497,7 @@ class Sites
     public function files(object $site)
     {
         return DB::table('site_files')->where('site_id', $site->id)->orderBy('created_at')->orderBy('id')
-            ->limit(self::MAX_FILES)->get(['id', 'name', 'mime', 'bytes', 'in_media', 'path']);
+            ->limit(self::MAX_FILES)->get(array_merge(['id', 'name', 'mime', 'bytes', 'in_media', 'path'], SitePictureSizes::ready() ? ['width', 'widths'] : []));
     }
 
     public function disk(): string

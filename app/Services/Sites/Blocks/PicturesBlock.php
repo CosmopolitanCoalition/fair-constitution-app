@@ -39,7 +39,7 @@ class PicturesBlock extends BaseBlock
         $out = [];
         foreach ((array) ($data['items'] ?? []) as $item) {
             if (is_array($item) && $ctx->hasFile($item['file'] ?? null)) {
-                $out[] = ['url' => $ctx->fileUrl((string) $item['file']), 'alt' => (string) ($item['alt'] ?? '')];
+                $out[] = ['url' => $ctx->fileUrl((string) $item['file']), 'srcset' => $ctx->srcset((string) $item['file']), 'alt' => (string) ($item['alt'] ?? '')];
             }
         }
 

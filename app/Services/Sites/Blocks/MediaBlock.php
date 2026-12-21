@@ -22,7 +22,7 @@ class MediaBlock extends BaseBlock
         $items = [];
         foreach ($ctx->media as $m) {
             if ($ctx->hasFile($m['id'] ?? null)) {
-                $items[] = ['url' => $ctx->fileUrl((string) $m['id']), 'name' => (string) ($m['name'] ?? '')];
+                $items[] = ['url' => $ctx->fileUrl((string) $m['id']), 'srcset' => $ctx->srcset((string) $m['id']), 'name' => (string) ($m['name'] ?? '')];
             }
         }
 
