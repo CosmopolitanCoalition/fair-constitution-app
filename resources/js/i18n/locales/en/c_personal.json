@@ -10555,5 +10555,9 @@
   "tdr_f_phrases": "The phrases that start it, with a comma between them (at most {n})",
   "tdr_save": "Save the draft",
   "tdr_drafted": "The tool is drafted. It is inactive.",
-  "tdr_asked": "A request waits for your approval. Open the assistant to answer it."
+  "tdr_asked": "A request waits for your approval. Open the assistant to answer it.",
+  "lrn_workspace_dashboards_learn": "This page shows your calendar, your tasks, your routines and your community in figures. Every figure is counted from the records this box keeps.",
+  "lrn_workspace_dashboards_s1_do": "Open the records behind a figure.",
+  "lrn_workspace_dashboards_s1_detail": "Select a figure, or select Open on a card. The page that holds those records opens.",
+  "lrn_workspace_dashboards_not": "You cannot change a record on this page. Change a task on Tasks, an event on Calendar and a routine on Routines."
 }
