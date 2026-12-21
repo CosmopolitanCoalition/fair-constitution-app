@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -50,6 +51,7 @@ class WorkflowEditorTest extends TestCase
             '2026_12_23_150000_routine_steps_call_tools', '2027_01_03_100000_routine_flows'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
+        $this->withoutVite();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         Cache::flush();
     }
@@ -352,6 +354,58 @@ class WorkflowEditorTest extends TestCase
         $this->postJson("/hooks/routines/$secret", ['rings' => 3])->assertStatus(202)->assertJsonMissing(['said' => 'Many rings.']);
         $this->assertStringContainsString('Many rings.', (string) $this->newestRun($hooked)->said);
         $this->assertSame('hook', $this->newestRun($hooked)->via);
+    }
+
+    /**
+     * The sentence of the work row, end to end through the editor's own routes: a routine with a
+     * trigger, two steps and one branch is saved, is run, and the page reads one result for each
+     * step that ran. The chart of the page draws a box for each stored step and the word of its
+     * result (tests/js/routineEditor.test.mjs).
+     */
+    public function test_a_routine_with_a_trigger_two_steps_and_one_branch_is_saved_run_and_each_result_is_ready_for_the_chart(): void
+    {
+        Carbon::setTestNow('2027-03-01 07:00:00');
+        $a = $this->person('a@example.test');
+        $steps = [
+            ['id' => 'keep', 'kind' => 'set', 'name' => 'guests', 'value' => 4, 'label' => 'Guests'],
+            ['id' => 'big', 'kind' => 'condition', 'test' => 'values.guests > 3', 'then' => 'tell', 'else' => 'end'],
+            ['id' => 'tell', 'kind' => 'say', 'text' => 'Set the large table'],
+        ];
+        // The trigger: a time of day on two days, and a spoken phrase.
+        $id = $this->build($a, 'Dinner table', $steps, ['run_at' => '17:30', 'days' => [1, 5], 'phrase' => 'dinner table']);
+
+        // Saved: the editor reads back the trigger and the three boxes with the two ways out of the branch.
+        $read = $this->actingAs($a)->getJson("/workspace/routines/flow/$id")->assertOk()->json('routine');
+        $this->assertSame(['17:30', [1, 5], 'dinner table'], [$read['run_at'], $read['days'], $read['phrase']]);
+        $this->assertSame(['keep set', 'big condition', 'tell say'], array_map(fn ($s) => $s['id'].' '.$s['kind'], $read['steps']));
+        $this->assertSame(['tell', 'end'], [$read['steps'][1]['then'], $read['steps'][1]['else']]);
+        $this->assertNull($read['last_run']);
+        // It is in the list of the editor page.
+        $this->get('/workspace/routines/editor')->assertInertia(fn (Assert $page) => $page->component('Personal/RoutineEditor')->where('routines.0.id', $id));
+
+        // Run. Each step that ran has one result row, in order, with what it took in and what it gave.
+        $this->postJson("/workspace/routines/flow/$id/run")->assertOk();
+        $run = $this->getJson("/workspace/routines/flow/$id")->assertOk()->json('routine.last_run');
+        $this->assertSame('done', $run['status']);
+        $this->assertSame(['keep ran', 'big ran', 'tell ran'], array_map(fn ($s) => $s['step_id'].' '.$s['outcome'], $run['steps']));
+        $rows = collect($run['steps'])->keyBy('step_id');
+        $this->assertSame(4, $rows['keep']['output']['value']);
+        $this->assertTrue($rows['big']['output']['result']);
+        $this->assertSame('Set the large table.', $rows['tell']['said']);
+
+        // A change of the kept value is saved, and the next run takes the other way: the last box has no result.
+        $steps[0]['value'] = 2;
+        $this->putJson("/workspace/routines/flow/$id", ['name' => 'Dinner table', 'steps' => $steps, 'run_at' => '17:30', 'days' => [1, 5], 'phrase' => 'dinner table'])->assertOk();
+        $this->postJson("/workspace/routines/flow/$id/run")->assertOk();
+        $run = $this->getJson("/workspace/routines/flow/$id")->json('routine.last_run');
+        $this->assertSame(['keep ran', 'big ran'], array_map(fn ($s) => $s['step_id'].' '.$s['outcome'], $run['steps']));
+        $this->assertFalse(collect($run['steps'])->keyBy('step_id')['big']['output']['result']);
+
+        // Every result word the page may be handed has its sentence in the English catalogue.
+        $words = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_personal.json')), true);
+        foreach (DB::table('routine_step_runs')->distinct()->pluck('outcome') as $outcome) {
+            $this->assertArrayHasKey('wfe_out_'.$outcome, $words);
+        }
     }
 
     public function test_the_editor_page_opens(): void
