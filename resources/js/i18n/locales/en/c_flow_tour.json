@@ -93,6 +93,7 @@
   "walk_calendar_event__tomorrow": "An event tomorrow",
   "walk_emergency_powers__ten_days": "Powers for ten days",
   "walk_emergency_powers__sixty_days_renewed_at_once": "Powers for sixty days, renewed at once",
+  "walk_emergency_powers__ten_days_not_renewed": "Powers for ten days, not renewed: they end on their own",
   "walk_endorse_candidate__person": "You endorse a candidate as a person",
   "walk_endorse_candidate__unchecked": "You endorse a candidate the board has not checked yet",
   "walk_endorse_candidate__organization": "Your organization answers a request to endorse",

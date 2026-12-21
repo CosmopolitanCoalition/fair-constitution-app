@@ -90,6 +90,7 @@ class SpokenFlowsTest extends TestCase
         Schema::dropIfExists('assistant_approvals');
         $this->bootCivic([
             'legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts',
+            'matrix_identities', // work rows W-0889, W-0891: the floor of a sitting and of a court room
             'cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'verdicts',
             'election_races', 'ballot_envelopes', 'ballots', 'legislature_district_jurisdictions',
             // The citizen and legislature flows walked by voice (as FlowPracticeProofTest boots them).
@@ -302,8 +303,8 @@ class SpokenFlowsTest extends TestCase
         $words = app(SpokenWords::class);
         $this->assertSame(['add-person', 'add-task', 'advocate-first-case', 'back-up-box', 'become-resident', 'board-chair-vote', 'board-election', 'budget-act', 'calendar-event', 'certify-election', 'chamber-vote',
             'committee-meeting', 'committee-preferences', 'connect-account', 'court-hearing', 'department-governors', 'department-report', 'emergency-powers', 'endorse-candidate',
-            'executive-order', 'file-appeal', 'file-case', 'first-live-room', 'first-start', 'invite-household', 'join-mesh', 'join-organization', 'judge-verdict', 'jury-service', 'leave-mesh', 'make-agreement', 'make-routine', 'meeting-transcript', 'nominate-judge', 'pair-screen', 'propose-bill', 'ranked-ballot',
-            'schedule-election', 'sign-petition', 'speak-in-hall', 'speaker-session', 'stand-for-office', 'start-organization', 'start-petition', 'voice-setup', 'vote-referendum', 'witness-testimony', 'worker-representation'], array_keys($flows));
+            'executive-order', 'file-appeal', 'file-case', 'first-live-room', 'first-start', 'invite-household', 'join-mesh', 'join-organization', 'judge-challenge', 'judge-verdict', 'jury-service', 'leave-mesh', 'make-agreement', 'make-routine', 'meeting-transcript', 'nominate-judge', 'pair-screen', 'propose-bill', 'ranked-ballot',
+            'schedule-election', 'sign-petition', 'sitting-clerk', 'sitting-member', 'speak-in-hall', 'speaker-session', 'stand-for-office', 'start-organization', 'start-petition', 'union-vote', 'voice-setup', 'vote-referendum', 'witness-testimony', 'worker-representation'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
         $this->assertSame(['one', [14]], SpokenAnswers::option('fifteen', array_fill(0, 15, 'x')), 'a list of fifteen guides is answered by number');
         $this->assertSame(['one', ['ranked-ballot']], SpokenIntents::resolve('vote', $flows, $words));

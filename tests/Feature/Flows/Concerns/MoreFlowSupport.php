@@ -31,7 +31,7 @@ trait MoreFlowSupport
     use CivicFlowFixture;
 
     protected const MORE_TABLES = [
-        'laws', 'law_versions', 'departments', 'emergency_powers', 'emergency_power_renewals', 'referendum_questions', 'petitions',
+        'laws', 'law_versions', 'departments', 'department_rules', 'emergency_powers', 'emergency_power_renewals', 'referendum_questions', 'petitions',
         'petition_signatures', 'election_races', 'ballot_envelopes', 'ballots', 'clock_timers', 'committee_preferences', 'chamber_votes',
         'chamber_vote_tallies', 'chamber_vote_proposals', 'vote_casts', 'legislature_sessions', 'session_attendance',
         'governor_removal_requests', 'constitutional_settings', 'executive_orders',
