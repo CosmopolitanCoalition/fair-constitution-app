@@ -12,6 +12,7 @@ import { Link } from '@inertiajs/vue3';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import { csrfFetch } from '@/lib/csrf';
 import Btn from '@/Components/Ui/Btn.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
@@ -194,8 +195,8 @@ function stop(copy) {
             <FrameCard v-if="lists.sealing_choice" :title="t('c_personal.rep_accept_title')" mark="box" space="box">
                 <p class="frame-row-s">{{ t('c_personal.rep_accept_note') }}</p>
                 <form class="wz-form" @submit.prevent="saveAccepts">
-                    <label class="frame-row-s"><input v-model="acceptSealed" type="checkbox" :disabled="!accepts.can_set" /> {{ t('c_personal.rep_accept_sealed') }}</label>
-                    <label class="frame-row-s"><input v-model="acceptOpen" type="checkbox" :disabled="!accepts.can_set" /> {{ t('c_personal.rep_accept_open') }}</label>
+                    <CheckboxField v-model="acceptSealed" :disabled="!accepts.can_set">{{ t('c_personal.rep_accept_sealed') }}</CheckboxField>
+                    <CheckboxField v-model="acceptOpen" :disabled="!accepts.can_set">{{ t('c_personal.rep_accept_open') }}</CheckboxField>
                     <p class="frame-row-s">{{ t('c_personal.rep_accept_none') }}</p>
                     <p v-if="!accepts.can_set" class="frame-row-s">{{ t('c_personal.rep_accept_operator') }}</p>
                     <div v-else class="wz-actions"><span class="wz-grow"></span><Btn variant="primary" type="submit" :disabled="busy !== ''">{{ t('c_personal.rep_accept_save') }}</Btn></div>
