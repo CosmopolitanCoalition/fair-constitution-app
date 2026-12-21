@@ -84,6 +84,17 @@
         },
         {
             "after": "count",
+            "by": "member-b",
+            "label": "sp_other_hand",
+            "act": {
+                "service": "sit.hand",
+                "payload": {
+                    "legislature_id": "world.session.id"
+                }
+            }
+        },
+        {
+            "after": "count",
             "by": "member-a",
             "label": "sp_other_moved",
             "act": {

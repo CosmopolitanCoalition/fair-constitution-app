@@ -35,7 +35,7 @@
     ],
     "practice": "sample-session",
     "learn": "sp_learn",
-    "minutes": 11,
+    "minutes": 13,
     "group": "legislator",
     "launch": [
         {
@@ -140,6 +140,39 @@
             "screen": "Leg2Facts",
             "read": {
                 "service": "speaker.quorum"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "floor",
+            "kind": "info",
+            "chapter": "question",
+            "title": "sp_floor_h",
+            "lede": "sp_floor_lede",
+            "say": "sp_floor_say",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "sit.chair"
+            },
+            "when": {
+                "set": "facts.subject.named"
+            }
+        },
+        {
+            "id": "recognize",
+            "kind": "act",
+            "chapter": "question",
+            "title": "sp_recognize_h",
+            "lede": "sp_recognize_lede",
+            "say": "sp_recognize_say",
+            "act": {
+                "service": "sit.recognize",
+                "label": "sp_recognize_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id"
+                }
             },
             "when": {
                 "set": "facts.subject.named"

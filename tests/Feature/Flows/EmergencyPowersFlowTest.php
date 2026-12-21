@@ -72,6 +72,7 @@ class EmergencyPowersFlowTest extends TestCase
             'cause' => ['value' => 'natural-disaster'],
             'draft' => self::DRAFT + ['days' => 10],
             'stance' => ['value' => 'yes'],
+            'next' => ['value' => 'renew'],
             'extend' => ['days' => 20],
             'renew-stance' => ['value' => 'yes'],
             'check' => $this->checks('emergency-powers'),
@@ -108,6 +109,7 @@ class EmergencyPowersFlowTest extends TestCase
             'cause' => ['value' => 'actual-invasion'],
             'draft' => self::DRAFT + ['days' => 60],
             'stance' => ['value' => 'no'],
+            'next' => ['value' => 'renew'],
             'extend' => ['days' => 20],
             'renew-stance' => ['value' => 'yes'],
         ], 'end');
@@ -119,6 +121,77 @@ class EmergencyPowersFlowTest extends TestCase
         $this->assertSame('accepted', $walk['acts']['renew-vote']['status'], $this->told($walk['acts']['renew-vote']));
         $this->assertContains('em_renewed', $this->keys($walk['reads']['renewed']), json_encode($walk['reads']['renewed']));
         $this->assertSame($before, $this->everything());
+    }
+
+    /**
+     * Work row W-0882: a power that is not renewed. The practice moves to the end date of the sample
+     * power, the clock job CLK-03 ends it there, and the step shows the power as ended on that date.
+     */
+    public function test_practice_moves_to_the_end_date_of_a_power_that_was_not_renewed_and_shows_it_ended(): void
+    {
+        $ann = $this->person('Ann');
+        $this->actingAs($ann);
+        $before = $this->everything();
+        $head = $this->chainHead();
+        $today = now()->toDateString();
+        $endDate = now()->addDays(10)->toDateString();
+
+        $walk = $this->walkMore('emergency-powers', self::P, [
+            'cause' => ['value' => 'natural-disaster'],
+            'draft' => self::DRAFT + ['days' => 10],
+            'stance' => ['value' => 'yes'],
+            'next' => ['value' => 'end'],
+            'check' => $this->checks('emergency-powers'),
+        ]);
+        $this->assertSame('', $walk['at'], 'the walk finished');
+        // In force after the vote, with its end date ten days on.
+        $result = $walk['reads']['result'];
+        $this->assertTrue($result['active'], json_encode($result));
+        $this->assertSame(['date' => $endDate], $this->line($result, 'em_power_ends')['args']);
+        // No step of the renewal showed.
+        foreach (['extend', 'renew', 'renew-stance', 'renew-vote', 'renewed'] as $step) {
+            $this->assertArrayNotHasKey($step, $walk['acts'] + $walk['reads'], $step);
+        }
+        // The practice moved to the end date and the clock ended the power there.
+        $lapse = $walk['acts']['lapse'];
+        $this->assertSame('accepted', $lapse['status'], $this->told($lapse));
+        $this->assertTrue($lapse['practice']);
+        $this->assertSame($endDate, $lapse['ended_on']);
+        $this->assertSame('CLK-03', $lapse['via_clock']);
+        // The step shows the power as ended, on its end date, with no renewal.
+        $ended = $walk['reads']['ended'];
+        $this->assertFalse($ended['active'], json_encode($ended));
+        $this->assertTrue($ended['ended']);
+        $this->assertSame('expired', $ended['power_status']);
+        $this->assertFalse($ended['renewed']);
+        $this->assertSame($endDate, $ended['ended_on']);
+        $this->assertNotSame($today, $ended['ended_on']);
+        $this->assertSame(['date' => $endDate], $this->line($ended, 'em_power_ended')['args']);
+        $this->assertContains('em_power_not_renewed', $this->keys($ended));
+        $this->assertNotContains('em_power_ends', $this->keys($ended));
+        $this->postJson('/api/flows/emergency-powers/finish'.self::P)->assertOk()->assertJsonPath('completion.passed', true);
+
+        // The clock of the box is as it was, and nothing stays.
+        $this->assertSame($today, now()->toDateString());
+        $this->assertSame($before, $this->everything());
+        $this->assertSame([], $this->reported);
+        $this->assertSame($head, $this->chainHead());
+        $this->assertSame(0, DB::table('emergency_powers')->count());
+    }
+
+    /** Work row W-0882: the move to the end date is a practice move. A real run has no such step, and the service refuses outside a practice. */
+    public function test_the_move_to_the_end_date_is_refused_outside_a_practice_and_a_real_run_has_no_such_step(): void
+    {
+        $ann = $this->person('Ann');
+        [$legislature] = $this->realChamber([$ann, $this->person('Bo')]);
+        $out = app(EmergencyPowersGuide::class)->run('em.lapse', FlowHolder::person($ann), ['legislature_id' => $legislature]);
+        $this->assertSame('refused', $out['status']);
+        $def = app(FlowRegistry::class)->get('emergency-powers');
+        $answers = ['next' => ['value' => 'end']];
+        $this->assertNotContains('lapse', \App\Services\Flows\FlowPath::path($def, $answers, ['mode' => 'real']));
+        $this->assertContains('ended', \App\Services\Flows\FlowPath::path($def, $answers, ['mode' => 'real']));
+        $this->assertContains('lapse', \App\Services\Flows\FlowPath::path($def, $answers, ['mode' => 'practice']));
+        $this->assertNotContains('renew', \App\Services\Flows\FlowPath::path($def, $answers, ['mode' => 'practice']));
     }
 
     public function test_real_mode_tells_a_person_with_no_seat_and_the_engine_refuses_with_the_reason(): void
@@ -154,7 +227,7 @@ class EmergencyPowersFlowTest extends TestCase
             'cause' => ['value' => 'natural-disaster'],
             'draft' => self::DRAFT + ['days' => 10],
             'stance' => ['value' => 'yes'],
-        ], 'extend');
+        ], 'next');
         $this->assertNotSame($legislature, $walk['reads']['chamber']['legislature_id'], 'practice declares in the sample chamber');
         $this->assertSame('accepted', $walk['acts']['declare']['status'], $this->told($walk['acts']['declare']));
         $this->assertSame('accepted', $walk['acts']['vote']['status'], $this->told($walk['acts']['vote']));

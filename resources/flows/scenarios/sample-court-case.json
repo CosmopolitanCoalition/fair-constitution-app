@@ -52,6 +52,17 @@
             }
         },
         {
+            "after": "open",
+            "by": "advocate",
+            "label": "court_other_hand",
+            "act": {
+                "service": "witness.hand",
+                "payload": {
+                    "case_id": "world.case.id"
+                }
+            }
+        },
+        {
             "after": "decide",
             "by": "judge-b",
             "label": "court_other_vote_liable",

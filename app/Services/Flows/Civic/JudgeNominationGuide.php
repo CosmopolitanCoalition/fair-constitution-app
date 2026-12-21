@@ -31,8 +31,17 @@ use Illuminate\Support\Facades\DB;
  *               consent (the creating legislature).
  *   jn.seated   (read) the newest nomination of the place's seats: the two votes, the seat and term.
  *
- * The committee mode of nomination (a court whose place has no places below it, F-LEG-038 then
- * F-LEG-037 in a committee) is not in this flow.
+ * Work row W-0881: the committee path (ruling 2026-09-13). A court whose place has no places below
+ * it takes its judges from a committee. The legislature that created the court names the committee by
+ * a supermajority act (F-LEG-038). Any serving member of that committee proposes a person in the
+ * committee (F-LEG-037); the committee authorizes by a supermajority (cast with F-LEG-005 in an open
+ * meeting); the creating legislature then consents. The practice shows it on the sample town court.
+ *
+ *   jn.committee  (read) the committee-mode court, its vacant seats, the designated committee.
+ *   jn.designate  files F-LEG-038: the creating legislature names its committee for the court.
+ *   jn.cseated    (read) the newest nomination of the committee-mode court.
+ *   jn.propose and jn.cast with `path` committee act on the committee-mode court. jn.cast takes
+ *   `which` designate (the designation vote) and committee (the vote in the committee) as well.
  */
 final class JudgeNominationGuide
 {
@@ -40,15 +49,24 @@ final class JudgeNominationGuide
         'jn_none', 'gate_practice', 'jn_court', 'jn_place', 'jn_yours', 'jn_vacant', 'jn_you_member', 'jn_you_not', 'jn_consent_by',
         'jn_term', 'jn_people_none', 'jn_people_some', 'jn_person', 'jn_nom_none', 'jn_nom_auth_open', 'jn_nom_auth_failed',
         'jn_nom_consent_open', 'jn_nom_seated', 'jn_nom_rejected',
+        'jn_c_none', 'jn_c_court', 'jn_c_why', 'jn_c_vacant', 'jn_c_committee', 'jn_c_committee_none', 'jn_c_designation_open',
+        'jn_c_you_on', 'jn_c_you_off', 'jn_c_rule', 'jn_c_nom_committee_open', 'jn_c_nom_committee_failed',
     ];
+
+    /** The services and the path value that act on the committee-mode court of the run. */
+    private const COMMITTEE = ['jn.committee', 'jn.designate', 'jn.cseated'];
 
     public const WHO = ['R-09'];
 
     public function run(string $id, FlowHolder $holder, array $payload): array
     {
-        [$court, $leg] = $this->find($payload, $holder);
+        $committee = in_array($id, self::COMMITTEE, true) || ($payload['path'] ?? null) === 'committee';
+        [$court, $leg] = $committee ? $this->findCommitteeCourt($payload) : $this->find($payload, $holder);
 
         return match ($id) {
+            'jn.committee' => $this->committeeCourt($court, $leg, $holder),
+            'jn.designate' => $this->designate($court, $leg, $holder),
+            'jn.cseated' => $this->seated($court, $leg),
             'jn.court' => $this->court($court, $leg, $holder),
             'jn.people' => $this->people($court),
             'jn.propose' => CivicFiling::file('F-LEG-037', $holder->user, [
@@ -101,12 +119,105 @@ final class JudgeNominationGuide
         return [$court, null];
     }
 
-    /** The vacant seats of the court that the legislature's place nominates to. */
+    /**
+     * The committee-mode court of the run and the legislature that created it. The court: the act's
+     * court, else the key committee_court of the subject (the practice world names it).
+     *
+     * @return array{?Judiciary, ?Legislature}
+     */
+    private function findCommitteeCourt(array $payload): array
+    {
+        $subject = (array) ($payload['subject'] ?? []);
+        $courtId = $payload['judiciary_id'] ?? $subject['committee_court'] ?? null;
+        $court = is_string($courtId) && preg_match('/^[0-9a-f-]{36}$/i', $courtId) ? Judiciary::query()->find($courtId) : null;
+        if ($court === null || $court->nomination_mode !== Judiciary::NOMINATION_COMMITTEE || $court->source_legislature_id === null) {
+            return [null, null];
+        }
+
+        return [$court, Legislature::query()->find((string) $court->source_legislature_id)];
+    }
+
+    /** The vacant seats of the court that the legislature nominates to: its place's seats, or the committee's seats of a committee-mode court. */
     private function vacantSeats(Judiciary $court, Legislature $leg): \Illuminate\Support\Collection
     {
-        return JudicialSeat::query()->where('judiciary_id', $court->id)->where('seat_class', JudicialSeat::CLASS_CONSTITUENT_NOMINATED)
-            ->where('nominating_jurisdiction_id', $leg->jurisdiction_id)->where('status', JudicialSeat::STATUS_VACANT)
-            ->whereNull('deleted_at')->orderBy('seat_number')->get();
+        $q = JudicialSeat::query()->where('judiciary_id', $court->id)->where('status', JudicialSeat::STATUS_VACANT)->whereNull('deleted_at');
+        if ($court->nomination_mode === Judiciary::NOMINATION_COMMITTEE) {
+            return $q->where('seat_class', JudicialSeat::CLASS_COMMITTEE_NOMINATED)->orderBy('seat_number')->get();
+        }
+
+        return $q->where('seat_class', JudicialSeat::CLASS_CONSTITUENT_NOMINATED)
+            ->where('nominating_jurisdiction_id', $leg->jurisdiction_id)->orderBy('seat_number')->get();
+    }
+
+    /** The committee the creating legislature named for the court, or null. */
+    private function designated(Judiciary $court): ?object
+    {
+        return $court->judicial_committee_id === null ? null
+            : DB::table('committees')->where('id', (string) $court->judicial_committee_id)->whereNull('deleted_at')->first(['id', 'name']);
+    }
+
+    /** The newest designation proposal of the court. */
+    private function designation(Judiciary $court, Legislature $leg): ?object
+    {
+        return DB::table('chamber_vote_proposals')->where('proposal_kind', 'judicial_committee_designation')->where('legislature_id', $leg->id)
+            ->where('payload->judiciary_id', (string) $court->id)->orderByDesc('created_at')->orderByDesc('id')->first();
+    }
+
+    /** The first committee of the legislature where the person holds a live seat; else its first committee. */
+    private function committeeOf(Legislature $leg, FlowHolder $holder): ?object
+    {
+        $base = fn () => DB::table('committees as c')->where('c.legislature_id', $leg->id)->where('c.status', '!=', 'dissolved')->whereNull('c.deleted_at');
+        $mine = ! $holder->isPerson() ? null : $base()->join('committee_seats as s', 's.committee_id', '=', 'c.id')
+            ->join('legislature_members as m', 'm.id', '=', 's.member_id')->where('m.user_id', (string) $holder->userId())
+            ->where('s.status', 'seated')->orderBy('c.name')->orderBy('c.id')->first(['c.id', 'c.name']);
+
+        return $mine ?? $base()->orderBy('c.name')->orderBy('c.id')->first(['c.id', 'c.name']);
+    }
+
+    private function onCommittee(?object $committee, ?Legislature $leg, FlowHolder $holder): bool
+    {
+        return $committee !== null && $leg !== null && $holder->isPerson() && DB::table('committee_seats as s')
+            ->join('legislature_members as m', 'm.id', '=', 's.member_id')->where('s.committee_id', (string) $committee->id)
+            ->where('s.status', 'seated')->where('m.legislature_id', $leg->id)->where('m.user_id', (string) $holder->userId())
+            ->whereIn('m.status', LegislatureMember::CURRENT_STATUSES)->exists();
+    }
+
+    /** jn.committee: the committee-mode court, its vacancy, the committee and the rule. */
+    private function committeeCourt(?Judiciary $court, ?Legislature $leg, FlowHolder $holder): array
+    {
+        $base = ['status' => 'read', 'words' => '', 'who' => self::WHO];
+        if ($court === null || $leg === null) {
+            return $base + ['found' => false, 'lines' => [self::line('jn_c_none')]];
+        }
+        $lines = [self::line('jn_c_court', ['court' => (string) $court->court_name]), self::line('jn_c_why'),
+            self::line('jn_c_vacant', ['n' => $this->vacantSeats($court, $leg)->count()])];
+        $committee = $this->designated($court);
+        if ($committee !== null) {
+            $lines[] = self::line('jn_c_committee', ['name' => (string) $committee->name]);
+            $lines[] = self::line($this->onCommittee($committee, $leg, $holder) ? 'jn_c_you_on' : 'jn_c_you_off');
+        } else {
+            $open = $this->designation($court, $leg);
+            $vote = $open !== null && $open->vote_id !== null ? ChamberVote::query()->find((string) $open->vote_id) : null;
+            $lines[] = $vote !== null && $vote->status === ChamberVote::STATUS_OPEN
+                ? self::line('jn_c_designation_open', $this->tally((string) $vote->id)) : self::line('jn_c_committee_none');
+        }
+        $lines[] = self::line('jn_c_rule');
+
+        return $base + ['found' => true, 'judiciary_id' => (string) $court->id, 'designated' => $committee !== null, 'lines' => $lines];
+    }
+
+    /** jn.designate: F-LEG-038 for the committee of the creating legislature. */
+    private function designate(?Judiciary $court, ?Legislature $leg, FlowHolder $holder): array
+    {
+        $committee = $leg !== null ? $this->committeeOf($leg, $holder) : null;
+
+        return CivicFiling::file('F-LEG-038', $holder->user, [
+            'judiciary_id' => $court !== null ? (string) $court->id : null,
+            'legislature_id' => $leg !== null ? (string) $leg->id : null,
+            'committee_id' => $committee !== null ? (string) $committee->id : null,
+            'statement' => $court !== null && $committee !== null
+                ? 'The committee "'.$committee->name.'" nominates the judges of '.$court->court_name.'.' : '',
+        ]);
     }
 
     private function member(?Legislature $leg, FlowHolder $holder): bool
@@ -173,6 +284,13 @@ final class JudgeNominationGuide
             return null;
         }
         $uid = DB::table('residency_confirmations')->where('id', $residency)->where('jurisdiction_id', $court->jurisdiction_id)->value('user_id');
+        if ($uid === null && $court->nomination_mode === Judiciary::NOMINATION_COMMITTEE) {
+            // The committee path of the practice keeps the person picked for the first court: the same
+            // person, when the person also has an active association in this court's place.
+            $other = DB::table('residency_confirmations')->where('id', $residency)->value('user_id');
+            $uid = $other !== null && DB::table('residency_confirmations')->where('user_id', (string) $other)
+                ->where('jurisdiction_id', $court->jurisdiction_id)->where('is_active', true)->exists() ? $other : null;
+        }
 
         return $uid !== null ? (string) $uid : null;
     }
@@ -197,7 +315,14 @@ final class JudgeNominationGuide
     {
         $proposal = $court !== null && $leg !== null ? $this->proposal($court, $leg) : null;
         $voteId = null;
-        if ($proposal !== null && $which === 'authorize') {
+        $form = 'F-LEG-004';
+        if ($which === 'designate') {
+            $voteId = $court !== null && $leg !== null ? $this->designation($court, $leg)?->vote_id : null;
+        } elseif ($proposal !== null && $which === 'committee') {
+            // The vote in the designated committee is a committee vote (F-LEG-005).
+            $voteId = $proposal->vote_id;
+            $form = 'F-LEG-005';
+        } elseif ($proposal !== null && $which === 'authorize') {
             $voteId = $proposal->vote_id;
         } elseif ($proposal !== null && $which === 'consent') {
             $nomination = $this->nomination($court, $proposal);
@@ -205,10 +330,10 @@ final class JudgeNominationGuide
         }
         $vote = $voteId !== null ? ChamberVote::query()->find((string) $voteId) : null;
         if ($vote === null || $vote->status !== ChamberVote::STATUS_OPEN) {
-            return ['form' => 'F-LEG-004', 'status' => 'refused', 'reason' => 'No vote on this nomination is open now.', 'citation' => 'Art. IV §2'];
+            return ['form' => $form, 'status' => 'refused', 'reason' => 'No vote on this nomination is open now.', 'citation' => 'Art. IV §2'];
         }
 
-        return CivicFiling::file('F-LEG-004', $holder->user, ['vote_id' => (string) $vote->id, 'value' => $value]);
+        return CivicFiling::file($form, $holder->user, ['vote_id' => (string) $vote->id, 'value' => $value]);
     }
 
     private function tally(?string $voteId): array
@@ -229,11 +354,14 @@ final class JudgeNominationGuide
         $p = json_decode((string) $proposal->payload, true) ?: [];
         $name = (string) (DB::table('users')->where('id', (string) ($p['nominee_user_id'] ?? ''))->selectRaw('coalesce(display_name, name) as n')->value('n') ?? '');
         $auth = ChamberVote::query()->find((string) $proposal->vote_id);
+        $inCommittee = ($p['mode'] ?? null) === Judiciary::NOMINATION_COMMITTEE;
         if ($auth === null || $auth->status === ChamberVote::STATUS_OPEN) {
-            return ['status' => 'read', 'seated' => false, 'lines' => [self::line('jn_nom_auth_open', ['name' => $name] + $this->tally($proposal->vote_id))]];
+            return ['status' => 'read', 'seated' => false, 'authorization' => 'open', 'vote_id' => (string) $proposal->vote_id,
+                'lines' => [self::line($inCommittee ? 'jn_c_nom_committee_open' : 'jn_nom_auth_open', ['name' => $name] + $this->tally($proposal->vote_id))]];
         }
         if ($auth->outcome !== ChamberVote::OUTCOME_ADOPTED) {
-            return ['status' => 'read', 'seated' => false, 'lines' => [self::line('jn_nom_auth_failed', ['name' => $name] + $this->tally($proposal->vote_id))]];
+            return ['status' => 'read', 'seated' => false, 'authorization' => 'failed',
+                'lines' => [self::line($inCommittee ? 'jn_c_nom_committee_failed' : 'jn_nom_auth_failed', ['name' => $name] + $this->tally($proposal->vote_id))]];
         }
         $nomination = $this->nomination($court, $proposal);
         $a = $nomination?->appointment_id !== null ? Appointment::query()->find($nomination->appointment_id) : null;
