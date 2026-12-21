@@ -10,11 +10,14 @@ import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import MembershipTools from '@/Components/Organizations/MembershipTools.vue'; // Wave W (W-1095 to W-1101)
 import { bodyHref, pageHref } from '@/registry/surfaces.js';
 import { csrfHeaders } from '@/lib/csrf';
 
 const props = defineProps({ organizations: { type: Array, default: () => [] }, offers: { type: Array, default: () => [] } });
 const { t } = useI18n();
+// Wave W (W-1101): an organization the person left goes off the list at once.
+const gone = ref([]);
 
 // W-1045: offers of membership from an imported member list, and the import for an officer.
 const openOffers = ref([...props.offers]);
@@ -66,7 +69,7 @@ const JOIN_HREF = '/setup/walk/S2.7';
 
         <FrameCard v-if="organizations.length" :title="t('c_personal.bhm_org_mine')">
             <ul class="frame-list">
-                <li v-for="o in organizations" :key="o.id">
+                <li v-for="o in organizations" v-show="!gone.includes(o.id)" :key="o.id">
                     <Link :href="bodyHref('organization', o.id)" class="frame-row">
                         <span class="frame-row-main"><span class="frame-row-t">{{ o.name }}</span></span>
                         <span v-if="o.officer" class="frame-chip frame-chip--info"><Icon name="key" size="sm" />{{ t('c_personal.bhm_agent') }}</span>
@@ -79,6 +82,7 @@ const JOIN_HREF = '/setup/walk/S2.7';
                         <input :id="`mem-csv-${o.id}`" type="file" accept=".csv,text/csv" @change="files[o.id] = $event.target.files[0]">
                         <button type="button" class="btn btn--ghost btn--sm" @click="importList(o)">{{ t('c_orgspace.mem_import_go') }}</button>
                     </details>
+                    <MembershipTools v-if="!gone.includes(o.id)" :organization="o" @left="gone = [...gone, o.id]" />
                 </li>
             </ul>
         </FrameCard>

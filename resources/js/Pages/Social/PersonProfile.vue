@@ -39,6 +39,7 @@ import OfficeHistory from '@/Components/Social/OfficeHistory.vue';
 import CandidacyEndorsements from '@/Components/Social/CandidacyEndorsements.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF12: guided flows inside an organization
 import SupportHandles from '@/Components/Payments/SupportHandles.vue'; // lane pay-connections (W-0750)
+import MemberBadges from '@/Components/Organizations/MemberBadges.vue'; // Wave W (W-1097, W-1103): the account picture and the badges of the levels
 import CivicEndorsementsGiven from '@/Components/Civic/CivicEndorsementsGiven.vue'; // lane civic-endorse (W-0700)
 
 defineOptions({ layout: AppShellV2 });
@@ -342,6 +343,7 @@ function submitWithdrawEndorsement() {
         </FrameCard>
 
         <!-- Lane pay-connections (W-0750): the payment handles and pay buttons this viewer may see. -->
+        <MemberBadges :key="'badges-' + person.id" :person-id="person.id" :name="person.display" />
         <SupportHandles :key="'pay-' + person.id" owner-type="user" :owner-id="person.id" />
 
         <!-- ───────────────────────────────── self-edit door (F-IND-002 §②) -->

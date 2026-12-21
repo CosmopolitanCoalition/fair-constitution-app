@@ -271,6 +271,8 @@ Route::middleware('auth')->prefix('settings/audience')->group(function () {
 // Lane profile-card (W-0679): WebFinger for people who chose to be findable, the profile card as each reader sees it, and the owner's card page (links, proofs, contact exchange).
 Route::get('/.well-known/webfinger', [\App\Http\Controllers\ProfileCard\WebFingerController::class, 'show'])->middleware('throttle:60,1,pfc-webfinger')->name('profile-card.webfinger');
 Route::get('/people/card', [\App\Http\Controllers\ProfileCard\ProfileCardController::class, 'card'])->middleware('throttle:120,1,pfc-card')->name('profile-card.card');
+// W-1103: the account picture of a person, for people who are signed in on this box.
+Route::get('/people/{user}/picture', [\App\Http\Controllers\ProfileCard\ProfileCardController::class, 'picture'])->whereUuid('user')->middleware(['auth', 'throttle:600,1,pfc-picture-read'])->name('profile-card.picture');
 Route::middleware('auth')->prefix('settings/profile-card')->group(function () {
     $pc = \App\Http\Controllers\ProfileCard\ProfileCardController::class;
     Route::get('/', [$pc, 'page'])->name('settings.profile-card');
@@ -284,6 +286,9 @@ Route::middleware('auth')->prefix('settings/profile-card')->group(function () {
     Route::post('/exchanges/{id}/approve', [$pc, 'approve'])->whereUuid('id')->middleware('throttle:20,1,pfc-exchange')->name('settings.profile-card.exchanges.approve');
     Route::post('/exchanges/{id}/decline', [$pc, 'decline'])->whereUuid('id')->middleware('throttle:20,1,pfc-exchange')->name('settings.profile-card.exchanges.decline');
     Route::post('/exchanges/{id}/end', [$pc, 'end'])->whereUuid('id')->middleware('throttle:20,1,pfc-exchange')->name('settings.profile-card.exchanges.end');
+    // W-1103: the picture of the person's own account.
+    Route::post('/picture', [$pc, 'setPicture'])->middleware('throttle:10,1,pfc-picture')->name('settings.profile-card.picture.set');
+    Route::delete('/picture', [$pc, 'removePicture'])->middleware('throttle:10,1,pfc-picture')->name('settings.profile-card.picture.remove');
 });
 
 // Addresses and domains (W-0495, W-0498): a person's mesh addresses, and own domains with their certificates and the boxes that host them.
@@ -565,6 +570,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/membership-offers', [$ml, 'offers'])->name('membership.offers');
     Route::post('/membership-offers/{offer}/accept', [$ml, 'accept'])->whereUuid('offer')->middleware('throttle:30,1,org-offer')->name('membership.offers.accept');
     Route::post('/membership-offers/{offer}/decline', [$ml, 'decline'])->whereUuid('offer')->middleware('throttle:30,1,org-offer')->name('membership.offers.decline');
+    // Wave W (W-1095 to W-1101): the card, the seats, the levels a joiner reads, the report and the reason on leaving.
+    Route::get('/organizations/{organization}/join-levels', [$ml, 'joinLevels'])->whereUuid('organization')->middleware('throttle:120,1,org-join-levels')->name('organizations.join-levels');
+    Route::put('/organizations/{organization}/levels/{level}', [$ml, 'update'])->whereUuid(['organization', 'level'])->middleware('throttle:60,1,org-levels')->name('organizations.levels.update');
+    Route::put('/organizations/{organization}/members/{user}/level', [$ml, 'memberLevel'])->whereUuid(['organization', 'user'])->middleware('throttle:60,1,org-levels')->name('organizations.members.level');
+    Route::get('/organizations/{organization}/card', [$ml, 'card'])->whereUuid('organization')->middleware('throttle:120,1,org-card')->name('organizations.card');
+    Route::post('/organizations/{organization}/leave', [$ml, 'leave'])->whereUuid('organization')->middleware('throttle:10,1,org-leave')->name('organizations.leave');
+    Route::get('/organizations/{organization}/leave-notes', [$ml, 'leaveNotes'])->whereUuid('organization')->middleware('throttle:60,1,org-leave-notes')->name('organizations.leave-notes');
+    Route::get('/organizations/{organization}/member-report', [$ml, 'report'])->whereUuid('organization')->middleware('throttle:60,1,org-member-report')->name('organizations.member-report');
+    Route::get('/organizations/{organization}/seats', [$ml, 'seats'])->whereUuid('organization')->middleware('throttle:120,1,org-seats')->name('organizations.seats');
+    Route::post('/organizations/{organization}/seats', [$ml, 'openSeats'])->whereUuid('organization')->middleware('throttle:20,1,org-seats-save')->name('organizations.seats.open');
+    Route::post('/organizations/{organization}/seats/give', [$ml, 'giveSeat'])->whereUuid('organization')->middleware('throttle:30,1,org-seats-save')->name('organizations.seats.give');
+    Route::delete('/organizations/{organization}/seats/{seat}', [$ml, 'takeSeat'])->whereUuid(['organization', 'seat'])->middleware('throttle:30,1,org-seats-save')->name('organizations.seats.take');
 });
 // Lane org-proceedings (W-0697, W-0699): the motions, meetings and internal disputes of an organization or a household.
 Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'organization'])
