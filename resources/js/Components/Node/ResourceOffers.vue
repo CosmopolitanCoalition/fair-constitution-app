@@ -334,9 +334,9 @@ onMounted(() => call('', 'GET'));
         <p v-if="!(state.copies?.elsewhere || []).length" class="muted">{{ t('c_personal.rso_copies_elsewhere_none') }}</p>
         <ul v-else class="settings-list">
             <li v-for="c in state.copies.elsewhere" :key="c.id">
-                <button type="button" class="rso-copy" :aria-expanded="openCopy === c.id" @click="openCopy = openCopy === c.id ? '' : c.id">
+                <Btn variant="row" class="rso-copy" :aria-expanded="openCopy === c.id" @click="openCopy = openCopy === c.id ? '' : c.id">
                     {{ t('c_personal.rso_copy_elsewhere_line', { box: c.box, store: c.store, size: size(c.bytes, 'disk'), held: c.parts_held, total: c.parts_total }) }}
-                </button>
+                </Btn>
                 <p class="muted">{{ c.grant ? t('c_personal.rso_copy_why_received', { from: c.grant.from, to: c.grant.to }) : t('c_personal.rso_copy_why_none') }}</p>
                 <div v-if="openCopy === c.id && c.grant" class="cluster">
                     <span>{{ t('c_personal.rso_copy_grant', { id: c.grant.id }) }}</span>
@@ -349,9 +349,9 @@ onMounted(() => call('', 'GET'));
             <p v-if="!(state.copies?.here || []).length" class="muted">{{ t('c_personal.rso_copies_here_none') }}</p>
             <ul v-else class="settings-list">
                 <li v-for="c in state.copies.here" :key="c.id">
-                    <button type="button" class="rso-copy" :aria-expanded="openCopy === c.id" @click="openCopy = openCopy === c.id ? '' : c.id">
+                    <Btn variant="row" class="rso-copy" :aria-expanded="openCopy === c.id" @click="openCopy = openCopy === c.id ? '' : c.id">
                         {{ t('c_personal.rso_copy_here_line', { box: c.box, size: size(c.bytes, 'disk'), parts: c.parts, allowed: size(c.allowed, 'disk') }) }}
-                    </button>
+                    </Btn>
                     <p class="muted">{{ c.grant ? t('c_personal.rso_copy_why_given', { from: c.grant.from, to: c.grant.to }) : t('c_personal.rso_copy_why_none') }}</p>
                     <div v-if="openCopy === c.id && c.grant" class="cluster">
                         <span>{{ t('c_personal.rso_copy_grant', { id: c.grant.id }) }}</span>
