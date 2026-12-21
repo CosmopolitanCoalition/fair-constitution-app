@@ -493,10 +493,11 @@ class BallotBox
      * The rows of one secrecy table by id, for the copy of a community to another node.
      *
      * The copy lives here because BallotBox owns the secrecy boundary. The caller (MeshCopy) sends
-     * these rows only when the hour of their write has closed, in the order of their random ids
-     * and never in the order of writing, so the receiving node cannot pair a voter with a ballot
-     * by the time of arrival. A ballot row stays encrypted under the election key. An envelope
-     * row holds no content. The two are never joined here.
+     * a ballot row at once under the key of its batch (work row W-1092, MeshCopyBatches), which
+     * the receiving node gets only when the batch is full or one hour old. That node opens the
+     * copies of a batch together, in the order of their random ids and never in the order of
+     * writing. A ballot row stays encrypted under the election key. An envelope row holds no
+     * content. The two are never joined here.
      *
      * @param  list<string>  $ids
      * @return list<array<string, mixed>> the rows, ordered by id

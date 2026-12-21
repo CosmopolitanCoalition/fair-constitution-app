@@ -615,6 +615,8 @@ Route::middleware('auth')->prefix('posts/sources')->group(function () {
 // Lane posts-reach (W-0541): files of a post read only by its audience, and posts kept from linked nodes.
 Route::middleware('auth')->prefix('posts')->group(function () {
     $pr = \App\Http\Controllers\Personal\PostReachController::class;
+    // W-0827: a person brings their own posts in from the export file of another platform, at the original dates.
+    Route::post('/import', [\App\Http\Controllers\Personal\PostImportController::class, 'store'])->middleware('throttle:6,1,jv-post-import')->name('posts.import');
     Route::get('/linked', [$pr, 'linked'])->name('posts.linked');
     Route::post('/linked/pull', [$pr, 'pull'])->middleware('throttle:10,1,jv-prc-pull')->name('posts.linked.pull');
     Route::get('/linked/{copy}/files/{file}', [$pr, 'linkedFile'])->whereUuid(['copy', 'file'])->middleware('throttle:120,1,jv-prc-linked-file')->name('posts.linked.file');
@@ -1496,6 +1498,9 @@ Route::middleware('auth')->prefix('settings/copies')->group(function () {
     Route::post('/{id}/check', [$cp, 'check'])->whereUuid('id')->middleware('throttle:12,1,jv-copies-check')->name('settings.copies.check');
     Route::post('/{id}/move', [$cp, 'move'])->whereUuid('id')->middleware('throttle:12,1,jv-copies-move')->name('settings.copies.move');
     Route::post('/{id}/stop', [$cp, 'stop'])->whereUuid('id')->middleware('throttle:20,1,jv-copies-stop')->name('settings.copies.stop');
+    // Work row W-1093: the owner's choice (closed or open) and what this box keeps for other boxes.
+    Route::post('/{id}/sealing', [$cp, 'sealing'])->whereUuid('id')->middleware('throttle:20,1,jv-copies-sealing')->name('settings.copies.sealing');
+    Route::post('/accepts', [$cp, 'accepts'])->middleware('throttle:20,1,jv-copies-accepts')->name('settings.copies.accepts');
 });
 
 // Lane copies-restore (W-0505): read a copy back into the tables (preview, then confirm), the list of restores, and the key file out and in.

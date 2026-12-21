@@ -51,6 +51,7 @@ const openCopy = o => post(`/settings/mesh-health/${o.server_id}/open-copy`, { j
 
         <FrameCard :title="t('c_personal.mrl_copy_title')" mark="copy" space="community">
             <p class="frame-row-s">{{ t('c_personal.mrl_copy_intro', { n: state.copy?.target_seconds ?? 5 }) }}</p>
+            <p class="frame-row-s">{{ t('c_personal.mrl_batch_intro', { n: state.copy?.ballot_batch?.size ?? 20, m: state.copy?.ballot_batch?.minutes ?? 60 }) }}</p>
             <p v-if="!(state.copy?.to || []).length && !(state.copy?.from || []).length" class="frame-row-s">{{ t('c_personal.mrl_copy_none') }}</p>
             <ul v-else class="frame-list">
                 <li v-for="c in state.copy.to" :key="'to-' + c.server_id" class="frame-row">
@@ -64,6 +65,11 @@ const openCopy = o => post(`/settings/mesh-health/${o.server_id}/open-copy`, { j
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ t('c_personal.mrl_copy_from', { node: c.node }) }}</span>
                         <span class="frame-row-s">{{ t('c_personal.mrl_copy_kept', { n: c.rows_received, at: when(c.last_received_at) }) }}</span>
+                        <span v-if="(c.closed_batches || []).length && !(c.vote_again || []).length" class="frame-row-s">{{ t('c_personal.mrl_batch_closed', { n: c.closed_batches.reduce((s, b) => s + b.ballots, 0), node: c.node }) }}</span>
+                        <template v-for="b in c.vote_again || []" :key="b.batch_id">
+                            <span class="frame-row-s"><Icon name="alert-triangle" size="sm" /> {{ t('c_personal.mrl_batch_lost', { n: b.people.length, node: c.node, at: when(b.hour) }) }}</span>
+                            <span class="frame-row-s">{{ b.people.map(p => p.name || t('c_personal.mrl_batch_person')).join(', ') }}</span>
+                        </template>
                     </span>
                 </li>
             </ul>

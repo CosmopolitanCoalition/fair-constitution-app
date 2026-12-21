@@ -476,7 +476,10 @@ class JoinLinks
         $out['requests'] = $mine->map(fn ($r) => $this->shapeRequest($r, $s))->values()->all();
         $handovers = app(\App\Services\Federation\Handover\AuthorityHandovers::class);
         $paths = $this->pathFacts($links);
+        // Work row W-1093: the choices about copies show on the link between the two boxes.
+        $terms = app(\App\Services\Replication\CopyTerms::class)->forLinks($links->where('status', 'active')->all());
         $out['links'] = $links->map(fn ($l) => $this->transitionOf($l, $handovers) + $this->pathOf($l, $paths) + [
+            'copy_terms' => $terms[(string) $l->id] ?? null,
             'id' => $l->id, 'kind' => $l->kind, 'direction' => $l->direction,
             'who' => $l->requester_name, 'target' => $l->target_label, 'node' => $l->peer_name,
             'scopes' => $this->listOf($l->scopes), 'status' => $l->status,

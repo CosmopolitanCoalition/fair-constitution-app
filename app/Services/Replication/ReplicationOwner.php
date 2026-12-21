@@ -57,11 +57,13 @@ class ReplicationOwner
     // ── Choosing ─────────────────────────────────────────────────────────────────────────────
 
     /** Starts a copy of one store on one linked box. A copy that was stopped is started again with its new key. */
-    public function choose(User $by, string $ownerType, string $ownerId, string $store, string $linkId): ?string
+    public function choose(User $by, string $ownerType, string $ownerId, string $store, string $linkId, string $sealing = 'sealed'): ?string
     {
         if (! $this->ready()) {
             return 'Copies are not ready on this box yet.';
         }
+        // Work row W-1093: the owner chooses closed or open. A box before its database update makes closed copies only.
+        $sealing = CopyTerms::ready() && in_array($sealing, CopyTerms::MODES, true) ? $sealing : 'sealed';
         if (! in_array($ownerType, ReplicationStores::OWNER_TYPES, true) || ! Str::isUuid($ownerId) || ! $this->owns($by, $ownerType, $ownerId)) {
             return $ownerType === 'household'
                 ? 'Only a head of the household chooses where its data is copied.'
@@ -86,14 +88,85 @@ class ReplicationOwner
                 'id' => $id, 'created_by_user_id' => (string) $by->id, 'link_wire_id' => (string) $link->wire_id,
                 'holder_server_id' => (string) $link->peer_server_id, 'holder_name' => $link->peer_name,
                 'status' => 'active', 'key_version' => 1, 'created_at' => now(), 'updated_at' => now(),
-            ]);
+            ] + (CopyTerms::ready() ? ['sealing' => $sealing] : []));
         } catch (\Throwable) {
             // The same choice was made a moment ago. One row stands.
             return null;
         }
         $this->seal->newKey($id);
+        if (CopyTerms::ready()) {
+            $this->links->writeEvent((string) $link->wire_id, 'copy_sealing', $by, null, ['store' => $store, 'sealing' => $sealing]);
+        }
 
         return null;
+    }
+
+    /**
+     * Work row W-1093: the owner changes a copy between closed and open. A copy that was open
+     * gets a new key when it is closed, because the other box had the old one. Each part is then
+     * sealed again and sent again by the next run.
+     */
+    public function setSealing(User $by, string $copyId, string $sealing): ?string
+    {
+        $copy = $this->ready() && CopyTerms::ready() ? $this->copy($copyId) : null;
+        if ($copy === null || ! $this->mayManage($by, $copy)) {
+            return 'This copy was not found.';
+        }
+        if (! in_array($sealing, CopyTerms::MODES, true)) {
+            return 'Choose closed or open.';
+        }
+        if ((string) $copy->sealing === $sealing) {
+            return null;
+        }
+        $seal = $this->seal;
+        DB::transaction(function () use ($copy, $sealing, $seal) {
+            $values = ['sealing' => $sealing, 'holder_accepts' => null, 'last_error' => null, 'synced_at' => null, 'updated_at' => now()];
+            if ($sealing === 'sealed') {
+                $values['key_version'] = (int) $copy->key_version + 1;
+                $seal->newKey((string) $copy->id);
+            }
+            DB::table('replication_copies')->where('id', $copy->id)->update($values);
+        });
+        $this->links->writeEvent((string) $copy->link_wire_id, 'copy_sealing', $by, null, ['store' => (string) $copy->store, 'sealing' => $sealing]);
+
+        return null;
+    }
+
+    /**
+     * Work row W-1093: asks the other box whether it keeps this copy the way the owner chose it.
+     * Null when it does, or the sentence that says why nothing is sent.
+     */
+    private function askTerms(object $copy, string $key, int $version): ?string
+    {
+        $mode = (string) ($copy->sealing ?? 'sealed');
+        $message = ['type' => 'terms', 'copy' => (string) $copy->id, 'link' => (string) $copy->link_wire_id, 'sealing' => $mode, 'version' => $version];
+        if ($mode === 'open') {
+            $public = DB::table('federation_peers')->where('server_id', (string) $copy->holder_server_id)->whereNull('deleted_at')->value('public_key');
+            if ($public === null) {
+                return 'This box does not know the key of that box, so it cannot make an open copy.';
+            }
+            $message['key'] = \App\Services\Federation\InstanceIdentityService::sealTo((string) $public, base64_encode($key));
+        }
+        $answer = $this->transport()->send((string) $copy->holder_server_id, $message);
+        if ($answer === null) {
+            return 'The other box did not answer.';
+        }
+        $state = (string) ($answer['state'] ?? '');
+        if ($state === 'invalid' && $mode === 'sealed') {
+            return null; // a box before this change keeps closed copies as before
+        }
+        if ($state === 'invalid') {
+            return 'The other box cannot keep open copies yet.';
+        }
+        $accepts = CopyTerms::clean($answer['accepts'] ?? null);
+        if ($accepts !== null) {
+            DB::table('replication_copies')->where('id', $copy->id)->update(['holder_accepts' => $accepts]);
+        }
+        if ($state === 'not_accepted') {
+            return CopyTerms::whyNotSent($mode, $accepts);
+        }
+
+        return $state === 'accepted' ? null : $this->why($answer);
     }
 
     private function startAgain(object $copy): ?string
@@ -150,8 +223,18 @@ class ReplicationOwner
             return $this->finish($copy, $out, 'This box cannot open the key of this copy.', $started);
         }
 
-        $walk = (int) $copy->walk + 1;
         $version = (int) $copy->key_version;
+        $mode = 'sealed';
+        $termsReady = CopyTerms::ready();
+        if ($termsReady) {
+            // A copy the other box does not accept is not sent. The reason is kept on the copy.
+            $mode = (string) ($copy->sealing ?? 'sealed');
+            $refusal = $this->askTerms($copy, $key, $version);
+            if ($refusal !== null) {
+                return $this->finish($copy, $out, $refusal, $started);
+            }
+        }
+        $walk = (int) $copy->walk + 1;
         DB::table('replication_copies')->where('id', $copyId)->update(['walk' => $walk, 'updated_at' => now()]);
         $seen = [];
         $stopped = false;
@@ -181,7 +264,7 @@ class ReplicationOwner
             $answer = $this->transport()->send((string) $copy->holder_server_id, [
                 'type' => 'put', 'copy' => $copyId, 'link' => (string) $copy->link_wire_id, 'part' => $partId,
                 'sha256' => $cipherSha, 'data' => base64_encode($sealed),
-            ]);
+            ] + ($termsReady ? ['sealing' => $mode] : []));
             $held = is_array($answer) && ($answer['state'] ?? null) === 'held';
             $fields = [
                 'plain_sha' => $plainSha, 'cipher_sha' => $cipherSha, 'bytes' => strlen($sealed), 'key_version' => $version,
@@ -304,6 +387,7 @@ class ReplicationOwner
                 default => '',
             },
             'not_ready' => 'The other box is not ready to hold copies yet.',
+            'not_accepted' => CopyTerms::whyNotSent('', CopyTerms::clean($answer['accepts'] ?? null)),
             default => 'The other box could not store the part.',
         };
     }
@@ -683,7 +767,11 @@ class ReplicationOwner
             'parts_total' => (int) $c->parts_total, 'parts_held' => (int) $c->parts_held, 'parts_bad' => (int) $c->parts_bad,
             'bytes' => (int) $c->bytes_held, 'synced_at' => $c->synced_at, 'proved_at' => $c->proved_at,
             'problem' => $c->last_error, 'since' => $c->created_at, 'stopped_at' => $c->revoked_at,
+            // Work row W-1093: the owner's choice and what the other box said it accepts.
+            'sealing' => (string) ($c->sealing ?? 'sealed'), 'holder_accepts' => $c->holder_accepts ?? null,
+            'not_accepted' => ($c->holder_accepts ?? null) !== null && ! in_array((string) ($c->sealing ?? 'sealed'), explode(',', (string) $c->holder_accepts), true),
         ])->values()->all();
+        $out['sealing_choice'] = CopyTerms::ready();
 
         return $out;
     }

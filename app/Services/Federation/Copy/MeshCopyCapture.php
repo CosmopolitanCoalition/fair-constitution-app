@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Schema;
  * A database trigger on each copied table (config cga.mesh_copy.tables) writes one line into
  * mesh_copy_journal for each row that is written or deleted. The two ballot tables write into
  * mesh_copy_held instead: that table keeps only the hour of the write and no sequence, so it
- * does not pair a voter with a ballot, and only new rows are captured there.
+ * does not pair a voter with a ballot, and only new rows are captured there. MeshCopyBatches puts
+ * those rows into a batch (work row W-1092).
  *
  * The triggers exist only while this box has a node to copy to (MeshCopy::partners). A box with
  * no such node has none, so its writes cost nothing more. Making and dropping a trigger is a

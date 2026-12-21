@@ -18,6 +18,7 @@ import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 // Lane posts-reach: files in posts, and posts from linked nodes.
 import PostFiles from '@/Components/Posts/PostFiles.vue';
+import PostImport from '@/Components/Posts/PostImport.vue'; // W-0827: posts from another platform, at their original dates.
 import LinkedPosts from '@/Components/Posts/LinkedPosts.vue';
 // Lane post-kinds: the views of the page (short videos, pictures, text, long videos, live), and what the browser reads of a video.
 import PostKindViews from '@/Components/Posts/PostKindViews.vue';
@@ -371,6 +372,7 @@ const scopeIcon = scope => SCOPE_ICON[scope] || 'users';
         </section>
 
         <LinkedPosts :circles="circles" />
+        <PostImport @imported="readBySource" />
     </MePage>
 </template>
 

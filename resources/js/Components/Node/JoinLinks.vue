@@ -122,6 +122,15 @@ const pathText = l => (l.path === 'relay' ? t('c_personal.jrq_path_relay', { via
                         <StatusBadge :tone="tone(l.status)">{{ t(`c_personal.jrq_link_${l.status}`) }}</StatusBadge>
                     </p>
                     <p class="muted">{{ t('c_personal.jrq_allows', { scopes: scopeNames(l.scopes) }) }} · {{ t('c_personal.jrq_since', { day: day(l.since) }) }}</p>
+                    <!-- Work row W-1093: the two choices about copies on this link. -->
+                    <template v-if="l.copy_terms">
+                        <p v-for="(c, i) in l.copy_terms.copies" :key="'ct' + i" class="muted">
+                            {{ t(`c_personal.jrq_copy_${c.sealing === 'open' ? 'open' : 'sealed'}`, { store: t(`c_personal.rep_store_${c.store}`) }) }}
+                            <span v-if="c.accepted === false">{{ t(`c_personal.rep_theirs_${['sealed', 'open', 'none'].includes(c.holder_accepts) ? c.holder_accepts : 'other'}`, { box: l.node || t('c_personal.rep_box_unnamed') }) }} {{ t(`c_personal.rep_not_sent_${c.sealing === 'open' ? 'open' : 'sealed'}`) }}</span>
+                        </p>
+                        <p v-if="l.copy_terms.accepts" class="muted">{{ t(`c_personal.jrq_accepts_${l.copy_terms.accepts.sealed ? (l.copy_terms.accepts.open ? 'both' : 'sealed') : (l.copy_terms.accepts.open ? 'open' : 'none')}`) }}</p>
+                        <p v-if="l.copy_terms.refused.length" class="muted">{{ t('c_personal.jrq_copy_refused', { n: l.copy_terms.refused.length }) }}</p>
+                    </template>
                     <p v-if="l.path" class="muted">{{ pathText(l) }}<span v-if="l.peer_state === 'departed' || l.peer_state === 'unknown'"> · {{ t('c_personal.jrq_peer_gone') }}</span></p>
                     <p v-if="l.status === 'ended'" class="muted">
                         {{ l.ended_side === l.my_side ? t('c_personal.jrq_ended_here', { day: day(l.ended_at) }) : t('c_personal.jrq_ended_there', { day: day(l.ended_at) }) }}

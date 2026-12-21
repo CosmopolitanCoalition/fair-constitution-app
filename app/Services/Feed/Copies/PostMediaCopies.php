@@ -88,7 +88,7 @@ class PostMediaCopies
             return null;
         }
         $post = DB::table('feed_remote_posts')->where('id', $copyId)->first();
-        if ($post === null || ! in_array((string) $post->link_id, array_column($this->links->nodeLinks($by), 'link_id'), true)) {
+        if ($post === null || ! $this->reach->readsCopy($by, $post)) {
             return null;
         }
         $entry = null;

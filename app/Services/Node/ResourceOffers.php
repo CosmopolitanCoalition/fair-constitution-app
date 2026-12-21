@@ -129,8 +129,12 @@ class ResourceOffers
      *
      * @param  list<string>  $linkIds
      */
-    public function offer(User $by, string $resource, int $amount, string $audienceKind, ?string $audienceId, array $linkIds, bool $on): ?string
+    public function offer(User $by, string $resource, int $amount, string $audienceKind, ?string $audienceId, array $linkIds, bool $on, array $terms = []): ?string
     {
+        $terms = $this->terms($resource, $terms);
+        if (is_string($terms)) {
+            return $terms;
+        }
         if (! $this->ready()) {
             return 'This box is not ready for offers yet.';
         }
@@ -157,16 +161,106 @@ class ResourceOffers
             'audience_links' => $audience['links'] === null ? null : json_encode($audience['links']),
             'is_on' => $on, 'owner_user_id' => (string) $by->id, 'owner_name' => $this->nameOf($by),
             'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ] + $terms);
 
         return null;
+    }
+
+    /**
+     * W-0506: the hours and the bandwidth ceiling of an offer, checked. Hours are hours of the day
+     * on the clock of the box, both given or both empty. The ceiling is only for a relay offer.
+     * Returns the columns to write, or one plain sentence.
+     *
+     * @param  array{hours_from?: ?int, hours_to?: ?int, rate_kbps?: ?int}  $terms
+     * @return array<string, ?int>|string
+     */
+    private function terms(string $resource, array $terms): array|string
+    {
+        if (! Schema::hasColumn(self::OFFERS, 'hours_from')) {
+            return array_filter($terms, fn ($v) => $v !== null) === [] ? [] : 'This box needs its database update before an offer can have hours or a speed limit.';
+        }
+        $from = $terms['hours_from'] ?? null;
+        $to = $terms['hours_to'] ?? null;
+        if (($from === null) !== ($to === null)) {
+            return 'Give the first hour and the last hour, or leave both empty.';
+        }
+        if ($from !== null && ($from < 0 || $from > 23 || $to < 0 || $to > 23 || $from === $to)) {
+            return 'Choose two different hours between 0 and 23.';
+        }
+        $rate = $terms['rate_kbps'] ?? null;
+        if ($rate !== null && $resource !== 'relay') {
+            return 'Only a relay offer has a speed limit.';
+        }
+        if ($rate !== null && $rate < 1) {
+            return 'Enter a speed limit of more than zero, or leave it empty.';
+        }
+
+        return ['hours_from' => $from, 'hours_to' => $to, 'rate_kbps' => $rate];
+    }
+
+    /**
+     * W-0506: is this offer inside its hours now? An offer with no hours is open at every hour.
+     * Hours that pass midnight (22 to 6) are open in the evening and in the early morning.
+     */
+    public function openNow(object $offer): bool
+    {
+        $from = $offer->hours_from ?? null;
+        $to = $offer->hours_to ?? null;
+        if ($from === null || $to === null) {
+            return true;
+        }
+        $hour = (int) now()->setTimezone((string) config('app.timezone', 'UTC'))->format('G');
+
+        return (int) $from < (int) $to ? ($hour >= (int) $from && $hour < (int) $to) : ($hour >= (int) $from || $hour < (int) $to);
+    }
+
+    /**
+     * W-0506: true when this link has an accepted use of this resource and every offer behind it
+     * is switched off or outside its hours now. The code that serves a shared model asks here.
+     */
+    public function closedNow(string $linkId, string $resource): bool
+    {
+        if (! isset(self::RESOURCES[$resource]) || ! Str::isUuid($linkId) || ! $this->ready()) {
+            return false;
+        }
+        $rows = $this->acceptedOn($linkId, $resource);
+
+        return $rows->isNotEmpty() && $rows->every(fn ($r) => ! (bool) $r->is_on || ! $this->openNow($r));
+    }
+
+    /**
+     * W-0506: the most data each second this link may pass through the relay of this node now, in
+     * kilobits. Null when no ceiling stands. Zero when the relay offer is closed now.
+     */
+    public function rateNow(string $linkId): ?int
+    {
+        if (! Str::isUuid($linkId) || ! $this->ready() || ! $this->links->allows($linkId, self::RESOURCES['relay']['scope'])) {
+            return 0;
+        }
+        $open = $this->acceptedOn($linkId, 'relay')->filter(fn ($r) => (bool) $r->is_on && $this->openNow($r));
+        if ($open->isEmpty()) {
+            return 0;
+        }
+        $rates = $open->map(fn ($r) => $r->rate_kbps ?? null)->filter(fn ($v) => $v !== null);
+
+        return $rates->isEmpty() ? null : (int) $rates->sum();
+    }
+
+    /** The accepted uses of one resource on one link, each with the switch, the hours and the ceiling of its offer. */
+    private function acceptedOn(string $linkId, string $resource): \Illuminate\Support\Collection
+    {
+        $extra = Schema::hasColumn(self::OFFERS, 'hours_from') ? ['o.hours_from', 'o.hours_to', 'o.rate_kbps'] : [];
+
+        return DB::table(self::USES.' as u')->join(self::OFFERS.' as o', 'o.id', '=', 'u.offer_id')
+            ->where('u.link_id', $linkId)->where('u.resource', $resource)->where('u.status', 'accepted')
+            ->limit(self::LIST_LIMIT)->get(array_merge(['u.amount', 'o.is_on'], $extra));
     }
 
     /**
      * Changes the amount of an offer, switches it on or off, or both. Switching off always works.
      * An offer that is on is checked against what the node can spare when it is switched on or raised.
      */
-    public function change(User $by, string $offerId, ?int $amount, ?bool $on): ?string
+    public function change(User $by, string $offerId, ?int $amount, ?bool $on, ?array $terms = null): ?string
     {
         $row = $this->ready() && Str::isUuid($offerId) ? DB::table(self::OFFERS)->where('id', $offerId)->first() : null;
         if ($row === null) {
@@ -174,6 +268,14 @@ class ResourceOffers
         }
         if (! $this->isOwner($by)) {
             return __(self::NOT_OWNER);
+        }
+        // W-0506: new hours or a new speed limit replace the old ones. Null keeps what the offer has.
+        $termColumns = [];
+        if ($terms !== null) {
+            $termColumns = $this->terms((string) $row->resource, $terms);
+            if (is_string($termColumns)) {
+                return $termColumns;
+            }
         }
         $wasOn = (bool) $row->is_on;
         $old = (int) $row->amount;
@@ -192,7 +294,7 @@ class ResourceOffers
             return $problem;
         }
 
-        DB::table(self::OFFERS)->where('id', $row->id)->update(['amount' => $new, 'is_on' => $newOn, 'updated_at' => now()]);
+        DB::table(self::OFFERS)->where('id', $row->id)->update(['amount' => $new, 'is_on' => $newOn, 'updated_at' => now()] + $termColumns);
         // The pool of the community may be smaller now. The shares follow it.
         $this->trimAllotments((string) $row->resource);
 
@@ -421,7 +523,7 @@ class ResourceOffers
     /**
      * How much of one resource a link may use right now, in bytes. Code that copies or relays
      * data asks here. The answer is zero when the link has ended, when it no longer allows
-     * lending, or when the offer is switched off.
+     * lending, when the offer is switched off, or when the offer is outside its hours.
      */
     public function granted(string $linkId, string $resource): int
     {
@@ -432,9 +534,8 @@ class ResourceOffers
             return 0;
         }
 
-        return (int) DB::table(self::USES.' as u')->join(self::OFFERS.' as o', 'o.id', '=', 'u.offer_id')
-            ->where('u.link_id', $linkId)->where('u.resource', $resource)->where('u.status', 'accepted')->where('o.is_on', true)
-            ->sum('u.amount');
+        // W-0506: an offer outside its hours gives nothing now.
+        return (int) $this->acceptedOn($linkId, $resource)->filter(fn ($r) => (bool) $r->is_on && $this->openNow($r))->sum('amount');
     }
 
     // ── What the Sharing page shows ──────────────────────────────────────────────────────────
@@ -491,6 +592,9 @@ class ResourceOffers
                 'amount' => (int) $o->amount, 'used' => $used, 'left' => max(0, (int) $o->amount - $used),
                 'audience_kind' => $o->audience_kind, 'audience_label' => $named ? $o->audience_label : null,
                 'audience_links' => count($this->listOf($o->audience_links)), 'on' => (bool) $o->is_on,
+                // W-0506: the hours, whether the offer is inside them now, and the bandwidth ceiling of a relay offer.
+                'hours_from' => ($o->hours_from ?? null) !== null ? (int) $o->hours_from : null, 'hours_to' => ($o->hours_to ?? null) !== null ? (int) $o->hours_to : null,
+                'open_now' => $this->openNow($o), 'rate_kbps' => ($o->rate_kbps ?? null) !== null ? (int) $o->rate_kbps : null,
                 'requests' => $owner ? $allUses->where('offer_id', $o->id)->map(fn ($u) => [
                     'id' => $u->id, 'who' => $u->taker_name, 'amount' => (int) $u->amount, 'status' => $u->status, 'at' => $u->created_at,
                 ])->values()->all() : [],
@@ -560,6 +664,59 @@ class ResourceOffers
         }
 
         $out['chart']['nodes'] = $this->chart($by);
+        $out['copies'] = $this->copies($by, $owner, $out['chart']['nodes']);
+
+        return $out;
+    }
+
+    /**
+     * W-0506: which box holds each copy and why.
+     *
+     * "elsewhere" is each sealed copy of this person's data that another box holds. "here" is each
+     * sealed copy this box holds for another box (the owner of the box reads it). The reason of a
+     * line is the signed grant of storage in the consent ledger under the link of the copy: its
+     * id, who gave it, to whom and how much. A line with no grant says so: no new part is
+     * accepted for it. The lines are read by key, bounded.
+     *
+     * @param  list<array<string, mixed>>  $nodes  the chart, which holds the ledger grants of each link
+     * @return array{elsewhere: list<array<string, mixed>>, here: list<array<string, mixed>>}
+     */
+    private function copies(User $by, bool $owner, array $nodes): array
+    {
+        $out = ['elsewhere' => [], 'here' => []];
+        if (! Schema::hasTable('replication_copies') || ! Schema::hasTable('replication_holdings')) {
+            return $out;
+        }
+        // The grant of storage on each link, from the ledger: [given by this side, received by this side].
+        $why = [];
+        foreach ($nodes as $n) {
+            foreach ($n['grants'] as $g) {
+                if ($g['what']['type'] === 'kind' && $g['what']['id'] === 'storage') {
+                    $why[$n['id']][$g['given'] ? 'given' : 'received'] = ['id' => $g['id'], 'from' => $g['from'], 'to' => $g['to'], 'amount' => $g['amount'], 'expires_at' => $g['expires_at']];
+                }
+            }
+        }
+        $mine = DB::table('replication_copies')->where('created_by_user_id', (string) $by->id)->where('status', 'active')
+            ->orderBy('created_at')->limit(self::LIST_LIMIT)->get(['id', 'store', 'link_id', 'holder_name', 'bytes_held', 'parts_held', 'parts_total', 'synced_at']);
+        foreach ($mine as $c) {
+            $out['elsewhere'][] = [
+                'id' => (string) $c->id, 'store' => (string) $c->store, 'link_id' => (string) $c->link_id, 'box' => (string) ($c->holder_name ?? ''),
+                'bytes' => (int) $c->bytes_held, 'parts_held' => (int) $c->parts_held, 'parts_total' => (int) $c->parts_total, 'synced_at' => $c->synced_at,
+                'grant' => $why[(string) $c->link_id]['received'] ?? null,
+            ];
+        }
+        if ($owner) {
+            $held = DB::table('replication_holdings')->where('status', 'holding')->orderBy('created_at')->limit(self::LIST_LIMIT)
+                ->get(['id', 'link_id', 'owner_name', 'parts', 'bytes']);
+            foreach ($held as $h) {
+                $out['here'][] = [
+                    'id' => (string) $h->id, 'link_id' => (string) $h->link_id, 'box' => (string) ($h->owner_name ?? ''),
+                    'bytes' => (int) $h->bytes, 'parts' => (int) $h->parts,
+                    'allowed' => $this->granted((string) $h->link_id, 'storage') + $this->granted((string) $h->link_id, 'backup'),
+                    'grant' => $why[(string) $h->link_id]['given'] ?? null,
+                ];
+            }
+        }
 
         return $out;
     }

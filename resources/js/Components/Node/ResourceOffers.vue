@@ -14,9 +14,13 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
 const emit = defineEmits(['links-changed']);
 const { t } = useI18n();
-const state = ref({ ready: true, owner: false, resources: [], audience_kinds: [], measured_at: null, spare: {}, offers: [], available: [], uses: [], pools: [], allotments: [], members: [], audiences: { households: [], organizations: [], links: [] }, chart: { center: null, nodes: [] } });
+const state = ref({ ready: true, owner: false, resources: [], audience_kinds: [], measured_at: null, spare: {}, offers: [], available: [], uses: [], pools: [], allotments: [], members: [], audiences: { households: [], organizations: [], links: [] }, chart: { center: null, nodes: [] }, copies: { elsewhere: [], here: [] } });
 const loaded = ref(false), busy = ref(false), error = ref(''), notice = ref('');
-const blank = () => ({ resource: 'storage', amount: '', audience_kind: 'community', audience_id: '', link_ids: [], on: true });
+const blank = () => ({ resource: 'storage', amount: '', audience_kind: 'community', audience_id: '', link_ids: [], on: true, hours_from: '', hours_to: '', rate_kbps: '' });
+// W-0506: an empty box is "no hours" or "no limit". The node keeps whole numbers.
+const whole = v => (v === '' || v === null || v === undefined ? null : Math.round(Number(v)));
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+const hourText = h => `${String(h).padStart(2, '0')}:00`;
 const draft = ref(blank());
 // One value is put into a list of ticked values, or taken out of it.
 const tick = (list, value, on) => { const i = list.indexOf(value); if (on && i < 0) list.push(value); else if (!on && i >= 0) list.splice(i, 1); };
@@ -76,6 +80,7 @@ const offer = () => call('', 'POST', {
     resource: draft.value.resource, amount: toBytes(draft.value.amount, draftBase.value), audience_kind: draft.value.audience_kind,
     audience_id: ['household', 'organization'].includes(draft.value.audience_kind) ? draft.value.audience_id : null,
     link_ids: draft.value.audience_kind === 'links' ? draft.value.link_ids : [], on: draft.value.on,
+    hours_from: whole(draft.value.hours_from), hours_to: whole(draft.value.hours_to), rate_kbps: draft.value.resource === 'relay' ? whole(draft.value.rate_kbps) : null,
 }, t('c_personal.rso_saved')).then(() => { if (!error.value) draft.value = blank(); });
 const flip = o => call(`/${o.id}`, 'POST', { on: !o.on }, o.on ? t('c_personal.rso_switched_off') : t('c_personal.rso_switched_on'));
 const resize = o => call(`/${o.id}`, 'POST', { amount: toBytes(edits.value[o.id], o.base) }, t('c_personal.rso_saved')).then(() => { if (!error.value) delete edits.value[o.id]; });
@@ -98,6 +103,22 @@ async function endLink(n) {
     } catch (e) { error.value = e.message; busy.value = false; return; }
     await call('', 'GET', null, t('c_personal.jrq_ended_done'));
 }
+// W-0506: ending a grant from the chart or from a copy line uses the action of the sharing page.
+const endingGrant = ref('');
+async function endGrant(g, given) {
+    if (endingGrant.value !== g.id) { endingGrant.value = g.id; return; }
+    endingGrant.value = ''; busy.value = true; error.value = ''; notice.value = '';
+    try {
+        const r = await csrfFetch(`/settings/sharing/${g.id}/${given ? 'withdraw' : 'release'}`, { method: 'POST', headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
+    } catch (e) { error.value = e.message; busy.value = false; return; }
+    await call('', 'GET', null, t('c_personal.rso_grant_ended'));
+}
+const grantText = g => t(g.amount !== null && g.amount !== undefined ? 'c_personal.rso_grant_line_amount' : 'c_personal.rso_grant_line', {
+    from: g.from, to: g.to, what: g.what?.label || t(`c_personal.jrq_scope_${g.what?.id}`), amount: g.amount !== null && g.amount !== undefined ? size(g.amount, g.what?.id === 'compute' ? 'memory' : 'disk') : '',
+});
+const openCopy = ref(''); // the copy line whose grant is shown
 function pick(n) { picked.value = picked.value === n.id ? '' : n.id; ending.value = ''; }
 onMounted(() => call('', 'GET'));
 </script>
@@ -130,6 +151,11 @@ onMounted(() => call('', 'GET'));
                         <StatusBadge :tone="o.on ? 'success' : 'neutral'">{{ o.on ? t('c_personal.rso_on') : t('c_personal.rso_off') }}</StatusBadge>
                     </p>
                     <p class="muted">{{ t('c_personal.rso_used_line', { used: size(o.used, o.base), left: size(o.left, o.base) }) }}</p>
+                    <p v-if="o.hours_from !== null && o.hours_from !== undefined" class="muted">
+                        {{ t('c_personal.rso_hours_line', { from: hourText(o.hours_from), to: hourText(o.hours_to) }) }}
+                        <StatusBadge :tone="o.open_now ? 'success' : 'neutral'">{{ o.open_now ? t('c_personal.rso_hours_open') : t('c_personal.rso_hours_closed') }}</StatusBadge>
+                    </p>
+                    <p v-if="o.rate_kbps" class="muted">{{ t('c_personal.rso_rate_line', { rate: o.rate_kbps }) }}</p>
                     <div v-if="state.owner" class="cluster">
                         <Btn variant="secondary" size="sm" :disabled="busy" @click="flip(o)">{{ o.on ? t('c_personal.rso_switch_off') : t('c_personal.rso_switch_on') }}</Btn>
                         <Field :label="t('c_personal.rso_new_amount', { unit: unit(o.base) })">
@@ -182,6 +208,27 @@ onMounted(() => call('', 'GET'));
                     <p v-if="!state.audiences.links.length" class="muted">{{ t('c_personal.rso_no_audience') }}</p>
                     <CheckboxField v-for="l in state.audiences.links" :key="l.id" :model-value="draft.link_ids.includes(l.id)" :value="l.id" @update:model-value="tick(draft.link_ids, l.id, $event)">{{ l.label }}</CheckboxField>
                 </fieldset>
+                <fieldset>
+                    <legend>{{ t('c_personal.rso_hours_title') }}</legend>
+                    <p class="muted">{{ t('c_personal.rso_hours_note') }}</p>
+                    <div class="cluster">
+                        <Field :label="t('c_personal.rso_hours_from')">
+                            <template #control="{ id }"><select :id="id" class="select" v-model="draft.hours_from">
+                                <option value="">{{ t('c_personal.rso_hours_any') }}</option>
+                                <option v-for="h in HOURS" :key="h" :value="h">{{ hourText(h) }}</option>
+                            </select></template>
+                        </Field>
+                        <Field :label="t('c_personal.rso_hours_to')">
+                            <template #control="{ id }"><select :id="id" class="select" v-model="draft.hours_to">
+                                <option value="">{{ t('c_personal.rso_hours_any') }}</option>
+                                <option v-for="h in HOURS" :key="h" :value="h">{{ hourText(h) }}</option>
+                            </select></template>
+                        </Field>
+                    </div>
+                </fieldset>
+                <Field v-if="draft.resource === 'relay'" :label="t('c_personal.rso_rate')" :hint="t('c_personal.rso_rate_hint')">
+                    <template #control="{ id, describedBy }"><input :id="id" class="field-input" v-model="draft.rate_kbps" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" :aria-describedby="describedBy"></template>
+                </Field>
                 <CheckboxField v-model="draft.on">{{ t('c_personal.rso_start_on') }}</CheckboxField>
                 <Btn type="submit" variant="primary" :disabled="busy || !canOffer">{{ t('c_personal.rso_offer') }}</Btn>
             </form>
@@ -265,14 +312,59 @@ onMounted(() => call('', 'GET'));
             <ul v-else>
                 <li v-for="u in chosen.uses" :key="u.resource">{{ t('c_personal.rso_detail_use', { what: t(`c_personal.rso_res_${u.resource}`), amount: size(u.amount, u.base) }) }}</li>
             </ul>
+            <h4>{{ t('c_personal.rso_grants_title') }}</h4>
+            <p v-if="!(chosen.grants || []).length" class="muted">{{ t('c_personal.rso_grants_none') }}</p>
+            <ul v-else class="settings-list">
+                <li v-for="g in chosen.grants" :key="g.id" class="cluster">
+                    <span>{{ grantText(g) }}</span>
+                    <Btn variant="secondary" size="sm" :disabled="busy" @click="endGrant(g, g.given)">{{ endingGrant === g.id ? t('c_personal.rso_grant_end_sure') : t('c_personal.rso_grant_end') }}</Btn>
+                </li>
+            </ul>
             <Btn variant="secondary" size="sm" v-if="chosen.can_end" :disabled="busy" @click="endLink(chosen)">
                 {{ ending === chosen.id ? t('c_personal.jrq_end_sure') : t('c_personal.jrq_end') }}
             </Btn>
         </div>
     </section>
+
+    <!-- W-0506: which box holds each copy and why. Each line is made from the copy record and the signed grant under its link. -->
+    <section v-if="state.ready && loaded" class="app-setting-card" aria-labelledby="rso-copies">
+        <h2 id="rso-copies">{{ t('c_personal.rso_copies_title') }}</h2>
+        <p>{{ t('c_personal.rso_copies_intro') }}</p>
+        <h3>{{ t('c_personal.rso_copies_elsewhere') }}</h3>
+        <p v-if="!(state.copies?.elsewhere || []).length" class="muted">{{ t('c_personal.rso_copies_elsewhere_none') }}</p>
+        <ul v-else class="settings-list">
+            <li v-for="c in state.copies.elsewhere" :key="c.id">
+                <button type="button" class="rso-copy" :aria-expanded="openCopy === c.id" @click="openCopy = openCopy === c.id ? '' : c.id">
+                    {{ t('c_personal.rso_copy_elsewhere_line', { box: c.box, store: c.store, size: size(c.bytes, 'disk'), held: c.parts_held, total: c.parts_total }) }}
+                </button>
+                <p class="muted">{{ c.grant ? t('c_personal.rso_copy_why_received', { from: c.grant.from, to: c.grant.to }) : t('c_personal.rso_copy_why_none') }}</p>
+                <div v-if="openCopy === c.id && c.grant" class="cluster">
+                    <span>{{ t('c_personal.rso_copy_grant', { id: c.grant.id }) }}</span>
+                    <Btn variant="secondary" size="sm" :disabled="busy" @click="endGrant(c.grant, false)">{{ endingGrant === c.grant.id ? t('c_personal.rso_grant_end_sure') : t('c_personal.rso_grant_end') }}</Btn>
+                </div>
+            </li>
+        </ul>
+        <template v-if="state.owner">
+            <h3>{{ t('c_personal.rso_copies_here') }}</h3>
+            <p v-if="!(state.copies?.here || []).length" class="muted">{{ t('c_personal.rso_copies_here_none') }}</p>
+            <ul v-else class="settings-list">
+                <li v-for="c in state.copies.here" :key="c.id">
+                    <button type="button" class="rso-copy" :aria-expanded="openCopy === c.id" @click="openCopy = openCopy === c.id ? '' : c.id">
+                        {{ t('c_personal.rso_copy_here_line', { box: c.box, size: size(c.bytes, 'disk'), parts: c.parts, allowed: size(c.allowed, 'disk') }) }}
+                    </button>
+                    <p class="muted">{{ c.grant ? t('c_personal.rso_copy_why_given', { from: c.grant.from, to: c.grant.to }) : t('c_personal.rso_copy_why_none') }}</p>
+                    <div v-if="openCopy === c.id && c.grant" class="cluster">
+                        <span>{{ t('c_personal.rso_copy_grant', { id: c.grant.id }) }}</span>
+                        <Btn variant="secondary" size="sm" :disabled="busy" @click="endGrant(c.grant, true)">{{ endingGrant === c.grant.id ? t('c_personal.rso_grant_end_sure') : t('c_personal.rso_grant_end') }}</Btn>
+                    </div>
+                </li>
+            </ul>
+        </template>
+    </section>
 </template>
 
 <style scoped>
+.rso-copy { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: start; text-decoration: underline; cursor: pointer; min-block-size: 2.75rem; }
 .rso-chart { inline-size: 100%; max-inline-size: 44rem; block-size: auto; }
 .rso-chart text { fill: var(--gov-fg); font-size: var(--text-sm); }
 .rso-chart text.edge { font-size: var(--text-xs); }
