@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
  *   flow_runs                                      the run
  *   flow_completions (with the first-try counts)   PracticeCompletions::record writes them on the first finish
  *   education_tracks, education_modules            PracticeTraining reads the lesson that names the flow
- *                                                  (education_modules.practice_flow, key, ordering)
+ *                                                  (education_modules.practice_flow, key, ordering); FlowLessons reads its title and the order of the track
  * A new column of the practice path is added here, once.
  */
 trait PracticeTables
@@ -36,6 +36,7 @@ trait PracticeTables
         Schema::create('education_tracks', function ($t) {
             $t->uuid('id')->primary();
             $t->string('key');
+            $t->unsignedSmallInteger('ordering')->default(0);
             $t->string('status');
             $t->timestampTz('deleted_at')->nullable();
         });
@@ -43,6 +44,7 @@ trait PracticeTables
             $t->uuid('id')->primary();
             $t->uuid('track_id');
             $t->string('key')->nullable();
+            $t->string('title')->nullable();
             $t->unsignedSmallInteger('ordering')->default(0);
             $t->string('status');
             $t->timestampTz('deleted_at')->nullable();
