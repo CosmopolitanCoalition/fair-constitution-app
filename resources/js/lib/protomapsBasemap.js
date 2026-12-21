@@ -97,6 +97,38 @@ async function addPlainGroundNote(map, mode) {
     } catch { /* the map still works without the note */ }
 }
 
+/**
+ * For a map page that builds its own local layer (the place page and the two district
+ * pages, W-0718). True when the operator chose the web service only and its tiles were
+ * added: the page then builds no local layer.
+ */
+export async function webBackgroundInsteadOfLocal(map, { paneZIndex = 150 } = {}) {
+    try {
+        const choice = await readChoice();
+        if (choice.mode !== 'web') return false;
+        const ok = await addWebTiles(map, choice, paneZIndex);
+        if (!ok) await addPlainGroundNote(map, 'web');
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * For the same pages when they found no local file. True when the operator chose both
+ * and the web tiles were added: the web service shows until the local file is present.
+ */
+export async function webBackgroundForMissingLocal(map, { paneZIndex = 150 } = {}) {
+    try {
+        const choice = await readChoice();
+        if (choice.mode === 'both' && (await addWebTiles(map, choice, paneZIndex))) return true;
+        await addPlainGroundNote(map, choice.mode);
+        return false;
+    } catch {
+        return false;
+    }
+}
+
 export async function addProtomapsBasemap(map, { paneZIndex = 150, flavorName = 'light' } = {}) {
     try {
         const choice = await readChoice();

@@ -105,6 +105,16 @@ class ConstitutionalVersionService
      *  - RESIDENT_VERIFICATION (2026-12-20, work row W-1069): ConstitutionalValidator::SETTING_BOUNDS
      *    gained the bound of one NEW setting, residency_vouchers_required (the vouchers that verify
      *    a resident). No existing bound, count or threshold moved, so every election counts as before.
+     *  - WAVE_V (2026-12-20, recorded with work row W-0712): the surface as the joins of waves U
+     *    and V left it. Two changes were made without a recorded mark, and no rule changed.
+     *    (1) A comment of ConstitutionalValidator names CurrencyService::define in place of the
+     *    form F-LEG-040 (work row W-0714). (2) ElectionLifecycleService::transition raises one
+     *    signal to the residents after the commit when a ballot window opens (work row W-0918).
+     *    No count, quota, bound or threshold moved, so every election counts as before.
+     *  - TYPE_B_ZERO (2026-12-20, work row W-0712, operator ruling C5): checkSettingChange of
+     *    ConstitutionalValidator gained one block. The value 0 of type_b_seats_per_child passes
+     *    only with the consent of the constituent places and is refused without it. No bound,
+     *    count or threshold of an election moved, so every election counts as before.
      *
      * ElectionVersionCompatibilityTest proves each step: it reverses the named
      * lines and reproduces the fingerprint before them.
@@ -125,9 +135,11 @@ class ConstitutionalVersionService
     public const FINGERPRINT_INSTITUTIONS = 'cv1.80194be8d87bd1733d1a21c80c2b5aee';
     public const FINGERPRINT_WAVE_R = 'cv1.61ed98d16b9a2eed116389e3b19f4990';
     public const FINGERPRINT_RESIDENT_VERIFICATION = 'cv1.3e20e1e63b000c56b12b88e620e55e26';
+    public const FINGERPRINT_WAVE_V = 'cv1.1a2de01cf87909026221f685a815ef14';
+    public const FINGERPRINT_TYPE_B_ZERO = 'cv1.1b6be733ea942591ffc2a7939b42492c';
 
     /** The reviewed fingerprint of the surface as it is now. */
-    public const FINGERPRINT_CURRENT = self::FINGERPRINT_RESIDENT_VERIFICATION;
+    public const FINGERPRINT_CURRENT = self::FINGERPRINT_TYPE_B_ZERO;
 
     /**
      * May an election pinned at $pinned certify under the current surface.
@@ -144,7 +156,7 @@ class ConstitutionalVersionService
         // D021 and the steps after it hold the same election rules as the
         // current surface: the later steps changed no count and no threshold.
         // An election that carries one of these earlier marks therefore certifies.
-        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE, self::FINGERPRINT_FLOOR_VOTE_HOURS, self::FINGERPRINT_ELECTION_LIFECYCLE, self::FINGERPRINT_APPEAL_PERIOD, self::FINGERPRINT_VOTES_AND_BODIES, self::FINGERPRINT_APPEAL_SHORTEST, self::FINGERPRINT_VOTES_BODIES_AND_APPEAL, self::FINGERPRINT_MESH_WAIT, self::FINGERPRINT_WAVE_Q, self::FINGERPRINT_JURY_TIME, self::FINGERPRINT_INSTITUTIONS, self::FINGERPRINT_WAVE_R], true)) { return true; }
+        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE, self::FINGERPRINT_FLOOR_VOTE_HOURS, self::FINGERPRINT_ELECTION_LIFECYCLE, self::FINGERPRINT_APPEAL_PERIOD, self::FINGERPRINT_VOTES_AND_BODIES, self::FINGERPRINT_APPEAL_SHORTEST, self::FINGERPRINT_VOTES_BODIES_AND_APPEAL, self::FINGERPRINT_MESH_WAIT, self::FINGERPRINT_WAVE_Q, self::FINGERPRINT_JURY_TIME, self::FINGERPRINT_INSTITUTIONS, self::FINGERPRINT_WAVE_R, self::FINGERPRINT_RESIDENT_VERIFICATION, self::FINGERPRINT_WAVE_V], true)) { return true; }
 
         // Across D021 itself only an STV general or special election is
         // unchanged (the tiny-chamber threshold is not part of its count).

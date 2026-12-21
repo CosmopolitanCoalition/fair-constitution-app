@@ -1611,6 +1611,9 @@ Route::middleware('auth')->prefix('settings/map')->group(function () {
 });
 Route::get('/api/maps/background', [\App\Http\Controllers\Personal\MapSettingsController::class, 'background'])->middleware('throttle:120,1,atb-map-bg')->name('maps.background');
 Route::get('/api/jurisdictions/{place}/boot-state', [\App\Http\Controllers\System\BootFrontController::class, 'state'])->whereUuid('place')->middleware('throttle:60,1,atb-boot-state')->name('jurisdictions.boot-state');
+// W-1094: the answer of a place to a founding notice (accept the suggested founding map, or make its own through the election board).
+Route::post('/api/jurisdictions/{place}/founding-notices/{notice}/accept', [\App\Http\Controllers\Jurisdictions\FoundingNoticeController::class, 'accept'])->whereUuid(['place', 'notice'])->middleware('auth')->name('jurisdictions.founding-notices.accept');
+Route::post('/api/jurisdictions/{place}/founding-notices/{notice}/own-map', [\App\Http\Controllers\Jurisdictions\FoundingNoticeController::class, 'ownMap'])->whereUuid(['place', 'notice'])->middleware('auth')->name('jurisdictions.founding-notices.own-map');
 
 // Names of this box (W-0497, W-0499): anyone signed in reads the DNS zone and the relays, the node operator saves addresses and offers, asks for or ends a relay.
 Route::middleware('auth')->prefix('node/zone')->group(function () {

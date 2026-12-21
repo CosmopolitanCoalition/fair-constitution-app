@@ -84,6 +84,8 @@ class AmendableSettingChange implements FormHandler
             'act_type'            => Bill::TYPE_SETTING_CHANGE,
             'targets_setting_key' => $key,
             'proposed_value'      => $value,
+            // Work row W-0712: the two-door mark of the filing goes with the bill.
+            'requires_constituent_consent' => ($payload['requires_constituent_consent'] ?? false) === true,
         ]);
 
         return [

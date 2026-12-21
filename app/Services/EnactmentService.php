@@ -90,6 +90,10 @@ class EnactmentService
             $this->applySettingChange($bill, $law);
         }
 
+        // Work row W-0717: an act that names a draft district map by its id makes that map
+        // the next map of the legislature. It takes effect when the term ends.
+        app(\App\Services\Legislature\NextDistrictMap::class)->onLawEnacted($law, (string) $version->law_text);
+
         return $law;
     }
 
@@ -638,7 +642,8 @@ class EnactmentService
     {
         $key = (string) $bill->targets_setting_key;
 
-        if (in_array($key, \App\Services\ConstitutionalValidator::DUAL_DOOR_KEYS, true)) {
+        // Work row W-0712: zero Type B seats takes the same second door as a dual-door key.
+        if (\App\Services\Legislature\TypeBResize::needsConstituentDoor($key, $bill->proposed_value)) {
             app(\App\Services\Judiciary\SettingAmendmentDoorService::class)
                 ->onDualDoorChamberAdoption($bill, $law);
 
@@ -733,6 +738,12 @@ class EnactmentService
         // Resolution happens at evaluation time everywhere — bust the
         // per-request memo so this very transaction's later reads see it.
         $this->settings->flush();
+
+        // Work row W-0712: the Type B seats of this one legislature are sized again from the
+        // new value. The pass never removes a serving member (TypeBResize).
+        if ($key === \App\Services\Legislature\TypeBResize::SETTING) {
+            app(\App\Services\Legislature\TypeBResize::class)->resizeForJurisdiction($jurisdictionId);
+        }
 
         // Dependent clock timers re-derive AFTER commit (the job reads
         // committed state; queue config decides sync/async execution).

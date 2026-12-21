@@ -276,6 +276,11 @@ class CertificationService implements CertificationPipeline
 
             $this->lifecycle->armNextGeneralElection($legislature, $certifiedAt);
 
+            // Work row W-0717: the term ended. The next district map (the census rule, or
+            // the map a recorded act names) becomes the active map before the first
+            // election of the new term draws its races.
+            app(\App\Services\Legislature\NextDistrictMap::class)->applyAtTermBoundary($legislature);
+
             // The loop closes: election N+1 with its approval phase open.
             $nextElectionId = (string) $this->lifecycle->openSuccessor($election)->id;
 

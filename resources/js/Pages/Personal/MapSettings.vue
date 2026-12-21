@@ -47,7 +47,24 @@ async function call(method, path, body, said) {
 }
 const setMe = (on) => call('POST', '/settings/map/presence', { on }, on ? t('c_personal.atb_me_on_said') : t('c_personal.atb_me_off_said'));
 const setOrg = (o, on) => call('POST', `/settings/map/organizations/${o.id}`, { on }, t('c_personal.atb_saved'));
-const setNode = (on) => call('POST', '/settings/map/node', { on }, t('c_personal.atb_saved'));
+const setNode = (on, placeId = null) => call('POST', '/settings/map/node', placeId ? { on, place_id: placeId } : { on }, t('c_personal.atb_saved'));
+
+// The place picker of the box point (W-0693): the operator searches the places of this box by
+// name and chooses one. With no place chosen the home place of the operator is used.
+const placeQuery = ref(''), placeResults = ref([]), placeChosen = ref(null), placeSearched = ref(false);
+async function searchPlaces() {
+    const q = placeQuery.value.trim();
+    placeSearched.value = false; placeResults.value = [];
+    if (q.length < 2) return;
+    try {
+        const r = await fetch('/civic/jurisdictions/search?q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        const j = await r.json().catch(() => ({}));
+        placeResults.value = Array.isArray(j.results) ? j.results : [];
+    } catch (e) { placeResults.value = []; }
+    placeSearched.value = true;
+}
+function choosePlace(p) { placeChosen.value = p; placeResults.value = []; placeSearched.value = false; }
+function listNode() { return setNode(true, placeChosen.value ? placeChosen.value.id : null); }
 const saveLayer = () => call('PUT', '/settings/map/layer', {
     grid_degrees: grid.value === '' || grid.value === null ? null : Number(grid.value),
     k_floor: floor.value === '' || floor.value === null ? null : Number(floor.value),
@@ -113,10 +130,32 @@ const saveLayer = () => call('PUT', '/settings/map/layer', {
                     <span class="frame-row-end">
                         <span v-if="state.node_listed" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.atb_shown') }}</span>
                         <span v-else class="frame-chip frame-chip--muted"><Icon name="minus" size="sm" />{{ t('c_personal.atb_hidden') }}</span>
-                        <Btn v-if="state.is_operator" size="sm" :variant="state.node_listed ? 'secondary' : 'primary'" :disabled="busy" @click="setNode(!state.node_listed)">{{ state.node_listed ? t('c_personal.atb_hide') : t('c_personal.atb_node_list') }}</Btn>
+                        <Btn v-if="state.is_operator" size="sm" :variant="state.node_listed ? 'secondary' : 'primary'" :disabled="busy" @click="state.node_listed ? setNode(false) : listNode()">{{ state.node_listed ? t('c_personal.atb_hide') : t('c_personal.atb_node_list') }}</Btn>
                     </span>
                 </li>
             </ul>
+            <form v-if="state.is_operator" class="me-form" data-test="atb-node-place" @submit.prevent="searchPlaces">
+                <Field :label="t('c_personal.atb_node_place')" :hint="t('c_personal.atb_node_place_hint')">
+                    <template #control="{ id, describedBy }">
+                        <input :id="id" v-model="placeQuery" class="field-input" type="search" autocomplete="off" :aria-describedby="describedBy" />
+                    </template>
+                </Field>
+                <div><Btn type="submit" variant="secondary" size="sm" :disabled="busy || placeQuery.trim().length < 2">{{ t('c_personal.atb_node_place_search') }}</Btn></div>
+                <p v-if="placeChosen" role="status" class="frame-row-s">
+                    {{ t('c_personal.atb_node_place_chosen', { place: placeChosen.name }) }}
+                    <Btn variant="primary" size="sm" :disabled="busy" @click="listNode">{{ state.node_listed ? t('c_personal.atb_node_place_move') : t('c_personal.atb_node_list') }}</Btn>
+                </p>
+                <p v-if="placeSearched && !placeResults.length" class="frame-row-s">{{ t('c_personal.atb_node_place_none') }}</p>
+                <ul v-if="placeResults.length" class="frame-list" :aria-label="t('c_personal.atb_node_place_results')">
+                    <li v-for="p in placeResults" :key="p.id" class="frame-row">
+                        <span class="frame-row-main">
+                            <span class="frame-row-t">{{ p.name }}</span>
+                            <span v-if="p.parent_name" class="frame-row-s">{{ p.parent_name }}</span>
+                        </span>
+                        <span class="frame-row-end"><Btn type="button" variant="secondary" size="sm" @click="choosePlace(p)">{{ t('c_personal.atb_node_place_choose') }}</Btn></span>
+                    </li>
+                </ul>
+            </form>
         </section>
 
         <BasemapChoiceForm :background="state.background" :can-edit="state.is_operator" />

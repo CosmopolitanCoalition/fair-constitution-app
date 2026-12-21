@@ -1708,6 +1708,7 @@ import ReadOnlyMapList from '@/Components/Legislature/ReadOnlyMapList.vue'
 import { mapToolsFor } from '@/Components/Legislature/mapTools'
 import { useDeviceMode } from '@/lib/deviceMode'
 import { fetchShapePages, shapeCanvasRenderer } from '@/lib/districtShapes'
+import { webBackgroundInsteadOfLocal, webBackgroundForMissingLocal } from '@/lib/protomapsBasemap.js'
 import L from 'leaflet'
 import { attachMapRemote, mapRemoteWords } from '@/lib/mapRemote'
 import 'leaflet/dist/leaflet.css'
@@ -6328,6 +6329,8 @@ onMounted(async () => {
             const protomaps = await import('protomaps-leaflet')
             const basemaps  = await import('@protomaps/basemaps')
             let pmtilesUrl = null
+            // W-0718: the background choice of the operator. Web only: no local layer is built.
+            const webOnly = await webBackgroundInsteadOfLocal(_map)
 
             try {
                 const res = await fetch('/api/maps/latest-pmtiles', { credentials: 'same-origin' })
@@ -6349,7 +6352,9 @@ onMounted(async () => {
                 if (remote) pmtilesUrl = remote
             }
 
+            if (webOnly) return
             if (!pmtilesUrl) {
+                if (await webBackgroundForMissingLocal(_map)) return
                 console.info('Protomaps PMTiles not configured for Legislature view — polygon-only basemap.')
                 return
             }

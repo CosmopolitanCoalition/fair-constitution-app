@@ -116,10 +116,16 @@ class BillService
         }
 
         if ($settingKey !== null) {
+            // Work row W-0712: zero Type B seats is filed only as a two-door amendment. The
+            // filing names the consent of the constituent places; the enactment then holds
+            // the value until they consent (SettingAmendmentDoorService).
+            $twoDoorZero = $settingKey === \App\Services\Legislature\TypeBResize::SETTING
+                && ($payload['requires_constituent_consent'] ?? false) === true
+                && \App\Services\Legislature\TypeBResize::needsConstituentDoor((string) $settingKey, $proposedValue);
             $this->validator->checkSettingChange([
                 'setting_key' => $settingKey,
                 'value' => $proposedValue,
-            ] + (is_array($proposedValue) ? [] : []));
+            ] + ($twoDoorZero ? ['requires_constituent_consent' => true] : []));
         }
 
         $bill = Bill::create([
@@ -380,7 +386,7 @@ class BillService
         // BillService setting-bill coupling; the dual-door key forces the basis.
         if ($bill->act_type === Bill::TYPE_SETTING_CHANGE
             && $bill->targets_setting_key !== null
-            && in_array((string) $bill->targets_setting_key, \App\Services\ConstitutionalValidator::DUAL_DOOR_KEYS, true)) {
+            && \App\Services\Legislature\TypeBResize::needsConstituentDoor((string) $bill->targets_setting_key, $bill->proposed_value)) {
             return ChamberVote::BASIS_SUPERMAJORITY;
         }
 

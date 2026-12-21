@@ -233,6 +233,16 @@ class JurisdictionController extends Controller
             return $rows === [] ? null : ['title' => __('Open seats'), 'intro' => __('These seats wait for a person. Each row says how to stand.'), 'rows' => $rows];
         }, null, false);
 
+        // W-1094 (ruling chamber-size-few-residents): the map population and the people on the mesh,
+        // the simulation mark of a place with no active government, and the notices of a forming
+        // government. A notice that is due is filed here; the read is one row per table.
+        $props['place_people'] = rescue(function () use ($jurisdiction, $props) {
+            $notices = app(\App\Services\Activation\FoundingNotices::class);
+            $notices->evaluate((string) $jurisdiction->id);
+
+            return $notices->forPlacePage($jurisdiction, request()->user(), (bool) ($props['has_district_map'] ?? false));
+        }, null, false);
+
         return Inertia::render('Jurisdictions/Home', $props);
     }
 

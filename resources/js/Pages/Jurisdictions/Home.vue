@@ -32,6 +32,8 @@ import BootFrontNotice from '@/Components/Map/BootFrontNotice.vue';
 import PlaceHolderNote from '@/Components/Federation/PlaceHolderNote.vue';
 // W-0828: the made-up government of a place with no legislature, while the display demo is active.
 import DemoDisplayBands from '@/Components/Demo/DemoDisplayBands.vue';
+// W-1094: the map population, the people on the mesh, the simulation mark and the founding notices.
+import PlacePeopleCard from '@/Components/Community/PlacePeopleCard.vue';
 
 defineOptions({ layout: AppShellV2 });
 const { t } = useI18n({ useScope: 'global' });
@@ -59,6 +61,7 @@ const props = defineProps({
     boot: { type: Object, default: null },
     holder: { type: Object, default: null }, // lane authority-handover (W-0690)
     open_seats: { type: Object, default: null }, // W-1013: {title, intro, rows: [{key, body, seats, how, href}]}, words from the server
+    place_people: { type: Object, default: null }, // W-1094: the two numbers of people, the simulation mark, the founding notices; words from the server
     demo: { type: Object, default: null }, // W-0828: null unless the display demo is active and the place has no legislature
 });
 
@@ -146,6 +149,9 @@ const electionStage = computed(() => {
             <p v-if="activation" class="frame-card-foot"><CivicChip :tone="activation.tone" :icon="activation.icon">{{ activation.label }}</CivicChip></p>
         </FrameCard>
 
+        <!-- W-1094: both numbers of people; the maps of a place with no active government are a simulation -->
+        <PlacePeopleCard v-if="place_people" :people="place_people" />
+
         <!-- W-1013: every open seat of the place, with the way to stand for it -->
         <FrameCard v-if="open_seats" :title="open_seats.title" data-test="open-seats">
             <p class="frame-card-foot">{{ open_seats.intro }}</p>
@@ -180,6 +186,7 @@ const electionStage = computed(() => {
                                 <span v-else-if="tool.hint" class="frame-row-s">{{ tool.hint }}</span>
                             </span>
                             <CivicChip v-if="tool.key === 'election' && electionLive" tone="warn" icon="vote">{{ t('c_civic_frame.place_election_open') }}</CivicChip>
+                            <CivicChip v-if="place_people?.simulation && ['districts', 'panels'].includes(tool.key)" tone="info" icon="map" data-test="map-simulation-mark">{{ place_people.simulation.mark }}</CivicChip>
                             <Icon name="chevron-right" size="sm" class="civ-row-chev" />
                         </Link>
                         <div v-else class="frame-row civ-row-off">

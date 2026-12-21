@@ -53,6 +53,12 @@ final class TypeBSeatLadder
      */
     public static function apportion(int $typeA, array $childPopulations, int $startingRep = 5, ?int $population = null): array
     {
+        // Work row W-0712 (operator ruling C5): a place that amended its setting to 0 holds no
+        // Type B seats. No ladder step runs and no grouping flag is set.
+        if ($startingRep <= 0) {
+            return ['seats' => 0, 'rep_floor' => 0, 'needs_districting' => false];
+        }
+
         if ($childPopulations === []) {
             return ['seats' => 0, 'rep_floor' => max($startingRep, self::MIN_REP), 'needs_districting' => false];
         }

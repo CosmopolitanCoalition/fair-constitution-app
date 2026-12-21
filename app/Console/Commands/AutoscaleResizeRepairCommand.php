@@ -71,10 +71,12 @@ class AutoscaleResizeRepairCommand extends Command
         // (this world's settings); the PHP service handles arbitrary starts
         // on the write paths going forward. Picks the LARGEST rep floor in
         // {start..2} whose sum honors the bound; still over at 2 → flag.
+        // Work row W-0712: a place whose own setting is 0 holds no Type B seats and no flag.
         $laddered = DB::update("
             WITH agg AS (
                 SELECT l.id AS leg_id, l.type_a_seats AS a,
                        LEAST(GREATEST(COALESCE(cs.type_b_seats_per_child, 5), 2), 5)::int AS f0,
+                       (COALESCE(cs.type_b_seats_per_child, 5) = 0) AS zero,
                        COUNT(c.id) FILTER (WHERE COALESCE(c.population, 0) > 5) AS big,
                        COALESCE(SUM(LEAST(GREATEST(c.population, 0), 5)) FILTER (WHERE COALESCE(c.population, 0) <= 5), 0) AS t5,
                        COALESCE(SUM(LEAST(GREATEST(c.population, 0), 4)) FILTER (WHERE COALESCE(c.population, 0) <= 5), 0) AS t4,
@@ -88,21 +90,23 @@ class AutoscaleResizeRepairCommand extends Command
                  WHERE l.deleted_at IS NULL
                  GROUP BY l.id, l.type_a_seats, cs.type_b_seats_per_child
             ), bnd AS (
-                SELECT leg_id, a, f0, big, t5, t4, t3, t2,
+                SELECT leg_id, a, f0, zero, big, t5, t4, t3, t2,
                        GREATEST(0, pop - a) AS popcap,
                        LEAST(a, GREATEST(0, pop - a)) AS bound
                   FROM agg
             ), pick AS (
                 SELECT leg_id,
-                       CASE WHEN f0 >= 5 AND t5 + big * 5 <= bound THEN 5
+                       CASE WHEN zero THEN 0
+                            WHEN f0 >= 5 AND t5 + big * 5 <= bound THEN 5
                             WHEN f0 >= 4 AND t4 + big * 4 <= bound THEN 4
                             WHEN f0 >= 3 AND t3 + big * 3 <= bound THEN 3
                             ELSE 2 END AS f,
-                       CASE WHEN f0 >= 5 AND t5 + big * 5 <= bound THEN t5 + big * 5
+                       CASE WHEN zero THEN 0
+                            WHEN f0 >= 5 AND t5 + big * 5 <= bound THEN t5 + big * 5
                             WHEN f0 >= 4 AND t4 + big * 4 <= bound THEN t4 + big * 4
                             WHEN f0 >= 3 AND t3 + big * 3 <= bound THEN t3 + big * 3
                             ELSE LEAST(t2 + big * 2, popcap) END AS b,
-                       (t2 + big * 2 > bound) AS needs
+                       (NOT zero AND t2 + big * 2 > bound) AS needs
                   FROM bnd
             )
             UPDATE legislatures l

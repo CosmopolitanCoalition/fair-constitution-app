@@ -31,8 +31,10 @@ use Illuminate\Support\Str;
  *    lane that finishes an abandoned claim writes nothing, because its
  *    row is gone.
  *
- * lockForUpdate is a no-op on sqlite, so the claim is testable there and
- * still race-safe on PostgreSQL.
+ * The claim locks the pile row only (FOR UPDATE OF b). PostgreSQL refuses a row
+ * lock on the nullable side of an outer join, and the claim joins the place and
+ * the parent row that way (work row W-0721). The lock is a no-op on sqlite, so
+ * the claim is testable there and still race-safe on PostgreSQL.
  */
 class SubtreeBootService
 {
@@ -77,34 +79,7 @@ class SubtreeBootService
         $staleBefore = now()->subMinutes(self::STALE_MINUTES);
 
         return DB::transaction(function () use ($rootId, $token, $staleBefore) {
-            $candidate = DB::table('subtree_boot_items as b')
-                ->leftJoin('jurisdictions as j', 'j.id', '=', 'b.jurisdiction_id')
-                ->leftJoin('subtree_boot_items as p', function ($join) {
-                    $join->on('p.root_id', '=', 'b.root_id')
-                        ->on('p.jurisdiction_id', '=', 'j.parent_id');
-                })
-                ->where('b.root_id', $rootId)
-                ->where('b.attempts', '<', self::MAX_ATTEMPTS)
-                ->where(function ($q) use ($staleBefore) {
-                    $q->where('b.status', 'pending')
-                        ->orWhere(function ($w) use ($staleBefore) {
-                            $w->where('b.status', 'running')->where('b.updated_at', '<', $staleBefore);
-                        });
-                })
-                ->where(function ($q) {
-                    // Root (no parent row in the pile) or a parent that is done.
-                    $q->whereNull('p.id')->orWhereIn('p.status', ['done', 'review']);
-                })
-                // Lane atlas-boot (W-0721): a place someone opened (boost_at stamped by
-                // BootFront) is taken first, the oldest stamp first, then depth and name.
-                ->when($this->hasBoost(), fn ($q) => $q
-                    ->orderByRaw('case when b.boost_at is null then 1 else 0 end')
-                    ->orderBy('b.boost_at'))
-                ->orderBy('b.depth')
-                ->orderBy('b.slug')
-                ->lockForUpdate()
-                ->select('b.id', 'b.jurisdiction_id', 'b.slug')
-                ->first();
+            $candidate = $this->candidateQuery($rootId, $staleBefore)->first();
 
             if ($candidate === null) {
                 return null;
@@ -138,20 +113,59 @@ class SubtreeBootService
         });
     }
 
-    /** Lane atlas-boot (W-0721): true when the pile has the boost_at column. Read once per service. */
+    /** The row lock of the claim: the pile row only, never the outer-joined place or parent row. */
+    public const CLAIM_LOCK = 'for update of b';
+
+    /**
+     * The next claimable row of a pile, as a query. $on names another connection (a test
+     * reads the SQL text of the PostgreSQL grammar without a database).
+     */
+    public function candidateQuery(string $rootId, \DateTimeInterface $staleBefore, ?\Illuminate\Database\ConnectionInterface $on = null): \Illuminate\Database\Query\Builder
+    {
+        return ($on ?? DB::connection())->table('subtree_boot_items as b')
+            ->leftJoin('jurisdictions as j', 'j.id', '=', 'b.jurisdiction_id')
+            ->leftJoin('subtree_boot_items as p', function ($join) {
+                $join->on('p.root_id', '=', 'b.root_id')
+                    ->on('p.jurisdiction_id', '=', 'j.parent_id');
+            })
+            ->where('b.root_id', $rootId)
+            ->where('b.attempts', '<', self::MAX_ATTEMPTS)
+            ->where(function ($q) use ($staleBefore) {
+                $q->where('b.status', 'pending')
+                    ->orWhere(function ($w) use ($staleBefore) {
+                        $w->where('b.status', 'running')->where('b.updated_at', '<', $staleBefore);
+                    });
+            })
+            ->where(function ($q) {
+                // Root (no parent row in the pile) or a parent that is done.
+                $q->whereNull('p.id')->orWhereIn('p.status', ['done', 'review']);
+            })
+            // Lane atlas-boot (W-0721): a place someone opened (boost_at stamped by
+            // BootFront) is taken first, the oldest stamp first, then depth and name.
+            ->when($this->hasBoost(), fn ($q) => $q
+                ->orderByRaw('case when b.boost_at is null then 1 else 0 end')
+                ->orderBy('b.boost_at'))
+            ->orderBy('b.depth')
+            ->orderBy('b.slug')
+            ->lock(self::CLAIM_LOCK)
+            ->select('b.id', 'b.jurisdiction_id', 'b.slug');
+    }
+
+    /** Lane atlas-boot (W-0721): true when the pile has the boost_at column. */
     private ?bool $boost = null;
 
     private function hasBoost(): bool
     {
-        if ($this->boost === null) {
+        // Only a yes is kept. A no is read again on the next call.
+        if ($this->boost !== true) {
             try {
-                $this->boost = \Illuminate\Support\Facades\Schema::hasColumn('subtree_boot_items', 'boost_at');
+                $this->boost = \Illuminate\Support\Facades\Schema::hasColumn('subtree_boot_items', 'boost_at') ? true : null;
             } catch (\Throwable) {
-                $this->boost = false;
+                $this->boost = null;
             }
         }
 
-        return $this->boost;
+        return $this->boost === true;
     }
 
     /**
