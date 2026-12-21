@@ -10497,7 +10497,7 @@
   "lrn_room_new_s2_detail": "The conversation opens. Its page gives you a link to invite people.",
   "lrn_room_new_not": "You cannot start a public discussion here. The public square and the halls are for that.",
   "lrn_rooms_learn": "This page lists your private conversations. Only the people in a conversation read it.",
-  "lrn_rooms_s1_do": "Select New message to start a conversation.",
+  "lrn_rooms_s1_do": "Select Start a private room to start a conversation.",
   "lrn_rooms_s1_detail": "You name it first. Then you bring people in.",
   "lrn_rooms_s2_do": "Select Create the invite link on a conversation you own.",
   "lrn_rooms_s2_detail": "Send the link to the people you want in the conversation.",

@@ -236,7 +236,8 @@ export function redirectTarget(routes, route) {
     if (!file || !route.method) return null;
     const body = methodBody(read(file), route.method) ?? '';
     if (/Inertia::render\(/.test(body)) return null;
-    for (const m of body.matchAll(/redirect\(\s*'(\/[a-z0-9\/-]+)'\s*\)/g)) {
+    // The address may carry a query the method adds: redirect('/messages'.($created ? '?created='.$created : '')).
+    for (const m of body.matchAll(/redirect\(\s*'(\/[a-z0-9\/-]+)'\s*[.)]/g)) {
         const next = routes.get(m[1]);
         const target = next && next !== route ? routeTarget(next, m[1]) : null;
         if (target?.component) return target;

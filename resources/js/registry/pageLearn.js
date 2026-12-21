@@ -174,7 +174,7 @@ export const PAGE_LEARN = {
     'org-mine': { controls: ['c_orgspace.start_org', 'c_orgspace.mem_accept', 'c_orgspace.mem_import_go'], go: ['org-registry', 'space-organizations'] },
     'role-explorer': { controls: ['c_explore.browse_places', 'c_explore.learn_role', 'c_civic_frame.ra_rx_journeys'], go: ['journeys', 'tour-index'] },
     'room-new': { controls: ['places.message_new.name_label', 'places.message_new.submit'], go: ['rooms', 'workspace-messages'] },
-    'rooms': { controls: ['places.messages.new_message', 'places.messages.create_link', 'places.messages.open_conversation'], go: ['room-new', 'workspace-messages'] },
+    'rooms': { controls: ['c_personal.pmg_rooms_new', 'places.messages.create_link', 'places.messages.open_conversation'], go: ['room-new', 'workspace-messages'] },
     'setup-wizard': { controls: ['c_setup.bootstrap.btn_setup_db'], go: ['setup-bootstrap', 'setup-mode'] },
     'sign-in-forgot': { controls: ['c_personal.nml_forgot_field', 'c_personal.nml_forgot_send', 'c_personal.nml_forgot_back'], go: ['sign-in'] },
     'sign-in-verify': { controls: ['c_front.twofactor.field', 'c_front.twofactor.submit', 'c_front.twofactor.passkey'], go: ['sign-in', 'workspace-security'] },
