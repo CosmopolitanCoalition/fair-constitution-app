@@ -14,8 +14,8 @@ const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
 
 test('W-0743 each box has the list of its words, and a choice goes to the box', () => {
     const page = read('resources/js/Pages/Personal/VoiceSounds.vue');
-    assert.match(page, /<label v-if="b\.model !== null && b\.model !== undefined" class="frame-row-s vsn-word">/, 'an older loop gets no list');
-    assert.match(page, /<select class="field-input" :value="wordOf\(b\)" :disabled="busy" @change="saveWord\(b, \$event\.target\.value\)">/);
+    assert.match(page, /<Field v-if="b\.model !== null && b\.model !== undefined" class="frame-row-s vsn-word" :label="t\('c_personal\.vsn_word_label'\)">/, 'an older loop gets no list');
+    assert.match(page, /<select :id="id" class="field-input" :value="wordOf\(b\)" :disabled="busy" @change="saveWord\(b, \$event\.target\.value\)">/);
     assert.match(page, /<option v-for="a in b\.available" :key="a\.name" :value="a\.name">\{\{ a\.word \}\}<\/option>/);
     assert.match(page, /const wordOf = \(b\) => b\.asked \?\? b\.model \?\? '';/, 'the list shows the choice while the box has not taken it');
     assert.match(page, /call\('PUT', `\/settings\/voice-sounds\/boxes\/\$\{b\.id\}\/wake-word`, \{ word \}\)/);

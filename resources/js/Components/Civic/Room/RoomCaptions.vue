@@ -128,7 +128,7 @@ onBeforeUnmount(() => {
 .room-captions__line strong { margin-inline-end: .5ch; }
 .room-captions__wait { opacity: .8; font-size: 1rem; }
 /* A TV is read from across a room: the captions are large with no act of the person. */
-:global([data-screen="tv"]) .room-captions__stage { font-size: 2.2rem; min-height: 8rem; }
-:global([data-device="car"]) .room-captions__stage { font-size: 1.6rem; }
+:global([data-screen="tv"] .room-captions__stage) { font-size: 2.2rem; min-height: 8rem; }
+:global([data-device="car"] .room-captions__stage) { font-size: 1.6rem; }
 @media (max-width: 600px) { .room-captions__stage { font-size: 1.1rem; } }
 </style>

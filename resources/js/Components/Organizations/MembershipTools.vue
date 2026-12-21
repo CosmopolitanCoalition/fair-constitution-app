@@ -10,8 +10,9 @@
  *
  * Each part loads when the person opens it.
  */
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import DataTable from '@/Components/Ui/DataTable.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import { csrfFetch } from '@/lib/csrf';
 
@@ -97,6 +98,18 @@ async function openReport(e) {
 function levelName(key) {
     return key === 'none' ? t('c_orgspace.mem_no_level') : (report.value.levels[key] || key);
 }
+// The shared table: one row for the whole month, then one row for each level of that month.
+const reportColumns = computed(() => [
+    { key: 'month', label: t('c_orgspace.mem_report_month'), mono: true },
+    { key: 'level', label: t('c_orgspace.mem_report_level') },
+    { key: 'joined', label: t('c_orgspace.mem_report_joined'), align: 'end' },
+    { key: 'left', label: t('c_orgspace.mem_report_left'), align: 'end' },
+    { key: 'present', label: t('c_orgspace.mem_report_present'), align: 'end' },
+]);
+const reportRows = computed(() => (report.value?.months || []).flatMap((m) => [
+    { key: m.month, month: m.month, level: t('c_orgspace.mem_report_all'), joined: m.joined, left: m.left, present: m.present },
+    ...(m.levels || []).map((l) => ({ key: m.month + ':' + l.level, month: m.month, level: levelName(l.level), joined: l.joined, left: l.left, present: l.present })),
+]));
 
 // W-1101: the reasons, for an officer.
 const notes = ref(null);
@@ -142,7 +155,7 @@ async function openNotes(e) {
                         </li>
                     </ul>
                     <label :for="`mem-seat-mail-${organization.id}`">{{ t('c_orgspace.mem_seat_mail') }}</label>
-                    <input :id="`mem-seat-mail-${organization.id}`" v-model="seatMail" class="field-input" type="email" autocomplete="off" placeholder="name@example.org">
+                    <input :id="`mem-seat-mail-${organization.id}`" v-model="seatMail" class="field-input" type="email" autocomplete="off">
                     <button type="button" class="btn btn--primary btn--sm" :disabled="!seatMail" @click="giveSeat">{{ t('c_orgspace.mem_seat_give') }}</button>
                 </template>
             </template>
@@ -168,21 +181,10 @@ async function openNotes(e) {
 
             <details @toggle="openReport">
                 <summary>{{ t('c_orgspace.mem_report') }}</summary>
-                <div v-if="report" class="mem-scroll">
-                    <table class="mem-table">
-                        <caption>{{ t('c_orgspace.mem_report_hint') }}</caption>
-                        <thead><tr>
-                            <th scope="col">{{ t('c_orgspace.mem_report_month') }}</th><th scope="col">{{ t('c_orgspace.mem_report_level') }}</th>
-                            <th scope="col">{{ t('c_orgspace.mem_report_joined') }}</th><th scope="col">{{ t('c_orgspace.mem_report_left') }}</th><th scope="col">{{ t('c_orgspace.mem_report_present') }}</th>
-                        </tr></thead>
-                        <tbody>
-                            <template v-for="m in report.months" :key="m.month">
-                                <tr class="mem-total"><th scope="row">{{ m.month }}</th><td>{{ t('c_orgspace.mem_report_all') }}</td><td>{{ m.joined }}</td><td>{{ m.left }}</td><td>{{ m.present }}</td></tr>
-                                <tr v-for="l in m.levels" :key="m.month + l.level"><td /><td>{{ levelName(l.level) }}</td><td>{{ l.joined }}</td><td>{{ l.left }}</td><td>{{ l.present }}</td></tr>
-                            </template>
-                        </tbody>
-                    </table>
-                </div>
+                <template v-if="report">
+                    <p class="muted">{{ t('c_orgspace.mem_report_hint') }}</p>
+                    <DataTable :columns="reportColumns" :rows="reportRows" row-key="key" :caption="t('c_orgspace.mem_report')" />
+                </template>
             </details>
 
             <details @toggle="openNotes">
@@ -213,10 +215,6 @@ async function openNotes(e) {
 .mem-card-org { font-weight: 700; margin: 0; }
 .mem-card-name { font-size: 1.25rem; margin: 0.25rem 0; overflow-wrap: anywhere; }
 .mem-level { display: grid; gap: var(--space-2, 0.5rem); margin-block: var(--space-2, 0.5rem); }
-.mem-scroll { overflow-x: auto; max-inline-size: 100%; }
-.mem-table { border-collapse: collapse; }
-.mem-table th, .mem-table td { padding: 0.25rem 0.75rem; text-align: start; }
-.mem-total { font-weight: 700; }
 .btn, .field-input, .select { min-block-size: var(--frame-target, 2.75rem); }
 .btn:focus-visible, summary:focus-visible { outline: var(--focus-ring-width, 3px) solid var(--gov-focus); outline-offset: 2px; }
 @media print { .mem-noprint { display: none; } }

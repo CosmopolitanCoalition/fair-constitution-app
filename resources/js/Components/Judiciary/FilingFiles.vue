@@ -18,7 +18,7 @@ const size = (bytes) => { const p = sizeParts(bytes); return t('c_civic_courts.f
 <template>
     <ul v-if="files.length" class="filing-files" :aria-label="t('c_civic_courts.ff_list')">
         <li v-for="file in files" :key="file.id" class="filing-files__row">
-            <a v-if="file.image" :href="file.href" target="_blank" rel="noopener" class="filing-files__thumb">
+            <a v-if="file.image" :href="file.href" target="_blank" rel="noopener" class="filing-files__thumb" :aria-label="t('c_civic_courts.ff_picture', { name: file.name })">
                 <img :src="file.href" :alt="t('c_civic_courts.ff_picture', { name: file.name })" loading="lazy" />
             </a>
             <a :href="file.href" target="_blank" rel="noopener" class="filing-files__link">{{ file.name }}</a>
