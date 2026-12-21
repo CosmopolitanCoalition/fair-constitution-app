@@ -1926,11 +1926,14 @@ onBeforeUnmount(() => {
                                  these describe real geography — see lib/mapHealth.js
                                  for the per-check prose this summarises. -->
                             <HelpBox mark-class="text-status-warning/70 text-[10px]" box-class="pointer-events-none absolute left-0 top-full mt-1 z-50 w-80 rounded bg-gray-700 border border-gray-600 p-2 text-[10px] text-gray-300 leading-snug shadow-lg space-y-1 normal-case font-normal">
-                                <div class="text-gray-200 font-semibold">{{ t('c_setup.step2_map_data.tooltip_title', 'These are statistics, not failures.') }}</div>
-                                <div v-html="t('c_setup.step2_map_data.tooltip_p1', 'Seven checks measure the health of the imported map, the same way the district mapping tool measures population equality and shape compactness. Only <span class=&quot;text-red-300&quot;>orphaned rows</span> describes something the import got wrong.')"></div>
-                                <div v-html="t('c_setup.step2_map_data.tooltip_p2', 'The rest describe the world: disputed borders that must coexist in one game space, island groups administered from a distant mainland, a national source that records the same village at two levels, a country the population raster doesn\'t cover. <span class=&quot;text-gray-400&quot;>Accepting is frequently the correct resolution.</span>')"></div>
-                                <div class="pt-1 border-t border-gray-600 text-gray-400">
-                                    {{ t('c_setup.step2_map_data.tooltip_p3', 'A large count is normal on a full-planet import. What matters is whether the structural check is clear — open the viewer and read each check\'s own explainer.') }}
+                                <!-- The box is dark in both themes: this ground keeps its pale text. -->
+                                <div class="bg-gray-700 space-y-1">
+                                    <div class="text-gray-200 font-semibold">{{ t('c_setup.step2_map_data.tooltip_title', 'These are statistics, not failures.') }}</div>
+                                    <div v-html="t('c_setup.step2_map_data.tooltip_p1', 'Seven checks measure the health of the imported map, the same way the district mapping tool measures population equality and shape compactness. Only <span class=&quot;text-red-300&quot;>orphaned rows</span> describes something the import got wrong.')"></div>
+                                    <div v-html="t('c_setup.step2_map_data.tooltip_p2', 'The rest describe the world: disputed borders that must coexist in one game space, island groups administered from a distant mainland, a national source that records the same village at two levels, a country the population raster doesn\'t cover. <span class=&quot;text-gray-400&quot;>Accepting is frequently the correct resolution.</span>')"></div>
+                                    <div class="pt-1 border-t border-gray-600 text-gray-400">
+                                        {{ t('c_setup.step2_map_data.tooltip_p3', 'A large count is normal on a full-planet import. What matters is whether the structural check is clear — open the viewer and read each check\'s own explainer.') }}
+                                    </div>
                                 </div>
                             </HelpBox>
                         </span>
