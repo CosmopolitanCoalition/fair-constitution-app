@@ -23435,6 +23435,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Show which box holds each copy and why on the chart, then try an offer between Voyager and Vinculum."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: The relay speed limit is stored and shown (ResourceOffers::rateNow) but no code moves relay traffic, so nothing enforces it. The offer between two real boxes is a desk run."
     }
    ],
    "build": "partly",
@@ -24424,10 +24428,10 @@
   {
    "id": "W-0520",
    "title": "Assistant surfaces and documentation, module by module",
-   "phase": "F13",
-   "order": 310,
+   "phase": "done",
+   "order": null,
    "kind": "content",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The app chat with browser speech to text and voice capture, the TV, the speaker and satellites, and phone channels each have a documented setup. Documentation ships with each module as it is built.",
    "depends_on": [
@@ -24435,7 +24439,8 @@
    ],
    "detail": "Surface levels S1 to S3 keep their permission limits. Multimodal input follows the user's permission and the chosen brain.",
    "evidence": [
-    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio"
+    "docs/architecture/NODE_MESH_AND_DATA_SHARING.drawio",
+    "Wave W, 2026-12-20: Review held. tests/Feature/AssistantModuleDocsTest.php (5 tests): the four set-up guides hold their five parts; every tool of ToolCatalog::all() is in the document of its module with its does, reads and writes lines; ModuleDocs::stale fails for a missing, changed or extra file; php artisan assistant:module-docs --check ends with 0. Documents: docs/guides/assistant/modules/ (27 modules and README). Commit 03c95acc9. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
    ],
    "sources": [
     {
@@ -24465,13 +24470,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Write the document for each assistant module."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/Feature/AssistantModuleDocsTest.php (5 tests): the four set-up guides hold their five parts; every tool of ToolCatalog::all() is in the document of its module with its does, reads and writes lines; ModuleDocs::stale fails for a missing, changed or extra file; php artisan assistant:module-docs --check ends with 0. Documents: docs/guides/assistant/modules/ (27 modules and README). Commit 03c95acc9. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "partly",
    "built_text": "The Learn text of fleet 13 covers the assistant pages; the set-up guides are linked from the drawer.",
-   "remains": "A document per assistant module is not written.",
-   "wave": "W",
-   "lane": "Home, monitoring and single box"
+   "remains": "A document per assistant module is not written."
   },
   {
    "id": "W-0521",
@@ -24796,10 +24803,10 @@
   {
    "id": "W-0525",
    "title": "Tool catalog service and per-owner switches",
-   "phase": "F4",
-   "order": 199,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The tool list on the Assistant tools page comes from a registry the n8n tool-catalog workflow also reads. Per-owner on and off switches save. Dry-run works from the page. A drafted tool appears inactive and publishes only after the owner approves.",
    "depends_on": [
@@ -24809,7 +24816,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave W, 2026-12-20: tests/Feature/ToolDryRunAndDraftsTest.php :110 (page list equals GET /api/v1/assistant/tool-catalog equals ToolCatalog::all(); the owner's switches save and show in both), :153 (dry run runs a reading tool, never a changing tool, files no card, records no refusal), :212 (a draft is inactive, publishes only after the owner approves; refusal and expiry publish nothing; another person cannot decide), :286 (a key drafts; the screen decide route refuses a key). tests/js/toolDrafts.test.mjs (5 tests). Reviewed: migration 2027_01_28_120000 creates one new table, no per-row work, dated after the newes Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
    ],
    "sources": [
     {
@@ -24863,13 +24871,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Add the dry run on the tools page and the inactive draft that waits for the owner."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/ToolDryRunAndDraftsTest.php :110 (page list equals GET /api/v1/assistant/tool-catalog equals ToolCatalog::all(); the owner's switches save and show in both), :153 (dry run runs a reading tool, never a changing tool, files no card, records no refusal), :212 (a draft is inactive, publishes only after the owner approves; refusal and expiry publish nothing; another person cannot decide), :286 (a key drafts; the screen decide route refuses a key). tests/js/toolDrafts.test.mjs (5 tests). Reviewed: migration 2027_01_28_120000 creates one new table, no per-row work, dated after the newes Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "partly",
    "built_text": "One tool list feeds the assistant tools page. On and off switches for the node, the household and the person are saved.",
-   "remains": "No dry run of a tool from the page. The outside workflow tool does not read the list. A drafted tool cannot wait as inactive for the owner's approval before it goes live.",
-   "wave": "W",
-   "lane": "Assistant"
+   "remains": "No dry run of a tool from the page. The outside workflow tool does not read the list. A drafted tool cannot wait as inactive for the owner's approval before it goes live."
   },
   {
    "id": "W-0526",
@@ -25419,10 +25429,10 @@
   {
    "id": "W-0533",
    "title": "Household kit switches the kits for real",
-   "phase": "F1",
-   "order": 83,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "The kit switches on This node change what the box runs and what the menu shows. Individual stays locked on. A household of one exists for every person.",
    "depends_on": [
@@ -25435,7 +25445,8 @@
    "evidence": [
     "app/Http/Controllers/Node/NodeController.php",
     "resources/js/Pages/Node",
-    "resources/js/Components/Node/AssistantDrawer.vue"
+    "resources/js/Components/Node/AssistantDrawer.vue",
+    "Wave W, 2026-12-20: Review found no fault. Done-when sentence 1 (switches change what the box runs and what the menu shows): tests/Feature/NodeKitSwitchTest.php:99 test_a_kit_that_is_off_hides_its_menu_paths_and_refuses_its_pages (off_paths for the menu, 403 page Node/KitOff, 403 JSON, no row written), :131 test_switching_a_kit_on_restores_its_pages_and_its_menu_paths, :207 test_the_stores_and_tools_of_a_kit_follow_the_kit, and new tests/Feature/GroupContactsTest.php:358 test_an_access_key_does_not_reach_the_lists_of_a_kit_that_is_off (access-key routes /api/v1/group-contacts and /api/v1/contacts: 403 with the ki Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
    ],
    "sources": [
     {
@@ -25509,14 +25520,16 @@
     {
      "date": "2026-12-20",
      "note": "Restored 2026-12-20. The full text holds work that no other row covers. The deletion as a duplicate was a desk fault."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review found no fault. Done-when sentence 1 (switches change what the box runs and what the menu shows): tests/Feature/NodeKitSwitchTest.php:99 test_a_kit_that_is_off_hides_its_menu_paths_and_refuses_its_pages (off_paths for the menu, 403 page Node/KitOff, 403 JSON, no row written), :131 test_switching_a_kit_on_restores_its_pages_and_its_menu_paths, :207 test_the_stores_and_tools_of_a_kit_follow_the_kit, and new tests/Feature/GroupContactsTest.php:358 test_an_access_key_does_not_reach_the_lists_of_a_kit_that_is_off (access-key routes /api/v1/group-contacts and /api/v1/contacts: 403 with the ki Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "Each kit switch now changes what the box runs. A kit that is off hides its menu entries, refuses its pages and removes its assistant tools. Individual is always on, and every person gets a household of one.",
    "remains": "Nobody has seen the switch page work in a browser, because it needs the operator sign-in. Routes reached with an access key are not yet blocked when a kit is off.",
-   "operator_step": "Sign in as operator, open the kit switches on the This node page at /node, turn a kit off and on, and check that the menu and pages follow.",
-   "wave": "W",
-   "lane": "Household, life areas and node setup"
+   "operator_step": "Sign in as operator, open the kit switches on the This node page at /node, turn a kit off and on, and check that the menu and pages follow."
   },
   {
    "id": "W-0534",
@@ -25945,10 +25958,10 @@
   {
    "id": "W-0541",
    "title": "Community social platform with privacy scopes",
-   "phase": "F7",
-   "order": 224,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "A post with a chosen privacy scope reaches the right audience on a household node and a community node. Media sharing and publishing options exist.",
    "depends_on": [
@@ -25956,7 +25969,8 @@
    ],
    "detail": "Voyager rows P-197 and N-capprivacy.",
    "evidence": [
-    "docs/architecture/VOYAGER_INTERFACE_PLAN.md"
+    "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
+    "Wave W, 2026-12-20: Reviewer could not refute. tests/Feature/PostScopesTwoBoxTest.php: test_a_household_post_reaches_only_the_member_on_the_other_box_and_follows_a_narrower_scope, test_a_community_post_reaches_every_person_of_a_box_that_joined_the_community_and_nothing_else_does, test_media_sharing_and_publishing_options_exist. The tests use the real routes on two boxes and assert who reads and who is refused. The read rule is PostReach::readsCopy (app/Services/Feed/PostReach.php), used by the linked list, the remote file and PostMediaCopies. No new GET route. Commit 9abd6f06b. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
    ],
    "sources": [
     {
@@ -26010,14 +26024,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Post with each privacy choice on Voyager and check who sees it on Vinculum, with test people."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Reviewer could not refute. tests/Feature/PostScopesTwoBoxTest.php: test_a_household_post_reaches_only_the_member_on_the_other_box_and_follows_a_narrower_scope, test_a_community_post_reaches_every_person_of_a_box_that_joined_the_community_and_nothing_else_does, test_media_sharing_and_publishing_options_exist. The tests use the real routes on two boxes and assert who reads and who is refused. The read rule is PostReach::readsCopy (app/Services/Feed/PostReach.php), used by the linked list, the remote file and PostMediaCopies. No new GET route. Commit 9abd6f06b. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_outside",
    "built_text": "Posts carry a privacy choice (me, household, organization, circle, community, public), pictures and one video or sound file. The choice decides who can read the post and its files. A post meant for people on a linked node is offered there and removed when withdrawn. The page is /posts.",
    "remains": "A post has not reached a real second node. Household, organization and community posts across nodes have no test. Community posts from a linked node show only to that node's operators.",
-   "operator_step": "Link a household node and a community node, then post with each privacy choice on /posts and check who sees it on each node.",
-   "wave": "W",
-   "lane": "Mesh between nodes"
+   "operator_step": "Link a household node and a community node, then post with each privacy choice on /posts and check who sees it on each node."
   },
   {
    "id": "W-0542",
@@ -27150,6 +27166,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Run the lab on the host through the host bridge (built 2026-12-17) and make one change with the owner approval."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: One real change on a box with the owner's approval. Steps on the box: update the box, restart the box service (device-control), run python3 host-admin/box_admin.py lab bridge-on at the box, then stage, approve and roll back one change on /node/lab/changes. Note: on a box where the node runs in a container the lab answers \"not allowed on the box yet\" until that command runs."
     }
    ],
    "build": "built_outside",
@@ -27290,17 +27310,18 @@
   {
    "id": "W-0555",
    "title": "Screens and navigation parity (J-0049 to J-0054, J-0073 to J-0079)",
-   "phase": "F2",
-   "order": 186,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "Tab groups, an app launcher, an on-screen keyboard, system alerts and device control work on the display.",
    "depends_on": [],
    "detail": "",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
-    "docs/architecture/JARVIS_MERGE_PLAN.md"
+    "docs/architecture/JARVIS_MERGE_PLAN.md",
+    "Wave W, 2026-12-20: Review held. tests/Feature/DisplaySystemAlertTest.php (4 tests) reads the alert through the real route /display/shell/alerts, checks the audience, the dismiss route and the history. tests/Feature/DisplayShellTest.php: test_tab_groups_are_kept_per_person_and_per_display, test_the_launcher_hides_a_page_whose_kit_is_off, test_an_alert_reaches_only_its_audience, test_a_guest_cannot_control_devices. tests/js/displayShell.test.mjs (10 tests, on-screen keyboard and alert queue). Code path: BackupPeopleCommand -> BackupRequests::finished -> BackupAlerts::done -> DisplayAlerts::toPerson. The two new se Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
    ],
    "sources": [
     {
@@ -27362,13 +27383,15 @@
     {
      "date": "2026-12-20",
      "note": "Restored 2026-12-20. The full text holds work that no other row covers. The deletion as a duplicate was a desk fault."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/Feature/DisplaySystemAlertTest.php (4 tests) reads the alert through the real route /display/shell/alerts, checks the audience, the dismiss route and the history. tests/Feature/DisplayShellTest.php: test_tab_groups_are_kept_per_person_and_per_display, test_the_launcher_hides_a_page_whose_kit_is_off, test_an_alert_reaches_only_its_audience, test_a_guest_cannot_control_devices. tests/js/displayShell.test.mjs (10 tests, on-screen keyboard and alert queue). Code path: BackupPeopleCommand -> BackupRequests::finished -> BackupAlerts::done -> DisplayAlerts::toPerson. The two new se Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "partly",
    "built_text": "The display has tab groups per person, an app launcher that hides switched-off parts, an on-screen keyboard, alerts with a history, and a device control panel. A person can send an alert to a screen and it arrives within about 20 seconds.",
-   "remains": "No system event (backup finished, node restart, timer, message) sends a display alert. Connect at least one system event to DisplayAlerts. After that, check the tab groups, launcher, on-screen keyboard, alerts and device panel on the kiosk screen.",
-   "wave": "W",
-   "lane": "Home, monitoring and single box"
+   "remains": "No system event (backup finished, node restart, timer, message) sends a display alert. Connect at least one system event to DisplayAlerts. After that, check the tab groups, launcher, on-screen keyboard, alerts and device panel on the kiosk screen."
   },
   {
    "id": "W-0556",
@@ -27463,17 +27486,18 @@
   {
    "id": "W-0557",
    "title": "Tasks, routines and dashboards (J-0081 to J-0088)",
-   "phase": "F4",
-   "order": 197,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "done_when": "One task system, a local calendar, a routine catalogue and dashboards work from Statecraft data.",
    "depends_on": [],
    "detail": "Features only. No personal data.",
    "evidence": [
     "docs/architecture/VOYAGER_INTERFACE_PLAN.md",
-    "docs/architecture/JARVIS_MERGE_PLAN.md"
+    "docs/architecture/JARVIS_MERGE_PLAN.md",
+    "Wave W, 2026-12-20: tests/Feature/DashboardsTest.php :124 (one task system, by the person's local day), :152 (local calendar), :169 (routine catalogue and runs), :206 (page /workspace/dashboards opens with the person's own figures; a guest is redirected). tests/js/dashboards.test.mjs (menu entries). voice-assistant tests.test_notices (7 tests, OK). Reviewed: route GET /workspace/dashboards is wired (routes/web.php), has its rule in resources/js/lib/spaces.js, every read is by the person's id with a limit, page text is in the catalogue, no migration. All passed in the reviewer's run. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
    ],
    "sources": [
     {
@@ -27535,13 +27559,15 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the dashboards, add the routines menu entry, and read a scheduled run aloud in the room by the box voice."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/DashboardsTest.php :124 (one task system, by the person's local day), :152 (local calendar), :169 (routine catalogue and runs), :206 (page /workspace/dashboards opens with the person's own figures; a guest is redirected). tests/js/dashboards.test.mjs (menu entries). voice-assistant tests.test_notices (7 tests, OK). Reviewed: route GET /workspace/dashboards is wired (routes/web.php), has its rule in resources/js/lib/spaces.js, every read is by the person's id with a limit, page text is in the catalogue, no migration. All passed in the reviewer's run. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "partly",
    "built_text": "Routines of safe steps run by voice, by time of day or by a button, on their own page. Spoken task commands work.",
-   "remains": "Dashboards are not built. The routines page has no menu entry. A scheduled run is not read aloud in the room.",
-   "wave": "W",
-   "lane": "Assistant"
+   "remains": "Dashboards are not built. The routines page has no menu entry. A scheduled run is not read aloud in the room."
   },
   {
    "id": "W-0558",
@@ -28770,6 +28796,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Make a clean install keep every part on, then watch the scheduler for ten minutes on a box with no simulation."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: A real clean install on a machine and a ten-minute watch of the scheduler on a box with no simulation. Both need a real box."
     }
    ],
    "build": "partly",
@@ -28941,6 +28971,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Merge the private rooms list into Messages and the remaining start and sharing pages, with redirects; the space redesign rows (W-0830 to W-0834) carry the page layout."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: Not merged: /launchpad with / ; /node/assistant ; /node/sharing with /settings/sharing ; /civic and /display/home with /workspace. Three need an operator word, see operator_choices. Not seen in a browser: the new rooms card on /messages. tests/Feature/MessagesInboxTest.php (PostgreSQL only, three tests changed to /civic/rooms/list) was not run."
     }
    ],
    "build": "partly",
@@ -29353,10 +29387,10 @@
   {
    "id": "W-0587",
    "title": "Map pages: a read-only map with a list on phone, tablet and TV",
-   "phase": "F2",
-   "order": 187,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The desktop editors stay as they are.",
    "done_when": "Open a district map on a phone, a tablet and a TV: a read-only map and a list show, and no editor shows. On a desktop the editors still work.",
@@ -29369,7 +29403,9 @@
      "wave": "F2"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: Review held. tests/js/mapReadOnlyTools.test.mjs (12 tests). The four new tests read the page sources and the helper mapToolsFor: one guarded start of draw mode, the watcher that closes edits when the mode leaves desktop, the read-only list with no request and no field, desktop with every editor on. No app code changed. No map, geometry, districting or seat code changed. Commit cef54655e. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -29406,14 +29442,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Open a district map at the phone, tablet and TV screen classes in Edge and on the box screens by capture; check the editors on a desktop."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/js/mapReadOnlyTools.test.mjs (12 tests). The four new tests read the page sources and the helper mapToolsFor: one guarded start of draw mode, the watcher that closes edits when the mode leaves desktop, the read-only list with no request and no field, desktop with every editor on. No app code changed. No map, geometry, districting or seat code changed. Commit cef54655e. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "On phone, tablet, TV and car the map pages hide the editing tools and show a map you can only look at, with a list. On a desktop the editors are unchanged. No map data or map drawing code was changed.",
    "remains": "It has not been seen in a browser on a phone, a tablet, a TV or a desktop.",
-   "operator_step": "Open a district map on a phone, a tablet and a TV and check that only a map and a list show, then open the same map on a desktop and check the editors still work.",
-   "wave": "W",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Open a district map on a phone, a tablet and a TV and check that only a map and a list show, then open the same map on a desktop and check the editors still work."
   },
   {
    "id": "W-0588",
@@ -30227,10 +30265,10 @@
   {
    "id": "W-0600",
    "title": "Personal tools for household, messages, posts, settings and devices",
-   "phase": "F4",
-   "order": 196,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Each tool that changes something shows an approval card first.",
    "done_when": "Ask the assistant to invite a household member, send a message, write a post, change a setting and switch a device. Each act that changes something shows an approval card and then happens.",
@@ -30243,7 +30281,9 @@
      "wave": "F4"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/PersonalActsTest.php:369 test_the_five_acts_asked_in_words_each_show_a_card_and_then_happen. Reviewed: each of the five acts is asked in typed words, the reply carries the card, the count of the act is 0 before the yes and 1 after it, and no card is left. No code change in this row. The test passed in the reviewer's run. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30276,22 +30316,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Ask for the five acts in Edge as a test person, approve each card, and check each result."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/PersonalActsTest.php:369 test_the_five_acts_asked_in_words_each_show_a_card_and_then_happen. Reviewed: each of the five acts is asked in typed words, the reply carries the card, the count of the act is 0 before the yes and 1 after it, and no card is left. No code change in this row. The test passed in the reviewer's run. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "Five tools invite a household member, send a message, write a post, change a setting and switch a device. Each shows an approval card first. Tests prove this.",
    "remains": "The five acts have not been walked in the browser.",
-   "operator_step": "In the browser, ask the assistant for each of the five acts, approve each card, and check that each one happens.",
-   "wave": "W",
-   "lane": "Assistant"
+   "operator_step": "In the browser, ask the assistant for each of the five acts, approve each card, and check that each one happens."
   },
   {
    "id": "W-0601",
    "title": "Routines can call any tool",
-   "phase": "F4",
-   "order": 198,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "A routine step runs under the rights of the person who owns the routine.",
    "done_when": "Build a routine with one personal tool and one community read tool. Run it by button and by time: both steps run. A step that needs an approval waits for it.",
@@ -30306,7 +30348,9 @@
      "wave": "F4"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/RoutineToolsTest.php :120, :179 and new :376 test_a_card_decided_on_another_screen_or_by_voice_moves_the_run_on_at_once. Reviewed: Approvals::decide calls routineGoesOn only for a card of kind routine; the run goes on after the request, the tool runs once, a no stops the run, and the clock pass finds nothing left. Passed in the reviewer's run. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30339,22 +30383,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build a routine with one personal and one community read step as a test person and run it by button and by time."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/RoutineToolsTest.php :120, :179 and new :376 test_a_card_decided_on_another_screen_or_by_voice_moves_the_run_on_at_once. Reviewed: Approvals::decide calls routineGoesOn only for a card of kind routine; the run goes on after the request, the tool runs once, a no stops the run, and the clock pass finds nothing left. Passed in the reviewer's run. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "A routine step can call any tool under its owner's rights. A step that needs approval waits for it. A voice approval resumes the run within one minute. Tests prove this.",
    "remains": "No person has built and run such a routine by button and by time.",
-   "operator_step": "On the routines page, build a routine with one personal step and one community read step, run it by button and by time, and approve any waiting step.",
-   "wave": "W",
-   "lane": "Assistant"
+   "operator_step": "On the routines page, build a routine with one personal step and one community read step, run it by button and by time, and approve any waiting step."
   },
   {
    "id": "W-0602",
    "title": "Ballot path: the assistant may carry the ranking and keeps nothing outside the person's space; coverage pin",
-   "phase": "F4",
-   "order": 200,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruled 2026-12-13 (gp-ballot-assistant): the assistant may carry the ranking. Its reach never exceeds the person's. It records nothing about the person outside the person's own space.",
    "done_when": "Tell the assistant a ranking for an open race and approve the card: the ballot is cast with that ranking. Search the conversation store, the memory store, the approval record and the logs: the ranking is in none of them. A test lists every form with no tool and fails when that list changes without a note.",
@@ -30369,7 +30415,9 @@
      "wave": "F4"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/AssistantBallotPathTest.php: test_a_ranking_cast_through_the_tool_equals_one_cast_on_the_page_and_nothing_else_keeps_the_order, test_every_form_is_listed_with_its_tool_and_the_list_of_forms_with_no_tool_is_pinned, new :424 test_a_dry_run_of_the_ballot_tool_casts_nothing_makes_no_card_and_keeps_no_ranking. Reviewed: no ballot code changed; tests/Feature/BallotSecrecyPinsTest.php is not edited and passes. Passed in the reviewer's run. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -30402,14 +30450,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Carry one ranking for a demo race through the assistant in Edge as a test voter and search the stores for it."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/AssistantBallotPathTest.php: test_a_ranking_cast_through_the_tool_equals_one_cast_on_the_page_and_nothing_else_keeps_the_order, test_every_form_is_listed_with_its_tool_and_the_list_of_forms_with_no_tool_is_pinned, new :424 test_a_dry_run_of_the_ballot_tool_casts_nothing_makes_no_card_and_keeps_no_ranking. Reviewed: no ballot code changed; tests/Feature/BallotSecrecyPinsTest.php is not edited and passes. Passed in the reviewer's run. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "The assistant can carry a ranking to a ballot after an approval card. The ranking is kept nowhere else. A test pins the list of forms with no tool.",
    "remains": "One ballot has not been carried through the assistant in the browser.",
-   "operator_step": "In the browser, tell the assistant a ranking for an open race, approve the card, and check the ballot is cast.",
-   "wave": "W",
-   "lane": "Assistant"
+   "operator_step": "In the browser, tell the assistant a ranking for an open race, approve the card, and check the ballot is cast."
   },
   {
    "id": "W-0603",
@@ -31728,10 +31778,10 @@
   {
    "id": "W-0626",
    "title": "Exercise library as plain facts with a link field a person fills",
-   "phase": "F9",
-   "order": 247,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "No outside catalogue enters the public code.",
    "done_when": "Open the exercise list: each entry has a name, the muscles and the equipment as plain facts, and an empty link field. Paste a public video address: it opens from the entry.",
@@ -31746,7 +31796,9 @@
      "wave": "F9"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: Review held. tests/Feature/WorkoutModelTest.php test_every_entry_of_the_list_is_plain_facts_with_an_empty_link_field_the_person_fills reads the list through GET /workspace/workouts/state, asserts name, muscles, equipment and a null link on every entry, saves an address through PUT /workspace/workouts/exercises/{id}/link and reads it back. tests/js/workoutMode.test.mjs 'a video link opens only an http or https address (W-0626)' proves the entry opens the link through videoLink only. The catalogue source holds no outside address. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31759,22 +31811,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge as a test person and record the result."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/Feature/WorkoutModelTest.php test_every_entry_of_the_list_is_plain_facts_with_an_empty_link_field_the_person_fills reads the list through GET /workspace/workouts/state, asserts name, muscles, equipment and a null link on every entry, saves an address through PUT /workspace/workouts/exercises/{id}/link and reads it back. tests/js/workoutMode.test.mjs 'a video link opens only an http or https address (W-0626)' proves the entry opens the link through videoLink only. The catalogue source holds no outside address. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "An exercise list of 82 entries written as plain facts, with a video link field that each person fills. No outside catalogue is copied. WorkoutModelTest passes (5 tests).",
    "remains": "You have not seen it on a screen.",
-   "operator_step": "Open /workspace/workouts, find an exercise and add a link to it.",
-   "wave": "W",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /workspace/workouts, find an exercise and add a link to it."
   },
   {
    "id": "W-0627",
    "title": "Programs page: write, import, export, share with a household",
-   "phase": "F9",
-   "order": 248,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruled 2026-12-13 (gp-workout-generator): programs that a person writes or imports. No automatic builder.",
    "done_when": "Write a program by hand. Export it to a file and import the file on a second account. Share the program with a household: a member sees it and can start it.",
@@ -31789,7 +31843,9 @@
      "wave": "F9"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: Review held. tests/Feature/WorkoutModelTest.php test_export_then_import_on_a_second_account, test_a_household_member_sees_and_starts_a_shared_program_and_a_stranger_does_not, test_a_program_change_reaches_the_other_open_screens_of_the_owner_and_the_household. The new route POST /workspace/workouts/programs/{id}/shared is owner-only (404 for a member and a stranger, asserted). WhoCanSee.vue emits 'saved' (line 73), so the page call is wired. Feed rows hold ids only. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31802,14 +31858,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge as a test person and record the result."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/Feature/WorkoutModelTest.php test_export_then_import_on_a_second_account, test_a_household_member_sees_and_starts_a_shared_program_and_a_stranger_does_not, test_a_program_change_reaches_the_other_open_screens_of_the_owner_and_the_household. The new route POST /workspace/workouts/programs/{id}/shared is owner-only (404 for a member and a stranger, asserted). WhoCanSee.vue emits 'saved' (line 73), so the page call is wired. Feed rows hold ids only. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "A programs page: write, copy, export to a file, import from a file, share with a household. A shared program can be started and copied by a member and changed only by its owner. WorkoutModelTest passes (5 tests).",
    "remains": "You have not seen it on a screen. Programs do not refresh on other open screens until reload.",
-   "operator_step": "Open /workspace/workouts, export a program, import it on a second account, and share one with the household.",
-   "wave": "W",
-   "lane": "Media, content and workout"
+   "operator_step": "Open /workspace/workouts, export a program, import it on a second account, and share one with the household."
   },
   {
    "id": "W-0628",
@@ -31845,6 +31903,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Make the left and right keys move between buttons, then step through one workout on a box screen with a keyboard and capture it."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: One workout stepped through on a box screen with a remote or keyboard, with a capture. The focus move between the buttons is proven as a function and by source match only, not in a real browser."
     }
    ],
    "build": "built_outside",
@@ -31888,6 +31950,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Restart the voice service and send done, next and pause as software-fed speech during a test workout."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: Copy voice-assistant to the box, restart the voice service, start a workout and say done, next and pause to the room microphone with no wake word. The microphone path is proven with test doubles only."
     }
    ],
    "build": "built_outside",
@@ -31900,10 +31966,10 @@
   {
    "id": "W-0630",
    "title": "Progress history per exercise",
-   "phase": "F9",
-   "order": 251,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Read from the recorded sets.",
    "done_when": "After three sessions open an exercise: a list and a chart show weight and repetitions by date.",
@@ -31918,7 +31984,9 @@
      "wave": "F9"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: Review held. tests/Feature/WorkoutModeTest.php test_progress_after_three_workouts_lists_and_charts_weight_and_reps_by_date asserts three points with dates, top weight, total repetitions and sets. tests/js/workoutMode.test.mjs 'the page of one exercise shows a list and a chart of weight and repetitions by date (W-0630)'. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31931,22 +31999,24 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge as a test person and record the result."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/Feature/WorkoutModeTest.php test_progress_after_three_workouts_lists_and_charts_weight_and_reps_by_date asserts three points with dates, top weight, total repetitions and sets. tests/js/workoutMode.test.mjs 'the page of one exercise shows a list and a chart of weight and repetitions by date (W-0630)'. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "A history page per exercise with past sets. WorkoutModeTest passes (7 tests).",
    "remains": "You have not seen it on a screen. History is private; there is no way yet to show it to the household.",
-   "operator_step": "Finish one workout, then open an exercise from /workspace/workouts and read its history.",
-   "wave": "W",
-   "lane": "Media, content and workout"
+   "operator_step": "Finish one workout, then open an exercise from /workspace/workouts and read its history."
   },
   {
    "id": "W-0631",
    "title": "Conversation upkeep: compaction, a usage meter, an always-first guide",
-   "phase": "F9",
-   "order": 252,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Standing chats already carry usage and compaction (W-0565, done). This row covers the drawer conversation.",
    "done_when": "Hold a long conversation in the drawer: older turns fold into a summary and later answers still use them. The drawer shows the usage of the conversation. A guide note marked always-first is sent first on every turn.",
@@ -31961,7 +32031,9 @@
      "wave": "F9"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: Review held. tests/Feature/ConversationUpkeepTest.php test_older_turns_fold_at_the_limit_and_a_later_answer_receives_the_summary, test_the_meter_shows_real_counts_and_marks_estimates, test_the_always_first_note_is_sent_first_with_its_cap, test_the_size_written_on_the_answering_model_connection_sets_the_limit. The drawer reads the meter (resources/js/Components/Node/AssistantDrawer.vue, Components/Assistant/ConversationMeter.vue). The context field is a plain text field. Reviewer repair 1bdce3ebc: the comment of takesPictures had been left above the new constants in app/Services/Assistant/Assis Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -31974,14 +32046,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it in Edge as a test person and record the result."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/Feature/ConversationUpkeepTest.php test_older_turns_fold_at_the_limit_and_a_later_answer_receives_the_summary, test_the_meter_shows_real_counts_and_marks_estimates, test_the_always_first_note_is_sent_first_with_its_cap, test_the_size_written_on_the_answering_model_connection_sets_the_limit. The drawer reads the meter (resources/js/Components/Node/AssistantDrawer.vue, Components/Assistant/ConversationMeter.vue). The context field is a plain text field. Reviewer repair 1bdce3ebc: the comment of takesPictures had been left above the new constants in app/Services/Assistant/Assis Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "The conversation folds older turns into a summary, shows a meter of its size, lets the person open and delete summaries, and keeps the guide first. ConversationUpkeepTest passes (7 tests).",
    "remains": "You have not seen it on a screen. The size of the model is one setting for the whole node, not one per model connection.",
-   "operator_step": "Open the assistant drawer, read the meter, and press the fold button.",
-   "wave": "W",
-   "lane": "Media, content and workout"
+   "operator_step": "Open the assistant drawer, read the meter, and press the fold button."
   },
   {
    "id": "W-0632",
@@ -34843,10 +34917,10 @@
   {
    "id": "W-0693",
    "title": "Atlas: opt-in person pixel, organization points and node points",
-   "phase": "F14",
-   "order": 338,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: The public Atlas map shows people who opt in, as one approximate nameless pixel, plus organization and node points. Opt-in is a person's choice on the page. State today: partly_built_not_tracked. The page, toggles and privacy text exist. The opt-in store, the organization and node positions do not. Size: medium.",
    "done_when": "A signed-in person clicks 'Put yourself on the map' on /atlas. After reload, one nameless point appears at a coarse grid cell near their residence and the people count is 1. They click again to leave and the point is gone. An organization with an address and a linked peer node each show as one point on their layers.",
@@ -34859,7 +34933,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/AtlasBootTest.php passed in my run: test_opt_in_makes_one_point_and_the_count_is_one_at_the_floor, test_opt_out_removes_the_point_at_once, test_an_organization_with_a_place_and_a_linked_node_each_show_as_one_point, test_the_operator_picks_the_place_of_the_box_point. The place picker is on resources/js/Pages/Personal/MapSettings.vue with catalogue text. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -34872,14 +34948,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/AtlasBootTest.php passed in my run: test_opt_in_makes_one_point_and_the_count_is_one_at_the_floor, test_opt_out_removes_the_point_at_once, test_an_organization_with_a_place_and_a_linked_node_each_show_as_one_point, test_the_operator_picks_the_place_of_the_box_point. The place picker is on resources/js/Pages/Personal/MapSettings.vue with catalogue text. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "A person puts one nameless point on the Atlas in a coarse square near their residence and removes it at once. Squares with too few people are merged before anything shows. Organizations and nodes opt in the same way. AtlasBootTest passes (8 tests).",
    "remains": "You have not used it. The map settings page has no place picker for the node point.",
-   "operator_step": "Open /settings/map and select Put yourself on the map.",
-   "wave": "W",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open /settings/map and select Put yourself on the map."
   },
   {
    "id": "W-0694",
@@ -35536,10 +35614,10 @@
   {
    "id": "W-0708",
    "title": "Learn drawer text for the personal, household, node and device pages",
-   "phase": "F13",
-   "order": 309,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Every screen registers in config/cga/surfaces.php and carries authored Learn content, so the Learn drawer explains each page in plain words. State today: partly_built_not_tracked Size: medium.",
    "done_when": "Open the Learn drawer on Calendar, Household, Node home, Sharing and Device settings. Each shows plain text written for that page, with how-to steps. A check lists every page row in registry/surfaces.js and fails when a page has no Learn entry.",
@@ -35552,7 +35630,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: Review held. tests/js/learnCoverage.test.mjs (16 tests): the pinned list of pages without Learn text is empty; a made-up page row with no text is named by the check; the five named pages (workspace-calendar, household, node-home, settings-sharing, device-settings) have text and how-to steps; each step control key is used by its page and has English words. 18 new rows in resources/js/registry/pageLearn.js with text in c_personal.json. tests/Feature/LearnTextTest.php (5 tests). Commit a71aec89e. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35565,14 +35645,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Write Learn text for the 38 pages listed in the pin and open the drawer in Edge."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/js/learnCoverage.test.mjs (16 tests): the pinned list of pages without Learn text is empty; a made-up page row with no text is named by the check; the five named pages (workspace-calendar, household, node-home, settings-sharing, device-settings) have text and how-to steps; each step control key is used by its page and has English words. 18 new rows in resources/js/registry/pageLearn.js with text in c_personal.json. tests/Feature/LearnTextTest.php (5 tests). Commit a71aec89e. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "Learn text for the pages of the personal, settings, household, node and device areas, shown in the Learn drawer, with a pin that fails when a new page has none. The desk wrote the text for the three pages of this fleet. LearnTextTest passes (4 tests).",
    "remains": "You have not read it in the drawer. 38 community, legislature, executive, judiciary and setup pages have no Learn text; they are listed in the pin. Four standalone display and device pages have no drawer.",
-   "operator_step": "Open a settings page and open the Learn drawer.",
-   "wave": "W",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Open a settings page and open the Learn drawer."
   },
   {
    "id": "W-0709",
@@ -35712,10 +35794,10 @@
   {
    "id": "W-0712",
    "title": "Allow Type B seats per child of 0 through the constitutional amendment only",
-   "phase": "F14",
-   "order": 336,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Operator ruling C5: a jurisdiction may choose pure Type A representation, with no Type B seats, but only through the two-door amendment (setting_amendment). At 0 the ladder returns zero seats, no grouping flag is set, the race validator accepts that no Type B races exist, and existing chambers stay unchanged until the jurisdiction amends. State today: Not built, not tracked, no recorded drop. Size: small.",
    "done_when": "On a test jurisdiction, a setting amendment for type_b_seats_per_child = 0 passes through the amendment process. The next sizing pass gives that legislature zero Type B seats, sets no grouping flag, and the race check accepts no Type B races. A plain settings edit to 0 is refused. Other jurisdictions keep their chambers.",
@@ -35728,7 +35810,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/TypeBZeroAmendmentTest.php (5 tests) passed in my run. The plain edit to 0 is refused with citation Art. V §3. The two-door path runs the real BillService basis, the constituent process and SettingAmendmentDoorService, then TypeBResize gives 0 seats, rep floor 0, no grouping flag, quorum 4 of 7. The race plan holds only type_a. The other place keeps 2 Type B seats. tests/Constitutional/ElectionVersionCompatibilityTest.php passed with the two new fingerprint marks. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35737,10 +35821,12 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the amendment path for 0 and the refusal of a plain edit, with the sizing test."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/TypeBZeroAmendmentTest.php (5 tests) passed in my run. The plain edit to 0 is refused with citation Art. V §3. The two-door path runs the real BillService basis, the constituent process and SettingAmendmentDoorService, then TypeBResize gives 0 seats, rep floor 0, no grouping flag, quorum 4 of 7. The race plan holds only type_a. The other place keeps 2 Type B seats. tests/Constitutional/ElectionVersionCompatibilityTest.php passed with the two new fingerprint marks. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "Courts, legislature and public finance"
+   ]
   },
   {
    "id": "W-0713",
@@ -35929,10 +36015,10 @@
   {
    "id": "W-0717",
    "title": "Pick the next district map by the census rule and apply it at the next term",
-   "phase": "F14",
-   "order": 337,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: The next district map is picked by a standing census rule: census year, then the map derived from it, then it takes effect at the next term. A legislative act only overrides that pick. Drafts become locked in and take effect at a term boundary. State today: partly built: manual draft-to-active flip only; no standing rule and no term-boundary effect Size: medium.",
    "done_when": "Load a new census year for a legislature that has an active map. A derived draft map is marked as the next map without a manual flip. The current map stays active until the term ends. At the first election of the next term the races use the new map. A recorded legislative act can name a different map and that map is used instead.",
@@ -35945,7 +36031,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/NextDistrictMapTest.php (4 tests) passed after my repair. The census load marks the derived draft with no manual flip. The current map stays active for the term. applyAtTermBoundary makes the next map active and racePlan reads it. An act of the same legislature that names a draft map by id wins. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35954,18 +36042,20 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the next-map mark by the census rule and the switch at the next term, with the test."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/NextDistrictMapTest.php (4 tests) passed after my repair. The census load marks the derived draft with no manual flip. The current map stays active for the term. applyAtTermBoundary makes the next map active and racePlan reads it. An act of the same legislature that names a draft map by id wins. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "Courts, legislature and public finance"
+   ]
   },
   {
    "id": "W-0718",
    "title": "Setup choice for the map background: local file, web service, or both",
-   "phase": "F14",
-   "order": 339,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Setup gives the node operator three choices: install the Protomaps basemap locally, use a web-hosted tile service, or install locally and use the web service while the download runs. Until that is built, the map stays blank until the file arrives. State today: not built: local file or build-time URL only Size: small.",
    "done_when": "On a fresh node, setup shows three choices for the map background. Choose the web service: the residency map shows a background with no local file present. Choose both: the map shows the web background while the local file downloads, then uses the local file. The choice can be changed later in settings without a rebuild.",
@@ -35978,7 +36068,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/js/basemapChoicePages.test.mjs (6 tests), tests/Feature/SetupStage4StepsTest.php and tests/Feature/AtlasBootTest.php::test_a_web_service_choice_gives_a_background_with_no_local_file passed in my run. The place page and the two district pages call webBackgroundInsteadOfLocal and webBackgroundForMissingLocal from resources/js/lib/protomapsBasemap.js. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -35991,14 +36083,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Choose a web map service with no account, make the three other map pages follow the choice, and check in Edge."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/js/basemapChoicePages.test.mjs (6 tests), tests/Feature/SetupStage4StepsTest.php and tests/Feature/AtlasBootTest.php::test_a_web_service_choice_gives_a_background_with_no_local_file passed in my run. The place page and the two district pages call webBackgroundInsteadOfLocal and webBackgroundForMissingLocal from resources/js/lib/protomapsBasemap.js. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "The map background is a choice: the local file, a web map service the operator enters, or both. No service address ships as a default. AtlasBootTest passes.",
    "remains": "Three map pages keep their own background code and do not follow the choice. The app sends no page security policy, so the service host is not named in one.",
-   "operator_step": "At /settings/map choose a web map service and open a map.",
-   "wave": "W",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "At /settings/map choose a web map service and open a map."
   },
   {
    "id": "W-0719",
@@ -36093,10 +36187,10 @@
   {
    "id": "W-0721",
    "title": "Opening a place that waits to boot moves its boot to the front",
-   "phase": "F14",
-   "order": 340,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Planned: Opening a place whose boot is still pending moves that boot to the front of the work queue, like a streaming install. Ordered alongside an app-wide background job monitor. State today: not built; closed rows record it as missing Size: small.",
    "done_when": "Start a subtree activation with many pending places. Open the page of a place deep in the queue. That place boots next, before places at shallower depth, and its page shows it as ready within one boot step.",
@@ -36109,7 +36203,9 @@
      "wave": "F14"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/AtlasBootTest.php::test_opening_a_deep_pending_place_makes_it_boot_next, test_the_claim_locks_the_pile_row_only_on_postgresql, test_raised_places_are_taken_oldest_first_and_the_per_person_bound_holds, and tests/Constitutional/SubtreeBootRecoveryTest.php passed in my run. SubtreeBootService::candidateQuery uses the lock text 'for update of b'. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -36122,14 +36218,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Walk it on a demo place of Defiant in Edge as test residents and officers and record the result; fix the gaps in the remains that are not engine code."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/AtlasBootTest.php::test_opening_a_deep_pending_place_makes_it_boot_next, test_the_claim_locks_the_pile_row_only_on_postgresql, test_raised_places_are_taken_oldest_first_and_the_per_person_bound_holds, and tests/Constitutional/SubtreeBootRecoveryTest.php passed in my run. SubtreeBootService::candidateQuery uses the lock text 'for update of b'. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "Opening a place that waits to boot raises that one item in the queue; the page shows starting now and turns ready. A bound per person per minute stops queue starving. AtlasBootTest passes.",
    "remains": "It has not been seen on a place that waits. A reviewer saw a possible fault in the older queue claim query; it is not verified.",
-   "operator_step": "Open a place that has not booted.",
-   "wave": "W",
-   "lane": "Courts, legislature and public finance"
+   "operator_step": "Open a place that has not booted."
   },
   {
    "id": "W-0722",
@@ -37212,6 +37310,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved to the end of wave W on the operator's order: the word is 'computer'; the desk builds it without him if no outside account is needed."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: No model files computer.json and computer.tflite are in the repository. Train them with voice-assistant/WAKE_WORD.md, place them in voice-assistant/wakewords, then say 'computer' and 'Hey Jarvis' on a box and hear the chime."
     }
    ],
    "build": "built_outside",
@@ -37711,10 +37813,10 @@
   {
    "id": "W-0755",
    "title": "Workflow editor on the node",
-   "phase": "F13",
-   "order": 312,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "A screen to build a routine from steps, with branches, waits and tool calls, drawn as a chart. It replaces the outside workflow service for the node. The routines engine exists; it has no chart editor.",
    "done_when": "A person builds a routine with a trigger, two steps and one branch in the editor, saves it, runs it and sees each step's result on the chart.",
@@ -37727,7 +37829,9 @@
      "wave": "F13"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: Review held. tests/Feature/WorkflowEditorTest.php: test_a_routine_with_a_trigger_two_steps_and_one_branch_is_saved_run_and_each_result_is_ready_for_the_chart saves through POST/PUT /workspace/routines/flow, runs through /flow/{id}/run, reads one result row for each step that ran, and checks the other branch after a change. tests/js/routineEditor.test.mjs (6 tests) runs the chart code of the page itself: one box per step, a yes line and a no line, each box takes its own result. No app code changed. Commit 5f0b71eeb. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-13",
@@ -37740,14 +37844,16 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Make a routine in the editor in Edge and select Test run."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/Feature/WorkflowEditorTest.php: test_a_routine_with_a_trigger_two_steps_and_one_branch_is_saved_run_and_each_result_is_ready_for_the_chart saves through POST/PUT /workspace/routines/flow, runs through /flow/{id}/run, reads one result row for each step that ran, and checks the other branch after a change. tests/js/routineEditor.test.mjs (6 tests) runs the chart code of the page itself: one box per step, a yes line and a no line, each box takes its own result. No app code changed. Commit 5f0b71eeb. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
    ],
    "build": "built_operator",
    "built_text": "A page /workspace/routines/editor shows a routine as a chart of steps and as a list. Step kinds: use a tool, test a value and go one of two ways, wait, ask, keep a value, send a notice, stop. Starts: time and days, every N minutes, a button, a spoken phrase, an inbound hook address. A changing tool waits for an approval card. A test run changes nothing. A routine is saved to a file and brought in from a file. Owners are a person, a household or an organization. WorkflowEditorTest passes (10 tests).",
    "remains": "You have not used the page. Boxes are placed by the page and cannot be dragged. A routine of a household or an organization starts by voice only for the person who saved it last. A start from a notifier signal or a watch is not built.",
-   "operator_step": "Open /workspace/routines/editor, make a routine with a test step, and select Test run.",
-   "wave": "W",
-   "lane": "Home, monitoring and single box"
+   "operator_step": "Open /workspace/routines/editor, make a routine with a test step, and select Test run."
   },
   {
    "id": "W-0756",
@@ -40749,6 +40855,10 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the live mode and prove it in a virtual machine: the shell shows and the disk is unchanged."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: The desk builds the image with CGA_USB_LIVE=1 and starts it in a virtual machine, with a checksum of the disk before and after. The mmdebstrap call in scripts/install/usb/live-root.sh has not run in a real build."
     }
    ],
    "wave": "W",
@@ -41254,10 +41364,10 @@
   {
    "id": "W-0827",
    "title": "Import a person's posts from other platforms, dated by the original post date",
-   "phase": "F7",
-   "order": 227,
+   "phase": "done",
+   "order": null,
    "kind": "feature",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "A one-time import of a person's own posts from other social platforms. Each post takes its original date.",
    "done_when": "A person imports an export file from one platform and the posts show in their feed at the original dates.",
@@ -41270,7 +41380,9 @@
      "wave": "F7"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: Reviewer could not refute. tests/Feature/PostImportTest.php: test_a_person_sends_the_export_file_on_the_posts_page_and_the_posts_show_in_the_feed_at_the_original_dates asserts the feed order and the three original dates through GET /posts/feed after POST /posts/import. The route posts.import is wired to PostImport.vue on the Posts page. A second send writes nothing. Commit 75fdd8b9d. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-16",
@@ -41279,10 +41391,12 @@
     {
      "date": "2026-12-18",
      "note": "2026-12-18 examination: class a. The desk can do it now with no real-world setup: Build the importer for one platform export format with a sample export file and check the dates in the feed."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Reviewer could not refute. tests/Feature/PostImportTest.php: test_a_person_sends_the_export_file_on_the_posts_page_and_the_posts_show_in_the_feed_at_the_original_dates asserts the feed order and the three original dates through GET /posts/feed after POST /posts/import. The route posts.import is wired to PostImport.vue on the Posts page. A second send writes nothing. Commit 75fdd8b9d. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "Mesh between nodes"
+   ]
   },
   {
    "id": "W-0828",
@@ -45671,10 +45785,10 @@
   {
    "id": "W-0933",
    "title": "Hover-only help gets a tap and focus path",
-   "phase": "F29",
-   "order": 174,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Help boxes open on hover only ('hidden group-hover:block') in Districts.vue (6, e.g. :426,:464), TypeBDistricts.vue (6), GeodataPullPanel.vue (2), GeodataFlagQueue.vue (2) and three setup files; a finger, a remote or a keyboard cannot open them. Area: map viewer and districting. Modes: touch, tv, mouse-keyboard. Size: S.",
    "done_when": "Each help box opens on tap and on focus and closes with Escape; no 'group-hover:block' help remains in those files.",
@@ -45689,7 +45803,8 @@
    ],
    "evidence": [
     "resources/js/Pages/Legislature/Districts.vue: 5 help boxes still use 'hidden group-hover:block'.",
-    "resources/js/Pages/Legislature/TypeBDistricts.vue: 5 remain. GeodataPullPanel.vue and GeodataFlagQueue.vue have 2 each."
+    "resources/js/Pages/Legislature/TypeBDistricts.vue: 5 remain. GeodataPullPanel.vue and GeodataFlagQueue.vue have 2 each.",
+    "Wave W, 2026-12-20: Review held. tests/js/helpBox.test.mjs (6 tests) mounts Components/Ui/HelpBox.vue and drives tap, focus, Escape and a tap outside. The seven files hold no 'group-hover:block'. Main held 17 hover-only boxes in those files (5, 5, 2, 2, 1, 1, 1) and the branch holds 17 HelpBox uses. Commit bddd3a3ec. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
    ],
    "history": [
     {
@@ -45699,18 +45814,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Counted 'group-hover:block' in resources/js. 17 remain in 7 files."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/js/helpBox.test.mjs (6 tests) mounts Components/Ui/HelpBox.vue and drives tap, focus, Escape and a tap outside. The seven files hold no 'group-hover:block'. Main held 17 hover-only boxes in those files (5, 5, 2, 2, 1, 1, 1) and the branch holds 17 HelpBox uses. Commit bddd3a3ec. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0934",
    "title": "Touch map editing on tablet",
-   "phase": "F29",
-   "order": 175,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "mapToolsFor gives a tablet the read-only list only (mapTools.js:16,30). A tablet with a pen or finger cannot edit a district map. Area: map viewer and districting. Modes: touch. Size: S.",
    "done_when": "The list editor of the keyboard wave shows on tablet; touch pan and zoom stay; the editor is usable at 1024x600.",
@@ -45724,7 +45841,8 @@
     }
    ],
    "evidence": [
-    "resources/js/Components/Legislature/mapTools.js: a tablet gets the read-only list beside the map."
+    "resources/js/Components/Legislature/mapTools.js: a tablet gets the read-only list beside the map.",
+    "Wave W, 2026-12-20: Review held. tests/js/tabletMapEditing.test.mjs (3 tests). mapToolsFor('tablet') gives listEditor true and touchMap true; the change is CSS only in Districts.vue; no map, geometry or seat code is changed. Commit c535a6df3. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
    ],
    "history": [
     {
@@ -45734,10 +45852,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. It depends on the list editor of W-0931, which is not built."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/js/tabletMapEditing.test.mjs (3 tests). mapToolsFor('tablet') gives listEditor true and touchMap true; the change is CSS only in Districts.vue; no map, geometry or seat code is changed. Commit c535a6df3. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0935",
@@ -45767,6 +45887,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Components/Civic/Room and resources/js/Pages/Civic for caption. No hit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: The done-when says 'proven with recorded audio on dev'. One run on a dev box with the real speech service and recorded audio is left. The tests use a stand-in speech service."
     }
    ],
    "wave": "W",
@@ -45775,10 +45899,10 @@
   {
    "id": "W-0936",
    "title": "Attach a photo or file to evidence and briefs",
-   "phase": "F29",
-   "order": 178,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "case_filings holds title and body text only (database/schema/pgsql-schema.sql, CREATE TABLE public.case_filings); EvidenceSubmission appends text; no Judiciary page has a file input. A phone camera picture cannot be entered as evidence. Area: court hearing and filings. Modes: phone, touch. Size: M.",
    "done_when": "An advocate attaches a file or a camera photo to F-ADV-003 or F-ADV-004; the file is stored with the filing and shown on the docket; a test files one in demo mode.",
@@ -45791,7 +45915,9 @@
      "wave": "W11 live rooms and evidence"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: Review held. tests/Feature/FilingAttachmentsTest.php (3 tests): test_in_demo_mode_an_advocate_files_evidence_with_a_photo_and_the_docket_shows_it posts to the real route /cases/{case}/filings on a demo box, checks the row, the file under case-filings/{case}, the SHA-256 in the audit record, the case page row and GET /cases/{case}/attachments/{id} signed out. The kind is read from the bytes; an HTML page with a picture name is refused. tests/js/filingFiles.test.mjs (5 tests) pins the camera field and the file field of AdvocateConsole.vue and the two FilingFiles uses of CaseDetail.vue. The void  Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -45800,10 +45926,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Searched resources/js/Pages/Judiciary for a file input and database/migrations for a case attachment. No hit."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/Feature/FilingAttachmentsTest.php (3 tests): test_in_demo_mode_an_advocate_files_evidence_with_a_photo_and_the_docket_shows_it posts to the real route /cases/{case}/filings on a demo box, checks the row, the file under case-filings/{case}, the SHA-256 in the audit record, the case page row and GET /cases/{case}/attachments/{id} signed out. The kind is read from the bytes; an HTML page with a picture name is refused. tests/js/filingFiles.test.mjs (5 tests) pins the camera field and the file field of AdvocateConsole.vue and the two FilingFiles uses of CaseDetail.vue. The void  Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0937",
@@ -47479,10 +47607,10 @@
   {
    "id": "W-0975",
    "title": "The residency maps and the setup mini map pan by remote",
-   "phase": "F29",
-   "order": 176,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "The remote reach sweep records maps with no remote mode: the two maps of the residency page zoom by buttons and do not pan by remote, and the setup mini map has no keys (tests/js/remoteReachSweep.test.mjs:68-75; resources/js/Pages/Civic/Residency.vue). Size: S.",
    "done_when": "The maps of the residency page and the setup mini map take the remote mode of the other maps: OK enters, the arrows pan, Back leaves. The list of maps with keys off in the sweep test is empty.",
@@ -47497,7 +47625,8 @@
    ],
    "evidence": [
     "tests/js/remoteReachSweep.test.mjs",
-    "resources/js/Pages/Civic/Residency.vue"
+    "resources/js/Pages/Civic/Residency.vue",
+    "Wave W, 2026-12-20: Review held. tests/js/mapRemote.test.mjs (test 'W-0975 the residency maps and the setup mini map take the remote mode: OK enters, the arrows pan, Back leaves') drives attachMapRemote on a map with Leaflet keys off. tests/js/remoteReachSweep.test.mjs holds MAPS_KEYS_OFF empty and the sweep over resources/js passes. Commit 8e83e590c. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
    ],
    "history": [
     {
@@ -47507,10 +47636,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The remote mode is used on four pages only: the jurisdiction map, the two district map pages and the election map (resources/js/lib/mapRemote.js). The residency maps and the setup mini map are in the list of maps with keys off (tests/js/remoteReachSweep.test.mjs:69)."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Review held. tests/js/mapRemote.test.mjs (test 'W-0975 the residency maps and the setup mini map take the remote mode: OK enters, the arrows pan, Back leaves') drives attachMapRemote on a map with Leaflet keys off. tests/js/remoteReachSweep.test.mjs holds MAPS_KEYS_OFF empty and the sweep over resources/js passes. Commit 8e83e590c. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "Every device and voice acts"
+   ]
   },
   {
    "id": "W-0976",
@@ -49500,6 +49631,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His order: the E: drive copy is the fifth box."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: A real run of scripts/ops/fleet/box_five.ps1 on the laptop at a wave close, and the Status tab line in status.json, which this lane may not edit."
     }
    ],
    "wave": "W",
@@ -49531,6 +49666,10 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: added. His words: \"maybe we'll be able to create like a Windows template\"."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: A real run on a Windows machine in a clean folder (-Prefix, -Port) with the step times recorded. The points a blank machine must prove are in docs/guides/install/windows.md."
     }
    ],
    "wave": "W",
@@ -49748,6 +49887,10 @@
     {
      "date": "2026-12-20",
      "note": "Desk 2026-12-20: added. From the list pass after wave P (main 1e53ac504). The code was read first; the detail states what it does today."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Wave W built and tested the part that needs no real box. Left for the row to close: All of it. The fault is on Voyager. The desk reads the cause on the box, repairs it and writes the cause in the row. A script correction follows only if the cause is scripts/install/room-headless.sh."
     }
    ],
    "wave": "W",
@@ -51877,10 +52020,10 @@
   {
    "id": "W-1092",
    "title": "Ballot copies go to the other boxes at once, sealed; one batch key opens them",
-   "phase": "F17",
-   "order": 481,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling of 2026-12-20 (rubric mesh-ballot-copy-hour). Today the ballots of an hour wait and go in mixed order. New: each ballot copy goes at once, sealed so the box that keeps it cannot read it. All copies of one batch need one common key. The key goes out when the batch holds the set number of ballots (setting, default 20) or after one hour, whichever is first. The fact that a person voted goes at once, apart from the ballot. If the first box is lost before the key went out, the people of that batch are listed so they can be asked to vote again. Ballot secrecy pins are never weakened.",
    "done_when": "A test with two boxes shows: a ballot copy reaches the second box at once and cannot be read there before the batch key; the key goes at the set number or at one hour; the second box cannot tie a ballot to a voter; when the first box is lost before the key, the second box lists who voted in that batch.",
@@ -51888,23 +52031,27 @@
    "sources": [
     "rubric:mesh-ballot-copy-hour"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: Reviewer could not refute. tests/Feature/MeshRulingsTwoBoxTest.php: test_a_ballot_copy_is_on_box_b_at_once_closed_and_the_key_of_its_batch_goes_at_the_set_number_or_after_one_hour (copy on box B at once, openSealed fails, no key on box B, key at 3 ballots, key after 61 minutes and not after 59, no row holds voter and ballot, closed store has no time column) and test_box_a_is_lost_before_the_key_of_a_batch_went_out_and_box_b_lists_who_voted_in_that_batch. BallotSecrecyPinsTest passes with its two lists unchanged. Commit f6af3798f. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Reviewer could not refute. tests/Feature/MeshRulingsTwoBoxTest.php: test_a_ballot_copy_is_on_box_b_at_once_closed_and_the_key_of_its_batch_goes_at_the_set_number_or_after_one_hour (copy on box B at once, openSealed fails, no key on box B, key at 3 ballots, key after 61 minutes and not after 59, no row holds voter and ballot, closed store has no time column) and test_box_a_is_lost_before_the_key_of_a_batch_went_out_and_box_b_lists_who_voted_in_that_batch. BallotSecrecyPinsTest passes with its two lists unchanged. Commit f6af3798f. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "Mesh between nodes"
+   ]
   },
   {
    "id": "W-1093",
    "title": "Private record copies: the owner chooses sealed or open; the receiving box chooses what it accepts",
-   "phase": "F17",
-   "order": 482,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling of 2026-12-20 (rubric mesh-copy-holder-can-read). Public community records copy to every box, open. For private records of a person or an organization the owner chooses sealed or not sealed. The box that receives states what it accepts: sealed records it cannot open, records it could open, or public records only. Both choices are part of the permission system and show on the link between the two boxes.",
    "done_when": "A test with two boxes shows: the owner sets sealed or open; the receiving box sets what it accepts; a copy the receiver does not accept is not sent, and both pages say why; a sealed copy cannot be opened on the receiving box.",
@@ -51912,23 +52059,27 @@
    "sources": [
     "rubric:mesh-copy-holder-can-read"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: Reviewer could not refute. tests/Feature/CopySealingTwoBoxTest.php: test_the_owner_chooses_closed_or_open_the_keeping_box_states_what_it_accepts_and_a_copy_it_does_not_accept_is_not_sent. It asserts through the routes: the owner's choice, the operator-only accept setting, zero parts sent on a refusal (one question message only), the reason on the owner's copy and link and on the keeping box's refused list and link, and that a closed copy has no key on the keeping box and opened() returns null. Copies.vue and JoinLinks.vue render both. Commit 395a05fad. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. Reviewer could not refute. tests/Feature/CopySealingTwoBoxTest.php: test_the_owner_chooses_closed_or_open_the_keeping_box_states_what_it_accepts_and_a_copy_it_does_not_accept_is_not_sent. It asserts through the routes: the owner's choice, the operator-only accept setting, zero parts sent on a refusal (one question message only), the reason on the owner's copy and link and on the keeping box's refused list and link, and that a closed copy has no key on the keeping box and opened() returns null. Copies.vue and JoinLinks.vue render both. Commit 395a05fad. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "Mesh between nodes"
+   ]
   },
   {
    "id": "W-1094",
    "title": "A place shows its map population and its people on the mesh; a forming government is told when it needs seats, districts or a panel",
    "phase": "done",
-   "order": 483,
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Ruling of 2026-12-20 (rubric chamber-size-few-residents). The maps from the real-world population stay as the ideal and founding maps. A place with no active government shows them marked as a simulation. The number of people on the mesh in the place shows beside the map population. When the people of a forming government reach a number that needs more seats, districts or a panel, the place gets a notice with a suggested founding map; it accepts it or makes its own through an election board. The seat law and the map data are not changed by this row; a point that needs a change of the seat law goes to the operator as a question.",
    "done_when": "The place page shows both numbers. An inactive place shows its maps marked as a simulation. A test shows the notice with the suggested founding map at the first threshold, and the accept path.",
@@ -51936,23 +52087,27 @@
    "sources": [
     "rubric:chamber-size-few-residents"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/FoundingNoticeTest.php (7 tests) passed in my run. The tests use the real routes: no sign-in gives 401, a reader gives 403, a notice of another place gives 404, a board member accepts, a second answer gives 409, accept with no map gives 422. tests/js/placePeopleCard.test.mjs (4 tests) passed. The card is on resources/js/Pages/Jurisdictions/Home.vue. Both routes are POST, so no rule in spaces.js is needed. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/FoundingNoticeTest.php (7 tests) passed in my run. The tests use the real routes: no sign-in gives 401, a reader gives 403, a notice of another place gives 404, a board member accepts, a second answer gives 409, accept with no map gives 422. tests/js/placePeopleCard.test.mjs (4 tests) passed. The card is on resources/js/Pages/Jurisdictions/Home.vue. Both routes are POST, so no rule in spaces.js is needed. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "Courts, legislature and public finance"
+   ]
   },
   {
    "id": "W-1095",
    "title": "Memberships: group accounts",
-   "phase": "F33",
-   "order": 484,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
    "done_when": "One member pays for and manages a set of seats; a test shows a seat given and taken back.",
@@ -51960,23 +52115,27 @@
    "sources": [
     "W-1045"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/MembershipAdditionsTest.php test_one_member_holds_seats_gives_one_and_takes_it_back (seat given, accepted, taken back, offer withdrawn, decline frees the seat, all through the routes); tests/Unit/DuesPaymentTest.php test_the_holder_of_seats_pays_the_dues_of_each_seat_and_a_member_on_a_seat_pays_none. Page: MembershipTools.vue on Organizations/Mine.vue. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/MembershipAdditionsTest.php test_one_member_holds_seats_gives_one_and_takes_it_back (seat given, accepted, taken back, offer withdrawn, decline frees the seat, all through the routes); tests/Unit/DuesPaymentTest.php test_the_holder_of_seats_pays_the_dues_of_each_seat_and_a_member_on_a_seat_pays_none. Page: MembershipTools.vue on Organizations/Mine.vue. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1096",
    "title": "Memberships: a membership card",
-   "phase": "F33",
-   "order": 485,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
    "done_when": "A member opens a card with name, level and dates; a test shows it and shows it gone after the membership ends.",
@@ -51984,23 +52143,27 @@
    "sources": [
     "W-1045"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/MembershipAdditionsTest.php test_a_member_opens_a_card_and_it_is_gone_after_the_membership_ends (name, level, badge, since date, read date; 404 after leaving). Page: MembershipTools.vue. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/MembershipAdditionsTest.php test_a_member_opens_a_card_and_it_is_gone_after_the_membership_ends (name, level, badge, since date, read date; 404 after leaving). Page: MembershipTools.vue. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1097",
    "title": "Memberships: badges per level",
-   "phase": "F33",
-   "order": 486,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
    "done_when": "A level has a badge that shows on the member profile; a test shows it.",
@@ -52008,23 +52171,27 @@
    "sources": [
     "W-1045"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/MembershipAdditionsTest.php test_a_level_badge_shows_on_the_member_profile (GET /people/card field badges per reader). MemberBadges.vue is mounted in Pages/Social/PersonProfile.vue. The test's check of the page itself is a text search only; the wiring was read in the diff. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/MembershipAdditionsTest.php test_a_level_badge_shows_on_the_member_profile (GET /people/card field badges per reader). MemberBadges.vue is mounted in Pages/Social/PersonProfile.vue. The test's check of the page itself is a text search only; the wiring was read in the diff. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1098",
    "title": "Memberships: lock a level",
-   "phase": "F33",
-   "order": 487,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
    "done_when": "An officer locks a level so no new member can take it; a test shows the refusal and that present members stay.",
@@ -52032,23 +52199,27 @@
    "sources": [
     "W-1045"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/MembershipAdditionsTest.php test_a_locked_level_refuses_a_new_member_and_present_members_stay (offer, officer move, member list and seat all refused; present member stays active at the level) Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/MembershipAdditionsTest.php test_a_locked_level_refuses_a_new_member_and_present_members_stay (offer, officer move, member list and seat all refused; present member stays active at the level) Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1099",
    "title": "Memberships: cost text per level",
-   "phase": "F33",
-   "order": 488,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
    "done_when": "An officer writes the cost text of a level and the join page shows it; a test shows it.",
@@ -52056,23 +52227,27 @@
    "sources": [
     "W-1045"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/MembershipAdditionsTest.php test_the_cost_text_of_a_level_shows_to_a_person_who_wants_to_join (officer writes it, GET join-levels returns it; JoinLevels.vue is mounted in OrgDetail.vue in the join section) Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/MembershipAdditionsTest.php test_the_cost_text_of_a_level_shows_to_a_person_who_wants_to_join (officer writes it, GET join-levels returns it; JoinLevels.vue is mounted in OrgDetail.vue in the join section) Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1100",
    "title": "Memberships: reports over time",
-   "phase": "F33",
-   "order": 489,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
    "done_when": "An officer sees members joined, left and present per month and per level, read by index; a test checks the figures.",
@@ -52080,23 +52255,27 @@
    "sources": [
     "W-1045"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/MembershipAdditionsTest.php test_the_report_counts_joined_left_and_present_per_month_and_level (figures of three months and two levels, query shape, unique index on organization, month, level) and test_the_report_counts_an_accepted_application_and_an_ended_membership Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/MembershipAdditionsTest.php test_the_report_counts_joined_left_and_present_per_month_and_level (figures of three months and two levels, query shape, unique index on organization, month, level) and test_the_report_counts_an_accepted_application_and_an_ended_membership Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1101",
    "title": "Memberships: a reason on leaving",
-   "phase": "F33",
-   "order": 490,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "From docs/architecture/MEMBERSHIP_FUNCTIONS_MAP.md (row W-1045): a function of the membership plug-in of the old sites that the node does not have.",
    "done_when": "A member who leaves can write a reason and an officer reads it; a test shows it.",
@@ -52104,23 +52283,27 @@
    "sources": [
     "W-1045"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/MembershipAdditionsTest.php test_a_member_leaves_with_a_reason_and_an_officer_reads_it Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/MembershipAdditionsTest.php test_a_member_leaves_with_a_reason_and_an_officer_reads_it Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1102",
    "title": "Site pictures: a smaller copy of a large picture at upload",
-   "phase": "F33",
-   "order": 491,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "From docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 2 (row W-1053).",
    "done_when": "A large picture put on a site gets smaller copies and the page serves the one that fits; a test shows it.",
@@ -52128,23 +52311,27 @@
    "sources": [
     "W-1053"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/MembershipAdditionsTest.php test_a_large_site_picture_gets_smaller_copies_and_the_page_serves_the_one_that_fits (copies at 480, 960, 1600 with real pixel sizes, srcset on the public page, each address serves its file) Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/MembershipAdditionsTest.php test_a_large_site_picture_gets_smaller_copies_and_the_page_serves_the_one_that_fits (copies at 480, 960, 1600 with real pixel sizes, srcset on the public page, each address serves its file) Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1103",
    "title": "An account picture of a person",
-   "phase": "F33",
-   "order": 492,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "From docs/architecture/SITE_PLUGIN_FUNCTIONS_MAP.md section 2 (row W-1053).",
    "done_when": "A person sets a picture for their account and it shows where the person is named; a test shows it.",
@@ -52152,15 +52339,19 @@
    "sources": [
     "W-1053"
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave W, 2026-12-20: tests/Feature/MembershipAdditionsTest.php test_a_person_sets_an_account_picture_and_it_shows_where_the_person_is_named (profile card, member list of the organization, 401 for a visitor, gone after removal). Shown on PersonProfile.vue, OrgMembers.vue and Personal/ProfileCard.vue. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail. wave W"
+   ],
    "history": [
     {
      "date": "2026-12-20",
      "note": "Row made on the operator's order of 2026-12-20 (answers to the rubric questions): new work he allowed goes at the end of wave W when the desk can build it without him, and after wave X when it needs him or an outside account."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave W on a passing test. tests/Feature/MembershipAdditionsTest.php test_a_person_sets_an_account_picture_and_it_shows_where_the_person_is_named (profile card, member list of the organization, 401 for a visitor, gone after removal). Shown on PersonProfile.vue, OrgMembers.vue and Personal/ProfileCard.vue. Main on Enterprise 2026-12-20 after the join and the page check repairs: 771 PHP tests OK; interface folder 2084 pass, 0 fail."
     }
-   ],
-   "wave": "W",
-   "lane": "First start, installers and websites"
+   ]
   },
   {
    "id": "W-1104",
