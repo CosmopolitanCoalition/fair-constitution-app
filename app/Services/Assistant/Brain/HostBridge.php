@@ -23,6 +23,9 @@ class HostBridge
 
     public const CODE = 'code';
 
+    /** Work row W-0553: the verbs of the change lab the box service runs (device-control/host_lab.py, VERBS). */
+    public const LAB_VERBS = ['tree-status', 'tree-open', 'tree-diff', 'tree-check', 'tree-agent', 'tree-apply', 'tree-rollback'];
+
     /** True when the app runs in a container and the box service is set. */
     public function available(): bool
     {
@@ -61,6 +64,54 @@ class HostBridge
             $res = Http::timeout($seconds + 15)->acceptJson()
                 ->withHeaders(['X-Device-Token' => (string) config('services.device.token')])
                 ->post(rtrim((string) config('services.device.url'), '/').'/agent', ['mode' => $mode, 'input' => $input, 'seconds' => $seconds, 'max_bytes' => $maxBytes]);
+            $json = $res->json();
+        } catch (\Throwable) {
+            return ['reason' => 'no-answer'] + $out;
+        }
+        $json = is_array($json) ? $json : [];
+        if ($res->status() !== 200) {
+            $reason = is_string($json['reason'] ?? null) && preg_match('/^[a-z-]{1,40}$/', $json['reason']) === 1 ? $json['reason'] : 'refused';
+
+            return ['reason' => $res->status() === 401 ? 'token' : $reason] + $out;
+        }
+
+        // The answer is data from an outside program. Its shape is checked and its size is bounded again here.
+        return [
+            'exit' => is_int($json['exit'] ?? null) ? $json['exit'] : null,
+            'output' => substr(is_string($json['output'] ?? null) ? $json['output'] : '', 0, $maxBytes),
+            'errors' => mb_substr(is_string($json['errors'] ?? null) ? $json['errors'] : '', 0, 500),
+            'timed_out' => ($json['timed_out'] ?? false) === true,
+            'cut' => ($json['cut'] ?? false) === true,
+            'started' => ($json['started'] ?? false) === true,
+            'reason' => null,
+        ];
+    }
+
+    /**
+     * Work row W-0553: one verb of the change lab, run on the host by the box service (POST /lab,
+     * device-control/host_lab.py). The call carries the verb, the values of that verb, the text for
+     * standard input and the limits. The box checks each value again and builds the command line
+     * itself. The owner allows it at the box one time (box_admin.py lab bridge-on); until then the
+     * box answers "lab-off". The answer has the shape of agent().
+     *
+     * @param  list<string>  $verb  the verb and its values, for example ['tree-apply', '<id>', '--hash', '<hash>']
+     * @return array{exit: ?int, output: string, errors: string, timed_out: bool, cut: bool, started: bool, reason: ?string}
+     */
+    public function lab(array $verb, string $input, int $seconds, int $maxBytes): array
+    {
+        $out = ['exit' => null, 'output' => '', 'errors' => '', 'timed_out' => false, 'cut' => false, 'started' => false, 'reason' => null];
+        $verb = array_values(array_filter($verb, 'is_string'));
+        if ($verb === [] || ! in_array($verb[0], self::LAB_VERBS, true)) {
+            return ['reason' => 'bad-verb'] + $out;
+        }
+        if (! $this->available()) {
+            return ['reason' => 'no-bridge'] + $out;
+        }
+        try {
+            $res = Http::timeout($seconds + 15)->acceptJson()
+                ->withHeaders(['X-Device-Token' => (string) config('services.device.token')])
+                ->post(rtrim((string) config('services.device.url'), '/').'/lab',
+                    ['verb' => $verb[0], 'args' => array_slice($verb, 1), 'input' => $input, 'seconds' => $seconds, 'max_bytes' => $maxBytes]);
             $json = $res->json();
         } catch (\Throwable) {
             return ['reason' => 'no-answer'] + $out;

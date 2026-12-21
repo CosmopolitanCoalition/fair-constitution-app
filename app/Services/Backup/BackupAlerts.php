@@ -2,6 +2,7 @@
 
 namespace App\Services\Backup;
 
+use App\Services\Display\DisplayAlerts;
 use App\Services\Notifier\Notifier;
 use App\Support\RealPeople;
 use Illuminate\Support\Carbon;
@@ -25,6 +26,9 @@ class BackupAlerts
 {
     public const OPEN = '/node/backups';
 
+    /** Work row W-0555: how long the banner of a finished backup stays in the queue. */
+    private const DONE_MINUTES = 1440;
+
     /** The most operators one alert reaches. */
     private const OPERATORS = 20;
 
@@ -42,6 +46,31 @@ class BackupAlerts
 
         return $this->raise('backup:failed:'.$action.':'.$kind.':'.$backup, __('A backup failed'),
             __(':What :how. Open the Backups page to see why and to run it again.', ['What' => ucfirst($what), 'how' => $how]));
+    }
+
+    /**
+     * Work row W-0555: a backup the owner asked for ended with no problem. The owner reads that as
+     * one banner on every display they are signed in to (DisplayAlerts, level info). It makes no
+     * sound and wakes no phone: good news waits on the screen. It leaves the queue after one day.
+     * Returns how many people were told.
+     */
+    public function done(string $kind, string $backup = ''): int
+    {
+        if (! Schema::hasTable('display_alerts') || ($people = $this->operators()) === []) {
+            return 0;
+        }
+        // One alert for each backup: a second call for the same backup in two days shows nothing.
+        if (! Cache::add('backup-alert:'.sha1('backup:done:'.$kind.':'.$backup), 1, now()->addDays(2))) {
+            return 0;
+        }
+        $what = self::KIND_WORDS[$kind] ?? 'a backup';
+        $alerts = app(DisplayAlerts::class);
+        foreach ($people as $userId) {
+            $alerts->toPerson($userId, __('The backup finished'),
+                __(':What you asked for is complete and passed its check.', ['What' => ucfirst($what)]), 'info', 'banner', 'backup', self::DONE_MINUTES);
+        }
+
+        return count($people);
     }
 
     /**

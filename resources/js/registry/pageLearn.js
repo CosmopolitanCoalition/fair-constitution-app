@@ -162,6 +162,25 @@ export const PAGE_LEARN = {
     'machines-graph': { controls: ['c_personal.nvc_none_title'], go: ['machines'] },
     'display-screens': { controls: ['c_personal.lay_layouts', 'c_personal.lay_back', 'c_personal.lay_undo'], go: ['settings-assistant-modes', 'display-home'] },
     'display-box': { controls: ['c_personal.dbx_save', 'c_personal.dbx_drive_eject', 'c_personal.dbx_bt_scan'], go: ['settings-interfaces', 'household'] },
+    /* Wave W (W-0708): the pages that had no Learn text. Community, operator, sign-in and welcome pages. */
+    'federation-console': { controls: ['c_jurisdictions.federation.btn_discover', 'c_jurisdictions.federation.btn_handshake', 'c_jurisdictions.federation.btn_request'], go: ['operator-mesh', 'settings-sharing'] },
+    'first-start': { controls: ['c_flow.btn_next', 'c_flow.btn_back'], go: ['space-box-setup', 'settings-home'] },
+    'front-door': { controls: ['c_setuppeople.cover_join', 'c_setuppeople.cover_sign_in'], go: ['onboarding', 'sign-in'] },
+    'jurisdiction-browser': { controls: ['places.search', 'places.open', 'places.explore_inside'], go: ['atlas', 'residency'] },
+    'launchpad': { controls: ['c_arrival.arrival_hub.register', 'c_arrival.arrival_hub.login', 'c_arrival.arrival_hub.today'], go: ['jurisdiction-browser', 'role-explorer'] },
+    'operator-node': { controls: ['c_host.node.mode', 'c_host.node.save'], go: ['node-kind', 'operator-home'] },
+    'operator-operations': { controls: ['c_operator_pages.operations.save', 'c_operator_pages.operations.instance_class_submit'], go: ['node-health', 'operator-home'] },
+    'org-mine': { controls: ['c_orgspace.start_org', 'c_orgspace.mem_accept', 'c_orgspace.mem_import_go'], go: ['org-registry', 'space-organizations'] },
+    'role-explorer': { controls: ['c_explore.browse_places', 'c_explore.learn_role', 'c_civic_frame.ra_rx_journeys'], go: ['journeys', 'tour-index'] },
+    'room-new': { controls: ['places.message_new.name_label', 'places.message_new.submit'], go: ['rooms', 'workspace-messages'] },
+    'rooms': { controls: ['places.messages.new_message', 'places.messages.create_link', 'places.messages.open_conversation'], go: ['room-new', 'workspace-messages'] },
+    'setup-wizard': { controls: ['c_setup.bootstrap.btn_setup_db'], go: ['setup-bootstrap', 'setup-mode'] },
+    'sign-in-forgot': { controls: ['c_personal.nml_forgot_field', 'c_personal.nml_forgot_send', 'c_personal.nml_forgot_back'], go: ['sign-in'] },
+    'sign-in-verify': { controls: ['c_front.twofactor.field', 'c_front.twofactor.submit', 'c_front.twofactor.passkey'], go: ['sign-in', 'workspace-security'] },
+    'simworld': { controls: ['c_operator_pages.sim_console.start_run', 'c_operator_pages.sim_console.halt_run', 'c_operator_pages.sim_console.resume_run'], go: ['operator-home', 'coverage'] },
+    'support-report': { controls: ['c_front.report.body_label', 'c_front.report.submit', 'c_civic_frame.rc_rp_my_reports'], go: ['support-tickets'] },
+    'tour-index': { controls: ['c_front.index.start_tour', 'c_civic_frame.ra_rx_journeys'], go: ['tour-flows', 'journeys'] },
+    'video-manager': { controls: ['c_front.video_manager.title_label', 'c_front.video_manager.submit'], go: ['videos', 'material-manager'] },
 };
 
 /** The catalogue key part of a page id: dashes become underscores. */

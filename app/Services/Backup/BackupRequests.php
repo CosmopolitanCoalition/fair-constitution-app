@@ -72,9 +72,13 @@ final class BackupRequests
      * The backup ended. No problem: done, with the folder name and its size. A problem: failed,
      * with the first problems in words.
      *
+     * Work row W-0555: $asked is true for a backup the owner asked for on the page or by voice. When
+     * it ends with no problem the owner reads that on every display (BackupAlerts::done). A backup
+     * the schedule made says nothing when it is good.
+     *
      * @param  list<string>  $problems
      */
-    public function finished(?string $eventId, string $backup, int $bytes, array $problems): void
+    public function finished(?string $eventId, string $backup, int $bytes, array $problems, bool $asked = false): void
     {
         if ($eventId === null || ! Schema::hasTable('backup_events')) {
             return;
@@ -85,6 +89,9 @@ final class BackupRequests
         // Work row W-0920: a failed backup tells the owner.
         if ($problems) {
             BackupAlerts::report('make', 'people', $backup);
+        } elseif ($asked) {
+            // Work row W-0555: the finished backup is a system event the display shows.
+            rescue(fn () => app(BackupAlerts::class)->done('people', $backup), null, false);
         }
     }
 

@@ -84,3 +84,44 @@ test('the district mappers refuse to start an edit when the editors are off', as
         assert.ok(/<aside v-else class="lm-readonly"/.test(source), `${name}: the read-only panel takes its place`);
     }
 });
+
+// Wave W (W-0587): the proofs below close the sentences "no editor shows" and "on a desktop the editors still work".
+test('draw mode starts in one guarded place and a change away from the desktop closes every open edit', async () => {
+    for (const name of ['Districts', 'TypeBDistricts']) {
+        const source = await readFile(new URL(`../../resources/js/Pages/Legislature/${name}.vue`, import.meta.url), 'utf8');
+        // The draw bars on the map show only in draw mode. Draw mode is set on in one place: the guarded enterDrawMode.
+        assert.equal((source.match(/drawMode\.value = true/g) || []).length, 1, `${name}: one place starts draw mode`);
+        const enter = source.slice(source.indexOf('function enterDrawMode('));
+        assert.ok(/^function enterDrawMode\([^)]*\) \{\r?\n    if \(!hasEditors\.value\) return[\s\S]*?drawMode\.value = true/.test(enter), `${name}: the guard comes before draw mode`);
+        assert.ok(/const showMobileDrawBar = computed\(\(\) => drawMode\.value && /.test(source), `${name}: the phone draw bar needs draw mode`);
+        // A display that leaves the desktop mode (a window moved to a television) closes the edit, the plan and the draw mode.
+        const watcher = source.slice(source.indexOf('watch(hasEditors, (on) => {'), source.indexOf('watch(hasEditors, (on) => {') + 600);
+        for (const call of ['if (on) return', 'cancelEdit()', 'discardAutoseedPlan()', 'if (drawMode.value) exitDrawMode()', 'clearAutoStepTimer()']) {
+            assert.ok(watcher.includes(call), `${name}: the watcher runs ${call}`);
+        }
+        // The editor flag is the helper's answer for the device mode and nothing else.
+        assert.ok(/const hasEditors = computed\(\(\) => mapTools\.value\.editors\)/.test(source), `${name}: the helper decides`);
+    }
+});
+
+test('the read-only list changes nothing: it sends no request and emits focus and open only', async () => {
+    const source = await readFile(new URL('../../resources/js/Components/Legislature/ReadOnlyMapList.vue', import.meta.url), 'utf8');
+    assert.ok(!/axios|fetch\(|router\.|useForm|\$inertia/.test(source), 'no request leaves the list');
+    assert.ok(/defineEmits\(\['focus', 'open'\]\)/.test(source), 'two events only');
+    assert.ok(!/<input|<select|<textarea/.test(source), 'no field to fill');
+});
+
+test('on a desktop every editor tool is on and the read-only list is off', () => {
+    const tools = mapToolsFor('desktop');
+    assert.deepEqual([tools.editors, tools.listEditor, tools.readOnlyList, tools.listPlace], [true, true, false, null]);
+    // A phone gets neither way to change a map. A tablet and a television get the button list (W-0931), never the pointer editors.
+    assert.deepEqual([mapToolsFor('phone').editors, mapToolsFor('phone').listEditor], [false, false]);
+    for (const mode of ['tablet', 'tv']) assert.equal(mapToolsFor(mode).editors, false, mode);
+});
+
+test('the place map of a jurisdiction guards each setup action in code as well as in the page', async () => {
+    const source = await readFile(new URL('../../resources/js/Pages/Jurisdictions/Show.vue', import.meta.url), 'utf8');
+    const guards = source.match(/if \(!setupToolsVisible\.value \|\| /g) || [];
+    assert.ok(guards.length >= 4, 'activate, rehook, accept and reopen are guarded');
+    assert.ok(/const hasEditors = computed\(\(\) => mapTools\.value\.editors\)/.test(source), 'the helper decides');
+});

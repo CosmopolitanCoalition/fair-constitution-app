@@ -21,6 +21,8 @@ repository; the live tree is changed only by tree-apply and tree-rollback.
   box_admin.py lab tree-agent --seconds N --bytes M     the coding agent works in the working copy (request on stdin)
   box_admin.py lab tree-apply <id> --hash <sha256>      deploy the approved change (the diff on stdin), backup first
   box_admin.py lab tree-rollback <id>             undo the last applied change
+  box_admin.py lab bridge-on | bridge-off | bridge-status   allow the node in a container to run the tree verbs
+                                                  through the box service (device-control/host_lab.py)
   box_admin.py lab agent-set <program> [args...]  the owner names the coding agent program, at the box
   box_admin.py lab agent-clear                    the owner removes it
 
@@ -305,6 +307,20 @@ def lab_settings():
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def lab_bridge(on):
+    """Work row W-0553: writes "bridge" in STATE/lab.json and keeps the other settings of the file. With the
+    bridge on, the box service (device-control/host_lab.py) runs the tree verbs for the node in the container."""
+    d = lab_settings()
+    d["bridge"] = bool(on)
+    os.makedirs(STATE, mode=0o700, exist_ok=True)
+    with open(os.path.join(STATE, "lab.json"), "w", encoding="utf-8") as f:
+        json.dump(d, f)
+    record(kind="lab-bridge", result="on" if on else "off")
+    print("The lab bridge is on. The node on this machine can run the change lab." if on
+          else "The lab bridge is off. The node cannot run the change lab through the box service.")
+    return 0
 
 
 def argv_setting(name, default):
@@ -848,6 +864,12 @@ def main(argv):
             return tree_rollback(argv[2])
         if verb == "agent-set" and len(argv) >= 3:
             return agent_set(argv[2:])
+        # Work row W-0553: the owner allows the node in the container to run the tree verbs through the box service.
+        if verb in ("bridge-on", "bridge-off") and len(argv) == 2:
+            return lab_bridge(verb == "bridge-on")
+        if verb == "bridge-status" and len(argv) == 2:
+            print("The lab bridge is %s." % ("on" if lab_settings().get("bridge") is True else "off"))
+            return 0
         if verb == "agent-clear" and len(argv) == 2:
             try:
                 os.unlink(os.path.join(STATE, "agent.json"))
