@@ -138,6 +138,8 @@ class AccountPurge
             ['household_files', $private],
             // The answers of the person's guided flows and first start. The box's own run stays.
             ['flow_runs', $run],
+            // W-1103: the account picture. New entries go at the end: a stopped run keeps its place by number.
+            ['account_pictures', $own],
         ];
     }
 
@@ -169,6 +171,9 @@ class AccountPurge
                         $n = $ids === [] ? 0 : DB::table($table)->whereIn('id', $ids)->delete();
                     } else {
                         // A settings table keyed by the person holds one row for the person.
+                        if ($table === 'account_pictures') {
+                            rescue(fn () => Storage::disk((string) config('posts.files.disk', 'local'))->delete('account-pictures/'.$uid), null, false);
+                        }
                         $n = $q->delete();
                         $ids = [];
                     }
