@@ -333,7 +333,6 @@ class FlowOffersTest extends TestCase
     public function test_a_lesson_with_a_practice_part_passes_only_when_that_practice_is_all_right(): void
     {
         $ann = $this->person('Ann');
-        Schema::table('education_modules', fn ($t) => $t->string('key')->nullable());
         (require base_path('database/migrations/2027_01_14_100200_add_practice_flow_to_education_modules.php'))->up();
         LessonPractice::reset();
         $track = (string) Str::uuid();

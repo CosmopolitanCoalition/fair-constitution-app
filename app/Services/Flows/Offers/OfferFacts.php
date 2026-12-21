@@ -109,6 +109,11 @@ final class OfferFacts
     public static function has(string $table): bool
     {
         try {
+            // Only a yes is kept, and only on a box. A test run makes and drops tables in one process, so it reads each time.
+            if (app()->runningUnitTests()) {
+                return Schema::hasTable($table);
+            }
+
             return (self::$tables[$table] ?? false) ?: (self::$tables[$table] = Schema::hasTable($table));
         } catch (\Throwable) {
             return false;

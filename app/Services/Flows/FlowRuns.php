@@ -36,6 +36,11 @@ class FlowRuns
     public static function available(): bool
     {
         try {
+            // Only a yes is kept, and only on a box. A test run makes and drops tables in one process, so it reads each time.
+            if (app()->runningUnitTests()) {
+                return Schema::hasTable(self::TABLE);
+            }
+
             return (self::$ready ?? false) ?: (self::$ready = Schema::hasTable(self::TABLE));
         } catch (\Throwable) {
             return false;

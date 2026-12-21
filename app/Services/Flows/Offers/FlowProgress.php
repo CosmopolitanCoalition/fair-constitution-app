@@ -109,6 +109,11 @@ final class FlowProgress
     public static function firstTry(): bool
     {
         try {
+            // Only a yes is kept, and only on a box. A test run makes and drops tables in one process, so it reads each time.
+            if (app()->runningUnitTests()) {
+                return Schema::hasColumn(PracticeCompletions::TABLE, 'first_question_count');
+            }
+
             return (self::$firstTry ?? false) ?: (self::$firstTry = Schema::hasColumn(PracticeCompletions::TABLE, 'first_question_count'));
         } catch (\Throwable) {
             return false;
