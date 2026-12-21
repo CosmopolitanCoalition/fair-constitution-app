@@ -559,6 +559,24 @@ kiosk_run reference "reference=http://192.168.1.30/page" "reference"
 assert_contains "a name in the camera file gets the camera" "$WS/log" "--unsafely-treat-insecure-origin-as-secure=http://192.168.1.30 "
 kiosk_run statecraft "statecraft=http://localhost:8080/workspace" "EMPTY"
 assert_absent "an empty camera file turns the camera off" "$WS/log" "--use-fake-ui-for-media-stream"
+# W-0545: the screen share of a call needs no chooser. The portal setting is written once and a file a person made stays.
+kiosk_run statecraft "statecraft=http://localhost:8080/workspace"
+PORTAL="$WS/home/.config/xdg-desktop-portal-wlr/config"
+assert_contains "the portal gives the screen with no chooser" "$PORTAL" "chooser_type=none"
+assert_contains "the portal setting is in the screencast part" "$PORTAL" "[screencast]"
+WS=$(make_ws 200 200)
+mkdir -p "$WS/home/.config/statecraft-kiosk" "$WS/home/.config/xdg-desktop-portal-wlr" "$WS/run"
+echo "statecraft=http://localhost:8080/workspace" > "$WS/home/.config/statecraft-kiosk/urls.conf"
+printf '[screencast]\noutput_name=HDMI-A-1\n' > "$WS/home/.config/xdg-desktop-portal-wlr/config"
+env PATH="$WS/bin:$PATH" STUB_DIR="$WS" HOME="$WS/home" XDG_CONFIG_HOME= XDG_RUNTIME_DIR="$WS/run" KIOSK_ROUNDS=3 sh "$KIOSK" statecraft 2> "$WS/err"
+assert_contains "a portal file a person made stays" "$WS/home/.config/xdg-desktop-portal-wlr/config" "output_name=HDMI-A-1"
+assert_absent "a portal file a person made is not changed" "$WS/home/.config/xdg-desktop-portal-wlr/config" "chooser_type"
+kiosk_run statecraft "statecraft=http://localhost:8080/workspace" "EMPTY"
+[[ ! -e "$WS/home/.config/xdg-desktop-portal-wlr/config" ]] && pass "no camera: no portal setting is written" || fail "no camera: no portal setting is written"
+for p in xdg-desktop-portal xdg-desktop-portal-wlr pipewire wireplumber; do
+  assert_contains "the stick carries $p" "$REPO/scripts/install/usb/packages.list" "$p"
+done
+assert_contains "the display install names the screen share programs" "$INSTALL" "xdg-desktop-portal xdg-desktop-portal-wlr pipewire wireplumber"
 # The start program of a box with no desktop reads the same function and the setting CAMERA.
 WS=$(make_ws 200 200)
 APP="$WS/app"; mkdir -p "$APP/scripts" "$APP/kiosk"

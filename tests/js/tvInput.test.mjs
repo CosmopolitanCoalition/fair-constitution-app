@@ -90,6 +90,9 @@ test('hidden and disabled controls cannot take the focus', () => {
     assert.equal(canFocus(el({ style: { visibility: 'hidden', display: 'block' } }), win), false);
     assert.equal(canFocus(el({ tagName: 'INPUT', type: 'hidden' }), win), false);
     assert.equal(canFocus(null, win), false);
+    // A control of a closed menu has a box with a size, but the browser does not draw it (box display, 2026-12-20).
+    assert.equal(canFocus(el({ checkVisibility: () => false }), win), false, 'a control the browser does not draw');
+    assert.equal(canFocus(el({ checkVisibility: () => true }), win), true);
 });
 
 test('a remote key means something in tv mode', () => {

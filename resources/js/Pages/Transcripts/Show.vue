@@ -214,5 +214,5 @@ const remove = () => act(async () => {
 .tr-line__first { margin: .2rem 0 0; }
 .tr-edit { display: grid; gap: .5rem; margin-top: .5rem; justify-items: start; }
 .tr-summary { white-space: pre-wrap; }
-:global([data-screen="tv"]) .tr-line__text { font-size: 1.6rem; }
+:global([data-screen="tv"] .tr-line__text) { font-size: 1.6rem; }
 </style>

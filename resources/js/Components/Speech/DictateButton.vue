@@ -54,5 +54,5 @@ onBeforeUnmount(() => dictation.stop());
 .dictate { display: inline-flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-block-start: 0.4rem; }
 .dictate__btn { min-block-size: 44px; }
 .dictate__state { color: var(--ink-muted, inherit); font-size: 0.9em; }
-:global(:root[data-screen="tv"]) .dictate__btn { min-block-size: 56px; }
+:global(:root[data-screen="tv"] .dictate__btn) { min-block-size: 56px; }
 </style>

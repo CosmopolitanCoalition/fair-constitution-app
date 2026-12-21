@@ -63,6 +63,23 @@ screen_media_flags() {
   esac
 }
 
+# screen_share_setup: the screen share of a call (W-0545), for a display with no keyboard.
+# On Wayland the browser gets the picture of the screen from the desktop portal
+# (the packages xdg-desktop-portal and xdg-desktop-portal-wlr, with pipewire and wireplumber).
+# The portal of a wlroots desktop (Sway, cage) asks which screen with a chooser program. A remote
+# cannot answer it. The setting chooser_type=none gives the first screen with no question. The
+# question of the browser itself is answered by --use-fake-ui-for-media-stream (screen_media_flags).
+# The file is written only when it is absent, so a file a person made stays. Nothing is written
+# when KIOSK_CAMERA=off. Proven on a Sway display, 2026-12-20: "Share screen" by remote gave the
+# whole screen, 1920 by 1080, with no chooser.
+screen_share_setup() {
+  [ "${KIOSK_CAMERA:-on}" != off ] || return 0
+  _sp="${XDG_CONFIG_HOME:-$HOME/.config}/xdg-desktop-portal-wlr"
+  [ ! -e "$_sp/config" ] || return 0
+  mkdir -p "$_sp" 2>/dev/null || return 0
+  printf '[screencast]\nchooser_type=none\nmax_fps=30\n' > "$_sp/config" 2>/dev/null || true
+}
+
 screen_log() { printf '[screen %ss] %s\n' "$(( $(date +%s) - SCREEN_T0 ))" "$*" >&2; }
 
 # screen_num NAME VALUE DEFAULT LOWEST: VALUE when it is a whole number not below LOWEST, else DEFAULT.

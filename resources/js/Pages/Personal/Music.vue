@@ -332,6 +332,6 @@ onBeforeUnmount(() => clearInterval(timer));
 .mus-open h3 { margin: 0; font-size: var(--text-lg); }
 .mus-share { border: 0; padding: 0; margin: var(--space-3) 0 0; display: grid; gap: var(--space-2); }
 .mus-share legend { font-weight: 600; padding: 0; margin-block-end: var(--space-2); }
-:global([data-screen="tv"]) .mus-row { min-block-size: calc(var(--frame-target, 2.75rem) * 1.4); }
+:global([data-screen="tv"] .mus-row) { min-block-size: calc(var(--frame-target, 2.75rem) * 1.4); }
 @media (max-width: 40rem) { .mus-controls { grid-template-columns: 1fr 1fr; } }
 </style>

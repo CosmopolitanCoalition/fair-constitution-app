@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { broadcast, tiles } from '../../resources/js/lib/roomBroadcast.js';
+import { broadcast, refusalIsNews, tiles } from '../../resources/js/lib/roomBroadcast.js';
 
 const root = new URL('../../resources/js/', import.meta.url);
 const inside = (b, W, H) => b.x >= 0 && b.y >= 0 && b.x + b.w <= W && b.y + b.h <= H && b.w > 0 && b.h > 0;
@@ -52,4 +52,14 @@ test('the panel has start, stop, the two shapes, the scene and picture choice an
     assert.match(panel, /v-model="broadcast\.muted" type="checkbox"/);
     assert.match(panel, /<BroadcastScenes\b/);
     assert.doesNotMatch(panel, /type="password"/);
+});
+
+// W-0545 (box display, 2026-12-20): after the person's own Stop a piece that was on its way is refused by the box.
+// The page showed "The broadcast was ended." as a fault. It is news only while the page still sends that broadcast.
+test('a refused late piece after the own Stop is no notice', async () => {
+    assert.equal(refusalIsNews(null, 'b1'), false, 'the page stopped: no notice');
+    assert.equal(refusalIsNews({ id: 'b2' }, 'b1'), false, 'the page sends another broadcast now');
+    assert.equal(refusalIsNews({ id: 'b1' }, 'b1'), true, 'another person or the box ended it');
+    const lib = await readFile(new URL('lib/roomBroadcast.js', root), 'utf8');
+    assert.match(lib, /if \(refusalIsNews\(run, info\.id\)\) \{ broadcast\.error = 'The broadcast was ended\.'/);
 });

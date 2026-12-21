@@ -84,6 +84,8 @@ export const SPACE_RULES = [
     ['/svc', 'none'],
     /* ---- Me: the person's own day, tools, accounts and settings */
     ['/workspace', 'me'],
+    // The person's own personal room (W-0545). The address forwards to the room page.
+    ['/civic/rooms/mine', 'me'],
     // Lane GF1: the guided flows (/flows/<id>). A person runs them as themself; each flow file names its own space too.
     ['/flows', 'me'],
     ['/jarvis', 'me'],
@@ -272,6 +274,8 @@ export const SPACES = [
             ['routines', '/workspace/routines', 'c_frame.pg_me_routines', 'Routines'],
             ['dashboards', '/workspace/dashboards', 'c_frame.pg_me_dashboards', 'Dashboards'],
             ['messages', '/messages', 'c_frame.pg_me_messages', 'Messages'],
+            // The person's own personal room (W-0545). On a box display the remote reaches it from this menu.
+            ['room', '/civic/rooms/mine', 'c_frame.pg_me_room', 'My room'],
             ['media', '/workspace/media', 'c_frame.pg_me_media', 'Media'],
             ['assistant', '/workspace/jarvis', 'c_frame.pg_me_assistant', 'Assistant'],
             ['keys', '/keys?owner=me', 'c_frame.pg_keys', 'Accounts and keys'],

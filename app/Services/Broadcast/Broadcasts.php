@@ -224,7 +224,10 @@ class Broadcasts
             $n ? $off += $n : usleep(20000);
         }
         fclose($h);
-        DB::table('room_broadcasts')->where('id', $b->id)->update(['last_chunk_at' => now(), 'status' => 'live']);
+        // A piece that was on its way when the broadcast was stopped must not mark the row live again.
+        // Seen on a box, 2026-12-20: the row kept the status "live" with its end time set, and the page
+        // showed the Live mark until the sweep closed the row.
+        DB::table('room_broadcasts')->where('id', $b->id)->where('status', '!=', 'ended')->update(['last_chunk_at' => now(), 'status' => 'live']);
 
         return $off === strlen($bytes);
     }

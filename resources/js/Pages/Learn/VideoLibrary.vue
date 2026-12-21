@@ -196,5 +196,5 @@ const titleOf = (v) => t(v.title_key, v.title);
 .vl-mark { flex: none; }
 .vl-pager { align-items: center; justify-content: space-between; }
 .vl-page { font-weight: 600; }
-:global([data-screen="tv"]) .vl-row { min-block-size: calc(var(--frame-target, 2.75rem) * 1.6); }
+:global([data-screen="tv"] .vl-row) { min-block-size: calc(var(--frame-target, 2.75rem) * 1.6); }
 </style>
