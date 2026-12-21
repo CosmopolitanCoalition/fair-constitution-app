@@ -171,3 +171,27 @@ test('the linter: an own step of a flow page flow names its spoken form', () => 
         for (const s of def.steps.filter((x) => x.kind === 'own' && !x.overlay)) assert.ok(s.spoken === 'screen' || spoken.has(s.spoken), file + ' ' + s.id);
     }
 });
+
+/* Work rows W-0889, W-0890, W-0891: a live step. The answer of the poll carries the stamp of the event the
+ * step reads (App\Services\Flows\FlowLive). A changed stamp on the same step is adopted, so the screen reads again. */
+test('a changed live stamp on the same step is adopted, and the same stamp changes nothing', async () => {
+    const p = page(run({ mode: 'real', live: 'aaaa000011112222' }));
+    assert.equal(await p.follower.tick(), false, 'the same stamp: nothing changes');
+    p.server.run = { ...p.server.run, live: 'bbbb000011112222' };
+    assert.equal(await p.follower.tick(), true, 'the event changed: the page takes the run');
+    assert.equal(p.nav.state.at, IDS[0], 'the same step');
+    assert.equal(p.nav.state.run.live, 'bbbb000011112222');
+    assert.equal(p.moved.length, 1, 'the page is told: it draws the step again');
+    assert.equal(await p.follower.tick(), false, 'one change, one adoption');
+    // An answer of the page's own write on the same step carries no stamp: the held stamp stays, and the next poll changes nothing.
+    await p.nav.answer({ title: 'x' });
+    assert.equal(p.nav.state.run.live, 'bbbb000011112222');
+    assert.equal(await p.follower.tick(), false);
+    // The event moves the run to another step (a member is recognized): the page follows.
+    p.server.run = { ...p.server.run, at: IDS[2], live: 'cccc000011112222' };
+    assert.equal(await p.follower.tick(), true);
+    assert.equal(p.nav.state.at, IDS[2]);
+    // The flow page draws a live step again when its stamp changes.
+    const vue = read('resources/js/Pages/Flows/Run.vue');
+    assert.match(vue, /state\.at \+ \(state\.run\?\.live \? ':' \+ state\.run\.live : ''\)/);
+});

@@ -1,0 +1,253 @@
+{
+    "version": 1,
+    "catalogue": "c_flow_leg",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "space": "community",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "group": "legislator",
+    "done": "/legislature",
+    "id": "sitting-member",
+    "title": "sm_title",
+    "learn": "sm_learn",
+    "minutes": 7,
+    "audience": [
+        "R-09"
+    ],
+    "spoken_names": [
+        "join the sitting",
+        "raise my hand",
+        "the sitting as a member"
+    ],
+    "keywords": [
+        "sitting",
+        "session",
+        "floor",
+        "hand",
+        "speak",
+        "member"
+    ],
+    "launch": [
+        {
+            "surface": "legislature.session.member",
+            "label": "sm_launch",
+            "subject": "legislature",
+            "show": "may-act"
+        },
+        {
+            "surface": "learn.legislature",
+            "label": "sm_launch",
+            "mode": "practice"
+        }
+    ],
+    "steps": [
+        {
+            "id": "floor",
+            "kind": "info",
+            "chapter": "chamber",
+            "title": "sm_floor_h",
+            "lede": "sm_floor_lede",
+            "say": "sm_floor_say",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "sit.floor"
+            }
+        },
+        {
+            "id": "present",
+            "kind": "act",
+            "chapter": "open",
+            "title": "sm_present_h",
+            "lede": "sm_present_lede",
+            "say": "sm_present_say",
+            "act": {
+                "service": "session.present",
+                "label": "sm_present_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "hand",
+            "kind": "act",
+            "chapter": "floor",
+            "title": "sm_hand_h",
+            "lede": "sm_hand_lede",
+            "say": "sm_hand_say",
+            "act": {
+                "service": "sit.hand",
+                "label": "sm_hand_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "wait",
+            "kind": "info",
+            "chapter": "floor",
+            "title": "sm_wait_h",
+            "lede": "sm_wait_lede",
+            "say": "sm_wait_say",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "sit.floor"
+            }
+        },
+        {
+            "id": "speak",
+            "kind": "info",
+            "chapter": "floor",
+            "title": "sm_speak_h",
+            "lede": "sm_speak_lede",
+            "say": "sm_speak_say",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "sit.floor"
+            }
+        },
+        {
+            "id": "yield",
+            "kind": "act",
+            "chapter": "floor",
+            "title": "sm_yield_h",
+            "lede": "sm_yield_lede",
+            "say": "sm_yield_say",
+            "act": {
+                "service": "sit.yield",
+                "label": "sm_yield_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "value",
+            "kind": "choice",
+            "chapter": "vote",
+            "title": "sm_value_h",
+            "lede": "sm_value_lede",
+            "say": "sm_value_say",
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "sm_value_yes"
+                },
+                {
+                    "value": "no",
+                    "label": "sm_value_no"
+                },
+                {
+                    "value": "abstain",
+                    "label": "sm_value_abstain"
+                }
+            ],
+            "valid": {
+                "set": "answers.value.value"
+            }
+        },
+        {
+            "id": "cast",
+            "kind": "act",
+            "chapter": "vote",
+            "title": "sm_cast_h",
+            "lede": "sm_cast_lede",
+            "say": "sm_cast_say",
+            "act": {
+                "service": "session.vote",
+                "label": "sm_cast_button",
+                "payload": {
+                    "legislature_id": "facts.subject.id",
+                    "value": "answers.value.value"
+                }
+            }
+        },
+        {
+            "id": "result",
+            "kind": "info",
+            "chapter": "vote",
+            "title": "sm_result_h",
+            "lede": "sm_result_lede",
+            "say": "sm_result_say",
+            "screen": "Leg2Facts",
+            "read": {
+                "service": "speaker.result"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "sm_check_h",
+            "say": "sm_check_say",
+            "lede": "sm_check_lede",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "recognize",
+                    "q": "sm_check_recognize_q",
+                    "answer": "speaker",
+                    "options": [
+                        {
+                            "value": "speaker",
+                            "label": "sm_check_recognize_a"
+                        },
+                        {
+                            "value": "self",
+                            "label": "sm_check_recognize_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "order",
+                    "q": "sm_check_order_q",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "sm_check_order_a"
+                        },
+                        {
+                            "value": "speaker-choice",
+                            "label": "sm_check_order_b"
+                        }
+                    ]
+                },
+                {
+                    "id": "present",
+                    "q": "sm_check_present_q",
+                    "answer": "self",
+                    "options": [
+                        {
+                            "value": "self",
+                            "label": "sm_check_present_a"
+                        },
+                        {
+                            "value": "clerk",
+                            "label": "sm_check_present_b"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "practice": "sample-sitting-member"
+}

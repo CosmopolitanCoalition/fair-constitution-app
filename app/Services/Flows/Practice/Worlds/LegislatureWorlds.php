@@ -52,6 +52,7 @@ final class LegislatureWorlds
 
         return match ($make) {
             'leg-session' => $this->session($holder, $cast, $names),
+            'leg-sitting' => $this->sitting($holder, $cast, $names, (string) ($with['seat'] ?? 'member')),
             'leg-committee' => $this->committee($holder, $cast, $names, $with),
             'leg-petition' => $this->petition($holder, $cast, $names, $with),
         };
@@ -66,6 +67,43 @@ final class LegislatureWorlds
         SampleOffices::forget($holder);
 
         return ['id' => $legislature, 'jurisdiction_id' => $place, 'serving' => count($members), 'member_id' => $members['holder']];
+    }
+
+    /**
+     * Work rows W-0889, W-0890: a sample chamber with an open sitting. The first cast member is the
+     * Speaker and opens the sitting through the real form. The person practising is a member
+     * (`seat` member) or staff of the administrative office of the chamber (`seat` clerk).
+     */
+    private function sitting(User $holder, array $cast, array $names, string $seat): array
+    {
+        if ($names === []) {
+            return [];
+        }
+        $now = now();
+        $place = SampleOffices::place('Sample town');
+        $speaker = $cast[$names[0]]['user'];
+        $others = array_slice($names, 1);
+        $all = $cast;
+        if ($seat !== 'clerk') {
+            $all['the-person'] = ['user' => $holder, 'name' => ''];
+            $others[] = 'the-person';
+        }
+        [$legislature, $members] = $this->chamber($place, $speaker, $all, $others, 'F-SPK-001');
+        DB::table('legislatures')->where('id', $legislature)->update(['speaker_id' => $members['holder']]);
+        DB::table('legislature_members')->where('id', $members['holder'])->update(['is_speaker' => true]);
+        if ($seat === 'clerk') {
+            $office = (string) Str::uuid();
+            DB::table('admin_offices')->insert(['id' => $office, 'legislature_id' => $legislature, 'status' => 'staffed',
+                'created_at' => $now, 'updated_at' => $now]);
+            DB::table('appointments')->insert(['id' => (string) Str::uuid(), 'appointable_type' => 'admin_offices', 'appointable_id' => $office,
+                'nominee_user_id' => (string) $holder->getKey(), 'status' => 'seated', 'created_at' => $now, 'updated_at' => $now]);
+        }
+        SampleOffices::forget($holder);
+        $opened = app(\App\Services\Flows\Civic\SpeakerSessionFlow::class)->run('speaker.open',
+            \App\Services\Flows\FlowHolder::person($speaker), ['legislature_id' => $legislature]);
+
+        return ['id' => $legislature, 'jurisdiction_id' => $place, 'serving' => count($members), 'opened' => ($opened['status'] ?? null) === 'accepted',
+            'member_id' => $members['the-person'] ?? null];
     }
 
     private function committee(User $holder, array $cast, array $names, array $with): array

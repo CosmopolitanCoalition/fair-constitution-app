@@ -38,7 +38,7 @@ class FlowPracticeSpeedTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->bootCivic(['legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions',
+        $this->bootCivic(['matrix_identities', 'social_profiles', 'legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions',
             'chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'cases', 'case_parties', 'case_filings', 'panels', 'panel_judges', 'verdicts']);
         $this->publishTraining('F-LEG-004');
     }

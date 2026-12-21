@@ -39,7 +39,7 @@ class SpeakerSessionFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->bootCivic(['legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions',
+        $this->bootCivic(['matrix_identities', 'social_profiles', 'legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions',
             'chamber_votes', 'chamber_vote_tallies', 'vote_casts', 'clock_timers']);
     }
 
@@ -87,8 +87,9 @@ class SpeakerSessionFlowTest extends TestCase
         $this->next('present', 'count');
         // A sample member moves a question that waits for the Speaker (F-LEG-007 with no vote yet).
         $count = $this->accepted('count', 'F-SPK-003');
-        $this->assertSame(['accepted'], array_column($count['others'], 'status'), $this->told($count['others']));
-        $this->assertSame('sp_other_moved', $count['others'][0]['label']);
+        // Work row W-0889: a sample member raises a hand first.
+        $this->assertSame(['accepted', 'accepted'], array_column($count['others'], 'status'), $this->told($count['others']));
+        $this->assertSame(['sp_other_hand', 'sp_other_moved'], array_column($count['others'], 'label'));
 
         $this->next('count', 'quorum');
         $quorum = $this->getJson(self::F.'steps/quorum'.self::P)->assertOk()->json();
@@ -97,7 +98,14 @@ class SpeakerSessionFlowTest extends TestCase
         $this->assertSame(['have' => 5, 'need' => 3], $quorum['meter']);
 
         // The Speaker reads the waiting question and puts it to the vote (F-SPK-011). The Speaker writes no question.
-        $this->next('quorum', 'question');
+        // Work row W-0889: the floor of the sitting, and the recognition of the hand that waits.
+        $this->next('quorum', 'floor');
+        $floor = $this->getJson(self::F.'steps/floor'.self::P)->assertOk()->json();
+        $this->assertSame(['speaker', 1, 'sit_next_recognize'], [$floor['role'], $floor['queue'], $floor['next']], json_encode($floor));
+        $this->next('floor', 'recognize');
+        $act = $this->postJson(self::F.'acts/recognize'.self::P)->assertOk()->json('act');
+        $this->assertSame(['accepted', true], [$act['status'], $act['practice']], $this->told($act));
+        $this->next('recognize', 'question');
         $waiting = $this->getJson(self::F.'steps/question'.self::P)->assertOk()->json();
         $this->assertTrue($waiting['waiting']);
         $this->assertSame('Sample question: shall the chamber meet on Mondays?', $this->line($waiting, 'sp_w_one')['args']['text']);

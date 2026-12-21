@@ -24,7 +24,9 @@ class RoleFlowsProofTest extends TestCase
     use RoleFlowSupport;
     use SpokenWalk;
 
-    public const WALKS = ['budget-act', 'department-report', 'file-case', 'nominate-judge', 'schedule-election'];
+    // Wave V: judge-challenge (W-0886), union-vote (W-0888), sitting-member and sitting-clerk (W-0889, W-0890).
+    public const WALKS = ['budget-act', 'department-report', 'file-case', 'judge-challenge', 'nominate-judge', 'schedule-election',
+        'sitting-clerk', 'sitting-member', 'union-vote'];
 
     protected function setUp(): void
     {

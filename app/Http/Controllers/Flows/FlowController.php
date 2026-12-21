@@ -102,7 +102,8 @@ class FlowController extends Controller
 
         return Inertia::render('Flows/Run', [
             'definition' => $this->flows->forPage($def),
-            'run' => $this->runs->state($def, $holder->isPerson() ? $row : BoxClaim::shown($row), $holder),
+            // Work row W-0889: a run on a live step opens in step with its event (FlowLive).
+            'run' => app(\App\Services\Flows\FlowLive::class)->state($def, $holder->isPerson() ? $row : BoxClaim::shown($row), $holder),
             'signed_in' => $holder->isPerson(),
             'practice_built' => true,
             'citations' => (object) app(FlowCitations::class)->forFlow($def, (string) $row->subject_ref),
@@ -262,7 +263,11 @@ class FlowController extends Controller
         }
 
         // Lane GF10: a box-held run no device has claimed shows its position only (BoxClaim::shown).
-        return response()->json($this->runs->state($def, $holder->isPerson() ? $row : BoxClaim::shown($row), $holder));
+        $shown = $holder->isPerson() ? $row : BoxClaim::shown($row);
+
+        // Work row W-0889: the poll of the page (the one read of this guard) answers the run in step
+        // with its event: a live step is read again, and its stamp goes with the run (FlowLive).
+        return response()->json($write ? $this->runs->state($def, $shown, $holder) : app(\App\Services\Flows\FlowLive::class)->state($def, $shown, $holder));
     }
 
     /** @return array{0: array, 1: FlowHolder} */

@@ -1138,7 +1138,7 @@ return [
     'F-LEG-038' => [
         'place' => 'court',
         'handler' => 'app/Domain/Forms/Handlers/JudicialCommitteeDesignation.php',
-        'pages' => false,
+        'pages' => true,
         'fields' => [
             ['name' => 'legislature_id', 'type' => 'id', 'required' => true, 'label' => 'Legislature', 'source' => 'in_front'],
             ['name' => 'judiciary_id', 'type' => 'id', 'required' => false, 'label' => 'Judiciary', 'source' => 'in_front'],
@@ -1763,11 +1763,11 @@ return [
     'F-LEG-029' => [
         'place' => 'community',
         'handler' => 'app/Domain/Forms/Handlers/UnionFormationJoinVote.php',
-        'pages' => false,
+        'pages' => true,
         'fields' => [
             ['name' => 'legislature_id', 'type' => 'id', 'required' => true, 'label' => 'Legislature', 'source' => 'in_front'],
             ['name' => 'kind', 'type' => 'text', 'required' => false, 'label' => 'Kind', 'source' => 'typed'],
-            ['name' => 'applicant_jurisdiction_ids', 'type' => 'list', 'required' => false, 'label' => 'Applicant jurisdictions', 'source' => 'typed'],
+            ['name' => 'applicant_jurisdiction_ids', 'type' => 'list', 'required' => false, 'label' => 'Applicant jurisdictions', 'source' => 'in_front'],
             ['name' => 'constituent_jurisdiction_ids', 'type' => 'list', 'required' => false, 'label' => 'Constituent jurisdictions', 'source' => 'typed'],
             ['name' => 'union_jurisdiction_id', 'type' => 'id', 'required' => false, 'label' => 'Union jurisdiction', 'source' => 'in_front'],
         ],
