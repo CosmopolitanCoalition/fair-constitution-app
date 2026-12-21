@@ -148,6 +148,6 @@ function onKeydown(event) {
 .dle-effect-title { font-weight: 600; }
 .dle-warn { color: var(--dle-warn); font-weight: 600; }
 .dle-acts { display: flex; flex-direction: column; gap: 0.25rem; margin-block-start: 0.25rem; }
-:global([data-device="tv"]) .dle-btn { min-block-size: 3.5rem; font-size: 1.15rem; }
-:global([data-device="tv"]) .dle-lead, :global([data-device="tv"]) .dle-note, :global([data-device="tv"]) .dle-effect { font-size: 1.05rem; }
+:global([data-device="tv"] .dle-btn) { min-block-size: 3.5rem; font-size: 1.15rem; }
+:global([data-device="tv"] .dle-lead), :global([data-device="tv"] .dle-note), :global([data-device="tv"] .dle-effect) { font-size: 1.05rem; }
 </style>

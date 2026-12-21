@@ -276,7 +276,7 @@ onBeforeUnmount(() => {
 .transcript-captions__line { margin: 0; overflow-wrap: anywhere; }
 .transcript-captions--large { font-size: 1.9rem; max-height: 22rem; }
 /* A TV is read from across a room: the captions are large with no act of the person. */
-:global([data-screen="tv"]) .transcript-captions { font-size: 2.2rem; max-height: 24rem; }
-:global([data-device="car"]) .transcript-captions { font-size: 1.6rem; }
+:global([data-screen="tv"] .transcript-captions) { font-size: 2.2rem; max-height: 24rem; }
+:global([data-device="car"] .transcript-captions) { font-size: 1.6rem; }
 @media (max-width: 600px) { .transcript-captions { font-size: 1.05rem; } .transcript-captions--large { font-size: 1.5rem; } }
 </style>

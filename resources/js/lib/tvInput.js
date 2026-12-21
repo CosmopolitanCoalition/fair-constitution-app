@@ -138,6 +138,10 @@ export function canFocus(el, win = null) {
     if (el.closest?.(UNREACHABLE)) return false;
     const r = el.getBoundingClientRect?.();
     if (!r || !(r.right > r.left) || !(r.bottom > r.top)) return false;
+    // A control of a closed menu (a closed <details>) keeps a box with a size, but the browser does
+    // not draw it and gives it no focus. Seen on a box display, 2026-12-20: 92 of the 140 controls of
+    // the home page were of this kind, the arrows picked them, and the focus did not move.
+    if (typeof el.checkVisibility === 'function' && !el.checkVisibility()) return false;
     const style = win?.getComputedStyle?.(el);
     return !(style && (style.visibility === 'hidden' || style.visibility === 'collapse' || style.display === 'none'));
 }
