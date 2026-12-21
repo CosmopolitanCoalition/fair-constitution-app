@@ -155,8 +155,9 @@ const groupAudience = a => ['household', 'organization', 'circle'].includes(a);
         <FrameCard :title="t('c_orgspace.acp_title')" mark="user" space="me" data-section="account-picture">
             <p class="muted">{{ t('c_orgspace.acp_hint') }}</p>
             <img v-if="state.picture" :src="state.picture" :alt="t('c_orgspace.acp_yours')" class="acp-face" width="96" height="96">
-            <label for="acp-file">{{ t('c_orgspace.acp_file') }}</label>
-            <input id="acp-file" type="file" accept="image/jpeg,image/png" @change="pictureFile = $event.target.files[0]">
+            <Field id="acp-file" :label="t('c_orgspace.acp_file')">
+                <template #control="{ id }"><input :id="id" class="field-input" type="file" accept="image/jpeg,image/png" @change="pictureFile = $event.target.files[0]"></template>
+            </Field>
             <Btn variant="primary" size="sm" :disabled="busy || !pictureFile" @click="setPicture">{{ t('c_orgspace.acp_set') }}</Btn>
             <Btn v-if="state.picture" variant="ghost" size="sm" :disabled="busy" @click="removePicture">{{ t('c_orgspace.acp_remove') }}</Btn>
         </FrameCard>
