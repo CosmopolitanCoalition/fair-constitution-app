@@ -68,6 +68,8 @@ use Tests\TestCase;
  */
 class FlowPracticeTest extends TestCase
 {
+    use \Tests\Feature\Flows\Concerns\PracticeTables;
+
     private string $dir;
 
     private string $fixtureApp;
@@ -141,9 +143,8 @@ class FlowPracticeTest extends TestCase
             $t->string('clock');
             $t->timestampTz('fires_at');
         });
-        (require base_path('database/migrations/2027_01_13_100000_create_flow_runs_table.php'))->up();
-        (require base_path('database/migrations/2027_01_13_110000_create_flow_completions_table.php'))->up();
-        FlowRuns::forget();
+        // The run tables and the lesson tables of the practice path, from the one builder (Concerns/PracticeTables).
+        $this->makePracticeTables();
         DB::table('instance_settings')->insert(['id' => (string) Str::uuid(), 'instance_name' => 'Test box', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('audit_log')->insert(['id' => (string) Str::uuid(), 'module' => 'system', 'event' => 'genesis', 'payload' => '{}',
             'prev_hash' => str_repeat('0', 64), 'hash' => hash('sha256', 'genesis'), 'created_at' => now()]);
@@ -187,9 +188,7 @@ class FlowPracticeTest extends TestCase
     {
         File::deleteDirectory($this->dir);
         File::deleteDirectory($this->fixtureApp);
-        Schema::dropIfExists('flow_runs');
-        Schema::dropIfExists('flow_completions');
-        FlowRuns::forget();
+        $this->dropPracticeTables();
         parent::tearDown();
     }
 

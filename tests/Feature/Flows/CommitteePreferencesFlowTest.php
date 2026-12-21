@@ -165,8 +165,6 @@ class CommitteePreferencesFlowTest extends TestCase
         \App\Services\Flows\Offers\OfferFacts::reset();
         $committee = $this->realCommittee($legislature);
         // The legislature training as a box publishes it: one lesson whose practice part is this guide.
-        \Illuminate\Support\Facades\Schema::table('education_modules', fn ($t) => $t->string('key')->nullable());
-        \Illuminate\Support\Facades\Schema::table('education_modules', fn ($t) => $t->unsignedSmallInteger('ordering')->default(0));
         (require base_path('database/migrations/2027_01_14_100200_add_practice_flow_to_education_modules.php'))->up();
         \App\Services\Flows\Offers\LessonPractice::reset();
         DB::table('education_modules')->update(['key' => 'committees', 'practice_flow' => 'committee-preferences']);
