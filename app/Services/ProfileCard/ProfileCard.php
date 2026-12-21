@@ -259,6 +259,10 @@ class ProfileCard
             'profile' => url('/people?who='.$ownerId),
             'card' => self::cardUrl($ownerId),
             'links' => $this->visibleLinks($viewerId, $ownerId),
+            // W-1103: the account picture of the person, for a reader who is signed in.
+            'picture' => $viewerId !== null ? app(\App\Services\Account\AccountPictures::class)->url($ownerId) : null,
+            // W-1097: the badges of the membership levels of the person, as this reader may see them.
+            'badges' => app(\App\Services\Organizations\OrgMemberCard::class)->badgesFor($viewerId, $ownerId),
         ];
     }
 

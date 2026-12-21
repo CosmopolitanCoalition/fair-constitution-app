@@ -103,6 +103,8 @@ class OrgMembershipService
         ])->save();
 
         $this->roles->flushUser((string) $membership->user_id); // R-24
+        // W-1100: the report of members over time counts the join in its month.
+        app(OrgMemberReport::class)->joined((string) $membership->organization_id, $membership->level_id !== null ? (string) $membership->level_id : null);
 
         return $membership;
     }
@@ -144,6 +146,9 @@ class OrgMembershipService
         ])->save();
 
         $this->roles->flushUser((string) $membership->user_id);
+        // W-1100: the report counts the leaving in its month. W-1095: a seat the member sat on is free again.
+        app(OrgMemberReport::class)->left((string) $membership->organization_id, $membership->level_id !== null ? (string) $membership->level_id : null);
+        app(OrgSeatGroups::class)->membershipEnded((string) $membership->id);
 
         return $membership;
     }

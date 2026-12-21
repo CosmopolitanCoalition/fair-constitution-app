@@ -187,4 +187,61 @@ final class DuesPaymentTest extends TestCase
             'action' => 'dues', 'organization_id' => $orgId, 'currency_id' => (string) $currency->id,
         ]);
     }
+
+    /** W-1095: the tables of group seats, as the migration of wave W makes them. */
+    private function seatTables(): void
+    {
+        $schema = DB::connection()->getSchemaBuilder();
+        $schema->table('org_memberships', fn (Blueprint $t) => $t->uuid('seat_group_id')->nullable());
+        $schema->create('org_member_offers', function (Blueprint $t) {
+            $t->uuid('id')->primary();
+            $t->uuid('seat_group_id')->nullable();
+        });
+        $schema->create('org_seat_groups', function (Blueprint $t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->uuid('holder_user_id');
+            $t->uuid('level_id')->nullable();
+            $t->unsignedInteger('seats');
+            $t->timestamps();
+        });
+        $schema->create('org_seats', function (Blueprint $t) {
+            $t->uuid('id')->primary();
+            $t->uuid('seat_group_id');
+            $t->uuid('offer_id');
+            $t->uuid('user_id')->nullable();
+            $t->uuid('membership_id')->nullable();
+            $t->timestamps();
+        });
+    }
+
+    public function test_the_holder_of_seats_pays_the_dues_of_each_seat_and_a_member_on_a_seat_pays_none(): void
+    {
+        $this->seatTables();
+        $currency = $this->currency();
+        $holder   = (new User)->forceFill(['id' => (string) Str::uuid()]);
+        $seated   = (new User)->forceFill(['id' => (string) Str::uuid()]);
+        $orgId    = $this->organization('25.000000');
+        $this->member($orgId, (string) $holder->id);
+        $this->member($orgId, (string) $seated->id);
+        $group = (string) Str::uuid();
+        DB::table('org_seat_groups')->insert(['id' => $group, 'organization_id' => $orgId, 'holder_user_id' => (string) $holder->id, 'seats' => 2, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('org_memberships')->where('user_id', (string) $seated->id)->update(['seat_group_id' => $group]);
+
+        // The holder pays for their own membership and for the two seats: three times the dues.
+        $accounts = $this->spyAccounts();
+        $result = $this->handler($accounts)->handle($holder, ['action' => 'dues', 'organization_id' => $orgId, 'currency_id' => (string) $currency->id]);
+        self::assertSame('75.000000', $result['amount']);
+        self::assertSame('75.000000', $accounts->transfers[0]['amount']);
+
+        // The member on a seat pays none: the holder pays.
+        $accounts = $this->spyAccounts();
+        try {
+            $this->handler($accounts)->handle($seated, ['action' => 'dues', 'organization_id' => $orgId, 'currency_id' => (string) $currency->id]);
+            self::fail('A member on a seat paid dues.');
+        } catch (ConstitutionalViolation $e) {
+            self::assertStringContainsString('The holder of your seat pays the dues', $e->getMessage());
+        }
+        self::assertCount(0, $accounts->transfers);
+    }
 }

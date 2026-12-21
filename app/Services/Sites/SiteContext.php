@@ -29,6 +29,31 @@ final class SiteContext
         public readonly bool $preview = false,
     ) {}
 
+    /**
+     * W-1102: the pictures that have smaller copies: file id => "<width>:<width of a copy>,<width of a copy>".
+     *
+     * @var array<string, string>
+     */
+    public array $sizes = [];
+
+    /**
+     * W-1102: the list of the copies of a picture for the srcset of its img tag, the picture itself
+     * last. Empty for a picture with no copy. The browser of the visitor takes the one that fits.
+     */
+    public function srcset(string $id): string
+    {
+        $entry = $this->sizes[$id] ?? '';
+        [$width, $widths] = array_pad(explode(':', $entry, 2), 2, '');
+        $copies = SitePictureSizes::parse($widths);
+        if ($copies === [] || ! ctype_digit($width)) {
+            return '';
+        }
+        $parts = array_map(fn (int $w) => $this->fileUrl($id).'?w='.$w.' '.$w.'w', $copies);
+        $parts[] = $this->fileUrl($id).' '.$width.'w';
+
+        return implode(', ', $parts);
+    }
+
     public function hasFile(mixed $id): bool
     {
         return is_string($id) && in_array($id, $this->fileIds, true);

@@ -100,6 +100,29 @@ async function send(url, method, body, done) {
 
 const setFindable = on => send('/settings/profile-card/settings', 'PUT', { findable: on }, on ? t('c_personal.pfc_findable_on_saved') : t('c_personal.pfc_findable_off_saved'));
 const saveContact = () => send('/settings/profile-card/settings', 'PUT', contact.value, t('c_personal.pfc_saved'));
+// Wave W (W-1103): the picture of the account. The box keeps a small square copy.
+const pictureFile = ref(null);
+async function setPicture() {
+    if (!pictureFile.value) return;
+    error.value = ''; notice.value = ''; busy.value = true;
+    try {
+        const fd = new FormData();
+        fd.append('file', pictureFile.value);
+        const r = await csrfFetch('/settings/profile-card/picture', { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || t('c_personal.pfc_failed'));
+        state.value = { ...state.value, picture: j.picture };
+        notice.value = t('c_orgspace.acp_saved');
+    } catch (e) {
+        error.value = e.message;
+    } finally {
+        busy.value = false;
+    }
+}
+async function removePicture() {
+    await send('/settings/profile-card/picture', 'DELETE', null, t('c_orgspace.acp_removed'));
+}
+
 async function addLink() {
     const body = { ...draft.value, audience_ref: draft.value.audience_ref || null };
     if (await send('/settings/profile-card/links', 'POST', body, t('c_personal.pfc_link_added'))) {
@@ -128,6 +151,15 @@ const groupAudience = a => ['household', 'organization', 'circle'].includes(a);
 
         <p v-if="notice" role="status" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
+
+        <FrameCard :title="t('c_orgspace.acp_title')" mark="user" space="me" data-section="account-picture">
+            <p class="muted">{{ t('c_orgspace.acp_hint') }}</p>
+            <img v-if="state.picture" :src="state.picture" :alt="t('c_orgspace.acp_yours')" class="acp-face" width="96" height="96">
+            <label for="acp-file">{{ t('c_orgspace.acp_file') }}</label>
+            <input id="acp-file" type="file" accept="image/jpeg,image/png" @change="pictureFile = $event.target.files[0]">
+            <Btn variant="primary" size="sm" :disabled="busy || !pictureFile" @click="setPicture">{{ t('c_orgspace.acp_set') }}</Btn>
+            <Btn v-if="state.picture" variant="ghost" size="sm" :disabled="busy" @click="removePicture">{{ t('c_orgspace.acp_remove') }}</Btn>
+        </FrameCard>
 
         <EmptyState v-if="!state.ready" icon="info" :title="t('c_personal.pfc_not_ready')" />
 
@@ -297,6 +329,7 @@ const groupAudience = a => ['household', 'organization', 'circle'].includes(a);
 </template>
 
 <style scoped>
+.acp-face { inline-size: 6rem; block-size: 6rem; border-radius: 50%; object-fit: cover; display: block; margin-block: 0.5rem; }
 .pc-link { flex-wrap: wrap; align-items: flex-start; }
 .pc-who { margin-block-start: var(--space-2); max-inline-size: 32rem; }
 .pc-kinds { border: 0; margin: var(--space-2) 0 0; padding: 0; }

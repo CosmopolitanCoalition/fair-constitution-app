@@ -187,6 +187,16 @@ class FundsTransfer implements FormHandler
             throw new ConstitutionalViolation(__('A dues amount is positive.'), 'CGA Forms Catalog (F-IND-023)');
         }
 
+        // W-1095 (group accounts): a member on a seat of another member pays no dues, and the
+        // holder of a group pays the dues of their own membership and of each seat of the group.
+        $seats = app(\App\Services\Organizations\OrgSeatGroups::class);
+
+        if ($seats->seatOf((string) $actor->id, (string) $organization->id) !== null) {
+            throw new ConstitutionalViolation(__('The holder of your seat pays the dues of your membership.'), 'Art. II §8 · as implemented');
+        }
+
+        $amount = bcmul($amount, (string) $seats->duesFactor((string) $actor->id, (string) $organization->id), 6);
+
         $currency = $this->resolveCurrency($payload);
 
         $fromAccountId = $this->accounts->accountIdFor('users', (string) $actor->id, $currency->id);

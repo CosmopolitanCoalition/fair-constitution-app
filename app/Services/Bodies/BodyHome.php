@@ -105,6 +105,7 @@ class BodyHome
         // A read by primary key of at most ROWS + 1 people.
         $people = $ids === [] ? collect() : DB::table('users')->whereIn('id', $ids)->get(['id', 'name', 'display_name'])->keyBy('id');
         $kinds = $rows->keyBy(fn ($r) => (string) $r->user_id);
+        $pictures = app(\App\Services\Account\AccountPictures::class)->urls($ids); // W-1103: one read by the keys
         $members = [];
         foreach ($ids as $id) {
             $p = $people[$id] ?? null;
@@ -112,6 +113,7 @@ class BodyHome
                 continue;
             }
             $members[] = ['user_id' => $id, 'name' => (string) (($p->display_name ?? null) ?: $p->name),
+                'picture' => $pictures[$id] ?? null,
                 'kind' => isset($kinds[$id]) ? ($kinds[$id]->kind ?? null) : null, 'agent' => $agent !== null && (string) $agent === $id, 'me' => $id === $userId];
         }
 

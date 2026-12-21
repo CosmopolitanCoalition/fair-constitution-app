@@ -1,4 +1,4 @@
-# The Statecraft USB installer (W-0813)
+# The Statecraft USB installer (W-0813) and live mode (W-0814)
 
 A stick made from this folder installs Debian 13 and Statecraft on a blank PC with no question and
 no network. **The install erases the first disk of the PC that is not the stick.** The boot menu of
@@ -13,6 +13,34 @@ the stick says so and starts by itself after ten seconds.
 | `statecraft-firstboot.service` | Runs `firstboot.sh` at the first start of the new system. |
 | `firstboot.sh` | Installs Docker from the stick, loads the container images, puts the code and the map baseline in place, starts Statecraft, loads the base, checks every row count against the manifest, and sets up the screen. |
 | `packages.list` | The Debian packages the stick carries. |
+| `build-live.sh` | Makes the live system of the stick: a small Debian that starts from the stick and runs in memory. |
+| `live-root.sh` | Runs inside a Debian container and makes the live system files (`build-live.sh` starts it). |
+| `live-start.sh` | Starts Statecraft in the live system: the images and the code go to memory, then the screen opens. |
+| `statecraft-live.service` | Runs `live-start.sh` in a system that was started in live mode. |
+
+## Live mode: try Statecraft with no install (W-0814)
+
+A stick made with `CGA_USB_LIVE=1` has two lines in its boot menu:
+
+1. **Try Statecraft (no change to this PC)**. This line starts by itself after 30 seconds. A small
+   Debian starts from the stick and runs in the memory of the PC. `live-start.sh` loads the
+   container images and the code from the stick to memory, starts Statecraft and opens the screen.
+   It mounts no disk of the PC, it uses no swap area, and it keeps no state: after power off the
+   PC is as it was. The map baseline is not loaded in live mode (it does not fit in memory).
+2. **Install Statecraft (erases the first disk of this PC)**. The person chooses this line (on a
+   BIOS PC: types the word `install`). The install is the one of W-0813.
+
+A PC with too little memory for live mode gets one plain line that says so, and that an install is
+still possible. A stick made without `CGA_USB_LIVE=1` has the install line only, as before.
+
+```bash
+CGA_USB_LIVE=1 CGA_DEBIAN_ISO=... CGA_DEBIAN_ISO_SHA256=... bash scripts/install/usb/build-usb.sh
+```
+
+The contract tests are `bash tests/deploy/test_usb_live.sh` (every outside program is a stub). The
+real run is left for the desk: start a virtual machine with a blank disk image from the stick,
+take the sha256 of the disk image file, choose the live line, see the Statecraft shell on the
+screen, power off, and take the sha256 of the disk image file again. The two values are equal.
 
 ## What the person sees
 

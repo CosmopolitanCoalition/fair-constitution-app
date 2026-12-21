@@ -31,6 +31,7 @@ import Field from '@/Components/Ui/Field.vue';
 import StateStrip from '@/Components/Ui/StateStrip.vue';
 import BoardStrip from '@/Components/Organizations/BoardStrip.vue';
 import OwnershipPanel from '@/Components/Organizations/OwnershipPanel.vue';
+import JoinLevels from '@/Components/Organizations/JoinLevels.vue'; // Wave W (W-1099): the levels and their cost, beside the button to join
 import OrganizationNav from '@/Components/Organizations/OrganizationNav.vue';
 import OrgAssetsSection from '@/Components/Organizations/OrgAssetsSection.vue'; // lane org-assets (W-0603)
 import OrgAccountsSection from '@/Components/Organizations/OrgAccountsSection.vue'; // lane org-accounts (W-0641)
@@ -466,6 +467,7 @@ function contractStatusBadge(contract) {
                 <!-- Join: membership. -->
                 <section class="frame-card" aria-labelledby="org-join-h">
                     <div class="frame-card-head"><h2 id="org-join-h">{{ t('c_institutions.org_detail.become_member_title', 'Become a member') }}</h2></div>
+                    <JoinLevels :organization-id="organization.id" />
                     <p v-if="myMembership" class="org-state" role="status">
                         <span class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_institutions.org_detail.member_banner_title', 'You are a member.') }}</span>
                         <span>{{ t('c_orgspace.membership_line', { kind: stateWord('kind', myMembership.kind), state: stateWord('join', myMembership.status) }) }}</span>

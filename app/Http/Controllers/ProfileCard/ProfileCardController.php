@@ -44,6 +44,30 @@ class ProfileCardController extends Controller
         return response()->json($card, 200, ['Access-Control-Allow-Origin' => '*'], JSON_UNESCAPED_SLASHES);
     }
 
+    /** W-1103: the picture of one person's account, for people who are signed in. */
+    public function picture(Request $r, string $user, \App\Services\Account\AccountPictures $pictures): \Symfony\Component\HttpFoundation\Response
+    {
+        return $pictures->send($user);
+    }
+
+    /** W-1103: the person sets the picture of their own account. */
+    public function setPicture(Request $r, \App\Services\Account\AccountPictures $pictures): JsonResponse
+    {
+        $r->validate(['file' => 'required|file']);
+        try {
+            return response()->json(['picture' => $pictures->set($r->user(), $r->file('file'))]);
+        } catch (\App\Services\Sites\SiteRefused $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function removePicture(Request $r, \App\Services\Account\AccountPictures $pictures): JsonResponse
+    {
+        $pictures->remove($r->user());
+
+        return response()->json(['picture' => null]);
+    }
+
     public function page(Request $r): Response
     {
         return Inertia::render('Personal/ProfileCard', $this->state($r));
@@ -143,6 +167,7 @@ class ProfileCardController extends Controller
             'card_url' => ProfileCard::cardUrl($uid),
             'profile_url' => url('/people?who='.$uid),
             'exchange' => $this->exchange->view($user),
+            'picture' => app(\App\Services\Account\AccountPictures::class)->url($uid), // W-1103
         ];
     }
 

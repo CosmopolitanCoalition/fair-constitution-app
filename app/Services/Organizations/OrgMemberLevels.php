@@ -25,11 +25,22 @@ use Illuminate\Support\Str;
  */
 class OrgMemberLevels
 {
+    private static bool $facts = false;
+
     /** The most lines one CSV file holds. */
     public const MAX_LINES = 20000;
 
     /** The most levels one organization keeps. */
     public const MAX_LEVELS = 40;
+
+    /** W-1097: the signs a level may carry as its badge (names of the icon set of the app). */
+    public const BADGES = ['award', 'shield', 'flag', 'key', 'sparkles', 'globe', 'book-open', 'scale'];
+
+    /** W-1099: the most characters of the cost text of a level. */
+    public const MAX_COST_TEXT = 300;
+
+    /** W-1101: the most characters of the reason a member writes on leaving. */
+    public const MAX_LEAVE_NOTE = 500;
 
     /** Lines committed together. */
     private const CHUNK = 200;
@@ -77,6 +88,161 @@ class OrgMemberLevels
         $this->needManage($by, $orgId);
 
         return $this->levelId($orgId, $name);
+    }
+
+    /** W-1097 to W-1099: do the levels carry a lock, a cost text and a badge on this box? Only a true answer is kept. */
+    public function factsReady(): bool
+    {
+        if (self::$facts && ! app()->runningUnitTests()) {
+            return true;
+        }
+
+        return self::$facts = $this->ready() && Schema::hasColumn('org_member_levels', 'locked_at');
+    }
+
+    /**
+     * The levels with what a person who wants to join reads: the cost text, the badge and the lock.
+     *
+     * @return list<array{id: string, name: string, locked: bool, cost_text: ?string, badge: ?string}>
+     */
+    public function levelFacts(string $orgId): array
+    {
+        if (! $this->ready() || ! Str::isUuid($orgId)) {
+            return [];
+        }
+        $facts = $this->factsReady();
+
+        return DB::table('org_member_levels')->where('organization_id', $orgId)->orderBy('position')->orderBy('name')->limit(self::MAX_LEVELS)
+            ->get($facts ? ['id', 'name', 'locked_at', 'cost_text', 'badge'] : ['id', 'name'])
+            ->map(fn ($l) => ['id' => (string) $l->id, 'name' => (string) $l->name, 'locked' => $facts && $l->locked_at !== null,
+                'cost_text' => $facts && $l->cost_text !== null ? (string) $l->cost_text : null, 'badge' => $facts && $l->badge !== null ? (string) $l->badge : null])->values()->all();
+    }
+
+    /**
+     * An officer changes a level: its lock (W-1098), its cost text (W-1099), its badge (W-1097).
+     * Only the keys given are changed. A lock stops new members; the present members stay.
+     *
+     * @param  array{locked?: bool, cost_text?: ?string, badge?: ?string}  $in
+     */
+    public function saveLevel(User $by, string $orgId, string $levelId, array $in): void
+    {
+        $this->needManage($by, $orgId);
+        if (! $this->factsReady()) {
+            throw new SiteRefused('This box is not ready for that yet.');
+        }
+        $level = Str::isUuid($levelId) ? DB::table('org_member_levels')->where('organization_id', $orgId)->where('id', strtolower($levelId))->first() : null;
+        if ($level === null) {
+            throw new SiteRefused('That level was not found.');
+        }
+        $set = [];
+        if (array_key_exists('locked', $in)) {
+            $set['locked_at'] = $in['locked'] ? ($level->locked_at ?? now()) : null;
+        }
+        if (array_key_exists('cost_text', $in)) {
+            $text = trim((string) preg_replace('/\s+/u', ' ', (string) ($in['cost_text'] ?? '')));
+            if (mb_strlen($text) > self::MAX_COST_TEXT) {
+                throw new SiteRefused('Write the cost in '.self::MAX_COST_TEXT.' characters or fewer.');
+            }
+            $set['cost_text'] = $text !== '' ? $text : null;
+        }
+        if (array_key_exists('badge', $in)) {
+            $badge = (string) ($in['badge'] ?? '');
+            if ($badge !== '' && ! in_array($badge, self::BADGES, true)) {
+                throw new SiteRefused('Choose a badge from the list.');
+            }
+            $set['badge'] = $badge !== '' ? $badge : null;
+        }
+        if ($set !== []) {
+            DB::table('org_member_levels')->where('id', $level->id)->update($set + ['updated_at' => now()]);
+        }
+    }
+
+    /** W-1098: an officer moves a member to a level, or to no level. A locked level takes no new member. */
+    public function setMemberLevel(User $by, string $orgId, string $userId, ?string $levelId): void
+    {
+        $this->needManage($by, $orgId);
+        if ($levelId !== null && $this->levelName($orgId, $levelId) === null) {
+            throw new SiteRefused('That level was not found.');
+        }
+        $m = Str::isUuid($userId) ? DB::table('org_memberships')->where('organization_id', $orgId)->where('user_id', strtolower($userId))->where('kind', 'member')
+            ->where('status', 'active')->whereNull('deleted_at')->first(['id', 'level_id']) : null;
+        if ($m === null) {
+            throw new SiteRefused('That person is not a member.');
+        }
+        $levelId = $levelId !== null ? strtolower($levelId) : null;
+        if ((string) $m->level_id === (string) $levelId) {
+            return;
+        }
+        $this->needOpen($levelId);
+        DB::table('org_memberships')->where('id', $m->id)->update(['level_id' => $levelId, 'updated_at' => now()]);
+        app(OrgMemberReport::class)->moved($orgId, $m->level_id !== null ? (string) $m->level_id : null, $levelId);
+    }
+
+    /**
+     * W-1101: a member leaves, with a reason in their own words when they want. The membership
+     * ends as "resigned"; the words are kept beside it for the officers.
+     */
+    public function leave(User $u, string $orgId, ?string $note): void
+    {
+        if (! $this->ready() || ! Str::isUuid($orgId)) {
+            throw new SiteRefused('You are not a member of that organization.');
+        }
+        $note = trim((string) $note);
+        if (mb_strlen($note) > self::MAX_LEAVE_NOTE) {
+            throw new SiteRefused('Write the reason in '.self::MAX_LEAVE_NOTE.' characters or fewer.');
+        }
+        $m = DB::table('org_memberships')->where('organization_id', $orgId)->where('user_id', (string) $u->getKey())->where('kind', 'member')
+            ->where('status', 'active')->whereNull('deleted_at')->first(['id', 'level_id']);
+        if ($m === null) {
+            throw new SiteRefused('You are not a member of that organization.');
+        }
+        $seats = app(OrgSeatGroups::class);
+        $group = $seats->mine($u, $orgId);
+        if ($group !== null && $group['used'] > 0) {
+            throw new SiteRefused('You hold seats that are given to others. Take them back first.');
+        }
+        $set = ['status' => 'ended', 'ended_at' => now(), 'end_reason' => 'resigned', 'updated_at' => now()];
+        if ($note !== '' && Schema::hasColumn('org_memberships', 'leave_note')) {
+            $set['leave_note'] = $note;
+        }
+        DB::transaction(function () use ($m, $set, $orgId, $seats) {
+            DB::table('org_memberships')->where('id', $m->id)->update($set);
+            app(OrgMemberReport::class)->left($orgId, $m->level_id !== null ? (string) $m->level_id : null);
+            $seats->membershipEnded((string) $m->id); // W-1095: a member on a seat who leaves makes the seat free again
+        });
+        app(\App\Services\RoleService::class)->flushUser((string) $u->getKey());
+    }
+
+    /**
+     * W-1101: the reasons members wrote on leaving, newest first, for an officer. Read by the
+     * organization and the day the membership ended, at most 50 at a time.
+     *
+     * @return list<array{name: string, ended_at: string, note: string}>
+     */
+    public function leaveNotes(User $by, string $orgId): array
+    {
+        $this->needManage($by, $orgId);
+        if (! Schema::hasColumn('org_memberships', 'leave_note')) {
+            return [];
+        }
+        $rows = DB::table('org_memberships')->where('organization_id', $orgId)->where('status', 'ended')->whereNotNull('leave_note')
+            ->orderByDesc('ended_at')->limit(50)->get(['user_id', 'ended_at', 'leave_note']);
+        $names = $rows->isEmpty() ? collect() : DB::table('users')->whereIn('id', $rows->pluck('user_id')->unique()->all())->get(['id', 'name', 'display_name'])->keyBy('id');
+
+        return $rows->map(fn ($r) => ['name' => (string) (($names[$r->user_id]->display_name ?? null) ?: ($names[$r->user_id]->name ?? '')),
+            'ended_at' => (string) \Illuminate\Support\Carbon::parse($r->ended_at)->toIso8601String(), 'note' => (string) $r->leave_note])->values()->all();
+    }
+
+    /** W-1098: refuses a level that is locked. */
+    private function needOpen(?string $levelId): void
+    {
+        if ($levelId === null || ! $this->factsReady()) {
+            return;
+        }
+        $level = DB::table('org_member_levels')->where('id', $levelId)->first(['name', 'locked_at']);
+        if ($level !== null && $level->locked_at !== null) {
+            throw new SiteRefused('The level '.$level->name.' is locked. It takes no new member.');
+        }
     }
 
     /**
@@ -158,6 +324,12 @@ class OrgMemberLevels
                 $levelId = $levelName === '' ? null : $this->levelId($orgId, $levelName);
                 $hash = self::hash($email);
                 $offer = DB::table('org_member_offers')->where('organization_id', $orgId)->where('email_hash', $hash)->first();
+                // W-1098: a locked level takes no new member. A line that keeps a person at the level they have changes nothing.
+                if ($levelId !== null && ($offer === null || (string) $offer->level_id !== $levelId) && $this->isLocked($levelId)) {
+                    $out['bad_lines'][] = ['line' => $line, 'why' => 'the level '.$levelName.' is locked and takes no new member'];
+
+                    continue;
+                }
                 if ($offer === null) {
                     DB::table('org_member_offers')->insert([
                         'id' => (string) Str::uuid(), 'organization_id' => $orgId, 'email' => Crypt::encryptString($email), 'email_hash' => $hash,
@@ -171,8 +343,11 @@ class OrgMemberLevels
                 if ((string) $offer->state === 'accepted') {
                     // The person is a member already: the list changes the level of the membership.
                     $userIds = DB::table('users')->where('email', $email)->limit(1)->pluck('id');
-                    DB::table('org_memberships')->where('organization_id', $orgId)->whereIn('user_id', $userIds)->where('status', 'active')
-                        ->whereNull('deleted_at')->update(['level_id' => $levelId, 'updated_at' => now()]);
+                    foreach (DB::table('org_memberships')->where('organization_id', $orgId)->whereIn('user_id', $userIds)->where('status', 'active')
+                        ->whereNull('deleted_at')->limit(3)->get(['id', 'level_id']) as $m) {
+                        DB::table('org_memberships')->where('id', $m->id)->update(['level_id' => $levelId, 'updated_at' => now()]);
+                        app(OrgMemberReport::class)->moved($orgId, $m->level_id !== null ? (string) $m->level_id : null, $levelId);
+                    }
                 }
                 $out['updated']++;
             }
@@ -204,24 +379,39 @@ class OrgMemberLevels
         $offer = $this->offer($u, $offerId);
         $orgId = (string) $offer->organization_id;
 
-        return DB::transaction(function () use ($u, $offer, $orgId) {
+        // W-1095: the offer of a seat puts the membership on that seat, when the group still has the seat.
+        $seat = isset($offer->seat_group_id) && $offer->seat_group_id !== null ? (string) $offer->seat_group_id : null;
+        $onSeat = $seat !== null ? ['seat_group_id' => $seat] : [];
+
+        return DB::transaction(function () use ($u, $offer, $orgId, $seat, $onSeat) {
             $uid = (string) $u->getKey();
             $have = DB::table('org_memberships')->where('organization_id', $orgId)->where('user_id', $uid)->where('kind', 'member')
-                ->whereIn('status', ['active', 'applied'])->whereNull('deleted_at')->first(['id']);
+                ->whereIn('status', ['active', 'applied'])->whereNull('deleted_at')->first(['id', 'status', 'level_id']);
+            $level = $offer->level_id !== null ? (string) $offer->level_id : null;
+            // W-1098: a locked level takes no new member. A member who is at the level already stays.
+            if ($have === null || (string) $have->status !== 'active' || (string) $have->level_id !== (string) $level) {
+                $this->needOpen($level);
+            }
+            $report = app(OrgMemberReport::class);
             if ($have !== null) {
                 DB::table('org_memberships')->where('id', $have->id)->update([
                     'status' => 'active', 'accepted_at' => now(), 'accepted_by_user_id' => (string) $offer->imported_by, 'level_id' => $offer->level_id, 'updated_at' => now(),
-                ]);
+                ] + $onSeat);
                 $id = (string) $have->id;
+                (string) $have->status === 'active' ? $report->moved($orgId, $have->level_id !== null ? (string) $have->level_id : null, $level) : $report->joined($orgId, $level);
             } else {
                 $id = (string) Str::uuid();
                 DB::table('org_memberships')->insert([
                     'id' => $id, 'organization_id' => $orgId, 'user_id' => $uid, 'kind' => 'member', 'status' => 'active',
                     'applied_at' => now(), 'accepted_at' => now(), 'accepted_by_user_id' => (string) $offer->imported_by,
                     'level_id' => $offer->level_id, 'created_at' => now(), 'updated_at' => now(),
-                ]);
+                ] + $onSeat);
+                $report->joined($orgId, $level);
             }
             DB::table('org_member_offers')->where('id', $offer->id)->update(['state' => 'accepted', 'answered_at' => now(), 'updated_at' => now()]);
+            if ($seat !== null) {
+                app(OrgSeatGroups::class)->seated((string) $offer->id, $uid, $id);
+            }
 
             return $id;
         });
@@ -231,6 +421,9 @@ class OrgMemberLevels
     {
         $offer = $this->offer($u, $offerId);
         DB::table('org_member_offers')->where('id', $offer->id)->update(['state' => 'declined', 'answered_at' => now(), 'updated_at' => now()]);
+        if (isset($offer->seat_group_id) && $offer->seat_group_id !== null) {
+            app(OrgSeatGroups::class)->freed((string) $offer->id); // W-1095: the seat is free again
+        }
     }
 
     /**
@@ -251,6 +444,12 @@ class OrgMemberLevels
         }
 
         return $q->exists();
+    }
+
+    /** W-1098: is the level locked? */
+    public function isLocked(string $levelId): bool
+    {
+        return $this->factsReady() && Str::isUuid($levelId) && DB::table('org_member_levels')->where('id', $levelId)->whereNotNull('locked_at')->exists();
     }
 
     /** The name of a level of the organization, or null. */

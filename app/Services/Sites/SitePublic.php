@@ -77,6 +77,7 @@ class SitePublic
             $front,
             $preview,
         );
+        $ctx->sizes = array_filter((array) ($copy['sizes'] ?? []), 'is_string'); // W-1102
         $menu = [];
         $mayRead = $this->memberReader($site, $preview); // W-1045: the menu shows a page for members to its members only.
         foreach ((array) ($copy['menu'] ?? []) as $item) {
@@ -328,7 +329,10 @@ class SitePublic
         return $this->send($site, strtolower($fileId), 'public, max-age=300');
     }
 
-    /** One picture of the site, for the editor and its preview. */
+    /**
+     * One picture of the site, for the editor and its preview. W-1102: with ?w=<width> in the
+     * address the smaller copy of that width is sent, when the picture has one; else the picture.
+     */
     public function send(object $site, string $fileId, string $cache = 'private, no-store'): Response
     {
         $file = DB::table('site_files')->where('site_id', $site->id)->where('id', $fileId)->first();
@@ -336,8 +340,13 @@ class SitePublic
         if ($file === null || ! $disk->exists((string) $file->path)) {
             return $this->missing();
         }
+        $path = (string) $file->path;
+        $w = request()->query('w');
+        if (is_string($w) && ctype_digit($w) && in_array((int) $w, SitePictureSizes::parse($file->widths ?? null), true) && $disk->exists(SitePictureSizes::path($path, (int) $w))) {
+            $path = SitePictureSizes::path($path, (int) $w);
+        }
 
-        return $disk->response((string) $file->path, null, [
+        return $disk->response($path, null, [
             'Content-Type' => (string) $file->mime,
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'; sandbox",
