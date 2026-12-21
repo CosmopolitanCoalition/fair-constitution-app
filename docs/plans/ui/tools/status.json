@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-20 20:48 Eastern",
+ "updated_at": "2026-12-20 21:07 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
   "name": "After wave W",
-  "what": "Wave W is joined and pushed: 38 rows closed on passing tests on Enterprise; 14 of its rows wait for a real run on a box, in a virtual machine or with the real speech service. The live room is proven on Defiant: one real stream from the box display to YouTube, confirmed by the operator. The whole flows test folder runs on main; on a pass the 8 guided flow rows of wave U close. No agent runs. 4 questions are open."
+  "what": "Waves T to W: 225 rows closed since wave T started. Wave U has 1 row open, wave V 1, wave T 4, wave W 17 (12 wait for a real run on a box, 5 guided flow rows are not started). The live room is proven on Defiant with one real stream to YouTube, confirmed by the operator. All four boxes hold the last push. No agent runs: by the operator's order nothing new starts before the usage reset on Tuesday 11:00. 4 questions are open."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
@@ -23,17 +23,9 @@
    ]
   },
   {
-   "name": "Wave U: 9 rows open",
-   "what": "Guided flows 8. Rulings of 12-19 and the tours 1.",
+   "name": "Wave U: 1 rows open",
+   "what": "Rulings of 12-19 and the tours 1.",
    "rows": [
-    "W-0870",
-    "W-0872",
-    "W-0873",
-    "W-0874",
-    "W-0875",
-    "W-0876",
-    "W-0877",
-    "W-0878",
     "W-1024"
    ]
   },

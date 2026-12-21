@@ -43143,10 +43143,10 @@
   {
    "id": "W-0870",
    "title": "Petition practice goes on to the referendum",
-   "phase": "F30",
-   "order": 48,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Converts journey petition-to-referendum (journeys.php:545). Steps: find a petition, sign (F-IND-010) or create (F-IND-009), threshold explained (initiative_petition_threshold_pct, default 5 % of the population), board audit (F-ELB-005), referendum vote (F-IND-008). Cite Art. II §6. Practice: simulated signers reach the threshold. Single. Phone, TV, voice for signing in practice. Calls: F-IND-010, F-IND-009, F-IND-008, PetitionService. Role: R-05. Size: S. Space: community.",
    "done_when": "The practice run of sign-petition continues after the threshold: the sample board checks the petition (F-ELB-005) and a referendum opens; a test holds a real accepted signature through the flow.",
@@ -43164,7 +43164,8 @@
     "resources/flows/start-petition.json and app/Services/Flows/Civic/PetitionStartGuide.php: files F-IND-009",
     "tests/Feature/Flows/SignPetitionFlowTest.php::test_practice_signs_a_sample_petition_to_its_threshold_and_nothing_stays",
     "tests/Feature/Flows/SignPetitionFlowTest.php::test_real_mode_refuses_a_person_who_does_not_live_in_the_place_with_the_reason",
-    "tests/Feature/Flows/StartPetitionFlowTest.php::test_a_resident_files_for_real_and_the_practice_still_runs_for_them_and_adds_nothing"
+    "tests/Feature/Flows/StartPetitionFlowTest.php::test_a_resident_files_for_real_and_the_practice_still_runs_for_them_and_adds_nothing",
+    "Wave U, 2026-12-20: Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes. wave U guided flows"
    ],
    "history": [
     {
@@ -43174,10 +43175,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Signing and starting are built. The practice run reaches the threshold and stops there; it does not go on to the board check and the referendum. No test holds a real accepted signature. Former title: Sign or start a petition. Former done-when: a resident signs a real petition through the flow; the practice run reaches the threshold and opens a referendum."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes."
     }
-   ],
-   "wave": "U",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0871",
@@ -43218,10 +43221,10 @@
   {
    "id": "W-0872",
    "title": "Stand for office: the board check in practice",
-   "phase": "F30",
-   "order": 49,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: candidacy (F-IND-011), campaign profile (F-CAN-001), ask an organization for endorsement (F-CAN-002), validation by the board (F-ELB-002, the board side), withdraw (F-CAN-003). Explain: no requirement beyond residency (Art. I), 5-9 seat districts, STV. Ungated. Single. Phone, monitor. Calls: F-IND-011, F-CAN-001, F-CAN-002, F-CAN-003. Role: R-03. Size: M. Space: community.",
    "done_when": "The practice run of stand-for-office shows the sample election board validating the candidacy (F-ELB-002); a test holds a real accepted candidacy through the flow and R-06 derived.",
@@ -43238,7 +43241,8 @@
     "resources/flows/stand-for-office.json and app/Services/Flows/Civic/CandidacyGuide.php: candidacy.declare files F-IND-011",
     "tests/Feature/Flows/StandForOfficeFlowTest.php::test_practice_declares_a_candidacy_in_the_sample_election_and_nothing_stays",
     "tests/Feature/Flows/StandForOfficeFlowTest.php::test_real_mode_tells_a_person_with_no_residency_and_the_engine_refuses_with_the_reason",
-    "resources/flows/scenarios/sample-open-election.json: holds no move of an election board"
+    "resources/flows/scenarios/sample-open-election.json: holds no move of an election board",
+    "Wave U, 2026-12-20: Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes. wave U guided flows"
    ],
    "history": [
     {
@@ -43248,18 +43252,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Declaring a candidacy is built. The practice run does not show the board validating it, and no test holds a real accepted candidacy with R-06. Former title: Stand as a candidate. Former done-when: a resident registers a real candidacy and derives R-06; the practice run shows the board validating it."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes."
     }
-   ],
-   "wave": "U",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0873",
    "title": "Referendum practice: a supermajority question that fails",
-   "phase": "F30",
-   "order": 50,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: the question, majority or supermajority of the population mirrors the legislature threshold (Art. II §6), vote (F-IND-008, ReferendumService). The assistant has no tool for F-IND-008 (coverage pin). Ungated. Single. Calls: F-IND-008, ReferendumService. Role: R-04. Size: S. Space: community.",
    "done_when": "The practice run of vote-referendum has a supermajority question that ends at 60 percent yes, fails, and the result screen says why.",
@@ -43276,7 +43282,8 @@
     "resources/flows/vote-referendum.json and app/Services/Flows/Civic/ReferendumGuide.php: question, sealed vote (F-IND-008), result with the majority or supermajority need",
     "tests/Feature/Flows/VoteReferendumFlowTest.php::test_a_resident_votes_for_real_and_the_practice_still_runs_for_them_and_adds_nothing",
     "tests/Feature/Flows/VoteReferendumFlowTest.php::test_practice_casts_a_sealed_vote_on_the_sample_question_and_nothing_stays",
-    "resources/flows/scenarios/sample-referendum.json: three sample residents, one yes and one no; no supermajority question that fails"
+    "resources/flows/scenarios/sample-referendum.json: three sample residents, one yes and one no; no supermajority question that fails",
+    "Wave U, 2026-12-20: Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes. wave U guided flows"
    ],
    "history": [
     {
@@ -43286,18 +43293,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. A real referendum vote through the flow is built and tested. The practice run has no supermajority question that fails at 60 percent. Former title: Referendum vote. Former done-when: a real referendum vote is filed through the flow; the practice run explains why a supermajority question failed at 60 %."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes."
     }
-   ],
-   "wave": "U",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0874",
    "title": "A guided flow for a constitutional challenge",
-   "phase": "F30",
-   "order": 51,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: case filing (F-IND-017) or challenge filing (F-IND-016, ConstitutionalChallengeService::file, app/Services/Judiciary/ConstitutionalChallengeService.php:98); find an advocate; what happens next; appeal (F-IND-027) after a decision. Party rows: app/Models/CaseParty.php. Cite Art. IV §5 (the three paths to resolve a question of law). Ungated. Single. Calls: F-IND-017, F-IND-016, F-IND-027, ConstitutionalChallengeService::file. Role: R-03. Size: M. Space: community.",
    "done_when": "A resident files a real challenge (F-IND-016) through a flow and sees its court; the practice run walks the finding, the remedy and the override.",
@@ -43315,7 +43324,8 @@
     "resources/flows/file-appeal.json and app/Services/Flows/Civic/CourtRoomGuide.php: files F-IND-027",
     "tests/Feature/Flows/FileCaseFlowTest.php::test_practice_files_a_case_on_the_sample_court_and_nothing_stays",
     "tests/Feature/Flows/FileAppealFlowTest.php::test_real_mode_refuses_a_resident_who_is_not_a_party_and_opens_a_partys_appeal",
-    "resources/flows/*.json: no flow files F-IND-016 (searched for challenge and F-IND-016)"
+    "resources/flows/*.json: no flow files F-IND-016 (searched for challenge and F-IND-016)",
+    "Wave U, 2026-12-20: Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes. wave U guided flows"
    ],
    "history": [
     {
@@ -43325,18 +43335,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Filing a case and an appeal are built. No flow files a constitutional challenge, and no practice run walks finding, remedy and override. Former title: File a case or a constitutional challenge as a party. Former done-when: a resident files a real challenge through the flow and sees its court; the practice run walks finding, remedy and override."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes."
     }
-   ],
-   "wave": "U",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0875",
    "title": "Speak in a public hall (testimony in the hall)",
-   "phase": "F30",
-   "order": 52,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: open hall, file testimony (F-SOC-002), what the public square may remove and why (F-SOC-003 carve-out). Cite Art. I freedom of expression. Ungated. Single. All devices; voice dictation fits. Calls: F-SOC-002. Role: R-03. Size: S. Space: community.",
    "done_when": "testimony filed through the flow shows in the hall.",
@@ -43349,7 +43361,9 @@
      "wave": "GF5 Resident flows"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave U, 2026-12-20: Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes. wave U guided flows"
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -43358,18 +43372,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Not found. Searched resources/flows and app/Services/Flows for F-SOC-002, F-SOC and hall. The flow witness-testimony is for a court room, not a public hall."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes."
     }
-   ],
-   "wave": "U",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0876",
    "title": "Election board practice: order a recount",
-   "phase": "F30",
-   "order": 53,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: schedule (F-ELB-001), validate candidates (F-ELB-002), the count runs as a job (app/Jobs/Elections/TabulateRaceJob.php; there is no board act that runs it), read the rounds, certify (F-ELB-004, CertificationService::certify, app/Services/CertificationService.php:125), recount or audit (F-ELB-006). Board console page: resources/js/Pages/Elections/BoardConsole.vue. Gated by election_board track (education.php:88-92). Practice: a simulated race. Single. Calls: F-ELB-001, F-ELB-002, TabulateRaceJob, F-ELB-004, F-ELB-006. Role: R-08. Size: M. Space: community.",
    "done_when": "The practice run of certify-election orders a recount or audit (F-ELB-006) and shows the count again; a test holds a real certification accepted through the flow.",
@@ -43387,7 +43403,8 @@
     "resources/flows/schedule-election.json and app/Services/Flows/Civic/ElectionScheduleGuide.php: files F-ELB-001",
     "tests/Feature/Flows/CertifyElectionFlowTest.php::test_practice_checks_a_candidacy_reads_the_count_certifies_and_nothing_stays",
     "tests/Feature/Flows/CertifyElectionFlowTest.php::test_real_mode_tells_a_person_with_no_board_seat_and_the_engine_refuses_with_the_reason",
-    "app/Services/Flows/Civic/CertifyElectionGuide.php: no F-ELB-006; no recount step in the flow"
+    "app/Services/Flows/Civic/CertifyElectionGuide.php: no F-ELB-006; no recount step in the flow",
+    "Wave U, 2026-12-20: Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes. wave U guided flows"
    ],
    "history": [
     {
@@ -43397,18 +43414,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Schedule, validate, read the count and certify are built. The practice run does not order a recount, and no test holds a real accepted certification. Former title: Election board: validate, count, certify, recount. Former done-when: a board member certifies a real election through the flow; the practice run orders a recount."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes."
     }
-   ],
-   "wave": "U",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0877",
    "title": "New legislator first day: the oath and the training",
-   "phase": "F30",
-   "order": 54,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: oath and seating (F-LEG-001, never gated: acquiring is free), committee preference ranking (F-LEG-010), how assignment works: rank order, ties to the largest normalised vote share, Type A/Type B split by the chamber ratio (CommitteeAssignmentService::run, app/Services/Legislature/CommitteeAssignmentService.php:308), the legislature training (F-EDU-001), speaker election (F-LEG-008). Cite Art. II §2-§4. Auto-offered on gaining R-09. Single. Calls: F-LEG-001, F-LEG-010, F-EDU-001, F-LEG-008, CommitteeAssignmentService::run. Role: R-09. Size: M. Space: community.",
    "done_when": "A flow offered on gaining R-09 files the oath and seating (F-LEG-001), then the committee ranks, then opens the legislature training; a newly certified member ends it seated, with ranks filed and the training passed.",
@@ -43425,7 +43444,8 @@
     "resources/flows/committee-preferences.json and app/Services/Flows/Civic/CommitteePreferenceGuide.php: cp.file files F-LEG-010; the assignment is read back",
     "tests/Feature/Flows/CommitteePreferencesFlowTest.php::test_practice_ranks_the_sample_committees_the_speaker_assigns_and_nothing_stays",
     "tests/Feature/Flows/CommitteePreferencesFlowTest.php::test_a_member_with_a_real_seat_and_ranking_still_practises_and_the_practice_adds_nothing",
-    "app/Services/Flows: no flow files F-LEG-001 (oath) or F-EDU-001 (training); searched for both"
+    "app/Services/Flows: no flow files F-LEG-001 (oath) or F-EDU-001 (training); searched for both",
+    "Wave U, 2026-12-20: Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes. wave U guided flows"
    ],
    "history": [
     {
@@ -43435,18 +43455,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The committee ranking part is built. No flow takes the oath and seat (F-LEG-001), and no flow step passes the legislature training. Former title: New legislator, first day: oath and committee preferences. Former done-when: a newly certified member ends the flow seated, with committee ranks filed and the training passed."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes."
     }
-   ],
-   "wave": "U",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0878",
    "title": "Bill flow: amend the bill, and enact it in practice",
-   "phase": "F30",
-   "order": 55,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Converts journey bill (journeys.php:209-255). Steps: introduce (F-LEG-003, BillService::introduce, app/Services/BillService.php:58), committee referral, amendment as a motion (F-LEG-007, kind amendment, applied by SessionService.php:483 -> BillService::applyAmendment 275), speak on the record (F-LEG-006, never gated), floor vote (F-LEG-004), enactment. Practice: simulated chamber. Single on a multi-person event. Calls: F-LEG-003, F-LEG-007, F-LEG-006, F-LEG-004, BillService. Role: R-09. Size: M. Space: community.",
    "done_when": "A member amends a real bill through the flow (F-LEG-007, kind amendment); the practice run carries the sample bill through the floor vote to an enacted law with its first version.",
@@ -43463,7 +43485,8 @@
     "resources/flows/propose-bill.json and app/Services/Flows/Civic/BillProposalGuide.php: bill.introduce files F-LEG-003; the later steps are named in words only",
     "tests/Feature/Flows/ProposeBillFlowTest.php::test_practice_introduces_a_bill_and_nothing_stays",
     "tests/Feature/Flows/ProposeBillFlowTest.php::test_real_mode_tells_a_person_with_no_seat_and_the_engine_refuses_with_the_reason",
-    "resources/flows/chamber-vote.json: the floor vote (F-LEG-004) is its own flow"
+    "resources/flows/chamber-vote.json: the floor vote (F-LEG-004) is its own flow",
+    "Wave U, 2026-12-20: Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes. wave U guided flows"
    ],
    "history": [
     {
@@ -43473,10 +43496,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Introducing a bill is built. The flow has no amendment act, and the practice bill does not go on to a vote and a law version. Former title: Legislator: introduce a bill, amend it, speak, vote. Former done-when: a member introduces and amends a real bill through the flow; the practice bill becomes a law version."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave U on a passing test. Built in lane build/zu-flows (joined at 2f60e50cc). The whole folder tests/Feature/Flows with TableReadyChecksTest, AuditChainSmokeTest and BallotSecrecyPinsTest in one call on main on Enterprise, 2026-12-20, after the repair of the order fault (build/zu-flows-fix): 375 tests, 26489 assertions, 0 failures, 4 skipped (the 4 live database tests, which pass on Voyager: 9 tests OK). tests/js/flowDevices.test.mjs passes."
     }
-   ],
-   "wave": "U",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0879",
