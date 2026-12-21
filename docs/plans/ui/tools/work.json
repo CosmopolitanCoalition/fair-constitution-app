@@ -43444,10 +43444,10 @@
   {
    "id": "W-0881",
    "title": "Judge nomination guide: the committee path, and a real proposal test",
-   "phase": "F30",
-   "order": 58,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: designate a committee by supermajority act (F-LEG-038, committee mode), propose a person (F-LEG-037), committee or chamber authorisation, then the confirmation vote in the creating legislature. Ruling 2026-09-13. Single on a multi-person event. Calls: F-LEG-038, F-LEG-037, JudicialNominationService, F-LEG-004. Role: R-09. Size: M. Space: community.",
    "done_when": "the practice of nominate-judge shows the committee path (F-LEG-038 designation, then a proposal in the committee); a test shows a seated member propose a real nominee through the flow and the authorisation vote open.",
@@ -43464,7 +43464,8 @@
     "resources/flows/nominate-judge.json: steps propose (jn.propose, F-LEG-037), vote (jn.cast, F-LEG-004 authorisation), consent, seated; modes real and practice",
     "app/Services/Flows/Civic/JudgeNominationGuide.php: the guide; its header (lines 34-35) says the committee mode (F-LEG-038 then F-LEG-037 in a committee) is not in this flow",
     "tests/Feature/Flows/NominateJudgeFlowTest.php::test_practice_proposes_authorizes_and_consents_and_nothing_stays",
-    "tests/Feature/Flows/NominateJudgeFlowTest.php::test_real_mode_tells_a_person_with_no_seat_and_the_engine_refuses_with_the_reason"
+    "tests/Feature/Flows/NominateJudgeFlowTest.php::test_real_mode_tells_a_person_with_no_seat_and_the_engine_refuses_with_the_reason",
+    "Wave V, 2026-12-20: tests/Feature/Flows/NominateJudgeFlowTest.php:50. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files wave V guided flows"
    ],
    "history": [
     {
@@ -43474,18 +43475,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The member path is built and practised. The committee path is not in the flow, and no test shows a real accepted proposal that opens the vote. Former title: Judicial nomination by a member or a committee. Former done-when: a member proposes a real nominee and the confirmation vote opens; practice shows the committee path."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/Feature/Flows/NominateJudgeFlowTest.php:50. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files"
     }
-   ],
-   "wave": "V",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0882",
    "title": "Emergency powers practice: show the power end at its date",
-   "phase": "F30",
-   "order": 59,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: propose (EmergencyPowerService::proposeInvocation 109, F-LEG-024 supermajority), renew (proposeRenewal 240, F-LEG-025), expiry (expire 373), court review (openReview 426, F-JDG-007). Cite Art. II §7. Practice only by default: a real declaration is rare. Calls: F-LEG-024, F-LEG-025, F-JDG-007, EmergencyPowerService. Role: R-09. Size: M. Space: community.",
    "done_when": "the practice of emergency-powers moves to the end date of a power that was not renewed and the step shows the power as ended; a test pins it.",
@@ -43502,7 +43505,8 @@
     "resources/flows/emergency-powers.json: steps declare (em.declare, F-LEG-024), vote (F-LEG-004), renew (em.renew, F-LEG-025), renew-vote, end; cites founding:II.7",
     "app/Services/Flows/Civic/EmergencyPowersGuide.php: reads the longest power from the setting, never above 90 days; shows the end date and the renewal window",
     "tests/Feature/Flows/EmergencyPowersFlowTest.php::test_practice_declares_adopts_and_renews_a_ten_day_power_and_nothing_stays",
-    "tests/Feature/Flows/EmergencyPowersFlowTest.php::test_practice_a_sixty_day_power_cannot_be_renewed_yet_and_the_engine_says_why"
+    "tests/Feature/Flows/EmergencyPowersFlowTest.php::test_practice_a_sixty_day_power_cannot_be_renewed_yet_and_the_engine_says_why",
+    "Wave V, 2026-12-20: tests/Feature/Flows/EmergencyPowersFlowTest.php:130 and :183. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files wave V guided flows"
    ],
    "history": [
     {
@@ -43512,10 +43516,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. Practice declares, adopts and renews by supermajority. The practice does not move time to the end date, so it never shows a power that ended. Court review (F-JDG-007) is not a step. Former title: Emergency powers and the 90-day limit. Former done-when: the practice run reaches day 90 and the power expires unless renewed by a new supermajority."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/Feature/Flows/EmergencyPowersFlowTest.php:130 and :183. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files"
     }
-   ],
-   "wave": "V",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0883",
@@ -43603,10 +43609,10 @@
   {
    "id": "W-0885",
    "title": "Advocate guide: registration, client filing and brief steps, and a real motion test",
-   "phase": "F30",
-   "order": 62,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: advocate registration (F-IND-015, AdvocateService::register, app/Services/Judiciary/AdvocateService.php:32), advocate training (F-EDU-001, the gate for F-ADV-*), case filing for a client (F-ADV-001), motion (F-ADV-002), evidence (F-ADV-003), brief (F-ADV-004), appeal (F-IND-027). Practice: a simulated court rules on the motion. Calls: F-IND-015, F-EDU-001, F-ADV-001, F-ADV-002, F-ADV-003, F-ADV-004, F-IND-027. Role: R-21. Size: M. Space: community.",
    "done_when": "a test shows a registered advocate with the training passed file a real motion through advocate-first-case; the guide has steps for advocate registration (F-IND-015), a case filing for a client (F-ADV-001) and a brief (F-ADV-004).",
@@ -43624,7 +43630,8 @@
     "app/Services/Flows/Civic/AdvocateGuide.php: the gate step reads registration and training",
     "resources/flows/file-appeal.json: the appeal (F-IND-027) is a separate flow",
     "tests/Feature/Flows/AdvocateFirstCaseFlowTest.php::test_practice_files_a_motion_and_evidence_on_the_sample_case_and_nothing_stays",
-    "tests/Feature/Flows/AdvocateFirstCaseFlowTest.php::test_real_mode_tells_a_person_who_is_not_an_advocate_of_the_court_and_the_engine_refuses"
+    "tests/Feature/Flows/AdvocateFirstCaseFlowTest.php::test_real_mode_tells_a_person_who_is_not_an_advocate_of_the_court_and_the_engine_refuses",
+    "Wave V, 2026-12-20: tests/Feature/Flows/AdvocateFirstCaseFlowTest.php:50 and :194. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files wave V guided flows"
    ],
    "history": [
     {
@@ -43638,18 +43645,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. On branch build/yc-courts at a2c275a8e, read with git show. The branch was in merge to main at the time of this review. Still open. The advocate guide now needs a joined advocate. Add to the build: the guide tells an advocate who is not joined to ask to join (F-ADV-005). No flow files F-ADV-005 or F-IND-028."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/Feature/Flows/AdvocateFirstCaseFlowTest.php:50 and :194. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files"
     }
-   ],
-   "wave": "V",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0886",
    "title": "Judge: the Art. IV §5 challenge and the judicial remedy",
-   "phase": "F30",
-   "order": 63,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: open the challenge hearing (ConstitutionalChallengeService::openHearing 206), finding (F-JDG-004, recordFinding 263), remedy recommendation (F-JDG-005, 391), the legislature response window, judicial remedy application (F-JDG-006, JudicialRemedyService) that edits the law with history kept. Practice: a simulated law and a simulated override vote (F-LEG-035). Calls: F-JDG-004, F-JDG-005, F-JDG-006, F-LEG-035, ConstitutionalChallengeService. Role: R-19. Size: L. Space: community.",
    "done_when": "the practice run ends with a judicial_remedy law version beside the original.",
@@ -43662,7 +43671,9 @@
      "wave": "GF6 Office flows"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: tests/Feature/Flows/JudgeChallengeFlowTest.php:57 and :123. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files wave V guided flows"
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -43671,10 +43682,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Not found. Searched resources/flows and app/Services/Flows for F-JDG-004, F-JDG-005, F-JDG-006, judicial_remedy and ConstitutionalChallenge: no match. The judge flows are court-hearing and judge-verdict only."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/Feature/Flows/JudgeChallengeFlowTest.php:57 and :123. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files"
     }
-   ],
-   "wave": "V",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0887",
@@ -43715,10 +43728,10 @@
   {
    "id": "W-0888",
    "title": "Union or disintermediation vote",
-   "phase": "F30",
-   "order": 64,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Steps: union formation or join vote (F-LEG-029, Handlers\\UnionFormationJoinVote, app/Models/UnionProcess.php), disintermediation vote (F-LEG-030, app/Models/DisintermediationProcess.php). Cite Art. V §7-§8. Practice only by default. Calls: F-LEG-029, F-LEG-030. Role: R-09. Size: M. Space: community.",
    "done_when": "the practice run shows both constituent chambers agreeing.",
@@ -43731,7 +43744,9 @@
      "wave": "GF6 Office flows"
     }
    ],
-   "evidence": [],
+   "evidence": [
+    "Wave V, 2026-12-20: tests/Feature/Flows/UnionVoteFlowTest.php:44 and :96. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files wave V guided flows"
+   ],
    "history": [
     {
      "date": "2026-12-18",
@@ -43740,18 +43755,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. Not found. Searched resources/flows and app/Services/Flows for F-LEG-029, F-LEG-030, UnionProcess and Disintermediation: only the article list resources/flows/founding/articles.json matched."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/Feature/Flows/UnionVoteFlowTest.php:44 and :96. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files"
     }
-   ],
-   "wave": "V",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0889",
    "title": "Live flow sync: each participant has a guided view of one real event",
-   "phase": "F30",
-   "order": 65,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "NEW. A chamber sitting or hearing needs one shared event with per-role views. What exists: the live floor (speaking queue, recognise, witness stand) is cache state polled by useLiveRoom with no push (app/Services/Rooms/LiveFloorService.php:10-38, recognize 71, recognizeWitness 77); the session console and the chamber vote are DB state (SessionService.php:51-521, ChamberVoteService.php:89-741). Proposal: a live flow run binds to subject_ref (session id, case id); its screens are derived from the event state, not from a fixed order; each role (speaker, member, clerk R-29, judge, advocate, witness, juror) has its own step set; the page polls the same event endpoint. Calls: LiveFloorService, SessionService, ChamberVoteService, CaseService. Size: L. Space: community.",
    "done_when": "two signed-in members and the speaker each see their own next step for the same sitting, and a recognition by the speaker changes the member screens within one poll.",
@@ -43767,7 +43784,8 @@
    "evidence": [
     "app/Services/Flows/FlowRuns.php: a run binds to subject_ref (precursor only)",
     "resources/js/flows/follow.js: the page asks for the person's own run every 2.5 s; it follows the run, not the event",
-    "app/Services/Flows/Civic/CourtRoomGuide.php: the only guide that reads LiveFloorService"
+    "app/Services/Flows/Civic/CourtRoomGuide.php: the only guide that reads LiveFloorService",
+    "Wave V, 2026-12-20: tests/Feature/Flows/LiveSittingFlowTest.php:88, tests/js/flowFollow.test.mjs:177. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files wave V guided flows"
    ],
    "history": [
     {
@@ -43777,18 +43795,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: checked against the code. Still open. The live engine is not built. Each guide is one person's fixed-order run; no screen is derived from the event state on a poll, and a sitting has no member raise-hand or recognition step. Searched app/Services/Flows and resources/js/flows for LiveFloor and event polling."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/Feature/Flows/LiveSittingFlowTest.php:88, tests/js/flowFollow.test.mjs:177. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files"
     }
-   ],
-   "wave": "V",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0890",
    "title": "Live sitting: member hand and clerk views that follow the floor",
-   "phase": "F30",
-   "order": 66,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Builds on the live sync engine item and Pilot 2. Speaker view runs the speaker flow; member view shows raise hand (LiveFloorService queue), when recognised the speaking clock, then cast; clerk (R-29) view drafts minutes (MinutesDraftBuilder) and files F-SPK-009. Tablet, monitor, TV for the room screen; phone for members. Voice: raise hand and yield. Calls: LiveFloorService, SessionService, F-LEG-004, F-SPK-009, MinutesDraftBuilder. Role: R-10. Size: L. Space: community.",
    "done_when": "in one real sitting the Speaker, a member and a clerk each see their own next step; the member can raise a hand and sees the recognition within one poll; the clerk view drafts the minutes.",
@@ -43806,7 +43826,8 @@
     "resources/flows/chamber-vote.json: the member's vote (F-LEG-004)",
     "app/Services/Flows/Civic/SpeakerSessionFlow.php: the Speaker guide",
     "tests/Feature/Flows/SpeakerSessionFlowTest.php::test_practice_runs_a_sitting_from_opening_to_closing_and_nothing_stays",
-    "tests/Feature/Flows/ChamberVoteFlowTest.php: the member vote guide tests"
+    "tests/Feature/Flows/ChamberVoteFlowTest.php: the member vote guide tests",
+    "Wave V, 2026-12-20: tests/Feature/Flows/LiveSittingFlowTest.php:152. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files wave V guided flows"
    ],
    "history": [
     {
@@ -43816,18 +43837,20 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The Speaker view and the member vote exist as two separate guides. There is no member raise-hand or speaking clock, no clerk (R-29) view, and no screen that stays in step with the floor state. Former title: Live chamber sitting: speaker, member, clerk views. Former done-when: a real sitting with three signed-in people shows three different next steps that stay in step with the floor state."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/Feature/Flows/LiveSittingFlowTest.php:152. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files"
     }
-   ],
-   "wave": "V",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0891",
    "title": "Live hearing: the witness screen changes when the judge calls the stand",
-   "phase": "F30",
-   "order": 67,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "done",
    "blocker": "none",
    "detail": "Judge view runs Pilot 3; advocate view files F-ADV-002/003; witness view shows the stand state (LiveFloorService::recognizeWitness 77; RoomFloorController.php:35-42 action witness); jury view is read-only; party view shows the next date and the appeal door. Calls: LiveFloorService::recognizeWitness, F-ADV-002, F-ADV-003, CaseService. Role: R-19. Size: L. Space: community.",
    "done_when": "in a real hearing a judge puts a person on the stand from the hearing guide, and that person's open witness guide shows the stand view within one poll; a test pins it.",
@@ -43845,7 +43868,8 @@
     "app/Services/Flows/Civic/CourtRoomGuide.php: room() reads LiveFloorService state and says when the person is on the stand (cr_wt_on_stand)",
     "resources/flows/court-hearing.json: the judge's hearing (F-JDG-011, F-JDG-012, F-JDG-014)",
     "resources/flows/advocate-first-case.json: the advocate files F-ADV-002 and F-ADV-003",
-    "tests/Feature/Flows/WitnessTestimonyFlowTest.php::test_real_mode_refuses_the_hand_in_a_closed_court_room_and_takes_it_in_an_open_one"
+    "tests/Feature/Flows/WitnessTestimonyFlowTest.php::test_real_mode_refuses_the_hand_in_a_closed_court_room_and_takes_it_in_an_open_one",
+    "Wave V, 2026-12-20: tests/Feature/Flows/WitnessStandLiveTest.php:68. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files wave V guided flows"
    ],
    "history": [
     {
@@ -43855,10 +43879,12 @@
     {
      "date": "2026-12-19",
      "note": "Desk 2026-12-19: partly built. The row is rewritten to what is left. The witness view reads the stand state when the step is read. It does not change by itself when a judge puts the person on the stand. No flow file uses the witness.stand act, and there is no jury or party view of the hearing. Former title: Live hearing: judge, advocates, witness, jury, parties. Former done-when: in a real hearing, putting a person on the stand changes that person's screen to the witness view within one poll."
+    },
+    {
+     "date": "2026-12-20",
+     "note": "Closed in wave V on a passing test. tests/Feature/Flows/WitnessStandLiveTest.php:68. main on Enterprise 2026-12-20: 97 tests OK in the lane's files with the two pin files"
     }
-   ],
-   "wave": "V",
-   "lane": "Guided flows"
+   ]
   },
   {
    "id": "W-0892",
