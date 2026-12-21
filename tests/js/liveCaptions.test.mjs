@@ -209,6 +209,6 @@ test('W-0935 the captions are directly under the stage on the three room pages, 
     assert.match(panel, /<p v-else-if="state\.captions_wanted" class="transcript-panel__note" role="status">/);
     assert.match(panel, /w\('captions_sending'\)/);
     // The stage: large type on a TV, a plain button, a polite live region.
-    assert.match(stage, /:global\(\[data-screen="tv"\]\) \.room-captions__stage \{ font-size: 2\.2rem;/);
+    assert.match(stage, /:global\(\[data-screen="tv"\] \.room-captions__stage\) \{ font-size: 2\.2rem;/);
     assert.match(stage, /role="log" aria-live="polite"/);
 });
