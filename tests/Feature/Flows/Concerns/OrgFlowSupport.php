@@ -33,6 +33,7 @@ trait OrgFlowSupport
     protected const ORG_TABLES = [
         'org_contracts', 'org_ownership_stakes', 'election_races', 'ballot_envelopes', 'ballots', 'tabulations', 'tabulation_rounds',
         'race_results', 'legislature_district_jurisdictions', 'endorsement_requests', 'constitutional_settings', 'clock_timers',
+        'chamber_votes', 'chamber_vote_tallies', 'vote_casts',
     ];
 
     private const AGREEMENT_MIGRATION = 'database/migrations/2026_07_29_210000_clause_redlines_and_resident_agreements.php';

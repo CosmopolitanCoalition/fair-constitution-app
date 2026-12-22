@@ -3167,6 +3167,7 @@
     "Write authority returned": "Write authority returned",
     "Write authority taken": "Write authority taken",
     "Write the home network as four numbers from 0 to 255 and a size from 0 to 32, for example 192.168.1.0/24.": "Write the home network as four numbers from 0 to 255 and a size from 0 to 32, for example 192.168.1.0/24.",
+    "Write the number of shares and the price as numbers.": "Write the number of shares and the price as numbers.",
     "Write the reason. The reason goes on the public record of the meeting.": "Write the reason. The reason goes on the public record of the meeting.",
     "You": "You",
     "You already answered this proposal.": "You already answered this proposal.",

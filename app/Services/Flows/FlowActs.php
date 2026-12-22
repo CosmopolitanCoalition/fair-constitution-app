@@ -258,6 +258,7 @@ class FlowActs
         'shares.issue' => ['writes' => true, 'fields' => ['organization', 'units'], 'class' => Civic\ShareGuide::class, 'forms' => ['F-ORG-008']],
         'shares.offer' => ['writes' => true, 'fields' => ['organization', 'units', 'price'], 'class' => Civic\ShareGuide::class, 'forms' => ['F-IND-021']],
         'shares.take' => ['writes' => true, 'fields' => ['organization'], 'class' => Civic\ShareGuide::class, 'forms' => ['F-IND-021']],
+        'shares.elect' => ['writes' => true, 'fields' => ['organization'], 'class' => Civic\ShareGuide::class, 'forms' => ['F-ORG-003', 'F-IND-007']],
         'shares.after' => ['writes' => false, 'fields' => [], 'class' => Civic\ShareGuide::class, 'sample_only' => true, 'reads_answers' => ['company']],
         'agree.people' => ['writes' => false, 'fields' => [], 'class' => Civic\AgreementGuide::class, 'sample_only' => true, 'reads_answers' => ['find']],
         'agree.create' => ['writes' => true, 'fields' => ['title', 'terms', 'party'], 'class' => Civic\AgreementGuide::class, 'forms' => ['F-IND-020']],

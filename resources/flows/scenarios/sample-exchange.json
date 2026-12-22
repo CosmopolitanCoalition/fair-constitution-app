@@ -9,7 +9,8 @@
     ],
     "subject": { "id": "world.firm.id" },
     "moves": [
-        { "after": "offer", "by": "buyer", "label": "sh_move_bought", "act": { "service": "shares.take", "payload": { "organization": "world.firm.id" } } }
+        { "after": "offer", "by": "buyer", "label": "sh_move_bought", "act": { "service": "shares.take", "payload": { "organization": "world.firm.id" } } },
+        { "after": "offer", "by": "buyer", "label": "sh_move_elected", "act": { "service": "shares.elect", "payload": { "organization": "world.firm.id" } } }
     ],
     "prove": [
         { "name": "issue-and-sell",

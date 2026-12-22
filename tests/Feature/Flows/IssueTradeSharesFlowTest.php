@@ -20,13 +20,13 @@ use Tests\TestCase;
  *   - practice on the sample company: the shares are issued by the real form, the offer is made by
  *     the real form, the sample buyer buys it by the real form with the money leg, and the last
  *     read shows the trade and the change on the owner side of the board (the buyer joins the
- *     people who vote for the owner seats). Then nothing stays: no share, no offer, no money row,
+ *     people who vote for the owner seats, and after the owners' election sits in one). Then nothing stays: no share, no offer, no money row,
  *     no account, no currency, no audit row;
  *   - practice where the person sells every share: the person leaves the owner side;
  *   - real mode: the agent of a real stock organization issues shares and makes an offer, and the
  *     rows are there; the read then says the offer waits for a buyer;
  *   - real mode refuses a person who is not the agent, with the reason, and writes nothing;
- *   - the buyer's step is a practice step only.
+ *   - the buyer's two steps are practice steps only.
  */
 class IssueTradeSharesFlowTest extends TestCase
 {
@@ -36,7 +36,8 @@ class IssueTradeSharesFlowTest extends TestCase
 
     /** The tables a share trade writes. */
     private const WRITTEN = ['org_ownership_stakes', 'org_memberships', 'share_offers', 'market_transactions', 'ledger_entries',
-        'economic_accounts', 'economic_account_bindings', 'currencies', 'organizations', 'boards'];
+        'economic_accounts', 'economic_account_bindings', 'currencies', 'organizations', 'boards', 'board_seats', 'elections', 'candidacies',
+        'ballot_envelopes', 'ballots', 'tabulations', 'terms'];
 
     protected function setUp(): void
     {
@@ -84,7 +85,8 @@ class IssueTradeSharesFlowTest extends TestCase
         $table = $walk['reads']['table'];
         $this->assertSame('100', $table['total']);
         $this->assertSame([['name' => 'Ann', 'units' => '100', 'pct' => '100']], $table['holders']);
-        $this->assertSame([3, ['Ann']], [$table['owner_seats'], $table['voters']]);
+        $this->assertSame([3, ['Ann'], []], [$table['owner_seats'], $table['voters'], $table['seated']]);
+        $this->assertContains('sh_seats_empty', $this->keys($table));
 
         // The agent issues 50 shares by the real form.
         $issue = $walk['acts']['issue'];
@@ -98,7 +100,7 @@ class IssueTradeSharesFlowTest extends TestCase
         $offer = $walk['acts']['offer'];
         $this->assertSame('accepted', $offer['status'], $this->told($offer));
         $this->assertSame('F-IND-021', $offer['form']);
-        $this->assertCount(1, $offer['others']);
+        $this->assertCount(2, $offer['others']);
         $this->assertSame('accepted', $offer['others'][0]['status'] ?? null, $this->told($offer));
         $this->assertSame('F-IND-021', $offer['others'][0]['form'] ?? null);
 
@@ -115,6 +117,12 @@ class IssueTradeSharesFlowTest extends TestCase
         $this->assertContains('sh_new_owner', $this->keys($after));
         $this->assertContains('sh_you_stay', $this->keys($after));
         $this->assertNotContains('sh_you_left', $this->keys($after));
+
+        // The owner seats change: empty before the sale, and after the owners' election the buyer sits in one.
+        $this->assertSame('accepted', $offer['others'][1]['status'] ?? null, json_encode($offer['others'][1] ?? null));
+        $this->assertSame('F-ORG-003', $offer['others'][1]['form'] ?? null);
+        $this->assertSame(['Ann', 'Sample buyer'], $after['seated']);
+        $this->assertSame(['names' => 'Ann, Sample buyer'], $this->line($after, 'sh_seats_held')['args']);
 
         // Nothing is written.
         $this->assertSame($before, $this->everything());
@@ -137,6 +145,7 @@ class IssueTradeSharesFlowTest extends TestCase
         $this->assertSame('filled', $after['trade']['status'], json_encode($walk['acts']));
         $this->assertSame([['name' => 'Sample buyer', 'units' => '120', 'pct' => '100']], $after['holders']);
         $this->assertSame(['Sample buyer'], $after['voters'], 'the seller of every share has no vote for the owner seats');
+        $this->assertSame(['Sample buyer'], $after['seated'], 'the buyer sits on the owner side, the seller does not');
         $this->assertContains('sh_you_left', $this->keys($after));
         $this->assertNotContains('sh_you_stay', $this->keys($after));
         $this->assertSame($before, $this->everything());
@@ -154,6 +163,7 @@ class IssueTradeSharesFlowTest extends TestCase
         $this->assertNull($walk['reads']['after']['trade']);
         $this->assertContains('sh_offer_none', $this->keys($walk['reads']['after']));
         $this->assertSame(['Ann'], $walk['reads']['after']['voters']);
+        $this->assertSame([], $walk['reads']['after']['seated']);
         $this->assertSame($before, $this->everything());
         $this->reported = [];
     }
@@ -209,15 +219,17 @@ class IssueTradeSharesFlowTest extends TestCase
         $this->reported = [];
     }
 
-    public function test_the_step_of_the_buyer_is_a_practice_step_only(): void
+    public function test_the_steps_of_the_buyer_are_practice_steps_only(): void
     {
         $ann = $this->person('Ann');
         $bo = $this->person('Bo');
         $place = $this->realPlace('Riverton', [$ann, $bo]);
         $org = $this->realOrg($place, $bo, 'stock', 'business', 'Riverton Mill');
         $before = $this->everything();
-        $out = app(ShareGuide::class)->run('shares.take', FlowHolder::person($ann), ['organization' => $org]);
-        $this->assertSame('refused', $out['status']);
+        foreach (['shares.take', 'shares.elect'] as $service) {
+            $out = app(ShareGuide::class)->run($service, FlowHolder::person($ann), ['organization' => $org]);
+            $this->assertSame('refused', $out['status'], $service);
+        }
         $this->assertSame($before, $this->everything());
     }
 }

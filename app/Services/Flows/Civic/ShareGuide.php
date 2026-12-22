@@ -3,11 +3,19 @@
 namespace App\Services\Flows\Civic;
 
 use App\Domain\Organizations\StaffTask;
+use App\Models\BoardSeat;
+use App\Models\Candidacy;
+use App\Models\Election;
+use App\Models\ElectionRace;
 use App\Models\Organization;
 use App\Models\OrgMembership;
 use App\Models\OrgOwnershipStake;
+use App\Models\Tabulation;
+use App\Models\User;
 use App\Services\Flows\FlowHolder;
 use App\Services\Flows\Practice\Rehearsal;
+use App\Services\TabulationRecorder;
+use App\Services\VoteCountingService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -30,15 +38,20 @@ use Illuminate\Support\Str;
  *   shares.offer      files F-IND-021 {action: offer_shares}: some of the person's shares at a price.
  *   shares.take       a sample buyer's move in practice: F-IND-021 {action: buy_shares} on the newest
  *                     open offer of the sample organization. Outside a rehearsal it changes nothing.
+ *   shares.elect      the next move in practice: the owner-side election of the sample board after the
+ *                     sale. The agent opens it (F-ORG-003), each owner stands, the sample buyer votes
+ *                     (F-IND-007), the protected count runs, and the agent certifies (F-ORG-003), so the
+ *                     owner seats fill. Only the days between the phases are skipped. Outside a
+ *                     rehearsal it changes nothing.
  *   shares.after      (read) the person's newest offer for the organization (open, or sold and to
- *                     whom), who owns it now, and who votes for the owner seats now.
+ *                     whom), who owns it now, who votes for the owner seats now, and who holds them.
  */
 final class ShareGuide
 {
     public const KEYS = [
         'sh_none', 'gate_practice', 'sh_company', 'sh_you_hold', 'sh_you_hold_none', 'sh_total', 'sh_total_none', 'sh_holder', 'sh_more_holders',
         'sh_owner_side', 'sh_no_board', 'sh_owner_rule', 'sh_offer_none', 'sh_offer_open', 'sh_offer_wait', 'sh_sold', 'sh_new_owner', 'sh_you_left',
-        'sh_you_stay',
+        'sh_you_stay', 'sh_seats_empty', 'sh_seats_held',
     ];
 
     /** The most holders one read lists. */
@@ -54,6 +67,7 @@ final class ShareGuide
             'shares.issue' => $this->issue($holder, $payload),
             'shares.offer' => $this->offer($holder, $payload),
             'shares.take' => $this->take($holder, $payload),
+            'shares.elect' => $this->elect($holder, $payload),
             'shares.after' => $this->after($holder, $org),
         };
     }
@@ -118,7 +132,7 @@ final class ShareGuide
      * Who owns the organization now: the holders by name with their shares and their part, the
      * owner seats of the board, and the people who vote for them.
      *
-     * @return array{total: string, holders: list<array{name: string, units: string, pct: string}>, more: int, owner_seats: ?int, voters: list<string>, lines: list<array>}
+     * @return array{total: string, holders: list<array{name: string, units: string, pct: string}>, more: int, owner_seats: ?int, voters: list<string>, seated: list<string>, lines: list<array>}
      */
     private function owners(object $o): array
     {
@@ -160,8 +174,16 @@ final class ShareGuide
         $lines[] = $seats !== null ? self::line('sh_owner_side', ['owners' => (int) $seats, 'names' => implode(', ', $voters), 'n' => count($voters)])
             : self::line('sh_no_board', ['names' => implode(', ', $voters), 'n' => count($voters)]);
 
+        // Who holds the owner seats: the rows of the board.
+        $seated = $seats === null ? [] : DB::table('board_seats as s')->join('users as u', 'u.id', '=', 's.holder_user_id')->where('s.board_id', $o->board_id)
+            ->where('s.seat_class', BoardSeat::CLASS_OWNER_ELECTED)->where('s.status', BoardSeat::STATUS_SEATED)->whereNull('s.deleted_at')
+            ->orderBy('u.name')->orderBy('u.id')->limit(self::HOLDERS)->pluck('u.name')->map(fn ($v) => (string) $v)->all();
+        if ($seats !== null) {
+            $lines[] = $seated === [] ? self::line('sh_seats_empty') : self::line('sh_seats_held', ['names' => implode(', ', $seated)]);
+        }
+
         return ['total' => self::number($total), 'holders' => $holders, 'more' => max(0, $count - self::HOLDERS),
-            'owner_seats' => $seats !== null ? (int) $seats : null, 'voters' => $voters, 'lines' => $lines];
+            'owner_seats' => $seats !== null ? (int) $seats : null, 'voters' => $voters, 'seated' => $seated, 'lines' => $lines];
     }
 
     private function table(string $org): array
@@ -215,6 +237,58 @@ final class ShareGuide
             ->where('seller_holder_id', '<>', (string) $holder->userId())->orderByDesc('created_at')->orderByDesc('id')->value('id');
 
         return CivicFiling::file('F-IND-021', $holder->user, ['action' => 'buy_shares', 'offer_id' => $offer !== null ? (string) $offer : '']);
+    }
+
+    /**
+     * Practice only: the owner-side election of the sample board after the sale. The forms, the ballot
+     * box, the count and the seating are the real ones. The candidacies of the owners and the end of
+     * the voting days are written here, for a real election takes days.
+     */
+    private function elect(FlowHolder $holder, array $payload): array
+    {
+        $org = is_string($payload['organization'] ?? null) && Str::isUuid($payload['organization']) ? $payload['organization'] : null;
+        $o = Rehearsal::open() && $org !== null ? DB::table('organizations')->where('id', $org)->where('slug', 'like', 'practice-%')
+            ->whereNotNull('board_id')->first(['id', 'board_id', 'agent_user_id']) : null;
+        $agent = $o !== null ? User::query()->find($o->agent_user_id) : null;
+        if ($agent === null) {
+            return ['status' => 'refused', 'reason' => __('This step is part of a practice only.')];
+        }
+        $opened = CivicFiling::file('F-ORG-003', $agent, ['organization_id' => $org, 'action' => 'open_owner_election']);
+        if ($opened['status'] !== 'accepted') {
+            return $opened;
+        }
+        $election = Election::query()->where('board_id', $o->board_id)->where('kind', Election::KIND_ORG_BOARD_OWNER)
+            ->whereNotIn('status', [Election::STATUS_FINAL, Election::STATUS_CANCELLED])->firstOrFail();
+        $race = ElectionRace::query()->where('election_id', $election->id)->firstOrFail();
+        $now = now();
+        $owners = DB::table('org_ownership_stakes')->where('organization_id', $org)->where('holder_type', OrgOwnershipStake::HOLDER_USERS)
+            ->whereNull('ended_at')->distinct()->orderBy('holder_id')->limit(self::HOLDERS)->pluck('holder_id');
+        $mine = [];
+        $others = [];
+        foreach ($owners as $uid) {
+            $id = (string) Str::uuid();
+            DB::table('candidacies')->insert(['id' => $id, 'election_id' => (string) $election->id, 'race_id' => (string) $race->id, 'user_id' => (string) $uid,
+                'status' => Candidacy::STATUS_FINALIST, 'residency_attested_at' => $now, 'validated_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+            if ((string) $uid === (string) $holder->userId()) {
+                $mine[] = $id;
+            } else {
+                $others[] = $id;
+            }
+        }
+        $race->forceFill(['status' => Election::STATUS_RANKED_OPEN])->save();
+        $election->forceFill(['status' => Election::STATUS_RANKED_OPEN, 'ranked_opens_at' => $now->copy()->subDay(), 'ranked_closes_at' => $now->copy()->addDay()])->save();
+        $cast = CivicFiling::file('F-IND-007', $holder->user, ['race_id' => (string) $race->id, 'jurisdiction_id' => (string) $race->jurisdiction_id,
+            'rankings' => [...$mine, ...$others]]);
+        if ($cast['status'] !== 'accepted') {
+            return $cast;
+        }
+        $election->forceFill(['status' => Election::STATUS_VOTING_CLOSED])->save();
+        // The recorder is the one lawful reader of the ballots for a count.
+        $recorder = app(TabulationRecorder::class);
+        $run = $recorder->begin($race, Tabulation::KIND_INITIAL);
+        $recorder->complete($run, $race, app(VoteCountingService::class)->countStv($recorder->countInput($race)));
+
+        return CivicFiling::file('F-ORG-003', $agent, ['organization_id' => $org, 'action' => 'certify', 'election_id' => (string) $election->id]);
     }
 
     private function after(FlowHolder $holder, string $org): array
