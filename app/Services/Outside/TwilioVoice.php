@@ -3,6 +3,7 @@
 namespace App\Services\Outside;
 
 use App\Jobs\FetchVoicemail;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -15,6 +16,13 @@ use Illuminate\Support\Str;
  * forwards to a second number, goes to a PBX address, or goes to voicemail. Devices of two kinds
  * ring in two rounds: first the sip: addresses, then the numbers. One round holds one kind only.
  * A call nobody answers goes to voicemail when the rule allows it.
+ *
+ * Work row W-0532: with the rule "the assistant answers my own call" a call from the owner's own
+ * telephone reaches the assistant. The caller number alone opens nothing (a caller number can be
+ * faked): the caller keys in the owner's display PIN first. Three wrong PINs end the call. After the
+ * PIN each thing the caller says is one spoken turn through the same door as a room microphone
+ * (SpokenDoor), as the owner. Nothing of the call is recorded. The words go to the conversation of
+ * the owner like every spoken turn.
  *
  * A voicemail is fetched from Twilio, stored on the private disk under the owner's id, and then
  * deleted at Twilio. Only the owner reads it. Every method here runs after the request signature
@@ -29,6 +37,13 @@ class TwilioVoice
     private const MAX_RECORDING_BYTES = 20 * 1024 * 1024;
 
     private const GREETING = 'The person you called cannot answer now. Leave a message after the tone.';
+
+    /** Work row W-0532: wrong PINs that end a call, the most turns of one call, and how long a call may talk to the assistant. */
+    public const PIN_TRIES = 3;
+
+    public const ASSISTANT_TURNS = 40;
+
+    public const ASSISTANT_MINUTES = 30;
 
     public function __construct(
         private readonly OutsideThreads $threads,
@@ -81,15 +96,102 @@ class TwilioVoice
         if ($card && $card->contact_class === 'blocked') {
             return self::twiml('<Reject reason="busy"/>');
         }
-        $route = $this->routes->choose($channel);
+        $route = $this->routes->choose($channel, null, $address);
         $call = $sid !== null ? DB::table('telephone_calls')->where('channel_id', $channel->id)->where('external_id', $sid)->first() : null;
         $call ??= $this->start($channel, $sid, $address, $card, $route);
 
         if ($route['action'] === 'voicemail') {
             return $this->voicemail($channel, $call);
         }
+        if ($route['action'] === 'assistant') {
+            // No display PIN, no assistant by telephone: the call goes to voicemail.
+            return app(\App\Services\Household\SharedDisplay::class)->hasPin($uid) ? $this->askPin($channel, $call, false) : $this->voicemail($channel, $call);
+        }
 
         return $this->dial($channel, $call, self::rounds($route['targets'])[0] ?? [], $route['ring_seconds']);
+    }
+
+    /** The caller keyed in digits. A right PIN opens the assistant for this call. Three wrong PINs end the call. */
+    public function assistantPin(object $channel, string $callId, array $f): string
+    {
+        $call = $this->call($channel, $callId);
+        if (! $call || (string) $call->route_action !== 'assistant') {
+            return self::twiml('<Hangup/>');
+        }
+        $uid = (string) $channel->user_id;
+        $triesKey = 'twl:assistant:tries:'.$call->id;
+        $digits = is_scalar($f['Digits'] ?? null) ? preg_replace('/\D+/', '', (string) $f['Digits']) : '';
+        if ($digits !== '' && app(\App\Services\Household\SharedDisplay::class)->checkPin($uid, (string) $digits)) {
+            Cache::forget($triesKey);
+            Cache::put('twl:assistant:open:'.$call->id, 0, now()->addMinutes(self::ASSISTANT_MINUTES));
+            $this->mark($call, 'answered', 'Answered by the assistant.');
+
+            return $this->listen($channel, $call, __('Yes? Say what you need.'));
+        }
+        $tries = (int) Cache::get($triesKey, 0) + 1;
+        Cache::put($triesKey, $tries, now()->addMinutes(self::ASSISTANT_MINUTES));
+        if ($tries >= self::PIN_TRIES) {
+            $this->mark($call, 'missed', 'A caller from your own number gave a wrong PIN three times.', true);
+
+            return self::twiml('<Say>'.self::x(__('That PIN is not right. Goodbye.')).'</Say><Hangup/>');
+        }
+
+        return $this->askPin($channel, $call, true);
+    }
+
+    /** The caller said something after the PIN. It is one spoken turn of the owner. */
+    public function assistantTurn(object $channel, string $callId, array $f): string
+    {
+        $call = $this->call($channel, $callId);
+        $openKey = $call ? 'twl:assistant:open:'.$call->id : '';
+        $turns = $call ? Cache::get($openKey) : null;
+        if (! $call || (string) $call->route_action !== 'assistant' || $turns === null) {
+            // No PIN was given for this call: nothing is heard.
+            return self::twiml('<Hangup/>');
+        }
+        $words = is_scalar($f['SpeechResult'] ?? null) ? trim(mb_substr((string) $f['SpeechResult'], 0, \App\Services\Assistant\Voice\SpokenDoor::WORDS_MAX)) : '';
+        $plain = trim((string) preg_replace('/[^a-z ]+/', '', mb_strtolower($words)));
+        if ($words === '' || in_array($plain, ['goodbye', 'bye', 'good bye', 'hang up', 'that is all', 'thats all'], true) || (int) $turns >= self::ASSISTANT_TURNS) {
+            Cache::forget($openKey);
+
+            return self::twiml('<Say>'.self::x(__('Goodbye.')).'</Say><Hangup/>');
+        }
+        Cache::put($openKey, (int) $turns + 1, now()->addMinutes(self::ASSISTANT_MINUTES));
+        $owner = \App\Models\User::query()->find($channel->user_id);
+        if (! $owner || in_array((string) $owner->status, ['closed', 'deceased'], true)) {
+            Cache::forget($openKey);
+
+            return self::twiml('<Hangup/>');
+        }
+        try {
+            $reply = app(\App\Services\Assistant\Voice\SpokenDoor::class)->turn($owner, '', $words, 'phone-'.$call->id);
+            $speech = $reply['speech'] !== '' ? $reply['speech'] : __('Done.');
+        } catch (\Throwable $e) {
+            report($e);
+            $speech = __('The assistant cannot answer now. Try again later.');
+        }
+
+        return $this->listen($channel, $call, mb_substr($speech, 0, 1200));
+    }
+
+    private function askPin(object $channel, object $call, bool $again): string
+    {
+        $say = $again ? __('That PIN is not right. Enter your PIN, then the hash key.') : __('Enter your PIN, then the hash key.');
+
+        return self::twiml(
+            '<Gather input="dtmf" finishOnKey="#" timeout="10" numDigits="8" action="'.self::x(TwilioChannel::hook($channel, 'assistant-pin', (string) $call->id)).'">'
+            .'<Say>'.self::x($say).'</Say></Gather><Hangup/>'
+        );
+    }
+
+    /** Says one answer and listens for the next words of the caller. Silence ends the call. */
+    private function listen(object $channel, object $call, string $say): string
+    {
+        return self::twiml(
+            '<Gather input="speech" speechTimeout="auto" timeout="8" action="'.self::x(TwilioChannel::hook($channel, 'assistant', (string) $call->id)).'">'
+            .'<Say>'.self::x($say).'</Say></Gather>'
+            .'<Say>'.self::x(__('Goodbye.')).'</Say><Hangup/>'
+        );
     }
 
     /** The ringing round ended. Answered: done. Not answered: the next round, then voicemail when the rule allows it. */
