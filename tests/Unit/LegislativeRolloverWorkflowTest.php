@@ -54,6 +54,8 @@ final class LegislativeRolloverWorkflowTest extends TestCase
             'residency_confirmations' => 'user_id jurisdiction_id is_active depth',
             'executives' => 'jurisdiction_id status',
             'vacancies' => 'seat_id status filled_by_user_id filled_at',
+            // W-0712: the certification reads the place's own number of panel seats per member place (PanelSeatsEnd).
+            'constitutional_settings' => 'jurisdiction_id type_b_seats_per_child',
         ];
         foreach ($tables as $name => $columns) {
             DB::connection()->getSchemaBuilder()->create($name, function (Blueprint $t) use ($columns): void {

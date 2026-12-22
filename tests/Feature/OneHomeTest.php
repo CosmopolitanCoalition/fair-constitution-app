@@ -27,6 +27,7 @@ class OneHomeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite(); // a lane folder has no built front end
         foreach (['petitions', 'elections', 'residency_claims', 'residency_confirmations', 'jurisdictions', 'users'] as $table) {
             Schema::dropIfExists($table);
         }

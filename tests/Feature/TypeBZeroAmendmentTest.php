@@ -685,6 +685,7 @@ class TypeBZeroAmendmentTest extends TestCase
             $t->text('payload')->nullable();
             $t->timestamp('fires_at')->nullable();
             $t->timestamps();
+            $t->softDeletes();
         });
         Schema::create('legislature_type_b_groupings', function (Blueprint $t) {
             $t->uuid('id')->primary();
