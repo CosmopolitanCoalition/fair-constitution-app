@@ -415,7 +415,9 @@ echo "(7) room_capture.sh"
 WS7="$(make_workspace)"
 mkdir -p "$WS7/nogrim"
 for p in id sudo; do cp "$WS7/bin/$p" "$WS7/nogrim/$p"; done
-out=$(env PATH="$WS7/nogrim:/usr/bin:/bin" STUB_LOG="$WS7/stub.log" sh "$CAPTURE" 2>&1); rc=$?
+# The search path holds no system folder: a real box has grim in /usr/bin (Discovery, 2026-12-22),
+# and the case "grim absent" then found it. The script uses no outside program before this check.
+out=$(env PATH="$WS7/nogrim" STUB_LOG="$WS7/stub.log" /bin/sh "$CAPTURE" 2>&1); rc=$?
 assert_eq "grim absent: exit 3" "$rc" "3"
 printf '%s\n' "$out" > "$WS7/cap.txt"
 assert_contains "it says grim is absent" "$WS7/cap.txt" "grim is not installed"
