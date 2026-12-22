@@ -38,6 +38,10 @@ use Ramsey\Uuid\Uuid;
  *                   seats and the worker seats the Art. III section 6 math gives (all vacant), and its
  *                   worker-side election in its ranked window: one race for the worker seats. The
  *                   person, the cast `members` (the candidates) and `voters` are active workers.
+ *                   With `small` (a sample name, work row W-0895) a second sample employer too: its
+ *                   board of three owner seats and no worker seat, and one active worker fewer than
+ *                   the first-seat threshold of the place (each a sample person, at most 99: the
+ *                   threshold has a ceiling of 100). Civic\WorkerSeatGuide lets it hire one more.
  *   org2-agreement  nothing but the cast: the other party of the agreement is a sample person.
  *   org2-endorse    a sample place where the person and the cast `members` live, a general election
  *                   open for candidates with one race, the first member's candidacy checked by the
@@ -66,7 +70,8 @@ final class OrgWorlds
         return match ($make) {
             'org2-join' => $this->join($one('agent'), $key),
             'org2-board' => $this->board($holder, $cast, $names('members'), $names('voters'), $one('agent'), $key),
-            'org2-workers' => $this->workers($holder, $cast, $names('members'), $names('voters'), $one('agent'), (int) ($with['workers'] ?? 0), $key),
+            'org2-workers' => $this->workers($holder, $cast, $names('members'), $names('voters'), $one('agent'), (int) ($with['workers'] ?? 0), $key,
+                is_string($with['small'] ?? null) ? $with['small'] : null),
             'org2-agreement' => $this->agreement($one('party')),
             'org2-endorse' => $this->endorse($holder, $cast, $names('members'), $key),
         };
@@ -99,7 +104,7 @@ final class OrgWorlds
             'jurisdiction_id' => $place, 'orders' => $this->orders($candidacies)];
     }
 
-    private function workers(User $holder, array $cast, array $candidates, array $voters, ?User $agent, int $workers, \Closure $key): array
+    private function workers(User $holder, array $cast, array $candidates, array $voters, ?User $agent, int $workers, \Closure $key, ?string $small = null): array
     {
         $place = $this->place($key('place'));
         $org = $this->organization($key('organization'), $place, 'Sample workshop', Organization::STRUCTURE_STOCK, $agent, $workers);
@@ -118,7 +123,38 @@ final class OrgWorlds
             : [null, null, []];
 
         return ['id' => $org, 'organization_id' => $org, 'board_id' => $board, 'election_id' => $election, 'race_id' => $race,
-            'jurisdiction_id' => $place, 'orders' => $this->orders($candidacies)];
+            'jurisdiction_id' => $place, 'orders' => $this->orders($candidacies)]
+            + ($small !== null ? ['small_id' => $this->smallEmployer($small, $place, $agent, $min, $key)] : []);
+    }
+
+    /**
+     * Work row W-0895: a second sample employer one worker below the first-seat threshold. Each
+     * worker is a real row of a sample person (CoDeterminationService::recompute counts rows). The
+     * people and their worker rows go in as two statements.
+     */
+    private function smallEmployer(string $name, string $place, ?User $agent, int $min, \Closure $key): string
+    {
+        $n = max(0, min(99, $min - 1));
+        $org = $this->organization($key('small'), $place, $name, Organization::STRUCTURE_STOCK, $agent, $n);
+        $this->boardOf($org, 3, $n, 0, $key, 'small:');
+        $now = now();
+        $terms = \Illuminate\Support\Facades\Schema::hasColumn('users', 'terms_accepted_at');
+        $people = [];
+        $rows = [];
+        for ($i = 1; $i <= $n; $i++) {
+            $id = $key('small:person:'.$i);
+            $people[] = ['id' => $id, 'name' => 'Sample worker '.$i.' of the small employer', 'email' => 'practice-'.$id.'@practice.invalid',
+                'password' => \App\Services\Flows\Practice\Scenarios::NO_SIGN_IN, 'created_at' => $now, 'updated_at' => $now]
+                + ($terms ? ['terms_accepted_at' => $now] : []);
+            $rows[] = ['id' => $key('small:worker:'.$i), 'employer_type' => OrgWorker::EMPLOYER_ORGANIZATIONS, 'employer_id' => $org,
+                'user_id' => $id, 'status' => OrgWorker::STATUS_ACTIVE, 'started_at' => $now->copy()->subMonth(), 'created_at' => $now, 'updated_at' => $now];
+        }
+        if ($people !== []) {
+            DB::table('users')->insert($people);
+            DB::table('org_workers')->insert($rows);
+        }
+
+        return $org;
     }
 
     private function agreement(?User $party): array
@@ -183,9 +219,9 @@ final class OrgWorlds
     }
 
     /** The board of a sample organization: its owner seats and worker seats, every seat vacant. */
-    private function boardOf(string $org, int $owners, int $workers, int $workerSeats, \Closure $key): string
+    private function boardOf(string $org, int $owners, int $workers, int $workerSeats, \Closure $key, string $part = ''): string
     {
-        $board = $key('board');
+        $board = $key($part.'board');
         // The co-determination snapshot (boards.worker_seats) keeps its zero-init: only
         // CoDeterminationService writes it (Art. III section 6 pin). The flow reads the worker side
         // through the formula and the board_seats rows.
@@ -196,7 +232,7 @@ final class OrgWorlds
         foreach ([[BoardSeat::CLASS_OWNER_ELECTED, $owners], [BoardSeat::CLASS_WORKER_ELECTED, $workerSeats]] as [$class, $n]) {
             for ($i = 0; $i < $n; $i++) {
                 $no++;
-                DB::table('board_seats')->insert(['id' => $key('seat:'.$no), 'board_id' => $board, 'seat_class' => $class, 'seat_no' => $no,
+                DB::table('board_seats')->insert(['id' => $key($part.'seat:'.$no), 'board_id' => $board, 'seat_class' => $class, 'seat_no' => $no,
                     'is_chair' => false, 'status' => BoardSeat::STATUS_VACANT, 'created_at' => now(), 'updated_at' => now()]);
             }
         }

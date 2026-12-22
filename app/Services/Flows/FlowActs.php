@@ -248,6 +248,10 @@ class FlowActs
         'workers.seats' => ['writes' => false, 'fields' => [], 'class' => Civic\WorkerSeatGuide::class, 'sample_only' => true, 'reads_answers' => ['employer']],
         'workers.election' => ['writes' => false, 'fields' => [], 'class' => Civic\WorkerSeatGuide::class, 'sample_only' => true, 'reads_answers' => ['employer']],
         'workers.ballot' => ['writes' => false, 'fields' => [], 'class' => Civic\WorkerSeatGuide::class, 'sample_only' => true, 'reads_answers' => ['employer']],
+        // Work row W-0895, practice only: a small sample employer hires one worker and the box counts again
+        // (CoDeterminationService::recompute, which opens the worker-side election through F-ORG-004 by itself).
+        'workers.small' => ['writes' => false, 'fields' => [], 'class' => Civic\WorkerSeatGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'workers.grow' => ['writes' => true, 'fields' => ['employer'], 'class' => Civic\WorkerSeatGuide::class, 'forms' => ['F-ORG-004']],
         'agree.people' => ['writes' => false, 'fields' => [], 'class' => Civic\AgreementGuide::class, 'sample_only' => true, 'reads_answers' => ['find']],
         'agree.create' => ['writes' => true, 'fields' => ['title', 'terms', 'party'], 'class' => Civic\AgreementGuide::class, 'forms' => ['F-IND-020']],
         'agree.counter' => ['writes' => true, 'fields' => [], 'class' => Civic\AgreementGuide::class, 'forms' => ['F-IND-020']],

@@ -92,7 +92,8 @@ final class Scenarios
         // Lane GF12 (Worlds\OrgWorlds): a sample organization to join, its board elections, an agreement, an endorsement.
         'org2-join' => ['with' => ['agent'], 'names' => []],
         'org2-board' => ['with' => ['members', 'voters', 'agent'], 'names' => []],
-        'org2-workers' => ['with' => ['members', 'voters', 'agent', 'workers'], 'names' => []],
+        // Work row W-0895: `small` names a second sample employer one worker below the first worker seat.
+        'org2-workers' => ['with' => ['members', 'voters', 'agent', 'workers', 'small'], 'names' => ['small']],
         'org2-agreement' => ['with' => ['party'], 'names' => []],
         'org2-endorse' => ['with' => ['members'], 'names' => []],
         // Lane GF14 (Worlds\RoleWorlds): a court to file before, a chamber's budget, a court seat to nominate to, a department report, an election to schedule.

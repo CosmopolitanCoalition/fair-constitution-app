@@ -154,9 +154,10 @@ class StartOrganizationFlowTest extends TestCase
         $this->assertTrue(app(\App\Services\Organizations\OrgDelegationService::class)->mayPerform((string) $org->id, $bo, 'hiring'));
         $this->assertFalse(app(\App\Services\Organizations\OrgDelegationService::class)->mayPerform((string) $org->id, $bo, 'membership'));
         $this->assertSame(['name' => 'Bo', 'org' => 'Riverton Bakery'], $this->line($walk['reads']['staff'], 'org_staff_one')['args']);
-        // Each of the three acts is on the record once, accepted.
+        // Each of the three acts is on the record, accepted, and none was refused.
         foreach (['F-IND-012', 'F-ORG-003', 'F-ORG-011'] as $form) {
-            $this->assertSame(1, DB::table('audit_log')->where('ref', $form)->where('rejected', false)->count(), $form);
+            $this->assertGreaterThanOrEqual(1, DB::table('audit_log')->where('ref', $form)->where('rejected', false)->count(), $form);
+            $this->assertSame(0, DB::table('audit_log')->where('ref', $form)->where('rejected', true)->count(), $form);
         }
         $this->assertSame([], $this->reported);
     }

@@ -36,7 +36,8 @@ const GUIDES = {
 const keysOf = (file) => [...read(file).match(/KEYS = \[([\s\S]*?)\];/)[1].matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
 const SAMPLE = { place: 'Sampleton', n: 5, title: 'Sample act', reason: 'Sample reason', citation: 'Art. III', no: 'EO-2027-01', record: 'EO-2027-01: Sample',
     name: 'Sample person', date: '2027-03-01', seats: 2, total: 7, quota: 3, names: 'Sample A, Sample B', min: 100, par: 2000, workers: 100,
-    owners: 3, vacant: 3, cause: 'Sample cause', text: 'Sample text' }; // W-0876 the cause of an audit, W-0878 the text of a version
+    owners: 3, vacant: 3, cause: 'Sample cause', text: 'Sample text', // W-0876 the cause of an audit, W-0878 the text of a version
+    org: 'Sample workshop', task: 'Sample task' }; // W-0894 a helper of an organization and the kind of task
 const line = (key, keys = {}) => ({ key, args: { ...SAMPLE }, keys });
 const FIRST = { 'exo.office': 'exo', 'cert.board': 'cert', 'bill.chamber': 'bill' };
 
