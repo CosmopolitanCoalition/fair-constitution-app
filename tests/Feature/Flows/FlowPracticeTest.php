@@ -682,6 +682,54 @@ class FlowPracticeTest extends TestCase
         $this->assertSame([], app(FlowActs::class)->practiceBlock(['service' => 'tasks.add']));
     }
 
+    public function test_a_class_named_only_in_static_calls_is_read_method_by_method(): void
+    {
+        $helper = function (string $clean, string $other = "unlink('/tmp/x');") {
+            File::ensureDirectoryExists($this->fixtureApp.'/Services');
+            File::put($this->fixtureApp.'/Services/Helper.php',
+                "<?php\nnamespace App\\Services;\nclass Helper\n{\n    public static function clean(string \$v): string\n    {\n        {$clean}\n    }\n\n    public function remove(): void\n    {\n        {$other}\n    }\n\n    public static function wipe(): void\n    {\n        rmdir('/tmp/y');\n    }\n}\n");
+        };
+        // The folder of the fixture app has a random name: the lines are compared as `app/...`.
+        $scan = fn () => preg_replace('#^(\w+ at )app-\w+/#', '$1app/', (new RehearsalScan($this->fixtureApp))->form('F-IND-010'));
+
+        // The handler runs one static method that changes nothing: the file call of another method is not reached.
+        $helper('return trim($v);');
+        $this->handlerSource("return [\\App\\Services\\Helper::clean('a')];");
+        $this->assertSame([], $scan());
+
+        // A call inside the method that is run is found, with its own line.
+        $helper("touch('/tmp/z');\n        return \$v;");
+        $this->assertSame(['files at app/Services/Helper.php:7'], $scan());
+
+        // A second static method that is run is read too.
+        $helper('return trim($v);');
+        $this->handlerSource("\\App\\Services\\Helper::wipe();\n        return [\\App\\Services\\Helper::clean('a')];");
+        $this->assertSame(['files at app/Services/Helper.php:17'], $scan());
+
+        // The method calls other code of its class: the whole class is read.
+        $helper('return self::other($v);');
+        $this->handlerSource("return [\\App\\Services\\Helper::clean('a')];");
+        $this->assertSame(['files at app/Services/Helper.php:12', 'files at app/Services/Helper.php:17'], $scan());
+
+        // Any mention that is not a static call reads the whole class: an object, a class name, a method that is not static.
+        $helper('return trim($v);');
+        foreach ([
+            "\$h = new \\App\\Services\\Helper;\n        return [\\App\\Services\\Helper::clean('a')];",
+            "return [app(\\App\\Services\\Helper::class), \\App\\Services\\Helper::clean('a')];",
+            "return [\\App\\Services\\Helper::remove()];",
+            "return [\\App\\Services\\Helper::absent()];",
+        ] as $body) {
+            $this->handlerSource($body);
+            $this->assertSame(['files at app/Services/Helper.php:12', 'files at app/Services/Helper.php:17'], $scan(), $body);
+        }
+
+        // The classes the method names are followed from the method.
+        $helper('return \\App\\Services\\Deeper::run($v);');
+        File::put($this->fixtureApp.'/Services/Deeper.php', "<?php\nnamespace App\\Services;\nclass Deeper\n{\n    public static function run(string \$v): string\n    {\n        return (string) shell_exec(\$v);\n    }\n}\n");
+        $this->handlerSource("return [\\App\\Services\\Helper::clean('a')];");
+        $this->assertSame(['process at app/Services/Deeper.php:7'], $scan());
+    }
+
     public function test_a_rehearsal_inside_a_rehearsal_is_refused_and_the_open_flag_clears_after_a_fault(): void
     {
         $r = new Rehearsal;
