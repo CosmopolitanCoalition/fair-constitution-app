@@ -5,6 +5,7 @@ namespace App\Services\NodeCare;
 use App\Models\User;
 use App\Services\Backup\BackupSeal;
 use App\Services\Backup\BackupStore;
+use App\Services\Backup\FilesBackup;
 use App\Services\Mesh\WaitingDeliveries;
 use App\Support\RealPeople;
 use Illuminate\Support\Facades\DB;
@@ -15,18 +16,21 @@ use Illuminate\Support\Str;
  * Lane node-watch-copies (W-0668) - the restore drill, and the read-back of a whole copy.
  *
  * A drill brings ONE chosen item back from ONE chosen copy: one table, or one person's rows of one
- * table (for example a person's notes). Only the chunks that hold that table are read back from the
- * copy home. Each chunk is checked against the checksum this node kept, then opened with the key the
+ * table (for example a person's notes), or one file, or one dumped file of the chat databases. Only the chunks that hold that table are read back from the
+ * copy home (NodeCopyReader). Each chunk is checked against the checksum this node kept, then opened with the key the
  * owner enters for the drill. The table file is written to a scratch folder, its rows are read, and
  * the item is compared with the same item in the live tables now. The page shows "matches" or the
  * difference. Nothing in the live data changes. The scratch folder is emptied after each drill.
  *
  * A full restore stays the operator's procedure: readBack() writes the whole backup folder back from
- * the copy home, and `backup:restore-people --from=<folder>` restores it.
+ * the copy home, and `backup:restore-people --from=<folder>` restores the rows of people.
  */
 class NodeCopyDrill
 {
-    public const KINDS = ['table', 'person'];
+    public const KINDS = ['table', 'person', 'file', 'part'];
+
+    /** The kinds of item each kind of copy holds. */
+    private const HOLDS = ['people' => ['table', 'person'], 'files' => ['file'], 'matrix' => ['part']];
 
     /** Example ids the result names for each kind of difference. */
     private const EXAMPLES = 10;
@@ -43,11 +47,30 @@ class NodeCopyDrill
     }
 
     /**
-     * Runs one drill. $person is an email address or the id of a person on this node, for the kind "person".
+     * Runs one drill. $table names the item: a table, a file ("private/letters/a.pdf", or empty for
+     * any one file) or a dumped file. $person is an email address or the id of a person on this node,
+     * for the kind "person".
      *
      * @return array{id: ?string, status: string, error: ?string, result: ?array}
      */
     public function drill(User $by, string $copyId, string $keyText, string $kind, string $table, ?string $person): array
+    {
+        return $this->run($by, $copyId, BackupSeal::keyFromText($keyText), $kind, $table, $person);
+    }
+
+    /**
+     * A drill at the console of the box, with the key the box seals its copies with. It proves that
+     * the copy comes back whole. Only a drill with the key the owner enters proves that the owner
+     * kept the key.
+     *
+     * @return array{id: ?string, status: string, error: ?string, result: ?array}
+     */
+    public function drillHere(User $by, string $copyId, string $kind, string $table, ?string $person): array
+    {
+        return $this->run($by, $copyId, BackupSeal::configuredKey(), $kind, $table, $person);
+    }
+
+    private function run(User $by, string $copyId, ?string $backupKey, string $kind, string $table, ?string $person): array
     {
         if (! $this->ready()) {
             return $this->refuse(null, $by, $kind, $table, null, __('Copies are not ready on this box yet.'));
@@ -55,6 +78,12 @@ class NodeCopyDrill
         $copy = $this->copies->copy($copyId);
         if ($copy === null || $copy->status !== 'confirmed') {
             return $this->refuse(null, $by, $kind, $table, null, __('Choose a copy that the copy home confirmed.'));
+        }
+        if (! in_array($kind, self::HOLDS[(string) ($copy->kind ?? 'people')] ?? [], true)) {
+            return $this->refuse($copy, $by, $kind, $table, null, __('This copy does not hold that kind of item. Choose another copy.'));
+        }
+        if ($kind === 'file' || $kind === 'part') {
+            return $this->fileDrill($by, $copy, $backupKey, $kind, $table);
         }
         $tables = json_decode((string) $copy->tables, true) ?: [];
         if (! in_array($kind, self::KINDS, true) || ! preg_match('/^[a-z0-9_]{1,64}$/', $table) || ! in_array($table, $tables, true)) {
@@ -70,7 +99,6 @@ class NodeCopyDrill
                 return $this->refuse($copy, $by, $kind, $table, $userId, __('This table has no rows by person. Choose the whole table.'));
             }
         }
-        $backupKey = BackupSeal::keyFromText($keyText);
         if ($backupKey === null) {
             return $this->refuse($copy, $by, $kind, $table, $userId, __('This is not a backup key. Enter the key you kept for this box.'));
         }
@@ -129,6 +157,27 @@ class NodeCopyDrill
         return ['id' => $id, 'status' => $status, 'error' => null, 'result' => $result];
     }
 
+    /** The drill of one file. The file goes to a scratch folder, is compared, and is removed. */
+    private function fileDrill(User $by, object $copy, ?string $backupKey, string $kind, string $name): array
+    {
+        $name = trim($name);
+        if ($backupKey === null) {
+            return $this->refuse($copy, $by, $kind, $name, null, __('This is not a backup key. Enter the key you kept for this box.'));
+        }
+        $scratch = rtrim((string) config('node_care.copies.drill_root'), '/').'/'.Str::uuid();
+        try {
+            $this->box->ensure($scratch);
+            $result = $kind === 'file' ? $this->fileFromCopy($copy, $backupKey, $scratch, $name) : $this->partFromCopy($copy, $backupKey, $scratch, $name);
+        } catch (\Throwable $e) {
+            return $this->refuse($copy, $by, $kind, $name, null, mb_substr($e->getMessage(), 0, 300));
+        } finally {
+            $this->box->remove($scratch);
+        }
+        $status = $result['matches'] ? 'matches' : 'differs';
+
+        return ['id' => $this->record($copy, $by, $kind, $result['item'], null, $status, $result, null), 'status' => $status, 'error' => null, 'result' => $result];
+    }
+
     /**
      * Writes the whole backup folder of a copy into $dir, from the copy home, for the operator's
      * full restore. Every file is checked against its checksum. Gives null, or one plain sentence.
@@ -156,7 +205,7 @@ class NodeCopyDrill
         }
 
         return DB::table('node_copy_drills')->orderByDesc('created_at')->limit(30)->get()->map(fn ($d) => [
-            'id' => (string) $d->id, 'copy_id' => (string) $d->copy_id, 'kind' => (string) $d->item_kind, 'table' => (string) $d->table_name,
+            'id' => (string) $d->id, 'copy_id' => (string) $d->copy_id, 'kind' => (string) $d->item_kind, 'table' => (string) (($d->item_name ?? null) ?: $d->table_name),
             'status' => (string) $d->status, 'error' => $d->error, 'result' => json_decode((string) $d->result, true),
             'at' => WaitingDeliveries::iso($d->created_at),
         ])->values()->all();
@@ -170,98 +219,99 @@ class NodeCopyDrill
      */
     private function bringFiles(object $copy, string $backupKey, ?array $only, string $into, bool $bounded = true): ?string
     {
-        $key = NodeCopyPack::copyKey($backupKey, (string) $copy->wire_id);
-        $chunks = (int) $copy->chunks;
-        $size = (int) $copy->chunk_bytes;
-        $total = (int) $copy->plain_bytes;
-        $budget = $bounded ? max(1, (int) config('node_care.copies.drill_max_chunks', 512)) : PHP_INT_MAX;
-        $read = 0;
-        $cache = [];
-        $open = function (int $index) use ($copy, $key, $chunks, &$read, &$cache, $budget): ?string {
-            if (isset($cache[$index])) {
-                return $cache[$index];
-            }
-            if (++$read > $budget) {
-                throw new \RuntimeException(__('This item is too large for a drill. Choose one person.'));
-            }
-            $sealed = $this->copies->fetchChunk($copy, $index);
-            if ($sealed === null) {
-                throw new \RuntimeException(__('The copy home did not give back a chunk, or it was changed there.'));
-            }
-            $plain = NodeCopyPack::open($key, (string) $copy->wire_id, $index, $index === $chunks - 1, $sealed);
-            if ($plain === null) {
-                throw new \RuntimeException(__('The copy does not open with this key. Enter the key you kept for this box.'));
-            }
-            // Only the last chunk read is kept, so memory stays at one chunk.
-            $cache = [$index => $plain];
-
-            return $plain;
-        };
-        $range = function (int $offset, int $length) use ($open, $size): string {
-            $out = '';
-            while ($length > 0) {
-                $index = intdiv($offset, $size);
-                $plain = (string) $open($index);
-                $from = $offset - $index * $size;
-                $piece = substr($plain, $from, $length);
-                if ($piece === '') {
-                    throw new \RuntimeException(__('The copy ends too soon.'));
-                }
-                $out .= $piece;
-                $offset += strlen($piece);
-                $length -= strlen($piece);
-            }
-
-            return $out;
-        };
-
         try {
-            $prefix = $range(0, min(8, $total));
-            $headerBytes = $this->pack->headerBytes($prefix);
-            if ($headerBytes === null || $headerBytes > $total) {
-                return __('The copy does not read.');
-            }
-            $header = $this->pack->header($range(0, $headerBytes));
-            if ($header === null) {
-                return __('The copy does not read.');
-            }
-            $at = $header['start'];
-            foreach ($header['files'] as $f) {
-                $wanted = $only === null || in_array($f['path'], $only, true);
-                if ($wanted) {
-                    $file = "$into/".$f['path'];
-                    $this->box->ensure(dirname($file));
-                    $fh = fopen($file.'.part', 'wb');
-                    $hash = hash_init('sha256');
-                    $left = $f['bytes'];
-                    $pos = $at;
-                    while ($left > 0) {
-                        $piece = $range($pos, (int) min($left, $size));
-                        fwrite($fh, $piece);
-                        hash_update($hash, $piece);
-                        $pos += strlen($piece);
-                        $left -= strlen($piece);
-                    }
-                    fclose($fh);
-                    if ($f['sha256'] !== '' && ! hash_equals($f['sha256'], hash_final($hash))) {
-                        @unlink($file.'.part');
-
-                        return __('A file in the copy does not match its checksum: :file', ['file' => $f['path']]);
-                    }
-                    rename($file.'.part', $file);
-                }
-                $at += $f['bytes'];
-            }
-            foreach ((array) $only as $path) {
-                if (! is_file("$into/$path")) {
-                    return __('The copy does not hold this item.');
-                }
+            $reader = $this->reader($copy, $backupKey, $bounded);
+            foreach ($only ?? array_keys($reader->files()) as $path) {
+                $this->box->ensure(dirname("$into/$path"));
+                $reader->save($path, "$into/$path");
             }
         } catch (\RuntimeException $e) {
             return $e->getMessage();
         }
 
         return null;
+    }
+
+    private function reader(object $copy, string $backupKey, bool $bounded = true): NodeCopyReader
+    {
+        return new NodeCopyReader($this->copies, $this->pack, $copy, $backupKey,
+            $bounded ? max(1, (int) config('node_care.copies.drill_max_chunks', 512)) : PHP_INT_MAX);
+    }
+
+    // ── One file, and one dumped file of the chat databases ──────────────────────────────────
+
+    /**
+     * One file of a file backup. The index of the backup names the file with its size and checksum.
+     * With no name given, one file is taken at random. Only the bytes of that file come back. The
+     * file is checked against the index, then compared with the file on this box now.
+     */
+    private function fileFromCopy(object $copy, string $backupKey, string $scratch, string $name): array
+    {
+        $reader = $this->reader($copy, $backupKey);
+        $found = null;
+        $base = '';
+        $seen = 0;
+        foreach (array_keys($reader->files()) as $path) {
+            if (! preg_match('/^(files-\d{4,})\.index\.jsonl\.gz$/', (string) $path, $m)) {
+                continue;
+            }
+            $reader->save((string) $path, "$scratch/index.gz");
+            $gz = gzopen("$scratch/index.gz", 'rb');
+            while (($line = gzgets($gz)) !== false) {
+                $row = json_decode($line, true);
+                if (! is_array($row) || ! empty($row['gone'])) {
+                    continue;
+                }
+                if ($name !== '' ? $row['s'].'/'.$row['p'] === $name : random_int(1, ++$seen) === 1) {
+                    [$found, $base] = [$row, $m[1]];
+                    if ($name !== '') {
+                        break;
+                    }
+                }
+            }
+            gzclose($gz);
+            if ($name !== '' && $found !== null) {
+                break;
+            }
+        }
+        if ($found === null) {
+            throw new \RuntimeException($name === '' ? __('This copy holds no file.') : __('The copy does not hold this item.'));
+        }
+        $item = $found['s'].'/'.$found['p'];
+        $zip = "$base.zip";
+        $got = ZipEntry::extract(fn (int $at, int $length) => $reader->read($zip, $at, $length), $reader->size($zip), $item, "$scratch/restored");
+        if ($got === null || $got['bytes'] !== (int) $found['b'] || ! hash_equals((string) $found['sha256'], $got['sha256'])) {
+            throw new \RuntimeException(__('A file in the copy does not match its checksum: :file', ['file' => $item]));
+        }
+        $root = app(FilesBackup::class)->stores()[$found['s']] ?? null;
+        $live = $root === null ? null : "$root/{$found['p']}";
+
+        return $this->compareFile($item, $got, $live, $reader->chunksRead());
+    }
+
+    /**
+     * One dumped file of the chat databases. It is checked against the checksum of the copy, then
+     * compared with the same file of the backup on this box. The live chat changes all the time, so
+     * the backup is the original.
+     */
+    private function partFromCopy(object $copy, string $backupKey, string $scratch, string $name): array
+    {
+        $reader = $this->reader($copy, $backupKey);
+        if ($name === '' || $name === 'manifest.json' || ! $reader->has($name)) {
+            throw new \RuntimeException(__('The copy does not hold this item.'));
+        }
+        $reader->save($name, "$scratch/restored");
+
+        return $this->compareFile($name, ['sha256' => (string) hash_file('sha256', "$scratch/restored"), 'bytes' => (int) filesize("$scratch/restored")],
+            rtrim((string) $copy->source_dir, '/').'/'.$name, $reader->chunksRead());
+    }
+
+    /** @param array{sha256: string, bytes: int} $got */
+    private function compareFile(string $item, array $got, ?string $original, int $chunks): array
+    {
+        $state = $original === null || ! is_file($original) ? 'gone' : (hash_equals((string) hash_file('sha256', $original), $got['sha256']) ? 'same' : 'changed');
+
+        return ['matches' => $state === 'same', 'item' => $item, 'bytes' => $got['bytes'], 'sha256' => $got['sha256'], 'original' => $state, 'chunks_read' => $chunks];
     }
 
     // ── The comparison ───────────────────────────────────────────────────────────────────────
@@ -396,7 +446,7 @@ class NodeCopyDrill
             'table_name' => mb_substr($table, 0, 64), 'user_id' => $userId, 'status' => $status,
             'result' => $result !== null ? json_encode($result) : null, 'error' => $error !== null ? mb_substr($error, 0, 300) : null,
             'created_by' => (string) $by->id, 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ] + (Schema::hasColumn('node_copy_drills', 'item_name') ? ['item_name' => mb_substr($table, 0, 500)] : []));
 
         return $id;
     }

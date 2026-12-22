@@ -82,9 +82,10 @@ class NodeCareController extends Controller
     public function chooseHome(Request $r): JsonResponse
     {
         $this->operatorOnly($r);
-        $v = $r->validate(['link_id' => ['required', 'uuid'], 'every_hours' => ['nullable', 'integer', 'min:1', 'max:720']]);
+        $v = $r->validate(['link_id' => ['required', 'uuid'], 'every_hours' => ['nullable', 'integer', 'min:1', 'max:720'],
+            'kinds' => ['nullable', 'array', 'max:3'], 'kinds.*' => ['string', 'in:people,matrix,files']]);
 
-        return $this->answer($r, $this->copies->choose($r->user(), $v['link_id'], $v['every_hours'] ?? null));
+        return $this->answer($r, $this->copies->choose($r->user(), $v['link_id'], $v['every_hours'] ?? null, $v['kinds'] ?? null));
     }
 
     public function stopHome(Request $r, string $id): JsonResponse
@@ -114,10 +115,11 @@ class NodeCareController extends Controller
     {
         $this->operatorOnly($r);
         $v = $r->validate([
-            'key' => ['required', 'string', 'max:500'], 'kind' => ['required', 'in:table,person'],
-            'table' => ['required', 'string', 'max:64'], 'person' => ['nullable', 'string', 'max:190'],
+            'key' => ['required', 'string', 'max:500'], 'kind' => ['required', 'in:table,person,file,part'],
+            // The item: a table, a dumped file, or the path of a file. An empty path takes any one file.
+            'table' => ['nullable', 'required_unless:kind,file', 'string', 'max:500'], 'person' => ['nullable', 'string', 'max:190'],
         ]);
-        $result = $this->drill->drill($r->user(), $id, $v['key'], $v['kind'], $v['table'], $v['person'] ?? null);
+        $result = $this->drill->drill($r->user(), $id, $v['key'], $v['kind'], (string) ($v['table'] ?? ''), $v['person'] ?? null);
 
         return response()->json(['drill' => $result] + $this->state($r));
     }

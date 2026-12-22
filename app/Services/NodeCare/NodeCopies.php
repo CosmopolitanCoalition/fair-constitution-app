@@ -17,8 +17,9 @@ use Illuminate\Support\Str;
  * chose: the side of the node that sends them.
  *
  * The owner names a linked node as a copy home. The link must be approved and allow storage
- * (JoinLinks::allows). On the schedule of the home, the newest people backup of this node is sent
- * there as one stream cut into sealed chunks (NodeCopyPack). Each chunk carries its checksum. The
+ * (JoinLinks::allows). On the schedule of the home, the newest backup of each kind the owner sends
+ * (the rows of people, the chat databases, the files) goes there. Each backup is one copy, sent as
+ * one stream cut into sealed chunks (NodeCopyPack). Each chunk carries its checksum. The
  * copy home answers with the checksum it stored, and only then the chunk counts as sent. A stopped
  * run continues with the first chunk not yet confirmed. At the end the copy home computes the
  * checksum of the whole copy from what it holds; the copy is "confirmed" when it equals ours.
@@ -30,6 +31,9 @@ class NodeCopies
 {
     /** How many rows each list on the page holds. */
     private const LIST_LIMIT = 100;
+
+    /** True once the columns for the kinds are seen. Only a true answer is kept. */
+    private bool $kindsSeen = false;
 
     public function __construct(
         private readonly NodeCareWire $wire,
@@ -44,10 +48,36 @@ class NodeCopies
         return Schema::hasTable('node_copy_homes') && Schema::hasTable('node_copies') && Schema::hasTable('node_copy_chunks') && $this->links->ready();
     }
 
+    /** True when this node can name the kind of a copy. Before its database update only people backups are sent. */
+    public function byKind(): bool
+    {
+        return $this->kindsSeen = $this->kindsSeen || (Schema::hasColumn('node_copies', 'kind') && Schema::hasColumn('node_copy_homes', 'kinds'));
+    }
+
+    /**
+     * The kinds of backup one home gets. With no choice stored, every kind.
+     *
+     * @return list<string>
+     */
+    public function kindsOf(object $home): array
+    {
+        if (! $this->byKind()) {
+            return ['people'];
+        }
+        $chosen = array_values(array_intersect(BackupStore::KINDS, $this->listOf($home->kinds ?? null)));
+
+        return $chosen === [] ? BackupStore::KINDS : $chosen;
+    }
+
     // ── Choosing a copy home ─────────────────────────────────────────────────────────────────
 
-    /** The owner names the node at the other end of one link as a copy home. */
-    public function choose(User $by, string $linkId, ?int $everyHours): ?string
+    /**
+     * The owner names the node at the other end of one link as a copy home. $kinds names the kinds of
+     * backup to send there; null keeps the choice of the home, or sends every kind to a new one.
+     *
+     * @param  list<string>|null  $kinds
+     */
+    public function choose(User $by, string $linkId, ?int $everyHours, ?array $kinds = null): ?string
     {
         if (! $this->ready()) {
             return __('Copies are not ready on this box yet.');
@@ -57,9 +87,17 @@ class NodeCopies
             return __('That box has not agreed to keep copies for this box. Ask it for storage on the Sharing page first.');
         }
         $every = max(1, min(24 * 30, $everyHours ?? (int) config('node_care.copies.every_hours', 24)));
+        $extra = [];
+        if ($kinds !== null) {
+            $kinds = array_values(array_intersect(BackupStore::KINDS, $kinds));
+            if ($kinds === []) {
+                return __('Choose at least one kind of backup to send.');
+            }
+            $extra = $this->byKind() ? ['kinds' => json_encode($kinds)] : [];
+        }
         $home = DB::table('node_copy_homes')->where('link_id', $link->id)->first();
         if ($home !== null) {
-            DB::table('node_copy_homes')->where('id', $home->id)->update(['status' => 'active', 'every_hours' => $every, 'next_run_at' => now(), 'updated_at' => now()]);
+            DB::table('node_copy_homes')->where('id', $home->id)->update(['status' => 'active', 'every_hours' => $every, 'next_run_at' => now(), 'updated_at' => now()] + $extra);
 
             return null;
         }
@@ -67,7 +105,7 @@ class NodeCopies
             'id' => (string) Str::uuid(), 'link_id' => (string) $link->id, 'peer_server_id' => (string) $link->peer_server_id,
             'peer_name' => $link->peer_name, 'every_hours' => $every, 'status' => 'active', 'created_by' => (string) $by->id,
             'next_run_at' => now(), 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ] + $extra);
 
         return null;
     }
@@ -101,15 +139,18 @@ class NodeCopies
         $homes = DB::table('node_copy_homes')->where('status', 'active')
             ->where(fn ($q) => $q->whereNull('next_run_at')->orWhere('next_run_at', '<=', now()))->orderBy('next_run_at')->limit(self::LIST_LIMIT)->get();
         foreach ($homes as $home) {
-            $why = $this->start($home);
-            if ($why === null) {
-                $out['started']++;
-            } elseif ($why !== '') {
-                $out['problems'][] = $why;
+            foreach ($this->kindsOf($home) as $kind) {
+                $why = $this->start($home, $kind);
+                if ($why === null) {
+                    $out['started']++;
+                } elseif ($why !== '') {
+                    $out['problems'][] = $why;
+                }
             }
             DB::table('node_copy_homes')->where('id', $home->id)->update(['next_run_at' => now()->addHours((int) $home->every_hours), 'updated_at' => now()]);
         }
-        foreach (DB::table('node_copies')->where('status', 'sending')->orderBy('created_at')->limit(self::LIST_LIMIT)->pluck('id') as $id) {
+        // The smallest copy goes first, so a large file backup does not hold up the rows of people.
+        foreach (DB::table('node_copies')->where('status', 'sending')->orderBy('plain_bytes')->orderBy('created_at')->limit(self::LIST_LIMIT)->pluck('id') as $id) {
             $left = $budget - (microtime(true) - $started);
             if ($left <= 0) {
                 break;
@@ -126,22 +167,24 @@ class NodeCopies
     }
 
     /**
-     * Starts one copy of the newest people backup for a home. Gives null when a copy started, an
+     * Starts one copy of the newest backup of one kind for a home. Gives null when a copy started, an
      * empty text when there was nothing new to send, or one plain sentence.
      */
-    public function start(object $home): ?string
+    public function start(object $home, string $kind = 'people'): ?string
     {
-        if (DB::table('node_copies')->where('home_id', $home->id)->where('status', 'sending')->exists()) {
+        $mine = fn () => DB::table('node_copies')->where('home_id', $home->id)->when($this->byKind(), fn ($q) => $q->where('kind', $kind));
+        if ($mine()->where('status', 'sending')->exists()) {
             return '';
         }
         if (! $this->links->allows((string) $home->link_id, 'storage')) {
             return __('The link to :node no longer allows storage. No copy was sent.', ['node' => $home->peer_name ?? $home->peer_server_id]);
         }
-        $dir = $this->box->newest('people');
+        $dir = $this->box->newest($kind);
         if ($dir === null) {
-            return __('This box has no backup yet. The hourly backup makes one.');
+            // A box with no chat server has no chat backup. Only the backup of people is always due.
+            return $kind === 'people' ? __('This box has no backup yet. The hourly backup makes one.') : '';
         }
-        $last = DB::table('node_copies')->where('home_id', $home->id)->whereIn('status', ['confirmed'])->orderByDesc('created_at')->first();
+        $last = $mine()->where('status', 'confirmed')->orderByDesc('created_at')->first();
         if ($last !== null && $last->source_dir === $dir) {
             return '';
         }
@@ -155,10 +198,10 @@ class NodeCopies
         DB::table('node_copies')->insert([
             'id' => $id, 'wire_id' => (string) Str::uuid(), 'home_id' => (string) $home->id, 'source_dir' => mb_substr($dir, 0, 500),
             'source_made_at' => isset($manifest['made_at']) ? Carbon::parse((string) $manifest['made_at']) : now(),
-            'tables' => json_encode(array_keys((array) ($manifest['tables'] ?? []))),
+            'tables' => json_encode($this->itemsOf($kind, $manifest)),
             'chunk_bytes' => $chunkBytes, 'chunks' => (int) max(1, ceil($layout['total'] / $chunkBytes)), 'plain_bytes' => $layout['total'],
             'status' => 'sending', 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ] + ($this->byKind() ? ['kind' => $kind] : []));
         DB::table('node_copy_homes')->where('id', $home->id)->update(['last_started_at' => now(), 'updated_at' => now()]);
 
         return null;
@@ -197,6 +240,7 @@ class NodeCopies
         // The copy home learns the size first. A message that arrives twice changes nothing there.
         $begin = $this->wire->post($server, NodeCareWire::COPY_PATH, [
             'type' => 'begin', 'copy' => $wireId, 'link' => $linkWire, 'chunks' => $chunks,
+            'series' => (string) ($copy->kind ?? 'people'),
             'bytes' => (int) $copy->plain_bytes + 32 * $chunks, 'made_at' => WaitingDeliveries::iso($copy->source_made_at),
         ]);
         $this->noteRemoved($begin, $server);
@@ -308,6 +352,7 @@ class NodeCopies
     public function view(): array
     {
         $out = ['ready' => $this->ready(), 'homes' => [], 'key_set' => trim((string) config('backup.seal_key')) !== '',
+            'kinds' => $this->byKindOrPeople(),
             'defaults' => ['every_hours' => (int) config('node_care.copies.every_hours', 24)]];
         if (! $out['ready']) {
             return $out;
@@ -318,9 +363,10 @@ class NodeCopies
             $out['homes'][] = [
                 'id' => (string) $h->id, 'node' => (string) ($h->peer_name ?: $h->peer_server_id), 'status' => (string) $h->status,
                 'every_hours' => (int) $h->every_hours, 'next_run_at' => WaitingDeliveries::iso($h->next_run_at),
+                'kinds' => $this->kindsOf($h),
                 'link_stands' => $this->links->allows((string) $h->link_id, 'storage'),
                 'copies' => $copies->map(fn ($c) => [
-                    'id' => (string) $c->id, 'made_at' => WaitingDeliveries::iso($c->source_made_at), 'sent_at' => WaitingDeliveries::iso($c->created_at),
+                    'id' => (string) $c->id, 'kind' => (string) ($c->kind ?? 'people'), 'made_at' => WaitingDeliveries::iso($c->source_made_at), 'sent_at' => WaitingDeliveries::iso($c->created_at),
                     'bytes' => (int) $c->sealed_bytes, 'chunks' => (int) $c->chunks, 'acked' => (int) $c->acked, 'status' => (string) $c->status,
                     'confirmed' => $c->status === 'confirmed', 'confirmed_at' => WaitingDeliveries::iso($c->confirmed_at), 'error' => $c->error,
                     'tables' => $this->listOf($c->tables),
@@ -329,6 +375,27 @@ class NodeCopies
         }
 
         return $out;
+    }
+
+    /** @return list<string> the kinds the page offers */
+    private function byKindOrPeople(): array
+    {
+        return Schema::hasTable('node_copies') && $this->byKind() ? BackupStore::KINDS : ['people'];
+    }
+
+    /**
+     * The names a drill can choose from: the tables of a people backup, the dumped files of a chat
+     * backup, and nothing for the files, which are chosen by their path.
+     *
+     * @return list<string>
+     */
+    private function itemsOf(string $kind, array $manifest): array
+    {
+        return match ($kind) {
+            'people' => array_keys((array) ($manifest['tables'] ?? [])),
+            'matrix' => array_slice(array_map('strval', array_keys((array) ($manifest['files'] ?? []))), 0, 2000),
+            default => [],
+        };
     }
 
     // ── Small helpers ────────────────────────────────────────────────────────────────────────
