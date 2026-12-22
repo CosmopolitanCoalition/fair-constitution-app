@@ -70,7 +70,7 @@ class Broadcasts
             if (is_array($address)) {
                 return ['error' => ($account['name'] ?? $key).': '.$address['error']];
             }
-            $shown[] = ['key' => $key, 'name' => $account['name']];
+            $shown[] = StreamTargets::kept($account);
             $addresses[] = $address;
         }
         $onNode = (bool) ($d['on_node'] ?? true);
@@ -177,7 +177,7 @@ class Broadcasts
     {
         $out = [];
         foreach (json_decode((string) $b->targets, true) ?: [] as $target) {
-            $tpl = Integrations::provider((string) ($target['key'] ?? ''));
+            $tpl = Integrations::provider(StreamTargets::serviceOf((array) $target));
             $out[] = (string) ($tpl['name'] ?? 'Streaming service');
         }
 

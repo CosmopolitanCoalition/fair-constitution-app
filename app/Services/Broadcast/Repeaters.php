@@ -145,7 +145,7 @@ class Repeaters
         $answer = $this->post($peer, [
             'op' => 'start', 'broadcast' => $broadcastId, 'title' => mb_substr($title, 0, 160), 'framing' => $framing,
             // The kind of each place for the list on the repeater. The names a person gave their accounts stay here.
-            'services' => array_map(fn ($p) => Integrations::base((string) $p['key']), $places),
+            'services' => array_map(fn ($p) => StreamTargets::serviceOf($p), $places),
             'sealed' => InstanceIdentityService::sealTo((string) $peer->public_key, (string) json_encode(array_values($addresses))),
         ]);
         if ($answer === null) {
