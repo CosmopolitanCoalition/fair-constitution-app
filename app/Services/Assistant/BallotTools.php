@@ -835,7 +835,7 @@ class BallotTools
      */
     private function openChairVotes(string $userId): array
     {
-        $rows = DB::table('board_seats as s')->join('boards as b', 'b.id', '=', 's.board_id')->join('organizations as o', 'o.board_id', '=', 'b.id')
+        $rows = DB::table('board_seats as s')->join('boards as b', 'b.id', '=', 's.board_id')->join('organizations as o', fn ($j) => $j->on('o.id', '=', 'b.boardable_id')->on('o.board_id', '=', 'b.id'))
             ->join('chamber_votes as v', 'v.body_id', '=', 'b.id')
             ->where('s.holder_user_id', $userId)->where('s.status', BoardSeat::STATUS_SEATED)->whereNull('s.deleted_at')
             ->where('b.status', '!=', Board::STATUS_DISSOLVED)->where('b.boardable_type', Board::BOARDABLE_ORGANIZATIONS)->whereNull('b.chair_seat_id')

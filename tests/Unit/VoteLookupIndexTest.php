@@ -33,4 +33,23 @@ class VoteLookupIndexTest extends TestCase
         $this->assertGreaterThan(5, $seen);
         $this->assertSame([], $bare);
     }
+
+    /** The same fault in the guide of a board election: organizations has no index on board_id. A board names its organization. */
+    public function test_an_organization_is_never_looked_up_by_its_board_alone(): void
+    {
+        $bare = [];
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 2).'/app', \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+            $lines = file($file->getPathname());
+            foreach ($lines as $i => $line) {
+                if (preg_match("/organizations'\\)->where\\('board_id'|join\\('organizations as o', 'o\\.board_id'/", $line)
+                    && ! preg_match("/boardable_id|where\\('o\\.id'/", implode('', array_slice($lines, $i, 5)))) {
+                    $bare[] = $file->getFilename().':'.($i + 1);
+                }
+            }
+        }
+        $this->assertSame([], $bare);
+    }
 }

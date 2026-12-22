@@ -120,7 +120,8 @@ final class BoardElectionGuide
         $race = Str::isUuid($raceId) ? DB::table('election_races')->where('id', $raceId)->first() : null;
         $e = $race !== null ? DB::table('elections')->where('id', $race->election_id)->first(['board_id']) : null;
         $board = $e?->board_id !== null ? DB::table('boards')->where('id', $e->board_id)->first() : null;
-        $org = $board !== null ? DB::table('organizations')->where('board_id', $board->id)->first(['name', 'jurisdiction_id']) : null;
+        // By its own id: organizations has no index on board_id, and the table is large on a full box.
+        $org = $board !== null ? DB::table('organizations')->where('id', $board->boardable_id)->where('board_id', $board->id)->first(['name', 'jurisdiction_id']) : null;
         if ($race === null || $board === null || $org === null) {
             return ['status' => 'read', 'lines' => [self::line('be_none')]];
         }
@@ -168,7 +169,8 @@ final class BoardElectionGuide
     private function tally(string $raceId): array
     {
         $race = Rehearsal::open() && Str::isUuid($raceId) ? ElectionRace::query()->find($raceId) : null;
-        $sample = $race !== null && DB::table('elections as e')->join('organizations as o', 'o.board_id', '=', 'e.board_id')
+        $sample = $race !== null && DB::table('elections as e')->join('boards as b', 'b.id', '=', 'e.board_id')
+            ->join('organizations as o', fn ($j) => $j->on('o.id', '=', 'b.boardable_id')->on('o.board_id', '=', 'b.id'))
             ->where('e.id', $race->election_id)->where('o.slug', 'like', 'practice-%')->exists();
         if (! $sample) {
             return ['status' => 'refused', 'reason' => 'The count runs when the board election closes. A guide counts only a sample election in practice.'];
