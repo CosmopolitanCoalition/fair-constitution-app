@@ -34,6 +34,7 @@ class SetupRecipesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite(); // a page is rendered; a folder with no built front end has no manifest
         Schema::dropIfExists('users');
         Schema::create('users', function ($t) {
             $t->uuid('id')->primary();
