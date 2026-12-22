@@ -40,6 +40,9 @@ class FlowPracticeProofTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Work row W-1085: the practice of become-resident waits here. The default confirms a declared home at once, and
+        // that confirmation reads the places above with PostgreSQL only (BecomeResidentLiveTest proves it on a box).
+        config(['cga.residency_verification' => 'owner']);
         Schema::dropIfExists('personal_tasks');
         $this->bootCivic([
             'legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts',
