@@ -99,6 +99,7 @@ exit 0
 STUB
   cat > "$ws/bin/chromium" <<'STUB'
 #!/usr/bin/env bash
+echo $$ > "$STUB_DIR/browser.pid"
 echo "BROWSER ${!#} :: $*" >> "$STUB_DIR/log"
 [[ "${STUB_BROWSER_EXIT:-0}" == 1 ]] && exit 0
 exec tail -f /dev/null
@@ -609,24 +610,26 @@ exec_line=$(grep -n '^ExecStart=' "$UNITF" | cut -d: -f1); stop_line=$(grep -n '
 [[ -n "$stop_line" && "$stop_line" -gt "$exec_line" ]] && pass "the stop command is in the service part" || fail "the stop command is in the service part"
 if [[ -x /usr/bin/pkill ]]; then
   # A stand-in for the full-screen session: it starts the start program and waits for it, as cage does.
-  : > "$WS/log"; echo 0 > "$WS/codes.pos"
+  : > "$WS/log"; echo 0 > "$WS/codes.pos"; rm -f "$WS/browser.pid"
   env PATH="$WS/bin:$PATH" STUB_DIR="$WS" STUB_SLEEP_REAL=0.2 HOME="$WS/home" STATECRAFT_KIOSK_CONF="$CONF" \
     STATECRAFT_KIOSK_LIB="$STAGE/usr/local/lib/statecraft-kiosk/screen-wait.sh" \
     bash -c 'sh "$0" 2> "$1/err16" & wait $!' "$LAUNCH" "$WS" &
   session=$!
   for _ in $(seq 1 100); do grep -q '^BROWSER http' "$WS/log" 2>/dev/null && break; /bin/sleep 0.1; done
   assert_contains "the start program opened the page" "$WS/log" "BROWSER http"
-  browser_pid=$(pgrep -f "tail -f /dev/null" -n 2>/dev/null || true)
+  browser_pid=$(cat "$WS/browser.pid" 2>/dev/null)
+  running=0; [[ -n "$browser_pid" ]] && kill -0 "$browser_pid" 2>/dev/null && running=1
+  assert_eq "the browser runs before the stop command" "$running" "1"
   # The stop command of the service file, with the number of the session in place of $MAINPID.
   stop_cmd=$(sed -n 's/^ExecStop=-//p' "$UNITF")
   MAINPID=$session; eval "$stop_cmd"
   gone=0; for _ in $(seq 1 100); do kill -0 "$session" 2>/dev/null || { gone=1; break; }; /bin/sleep 0.1; done
   assert_eq "the session ends within 10 seconds of the stop command" "$gone" "1"
-  if [[ -n "$browser_pid" ]]; then
-    alive=0; kill -0 "$browser_pid" 2>/dev/null && alive=1
-    assert_eq "the browser was stopped" "$alive" "0"
-  fi
-  kill "$session" 2>/dev/null; wait "$session" 2>/dev/null
+  alive=0; kill -0 "$browser_pid" 2>/dev/null && alive=1
+  assert_eq "the browser was stopped" "$alive" "0"
+  # When the stop command failed, nothing of this case stays behind.
+  /usr/bin/pkill -TERM -P "$session" 2>/dev/null
+  kill "$session" "$browser_pid" 2>/dev/null; wait "$session" 2>/dev/null
 else
   echo "  (no /usr/bin/pkill on this machine: the stop command is checked as text only)"
 fi
