@@ -27,6 +27,12 @@ use Illuminate\Support\Str;
  *
  * With no key for the catalogue nothing is called, and the library works as before.
  *
+ * There are two catalogues. Films and shows come from the film catalogue with the owner's own
+ * key. Albums and their artists come from a music catalogue that needs no key; the owner turns
+ * it on, on the details page, because it sends the names of their albums. Each item is looked up
+ * at the catalogue that knows its kind and is ready for this owner. A kind with no ready
+ * catalogue is left alone.
+ *
  * Who reads the details: the owner. The details of an album also reach the people the owner
  * opened their music to (the audience class "music"). Nobody else.
  */
@@ -65,10 +71,66 @@ class MediaDetails
         return Schema::hasTable(self::TABLE) && Schema::hasTable(self::RUNS);
     }
 
-    /** The catalogue in use. A test or a later lane binds another one to the interface. */
+    /** The first catalogue: the one the key sentence names. A test binds another one to the interface. */
     public function provider(): DetailsProvider
     {
-        return app()->bound(DetailsProvider::class) ? app(DetailsProvider::class) : app(TmdbProvider::class);
+        return $this->providers()[0];
+    }
+
+    /**
+     * Every catalogue of this node, in order. A catalogue bound to the interface (a test) stands
+     * alone in place of the built-in ones.
+     *
+     * @return list<DetailsProvider>
+     */
+    public function providers(): array
+    {
+        return app()->bound(DetailsProvider::class) ? [app(DetailsProvider::class)] : [app(TmdbProvider::class), app(MusicBrainzProvider::class)];
+    }
+
+    /** The catalogue that knows this kind and is ready for this owner (a key, or turned on), or null. */
+    public function providerFor(string $userId, string $kind): ?DetailsProvider
+    {
+        foreach ($this->providers() as $p) {
+            if (in_array($kind, $p->kinds(), true) && $p->hasKey($userId)) {
+                return $p;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The kinds that can be looked up for this owner now.
+     *
+     * @return list<string>
+     */
+    public function readyKinds(string $userId): array
+    {
+        $kinds = [];
+        foreach ($this->providers() as $p) {
+            if ($p->hasKey($userId)) {
+                $kinds = [...$kinds, ...$p->kinds()];
+            }
+        }
+
+        return array_values(array_unique($kinds));
+    }
+
+    /** False on a node before the database update that added the artist facts. They are then not kept. */
+    private function keepsArtistInfo(): bool
+    {
+        return Schema::hasColumn(self::TABLE, 'artist_info');
+    }
+
+    /** Turns a source with no key on or off for this person. Returns null when done, else why not. */
+    public function setSource(string $userId, string $id, bool $on): ?string
+    {
+        if (! in_array($id, DetailSources::IDS, true)) {
+            return 'That source is not known.';
+        }
+
+        return app(DetailSources::class)->set($userId, $id, $on) ? null : 'Details are not set up on this box yet.';
     }
 
     /** Milliseconds between two catalogue calls. MEDIA_DETAILS_DELAY_MS sets it. */
@@ -107,9 +169,13 @@ class MediaDetails
         return max(1, min(16, intdiv(max(1, $mb), 16))) * 1048576;
     }
 
-    /** The sentence the page and the run give when the owner has no key. */
-    public function needKey(): string
+    /** The sentence the page and the run give when the owner has no key and no source turned on. */
+    public function needKey(?string $kind = null): string
     {
+        if ($kind === 'album' && ! app()->bound(DetailsProvider::class)) {
+            return 'Album details are off. Turn on the album source on the details page.';
+        }
+
         return 'Details need a key. Add your own key for '.$this->provider()->name().' under Connected services.';
     }
 
@@ -124,10 +190,21 @@ class MediaDetails
     public function progress(string $userId): array
     {
         $p = $this->provider();
+        $kinds = $this->readyKinds($userId);
+        $sources = [];
+        foreach ($this->providers() as $one) {
+            $sources[] = [
+                'id' => $one->id(), 'name' => $one->name(), 'kinds' => $one->kinds(), 'on' => $one->hasKey($userId),
+                // A source with no key is turned on and off on the details page. The other kind needs the owner's key.
+                'switch' => in_array($one->id(), DetailSources::IDS, true), 'attribution' => $one->attribution(),
+            ];
+        }
         $out = [
             'state' => 'none', 'found' => 0, 'looked' => 0, 'left' => 0, 'elapsed' => null, 'seconds_left' => null,
             'resume_at' => null, 'message' => null, 'counts' => [],
-            'key' => $p->hasKey($userId), 'folder' => $this->folder->root($userId) !== null,
+            // "key": the first catalogue has the owner's key. "ready": at least one catalogue can be asked now.
+            'key' => $p->hasKey($userId), 'ready' => $kinds !== [], 'kinds' => $kinds, 'sources' => $sources,
+            'folder' => $this->folder->root($userId) !== null,
             'provider' => ['id' => $p->id(), 'name' => $p->name(), 'kinds' => $p->kinds(), 'attribution' => $p->attribution()],
         ];
         if (! $this->ready()) {
@@ -135,7 +212,7 @@ class MediaDetails
         }
         $out['counts'] = DB::table(self::TABLE)->where('user_id', $userId)->selectRaw('state, count(*) as n')->groupBy('state')
             ->pluck('n', 'state')->map(fn ($n) => (int) $n)->all();
-        $out['left'] = DB::table(self::TABLE)->where('user_id', $userId)->where('state', 'pending')->whereIn('kind', $p->kinds())->count();
+        $out['left'] = $kinds === [] ? 0 : DB::table(self::TABLE)->where('user_id', $userId)->where('state', 'pending')->whereIn('kind', $kinds)->count();
         $run = DB::table(self::RUNS)->where('user_id', $userId)->first();
         if ($run === null) {
             return $out;
@@ -232,6 +309,7 @@ class MediaDetails
     public function present(object $r): array
     {
         $people = json_decode((string) ($r->people ?? ''), true);
+        $info = json_decode((string) ($r->artist_info ?? ''), true);
         $v = $r->updated_at !== null ? '?v='.Carbon::parse($r->updated_at)->getTimestamp() : '';
 
         return [
@@ -247,6 +325,7 @@ class MediaDetails
             'plot' => $r->plot !== null ? (string) $r->plot : null,
             'people' => is_array($people) ? array_values($people) : [],
             'artist' => $r->artist !== null ? (string) $r->artist : null,
+            'artist_info' => is_array($info) && isset($info['name']) ? $info : null,
             'poster' => $r->poster_path !== null ? '/workspace/media/details/'.$r->id.'/art/poster'.$v : null,
             'backdrop' => $r->backdrop_path !== null ? '/workspace/media/details/'.$r->id.'/art/backdrop'.$v : null,
             'provider' => $r->provider !== null ? (string) $r->provider : null,
@@ -270,7 +349,7 @@ class MediaDetails
         if ($this->folder->root($userId) === null) {
             return 'Your media folder is not connected. Connect it under Connected services.';
         }
-        if (! $this->provider()->hasKey($userId)) {
+        if ($this->readyKinds($userId) === []) {
             return $this->needKey();
         }
         $now = now();
@@ -361,8 +440,8 @@ class MediaDetails
         if ($run === null || ! in_array((string) $run->state, self::ACTIVE, true)) {
             return $none;
         }
-        $p = $this->provider();
-        if (! $p->hasKey($userId)) {
+        $kinds = $this->readyKinds($userId);
+        if ($kinds === []) {
             $this->halt($userId, 'stopped', $this->needKey());
 
             return $none;
@@ -381,12 +460,16 @@ class MediaDetails
             return ['more' => true, 'wait_ms' => 0];
         }
 
-        $row = DB::table(self::TABLE)->where('user_id', $userId)->where('state', 'pending')->whereIn('kind', $p->kinds())
+        $row = DB::table(self::TABLE)->where('user_id', $userId)->where('state', 'pending')->whereIn('kind', $kinds)
             ->orderBy('created_at')->orderBy('path')->orderBy('id')->first();
         if ($row === null) {
             DB::table(self::RUNS)->where('user_id', $userId)->whereIn('state', self::ACTIVE)->update(['state' => 'done', 'message' => null, 'finished_at' => now(), 'updated_at' => now()]);
 
             return $none;
+        }
+        $p = $this->providerFor($userId, (string) $row->kind);
+        if ($p === null) {
+            return ['more' => true, 'wait_ms' => 0];
         }
         $t0 = hrtime(true);
         $out = $this->lookUp($userId, $row, $p);
@@ -400,7 +483,7 @@ class MediaDetails
             return ['more' => true, 'wait_ms' => $wait * 1000];
         }
         if ($out['status'] === 'no_key') {
-            $this->halt($userId, 'stopped', $this->needKey());
+            $this->halt($userId, 'stopped', $this->needKey((string) $row->kind));
 
             return $none;
         }
@@ -565,7 +648,10 @@ class MediaDetails
     /** @return array{status: string, retry_after: ?int} */
     private function lookUp(string $userId, object $row, DetailsProvider $p): array
     {
-        $s = $p->search($userId, (string) $row->kind, (string) $row->query_title, $row->query_year !== null ? (int) $row->query_year : null);
+        $year = $row->query_year !== null ? (int) $row->query_year : null;
+        $s = $p instanceof ArtistAwareProvider
+            ? $p->searchWithArtist($userId, (string) $row->kind, (string) $row->query_title, $year, $row->artist !== null ? (string) $row->artist : null)
+            : $p->search($userId, (string) $row->kind, (string) $row->query_title, $year);
         if (in_array($s['status'], ['limited', 'no_key', 'refused'], true)) {
             return ['status' => $s['status'], 'retry_after' => $s['retry_after']];
         }
@@ -606,7 +692,9 @@ class MediaDetails
             $backdrop = $this->storeArt($userId, $root, $row, 'backdrop', $details['backdrop_url'] ?? null, $p);
         }
         $artist = $details['artist'] ?? null;
-        DB::table(self::TABLE)->where('id', $row->id)->update([
+        $info = $details['artist_info'] ?? null;
+        $more = $this->keepsArtistInfo() ? ['artist_info' => is_array($info) ? json_encode($info) : null] : [];
+        DB::table(self::TABLE)->where('id', $row->id)->update($more + [
             'state' => $picked ? 'picked' : 'matched', 'provider' => $p->id(), 'provider_ref' => mb_substr($ref, 0, 64),
             'title' => mb_substr((string) ($details['title'] ?? ''), 0, 300) ?: null,
             'year' => isset($details['year']) && is_int($details['year']) ? $details['year'] : null,
@@ -777,29 +865,38 @@ class MediaDetails
      */
     public function candidates(string $userId, object $row, ?string $query): array|string
     {
-        $p = $this->provider();
-        if (! $p->hasKey($userId)) {
-            return $this->needKey();
-        }
-        if (! in_array((string) $row->kind, $p->kinds(), true)) {
-            return 'The catalogue has no details for this kind of item.';
+        $p = $this->providerFor($userId, (string) $row->kind);
+        if ($p === null) {
+            return $this->notReady($userId, (string) $row->kind);
         }
         $q = trim((string) $query);
         $parsed = $q !== '' ? NameCleaner::parse($q) : ['title' => (string) $row->query_title, 'year' => $row->query_year !== null ? (int) $row->query_year : null];
-        $s = $p->search($userId, (string) $row->kind, $parsed['title'], $parsed['year']);
+        // A search the person typed is used as it is. The run's own search also names the artist of an album.
+        $s = $q === '' && $p instanceof ArtistAwareProvider
+            ? $p->searchWithArtist($userId, (string) $row->kind, $parsed['title'], $parsed['year'], $row->artist !== null ? (string) $row->artist : null)
+            : $p->search($userId, (string) $row->kind, $parsed['title'], $parsed['year']);
 
         return $s['status'] === 'ok' ? $s['results'] : $this->said($s['status'], $s['retry_after']);
+    }
+
+    /** Why an item of this kind cannot be looked up now: no catalogue knows the kind, or the one that does is not ready. */
+    private function notReady(string $userId, string $kind): string
+    {
+        foreach ($this->providers() as $p) {
+            if (in_array($kind, $p->kinds(), true)) {
+                return $p->id() === $this->provider()->id() ? $this->needKey() : $this->needKey($kind);
+            }
+        }
+
+        return 'The catalogue has no details for this kind of item.';
     }
 
     /** Puts the result the person picked in place of the match. Returns null when done, else why not. */
     public function pick(string $userId, object $row, string $ref): ?string
     {
-        $p = $this->provider();
-        if (! $p->hasKey($userId)) {
-            return $this->needKey();
-        }
-        if (! in_array((string) $row->kind, $p->kinds(), true)) {
-            return 'The catalogue has no details for this kind of item.';
+        $p = $this->providerFor($userId, (string) $row->kind);
+        if ($p === null) {
+            return $this->notReady($userId, (string) $row->kind);
         }
         if (! preg_match('/^[A-Za-z0-9_-]{1,64}$/', $ref)) {
             return 'That result is not known.';
@@ -823,7 +920,7 @@ class MediaDetails
                 }
             }
         }
-        DB::table(self::TABLE)->where('id', $row->id)->update([
+        DB::table(self::TABLE)->where('id', $row->id)->update(($this->keepsArtistInfo() ? ['artist_info' => null] : []) + [
             'state' => 'cleared', 'provider' => null, 'provider_ref' => null, 'title' => null, 'year' => null, 'plot' => null, 'people' => null,
             'artist' => (string) $row->kind === 'album' ? $row->artist : null,
             'poster_path' => $root !== null ? $this->localArt($root, $row, 'poster') : null, 'poster_downloaded' => false,

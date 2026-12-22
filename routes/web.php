@@ -1206,6 +1206,7 @@ Route::middleware('auth')->prefix('workspace/media/details')->group(function () 
     Route::get('/state', [$mdt, 'state'])->middleware('throttle:60,1,mdt-state')->name('workspace.media.details.state');
     Route::post('/start', [$mdt, 'start'])->middleware('throttle:10,1,mdt-start')->name('workspace.media.details.start');
     Route::post('/stop', [$mdt, 'stop'])->middleware('throttle:10,1,mdt-stop')->name('workspace.media.details.stop');
+    Route::post('/source', [$mdt, 'source'])->middleware('throttle:20,1,mdt-source')->name('workspace.media.details.source');
     Route::get('/{id}', [$mdt, 'show'])->whereUuid('id')->middleware('throttle:120,1,mdt-show')->name('workspace.media.details.show');
     Route::get('/{id}/art/{which}', [$mdt, 'art'])->whereUuid('id')->where('which', 'poster|backdrop')->middleware('throttle:600,1,mdt-art')->name('workspace.media.details.art');
     Route::get('/{id}/candidates', [$mdt, 'candidates'])->whereUuid('id')->middleware('throttle:20,1,mdt-find')->name('workspace.media.details.candidates');
