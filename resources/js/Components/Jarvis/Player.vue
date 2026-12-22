@@ -244,6 +244,9 @@ function mute(on) {
 const ended = () => { keep('ended'); last = null; if (player.autoplay) stepItem(1); };
 function onPlay() {
     player.playing = true; syncDub();
+    // W-0730: Chromium keeps telling the system "Playing" after the second pause of an element that still has autoplay.
+    // A headset toggle then pauses for ever and never plays again. The item has started, so the mark is no longer needed.
+    if (el.value) el.value.autoplay = false;
     setSessionState(navigator, true); sessionPosition();
     // The person pressed play and did not answer the offer: the item goes on from where it is now.
     if (offer.value && stoodStill) { offer.value = null; held = false; stoodStill = false; gate = saveGate(Date.now()); }
@@ -338,8 +341,8 @@ function spoken(e) {
     else if (a === 'resume') resume();
     else if (a === 'close') { if (remote.value) toSpeaker('stop'); closePlayer(); }
     else if (a === 'small') { setFull(false); player.mini = true; }
-    else if (a === 'big') player.mini = false;
-    else if (a === 'full') setFull(true);
+    else if (a === 'big') { setFull(false); player.mini = false; }
+    else if (a === 'full') { if (isVideo.value) setFull(true); else player.mini = false; }
     else if (a === 'subson' || a === 'subsoff') subs(a === 'subson');
     else if (a === 'forward' || a === 'rewind') seek(a === 'forward' ? 30 : -30);
     else if (a === 'playlist' || a === 'noplaylist') showList.value = a === 'playlist';

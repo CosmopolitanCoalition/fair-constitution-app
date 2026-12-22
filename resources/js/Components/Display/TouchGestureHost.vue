@@ -140,6 +140,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
+/* A finger that starts on the header moves the bar and never the page, also when the box is busy and the page answers late. */
+html[data-dbx-quick] .app-shell--frame > .app-header { touch-action: none; }
 /* The bars a swipe hid: the header of the frame, and the navigation (a bar, a row or a rail). The page takes their room. */
 html[data-dbx-quick="hidden"] { --frame-head-h: 0rem; }
 html[data-dbx-quick="hidden"] .app-shell--frame > .app-header { display: none; }

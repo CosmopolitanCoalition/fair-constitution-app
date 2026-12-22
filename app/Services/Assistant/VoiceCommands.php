@@ -594,7 +594,9 @@ class VoiceCommands
             (bool) preg_match('/^(next|skip)( video| song| track| episode| one)?$/', $t) => 'next',
             (bool) preg_match('/^(previous|last)( video| song| track| episode| one)$/', $t) => 'prev',
             (bool) preg_match('/^(make it small|small player|minimize( the)?( video| player)?|picture in picture)$/', $t) => 'small',
-            (bool) preg_match('/^(full screen|make it big|big player|maximize( the)?( video| player)?)$/', $t) => 'big',
+            // W-0554: "full screen" fills the display with a video. A sound file goes to the large size.
+            (bool) preg_match('/^((go |make it |play it )?full ?screen|fill the screen|maximize( the)?( video| player)?)$/', $t) => 'full',
+            (bool) preg_match('/^(make it big|big player|(leave|exit|close|stop) full ?screen)$/', $t) => 'big',
             (bool) preg_match('/^(subtitles?( on)?|show (the )?subtitles|turn on (the )?subtitles)$/', $t) => 'subson',
             (bool) preg_match('/^(subtitles? off|hide (the )?subtitles|turn off (the )?subtitles|no subtitles)$/', $t) => 'subsoff',
             (bool) preg_match('/^(skip forward|fast forward|forward thirty seconds)$/', $t) => 'forward',

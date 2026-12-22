@@ -213,6 +213,8 @@ class VoicePhraseOrderTest extends TestCase
             'pause the video' => 'player',
             'next song' => 'player',
             'full screen' => 'player',
+            'leave full screen' => 'player',
+            'make it full screen' => 'player',
             'subtitles off' => 'player',
             'rewind' => 'player',
             // Modes. A mode name nobody has goes on: "dark mode" reaches the home devices, "airplane mode" the assistant.
