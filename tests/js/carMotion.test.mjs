@@ -69,12 +69,14 @@ function textIn(n) { return n.type === 'text' ? n.text : (n.children || []).map(
 test('the car home: moving puts the Talk button in place of the typing field, parked brings the field back', async () => {
     const w = world();
     let talks = 0;
+    const thread = (await import('vue')).ref([{ id: 'a1', role: 'assistant', text: 'Ann wrote: see you at six' }]);
+    const send = async (text) => { thread.value.push({ id: 'u2', role: 'user', text }, { id: 'a2', role: 'assistant', text: 'Bo wrote: call me' }); };
     w.win.addEventListener('car:talk', () => { talks++; });
     const loader = createLoader({
         stubs: {
             '@/Layouts/CarShell.vue': pass, '@/Components/Ui/Btn.vue': btn,
             '@inertiajs/vue3': { Head: none.default },
-            '@/composables/useAssistant': { useAssistant: () => ({ thread: { value: [] }, listening: { value: false }, send: async () => {} }) },
+            '@/composables/useAssistant': { useAssistant: () => ({ thread, listening: { value: false }, send }) },
         },
         globals: w.globals,
     });
@@ -86,6 +88,7 @@ test('the car home: moving puts the Talk button in place of the typing field, pa
     await settle(3);
     assert.deepEqual(m.errors, []);
     assert.equal(typing(m).length, 1, 'parked: the typing field is shown');
+    assert.ok(m.text().includes('see you at six'), 'parked: the talk is shown');
     assert.equal(voiceParts(m).length, 0);
     assert.ok(m.text().includes(en('drv_sim_state_parked')));
 
@@ -100,6 +103,14 @@ test('the car home: moving puts the Talk button in place of the typing field, pa
     assert.ok(m.text().includes(en('drv_sim_state_moving')));
     button(m, en('dvs_car_voice')).props.onClick();
     assert.equal(talks, 1, 'the large Talk button presses the voice button of the bar');
+    // A reply can hold the text of a message: it is heard, not shown. A ready question reads its reply aloud.
+    assert.ok(!m.text().includes('see you at six'), 'moving: the talk is not shown');
+    button(m, en('drv_read_one')).props.onClick();
+    assert.equal(w.said.at(-1), 'Ann wrote: see you at six');
+    button(m, en('dvs_car_ask_mail')).props.onClick();
+    await settle(3);
+    assert.equal(w.said.at(-1), 'Bo wrote: call me');
+    assert.ok(!m.text().includes('call me'));
 
     // Simulate parked: the speed is zero, and the screen is parked after the hold time only.
     const t0 = Date.now();
@@ -112,6 +123,7 @@ test('the car home: moving puts the Talk button in place of the typing field, pa
     assert.equal(w.doc.documentElement.dataset.carMoving, undefined);
     assert.equal(typing(m).length, 1, 'parked: the typing field is back');
     assert.equal(voiceParts(m).length, 0);
+    assert.ok(m.text().includes('call me'), 'parked: the talk is back');
 
     // A screen that is not a car screen never moves, and a node with the device source ignores the simulator.
     motion.startCarMotion({ car: false, source: 'simulated' });
@@ -247,6 +259,7 @@ test('the shell starts the rule, the voice button answers a page, replies are re
     assert.match(shell, /startCarMotion\(\{ car: carSession\.value, \.\.\.\(page\.props\.car\?\.motion \?\? \{\}\) \}\)/);
     assert.match(shell, /window\.addEventListener\(TALK_EVENT, pressVoice\)/);
     assert.match(shell, /stopCarMotion\(\); window\.removeEventListener\(TALK_EVENT, pressVoice\)/);
+    assert.match(shell, /voiceListening \|\| \(!carMoving && \(voiceHeard \|\| voiceReply\)\)/, 'the reply bar shows no text while moving');
     const voice = read('resources/js/Layouts/carVoice.js');
     assert.match(voice, /if \(moving\.value && !confirmPlan\(lastAssistant\(thread\.value\) \?\? \{\}\)\.text\) readAloud\(lastReply\.value\);\s*await confirmCarReply\(thread\.value, readAloud\);/);
     const css = read('resources/css/cga/device-modes.css');

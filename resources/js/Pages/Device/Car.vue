@@ -15,7 +15,8 @@ import CarShell from '@/Layouts/CarShell.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import { useAssistant } from '@/composables/useAssistant';
 import { GLANCE_CARDS, glanceLine } from '@/lib/carGlance.js';
-import { pressTalk, simulateSpeed, useCarMotion } from '@/lib/carMotion.js';
+import { lastAssistant } from '@/lib/carReply.js';
+import { pressTalk, readAloud, simulateSpeed, useCarMotion } from '@/lib/carMotion.js';
 
 defineOptions({ layout: CarShell });
 const props = defineProps({ car: Object, on_car_screen: Boolean, glance: { type: Object, default: null } });
@@ -38,6 +39,9 @@ const { thread, listening, send } = useAssistant();
 const text = ref('');
 const busy = ref(false);
 const recent = computed(() => thread.value.slice(-4));
+/* The newest reply of the assistant that is ready, or empty text. */
+const lastReply = computed(() => { const m = lastAssistant(thread.value); return m && !m.pending ? m.text || '' : ''; });
+const readLast = () => readAloud(lastReply.value);
 const ASKS = ['today', 'tasks', 'mail'];
 const { moving } = useCarMotion();
 const simulated = computed(() => props.car?.motion?.source === 'simulated');
@@ -49,7 +53,11 @@ async function ask(words) {
     if (!said || busy.value) return;
     busy.value = true;
     text.value = '';
-    try { await send(said, { path: '/car' }); } finally { busy.value = false; }
+    try {
+        await send(said, { path: '/car' });
+        // While the car moves the reply is not on the screen, so it is read aloud.
+        if (moving.value) readLast();
+    } finally { busy.value = false; }
 }
 </script>
 
@@ -70,7 +78,11 @@ async function ask(words) {
             </article>
         </section>
 
-        <ul v-if="recent.length" class="carhome-talk" aria-live="polite">
+        <!-- W-0925: a reply can hold the text of a message. While the car moves it is heard, not shown. -->
+        <div v-if="moving && lastReply" class="carhome-card-acts" data-car-reply-voice>
+            <Btn class="carhome-card-btn" variant="secondary" @click="readLast">{{ t('c_personal.drv_read_one') }}</Btn>
+        </div>
+        <ul v-else-if="recent.length && !moving" class="carhome-talk" aria-live="polite">
             <li v-for="m in recent" :key="m.id" :class="m.role === 'user' ? 'me' : 'it'">
                 <span class="who">{{ m.role === 'user' ? t('c_personal.dvs_car_you') : t('c_personal.dvs_car_assistant') }}</span>
                 {{ m.pending ? t('c_personal.dvs_car_thinking') : m.text }}
