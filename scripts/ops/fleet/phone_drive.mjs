@@ -137,13 +137,15 @@ export class Phone {
         const { x, y } = await this.find(what, options);
         await this.session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
         await this.session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        await this.sleep(250);
+        await this.sleep(400); // two touches on one place in less time are a double touch, and the second one presses nothing
     }
 
     /** Touches a text field and types into it. The text is never printed. */
     async fill(what, text) {
         await this.tap(what);
-        await this.eval('document.activeElement && document.activeElement.select && document.activeElement.select()');
+        const field = "document.activeElement && document.activeElement.matches('input, textarea, [contenteditable]')";
+        if (!await this.eval(`Boolean(${field})`)) throw new Error(`the touch opened no text field: ${what}`);
+        await this.eval('document.activeElement.select && document.activeElement.select()');
         await this.session.send('Input.insertText', { text });
     }
 
