@@ -108,6 +108,8 @@ download() {
     say "    to $2"
     return 0
   fi
+  # With no network, a file that an earlier run put here is used. verify checks it again.
+  if [ "${CGA_OFFLINE:-0}" = "1" ] && [ -f "$2" ] && ! curl -fsSL -o /dev/null "$1" 2>/dev/null; then say "  Using the file that is here: $2"; return 0; fi
   say "  Downloading $1"
   curl -fsSL --retry 3 -o "$2.part" "$1" || { rm -f "$2.part"; fail "The download failed: $1. Check the network and run this again."; }
   mv "$2.part" "$2"

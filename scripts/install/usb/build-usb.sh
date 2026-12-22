@@ -169,22 +169,11 @@ if [ "$DRY" != 1 ]; then
     # The light install: the app image of this commit and its interface files, laid out as a release
     # (scripts/release/build-release.sh), so light-install.sh reads the stick in place of the network.
     if [ "$LIGHT" = 1 ] && [ ! -f "$STAGE/marks/light-$COMMIT.done" ]; then
-      if ! docker image inspect "$LIGHT_IMAGE" >/dev/null 2>&1; then
-        [ -z "${CGA_USB_LIGHT_IMAGE:-}" ] || die 6 "the container image $LIGHT_IMAGE is not on this box"
-        say "      Building the app image of the light install (some minutes, once for each version)"
-        docker buildx build -f "$STAGE/code-tree/docker/php/Dockerfile.release" --build-arg "CGA_VERSION=$VERSION" -t "$LIGHT_IMAGE" --load "$STAGE/code-tree" > "$STAGE/light-build.log" 2>&1 \
-          || { tail -n 5 "$STAGE/light-build.log" >&2; die 6 "the app image of the light install could not be built (the log: $STAGE/light-build.log)"; }
-      fi
-      R="$P/release/download/v$VERSION"
-      rm -rf "$P/release"; mkdir -p "$R"
-      light_id="$(docker image inspect -f '{{.Id}}' "$LIGHT_IMAGE" | tr -d '\r')"
-      [[ $light_id =~ ^sha256:[0-9a-f]{64}$ ]] || die 6 "the container image $LIGHT_IMAGE has no checksum"
-      printf 'app=%s\napp_id=%s\n' "$LIGHT_IMAGE" "$light_id" > "$R/images-$VERSION.txt"
-      pub=(public/build); [ ! -d "$REPO/public/i18n" ] || pub+=(public/i18n)
-      ( cd "$REPO" && git ls-files public && find "${pub[@]}" -type f ) | sort -u > "$STAGE/public.list"
-      ( cd "$REPO" && tar -czf "$R/cga-assets-$VERSION.tar.gz" -T "$STAGE/public.list" ) || die 4 "the interface files could not be packed"
-      printf '%s\n' "$VERSION" > "$R/VERSION"
-      ( cd "$R" && sha256sum "cga-assets-$VERSION.tar.gz" "images-$VERSION.txt" VERSION > SHA256SUMS )
+      [ -z "${CGA_USB_LIGHT_IMAGE:-}" ] || docker image inspect "$LIGHT_IMAGE" >/dev/null 2>&1 || die 6 "the container image $LIGHT_IMAGE is not on this box"
+      say "      Making the light install (its app image is built once for each version)"
+      rm -rf "$P/release"
+      CGA_LOCAL_CODE="$STAGE/code-tree" CGA_LOCAL_PUBLIC="$REPO" bash "$HERE/../../release/build-local.sh" "$VERSION" "$P/release" --image "$LIGHT_IMAGE" > "$STAGE/light-build.log" 2>&1 \
+        || { tail -n 5 "$STAGE/light-build.log" >&2; die 6 "the light install could not be made (the log: $STAGE/light-build.log)"; }
       : > "$STAGE/marks/light-$COMMIT.done"
     fi
     if [ ! -f "$STAGE/marks/code-$COMMIT.done" ]; then
