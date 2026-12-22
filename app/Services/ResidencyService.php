@@ -460,11 +460,11 @@ class ResidencyService implements ResidencyHandlerDelegate
      */
     public function thresholdDays(ResidencyClaim $claim): int
     {
-        // Operator ruling 2026-12-19, night (rubric box-settings-constitutional): a home is
-        // confirmed at once only where residency is verified. Every reader of the threshold
-        // (the confirm gate, the home, record and relocation cards) comes through here, so
-        // this is the one place the rule applies. No value of the box confirms a claim.
-        if (self::verifiedPerson((string) $claim->user_id)) {
+        // Operator answer 2026-12-20 (rubric residency-who-verifies): a declared home is confirmed
+        // at once, until outside identity services are connected. In every other mode the ruling of
+        // 2026-12-19 holds: at once only where residency is verified. Every reader of the threshold
+        // (the confirm gate, the home, record and relocation cards) comes through here.
+        if (self::confirmedAtOnce((string) $claim->user_id)) {
             return 0;
         }
 
@@ -488,6 +488,16 @@ class ResidencyService implements ResidencyHandlerDelegate
     public static function verifiedPerson(User|string|null $person): bool
     {
         return \App\Services\Residency\ResidentVerification::verified($person);
+    }
+
+    /**
+     * Is a home of this person confirmed the moment it is declared: the mode of the box says so for
+     * everybody (ResidentVerification::onDeclaration()), or the person is verified. A null person
+     * reads the rule of the box.
+     */
+    public static function confirmedAtOnce(User|string|null $person): bool
+    {
+        return \App\Services\Residency\ResidentVerification::onDeclaration() || self::verifiedPerson($person);
     }
 
     /**
@@ -529,7 +539,7 @@ class ResidencyService implements ResidencyHandlerDelegate
 
     /**
      * Setup flow S8.4 (W-0788): the confirmation rule of this box, before any claim exists.
-     * instant: true when the person carries an accepted identity proof (a home is confirmed at once).
+     * instant: true when a declared home of this person is confirmed at once (confirmedAtOnce()).
      * days: the stored check-in window (0 when instant), read the way thresholdDays() reads it:
      * the given place, else the planet row, else the code default. Without a place this is the
      * window of the root place, the value S8.2 shows and edits. A place that amended its own
@@ -539,7 +549,7 @@ class ResidencyService implements ResidencyHandlerDelegate
      */
     public function rule(?string $jurisdictionId = null, ?User $person = null): array
     {
-        $instant = self::verifiedPerson($person);
+        $instant = self::confirmedAtOnce($person);
         if ($instant) {
             return ['instant' => true, 'days' => 0];
         }
@@ -605,7 +615,7 @@ class ResidencyService implements ResidencyHandlerDelegate
             'ping_consent' => true,
         ]);
 
-        // A verified person (operator ruling 2026-12-19, night): a threshold of 0 days is met
+        // A home that is confirmed at once (confirmedAtOnce()): a threshold of 0 days is met
         // the moment the claim exists, so the confirmation (F-IND-006, the same verify() the
         // button and the CLK-05 sweep use) files right here.
         $claim = $this->openClaimFor($user);

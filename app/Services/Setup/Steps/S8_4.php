@@ -52,8 +52,8 @@ class S8_4 extends BaseStepPage
 
     public function sample(array $ctx): array
     {
-        // The sample shows the rule of a person with no proof: the check-ins over the set days.
-        $instant = false;
+        // The sample shows the rule of the box for a person with no proof (it reads no database).
+        $instant = \App\Services\Residency\ResidentVerification::onDeclaration();
 
         return $this->shape(
             ['instant' => $instant, 'days' => $instant ? 0 : ResidencyService::DEFAULT_THRESHOLD_DAYS],

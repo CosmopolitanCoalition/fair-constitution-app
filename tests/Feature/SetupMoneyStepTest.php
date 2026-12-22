@@ -41,6 +41,8 @@ class SetupMoneyStepTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The wait rule: a box that verifies residents (the default confirms a declared home at once).
+        config(['cga.residency_verification' => 'owner']);
         if (! config('app.key')) {
             config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
         }

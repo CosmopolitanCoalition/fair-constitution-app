@@ -31,6 +31,8 @@ class SetupStage8StepsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The wait rule: a box that verifies residents (the default confirms a declared home at once).
+        config(['cga.residency_verification' => 'owner']);
         $this->setUpStage8();
     }
 

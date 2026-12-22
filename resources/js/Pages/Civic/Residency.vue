@@ -608,7 +608,8 @@ onBeforeUnmount(() => {
 
         <!-- Work row W-1069: verified and by what, or the wait and how to be verified. -->
         <Card as="section" class="res-gap-end" :title="t('c_civic.residency.ver_title')">
-            <p v-if="verification.verified">{{ verifiedLine }} {{ t('c_civic.residency.ver_at_once') }}</p>
+            <p v-if="verification.at_once && !verification.verified">{{ panel === 'verified' ? t('c_civic.residency.ver_confirmed') : t('c_civic.residency.ver_declared') }}</p>
+            <p v-else-if="verification.verified">{{ verifiedLine }} {{ t('c_civic.residency.ver_at_once') }}</p>
             <p v-else-if="panel === 'verified'">{{ t('c_civic.residency.ver_confirmed') }}</p>
             <template v-else>
                 <p>{{ t('c_civic.residency.ver_waiting', { days: waitDays }) }}</p>
@@ -617,12 +618,17 @@ onBeforeUnmount(() => {
                     {{ t('c_civic.residency.ver_vouchers', { n: verification.vouchers, needed: verification.vouchers_required }) }}
                 </p>
             </template>
+            <!-- Work row W-1085: who can see a home that waits for confirmation. -->
+            <p v-if="panel !== 'verified'" data-pending-home-seen class="civ-note res-gap-s">
+                {{ verification.vouch_path ? t('c_civic.residency.seen_by_verified') : t('c_civic.residency.seen_by_nobody') }}
+            </p>
             <p class="civ-note res-gap-s">{{ t('c_civic.residency.ver_right') }}</p>
         </Card>
 
         <!-- Work row W-1069: a verified resident vouches for a person who claims a home in the same place. -->
         <Card v-if="neighbours.length" as="section" class="res-gap-end" :title="t('c_civic.residency.vouch_title')">
             <p class="civ-note">{{ t('c_civic.residency.vouch_intro') }}</p>
+            <p class="civ-note res-gap-s">{{ t('c_civic.residency.seen_by_verified') }}</p>
             <ul class="vouch-list res-gap-s">
                 <li v-for="n in neighbours" :key="n.id" class="vouch-row">
                     <span class="vouch-who">
