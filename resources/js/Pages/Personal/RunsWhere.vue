@@ -88,7 +88,7 @@ function whatToDo(row) {
                 <p v-if="places.source === 'here'">{{ t('c_personal.ncp_comm_here') }}</p>
                 <p v-else-if="places.source === 'linked'">{{ t('c_personal.ncp_comm_linked') }}</p>
                 <EmptyState v-else icon="landmark" :title="t('c_personal.ncp_comm_none')">
-                    <Link href="/node/sharing" class="btn btn--secondary">{{ t('c_personal.ncp_comm_none_join') }}</Link>
+                    <Link href="/settings/sharing?part=links" class="btn btn--secondary">{{ t('c_personal.ncp_comm_none_join') }}</Link>
                     <Link v-if="is_operator && places.why === 'kit_off'" href="/node" class="btn btn--ghost">{{ t('c_personal.ncp_comm_none_host') }}</Link>
                 </EmptyState>
 
@@ -170,7 +170,7 @@ function whatToDo(row) {
             </ul>
             <div class="frame-card-foot">
                 <Btn variant="secondary" :disabled="loading" @click="load"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.ncp_check_again') }}</Btn>
-                <Link href="/node/sharing" class="btn btn--ghost">{{ t('c_personal.ncp_nodes_manage') }}</Link>
+                <Link href="/settings/sharing?part=links" class="btn btn--ghost">{{ t('c_personal.ncp_nodes_manage') }}</Link>
             </div>
         </FrameCard>
 

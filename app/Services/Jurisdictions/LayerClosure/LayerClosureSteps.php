@@ -426,6 +426,13 @@ class LayerClosureSteps
 
         $old = (int) $leg->type_b_seats;
         $new = (int) $ladder['seats'];
+        // Operator ruling 2026-12-20: at zero the serving panel members keep their seats until
+        // the next general election (PanelSeatsEnd). This step does not end them.
+        if ($startingRep === 0 && $old > 0 && Schema::hasTable('legislature_members')
+            && DB::table('legislature_members')->where('legislature_id', $leg->id)->where('seat_type', 'b')
+                ->whereIn('status', ['elected', 'seated'])->whereNull('deleted_at')->exists()) {
+            return [0, 0, 0, true, null, null];
+        }
         $total = max(0, (int) ($leg->total_seats ?? ($typeA + $old)) - $old + $new);
         $update = ['type_b_seats' => $new, 'updated_at' => now()];
         foreach (['total_seats' => $total, 'quorum_required' => \App\Support\QuorumLaw::required($total),

@@ -1,7 +1,8 @@
 <script setup>import { useLocaleFormat } from '@/composables/useLocaleFormat';
 const localeFmt = useLocaleFormat();
 /**
- * Civic/Home — the live "today" page of a resident in the one frame (lane R4).
+ * Home/CommunityToday: the live "today" of a resident, the community part of the one start page
+ * (/workspace?part=community, work row W-0579; the old address /civic leads there).
  *
  * Everything renders from server facts via the `feed` prop (TodayFeedService, a
  * deferred prop): live proceedings in the viewer's places, the community calendar
@@ -13,7 +14,6 @@ const localeFmt = useLocaleFormat();
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import CivicPage from '@/Components/Community/CivicPage.vue';
 import CivicSteps from '@/Components/Community/CivicSteps.vue';
 import CivicChip from '@/Components/Community/CivicChip.vue';
@@ -26,7 +26,7 @@ import ThresholdMeter from '@/Components/Ui/ThresholdMeter.vue';
 // W-0828: the made-up government of the node's own place, while the display demo is active.
 import DemoDisplayBands from '@/Components/Demo/DemoDisplayBands.vue';
 
-defineOptions({ layout: AppShellV2 });
+defineOptions({ inheritAttrs: false }); // the start page hands over every page value; the undeclared ones stay off the page
 const { t } = useI18n();
 
 const props = defineProps({
@@ -185,6 +185,9 @@ const recordKind = (k) => (RECORD_KIND[k] ? RECORD_KIND[k]() : t('c_system.publi
         <template #about>
             <p>{{ t('c_civic_frame.ra_home_about') }}</p>
         </template>
+
+        <!-- The parts of the start page. -->
+        <slot name="parts" />
 
         <!-- Emergency banner slot — dormant (the shell-wide banner is the live one). -->
         <Banner v-if="emergency" tone="emergency" :title="emergency.title">

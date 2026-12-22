@@ -3,6 +3,8 @@
  * The one home page (W-0593). Every sign-in opens it, on every kind of screen.
  * In order: what is on right now, the Continue card, the person's main places as tiles,
  * and the community block when the community has something for this person.
+ * Work row W-0579: this is the one start page. It has three parts: my day (this file), my community
+ * (?part=community) and this screen (?part=display). A car shows my day only.
  * The device mode sets the layout: one column on a phone, large tiles on a television and in a car.
  */
 import { computed, onBeforeUnmount, onMounted } from 'vue';
@@ -26,9 +28,17 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { spaceOfUrl } from '@/lib/spaces.js';
 // Lane GF8: the guides offered to the person now (Learn by doing, at most three).
 import FlowOffers from '@/Components/Flows/FlowOffers.vue';
+import PageParts from '@/Components/Frame/PageParts.vue';
+import CommunityToday from '@/Components/Home/CommunityToday.vue';
+import DisplayToday from '@/Components/Home/DisplayToday.vue';
+import { HOME_PARTS } from '@/lib/pageParts.js';
 import CarSayIt from '@/Components/Ui/CarSayIt.vue'; // lane F29-W3: "Say it" in a car, through the frame's voice button
 
+/* The values of the community part and of the screen part go to the part as they come. */
+defineOptions({ inheritAttrs: false });
 const props = defineProps({
+    /** 'me', 'community' or 'display'. */
+    part: { type: String, default: 'me' },
     /** The person's own values: events, tasks_open, mail_unread, questions. */
     now: { type: Object, default: null },
     /** What the community has for this person. Null hides the block. */
@@ -78,13 +88,16 @@ function ask() {
         },
     });
 }
-onMounted(() => { seen = JSON.stringify([props.now, props.community]); plan(BASE_MS); });
+onMounted(() => { if (props.part !== 'me') return; seen = JSON.stringify([props.now, props.community]); plan(BASE_MS); });
 onBeforeUnmount(() => { stopped = true; clearTimeout(timer); });
 </script>
 
 <template>
-    <MePage :title="t('c_frame.pg_me_home', 'Today')">
+    <CommunityToday v-if="part === 'community'" v-bind="$attrs"><template #parts><PageParts :parts="HOME_PARTS" current="community" /></template></CommunityToday>
+    <DisplayToday v-else-if="part === 'display'" v-bind="$attrs"><template #parts><PageParts :parts="HOME_PARTS" current="display" /></template></DisplayToday>
+    <MePage v-else :title="t('c_frame.pg_me_home', 'Today')">
         <template #intro>{{ t('c_personal.ohm_intro') }}</template>
+        <template v-if="mode !== 'car'" #tabs><PageParts :parts="HOME_PARTS" current="me" /></template>
         <template v-if="!large" #actions>
             <a v-if="!page.props.jarvis" class="btn btn--ghost btn--sm" :href="'/jarvis/bar/on?to=' + here"><Icon name="message-square" size="sm" />{{ t('c_me.voice_layer_on') }}</a>
             <a v-else class="btn btn--ghost btn--sm" :href="'/jarvis/bar/off?to=' + here" aria-pressed="true"><Icon name="message-square" size="sm" />{{ t('c_me.voice_layer_off') }}</a>

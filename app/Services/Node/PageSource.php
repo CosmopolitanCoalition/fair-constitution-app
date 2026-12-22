@@ -29,7 +29,7 @@ class PageSource
     /** Where a person turns a missing part on, or asks to join a node that runs it. */
     public const PLACES = [
         'kit' => '/node',
-        'join' => '/node/sharing',
+        'join' => '/settings/sharing?part=links',
         'map' => '/settings/runs-where',
     ];
 

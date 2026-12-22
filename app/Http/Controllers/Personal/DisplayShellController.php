@@ -11,7 +11,6 @@ use App\Services\Household\SharedDisplay;
 use App\Services\Integrations\DeviceActions;
 use App\Support\DisplaySession;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 /**
  * W-0555 - the display shell: tab groups, the app launcher, alerts and the device panel.
@@ -29,14 +28,20 @@ class DisplayShellController extends Controller
         private readonly Households $households,
     ) {}
 
-    /** The display home page: the launcher, the person's tab groups, the device panel and the alert history. */
+    /** Work row W-0579: the display home is the screen part of the one start page. This address leads there. */
     public function home(Request $r)
     {
-        return Inertia::render('Personal/DisplayHome', $this->shellState($r) + [
+        return \App\Support\HomePage::toPart($r, 'display');
+    }
+
+    /** The screen part of the start page: the launcher, the person's tab groups, the device panel and the alert history. */
+    public function homeProps(Request $r): array
+    {
+        return $this->shellState($r) + [
             'households' => $this->alertHouseholds($r),
             'can_alert_node' => DisplaySession::operator($r),
             'levels' => DisplayAlerts::LEVELS,
-        ]);
+        ];
     }
 
     /** The same state as data, for the bar on every page. */

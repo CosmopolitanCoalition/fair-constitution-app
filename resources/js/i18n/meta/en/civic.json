@@ -93,245 +93,245 @@
   "civic_home.art_ii_7_clk_03": {
     "source_hash": "a2226301d3a7a03187d7b56071c9c1a700911e075ba5d74fce202491807ce2c2",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 143,
     "status": "source"
   },
   "civic_home.ballots_cast": {
     "source_hash": "3a2eac101de63f6643c83f9d28c3df734d0ee9bb1937859e15174859e47ab91f",
     "shape": "attr:label",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 324,
     "status": "source"
   },
   "civic_home.candidacy_unlocked": {
     "source_hash": "615124099a826cd6ac67811d96399f31440de5cbff2d7580ca274ec3e05c9289",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 288,
     "status": "source"
   },
   "civic_home.candidacy_unlocks_on_residency_verificatio": {
     "source_hash": "a8389004430f521f5712e2a6a3524f8cf90d520d19d721a102dafa6080cbf557",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 292,
     "status": "source"
   },
   "civic_home.community_calendar": {
     "source_hash": "4ab4e219ed3831dfe93bd85645f43131bff53bbe1b8e51c4150df431cce348f8",
     "shape": "attr:title",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 235,
     "status": "source"
   },
   "civic_home.declared_boundary": {
     "source_hash": "aabf350f2cd150d671cec212b728ef005fda94b2c67790b11ab99008c952ba22",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 166,
     "status": "source"
   },
   "civic_home.everything_live_in_the_places_you_live_eac": {
     "source_hash": "2cf6615bd72023faa7729e3e74a456ad2afba7efd39fbfe00a38ed0d2bff56a7",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 130,
     "status": "source"
   },
   "civic_home.live_in_your_places": {
     "source_hash": "094bb5a6eb8d3c856a2f022c2c335d7aac9c09b6a15d089b54078ac3f542fe5e",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 201,
     "status": "source"
   },
   "civic_home.living_here_is_the_only_requirement_these_": {
     "source_hash": "bbfd6d274eec2e9c3ef178e7b9d65036d214ad27aea848dec2f35b77ee0e535a",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 297,
     "status": "source"
   },
   "civic_home.my_record": {
     "source_hash": "f2298f5871da1f437335299dc272b62cc6d9ac29d86bc1ff240c9342a1104a3e",
     "shape": "attr:title",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 319,
     "status": "source"
   },
   "civic_home.no_public_record_entries_in_your_places_ye": {
     "source_hash": "66b1a65b91be42bac523c73fec6a69e0480c1ef42dac9b9186fce9aee360aa36",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 264,
     "status": "source"
   },
   "civic_home.nothing_is_live_in_your_places_right_now": {
     "source_hash": "397e581bfac364b1fab8604a327a2c2fcc894ebde0765c55b931cdf31f11f94c",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 227,
     "status": "source"
   },
   "civic_home.nothing_on_the_calendar_yet_scheduled_sess": {
     "source_hash": "7ee7800c51a272a886225eb9ca0692b4f6c2b2ab73eb27d0a7ccaa6c1eab7058",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 237,
     "status": "source"
   },
   "civic_home.on_the_record": {
     "source_hash": "0a3737a1606e7de10e44b9440967a58398b4c1929ed4ae7ba95dea64277bd210",
     "shape": "attr:title",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 263,
     "status": "source"
   },
   "civic_home.open": {
     "source_hash": "6608d8c239df4ff1cabdb333ecca0b207627afda5a065d794e61c34881988d25",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 243,
     "status": "source"
   },
   "civic_home.open_my_record": {
     "source_hash": "8c6d31a97b6bd1f36ace0a9328788ef8910bdfbe1088a1d85c1f03f55b134125",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 326,
     "status": "source"
   },
   "civic_home.open_residency": {
     "source_hash": "b770c4790fe98e45cd3a3ab5aaf903746149820a02988de7c7ab2749ed996d05",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 184,
     "status": "source"
   },
   "civic_home.open_the_public_record": {
     "source_hash": "3c63f21fdcb598425181a7beb98b36f75638f3fbb30111bffddbdc314220a3e4",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 275,
     "status": "source"
   },
   "civic_home.qualifying_days_toward_the_residency_thres": {
     "source_hash": "7d3059a2cbcf6baea73fc8dd64b9a500121672504f9501a86b10f4eba4edba7d",
     "shape": "attr:label",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 174,
     "status": "source"
   },
   "civic_home.record_entries": {
     "source_hash": "e8c4fb3c6c024d56356a56a4792f3144d63a15ce94c3dbf534020bd8c96d9341",
     "shape": "attr:label",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 322,
     "status": "source"
   },
   "civic_home.residency_confirmation_days_clk_05": {
     "source_hash": "5cee1b6b017dd0495f8bb8bcf37ed337124cfc908611bf328566830aeca7cbf9",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 177,
     "status": "source"
   },
   "civic_home.residency_verified_all_associations_rights": {
     "source_hash": "af9e207c99f2e432898902252bddf1607589880f9806e332d451e1f8b3782472",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 190,
     "status": "source"
   },
   "civic_home.residency_verified_you_are_associated_at_n": {
     "source_hash": "1713ec5c742c7fa670722323f74507c84901c8dae33d0b5f7cc1a877d8e20910",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 179,
     "status": "source"
   },
   "civic_home.say_where_you_live": {
     "source_hash": "69452e3fd8b4e41dcb60bcf80d1030b8f286d3de3f520b5f738fa86210732e48",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 159,
     "status": "source"
   },
   "civic_home.the_galleries_stay_open_and_anything_that_": {
     "source_hash": "2b3a4544f835b1ceb112d552fc4f557543ac4ab5ed40b3e68141d0e6e100c197",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 228,
     "status": "source"
   },
   "civic_home.the_post_login_home_wf_civ_02_every_live_p": {
     "source_hash": "7d357a6651780569fe4f5303783d59733c9c4b372ff874e86bdc727583860956",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 134,
     "status": "source"
   },
   "civic_home.voting_and_candidacy_no_other_requirements": {
     "source_hash": "ce32fe5c5b35c31cd4689a6322aa34bb9486a2a8bb3232a9aab3d288524c1358",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 307,
     "status": "source"
   },
   "civic_home.voting_and_candidacy_unlock_automatically_": {
     "source_hash": "2e553d2191470b2c891f0b44f78a432885bef440cb8ba71adf0f8abab3ac3130",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 301,
     "status": "source"
   },
   "civic_home.voting_unlocked": {
     "source_hash": "a91b2a8daa4a4bc3be3c9ed9cf1497809c9492a121f3ede2e7f086e7d43565c7",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 287,
     "status": "source"
   },
   "civic_home.voting_unlocks_on_residency_verification": {
     "source_hash": "ddd10e8963efb9d54fe24eca5ff646df48151f91fe8fc857c24717ed69e509a4",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 291,
     "status": "source"
   },
   "civic_home.what_s_coming_up_in_the_places_you_belong_": {
     "source_hash": "591d7f2f38b034dfa6192f048711ebb047d7d8638658da6b8b76fd79197f62f4",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 236,
     "status": "source"
   },
   "civic_home.you_have_not_said_where_you_live_yet_decla": {
     "source_hash": "804151d84f5129d68c865080d1f50d1342f451d3a86b9de774984cfdb1c057c3",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 153,
     "status": "source"
   },
   "civic_home.you_watch_everything_you_act_where_you_res": {
     "source_hash": "3b4f2a76385c0aa7a8a898860f385da5952463a8100f43cd74fff770d1f414a2",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 194,
     "status": "source"
   },
   "civic_home.your_public_civic_record_it_travels_with_a": {
     "source_hash": "3fca21094bc79837a2cade00243b634fb152cb4af4675235c4b17145f988511e",
     "shape": "template",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 320,
     "status": "source"
   },
   "civic_home.your_rights_here": {
     "source_hash": "a186f8af19c48613e6a9e71e4a28163a9b7744de3abd86bc3de1bc1ab4d8df36",
     "shape": "attr:title",
-    "file": "Pages/Civic/Home.vue",
+    "file": "Components/Home/CommunityToday.vue",
     "line": 284,
     "status": "source"
   },

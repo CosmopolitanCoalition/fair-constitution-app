@@ -11,7 +11,7 @@
    the reducer half (the nav item is a TOGGLE that arms in place and never
    navigates — MenuNav's toggle is deliberately NOT a /tour link).
 
-   Home and Launchpad now share ArrivalHub, whose learning entry is /learn.
+   Home shows ArrivalHub (/launchpad leads to it, W-0579), whose learning entry is /learn.
    Guided journeys live there; the shell's in-place tour toggle and TourBar's
    All steps link retain the separate path to the /tour index.
 
@@ -76,8 +76,8 @@ ok(
 const indexSrc = readFileSync(join(PAGES, 'Tour', 'Index.vue'), 'utf8');
 ok(/:href="tourStartHref\(\)"/.test(indexSrc), 'the /tour index Start button arms stop 1');
 
-/* 3. Both arrival routes render the same learning entrance, without arming a stop. */
-for (const page of ['Home.vue', 'Launchpad.vue']) {
+/* 3. The arrival page renders the same learning entrance, without arming a stop. */
+for (const page of ['Home.vue']) {
     const src = readFileSync(join(PAGES, page), 'utf8');
     ok(/import ArrivalHub from ['"]@\/Components\/Arrival\/ArrivalHub\.vue['"]/.test(src)
         && /<ArrivalHub\s*\/>/.test(src), `${page} renders the shared ArrivalHub`);

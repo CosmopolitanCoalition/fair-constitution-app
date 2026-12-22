@@ -63,7 +63,7 @@ async function copyExport() {
         <template v-if="state.ready">
             <FrameCard :title="t('c_personal.tnc_run_title')" mark="play" space="box">
                 <EmptyState v-if="!state.linked.length" icon="globe" :title="t('c_personal.tnc_no_linked')">
-                    <Link href="/node/sharing" class="btn btn--secondary">{{ t('c_personal.tnc_links_page') }}</Link>
+                    <Link href="/settings/sharing?part=links" class="btn btn--secondary">{{ t('c_personal.tnc_links_page') }}</Link>
                 </EmptyState>
                 <div v-else class="wz-form">
                     <Field :label="t('c_personal.tnc_node_label')" :hint="t('c_personal.tnc_run_note')"><template #control="{ id, describedBy }">

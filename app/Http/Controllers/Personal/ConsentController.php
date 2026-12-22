@@ -21,7 +21,12 @@ class ConsentController extends Controller
 
     public function page(Request $r): Response
     {
-        return Inertia::render('Personal/Consent', ['consent' => $this->ledger->view($r->user())]);
+        // Work row W-0579: the links of this box to other boxes are the second part of the one sharing page (was /node/sharing).
+        if ($r->query('part') === 'links') {
+            return Inertia::render('Personal/Consent', ['part' => 'links'] + app(\App\Http\Controllers\Node\NodeController::class)->linksProps());
+        }
+
+        return Inertia::render('Personal/Consent', ['part' => 'data', 'consent' => $this->ledger->view($r->user())]);
     }
 
     public function data(Request $r): JsonResponse

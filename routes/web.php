@@ -118,12 +118,10 @@ Route::get('/', function (Request $request) {
         : Inertia::render('Home');
 });
 
-// Launchpad + guided-tour index (design contracts: mockups/v3/index.html,
-// mockups/v3/tour.html). Public, no auth — the launchpad is the arrival hub and
-// the tour index is a first-visit preview; both must be reachable before a
-// session. Home stays the compact guest cover at "/"; /launchpad is the full
-// hub reachable signed-in too. No surface prop — cover pages, like Home.
-Route::get('/launchpad', fn () => Inertia::render('Launchpad'))->name('launchpad');
+// Guided-tour index (design contract: mockups/v3/tour.html). Public, no auth: a first-visit preview,
+// reachable before a session. Work row W-0579: /launchpad showed the same welcome as the front page
+// and leads to it now, with its query (the place a link carries).
+Route::get('/launchpad', fn (Request $request) => redirect('/'.($request->query() ? '?'.http_build_query($request->query()) : '')))->name('launchpad');
 Route::get('/tour', fn () => Inertia::render('Tour/Index'))->name('tour');
 // Lane T1: the grand tour of the guided flows (FlowTourController has the contract). The door is open to
 // everyone; a flow of the tour plays for a signed-in person (the tour resumes per person).

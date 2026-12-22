@@ -8,14 +8,17 @@ use App\Models\ResidencyClaim;
 use App\Services\ResidencyService;
 use App\Services\RoleService;
 use App\Services\TodayFeedService;
-use App\Support\SurfaceMeta;
+use App\Support\HomePage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\RedirectResponse;
 
 /**
- * WI-8 — GET /civic: the post-login civic dashboard (civic-home contract,
+ * Work row W-0579: this is the community part of the one start page (/workspace?part=community).
+ * GET /civic leads there. props() gives the values of the part.
+ *
+ * WI-8 — the civic dashboard (civic-home contract,
  * EXPLORE_civic_electoral.md §2).
  *
  * Pure dashboard/navigation — no mutations. Since mockups-v3-wiring
@@ -37,7 +40,13 @@ class HomeController extends Controller
     ) {
     }
 
-    public function show(Request $request): Response
+    public function show(Request $request): RedirectResponse
+    {
+        return HomePage::toPart($request, 'community');
+    }
+
+    /** @return array<string, mixed> the values of the community part of the start page */
+    public function props(Request $request): array
     {
         $user  = $request->user();
         $claim = $this->residency->openClaimFor($user);
@@ -113,8 +122,7 @@ class HomeController extends Controller
             ])
             ->all();
 
-        return Inertia::render('Civic/Home', [
-            'surface'      => SurfaceMeta::for('civic/home'),
+        return [
             // Phase 3b — the live "today" feed (civic/today.html contract):
             // {rows, total, calendar, record}, scoped by the SAME association
             // sweep as the lists below.
@@ -145,7 +153,7 @@ class HomeController extends Controller
             'emergency' => null,
             // W-0828: the display demo block for the node's own place. Null when the demo is off.
             'demo' => \App\Services\Demo\Display\DemoDisplayPages::forNodeHome(),
-        ]);
+        ];
     }
 
     /**

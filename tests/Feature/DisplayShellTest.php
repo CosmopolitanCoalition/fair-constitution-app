@@ -144,7 +144,9 @@ class DisplayShellTest extends TestCase
         // Her own device still has the one group she made there.
         $this->assertSame(['Morning'], array_column($this->own($a)->getJson('/display/shell')->json('groups'), 'name'));
         // The display home page opens with the same groups and the launcher.
-        $this->get('/display/home')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Personal/DisplayHome')
+        // Work row W-0579: it is the screen part of the one start page. The old address leads there.
+        $this->get('/display/home')->assertRedirect('/workspace?part=display');
+        $this->get('/workspace?part=display')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Personal/Home')->where('part', 'display')
             ->where('guest', false)->where('display_key', 'own')->where('groups.0.name', 'Morning')->has('launcher.pages')->has('launcher.tools')->etc());
     }
 
@@ -161,7 +163,7 @@ class DisplayShellTest extends TestCase
         $pages = array_column($before['pages'], 'href', 'id');
         $this->assertSame('/household', $pages['household'] ?? null);
         $this->assertSame('/workspace/calendar', $pages['calendar'] ?? null);
-        $this->assertSame('/display/home', $pages['display'] ?? null);
+        $this->assertSame('/workspace?part=display', $pages['display'] ?? null);
         // The tools come from the tool catalog: only tools that are on for this person.
         $this->assertContains('agenda', array_column($before['tools'], 'id'));
 

@@ -98,7 +98,7 @@ function runDrill() {
             <form v-if="operator" class="nwc-form" @submit.prevent="askWatch">
                 <h4>{{ t('c_personal.nwc_ask_title') }}</h4>
                 <p v-if="!watches.links.length" class="muted">
-                    {{ t('c_personal.nwc_no_links') }} <Link href="/node/sharing">{{ t('c_personal.nwc_no_links_go') }}</Link>
+                    {{ t('c_personal.nwc_no_links') }} <Link href="/settings/sharing?part=links">{{ t('c_personal.nwc_no_links_go') }}</Link>
                 </p>
                 <template v-else>
                     <Field id="nwc-ask-link" :label="t('c_personal.nwc_node_label')"><template #control="{ id }"><select :id="id" v-model="ask.link_id" required class="select">
@@ -165,7 +165,7 @@ function runDrill() {
             <p class="settings-notice">{{ t('c_personal.nwc_key_where') }}</p>
             <form v-if="operator" class="nwc-form" @submit.prevent="chooseHome">
                 <p v-if="!storageLinks.length" class="muted">
-                    {{ t('c_personal.nwc_no_storage') }} <Link href="/node/sharing">{{ t('c_personal.nwc_no_links_go') }}</Link>
+                    {{ t('c_personal.nwc_no_storage') }} <Link href="/settings/sharing?part=links">{{ t('c_personal.nwc_no_links_go') }}</Link>
                 </p>
                 <template v-else>
                     <Field id="nwc-home-link" :label="t('c_personal.nwc_home_label')"><template #control="{ id }"><select :id="id" v-model="home.link_id" required class="select">

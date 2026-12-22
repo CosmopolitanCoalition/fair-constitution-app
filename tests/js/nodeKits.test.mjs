@@ -48,8 +48,8 @@ test('the community kit off removes the square from the main destinations', () =
     const off = ['/elections', '/legislature', '/legislatures', '/executive', '/judiciary', '/civic/square', '/civic/halls', '/civic/commons', '/civic/petitions'];
     const ids = kitFilter(PLAYER_NAV, off).map(i => i.id);
     assert.equal(ids.includes('public-square'), false);
-    // The person's own places stay: the workspace, the node page, the profile and the home page.
-    for (const id of ['workspace', 'my-node', 'my-record', 'home']) assert.ok(ids.includes(id), id);
+    // The person's own places stay: the one start page (W-0579: its community part has no menu entry of its own), the node page and the profile.
+    for (const id of ['workspace', 'my-node', 'my-record']) assert.ok(ids.includes(id), id);
 });
 
 test('the menu and the settings list both use the filter', async () => {

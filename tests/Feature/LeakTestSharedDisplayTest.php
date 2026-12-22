@@ -156,7 +156,7 @@ class LeakTestSharedDisplayTest extends LeakTestWorld
         foreach (['/workspace/api/notes', '/workspace/api/tasks', '/workspace/api/contacts', '/workspace/api/events', '/display/shell', '/display/shell/alerts', '/display/shell/alerts/history'] as $path) {
             $this->assertNoLeak($items, $this->tv($bo, $home, null)->getJson($path)->assertOk(), "$path after Bo took the display");
         }
-        $home_page = $this->tv($bo, $home, null)->get('/display/home', ['X-Inertia' => 'true'])->assertOk();
+        $home_page = $this->tv($bo, $home, null)->get('/workspace?part=display', ['X-Inertia' => 'true'])->assertOk();
         $this->assertNoLeak($items, $home_page, 'the display home page and the values it is given, after Bo took the display');
     }
 }

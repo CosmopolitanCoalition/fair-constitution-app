@@ -151,26 +151,6 @@ class NodeCatalog
         ];
     }
 
-    public static function tiers(): array
-    {
-        return [
-            ['id' => 0, 'label' => 'Surface rules', 'where' => 'Sentences on the device or speaker', 'model' => false, 'example' => 'Play, stop, pause'],
-            ['id' => 1, 'label' => 'Orchestrator', 'where' => 'n8n intake', 'model' => false, 'example' => 'Match a request to a registered tool'],
-            ['id' => 2, 'label' => 'Tool-using agent', 'where' => 'Small model with the tool catalog', 'model' => true, 'example' => 'Open questions, multi-step requests'],
-            ['id' => 3, 'label' => 'Long mode', 'where' => 'Coding assistant or large model', 'model' => true, 'example' => 'Research and build jobs, result returns as a notification'],
-        ];
-    }
-
-    public static function brains(): array
-    {
-        return [
-            ['id' => 'self_hosted', 'label' => 'Self-hosted model', 'source' => 'This box or a home server (Ollama)', 'status' => 'running'],
-            ['id' => 'personal_cloud', 'label' => 'Personal cloud key', 'source' => 'Own provider account, key in the vault', 'status' => 'planned'],
-            ['id' => 'subkey', 'label' => 'Subkey from a household, organization or community', 'source' => 'Relays through the issuer\'s internal keys. Quota per subkey relationship.', 'status' => 'planned'],
-            ['id' => 'operator_key', 'label' => 'Operator key at first login', 'source' => 'Lends compute only, never data', 'status' => 'planned'],
-        ];
-    }
-
     /** The assistant's surfaces: where a person can speak or type to it. */
     public static function assistantSurfaces(): array
     {

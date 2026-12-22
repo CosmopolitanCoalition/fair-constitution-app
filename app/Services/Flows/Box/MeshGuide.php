@@ -26,7 +26,7 @@ use App\Services\Links\NodeConnect;
  */
 final class MeshGuide
 {
-    public const PAGE = '/node/sharing';
+    public const PAGE = '/settings/sharing?part=links';
 
     public function __construct(private readonly NodeConnect $connect) {}
 

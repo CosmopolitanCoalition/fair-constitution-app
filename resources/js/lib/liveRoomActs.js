@@ -15,6 +15,20 @@ export const LIVE_ACT = 'live_room';
 export const LIVE_PART = 'live_room_part';
 export const LIVE_ACTS = ['start', 'leave', 'mute', 'unmute', 'camera_on', 'camera_off', 'go_live', 'stop_live', 'invite', 'admit'];
 
+/** This box in the list of places of a broadcast. Every other place is the key of a stream account. */
+export const LIVE_BOX = 'box';
+
+/**
+ * One spoken act and the places it names. "go_live:box,youtube_key" is "go live" with the places the
+ * person confirmed. Null for a word that is no act.
+ */
+export function readLiveAct(arg) {
+    if (typeof arg !== 'string') return null;
+    const [act, list = ''] = arg.split(':', 2);
+    if (!LIVE_ACTS.includes(act)) return null;
+    return { act, places: list.split(',').filter((k) => /^[a-z0-9_-]+$/i.test(k)) };
+}
+
 /** The address of a private room page, or null. The display opens no other address for these acts. */
 export function roomPath(arg) {
     return typeof arg === 'string' && /^\/civic\/rooms\/[A-Za-z0-9-]{8,36}$/.test(arg) ? arg : null;
@@ -34,7 +48,7 @@ export function followLiveAct(a, { currentPath = '', visit = () => {}, say = say
         return true;
     }
     if (a.act === LIVE_ACT) {
-        if (LIVE_ACTS.includes(a.arg)) say(LIVE_ACT, a.arg);
+        if (readLiveAct(a.arg)) say(LIVE_ACT, a.arg);
         return true;
     }
     return false;
@@ -78,11 +92,23 @@ export function liveBroadcastStep(act, { inCall = false, phase = 'idle', ready =
 }
 
 /**
- * Where a broadcast started by voice goes: this box, and every stream account the person connected.
- * The person said "go live" with no screen to choose on, so nothing connected is left out.
+ * Where a broadcast started by voice goes: the places the person confirmed (operator ruling 2026-12-20).
+ * Null when no confirmed place is left: then nothing starts. An account that is not connected any more is left out.
  */
-export function liveBroadcastChoice(accounts = []) {
-    return { onNode: true, accounts: accounts.map((a) => a.key).filter((k) => typeof k === 'string' && k !== '') };
+export function liveBroadcastChoice(places = [], accounts = []) {
+    const onNode = places.includes(LIVE_BOX);
+    const keys = accounts.map((a) => a.key).filter((k) => typeof k === 'string' && k !== '' && k !== LIVE_BOX && places.includes(k));
+    return onNode || keys.length ? { onNode, accounts: keys } : null;
+}
+
+/**
+ * The line with the address other tools pull the stream from. It holds a home network address, and a
+ * shared screen can carry this page to every viewer. So: only on request, and never while this
+ * display shares its screen (operator ruling 2026-12-20). 'hidden' | 'button' | 'line'.
+ */
+export function pullLine({ url = null, asked = false, sharing = false } = {}) {
+    if (!url || sharing) return 'hidden';
+    return asked ? 'line' : 'button';
 }
 
 /**

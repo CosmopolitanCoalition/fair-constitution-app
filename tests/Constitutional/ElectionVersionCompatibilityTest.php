@@ -63,6 +63,9 @@ use Tests\TestCase;
  * 14. cv1.3e20e1e6 (2026-12-20, work row W-1069): ConstitutionalValidator gained the bound of the new
  *     setting residency_vouchers_required. The second test takes the five bound lines out and
  *     reproduces the mark of step 13.
+ * 15. cv1.4099f53e (2026-12-22, work row W-0712): ElectionLifecycleService::racePlan gives no Type B
+ *     race to a place that chose no Type B seats. The second test takes the block out and
+ *     reproduces the mark of cv1.1b6be733.
  * No step changed an election rule. The second test proves it: it reverses exactly
  * those lines and reproduces each earlier fingerprint.
  */
@@ -90,7 +93,8 @@ class ElectionVersionCompatibilityTest extends TestCase
         $waveR = ConstitutionalVersionService::FINGERPRINT_WAVE_R;
         $residentVerification = ConstitutionalVersionService::FINGERPRINT_RESIDENT_VERIFICATION;
         $waveV = ConstitutionalVersionService::FINGERPRINT_WAVE_V;
-        $new = ConstitutionalVersionService::FINGERPRINT_TYPE_B_ZERO;
+        $typeBZero = ConstitutionalVersionService::FINGERPRINT_TYPE_B_ZERO;
+        $new = ConstitutionalVersionService::FINGERPRINT_PANEL_SEATS_END;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
@@ -108,7 +112,8 @@ class ElectionVersionCompatibilityTest extends TestCase
         self::assertSame('cv1.61ed98d16b9a2eed116389e3b19f4990', $waveR);
         self::assertSame('cv1.3e20e1e63b000c56b12b88e620e55e26', $residentVerification);
         self::assertSame('cv1.1a2de01cf87909026221f685a815ef14', $waveV);
-        self::assertSame('cv1.1b6be733ea942591ffc2a7939b42492c', $new);
+        self::assertSame('cv1.1b6be733ea942591ffc2a7939b42492c', $typeBZero);
+        self::assertSame('cv1.4099f53ed3e1b0519b331fcbd3e27c88', $new);
         self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
 
         // The list names the service that exists, and every entry of the list exists.
@@ -133,14 +138,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $typeBZero] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $typeBZero, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -152,6 +157,7 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_PANEL_SEATS_END, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_TYPE_B_ZERO, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_WAVE_V, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_RESIDENT_VERIFICATION, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false));
@@ -284,7 +290,16 @@ class ElectionVersionCompatibilityTest extends TestCase
         ."        }\n"
         ."\n";
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true, bool $withoutJuryTime = true, bool $withoutInstitutions = true, bool $withoutResidentVerification = true, bool $withoutWaveV = true, bool $withoutTypeBZero = true): string
+    /** The one block of the operator ruling zero-panel-seats-serving-members (2026-12-20) in racePlan, with its comment. */
+    private const PANEL_SEATS_END = "        // Work row W-0712, operator ruling 2026-12-20 (rubric zero-panel-seats-serving-members):\n"
+        ."        // a place that chose no Type B seats elects none, also while its panel members still\n"
+        ."        // serve. Their seats end at the next general election (PanelSeatsEnd).\n"
+        ."        if (\$typeB > 0 && \\App\\Services\\Legislature\\TypeBResize::choseZero((string) \$legislature->jurisdiction_id)) {\n"
+        ."            \$typeB = 0;\n"
+        ."        }\n"
+        ."\n";
+
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true, bool $withoutJuryTime = true, bool $withoutInstitutions = true, bool $withoutResidentVerification = true, bool $withoutWaveV = true, bool $withoutTypeBZero = true, bool $withoutPanelSeatsEnd = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
@@ -301,6 +316,12 @@ class ElectionVersionCompatibilityTest extends TestCase
                     $body = str_replace($now, $before, $body);
                 }
                 self::assertSame(3, substr_count($body, "config('cga.election_demo_compression'"));
+            }
+            if ($withoutPanelSeatsEnd && $file === 'app/Services/ElectionLifecycleService.php') {
+                // The one block of racePlan for a place with no Type B seats: seven lines, no other line.
+                self::assertSame(1, substr_count($body, self::PANEL_SEATS_END));
+                self::assertSame(1, substr_count($body, 'choseZero'));
+                $body = str_replace(self::PANEL_SEATS_END, '', $body);
             }
             if ($withoutWaveV && $file === 'app/Services/ElectionLifecycleService.php') {
                 // The one signal of work row W-0918: five lines, no other line.
