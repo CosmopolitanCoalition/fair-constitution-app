@@ -7,11 +7,13 @@ use Illuminate\Console\Command;
 
 /**
  * W-0539 - writes the stored tunnel token to the file the tunnel service reads, or removes that file.
- * The node operator runs it on the box. The web pages never write this file and never start the service.
+ * The node operator runs it on the box, or the host step of the box runs it before it starts the
+ * tunnel (W-0616, scripts/ops/bundle_supervisor.py, step tunnel_token). The web pages never write
+ * this file and never start the service. The token is never printed.
  */
 class NodeTunnelTokenCommand extends Command
 {
-    protected $signature = 'node:tunnel-token {--remove : Remove the token file}';
+    protected $signature = 'node:tunnel-token {--remove : Remove the token file} {--keep-file : With no stored token, keep a token file that is already there}';
 
     protected $description = 'Write the stored tunnel token to the file the tunnel service reads';
 
@@ -37,6 +39,12 @@ class NodeTunnelTokenCommand extends Command
             return self::FAILURE;
         }
         $token = $access->tokenForFile();
+        if ($token === null && $this->option('keep-file') && is_file($file)) {
+            // The operator wrote the file by hand and stored no token on the page. The file stays as it is.
+            $this->info('No tunnel token is stored. The token file that is there is kept.');
+
+            return self::SUCCESS;
+        }
         if ($token === null) {
             $this->error('No tunnel token is stored. Save one on the page "Reach this node from outside".');
 

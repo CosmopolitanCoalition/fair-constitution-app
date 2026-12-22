@@ -1408,6 +1408,8 @@ Route::middleware('auth')->prefix('node/reach')->group(function () {
     Route::post('/', [$p, 'save'])->middleware('throttle:20,1,jv-node-reach-save')->name('node.reach.save');
     Route::delete('/', [$p, 'forget'])->middleware('throttle:20,1,jv-node-reach-save')->name('node.reach.forget');
     Route::post('/address-check', [$p, 'check'])->middleware('throttle:6,1,jv-node-reach-check')->name('node.reach.address-check');
+    // W-0616 - the node operator asks the box to start or stop the tunnel. The host step of the box carries it out.
+    Route::post('/tunnel', [$p, 'tunnel'])->middleware('throttle:12,1,jv-node-reach-tunnel')->name('node.reach.tunnel');
     // Lane S2 (wn-reach-check) - the network check: the node operator starts a run on the queue, anyone signed in reads it.
     $nc = \App\Http\Controllers\Node\NetworkCheckController::class;
     Route::post('/check', [$nc, 'start'])->middleware('throttle:6,1,wn-reach-net-check')->name('node.reach.check');

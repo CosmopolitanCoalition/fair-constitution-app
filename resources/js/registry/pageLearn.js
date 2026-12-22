@@ -104,7 +104,7 @@ export const PAGE_LEARN = {
     'node-assistant-agent': { controls: ['c_personal.cab_save', 'c_personal.cab_enabled', 'c_personal.cab_every_turn'], go: ['node-commands', 'node-lab'] },
     'node-commands': { controls: ['c_personal.acl_run', 'c_personal.acl_approve', 'c_personal.acl_show_result'], go: ['node-health', 'node-lab'] },
     'node-lab': { controls: ['c_personal.acl_lab_save', 'c_personal.acl_lab_status', 'c_personal.acl_lab_export'], go: ['settings-tools', 'node-commands'] },
-    'node-reach': { controls: ['c_personal.tun_save', 'c_personal.tun_step3_title', 'c_personal.tun_check_now'], go: ['node-zone', 'settings-domains'] },
+    'node-reach': { controls: ['c_personal.tun_save', 'c_personal.tun_auto_title', 'c_personal.tun_check_now'], go: ['node-zone', 'settings-domains'] },
     'node-zone': { controls: ['c_personal.znr_save', 'c_personal.znr_children_title', 'c_personal.znr_relay_end'], go: ['settings-boxes', 'node-reach'] },
     'display-picker': { controls: ['c_personal.gst_unlock', 'c_personal.gst_guest', 'c_personal.gst_other_person'], go: ['workspace-security', 'household'], guide: 'assistant-tv' },
     'display-home': { controls: ['c_personal.scp_launcher_title', 'c_personal.scp_group_add', 'c_personal.scp_alert_full'], go: ['settings-tools', 'settings-interfaces'], guide: 'assistant-tv' },
