@@ -4,10 +4,13 @@
  *   chime(), blip(), ambient on/off   made in the browser (Web Audio), as in the approved design
  *   speak(text)                       the box's own local voice: POST /api/flows/<id>/speak returns a WAV
  *                                     made by the box's speech service, in the voice of the language
- *                                     of the screens (W-0839, LanguageVoices on the server). A box with
- *                                     no speech service (503) or a language the box has no voice for
- *                                     (409, no_voice): the browser's own speech, and watchNoVoice tells
- *                                     the page so it says so in plain words. Sound off or voice off: nothing.
+ *                                     of the screens (W-0839, LanguageVoices on the server). A box whose
+ *                                     speech service does not answer (5xx, no network) or a language the box
+ *                                     has no voice for (409, no_voice): the browser's own speech, and
+ *                                     watchNoVoice tells the page so it says so in plain words. A service
+ *                                     that did not answer is asked again after RETRY_MS, so one missed
+ *                                     answer never silences the rest of a tour (W-1024). Sound off or voice
+ *                                     off: nothing.
  *   hear(voice, tempo)                the voice sample of the voice step: POST /settings/voice-sounds/hear
  *                                     for a signed-in person, POST /api/flows/<id>/speak {sample} before.
  *
@@ -18,7 +21,10 @@ import { csrfHeaders } from '../lib/csrf.js';
 let ac = null;
 let amb = null;
 let current = null; // the playing Audio element of the box voice
-let boxVoiceWorks = true;
+/** W-1024: after the speech service did not answer, the next lines go to the browser voice for this long. */
+export const RETRY_MS = 20000;
+let boxVoiceBackAt = 0; // the clock time from which the box voice is asked again
+let toldDown = false; // the page shows that the box voice does not answer
 let onState = () => {};
 let onNoVoice = () => {};
 /** W-0839: the languages the box answered it has no voice for, with its plain line. */
@@ -31,7 +37,10 @@ export function watchSpeech(fn) {
 
 let unlockedOnce = false;
 
-/** W-0839: fn(lang, message) runs once per language the box has no voice for. */
+/**
+ * W-0839: fn(lang, message) runs once per language the box has no voice for. W-1024: it also runs when
+ * the speech service does not answer, and with an empty message when it answers again.
+ */
 export function watchNoVoice(fn) {
     onNoVoice = typeof fn === 'function' ? fn : () => {};
 }
@@ -174,7 +183,13 @@ async function postWav(url, body) {
         try { d = await r.json(); } catch { d = {}; }
         if (d && d.no_voice) throw new NoVoice(d.message);
     }
-    if (!r.ok) throw new Error('speech ' + r.status);
+    if (!r.ok) {
+        const e = new Error('speech ' + r.status);
+        // The service is down only when the server says so (5xx). A line it refused (4xx) says nothing about the next line.
+        e.down = r.status >= 500;
+        if (e.down) { try { e.plain = (await r.json()).message; } catch { /* no plain line */ } }
+        throw e;
+    }
     return r.blob();
 }
 
@@ -199,11 +214,15 @@ export async function speak(text, opts = {}) {
     hush();
     if (!text) return;
     const mine = ++ticket;
-    if (boxVoiceWorks && boxSpeaks(opts.lang)) {
+    if (Date.now() >= boxVoiceBackAt && boxSpeaks(opts.lang)) {
         try {
             // Lane GF1: a guided flow passes its own speak address (/api/flows/<id>/speak).
             // W-0839: the language of the screens picks the box voice of that language.
             const blob = await postWav(opts.url || SPEAK_URL, { text, voice: opts.voice || null, lang: langCode(opts.lang) });
+            if (toldDown) {
+                toldDown = false;
+                try { onNoVoice(langCode(opts.lang), ''); } catch { /* the page keeps going */ }
+            }
             if (mine !== ticket) return; // a newer caption came first
             await playWav(blob, opts);
             return;
@@ -213,8 +232,13 @@ export async function speak(text, opts = {}) {
                 const code = langCode(opts.lang);
                 noVoice.set(code, e.message);
                 try { onNoVoice(code, e.message); } catch { /* the page keeps going */ }
-            } else {
-                boxVoiceWorks = false; // no speech service on this box: the browser voice from now on
+            } else if (e?.down || e instanceof TypeError) {
+                // No answer from the speech service (or no network): the browser voice reads until the next try.
+                boxVoiceBackAt = Date.now() + RETRY_MS;
+                if (e.plain && !toldDown) {
+                    toldDown = true;
+                    try { onNoVoice(langCode(opts.lang), e.plain); } catch { /* the page keeps going */ }
+                }
             }
             if (mine !== ticket) return;
         }

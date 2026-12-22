@@ -57,7 +57,7 @@ const status = computed(() => {
             <span>{{ w('branch_place', { n: info.walk_index + 1, of: info.walk_of }) }}</span>
             <span>{{ w(branch.label) }}</span>
         </p>
-        <p class="ft-status" role="status">{{ status }}</p>
+        <p class="ft-status" role="status" :data-tour-status="state.status">{{ status }}</p>
         <details class="ft-more">
             <summary class="fs-btn fs-btn--text">{{ w('more') }}</summary>
             <div class="ft-row">
