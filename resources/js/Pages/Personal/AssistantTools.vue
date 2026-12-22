@@ -9,10 +9,13 @@ import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow fo
  * switches it for the household's shared display. The node operator forbids it for everyone.
  * The node comes first, then the household, then the person.
  * The page also says what the node allows for each tool right now, and lists the requests it refused.
- * This is the one tools page: /node/assistant/tools leads here.
+ * This is the one tools page: /node/assistant and /node/assistant/tools lead here (W-0579). The model
+ * that answers is chosen on the Assistant keys page, and the rights per store on the datastores page.
  */
 import { computed, ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { pageHref } from '@/registry/surfaces.js';
 import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -178,6 +181,13 @@ async function flip(kind, id, on, box = null) {
             </div>
             <p class="frame-row-s">{{ scope === 'node' ? t('c_personal.tcs_who_node_note') : home ? t('c_personal.tcs_who_household_note') : t('c_personal.tcs_who_me_note') }}</p>
             <p class="frame-row-s">{{ t('c_personal.tcs_order') }}</p>
+            <!-- W-0579: the pages the former /node/assistant page led to. -->
+            <div class="frame-card-foot">
+                <Link :href="pageHref('assistant-keys')" class="btn btn--ghost btn--sm">{{ t('c_personal.tcs_go_model') }}</Link>
+                <Link :href="pageHref('node-data')" class="btn btn--ghost btn--sm">{{ t('c_personal.tcs_go_rights') }}</Link>
+                <Link :href="pageHref('node-assistant-start')" class="btn btn--ghost btn--sm">{{ t('c_personal.afl_start_link') }}</Link>
+                <Link :href="pageHref('node-assistant-shared')" class="btn btn--ghost btn--sm">{{ t('c_personal.afl_shared_link') }}</Link>
+            </div>
         </section>
 
         <EmptyState v-if="!kitsShown.length" icon="sparkles" :title="t('c_me.at_none')" :body="t('c_me.at_none_body')" />

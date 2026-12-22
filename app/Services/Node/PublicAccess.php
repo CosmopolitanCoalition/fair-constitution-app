@@ -20,8 +20,11 @@ use Illuminate\Validation\ValidationException;
  *
  * The node operator makes a tunnel in the provider's dashboard and pastes the tunnel token here.
  * The token is sealed in the credential vault as a credential the operator owns. It is never put
- * in a response. This process does not write it to a settings file and does not start a container:
- * the operator runs one command that writes the token file, and one command that starts the tunnel.
+ * in a response. This process does not write it to a settings file and does not start a container.
+ * A save with a tunnel token records a request for the host step of this box (BundlePrograms,
+ * program "tunnel"). The host step writes the token file and starts the tunnel, so the operator
+ * needs no terminal (W-0616). On a box with no host step the operator runs the two commands the
+ * page still shows.
  *
  * The check asks the node's own public address for a known path, one time, and says what it saw.
  */
@@ -91,7 +94,47 @@ class PublicAccess
             'check_path' => self::CHECK_PATH,
             'token_file' => 'storage/'.self::TOKEN_FILE,
             'commands' => self::COMMANDS,
+            'tunnel' => $this->tunnel(),
         ];
+    }
+
+    /** A request that waits this many seconds with no host step taking it means: this box may have no host step. */
+    public const HELPER_SILENT_AFTER = 120;
+
+    /**
+     * W-0616: where the tunnel program stands, from the last report of the host step of this box.
+     * "state" is running, stopped, unhealthy or unknown. "waiting" names a start or stop the host
+     * step has not finished. "silent" is true when that request has waited long enough that the
+     * box may have no host step; the page then shows the commands to run by hand.
+     *
+     * @return array{state: string, waiting: ?string, silent: bool, lines: list<string>, reported_at: ?string}
+     */
+    public function tunnel(): array
+    {
+        $programs = app(BundlePrograms::class);
+        if (! $programs->ready()) {
+            return ['state' => 'unknown', 'waiting' => null, 'silent' => true, 'lines' => [], 'reported_at' => null];
+        }
+        $h = $programs->health('tunnel');
+        $waiting = $h['waiting'];
+        $age = $waiting !== null ? now()->getTimestamp() - Carbon::parse($waiting['requested_at'])->getTimestamp() : 0;
+
+        return [
+            'state' => $h['state'],
+            'waiting' => $waiting !== null ? (string) $waiting['action'] : null,
+            'silent' => $waiting !== null && $waiting['status'] === 'pending' && $age >= self::HELPER_SILENT_AFTER,
+            'lines' => $h['lines'],
+            'reported_at' => $h['reported_at'],
+        ];
+    }
+
+    /**
+     * W-0616: asks the host step of this box to start or stop the tunnel. The request is a row; this
+     * process starts nothing. Returns a sentence when the request cannot be recorded, else null.
+     */
+    public function askTunnel(string $action, ?string $userId): ?string
+    {
+        return app(BundlePrograms::class)->request('tunnel', $action === 'stop' ? 'stop' : 'start', $userId, 'reach');
     }
 
     /**
@@ -139,16 +182,34 @@ class PublicAccess
         } else {
             DB::table('node_public_access')->insert($values + ['id' => (string) Str::uuid(), 'created_at' => now()]);
         }
+
+        // W-0616: the box starts the tunnel by itself. A tunnel with a stored token is started (a new
+        // token is written to its file by the same start). Another way in stops a tunnel that was in use.
+        if ($method === 'tunnel' && $secretId !== null) {
+            $this->askTunnel('start', $userId);
+        } elseif ($method !== 'tunnel' && $old && (string) $old->method === 'tunnel' && $old->secret_id !== null) {
+            $this->askTunnel('stop', $userId);
+        }
     }
 
-    /** Removes the saved address and the stored token. The token file and the tunnel service are the operator's to remove. */
-    public function clear(): void
+    /**
+     * Removes the saved address and the stored token. W-0616: a tunnel that was in use is stopped by
+     * the host step, and the token file is removed when this process may remove it.
+     */
+    public function clear(?string $userId = null): void
     {
         $old = $this->row();
         if ($old && $old->secret_id) {
             DB::table('user_secrets')->where('id', $old->secret_id)->where('provider', self::PROVIDER)->delete();
         }
         DB::table('node_public_access')->delete();
+        if ($old && (string) $old->method === 'tunnel' && $old->secret_id !== null) {
+            $this->askTunnel('stop', $userId);
+        }
+        $file = storage_path(self::TOKEN_FILE);
+        if (is_file($file) && ! is_link($file)) {
+            @unlink($file);
+        }
     }
 
     /**

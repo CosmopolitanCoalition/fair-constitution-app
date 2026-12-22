@@ -4,6 +4,9 @@ logLevel: info
 authMethod: http
 authHTTPAddress: http://nginx/internal/broadcast/auth
 
+api: true             # inside the container only: a sender whose broadcast ended is disconnected (carry.sh)
+apiAddress: 127.0.0.1:9997
+
 rtsp: true            # inside the container only: the encoder publishes here
 rtspTransports: [tcp]
 rtspAddress: :8554

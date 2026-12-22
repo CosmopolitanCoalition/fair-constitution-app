@@ -24,6 +24,7 @@ Dates on this page are git dates: the last commit that changed the file.
 | [`architecture/MEMBERSHIP_FUNCTIONS_MAP.md`](architecture/MEMBERSHIP_FUNCTIONS_MAP.md) | Each membership function of Paid Memberships Pro mapped to the node, with the functions not built (W-1045). | 2026-12-20 |
 | [`architecture/BIOMETRIC_CONFIRMATION_OPTIONS.md`](architecture/BIOMETRIC_CONFIRMATION_OPTIONS.md) | Research: three ways to confirm an act with a second biometric check and no cloud service, compared, with the one named for the build (W-0977). | 2026-12-20 |
 | [`architecture/SITE_PLUGIN_FUNCTIONS_MAP.md`](architecture/SITE_PLUGIN_FUNCTIONS_MAP.md) | Each shortcode of the helper plugin and each site operation of the WordPress plugins mapped to the node, with the functions not built (W-1051, W-1053). | 2026-12-20 |
+| [`architecture/CIVIC_DATA_COMPARISON.md`](architecture/CIVIC_DATA_COMPARISON.md) | The civic data plugin of the Coalition site compared with the places and representatives of the node, with what is missing (W-1052). | 2026-12-22 |
 | [`../resources/js/lib/ownerGuide.js`](../resources/js/lib/ownerGuide.js) | The guide for a new node owner (W-0616). It is a page in the app, not a document: Learn & help, then "Guide for a new node owner" (`/learn?guide=new-owner`). The first-run page links to it. The text is in `resources/js/i18n/locales/en/c_personal.json` under `ogd_`. | 2026-12-13 |
 
 ## 2. The single list of work

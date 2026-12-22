@@ -175,6 +175,8 @@ class FormRegistry
         'F-ORG-012' => ['name' => 'Internal Motion',                            'roles' => ['R-01']],
         'F-ORG-013' => ['name' => 'Internal Meeting',                           'roles' => ['R-01']],
         'F-ORG-014' => ['name' => 'Internal Dispute',                           'roles' => ['R-01']],
+        // Work row W-0711 (ruling subject-courts: a map is a general feature): the agent records where the organization works.
+        'F-ORG-015' => ['name' => 'Organization Map',                           'roles' => ['R-23']],
 
         // ── F-ELB — Election Board Forms (6) ────────────────────────────────
         'F-ELB-001' => ['name' => 'Election Scheduling Order',                  'roles' => ['R-08']],
@@ -246,6 +248,8 @@ class FormRegistry
         // Operator ruling 2026-12-19, night (rubric waiting-question-timer): a significant minority
         // of the members requires that a waiting question be put to the vote.
         'F-LEG-053' => ['name' => 'Demand That a Question Be Put',              'roles' => ['R-09']],
+        // Work row W-0711 (ruling subject-courts): a map of a court, of the legislature or of a municipal area, with its purpose.
+        'F-LEG-054' => ['name' => 'Institution Map Act',                        'roles' => ['R-09']],
 
         // ── F-SPK — Speaker Forms (9) ───────────────────────────────────────
         'F-SPK-001' => ['name' => 'Session Call / Opening',                     'roles' => ['R-10']],
@@ -475,6 +479,7 @@ class FormRegistry
         'F-SPK-012' => Handlers\VoteClosing::class,             // ruling speaker-puts-question
         'F-SPK-013' => Handlers\WaitingQuestionsArrangement::class, // ruling waiting-question-timer
         'F-LEG-053' => Handlers\QuestionPutDemand::class,       // ruling waiting-question-timer
+        'F-LEG-054' => Handlers\InstitutionMapAct::class,       // W-0711
 
         // ── Phase C — legislature operations, chamber-ops scope ─────────────
         // (PHASE_C_DESIGN_chamber_ops §G.1: speaker, committees, oversight,
@@ -524,6 +529,7 @@ class FormRegistry
         'F-ORG-012' => Handlers\InternalMotion::class,
         'F-ORG-013' => Handlers\InternalMeeting::class,
         'F-ORG-014' => Handlers\InternalDispute::class,
+        'F-ORG-015' => Handlers\OrganizationMapRecord::class, // W-0711
         'F-LEG-019' => Handlers\CgcCreationAct::class,
         'F-LEG-026' => Handlers\MonopolyAcquisitionVote::class,
         'F-LEG-027' => Handlers\CgcReorganizationSaleVote::class,

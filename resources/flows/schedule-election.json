@@ -27,7 +27,7 @@
     "done": "/",
     "steps": [
         { "id": "what", "kind": "info", "chapter": "learn", "title": "es_what_h", "lede": "es_what_lede", "say": "es_what_say", "handsFree": true },
-        { "id": "election", "kind": "info", "chapter": "election", "title": "es_election_h", "lede": "es_election_lede", "say": "es_election_say",
+        { "id": "election", "cite": ["setting:election_interval_months"], "kind": "info", "chapter": "election", "title": "es_election_h", "lede": "es_election_lede", "say": "es_election_say",
             "screen": "ExoFacts", "read": { "service": "es.election" } },
         { "id": "start", "kind": "choice", "chapter": "dates", "title": "es_start_h", "lede": "es_start_lede", "say": "es_start_say",
             "options": [

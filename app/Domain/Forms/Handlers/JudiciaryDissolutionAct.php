@@ -51,6 +51,7 @@ class JudiciaryDissolutionAct implements FormHandler
             $legislature,
             $member,
             trim((string) ($payload['reason_text'] ?? '')),
+            filled($payload['judiciary_id'] ?? null) ? (string) $payload['judiciary_id'] : null, // W-0711: one court of the place
         );
 
         return [

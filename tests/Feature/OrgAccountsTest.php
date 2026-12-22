@@ -316,4 +316,52 @@ class OrgAccountsTest extends TestCase
         $this->assertTrue(collect($log->json('entries'))->contains(fn ($e) => $e['use'] === 'post' && $e['outcome'] === 'refused'));
         $this->assertNoSecret($log->getContent());
     }
+
+    /** Work row W-0641: the account still works after the officer who added it is removed from the node for good. */
+    public function test_the_stored_secret_stays_with_the_organization_when_the_officer_who_added_it_is_removed(): void
+    {
+        $this->fakeProvider();
+        [$agent, $officer, $staff] = [$this->person('agent@example.org'), $this->person('officer@example.org'), $this->person('staff@example.org')];
+        $org = $this->organization($agent);
+        foreach ([$officer, $staff] as $member) {
+            $this->join($org, $member);
+        }
+        $this->grantTask($org, $officer, StaffTask::CREDENTIALS);
+        $this->grantTask($org, $staff, StaffTask::DOCUMENTS);
+        $id = $this->connect($officer, $org);
+        $credential = (string) DB::table('org_accounts')->where('id', $id)->value('credential_id');
+        $this->assertSame((string) $officer->id, (string) DB::table('user_secrets')->where('id', $credential)->value('user_id'));
+        // The officer's own stored secret is the officer's: it goes with the account.
+        $own = (string) Str::uuid();
+        DB::table('user_secrets')->insert(['id' => $own, 'user_id' => $officer->id, 'name' => 'own-key', 'provider' => 'other', 'ciphertext' => 'x',
+            'owner_type' => 'user', 'owner_id' => $officer->id, 'created_at' => now(), 'updated_at' => now()]);
+
+        // With the foreign keys on, the rows of the removed account go with it (user_secrets.user_id cascades).
+        $was = (int) (DB::selectOne('PRAGMA foreign_keys')->foreign_keys ?? 0);
+        DB::statement('PRAGMA foreign_keys = ON');
+        try {
+            $officer->forceDelete();
+        } finally {
+            DB::statement('PRAGMA foreign_keys = '.($was === 1 ? 'ON' : 'OFF'));
+        }
+        $this->assertSame(0, DB::table('users')->where('id', $officer->id)->count());
+        $this->assertSame(0, DB::table('user_secrets')->where('id', $own)->count(), 'the person\'s own secret goes with the account');
+        $row = DB::table('user_secrets')->where('id', $credential)->first();
+        $this->assertNotNull($row, 'the secret of the organization stays');
+        $this->assertSame([(string) $agent->id, 'organization', $org], [(string) $row->user_id, $row->owner_type, (string) $row->owner_id]);
+        // The account is still used: the staff member reads it at the provider with the stored sign-in.
+        $accounts = app(OrgAccounts::class);
+        $this->assertCount(1, $accounts->usable($staff, $org, 'read'));
+        $use = $this->actingAs($staff)->postJson("/organizations/$org/accounts/$id/check");
+        $use->assertOk()->assertJsonPath('ok', true);
+        $this->assertNoSecret($use->getContent());
+
+        // With no other officer the row stays with its holder: nothing is moved to a person who is not an officer.
+        $lone = $this->person('lone@example.org');
+        $soloOrg = $this->organization($lone);
+        $this->join($soloOrg, $staff);
+        $soloId = $this->connect($lone, $soloOrg, 'Solo');
+        $this->assertSame(0, $accounts->keepWhenHolderLeaves((string) $lone->id));
+        $this->assertSame((string) $lone->id, (string) DB::table('user_secrets')->where('id', DB::table('org_accounts')->where('id', $soloId)->value('credential_id'))->value('user_id'));
+    }
 }

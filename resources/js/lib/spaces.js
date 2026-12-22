@@ -150,6 +150,7 @@ export const SPACE_RULES = [
     ['/civic-endorsements', 'community'],
     ['/explore', 'community'],
     ['/journeys', 'community'],
+    // Merged into the front page (W-0579). The address redirects.
     ['/launchpad', 'community'],
     ['/tour', 'community'],
     ['/learn', 'community'],
@@ -163,6 +164,9 @@ export const SPACE_RULES = [
     ['/candidates', 'community'],
     ['/board', 'community'],
     ['/bills', 'community'],
+    ['/laws', 'community'],
+    ['/institution-maps', 'community'],
+    ['/institution-maps/organization', 'organizations'],
     ['/committees', 'community'],
     ['/sessions', 'community'],
     ['/vacancies', 'community'],
@@ -221,6 +225,8 @@ export const SPACE_RULES = [
 ];
 
 /* The owner filter of Accounts and keys names a space: /keys?owner=household is in Household. */
+/* A part of the start page belongs to the space it shows (W-0579): /workspace?part=community is in Community. */
+const HOME_PART_SPACE = { community: 'community', display: 'household' };
 const KEYS_OWNER_SPACE = { me: 'me', household: 'household', organization: 'organizations', box: 'box' };
 
 /** The address part of a url: no query, no hash, no trailing slash. */
@@ -252,6 +258,7 @@ export function spaceOfUrl(url) {
     const path = pathOf(url);
     const query = new URLSearchParams(String(url).split('?')[1]?.split('#')[0] || '');
     if (path === '/keys' && KEYS_OWNER_SPACE[query.get('owner')]) return KEYS_OWNER_SPACE[query.get('owner')];
+    if (path === '/workspace' && HOME_PART_SPACE[query.get('part')]) return HOME_PART_SPACE[query.get('part')];
     /* The box group of Settings is the Box settings page of This box. */
     if (path === '/settings' && query.get('group') === 'box') return 'box';
     return spaceOfPath(path);
@@ -306,7 +313,6 @@ export const SPACES = [
         id: 'community', icon: 'landmark', labelKey: 'c_frame.space_community', label: 'Community', shortKey: 'c_frame.space_community_short',
         pages: [
             ['home', '/spaces/community', 'c_frame.pg_civ_home', 'Home'],
-            ['today', '/civic', 'c_frame.pg_civ_today', 'What is happening'],
             ['places', '/jurisdictions', 'c_frame.pg_civ_places', 'Places'],
             ['elections', '/elections', 'c_frame.pg_civ_elections', 'Elections'],
             ['chambers', '/legislatures', 'c_frame.pg_civ_chambers', 'Chambers'],

@@ -106,6 +106,8 @@ return [
         'F-SPK-011' => 'legislature', 'F-SPK-012' => 'legislature',
         // Ruling waiting-question-timer (2026-12-19, night): the waiting pile.
         'F-SPK-013' => 'legislature', 'F-LEG-053' => 'legislature',
+        // Work row W-0711: F-LEG-054 institution map act. It opens a vote.
+        'F-LEG-054' => 'legislature',
         'F-CHR-001' => 'legislature', 'F-CHR-002' => 'legislature',
         'F-CHR-003' => 'legislature', 'F-CHR-004' => 'legislature',
         // The chair opens and adjourns the meeting that F-CHR-001 called.

@@ -30,14 +30,18 @@ export async function currentEndpointHash() {
 
 /**
  * Switches notifications on for this device. Call it straight from a click, because the browser
- * asks the person for permission. Returns "on", "denied" or "unsupported".
+ * asks the person for permission. Returns "on", "denied", "unsupported" or "refused": the browser
+ * gave no address for notifications (a private window, or the push service of the browser did not answer).
  */
 export async function enablePushHere(publicKey) {
     if (!pushSupported()) return 'unsupported';
     if ((await Notification.requestPermission()) !== 'granted') return 'denied';
     const reg = await registration();
     const key = Uint8Array.from(atob(publicKey.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-    const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+        try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }); } catch { return 'refused'; }
+    }
     const response = await csrfFetch('/app-notifications/subscriptions', json('POST', sub.toJSON()));
     if (!response.ok) {
         // The server refused this address. The browser's half is removed so the two stay the same.

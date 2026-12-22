@@ -415,12 +415,31 @@ assert_eq "an earlier answer before a full sequence: exit 0" "$rc" "0"
 assert_eq "it prints PASS" "$(printf '%s\n' "$out" | tail -n 1)" "PASS"
 out=$(sh "$PROOF" --file "$J/good.txt" --since 'yesterday' 2>&1); rc=$?
 assert_eq "a start time it cannot read: exit 2" "$rc" "2"
+# Work row W-0629: a word with no wake word during a live session (--step), and the same word with no session (--nothing).
+cat > "$J/step.txt" <<'TXT'
+2026-12-16T10:00:04+0000 voyager python[811]: workout step heard without the wake word: 1 words
+2026-12-16T10:00:05+0000 voyager python[811]: answer sent to the speaker: 6 words
+TXT
+out=$(sh "$PROOF" --file "$J/step.txt" --since '2026-12-16 10:00:00' --step); rc=$?
+assert_eq "a step without the wake word: exit 0" "$rc" "0"
+assert_eq "it prints PASS for the step" "$(printf '%s\n' "$out" | tail -n 1)" "PASS"
+assert_contains "it prints the step count" <(printf '%s\n' "$out") "0 wake word, 0 transcript, 1 step without the wake word, 1 spoken answer lines"
+out=$(sh "$PROOF" --file "$J/good.txt" --since '2026-12-16 10:00:00' --step); rc=$?
+assert_eq "a turn with the wake word is not a step: exit 1" "$rc" "1"
+out=$(sh "$PROOF" --file "$J/step.txt" --since '2026-12-16 10:00:00' --nothing); rc=$?
+assert_eq "a step is not nothing: exit 1" "$rc" "1"
+assert_eq "it says the words did something" "$(printf '%s\n' "$out" | tail -n 1)" "FAIL: the words did something"
+out=$(sh "$PROOF" --file "$J/step.txt" --since '2026-12-16 10:00:30' --nothing); rc=$?
+assert_eq "no line after the start: the words did nothing, exit 0" "$rc" "0"
+assert_eq "it prints PASS for nothing" "$(printf '%s\n' "$out" | tail -n 1)" "PASS"
 
 echo "(7) room_capture.sh"
 WS7="$(make_workspace)"
 mkdir -p "$WS7/nogrim"
 for p in id sudo; do cp "$WS7/bin/$p" "$WS7/nogrim/$p"; done
-out=$(env PATH="$WS7/nogrim:/usr/bin:/bin" STUB_LOG="$WS7/stub.log" sh "$CAPTURE" 2>&1); rc=$?
+# The search path holds no system folder: a real box has grim in /usr/bin (Discovery, 2026-12-22),
+# and the case "grim absent" then found it. The script uses no outside program before this check.
+out=$(env PATH="$WS7/nogrim" STUB_LOG="$WS7/stub.log" /bin/sh "$CAPTURE" 2>&1); rc=$?
 assert_eq "grim absent: exit 3" "$rc" "3"
 printf '%s\n' "$out" > "$WS7/cap.txt"
 assert_contains "it says grim is absent" "$WS7/cap.txt" "grim is not installed"

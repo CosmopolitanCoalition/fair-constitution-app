@@ -100,6 +100,8 @@ class SecurityHostileNodeTest extends TestCase
         ['GET', '/api/federation/post-reach', 'pinned', 'Posts offered under a link. Throttled.'],
         ['GET', '/api/federation/post-reach/file', 'pinned', 'Files of posts offered under a link. Throttled.'],
         ['POST', '/api/federation/relay', 'pinned', 'Relay over an approved link.'],
+        // W-0508.
+        ['POST', '/api/federation/hosted-inbox', 'pinned', 'Community link and a place below this one. Each request about an inbox is signed with the key of the person. Mail is sealed. Throttled.'],
         ['POST', '/api/federation/assistant-relay', 'pinned', 'Model calls under a shared key, with limits. Throttled.'],
         ['POST', '/api/federation/reach-notice', 'pinned', 'Signed reach document; the address moves only where SelfAddress::mayMove allows.'],
         // Lane S2 (wn-reach-check).
@@ -130,6 +132,8 @@ class SecurityHostileNodeTest extends TestCase
         ['POST', '/api/federation/voice-relay', 'pinned', 'Own-box person link and the grant to call the assistant. Bounded audio and text. Throttled.'],
         // Lane main-media: a satellite lists and plays the owner's own media library.
         ['POST', '/api/federation/main-media', 'pinned', 'Own-box person link and the grant to read the media library. Only the link person\'s folder; paths outside it refused. Throttled.'],
+        // Work row W-0544: the stream repeater.
+        ['POST', '/api/federation/repeater', 'pinned', 'A stream starts only under a permission the owner gave to that box, within its places and streams. Sealed addresses, never of this box itself. Withdrawn at any moment. Throttled.'],
         // lane authority-handover (W-0690)
         ['POST', '/api/federation/authority-handover', 'pinned', 'One place under a community link. Twice changes nothing. Throttled.'],
         // Lane mapserve (W-0794): the map baseline files. Read only.

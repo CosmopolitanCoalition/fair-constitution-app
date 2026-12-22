@@ -1,0 +1,98 @@
+{
+  "name": "tv-room-call-focus",
+  "screen": "tv",
+  "fresh": true,
+  "as": "resident",
+  "steps": [
+    {
+      "open": "/civic/rooms/mine",
+      "note": "W-0582: the call controls of a room with the remote. The focus must stay on a control after OK."
+    },
+    {
+      "seek": {
+        "name": "Join room"
+      },
+      "max": 60
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "wait": 6000,
+      "note": "the call connects"
+    },
+    {
+      "seek": {
+        "name": "camera"
+      },
+      "keys": [
+        "ArrowRight",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowUp"
+      ],
+      "max": 30
+    },
+    {
+      "shot": "camera-reached"
+    },
+    {
+      "key": "Enter",
+      "note": "OK on Camera"
+    },
+    {
+      "wait": 400
+    },
+    {
+      "expect": {
+        "focus": true
+      },
+      "note": "the focus is not lost while the camera starts"
+    },
+    {
+      "wait": 4000
+    },
+    {
+      "expect": {
+        "focus": true,
+        "focus_name": "camera"
+      },
+      "note": "and it is on the Camera control after the camera started"
+    },
+    {
+      "key": "Enter",
+      "note": "camera off again"
+    },
+    {
+      "wait": 3000
+    },
+    {
+      "expect": {
+        "focus": true,
+        "focus_name": "camera"
+      }
+    },
+    {
+      "seek": {
+        "name": "Leave call"
+      },
+      "keys": [
+        "ArrowRight",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowUp"
+      ],
+      "max": 30
+    },
+    {
+      "key": "Enter",
+      "note": "leave the call: camera and microphone are off"
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "shot": "after-leave"
+    }
+  ]
+}

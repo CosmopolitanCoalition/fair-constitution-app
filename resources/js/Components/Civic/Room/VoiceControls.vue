@@ -3,6 +3,10 @@
  * In-room controls: join the call, then toggle mic / camera / screen-share, pick the
  * active camera / microphone / speaker, and leave. Pure presentation over useVoiceRoom
  * — it emits intents; the room owns the state.
+ *
+ * W-0582: a control that waits (the camera starts, the screen share starts) is not switched off.
+ * A switched-off control loses the focus, and a person with a remote then has no place on the
+ * page. The control says that it is busy and takes no second press until the wait is over.
  */
 import { Mic, MicOff, PhoneCall, PhoneOff, ScreenShare, ScreenShareOff, Video, VideoOff, Volume2 } from 'lucide-vue-next';
 import { useI18n } from 'vue-i18n';
@@ -50,19 +54,19 @@ const deviceLabel = (d, resolved) => d.label || resolved;
                     {{ t('c_civic_components.voice_controls.enable_room_audio', 'Enable room audio') }}
                 </Btn>
                 <Btn :variant="micEnabled ? 'secondary' : 'ghost'" :pressed="micEnabled"
-                    :disabled="connectionState !== 'connected' || mediaPending.mic"
-                    :aria-label="micEnabled ? t('c_civic_components.voice_controls.mic_mute', 'Mute microphone') : t('c_civic_components.voice_controls.mic_turn_on', 'Turn microphone on')" @click="emit('toggle-mic')">
+                    :disabled="connectionState !== 'connected'" :aria-busy="mediaPending.mic ? 'true' : undefined"
+                    :aria-label="micEnabled ? t('c_civic_components.voice_controls.mic_mute', 'Mute microphone') : t('c_civic_components.voice_controls.mic_turn_on', 'Turn microphone on')" @click="mediaPending.mic || emit('toggle-mic')">
                     <component :is="micEnabled ? Mic : MicOff" :size="16" class="mr-1.5 inline" aria-hidden="true" />
                     {{ mediaPending.mic ? t('c_civic_components.voice_controls.mic_updating', 'Updating microphone…') : (micEnabled ? t('c_civic_components.voice_controls.mic_on', 'Microphone on') : t('c_civic_components.voice_controls.mic_off', 'Microphone off')) }}
                 </Btn>
                 <Btn :variant="cameraEnabled ? 'secondary' : 'ghost'" :pressed="cameraEnabled"
-                    :disabled="connectionState !== 'connected' || mediaPending.camera"
-                    :aria-label="cameraEnabled ? t('c_civic_components.voice_controls.camera_turn_off', 'Turn camera off') : t('c_civic_components.voice_controls.camera_turn_on', 'Turn camera on')" @click="emit('toggle-camera')">
+                    :disabled="connectionState !== 'connected'" :aria-busy="mediaPending.camera ? 'true' : undefined"
+                    :aria-label="cameraEnabled ? t('c_civic_components.voice_controls.camera_turn_off', 'Turn camera off') : t('c_civic_components.voice_controls.camera_turn_on', 'Turn camera on')" @click="mediaPending.camera || emit('toggle-camera')">
                     <component :is="cameraEnabled ? Video : VideoOff" :size="16" class="mr-1.5 inline" aria-hidden="true" />
                     {{ mediaPending.camera ? t('c_civic_components.voice_controls.camera_updating', 'Updating camera…') : (cameraEnabled ? t('c_civic_components.voice_controls.camera_on', 'Camera on') : t('c_civic_components.voice_controls.camera_off', 'Camera off')) }}
                 </Btn>
                 <Btn v-if="screenAllowed" :variant="screenShareEnabled ? 'secondary' : 'ghost'" :pressed="screenShareEnabled"
-                    :disabled="connectionState !== 'connected' || mediaPending.screen" @click="emit('toggle-screen')">
+                    :disabled="connectionState !== 'connected'" :aria-busy="mediaPending.screen ? 'true' : undefined" @click="mediaPending.screen || emit('toggle-screen')">
                     <component :is="screenShareEnabled ? ScreenShareOff : ScreenShare" :size="16" class="mr-1.5 inline" aria-hidden="true" />
                     {{ mediaPending.screen ? t('c_civic_components.voice_controls.screen_updating', 'Updating screen share…') : (screenShareEnabled ? t('c_civic_components.voice_controls.screen_stop', 'Stop sharing') : t('c_civic_components.voice_controls.screen_share', 'Share screen')) }}
                 </Btn>

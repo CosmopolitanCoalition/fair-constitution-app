@@ -173,6 +173,8 @@ const fullName = n => (n === '@' ? state.value.origin : `${n}.${state.value.orig
                     <span>{{ t(`c_personal.znr_role_${r.role === 'relay' ? 'relay' : 'client'}`) }}</span>
                     <span class="settings-pill">{{ t(`c_personal.znr_relay_${relayKey(r.status)}`) }}</span>
                     <span v-if="r.my_address" class="muted">{{ t('c_personal.znr_relay_addresses_fmt', { mine: r.my_address, theirs: r.peer_address }) }}</span>
+                    <span v-if="r.rate_kbps === 0" class="settings-pill">{{ t('c_personal.znr_relay_closed_now') }}</span>
+                    <span v-else-if="r.rate_kbps" class="muted">{{ t('c_personal.znr_relay_rate_fmt', { n: r.rate_kbps }) }}</span>
                     <span v-if="r.not_told" class="muted">{{ t('c_personal.znr_relay_not_told') }}</span>
                     <Btn variant="ghost" v-if="r.can_end" :disabled="busy" @click="end(r.id)">{{ t('c_personal.znr_relay_end') }}</Btn>
                 </li>

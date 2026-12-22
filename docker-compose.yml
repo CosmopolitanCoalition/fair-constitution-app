@@ -514,6 +514,8 @@ services:
   # On a relaying box it reads only the name in the opening of a TLS stream and passes the
   # stream unopened through the tunnel: it holds no certificate and no key for those names.
   # On a relayed box it hands the streams from the tunnel to the own TLS service.
+  # W-0506: the app writes the file again when a relay offer changes or its hours begin or end.
+  # The start script checks the file every few seconds and loads a good new one.
   relay-pass:
     security_opt:
       - no-new-privileges:true
@@ -526,6 +528,8 @@ services:
       - relay
     volumes:
       - ./storage/app/relay/cgapass.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./docker/relay/pass.sh:/usr/local/bin/cga-pass.sh:ro
+    entrypoint: ["sh", "/usr/local/bin/cga-pass.sh"]
 
   # --- Name server (opt-in: `--profile names`) ----------------------------
   # W-0497. The box answers DNS questions about its own zone: its own names, the delegation

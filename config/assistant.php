@@ -61,6 +61,9 @@ return [
         // The local speech services the accuracy measure uses. In the voice compose file they are "whisper" and "piper".
         'whisper_host' => env('VOICE_WHISPER_HOST', 'whisper'),
         'whisper_port' => (int) env('VOICE_WHISPER_CONTAINER_PORT', 10300),
+        // Work row W-0935: the streaming speech to text of the same file ("whisper-live"), used for live captions. Port 0 turns it off.
+        'live_host' => env('VOICE_LIVE_HOST', 'whisper-live'),
+        'live_port' => (int) env('VOICE_LIVE_CONTAINER_PORT', 10300),
         'piper_host' => env('VOICE_PIPER_HOST', 'piper'),
         'piper_port' => (int) env('VOICE_PIPER_CONTAINER_PORT', 10200),
         'language' => env('VOICE_LANGUAGE', 'en'),

@@ -1,0 +1,92 @@
+{
+  "name": "tv-text-field-signed-in",
+  "screen": "tv",
+  "fresh": true,
+  "as": "resident",
+  "steps": [
+    {
+      "open": "/settings",
+      "note": "W-0582: a page of the frame on a TV browser that is not a paired display, signed in as a test user"
+    },
+    {
+      "expect": {
+        "screen": "tv"
+      }
+    },
+    {
+      "seek": {
+        "text_field": true
+      },
+      "keys": [
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowUp"
+      ],
+      "max": 40,
+      "note": "to the first text field with the arrows only"
+    },
+    {
+      "expect": {
+        "focus_text_field": true,
+        "keyboard_open": false
+      },
+      "note": "an arrow on a text field does not open the keyboard"
+    },
+    {
+      "shot": "field-reached"
+    },
+    {
+      "key": "Enter",
+      "note": "OK opens the on-screen keyboard"
+    },
+    {
+      "expect": {
+        "keyboard_open": true,
+        "focus_text_field": true
+      }
+    },
+    {
+      "osk": "voice",
+      "note": "typed with the arrows and OK on the on-screen keyboard"
+    },
+    {
+      "wait": 700
+    },
+    {
+      "expect": {
+        "focus_under_keyboard": false,
+        "focus_on_screen": true
+      },
+      "note": "the person sees the field while typing"
+    },
+    {
+      "shot": "typed"
+    },
+    {
+      "key": "Escape",
+      "note": "Back closes the keyboard, the focus stays in the field"
+    },
+    {
+      "expect": {
+        "keyboard_open": false,
+        "focus_text_field": true,
+        "url_has": "/settings"
+      }
+    },
+    {
+      "walk": "ArrowDown",
+      "count": 2,
+      "note": "the next arrows leave the field"
+    },
+    {
+      "expect": {
+        "focus": true,
+        "focus_text_field": false,
+        "keyboard_open": false
+      }
+    },
+    {
+      "shot": "left-the-field"
+    }
+  ]
+}

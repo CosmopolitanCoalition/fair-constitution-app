@@ -49,7 +49,7 @@ class InstitutionStubService
             ->pluck('jurisdiction_id')
             ->all();
 
-        $existingJud = DB::table('judiciaries')
+        $existingJud = \App\Models\Judiciary::onlyGeneral(DB::table('judiciaries'))
             ->whereIn('jurisdiction_id', $targets)
             ->whereNull('deleted_at')
             ->pluck('jurisdiction_id')

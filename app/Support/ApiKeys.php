@@ -17,6 +17,8 @@ class ApiKeys
         'notes:read', 'notes:write', 'assistant:chat', 'services:use', 'assistant:voice', 'kiosk:login', 'approvals:request', 'receptionist:use',
         // Lane dav-sync (W-0680): an app password for phone calendar and contact apps (App\Services\Dav\AppPasswords).
         'dav',
+        // Work row W-0532: the key an Alexa skill of the person holds (AlexaApiController).
+        'assistant:alexa',
     ];
 
     /** @return array{id:string,key:string} */

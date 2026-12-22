@@ -3,8 +3,8 @@
  * Civic/CivicEndorsements — lane civic-endorse (W-0700, ruling policy-endorse = A).
  *
  * The public endorsements of one bill, law, referendum question, petition or chamber vote, newest
- * first, 20 to a page, with the Endorse and Withdraw controls. A person endorses when they are a
- * resident of the place. An organization endorses through its agent. The server decides every act
+ * first, 20 to a page, with the Endorse and Withdraw controls. Any person with an account
+ * endorses at any time. An organization endorses through a person it authorized. The server decides every act
  * (F-IND-025 and F-IND-026); the controls only show what it said the viewer may do.
  *
  * An endorsement is public speech. It is not a vote and changes no count.

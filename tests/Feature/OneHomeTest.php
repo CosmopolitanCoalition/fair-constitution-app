@@ -27,6 +27,7 @@ class OneHomeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite(); // a lane folder has no built front end
         foreach (['petitions', 'elections', 'residency_claims', 'residency_confirmations', 'jurisdictions', 'users'] as $table) {
             Schema::dropIfExists($table);
         }
@@ -164,10 +165,28 @@ class OneHomeTest extends TestCase
         $routes = Route::getRoutes();
         $this->assertSame('/workspace', HomePage::PATH);
         $this->assertStringContainsString('Personal\\HomeController@show', (string) $routes->getByName('workspace.home')->getActionName());
-        // These pages do a separate job and keep their address: the car screen, the shared display, the community day page and the node page.
+        // The car screen and the node page do a separate job. The two older start pages keep their address, which leads to a part of the home page.
         foreach (['device.car' => 'car', 'display.home' => 'display/home', 'civic.home' => 'civic', 'node.home' => 'node'] as $name => $uri) {
             $this->assertSame($uri, $routes->getByName($name)->uri());
         }
+    }
+
+    /** Work row W-0579, operator ruling 2026-12-20 (merge-start-pages): the pages that did the same job are one page. */
+    public function test_the_old_start_pages_lead_to_the_parts_of_the_one_home_page(): void
+    {
+        // A visitor: the former welcome address shows the front page, with the place the link carries.
+        $this->get('/launchpad')->assertRedirect('/');
+        $this->get('/launchpad?jurisdiction=riverton')->assertRedirect('/?jurisdiction=riverton');
+        $this->get('/civic')->assertRedirect('/login');
+
+        $this->actingAs($this->person('ann@example.test'));
+        $this->get('/civic')->assertRedirect('/workspace?part=community');
+        $this->get('/civic?step=3')->assertRedirect('/workspace?part=community&step=3');
+        $this->get('/display/home')->assertRedirect('/workspace?part=display');
+        // A message a page left for the next page is still there after the old address sent the person on.
+        $this->withSession(['status' => 'Saved.', '_flash' => ['new' => [], 'old' => ['status']]])->get('/civic')->assertSessionHas('status', 'Saved.');
+        // An unknown part is the person's own day.
+        $this->get('/workspace?part=other')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Personal/Home')->where('part', 'me')->has('now'));
     }
 
     public function test_the_home_page_shows_the_persons_own_right_now_values(): void

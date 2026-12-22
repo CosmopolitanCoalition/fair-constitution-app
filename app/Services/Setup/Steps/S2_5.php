@@ -26,6 +26,7 @@ class S2_5 extends BaseStepPage
     use LinksABox;
 
     /** The page on the main box that lists the requests that wait. */
+    // The older address of the links part of the sharing page (W-0579). The main box may still run an older version, and a newer one leads on.
     public const APPROVE_PATH = '/node/sharing';
 
     /** The address the page asks while it waits (SatelliteController::data). */

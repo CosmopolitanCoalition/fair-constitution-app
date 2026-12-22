@@ -44,7 +44,7 @@
   "mus_say_pause_any": "Say: pause the music. Or: next song.",
   "mus_say_volume": "Say: {room} volume 30.",
   "mus_say_volume_any": "Say: volume 30.",
-  "mdt_no_key_t": "A key is needed",
+  "mdt_no_key_t": "No source is ready",
   "mdt_no_folder_body": "Connect your media folder under Connected services. Then press Start.",
   "mdt_none_t": "No items yet",
   "mdt_use_one": "Use {name}",

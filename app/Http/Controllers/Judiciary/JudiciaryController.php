@@ -60,6 +60,10 @@ class JudiciaryController extends Controller
             'surface' => SurfaceMeta::for('judiciary/judiciary-home'),
             'judiciary' => fn () => $this->judiciaryHeader($judiciary),
             'machine' => $this->machine(),
+            // Work row W-0711: the other courts of the place, such as a court for one subject.
+            'otherCourts' => fn () => Judiciary::query()->where('jurisdiction_id', $judiciary->jurisdiction_id)->whereKeyNot($judiciary->id)
+                ->whereNotIn('status', [Judiciary::STATUS_FORMING, Judiciary::STATUS_DISSOLVED])->orderBy('court_name')->limit(50)->get()
+                ->map(fn (Judiciary $c) => ['id' => (string) $c->id, 'name' => $c->court_name, 'subject' => $c->subject, 'href' => '/judiciaries/'.$c->id])->all(),
             'panelRule' => $this->panelRule(),
             'creation' => fn () => $this->creationProps($judiciary),
             // Work row W-1073: a court the system opened at its breakpoint has no creation act; its opening is the cause.
@@ -111,6 +115,7 @@ class JudiciaryController extends Controller
             'id' => (string) $judiciary->id,
             'name' => $judiciary->court_name
                 ?? ($jurisdiction !== null ? __(':name judiciary', ['name' => $jurisdiction->name]) : __('Judiciary')),
+            'subject' => $judiciary->subject,
             'type' => $judiciary->type,
             'status' => $judiciary->status,
             'judges_on_bench' => $judgesOnBench,

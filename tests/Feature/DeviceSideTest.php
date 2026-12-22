@@ -28,6 +28,7 @@ class DeviceSideTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite(); // a lane folder has no built front end
         Schema::dropIfExists('device_pairings');
         Schema::dropIfExists('users');
         Schema::create('users', function ($t) {

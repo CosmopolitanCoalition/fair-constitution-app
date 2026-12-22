@@ -13,6 +13,9 @@
  * The device of each speaker sends its audio through the transcript panel of the same page
  * (TranscriptPanel.vue, lib/meetingTranscript.js): one sender for a room, for both uses.
  *
+ * By voice: "turn on captions" and "turn off captions" press the same button (RoomVoice and
+ * PersonalRoomVoice name the act, lib/roomActs.js captionStep decides).
+ *
  * Every rule is on the server (App\Services\Transcripts\LiveCaptions). Large type on a TV. The one
  * control is a plain button, so a finger, the keys and a remote reach it.
  */
@@ -20,6 +23,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { csrfFetch } from '@/lib/csrf.js';
 import { READ_EVERY_MS, captionMeans, captionsUrl, emptyView, readChoice, stageLines, takeCaptions, writeChoice } from '@/lib/liveCaptions.js';
+import { ROOM_ACT, captionStep } from '@/lib/roomActs.js';
+import { LIVE_PART } from '@/lib/liveRoomActs.js';
+import { useSpoken } from '@/lib/spokenAct.js';
 import Btn from '@/Components/Ui/Btn.vue';
 
 const props = defineProps({
@@ -86,6 +92,14 @@ async function turn(next) {
         busy.value = false;
     }
 }
+
+// The spoken act of a civic room (ROOM_ACT) and of a private room (LIVE_PART, passed on by the call).
+function spoken(act) {
+    const next = captionStep(act, { on: on.value, can: loaded.value && means.value !== 'none' });
+    if (next !== null) turn(next);
+}
+useSpoken(ROOM_ACT, spoken);
+useSpoken(LIVE_PART, spoken);
 
 onMounted(async () => {
     await read();

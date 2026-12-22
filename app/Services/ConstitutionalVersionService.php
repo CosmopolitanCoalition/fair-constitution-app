@@ -115,6 +115,19 @@ class ConstitutionalVersionService
      *    ConstitutionalValidator gained one block. The value 0 of type_b_seats_per_child passes
      *    only with the consent of the constituent places and is refused without it. No bound,
      *    count or threshold of an election moved, so every election counts as before.
+     *  - PANEL_SEATS_END (2026-12-22, work row W-0712, operator ruling
+     *    zero-panel-seats-serving-members): ElectionLifecycleService::racePlan gained one block. A
+     *    place that chose no Type B seats gets no Type B race, also while its panel members serve
+     *    to the next general election. No count, quota, bound or threshold moved.
+     *  - ROW_READERS (2026-12-22, work row W-0670): three row reads of DistrictingService moved
+     *    into three protected methods (cascadeChildRows, seatSelfRow, memberSeatRow) with the
+     *    same statements, so the districts map page can answer them from indexes.
+     *    computeSeatBudget and giantChildrenForScope call the methods and read the same rows.
+     *    No seat, count, quota, bound or threshold moved. The fingerprint was not recorded
+     *    with that commit (3b648cc26); it is recorded here.
+     *  - WAVE_XY (2026-12-22, the join of waves X and Y): the surface holds the steps
+     *    PANEL_SEATS_END and ROW_READERS together. Each was made on its own branch from
+     *    TYPE_B_ZERO, so each has its own mark, and both stay compatible.
      *
      * ElectionVersionCompatibilityTest proves each step: it reverses the named
      * lines and reproduces the fingerprint before them.
@@ -137,9 +150,12 @@ class ConstitutionalVersionService
     public const FINGERPRINT_RESIDENT_VERIFICATION = 'cv1.3e20e1e63b000c56b12b88e620e55e26';
     public const FINGERPRINT_WAVE_V = 'cv1.1a2de01cf87909026221f685a815ef14';
     public const FINGERPRINT_TYPE_B_ZERO = 'cv1.1b6be733ea942591ffc2a7939b42492c';
+    public const FINGERPRINT_PANEL_SEATS_END = 'cv1.4099f53ed3e1b0519b331fcbd3e27c88';
+    public const FINGERPRINT_ROW_READERS = 'cv1.8b52feec96e68d64cb8ef731b03a30f5';
+    public const FINGERPRINT_WAVE_XY = 'cv1.5959f2154daa5f9c0a27af99d92c678e';
 
     /** The reviewed fingerprint of the surface as it is now. */
-    public const FINGERPRINT_CURRENT = self::FINGERPRINT_TYPE_B_ZERO;
+    public const FINGERPRINT_CURRENT = self::FINGERPRINT_WAVE_XY;
 
     /**
      * May an election pinned at $pinned certify under the current surface.
@@ -156,7 +172,7 @@ class ConstitutionalVersionService
         // D021 and the steps after it hold the same election rules as the
         // current surface: the later steps changed no count and no threshold.
         // An election that carries one of these earlier marks therefore certifies.
-        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE, self::FINGERPRINT_FLOOR_VOTE_HOURS, self::FINGERPRINT_ELECTION_LIFECYCLE, self::FINGERPRINT_APPEAL_PERIOD, self::FINGERPRINT_VOTES_AND_BODIES, self::FINGERPRINT_APPEAL_SHORTEST, self::FINGERPRINT_VOTES_BODIES_AND_APPEAL, self::FINGERPRINT_MESH_WAIT, self::FINGERPRINT_WAVE_Q, self::FINGERPRINT_JURY_TIME, self::FINGERPRINT_INSTITUTIONS, self::FINGERPRINT_WAVE_R, self::FINGERPRINT_RESIDENT_VERIFICATION, self::FINGERPRINT_WAVE_V], true)) { return true; }
+        if (in_array($pinned, [self::FINGERPRINT_D021, self::FINGERPRINT_CACHE_FLUSH, self::FINGERPRINT_TRANSLATOR_SAFE, self::FINGERPRINT_FLOOR_VOTE_HOURS, self::FINGERPRINT_ELECTION_LIFECYCLE, self::FINGERPRINT_APPEAL_PERIOD, self::FINGERPRINT_VOTES_AND_BODIES, self::FINGERPRINT_APPEAL_SHORTEST, self::FINGERPRINT_VOTES_BODIES_AND_APPEAL, self::FINGERPRINT_MESH_WAIT, self::FINGERPRINT_WAVE_Q, self::FINGERPRINT_JURY_TIME, self::FINGERPRINT_INSTITUTIONS, self::FINGERPRINT_WAVE_R, self::FINGERPRINT_RESIDENT_VERIFICATION, self::FINGERPRINT_WAVE_V, self::FINGERPRINT_TYPE_B_ZERO, self::FINGERPRINT_PANEL_SEATS_END, self::FINGERPRINT_ROW_READERS], true)) { return true; }
 
         // Across D021 itself only an STV general or special election is
         // unchanged (the tiny-chamber threshold is not part of its count).

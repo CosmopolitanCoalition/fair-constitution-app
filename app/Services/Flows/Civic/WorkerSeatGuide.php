@@ -8,6 +8,8 @@ use App\Models\ElectionRace;
 use App\Models\Organization;
 use App\Models\OrgWorker;
 use App\Services\Flows\FlowHolder;
+use App\Services\Flows\Practice\Rehearsal;
+use App\Services\Flows\Practice\Scenarios;
 use App\Services\Organizations\CoDeterminationService;
 use App\Services\Organizations\OrgElectorateService;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +29,15 @@ use Illuminate\Support\Str;
  *   workers.seats      (read) the worker side of the chosen organization's board by the rule.
  *   workers.election   (read) the worker-side election: open or not, who opens it, who votes.
  *   workers.ballot     (read) the candidates of the open worker-side race. The ranking goes sealed.
+ *
+ * Work row W-0895, practice only: a second sample employer crosses the first threshold.
+ *   workers.small      (read) the small sample employer of the practice world now: its workers by
+ *                      count, the worker seats on its board (the rows of the board, not a formula),
+ *                      and the worker-side election the box opened, when there is one.
+ *   workers.grow       the small sample employer hires one sample person, and the box counts again:
+ *                      CoDeterminationService::recompute, the same call the headcount job makes for
+ *                      a real employer. It adds the seat by the rule and opens the worker-side
+ *                      election by itself. Outside a rehearsal the service changes nothing and says so.
  */
 final class WorkerSeatGuide
 {
@@ -34,6 +45,7 @@ final class WorkerSeatGuide
         'wr_none', 'gate_practice', 'wr_employer', 'wr_vote_open', 'wr_vote_none', 'wr_seats_now', 'wr_seats_first', 'wr_seats_parity',
         'wr_seats_between', 'wr_seats_rule_now', 'wr_seats_next', 'wr_seats_equal', 'wr_seats_none_yet', 'wr_seats_place', 'wr_seats_no_board',
         'wr_el_open', 'wr_el_none', 'wr_el_opens', 'wr_el_who',
+        'wr_small_now', 'wr_small_first', 'wr_small_no_seat', 'wr_small_seats', 'wr_small_counted', 'wr_small_election', 'wr_small_none',
     ];
 
     public function run(string $id, FlowHolder $holder, array $payload): array
@@ -45,6 +57,8 @@ final class WorkerSeatGuide
             'workers.seats' => $this->seats($org),
             'workers.election' => $this->election($org),
             'workers.ballot' => BoardElectionGuide::ballot($holder, (string) ($payload['answers']['employer']['race_id'] ?? '')),
+            'workers.small' => $this->small((string) ($payload['subject']['small'] ?? '')),
+            'workers.grow' => $this->grow((string) ($payload['employer'] ?? '')),
         };
     }
 
@@ -137,6 +151,72 @@ final class WorkerSeatGuide
         $lines[] = self::line('wr_seats_place', ['place' => $place]);
 
         return ['status' => 'read', 'first_worker_seat_at' => $min, 'parity_at' => $par, 'lines' => $lines];
+    }
+
+    /** The small sample employer of a practice world, or null: an organization that is a sample and has a board. */
+    private function smallEmployer(string $org): ?object
+    {
+        if (! Rehearsal::open() || ! Str::isUuid($org)) {
+            return null;
+        }
+        $o = DB::table('organizations')->where('id', $org)->where('slug', 'like', 'practice-%')->whereNotNull('board_id')
+            ->first(['id', 'name', 'jurisdiction_id', 'board_id']);
+
+        return $o;
+    }
+
+    private function small(string $org): array
+    {
+        $o = $this->smallEmployer($org);
+        if ($o === null) {
+            return ['status' => 'read', 'lines' => [self::line('wr_small_none')]];
+        }
+        [$min] = BoardElectionGuide::thresholds((string) $o->jurisdiction_id);
+        $b = DB::table('boards')->where('id', $o->board_id)->first(['owner_seats', 'worker_headcount']);
+        $workers = (int) ($b->worker_headcount ?? 0);
+        $owners = (int) ($b->owner_seats ?? 0);
+        // The worker seats are the rows of the board: the seats the box made, never the formula.
+        $seats = DB::table('board_seats')->where('board_id', $o->board_id)->where('seat_class', \App\Models\BoardSeat::CLASS_WORKER_ELECTED)
+            ->whereIn('status', [\App\Models\BoardSeat::STATUS_VACANT, \App\Models\BoardSeat::STATUS_NOMINATED, \App\Models\BoardSeat::STATUS_SEATED])
+            ->whereNull('deleted_at')->count();
+        $election = DB::table('elections')->where('board_id', $o->board_id)->where('kind', Election::KIND_ORG_BOARD_WORKER)
+            ->whereNotIn('status', [Election::STATUS_FINAL, Election::STATUS_CANCELLED])->whereNull('deleted_at')->exists();
+        $lines = [
+            self::line('wr_small_now', ['org' => (string) $o->name, 'n' => $workers]),
+            self::line('wr_small_first', ['min' => $min]),
+        ];
+        if ($seats === 0) {
+            $lines[] = self::line('wr_small_no_seat', ['owners' => $owners]);
+        } else {
+            $lines[] = self::line('wr_small_seats', ['seats' => $seats, 'owners' => $owners]);
+            $lines[] = self::line('wr_small_counted');
+            if ($election) {
+                $lines[] = self::line('wr_small_election');
+            }
+        }
+
+        return ['status' => 'read', 'workers' => $workers, 'worker_seats' => $seats, 'owner_seats' => $owners, 'first_worker_seat_at' => $min,
+            'election_open' => $election, 'lines' => $lines];
+    }
+
+    /** Practice only: the small sample employer hires one sample person and the box counts its workers again. */
+    private function grow(string $org): array
+    {
+        $o = $this->smallEmployer($org);
+        if ($o === null) {
+            return ['status' => 'refused', 'reason' => __('This step is part of a practice only.')];
+        }
+        $now = now();
+        $id = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $id, 'name' => 'Sample new worker', 'email' => 'practice-'.$id.'@practice.invalid',
+            'password' => Scenarios::NO_SIGN_IN, 'created_at' => $now, 'updated_at' => $now]
+            + (\Illuminate\Support\Facades\Schema::hasColumn('users', 'terms_accepted_at') ? ['terms_accepted_at' => $now] : []));
+        DB::table('org_workers')->insert(['id' => (string) Str::uuid(), 'employer_type' => OrgWorker::EMPLOYER_ORGANIZATIONS, 'employer_id' => (string) $o->id,
+            'user_id' => $id, 'status' => OrgWorker::STATUS_ACTIVE, 'started_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+        // The protected Art. III section 6 service counts the workers and adds the seats: called, never changed.
+        $snap = app(CoDeterminationService::class)->recompute(OrgWorker::EMPLOYER_ORGANIZATIONS, (string) $o->id);
+
+        return ['status' => 'accepted', 'workers' => (int) $snap['active_workers'], 'worker_seats' => (int) ($snap['required_worker_seats'] ?? 0)];
     }
 
     private function election(string $org): array

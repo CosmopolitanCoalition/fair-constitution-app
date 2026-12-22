@@ -11,8 +11,11 @@ use Illuminate\Support\Facades\Schema;
  * Every channel that reaches the assistant ends in the same place: AssistantService, acting as the
  * person who owns the key, and every tool call there passes AssistantAccess. So a voice satellite,
  * a screen, a message sent through the intake address and the drawer reach the same tools under
- * the same permissions of the person. A telephone or email channel brings texts and mail into the
- * person's inbox. The assistant reads that inbox with the person's own permissions.
+ * the same permissions of the person. An Alexa skill holds a key of its person (scope
+ * assistant:alexa) and reaches the same door as a room microphone (SpokenDoor). A telephone or email
+ * channel brings texts and mail into the person's inbox, and the assistant reads that inbox with the
+ * person's own permissions. A telephone number whose owner made the rule "the assistant answers my
+ * own call" also reaches the assistant by voice (TwilioVoice): the row then says so.
  *
  * This class reads state only. It changes nothing.
  */
@@ -43,6 +46,8 @@ class AssistantChannels
         // The intake address: a hand-made key with the assistant chat scope. A device key is not one.
         $intake = $keys->filter(fn ($k) => ! in_array((string) $k->id, $deviceKeys, true)
             && in_array('assistant:chat', json_decode((string) $k->scopes, true) ?: [], true));
+        $alexa = $keys->filter(fn ($k) => ! in_array((string) $k->id, $deviceKeys, true)
+            && in_array('assistant:alexa', json_decode((string) $k->scopes, true) ?: [], true));
 
         $lastOf = function ($ids) use ($keys) {
             $times = collect($ids)->map(fn ($id) => $keys[(string) $id]->last_used_at ?? null)->filter()->sort()->values();
@@ -54,12 +59,16 @@ class AssistantChannels
             self::row('voice', $voice->count(), $lastOf($voice->pluck('api_key_id')), 'assistant', '/api/v1/assistant/voice'),
             self::row('screen', $screens->count(), $lastOf($screens->pluck('api_key_id')), 'assistant', '/pair'),
             self::row('message', $intake->count(), $lastOf($intake->keys()), 'assistant', '/api/v1/conversations'),
+            self::row('alexa', $alexa->count(), $lastOf($alexa->keys()), 'assistant', '/api/v1/assistant/alexa'),
         ];
         foreach (['telephone' => 'phone', 'email' => 'email'] as $kind => $id) {
             [$count, $on] = $this->outside($userId, $kind);
             $row = self::row($id, $count, null, 'inbox', '/workspace/texts');
             if ($count > 0 && $on === 0) {
                 $row['state'] = 'off';
+            }
+            if ($id === 'phone' && $on > 0 && $this->answersCalls($userId)) {
+                $row['reaches'] = 'assistant';
             }
             $rows[] = $row;
         }
@@ -76,6 +85,13 @@ class AssistantChannels
         $rows = DB::table('outside_channels')->where('user_id', $userId)->where('kind', $kind)->limit(50)->get(['enabled']);
 
         return [$rows->count(), $rows->filter(fn ($r) => (bool) $r->enabled)->count()];
+    }
+
+    /** True when one switched-on rule of the person lets the assistant answer their own call. */
+    private function answersCalls(string $userId): bool
+    {
+        return Schema::hasTable('telephone_routes')
+            && DB::table('telephone_routes')->where('user_id', $userId)->where('action', 'assistant')->where('enabled', true)->exists();
     }
 
     /** @return array{id: string, state: string, count: int, last_used_at: mixed, reaches: string, path: string} */

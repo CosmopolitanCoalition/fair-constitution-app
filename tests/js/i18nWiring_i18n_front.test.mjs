@@ -43,7 +43,6 @@ const LANE = [
     ['Auth', 'Register.vue'],
     ['', 'Home.vue'],
     ['Invite', 'Landing.vue'],
-    ['', 'Launchpad.vue'],
     ['Learn', 'MaterialEdit.vue'],
     ['Learn', 'MaterialManager.vue'],
     ['Learn', 'VideoLibrary.vue'],
@@ -53,9 +52,9 @@ const LANE = [
     ['Tour', 'Index.vue'],
 ];
 
-// Home and Launchpad are thin ArrivalHub wrappers with no user text: SKIPPED.
+// Home is a thin ArrivalHub wrapper with no user text: SKIPPED.
 // They still compile, but they carry no useI18n and no raw sentences.
-const SKIPPED = new Set(['Home.vue', 'Launchpad.vue']);
+const SKIPPED = new Set(['Home.vue']);
 
 function pageInfo([dir, file]) {
     const segs = dir ? ['Pages', dir, file] : ['Pages', file];
@@ -147,7 +146,7 @@ test('instrument — helpers detect wiring, keys and raw sentences', () => {
     );
     assert.ok(wordCount('Sign in to your record') >= 4);
     assert.equal(wordCount('Art. I · Art. V §1') < 4, true);
-    assert.equal(PAGES.length, 13);
+    assert.equal(PAGES.length, 12);
     console.log(`  lane pages: ${PAGES.length} (${WIRED.length} wired, ${SKIPPED.size} skipped)`);
 });
 

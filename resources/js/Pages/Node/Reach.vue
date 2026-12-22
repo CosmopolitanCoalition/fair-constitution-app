@@ -1,7 +1,9 @@
 <script setup>
 /**
  * Reach this node from outside. The page walks the node operator through a tunnel: make it in the
- * provider's dashboard, paste the token here, run two commands on the box, then check the address.
+ * provider's dashboard, paste the token here, then check the address. The box starts the tunnel by
+ * itself after Save (W-0616): the page shows where that stands. The two commands are still there
+ * for a box that was installed without its helper service.
  * The token goes to the vault. The server never sends it back. Everyone else reads the status.
  */
 import { reactive, ref } from 'vue';
@@ -22,6 +24,8 @@ const lf = useLocaleFormat(); // dates and numbers in the app language
 const props = defineProps({
     ready: Boolean, can_manage: Boolean, method: String, host: String, token_stored: Boolean, last_check: Object,
     service_url: String, check_path: String, token_file: String, commands: Object,
+    // W-0616: where the tunnel program stands (PublicAccess::tunnel).
+    tunnel: { type: Object, default: null },
     // first-run-links (W-0613): the address this node gives other nodes.
     stated_address: String,
     // Lane S2 (wn-reach-check): the newest network check run.
@@ -50,6 +54,12 @@ async function call(method, path, data, done) {
 const save = () => call('POST', '', form.value, t('c_personal.tun_saved')).then(ok => { if (ok) form.value.token = ''; });
 const remove = () => call('DELETE', '', null, t('c_personal.tun_removed')).then(ok => { if (ok) form.value = { method: 'tunnel', host: '', token: '' }; });
 const check = () => call('POST', '/address-check', null, '');
+/* W-0616: the box starts the tunnel by itself. The page reads the state again, and the operator can ask again. */
+const reread = async () => { try { const r = await fetch('/node/reach/data', { headers: { Accept: 'application/json' }, credentials: 'same-origin' }); if (r.ok) state.value = { ...state.value, ...(await r.json()) }; } catch { /* the next press reads again */ } };
+const askTunnel = action => call('POST', '/tunnel', { action }, t(action === 'stop' ? 'c_personal.tun_auto_asked_stop' : 'c_personal.tun_auto_asked'));
+/* One word for the state: a start or stop that waits, else what the box last reported. */
+const tunnelKey = tn => (!tn ? 'unknown' : tn.waiting ? (tn.silent ? 'silent' : tn.waiting === 'stop' ? 'stopping' : 'starting') : ['running', 'stopped', 'unhealthy'].includes(tn.state) ? tn.state : 'unknown');
+const tunnelLook = k => (k === 'running' ? ['check', 'ok'] : k === 'starting' || k === 'stopping' ? ['clock', 'info'] : k === 'unknown' || k === 'stopped' ? ['minus', 'muted'] : ['alert-triangle', 'warn']);
 
 const when = v => (v ? lf.dateTime(v) : '');
 const statuses = ['reachable', 'wrong_host', 'certificate', 'not_reachable', 'refused', 'no_address'];
@@ -177,15 +187,27 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
             </section>
 
             <section v-if="state.method === 'tunnel'" class="app-setting-card" aria-labelledby="tun-step3">
-                <h2 id="tun-step3">{{ t('c_personal.tun_step3_title') }}</h2>
-                <p class="muted">{{ t('c_personal.tun_step3_note') }}</p>
-                <ol class="tun-list">
-                    <li><CopyValue v-if="state.commands?.write" :label="t('c_personal.tun_step3_a')" :value="state.commands.write" :hint="t('c_personal.tun_step3_a_or', { file: state.token_file })" /></li>
-                    <li><CopyValue v-if="state.commands?.start" :label="t('c_personal.tun_step3_b')" :value="state.commands.start" /></li>
-                    <li><CopyValue v-if="state.commands?.logs" :label="t('c_personal.tun_step3_c')" :value="state.commands.logs" /></li>
-                </ol>
-                <details>
-                    <summary>{{ t('c_personal.tun_step3_stop') }}</summary>
+                <h2 id="tun-step3">{{ t('c_personal.tun_auto_title') }}</h2>
+                <p class="muted">{{ t('c_personal.tun_auto_note') }}</p>
+                <div role="status" class="tun-result" :data-tunnel="tunnelKey(state.tunnel)">
+                    <p><span class="frame-chip" :class="'frame-chip--' + tunnelLook(tunnelKey(state.tunnel))[1]"><Icon :name="tunnelLook(tunnelKey(state.tunnel))[0]" size="sm" />{{ t(`c_personal.tun_auto_${tunnelKey(state.tunnel)}`) }}</span></p>
+                    <p v-for="(line, i) in state.tunnel?.lines || []" :key="i" class="muted">{{ line }}</p>
+                </div>
+                <div class="cluster">
+                    <Btn variant="secondary" :disabled="busy" @click="reread"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.tun_auto_reread') }}</Btn>
+                    <Btn v-if="state.can_manage && state.token_stored" variant="secondary" :disabled="busy" @click="askTunnel('start')">{{ t('c_personal.tun_auto_start') }}</Btn>
+                    <Btn v-if="state.can_manage && state.token_stored && tunnelKey(state.tunnel) === 'running'" variant="ghost" :disabled="busy" @click="askTunnel('stop')">{{ t('c_personal.tun_auto_stop') }}</Btn>
+                </div>
+                <!-- A box installed without its helper service: the same two steps by hand. -->
+                <details :open="tunnelKey(state.tunnel) === 'silent'" data-tunnel-by-hand>
+                    <summary>{{ t('c_personal.tun_hand_title') }}</summary>
+                    <p class="muted">{{ t('c_personal.tun_hand_note') }}</p>
+                    <ol class="tun-list">
+                        <li><CopyValue v-if="state.commands?.write" :label="t('c_personal.tun_step3_a')" :value="state.commands.write" :hint="t('c_personal.tun_step3_a_or', { file: state.token_file })" /></li>
+                        <li><CopyValue v-if="state.commands?.start" :label="t('c_personal.tun_step3_b')" :value="state.commands.start" /></li>
+                        <li><CopyValue v-if="state.commands?.logs" :label="t('c_personal.tun_step3_c')" :value="state.commands.logs" /></li>
+                    </ol>
+                    <p class="muted">{{ t('c_personal.tun_step3_stop') }}</p>
                     <CopyValue v-if="state.commands?.stop" :label="t('c_boxspace.reach_stop')" :value="state.commands.stop" />
                     <CopyValue v-if="state.commands?.remove" :label="t('c_boxspace.reach_remove')" :value="state.commands.remove" />
                 </details>

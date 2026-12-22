@@ -93,6 +93,8 @@ class BundlePrograms
             'probe' => null,
             'bundles' => ['node_care'],
             'estimate_mb' => 50,
+            // W-0616: a start first writes the token the owner saved into the file the tunnel reads.
+            'prepare' => 'tunnel_token',
         ],
         'relay' => [
             'name' => 'Relay to another box',
@@ -315,7 +317,7 @@ class BundlePrograms
     }
 
     /** The names of the fixed steps a host may run before a start. The host step holds the same list. */
-    public const PREPARE = ['matrix_setup'];
+    public const PREPARE = ['matrix_setup', 'tunnel_token'];
 
     /**
      * What the host needs for one program: the compose profile, the services and the data folders,

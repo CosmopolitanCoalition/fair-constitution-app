@@ -56,6 +56,55 @@ class SpeakerTest(unittest.TestCase):
         self.assertEqual(len(said), 3)
         self.assertEqual(len(self.calls[-1][1]["samples"]), 3)
 
+    def test_a_box_with_no_model_asks_statecraft_with_no_print(self):
+        # W-0538: two or more people in the household: the screen asks who is speaking.
+        speaker._MODEL.update({"enc": None, "tried": True})
+        speaker._NO_MODEL["until"] = 0.0
+        sent = []
+
+        def call(name, body=None, timeout=10):
+            sent.append((name, body, timeout))
+            return {"ask": "who", "say": "Who is speaking? Tap your name on the screen."}
+        with mock.patch.object(speaker, "_call", call):
+            out = speaker.ask_without_model("open", now=1000.0)
+            again = speaker.ask_without_model("open", now=1001.0)
+        self.assertEqual(out["ask"], "who")
+        self.assertEqual(again["ask"], "who")
+        self.assertEqual(sent[0][0], "speaker")
+        self.assertEqual(sent[0][1], {"act": "open", "model": ""})   # no print and no sound
+        self.assertLessEqual(sent[0][2], 3)                          # a slow node does not hold the request for long
+        self.assertEqual(len(sent), 2)
+
+    def test_a_household_of_one_person_is_asked_once_and_then_left_alone(self):
+        speaker._MODEL.update({"enc": None, "tried": True})
+        speaker._NO_MODEL["until"] = 0.0
+        sent = []
+
+        def call(name, body=None, timeout=10):
+            sent.append(name)
+            return {"ask": "none", "say": "", "again_s": 600}
+        with mock.patch.object(speaker, "_call", call):
+            self.assertEqual(speaker.ask_without_model("open", now=1000.0)["ask"], "none")
+            self.assertIsNone(speaker.ask_without_model("open", now=1300.0))
+            self.assertIsNone(speaker.ask_without_model("open", now=1599.0))
+            self.assertEqual(speaker.ask_without_model("open", now=1601.0)["ask"], "none")
+        self.assertEqual(len(sent), 2)
+
+    def test_an_older_node_or_no_node_is_tried_again_after_a_minute(self):
+        speaker._MODEL.update({"enc": None, "tried": True})
+        speaker._NO_MODEL["until"] = 0.0
+        sent = []
+
+        def call(name, body=None, timeout=10):
+            sent.append(name)
+            raise OSError("no node")
+        with mock.patch.object(speaker, "_call", call):
+            self.assertIsNone(speaker.ask_without_model("open", now=1000.0))
+            self.assertIsNone(speaker.ask_without_model("open", now=1030.0))
+            self.assertIsNone(speaker.ask_without_model("open", now=1061.0))
+        self.assertEqual(len(sent), 2)
+        speaker._NO_MODEL["until"] = 0.0
+
 
 if __name__ == "__main__":
     unittest.main()

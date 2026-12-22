@@ -397,7 +397,7 @@ class JoinLinksTest extends TestCase
         $ann = $this->person('ann@example.test');
         Http::fake(['*' => Http::response(['state' => 'pending'], 200)]);
         // The Sharing page holds the form that proposes a link.
-        $this->assertStringContainsString('JoinLinks', (string) file_get_contents(resource_path('js/Pages/Node/Sharing.vue')));
+        $this->assertStringContainsString('JoinLinks', (string) file_get_contents(resource_path('js/Components/Sharing/BoxLinks.vue')));
         $propose = function (array $node, string $target) use ($bo) {
             $this->actingAs($bo)->postJson('/node/links/requests', ['kind' => 'person', 'peer_id' => $node['id'], 'target' => $target, 'scopes' => ['calendar']])->assertOk();
 

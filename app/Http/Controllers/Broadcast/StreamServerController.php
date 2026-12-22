@@ -50,7 +50,7 @@ class StreamServerController extends Controller
             }
             parse_str((string) $r->input('query'), $q);
             $token = (string) ($q['token'] ?? $r->input('password') ?? '');
-            if ($b && $m[1] === 'live' && $action === 'publish' && $b->source === 'push' && $b->push_token_hash && hash_equals($b->push_token_hash, hash('sha256', $token))) {
+            if ($b && $m[1] === 'live' && $action === 'publish' && in_array($b->source, ['push', 'repeat'], true) && $b->push_token_hash && hash_equals($b->push_token_hash, hash('sha256', $token))) {
                 DB::table('room_broadcasts')->where('id', $b->id)->update(['status' => 'live', 'last_chunk_at' => now()]);
 
                 return response()->noContent();

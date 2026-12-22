@@ -98,7 +98,7 @@
             ]
         },
         {
-            "id": "count",
+            "id": "count", "cite": ["setting:initiative_petition_threshold_pct"],
             "kind": "info",
             "chapter": "sign",
             "title": "pt_count_h",

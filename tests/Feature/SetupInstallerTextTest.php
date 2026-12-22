@@ -271,7 +271,10 @@ class SetupInstallerTextTest extends TestCase
     /** @return array{0: int, 1: string} */
     private function harness(string $rel): array
     {
-        $proc = proc_open(['/bin/bash', $rel], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->repo());
+        // The settings file of the box (.env) is in the environment of this process: its memory profile
+        // and limits would reach the harness, which measures hosts of its own. Only the basics go in.
+        $env = array_filter(['PATH' => getenv('PATH'), 'HOME' => getenv('HOME'), 'TMPDIR' => getenv('TMPDIR')], 'is_string');
+        $proc = proc_open(['/bin/bash', $rel], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->repo(), $env);
         $this->assertIsResource($proc);
         $out = (string) stream_get_contents($pipes[1]);
         $err = (string) stream_get_contents($pipes[2]);

@@ -30,7 +30,7 @@ function addHere() {
 
 <template>
     <div v-if="shell.loaded.value && !shell.guest.value" class="tgb" role="group" :aria-label="t('c_personal.scp_groups_label')">
-        <a class="tgb-btn tgb-launch" href="/display/home">{{ t('c_personal.scp_launcher_open') }}</a>
+        <a class="tgb-btn tgb-launch" href="/workspace?part=display">{{ t('c_personal.scp_launcher_open') }}</a>
         <button v-for="g in shell.groups.value" :key="g.id" type="button" class="tgb-btn" :class="{ on: g.id === group?.id }" :aria-pressed="g.id === group?.id" @click="picked = g.id">{{ g.name }}</button>
         <template v-if="group">
             <span class="tgb-sep" aria-hidden="true">›</span>

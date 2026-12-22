@@ -3,6 +3,7 @@
  * Flows/FlowOffers — "Learn by doing": the guides the box offers the person now (lane GF8).
  *
  *   <FlowOffers />                 the Today page: at most three, most relevant first
+ *   <FlowOffers space="community" />   the Community home: the guides of that space, an office first
  *   <FlowOffers :max="10" :seed="offers" />   the Learn by doing page, from its props
  *
  * Each offer says why in one plain line ("You became Speaker of the chamber of Riverton."), and has
@@ -14,7 +15,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { dismissOffer, loadOffers, markSeen, offerState } from '@/flows/offerStore.js';
-import { todayOffers } from '@/flows/offers.js';
+import { spaceOffers, todayOffers } from '@/flows/offers.js';
 
 const props = defineProps({
     /** The most offers shown. */
@@ -25,12 +26,14 @@ const props = defineProps({
     headingId: { type: String, default: 'flow-offers-h' },
     /** False on a page that has its own link to all guides. */
     moreLink: { type: Boolean, default: true },
+    /** Only the guides of this space ('community'); '' shows all. */
+    space: { type: String, default: '' },
 });
 
 const { t, locale } = useI18n({ useScope: 'global' });
 const w = (key, args) => t('c_flow_launch.' + key, args || {});
 const own = (o, key) => (key ? t(o.catalogue + '.' + key, { place: o.place || w('offer_place_any') }) : '');
-const list = computed(() => todayOffers(offerState.offers, props.max));
+const list = computed(() => (props.space ? spaceOffers(offerState.offers, props.space, props.max) : todayOffers(offerState.offers, props.max)));
 /* The offers that were new when the strip first showed them keep their "New" mark on this visit. */
 const shownNew = ref(new Set());
 

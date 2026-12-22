@@ -68,10 +68,25 @@ class JudiciaryActService
         string $functionText,
         ?int $judgesPerConstituent,
         ?int $committeeJudgeCount,
+        ?string $subject = null,
     ): array {
         $judiciary = $this->judiciaryOf($legislature, 'F-LEG-017');
+        // Work row W-0711 (ruling subject-courts): with a subject the act creates a court beside the general
+        // court. The general court is not changed; its row gives the minimum number of judges.
+        $subject = JudiciaryFormationService::subject($subject);
 
-        if ($judiciary->status !== Judiciary::STATUS_FORMING) {
+        if ($subject !== null) {
+            if (! Judiciary::hasSubjects()) {
+                throw new ConstitutionalViolation(__('This box cannot hold a court for one subject yet. Update the box first.'), 'Art. IV §1');
+            }
+            $same = Judiciary::ofSubject((string) $legislature->jurisdiction_id, $subject);
+            if ($same !== null) {
+                throw new ConstitutionalViolation(__('A court for this subject exists already: :name.', ['name' => (string) $same->court_name]), 'Art. IV §1');
+            }
+            if (trim($courtName) === '') {
+                throw new ConstitutionalViolation(__('A court for one subject has its own name.'), 'Art. IV §1');
+            }
+        } elseif ($judiciary->status !== Judiciary::STATUS_FORMING) {
             throw new ConstitutionalViolation(
                 "The jurisdiction's judiciary is not awaiting creation (status: {$judiciary->status}).",
                 'Art. IV §1'
@@ -106,7 +121,7 @@ class JudiciaryActService
                 'function_text' => $functionText,
                 'judges_per_constituent' => $judgesPerConstituent,
                 'committee_judge_count' => $committeeJudgeCount,
-            ],
+            ] + ($subject !== null ? ['subject' => $subject] : []),
             'judiciary_create',
         );
     }
@@ -162,9 +177,14 @@ class JudiciaryActService
      * same chambers that created the court. CourtDissolutionService holds the checks and the
      * adoption effect.
      */
-    public function proposeDissolution(Legislature $legislature, LegislatureMember $proposer, string $reasonText): array
+    public function proposeDissolution(Legislature $legislature, LegislatureMember $proposer, string $reasonText, ?string $judiciaryId = null): array
     {
-        $judiciary = $this->judiciaryOf($legislature, 'F-LEG-044');
+        // Work row W-0711: the act may name one court of the place, such as a court for one subject.
+        $judiciary = $judiciaryId === null ? $this->judiciaryOf($legislature, 'F-LEG-044')
+            : (\Illuminate\Support\Str::isUuid($judiciaryId) ? Judiciary::query()->whereKey($judiciaryId)->where('jurisdiction_id', $legislature->jurisdiction_id)->first() : null);
+        if ($judiciary === null) {
+            throw new ConstitutionalViolation(__('Name a court of this place.'), 'Art. IV §1');
+        }
 
         app(CourtDissolutionService::class)->assertDissolvable($legislature, $judiciary);
 
@@ -228,10 +248,10 @@ class JudiciaryActService
         return ['proposal_id' => (string) $proposal->id, 'vote_id' => (string) $vote->id];
     }
 
-    /** The ONE judiciary of the legislature's jurisdiction (ESM-18). */
+    /** The ONE general judiciary of the legislature's jurisdiction (ESM-18). */
     private function judiciaryOf(Legislature $legislature, string $formId): Judiciary
     {
-        $judiciary = Judiciary::query()
+        $judiciary = Judiciary::query()->general()
             ->where('jurisdiction_id', $legislature->jurisdiction_id)
             ->first();
 

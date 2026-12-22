@@ -186,3 +186,8 @@ html[data-device] {
   .shell-dock, .shell-menu, .shell-reply { display: none; }
   .app-shell.app-shell--v2.app-shell--rail { padding-inline-start: 0; }
 }
+
+/* The driving rule of the car layout (work row W-0925). While the car moves, a paired car screen
+   shows no typing field. The car pages put a voice control in its place (lib/carMotion.js); this
+   rule covers a field no page replaced. Parked removes the mark and the fields are back. */
+html[data-car-moving] .app-shell--lean :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="hidden"]), textarea, [contenteditable="true"]) { display: none; }

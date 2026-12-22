@@ -28,7 +28,7 @@ const DEMO = {
         place: { id: 'p1', name: 'Lisbon', population: 545000 },
         people: { residents: 545000 },
         legislature: { seats: 82, district_count: 2, districts: [{ n: 1, seats: 41 }, { n: 2, seats: 41 }], members: [{ name: 'Ana Silva', district: 1 }, { name: 'Rui Costa', district: 2 }], more: 80 },
-        executive: { head: { name: 'Marta Lopes', role_key: 'demo_role_head' }, ministers: [{ name: 'João Reis', role_key: 'demo_role_minister_finance', department_key: 'demo_department_finance' }] },
+        executive: { head: { name: 'Marta Lopes', role_key: 'demo_role_head' }, ministers: [{ name: 'João Reis', role_key: 'demo_role_minister_finance', department_key: 'demo_dept_finance' }] },
         court: { judges: [{ name: 'Inês Faria' }, { name: 'Luís Matos' }, { name: 'Sara Pinto' }, { name: 'Tiago Rocha' }, { name: 'Vera Nunes' }] },
         organizations: [{ name_key: 'demo_org_name_cooperative', name_params: { place: 'Lisbon' }, type_key: 'demo_org_type_cooperative' }],
         activity: [{ kind_key: 'demo_activity_vote_held', params: { yes: 50, no: 3 }, days_ago: 2 }],
@@ -75,6 +75,8 @@ test('the executive page shows the head and the departments only', async () => {
     const text = m.text();
     assert.ok(text.includes('Marta Lopes') && text.includes('João Reis'));
     assert.ok(text.includes(en.demo_title_departments));
+    assert.ok(text.includes(en.demo_dept_finance));
+    assert.ok(!text.includes('c_demo.'), 'no raw key on the page');
     assert.ok(!text.includes('Ana Silva'));
 });
 

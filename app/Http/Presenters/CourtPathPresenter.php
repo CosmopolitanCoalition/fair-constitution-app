@@ -28,7 +28,7 @@ class CourtPathPresenter
             return null;
         }
 
-        return Judiciary::query()
+        return Judiciary::query()->general()
             ->where('jurisdiction_id', $jurisdictionId)
             ->whereIn('status', Judiciary::OPERATING_STATUSES)
             ->first(['id', 'court_name', 'status', 'jurisdiction_id']);

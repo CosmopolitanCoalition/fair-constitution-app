@@ -55,6 +55,56 @@ export function keyboardWanted(kiosk, el) {
     return tag === 'TEXTAREA' || TEXT_TYPES.includes(String(el.type || '').toLowerCase());
 }
 
+/**
+ * Move the page so that the field `el` stands in the part of the screen above an open on-screen
+ * keyboard of `keyboardHeight` pixels. Every box around the field that scrolls is moved, the
+ * nearest first. When they have too little room, the nearest one gets `keyboardHeight` more room
+ * at its lower end for as long as the keyboard is open. A field that already stands above the
+ * keyboard is left where it is. Returns the function that takes the extra room away again.
+ */
+export function liftAboveKeyboard(el, keyboardHeight, win) {
+    const none = () => {};
+    const doc = win?.document;
+    const h = Number(keyboardHeight) || 0;
+    if (!el?.getBoundingClientRect || !doc || !(h > 0)) return none;
+    const free = win.innerHeight - h;
+    const MARGIN = 12;
+    const box = el.getBoundingClientRect();
+    if (box.top >= MARGIN && box.bottom <= free - MARGIN) return none;
+    const root = doc.scrollingElement || doc.documentElement;
+    const scrollers = [];
+    for (let node = el.parentElement; node && node !== doc.body && node !== doc.documentElement; node = node.parentElement) {
+        let over = '';
+        try { over = String(win.getComputedStyle(node).overflowY || ''); } catch { over = ''; }
+        if (/(auto|scroll)/.test(over)) scrollers.push(node);
+    }
+    if (root) scrollers.push(root);
+    if (!scrollers.length) return none;
+    // The field goes to the middle of the free part, or to its top when the field is taller than that part.
+    const height = box.bottom - box.top;
+    const wantTop = Math.max(MARGIN, (free - height) / 2);
+    let need = box.top - wantTop;
+    const move = () => {
+        for (const s of scrollers) {
+            if (Math.abs(need) < 1) break;
+            const max = Math.max(0, s.scrollHeight - s.clientHeight);
+            const before = s.scrollTop;
+            s.scrollTop = Math.max(0, Math.min(max, before + need));
+            need -= s.scrollTop - before;
+        }
+    };
+    move();
+    if (need < 1) return none;
+    // Too little room below: the nearest scrolling box gets the height of the keyboard more.
+    const pad = scrollers[0];
+    const kept = pad.style.paddingBottom;
+    let own = 0;
+    try { own = parseFloat(win.getComputedStyle(pad).paddingBottom) || 0; } catch { own = 0; }
+    pad.style.paddingBottom = `${own + h}px`;
+    move();
+    return () => { pad.style.paddingBottom = kept; };
+}
+
 /* "digits" for a number or phone field, else "text". */
 export function keyboardKind(el) {
     const type = String(el?.type || '').toLowerCase();

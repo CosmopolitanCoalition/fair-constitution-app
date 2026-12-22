@@ -31,6 +31,14 @@
 #   play to wake word, wake word to start of recording, speech to text, answer to speech.
 # --played TIME: the same times from the journal, for a phrase played at TIME (YYYY-MM-DD HH:MM:SS.fff).
 #
+# --step (work row W-0629): the proof of a word that needs no wake word during a live session ("done",
+# "next", "pause" during a workout). It prints PASS when the log holds the line "workout step heard without
+# the wake word" after the start time. With --feed give the word as --wake and an empty --request:
+#   sh scripts/ops/room_proof.sh --feed --wake "Done" --request "" --step
+# --nothing: the opposite proof. It prints PASS when the log holds no wake word, no transcript, no step and
+# no spoken answer after the start time: with no live session the same words do nothing. With --feed the
+# whole wait is used (set ROOM_PROOF_WAIT_SECONDS, for example 20).
+#
 # Settings (each also an option):
 #   --wake TEXT        ROOM_PROOF_WAKE      the wake phrase (default "Hey Jarvis", the wake word of the loop)
 #   --request TEXT     ROOM_PROOF_REQUEST   the request (default "What time is it")
@@ -45,7 +53,7 @@
 # Exit code: 0 PASS, 1 FAIL, 2 a wrong call.
 set -u
 
-since=""; user=""; file=""; unit="statecraft-voice.service"; played=""; feed=0
+since=""; user=""; file=""; unit="statecraft-voice.service"; played=""; feed=0; expect="turn"
 wake="${ROOM_PROOF_WAKE:-Hey Jarvis}"
 request="${ROOM_PROOF_REQUEST:-What time is it}"
 gap="${ROOM_PROOF_GAP_SECONDS:-2}"
@@ -57,6 +65,8 @@ while [ $# -gt 0 ]; do
     --unit) unit="${2:-}"; shift ;;
     --played) played="${2:-}"; shift ;;
     --feed) feed=1 ;;
+    --step) expect=step ;;
+    --nothing) expect=nothing ;;
     --wake) wake="${2:-}"; shift ;;
     --request) request="${2:-}"; shift ;;
     --gap) gap="${2:-}"; shift ;;
@@ -199,6 +209,32 @@ analyse() {
     exit 1
   }'
 }
+
+# analyse_words: the proof of --step and of --nothing. Counts only: no word of the log is printed.
+analyse_words() {
+  awk -v since="$since" -v expect="$expect" '
+  /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]/ {
+    t = substr($0, 1, 19); sub("T", " ", t)
+    if (t < since) next
+    msg = $0; sub(/^[^ ]+ [^ ]+ [^:]+: /, "", msg)
+    if (msg ~ /^wake word (heard|interrupted)/) w++
+    else if (msg ~ /^transcript: /) s++
+    else if (msg ~ /^workout step heard without the wake word/) k++
+    else if (msg ~ /^answer sent to the speaker: [0-9]+ words/) a++
+  }
+  END {
+    printf "Since %s: %d wake word, %d transcript, %d step without the wake word, %d spoken answer lines.\n", since, w, s, k, a
+    if (expect == "step") {
+      if (k > 0 && w == 0) { print "PASS"; exit 0 }
+      print (k > 0) ? "FAIL: a wake word was heard too" : "FAIL: no step without the wake word"
+      exit 1
+    }
+    if (w + s + k + a == 0) { print "PASS"; exit 0 }
+    print "FAIL: the words did something"
+    exit 1
+  }'
+}
+judge() { if [ "$expect" = turn ]; then analyse; else analyse_words; fi; }
 
 # pw_helper stream DUMP PIDS: the input stream of the voice loop (a node of one of PIDS), its input
 #   ports (port=ID:CHANNEL) and the number of links into it (links=N).
@@ -402,7 +438,7 @@ PY
   i=0
   quiet_journal=1   # the wait reads the journal each second: the note of an empty journal is said once, at the end
   while [ "$i" -lt "$max_wait" ]; do
-    read_journal "$since" | analyse >/dev/null 2>&1 && break
+    if [ "$expect" != nothing ]; then read_journal "$since" | judge >/dev/null 2>&1 && break; fi
     sleep 1; i=$((i + 1))
   done
   quiet_journal=0
@@ -413,6 +449,6 @@ fi
 # ---------------------------------------------------------------- the result
 [ -z "$file" ] || [ -r "$file" ] || { echo "room_proof: cannot read $file" >&2; exit 2; }
 text=$(read_journal "$since") || exit 1
-printf '%s\n' "$text" | analyse
+printf '%s\n' "$text" | judge
 rc=$?
 exit "$rc"

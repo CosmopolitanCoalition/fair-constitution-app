@@ -395,7 +395,6 @@ class NavRoleGateParityTest extends TestCase
             'Pages/Legislature/BillDetail.vue',
             'Pages/Legislature/Chamber.vue',
             'Pages/Legislature/Referendums.vue',
-            'Pages/Legislature/SessionConsole.vue',
             'Pages/Legislature/Settings.vue',
             'Pages/Legislature/SpeakerTools.vue',
             'Pages/Organizations/TransfersConversions.vue',

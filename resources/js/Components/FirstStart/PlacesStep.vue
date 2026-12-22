@@ -106,7 +106,7 @@ async function save() {
                 {{ t('c_firststart.places_residency_' + saved.residency, { place: homeName }) }}
             </p>
             <p v-if="saved.rule && saved.residency !== 'not_recorded'" data-places-rule-status class="text-gov-fg-muted">
-                {{ saved.rule.instant ? t('c_firststart.places_rule_verified') : t('c_firststart.places_rule_days', { days: saved.rule.days }) }}
+                {{ saved.rule.instant ? t(saved.verified_via ? 'c_firststart.places_rule_verified' : 'c_firststart.places_rule_declared') : t('c_firststart.places_rule_days', { days: saved.rule.days }) }}
             </p>
             <!-- W-1069: the first owner of the box is verified by the first start (the server says how). -->
             <p v-if="saved.rule && saved.rule.instant && saved.verified_via === 'first_start'" data-places-rule-first-owner class="text-gov-fg-muted">

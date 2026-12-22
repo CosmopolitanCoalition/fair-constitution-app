@@ -2,6 +2,7 @@
 
 namespace App\Services\Proceedings;
 
+use App\Models\Board;
 use App\Models\BoardSeat;
 use App\Models\ChamberVote;
 use App\Models\ChamberVoteTally;
@@ -36,6 +37,9 @@ use RuntimeException;
  * Who takes part:
  *   - Organization: the members who may vote are its active members and its agent. Its officers
  *     are the agent and the seated members of its board. Seated board members also read the record.
+ *   - Board (work row W-0892): the board of an organization holds its own meeting. The members who may
+ *     vote are the people who hold its seats now, and the chair is its officer. It uses the decision
+ *     rule and the public choice of its organization. A dispute is filed with the organization.
  *   - Household: the members who may vote are its adults (HouseholdKit::adults). Every active member
  *     reads and proposes. Who changes its rules is decided by HouseholdKit::refusal.
  *
@@ -48,7 +52,10 @@ class BodyProceedings
 
     public const HOUSEHOLD = 'household';
 
-    public const TYPES = [self::ORGANIZATION, self::HOUSEHOLD];
+    /** The board of an organization, by the id of the board. */
+    public const BOARD = 'board';
+
+    public const TYPES = [self::ORGANIZATION, self::HOUSEHOLD, self::BOARD];
 
     /** The decision rules a body may choose. The first is the default. */
     public const RULES = ['majority', 'supermajority', 'unanimity'];
@@ -82,6 +89,18 @@ class BodyProceedings
                 'jurisdiction_id' => $org->jurisdiction_id !== null ? (string) $org->jurisdiction_id : null,
                 'dissolved' => (string) $org->status === Organization::STATUS_DISSOLVED, 'org' => $org];
         }
+        if ($type === self::BOARD) {
+            $board = Board::query()->find($id);
+            $org = $board !== null && $board->boardable_type === Board::BOARDABLE_ORGANIZATIONS ? Organization::query()->find($board->boardable_id) : null;
+            // Only the current board of the organization holds proceedings.
+            if ($org === null || (string) $org->board_id !== (string) $board->id) {
+                return null;
+            }
+
+            return ['type' => $type, 'id' => (string) $board->id, 'name' => (string) $org->name,
+                'jurisdiction_id' => $org->jurisdiction_id !== null ? (string) $org->jurisdiction_id : null,
+                'dissolved' => (string) $org->status === Organization::STATUS_DISSOLVED || $board->status === Board::STATUS_DISSOLVED, 'org' => $org];
+        }
         if ($type === self::HOUSEHOLD && Schema::hasTable('households')) {
             $row = DB::table('households')->where('id', $id)->whereNull('deleted_at')->first(['id', 'name']);
             if ($row === null) {
@@ -100,7 +119,7 @@ class BodyProceedings
     {
         $body = $this->body($type, $id);
         if ($body === null) {
-            throw new RuntimeException('This organization or household was not found.');
+            throw new RuntimeException($type === self::BOARD ? 'This board was not found.' : 'This organization or household was not found.');
         }
         if ($body['dissolved']) {
             throw new RuntimeException('This organization was dissolved. It holds no more proceedings.');
@@ -114,6 +133,9 @@ class BodyProceedings
     {
         if ($body['type'] === self::HOUSEHOLD) {
             return app(HouseholdKit::class)->adults($body['id']);
+        }
+        if ($body['type'] === self::BOARD) {
+            return array_values(array_unique($this->boardHolders($body)));
         }
         $org = $body['org'];
         $ids = OrgMembership::query()->where('organization_id', $body['id'])->where('status', OrgMembership::STATUS_ACTIVE)
@@ -150,6 +172,9 @@ class BodyProceedings
         if ($body['type'] === self::HOUSEHOLD) {
             return app(HouseholdKit::class)->refusal($userId, $body['id'], 'set_preset', 'no') === null;
         }
+        if ($body['type'] === self::BOARD) {
+            return $this->isChair($userId, $body['id']);
+        }
         $org = $body['org'];
 
         return ($org !== null && (string) $org->agent_user_id === $userId) || in_array($userId, $this->boardHolders($body), true);
@@ -162,7 +187,7 @@ class BodyProceedings
     /** The decision rule of the body's motions. */
     public function rule(array $body): string
     {
-        $rule = $body['type'] === self::ORGANIZATION
+        $rule = $body['type'] !== self::HOUSEHOLD
             ? $this->orgSettings->get($body['org'], 'motion_rule', self::RULES[0])
             : ($this->householdRules($body['id'])->motion_rule ?? self::RULES[0]);
 
@@ -175,7 +200,7 @@ class BodyProceedings
      */
     public function isPublic(array $body): bool
     {
-        if ($body['type'] === self::ORGANIZATION) {
+        if ($body['type'] !== self::HOUSEHOLD) {
             return self::organizationIsPublic($body['org']);
         }
 
@@ -493,6 +518,9 @@ class BodyProceedings
         if (! $this->isMember((string) $by->id, $body)) {
             throw new RuntimeException('Only a member of this body files an internal dispute.');
         }
+        if ($type === self::BOARD) {
+            throw new RuntimeException('A dispute is filed with the organization, not with its board.');
+        }
         $title = trim($title);
         $statement = trim($statement);
         if ($title === '' || mb_strlen($title) > 160 || $statement === '' || mb_strlen($statement) > 8000) {
@@ -595,7 +623,7 @@ class BodyProceedings
             'rules' => self::RULES,
             'thresholds' => $this->thresholds($rule, count($voters), $body['jurisdiction_id']),
             'public' => $public,
-            'public_fixed' => $body['type'] === self::ORGANIZATION && (bool) ($body['org']->is_cgc ?? false),
+            'public_fixed' => $body['type'] !== self::HOUSEHOLD && (bool) ($body['org']->is_cgc ?? false),
             'can' => [
                 'read' => $member || $public,
                 'propose' => $member && ! $body['dissolved'],
@@ -656,6 +684,15 @@ class BodyProceedings
     }
 
     // -------------------------------------------------------------------------
+
+    /** True when the person holds the chair's seat of the board now. The seat the board names is the chair. */
+    private function isChair(string $userId, string $boardId): bool
+    {
+        $seat = Board::query()->whereKey($boardId)->value('chair_seat_id');
+
+        return $seat !== null && BoardSeat::query()->whereKey($seat)->where('board_id', $boardId)->where('status', BoardSeat::STATUS_SEATED)
+            ->where('holder_user_id', $userId)->exists();
+    }
 
     /** @return list<string> the users holding a seated seat on the organization's current board */
     private function boardHolders(array $body): array

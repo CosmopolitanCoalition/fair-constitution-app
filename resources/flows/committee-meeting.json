@@ -48,7 +48,8 @@
     "offer": [
         { "work": "committee-meeting", "reason": "cm_offer_work" },
         { "role": "R-12", "reason": "cm_offer_role" },
-        { "role": "R-13", "reason": "cm_offer_alt" }
+        { "role": "R-13", "reason": "cm_offer_alt" },
+        { "role": "R-11", "reason": "cm_offer_member" }
     ],
     "done": "/legislature",
     "steps": [

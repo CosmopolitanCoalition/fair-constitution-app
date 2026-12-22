@@ -1,0 +1,85 @@
+{
+    "id": "sample-board-meeting-member",
+    "version": 1,
+    "cast": [
+        {
+            "as": "chair",
+            "name": "Sample chair"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        }
+    ],
+    "world": [
+        {
+            "make": "org2-board-meeting",
+            "as": "board",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "chair",
+                    "member-b"
+                ],
+                "seat": "member"
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.board.board_id"
+    },
+    "moves": [
+        {
+            "after": "hand",
+            "by": "chair",
+            "label": "bmm_move_floor",
+            "act": {
+                "service": "bm.recognize",
+                "payload": {
+                    "board_id": "world.board.board_id"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "chair",
+            "label": "bmm_move_yes",
+            "act": {
+                "service": "bm.vote",
+                "payload": {
+                    "board_id": "world.board.board_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "member-b",
+            "label": "bmm_move_yes",
+            "act": {
+                "service": "bm.vote",
+                "payload": {
+                    "board_id": "world.board.board_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "motion",
+            "answers": {
+                "text": {
+                    "text": "Sample motion: the workshop buys two new lamps."
+                },
+                "value": {
+                    "value": "yes"
+                }
+            }
+        }
+    ]
+}

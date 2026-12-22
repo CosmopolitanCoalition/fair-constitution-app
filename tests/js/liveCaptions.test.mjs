@@ -12,6 +12,7 @@ import * as Vue from 'vue';
 import { parse, compileScript } from '@vue/compiler-sfc';
 import { stubFor } from './lib/enI18nStub.mjs';
 import * as live from '../../resources/js/lib/liveCaptions.js';
+import * as roomActs from '../../resources/js/lib/roomActs.js';
 
 const { CHOICE_KEY, READ_EVERY_MS, STAGE_LINES, STAGE_SECONDS, captionMeans, captionsUrl, emptyView, readChoice, stageLines, takeCaptions, writeChoice } = live;
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
@@ -98,6 +99,7 @@ async function mount(t, box, stored = null) {
     const { descriptor } = parse(read('resources/js/Components/Civic/Room/RoomCaptions.vue'));
     const store = new Map(stored ? [[CHOICE_KEY, stored]] : []);
     const timers = [];
+    const spoken = [];
     const context = vm.createContext({
         console, Date,
         document: { visibilityState: 'visible' },
@@ -111,6 +113,9 @@ async function mount(t, box, stored = null) {
             : name === '@/lib/csrf.js' ? { csrfFetch: async (url, options) => { const body = options.body ? JSON.parse(options.body) : null; box.calls.push([options.method, url, body]); const a = box.answer(url, body); return { ok: !a.error, json: async () => a }; } }
             : name === '@/lib/liveCaptions.js' ? { ...live, readChoice: () => live.readChoice(storage), writeChoice: (on) => live.writeChoice(on, storage) }
             : name === '@/Components/Ui/Btn.vue' ? { default: Btn }
+            : name === '@/lib/roomActs.js' ? roomActs
+            : name === '@/lib/liveRoomActs.js' ? { LIVE_PART: 'live_room_part' }
+            : name === '@/lib/spokenAct.js' ? { useSpoken: (act, handler) => spoken.push([act, handler]) }
             : stubFor(name);
         assert.ok(values, 'the test knows the module ' + name);
         return new vm.SyntheticModule(Object.keys(values), function () { for (const [k, v] of Object.entries(values)) this.setExport(k, v); }, { context });
@@ -124,7 +129,9 @@ async function mount(t, box, stored = null) {
     const button = () => nodesOf(root).find((el) => el.tag === 'button');
     const stage = () => nodesOf(root).find((el) => el.props.role === 'log');
     const tick = async () => { for (const timer of timers) if (!timer.off) timer.fn(); await settle(); };
-    return { root, button, stage, tick, timers, store };
+    // A spoken act for the page in front, as the overlay gives it.
+    const say = async (act, arg) => { for (const [name, handler] of spoken) if (name === act) handler(arg); await settle(); };
+    return { root, button, stage, tick, timers, store, say, spoken };
 }
 
 test('W-0935 a participant turns captions on with one button and the words of each speaker show under the stage', async (t) => {
@@ -211,4 +218,31 @@ test('W-0935 the captions are directly under the stage on the three room pages, 
     // The stage: large type on a TV, a plain button, a polite live region.
     assert.match(stage, /:global\(\[data-screen="tv"\] \.room-captions__stage\) \{ font-size: 2\.2rem;/);
     assert.match(stage, /role="log" aria-live="polite"/);
+});
+
+test('W-0935 the words turn on captions and turn off captions press the caption button', async (t) => {
+    const box = { calls: [], answer: (url) => (url.startsWith('/rooms/captions?') ? { available: true, on: box.on, wanted: box.on, kept: false, source: 'live', lines: [], last: 0, notes: [] } : (box.on = url.endsWith('/on'), { on: box.on })), on: false };
+    const page = await mount(t, box);
+    assert.deepEqual(page.spoken.map(([act]) => act).sort(), ['live_room_part', 'room'], 'a civic room and a private room both give the act');
+    assert.equal(page.button().props['aria-pressed'], 'false');
+
+    await page.say('room', 'captions_on');
+    assert.ok(box.calls.some(([method, url]) => method === 'POST' && url === '/rooms/captions/on'), 'the box is told, as by the press');
+    assert.equal(page.button().props['aria-pressed'], 'true');
+    assert.equal(page.store.get(CHOICE_KEY) !== undefined, true, 'the choice stays on the device');
+
+    // The words said again change nothing.
+    const before = box.calls.filter(([method]) => method === 'POST').length;
+    await page.say('room', 'captions_on');
+    assert.equal(box.calls.filter(([method]) => method === 'POST').length, before);
+
+    // In a private room the call passes the act on.
+    await page.say('live_room_part', 'captions_off');
+    assert.ok(box.calls.some(([method, url]) => method === 'POST' && url === '/rooms/captions/off'));
+    assert.equal(page.button().props['aria-pressed'], 'false');
+    // An act of another part does nothing here.
+    const posts = box.calls.filter(([method]) => method === 'POST').length;
+    await page.say('room', 'mute');
+    await page.say('live_room_part', 'go_live');
+    assert.equal(box.calls.filter(([method]) => method === 'POST').length, posts);
 });

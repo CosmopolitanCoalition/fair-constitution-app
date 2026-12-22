@@ -23,6 +23,8 @@
   "broadcast.other_live": "{name} is broadcasting this room.",
   "broadcast.portrait": "Tall, for phones",
   "broadcast.pull": "Other tools can pull this stream from",
+  "broadcast.pull_hide": "Hide the address for other tools",
+  "broadcast.pull_show": "Show the address for other tools",
   "broadcast.shape": "Shape of the picture",
   "broadcast.starting": "Starting",
   "broadcast.stop": "Stop broadcast",

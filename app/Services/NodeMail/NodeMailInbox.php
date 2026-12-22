@@ -94,7 +94,37 @@ class NodeMailInbox
             return ['state' => 'slow_down', 'ids' => []];
         }
 
+        if (! empty($found['hosted'])) {
+            return ['state' => $this->takeHosted($raw, $from, $to, $found), 'ids' => []];
+        }
+
         return ['state' => 'kept', 'ids' => $this->store($raw, $from, $to, $found['users'] ?? [], $bytes)];
+    }
+
+    /**
+     * W-0508: takes one message for a hosted inbox. A person of this box gets it in the inbox here.
+     * For a person of a box below it is sealed and waits. The answer is kept, too_big or slow_down.
+     *
+     * @param  array{users?: list<string>, hosted?: string}  $found  the answer of NodeMailDomains::recipient()
+     */
+    public function takeHosted(string $raw, string $from, string $to, array $found): string
+    {
+        $bytes = strlen($raw);
+        $state = 'kept';
+        if ($bytes > $this->maxBytes()) {
+            $state = 'too_big';
+        } elseif ($this->overLimit($from)) {
+            $state = 'slow_down';
+        } elseif (($found['users'] ?? []) !== []) {
+            $this->store($raw, $from, $to, $found['users'], $bytes);
+
+            return 'kept';
+        } elseif (! app(Hosted\HostedInboxHost::class)->keep((string) $found['hosted'], $raw, $from, $to)) {
+            $state = 'slow_down'; // The inbox is full. The sending server tries again later.
+        }
+        $this->log($state === 'kept' ? 'in' : 'refused', $from, $to, null, $state, $bytes);
+
+        return $state;
     }
 
     /**

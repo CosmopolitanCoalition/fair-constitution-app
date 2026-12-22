@@ -1,7 +1,12 @@
 {
     "id": "sample-founding",
     "version": 1,
-    "cast": [],
+    "cast": [
+        {
+            "as": "helper",
+            "name": "Sample helper"
+        }
+    ],
     "world": [
         {
             "make": "exo-town",
@@ -29,6 +34,19 @@
                 },
                 "seats": {
                     "owner_seats": 3
+                },
+                "helper": {
+                    "value": "yes"
+                },
+                "helper-find": {
+                    "name": "Sample"
+                },
+                "helper-who": {
+                    "id": "read.helper-who.items.0.id",
+                    "name": "read.helper-who.items.0.name"
+                },
+                "helper-task": {
+                    "value": "membership"
                 }
             }
         }

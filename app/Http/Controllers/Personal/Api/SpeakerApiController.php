@@ -17,21 +17,37 @@ use Illuminate\Http\Request;
  * the closest member and says what the display must ask first. The proposal changes no sign-in and
  * opens nothing. The loop also hands in the phrases of a person who started an enrolment.
  *
+ * A room box with no speaker model sends no print. The display then asks who is speaking when the
+ * household has two or more people. In a household of one person nobody is asked, and the loop is
+ * told to ask again only after AGAIN_SECONDS.
+ *
  * No answer here holds a print. The household is the key owner's own household.
  */
 class SpeakerApiController extends Controller
 {
+    /** A room box with no speaker model in a household of one person asks the node again after this time. */
+    public const AGAIN_SECONDS = 600;
+
     public function __construct(private readonly SpeakerGate $gate, private readonly VoicePrints $prints, private readonly Households $households) {}
 
     /** A heard voice: the proposed person, the strength, what the display asks, and the sentence to say. */
     public function propose(Request $r): JsonResponse
     {
         $d = $r->validate([
-            'vector' => 'required|array|min:'.VoicePrints::MIN_DIMS.'|max:'.VoicePrints::MAX_DIMS, 'vector.*' => 'numeric',
+            'vector' => 'nullable|array|min:'.VoicePrints::MIN_DIMS.'|max:'.VoicePrints::MAX_DIMS, 'vector.*' => 'numeric',
             'act' => 'nullable|string|max:16', 'model' => 'nullable|string|max:60',
         ]);
         $household = $this->household($r);
-        $proposal = $this->gate->propose($household, array_map('floatval', $d['vector']), (string) ($d['model'] ?? ''));
+        if (! isset($d['vector'])) {
+            // The room box has no speaker model. One person in the household: nobody else can be meant,
+            // so the question "who is speaking" is left out. Every other question stays (a private act asks to unlock).
+            if (SpeakerGate::ask('none', (string) ($d['act'] ?? 'open')) === 'who' && count(app(\App\Services\Household\SharedDisplay::class)->people($household)) < 2) {
+                return response()->json(['proposed' => null, 'strength' => 'none', 'act' => (string) ($d['act'] ?? 'open'), 'ask' => 'none', 'say' => '', 'again_s' => self::AGAIN_SECONDS]);
+            }
+            $proposal = ['user_id' => null, 'name' => null, 'strength' => 'none'];
+        } else {
+            $proposal = $this->gate->propose($household, array_map('floatval', $d['vector']), (string) ($d['model'] ?? ''));
+        }
         $entry = $this->gate->heard($household, $proposal, (string) ($d['act'] ?? 'open'));
 
         return response()->json([

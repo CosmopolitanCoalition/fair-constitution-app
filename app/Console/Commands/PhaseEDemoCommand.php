@@ -172,7 +172,7 @@ class PhaseEDemoCommand extends Command
             return self::FAILURE;
         }
 
-        $judiciary = Judiciary::query()
+        $judiciary = Judiciary::query()->general()
             ->where('jurisdiction_id', $jurisdiction->id)
             ->first();
 

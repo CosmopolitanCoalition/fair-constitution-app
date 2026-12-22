@@ -283,7 +283,7 @@ class WhichBoxPagesTest extends TestCase
             ->where('node_source.signed_in', true)
             ->where('node_source.can_switch_kits', false)
             ->where('node_source.places.kit', '/node')
-            ->where('node_source.places.join', '/node/sharing')
+            ->where('node_source.places.join', '/settings/sharing?part=links')
             ->where('node_source.communities', []));
         $this->get('/system/public-records')->assertOk()->assertInertia(fn (Assert $p) => $p
             ->where('node_source.state', 'none')->where('records.data', []));

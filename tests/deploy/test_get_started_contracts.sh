@@ -126,7 +126,10 @@ case "\$full" in
   *)                              exit 0;;
 esac
 DOCKER
-  chmod +x "$ws/bin/git" "$ws/bin/docker"
+  # The web page of the box answers at once. With the real curl and no web server on port 8080 (the
+  # app container) every case waits the 40 minutes of the first build.
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$ws/bin/curl"
+  chmod +x "$ws/bin/git" "$ws/bin/docker" "$ws/bin/curl"
   echo "$ws"
 }
 

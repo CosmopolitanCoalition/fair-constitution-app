@@ -24,6 +24,15 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, HasUuids, Notifiable, SoftDeletes;
 
+    protected static function booted(): void
+    {
+        // Work row W-0641: before an account is removed for good, the stored secrets it holds for an
+        // organization move to another officer of that organization. They belong to the organization.
+        static::forceDeleting(function (User $user): void {
+            rescue(fn () => app(\App\Services\Organizations\OrgAccounts::class)->keepWhenHolderLeaves((string) $user->getKey()), null, true);
+        });
+    }
+
     /**
      * Email is CASE-INSENSITIVE by normalization (operator, 2026-08-05): every
      * write stores lowercase, so lookups/uniqueness never depend on how a

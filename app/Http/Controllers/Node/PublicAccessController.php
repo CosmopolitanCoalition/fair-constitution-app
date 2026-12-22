@@ -51,8 +51,20 @@ class PublicAccessController extends Controller
         abort_unless((bool) $r->user()->is_operator, 403);
         abort_unless($this->access->ready(), 422, 'This box has no saved address.');
         $before = SelfAddress::url();
-        $this->access->clear();
+        $this->access->clear((string) $r->user()->id);
         $this->tellPeersIfMoved($before);
+
+        return response()->json($this->state($r));
+    }
+
+    /** W-0616: the node operator asks the box to start the tunnel again, or to stop it. The host step of the box carries it out. */
+    public function tunnel(Request $r): JsonResponse
+    {
+        abort_unless((bool) $r->user()->is_operator, 403);
+        $d = $r->validate(['action' => 'required|string|in:start,stop']);
+        abort_unless($this->access->ready() && $this->access->state(true)['token_stored'], 422, 'Save the tunnel token first.');
+        $said = $this->access->askTunnel($d['action'], (string) $r->user()->id);
+        abort_if($said !== null, 422, (string) $said);
 
         return response()->json($this->state($r));
     }

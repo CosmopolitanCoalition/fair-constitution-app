@@ -25,7 +25,7 @@ use App\Services\Links\JoinLinks;
  */
 final class LeaveMeshGuide
 {
-    public const PAGE = '/node/sharing';
+    public const PAGE = '/settings/sharing?part=links';
 
     public const NOT_OWNER = 'Only the owner of this box ends its links with other boxes.';
 

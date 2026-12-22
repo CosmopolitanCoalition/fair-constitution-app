@@ -519,6 +519,164 @@ class ImportToolsTest extends TestCase
         $this->noNetwork();
     }
 
+    // ── Work row W-0665, the three faults of 2026-12-14 ──────────────────────────────────────
+
+    public function test_a_file_of_another_content_with_the_same_name_is_never_written_over(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $media = $this->mediaFolder($ann);
+        app(MediaWorkerSwitch::class)->set(true, null);
+        // Two folders with the same name on the box, each with a file of the same name and other content.
+        $one = $this->folder('one').DIRECTORY_SEPARATOR.'photos';
+        $two = $this->folder('two').DIRECTORY_SEPARATOR.'photos';
+        $this->putFile($one, 'beach.jpg', 'FIRST');
+        $this->putFile($two, 'beach.jpg', 'SECOND');
+        $this->putFile($two, 'README', 'no ending');
+
+        $this->assertSame(0, $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $one])[0]);
+        [$code, $out] = $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $two]);
+        $this->assertSame(0, $code, $out);
+        $dest = $media.'/Imported/photos';
+        $this->assertSame('FIRST', file_get_contents($dest.'/beach.jpg'), 'The file brought in first is kept.');
+        $this->assertSame('SECOND', file_get_contents($dest.'/beach (2).jpg'));
+        $this->assertSame('Imported/photos/beach (2).jpg', DB::table('import_items')->where('item_ref', 'like', '%(2)%')->value('item_ref'));
+
+        // The file changes in the source: the next run keeps both contents.
+        $this->putFile($one, 'beach.jpg', 'FIRST, EDITED');
+        $this->assertSame(0, $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $one])[0]);
+        $this->assertSame('FIRST', file_get_contents($dest.'/beach.jpg'));
+        $this->assertSame('SECOND', file_get_contents($dest.'/beach (2).jpg'));
+        $this->assertSame('FIRST, EDITED', file_get_contents($dest.'/beach (3).jpg'));
+        // A run that copies the same file again keeps the one copy.
+        DB::table('import_items')->delete();
+        $this->assertSame(0, $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $two, '--fresh' => true])[0]);
+        $names = array_values(array_diff(scandir($dest), ['.', '..']));
+        sort($names);
+        $this->assertSame(['README', 'beach (2).jpg', 'beach (3).jpg', 'beach.jpg'], $names);
+        $this->assertSame('SECOND', file_get_contents($dest.'/beach (2).jpg'));
+        // A name with no ending gets its number at the end.
+        $this->assertSame($dest.DIRECTORY_SEPARATOR.'README (2)', \App\Services\Import\FileCopy::freeTarget($one.DIRECTORY_SEPARATOR.'beach.jpg', $dest.DIRECTORY_SEPARATOR.'README'));
+        $this->noNetwork();
+    }
+
+    public function test_a_stopped_run_reads_the_files_added_to_the_folder_since_the_stop(): void
+    {
+        $ann = $this->person('ann@example.test');
+        config(['import_tools.chunk' => 1]);
+        $src = $this->folder('notes');
+        foreach (['a', 'b', 'c', 'd'] as $n) {
+            $this->putFile($src, "$n.md", "Note $n.");
+        }
+        [, $out] = $this->importLine('import:notes', ['email' => 'ann@example.test', 'source' => $src, '--limit' => 2]);
+        $this->assertStringContainsString('Stopped after 2 files', $out);
+        // A file that sorts before the place of the stop is added.
+        $this->putFile($src, 'aa.md', 'Note aa.');
+
+        [$code, $out] = $this->importLine('import:notes', ['email' => 'ann@example.test', 'source' => $src]);
+        $this->assertSame(0, $code, $out);
+        $this->assertStringContainsString('The folder changed since the run stopped', $out);
+        $this->assertSame(['Note a.', 'Note aa.', 'Note b.', 'Note c.', 'Note d.'], DB::table('personal_notes')->where('user_id', $ann->id)->orderBy('body')->pluck('body')->all());
+        $run = DB::table('import_runs')->sole();
+        $this->assertSame(['done', 5], [$run->state, (int) $run->written]);
+
+        // A file added after the place of the stop needs no second reading of the folder.
+        $late = $this->folder('late');
+        foreach (['a', 'b', 'c'] as $n) {
+            $this->putFile($late, "$n.md", "Late $n.");
+        }
+        $this->importLine('import:notes', ['email' => 'ann@example.test', 'source' => $late, '--limit' => 1]);
+        $this->putFile($late, 'z.md', 'Late z.');
+        [, $out] = $this->importLine('import:notes', ['email' => 'ann@example.test', 'source' => $late]);
+        $this->assertStringContainsString('Going on with the run that was stopped, from file 2 of 4', $out);
+        $this->assertSame(4, DB::table('personal_notes')->where('body', 'like', 'Late %')->count());
+        $this->noNetwork();
+    }
+
+    public function test_a_stopped_copy_of_media_copies_the_files_added_since_the_stop(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $media = $this->mediaFolder($ann);
+        app(MediaWorkerSwitch::class)->set(true, null);
+        config(['import_tools.media_files_per_step' => 1]);
+        $src = $this->folder('films');
+        foreach (['b', 'c', 'd'] as $n) {
+            $this->putFile($src, "$n.bin", "DATA $n");
+        }
+        // Two steps: the list, then one file.
+        [$code, $out] = $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $src, '--limit' => 2]);
+        $this->assertSame(0, $code, $out);
+        $this->assertStringContainsString('Stopped after 2 steps', $out);
+        $this->putFile($src, 'a.bin', 'DATA a');
+
+        [$code, $out] = $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $src]);
+        $this->assertSame(0, $code, $out);
+        $this->assertStringContainsString('The folder changed since the copy stopped', $out);
+        $dest = $media.'/Imported/'.basename($src);
+        foreach (['a', 'b', 'c', 'd'] as $n) {
+            $this->assertSame("DATA $n", file_get_contents($dest."/$n.bin"));
+        }
+        $this->assertSame(4, DB::table('import_items')->where('user_id', $ann->id)->where('kind', 'media')->count());
+        $this->assertSame(['cancelled', 'done'], DB::table('media_jobs')->orderBy('state')->pluck('state')->all());
+        $this->assertSame(['done', 'stopped'], DB::table('import_runs')->orderBy('state')->pluck('state')->all());
+        $this->assertCount(4, array_diff(scandir($dest), ['.', '..']), 'No file is copied twice.');
+
+        // With no change in the folder the same job goes on.
+        $same = $this->folder('same');
+        foreach (['a', 'b'] as $n) {
+            $this->putFile($same, "$n.bin", "SAME $n");
+        }
+        $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $same, '--limit' => 2]);
+        [, $out] = $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $same]);
+        $this->assertStringContainsString('Going on with the copy that was stopped', $out);
+        $this->assertSame(3, DB::table('media_jobs')->count());
+        $this->noNetwork();
+    }
+
+    public function test_a_copy_left_to_the_worker_that_fails_or_is_cancelled_is_not_shown_as_running(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->mediaFolder($ann);
+        app(MediaWorkerSwitch::class)->set(true, null);
+        $worker = app(\App\Services\Media\Worker\MediaWorker::class);
+        $src = $this->folder('gone');
+        $this->putFile($src, 'a.bin', 'DATA');
+
+        [$code, $out] = $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $src, '--queue' => true]);
+        $this->assertSame(0, $code, $out);
+        $job = DB::table('media_jobs')->sole();
+        $this->assertSame('running', DB::table('import_runs')->value('state'));
+        // The folder is taken away before the worker reaches the job: its step fails.
+        $this->wipe($src);
+        $this->assertSame('failed', $worker->step((string) $job->id));
+        $run = DB::table('import_runs')->sole();
+        $this->assertSame('stopped', $run->state);
+        $this->assertStringContainsString('The source folder is no longer on this box', (string) $run->message);
+        $this->assertNotNull($run->finished_at);
+        $shown = $this->actingAs($ann)->getJson('/settings/import/data')->assertOk()->json('runs.0');
+        $this->assertSame('stopped', $shown['state']);
+
+        // The folder is back and the job is started again: the run goes on and ends.
+        mkdir($src, 0777, true);
+        $this->putFile($src, 'a.bin', 'DATA');
+        $this->assertNull($worker->resume((string) $job->id));
+        $this->assertSame('stepped', $worker->step((string) $job->id));
+        $this->assertSame('running', DB::table('import_runs')->value('state'));
+        $this->assertSame('done', $worker->step((string) $job->id));
+        $this->assertSame(['done', 1], [DB::table('import_runs')->value('state'), (int) DB::table('import_runs')->value('written')]);
+
+        // A copy a person cancels in the media worker before any step: the page shows it stopped.
+        $other = $this->folder('other');
+        $this->putFile($other, 'b.bin', 'DATA');
+        $this->importLine('import:media', ['email' => 'ann@example.test', 'source' => $other, '--queue' => true]);
+        $second = DB::table('media_jobs')->where('state', '!=', 'done')->sole();
+        $this->assertNull($worker->cancel((string) $second->id));
+        $runs = collect($this->getJson('/settings/import/data')->assertOk()->json('runs'));
+        $cancelled = $runs->firstWhere('source', $other);
+        $this->assertSame(['stopped', 'The copy was cancelled in the media worker.'], [$cancelled['state'], $cancelled['message']]);
+        $this->assertSame('done', $runs->firstWhere('source', $src)['state']);
+        $this->noNetwork();
+    }
+
     public function test_the_import_page_shows_the_lines_and_the_runs_and_starts_nothing(): void
     {
         $ann = $this->person('ann@example.test');

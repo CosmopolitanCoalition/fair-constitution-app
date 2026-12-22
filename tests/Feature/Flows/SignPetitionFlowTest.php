@@ -271,6 +271,72 @@ class SignPetitionFlowTest extends TestCase
         $this->assertSame(['voice', 'unknown'], $own($zed));
     }
 
+    /**
+     * Work row W-0867, its done-when in the words of the row: typed words to the assistant ("show me how to
+     * sign a petition") open the practice flow on the person's screen; in a real run the assistant reads each
+     * step and files the form of the step (F-IND-010) with the confirmation card. A typed yes files nothing.
+     */
+    public function test_typed_words_to_the_assistant_open_the_practice_and_a_real_signature_is_filed_with_the_card(): void
+    {
+        foreach (['2026_12_09_120000_create_assistant_approvals_table', '2026_12_13_130000_assistant_approvals_carry_a_tool'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        try {
+            [$petition, $place] = $this->realPetition();
+            $zed = $this->person('Zed');
+            DB::table('residency_confirmations')->insert(['id' => (string) Str::uuid(), 'user_id' => $zed->id, 'jurisdiction_id' => $place,
+                'days_confirmed' => 30, 'confirmed_at' => now(), 'is_active' => true]);
+            app(\App\Services\RoleService::class)->flush();
+            $this->actingAs($zed);
+            $typed = app(\App\Services\Flows\Spoken\TypedGuides::class);
+            $say = function (string $words, ?string $guide = null) use ($typed, $zed): array {
+                $out = $typed->turn($zed, $words, $guide);
+                $this->assertIsArray($out, $words);
+                $this->assertSame([], $this->reported, $words.': '.json_encode($this->reported));
+
+                return $out;
+            };
+
+            // The practice opens on the person's screen, and the chat reads the first step.
+            $show = $say('Show me how to sign a petition.');
+            $this->assertSame(['flw_guide', 'sign-petition', '/flows/sign-petition?mode=practice'], [$show['tool'], $show['flow'], $show['open']]);
+            $this->assertSame('what', $show['step']);
+            $this->assertNotSame('', trim($show['text']));
+            $this->assertNull($say('stop', $show['guide'])['guide']);
+
+            // The real run, on the petition the person opened: each step is read, then the act is read back with its card.
+            $q = '?subject=petition:'.$petition;
+            $this->postJson(self::F.'next'.$q, ['from' => 'what'])->assertOk()->assertJsonPath('at', 'public');
+            $public = $say('continue the guide');
+            $this->assertSame('public', $public['step']);
+            $this->assertNotSame('', trim($public['text']));
+            $read = $say('next', $public['guide']);
+            $this->assertSame('sign', $read['step']);
+            $this->assertStringContainsString('This is a real act:', $read['text']);
+            $this->assertSame('approval-pending', $read['denied']);
+            $card = $read['approval'];
+            $this->assertSame('pending', DB::table('assistant_approvals')->where('id', $card['id'])->value('status'));
+            // A typed yes is not the card: nothing is filed.
+            $yes = $say('yes', $read['guide']);
+            $this->assertSame($card['id'], $yes['approval']['id']);
+            $this->assertSame(0, DB::table('petition_signatures')->count());
+            $this->assertSame(0, DB::table('audit_log')->where('ref', 'F-IND-010')->count());
+
+            // The person approves the card on the screen. The next typed turn files the form once.
+            $this->assertTrue(app(\App\Services\Assistant\Approvals::class)->decide((string) $zed->id, $card['id'], true, 'screen'));
+            $after = $say('next', $yes['guide']);
+            $this->assertSame(1, DB::table('petition_signatures')->where('petition_id', $petition)->where('user_id', $zed->id)->count());
+            $entry = DB::table('audit_log')->where('ref', 'F-IND-010')->sole();
+            $this->assertSame((string) $zed->id, (string) $entry->actor_user_id);
+            $this->assertSame('screen', json_decode((string) $entry->payload, true)['_confirmed_by'] ?? null);
+            $say('next', $after['guide']);
+            $this->assertSame(1, DB::table('petition_signatures')->count(), 'the form is filed once');
+        } finally {
+            \App\Services\Flows\Spoken\SpokenLexicon::forget();
+            \Illuminate\Support\Facades\Schema::dropIfExists('assistant_approvals');
+        }
+    }
+
     /** @return array{string, string} a real petition gathering signatures, and its place */
     private function realPetition(): array
     {

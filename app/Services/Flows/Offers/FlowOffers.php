@@ -267,6 +267,8 @@ final class FlowOffers
 
         return [
             'flow' => $id,
+            // Work row W-0868: the Community home shows the guides of its own space.
+            'space' => is_string($def['space'] ?? null) ? $def['space'] : null,
             'catalogue' => (string) $def['catalogue'],
             'title' => (string) $def['title'],
             'learn' => is_string($def['learn'] ?? null) ? $def['learn'] : null,

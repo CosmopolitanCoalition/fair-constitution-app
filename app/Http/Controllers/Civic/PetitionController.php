@@ -291,7 +291,7 @@ class PetitionController extends Controller
     /** True when the petition's place has a court that hears cases now. */
     private function hasSeatedCourt(Petition $petition): bool
     {
-        return $petition->jurisdiction_id !== null && \App\Models\Judiciary::query()
+        return $petition->jurisdiction_id !== null && \App\Models\Judiciary::query()->general()
             ->where('jurisdiction_id', (string) $petition->jurisdiction_id)
             ->whereIn('status', \App\Models\Judiciary::OPERATING_STATUSES)
             ->exists();

@@ -27,6 +27,7 @@ import * as engine from '../../resources/js/flows/engine.js';
 import { validate, SCREEN_DIRS, ROLES } from '../../resources/js/flows/definition.js';
 import { createNavigator } from '../../resources/js/flows/navigator.js';
 import { existsSync } from 'node:fs';
+import { createLoader, mount, settle } from './lib/sfcMount.mjs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
@@ -298,8 +299,8 @@ test('GF2 linter: check steps and citation ids', () => {
     assert.match(broken((d) => { d.steps[at].pass = 2; }), /pass is the share/);
     assert.match(broken((d) => { d.steps[at].handsFree = true; }), /never hands-free/);
     assert.match(broken((d) => { d.steps[at].questions[0].q = 'no_such_key'; }), /c_flow\.no_such_key is not in the English catalogue/);
-    assert.match(broken((d) => { d.steps[3].cite = ['Art. II']; }), /is not law:<id>, law:<kind> or founding:<article>/);
-    assert.equal(broken((d) => { d.steps[3].cite = ['law:rules_of_order', 'founding:II.2', 'law:0b8f4d2e-1c2a-4f6e-9a3b-5d7c8e9f0a1b']; }), '');
+    assert.match(broken((d) => { d.steps[3].cite = ['Art. II']; }), /is not law:<id>, law:<kind>, setting:<key> or founding:<article>/);
+    assert.equal(broken((d) => { d.steps[3].cite = ['law:rules_of_order', 'setting:election_interval_months', 'founding:II.2', 'law:0b8f4d2e-1c2a-4f6e-9a3b-5d7c8e9f0a1b']; }), '');
     // The page gets the definition without the right answers: still sound.
     assert.equal(broken((d) => { d.steps[at].questions.forEach((q) => delete q.answer); }), '');
 });
@@ -363,4 +364,30 @@ test('GF2: "Your list" shows its words while the move is still busy, without sou
     assert.doesNotMatch(info, /await props\.flow\.say/);
     const run = read('resources/js/Pages/Flows/Run.vue');
     assert.match(run, /function say\(text\) \{[\s\S]*?caption\.value = text[\s\S]*?try \{/, 'the caption shows before any sound is tried');
+});
+
+test('W-0859: the panel shows the value in force of a setting with its default, or the default alone', async () => {
+    const cat = json('resources/js/i18n/locales/en/c_flow.json');
+    const t = (k, a = {}) => cat[k].replace(/\{(\w+)\}/g, (_, n) => String(a[n]));
+    const Panel = await createLoader({}).load('resources/js/flows/CitePanel.vue');
+    const id = 'setting:election_interval_months';
+    const show = async (entry) => {
+        const m = mount(Panel, { cite: [id], t, resolve: (x) => (x === id ? [entry] : null) });
+        await settle();
+        assert.equal(m.errors.length, 0, String(m.errors[0]));
+        return m.text();
+    };
+    const e = { kind: 'setting', key: 'election_interval_months', name: 'Months between general elections', default: '60' };
+    assert.match(await show({ ...e, value: '48', place: 'Riverton' }), /Months between general elections: 48 in Riverton\. The default is 60\./);
+    const alone = await show({ ...e, value: null, place: null });
+    assert.match(alone, /Months between general elections: the default is 60\. Each place may set its own\./);
+    assert.doesNotMatch(alone, /null|undefined/);
+    // Each step that depends on a setting names it, on a screen that shows the panel.
+    for (const [flow, step, key] of [['schedule-election', 'election', 'election_interval_months'], ['emergency-powers', 'limits', 'emergency_powers_max_days'],
+        ['department-governors', 'term', 'civil_appointment_years'], ['speaker-session', 'closed', 'max_days_between_meetings'],
+        ['sign-petition', 'count', 'initiative_petition_threshold_pct']]) {
+        const s = json('resources/flows/' + flow + '.json').steps.find((x) => x.id === step);
+        assert.ok((s.cite || []).includes('setting:' + key), flow + '/' + step);
+        assert.match(read('resources/js/Pages/Flows/screens/' + (s.screen || 'Info') + '.vue'), /<CitePanel :cite=/);
+    }
 });

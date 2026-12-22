@@ -452,5 +452,7 @@
     "sc_check_counts_a": "No. The counts are read from the record",
     "sc_check_counts_b": "Yes, before the minutes are published",
     "sm_other_recognize": "{by} recognized you. You hold the floor.",
-    "sp_other_hand": "{by} raised a hand."
+    "sp_other_hand": "{by} raised a hand.",
+    "cm_offer_member": "You hold a seat on the committee {place}. This guide shows a whole committee meeting from the chair. Your part is the vote.",
+    "sc_offer_role": "You are on the staff of the chamber of {place}. This guide takes you through the minutes of a sitting."
 }

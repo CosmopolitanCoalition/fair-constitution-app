@@ -1,8 +1,8 @@
 // node --experimental-vm-modules --test tests/js/flowOrgWalk.test.mjs
 //
-// Lane GF12: the flow page (Pages/Flows/Run.vue) walked step by step for the five flows inside an
-// organization: join-organization, board-election, worker-representation, make-agreement and
-// endorse-candidate. The page is compiled and mounted in a vm with its real navigator, run client
+// Lane GF12: the flow page (Pages/Flows/Run.vue) walked step by step for the six flows inside an
+// organization: join-organization, board-election, worker-representation, make-agreement,
+// endorse-candidate and issue-trade-shares (W-0897). The page is compiled and mounted in a vm with its real navigator, run client
 // and screens (Org2Pick, BallotRank, BallotCast, BallotCount and ExoFacts among them); the network
 // is a stub that answers each read service in the shape its PHP service answers
 // (app/Services/Flows/Civic: MembershipGuide, BoardElectionGuide, WorkerSeatGuide, AgreementGuide,
@@ -21,7 +21,7 @@ import { englishCatalogue } from './lib/enI18nStub.mjs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
-const FLOWS = ['join-organization', 'board-election', 'worker-representation', 'make-agreement', 'endorse-candidate'];
+const FLOWS = ['join-organization', 'board-election', 'worker-representation', 'make-agreement', 'endorse-candidate', 'issue-trade-shares'];
 const CAT = englishCatalogue();
 const ORG = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_org.')).map(([k, v]) => [k.slice('c_flow_org.'.length), v]));
 
@@ -31,18 +31,21 @@ const GUIDES = {
     workers: 'app/Services/Flows/Civic/WorkerSeatGuide.php',
     agree: 'app/Services/Flows/Civic/AgreementGuide.php',
     endorse: 'app/Services/Flows/Civic/EndorsementGuide.php',
+    shares: 'app/Services/Flows/Civic/ShareGuide.php', // W-0897
 };
 const keysOf = (file) => [...read(file).match(/KEYS = \[([\s\S]*?)\];/)[1].matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
 const SAMPLE = { name: 'Sample workshop', org: 'Sample workshop', seats: 2, owners: 3, workers: 2, n: 1200, min: 'M', par: 'P', names: 'Sample A, Sample B',
-    next: 1500, place: 'Sampleton', title: 'Sample garden share', body: 'Sample clause text.' };
+    next: 1500, place: 'Sampleton', title: 'Sample garden share', body: 'Sample clause text.',
+    units: '50', total: '150', pct: '33.33', price: '2', code: 'SMPL0', buyer: 'Sample buyer' }; // W-0897 the shares and the trade
 const KEY_ARGS = { jo_org: { type: 'jo_type_business' }, jo_org_takes: { kind: 'jo_kind_member' }, be_race_item: { side: 'be_side_owner' },
     be_seats_race: { side: 'be_side_worker' }, ag_change_item: { kind: 'ag_change_edit' } };
 const line = (key) => ({ key, args: { ...SAMPLE }, keys: KEY_ARGS[key] || {} });
-const FIRST = { 'join.orgs': 'jo_none', 'boardvote.races': 'be_none', 'workers.employers': 'wr_none', 'endorse.candidacies': 'en_none' };
+const FIRST = { 'join.orgs': 'jo_none', 'boardvote.races': 'be_none', 'workers.employers': 'wr_none', 'endorse.candidacies': 'en_none', 'shares.companies': 'sh_none' };
 const PICKS = {
     'join.orgs': ['jo_org', {}], 'boardvote.races': ['be_race_item', { jurisdiction_id: 'j-1', election_id: 'e-1' }],
     'workers.employers': ['wr_employer', { vote: true, race_id: 'r-1', jurisdiction_id: 'j-1' }], 'agree.people': ['ag_person', {}],
     'agree.changes': ['ag_change_item', {}], 'endorse.candidacies': ['en_item', { checked: true }], 'endorse.requests': ['en_req_item', { candidacy_id: 'c-1' }],
+    'shares.companies': ['sh_company', {}],
 };
 
 function facts(service, mode, subject, count = 3) {
@@ -228,7 +231,7 @@ test('a real run the person cannot act in offers the practice of the same flow',
     }
 });
 
-test('the line keys of the five guides and the screens the flows use exist in c_flow_org', () => {
+test('the line keys of the six guides and the screens the flows use exist in c_flow_org', () => {
     const keys = Object.values(GUIDES).flatMap(keysOf);
     assert.deepEqual(keys.filter((k) => !(k in ORG)), []);
     for (const f of ['Org2Pick', 'BallotRank', 'BallotCast', 'BallotCount', 'BallotRanker', 'BallotRounds']) {
