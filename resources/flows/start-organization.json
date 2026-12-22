@@ -8,7 +8,13 @@
         "start a business",
         "register an organization"
     ],
-    "keywords": ["company", "business", "nonprofit", "party", "cooperative"],
+    "keywords": [
+        "company",
+        "business",
+        "nonprofit",
+        "party",
+        "cooperative"
+    ],
     "catalogue": "c_flow_exo",
     "screens": "flows",
     "runs": "flow_runs",
@@ -257,6 +263,228 @@
                 "payload": {
                     "owner_seats": "answers.seats.owner_seats"
                 }
+            }
+        },
+        {
+            "id": "helper",
+            "kind": "choice",
+            "chapter": "staff",
+            "title": "org_helper_h",
+            "lede": "org_helper_lede",
+            "say": "org_helper_say",
+            "when": {
+                "eq": [
+                    "answers.found.status",
+                    "accepted"
+                ]
+            },
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "org_helper_yes",
+                    "desc": "org_helper_yes_d"
+                },
+                {
+                    "value": "later",
+                    "label": "org_helper_later",
+                    "desc": "org_helper_later_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.helper.value"
+            }
+        },
+        {
+            "id": "helper-find",
+            "kind": "input",
+            "chapter": "staff",
+            "title": "org_helper_find_h",
+            "lede": "org_helper_find_lede",
+            "say": "org_helper_find_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.found.status",
+                            "accepted"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.helper.value",
+                            "yes"
+                        ]
+                    }
+                ]
+            },
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "text",
+                    "label": "org_helper_find_name",
+                    "required": true,
+                    "max": 120
+                }
+            ],
+            "valid": {
+                "set": "answers.helper-find.name"
+            }
+        },
+        {
+            "id": "helper-who",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "spoken": "org-pick",
+            "chapter": "staff",
+            "title": "org_helper_who_h",
+            "lede": "org_helper_who_lede",
+            "say": "org_helper_who_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.found.status",
+                            "accepted"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.helper.value",
+                            "yes"
+                        ]
+                    }
+                ]
+            },
+            "read": {
+                "service": "org.people"
+            },
+            "valid": {
+                "set": "answers.helper-who.id"
+            }
+        },
+        {
+            "id": "helper-task",
+            "kind": "choice",
+            "chapter": "staff",
+            "title": "org_helper_task_h",
+            "lede": "org_helper_task_lede",
+            "say": "org_helper_task_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.found.status",
+                            "accepted"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.helper.value",
+                            "yes"
+                        ]
+                    }
+                ]
+            },
+            "options": [
+                {
+                    "value": "membership",
+                    "label": "org_task_membership",
+                    "desc": "org_task_membership_d"
+                },
+                {
+                    "value": "hiring",
+                    "label": "org_task_hiring",
+                    "desc": "org_task_hiring_d"
+                },
+                {
+                    "value": "profile",
+                    "label": "org_task_profile",
+                    "desc": "org_task_profile_d"
+                },
+                {
+                    "value": "contracts",
+                    "label": "org_task_contracts",
+                    "desc": "org_task_contracts_d"
+                },
+                {
+                    "value": "documents",
+                    "label": "org_task_documents",
+                    "desc": "org_task_documents_d"
+                },
+                {
+                    "value": "shares",
+                    "label": "org_task_shares",
+                    "desc": "org_task_shares_d"
+                },
+                {
+                    "value": "credentials",
+                    "label": "org_task_credentials",
+                    "desc": "org_task_credentials_d"
+                },
+                {
+                    "value": "publishing",
+                    "label": "org_task_publishing",
+                    "desc": "org_task_publishing_d"
+                },
+                {
+                    "value": "endorsements",
+                    "label": "org_task_endorsements",
+                    "desc": "org_task_endorsements_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.helper-task.value"
+            }
+        },
+        {
+            "id": "delegate",
+            "kind": "act",
+            "chapter": "staff",
+            "title": "org_delegate_h",
+            "lede": "org_delegate_lede",
+            "say": "org_delegate_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.found.status",
+                            "accepted"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.helper.value",
+                            "yes"
+                        ]
+                    }
+                ]
+            },
+            "act": {
+                "service": "org.delegate",
+                "label": "org_delegate_button",
+                "payload": {
+                    "grantee": "answers.helper-who.id",
+                    "grantee_name": "answers.helper-who.name",
+                    "bucket": "answers.helper-task.value"
+                }
+            }
+        },
+        {
+            "id": "staff",
+            "kind": "info",
+            "chapter": "staff",
+            "title": "org_staff_h",
+            "lede": "org_staff_lede",
+            "say": "org_staff_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "org.staff"
+            },
+            "when": {
+                "eq": [
+                    "answers.delegate.status",
+                    "accepted"
+                ]
             }
         },
         {

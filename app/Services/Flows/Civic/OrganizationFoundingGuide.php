@@ -3,10 +3,13 @@
 namespace App\Services\Flows\Civic;
 
 use App\Models\Organization;
+use App\Domain\Organizations\StaffTask;
 use App\Services\Flows\FlowHolder;
+use App\Services\Flows\Practice\Rehearsal;
 use App\Services\Organizations\CoDeterminationService;
 use App\Services\SettingsResolver;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Lane GF6-B: the services of the flow `start-organization` (resources/flows/start-organization.json).
@@ -21,6 +24,13 @@ use Illuminate\Support\Facades\DB;
  *   org.codet   (read) co-determination: the worker side of the board by the rule of the place.
  *               The two thresholds are read from the settings in force for the organization's place
  *               (worker_rep_min_employees, worker_rep_parity_employees), never written here.
+ *
+ * Work row W-0894: the founder names one helper (a delegate) for one kind of task.
+ *   org.people    (read) the people whose name starts with the words of step `helper-find`: never
+ *                 the person, never a removed account, at most 20. In practice only sample people.
+ *   org.delegate  files F-ORG-011 {action: grant_task} on the newest organization of the person:
+ *                 the chosen person may do the chosen kind of task (a StaffTask bucket) for it.
+ *   org.staff     (read) the helpers of that organization now, each with the task they may do.
  */
 final class OrganizationFoundingGuide
 {
@@ -28,6 +38,9 @@ final class OrganizationFoundingGuide
     public const KEYS = [
         'org_place', 'org_no_place', 'gate_practice', 'org_made_none', 'org_made', 'org_board_none', 'org_board_seats',
         'org_codet_first', 'org_codet_parity', 'org_codet_example', 'org_codet_now',
+        'org_find_empty', 'org_find_none', 'org_person', 'org_staff_none', 'org_staff_one', 'org_staff_rule',
+        'org_task_profile', 'org_task_membership', 'org_task_contracts', 'org_task_documents', 'org_task_hiring', 'org_task_shares',
+        'org_task_credentials', 'org_task_publishing', 'org_task_endorsements',
     ];
 
     public const WHO = ['R-03'];
@@ -47,6 +60,9 @@ final class OrganizationFoundingGuide
             'org.made' => $this->made($holder),
             'org.board' => $this->board($holder, $payload),
             'org.codet' => $this->codet($holder, $payload),
+            'org.people' => $this->people($holder, (string) ($payload['answers']['helper-find']['name'] ?? '')),
+            'org.delegate' => $this->delegate($holder, $payload),
+            'org.staff' => $this->staff($holder),
         };
     }
 
@@ -142,6 +158,75 @@ final class OrganizationFoundingGuide
         return ['status' => 'read', 'first_worker_seat_at' => $min, 'parity_at' => $par, 'lines' => $lines];
     }
 
+    /** The people whose name starts with the letters given: one of them becomes the helper. */
+    private function people(FlowHolder $holder, string $find): array
+    {
+        $uid = $holder->isPerson() ? (string) $holder->userId() : null;
+        $prefix = mb_strtolower(trim($find));
+        if ($uid === null || $prefix === '') {
+            return ['status' => 'read', 'found' => false, 'may_act' => $uid !== null, 'open' => $uid !== null, 'items' => [], 'lines' => [self::line('org_find_empty')]];
+        }
+        $literal = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $prefix);
+        $q = DB::table('users')->whereNull('deleted_at')->where('id', '<>', $uid)->whereRaw("lower(name) LIKE ? ESCAPE '!'", [$literal.'%']);
+        if (Rehearsal::open()) {
+            // Practice names a sample person only.
+            $q->where('email', 'like', 'practice-%@practice.invalid');
+        }
+        $rows = $q->orderByRaw('lower(name)')->orderBy('id')->limit(20)->get(['id', 'name']);
+        if ($rows->isEmpty()) {
+            return ['status' => 'read', 'found' => false, 'may_act' => true, 'open' => true, 'items' => [], 'lines' => [self::line('org_find_none', ['name' => trim($find)])]];
+        }
+
+        return ['status' => 'read', 'found' => true, 'may_act' => true, 'open' => true, 'lines' => [],
+            'items' => $rows->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) $r->name,
+                'line' => self::line('org_person', ['name' => (string) $r->name])])->values()->all()];
+    }
+
+    /**
+     * The person the founder chose. Practice makes its sample people again on every request, each
+     * time with a new id, so the id of an earlier read names nobody now: in practice the sample
+     * person of the same name stands in (as Civic\AgreementGuide::party does).
+     */
+    private function grantee(array $payload): ?string
+    {
+        $id = is_string($payload['grantee'] ?? null) && Str::isUuid($payload['grantee']) ? $payload['grantee'] : null;
+        if (! Rehearsal::open() || ($id !== null && DB::table('users')->where('id', $id)->exists())) {
+            return $id;
+        }
+        $sample = DB::table('users')->where('email', 'like', 'practice-%@practice.invalid')->where('name', (string) ($payload['grantee_name'] ?? ''))
+            ->orderByDesc('created_at')->value('id');
+
+        return $sample !== null ? (string) $sample : $id;
+    }
+
+    private function delegate(FlowHolder $holder, array $payload): array
+    {
+        $org = $this->newest($holder);
+
+        return CivicFiling::file('F-ORG-011', $holder->user, ['organization_id' => $org !== null ? (string) $org->id : null,
+            'action' => 'grant_task', 'grantee_user_id' => $this->grantee($payload), 'bucket' => (string) ($payload['bucket'] ?? '')]);
+    }
+
+    private function staff(FlowHolder $holder): array
+    {
+        $org = $this->newest($holder);
+        $rows = $org === null ? collect() : DB::table('org_staff_grants as g')->join('users as u', 'u.id', '=', 'g.grantee_user_id')
+            ->where('g.organization_id', (string) $org->id)->where('g.status', 'active')->whereNull('g.deleted_at')
+            ->orderBy('g.granted_at')->orderBy('g.id')->limit(20)->get(['u.name', 'g.task']);
+        $lines = [];
+        foreach ($rows as $r) {
+            if (StaffTask::isBucket((string) $r->task)) {
+                $lines[] = self::line('org_staff_one', ['name' => (string) $r->name, 'org' => (string) $org->name], ['task' => 'org_task_'.$r->task]);
+            }
+        }
+        if ($lines === []) {
+            $lines[] = self::line('org_staff_none');
+        }
+        $lines[] = self::line('org_staff_rule');
+
+        return ['status' => 'read', 'helpers' => $rows->count(), 'lines' => $lines];
+    }
+
     /** @return array{0: int, 1: int} the first worker seat and parity thresholds in force for the place */
     private function thresholds(?string $place): array
     {
@@ -153,8 +238,8 @@ final class OrganizationFoundingGuide
         return [$s->resolveInt($place, 'worker_rep_min_employees', 100), $s->resolveInt($place, 'worker_rep_parity_employees', 2000)];
     }
 
-    private static function line(string $key, array $args = []): array
+    private static function line(string $key, array $args = [], array $keys = []): array
     {
-        return ChamberVoteGuide::line($key, $args);
+        return ChamberVoteGuide::line($key, $args, $keys);
     }
 }

@@ -21,6 +21,11 @@ use Tests\TestCase;
  *     worker thresholds are read from the settings of the place. Then nothing stays;
  *   - real mode: a person with no residency is told so, the card offers practice only, and the engine
  *     refuses the registration with the reason and the roles that may file it.
+ *   - work row W-0894: the flow has a staff delegation step (F-ORG-011). In practice the founder gives
+ *     one kind of task to a sample person and nothing stays. In real mode a resident founds a real
+ *     organization through the flow: it is registered, its board is provisioned with empty owner
+ *     seats, and one person holds one active task for it. A founder who names no helper now passes
+ *     the helper steps.
  */
 class StartOrganizationFlowTest extends TestCase
 {
@@ -64,6 +69,10 @@ class StartOrganizationFlowTest extends TestCase
             'structure' => ['value' => 'worker-owned'],
             'name' => ['name' => 'Bicycle workshop', 'purpose' => 'It mends bicycles.'],
             'seats' => ['owner_seats' => 3],
+            'helper' => ['value' => 'yes'],
+            'helper-find' => ['name' => 'Sample'],
+            'helper-who' => fn (array $reads) => ['id' => $reads['helper-who']['items'][0]['id'], 'name' => $reads['helper-who']['items'][0]['name']],
+            'helper-task' => ['value' => 'membership'],
             'check' => ['values' => ['need' => 'residency', 'board' => 'vacant', 'workers' => 'settings', 'cgc' => 'chamber']],
         ]);
         $this->assertSame('', $walk['at'], 'the walk finished');
@@ -73,6 +82,13 @@ class StartOrganizationFlowTest extends TestCase
         $this->assertSame(['name' => 'Bicycle workshop', 'place' => 'Sample town'], $this->line($walk['reads']['made'], 'org_made')['args']);
         $this->assertSame('accepted', $walk['acts']['board']['status'], $this->told($walk['acts']['board']));
         $this->assertSame('F-ORG-003', $walk['acts']['board']['form']);
+        // Work row W-0894: the sample helper is the only person practice offers; the task goes through F-ORG-011.
+        $this->assertSame(['Sample helper'], array_column($walk['reads']['helper-who']['items'], 'name'));
+        $this->assertSame('accepted', $walk['acts']['delegate']['status'], $this->told($walk['acts']['delegate']));
+        $this->assertSame('F-ORG-011', $walk['acts']['delegate']['form']);
+        $one = $this->line($walk['reads']['staff'], 'org_staff_one');
+        $this->assertSame(['name' => 'Sample helper', 'org' => 'Bicycle workshop'], $one['args'], json_encode($walk['reads']['staff']));
+        $this->assertSame(['task' => 'org_task_membership'], $one['keys']);
         $codet = $walk['reads']['codet'];
         $this->assertSame(['n' => 3, 'vacant' => 3], $this->line($codet, 'org_board_seats')['args'], json_encode($codet));
         // The thresholds come from the settings of the place (the fixture's resolver answers each default).
@@ -84,6 +100,96 @@ class StartOrganizationFlowTest extends TestCase
         $this->assertSame([], $this->reported);
         $this->assertSame($head, $this->chainHead());
         $this->assertSame(0, DB::table('organizations')->count());
+        $this->assertSame(0, DB::table('org_staff_grants')->count());
+    }
+
+    public function test_the_flow_has_a_staff_delegation_step_that_files_f_org_011(): void
+    {
+        $def = app(FlowRegistry::class)->get('start-organization');
+        $step = collect($def['steps'])->firstWhere('id', 'delegate');
+        $this->assertSame('act', $step['kind'] ?? null);
+        $this->assertSame('org.delegate', $step['act']['service'] ?? null);
+        $this->assertSame(['F-ORG-011'], \App\Services\Flows\FlowActs::SERVICES['org.delegate']['forms']);
+        // Every kind of task the form may give is a choice of the step before it, and each has its words.
+        $tasks = array_column(collect($def['steps'])->firstWhere('id', 'helper-task')['options'], 'value');
+        $this->assertEqualsCanonicalizing(\App\Domain\Organizations\StaffTask::BUCKETS, $tasks);
+    }
+
+    public function test_a_resident_founds_a_real_organization_through_the_flow_with_its_board_and_one_delegate(): void
+    {
+        $ann = $this->person('Ann');
+        $bo = $this->person('Bo');
+        $place = $this->home($ann, 'Riverton');
+        $this->actingAs($ann);
+
+        $walk = $this->walk('start-organization', '', [
+            'kind' => ['value' => 'business'],
+            'structure' => ['value' => 'member-owned'],
+            'name' => ['name' => 'Riverton Bakery', 'purpose' => 'It bakes bread.'],
+            'seats' => ['owner_seats' => 3],
+            'helper' => ['value' => 'yes'],
+            'helper-find' => ['name' => 'bo'],
+            'helper-who' => fn (array $reads) => ['id' => $reads['helper-who']['items'][0]['id'], 'name' => $reads['helper-who']['items'][0]['name']],
+            'helper-task' => ['value' => 'hiring'],
+        ], 'check');
+        $this->assertSame('check', $walk['at']);
+        $this->assertSame('accepted', $walk['acts']['found']['status'], $this->told($walk['acts']['found']));
+        $this->assertSame('accepted', $walk['acts']['board']['status'], $this->told($walk['acts']['board']));
+        $this->assertSame([(string) $bo->id], array_column($walk['reads']['helper-who']['items'], 'id'), 'the founder is never offered as their own helper');
+        $this->assertSame('accepted', $walk['acts']['delegate']['status'], $this->told($walk['acts']['delegate']));
+
+        // The real organization: registered in the founder's home place, the founder its agent.
+        $org = DB::table('organizations')->where('name', 'Riverton Bakery')->first();
+        $this->assertNotNull($org);
+        $this->assertSame([$place, (string) $ann->id, 'active'], [(string) $org->jurisdiction_id, (string) $org->agent_user_id, (string) $org->status]);
+        // Its board: provisioned with three owner seats, each empty.
+        $this->assertNotNull($org->board_id);
+        $this->assertSame(3, (int) DB::table('boards')->where('id', $org->board_id)->value('owner_seats'));
+        $this->assertSame(3, DB::table('board_seats')->where('board_id', $org->board_id)->where('status', 'vacant')->count());
+        // One delegate: Bo holds one active task for it, given by the agent.
+        $grants = DB::table('org_staff_grants')->where('organization_id', $org->id)->get();
+        $this->assertCount(1, $grants);
+        $this->assertSame([(string) $bo->id, 'hiring', 'active', (string) $ann->id],
+            [(string) $grants[0]->grantee_user_id, (string) $grants[0]->task, (string) $grants[0]->status, (string) $grants[0]->granted_by_user_id]);
+        $this->assertTrue(app(\App\Services\Organizations\OrgDelegationService::class)->mayPerform((string) $org->id, $bo, 'hiring'));
+        $this->assertFalse(app(\App\Services\Organizations\OrgDelegationService::class)->mayPerform((string) $org->id, $bo, 'membership'));
+        $this->assertSame(['name' => 'Bo', 'org' => 'Riverton Bakery'], $this->line($walk['reads']['staff'], 'org_staff_one')['args']);
+        // Each of the three acts is on the record once, accepted.
+        foreach (['F-IND-012', 'F-ORG-003', 'F-ORG-011'] as $form) {
+            $this->assertSame(1, DB::table('audit_log')->where('ref', $form)->where('rejected', false)->count(), $form);
+        }
+        $this->assertSame([], $this->reported);
+    }
+
+    public function test_a_founder_who_names_no_helper_now_passes_the_helper_steps(): void
+    {
+        $ann = $this->person('Ann');
+        $this->home($ann, 'Riverton');
+        $this->actingAs($ann);
+        $walk = $this->walk('start-organization', '', [
+            'kind' => ['value' => 'informal'],
+            'name' => ['name' => 'Reading club'],
+            'seats' => ['owner_seats' => 1],
+            'helper' => ['value' => 'later'],
+        ], 'check');
+        $this->assertSame('check', $walk['at']);
+        $this->assertArrayNotHasKey('delegate', $walk['acts']);
+        $this->assertArrayNotHasKey('staff', $walk['reads']);
+        $this->assertSame(1, DB::table('organizations')->count());
+        $this->assertSame(0, DB::table('org_staff_grants')->count());
+    }
+
+    /** A real place where the person holds an active residency. */
+    private function home(\App\Models\User $user, string $name): string
+    {
+        $place = (string) \Illuminate\Support\Str::uuid();
+        DB::table('jurisdictions')->insert(['id' => $place, 'name' => $name, 'slug' => \Illuminate\Support\Str::slug($name).'-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(6)),
+            'created_at' => now(), 'updated_at' => now()]);
+        DB::table('residency_confirmations')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'user_id' => $user->id, 'jurisdiction_id' => $place,
+            'days_confirmed' => 30, 'confirmed_at' => now(), 'voting_right_active' => true, 'candidacy_right_active' => true,
+            'is_active' => true, 'depth' => 0, 'created_at' => now(), 'updated_at' => now()]);
+
+        return $place;
     }
 
     public function test_real_mode_tells_a_person_with_no_residency_and_the_engine_refuses_with_the_reason(): void

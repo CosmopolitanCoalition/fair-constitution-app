@@ -181,6 +181,10 @@ class FlowActs
         'org.made' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
         'org.board' => ['writes' => true, 'fields' => ['owner_seats'], 'class' => Civic\OrganizationFoundingGuide::class, 'forms' => ['F-ORG-003']],
         'org.codet' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
+        // Work row W-0894: the founder names one helper for one kind of task (F-ORG-011).
+        'org.people' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
+        'org.delegate' => ['writes' => true, 'fields' => ['grantee', 'grantee_name', 'bucket'], 'class' => Civic\OrganizationFoundingGuide::class, 'forms' => ['F-ORG-011']],
+        'org.staff' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
         'bill.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'bill.introduce' => ['writes' => true, 'fields' => ['legislature_id', 'title', 'law_text', 'act_type'], 'class' => Civic\BillProposalGuide::class, 'forms' => ['F-LEG-003']],
         'bill.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
