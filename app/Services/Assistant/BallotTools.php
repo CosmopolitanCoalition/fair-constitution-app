@@ -10,12 +10,17 @@ use App\Domain\Forms\Support\RaceFootprint;
 use App\Http\Controllers\Elections\ApprovalController;
 use App\Http\Controllers\Elections\ElectionController;
 use App\Models\BallotEnvelope;
+use App\Models\Board;
+use App\Models\BoardSeat;
 use App\Models\Candidacy;
+use App\Models\ChamberVote;
 use App\Models\Election;
 use App\Models\ElectionRace;
+use App\Models\Organization;
 use App\Models\ReferendumQuestion;
 use App\Models\User;
 use App\Services\ApprovalService;
+use App\Services\Flows\Civic\BoardFlow;
 use App\Support\CommunityMode;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +33,7 @@ use Illuminate\Support\Str;
  * The assistant may carry the person's choices to the ballot. It is as if the person talks to
  * themselves: nothing about the choices is kept outside the person's own space.
  *
- * Three tools:
+ * Four tools:
  *   blt_cast_ballot      the ranked ballot of a race that is open to the person (form F-IND-007)
  *   blt_ballot_approve   approvals on the open ballot, the first phase of an election
  *   blt_referendum_vote  the yes or no ballot of a referendum question that is open to the person
@@ -36,6 +41,10 @@ use Illuminate\Support\Str;
  *                        the assistant carries a referendum ballot as it carries an election
  *                        ballot, once the person confirms, and it reads only what the person
  *                        may read. The card, the seal and the cast path are the same.
+ *   blt_board_chair_vote the ranked ballot for the chair of a board the person sits on (form
+ *                        F-ORG-010, work row W-0911). The card, the seal and the one cast are the
+ *                        same. One thing differs, and the tool and the card say it: a board vote is
+ *                        public, so the ranking is published with the person's name after the cast.
  *
  * What a tool call does. It finds the race that is open to the person, reads the names the person
  * said, and makes a ballot card. The card is one approval request (Approvals). The choices are
@@ -47,7 +56,8 @@ use Illuminate\Support\Str;
  * the seal is destroyed first, and then the ballot is cast once, as the person:
  *   - a ranked ballot through ConstitutionalEngine::file('F-IND-007'), the call the ballot page makes;
  *   - an approval through the gate and the service the open ballot page uses;
- *   - a referendum ballot through ConstitutionalEngine::file('F-IND-008'), the call the ballot page makes.
+ *   - a referendum ballot through ConstitutionalEngine::file('F-IND-008'), the call the ballot page makes;
+ *   - a board chair ballot through ConstitutionalEngine::file('F-ORG-010'), the call the board page makes.
  * Every gate of that path decides: the role, the window, the footprint, one ballot a race.
  * This class writes no ballot table and no form table.
  *
@@ -66,6 +76,17 @@ class BallotTools
 
     /** What is said after a referendum ballot is cast. It names no choice. */
     public const REFERENDUM_DONE = 'Your referendum ballot was cast.';
+
+    public const BOARD_CHAIR = 'blt_board_chair_vote';
+
+    /** What is said after a board chair ballot is cast. It names no person. */
+    public const BOARD_CHAIR_DONE = 'Your board chair ballot was cast. A board vote is public, so your ranking is now on the public record.';
+
+    /** What the tool says before the cast, because this ballot is not a secret one. */
+    public const BOARD_CHAIR_PUBLIC = 'A board vote is public. Your ranking is published with your name after you approve it.';
+
+    /** The most boards looked at for one person. */
+    private const BOARD_CAP = 6;
 
     /** The most open questions read for one person. */
     private const QUESTION_CAP = 6;
@@ -88,12 +109,14 @@ class BallotTools
         self::CAST => ['title' => 'Your ballot', 'link' => '/elections/ranked-ballot'],
         self::APPROVE => ['title' => 'The open ballot', 'link' => '/elections/open-ballot'],
         self::REFERENDUM => ['title' => 'Your ballot', 'link' => '/elections/ranked-ballot'],
+        self::BOARD_CHAIR => ['title' => 'Board chair vote', 'link' => '/flows/board-chair-vote'],
     ];
 
     /** The words that start the same act by voice with no screen: the guide ranks, reads back in private and takes the spoken yes. */
     public const BY_VOICE = [
         self::CAST => 'By voice with no screen, say: start the ballot guide.',
         self::REFERENDUM => 'By voice with no screen, say: start the referendum guide.',
+        self::BOARD_CHAIR => 'By voice with no screen, say: start the board chair vote guide.',
     ];
 
     /** How long a ballot card waits, in minutes. After that its seal is destroyed. */
@@ -135,6 +158,9 @@ class BallotTools
         }
         if ($toolId === self::REFERENDUM) {
             return $this->runReferendum($userId, $args);
+        }
+        if ($toolId === self::BOARD_CHAIR) {
+            return $this->runBoardChair($userId, $args);
         }
         $cast = $toolId === self::CAST;
         $text = is_string($args['text'] ?? null) ? $args['text'] : '';
@@ -232,6 +258,14 @@ class BallotTools
 
                 continue;
             }
+            if ($row->tool === self::BOARD_CHAIR) {
+                $card = $choices === null ? null : $this->boardChairCard($choices);
+                if ($card !== null) {
+                    $out[] = ['id' => (string) $row->id, 'kind' => 'board_chair', 'expires_at' => Carbon::parse((string) $row->expires_at)->toIso8601String()] + $card;
+                }
+
+                continue;
+            }
             $race = $choices === null ? null : ElectionRace::query()->find($choices['race_id'] ?? null);
             if ($choices === null || $race === null) {
                 continue;
@@ -307,6 +341,8 @@ class BallotTools
             try {
                 if ($card->tool === self::REFERENDUM) {
                     [$ok, $text, $receipt] = $this->castReferendum($user, (string) ($choices['question_id'] ?? ''), $choice ?? (string) ($choices['choice'] ?? ''));
+                } elseif ($card->tool === self::BOARD_CHAIR) {
+                    [$ok, $text] = $this->castBoardChair($user, $choices, $ids);
                 } elseif ($card->tool === self::CAST) {
                     [$ok, $text, $receipt] = $this->castRanked($user, (string) ($choices['race_id'] ?? ''), $ids);
                 } else {
@@ -738,6 +774,155 @@ class BallotTools
         $receipt = $this->receipts->take();
 
         return [true, self::REFERENDUM_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash, 'salt' => $receipt->salt]];
+    }
+
+    /**
+     * Work row W-0911: the board chair tool call. It makes a ballot card and casts nothing.
+     *
+     * @param  array<string, mixed>  $args  text: the person's own words. organization: the name of the organization. ranking: names in order.
+     * @return array{text: string, data: array<string, mixed>}
+     */
+    private function runBoardChair(string $userId, array $args): array
+    {
+        $text = is_string($args['text'] ?? null) ? $args['text'] : '';
+        $all = $this->openChairVotes($userId);
+        if ($all === []) {
+            return self::opens(self::BOARD_CHAIR, 'No board chair ballot is open for a seat of yours right now. A seated member can open one in the board chair guide: '.self::PAGES[self::BOARD_CHAIR]['link'].'.');
+        }
+        $boards = array_values(array_filter($all, fn ($b) => ! $b['cast']));
+        if ($boards === []) {
+            return self::say('You already cast your board chair ballot. A ballot is cast once.');
+        }
+        $board = $boards[0];
+        if (count($boards) > 1) {
+            $hay = ' '.self::plain((is_string($args['organization'] ?? null) ? $args['organization'] : '').' '.$text).' ';
+            $hits = array_values(array_filter($boards, fn ($b) => self::plain($b['organization']) !== '' && str_contains($hay, ' '.self::plain($b['organization']).' ')));
+            if (count($hits) !== 1) {
+                return self::say("More than one board chair ballot is open to you. Say the organization:\n".implode("\n", array_map(fn ($b) => '- '.$b['organization'], $boards)));
+            }
+            $board = $hits[0];
+        }
+        $members = $this->boardMembers($board['board_id']);
+        $given = array_values(array_filter((array) ($args['ranking'] ?? []), fn ($one) => is_string($one) && trim($one) !== ''));
+        $ids = $given === [] ? ($text === '' ? [] : self::inOrder($text, $members)) : [];
+        $missing = [];
+        foreach (array_slice($given, 0, self::CANDIDATE_CAP) as $entry) {
+            $found = self::inOrder($entry, $members);
+            if ($found === []) {
+                $missing[] = mb_substr(trim($entry), 0, 80);
+            }
+            $ids = array_values(array_unique(array_merge($ids, $found)));
+        }
+        if ($missing !== []) {
+            return self::say('I did not find these names on this board: '.implode(', ', $missing).'. Say each name as it is on the board.');
+        }
+        if ($ids === []) {
+            return self::opens(self::BOARD_CHAIR, 'The chair ballot of '.$board['organization'].' is open to you. '.self::BOARD_CHAIR_PUBLIC.' '.self::pageLine(self::BOARD_CHAIR)
+                .' Or tell me your order. For example: cast my board chair ballot, first one name, second another name. On this board: '.implode(', ', array_slice(array_column($members, 'name'), 0, 12)).'.');
+        }
+        $this->keep($userId, self::BOARD_CHAIR, 'Cast your board chair ballot: '.$board['organization'],
+            'Your ranking is not shown here. Open the assistant on your own signed-in screen. The ballot card there shows your ranking in order. Approve it there. A yes given here casts nothing.',
+            ['organization_id' => $board['organization_id'], 'board_id' => $board['board_id'], 'seat_id' => $board['seat_id'], 'vote_id' => $board['vote_id'], 'choices' => $ids]);
+
+        return self::opens(self::BOARD_CHAIR, 'Your board chair ballot card is ready. It shows your ranking in order. '.self::BOARD_CHAIR_PUBLIC.' Check it and approve it there. Nothing is cast until you approve. '.self::pageLine(self::BOARD_CHAIR));
+    }
+
+    /**
+     * The chair ballots open now on the boards where the person holds a seat, with the seat that casts.
+     * The read starts from the person's own seats.
+     *
+     * @return list<array{organization_id: string, organization: string, board_id: string, seat_id: string, vote_id: string, cast: bool}>
+     */
+    private function openChairVotes(string $userId): array
+    {
+        $rows = DB::table('board_seats as s')->join('boards as b', 'b.id', '=', 's.board_id')->join('organizations as o', 'o.board_id', '=', 'b.id')
+            ->join('chamber_votes as v', 'v.body_id', '=', 'b.id')
+            ->where('s.holder_user_id', $userId)->where('s.status', BoardSeat::STATUS_SEATED)->whereNull('s.deleted_at')
+            ->where('b.status', '!=', Board::STATUS_DISSOLVED)->where('b.boardable_type', Board::BOARDABLE_ORGANIZATIONS)->whereNull('b.chair_seat_id')
+            ->where('o.status', Organization::STATUS_ACTIVE)->whereNull('o.deleted_at')
+            ->where('v.body_type', ChamberVote::BODY_BOARD)->where('v.vote_type', BoardFlow::VOTE_TYPE)->where('v.status', ChamberVote::STATUS_OPEN)
+            ->orderBy('o.name')->orderBy('s.id')->orderByDesc('v.opened_at')->limit(self::BOARD_CAP)
+            ->get(['o.id as organization_id', 'o.name', 'b.id as board_id', 's.id as seat_id', 'v.id as vote_id']);
+        $cast = DB::table('vote_casts')->whereIn('vote_id', $rows->pluck('vote_id'))->whereIn('board_seat_id', $rows->pluck('seat_id'))
+            ->get(['vote_id', 'board_seat_id'])->map(fn ($c) => $c->vote_id.':'.$c->board_seat_id)->all();
+
+        return $rows->unique('seat_id')->map(fn ($r) => ['organization_id' => (string) $r->organization_id, 'organization' => (string) $r->name, 'board_id' => (string) $r->board_id,
+            'seat_id' => (string) $r->seat_id, 'vote_id' => (string) $r->vote_id, 'cast' => in_array($r->vote_id.':'.$r->seat_id, $cast, true)])->values()->all();
+    }
+
+    /** @return list<array{id: string, name: string}> the seated members of one board, by seat */
+    private function boardMembers(string $boardId): array
+    {
+        return DB::table('board_seats as s')->leftJoin('users as u', 'u.id', '=', 's.holder_user_id')
+            ->where('s.board_id', $boardId)->where('s.status', BoardSeat::STATUS_SEATED)->whereNull('s.deleted_at')
+            ->orderBy('s.seat_class')->orderBy('s.seat_no')->orderBy('s.id')->limit(self::CANDIDATE_CAP)->get(['s.id', 'u.name', 'u.display_name'])
+            ->map(fn ($r) => ['id' => (string) $r->id, 'name' => (string) ($r->display_name ?: $r->name)])->all();
+    }
+
+    /**
+     * What the card of a board chair ballot shows: the board, the ranking and the members not ranked.
+     *
+     * @param  array<string, mixed>  $choices
+     * @return array<string, mixed>|null
+     */
+    private function boardChairCard(array $choices): ?array
+    {
+        $name = DB::table('organizations')->where('id', $choices['organization_id'] ?? null)->value('name');
+        if ($name === null) {
+            return null;
+        }
+        $members = $this->boardMembers((string) ($choices['board_id'] ?? ''));
+        $names = array_column($members, 'name', 'id');
+        $chosen = array_values(array_map('strval', (array) ($choices['choices'] ?? [])));
+
+        return [
+            'race' => ['label' => (string) $name, 'seats' => 1],
+            'choices' => array_map(fn ($id) => ['id' => $id, 'name' => (string) ($names[$id] ?? '')], $chosen),
+            'others' => array_values(array_filter($members, fn ($m) => ! in_array($m['id'], $chosen, true))),
+        ];
+    }
+
+    /**
+     * Casts the board chair ballot as the person, through the call the board page makes. The seat and
+     * the ballot are those the card was made for, so a ballot replaced in between is refused by the form.
+     *
+     * @param  array<string, mixed>  $card
+     * @param  list<string>  $ids
+     * @return array{0: bool, 1: string}
+     */
+    private function castBoardChair(User $user, array $card, array $ids): array
+    {
+        $this->engine->file('F-ORG-010', $user, [
+            'organization_id' => (string) ($card['organization_id'] ?? ''),
+            'action' => 'cast',
+            'board_seat_id' => (string) ($card['seat_id'] ?? ''),
+            'vote_id' => (string) ($card['vote_id'] ?? ''),
+            'rankings' => $ids,
+        ]);
+
+        return [true, self::BOARD_CHAIR_DONE];
+    }
+
+    /**
+     * Makes one ballot card with its choices under a seal. An earlier card of the same tool is closed
+     * first, so one card waits at a time.
+     *
+     * @param  array<string, mixed>  $sealed
+     */
+    private function keep(string $userId, string $toolId, string $title, string $detail, array $sealed): void
+    {
+        $waiting = fn () => DB::table('assistant_approvals')->where('user_id', $userId)->where('tool', $toolId)->where('status', 'pending');
+        $replaced = $waiting()->pluck('id')->all();
+        $waiting()->update(['status' => 'rejected', 'decided_via' => 'replaced', 'decided_at' => now(), 'sealed' => null, 'updated_at' => now()]);
+        foreach ($replaced as $old) {
+            BallotSeal::forget((string) $old);
+        }
+        // High risk: the room voice does not approve it. The words of the request hold no choice.
+        $card = $this->approvals->create($userId, ['kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES, 'tool' => $toolId,
+            'title' => mb_substr($title, 0, 200), 'detail' => $detail]);
+        $id = (string) $card->id;
+        DB::table('assistant_approvals')->where('id', $id)->update(['tool' => $toolId, 'tool_args' => json_encode(['card' => $id])]);
+        BallotSeal::keep($id, $userId, $sealed, Carbon::parse((string) $card->expires_at));
     }
 
     /**

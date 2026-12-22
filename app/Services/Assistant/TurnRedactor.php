@@ -60,6 +60,8 @@ class TurnRedactor
             // W-0602: the words that start a ballot tool. The names that follow them are a ballot choice with or without "first" and "second".
             || (bool) preg_match('/\b(cast|rank|mark|fill in|fill out) (my|a|the) ballot\b/iu', $said)
             || (bool) preg_match('/\bopen ballot\b.{0,60}\bapprov|\bapprov\w*\b.{0,60}\bopen ballot\b/isu', $said)
+            // W-0911: the words that start the board chair ballot. The ranking is public only after the person casts it.
+            || (bool) preg_match('/\b(cast|rank|mark|vote for) (my|a|the) (?:board )?chair\b/iu', $said)
             // Ruling 2026-12-19 (`voice-ballot-kinds`): a yes or a no said with the word referendum is a ballot choice.
             || (bool) preg_match('/\breferendum\b.{0,80}\b(yes|no)\b|\b(yes|no)\b.{0,80}\breferendum\b/isu', $said);
     }
