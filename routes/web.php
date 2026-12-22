@@ -1211,6 +1211,7 @@ Route::middleware('auth')->prefix('workspace/media/details')->group(function () 
     Route::get('/state', [$mdt, 'state'])->middleware('throttle:60,1,mdt-state')->name('workspace.media.details.state');
     Route::post('/start', [$mdt, 'start'])->middleware('throttle:10,1,mdt-start')->name('workspace.media.details.start');
     Route::post('/stop', [$mdt, 'stop'])->middleware('throttle:10,1,mdt-stop')->name('workspace.media.details.stop');
+    Route::post('/source', [$mdt, 'source'])->middleware('throttle:20,1,mdt-source')->name('workspace.media.details.source');
     Route::get('/{id}', [$mdt, 'show'])->whereUuid('id')->middleware('throttle:120,1,mdt-show')->name('workspace.media.details.show');
     Route::get('/{id}/art/{which}', [$mdt, 'art'])->whereUuid('id')->where('which', 'poster|backdrop')->middleware('throttle:600,1,mdt-art')->name('workspace.media.details.art');
     Route::get('/{id}/candidates', [$mdt, 'candidates'])->whereUuid('id')->middleware('throttle:20,1,mdt-find')->name('workspace.media.details.candidates');
@@ -1412,6 +1413,8 @@ Route::middleware('auth')->prefix('node/reach')->group(function () {
     Route::post('/', [$p, 'save'])->middleware('throttle:20,1,jv-node-reach-save')->name('node.reach.save');
     Route::delete('/', [$p, 'forget'])->middleware('throttle:20,1,jv-node-reach-save')->name('node.reach.forget');
     Route::post('/address-check', [$p, 'check'])->middleware('throttle:6,1,jv-node-reach-check')->name('node.reach.address-check');
+    // W-0616 - the node operator asks the box to start or stop the tunnel. The host step of the box carries it out.
+    Route::post('/tunnel', [$p, 'tunnel'])->middleware('throttle:12,1,jv-node-reach-tunnel')->name('node.reach.tunnel');
     // Lane S2 (wn-reach-check) - the network check: the node operator starts a run on the queue, anyone signed in reads it.
     $nc = \App\Http\Controllers\Node\NetworkCheckController::class;
     Route::post('/check', [$nc, 'start'])->middleware('throttle:6,1,wn-reach-net-check')->name('node.reach.check');
