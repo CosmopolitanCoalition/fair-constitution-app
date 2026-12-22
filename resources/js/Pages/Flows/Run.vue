@@ -211,7 +211,8 @@ const answers = computed(() => state.run.answers || {})
 const soundState = computed(() => (welcome
     ? { all: answers.value.sound?.all !== false, music: answers.value.sound?.music !== false }
     : { all: soundOn.value, music: false }))
-const voiceOn = computed(() => soundState.value.all && (!welcome || answers.value.assistant?.mode !== 'quiet'))
+// W-1024: a tour is said in every branch. The sample person who picks a quiet assistant does not turn the tour's voice off; the sound button does.
+const voiceOn = computed(() => soundState.value.all && (!welcome || !!props.tour || answers.value.assistant?.mode !== 'quiet'))
 // Captions can be hidden only while the voice speaks: with no voice they are the only channel.
 const captionsOn = computed(() => !welcome || answers.value.hearing?.captions !== false || !voiceOn.value)
 const speechOpts = computed(() => (welcome

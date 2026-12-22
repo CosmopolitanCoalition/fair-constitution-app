@@ -167,3 +167,37 @@ test('the flow page shows the plain line under the caption when the box has no v
     assert.ok(words(live[0]).includes('This box has no voice for አማርኛ.'), 'the one live region says the line');
     assert.ok(m.text().includes('This box has no voice for አማርኛ.'));
 });
+
+/* W-1024: the sample person of a branch may pick a quiet assistant. The tour of that branch is still said. */
+async function quietRun(tour) {
+    const DEF = JSON.parse(read('resources/flows/first-start.json'));
+    const said = [];
+    const soundStub = {
+        watchSpeech: noop, unlockAudio: noop, blip: noop, hush: noop, silence: noop, chime: noop, ambientStart: noop, ambientStop: noop,
+        hear: noop, speak: async (text) => { said.push(text); }, unlocked: () => true, watchNoVoice: noop,
+    };
+    const run = { id: 'run-1', flow: 'first-start', version: 1, mode: 'practice', subject: '', variant: 'box', signed_in: false,
+        at: 'start', answers: { assistant: { mode: 'quiet' } }, acts: {}, pass: 1, finished: false, path: [] };
+    const loader = loaderFor(async () => ({ ok: true, status: 200, json: async () => ({ ...run, locales: [], current: 'en' }) }), soundStub);
+    const screens = {};
+    for (const f of readdirSync(new URL('../../resources/js/Pages/FirstStart/steps/', import.meta.url))) {
+        screens['../FirstStart/steps/' + f] = { default: await loader.load('resources/js/Pages/FirstStart/steps/' + f) };
+    }
+    loader.context.__glob = (pattern) => (pattern.startsWith('../FirstStart/') ? screens : {});
+    const Page = await loader.load('resources/js/Pages/Flows/Run.vue');
+    const m = mount(Page, { definition: DEF, run, signed_in: false, box_name: 'Sample box', ...(tour ? { tour } : {}) });
+    await settle(12);
+    // "Say it again" says the line of the step on screen.
+    m.find((n) => String(n.props?.class || '').split(' ').includes('fs-cap-say') || n.props?.['data-tour'] === 'repeat').forEach((n) => n.props.onClick?.());
+    await settle(6);
+    return { said, m };
+}
+
+test('a tour says its lines in the branch of a quiet assistant too', async () => {
+    const tour = { flow: 'first-start', script: { answers: {}, sealed: {} }, index: 0, of: 2, prev: null, next: 'voice-setup', walk: 'join-a-box', walk_index: 1, walk_of: 2,
+        walks: [], next_stop: { flow: 'voice-setup', walk: null }, chapter: 'start', chapters: [] };
+    const on = await quietRun(tour);
+    assert.deepEqual(on.m.errors, []);
+    assert.ok(on.said.length > 0, 'the voice says the line of the tour');
+    on.m.unmount(); // the player of the tour stops with its page
+});

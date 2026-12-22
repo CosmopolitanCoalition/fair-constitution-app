@@ -159,9 +159,20 @@ between 1536 MB and 6144 MB, the same as `get-started.sh`. A failed build stops 
 and etl, runs once more, and starts them again.
 Every value has an env override, listed at the top of `box_update.sh`.
 
+## The screen of a box
+
+- `kiosk_drive.mjs` steers and measures the page of a display through its desk driver port. A display with
+  `LOCK_BROWSER=yes` refuses that port. The browser rules stay on.
+- `box_input.py` runs on the box. It is a touch panel and a keyboard made of software, so it works on a
+  display with the browser rules on. It also takes a picture of the screen.
+- `tour_screen.mjs` plays the grand tour on the screen of a box with voice and text, through the desk driver
+  port, and writes one result line for each guide and branch.
+
 ## Tests
 
     python -m unittest scripts/ops/fleet/test_fleet.py
+    python -m unittest scripts/ops/fleet/test_box_input.py
+    node --test tests/js/tourScreen.test.mjs
     bash scripts/ops/fleet/tests/test_box_update_steps.sh
     bash tests/deploy/test_box_update.sh
 

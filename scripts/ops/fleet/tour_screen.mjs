@@ -88,7 +88,7 @@ export function createLog(stop) {
         /** One look, `ms` after the look before it. Answers true when the page changed. */
         look(v, ms) {
             if (v.error) error = v.error;
-            // A new title or a new place on the progress bar is a new step. A new line alone belongs to the step on screen.
+            // A new title is a new step. The answer of a step can move the progress bar: that is a change of the same step.
             const key = v.summary ? 'summary' : `${v.title}|${v.progress}`;
             const changed = key !== last;
             last = key;
@@ -97,7 +97,7 @@ export function createLog(stop) {
                 if (v.speaking) spokeSummary += ms;
                 return changed;
             }
-            if (changed && v.title) steps.push({ title: v.title, text: false, voice_ms: 0 });
+            if (changed && v.title && steps[steps.length - 1]?.title !== v.title) steps.push({ title: v.title, text: false, voice_ms: 0 });
             const s = steps[steps.length - 1];
             if (s) {
                 if (v.caption_shown) s.text = true;
@@ -123,9 +123,11 @@ export function createLog(stop) {
     };
 }
 
+const wall = ms => new Promise((_, no) => setTimeout(() => no(new Error('no answer')), ms).unref?.());
+
 /** Plays the tour. `env` stands in for the browser in a test: { page, now, sleep, line, shot }. */
 export async function playTour(o, env) {
-    const { page, now, sleep, line = async () => {}, shot = async () => {} } = env;
+    const { page, now, sleep, line = async () => {}, shot = async () => {}, lost = wall } = env;
     const began = now(), results = [];
     const stopOf = v => (v.flow ? v.flow + (v.walk ? `:${v.walk}` : '') : null);
     await page.open(stopPath(o.from));
@@ -138,7 +140,8 @@ export async function playTour(o, env) {
     for (;;) {
         await sleep(400);
         let v = null;
-        try { v = await page.look(); } catch { continue; } finally { if (!v && now() - changedAt > o.stall * 1000) { await end('the page did not answer'); return { results, next: stop, ended: false }; } }
+        // A page that is being replaced may never answer: the look ends after 5 seconds and the next one asks the new page.
+        try { v = await Promise.race([page.look(), lost(5000)]); } catch { continue; } finally { if (!v && now() - changedAt > o.stall * 1000) { await end('the page did not answer'); return { results, next: stop, ended: false }; } }
         const t = now(), ms = t - lookAt;
         lookAt = t;
         const here = stopOf(v);

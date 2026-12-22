@@ -166,7 +166,7 @@ html[data-dbx-nav="hidden"] .app-shell.app-shell--v2.app-shell--frame { --shell-
 [data-open-app] { -webkit-touch-callout: none; user-select: none; }
 .dbx-scrim { position: fixed; inset: 0; z-index: 6000; background: transparent; }
 .dbx-menu { position: fixed; z-index: 6001; display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: 12rem; padding: 0.4rem;
-    border-radius: 0.75rem; border: 1px solid var(--gov-border, currentColor); background: var(--gov-surface, Canvas); color: inherit;
+    border-radius: 0.75rem; border: 2px solid var(--gov-border-strong, currentColor); background: var(--gov-surface, Canvas); color: inherit;
     box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.35); }
 .dbx-menu-btn { min-block-size: 3rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.5rem; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .dbx-menu-btn:hover, .dbx-menu-btn:focus-visible { background: var(--gov-surface-raised); outline: 3px solid var(--gov-focus, Highlight); }
