@@ -9,6 +9,7 @@ use App\Domain\Organizations\StaffTask;
 use App\Models\AuditEntry;
 use App\Models\OrgStaffGrant;
 use App\Models\User;
+use App\Services\Assistant\Forms\FormTools;
 use App\Services\AuditService;
 use App\Services\Civic\CivicEndorsements;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -126,6 +127,11 @@ class CivicEndorsementTest extends TestCase
             $t->string('title');
             $t->string('status')->default('in_force');
             $t->uuid('enacting_bill_id')->nullable();
+            $t->string('kind')->default('ordinary');
+            $t->string('origin')->default('bill');
+            $t->smallInteger('current_version_no')->default(1);
+            $t->timestampTz('effective_at')->nullable();
+            $t->timestampTz('enacted_at')->nullable();
             $t->timestamps();
             $t->softDeletes();
         });
@@ -258,6 +264,95 @@ class CivicEndorsementTest extends TestCase
         // The person's own page lists what they endorse.
         $this->getJson("/civic-endorsements/given/user/{$ann->id}")->assertOk()
             ->assertJsonPath('rows.0.subject_type', 'bill')->assertJsonPath('rows.0.title', 'Clean River Act');
+    }
+
+    /** Work row W-0700: a law has its own page, also a law that came from no bill, and every list of endorsements links it. */
+    public function test_a_law_has_its_own_page_and_a_person_endorses_it_there(): void
+    {
+        $this->withoutVite();
+        foreach (['law_versions', 'public_records', 'jurisdictions'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('name');
+            $t->string('slug');
+            $t->softDeletes();
+        });
+        Schema::create('law_versions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('law_id');
+            $t->smallInteger('version_no');
+            $t->text('text');
+            $t->string('source');
+            $t->timestampTz('created_at')->nullable();
+        });
+        Schema::create('public_records', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('subject_type')->nullable();
+            $t->string('subject_id')->nullable();
+            $t->integer('audit_seq')->nullable();
+        });
+        try {
+            $law = (string) Str::uuid();
+            DB::table('laws')->insert(['id' => $law, 'jurisdiction_id' => $this->place, 'act_number' => 'Act 7', 'title' => 'Open Meetings Law', 'origin' => 'referendum',
+                'status' => 'in_force', 'enacting_bill_id' => null, 'current_version_no' => 2, 'enacted_at' => now(), 'effective_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+            foreach ([1 => 'enactment', 2 => 'legislative_amendment'] as $no => $source) {
+                DB::table('law_versions')->insert(['id' => (string) Str::uuid(), 'law_id' => $law, 'version_no' => $no, 'text' => 'Text '.$no, 'source' => $source, 'created_at' => now()]);
+            }
+
+            // Anyone reads the page. It holds the text in force, not an older one.
+            $this->get("/laws/$law")->assertOk()->assertInertia(fn ($page) => $page->component('Legislature/LawDetail')
+                ->where('law.title', 'Open Meetings Law')->where('law.version', 2)->where('law.text', 'Text 2')->where('law.origin', 'referendum')
+                ->where('law.bill_href', null)->where('versions.0.no', 2)->where('versions.1.source', 'enactment'));
+            $this->get('/laws/'.Str::uuid())->assertNotFound();
+
+            $ann = $this->person('Ann');
+            $this->actingAs($ann)->postJson("/civic-endorsements/law/$law")->assertOk();
+            $this->getJson("/civic-endorsements/law/$law")->assertOk()->assertJsonPath('subject.href', "/laws/$law")->assertJsonPath('list.rows.0.name', 'Ann');
+            $this->getJson("/civic-endorsements/given/user/{$ann->id}")->assertOk()->assertJsonPath('rows.0.href', "/laws/$law");
+            $this->actingAs($ann)->postJson("/civic-endorsements/law/$law/withdraw")->assertOk();
+            $this->getJson("/civic-endorsements/law/$law")->assertOk()->assertJsonPath('list.rows', []);
+        } finally {
+            foreach (['law_versions', 'public_records', 'jurisdictions'] as $table) {
+                Schema::dropIfExists($table);
+            }
+        }
+    }
+
+    /** Work row W-0700: the assistant endorses the bill or the petition in front, and asks when the item is missing. */
+    public function test_the_assistant_takes_an_endorsement_of_a_bill_in_the_words_of_the_person(): void
+    {
+        $front = ['kind' => 'bill', 'id' => (string) Str::uuid()];
+        $this->assertSame(['form_id' => 'F-IND-025', 'values' => ['subject_type' => 'bill']], FormTools::actOn('Endorse this bill.', $front));
+        $this->assertSame(['form_id' => 'F-IND-025', 'values' => ['subject_type' => 'bill', 'statement' => 'It cleans the River']],
+            FormTools::actOn('Please endorse this bill because It cleans the River.', $front));
+        $this->assertSame(['form_id' => 'F-IND-026', 'values' => ['subject_type' => 'bill']], FormTools::actOn('Take back my endorsement of this bill', $front));
+        $this->assertSame(['form_id' => 'F-IND-025', 'values' => ['subject_type' => 'petition']], FormTools::actOn('endorse this petition', ['kind' => 'petition', 'id' => $front['id']]));
+        $this->assertNull(FormTools::actOn('endorse this petition', $front), 'another kind is in front');
+        $this->assertNull(FormTools::actOn('endorse this', ['kind' => 'place', 'id' => $front['id']]));
+
+        $tools = app(FormTools::class);
+        // The item is asked for by its plain label, and the candidate is not.
+        $ask = (string) $tools->missing(['form_id' => 'F-IND-025', 'values' => ['subject_type' => 'bill']]);
+        $this->assertStringContainsString('Item you endorse', $ask);
+        $this->assertStringNotContainsString('Candidate', $ask);
+        $this->assertNull($tools->missing(['form_id' => 'F-IND-025', 'values' => ['subject_type' => 'bill', 'subject_id' => $front['id']]]));
+        // With no kind the form is the endorsement of a candidate, as before.
+        $this->assertStringContainsString('Candidate you endorse', (string) $tools->missing(['form_id' => 'F-IND-025', 'values' => []]));
+        $this->assertNull(FormTools::page(['form_id' => 'F-IND-025', 'values' => ['subject_type' => 'bill']]));
+        $this->assertNotNull(FormTools::page(['form_id' => 'F-IND-025']));
+
+        // The approved request files the endorsement through the engine, and a second one takes it back.
+        $ann = $this->person('Ann');
+        $bill = $this->bill();
+        $said = $tools->file((string) $ann->id, ['form_id' => 'F-IND-025', 'values' => ['subject_type' => 'bill', 'subject_id' => $bill, 'statement' => 'Good.']]);
+        $this->assertTrue($said['data']['filed'], $said['text']);
+        $row = DB::table('civic_endorsements')->sole();
+        $this->assertSame(['bill', $bill, 'user', (string) $ann->id, 'Good.'], [$row->subject_type, (string) $row->subject_id, $row->endorser_type, (string) $row->endorser_id, $row->statement]);
+        $said = $tools->file((string) $ann->id, ['form_id' => 'F-IND-026', 'values' => ['subject_type' => 'bill', 'subject_id' => $bill]]);
+        $this->assertTrue($said['data']['filed'], $said['text']);
+        $this->assertSame(0, DB::table('civic_endorsements')->where('is_active', true)->count());
     }
 
     /** Operator ruling 2026-12-19 (rubric org-endorses-unchecked): any person endorses any policy at any time. */

@@ -650,7 +650,7 @@ class BillController extends Controller
         return [
             'law' => [
                 'act_number' => $law->act_number,
-                'href'       => '/system/public-records',
+                'href'       => '/laws/'.$law->id,
             ],
             'effective_at'   => $law->effective_at?->toIso8601String(),
             'setting_change' => $change !== null ? [

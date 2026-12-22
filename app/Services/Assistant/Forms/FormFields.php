@@ -254,13 +254,21 @@ class FormFields
             ['name' => 'agreement_id', 'type' => 'id', 'required' => false, 'needed_when' => ['action' => ['sign_agreement']], 'label' => 'Agreement', 'source' => 'in_front'],
             ['name' => 'redline_id', 'type' => 'id', 'required' => false, 'needed_when' => ['action' => ['accept_redline', 'reject_redline', 'withdraw_redline']], 'label' => 'Proposed change', 'source' => 'in_front'],
         ]],
+        // Work row W-0700: a candidate, or a bill, a law, a referendum, a petition or a chamber vote (subject_type and
+        // subject_id). CivicEndorsements holds the rules of the second kind, which is always public.
         'F-IND-025' => ['place' => 'community', 'fields' => [
-            ['name' => 'candidacy_id', 'type' => 'id', 'required' => true, 'label' => 'Candidate you endorse', 'source' => 'in_front'],
+            ['name' => 'candidacy_id', 'type' => 'id', 'required' => false, 'needed_unless' => 'subject_type', 'label' => 'Candidate you endorse', 'source' => 'in_front'],
+            ['name' => 'subject_type', 'type' => 'choice', 'required' => false, 'choices' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote'], 'label' => 'What you endorse, when it is not a candidate', 'source' => 'choice'],
+            ['name' => 'subject_id', 'type' => 'id', 'required' => false, 'needed_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'only_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'label' => 'Item you endorse', 'source' => 'in_front'],
+            ['name' => 'organization_id', 'type' => 'id', 'required' => false, 'only_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'label' => 'Organization you endorse for, when you act for one', 'source' => 'in_front'],
             ['name' => 'statement', 'type' => 'longtext', 'required' => false, 'label' => 'Your words of support', 'source' => 'typed'],
             ['name' => 'is_public', 'type' => 'boolean', 'required' => false, 'label' => 'Show your endorsement in public', 'source' => 'typed'],
         ]],
         'F-IND-026' => ['place' => 'community', 'fields' => [
-            ['name' => 'candidacy_id', 'type' => 'id', 'required' => true, 'label' => 'Candidate whose endorsement you take back', 'source' => 'in_front'],
+            ['name' => 'candidacy_id', 'type' => 'id', 'required' => false, 'needed_unless' => 'subject_type', 'label' => 'Candidate whose endorsement you take back', 'source' => 'in_front'],
+            ['name' => 'subject_type', 'type' => 'choice', 'required' => false, 'choices' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote'], 'label' => 'What you endorsed, when it is not a candidate', 'source' => 'choice'],
+            ['name' => 'subject_id', 'type' => 'id', 'required' => false, 'needed_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'only_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'label' => 'Item whose endorsement you take back', 'source' => 'in_front'],
+            ['name' => 'organization_id', 'type' => 'id', 'required' => false, 'only_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'label' => 'Organization you act for, when you act for one', 'source' => 'in_front'],
         ]],
         'F-IND-027' => ['place' => 'court', 'fields' => [
             ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case you appeal', 'source' => 'in_front'],
