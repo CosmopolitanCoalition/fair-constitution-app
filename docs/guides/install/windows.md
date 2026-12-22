@@ -1,6 +1,6 @@
 # Install Statecraft on a Windows PC
 
-Last changed: 2026-12-20.
+Last changed: 2026-12-22.
 
 This is the one path from a Windows PC with nothing on it to the first start screen of Statecraft.
 One script does the steps and writes the time of each step: `scripts/install/windows/install-windows.ps1`
@@ -67,12 +67,38 @@ powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Folder D:\statec
 The database port and the interface port move by the same distance as the web port. This is the
 run the desk does on the laptop to record the step times.
 
+## A PC with little memory
+
+Step 9 builds the interface, and that build needs 1.5 GB of memory or more. A PC with less can take
+the interface from another copy of the same code. Copy the folder `public/build` of that copy to
+the PC and name it:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -InterfaceFrom D:\ready\build
+```
+
+## The measured run on the laptop
+
+2026-12-22, Windows 11 Pro build 26300, 16 GB memory, a clean folder beside a Statecraft that was
+already there, `-Prefix fct -Port 8190 -InterfaceFrom <a built interface>`. Exit code 0.
+
+| Step | Seconds |
+|---|---|
+| 1 to 6, the checks of the PC | 1 |
+| 7, the code (from a folder on the same disk) | 15 |
+| 8, the settings | 0 |
+| 9, the start: images, parts, database, health | 875 |
+| 10, the first start screen | 1 |
+| All | 893 |
+
+This run took the interface from another copy. It did not build it.
+
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
 | 0 | Done. The first start screen answers. |
-| 2 | The PC lacks a part. The line names it and the command that installs it. |
+| 2 | The PC lacks a part. The line names it and the command that installs it. Also: the folder of `-InterfaceFrom` holds no built interface. |
 | 3 | The folder holds other files, or the port is in use. |
 | 4 | The code could not be put in the folder. |
 | 5 | The app did not start. The lines of `get-started.ps1` are above the stop line. |
