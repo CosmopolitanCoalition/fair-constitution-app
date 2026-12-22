@@ -66,6 +66,14 @@ use Tests\TestCase;
  * 15. cv1.4099f53e (2026-12-22, work row W-0712): ElectionLifecycleService::racePlan gives no Type B
  *     race to a place that chose no Type B seats. The second test takes the block out and
  *     reproduces the mark of cv1.1b6be733.
+ * 16. ROW_READERS (2026-12-22, work row W-0670, commit 3b648cc26): three row reads of
+ *     DistrictingService moved into three protected methods with the same statements. The second
+ *     test takes the three methods out, puts the three reads back in their places, and
+ *     reproduces the mark of cv1.1b6be733.
+ * 17. cv1.5959f215, the join of waves X and Y (2026-12-22): the surface holds steps 15 and 16
+ *     together. The two steps were made on two branches from cv1.1b6be733. The second test
+ *     reverses step 16 alone and reproduces cv1.4099f53e, reverses step 15 alone and reproduces
+ *     the mark of step 16, and reverses both and reproduces cv1.1b6be733.
  * No step changed an election rule. The second test proves it: it reverses exactly
  * those lines and reproduces each earlier fingerprint.
  */
@@ -94,7 +102,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         $residentVerification = ConstitutionalVersionService::FINGERPRINT_RESIDENT_VERIFICATION;
         $waveV = ConstitutionalVersionService::FINGERPRINT_WAVE_V;
         $typeBZero = ConstitutionalVersionService::FINGERPRINT_TYPE_B_ZERO;
-        $new = ConstitutionalVersionService::FINGERPRINT_PANEL_SEATS_END;
+        $panelSeatsEnd = ConstitutionalVersionService::FINGERPRINT_PANEL_SEATS_END;
+        $rowReaders = ConstitutionalVersionService::FINGERPRINT_ROW_READERS;
+        $new = ConstitutionalVersionService::FINGERPRINT_WAVE_XY;
         self::assertSame('cv1.ac7230fe88c24e2fcd8f323f5e160b78', $preD021);
         self::assertSame('cv1.35f8a64e89b09eda7046ff11a3d94f6c', $d021);
         self::assertSame('cv1.86dfbbed5eaaeb3a85790a535c508616', $cacheFlush);
@@ -113,7 +123,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         self::assertSame('cv1.3e20e1e63b000c56b12b88e620e55e26', $residentVerification);
         self::assertSame('cv1.1a2de01cf87909026221f685a815ef14', $waveV);
         self::assertSame('cv1.1b6be733ea942591ffc2a7939b42492c', $typeBZero);
-        self::assertSame('cv1.4099f53ed3e1b0519b331fcbd3e27c88', $new);
+        self::assertSame('cv1.4099f53ed3e1b0519b331fcbd3e27c88', $panelSeatsEnd);
+        self::assertSame('cv1.8b52feec96e68d64cb8ef731b03a30f5', $rowReaders);
+        self::assertSame('cv1.5959f2154daa5f9c0a27af99d92c678e', $new);
         self::assertSame($new, ConstitutionalVersionService::FINGERPRINT_CURRENT);
 
         // The list names the service that exists, and every entry of the list exists.
@@ -138,14 +150,14 @@ class ElectionVersionCompatibilityTest extends TestCase
         }
 
         // After D021 no rule changed, so every kind pinned there certifies.
-        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $typeBZero] as $pinned) {
+        foreach ([$d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $typeBZero, $panelSeatsEnd, $rowReaders] as $pinned) {
             foreach (['general','special','referendum','org_board_owner','judicial','executive'] as $kind) {
                 self::assertTrue($service->permitsElectionCertification($pinned, $kind, 'stv_droop'));
             }
         }
 
         $future = new class extends ConstitutionalVersionService { public function derive(): string { return 'cv1.future'; } };
-        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $typeBZero, $new] as $pinned) {
+        foreach ([$preD021, $d021, $cacheFlush, $translatorSafe, $floorVoteHours, $lifecycle, $appealPeriod, $votesAndBodies, $appealShortest, $votesBodiesAndAppeal, $meshWait, $waveQ, $juryTime, $institutions, $waveR, $residentVerification, $waveV, $typeBZero, $panelSeatsEnd, $rowReaders, $new] as $pinned) {
             self::assertFalse($future->permitsElectionCertification($pinned, 'general', 'stv_droop'));
         }
         self::assertTrue($service->permitsElectionCertification($new, 'general', 'stv_droop'));
@@ -157,7 +169,9 @@ class ElectionVersionCompatibilityTest extends TestCase
         // Proves no counting/finalist/apportionment/other hardened rule changed.
         // Each call reverses one more reviewed step and reproduces the
         // fingerprint recorded before it.
-        self::assertSame(ConstitutionalVersionService::FINGERPRINT_PANEL_SEATS_END, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_WAVE_XY, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_PANEL_SEATS_END, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true));
+        self::assertSame(ConstitutionalVersionService::FINGERPRINT_ROW_READERS, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_TYPE_B_ZERO, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_WAVE_V, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false, false));
         self::assertSame(ConstitutionalVersionService::FINGERPRINT_RESIDENT_VERIFICATION, $this->surface(false, false, false, false, false, false, false, false, false, false, false, false));
@@ -299,7 +313,81 @@ class ElectionVersionCompatibilityTest extends TestCase
         ."        }\n"
         ."\n";
 
-    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true, bool $withoutJuryTime = true, bool $withoutInstitutions = true, bool $withoutResidentVerification = true, bool $withoutWaveV = true, bool $withoutTypeBZero = true, bool $withoutPanelSeatsEnd = true): string
+    /** The three methods of work row W-0670 (2026-12-22) in DistrictingService, with their comments. */
+    private const ROW_READER_METHODS = <<<'PHP'
+    /**
+     * The three row reads of the seat cascade, each in one method, so the districts map page can
+     * answer the same questions from indexes (Districting\DistrictPageSeats, W-0670). The rows are
+     * the contract: a reader changes where a row is read from, never which rows or values it holds.
+     */
+    protected function cascadeChildRows(string $scopeId): \Illuminate\Support\Collection
+    {
+        return DB::table('jurisdictions')
+            ->where('parent_id', $scopeId)
+            ->whereNull('deleted_at')
+            ->get(['id', 'population', DB::raw('(geom IS NOT NULL) AS has_geom')]);
+    }
+
+    /** The live row (id, parent_id, population) of one jurisdiction, or null. */
+    protected function seatSelfRow(string $jurisdictionId): ?object
+    {
+        return DB::table('jurisdictions')
+            ->where('id', $jurisdictionId)
+            ->whereNull('deleted_at')
+            ->first(['id', 'parent_id', 'population']);
+    }
+
+    /** The lawful seats (bonus left out) of the district that holds this jurisdiction, or null. */
+    protected function memberSeatRow(string $jurisdictionId, string $legislatureId, ?string $mapId): ?object
+    {
+        $sql = "
+            SELECT (ld.seats - COALESCE(ld.bonus_seats, 0)) AS seats
+              FROM legislature_districts ld
+              JOIN legislature_district_jurisdictions ldj
+                ON ldj.district_id = ld.id
+              LEFT JOIN legislature_district_maps m
+                ON m.id = ld.map_id
+             WHERE ldj.jurisdiction_id = ?
+               AND ld.legislature_id  = ?
+               AND ld.deleted_at IS NULL
+               AND " . ($mapId !== null
+                    ? 'ld.map_id = ?'
+                    // LEFT JOIN, and map-less districts still count: a district
+                    // with no map_id predates the versioned-map era (and is what
+                    // the reflection fixtures build). Excluding it would not fix
+                    // a stale budget, it would erase a live one.
+                    : "(m.id IS NULL OR (m.deleted_at IS NULL AND m.status <> 'archived'))") . "
+             ORDER BY ld.seats DESC LIMIT 1
+        ";
+        $bindings = $mapId !== null
+            ? [$jurisdictionId, $legislatureId, $mapId]
+            : [$jurisdictionId, $legislatureId];
+
+        return DB::selectOne($sql, $bindings);
+    }
+
+
+PHP;
+
+    /** The three calls of the methods, each with the read that stood in its place before. */
+    private const ROW_READER_CALLS = [
+        [
+            "        \$self = \$this->seatSelfRow(\$jurisdictionId);\n",
+            "        \$self = DB::table('jurisdictions')\n"
+            ."            ->where('id', \$jurisdictionId)\n"
+            ."            ->whereNull('deleted_at')\n"
+            ."            ->first(['id', 'parent_id', 'population']);\n",
+        ],
+        [
+            "        \$children = \$this->cascadeChildRows(\$scopeId);\n",
+            "        \$children = DB::table('jurisdictions')\n"
+            ."            ->where('parent_id', \$scopeId)\n"
+            ."            ->whereNull('deleted_at')\n"
+            ."            ->get(['id', 'population', DB::raw('(geom IS NOT NULL) AS has_geom')]);\n",
+        ],
+    ];
+
+    private function surface(bool $withoutTranslatorShim, bool $withoutCacheFlush, bool $withoutTinyThreshold, bool $withoutFloorVoteHours = true, bool $withoutLifecycleStep = true, bool $withoutAppealPeriod = true, bool $withoutAppealShortest = true, bool $withoutVotesAndBodies = true, bool $withoutMeshWait = true, bool $withoutJuryTime = true, bool $withoutInstitutions = true, bool $withoutResidentVerification = true, bool $withoutWaveV = true, bool $withoutTypeBZero = true, bool $withoutPanelSeatsEnd = true, bool $withoutRowReaders = true): string
     {
         $hash = hash_init('sha256');
         foreach ((new ConstitutionalVersionService())->surfaceFiles() as $file) {
@@ -431,6 +519,29 @@ class ElectionVersionCompatibilityTest extends TestCase
                     ['Cache::tags(["revealed.{$legislature_id}"])->flush();', 'Cache::tags(["revealed.{$legislatureId}"])->flush();'],
                     $body
                 );
+            }
+            if ($file === 'app/Services/DistrictingService.php' && $withoutRowReaders) {
+                // 3b648cc26 (W-0670): three methods go out and the three reads come back in
+                // their places, each with the statement the method holds. No other line.
+                self::assertSame(1, substr_count($body, self::ROW_READER_METHODS));
+                $methods = self::ROW_READER_METHODS;
+                $body = str_replace($methods, '', $body);
+                foreach (self::ROW_READER_CALLS as [$now, $before]) {
+                    self::assertSame(1, substr_count($body, $now));
+                    // The read that comes back is the statement of the method, word for word.
+                    self::assertSame(1, substr_count($methods, str_replace(['$self = ', '$children = '], 'return ', $before)));
+                    $body = str_replace($now, $before, $body);
+                }
+                // The third read: the statement of memberSeatRow, with its result kept in $row.
+                $from = strpos($methods, '        $sql = "');
+                $to = strpos($methods, "\n        return DB::selectOne(\$sql, \$bindings);");
+                self::assertTrue($from !== false && $to !== false && $to > $from);
+                $call = "        \$row = \$this->memberSeatRow(\$jurisdictionId, \$legislatureId, \$mapId);\n";
+                self::assertSame(1, substr_count($body, $call));
+                $body = str_replace($call, substr($methods, $from, $to - $from)."        \$row = DB::selectOne(\$sql, \$bindings);\n", $body);
+                foreach (['cascadeChildRows', 'seatSelfRow', 'memberSeatRow', 'W-0670'] as $word) {
+                    self::assertSame(0, substr_count($body, $word), 'no other line of the file names '.$word);
+                }
             }
             hash_update($hash, $file."\n".$body."\0");
         }
