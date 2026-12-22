@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-20 21:47 Eastern",
+ "updated_at": "2026-12-22 11:03 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Waves X, Y, Z",
-  "what": "Every open row is now in one of three waves, on the operator's order of 2026-12-20. Wave X: the desk builds these (20). Wave Y: the desk does these as the user on a box (40). Wave Z: these need the operator, or wait on a row that does (64). Waves T to W have no open row. The four questions are answered. No agent runs; nothing new starts before the operator's word."
+  "name": "Waves X and Y, running",
+  "what": "Started 2026-12-22 11:05 on the operator's word. 16 lanes run at once, each with a builder and a reviewer: 7 code lanes on Enterprise, the test harness lane on Defiant's display, and lanes on Voyager, Vinculum and Discovery for real runs as the user (installer in a virtual machine, voice, TV, phone layout, mesh between two boxes). 20 rows of wave X and 40 rows of wave Y. The desk joins a lane when its tests pass and closes its rows at once."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
