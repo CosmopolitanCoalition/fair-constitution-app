@@ -7,6 +7,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\MaxAttemptsExceededException;
 
 /**
  * W-0794 - one bounded step of a map baseline fetch from a linked node.
@@ -41,6 +42,11 @@ class FetchBaselineJob implements ShouldQueue
 
     public function failed(?\Throwable $e): void
     {
+        // The message of a killed worker, handed out again by the queue hours later. The download
+        // went on without it (BaselineFetch::wake), so it says nothing about the run of now.
+        if ($e instanceof MaxAttemptsExceededException) {
+            return;
+        }
         app(BaselineFetch::class)->fail($this->fetchId, 'step_failed');
     }
 }

@@ -502,6 +502,38 @@ class BaselineFetch
         return ['ok' => true, 'reason' => null, 'fetch' => $latest === null ? null : $this->shape($latest)];
     }
 
+    /**
+     * W-0779: sends the next step of a download whose worker is gone (the box restarted, or the
+     * worker was killed). The queue holds the lost message for hours, so the page would say
+     * "Downloading" with nothing running. A step that lives is never doubled: it writes its
+     * progress after each page, and it holds the lock of the baseline folder, also while it checks
+     * a long file. The download goes on from the bytes on disk. No download means one small read.
+     */
+    public function wake(): bool
+    {
+        if (! self::available()) {
+            return false;
+        }
+        $row = DB::table(self::TABLE)->whereIn('state', [self::LISTED, self::FETCHING])->orderByDesc('created_at')->first(['id', 'updated_at']);
+        if ($row === null) {
+            return false;
+        }
+        $quiet = max(1, (int) config('cga.baseline.step_seconds', 30)) + max(5, (int) config('cga.baseline.page_timeout_seconds', 120)) + 60;
+        if (now()->getTimestamp() - strtotime((string) $row->updated_at) < $quiet) {
+            return false;
+        }
+        $lock = self::writeLock();
+        if ($lock === null) {
+            return false;
+        }
+        self::releaseLock($lock);
+        // The time is written first, so the next look comes one quiet time later.
+        DB::table(self::TABLE)->where('id', $row->id)->update(['updated_at' => now()]);
+        FetchBaselineJob::dispatch((string) $row->id);
+
+        return true;
+    }
+
     /** Marks a running fetch as failed. */
     public function fail(string $id, string $reason, ?string $file = null): void
     {
