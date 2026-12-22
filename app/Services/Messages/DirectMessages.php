@@ -218,6 +218,42 @@ class DirectMessages
     }
 
     /**
+     * W-0548: the people of the person's own households, for a conversation or a call with one touch.
+     *
+     * @return list<array{id: string, name: string}>
+     */
+    public function housemates(User $me): array
+    {
+        if (! Schema::hasTable('household_members') || ! Schema::hasTable('households')) {
+            return [];
+        }
+        $homes = $this->households->ids((string) $me->id);
+        $ids = $homes === [] ? [] : DB::table('household_members')->whereIn('household_id', $homes)->where('status', 'active')
+            ->whereNotNull('user_id')->where('user_id', '!=', $me->id)->distinct()->limit(50)->pluck('user_id')->all();
+
+        return $ids === [] ? [] : RealPeople::query()->whereIn('id', $ids)->get(['id', 'name', 'display_name'])
+            ->map(fn ($p) => ['id' => (string) $p->id, 'name' => $this->nameOf($p)])->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()->all();
+    }
+
+    /** Opens the conversation with a person of one of my households. Anybody else needs an address. */
+    public function startWithHousemate(User $me, string $userId): array
+    {
+        if (! $this->ready()) {
+            return ['state' => 'invalid', 'problem' => 'This box is not ready for messages yet.'];
+        }
+        $person = in_array(strtolower($userId), array_column($this->housemates($me), 'id'), true)
+            ? RealPeople::query()->where('id', $userId)->first(['id', 'name', 'display_name']) : null;
+        if ($person === null) {
+            return ['state' => 'unknown', 'problem' => 'That person is not in your household. Enter their address.'];
+        }
+        if ($this->blockedBy((string) $me->id, (string) $person->id)) {
+            return ['state' => 'blocked', 'problem' => 'This person does not take messages from you.'];
+        }
+
+        return ['state' => 'ready', 'id' => $this->direct($me, $person)];
+    }
+
+    /**
      * Starts a group. The people come from a household, from a circle of the person, or from a
      * list of addresses. One of the three is given.
      *

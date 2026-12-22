@@ -19,6 +19,7 @@ import { csrfFetch } from '@/lib/csrf';
 import { currentEndpointHash, disablePushHere, enablePushHere, pushSupported } from '@/lib/phoneApp';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import Btn from '@/Components/Ui/Btn.vue';
+import { useAnswerInView } from '@/composables/useAnswerInView.js';
 import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -29,6 +30,7 @@ const localeFmt = useLocaleFormat();
 const form = ref({ ...props.settings });
 const devices = ref(props.devices || []);
 const busy = ref(false), error = ref(''), notice = ref('');
+const answers = useAnswerInView([error, notice]); // W-0548: seen on a phone, also when the button is far below
 const supported = pushSupported();
 const permission = ref(supported ? Notification.permission : 'unsupported');
 const hereHash = ref(null);
@@ -86,8 +88,10 @@ const KINDS = [
     <MePage settings :title="t('c_personal.phn_title')">
         <template #intro>{{ t('c_personal.phn_intro') }}</template>
 
-        <p v-if="notice" role="status" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</p>
-        <p v-if="error" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
+        <div ref="answers" class="page-answers">
+            <p v-if="notice" role="status" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ notice }}</p>
+            <p v-if="error" role="alert" class="field-error"><Icon name="alert-triangle" size="sm" /> {{ error }}</p>
+        </div>
 
         <FrameCard :title="t('c_personal.phn_here_title')" mark="phone" space="me">
             <ul class="frame-list">

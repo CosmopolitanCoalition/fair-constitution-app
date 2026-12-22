@@ -17,6 +17,7 @@ import { Link } from '@inertiajs/vue3';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import { useAnswerInView } from '@/composables/useAnswerInView.js';
 import Field from '@/Components/Ui/Field.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
@@ -26,6 +27,7 @@ const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const state = ref(props.care || {});
 const busy = ref(false), error = ref(''), notice = ref('');
+const answers = useAnswerInView([error, notice]); // W-0548: seen on a phone, also when the button is far below
 
 const operator = computed(() => !!state.value.operator);
 const watches = computed(() => state.value.watches || { watched_by: [], watching: [], links: [] });
@@ -76,8 +78,10 @@ function runDrill() {
 <template>
     <SettingsShell current="node-care" :title="t('c_personal.nwc_title')">
         <template #intro>{{ t('c_personal.nwc_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <div ref="answers" class="page-answers">
+            <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+            <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        </div>
         <p v-if="!watches.ready" role="status" class="settings-notice">{{ t('c_personal.nwc_not_ready') }}</p>
         <p v-if="!operator" class="muted">{{ t('c_personal.nwc_operator_only') }}</p>
 

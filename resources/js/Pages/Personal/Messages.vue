@@ -17,6 +17,7 @@ import { useCall } from '@/lib/callSession.js';
 import { incomingCall } from '@/lib/incomingCall.js'; // W-0548: the call that waits for an answer
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useDraft } from '@/composables/useDraft';
+import { useAnswerInView } from '@/composables/useAnswerInView.js'; // W-0548: an answer above the screen of a phone comes into view
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
@@ -44,6 +45,7 @@ const other = ref(props.list?.other || []);
 const blocks = ref(props.blocks || []);
 const reports = ref(props.reports || []);
 const busy = ref(false), error = ref(''), notice = ref('');
+const answers = useAnswerInView([error, notice]);
 
 const current = ref(null); // the open conversation
 const messages = ref([]);
@@ -63,6 +65,8 @@ const unsent = useDraft(
 
 const households = computed(() => props.groups?.households || []);
 const circles = computed(() => props.groups?.circles || []);
+// W-0548: the people of my own households. One touch opens the conversation; no address is typed.
+const housemates = computed(() => props.groups?.people || []);
 const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : `${localeFmt.date(d)} ${localeFmt.time(d)}`; };
 const size = n => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 // The sentence that says how a conversation is protected. It follows what the server stored.
@@ -144,6 +148,10 @@ async function markRead() {
 async function start() {
     const j = await act(() => api('', 'POST', { address: address.value }));
     if (j) { address.value = ''; show(j); reloadList(); }
+}
+async function startWith(person) {
+    const j = await act(() => api('', 'POST', { user_id: person.id }));
+    if (j) { show(j); reloadList(); }
 }
 async function startGroup() {
     const g = group.value;
@@ -248,9 +256,11 @@ onBeforeUnmount(() => clearInterval(timer));
         <template #actions>
             <a href="#dmx-new" class="btn btn--primary btn--sm car-hide"><Icon name="plus" size="sm" />{{ t('c_personal.dmx_new') }}</a>
         </template>
-        <p v-if="notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ notice }}</p>
-        <p v-if="flashStatus && !notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ flashStatus }}</p>
-        <p v-if="error" role="alert" class="frame-chip frame-chip--warn dmx-note"><Icon name="alert-triangle" size="sm" />{{ error }}</p>
+        <div ref="answers" class="page-answers">
+            <p v-if="notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ notice }}</p>
+            <p v-if="flashStatus && !notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ flashStatus }}</p>
+            <p v-if="error" role="alert" class="frame-chip frame-chip--warn dmx-note"><Icon name="alert-triangle" size="sm" />{{ error }}</p>
+        </div>
 
         <div class="dmx-layout" :class="{ 'dmx-layout--open': current }">
             <div class="dmx-side">
@@ -296,6 +306,12 @@ onBeforeUnmount(() => clearInterval(timer));
 
                 <section class="frame-card car-hide" aria-labelledby="dmx-new">
                     <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="dmx-new">{{ t('c_personal.dmx_new') }}</h2></div>
+                    <template v-if="housemates.length">
+                        <p id="dmx-home">{{ t('c_personal.dmx_home_people') }}</p>
+                        <div class="me-seg dmx-home" role="group" aria-labelledby="dmx-home">
+                            <Btn v-for="p in housemates" :key="p.id" variant="secondary" :disabled="busy" @click="startWith(p)"><Icon name="message-square" size="sm" />{{ p.name }}</Btn>
+                        </div>
+                    </template>
                     <form class="me-form" @submit.prevent="start">
                         <Field :label="t('c_personal.dmx_address')">
                             <template #control="{ id }"><input :id="id" class="field-input" v-model="address" type="text" required maxlength="320" autocomplete="off" autocapitalize="none" spellcheck="false" :placeholder="t('c_personal.dmx_address_example')"></template>
