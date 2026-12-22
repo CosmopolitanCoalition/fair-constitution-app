@@ -40,6 +40,10 @@
 #   (15) room_proof.sh --feed     the phrase is made by the box's piper (a stub), a null output is
 #                          linked to the input of the loop next to the microphone, the phrase is
 #                          played there, the times are printed, and the null output is removed.
+#   (16) the realtime service  rtkit gets a drop-in that bounds the service, not its user number
+#                          (Voyager 2026-12-22: the nginx container has the same number, rtkit could
+#                          not start, each sound command waited); a second run changes nothing; a
+#                          failed start is reported; a box without rtkit gets no drop-in.
 #
 # Run from the repo:  bash tests/deploy/test_room_headless.sh
 #
@@ -148,6 +152,7 @@ start() {
   fi
 }
 case "$*" in
+  "restart rtkit-daemon.service") [[ ! -e "$STUB_STATE/rtkit_broken" ]]; exit $?;;
   "--user is-enabled "*) if grep -Fxq "$unit" "$STUB_STATE/enabled" 2>/dev/null; then echo enabled; exit 0; fi; echo disabled; exit 1;;
   "--user is-active "*)  grep -Fxq "$unit" "$STUB_STATE/active" 2>/dev/null; exit $?;;
   "--user enable --now "*) echo "$unit" >> "$STUB_STATE/enabled"; start;;
@@ -239,7 +244,7 @@ run_room() {
   : > "$ws/stub.log"
   ( env ROOM_YES=1 ROOM_APP_DIR="$ws/app" ROOM_SND_DIR="$ws/snd" ROOM_RUNTIME_ROOT="$ws/run" \
       ROOM_KIOSK_CONF="$ws/etc/kiosk.conf" HOME="$ws/home/$ROOM" STUB_HOME="$ws/home/$ROOM" \
-      ROOM_DRM_DIR="$ws/drm" STUB_LOG="$ws/stub.log" STUB_STATE="$ws/state" PATH="$ws/bin:$PATH" "$@" \
+      ROOM_DRM_DIR="$ws/drm" ROOM_SYSTEMD_DIR="$ws/etc/systemd" ROOM_RTKIT_UNIT="$ws/etc/rtkit-daemon.service" STUB_LOG="$ws/stub.log" STUB_STATE="$ws/state" PATH="$ws/bin:$PATH" "$@" \
       sh "$SCRIPT" > "$ws/out.log" 2>&1 < /dev/null )
   echo $?
 }
@@ -759,7 +764,28 @@ STUB
 fi
 rm -rf "$J14"
 
-rm -rf "$WS" "$WS3" "$WS4" "$WS4B" "$WS5" "$WS7" "$J" "$WS8" "$WS10"
+echo "(16) the realtime service of the sound"
+WS16="$(make_workspace)"
+RT="$WS16/etc/systemd/rtkit-daemon.service.d/statecraft-own-limit.conf"
+rc=$(run_room "$WS16")
+assert_eq "a box without rtkit ends with exit 0" "$rc" "0"
+assert_eq "a box without rtkit gets no drop-in" "$([[ -e "$RT" ]] && echo there || echo absent)" "absent"
+printf '[Service]\nExecStart=/usr/libexec/rtkit-daemon\nType=dbus\n' > "$WS16/etc/rtkit-daemon.service"
+rc=$(run_room "$WS16")
+assert_eq "the run with rtkit ends with exit 0" "$rc" "0"
+assert_contains "rtkit does not limit its user number" "$RT" "ExecStart=/usr/libexec/rtkit-daemon --no-limit-resources"
+assert_contains "the packaged start line is cleared first" "$RT" "ExecStart="
+assert_contains "the service itself stays bounded" "$RT" "TasksMax=8"
+assert_contains "rtkit is started again" "$WS16/stub.log" "systemctl restart rtkit-daemon.service"
+rc=$(run_room "$WS16")
+assert_absent "a second run does not restart rtkit" "$WS16/stub.log" "restart rtkit-daemon.service"
+assert_contains "a second run says it is set" "$WS16/out.log" "The realtime service of the sound is set for a box with containers."
+rm -f "$RT"; : > "$WS16/state/rtkit_broken"
+rc=$(run_room "$WS16")
+assert_ne "an rtkit that does not start gives an exit code that is not zero" "$rc" "0"
+assert_contains "an rtkit that does not start is reported" "$WS16/out.log" "the realtime service of the sound (rtkit) did not start"
+
+rm -rf "$WS" "$WS16" "$WS3" "$WS4" "$WS4B" "$WS5" "$WS7" "$J" "$WS8" "$WS10"
 echo
 if [[ "$FAILS" -eq 0 ]]; then echo "ALL PASS"; exit 0; fi
 echo "$FAILS FAILED" >&2
