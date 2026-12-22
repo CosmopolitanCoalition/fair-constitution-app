@@ -73,6 +73,7 @@ class VacancyController extends Controller
             Vacancy::STATUS_FILLED            => 'winner',
             Vacancy::STATUS_COUNTBACK_FAILED,
             Vacancy::STATUS_SPECIAL_SCHEDULED => 'exhausted',
+            Vacancy::STATUS_SEAT_ENDED        => 'ended',
             default                           => 'running',
         };
 
