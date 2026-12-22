@@ -45,6 +45,35 @@ class MessageNotice
      */
     public function newMessage(string $conversationId, string $messageId, ?string $senderId): int
     {
+        // Lane notifier-join: each notice is a P2 signal of the one notifier. A box without its tables keeps the outbox path.
+        return $this->tell($conversationId, $messageId, $senderId,
+            fn ($bridge, string $uid) => $bridge->message($uid, $conversationId, $messageId),
+            fn (string $uid) => $this->outbox->toPerson($uid, 'messages', 'dm:'.$messageId, $this->context($conversationId, $messageId)));
+    }
+
+    /**
+     * W-0548: a person started a call in a conversation. The other members of this node get a call
+     * notice that rings and opens the conversation with the call. One conversation rings a person
+     * once a minute at most. Returns the number of devices.
+     */
+    public function newCall(string $conversationId, string $messageId, string $callerId): int
+    {
+        $event = 'dmcall:'.$conversationId.':'.intdiv(now()->getTimestamp(), 60);
+
+        return $this->tell($conversationId, $messageId, $callerId,
+            fn ($bridge, string $uid) => $bridge->conversationCall($uid, $conversationId, $messageId),
+            fn (string $uid) => $this->outbox->toPerson($uid, 'calls', $event, $this->context($conversationId, $messageId), now()->addMinutes(2)));
+    }
+
+    /** @return array{path: string, dm_conversation_id: string, dm_message_id: string} */
+    private function context(string $conversationId, string $messageId): array
+    {
+        return ['path' => '/messages?open='.$conversationId, 'dm_conversation_id' => $conversationId, 'dm_message_id' => $messageId];
+    }
+
+    /** Tells every member of this node who should know of a message or a call: by the notifier, else by the outbox. */
+    private function tell(string $conversationId, string $messageId, ?string $senderId, \Closure $signal, \Closure $queue): int
+    {
         if (! $this->ready() || ! Str::isUuid($conversationId) || ! Str::isUuid($messageId)) {
             return 0;
         }
@@ -61,11 +90,10 @@ class MessageNotice
             ? DB::table('dm_blocks')->whereIn('user_id', $members)->where('blocked_user_id', $senderId)->pluck('user_id')->map(fn ($v) => (string) $v)->all()
             : [];
         $devices = 0;
-        // Lane notifier-join: each notice is a P2 signal of the one notifier. A box without its tables keeps the outbox path.
         $bridge = app(\App\Services\Notifier\NoticeBridge::class);
         foreach (array_diff($members, $refusing) as $uid) {
             try {
-                if ($bridge->message($uid, $conversationId, $messageId)) {
+                if ($signal($bridge, $uid)) {
                     $devices++;
 
                     continue;
@@ -74,9 +102,7 @@ class MessageNotice
                 report($e);
             }
             try {
-                $devices += $this->outbox->toPerson($uid, 'messages', 'dm:'.$messageId, [
-                    'path' => '/messages?open='.$conversationId, 'dm_conversation_id' => $conversationId, 'dm_message_id' => $messageId,
-                ]);
+                $devices += $queue($uid);
             } catch (\Throwable $e) {
                 // A notice that cannot be queued never stops the message itself.
                 report($e);
@@ -117,7 +143,14 @@ class MessageNotice
             return null;
         }
         $notice = ['url' => '/messages?open='.$cid, 'tag' => 'wos-'.$delivery->event_key];
-        if (! ($this->settings->of($uid)['previews'] ?? false)) {
+        $previews = (bool) ($this->settings->of($uid)['previews'] ?? false);
+        if ($delivery->category === 'calls') {
+            // W-0548: a call rings with two buttons. The name of the caller follows the person's preview choice.
+            return ['url' => '/messages?open='.$cid.'&call=1', 'tag' => 'wos-call-'.$cid, 'title' => __('Incoming call'),
+                'body' => $previews ? __(':name is calling you.', ['name' => Str::limit((string) $message->sender_label, 60)]) : __('Someone is calling you.'),
+                'kind' => 'call', 'urgent' => true, 'answer' => __('Open the call'), 'dismiss' => __('Not now')];
+        }
+        if (! $previews) {
             return $notice + ['title' => __('New message'), 'body' => __('You have a new message.')];
         }
         $who = Str::limit((string) $message->sender_label, 60);

@@ -268,6 +268,21 @@ class NotifierJoinTest extends TestCase
         $this->assertSame('call', $words['kind']);
     }
 
+    /** W-0548: a call in a conversation is a P1 signal, as a call in a room is. */
+    public function test_a_call_in_a_conversation_is_a_p1_signal_once_a_minute(): void
+    {
+        $b = $this->person('bo@example.test');
+        $this->phone($b);
+        $conversation = (string) Str::uuid();
+        $this->travelTo(now()->startOfMinute()->addSeconds(5));
+        $this->assertTrue(app(NoticeBridge::class)->conversationCall($b->id, $conversation, (string) Str::uuid()));
+        $this->assertTrue(app(NoticeBridge::class)->conversationCall($b->id, $conversation, (string) Str::uuid()));
+        $signals = DB::table('notifier_signals')->where('source', 'calls')->get();
+        $this->assertCount(1, $signals);
+        $this->assertSame(1, (int) $signals[0]->priority);
+        $this->assertSame('sent', $this->rows($b, ['channel' => 'push'])->first()->decision);
+    }
+
     public function test_a_task_reminder_is_a_p2_signal_raised_once(): void
     {
         $a = $this->person('ann@example.test');

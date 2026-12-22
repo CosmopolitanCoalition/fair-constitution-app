@@ -14,6 +14,7 @@ import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useCall } from '@/lib/callSession.js';
+import { incomingCall } from '@/lib/incomingCall.js'; // W-0548: the call that waits for an answer
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useDraft } from '@/composables/useDraft';
 import Btn from '@/Components/Ui/Btn.vue';
@@ -116,6 +117,7 @@ async function olderMessages() {
 }
 // Reads the newest page again and adds what is new. The page asks every few seconds while it is in front.
 async function refresh() {
+    now.value = Date.now();
     if (document.hidden || busy.value) return;
     await reloadList();
     if (!current.value || !current.value.encryption.readable_here) return;
@@ -227,6 +229,12 @@ async function startCall(announce = true) {
     if (announce) refresh();
 }
 
+/* W-0548: a call rings on the page too, with "Answer" and "Not now". The notice of a call opens the page with call=1. */
+const now = ref(Date.now()), declined = ref([]);
+const fromNotice = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('call') === '1';
+const ringing = computed(() => (current.value && !current.value.blocked_by_me
+    ? incomingCall(messages.value, { now: now.value, declined: declined.value, inCall: call.isFor(`dm-${current.value.id}`), fromNotice: fromNotice && current.value.id === props.open }) : null));
+
 onMounted(() => {
     if (props.open) openRow(props.open);
     timer = setInterval(refresh, 10000);
@@ -333,6 +341,14 @@ onBeforeUnmount(() => clearInterval(timer));
                 <p v-if="current.other_box" class="muted">{{ current.reachable ? t('c_personal.dmx_other_box', { address: current.address }) : t('c_personal.dmx_other_box_unreachable') }}</p>
                 <p v-if="matrixCall" role="status" class="car-hide"><a class="btn btn--primary" :href="matrixCall" target="_blank" rel="noopener noreferrer">{{ t('c_personal.dmx_call_matrix') }}<Icon name="external-link" size="sm" /></a></p>
                 <p v-if="current.blocked_by_me" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.dmx_you_blocked') }}</p>
+
+                <div v-if="ringing" class="dmx-ringing" role="alert">
+                    <p><Icon name="phone" size="sm" /> <strong>{{ t('c_personal.dmx_ringing', { name: ringing.sender }) }}</strong></p>
+                    <div class="me-seg">
+                        <Btn variant="primary" :disabled="busy" @click="startCall(false)">{{ t('c_personal.dmx_answer') }}</Btn>
+                        <Btn variant="secondary" @click="declined.push(ringing.id)">{{ t('c_personal.dmx_not_now') }}</Btn>
+                    </div>
+                </div>
 
                 <div class="me-seg dmx-tools">
                     <Btn v-if="!current.other_box || current.encryption?.end_to_end" variant="secondary" size="sm" :disabled="busy || !!current.blocked_by_me" @click="startCall(true)"><Icon name="users" size="sm" />{{ t('c_personal.dmx_call') }}</Btn>
@@ -452,6 +468,8 @@ onBeforeUnmount(() => clearInterval(timer));
 </template>
 
 <style scoped>
+.dmx-ringing { border: 2px solid var(--status-info); border-radius: var(--radius-lg); padding: var(--space-3); display: grid; gap: var(--space-2); }
+.dmx-ringing p { margin: 0; }
 .dmx-note { justify-self: start; }
 .dmx-layout { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 64rem) { .dmx-layout--open { grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr); } }

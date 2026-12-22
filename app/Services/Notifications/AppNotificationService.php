@@ -312,6 +312,10 @@ class AppNotificationService
             return null;
         }
         $context = json_decode($delivery->context, true, flags: JSON_THROW_ON_ERROR);
+        // W-0548: a call in a conversation is checked again and worded by MessageNotice, as a message is.
+        if ($delivery->category === 'calls' && isset($context['dm_message_id'])) {
+            return app(\App\Services\Messages\MessageNotice::class)->payload($delivery, $device, $context);
+        }
         if ($delivery->category === 'calls') {
             return $this->callPayload($device, $context);
         }

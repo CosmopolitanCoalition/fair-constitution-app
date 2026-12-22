@@ -62,13 +62,17 @@ export class Phone {
         this.sleep = sleep ?? (ms => new Promise(r => setTimeout(r, ms)));
     }
 
-    /** A new phone with its own empty profile: no cookie and no storage of another person. */
-    static async open({ port, base, size = PHONES.usual, permissions = [], fetch: fetchFn = globalThis.fetch, WebSocket: Socket = globalThis.WebSocket, sleep }) {
+    /**
+     * A new phone with its own empty profile: no cookie and no storage of another person. A browser
+     * gives such a profile no push address. `kept` uses the profile of the browser itself, as an
+     * installed app does: notifications reach it. One phone of a run may be the kept one.
+     */
+    static async open({ port, base, size = PHONES.usual, permissions = [], kept = false, fetch: fetchFn = globalThis.fetch, WebSocket: Socket = globalThis.WebSocket, sleep }) {
         const root = await (await fetchFn(`http://${HOST}:${port}/json/version`)).json();
         const browser = new Session(socketUrl(root, port), Socket);
-        const { browserContextId } = await browser.send('Target.createBrowserContext', { disposeOnDetach: false });
-        const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank', browserContextId });
-        if (permissions.length) await browser.send('Browser.grantPermissions', { origin: new URL(base).origin, browserContextId, permissions });
+        const { browserContextId } = kept ? {} : await browser.send('Target.createBrowserContext', { disposeOnDetach: false });
+        const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank', ...(browserContextId ? { browserContextId } : {}) });
+        if (permissions.length) await browser.send('Browser.grantPermissions', { origin: new URL(base).origin, ...(browserContextId ? { browserContextId } : {}), permissions });
         const session = new Session(socketUrl({ webSocketDebuggerUrl: `ws://${HOST}:${port}/devtools/page/${targetId}` }, port), Socket);
         const phone = new Phone(session, { base, size, targetId, sleep });
         phone.browser = browser;
@@ -159,7 +163,7 @@ export class Phone {
 
     /** Puts the phone away: its page and its profile are removed. */
     async close() {
-        try { await this.browser?.send('Target.disposeBrowserContext', { browserContextId: this.contextId }); } catch { /* it is gone already */ }
+        try { await (this.contextId ? this.browser?.send('Target.disposeBrowserContext', { browserContextId: this.contextId }) : this.browser?.send('Target.closeTarget', { targetId: this.targetId })); } catch { /* it is gone already */ }
         this.session.close();
         this.browser?.close();
     }

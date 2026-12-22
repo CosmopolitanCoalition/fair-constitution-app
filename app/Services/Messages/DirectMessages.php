@@ -587,10 +587,13 @@ class DirectMessages
             return ['matrix_link' => 'https://matrix.to/#/'.rawurlencode((string) $c->matrix_room_id), 'end_to_end' => true, 'title' => $this->detail($c, $found[1], $me)['title']];
         }
         if ($announce && $c->mode !== MessagePrivacy::MATRIX) {
+            $messageId = (string) Str::uuid();
             $this->append((string) $c->id, [
-                'id' => (string) Str::uuid(), 'sender_user_id' => $uid, 'sender_label' => $this->nameOf($me), 'kind' => 'call',
+                'id' => $messageId, 'sender_user_id' => $uid, 'sender_label' => $this->nameOf($me), 'kind' => 'call',
                 'body_sealed' => null, 'reply_to_id' => null, 'wire_id' => null, 'delivery' => 'here',
             ], null, $uid);
+            // W-0548: the phones of the other members ring. A notice that fails never stops the call.
+            rescue(fn () => $this->notice->newCall((string) $c->id, $messageId, $uid));
         }
 
         return ['room' => 'dm-'.$c->id, 'title' => $this->detail($c, $found[1], $me)['title']];

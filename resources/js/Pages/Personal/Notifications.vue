@@ -60,6 +60,7 @@ const turnOn = () => act(async () => {
     permission.value = supported ? Notification.permission : 'unsupported';
     if (result === 'denied') throw new Error(t('c_personal.phn_here_denied'));
     if (result === 'unsupported') throw new Error(t('c_personal.phn_here_unsupported'));
+    if (result === 'refused') throw new Error(t('c_personal.phn_here_refused'));
     await refresh();
     notice.value = t('c_personal.phn_here_on_done');
 });
