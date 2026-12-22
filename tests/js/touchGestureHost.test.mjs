@@ -62,6 +62,8 @@ test('the rules name the bars the frame draws', () => {
     assert.match(css, /\[data-dbx-quick="hidden"\] \.app-shell--frame > \.app-header \{ display: none; \}/);
     assert.match(css, /\[data-dbx-nav="hidden"\] \.app-shell--frame > \.shell-dock \{ display: none; \}/);
     assert.doesNotMatch(css, /\.jbar/);
+    // The header is a column: the row of open apps takes its own height and never a second column beside it.
+    assert.match(read('resources/js/Components/Display/TabGroupBar.vue'), /\.tgb \{[^}]*flex: 0 0 auto;/);
 });
 
 test('a long press on an open app of the header gives Close, and Close closes it', async () => {
@@ -79,4 +81,23 @@ test('a long press on an open app of the header gives Close, and Close closes it
     await close.props.onClick();
     await settle(4);
     assert.deepEqual(removed, [['g1', '/a']]);
+});
+
+test('a long press that the browser takes over still gives Close; a scroll that starts on an open app does not', async () => {
+    const attrs = { 'data-open-app': '/a', 'data-open-app-group': 'g1' };
+    const tab = { tagName: 'A', textContent: 'A', getAttribute: n => attrs[n] ?? null };
+    tab.closest = s => (s === '[data-open-app]' ? tab : null);
+    const one = await screen();
+    let stopped = 0;
+    one.fire('pointerdown', one.at(300, 200, tab));
+    one.fire('contextmenu', { target: tab, pointerType: 'touch', clientX: 300, clientY: 200, preventDefault: () => { stopped++; } });
+    one.fire('pointercancel', one.at(300, 200, tab));
+    await settle(4);
+    assert.equal(stopped, 1);
+    assert.equal(one.m.find(n => n.props?.role === 'menuitem').length, 2);
+    const two = await screen();
+    two.fire('pointerdown', two.at(300, 200, tab));
+    two.fire('pointercancel', two.at(300, 200, tab));
+    await settle(4);
+    assert.equal(two.m.find(n => n.props?.role === 'menuitem').length, 0);
 });

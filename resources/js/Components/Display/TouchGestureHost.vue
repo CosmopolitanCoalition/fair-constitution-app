@@ -60,10 +60,19 @@ async function closeApp() {
 
 /* After a pointer is taken for a scroll, the touch events end the same swipe. */
 let waitTouch = false;
-const onDown = e => { waitTouch = false; swipe.down(e); press.down(e, appOf(e.target)); };
+/* The browser has a long press of its own. On a real touch screen it can take the finger away before the set time.
+   The press on an open app then counts from the browser's own long press. */
+let native = null; // { item, point } of the browser's long press on an open app
+const onDown = e => { waitTouch = false; native = null; swipe.down(e); press.down(e, appOf(e.target)); };
 const onMove = e => { swipe.move(e); press.move(e); };
 const onUp = e => { swipe.up(e); press.up(); };
-const onCancel = () => { press.cancel(); waitTouch = swipe.trackId !== null; };
+const onCancel = () => {
+    const taken = press.pressing ? native : null;
+    native = null;
+    press.cancel();
+    waitTouch = swipe.trackId !== null;
+    if (taken) openMenu(taken.item, taken.point);
+};
 /* While a finger from an edge moves a bar, the page under it does not scroll. */
 const onTouchMove = e => { if (swipe.trackId !== null && e.cancelable) e.preventDefault(); };
 const onTouchEnd = e => {
@@ -76,7 +85,12 @@ const onTouchEnd = e => {
 /* The tap that ends a long press does not also open the app. */
 const onClick = e => { if (press.swallowClick()) { e.preventDefault(); e.stopPropagation(); } };
 /* The browser's own long-press menu does not open over an open app. */
-const onContext = e => { if (appOf(e.target) && e.pointerType !== 'mouse') e.preventDefault(); };
+const onContext = e => {
+    const item = appOf(e.target);
+    if (!item || e.pointerType === 'mouse') return;
+    e.preventDefault();
+    native = { item, point: { x: e.clientX, y: e.clientY } };
+};
 const onKey = e => {
     const app = appOf(document.activeElement);
     const intent = keyIntent(e, { onOpenApp: !!app });

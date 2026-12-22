@@ -36,7 +36,7 @@ function addHere() {
         <template v-if="group">
             <span class="tgb-sep" aria-hidden="true">›</span>
             <!-- Lane display-box (W-0740): each tab is an open app; a long press or the menu key gives Close. -->
-            <Link v-for="tab in group.tabs" :key="tab.href" :href="tab.href" :data-open-app="tab.href" :data-open-app-group="group.id" class="tgb-btn tgb-tab" :class="{ on: here(tab.href) }" :aria-current="here(tab.href) ? 'page' : undefined">{{ tab.label }}</Link>
+            <Link v-for="tab in group.tabs" :key="tab.href" :href="tab.href" :data-open-app="tab.href" :data-open-app-group="group.id" draggable="false" class="tgb-btn tgb-tab" :class="{ on: here(tab.href) }" :aria-current="here(tab.href) ? 'page' : undefined">{{ tab.label }}</Link>
             <button v-if="!inGroup" type="button" class="tgb-btn" @click="addHere">{{ t('c_personal.scp_tab_add_here') }}</button>
             <button v-else type="button" class="tgb-btn" @click="shell.removeTab(group, path)">{{ t('c_personal.scp_tab_remove_here') }}</button>
         </template>
@@ -47,7 +47,7 @@ function addHere() {
 </template>
 
 <style scoped>
-.tgb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; flex: 1 1 100%; order: 4; padding: 0 var(--space-3) var(--space-2); }
+.tgb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; flex: 0 0 auto; padding: 0 var(--space-3) var(--space-2); }
 .tgb-btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 0.9rem; border-radius: 0.75rem; border: 1px solid var(--gov-border, currentColor);
     background: transparent; color: inherit; font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .tgb-btn.on { background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); }
