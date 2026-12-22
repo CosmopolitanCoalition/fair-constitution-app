@@ -260,6 +260,7 @@ new_box() {
   mkdir -p "$F/root/srv/statecraft/app/scripts"
   printf '#!/bin/sh\necho "kiosk KIOSK_YES=$KIOSK_YES KIOSK_USER=$KIOSK_USER" >> "$STUB_LOG"\n' > "$F/root/srv/statecraft/app/scripts/install-kiosk-display.sh"
   stub "$F/bin" apt-get 'exit ${STUB_APT_RC:-0}'
+  stub "$F/bin" dpkg 'exit 0'
   stub "$F/bin" systemctl 'exit 0'
   stub "$F/bin" usermod 'exit 0'
   stub "$F/bin" chown 'exit 0'
@@ -297,6 +298,7 @@ A="$F/root/srv/statecraft/app"
 assert_contains "the packages come from the stick only" "$F/log" "Dir::Etc::sourcelist=$F/root/etc/apt/sources.list.d/statecraft-usb.list -o Dir::Etc::sourceparts=- "
 assert_eq "every apt-get call reads the stick only" "$(grep -c '^apt-get ' "$F/log")" "$(grep -c '^apt-get .*Dir::Etc::sourceparts=- ' "$F/log")"
 assert_contains "Docker and the screen programs are installed" "$F/log" "install -y --no-install-recommends docker.io docker-compose docker-buildx git curl ca-certificates openssl python3 zstd sudo earlyoom cage chromium"
+assert_before "packages that a power cut left half set up are finished first" "$F/log" "dpkg --force-confdef --force-confold --configure -a" "install -y --no-install-recommends docker.io"
 assert_contains "Docker is started" "$F/log" "systemctl enable --now docker"
 assert_contains "the account joins the docker group" "$F/log" "usermod -aG docker box"
 assert_contains "the app image is loaded" "$F/log" "docker load -i $F/root/opt/statecraft-usb/images/01-fc_app_local.tar"

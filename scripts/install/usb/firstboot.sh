@@ -130,6 +130,10 @@ if ! done_mark packages; then
   printf 'deb [trusted=yes] file:%s ./\n' "/opt/statecraft-usb/debs" > "$APT_LIST"
   pkgs=$(grep -Ev '^[[:space:]]*(#|$)' "$PAYLOAD/packages.list" | tr -d '\r' | tr '\n' ' ')
   apt_local update || stop 3 "the package list of the stick could not be read"
+  # A PC that lost its power in the middle of this step has packages that are half set up, and the
+  # package program refuses every install until they are finished (virtual PC, 2026-12-22).
+  dpkg --force-confdef --force-confold --configure -a >> "$LOG" 2>&1 || true
+  apt_local install -y --no-install-recommends --fix-broken >> "$LOG" 2>&1 || true
   # shellcheck disable=SC2086
   apt_local install -y --no-install-recommends $pkgs || stop 3 "the programs of the stick could not be installed"
   systemctl enable --now docker || stop 3 "Docker did not start"
