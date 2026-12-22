@@ -35,7 +35,7 @@ class SetupRecipesTest extends TestCase
     private const W0527_CHECKED = ['bluesky', 'cloudflare', 'discord_bot', 'discord_hook', 'geocoder', 'home_assistant', 'http_basic', 'http_header', 'hue', 'kodi',
         'microsoft_app', 'model', 'n8n', 'phone', 'speech_to_text', 'telegram', 'texts', 'tmdb', 'translation', 'unifi', 'whatsapp', 'zabbix'];
 
-    private const W0527_NOT_CALLED = ['facebook_key', 'lg_webos', 'obs', 'rtmp', 'twitch_key', 'youtube_key'];
+    private const W0527_NOT_CALLED = ['facebook_key', 'lg_webos', 'obs', 'rtmp', 'snmp', 'twitch_key', 'youtube_key'];
 
     protected function setUp(): void
     {
@@ -356,6 +356,12 @@ class SetupRecipesTest extends TestCase
             // The limit of checks a minute is not the subject here: each service starts with a fresh count.
             Cache::flush();
             $before = count($seen);
+            if (($p['reach'] ?? '') === 'snmp') {
+                // A device read over SNMP is checked over its own UDP port, not over HTTP: no test service stands in for it here.
+                $notCalled[] = $id;
+
+                continue;
+            }
             if (($p['protocol'] ?? '') === 'ssap') {
                 // A television is checked over its own socket, not over HTTP: no test service stands in for it here
                 // (ConnectorTemplatesTest::test_a_television_pairs_once_keeps_its_key_and_takes_spoken_commands covers it).
