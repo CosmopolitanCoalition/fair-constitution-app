@@ -37,6 +37,15 @@ export function todayOffers(offers, max = 3) {
     return (Array.isArray(offers) ? offers : []).filter((o) => o && typeof o.flow === 'string').slice(0, max);
 }
 
+/**
+ * Work row W-0868: the offers of one space (the Community home), the guide of an office first. The
+ * order of the server is kept inside each part. An office gained is never pushed out by open work.
+ */
+export function spaceOffers(offers, space, max = 3) {
+    const mine = todayOffers(offers, Infinity).filter((o) => o.space === space);
+    return [...mine.filter((o) => o.kind === 'role'), ...mine.filter((o) => o.kind !== 'role')].slice(0, max);
+}
+
 /** The badge text of the Learn menu: '' for none, the number up to 9, then "9+". */
 export function badgeText(n) {
     const c = Number.isInteger(n) && n > 0 ? n : 0;

@@ -147,5 +147,11 @@
             ]
         }
     ],
+    "offer": [
+        {
+            "role": "R-29",
+            "reason": "sc_offer_role"
+        }
+    ],
     "practice": "sample-sitting-clerk"
 }

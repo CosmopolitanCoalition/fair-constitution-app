@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Flows\Offers\FlowProgress;
 use App\Services\Flows\Offers\LessonPractice;
 use App\Services\Flows\Offers\OfferFacts;
+use App\Services\Flows\Offers\OfferRules;
 use App\Services\RoleService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -93,6 +94,35 @@ class OfferRolePlaceTest extends TestCase
         }
         foreach (OfferFacts::NO_PLACE as $role => $reason) {
             $this->assertNotSame('', trim($reason), "{$role} is in NO_PLACE with no reason.");
+        }
+    }
+
+    /** Work row W-0868: every office has a flow with an offer rule on its role, or a recorded reason for none. */
+    public function test_every_office_has_an_offered_guide_or_a_reason_for_none(): void
+    {
+        $offered = [];
+        foreach (app(\App\Services\Flows\FlowRegistry::class)->all() as $id => $def) {
+            if (! \App\Services\Flows\Offers\FlowOffers::offerable($def)) {
+                continue;
+            }
+            foreach (OfferRules::of($def) as $rule) {
+                if ($rule['kind'] === 'role') {
+                    $offered[$rule['value']][] = (string) $id;
+                }
+            }
+        }
+        foreach (['R-11', 'R-17', 'R-28', 'R-29', 'R-30'] as $role) {
+            $this->assertSame(1, (int) isset($offered[$role]) + (int) isset(OfferRules::NO_GUIDE[$role]), "{$role} has one flow with an offer rule, or a line in OfferRules::NO_GUIDE. Never both.");
+        }
+        $this->assertSame(['committee-meeting'], $offered['R-11']);
+        $this->assertSame(['sitting-clerk'], $offered['R-29']);
+        foreach (OfferRules::NO_GUIDE as $role => $reason) {
+            $this->assertArrayNotHasKey($role, $offered);
+            $this->assertNotSame('', trim($reason));
+            // The reason says no form: it holds only while no form of the registry names the role.
+            foreach (\App\Domain\Forms\FormRegistry::ids() as $form) {
+                $this->assertNotContains($role, (array) (\App\Domain\Forms\FormRegistry::meta($form)['roles'] ?? []), "{$form} names {$role}. The office now has an act: give it a guide.");
+            }
         }
     }
 
