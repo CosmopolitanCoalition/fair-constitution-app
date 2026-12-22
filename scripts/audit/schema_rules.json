@@ -4768,6 +4768,68 @@
    ],
    "uniques": 1
   },
+  "hosted_inbox_choices": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "address",
+    "address_id",
+    "home",
+    "id",
+    "local",
+    "place",
+    "status",
+    "user_id"
+   ],
+   "uniques": 2
+  },
+  "hosted_inbox_mail": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "created_at",
+    "hosted_inbox_id",
+    "id",
+    "path"
+   ],
+   "uniques": 1
+  },
+  "hosted_inbox_offers": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "place",
+    "seen_at",
+    "via_server_id"
+   ],
+   "uniques": 2
+  },
+  "hosted_inbox_settings": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id"
+   ],
+   "uniques": 1
+  },
+  "hosted_inboxes": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "chain",
+    "home",
+    "id",
+    "local",
+    "wire_id"
+   ],
+   "uniques": 3
+  },
   "household_files": {
    "checks": 0,
    "closed_lists": {},
@@ -8434,14 +8496,15 @@
     "organizations_structure_check": {
      "column": "structure",
      "nullable": true,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_23_190000_organizations_employee_owned_structure.php",
      "values": [
       "stock",
       "partnership",
       "equal_partnership",
       "member_owned",
       "worker_owned",
-      "nonprofit"
+      "nonprofit",
+      "employee_owned"
      ]
     }
    },
@@ -10615,7 +10678,6 @@
     }
    },
    "required": [
-    "jurisdiction_id",
     "space_type",
     "title"
    ],
@@ -10697,6 +10759,30 @@
     "owner_id",
     "owner_kind",
     "store"
+   ],
+   "uniques": 2
+  },
+  "stream_repeater_choices": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "repeater_id",
+    "user_id"
+   ],
+   "uniques": 1
+  },
+  "stream_repeaters": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "direction",
+    "id",
+    "max_places",
+    "max_streams",
+    "peer_name",
+    "peer_server_id"
    ],
    "uniques": 2
   },
@@ -11324,14 +11410,15 @@
     "vacancies_status_check": {
      "column": "status",
      "nullable": false,
-     "source": "pgsql-schema.sql",
+     "source": "2027_01_29_100000_vacancy_seat_ended.php",
      "values": [
       "detected",
       "declared",
       "countback_running",
       "filled",
       "countback_failed",
-      "special_election_scheduled"
+      "special_election_scheduled",
+      "seat_ended"
      ]
     }
    },
