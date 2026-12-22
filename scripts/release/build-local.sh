@@ -63,16 +63,17 @@ swap_on() { # swap_on MB
 
 # 1. The interface, when it is not built yet. The memory of the build is read from this box.
 if [ ! -f "$PUB/public/build/manifest.json" ]; then
-  # The build program needs about 3 GB (a blank 3 GB PC stopped at a heap of 1722 MB, 2026-12-22). What
+  # The build program needs more than 3 GB (a 3 GB virtual PC stopped at a heap of 1722 MB and again at
+  # about 2900 MB, 2026-12-22). What
   # the memory does not hold goes to swap. A PC with too little of both gets a swap file for the time
   # of the build; it is removed at the end. CGA_SYSTEM_CHANGES=no makes none.
   mem() { awk -v k="$1:" '$1 == k { print int($2/1024) }' /proc/meminfo 2>/dev/null; }
-  need="${CGA_LOCAL_BUILD_MB:-3800}"
+  need="${CGA_LOCAL_BUILD_MB:-5500}"
   avail="$(mem MemAvailable)"; avail="${avail:-2048}"; swap="$(mem SwapFree)"; swap="${swap:-0}"
   lack=$(( need - avail - swap ))
   if [ "$lack" -gt 0 ] && [ "${CGA_SYSTEM_CHANGES:-yes}" != no ] && swap_on "$(( lack + 256 ))"; then swap="$(mem SwapFree)"; swap="${swap:-0}"; fi
   cap=$(( avail * 85 / 100 )); [ "$cap" -ge 512 ] || cap=512; [ "$cap" -le 6144 ] || cap=6144
-  heap=$(( (cap + swap) * 80 / 100 )); [ "$heap" -le 3072 ] || heap=3072
+  heap=$(( (cap + swap) * 80 / 100 )); [ "$heap" -le 4096 ] || heap=4096
   say "Building the interface (memory cap ${cap} MB, swap ${swap} MB)"
   again docker run --rm -m "${cap}m" --memory-swap -1 -v "$PUB:/work" -v /work/node_modules -w /work -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
     -e "NODE_OPTIONS=--max-old-space-size=$heap" "${CGA_NODE_IMAGE:-node:22-slim}" \
