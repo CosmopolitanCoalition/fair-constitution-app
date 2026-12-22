@@ -45,5 +45,6 @@ CAMERA=yes
 # network. It is reached only through an SSH tunnel, by a person who already has the account of this
 # box: ssh -N -L 9222:127.0.0.1:9222 <box>. Only a port number is used here. An address, a host
 # name or any other text is refused and the port stays off.
-# Not checked on a real box yet: with LOCK_BROWSER=yes the rule "no developer tools" may refuse the driver.
+# With LOCK_BROWSER=yes the rule "no developer tools" refuses the driver: it lists the pages and does
+# nothing else (checked on a Raspberry Pi 3B+ display, 2026-12-22). The driver says so in its answer.
 KIOSK_DRIVE_PORT=

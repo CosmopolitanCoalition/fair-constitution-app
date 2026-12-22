@@ -36,6 +36,8 @@ services:
     build:
       context: .
       dockerfile: docker/patroni/Dockerfile
+      args:
+        POSTGIS_IMAGE: ${POSTGIS_IMAGE:-postgis/postgis:17-3.5}
     container_name: cga_ha_patroni1
     environment:
       NODE_NAME: patroni1
@@ -55,6 +57,8 @@ services:
     build:
       context: .
       dockerfile: docker/patroni/Dockerfile
+      args:
+        POSTGIS_IMAGE: ${POSTGIS_IMAGE:-postgis/postgis:17-3.5}
     container_name: cga_ha_patroni2
     environment:
       NODE_NAME: patroni2

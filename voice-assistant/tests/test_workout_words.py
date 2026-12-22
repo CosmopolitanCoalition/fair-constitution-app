@@ -146,7 +146,9 @@ class WorkoutWords(unittest.TestCase):
             self.assertEqual(workout._SEGMENTS.qsize(), 1)
 
     def test_a_full_box_writes_the_segment_down_and_keeps_only_a_step(self):
-        with mock.patch.object(workout, "settings", return_value=CFG):
+        # The mode is set here too: without it the test reads the settings of the box it runs on, and
+        # on a satellite box (Discovery, a Raspberry Pi 3B+) the sound went to the node path.
+        with mock.patch.object(workout, "settings", return_value=CFG), mock.patch.object(workout.satellite, "on", return_value=False):
             with mock.patch.object(workout.wyoming, "transcribe", return_value=" Done. ") as stt:
                 self.assertEqual(workout.write_down(b"\x00" * 16000, 50.0), {"text": "done", "t": 50.0})
                 self.assertEqual(stt.call_args.kwargs["prompt"], workout.HINT)

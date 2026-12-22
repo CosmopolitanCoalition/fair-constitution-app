@@ -375,6 +375,16 @@ PAMFILE
 
 cage_bin=/usr/bin/cage
 if [ -z "$stage" ]; then cage_bin=$(command -v cage); fi
+# The stop of the screen. The session rules (pam_systemd) put the start program and the browser in
+# the session of the account, outside the service, so systemd signals only cage. cage then waits
+# for the start program, which got no signal and starts the browser again: every stop of the
+# screen ran into the stop time-out of systemd (Discovery, Raspberry Pi 3B+, 2026-12-22: 90
+# seconds of dark screen at each restart; 10 seconds with this line). ExecStop tells the start
+# program to stop: it stops its browser and ends (screen_supervise), and cage ends with it.
+pkill_bin=/usr/bin/pkill
+if [ -z "$stage" ]; then pkill_bin=$(command -v pkill 2>/dev/null || true); fi
+stop_line=""
+[ -z "$pkill_bin" ] || stop_line="ExecStop=-$pkill_bin -TERM -P \$MAINPID"
 put_file "$root$UNIT" 644 <<UNITFILE
 # Statecraft full-screen display. Written by scripts/install-kiosk-display.sh.
 [Unit]
@@ -388,6 +398,7 @@ Type=simple
 User=$kiosk_user
 PAMName=statecraft-kiosk
 ExecStart=$cage_bin -- $LAUNCHER
+$stop_line
 Restart=always
 RestartSec=5
 TTYPath=/dev/tty1

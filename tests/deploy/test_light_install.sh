@@ -192,6 +192,24 @@ echo "(7) an SD card is named in plain words and writes are lowered"
 assert_contains "the SD card is named" "$WS/out.log" "The data is on an SD card (/dev/mmcblk0p2)"
 assert_contains "the database commits without waiting for the card" "$WS/out.log" "would set PG_SYNC_COMMIT=off"
 assert_contains "checkpoints are further apart" "$WS/out.log" "would set PG_CHECKPOINT_TIMEOUT=30min"
+
+echo "(7b) a blank Raspberry Pi: the Docker data folder is absent and the SD card is still seen"
+# The stub findmnt answers as the real one: nothing for a path that is absent, the card for one that exists.
+cat > "$WS/bin/findmnt" <<'STUB'
+#!/usr/bin/env bash
+t=""; while [ $# -gt 0 ]; do case "$1" in --target) t="$2"; shift ;; esac; shift; done
+[ -e "$t" ] || exit 1
+echo /dev/mmcblk0p2
+STUB
+chmod +x "$WS/bin/findmnt"
+assert_eq "an absent folder is read through its parent" "$(PATH="$WS/bin:$PATH" cga_disk_source "$WS/no/such/docker")" "/dev/mmcblk0p2"
+assert_eq "a folder that exists is read itself" "$(PATH="$WS/bin:$PATH" cga_disk_source "$WS/bin")" "/dev/mmcblk0p2"
+assert_eq "a name that is not a full path gives nothing" "$(PATH="$WS/bin:$PATH" cga_disk_source "docker")" ""
+( cd "$WS" && PATH="$WS/bin:$PATH" DOCKER_LOG="$WS/docker.log" CGA_HOST_MB=1024 CGA_VERSION=9.9.9 \
+  CGA_RELEASE_BASE="file:///nowhere" CGA_DOCKER_ROOT="$WS/no/such/docker" bash scripts/install/light-install.sh --dry-run > "$WS/out7b.log" 2>&1 )
+assert_eq "the dry run ends well" "$?" 0
+assert_contains "the SD card is named with no Docker data folder" "$WS/out7b.log" "The data is on an SD card (/dev/mmcblk0p2)"
+assert_contains "the database commits without waiting for the card" "$WS/out7b.log" "would set PG_SYNC_COMMIT=off"
 rm -rf "$WS"
 
 echo "(8) get-started.sh --dry-run chooses light on a 1 GB host by itself"

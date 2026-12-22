@@ -346,3 +346,23 @@ test('with no browser on the port the line says how to open it', async () => {
     assert.equal(await run(['dance'], usage.env), 2);
     assert.equal(usage.state.fetched.length, 0, 'a bad command line asks the browser nothing');
 });
+
+test('a display with the browser rules on: the pages are listed, and the refused page is said in plain words', async () => {
+    // Discovery (Raspberry Pi 3B+), 2026-12-22: the browser lists its pages and refuses each page socket.
+    const b = fakeBrowser();
+    b.env.WebSocket = class {
+        constructor() { this.on = {}; queueMicrotask(() => this.on.error?.({})); }
+        addEventListener(name, fn) { this.on[name] = fn; }
+        close() {}
+        send() {}
+    };
+    assert.equal(await run(['pages'], b.env), 0);
+    assert.ok(b.last().pages.length > 0);
+    assert.equal(await run(['where'], b.env), 1);
+    assert.equal(b.last().ok, false);
+    assert.equal(b.last().error, 'the page socket did not open');
+    assert.match(b.last().cause, /LOCK_BROWSER=yes/);
+    assert.match(b.last().cause, /lists the pages and does nothing else/);
+    const example = await readFile(new URL('../../scripts/kiosk-display.conf.example', import.meta.url), 'utf8');
+    assert.match(example, /With LOCK_BROWSER=yes the rule "no developer tools" refuses the driver/);
+});
