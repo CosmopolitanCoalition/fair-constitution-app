@@ -46,6 +46,9 @@
 #
 # The last line on standard output is one line of JSON:
 #   {"box","from","to","state","version","commit","healthy","seconds","step"}
+# A folder with no .env and with a room service is a helper box (a satellite): the code and the room services only.
+# --state adds: "kind" (node or satellite; a satellite also "services"), "pending" (database changes that did not run, -1 = not read), "tree" (clean or
+# N_changed) and "display" (the path of the page the display shows, on, or none).
 # state: updated | unchanged | rolled_back | needs_person | refused (nothing was changed) | state
 # Progress lines go to standard error. Exit code: 0 updated, unchanged or state; 1 rolled_back or
 # refused; 2 needs_person.
@@ -236,6 +239,44 @@ wait_app_quiet() {
   done
 }
 
+# -- a helper box (W-0795) ---------------------------------------------------------------
+# A helper box (a satellite) holds the code and runs room services only: the voice loop, the device
+# control, a display. It runs no node: no .env, no containers, no database. Its update is the code
+# and a restart of its room services, and its health is that every room service it has runs.
+# BOX_UPDATE_KIND=node|satellite overrides what the folder shows.
+SAT_UNITS="statecraft-voice statecraft-device statecraft-voice-satellite"
+sat_ctl() { XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" systemctl --user "$@"; }
+# sat_units: the room services this box has (a unit file of the box account).
+sat_units() {
+  local u
+  for u in $SAT_UNITS; do sat_ctl cat "$u.service" >/dev/null 2>&1 && echo "$u"; done
+  return 0
+}
+# A folder with no .env and no room service is not a helper box: it is a node that lost its settings
+# file. It stays a node, so it is never reported healthy with nothing checked.
+KIND="${BOX_UPDATE_KIND:-}"
+if [ -z "$KIND" ]; then if [ ! -e .env ] && [ -n "$(sat_units)" ]; then KIND=satellite; else KIND=node; fi; fi
+# sat_services: "voice:active,device:failed" for the final line. Empty when the box has none.
+sat_services() {
+  local u out=""
+  for u in $(sat_units); do
+    out="$out${out:+,}${u#statecraft-}:$(sat_ctl is-active "$u.service" 2>/dev/null | head -n 1 | tr -cd 'a-z')"
+  done
+  echo "$out"
+}
+sat_health() { # every room service of the box runs
+  local u
+  for u in $(sat_units); do sat_ctl is-active --quiet "$u.service" || return 1; done
+  return 0
+}
+sat_restart() { # sat_restart <name>
+  local units
+  units="$(sat_units | sed 's/$/.service/' | tr '\n' ' ')"
+  [ -n "$units" ] || return 0
+  # shellcheck disable=SC2086
+  run_cmd "$1" "$(limit_for restart 300)" sat_ctl restart $units
+}
+
 # -- reading the box -------------------------------------------------------------
 head_commit() { git rev-parse HEAD 2>/dev/null | tail -n 1; }
 VERSION=""; SEEN_COMMIT=""
@@ -251,6 +292,16 @@ read_version() {
 # health <commit>: /up answers and node:version reports that commit, within the health window.
 health() {
   local want="$1" started=$SECONDS
+  if [ "$KIND" = satellite ]; then
+    # A helper box: the code is at that commit and every room service runs.
+    VERSION=""
+    while :; do
+      SEEN_COMMIT="$(head_commit)"
+      if [ "$SEEN_COMMIT" = "$want" ] && sat_health; then return 0; fi
+      [ $(( SECONDS - started )) -ge "$HEALTH_SECONDS" ] && return 1
+      sleep "$HEALTH_GAP"
+    done
+  fi
   while :; do
     if run_cmd up 30 curl -fsS -m 10 -o /dev/null "$HEALTH_URL" && read_version && [ "$SEEN_COMMIT" = "$want" ]; then
       return 0
@@ -260,6 +311,7 @@ health() {
   done
 }
 max_batch() { # the newest migration batch, from migrate:status ("[3] Ran")
+  if [ "$KIND" = satellite ]; then echo 0; return 0; fi   # a helper box has no database
   run_cmd "$1" "$(limit_for migrate 300)" artisan migrate:status || return 1
   local b
   b="$(grep -o '\[[0-9][0-9]*\]' "$WORK/$1.log" | tr -d '[]' | sort -n | tail -n 1)"
@@ -271,12 +323,48 @@ changed() { # changed <a> <b> <paths...>
 }
 dev_profile() { case ",$(env_value COMPOSE_PROFILES)," in *",dev,"*) return 0 ;; esac; return 1; }
 
+# -- what the read-only mode also reads (--state) ---------------------------------------
+STATE_EXTRA=""
+# pending_count: the number of database changes that did not run yet. -1 when it cannot be read.
+pending_count() {
+  run_cmd pending "$(limit_for migrate 300)" artisan migrate:status || { echo -1; return 0; }
+  grep -c 'Pending' "$WORK/pending.log" 2>/dev/null || true
+}
+# tree_state: clean, or the number of changed and new files. Nothing of the files is printed.
+tree_state() {
+  local n
+  n="$(git status --porcelain 2>/dev/null | grep -c . || true)"
+  if [ "${n:-0}" -eq 0 ] 2>/dev/null; then echo clean; else echo "${n}_changed"; fi
+}
+# display_page: the page the display of this box shows.
+#   a path        the desk driver port is on (KIOSK_DRIVE_PORT) and the browser told its page.
+#                 Only the path is kept: never the question-mark part (a one-time sign-in link).
+#   on            a display browser runs and the driver port is off, so its page cannot be read
+#   none          no display browser runs on this box
+display_page() {
+  local port="" f conf page
+  conf="${BOX_UPDATE_KIOSK_CONF:-${XDG_CONFIG_HOME:-$HOME/.config}/statecraft-kiosk/kiosk.conf}"
+  for f in "$conf" /etc/statecraft-kiosk/kiosk.conf; do
+    [ -z "$port" ] || break
+    [ -r "$f" ] && port="$(sed -n 's/^[[:space:]]*KIOSK_DRIVE_PORT[[:space:]]*=[[:space:]]*//p' "$f" | tail -n 1 | tr -cd '0-9')"
+  done
+  if [ -n "$port" ] && [ "$port" -ge 1024 ] 2>/dev/null && [ "$port" -le 65535 ] 2>/dev/null; then
+    page="$(curl -fsS -m 5 "http://127.0.0.1:$port/json/list" 2>/dev/null | tr -d '\n' | sed 's/},[[:space:]]*{/}\n{/g' \
+      | grep '"type":[[:space:]]*"page"' | grep -v '"url":[[:space:]]*"devtools:' | head -n 1 \
+      | sed -n 's/.*"url":[[:space:]]*"[a-z]*:\/\/[^/"]*\([^"?#]*\).*/\1/p' | tr -cd 'A-Za-z0-9/._~-' | cut -c1-120)"
+    if [ -n "$page" ]; then echo "$page"; return 0; fi
+  fi
+  if command -v pgrep >/dev/null 2>&1 && pgrep -f -- '(chromium|chrome).*--(kiosk|app=|class=statecraft)' >/dev/null 2>&1; then echo on; else echo none; fi
+}
+
 # -- the final line ----------------------------------------------------------------
 finish() { # finish <state> <healthy true|false> <exit code>
   local state="$1" healthy="$2" code="$3" commit json
   commit="$(head_commit)"
   json="$(printf '{"box":"%s","from":"%s","to":"%s","state":"%s","version":"%s","commit":"%s","healthy":%s,"seconds":%d,"step":"%s"}' \
     "$BOX" "$FROM" "$TO" "$state" "$VERSION" "$commit" "$healthy" $(( SECONDS - START_SECONDS )) "$STEP")"
+  # The read-only mode adds what it read: pending database changes, the tree, the page of the display.
+  if [ -n "$STATE_EXTRA" ]; then json="${json%\}},$STATE_EXTRA}"; fi
   if [ -n "$RUN_LOG" ] && [ "$LINK_MOVED" = 0 ]; then printf '%s\n' "$json" >> "$RUN_LOG" 2>/dev/null; fi
   printf '%s\n' "$json" 2>/dev/null
   exit "$code"
@@ -295,8 +383,22 @@ if [ "$MODE" = state ]; then
     if [ -n "$last" ]; then say "The last update in this app folder ended: $last"
     else say "The last update in this app folder has no final line yet. It may still run. Log: $STATE_DIR/update.log"; fi
   fi
-  if health "$FROM"; then finish state true 0; fi
-  finish state false 0
+  if [ "$KIND" = node ] && [ ! -r .env ]; then
+    # The node cannot be read by this account: no port, and docker compose stops on the same file.
+    say "This account cannot read the settings file .env of the app folder, or the file is not there. The state of the node cannot be read by this account. A person gives this account read access, or names an account that has it."
+    STEP=env_not_readable
+    STATE_EXTRA="\"kind\":\"node\",\"pending\":-1,\"tree\":\"$(tree_state)\",\"display\":\"$(display_page)\""
+    finish state false 0
+  fi
+  ok=false
+  if health "$FROM"; then ok=true; fi
+  STEP=state
+  if [ "$KIND" = satellite ]; then
+    STATE_EXTRA="\"kind\":\"satellite\",\"services\":\"$(sat_services)\",\"pending\":-1,\"tree\":\"$(tree_state)\",\"display\":\"$(display_page)\""
+  else
+    STATE_EXTRA="\"kind\":\"node\",\"pending\":$(pending_count),\"tree\":\"$(tree_state)\",\"display\":\"$(display_page)\""
+  fi
+  finish state "$ok" 0
 fi
 
 # refuse <message>: nothing was changed. The health of the running code is still read.
@@ -392,6 +494,7 @@ put_desk_build() { # put_desk_build <name>
   say "  The interface built on the control machine is in place (commit ${TO:0:12})."
 }
 restart_all() { # restart_all <name>: app, its caches, then the queue and the scheduler
+  if [ "$KIND" = satellite ]; then sat_restart "$1"; return $?; fi   # a helper box: its room services
   run_cmd "$1" "$(limit_for restart 300)" docker compose restart app || return 1
   run_cmd "$1_caches" "$(limit_for restart 300)" artisan optimize:clear || return 1
   if [ "$HAD_CONFIG_CACHE" = 1 ]; then
@@ -644,12 +747,15 @@ else
 fi
 fail_after switch
 
+# A helper box has no packages, no built interface and no database: the next three steps are for a node.
 STEP=packages
-if changed "$FROM" "$TO" composer.lock; then
+if [ "$KIND" = satellite ]; then
+  :
+elif changed "$FROM" "$TO" composer.lock; then
   DID_COMPOSER=1
   step_or_roll run_cmd packages "$(limit_for packages 900)" in_app composer install --no-interaction --prefer-dist --optimize-autoloader
 fi
-if changed "$FROM" "$TO" package-lock.json; then
+if [ "$KIND" = node ] && changed "$FROM" "$TO" package-lock.json; then
   DID_NPM=1
   step_or_roll run_cmd packages "$(limit_for packages 900)" in_vite npm ci --no-audit --no-fund
 fi
@@ -659,7 +765,9 @@ STEP=interface
 # The files the build reads: the interface code, its styles, the Blade views (a Tailwind source,
 # see resources/css), the build setup and the locale bundler.
 INTERFACE_PATHS="resources/js resources/css resources/views package.json package-lock.json vite.config.js scripts/i18n"
-if [ -n "$BUILD_ARCHIVE" ]; then
+if [ "$KIND" = satellite ]; then
+  :
+elif [ -n "$BUILD_ARCHIVE" ]; then
   if [ -d public/build ]; then save_build || say "  The interface build could not be saved. A rollback builds it from the old code."; fi
   DID_BUILD=1
   step_or_roll put_desk_build interface
@@ -673,8 +781,10 @@ fi
 fail_after interface
 
 STEP=migrate
-OLD_BATCH="$OLD_BATCH_READ"
-step_or_roll run_cmd migrate "$(limit_for migrate 1800)" artisan migrate --force
+if [ "$KIND" = node ]; then
+  OLD_BATCH="$OLD_BATCH_READ"
+  step_or_roll run_cmd migrate "$(limit_for migrate 1800)" artisan migrate --force
+fi
 fail_after migrate
 
 STEP=restart

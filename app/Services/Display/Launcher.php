@@ -43,7 +43,7 @@ class Launcher
         ['id' => 'health', 'path' => '/node/health', 'group' => 'system', 'glyph' => '◔', 'toolkit' => 'node'],
         ['id' => 'services', 'path' => '/connections/services', 'group' => 'system', 'glyph' => '⚙'],
         ['id' => 'settings', 'path' => '/settings', 'group' => 'system', 'glyph' => '⚙'],
-        ['id' => 'display', 'path' => '/display/home', 'group' => 'system', 'glyph' => '▤'],
+        ['id' => 'display', 'path' => '/workspace?part=display', 'group' => 'system', 'glyph' => '▤'],
         // Lane layouts-undo (W-0734): the screens page, with its layouts of tiles.
         ['id' => 'screens', 'path' => '/display/screens', 'group' => 'system', 'glyph' => '▦'],
         // Lane voice-join: the Machines and network page and the display box page, with the words that open them by voice.

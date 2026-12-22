@@ -188,11 +188,15 @@ class CertificationService implements CertificationPipeline
         foreach ($election->races()->get() as $race) {
             $tabulation = $this->certifiedTabulation($race);
 
-            $results = RaceResult::query()
-                ->where('tabulation_id', $tabulation->id)
-                ->whereNotNull('seat_no')
-                ->orderBy('seat_no')
-                ->get();
+            // Operator ruling 2026-12-20: the panel seat ended at the general election while
+            // this special election held ballots. There is no seat, so nobody is seated.
+            $results = $vacancy?->status === Vacancy::STATUS_SEAT_ENDED
+                ? collect()
+                : RaceResult::query()
+                    ->where('tabulation_id', $tabulation->id)
+                    ->whereNotNull('seat_no')
+                    ->orderBy('seat_no')
+                    ->get();
 
             $winnerIds = [];
 
@@ -255,7 +259,9 @@ class CertificationService implements CertificationPipeline
         $referendums    = [];
 
         if ($isSpecial) {
-            $this->resolveVacancy($vacancy, $winners);
+            if ($vacancy?->status !== Vacancy::STATUS_SEAT_ENDED) {
+                $this->resolveVacancy($vacancy, $winners);
+            }
 
             // A whole-jurisdiction special may carry questions too (§D).
             $referendums = app(ReferendumService::class)->certifyForElection($election, null);
@@ -280,6 +286,10 @@ class CertificationService implements CertificationPipeline
             // the map a recorded act names) becomes the active map before the first
             // election of the new term draws its races.
             app(\App\Services\Legislature\NextDistrictMap::class)->applyAtTermBoundary($legislature);
+
+            // Work row W-0712, operator ruling 2026-12-20: the place chose no panel seats. The
+            // seats of its panel members end here, before the next election is opened.
+            app(\App\Services\Legislature\PanelSeatsEnd::class)->atGeneralElection($legislature);
 
             // The loop closes: election N+1 with its approval phase open.
             $nextElectionId = (string) $this->lifecycle->openSuccessor($election)->id;

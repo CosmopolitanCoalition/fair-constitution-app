@@ -28,9 +28,7 @@ class NodeSurfacePagesTest extends TestCase
         '/node' => 'Node/Home',
         '/node/health' => 'Node/Health',
         '/node/data' => 'Node/Data',
-        '/node/sharing' => 'Node/Sharing',
         '/node/bundles' => 'Node/Bundles',
-        '/node/assistant' => 'Node/Assistant',
         '/node/assistant/agent' => 'Node/CodingAgent',
         '/settings' => 'Personal/Settings',
         '/household' => 'Personal/Household',
@@ -141,11 +139,10 @@ class NodeSurfacePagesTest extends TestCase
             ->has('rights', count(NodeCatalog::ASSISTANT_RIGHTS))->has('after', count(NodeCatalog::AFTER_RELATIONSHIP))
             ->has('replication', count(NodeCatalog::replication())));
 
-        $this->get('/node/sharing')->assertInertia(fn (Assert $p) => $p->component('Node/Sharing')
-            ->has('sharing')->has('peers', 0)->has('audiences', count(NodeCatalog::AUDIENCES))
-            ->has('stores', $stores)->where('stores.0.id', 'calendar')->has('stores.0.name')->has('stores.0.owner')
-            // The sharing page gets the short form of a store: no table name and no note.
-            ->missing('stores.0.table')->missing('stores.0.note'));
+        // Work row W-0579: the links of the box are the second part of the one sharing page.
+        $this->get('/node/sharing')->assertRedirect('/settings/sharing?part=links');
+        $this->get('/settings/sharing?part=links')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Personal/Consent')
+            ->where('part', 'links')->has('sharing.paths')->has('peers', 0)->missing('consent'));
 
         $this->get('/node/bundles')->assertInertia(fn (Assert $p) => $p->component('Node/Bundles')
             ->has('sets', count(\App\Services\Node\Bundles::CATALOG))->where('sets.0.installed', false)->where('can_node', false)
@@ -153,24 +150,21 @@ class NodeSurfacePagesTest extends TestCase
             ->has('host.memory_mb')->has('host.disk_free_gb'));
     }
 
-    public function test_the_assistant_pages_carry_the_tools_the_surfaces_and_the_vault_counts(): void
+    public function test_the_old_assistant_addresses_lead_to_the_pages_that_remain(): void
     {
         $this->actingAs($this->person('dana@example.test'));
 
-        $this->get('/node/assistant')->assertInertia(fn (Assert $p) => $p->component('Node/Assistant')
-            ->has('brains', count(NodeCatalog::brains()))->has('tiers', count(NodeCatalog::tiers()))
-            ->has('stores', count(NodeCatalog::datastores()))->where('stores.0.id', 'calendar')->where('stores.0.assistant', ['read'])->where('stores.0.after', 'drop')
-            ->missing('stores.0.table')
-            ->has('rights', count(NodeCatalog::ASSISTANT_RIGHTS))
-            ->where('vault.keys', 0)->has('vault.secrets'));
-
         // The tools page and the surfaces page were merged into the pages under Settings. The old addresses lead there.
+        $this->get('/node/assistant')->assertRedirect('/settings/tools');
         $this->get('/node/assistant/tools')->assertRedirect('/settings/tools');
         $this->get('/node/assistant/surfaces')->assertRedirect('/settings/interfaces');
     }
 
     public function test_a_guest_on_a_merged_address_is_sent_to_sign_in(): void
     {
+        foreach (['/node/assistant', '/node/sharing', '/civic', '/display/home'] as $old) {
+            $this->get($old)->assertRedirect('/login');
+        }
         $this->get('/node/assistant/tools')->assertRedirect('/login');
         $this->get('/node/assistant/surfaces')->assertRedirect('/login');
     }
@@ -284,7 +278,8 @@ class NodeSurfacePagesTest extends TestCase
         // node/people/invite(s) and node/backups/make came with lane P1 (add a person, back up now).
         // node/people/{id}/verify came with work row W-1069 (the owner verifies a resident, F-IND-030).
         // node/assistant/speak came with work row W-0524 (the drawer reads one reply aloud; a POST with the sign-in check of the node group).
+        // node/reach/tunnel came with work row W-0616 (the node operator asks the box to start or stop the tunnel; commit 3c1b2523e).
         sort($nodeWrites);
-        $this->assertSame(['DELETE node/assistant/shared', 'DELETE node/backups/target', 'DELETE node/people/invites/{id}', 'DELETE node/reach', 'PATCH node/lab/{id}', 'POST node/assistant/chat', 'POST node/assistant/shared', 'POST node/assistant/speak', 'POST node/assistant/start/done', 'POST node/backups/check', 'POST node/backups/make', 'POST node/backups/target', 'POST node/bundles/check', 'POST node/bundles/checks/install', 'POST node/bundles/checks/remove', 'POST node/bundles/checks/{id}/decide', 'POST node/bundles/checks/{id}/remove-data', 'POST node/bundles/programs/check', 'POST node/bundles/programs/request', 'POST node/bundles/set', 'POST node/commands/run', 'POST node/community-demo', 'POST node/community-mode', 'POST node/connect', 'POST node/connect/allow', 'POST node/connect/{id}/confirm', 'POST node/connect/{id}/refuse', 'POST node/connect/{id}/resend', 'POST node/guest-calls/settings', 'POST node/guest-calls/{seat}/remove', 'POST node/kind/join', 'POST node/kind/voice', 'POST node/kits', 'POST node/lab', 'POST node/lab/changes/agent', 'POST node/lab/changes/open', 'POST node/lab/changes/rollback', 'POST node/lab/changes/settings', 'POST node/lab/changes/stage', 'POST node/lab/changes/{id}/approve', 'POST node/lab/changes/{id}/reject', 'POST node/links/requests', 'POST node/links/requests/{id}/decide', 'POST node/links/requests/{id}/withdraw', 'POST node/links/{id}/end', 'POST node/media-worker/switch', 'POST node/offers', 'POST node/offers/allotments', 'POST node/offers/received/{id}/answer', 'POST node/offers/roles', 'POST node/offers/settings', 'POST node/offers/uses/{id}/decide', 'POST node/offers/uses/{id}/end', 'POST node/offers/wire/{id}/end', 'POST node/offers/{id}', 'POST node/offers/{id}/ask', 'POST node/offers/{id}/send', 'POST node/parity/mark', 'POST node/people/invite', 'POST node/people/{id}/verify', 'POST node/reach', 'POST node/reach/address-check', 'POST node/reach/check', 'POST node/update/check', 'POST node/update/rollback', 'POST node/update/settings', 'POST node/update/start', 'POST node/zone', 'POST node/zone/relay/ask', 'POST node/zone/relay/offer', 'POST node/zone/relay/{id}/end', 'PUT node/assistant/agent', 'PUT node/choices/{key}'], $nodeWrites);
+        $this->assertSame(['DELETE node/assistant/shared', 'DELETE node/backups/target', 'DELETE node/people/invites/{id}', 'DELETE node/reach', 'PATCH node/lab/{id}', 'POST node/assistant/chat', 'POST node/assistant/shared', 'POST node/assistant/speak', 'POST node/assistant/start/done', 'POST node/backups/check', 'POST node/backups/make', 'POST node/backups/target', 'POST node/bundles/check', 'POST node/bundles/checks/install', 'POST node/bundles/checks/remove', 'POST node/bundles/checks/{id}/decide', 'POST node/bundles/checks/{id}/remove-data', 'POST node/bundles/programs/check', 'POST node/bundles/programs/request', 'POST node/bundles/set', 'POST node/commands/run', 'POST node/community-demo', 'POST node/community-mode', 'POST node/connect', 'POST node/connect/allow', 'POST node/connect/{id}/confirm', 'POST node/connect/{id}/refuse', 'POST node/connect/{id}/resend', 'POST node/guest-calls/settings', 'POST node/guest-calls/{seat}/remove', 'POST node/kind/join', 'POST node/kind/voice', 'POST node/kits', 'POST node/lab', 'POST node/lab/changes/agent', 'POST node/lab/changes/open', 'POST node/lab/changes/rollback', 'POST node/lab/changes/settings', 'POST node/lab/changes/stage', 'POST node/lab/changes/{id}/approve', 'POST node/lab/changes/{id}/reject', 'POST node/links/requests', 'POST node/links/requests/{id}/decide', 'POST node/links/requests/{id}/withdraw', 'POST node/links/{id}/end', 'POST node/media-worker/switch', 'POST node/offers', 'POST node/offers/allotments', 'POST node/offers/received/{id}/answer', 'POST node/offers/roles', 'POST node/offers/settings', 'POST node/offers/uses/{id}/decide', 'POST node/offers/uses/{id}/end', 'POST node/offers/wire/{id}/end', 'POST node/offers/{id}', 'POST node/offers/{id}/ask', 'POST node/offers/{id}/send', 'POST node/parity/mark', 'POST node/people/invite', 'POST node/people/{id}/verify', 'POST node/reach', 'POST node/reach/address-check', 'POST node/reach/check', 'POST node/reach/tunnel', 'POST node/update/check', 'POST node/update/rollback', 'POST node/update/settings', 'POST node/update/start', 'POST node/zone', 'POST node/zone/relay/ask', 'POST node/zone/relay/offer', 'POST node/zone/relay/{id}/end', 'PUT node/assistant/agent', 'PUT node/choices/{key}'], $nodeWrites);
     }
 }

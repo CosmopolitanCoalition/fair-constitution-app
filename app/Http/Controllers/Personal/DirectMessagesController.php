@@ -70,6 +70,7 @@ class DirectMessagesController extends Controller
         DisplaySession::refuseGuestWrite($r);
         $d = $r->validate([
             'address' => 'nullable|string|max:320',
+            'user_id' => 'nullable|uuid',
             'title' => 'nullable|string|max:120',
             'household_id' => 'nullable|uuid',
             'circle_id' => 'nullable|uuid',
@@ -82,7 +83,10 @@ class DirectMessagesController extends Controller
 
             return isset($result['id']) ? $this->answer($this->messages()->thread($r->user(), $result['id']), 201) : $this->answer($result);
         }
-        $result = $this->messages()->start($r->user(), (string) ($d['address'] ?? ''));
+        // W-0548: a person of my own household is one touch away. No address is needed.
+        $result = ($d['user_id'] ?? null) !== null
+            ? $this->messages()->startWithHousemate($r->user(), (string) $d['user_id'])
+            : $this->messages()->start($r->user(), (string) ($d['address'] ?? ''));
         if ($result['state'] !== 'ready') {
             // "no_link" is the plain state for a person on another box that no link reaches yet.
             return response()->json(['state' => $result['state'], 'message' => $result['problem'] ?? ''], $result['state'] === 'no_link' ? 409 : 422);
@@ -243,7 +247,7 @@ class DirectMessagesController extends Controller
         return response()->json(array_merge($minted, ['sfu_url' => $minted['url']]));
     }
 
-    /** The households and circles a group can be made from. */
+    /** The households and circles a group can be made from, and the people of the households. */
     private function groupSources(Request $r): array
     {
         $uid = (string) $r->user()->id;
@@ -258,7 +262,7 @@ class DirectMessagesController extends Controller
                 ->map(fn ($c) => ['id' => (string) $c->id, 'name' => (string) $c->name])->all()
             : [];
 
-        return ['households' => $households, 'circles' => $circles];
+        return ['households' => $households, 'circles' => $circles, 'people' => $this->messages()->housemates($r->user())];
     }
 
     /** Turns a service answer into a response: 404 for "missing", the sentence for a refusal, else the result. */

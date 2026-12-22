@@ -192,7 +192,7 @@ class SetupStages5to7Test extends TestCase
         $this->assertSame([], array_merge($later['arranged']['shown'], $later['arranged']['more']));
         // The sample person chose other tiles, so the monitoring cards fold under More.
         $owner = SetupSteps::handler('S7.3')->sample($this->ctx('owner'));
-        $this->assertSame(['zabbix', 'unifi'], array_merge($owner['arranged']['shown'], $owner['arranged']['more']));
+        $this->assertSame(['zabbix', 'unifi', 'snmp'], array_merge($owner['arranged']['shown'], $owner['arranged']['more']));
     }
 
     public function test_the_card_parts_hide_operator_only_cards_from_a_later_person(): void

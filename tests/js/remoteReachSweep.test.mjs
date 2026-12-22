@@ -25,7 +25,7 @@ const walk = (rel, out = []) => {
 
 /* The Community pages outside the six directories of the device lane. */
 const DIRS = ['Jurisdictions', 'Proceedings', 'PublicFinance', 'Rooms', 'Social', 'Support', 'System', 'Tour'];
-const MORE = ['Pages/Legislature/Districts.vue', 'Pages/Legislature/TypeBDistricts.vue', 'Pages/Error.vue', 'Pages/Launchpad.vue',
+const MORE = ['Pages/Legislature/Districts.vue', 'Pages/Legislature/TypeBDistricts.vue', 'Pages/Error.vue', 'Components/Home/CommunityToday.vue', 'Components/Home/DisplayToday.vue', 'Components/Sharing/BoxLinks.vue',
     'Pages/Economy/Units.vue', 'Pages/Economy/Stipend.vue', 'Pages/Economy/Help.vue', 'Pages/Economy/Treasury.vue',
     'Components/Legislature/ReadOnlyMapList.vue'];
 const PAGES = [...DIRS.flatMap(d => walk('resources/js/Pages/' + d).filter(p => p.endsWith('.vue'))), ...MORE.map(p => 'resources/js/' + p)].sort();

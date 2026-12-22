@@ -60,6 +60,11 @@ class FormTools
     public static function page(array $args): ?array
     {
         $raw = trim((string) (is_scalar($args['form_id'] ?? null) ? $args['form_id'] : ''));
+        // Work row W-0700: the guide of the endorsement form is the guide of a candidate. A bill has none.
+        $values = is_array($args['values'] ?? null) ? $args['values'] : [];
+        if (! self::blank($values['subject_type'] ?? null)) {
+            return null;
+        }
 
         return $raw !== '' && FormRegistry::exists($raw) ? (self::GUIDES[FormRegistry::canonical($raw)] ?? null) : null;
     }
@@ -270,6 +275,10 @@ class FormTools
         // Lane N1: "endorse a candidate" and "take back my endorsement" name their forms without an id.
         if (! isset($args['form_id']) && preg_match('/\bendors/', $norm)) {
             $args['form_id'] = preg_match('/\b(take back|withdraw|remove|undo)\b/', $norm) ? 'F-IND-026' : 'F-IND-025';
+            // Work row W-0700: the words name what is endorsed when it is not a candidate.
+            if (preg_match('/\b(bill|law|referendum|petition|chamber vote|floor vote)\b/', $norm, $m) && ! preg_match('/\bcandida/', $norm)) {
+                $args['values'] = ['subject_type' => str_ends_with($m[1], ' vote') ? 'chamber_vote' : $m[1]];
+            }
         }
         foreach (['organization' => 'organization', 'community' => 'community', 'court' => 'court'] as $word => $place) {
             if (str_contains($norm, $word)) {
@@ -290,6 +299,9 @@ class FormTools
         'case' => 'case_id', 'organization' => 'organization_id', 'place' => 'jurisdiction_id',
     ];
 
+    /** W-0700: the kinds of the item in front that take a public endorsement as a subject (CivicEndorsement::SUBJECTS). */
+    private const ENDORSED_IN_FRONT = ['bill', 'petition'];
+
     /**
      * W-0598: an act on "this", read from the words of a turn with no model. The words name an act of the
      * kind of item in front ("sign this" with a petition in front). The answer is the form and the values the
@@ -309,6 +321,15 @@ class FormTools
         $norm = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^\p{L}\p{N}\s]/u', ' ', mb_strtolower($said))));
         $norm = (string) preg_replace('/^please /', '', $norm);
         $one = fn (string $word): string => '(?:this|it|this one|this '.$word.')';
+        // Work row W-0700: a public endorsement of the bill or the petition in front. The words of support keep their letters.
+        if (in_array($kind, self::ENDORSED_IN_FRONT, true)) {
+            if (preg_match('/^(?:please\s+)?endorse\s+(?:this(?:\s+one|\s+'.$kind.')?|it)(?:\s*[,:]?\s*because\s+(.+))?$/iu', $said, $m)) {
+                return ['form_id' => 'F-IND-025', 'values' => ['subject_type' => $kind] + (trim((string) ($m[1] ?? '')) !== '' ? ['statement' => trim((string) $m[1])] : [])];
+            }
+            if (preg_match('/^(?:take back|withdraw|remove) my endorsement(?: (?:of|from|on) '.$one($kind).')?$/', $norm)) {
+                return ['form_id' => 'F-IND-026', 'values' => ['subject_type' => $kind]];
+            }
+        }
         switch ($kind) {
             case 'petition':
                 if (preg_match('/^sign '.$one('petition').'$/', $norm)) {
@@ -393,6 +414,11 @@ class FormTools
             // The form takes the election of the race.
             $field = 'election_id';
             $value = null;
+        }
+        // W-0700: an endorsement takes the bill or the petition in front as its subject, when the call names that kind.
+        if (in_array($id, ['F-IND-025', 'F-IND-026'], true) && in_array($front['kind'], self::ENDORSED_IN_FRONT, true)
+            && ($given['subject_type'] ?? null) === $front['kind']) {
+            $field = 'subject_id';
         }
         if (! $open($field)) {
             return $args;

@@ -140,5 +140,6 @@
   "pp_verified_vouch": "Verified by vouchers",
   "pp_verified_first_start": "Verified by first start",
   "pp_verified_proof": "Verified by an identity proof",
-  "pp_not_verified": "Not verified"
+  "pp_not_verified": "Not verified",
+  "pp_verify_declared": "On this box a home is confirmed at once when a person declares it. Nobody verifies a resident yet."
 }

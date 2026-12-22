@@ -309,7 +309,7 @@
   "places_residency_waiting": "Your home in {place} is recorded. Residency is confirmed after the check-in days.",
   "places_residency_kept": "Your home in {place} was already recorded.",
   "places_residency_not_recorded": "Your places are saved. Your residency could not be recorded now. You can record it later on the residency page.",
-  "places_rule": "A home you state is confirmed after the set number of check-in days, unless your residency is verified. The first owner of a box is verified by the first start.",
+  "places_rule": "Each box sets how a home is confirmed. This page says the rule for your home when you save your places.",
   "places_rule_first_owner": "You are the first owner of this box, so first start verifies you. Your home is confirmed at once. Other people wait the set days unless you verify them or residents vouch for them.",
   "places_rule_days": "Your residency is not verified. This place asks for {days} check-in days.",
   "places_rule_verified": "Your residency is verified. A home you state is confirmed at once.",
@@ -474,5 +474,6 @@
   "done_where": "Where this box is",
   "done_where_skipped": "Not set yet. You can add it in Settings.",
   "done_community": "Community part",
-  "no_box_voice": "This box has no voice for {language}. The words stay on the screen, and your browser reads them aloud if it has a voice for {language}."
+  "no_box_voice": "This box has no voice for {language}. The words stay on the screen, and your browser reads them aloud if it has a voice for {language}.",
+  "places_rule_declared": "A home you state on this box is confirmed at once."
 }

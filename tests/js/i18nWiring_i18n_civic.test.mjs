@@ -34,7 +34,7 @@ const NS = 'c_civic';
 // Page paths built from segments, never a single literal (census note).
 const PAGES = [
     ['Pages', 'Civic', 'Halls.vue'],
-    ['Pages', 'Civic', 'Home.vue'],
+    ['Components', 'Home', 'CommunityToday.vue'],
     ['Pages', 'Civic', 'IdentityVerification.vue'],
     ['Pages', 'Civic', 'Journey.vue'],
     ['Pages', 'Civic', 'PetitionDetail.vue'],

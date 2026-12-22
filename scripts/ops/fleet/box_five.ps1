@@ -20,6 +20,7 @@ param(
 #
 #   docker      Docker Desktop answers (update: it is started when it is off)
 #   parts       the parts of the app run (update: docker compose up -d)
+#   image       the image of the app is made from the build files of this code (update: it is built)
 #   migrate     no database change is pending (update: php artisan migrate --force)
 #   interface   the built interface is not older than its source files (update: it is built)
 #   restart     update only: the app, the caches, horizon and the scheduler
@@ -27,8 +28,8 @@ param(
 #   proof       update with -Proof: the practice proof
 #
 # Progress lines go to the screen. The LAST line of standard output is one line of JSON, with the
-# same names as box_update.sh and three more:
-#   {"box","from","to","state","version","commit","healthy","seconds","step","pending","interface","proof"}
+# same names as box_update.sh and four more:
+#   {"box","from","to","state","version","commit","healthy","seconds","step","pending","interface","image","proof"}
 # state: state | updated | unchanged | failed. "commit" is the code version for the Status tab.
 # Exit code: 0 healthy (state, updated or unchanged); 1 not healthy or a failed step.
 #
@@ -71,8 +72,9 @@ function Test-Docker { return ((Run docker info).rc -eq 0) }
 # A list that cannot be read is never "none".
 function Get-Pending {
     $r = Run docker compose exec -T app php artisan migrate:status
-    if ($r.rc -ne 0 -or @($r.out | Where-Object { $_ -match 'Ran|Pending' }).Count -eq 0) { return -1 }
-    return @($r.out | Where-Object { $_ -match 'Pending' }).Count
+    if ($r.rc -ne 0 -or @($r.out | Where-Object { $_ -cmatch '(Ran|Pending)\s*$' }).Count -eq 0) { return -1 }
+    # The state is the last word of a line. The name of a change can hold the word "pending".
+    return @($r.out | Where-Object { $_ -cmatch 'Pending\s*$' }).Count
 }
 # Get-Interface: current | old | missing. Old: a source file of the interface is newer than the build.
 function Get-Interface {
@@ -87,6 +89,37 @@ function Get-Interface {
     }
     return 'current'
 }
+# Get-ImageFiles: the build files of the images of the app parts. Get-ImagePrint: one short text that
+# changes when any of them changes.
+$ImageFiles = @('docker\php\Dockerfile', 'docker\etl\Dockerfile')
+$ImageStamp = Join-Path $Folder 'storage\framework\cache\box-five-image.txt'
+function Get-ImagePrint {
+    $text = ''
+    foreach ($p in $ImageFiles) {
+        $full = Join-Path $Folder $p
+        if (Test-Path -LiteralPath $full) { $text += $p + '=' + (Get-FileHash -LiteralPath $full -Algorithm SHA256).Hash + ';' }
+    }
+    return $text
+}
+# Get-Image: current | old | unknown. Current: this script built the image from these build files, or
+# the image is newer than the last change of the build files in the code history. "docker compose
+# up -d" alone keeps an old image, and the app then lacks the programs a newer build file adds.
+function Get-Image {
+    $print = Get-ImagePrint
+    if ($print -eq '') { return 'current' }
+    if ((Test-Path -LiteralPath $ImageStamp) -and ([System.IO.File]::ReadAllText($ImageStamp).Trim() -eq $print)) { return 'current' }
+    $r = Run docker compose images -q app
+    $id = @($r.out | Where-Object { $_ -match '^(sha256:)?[0-9a-f]{12,64}$' }) | Select-Object -First 1
+    if ($r.rc -ne 0 -or -not $id) { return 'unknown' }
+    $made = Run docker image inspect --format '{{.Created}}' $id
+    $change = Run git log -1 --format=%cI -- docker/php/Dockerfile docker/etl/Dockerfile
+    try {
+        $madeAt = [DateTimeOffset]::Parse(("" + $made.out[0]).Trim(), [Globalization.CultureInfo]::InvariantCulture)
+        $changeAt = [DateTimeOffset]::Parse(("" + $change.out[0]).Trim(), [Globalization.CultureInfo]::InvariantCulture)
+    } catch { return 'unknown' }
+    if ($madeAt -lt $changeAt) { return 'old' }
+    return 'current'
+}
 function Test-Up {
     $url = "http://localhost:$(Get-EnvPort)/up"
     if ($env:BOX_FIVE_UP_URL) { $url = $env:BOX_FIVE_UP_URL }
@@ -99,13 +132,13 @@ function Get-Version {
     return ''
 }
 function Finish([string]$state, [string]$step, [string]$from, [string]$proof) {
-    $pending = -1; $up = $false; $version = ''
-    if (Test-Docker) { $pending = Get-Pending; $up = Test-Up; $version = Get-Version }
+    $pending = -1; $up = $false; $version = ''; $image = 'unknown'
+    if (Test-Docker) { $pending = Get-Pending; $up = Test-Up; $version = Get-Version; $image = Get-Image }
     $interface = Get-Interface
-    $healthy = ($up -and $pending -eq 0 -and $interface -eq 'current' -and $state -ne 'failed' -and $proof -ne 'failed')
+    $healthy = ($up -and $pending -eq 0 -and $interface -eq 'current' -and $image -ne 'old' -and $state -ne 'failed' -and $proof -ne 'failed')
     $commit = Get-Commit
     $o = [ordered]@{ box = $Box; from = $from; to = $commit; state = $state; version = $version; commit = $commit; healthy = $healthy
-        seconds = [int]((Get-Date) - $T0).TotalSeconds; step = $step; pending = $pending; interface = $interface; proof = $proof }
+        seconds = [int]((Get-Date) - $T0).TotalSeconds; step = $step; pending = $pending; interface = $interface; image = $image; proof = $proof }
     Write-Output ($o | ConvertTo-Json -Compress)
     if ($healthy) { exit 0 }
     exit 1
@@ -128,6 +161,15 @@ if (-not (Test-Docker)) {
         if ($waited -ge $Wait) { Fail 'docker' 'Docker Desktop does not answer. Open Docker Desktop and wait until it says "Engine running".' $from }
         Start-Sleep -Seconds $Pause; $waited += [Math]::Max(1, $Pause)
     }
+    $changed = $true
+}
+$image = Get-Image
+Say ("image: the image of the app is {0}" -f $image)
+if ($image -eq 'old') {
+    $r = Run docker compose build
+    if ($r.rc -ne 0) { Fail 'image' ('The image build failed: ' + ($r.out | Select-Object -Last 1)) $from }
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ImageStamp) | Out-Null
+    [System.IO.File]::WriteAllText($ImageStamp, (Get-ImagePrint))
     $changed = $true
 }
 Say 'parts: starting the parts of the app that are off'

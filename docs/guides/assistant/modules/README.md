@@ -26,7 +26,7 @@ The set-up guides of the ways to reach the assistant are one folder up: [app.md]
 | [Messages and posts](messages-posts.md) | Sends a message or writes a post, after you approve it. | 2 |
 | [My settings](my-settings.md) | Changes one of a short list of your own settings, after you approve it. | 1 |
 | [Home devices](home-devices.md) | Switches one of your connected devices, after you approve it. | 1 |
-| [Voting](voting.md) | Carries your choices to a ballot. Nothing is cast before you approve the ballot card. | 3 |
+| [Voting](voting.md) | Carries your choices to a ballot. Nothing is cast before you approve the ballot card. | 4 |
 | [Timers and alarms](timers.md) | Sets, reads, pauses and cancels your own timers and alarms. | 1 |
 | [Video projects](content.md) | Says where your video projects stand, and starts a cut, a translation or the preparation of a recording after you approve it. | 4 |
 | [Decks and outside posts](publishing.md) | Builds a deck, drafts outside posts, sets the time of a draft and reads your post queue. It makes only drafts. You approve each post yourself. | 4 |

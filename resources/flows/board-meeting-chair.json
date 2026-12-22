@@ -1,0 +1,330 @@
+{
+    "id": "board-meeting-chair",
+    "version": 1,
+    "title": "bmc_title",
+    "catalogue": "c_flow_org",
+    "spoken_names": [
+        "run a board meeting",
+        "board meeting as chair",
+        "chair the board meeting",
+        "open a board meeting"
+    ],
+    "keywords": [
+        "board",
+        "meeting",
+        "chair",
+        "agenda",
+        "minutes"
+    ],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-28"
+    ],
+    "space": "organization",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "practice": "sample-board-meeting-chair",
+    "minutes": 8,
+    "group": "board",
+    "launch": [
+        {
+            "surface": "organizations.board.chair",
+            "label": "bmc_launch",
+            "subject": "board",
+            "show": "may-act"
+        },
+        {
+            "surface": "rooms.board.chair",
+            "label": "bmc_launch",
+            "subject": "board",
+            "show": "may-act"
+        }
+    ],
+    "offer": [
+        {
+            "role": "R-28",
+            "reason": "bmc_offer_role"
+        }
+    ],
+    "done": "/organizations",
+    "steps": [
+        {
+            "id": "board",
+            "kind": "info",
+            "chapter": "org",
+            "title": "bmc_board_h",
+            "lede": "bmc_board_lede",
+            "say": "bmc_board_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bm.chair"
+            }
+        },
+        {
+            "id": "plan",
+            "kind": "input",
+            "chapter": "meeting",
+            "title": "bmc_plan_h",
+            "lede": "bmc_plan_lede",
+            "say": "bmc_plan_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "fields": [
+                {
+                    "name": "title",
+                    "type": "text",
+                    "label": "bmc_plan_title",
+                    "required": true,
+                    "max": 160
+                },
+                {
+                    "name": "agenda",
+                    "type": "textarea",
+                    "label": "bmc_plan_agenda",
+                    "max": 4000
+                }
+            ],
+            "valid": {
+                "set": "answers.plan.title"
+            }
+        },
+        {
+            "id": "open",
+            "kind": "act",
+            "chapter": "meeting",
+            "title": "bmc_open_h",
+            "lede": "bmc_open_lede",
+            "say": "bmc_open_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "service": "bm.open",
+                "label": "bmc_open_button",
+                "payload": {
+                    "board_id": "facts.subject.id",
+                    "title": "answers.plan.title",
+                    "agenda": "answers.plan.agenda"
+                }
+            }
+        },
+        {
+            "id": "floor",
+            "kind": "info",
+            "chapter": "floor",
+            "title": "bmc_floor_h",
+            "lede": "bmc_floor_lede",
+            "say": "bmc_floor_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bm.chair"
+            }
+        },
+        {
+            "id": "recognize",
+            "kind": "act",
+            "chapter": "floor",
+            "title": "bmc_recognize_h",
+            "lede": "bmc_recognize_lede",
+            "say": "bmc_recognize_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "service": "bm.recognize",
+                "label": "bmc_recognize_button",
+                "payload": {
+                    "board_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "motion",
+            "kind": "info",
+            "chapter": "motion",
+            "title": "bmc_motion_h",
+            "lede": "bmc_motion_lede",
+            "say": "bmc_motion_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bm.chair"
+            }
+        },
+        {
+            "id": "value",
+            "kind": "choice",
+            "chapter": "vote",
+            "title": "bmc_value_h",
+            "lede": "bmc_value_lede",
+            "say": "bmc_value_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "bmc_value_yes"
+                },
+                {
+                    "value": "no",
+                    "label": "bmc_value_no"
+                },
+                {
+                    "value": "abstain",
+                    "label": "bmc_value_abstain"
+                }
+            ],
+            "valid": {
+                "set": "answers.value.value"
+            }
+        },
+        {
+            "id": "cast",
+            "kind": "act",
+            "chapter": "vote",
+            "title": "bmc_cast_h",
+            "lede": "bmc_cast_lede",
+            "say": "bmc_cast_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "service": "bm.vote",
+                "label": "bmc_cast_button",
+                "payload": {
+                    "board_id": "facts.subject.id",
+                    "value": "answers.value.value"
+                }
+            }
+        },
+        {
+            "id": "count",
+            "kind": "info",
+            "chapter": "vote",
+            "title": "bmc_count_h",
+            "lede": "bmc_count_lede",
+            "say": "bmc_count_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bm.chair"
+            }
+        },
+        {
+            "id": "close",
+            "kind": "act",
+            "chapter": "close",
+            "title": "bmc_close_h",
+            "lede": "bmc_close_lede",
+            "say": "bmc_close_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "service": "bm.close",
+                "label": "bmc_close_button",
+                "payload": {
+                    "board_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "minutes",
+            "kind": "info",
+            "chapter": "close",
+            "title": "bmc_minutes_h",
+            "lede": "bmc_minutes_lede",
+            "say": "bmc_minutes_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bm.minutes"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "bmc_check_h",
+            "lede": "bmc_check_lede",
+            "say": "bmc_check_say",
+            "questions": [
+                {
+                    "id": "floor",
+                    "q": "bmc_q_floor",
+                    "answer": "first",
+                    "options": [
+                        {
+                            "value": "first",
+                            "label": "bmc_q_floor_first"
+                        },
+                        {
+                            "value": "chair",
+                            "label": "bmc_q_floor_chair"
+                        }
+                    ]
+                },
+                {
+                    "id": "novote",
+                    "q": "bmc_q_novote",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "bmc_q_novote_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "bmc_q_novote_yes"
+                        }
+                    ]
+                },
+                {
+                    "id": "minutes",
+                    "q": "bmc_q_minutes",
+                    "answer": "record",
+                    "options": [
+                        {
+                            "value": "record",
+                            "label": "bmc_q_minutes_record"
+                        },
+                        {
+                            "value": "chair",
+                            "label": "bmc_q_minutes_chair"
+                        }
+                    ]
+                }
+            ],
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            }
+        }
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "learn": "bmc_learn"
+}

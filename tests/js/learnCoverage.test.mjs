@@ -64,9 +64,13 @@ function englishCatalogue() {
 function pageSources(component) {
     const main = read(`resources/js/Pages/${component}.vue`);
     const parts = [main];
-    for (const m of main.matchAll(/from\s+'@\/Components\/([^']+\.vue)'/g)) {
-        const rel = 'resources/js/Components/' + m[1];
-        if (existsSync(path.join(root, rel))) parts.push(read(rel));
+    const imported = (source) => [...source.matchAll(/from\s+'@\/Components\/([^']+\.vue)'/g)]
+        .map((m) => 'resources/js/Components/' + m[1]).filter((rel) => existsSync(path.join(root, rel)));
+    for (const rel of imported(main)) {
+        const source = read(rel);
+        parts.push(source);
+        // W-0579: a merged page holds each former page as a part, so the components of a part count too.
+        if (/^resources\/js\/Components\/(Home|Sharing)\//.test(rel)) parts.push(...imported(source).map(read));
     }
     return parts.join('\n');
 }
@@ -266,7 +270,7 @@ test('the check lists every page row with an address, and a page with no Learn t
     const added = [...PAGES, { id: 'made-up-page', label: 'Made up', href: '/made-up/page', area: 'workspace' }];
     assert.deepEqual(pagesWithoutLearn(added), ['made-up-page']);
     // A new page on a route the reader knows, still with no text of its own and no authored surface text.
-    const second = [...PAGES, { id: 'made-up-two', label: 'Made up two', href: '/launchpad', area: 'me' }];
+    const second = [...PAGES, { id: 'made-up-two', label: 'Made up two', href: '/', area: 'me' }];
     assert.deepEqual(pagesWithoutLearn(second), ['made-up-two']);
 });
 
@@ -301,7 +305,10 @@ test('the reader follows a resolver address, a helper, a closure route and a red
     assert.equal(rows['commons-halls'].source, 'surface:civic/commons-halls');
     // Closure routes, a method with a guard page before its real page, and /setup.
     assert.equal(rows['front-door'].component, 'Home');
-    assert.equal(rows.launchpad.component, 'Launchpad');
+    // Work row W-0579: the community part and the screen part of the one start page.
+    assert.deepEqual([rows.home.component, rows.home.source], ['Personal/Home', 'surface:civic/home']);
+    assert.equal(rows['display-home'].component, 'Personal/Home');
+    assert.equal(rows['node-sharing'].component, 'Personal/Consent');
     assert.equal(rows['tour-index'].component, 'Tour/Index');
     assert.equal(rows['first-start'].component, 'Flows/Run');
     assert.equal(rows['setup-wizard'].component, 'Setup/Bootstrap');

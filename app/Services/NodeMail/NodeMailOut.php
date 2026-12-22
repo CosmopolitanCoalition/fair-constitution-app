@@ -169,11 +169,19 @@ class NodeMailOut
                 if (in_array(mb_substr($route['address'], 0, 255), $done, true)) {
                     continue;
                 }
-                if ($route['way'] === 'here') {
+                if (! empty($route['hosted'])) {
+                    $state = $this->inbox->takeHosted($email->toString(), $from, $route['address'], $route);
+                    if ($state !== 'kept') {
+                        throw new \RuntimeException('The hosted inbox did not take the message: '.$state.'.');
+                    }
+                    $this->log($uid, $from, $route['address'], 'here', 'sent', (string) $draft->id);
+                } elseif ($route['way'] === 'here') {
                     $this->inbox->store($email->toString(), $from, $route['address'], $route['users'] ?? []);
                     $this->log($uid, $from, $route['address'], 'here', 'sent', (string) $draft->id);
                 } elseif ($route['way'] === 'mesh') {
-                    $this->overMesh($user, $route['address'], $draft);
+                    if (! $this->toHosted($route, $from, $email->toString())) {
+                        $this->overMesh($user, $route['address'], $draft);
+                    }
                     $this->log($uid, $from, $route['address'], 'mesh', 'sent', (string) $draft->id);
                 }
             }
@@ -225,6 +233,24 @@ class NodeMailOut
             ? new Envelope(new Address($from), array_map(fn ($a) => new Address($a), $recipients))
             : Envelope::create($message);
         Mail::mailer($mailer)->getSymfonyTransport()->send($message, $envelope);
+    }
+
+    /**
+     * W-0508: an address with a plus chain may be an inbox that the other box hosts. That box is asked
+     * first. False when it hosts no such inbox, so the message goes to the conversation.
+     */
+    private function toHosted(array $route, string $from, string $raw): bool
+    {
+        if (! str_contains((string) strstr($route['address'], '@', true), '+') || empty($route['server_id'])) {
+            return false;
+        }
+        $answer = app(Hosted\HostedWire::class)->tell((string) $route['server_id'], ['type' => 'mail', 'from' => $from, 'to' => $route['address'], 'raw' => base64_encode($raw)]);
+        $state = $answer[1]['state'] ?? null;
+        if (in_array($state, ['slow_down', 'too_big'], true)) {
+            throw new \RuntimeException('The hosted inbox did not take the message: '.$state.'.');
+        }
+
+        return $state === 'kept';
     }
 
     /** Sends the text over the mesh link, through the conversation with that person. */

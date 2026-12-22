@@ -30,7 +30,7 @@ import GuestCallsOwnerPanel from '@/Components/Civic/Room/GuestCallsOwnerPanel.v
 const props = defineProps({ people: { type: Array, default: () => [] }, total: Number, q: String, page: Number, more: Boolean, registration: String,
     invites: { type: Array, default: () => [] },
     // Work row W-1069: the owner verifies a person of this box (F-IND-030).
-    verification: { type: Object, default: () => ({ mode: 'owner', owner_path: false, days: 30 }) } });
+    verification: { type: Object, default: () => ({ mode: 'owner', at_once: false, owner_path: false, days: 30 }) } });
 const { t, locale } = useI18n();
 const search = ref(props.q || '');
 const busy = ref(false), error = ref(''), link = ref(null);
@@ -127,8 +127,12 @@ async function resetLink(person, clear) {
         </FrameCard>
 
         <FrameCard :title="t('c_boxpages.pp_verify_title')" mark="shield" space="box">
-            <p class="frame-row-s">{{ t('c_boxpages.pp_verify_intro', { days: verification.days }) }}</p>
-            <p class="frame-row-s">{{ verification.owner_path ? t('c_boxpages.pp_verify_how') : t('c_boxpages.pp_verify_off') }}</p>
+            <!-- W-1085: the box confirms a declared home at once, so nobody verifies. -->
+            <p v-if="verification.at_once" class="frame-row-s">{{ t('c_boxpages.pp_verify_declared') }}</p>
+            <template v-else>
+                <p class="frame-row-s">{{ t('c_boxpages.pp_verify_intro', { days: verification.days }) }}</p>
+                <p class="frame-row-s">{{ verification.owner_path ? t('c_boxpages.pp_verify_how') : t('c_boxpages.pp_verify_off') }}</p>
+            </template>
             <p class="frame-row-s">{{ t('c_boxpages.pp_verify_right') }}</p>
             <div v-if="verifyNotice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ verifyNotice }}</p></div>
             <div v-if="verifyError" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ verifyError }}</p></div>

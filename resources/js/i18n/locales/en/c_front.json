@@ -303,5 +303,10 @@
   "reset.intro": "This link works once. Choose a new password, then sign in.",
   "reset.field_new": "New password",
   "reset.field_again": "New password again",
-  "reset.submit": "Change password"
+  "reset.submit": "Change password",
+  "landing.household_intro": "is a private household. Only its people see it. Create an account or log in, and you are part of it.",
+  "landing.kind_household": "a private household",
+  "landing.kind_person": "a person who knows you",
+  "landing.person_intro": "{name} wants to connect with you. Create an account or log in to answer.",
+  "landing.private_home_pill": "Private, only for people who are invited"
 }

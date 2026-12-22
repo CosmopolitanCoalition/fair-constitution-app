@@ -100,7 +100,7 @@ const JOIN_HREF = '/setup/walk/S2.7';
     <div class="frame-page">
         <SpaceHead space="organizations" :title="t('c_orgspace.reg_title')" :intro="t('c_institutions.registry.intro')">
             <button v-if="isAssociated" type="button" class="btn btn--primary btn--sm" @click="startHere">{{ t('c_orgspace.start_org') }}</button>
-            <Link v-else href="/civic" class="btn btn--primary btn--sm">{{ t('c_orgspace.start_org') }}</Link>
+            <Link v-else href="/workspace?part=community" class="btn btn--primary btn--sm">{{ t('c_orgspace.start_org') }}</Link>
             <Link :href="JOIN_HREF" class="btn btn--ghost btn--sm">{{ t('c_orgspace.join_org') }}</Link>
         </SpaceHead>
 
@@ -159,7 +159,7 @@ const JOIN_HREF = '/setup/walk/S2.7';
 
         <!-- A person with no home place yet: starting one waits on that step. Reading stays open. -->
         <EmptyState v-if="!isAssociated" icon="map-pin" :title="t('c_orgspace.reg_need_home_title')" :body="t('c_orgspace.reg_need_home_body')">
-            <Link href="/civic" class="btn btn--primary btn--sm">{{ t('c_orgspace.reg_need_home_action') }}</Link>
+            <Link href="/workspace?part=community" class="btn btn--primary btn--sm">{{ t('c_orgspace.reg_need_home_action') }}</Link>
         </EmptyState>
 
         <FrameCard v-if="startCard" :title="t('c_institutions.registry.start_join_title')" data-card="start-or-join">

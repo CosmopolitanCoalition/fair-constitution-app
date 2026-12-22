@@ -2,6 +2,7 @@
 
 namespace App\Services\Legislature;
 
+use App\Models\Vacancy;
 use App\Support\QuorumLaw;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -16,7 +17,8 @@ use Illuminate\Support\Facades\Schema;
  *
  * The pass never removes a serving member. When the new number is below the number of
  * serving Type B members, or an open election carries a Type B race, the pass writes
- * nothing and answers 'waiting' with the reason.
+ * nothing and answers 'waiting' with the reason. At zero the seats end at the next general
+ * election of the chamber (PanelSeatsEnd, operator ruling 2026-12-20).
  */
 final class TypeBResize
 {
@@ -30,6 +32,14 @@ final class TypeBResize
         }
 
         return $key === self::SETTING && is_numeric($value) && (float) $value === 0.0;
+    }
+
+    /** True when the place's own setting is zero. A zero of a parent does not bind the place. */
+    public static function choseZero(string $jurisdictionId): bool
+    {
+        $own = DB::table('constitutional_settings')->where('jurisdiction_id', $jurisdictionId)->value(self::SETTING);
+
+        return $own !== null && (int) $own === 0;
     }
 
     /**
@@ -115,7 +125,10 @@ final class TypeBResize
         });
     }
 
-    /** An election of this legislature that is not closed and holds a Type B race. */
+    /**
+     * An election of this legislature that is not closed and holds a Type B race. A special
+     * election for a seat that ended fills no seat, so it does not count.
+     */
     private function openTypeBRace(string $legislatureId): bool
     {
         if (! Schema::hasTable('elections') || ! Schema::hasTable('election_races')) {
@@ -127,7 +140,10 @@ final class TypeBResize
             ->where('e.legislature_id', $legislatureId)
             ->whereNotIn('e.status', ['certified', 'audit_rerun', 'final', 'cancelled'])
             ->where('r.seat_kind', 'type_b')
+            ->whereNull('r.deleted_at')
             ->whereNull('e.deleted_at')
+            ->when(Schema::hasTable('vacancies') && Schema::hasColumn('elections', 'vacancy_id'), fn ($q) => $q->whereNotExists(fn ($w) => $w
+                ->from('vacancies as v')->whereColumn('v.id', 'e.vacancy_id')->where('v.status', Vacancy::STATUS_SEAT_ENDED)))
             ->exists();
     }
 }

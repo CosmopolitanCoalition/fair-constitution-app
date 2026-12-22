@@ -5,9 +5,9 @@ namespace App\Services\Transcripts;
 use App\Http\Presenters\CandidacyPanel;
 use App\Jobs\Transcripts\TranscribeLiveCaption;
 use App\Models\User;
+use App\Services\Assistant\Voice\CaptionSpeech;
 use App\Services\Assistant\Voice\Transcriber;
 use App\Services\Assistant\Voice\WavFile;
-use App\Services\Assistant\Voice\WyomingSpeech;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -233,8 +233,8 @@ class LiveCaptions
             }
             try {
                 $audio = WavFile::read($disk->path($piece['path']));
-                // Only the service of this box: the audio of captions never leaves it.
-                $stt = app()->bound(Transcriber::class) ? app(Transcriber::class) : new WyomingSpeech;
+                // Only the services of this box: the audio of captions never leaves it. The fast streaming one is asked first.
+                $stt = app()->bound(Transcriber::class) ? app(Transcriber::class) : new CaptionSpeech;
                 $text = trim(mb_substr($stt->transcribe($audio['pcm'], $audio['rate'], $audio['width'], $audio['channels']), 0, self::TEXT_MAX));
             } catch (\Throwable $e) {
                 report($e);

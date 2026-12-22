@@ -27,6 +27,8 @@ final class InstitutionActWorkspace
         'elect-executive' => ['form' => 'F-LEG-015', 'kind' => 'exec_conversion', 'name' => 'Create an elected executive'],
         'create-department' => ['form' => 'F-LEG-016', 'kind' => 'department_creation', 'name' => 'Create a department'],
         'create-court' => ['form' => 'F-LEG-017', 'kind' => 'judiciary_creation', 'name' => 'Create an appointed court'],
+        // Work row W-0711: a court for one subject, beside the general court. The proposal kind is the one of create-court.
+        'create-subject-court' => ['form' => 'F-LEG-017', 'name' => 'Create a court for one subject'],
         'elect-court' => ['form' => 'F-LEG-018', 'kind' => 'judiciary_conversion', 'name' => 'Convert a court to elections'],
         'create-cgc' => ['form' => 'F-LEG-019', 'kind' => 'cgc_creation', 'name' => 'Create a common-good corporation'],
         // Lane court-paths (W-0687): the legislature that created the court dissolves it.
@@ -44,7 +46,11 @@ final class InstitutionActWorkspace
     {
         $member = $this->member($legislature, $user);
         $executive = Executive::query()->where('jurisdiction_id', $legislature->jurisdiction_id)->first(['id', 'status']);
-        $court = Judiciary::query()->where('jurisdiction_id', $legislature->jurisdiction_id)->first(['id', 'status', 'court_name', 'min_judges']);
+        $court = Judiciary::query()->general()->where('jurisdiction_id', $legislature->jurisdiction_id)->first(['id', 'status', 'court_name', 'min_judges']);
+        // Work row W-0711: every court of the place that an act can dissolve, the general court first.
+        $courts = Judiciary::query()->where('jurisdiction_id', $legislature->jurisdiction_id)
+            ->whereIn('status', \App\Services\Judiciary\CourtDissolutionService::DISSOLVABLE_STATUSES)->orderBy('created_at')->limit(50)->get()
+            ->sortBy(fn ($c) => $c->subject === null ? 0 : 1)->values();
         $actions = [];
         foreach (self::ACTIONS as $key => $meta) {
             $reason = match ($key) {
@@ -52,9 +58,10 @@ final class InstitutionActWorkspace
                 'elect-executive' => in_array($executive?->status, ['forming', 'delegated'], true) ? null : __('The executive must be awaiting formation or currently delegated.'),
                 'create-department' => in_array($executive?->status, ['delegated', 'elected'], true) ? null : __('Delegate or elect this jurisdiction’s overseeing executive first.'),
                 'create-court' => $court?->status === 'forming' ? null : __('Court creation requires a judiciary awaiting formation.'),
+                'create-subject-court' => $court !== null && Judiciary::hasSubjects() ? null : __('This place has no court row yet.'),
                 'elect-court' => $court?->status === 'appointed' ? null : __('Conversion requires an appointed court.'),
                 // Lane court-paths: a court that exists and is not yet dissolved.
-                'dissolve-court' => in_array($court?->status, \App\Services\Judiciary\CourtDissolutionService::DISSOLVABLE_STATUSES, true) ? null : __('There is no court here to dissolve.'),
+                'dissolve-court' => $courts->isNotEmpty() ? null : __('There is no court here to dissolve.'),
                 default => null,
             };
             $actions[] = ['key' => $key, 'name' => __($meta['name']), 'ready' => $reason === null, 'reason' => $reason];
@@ -64,7 +71,8 @@ final class InstitutionActWorkspace
             'isSpeaker' => $member !== null && (string) $legislature->speaker_id === (string) $member->id,
             'role' => $member === null ? __('Public preview') : ((string) $legislature->speaker_id === (string) $member->id ? __('Speaker') : __('Legislator')),
             'executive' => $executive ? ['id' => $executive->id, 'href' => '/executives/'.$executive->id, 'status' => $executive->status] : null,
-            'court' => $court ? ['id' => $court->id, 'name' => $court->court_name, 'href' => '/judiciaries/'.$court->id, 'status' => $court->status, 'minimumJudges' => $court->min_judges] : null];
+            'court' => $court ? ['id' => $court->id, 'name' => $court->court_name, 'href' => '/judiciaries/'.$court->id, 'status' => $court->status, 'minimumJudges' => $court->min_judges] : null,
+            'courts' => $courts->map(fn ($c) => ['id' => (string) $c->id, 'name' => $c->court_name, 'subject' => $c->subject])->all()];
     }
 
     public function proposals(Request $request, Legislature $legislature): array
@@ -81,7 +89,7 @@ final class InstitutionActWorkspace
             if (isset($payload['kind'])) {
                 $details[] = ['label' => __('Department function'), 'value' => ['chief_executive' => __('Chief executive'), 'treasury' => __('Treasury'), 'defense' => __('Defense'), 'state' => __('State'), 'justice' => __('Justice'), 'other' => __('Other')][$payload['kind']] ?? __('Other')];
             }
-            foreach (['delegated_scope' => __('Delegated powers'), 'member_count' => __('Executive seats'), 'target_type' => __('Executive structure'), 'name' => __('Name'), 'court_name' => __('Court name'), 'charter_text' => __('Charter'), 'function_text' => __('Court function'), 'judge_count' => __('Elected judges'), 'judges_per_constituent' => __('Judges per constituent'), 'committee_judge_count' => __('Committee-selected judges'), 'owner_seats' => __('Governor seats'), 'goods_services' => __('Goods and services'), 'reason_text' => __('Reason for dissolution')] as $key => $label) {
+            foreach (['delegated_scope' => __('Delegated powers'), 'member_count' => __('Executive seats'), 'target_type' => __('Executive structure'), 'name' => __('Name'), 'court_name' => __('Court name'), 'subject' => __('Subject of the court'), 'charter_text' => __('Charter'), 'function_text' => __('Court function'), 'judge_count' => __('Elected judges'), 'judges_per_constituent' => __('Judges per constituent'), 'committee_judge_count' => __('Committee-selected judges'), 'owner_seats' => __('Governor seats'), 'goods_services' => __('Goods and services'), 'reason_text' => __('Reason for dissolution')] as $key => $label) {
                 if (isset($payload[$key]) && is_scalar($payload[$key])) {
                     $details[] = ['label' => $label, 'value' => (string) $payload[$key]];
                 }

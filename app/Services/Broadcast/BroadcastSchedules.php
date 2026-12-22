@@ -112,7 +112,7 @@ class BroadcastSchedules
             if (! $account) {
                 return ['error' => 'One of the chosen places is not connected. Connect it first.', 'status' => 422];
             }
-            $target = ['key' => $key, 'name' => (string) $account['name']];
+            $target = StreamTargets::kept($account);
             $problem = $this->targetProblem($uid, $target, $ownerType, $ownerId);
             if ($problem !== null) {
                 return ['error' => $problem, 'status' => 422];
@@ -280,7 +280,7 @@ class BroadcastSchedules
         $targets = json_decode((string) $s->targets, true) ?: [];
         $places = [];
         foreach ($targets as $t) {
-            $places[] = (string) (Integrations::provider((string) ($t['key'] ?? ''))['name'] ?? 'Streaming service');
+            $places[] = (string) (Integrations::provider(StreamTargets::serviceOf((array) $t))['name'] ?? 'Streaming service');
         }
         $by = DB::table('users')->where('id', $s->user_id)->first(['name', 'display_name']);
         $out = [
@@ -454,6 +454,15 @@ class BroadcastSchedules
     private function targetProblem(string $uid, array $t, string $ownerType, string $ownerId): ?string
     {
         $name = (string) ($t['name'] ?? 'a place');
+        if (str_starts_with((string) ($t['key'] ?? ''), StreamTargets::ORG)) {
+            // An account the organization keeps itself. The person must be let use it now, and a schedule of an organization uses only its own.
+            $account = collect($this->targets->accounts($uid))->firstWhere('key', $t['key']);
+            if ($account === null) {
+                return 'The account "'.$name.'" is not open to you any more, so the broadcast does not start.';
+            }
+
+            return $ownerType === 'organization' && $account['organization'] !== $ownerId ? 'The place "'.$name.'" does not use an account of the organization.' : null;
+        }
         $row = DB::table('user_integrations')->where('user_id', $uid)->where('provider', (string) ($t['key'] ?? ''))->first();
         if (! $row || ! $row->enabled) {
             return 'The place "'.$name.'" was removed, so the broadcast does not start.';

@@ -1,6 +1,6 @@
 <script setup>
 import { useSpoken } from '@/lib/spokenAct';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import { wapi } from '@/lib/workspaceApi';
@@ -8,6 +8,8 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { useAssistant } from '@/composables/useAssistant';
+import { pressTalk, readAloud, useCarMotion } from '@/lib/carMotion.js';
 
 const { t } = useI18n();
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -26,6 +28,20 @@ async function send(to, body, clear) {
     busy.value = true; error.value = ''; notice.value = '';
     try { await wapi('/svc/texts', 'POST', { to, body }); notice.value = t('c_personal.tx_sent'); clear(); await load(); } catch (e) { error.value = e.message; } finally { busy.value = false; }
 }
+/* Work row W-0925, the driving rule. While the car moves no message text and no typing field is
+   shown. The messages are read aloud, and the reply is spoken and read back before it is sent. */
+const { moving } = useCarMotion();
+const { listening, speechSupported, startListening, stopListening } = useAssistant();
+const READ_LAST = 5;
+const line = (th, m) => (m.direction === 'out' ? t('c_personal.drv_read_mine', { body: m.body }) : t('c_personal.drv_read_from', { who: th.with, body: m.body }));
+const readThread = th => readAloud(th.messages.slice(-READ_LAST).map(m => line(th, m)).join(' '));
+const readOne = (th, m) => readAloud(line(th, m));
+function speakReply() {
+    if (listening.value) { stopListening(); return; }
+    reply.value = '';
+    startListening(heard => { reply.value = String(heard || '').trim().slice(0, 1600); });
+}
+watch(listening, now => { if (!now && moving.value && reply.value) readAloud(t('c_personal.drv_reply_heard', { body: reply.value })); });
 // Spoken: "search for", "open the second one", "next message", and the filters of this page.
 useSpoken('list', cmd => {
     const [verb, ...rest] = cmd.split(':');
@@ -46,14 +62,15 @@ useSpoken('list', cmd => {
         <div class="frame-grid">
             <section class="frame-card" aria-labelledby="tx-th">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="tx-th">{{ t('c_personal.tx_threads') }}</h2></div>
-                <Field :label="t('c_personal.notes_search')">
+                <p v-if="moving" role="status" class="muted">{{ t('c_personal.drv_bodies_hidden') }}</p>
+                <Field v-else :label="t('c_personal.notes_search')">
                     <template #control="{ id }"><input :id="id" class="field-input" v-model="q" type="search" maxlength="60"></template>
                 </Field>
                 <p v-if="!shown.length" class="muted">{{ t('c_personal.notes_none') }}</p>
                 <ul v-else class="frame-list">
                     <li v-for="th in shown" :key="th.with">
                         <Btn variant="row" class="frame-row tx-row" :aria-current="open === th.with ? 'true' : undefined" @click="open = th.with">
-                            <span class="frame-row-main"><span class="frame-row-t">{{ th.with }}</span><span class="frame-row-s tx-preview">{{ th.messages[th.messages.length - 1]?.body }}</span></span>
+                            <span class="frame-row-main"><span class="frame-row-t">{{ th.with }}</span><span v-if="!moving" class="frame-row-s tx-preview">{{ th.messages[th.messages.length - 1]?.body }}</span></span>
                             <Icon name="chevron-right" size="sm" />
                         </Btn>
                     </li>
@@ -61,6 +78,22 @@ useSpoken('list', cmd => {
             </section>
             <section v-if="current" class="frame-card" aria-labelledby="tx-open">
                 <div class="frame-card-head"><h2 id="tx-open">{{ current.with }}</h2></div>
+                <div v-if="moving" class="tx-voice" data-car-moving-voice>
+                    <Btn variant="primary" @click="readThread(current)"><Icon name="play" size="sm" />{{ t('c_personal.drv_read_thread') }}</Btn>
+                    <ul class="frame-list">
+                        <li v-for="(m, i) in current.messages.slice(-READ_LAST)" :key="i" class="frame-row">
+                            <span class="frame-row-main"><span class="frame-row-t">{{ m.direction === 'out' ? t('c_personal.jarvis_you') : current.with }}</span></span>
+                            <Btn variant="secondary" @click="readOne(current, m)"><Icon name="play" size="sm" />{{ t('c_personal.drv_read_one') }}</Btn>
+                        </li>
+                    </ul>
+                    <p v-if="!speechSupported" role="status">{{ t('c_personal.drv_no_speech') }}</p>
+                    <template v-else>
+                        <Btn variant="secondary" :pressed="listening" @click="speakReply">{{ listening ? t('c_personal.dvs_car_voice_stop') : t('c_personal.drv_speak_reply') }}</Btn>
+                        <p v-if="reply && !listening" role="status">{{ t('c_personal.drv_reply_ready') }}</p>
+                        <Btn v-if="reply && !listening" variant="primary" :disabled="busy" @click="send(current.with, reply, () => (reply = ''))">{{ t('c_personal.jarvis_send') }}</Btn>
+                    </template>
+                </div>
+                <template v-else>
                 <div tabindex="0" :aria-label="t('c_frame.scroll_box')" class="tx-thread" role="log">
                     <p v-for="(m, i) in current.messages" :key="i" class="tx-msg" :class="{ out: m.direction === 'out' }"><span class="tx-who">{{ m.direction === 'out' ? t('c_personal.jarvis_you') : current.with }}</span>{{ m.body }}</p>
                 </div>
@@ -70,10 +103,15 @@ useSpoken('list', cmd => {
                     </Field>
                     <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.jarvis_send') }}</Btn></div>
                 </form>
+                </template>
             </section>
             <section class="frame-card" aria-labelledby="tx-new">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="tx-new">{{ t('c_personal.tx_new') }}</h2></div>
-                <form class="me-form" @submit.prevent="send(fresh.to, fresh.body, () => (fresh = { to: '', body: '' }))">
+                <div v-if="moving" data-car-moving-voice>
+                    <p role="status">{{ t('c_personal.drv_new_parked') }}</p>
+                    <Btn variant="primary" @click="pressTalk">{{ t('c_personal.dvs_car_voice') }}</Btn>
+                </div>
+                <form v-else class="me-form" @submit.prevent="send(fresh.to, fresh.body, () => (fresh = { to: '', body: '' }))">
                     <Field :label="t('c_personal.tx_to')">
                         <template #control="{ id }"><input :id="id" class="field-input" v-model="fresh.to" required pattern="\+[1-9][0-9]{6,14}" placeholder="+15555550100" inputmode="tel"></template>
                     </Field>
@@ -89,6 +127,7 @@ useSpoken('list', cmd => {
 
 <style scoped>
 .tx-note { justify-self: start; }
+.tx-voice { display: grid; gap: var(--space-3); justify-items: start; }
 .tx-row { inline-size: 100%; text-align: start; background: none; border-inline: 0; border-block-end: 0; color: inherit; font: inherit; cursor: pointer; }
 .tx-row[aria-current] { box-shadow: inset 3px 0 0 var(--gov-gold); }
 li:first-child > .tx-row { border-block-start: 0; }

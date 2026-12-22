@@ -14,10 +14,14 @@ use Illuminate\Support\Str;
  * or go to voicemail. A rule may hold days and hours, read in the owner's own time zone. The first
  * switched-on rule that matches the moment of the call is used. With no matching rule the call
  * rings the owner's devices, and goes to voicemail when no device is set.
+ *
+ * Work row W-0532: the rule "assistant" names ONE caller number, the owner's own telephone. Only a
+ * call from that number takes the rule; every other caller goes on to the next rule. The assistant
+ * then asks for the owner's display PIN before it hears a word (TwilioVoice).
  */
 class TelephoneRoutes
 {
-    public const ACTIONS = ['devices', 'forward', 'pbx', 'voicemail'];
+    public const ACTIONS = ['devices', 'forward', 'pbx', 'voicemail', 'assistant'];
 
     /** The most rules one number holds. */
     public const MAX = 10;
@@ -76,6 +80,14 @@ class TelephoneRoutes
                 if ($target === $own) {
                     return 'A number cannot forward to itself.';
                 }
+            } elseif ($action === 'assistant') {
+                $target = TwilioChannel::e164((string) ($rule['target'] ?? ''));
+                if ($target === null) {
+                    return __('Enter your own telephone number in full, with a plus and the country code. Only a call from it reaches the assistant.');
+                }
+                if ($target === $own) {
+                    return __('Enter the number of your own telephone, not the number people call.');
+                }
             } elseif ($action === 'pbx') {
                 $target = TwilioChannel::sip((string) ($rule['target'] ?? ''));
                 if ($target === null) {
@@ -124,7 +136,7 @@ class TelephoneRoutes
      *
      * @return array{action: string, targets: list<string>, ring_seconds: int, voicemail_after: bool, rule_id: ?string}
      */
-    public function choose(object $channel, ?\DateTimeInterface $at = null): array
+    public function choose(object $channel, ?\DateTimeInterface $at = null, ?string $caller = null): array
     {
         $cfg = TwilioChannel::config($channel);
         $zone = (string) (DB::table('users')->where('id', $channel->user_id)->value('timezone') ?: 'UTC');
@@ -141,6 +153,10 @@ class TelephoneRoutes
             ? DB::table('telephone_routes')->where('channel_id', $channel->id)->where('enabled', true)->orderBy('position')->limit(self::MAX)->get()
             : collect();
         foreach ($rules as $rule) {
+            // The assistant answers only the one caller its rule names. Every other caller goes on to the next rule.
+            if ((string) $rule->action === 'assistant' && ($caller === null || $caller === '' || ! hash_equals((string) $rule->target, $caller))) {
+                continue;
+            }
             if (self::matches($rule, $day, $minute)) {
                 return self::plan((string) $rule->action, $rule->target, $cfg['ring'], (int) $rule->ring_seconds, (bool) $rule->voicemail_after, (string) $rule->id);
             }
@@ -185,7 +201,7 @@ class TelephoneRoutes
     {
         $targets = match ($action) {
             'devices' => array_values($ring),
-            'forward', 'pbx' => $target ? [(string) $target] : [],
+            'forward', 'pbx', 'assistant' => $target ? [(string) $target] : [],
             default => [],
         };
         if ($targets === []) {

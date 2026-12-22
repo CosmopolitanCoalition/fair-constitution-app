@@ -279,7 +279,7 @@ class CourtChain
 
             $visited[] = $current;
 
-            $court = Judiciary::query()
+            $court = Judiciary::query()->general()
                 ->where('jurisdiction_id', $current)
                 ->whereIn('status', Judiciary::OPERATING_STATUSES)
                 ->orderBy('id')

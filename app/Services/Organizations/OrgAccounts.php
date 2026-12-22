@@ -906,6 +906,65 @@ class OrgAccounts
         return $out;
     }
 
+    /**
+     * Work row W-0641: the account that holds stored secrets of organizations is removed from this
+     * node for good. A stored secret of an organization belongs to the organization, not to the
+     * officer who added it, so each one moves to another officer first: the agent of the
+     * organization, or else an active member who holds the credentials task. The secret is sealed by
+     * the key of its owner (the organization), so the new holder changes nothing in how it opens.
+     * A row with no other officer stays with the leaving account. Returns the rows moved.
+     * Reads only the rows of this one account, up to a bound.
+     */
+    public function keepWhenHolderLeaves(string $userId): int
+    {
+        if (! Str::isUuid($userId) || ! $this->has('user_secrets') || ! $this->has('user_secrets', 'owner_type')) {
+            return 0;
+        }
+        $moved = 0;
+        $rows = DB::table('user_secrets')->where('user_id', $userId)->where('owner_type', 'organization')
+            ->limit(self::PER_ORGANIZATION * 25)->get(['id', 'owner_id']);
+        $next = [];
+        foreach ($rows as $row) {
+            $orgId = (string) $row->owner_id;
+            $next[$orgId] ??= $this->otherOfficer($orgId, $userId) ?? '';
+            if ($next[$orgId] === '') {
+                continue;
+            }
+            $moved += DB::table('user_secrets')->where('id', $row->id)->where('user_id', $userId)->update(['user_id' => $next[$orgId], 'updated_at' => now()]);
+        }
+
+        return $moved;
+    }
+
+    /** An officer of the organization who is not $notUserId and has an account here: the agent first, or null. */
+    private function otherOfficer(string $organizationId, string $notUserId): ?string
+    {
+        $org = $this->standing($organizationId);
+        if ($org === null) {
+            return null;
+        }
+        $here = fn (string $id): bool => $id !== $notUserId && DB::table('users')->where('id', $id)
+            ->when($this->has('users', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))->exists();
+        $agent = (string) ($org->agent_user_id ?? '');
+        if ($agent !== '' && $here($agent)) {
+            return $agent;
+        }
+        if (! $this->has('org_staff_grants')) {
+            return null;
+        }
+        $staff = DB::table('org_staff_grants')->where('organization_id', $organizationId)->where('status', 'active')
+            ->where('task', StaffTask::CREDENTIALS)->where('grantee_user_id', '!=', $notUserId)
+            ->when($this->has('org_staff_grants', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
+            ->orderBy('created_at')->limit(20)->pluck('grantee_user_id');
+        foreach ($staff as $id) {
+            if ($this->isMember((string) $id, $organizationId) && $here((string) $id)) {
+                return (string) $id;
+            }
+        }
+
+        return null;
+    }
+
     /** The organization while it stands, or null. */
     private function standing(string $organizationId): ?object
     {

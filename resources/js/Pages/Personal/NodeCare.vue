@@ -11,13 +11,15 @@ import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow fo
  * each copy with its date, its size and whether the copy home confirmed its checksum, and runs a
  * restore drill of one item. Everyone signed in reads the page. Only the node operator acts.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import SettingsShell from '@/Components/Settings/SettingsShell.vue';
 import StatusBadge from '@/Components/Ui/StatusBadge.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import { useAnswerInView } from '@/composables/useAnswerInView.js';
 import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
@@ -26,6 +28,7 @@ const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const state = ref(props.care || {});
 const busy = ref(false), error = ref(''), notice = ref('');
+const answers = useAnswerInView([error, notice]); // W-0548: seen on a phone, also when the button is far below
 
 const operator = computed(() => !!state.value.operator);
 const watches = computed(() => state.value.watches || { watched_by: [], watching: [], links: [] });
@@ -34,7 +37,9 @@ const storageLinks = computed(() => (watches.value.links || []).filter(l => l.st
 
 const ask = ref({ link_id: '', contact: '', every_minutes: null, misses: null });
 const quiet = ref({ minutes: 30, reason: '' });
-const home = ref({ link_id: '', every_hours: null });
+// The kinds of backup a copy home gets. Every kind is on until the owner takes one off.
+const home = ref({ link_id: '', every_hours: null, kinds: [...(props.care?.copies?.kinds || ['people'])] });
+const tickKind = (k, on) => { home.value.kinds = on ? [...new Set([...home.value.kinds, k])] : home.value.kinds.filter(x => x !== k); };
 const notifyFor = ref({});
 const hold = ref({ space_mb: null, keep: null });
 const drill = ref({ copy_id: '', key: '', kind: 'person', table: 'personal_notes', person: '' });
@@ -44,7 +49,15 @@ const when = iso => (iso ? localeFmt.dateTime(new Date(iso)) : t('c_personal.nwc
 const size = b => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const stateTone = s => ({ up: 'success', down: 'danger' }[s] || 'neutral');
 const allCopies = computed(() => copies.value.homes.flatMap(h => h.copies.filter(c => c.confirmed).map(c => ({ ...c, node: h.node }))));
-const drillTables = computed(() => allCopies.value.find(c => c.id === drill.value.copy_id)?.tables || []);
+const drillCopy = computed(() => allCopies.value.find(c => c.id === drill.value.copy_id));
+const drillTables = computed(() => drillCopy.value?.tables || []);
+// A copy of people holds tables, a copy of files holds files, a copy of the chat holds dumped files.
+const drillKinds = computed(() => ({ files: ['file'], matrix: ['part'] }[drillCopy.value?.kind] || ['person', 'table']));
+watch(() => drill.value.copy_id, () => {
+    if (drillKinds.value.includes(drill.value.kind)) return;
+    drill.value.kind = drillKinds.value[0];
+    drill.value.table = drill.value.kind === 'person' ? 'personal_notes' : (drillTables.value[0] || '');
+});
 
 async function post(path, body, done) {
     busy.value = true; error.value = ''; notice.value = '';
@@ -76,8 +89,10 @@ function runDrill() {
 <template>
     <SettingsShell current="node-care" :title="t('c_personal.nwc_title')">
         <template #intro>{{ t('c_personal.nwc_intro') }}</template>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
-        <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        <div ref="answers" class="page-answers">
+            <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+            <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+        </div>
         <p v-if="!watches.ready" role="status" class="settings-notice">{{ t('c_personal.nwc_not_ready') }}</p>
         <p v-if="!operator" class="muted">{{ t('c_personal.nwc_operator_only') }}</p>
 
@@ -98,7 +113,7 @@ function runDrill() {
             <form v-if="operator" class="nwc-form" @submit.prevent="askWatch">
                 <h4>{{ t('c_personal.nwc_ask_title') }}</h4>
                 <p v-if="!watches.links.length" class="muted">
-                    {{ t('c_personal.nwc_no_links') }} <Link href="/node/sharing">{{ t('c_personal.nwc_no_links_go') }}</Link>
+                    {{ t('c_personal.nwc_no_links') }} <Link href="/settings/sharing?part=links">{{ t('c_personal.nwc_no_links_go') }}</Link>
                 </p>
                 <template v-else>
                     <Field id="nwc-ask-link" :label="t('c_personal.nwc_node_label')"><template #control="{ id }"><select :id="id" v-model="ask.link_id" required class="select">
@@ -165,7 +180,7 @@ function runDrill() {
             <p class="settings-notice">{{ t('c_personal.nwc_key_where') }}</p>
             <form v-if="operator" class="nwc-form" @submit.prevent="chooseHome">
                 <p v-if="!storageLinks.length" class="muted">
-                    {{ t('c_personal.nwc_no_storage') }} <Link href="/node/sharing">{{ t('c_personal.nwc_no_links_go') }}</Link>
+                    {{ t('c_personal.nwc_no_storage') }} <Link href="/settings/sharing?part=links">{{ t('c_personal.nwc_no_links_go') }}</Link>
                 </p>
                 <template v-else>
                     <Field id="nwc-home-link" :label="t('c_personal.nwc_home_label')"><template #control="{ id }"><select :id="id" v-model="home.link_id" required class="select">
@@ -174,7 +189,11 @@ function runDrill() {
                     <Field id="nwc-home-every" :label="t('c_personal.nwc_home_every')">
                         <template #control="{ id }"><input :id="id" v-model.number="home.every_hours" type="number" min="1" max="720" class="field-input" :placeholder="String(copies.defaults?.every_hours || 24)"></template>
                     </Field>
-                    <Btn variant="primary" type="submit" :disabled="busy || !home.link_id">{{ t('c_personal.nwc_home_go') }}</Btn>
+                    <fieldset v-if="(copies.kinds || []).length > 1" class="nwc-kinds">
+                        <legend>{{ t('c_personal.nwc_kinds_label') }}</legend>
+                        <CheckboxField v-for="k in copies.kinds" :key="k" :model-value="home.kinds.includes(k)" @update:model-value="tickKind(k, $event)">{{ t(`c_personal.nwc_kind_${k}`) }}</CheckboxField>
+                    </fieldset>
+                    <Btn variant="primary" type="submit" :disabled="busy || !home.link_id || !home.kinds.length">{{ t('c_personal.nwc_home_go') }}</Btn>
                 </template>
             </form>
             <p v-if="!copies.homes.length" class="muted">{{ t('c_personal.nwc_homes_none') }}</p>
@@ -184,15 +203,17 @@ function runDrill() {
                     <span class="settings-pill">{{ t(`c_personal.nwc_home_${h.status}`) }}</span>
                     <span class="muted">{{ t('c_personal.nwc_home_next', { n: h.every_hours, at: when(h.next_run_at) }) }}</span>
                 </p>
+                <p class="muted">{{ t('c_personal.nwc_home_kinds', { list: (h.kinds || ['people']).map(k => t(`c_personal.nwc_kind_${k}`)).join(', ') }) }}</p>
                 <p v-if="!h.link_stands" class="settings-notice settings-notice--error">{{ t('c_personal.nwc_home_link_gone') }}</p>
                 <SortedRows v-if="h.copies.length" :rows="h.copies" v-slot="{ rows: sortedRows, sort: tableSort }"><table v-stack-table class="nwc-table">
                     <thead><tr>
-                        <SortTh :sort="tableSort" col="made_at" scope="col">{{ t('c_personal.nwc_col_date') }}</SortTh><SortTh :sort="tableSort" col="bytes" scope="col">{{ t('c_personal.nwc_col_size') }}</SortTh>
+                        <SortTh :sort="tableSort" col="made_at" scope="col">{{ t('c_personal.nwc_col_date') }}</SortTh><SortTh :sort="tableSort" col="kind" scope="col">{{ t('c_personal.nwc_col_kind') }}</SortTh><SortTh :sort="tableSort" col="bytes" scope="col">{{ t('c_personal.nwc_col_size') }}</SortTh>
                         <SortTh :sort="tableSort" col="status" scope="col">{{ t('c_personal.nwc_col_state') }}</SortTh><th scope="col"><span class="visually-hidden">{{ t('c_personal.nwc_col_actions') }}</span></th>
                     </tr></thead>
                     <tbody>
                         <tr v-for="c in sortedRows" :key="c.id">
                             <td>{{ when(c.made_at) }}</td>
+                            <td>{{ t(`c_personal.nwc_kind_${c.kind || 'people'}`) }}</td>
                             <td>{{ size(c.bytes) }}</td>
                             <td>
                                 <StatusBadge :tone="c.confirmed ? 'success' : (c.status === 'failed' ? 'danger' : 'neutral')">{{ t(`c_personal.nwc_copy_${c.status}`) }}</StatusBadge>
@@ -214,13 +235,15 @@ function runDrill() {
             <p class="muted">{{ t('c_personal.nwc_drill_intro') }}</p>
             <form class="nwc-form" @submit.prevent="runDrill">
                 <Field id="nwc-drill-copy" :label="t('c_personal.nwc_drill_copy')"><template #control="{ id }"><select :id="id" v-model="drill.copy_id" required class="select">
-                    <option v-for="c in allCopies" :key="c.id" :value="c.id">{{ c.node }} · {{ when(c.made_at) }}</option>
+                    <option v-for="c in allCopies" :key="c.id" :value="c.id">{{ c.node }} · {{ t(`c_personal.nwc_kind_${c.kind || 'people'}`) }} · {{ when(c.made_at) }}</option>
                 </select></template></Field>
                 <Field id="nwc-drill-kind" :label="t('c_personal.nwc_drill_kind')"><template #control="{ id }"><select :id="id" v-model="drill.kind" class="select">
-                    <option value="person">{{ t('c_personal.nwc_drill_kind_person') }}</option>
-                    <option value="table">{{ t('c_personal.nwc_drill_kind_table') }}</option>
+                    <option v-for="k in drillKinds" :key="k" :value="k">{{ t(`c_personal.nwc_drill_kind_${k}`) }}</option>
                 </select></template></Field>
-                <Field id="nwc-drill-table" :label="t('c_personal.nwc_drill_table')"><template #control="{ id }"><select :id="id" v-model="drill.table" required class="select">
+                <Field v-if="drill.kind === 'file'" id="nwc-drill-file" :label="t('c_personal.nwc_drill_file')" :hint="t('c_personal.nwc_drill_file_hint')">
+                    <template #control="{ id }"><input :id="id" v-model="drill.table" type="text" maxlength="500" class="field-input" autocomplete="off" spellcheck="false"></template>
+                </Field>
+                <Field v-else id="nwc-drill-table" :label="t(drill.kind === 'part' ? 'c_personal.nwc_drill_part' : 'c_personal.nwc_drill_table')"><template #control="{ id }"><select :id="id" v-model="drill.table" required class="select">
                     <option v-for="tb in drillTables" :key="tb" :value="tb">{{ tb }}</option>
                 </select></template></Field>
                 <Field v-if="drill.kind === 'person'" id="nwc-drill-person" :label="t('c_personal.nwc_drill_person')">
@@ -232,7 +255,11 @@ function runDrill() {
                 <Btn variant="primary" type="submit" :disabled="busy || !drill.copy_id || !drill.key">{{ t('c_personal.nwc_drill_go') }}</Btn>
             </form>
             <div v-if="drillResult" role="status" class="nwc-result">
-                <p v-if="drillResult.status === 'matches'"><StatusBadge tone="success">{{ t('c_personal.nwc_drill_matches') }}</StatusBadge>
+                <p v-if="drillResult.result?.item">
+                    <StatusBadge :tone="drillResult.status === 'matches' ? 'success' : 'neutral'">{{ t(drillResult.status === 'matches' ? 'c_personal.nwc_drill_matches' : 'c_personal.nwc_drill_differs') }}</StatusBadge>
+                    {{ t(`c_personal.nwc_drill_file_${drillResult.result.original}`, { name: drillResult.result.item, size: size(drillResult.result.bytes) }) }}
+                </p>
+                <p v-else-if="drillResult.status === 'matches'"><StatusBadge tone="success">{{ t('c_personal.nwc_drill_matches') }}</StatusBadge>
                     {{ t('c_personal.nwc_drill_rows', { n: drillResult.result.copy_rows }) }}</p>
                 <template v-else-if="drillResult.status === 'differs'">
                     <p><StatusBadge tone="danger">{{ t('c_personal.nwc_drill_differs') }}</StatusBadge></p>
@@ -254,7 +281,7 @@ function runDrill() {
             <p v-if="!(state.held || []).length" class="muted">{{ t('c_personal.nwc_held_none') }}</p>
             <ul v-else class="nwc-list">
                 <li v-for="h in state.held" :key="h.id">
-                    <strong>{{ h.node }}</strong> · {{ when(h.made_at) }} · {{ size(h.bytes) }}
+                    <strong>{{ h.node }}</strong> · {{ t(`c_personal.nwc_kind_${h.kind || 'people'}`) }} · {{ when(h.made_at) }} · {{ size(h.bytes) }}
                     · {{ t(`c_personal.nwc_held_${h.status}`) }}
                 </li>
             </ul>
@@ -274,6 +301,7 @@ function runDrill() {
 <style scoped>
 .nwc-list { margin: 0 0 0.75rem; padding-inline-start: 1.25rem; }
 .nwc-form { margin-block: 0.75rem; }
+.nwc-kinds { border: 0; padding: 0; margin: 0 0 0.75rem; }
 .nwc-item { border-block-start: 1px solid var(--gov-border); padding-block: 0.5rem; }
 .nwc-table { width: 100%; border-collapse: collapse; margin-block: 0.5rem; }
 .nwc-table th, .nwc-table td { text-align: start; padding: 0.25rem 0.5rem; overflow-wrap: anywhere; }

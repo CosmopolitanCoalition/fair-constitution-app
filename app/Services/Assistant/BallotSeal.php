@@ -34,7 +34,7 @@ use RuntimeException;
 class BallotSeal
 {
     /** The tools whose cards carry a seal. */
-    public const TOOLS = ['blt_cast_ballot', 'blt_ballot_approve', 'blt_referendum_vote'];
+    public const TOOLS = ['blt_cast_ballot', 'blt_ballot_approve', 'blt_referendum_vote', 'blt_board_chair_vote'];
 
     /** The padded size of the sealed text grows in steps of this many bytes. */
     private const BLOCK = 1024;

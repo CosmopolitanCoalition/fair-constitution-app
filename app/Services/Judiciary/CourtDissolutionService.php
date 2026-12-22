@@ -74,6 +74,7 @@ class CourtDissolutionService
             ->where('legislature_id', (string) $legislature->id)
             ->where('proposal_kind', ChamberVoteProposal::KIND_JUDICIARY_DISSOLUTION)
             ->where('status', ChamberVoteProposal::STATUS_OPEN)
+            ->where('payload->judiciary_id', (string) $judiciary->id) // W-0711: a place may have more than one court
             ->exists();
 
         if ($open) {

@@ -25,6 +25,12 @@ use Illuminate\Support\Str;
  */
 class NodeCopyHolder
 {
+    /** The kinds a sending box can name. The number of copies to keep counts for each kind. */
+    private const SERIES = BackupStore::KINDS;
+
+    /** True once the column is seen. Only a true answer is kept. */
+    private bool $seriesSeen = false;
+
     public function __construct(private readonly JoinLinks $links, private readonly BackupStore $files) {}
 
     public function ready(): bool
@@ -43,7 +49,7 @@ class NodeCopyHolder
         if (! $this->ready()) {
             return [503, ['state' => 'not_ready']];
         }
-        foreach (['type', 'copy', 'link', 'chunks', 'bytes', 'made_at', 'idx', 'sha256', 'data', 'whole'] as $field) {
+        foreach (['type', 'copy', 'link', 'chunks', 'bytes', 'made_at', 'idx', 'sha256', 'data', 'whole', 'series'] as $field) {
             if (isset($body[$field]) && ! is_scalar($body[$field])) {
                 return [422, ['state' => 'invalid']];
             }
@@ -95,18 +101,27 @@ class NodeCopyHolder
             return [507, ['state' => 'full']];
         }
         $removed = [];
-        // The sending node sends one copy at a time under a link. A new copy under the same link
-        // means an unfinished one there was given up: it goes, so it does not hold space for ever.
+        $series = (string) ($body['series'] ?? 'people');
+        if (! in_array($series, self::SERIES, true)) {
+            return [422, ['state' => 'invalid']];
+        }
+        // The sending node sends one copy of a kind at a time under a link. A new copy of that kind
+        // means an unfinished one was given up. It goes, so it does not hold space for ever.
         $left = DB::table('node_copy_holdings')->where('owner_server_id', $serverId)->where('link_id', $link->id)
-            ->where('status', 'receiving')->orderBy('created_at')->limit(100)->get();
+            ->when($this->bySeries(), fn ($q) => $q->where('series', $series))->where('status', 'receiving')->orderBy('created_at')->limit(100)->get();
         foreach ($left as $old) {
             if ($this->erase($old)) {
                 $removed[] = (string) $old->wire_id;
             }
         }
-        while ($this->held($serverId) + $bytes > $limit) {
-            $oldest = DB::table('node_copy_holdings')->where('owner_server_id', $serverId)->where('status', 'complete')->orderBy('completed_at')->first();
-            if ($oldest === null || ! $this->erase($oldest)) {
+        // The copies that must go are named first. When they do not make enough room, none goes.
+        $needed = $this->held($serverId) + $bytes - $limit;
+        $go = $needed > 0 ? $this->oldestToGo($serverId, $series, $needed) : [];
+        if ($go === null) {
+            return [507, ['state' => 'full', 'removed' => $removed]];
+        }
+        foreach ($go as $oldest) {
+            if (! $this->erase($oldest)) {
                 return [507, ['state' => 'full', 'removed' => $removed]];
             }
             $removed[] = (string) $oldest->wire_id;
@@ -123,7 +138,7 @@ class NodeCopyHolder
                 'owner_name' => $serverName !== null ? mb_substr(strip_tags($serverName), 0, 160) : null, 'link_id' => (string) $link->id,
                 'chunks' => $chunks, 'have' => 0, 'bytes' => 0, 'made_at' => $madeAt, 'status' => 'receiving',
                 'created_at' => now(), 'updated_at' => now(),
-            ]);
+            ] + ($this->bySeries() ? ['series' => $series] : []));
         } catch (\Throwable) {
             // The same begin arrived twice at the same time. The other one made the row.
         }
@@ -195,7 +210,8 @@ class NodeCopyHolder
             DB::table('node_copy_holdings')->where('id', $holding->id)->update(['status' => 'complete', 'whole_sha' => $whole, 'completed_at' => now(), 'updated_at' => now()]);
             // More complete copies than are kept: the oldest go.
             $keep = $this->keep();
-            $complete = DB::table('node_copy_holdings')->where('owner_server_id', $serverId)->where('status', 'complete')->orderBy('completed_at')->orderBy('created_at')->get();
+            $complete = DB::table('node_copy_holdings')->where('owner_server_id', $serverId)->where('status', 'complete')
+                ->when($this->bySeries(), fn ($q) => $q->where('series', $holding->series))->orderBy('completed_at')->orderBy('created_at')->get();
             foreach ($complete->slice(0, max(0, $complete->count() - $keep)) as $old) {
                 if ((string) $old->id !== (string) $holding->id && $this->erase($old)) {
                     $removed[] = (string) $old->wire_id;
@@ -304,7 +320,7 @@ class NodeCopyHolder
 
         return DB::table('node_copy_holdings')->where('status', '!=', 'removed')->orderByDesc('created_at')->limit(100)->get()
             ->map(fn ($h) => [
-                'id' => (string) $h->id, 'node' => (string) ($h->owner_name ?: $h->owner_server_id), 'status' => (string) $h->status,
+                'id' => (string) $h->id, 'kind' => (string) ($h->series ?? 'people'), 'node' => (string) ($h->owner_name ?: $h->owner_server_id), 'status' => (string) $h->status,
                 'chunks' => (int) $h->chunks, 'have' => (int) $h->have, 'bytes' => (int) $h->bytes,
                 'made_at' => WaitingDeliveries::iso($h->made_at), 'completed_at' => WaitingDeliveries::iso($h->completed_at),
             ])->values()->all();
@@ -321,6 +337,37 @@ class NodeCopyHolder
     private function chunkFile(string $copy, int $index): string
     {
         return $this->copyFolder($copy).'/'.$index.'.bin';
+    }
+
+    private function bySeries(): bool
+    {
+        return $this->seriesSeen = $this->seriesSeen || Schema::hasColumn('node_copy_holdings', 'series');
+    }
+
+    /**
+     * The complete copies that make room for a new one: the oldest of the same kind first, then the
+     * oldest of the other kinds. The last copy of another kind always stays. Null when they do not
+     * make enough room.
+     *
+     * @return list<object>|null
+     */
+    private function oldestToGo(string $serverId, string $series, int $needed): ?array
+    {
+        $complete = DB::table('node_copy_holdings')->where('owner_server_id', $serverId)->where('status', 'complete')
+            ->orderBy('completed_at')->limit(1000)->get();
+        $kindOf = fn (object $h) => $this->bySeries() ? (string) $h->series : $series;
+        $same = $complete->filter(fn ($h) => $kindOf($h) === $series);
+        $others = $complete->filter(fn ($h) => $kindOf($h) !== $series)->groupBy($kindOf)->flatMap(fn ($rows) => $rows->slice(0, -1))->sortBy('completed_at');
+        $go = [];
+        foreach ($same->concat($others) as $holding) {
+            if ($needed <= 0) {
+                break;
+            }
+            $go[] = $holding;
+            $needed -= (int) $holding->bytes;
+        }
+
+        return $needed <= 0 ? $go : null;
     }
 
     private function mine(string $serverId, string $copy): ?object

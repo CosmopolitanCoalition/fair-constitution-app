@@ -2,7 +2,12 @@
 # Built on the same PostGIS base the single-node stack uses, so a cluster node
 # is byte-for-byte the same database the app already targets — Patroni only adds
 # leader election (via etcd) and automatic failover on top.
-FROM postgis/postgis:17-3.5
+#
+# The base image is a build argument. The official postgis image is built for amd64 only; an
+# arm64 host (a Raspberry Pi) has POSTGIS_IMAGE set in .env by the install scripts, and
+# docker-compose.ha.yml passes it here, the same as the single-node stack takes it.
+ARG POSTGIS_IMAGE=postgis/postgis:17-3.5
+FROM ${POSTGIS_IMAGE}
 
 USER root
 

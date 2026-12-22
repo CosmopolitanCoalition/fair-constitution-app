@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Proceedings;
 use App\Domain\Engine\ConstitutionalEngine;
 use App\Domain\Engine\ConstitutionalViolation;
 use App\Http\Controllers\Controller;
+use App\Models\Organization;
 use App\Services\Proceedings\BodyProceedings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,6 +23,9 @@ use Inertia\Response;
  * Reading: a member reads the whole record. Anyone reads motions and meetings of a body that chose
  * public proceedings. A signed-in person who is not a member of a private body sees the page with
  * no record. A signed-out visitor of a private body is refused.
+ *
+ * Work row W-0892: the board of an organization has the same page for its own meetings and motions,
+ * at the address of its organization. The people with a seat on the board vote there.
  */
 class BodyProceedingsController extends Controller
 {
@@ -37,6 +42,11 @@ class BodyProceedingsController extends Controller
         return $this->show($request, BodyProceedings::ORGANIZATION, $organization);
     }
 
+    public function board(Request $request, string $organization): Response|JsonResponse
+    {
+        return $this->show($request, BodyProceedings::BOARD, $this->boardOf($organization), $organization);
+    }
+
     public function household(Request $request, string $household): Response|JsonResponse
     {
         return $this->show($request, BodyProceedings::HOUSEHOLD, $household);
@@ -47,12 +57,17 @@ class BodyProceedingsController extends Controller
         return $this->act($request, BodyProceedings::ORGANIZATION, $organization);
     }
 
+    public function actBoard(Request $request, string $organization): JsonResponse|RedirectResponse
+    {
+        return $this->act($request, BodyProceedings::BOARD, $this->boardOf($organization));
+    }
+
     public function actHousehold(Request $request, string $household): JsonResponse|RedirectResponse
     {
         return $this->act($request, BodyProceedings::HOUSEHOLD, $household);
     }
 
-    private function show(Request $request, string $type, string $id): Response|JsonResponse
+    private function show(Request $request, string $type, string $id, ?string $organization = null): Response|JsonResponse
     {
         $body = $this->proceedings->body($type, $id);
         abort_if($body === null, 404);
@@ -64,10 +79,14 @@ class BodyProceedingsController extends Controller
 
         return Inertia::render('Proceedings/Body', [
             'proceedings' => $view,
-            'actHref' => $this->base($type, $id),
+            'actHref' => $type === BodyProceedings::BOARD ? '/organizations/'.$organization.'/board-proceedings' : $this->base($type, $id),
             // An organization changes its own rules through its settings act (F-ORG-001).
             'settingsHref' => $type === BodyProceedings::ORGANIZATION ? '/organizations/'.$id.'/settings' : null,
-            'backHref' => $type === BodyProceedings::ORGANIZATION ? '/organizations/'.$id : '/household',
+            'backHref' => match ($type) {
+                BodyProceedings::ORGANIZATION => '/organizations/'.$id,
+                BodyProceedings::BOARD => '/organizations/'.$organization.'/board-elections',
+                default => '/household',
+            },
         ]);
     }
 
@@ -119,6 +138,15 @@ class BodyProceedingsController extends Controller
         }
 
         return back();
+    }
+
+    /** The current board of an organization. */
+    private function boardOf(string $organization): string
+    {
+        $board = Str::isUuid($organization) ? Organization::query()->whereKey($organization)->value('board_id') : null;
+        abort_if($board === null, 404);
+
+        return (string) $board;
     }
 
     private function refused(Request $request, string $message): JsonResponse|RedirectResponse

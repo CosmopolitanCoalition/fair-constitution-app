@@ -277,7 +277,7 @@ class JurisdictionController extends Controller
 
         // FE-E0 cross-link: the public entry to the court surfaces. Renders
         // once the judiciary is past `forming` (a real court — Art. II §2).
-        $judiciaryId = DB::table('judiciaries')
+        $judiciaryId = \App\Models\Judiciary::onlyGeneral(DB::table('judiciaries'))
             ->where('jurisdiction_id', $jurisdiction->id)
             ->whereNull('deleted_at')
             ->where('status', '!=', 'forming')

@@ -79,10 +79,16 @@ NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 # matrix_setup (setup flow W-0771): the chat and calls program. matrix:setup keeps every secret the
 # box already has and fills only the missing ones; config:cache then gives the app the new .env.
 # Its output names secrets, so it is never printed or logged.
+# tunnel_token (W-0616): the tunnel. node:tunnel-token writes the token the owner saved on the page
+# "Reach from outside" into the owner-only file the tunnel service reads. The owner then needs no
+# terminal: Save on the page asks for this start. The command prints no token.
 PREPARE = {
     "matrix_setup": [
         ["docker", "compose", "exec", "-T", "app", "php", "artisan", "matrix:setup"],
         ["docker", "compose", "exec", "-T", "app", "php", "artisan", "config:cache"],
+    ],
+    "tunnel_token": [
+        ["docker", "compose", "exec", "-T", "app", "php", "artisan", "node:tunnel-token", "--keep-file"],
     ],
 }
 FOLDER = re.compile(r"^storage/app/[a-z0-9_-]{1,40}$")

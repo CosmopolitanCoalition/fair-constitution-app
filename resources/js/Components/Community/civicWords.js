@@ -77,6 +77,7 @@ export function civicWords(t) {
         filled: () => t('c_civic_frame.vac_filled'),
         countback_failed: () => t('c_civic_frame.vac_countback_failed'),
         special_election_scheduled: () => t('c_civic_frame.vac_special_election_scheduled'),
+        seat_ended: () => t('c_civic_frame.vac_seat_ended'),
     };
 
     const ORG_TYPE = {

@@ -177,6 +177,11 @@ class AddressBook
             if (DB::table('addresses')->where('zone', $zone)->where('local', $local)->where('sub', $subLabel)->exists()) {
                 return 'That sub-profile is already there.';
             }
+            // W-0508: the same text may be the hosted inbox of a person of a place below.
+            if (Schema::hasTable('hosted_inboxes') && $zone === $this->reach->treeName()
+                && DB::table('hosted_inboxes')->where('local', $local)->where('chain', $subLabel)->where('status', '!=', 'ended')->exists()) {
+                return 'That address is a hosted inbox. Choose another sub-profile.';
+            }
         }
         if (DB::table('addresses')->where('owner_type', $ownerType)->where('owner_id', $ownerId)->count() >= self::MAX_PER_OWNER) {
             return 'That owner has too many addresses. Remove one first.';

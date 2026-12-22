@@ -56,6 +56,7 @@ class DistrictChildSeatsTest extends TestCase
             $t->uuid('id')->primary();
             $t->uuid('legislature_id')->index();
             $t->uuid('map_id')->nullable();
+            $t->uuid('jurisdiction_id')->nullable();   // the scope the district was drawn at
             $t->smallInteger('seats');
             $t->smallInteger('bonus_seats')->default(0);
             $t->timestamp('deleted_at')->nullable();
@@ -165,6 +166,14 @@ class DistrictChildSeatsTest extends TestCase
         $this->assertSame(['seats' => 5, 'bonus' => 0], $a[$this->j['G2']]);
         $this->assertArrayNotHasKey($this->j['N'], $a, 'a non-giant child gets no sum');
         $this->assertCount(2, $a);
+
+        // Nor does the scope a district was drawn at: it only says which lists are read first.
+        foreach ([['scope'], ['G', 'g1'], ['G', 'gone', 'g3', 'g4', 'N']] as $scopes) {
+            foreach (DB::table('legislature_districts')->pluck('id') as $n => $id) {
+                DB::table('legislature_districts')->where('id', $id)->update(['jurisdiction_id' => $this->j[$scopes[$n % count($scopes)]]]);
+            }
+            $this->assertEquals($a, DistrictChildSeats::sums($this->scope, $giants, $this->leg, $this->mapA, 2));
+        }
 
         // The chunk size never changes the answer.
         $this->assertEquals($a, DistrictChildSeats::sums($this->scope, $giants, $this->leg, $this->mapA, 5000));

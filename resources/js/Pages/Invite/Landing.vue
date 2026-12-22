@@ -35,10 +35,19 @@ const kindNoun = computed(() => {
         case 'commons': return t('c_front.landing.kind_commons', 'the public square');
         case 'proceeding': return t('c_front.landing.kind_proceeding', 'a public proceeding');
         case 'space': return t('c_front.landing.kind_space', 'a private room');
+        case 'household': return t('c_front.landing.kind_household');
+        case 'person': return t('c_front.landing.kind_person');
         default: return t('c_front.landing.kind_default', 'the conversation');
     }
 });
 const isSpace = computed(() => props.invite?.kind === 'space');
+// W-0702: a household and a tie to one person are private. Nobody watches them, so the page says
+// what the link does and does not show the list of public things.
+const isHousehold = computed(() => props.invite?.kind === 'household');
+const isPerson = computed(() => props.invite?.kind === 'person');
+// The text after a bold word starts with a colon in some languages and with a dash in others.
+const after = s => (s.startsWith(':') ? s : ' ' + s);
+const isPrivateHome = computed(() => isHousehold.value || isPerson.value);
 const destinationName = computed(() => props.invite?.label || kindNoun.value);
 const heading = computed(() =>
     props.invite?.inviter
@@ -80,6 +89,10 @@ const memberLine = computed(() => {
                         <template v-if="isSpace">
                             <strong>{{ destinationName }}</strong> {{ t('c_front.landing.space_intro', 'is a private room. They saved you a seat. Create an account and you’re in.') }}
                         </template>
+                        <template v-else-if="isHousehold">
+                            <strong>{{ destinationName }}</strong> {{ t('c_front.landing.household_intro') }}
+                        </template>
+                        <template v-else-if="isPerson">{{ t('c_front.landing.person_intro', { name: destinationName }) }}</template>
                         <template v-else>
                             {{ t('c_front.landing.open_intro_before', 'Step in and see what this is:') }} <strong>{{ destinationName }}</strong> {{ t('c_front.landing.open_intro_after', 'is already open. You don’t need an account to watch.') }}
                         </template>
@@ -98,7 +111,7 @@ const memberLine = computed(() => {
                              commons read as "live right now". pill--live and its
                              dotlive stay reserved for a status that genuinely is. -->
                         <span class="pill pill--info">
-                            {{ preview.isPrivate ? t('c_front.landing.private_pill', 'A private room, invite only') : t('c_front.landing.public_pill', 'Anyone may watch') }}
+                            {{ isPrivateHome ? t('c_front.landing.private_home_pill') : preview.isPrivate ? t('c_front.landing.private_pill', 'A private room, invite only') : t('c_front.landing.public_pill', 'Anyone may watch') }}
                         </span>
                     </div>
                     <p v-if="memberLine" class="citation">
@@ -111,7 +124,7 @@ const memberLine = computed(() => {
                     <div class="cluster">
                         <Btn as="a" href="/register" variant="primary">{{ t('c_front.landing.signup_join', 'Sign up & join') }}</Btn>
                         <Btn as="a" href="/login" variant="secondary">{{ t('c_front.landing.log_in', 'Log in') }}</Btn>
-                        <Btn as="a" href="/" variant="ghost">{{ t('c_front.landing.look_around', 'Look around first') }}</Btn>
+                        <Btn v-if="!isPrivateHome" as="a" href="/" variant="ghost">{{ t('c_front.landing.look_around', 'Look around first') }}</Btn>
                     </div>
                     <p class="cc-small" style="margin-block-start: var(--space-2)">
                         {{ t('c_front.landing.land_note', 'Either way you’ll land right where this link points. The destination is already remembered.') }}
@@ -137,16 +150,16 @@ const memberLine = computed(() => {
                 </Card>
             </template>
 
-            <Card as="section" aria-labelledby="honest-h">
+            <Card v-if="!isPrivateHome" as="section" aria-labelledby="honest-h">
                 <template #title>
                     <h2 id="honest-h">{{ t('c_front.landing.honest_h', 'What you can do right now') }}</h2>
                 </template>
                 <ul class="cc-small honest-list">
                     <li>
-                        <strong>{{ t('c_front.landing.honest_watch_strong', 'Watch any public room') }}</strong>: {{ t('c_front.landing.honest_watch_body', 'every hearing, meeting, and vote happens in the open. The gallery is always free to sit in.') }}
+                        <strong>{{ t('c_front.landing.honest_watch_strong', 'Watch any public room') }}</strong>{{ after(t('c_front.landing.honest_watch_body', 'every hearing, meeting, and vote happens in the open. The gallery is always free to sit in.')) }}
                     </li>
                     <li>
-                        <strong>{{ t('c_front.landing.honest_browse_strong', 'Browse everything') }}</strong>: {{ t('c_front.landing.honest_browse_body', 'every place on Earth, every record, every election, every law.') }}
+                        <strong>{{ t('c_front.landing.honest_browse_strong', 'Browse everything') }}</strong>{{ after(t('c_front.landing.honest_browse_body', 'every place on Earth, every record, every election, every law.')) }}
                     </li>
                     <li>
                         <strong>{{ t('c_front.landing.honest_voice_strong', 'When you want a voice') }}</strong>, {{ t('c_front.landing.honest_voice_mid', 'to speak on the record, vote, or run for office,') }} <a href="/register">{{ t('c_front.landing.honest_voice_link', 'create an account') }}</a> {{ t('c_front.landing.honest_voice_after', 'and say where you live. Living somewhere is the only requirement there is.') }}

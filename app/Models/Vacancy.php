@@ -33,6 +33,9 @@ class Vacancy extends Model
     public const STATUS_FILLED             = 'filled';
     public const STATUS_COUNTBACK_FAILED   = 'countback_failed';
     public const STATUS_SPECIAL_SCHEDULED  = 'special_election_scheduled';
+    // Operator ruling 2026-12-20: the place chose no panel seats and the seat ended at the
+    // general election. There is no seat to fill (PanelSeatsEnd).
+    public const STATUS_SEAT_ENDED         = 'seat_ended';
 
     protected $fillable = [
         'id',

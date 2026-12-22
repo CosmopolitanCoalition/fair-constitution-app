@@ -105,7 +105,8 @@ test('the analyzer passes the right form of each thing', () => {
 const result = analyze();
 
 test('the analyzer reads the community pages and the components they use', () => {
-    assert.ok(result.pages.length >= 59, `pages read: ${result.pages.length}`);
+    // W-0579: the former Civic/Home is a part of the start page (Personal/Home) and is read with the Me space.
+    assert.ok(result.pages.length >= 58, `pages read: ${result.pages.length}`);
     assert.ok(result.files.length >= 150, `files read: ${result.files.length}`);
     for (const dir of ['Civic', 'Legislature', 'Judiciary', 'Elections', 'Executive', 'Organizations']) {
         assert.ok(result.pages.some((p) => p.includes(`/Pages/${dir}/`)), `${dir} pages are read`);

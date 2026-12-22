@@ -101,8 +101,8 @@ class JudiciaryResolverController extends Controller
     /** The deepest associated jurisdiction's (non-forming) court, or null. */
     private function publicReadJudiciaryId(User $user): ?string
     {
-        $id = DB::table('residency_confirmations as rc')
-            ->join('judiciaries as jd', 'jd.jurisdiction_id', '=', 'rc.jurisdiction_id')
+        $id = \App\Models\Judiciary::onlyGeneral(DB::table('residency_confirmations as rc')
+            ->join('judiciaries as jd', 'jd.jurisdiction_id', '=', 'rc.jurisdiction_id'), 'jd')
             ->join('jurisdictions as j', 'j.id', '=', 'rc.jurisdiction_id')
             ->where('rc.user_id', (string) $user->getKey())
             ->where('rc.is_active', true)

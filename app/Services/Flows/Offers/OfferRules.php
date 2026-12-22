@@ -48,6 +48,17 @@ final class OfferRules
         'voice' => 'no choice of how the assistant answers',
     ];
 
+    /**
+     * Work row W-0868: the offices that no guide is offered for, each with its reason. Every other
+     * office a person may gain has a flow with a rule on its role. OfferRolePlaceTest fails for an
+     * office that is in neither, or in both.
+     */
+    public const NO_GUIDE = [
+        'R-17' => 'Executive advisor. The office files no form: an advisor advises the executive and takes its seat on a vacancy. There is no act for a guide to teach.',
+        'R-28' => 'Board chair. No form of its own: the chair acts as a member of the board, and the member already has the guide of the board (R-26, R-27, board-chair-vote).',
+        'R-30' => 'Civil officer. The office files no form of its own: its work is the work of its department, and the guide of the department report belongs to the board (R-18).',
+    ];
+
     public const ROLE = '/^R-\d{2}$/';
 
     private const KEY = '/^[a-z0-9_]+$/';

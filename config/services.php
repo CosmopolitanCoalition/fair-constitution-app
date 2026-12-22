@@ -66,4 +66,10 @@ return [
         'dns_token' => env('CLOUDFLARE_DNS_TOKEN'),
     ],
 
+    // Work row W-0532: the id of the Alexa skill of this box (amzn1.ask.skill...). Not a secret. Empty: every skill
+    // that holds a key of a person is taken.
+    'alexa' => [
+        'skill_id' => env('ALEXA_SKILL_ID', ''),
+    ],
+
 ];

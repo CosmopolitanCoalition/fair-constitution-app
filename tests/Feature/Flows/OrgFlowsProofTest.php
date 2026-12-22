@@ -14,8 +14,10 @@ use Tests\Feature\Flows\Concerns\SpokenWalk;
 use Tests\TestCase;
 
 /**
- * Lane GF12: the proof walks of the five flows inside an organization (board-election,
- * endorse-candidate, join-organization, make-agreement, worker-representation), on tables with
+ * Lane GF12: the proof walks of the flows inside an organization (board-election,
+ * board-meeting-chair, board-meeting-member, endorse-candidate, join-organization, make-agreement,
+ * organization-meeting, worker-representation, and issue-trade-shares
+ * of work row W-0897), on tables with
  * their rules (foreign keys and the checks of the baseline), and the same walks by voice.
  * FlowPracticeProofTest and SpokenFlowsTest walk every other practice flow and leave these to this test.
  */
@@ -24,7 +26,8 @@ class OrgFlowsProofTest extends TestCase
     use OrgFlowSupport;
     use SpokenWalk;
 
-    public const WALKS = ['board-election', 'endorse-candidate', 'join-organization', 'make-agreement', 'worker-representation'];
+    public const WALKS = ['board-election', 'board-meeting-chair', 'board-meeting-member', 'endorse-candidate', 'issue-trade-shares', 'join-organization',
+        'make-agreement', 'organization-meeting', 'worker-representation'];
 
     protected function setUp(): void
     {
@@ -38,7 +41,7 @@ class OrgFlowsProofTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_the_proof_walks_of_the_five_flows_run_and_leave_nothing(): void
+    public function test_the_proof_walks_of_the_organization_flows_run_and_leave_nothing(): void
     {
         $ann = $this->person('Ann');
         $prover = app(PracticeProver::class);
@@ -61,7 +64,7 @@ class OrgFlowsProofTest extends TestCase
         $this->assertSame(0, DB::table('flow_runs')->count());
     }
 
-    public function test_the_five_flows_are_walked_by_voice_to_their_end(): void
+    public function test_the_organization_flows_are_walked_by_voice_to_their_end(): void
     {
         $ann = $this->person('Ann');
         $before = $this->everything();
@@ -84,7 +87,8 @@ class OrgFlowsProofTest extends TestCase
         $words = app(SpokenWords::class);
         foreach (['join an organization' => 'join-organization', 'a board election' => 'board-election', 'worker seats' => 'worker-representation',
             'make an agreement' => 'make-agreement', 'endorse a candidate' => 'endorse-candidate', 'the board chair vote' => 'board-chair-vote',
-            'board of governors' => 'department-governors', 'vote' => 'ranked-ballot', 'start an organization' => 'start-organization'] as $name => $id) {
+            'run a board meeting' => 'board-meeting-chair', 'take part in a board meeting' => 'board-meeting-member', 'members meeting' => 'organization-meeting',
+            'board of governors' => 'department-governors', 'vote' => 'ranked-ballot', 'start an organization' => 'start-organization', 'issue shares' => 'issue-trade-shares', 'sell shares' => 'issue-trade-shares'] as $name => $id) {
             $this->assertSame(['one', [$id]], SpokenIntents::resolve($name, $flows, $words), $name);
         }
     }

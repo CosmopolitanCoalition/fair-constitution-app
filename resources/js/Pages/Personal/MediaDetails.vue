@@ -8,6 +8,10 @@
  * its poster, plot and people. "Wrong match" lets the person pick another result or clear it.
  * With no key the page says so, and the library works as before.
  *
+ * Lane media (W-0727): two sources. Films and shows come from the film catalogue with the person's
+ * own key. Albums and artists come from a music catalogue that needs no key; the person turns it
+ * on with one switch, because the names of their albums are sent to it.
+ *
  * Lane R1 redesign: one head with the kind filter as its one row of tabs; the lookup card; the items
  * as rows with the poster at the start and the actions at the row end.
  */
@@ -19,11 +23,12 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Field from '@/Components/Ui/Field.vue';
+import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const { t, locale } = useI18n();
 const lang = () => (locale.value === 'en-XA' ? 'en' : locale.value);
-const run = ref({ state: 'none', found: 0, looked: 0, left: 0, elapsed: null, seconds_left: null, resume_at: null, message: null, key: true, folder: true, provider: { name: '', kinds: [], attribution: null } });
+const run = ref({ state: 'none', found: 0, looked: 0, left: 0, elapsed: null, seconds_left: null, resume_at: null, message: null, key: true, ready: true, kinds: [], sources: [], folder: true, provider: { name: '', kinds: [], attribution: null } });
 const list = ref({ total: 0, items: [] });
 const canChange = ref(true);
 const kind = ref('');
@@ -64,6 +69,18 @@ const refresh = () => act(() => load());
 const start = () => act(async () => { run.value = (await api('/workspace/media/details/start', 'POST')).run; await load(); }, t('c_personal.mdt_started'));
 const stop = () => act(async () => { run.value = (await api('/workspace/media/details/stop', 'POST')).run; }, t('c_personal.mdt_stopped'));
 const setKind = k => { kind.value = k; refresh(); };
+const setSource = (src, on) => act(async () => { run.value = (await api('/workspace/media/details/source', 'POST', { id: src.id, on })).run; }, t(on ? 'c_personal.mdt_src_on_done' : 'c_personal.mdt_src_off_done'));
+/* The facts about an artist as one line: the kind, the country, the years, the styles. */
+function artistLine(a) {
+    const parts = [];
+    if (a.kind) parts.push(t(`c_personal.mdt_artist_kind_${a.kind}`));
+    if (a.country) parts.push(a.country);
+    if (a.begin && (a.end || a.ended)) parts.push(a.end ? t('c_personal.mdt_artist_years', { from: a.begin, to: a.end }) : t('c_personal.mdt_artist_since_ended', { from: a.begin }));
+    else if (a.begin) parts.push(t('c_personal.mdt_artist_since', { from: a.begin }));
+    if (a.styles?.length) parts.push(a.styles.join(', '));
+    return parts.join(' · ');
+}
+const credits = computed(() => (run.value.sources || []).filter(s => s.attribution));
 
 function replace(item) {
     const i = list.value.items.findIndex(x => x.id === item.id);
@@ -83,7 +100,7 @@ function span(sec) {
     return s >= 60 ? t('c_personal.mdt_minutes', { m: Math.floor(s / 60), s: s % 60 }) : t('c_personal.mdt_seconds', { s });
 }
 const resumeAt = computed(() => run.value.resume_at ? new Date(run.value.resume_at).toLocaleTimeString(lang()) : '');
-const canLookUp = it => run.value.provider.kinds.includes(it.kind);
+const canLookUp = it => (run.value.kinds || []).includes(it.kind);
 // The chip of the run and of an item: a word and a mark, never a colour alone.
 const runChip = computed(() => {
     const s = run.value.state;
@@ -106,7 +123,7 @@ onBeforeUnmount(() => clearInterval(timer));
     <MePage page="workspace-media-details" :title="t('c_personal.mdt_title')">
         <template #intro>{{ t('c_personal.mdt_intro') }}</template>
         <template #actions>
-            <Btn v-if="!active" variant="primary" size="sm" :disabled="busy || !canChange || !run.key || !run.folder" @click="start"><Icon name="play" size="sm" />{{ t('c_personal.mdt_start') }}</Btn>
+            <Btn v-if="!active" variant="primary" size="sm" :disabled="busy || !canChange || !run.ready || !run.folder" @click="start"><Icon name="play" size="sm" />{{ t('c_personal.mdt_start') }}</Btn>
             <Btn v-else variant="secondary" size="sm" :disabled="busy || !canChange" @click="stop"><Icon name="stop" size="sm" />{{ t('c_personal.mdt_stop') }}</Btn>
             <Link href="/workspace/media" class="btn btn--ghost btn--sm"><Icon name="arrow-left" size="sm" />{{ t('c_personal.mdt_back') }}</Link>
         </template>
@@ -123,7 +140,7 @@ onBeforeUnmount(() => clearInterval(timer));
 
         <section class="frame-card" aria-labelledby="mdt-run">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="refresh-cw" size="sm" /></span><h2 id="mdt-run">{{ t('c_personal.mdt_run_h') }}</h2></div>
-            <EmptyState v-if="!run.key" icon="key" :title="t('c_me_routines.mdt_no_key_t')" :body="t('c_personal.mdt_no_key', { name: run.provider.name })">
+            <EmptyState v-if="!run.ready" icon="key" :title="t('c_me_routines.mdt_no_key_t')" :body="t('c_personal.mdt_no_key', { name: run.provider.name })">
                 <Link href="/connections/services/tmdb/setup" class="btn btn--ghost btn--sm"><Icon name="key" size="sm" />{{ t('c_personal.mdt_add_key') }}</Link>
             </EmptyState>
             <EmptyState v-if="!run.folder" icon="folder" :title="t('c_personal.mdt_no_folder')" :body="t('c_me_routines.mdt_no_folder_body')">
@@ -142,11 +159,29 @@ onBeforeUnmount(() => clearInterval(timer));
             </ul>
         </section>
 
+        <section v-if="run.sources.length" class="frame-card" aria-labelledby="mdt-src">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plug" size="sm" /></span><h2 id="mdt-src">{{ t('c_personal.mdt_src_h') }}</h2></div>
+            <ul class="frame-list">
+                <li v-for="s in run.sources" :key="s.id" class="frame-row mdt-row" :data-source="s.id">
+                    <div class="frame-row-main">
+                        <span class="frame-row-t">{{ s.name }}</span>
+                        <span class="frame-row-s">{{ s.kinds.map(k => t(`c_personal.mdt_kind_${k}`)).join(', ') }}</span>
+                        <CheckboxField v-if="s.switch" :model-value="s.on" :disabled="busy || !canChange" @update:model-value="on => setSource(s, on)">{{ t('c_personal.mdt_src_switch', { name: s.name }) }}</CheckboxField>
+                        <span v-if="s.switch" class="frame-row-s">{{ t('c_personal.mdt_src_switch_note', { name: s.name }) }}</span>
+                    </div>
+                    <div class="frame-row-end">
+                        <span class="frame-chip" :class="s.on ? 'frame-chip--ok' : 'frame-chip--muted'"><Icon :name="s.on ? 'check' : 'x'" size="sm" />{{ s.on ? t('c_personal.mdt_src_ready') : s.switch ? t('c_personal.mdt_src_off') : t('c_personal.mdt_src_no_key') }}</span>
+                        <Link v-if="!s.switch && !s.on" :href="`/connections/services/${s.id}/setup`" class="btn btn--ghost btn--sm"><Icon name="key" size="sm" />{{ t('c_personal.mdt_add_key') }}</Link>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
         <section class="frame-card" aria-labelledby="mdt-list">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="film" size="sm" /></span><h2 id="mdt-list">{{ t('c_personal.mdt_list_h') }}</h2></div>
-            <p v-if="kind === 'album'" class="frame-row-s">{{ t('c_personal.mdt_album_note') }}</p>
+            <p v-if="kind === 'album'" class="frame-row-s">{{ t('c_personal.mdt_album_note2') }}</p>
             <EmptyState v-if="!list.items.length" icon="film" :title="t('c_me_routines.mdt_none_t')" :body="t('c_personal.mdt_none')">
-                <Btn v-if="canChange && run.key && run.folder && !active" variant="ghost" size="sm" :disabled="busy" @click="start"><Icon name="play" size="sm" />{{ t('c_personal.mdt_start') }}</Btn>
+                <Btn v-if="canChange && run.ready && run.folder && !active" variant="ghost" size="sm" :disabled="busy" @click="start"><Icon name="play" size="sm" />{{ t('c_personal.mdt_start') }}</Btn>
             </EmptyState>
             <ul v-else class="frame-list">
                 <li v-for="it in list.items" :key="it.id" class="frame-row mdt-row">
@@ -156,6 +191,8 @@ onBeforeUnmount(() => clearInterval(timer));
                         <span class="frame-row-t">{{ it.title || it.query }}<template v-if="it.year || it.query_year"> ({{ it.year || it.query_year }})</template></span>
                         <span class="frame-row-s">{{ it.path }}</span>
                         <span v-if="it.artist" class="frame-row-s">{{ t('c_personal.mdt_artist') }}: {{ it.artist }}</span>
+                        <span v-if="it.artist_info && artistLine(it.artist_info)" class="frame-row-s" data-artist-info>{{ t('c_personal.mdt_artist_about', { name: it.artist_info.name }) }}: {{ artistLine(it.artist_info) }}</span>
+                        <span v-if="it.artist_info?.note" class="frame-row-s">{{ it.artist_info.note }}</span>
                         <p v-if="it.plot" class="mdt-plot">{{ it.plot }}</p>
                         <p v-if="it.people.length" class="frame-row-s">
                             {{ t('c_personal.mdt_people') }}:
@@ -185,7 +222,7 @@ onBeforeUnmount(() => clearInterval(timer));
                     </div>
                     <div class="frame-row-end">
                         <span class="frame-chip" :class="`frame-chip--${itemChip(it.state).tone}`"><Icon :name="itemChip(it.state).icon" size="sm" />{{ t(`c_personal.mdt_st_${it.state}`) }}</span>
-                        <template v-if="canChange && canLookUp(it) && run.key">
+                        <template v-if="canChange && canLookUp(it)">
                             <Btn v-if="fixing !== it.id" variant="secondary" size="sm" :disabled="busy" :aria-label="t('c_me_routines.mdt_wrong_one', { name: it.title || it.query })" @click="openFix(it)"><Icon name="search" size="sm" />{{ t('c_personal.mdt_wrong') }}</Btn>
                             <Btn v-if="it.state !== 'cleared' && it.state !== 'pending'" variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_me_routines.mdt_clear_one', { name: it.title || it.query })" @click="clear(it)"><Icon name="x" size="sm" />{{ t('c_personal.mdt_clear') }}</Btn>
                         </template>
@@ -198,11 +235,11 @@ onBeforeUnmount(() => clearInterval(timer));
         </section>
 
         <!-- The catalogue's terms ask for this line on the page that shows its details. -->
-        <section v-if="run.provider.attribution" class="frame-card" aria-labelledby="mdt-credit">
+        <section v-if="credits.length" class="frame-card" aria-labelledby="mdt-credit">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="info" size="sm" /></span><h2 id="mdt-credit">{{ t('c_personal.mdt_attribution_h') }}</h2></div>
-            <p>
-                {{ run.provider.attribution.text }}
-                <a v-if="run.provider.attribution.link" :href="run.provider.attribution.link" rel="noopener noreferrer" target="_blank">{{ run.provider.name }}</a>
+            <p v-for="s in credits" :key="s.id">
+                {{ s.attribution.text }}
+                <a v-if="s.attribution.link" :href="s.attribution.link" rel="noopener noreferrer" target="_blank">{{ s.name }}</a>
             </p>
         </section>
     </MePage>

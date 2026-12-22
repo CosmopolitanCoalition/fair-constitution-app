@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Services\AuditService;
 use App\Services\Backup\BackupSeal;
 use App\Services\Backup\BackupStore;
+use App\Services\NodeCare\NodeCopyDrill;
+use App\Services\Backup\FilesBackup;
 use App\Services\Backup\PeopleBackup;
 use App\Services\Federation\FederationClient;
 use App\Services\Federation\InstanceIdentityService;
@@ -157,7 +159,7 @@ class NodeWatchCopiesTest extends TestCase
             '2026_09_21_100000_create_web_push_tables', '2026_12_19_120000_phone_app_notifications', '2026_12_19_140000_create_display_shell_tables',
             '2026_12_27_190000_create_home_rooms', '2027_01_02_140000_create_notifier_tables',
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_26_120000_peer_contact_times', '2027_01_05_130000_create_peer_refusals',
-            '2027_01_07_160000_create_node_care_tables',
+            '2027_01_07_160000_create_node_care_tables', '2027_01_29_110000_node_copies_by_kind',
         ] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
@@ -636,6 +638,120 @@ class NodeWatchCopiesTest extends TestCase
         $this->assertSame(4, DB::table('node_copy_drills')->count());
     }
 
+    /** A file backup of a private folder with a letter, a large picture and a few small files. */
+    private function backupWithFiles(): string
+    {
+        $root = $this->dir.'/private';
+        app(BackupStore::class)->ensure($root.'/letters');
+        file_put_contents($root.'/letters/plan.txt', str_repeat("The plan of the summer garden.\n", 40));
+        file_put_contents($root.'/picture.bin', random_bytes(30000));
+        for ($i = 0; $i < 5; $i++) {
+            file_put_contents("$root/small-$i.txt", 'Small file '.$i);
+        }
+        config(['backup.files.stores' => 'private='.$root]);
+        $dir = app(BackupStore::class)->open('files');
+        app(FilesBackup::class)->dump($dir);
+
+        return $root;
+    }
+
+    /** A chat backup as the nightly run leaves it: dumped files and a manifest that names them. */
+    private function backupWithChat(): string
+    {
+        $box = app(BackupStore::class);
+        $dir = $box->open('matrix');
+        $box->ensure($dir.'/matrix');
+        file_put_contents($dir.'/matrix/events.jsonl.gz', (string) gzencode(str_repeat('{"event":"hello"}'."\n", 50)));
+        $box->writeManifest($dir, ['kind' => 'matrix', 'made_at' => now()->toIso8601String(), 'files' => ['matrix/events.jsonl.gz' => [
+            'bytes' => (int) filesize($dir.'/matrix/events.jsonl.gz'), 'sha256' => hash_file('sha256', $dir.'/matrix/events.jsonl.gz')]]]);
+
+        return $dir;
+    }
+
+    public function test_the_files_and_the_chat_go_to_the_copy_home_too_and_a_drill_brings_one_file_back(): void
+    {
+        $ana = $this->person('ana@example.test', true);
+        $elm = $this->otherNode('Elm node');
+        $this->backupWithNotes($ana);
+        $root = $this->backupWithFiles();
+        $chat = $this->backupWithChat();
+        $link = $this->linkTo($elm, ['storage']);
+
+        // No kind chosen is refused. With no word about kinds, every kind goes.
+        $this->actingAs($ana)->postJson('/settings/node-care/homes', ['link_id' => $link->id, 'kinds' => ['photos']])->assertStatus(422);
+        $this->actingAs($ana)->postJson('/settings/node-care/homes', ['link_id' => $link->id])->assertOk()
+            ->assertJsonPath('copies.homes.0.kinds', ['people', 'matrix', 'files']);
+        app('auth')->forgetGuards();
+        $run = app(NodeCopies::class)->runDue(60);
+        $this->assertSame(3, $run['started']);
+        $this->assertSame(3, $run['confirmed'], implode(' ', $run['problems']));
+        $copies = DB::table('node_copies')->get()->keyBy('kind');
+        $this->assertEqualsCanonicalizing(['people', 'matrix', 'files'], $copies->keys()->all());
+
+        // The copy home learns the kind of each copy and reads nothing in it.
+        $named = array_column(array_filter(array_column($this->sent, 'body'), fn ($b) => ($b['type'] ?? '') === 'begin'), 'series');
+        $this->assertEqualsCanonicalizing(['people', 'matrix', 'files'], $named);
+        foreach ($this->homeChunks[$copies['files']->wire_id] as $bytes) {
+            $this->assertStringNotContainsString('summer garden', $bytes);
+            $this->assertStringNotContainsString('plan.txt', $bytes);
+        }
+
+        $drill = function (string $kind, array $body) use ($ana, $copies): array {
+            $this->travel(1)->minutes(); // The route takes a few drills each minute.
+
+            return $this->actingAs($ana)->postJson("/settings/node-care/copies/{$copies[$kind]->id}/drill", $body + ['key' => self::SEAL_KEY])->assertOk()->json('drill');
+        };
+
+        // One file comes back whole and equals the original. The large picture is not brought back for it.
+        $fetches = fn () => count(array_filter($this->sent, fn ($s) => ($s['body']['type'] ?? '') === 'fetch'));
+        $before = $fetches();
+        $one = $drill('files', ['kind' => 'file', 'table' => 'private/letters/plan.txt']);
+        $this->assertSame('matches', $one['status'], (string) $one['error']);
+        $this->assertSame('same', $one['result']['original']);
+        $this->assertSame(hash_file('sha256', $root.'/letters/plan.txt'), $one['result']['sha256']);
+        $this->assertLessThan((int) $copies['files']->chunks / 2, $fetches() - $before, 'Only the parts that hold the file are read.');
+        $big = $drill('files', ['kind' => 'file', 'table' => 'private/picture.bin']);
+        $this->assertSame('matches', $big['status'], (string) $big['error']);
+        $this->assertSame(30000, $big['result']['bytes']);
+        // With no name the box takes one file.
+        $any = $drill('files', ['kind' => 'file']);
+        $this->assertSame('matches', $any['status'], (string) $any['error']);
+        $this->assertStringStartsWith('private/', $any['result']['item']);
+
+        // The original changed, then it is gone. The drill says so and changes nothing on this box.
+        file_put_contents($root.'/letters/plan.txt', 'A new plan.');
+        $this->assertSame(['differs', 'changed'], [($r = $drill('files', ['kind' => 'file', 'table' => 'private/letters/plan.txt']))['status'], $r['result']['original']]);
+        $this->assertSame('A new plan.', file_get_contents($root.'/letters/plan.txt'));
+        unlink($root.'/letters/plan.txt');
+        $this->assertSame('gone', $drill('files', ['kind' => 'file', 'table' => 'private/letters/plan.txt'])['result']['original']);
+        $this->assertSame([], glob($this->dir.'/drill/*') ?: []);
+        $this->assertSame('private/letters/plan.txt', app(NodeCopyDrill::class)->history()[0]['table']);
+
+        // One part of the chat comes back and equals the backup on this box.
+        $part = $drill('matrix', ['kind' => 'part', 'table' => 'matrix/events.jsonl.gz']);
+        $this->assertSame('matches', $part['status'], (string) $part['error']);
+        $this->assertSame(hash_file('sha256', $chat.'/matrix/events.jsonl.gz'), $part['result']['sha256']);
+
+        // A wrong key, a name that is not there and an item of another kind are refused in words.
+        $this->assertSame('failed', $drill('files', ['kind' => 'file', 'table' => 'private/picture.bin', 'key' => 'not-the-key-of-this-node-000000'])['status']);
+        $this->assertSame('failed', $drill('files', ['kind' => 'file', 'table' => 'private/../secret'])['status']);
+        $this->assertSame('failed', $drill('files', ['kind' => 'table', 'table' => 'users'])['status']);
+
+        // The drill at the console uses the key of the box and prints no name of a file.
+        $this->artisan('node:care-run', ['--drill' => $copies['files']->id, '--item' => 'private/picture.bin'])
+            ->expectsOutputToContain('matches the original')->doesntExpectOutputToContain('picture.bin')->assertSuccessful();
+        $this->artisan('node:care-run', ['--drill' => $copies['people']->id, '--item' => 'personal_notes', '--person' => 'ana@example.test'])->assertSuccessful();
+
+        // The owner takes the files off. The next run sends the new backup of people only.
+        $this->actingAs($ana)->postJson('/settings/node-care/homes', ['link_id' => $link->id, 'kinds' => ['people']])->assertOk()
+            ->assertJsonPath('copies.homes.0.kinds', ['people']);
+        $this->travel(2)->hours();
+        $this->backupWithFiles();
+        app(PeopleBackup::class)->dump(app(BackupStore::class)->open('people'));
+        $this->assertSame(1, app(NodeCopies::class)->runDue(60)['confirmed']);
+        $this->assertSame(1, DB::table('node_copies')->where('kind', 'files')->count());
+    }
+
     // ── W-0668: copies, on the copy home ────────────────────────────────────────────────────
 
     /** The other node sends one whole copy here: begin, sealed chunks, finish. Returns the finish answer. */
@@ -705,6 +821,42 @@ class NodeWatchCopiesTest extends TestCase
         $data = $this->actingAs($kim)->getJson('/settings/node-care/data')->assertOk()->json();
         $this->assertSame(2, $data['hold_settings']['keep']);
         $this->assertNotEmpty($data['held']);
+    }
+
+    public function test_the_copy_home_counts_the_copies_of_each_kind_apart(): void
+    {
+        $this->person('kim@example.test', true);
+        $oak = $this->otherNode('Oak node');
+        $link = $this->linkTo($oak, ['storage']);
+        config(['node_care.copies.keep' => 2, 'node_care.copies.space_bytes' => 20000]);
+        $send = function (string $series, int $chunks) use ($oak, $link): array {
+            $wire = (string) Str::uuid();
+            $key = NodeCopyPack::copyKey((string) BackupSeal::keyFromText('oak-backup-key-never-sent-0003'), $wire);
+            $begin = $this->deliver($oak, self::COPY, ['type' => 'begin', 'copy' => $wire, 'link' => $link->wire_id, 'chunks' => $chunks, 'bytes' => $chunks * 1100, 'series' => $series]);
+            for ($i = 0; $begin->json('state') === 'ready' && $i < $chunks; $i++) {
+                $sealed = NodeCopyPack::seal($key, $wire, $i, $i === $chunks - 1, str_repeat('Oak data '.$i, 100));
+                $this->deliver($oak, self::COPY, ['type' => 'chunk', 'copy' => $wire, 'idx' => $i, 'sha256' => hash('sha256', $sealed), 'data' => base64_encode($sealed)])->assertOk();
+            }
+            $end = $begin->json('state') === 'ready' ? $this->deliver($oak, self::COPY, ['type' => 'finish', 'copy' => $wire, 'chunks' => $chunks]) : null;
+            $this->travel(1)->hours();
+
+            return ['wire' => $wire, 'begin' => $begin->json(), 'removed' => array_merge($begin->json('removed') ?? [], $end?->json('removed') ?? [])];
+        };
+        $files = $send('files', 3);
+        $people = [$send('people', 2), $send('people', 2)];
+        // A third copy of people pushes out the first copy of people. The files stay.
+        $this->assertSame([$people[0]['wire']], $send('people', 2)['removed']);
+        $this->assertSame('complete', DB::table('node_copy_holdings')->where('wire_id', $files['wire'])->value('status'));
+        // A chat copy that needs room takes it from a kind with two copies, never the only copy of the files.
+        $this->assertSame([$people[1]['wire']], $send('matrix', 12)['removed']);
+        // A copy that cannot fit is refused, and no copy is removed for it.
+        $refused = $send('people', 14);
+        $this->assertSame('full', $refused['begin']['state']);
+        $this->assertSame([], $refused['removed']);
+        $this->assertSame(1, DB::table('node_copy_holdings')->where('series', 'people')->where('status', 'complete')->count());
+        $this->assertSame('complete', DB::table('node_copy_holdings')->where('wire_id', $files['wire'])->value('status'));
+        // A kind this box does not know is refused.
+        $this->assertSame('invalid', $send('other', 1)['begin']['state']);
     }
 
     // ── The routes refuse what a hostile node sends ─────────────────────────────────────────

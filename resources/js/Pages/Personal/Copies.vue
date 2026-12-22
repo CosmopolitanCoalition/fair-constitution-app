@@ -154,7 +154,7 @@ function stop(copy) {
             <FrameCard :title="t('c_personal.rep_start_title')" mark="plus" space="box">
                 <p class="frame-row-s">{{ t('c_personal.rep_start_note') }}</p>
                 <EmptyState v-if="boxes.length === 0" icon="globe" :title="t('c_personal.rep_no_boxes')">
-                    <Link href="/node/sharing" class="btn btn--secondary">{{ t('c_personal.rep_no_boxes_link') }}</Link>
+                    <Link href="/settings/sharing?part=links" class="btn btn--secondary">{{ t('c_personal.rep_no_boxes_link') }}</Link>
                 </EmptyState>
                 <form v-else class="wz-form" @submit.prevent="start">
                     <Field id="rep-owner" :label="t('c_personal.rep_owner_label')"><template #control="{ id }"><select :id="id" v-model="ownerKey" class="select">

@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\PublicRecord;
 use App\Models\User;
+use App\Services\Assistant\Voice\CaptionSpeech;
 use App\Services\Assistant\Voice\Transcriber;
+use App\Services\Assistant\Voice\WyomingSpeech;
 use App\Services\Integrations\Integrations;
 use App\Services\Matrix\Translation\TranslationProvider;
 use App\Services\Media\Worker\MediaHost;
@@ -394,6 +396,48 @@ class LiveCaptionsTest extends TestCase
         $this->speak($owner, $room, 'too many')->assertOk()->assertJsonPath('accepted', false)
             ->assertJsonPath('reason', 'This box is behind. It takes no new audio for captions now.');
         $this->actingAs($owner)->getJson('/rooms/transcript/panel'.$this->q($room))->assertJsonPath('send_audio', false);
+    }
+
+    public function test_the_fast_speech_service_of_the_box_reads_captions_and_the_exact_one_is_the_way_back(): void
+    {
+        $service = fn (string $name, ?string $text) => new class($name, $text) implements Transcriber
+        {
+            public int $asked = 0;
+
+            public function __construct(private readonly string $name, private readonly ?string $text) {}
+
+            public function transcribe(string $pcm, int $rate, int $width, int $channels): string
+            {
+                $this->asked++;
+
+                return $this->text ?? throw new \RuntimeException('The speech service did not answer.');
+            }
+
+            public function name(): string
+            {
+                return $this->name;
+            }
+        };
+        $exact = $service('exact', 'exact words');
+        config(['assistant.voice.language' => 'en', 'assistant.voice.live_port' => 10300]);
+
+        $this->assertSame('live words', (new CaptionSpeech($service('live', 'live words'), $exact))->transcribe('x', 16000, 2, 1));
+        // A piece with no words is an answer too: the slow service is not asked again.
+        $this->assertSame('', (new CaptionSpeech($service('live', ''), $exact))->transcribe('x', 16000, 2, 1));
+        $this->assertSame(0, $exact->asked);
+        // The fast service does not run on this box.
+        $this->assertSame('exact words', (new CaptionSpeech($service('live', null), $exact))->transcribe('x', 16000, 2, 1));
+        // Another language, or the fast service turned off: it is not asked.
+        $live = $service('live', 'live words');
+        config(['assistant.voice.language' => 'es']);
+        $this->assertSame('exact words', (new CaptionSpeech($live, $exact))->transcribe('x', 16000, 2, 1));
+        config(['assistant.voice.language' => 'en', 'assistant.voice.live_port' => 0]);
+        $this->assertSame('exact words', (new CaptionSpeech($live, $exact))->transcribe('x', 16000, 2, 1));
+        $this->assertSame(0, $live->asked);
+
+        // Without a stand-in the two services are the two of this box.
+        config(['assistant.voice.live_host' => 'whisper-live', 'assistant.voice.live_port' => 10300]);
+        $this->assertSame('whisper at whisper-live:10300, then '.(new WyomingSpeech)->name(), (new CaptionSpeech)->name());
     }
 
     public function test_the_caption_piece_is_sized_from_the_box(): void

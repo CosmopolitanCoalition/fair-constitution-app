@@ -7,13 +7,17 @@
    A field the remote reached with an arrow does not open the keyboard: a line says it is a text
    field and that OK opens the keyboard, and the next arrow moves on. Back closes the keyboard
    and the focus is still in the field. */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { LOCALES } from '@/i18n/index.js';
-import { keyboardFor, keyboardKind, keyboardRows, keyboardWanted, pressKey } from '@/lib/displayShell';
+import { keyboardFor, keyboardKind, keyboardRows, keyboardWanted, liftAboveKeyboard, pressKey } from '@/lib/displayShell';
+import { keyboardMounted } from '@/lib/keyboardHosts.js';
 import { TV_KEYBOARD_EVENT, focusByRemote, pickInDirection } from '@/lib/tvInput';
 
+/* `root` marks the one keyboard at the root of the app, for a page with no frame (RootTvKeyboard.vue).
+   Every other keyboard is a page keyboard and says so, and the root one stays away while one is mounted. */
+const props = defineProps({ root: { type: Boolean, default: false } });
 const { t, locale } = useI18n();
 const page = usePage();
 const field = ref(null); // the text field the keys write into
@@ -31,8 +35,21 @@ const rows = computed(() => keyboardRows(layout.value, { shift: shift.value, sym
 /* Open the keyboard for a field a person touched. */
 function openByTouch(el) {
     field.value = el; ready.value = null; shift.value = false; symbols.value = false; remote.value = false; cursor.value = null;
-    el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
 }
+/* The person sees the field while typing (seen on a box display, 2026-12-22: the keyboard covers
+   the lower half of the screen and the field stood under it). When the keyboard opens for a field,
+   the page moves so that the field stands in the part of the screen above the keyboard. When the
+   page has no room to move, it gets the room for as long as the keyboard is open. */
+let lower = null;
+function settleField(el) {
+    lower?.(); lower = null;
+    if (!el) return;
+    nextTick(() => {
+        if (field.value !== el || !root.value) return;
+        try { lower = liftAboveKeyboard(el, root.value.getBoundingClientRect().height, window); } catch { lower = null; }
+    });
+}
+watch(field, settleField, { flush: 'post' });
 function onFocus(e) {
     if (e.target?.closest?.('.osk') || e.target === field.value) return;
     if (focusByRemote(e.target)) {
@@ -118,7 +135,6 @@ function onRemote(e) {
         if (field.value === d.field) return; // already open for this field
         field.value = d.field; ready.value = null; shift.value = false; symbols.value = false; remote.value = true; cursor.value = 'r0c0';
         if (document.activeElement !== d.field) d.field.focus();
-        nextTick(() => d.field.scrollIntoView?.({ block: 'center', behavior: 'smooth' }));
     } else if (!field.value) {
         return;
     } else if (!field.value.isConnected) {
@@ -133,8 +149,9 @@ function onRemote(e) {
     }
 }
 
-onMounted(() => { document.addEventListener('focusin', onFocus); document.addEventListener('focusout', onBlur); document.addEventListener('click', onTouch); document.addEventListener(TV_KEYBOARD_EVENT, onRemote); });
-onBeforeUnmount(() => { document.removeEventListener('focusin', onFocus); document.removeEventListener('focusout', onBlur); document.removeEventListener('click', onTouch); document.removeEventListener(TV_KEYBOARD_EVENT, onRemote); });
+let unmounted = null;
+onMounted(() => { if (!props.root) unmounted = keyboardMounted(); document.addEventListener('focusin', onFocus); document.addEventListener('focusout', onBlur); document.addEventListener('click', onTouch); document.addEventListener(TV_KEYBOARD_EVENT, onRemote); });
+onBeforeUnmount(() => { unmounted?.(); lower?.(); lower = null; document.removeEventListener('focusin', onFocus); document.removeEventListener('focusout', onBlur); document.removeEventListener('click', onTouch); document.removeEventListener(TV_KEYBOARD_EVENT, onRemote); });
 </script>
 
 <template>

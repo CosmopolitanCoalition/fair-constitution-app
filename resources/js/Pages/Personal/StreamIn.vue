@@ -11,6 +11,7 @@ import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
+import RepeaterCard from '@/Components/Civic/Room/RepeaterCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import HhStatus from '@/Components/Household/HhStatus.vue';
@@ -21,10 +22,10 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
-const props = defineProps({ ready: Boolean, accounts: Array, push_to: String, running: Array, recent: Array });
+const props = defineProps({ ready: Boolean, accounts: Array, push_to: String, repeaters: Object, running: Array, recent: Array });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
-const state = ref({ ready: props.ready, accounts: props.accounts, push_to: props.push_to, running: props.running, recent: props.recent });
+const state = ref({ ready: props.ready, accounts: props.accounts, push_to: props.push_to, repeaters: props.repeaters, running: props.running, recent: props.recent });
 const title = ref('');
 const chosen = ref([]);
 const onNode = ref(true);
@@ -78,9 +79,11 @@ function when(s) {
     const d = new Date(String(s).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00'));
     return Number.isNaN(d.getTime()) ? String(s) : localeFmt.dateTime(d);
 }
+const from = b => (b.source === 'repeat' ? t('c_personal.rbx_from', { box: b.origin }) : b.source === 'push' ? t('c_personal.pbr_from_tool') : t('c_personal.pbr_from_room'));
+const through = b => (b.repeater ? ` · ${t('c_personal.rbx_goes_through', { box: b.repeater })}` : '');
 const places = b => [...b.targets.map(x => x.name), ...(b.on_node ? [t('c_personal.pbr_this_node')] : [])].join(' · ');
-const stateWord = b => (b.status === 'live' ? t('c_personal.pbr_state_live') : b.source === 'push' ? t('c_personal.pbr_state_waiting') : t('c_personal.pbr_state_starting'));
-const endedWord = b => (['owner', 'host', 'operator', 'call'].includes(b.ended_by) ? t(`c_personal.pbr_ended_by_${b.ended_by}`) : '');
+const stateWord = b => (b.status === 'live' ? t('c_personal.pbr_state_live') : b.source !== 'browser' ? t('c_personal.pbr_state_waiting') : t('c_personal.pbr_state_starting'));
+const endedWord = b => (['owner', 'host', 'operator', 'call', 'repeater', 'schedule'].includes(b.ended_by) ? t(`c_personal.pbr_ended_by_${b.ended_by}`) : '');
 
 onMounted(() => { poll = setInterval(load, 5000); });
 onBeforeUnmount(() => clearInterval(poll));
@@ -151,7 +154,7 @@ onBeforeUnmount(() => clearInterval(poll));
                         <span class="hh-lead" aria-hidden="true"><Icon name="radio" /></span>
                         <span class="frame-row-main">
                             <span class="frame-row-t">{{ b.title }}</span>
-                            <span class="frame-row-s">{{ b.source === 'push' ? t('c_personal.pbr_from_tool') : t('c_personal.pbr_from_room') }} · {{ t('c_personal.pbr_goes_to', { places: places(b) }) }}</span>
+                            <span class="frame-row-s">{{ from(b) }} · {{ t('c_personal.pbr_goes_to', { places: places(b) }) }}{{ through(b) }}</span>
                             <span class="frame-row-s">{{ t('c_personal.pbr_started', { when: when(b.started_at) }) }}</span>
                         </span>
                         <span class="frame-chip" :class="b.status === 'live' ? 'frame-chip--ok' : 'frame-chip--info'"><Icon :name="b.status === 'live' ? 'radio' : 'pause'" />{{ stateWord(b) }}</span>
@@ -164,13 +167,15 @@ onBeforeUnmount(() => clearInterval(poll));
             </FrameCard>
         </div>
 
+        <RepeaterCard v-if="state.repeaters && state.repeaters.ready" :repeaters="state.repeaters" @change="r => { state.repeaters = r; }" />
+
         <FrameCard :title="t('c_personal.pbr_recent_title')">
             <EmptyState v-if="!state.recent.length" icon="clock" :title="t('c_personal.pbr_recent_none')" />
             <ul v-else class="frame-list">
                 <li v-for="b in state.recent" :key="b.id" class="frame-row">
                     <span class="frame-row-main">
                         <span class="frame-row-t">{{ b.title }}</span>
-                        <span class="frame-row-s">{{ b.source === 'push' ? t('c_personal.pbr_from_tool') : t('c_personal.pbr_from_room') }} · {{ t('c_personal.pbr_went_to', { places: places(b) }) }}</span>
+                        <span class="frame-row-s">{{ from(b) }} · {{ t('c_personal.pbr_went_to', { places: places(b) }) }}{{ through(b) }}</span>
                         <span class="frame-row-s">{{ t('c_personal.pbr_ran', { from: when(b.started_at), to: when(b.ended_at) }) }}<template v-if="endedWord(b)"> · {{ endedWord(b) }}</template></span>
                     </span>
                 </li>

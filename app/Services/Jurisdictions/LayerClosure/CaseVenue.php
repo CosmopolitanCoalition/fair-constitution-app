@@ -48,7 +48,7 @@ class CaseVenue
             throw new ConstitutionalViolation('A case moves only to the court of a place that was part of the closed layer.', 'Art. V §8');
         }
 
-        $court = DB::table('judiciaries')->where('jurisdiction_id', $toJurisdictionId)->whereNull('deleted_at')
+        $court = Judiciary::onlyGeneral(DB::table('judiciaries'))->where('jurisdiction_id', $toJurisdictionId)->whereNull('deleted_at')
             ->whereIn('status', Judiciary::OPERATING_STATUSES)->orderBy('created_at')->first(['id']);
         if ($court === null) {
             throw new ConstitutionalViolation('That place has no working court yet. The case waits until it has one.', 'Art. IV §1');

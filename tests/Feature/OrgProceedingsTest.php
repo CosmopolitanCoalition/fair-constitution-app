@@ -382,6 +382,41 @@ class OrgProceedingsTest extends TestCase
         $this->assertSame('failed', DB::table('body_motions')->where('id', $id)->value('status'));
     }
 
+    /** Work row W-0892: the board of an organization has its own page. Its seats vote there; the other members do not. */
+    public function test_the_board_holds_its_own_meeting_and_only_its_seats_vote(): void
+    {
+        $agent = $this->person('Ada');
+        $member = $this->person('Bo');
+        [$org, $board] = $this->organization($agent, [$member]);
+        DB::table('boards')->where('id', $board)->update(['chair_seat_id' => DB::table('board_seats')->where('board_id', $board)->value('id')]);
+        $url = "/organizations/$org/board-proceedings";
+        $this->actingAs($agent)->getJson($url)->assertOk()->assertJsonPath('body.type', 'board')->assertJsonPath('can.officer', true)
+            ->assertJsonPath('thresholds.serving', 1);
+        $this->actingAs($member)->getJson($url)->assertOk()->assertJsonPath('can.read', false)->assertJsonPath('can.propose', false);
+        $this->asGuest();
+        $this->getJson($url)->assertForbidden();
+
+        $act = fn (User $u, array $data) => $this->actingAs($u)->postJson($url, $data);
+        $act($member, ['form' => 'meeting', 'action' => 'open', 'title' => 'Not mine'])->assertStatus(422);
+        $act($agent, ['form' => 'meeting', 'action' => 'open', 'title' => 'Board evening'])->assertOk();
+        $meeting = (string) DB::table('body_meetings')->sole()->id;
+        $act($member, ['form' => 'motion', 'action' => 'propose', 'text' => 'Not mine', 'meeting_id' => $meeting])->assertStatus(422);
+        $act($agent, ['form' => 'motion', 'action' => 'propose', 'text' => 'Paint the hall', 'meeting_id' => $meeting])->assertOk();
+        $id = $this->motionId('Paint the hall');
+        $act($member, ['form' => 'motion', 'action' => 'vote', 'motion_id' => $id, 'value' => 'no'])->assertStatus(422);
+        // The motion belongs to the board, so the page of the organization does not act on it.
+        $this->orgAct($agent, $org, ['form' => 'motion', 'action' => 'vote', 'motion_id' => $id, 'value' => 'yes'])->assertStatus(422);
+        $act($agent, ['form' => 'motion', 'action' => 'vote', 'motion_id' => $id, 'value' => 'yes'])->assertOk();
+        $this->assertSame('adopted', DB::table('body_motions')->where('id', $id)->value('status'));
+        $act($agent, ['form' => 'dispute', 'action' => 'file', 'title' => 'Noise', 'statement' => 'Too loud'])->assertStatus(422);
+        $act($agent, ['form' => 'meeting', 'action' => 'close', 'meeting_id' => $meeting])->assertOk();
+        $this->assertStringContainsString('Paint the hall', (string) DB::table('body_meetings')->value('minutes'));
+
+        // An organization with no board has no such page.
+        DB::table('organizations')->where('id', $org)->update(['board_id' => null]);
+        $this->actingAs($agent)->getJson($url)->assertNotFound();
+    }
+
     public function test_an_internal_dispute_records_its_outcome_and_creates_nothing_in_the_courts(): void
     {
         $agent = $this->person('Ada');

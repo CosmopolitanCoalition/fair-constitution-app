@@ -14,7 +14,7 @@ import {
 const en = JSON.parse(await readFile(new URL('../../resources/js/i18n/locales/en/c_demo.json', import.meta.url), 'utf8'));
 const vue = await readFile(new URL('../../resources/js/Components/Demo/DemoDisplayBands.vue', import.meta.url), 'utf8');
 const jurisdictionHome = await readFile(new URL('../../resources/js/Pages/Jurisdictions/Home.vue', import.meta.url), 'utf8');
-const civicHome = await readFile(new URL('../../resources/js/Pages/Civic/Home.vue', import.meta.url), 'utf8');
+const civicHome = await readFile(new URL('../../resources/js/Components/Home/CommunityToday.vue', import.meta.url), 'utf8');
 
 // A small stand-in for vue-i18n: reads c_demo.<key> from the English catalog and fills {name}.
 const t = (full, params = {}) => {

@@ -351,7 +351,7 @@
             ]
         },
         {
-            "id": "closed",
+            "id": "closed", "cite": ["setting:max_days_between_meetings"],
             "kind": "info",
             "chapter": "close",
             "title": "sp_closed_h",

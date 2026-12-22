@@ -81,7 +81,8 @@
  *               flows.founding_citations is on. Written only where the code's rule matches the text.
  *   cite        the citations it shows (App\Services\Flows\FlowCitations): "law:<law id>" (one law,
  *               while in force), "law:<kind>" (the laws in force of that kind in the run's place,
- *               subject jurisdiction:<id>), "founding:<II | II.2>" (the article number and name only,
+ *               subject jurisdiction:<id>), "setting:<key>" (the value in force of one amendable setting in
+ *               the run's place, with its default; the keys are FlowCitations::SETTINGS), "founding:<II | II.2>" (the article number and name only,
  *               shown only when the setting flows.founding_citations is on; off by default)
  *   closes      the setup steps it closes (SetupClosure vocabulary), a list
  *   handsFree   true: the step may run with no screen (speech only). Never on a step that files a form.
@@ -124,7 +125,7 @@ import { offerFaults } from './offers.js';
 
 export const KINDS = Object.freeze(['choice', 'info', 'input', 'own', 'act', 'check']);
 export const MAX_QUESTIONS = 10;
-export const CITE = /^(law:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z_]+)|founding:([IVX]+(\.\d{1,2})?))$/;
+export const CITE = /^(law:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z_]+)|setting:([a-z_]+)|founding:([IVX]+(\.\d{1,2})?))$/;
 export const HOLDERS = Object.freeze(['person', 'box']);
 export const MODES = Object.freeze(['real', 'practice']);
 export const SCREEN_DIRS = Object.freeze({
@@ -275,7 +276,7 @@ export function validate(def, env = {}) {
         }
         if (s.valid !== undefined) check(s.valid, knownValid, w + ' valid').forEach(fault);
         if (s.cite !== undefined && !Array.isArray(s.cite)) fault(w + ': cite is a list of citation ids.');
-        else (s.cite || []).forEach((c) => { if (typeof c !== 'string' || !CITE.test(c)) fault(w + ': cite ' + c + ' is not law:<id>, law:<kind> or founding:<article>.'); });
+        else (s.cite || []).forEach((c) => { if (typeof c !== 'string' || !CITE.test(c)) fault(w + ': cite ' + c + ' is not law:<id>, law:<kind>, setting:<key> or founding:<article>.'); });
         if (s.source !== undefined) {
             const src = s.source;
             if (!src || typeof src !== 'object' || Array.isArray(src) || Object.keys(src).some((k) => !['article', 'line', 'clause'].includes(k))

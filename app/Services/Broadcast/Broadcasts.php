@@ -70,7 +70,7 @@ class Broadcasts
             if (is_array($address)) {
                 return ['error' => ($account['name'] ?? $key).': '.$address['error']];
             }
-            $shown[] = ['key' => $key, 'name' => $account['name']];
+            $shown[] = StreamTargets::kept($account);
             $addresses[] = $address;
         }
         $onNode = (bool) ($d['on_node'] ?? true);
@@ -83,12 +83,23 @@ class Broadcasts
         }
         $token = $source === 'push' ? Str::random(40) : null;
         $id = (string) Str::uuid();
+        $title = mb_substr(trim((string) ($d['title'] ?? '')) ?: 'Live room', 0, 160);
+        $framing = ($d['framing'] ?? '') === 'portrait' ? 'portrait' : 'landscape';
+        // Work row W-0544: the person's repeater takes one stream and sends it to the places. This box then sends to the repeater only.
+        $repeater = $addresses !== [] ? app(Repeaters::class)->chosen($uid) : null;
+        if ($repeater) {
+            $way = app(Repeaters::class)->open($repeater, $id, $title, $framing, $shown, $addresses);
+            if (isset($way['error'])) {
+                return $way;
+            }
+            $addresses = [$way['address']];
+        }
         DB::table('room_broadcasts')->insert([
-            'id' => $id, 'user_id' => $uid, 'room' => $room, 'title' => mb_substr(trim((string) ($d['title'] ?? '')) ?: 'Live room', 0, 160),
-            'source' => $source, 'framing' => ($d['framing'] ?? '') === 'portrait' ? 'portrait' : 'landscape', 'status' => 'starting', 'on_node' => $onNode,
+            'id' => $id, 'user_id' => $uid, 'room' => $room, 'title' => $title,
+            'source' => $source, 'framing' => $framing, 'status' => 'starting', 'on_node' => $onNode,
             'targets' => json_encode($shown), 'sealed_addresses' => Crypt::encryptString(json_encode($addresses)),
             'push_token_hash' => $token ? hash('sha256', $token) : null, 'started_at' => now(), 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        ] + ($repeater ? ['repeater_id' => $repeater->id, 'repeater_name' => $repeater->peer_name] : []));
         // Lane qr-short-links (W-0698): the watch page gets its short address code.
         \App\Support\ShortLinks::assign('broadcast', $id);
 
@@ -97,8 +108,12 @@ class Broadcasts
 
     public function end(string $id, string $by): void
     {
-        DB::table('room_broadcasts')->where('id', $id)->where('status', '!=', 'ended')
+        $ended = DB::table('room_broadcasts')->where('id', $id)->where('status', '!=', 'ended')
             ->update(['status' => 'ended', 'ended_by' => $by, 'ended_at' => now(), 'sealed_addresses' => null, 'push_token_hash' => null, 'updated_at' => now()]);
+        // Work row W-0544: the repeater hears that its stream ended, unless the repeater ended it.
+        if ($ended === 1 && $by !== 'repeater' && ($b = DB::table('room_broadcasts')->find($id)) && ($b->repeater_id ?? null) !== null) {
+            app(Repeaters::class)->close($b);
+        }
     }
 
     /** The broadcaster, the owner of a private room, and an operator may end a broadcast. */
@@ -120,6 +135,12 @@ class Broadcasts
     public function sweep(): void
     {
         $cut = now()->subSeconds(self::STALE_SECONDS);
+        // Work row W-0544: a stream this box repeats ends when the box it comes from gave no news for the length of the lease.
+        if (Repeaters::ready()) {
+            foreach (DB::table('room_broadcasts')->where('source', 'repeat')->where('status', '!=', 'ended')->where('lease_until', '<', now())->limit(100)->pluck('id') as $id) {
+                $this->end((string) $id, 'call');
+            }
+        }
         $stale = DB::table('room_broadcasts')->where('status', '!=', 'ended')->where('started_at', '<', $cut)
             ->where(fn ($q) => $q->where(fn ($b) => $b->where('source', 'browser')->where(fn ($c) => $c->whereNull('last_chunk_at')->orWhere('last_chunk_at', '<', $cut)))
                 ->orWhere(fn ($b) => $b->where('source', 'push')->where('started_at', '<', now()->subHours(24))))
@@ -156,7 +177,7 @@ class Broadcasts
     {
         $out = [];
         foreach (json_decode((string) $b->targets, true) ?: [] as $target) {
-            $tpl = Integrations::provider((string) ($target['key'] ?? ''));
+            $tpl = Integrations::provider(StreamTargets::serviceOf((array) $target));
             $out[] = (string) ($tpl['name'] ?? 'Streaming service');
         }
 
@@ -174,6 +195,7 @@ class Broadcasts
             'mine' => $mine,
             'by' => (string) (DB::table('users')->where('id', $b->user_id)->value('display_name') ?: DB::table('users')->where('id', $b->user_id)->value('name')),
             'targets' => $mine ? (json_decode((string) $b->targets, true) ?: []) : [], 'places' => $this->places($b), 'on_node' => (bool) $b->on_node,
+            'repeater' => $mine ? ($b->repeater_name ?? null) : null, 'origin' => $mine ? ($b->origin_name ?? null) : null,
             'relay_ready' => $b->relay_seen_at !== null && now()->diffInSeconds($b->relay_seen_at, true) < 20,
             'width' => $w, 'height' => $h, 'started_at' => $b->started_at, 'ended_at' => $b->ended_at,
             // Lane qr-short-links (W-0698): the watch address uses the short code when the row has one.
@@ -183,7 +205,7 @@ class Broadcasts
         ];
     }
 
-    /** One line a job for the stream server: id, source, width, height, kbit/s, outputs. */
+    /** One line a job for the stream server: id, source, width, height, kbit/s, outputs. A repeated stream has 0 kbit/s: it is copied, not encoded again. */
     public function jobs(): string
     {
         $secret = (string) config('room_broadcast.secret');
@@ -202,7 +224,7 @@ class Broadcasts
                 }
             }
             if ($out !== []) {
-                $lines[] = implode("\t", [$b->id, $b->source, $w, $h, $kb, implode('|', $out)]);
+                $lines[] = implode("\t", [$b->id, $b->source, $w, $h, $b->source === 'repeat' ? 0 : $kb, implode('|', $out)]);
             }
         }
 

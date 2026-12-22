@@ -25,7 +25,8 @@ class ImportLedger
 
     public function ready(): bool
     {
-        return $this->ready ??= Schema::hasTable(self::RUNS) && Schema::hasTable(self::ITEMS);
+        // Only a true answer is kept: a table made later in the life of the process is found.
+        return $this->ready ?: ($this->ready = Schema::hasTable(self::RUNS) && Schema::hasTable(self::ITEMS));
     }
 
     /** True when this item was brought in before for the person. */
@@ -116,13 +117,49 @@ class ImportLedger
             return [];
         }
 
-        return DB::table(self::RUNS)->when($userId !== null, fn ($q) => $q->where('user_id', $userId))
-            ->orderByDesc('created_at')->limit(max(1, min($limit, 100)))->get()
-            ->map(fn ($r) => [
-                'id' => (string) $r->id, 'user_id' => (string) $r->user_id, 'kind' => (string) $r->kind, 'source' => (string) $r->source,
-                'dry_run' => (bool) $r->dry_run, 'state' => (string) $r->state, 'files_seen' => (int) $r->files_seen,
-                'written' => (int) $r->written, 'skipped' => (int) $r->skipped, 'refused' => (int) $r->refused,
-                'message' => $r->message, 'started_at' => $r->started_at, 'finished_at' => $r->finished_at,
-            ])->all();
+        $rows = DB::table(self::RUNS)->when($userId !== null, fn ($q) => $q->where('user_id', $userId))
+            ->orderByDesc('created_at')->limit(max(1, min($limit, 100)))->get();
+        $ended = $this->endedCopies($rows);
+
+        return $rows->map(fn ($r) => [
+            'id' => (string) $r->id, 'user_id' => (string) $r->user_id, 'kind' => (string) $r->kind, 'source' => (string) $r->source,
+            'dry_run' => (bool) $r->dry_run, 'state' => isset($ended[(string) $r->id]) ? 'stopped' : (string) $r->state, 'files_seen' => (int) $r->files_seen,
+            'written' => (int) $r->written, 'skipped' => (int) $r->skipped, 'refused' => (int) $r->refused,
+            'message' => $ended[(string) $r->id] ?? $r->message, 'started_at' => $r->started_at, 'finished_at' => $r->finished_at,
+        ])->all();
+    }
+
+    /**
+     * The media runs of the page that still say "running" while their copy job has ended (it failed
+     * or a person cancelled it in the media worker), each with the sentence to show. The copy job
+     * marks its run when a step fails; this covers a job that ended with no step, for example a
+     * cancel. Reads at most the jobs of the people of the listed runs.
+     *
+     * @param  iterable<object>  $rows
+     * @return array<string, string>  run id => sentence
+     */
+    private function endedCopies(iterable $rows): array
+    {
+        $open = [];
+        foreach ($rows as $r) {
+            if ((string) $r->kind === 'media' && (string) $r->state === 'running') {
+                $open[(string) $r->id] = (string) $r->user_id;
+            }
+        }
+        if ($open === [] || ! Schema::hasTable('media_jobs')) {
+            return [];
+        }
+        $out = [];
+        $jobs = DB::table('media_jobs')->where('kind', 'import_copy')->where('owner_kind', 'person')->whereIn('owner_id', array_values(array_unique($open)))
+            ->whereIn('state', ['failed', 'cancelled'])->orderByDesc('updated_at')->limit(200)->get(['input', 'state', 'error']);
+        foreach ($jobs as $job) {
+            $runId = (string) ((json_decode((string) $job->input, true) ?: [])['run_id'] ?? '');
+            if (isset($open[$runId]) && ! isset($out[$runId])) {
+                $out[$runId] = $job->state === 'cancelled' ? 'The copy was cancelled in the media worker.'
+                    : (trim((string) ($job->error ?? '')) !== '' ? (string) $job->error : 'The copy stopped.');
+            }
+        }
+
+        return $out;
     }
 }

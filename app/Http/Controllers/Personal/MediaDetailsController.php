@@ -12,7 +12,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Lane media-details (W-0727): the details page of the media library, the lookup run, one item,
- * its art, and the wrong-match action (another result, or clear).
+ * its art, the wrong-match action (another result, or clear), and the switch of the album and
+ * artist source that needs no key.
  *
  * Every signed-in person reads the page. A person reads the details of their own items, and the
  * details of an album whose owner opened their music to them. Only the owner changes an item.
@@ -45,6 +46,18 @@ class MediaDetailsController extends Controller
         DisplaySession::refuseGuestWrite($request);
         $uid = (string) $request->user()->id;
         $said = $this->details->start($uid);
+        abort_if($said !== null, 422, (string) $said);
+
+        return response()->json(['run' => $this->details->progress($uid)]);
+    }
+
+    /** The person turns a details source with no key on or off (the album and artist catalogue). */
+    public function source(Request $request): JsonResponse
+    {
+        DisplaySession::refuseGuestWrite($request);
+        $uid = (string) $request->user()->id;
+        $data = $request->validate(['id' => ['required', 'string', 'max:32'], 'on' => ['required', 'boolean']]);
+        $said = $this->details->setSource($uid, $data['id'], (bool) $data['on']);
         abort_if($said !== null, 422, (string) $said);
 
         return response()->json(['run' => $this->details->progress($uid)]);

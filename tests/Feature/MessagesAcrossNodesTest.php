@@ -548,4 +548,47 @@ class MessagesAcrossNodesTest extends TestCase
         app(AppNotificationService::class)->deliverBatch($this->sender);
         $this->assertCount(3, $this->sender->sent);
     }
+
+    /** W-0548: a call in a conversation rings the phone of the other person, and opens the conversation with the call. */
+    public function test_a_call_in_a_conversation_rings_the_other_person_and_not_the_caller(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $bo = $this->person('bo@example.test');
+        $this->device($ann);
+        $this->device($bo);
+        $id = (string) $this->actingAs($ann)->postJson('/messages', ['address' => 'bo@'.self::TREE])->assertCreated()->json('conversation.id');
+        // At night a call still rings: quiet hours hold messages, not calls.
+        $choices = ['messages' => true, 'calls' => true, 'reminders' => true, 'quiet_on' => true, 'quiet_from' => '22:00', 'quiet_until' => '07:00'];
+        $this->actingAs($bo)->putJson('/settings/notifications', $choices)->assertOk();
+        $this->travelTo(Carbon::parse('2026-12-20 23:30:00', 'UTC'));
+
+        $this->actingAs($ann)->postJson("/messages/$id/call")->assertOk()->assertJsonPath('room', 'dm-'.$id);
+        $this->assertCount(1, $this->sender->sent, 'One phone rings: the one of the person who is called.');
+        $ring = $this->sender->sent[0]['payload'];
+        $this->assertSame(['Incoming call', 'Someone is calling you.', 'call', '/messages?open='.$id.'&call=1'], [$ring['title'], $ring['body'], $ring['kind'], $ring['url']]);
+        $this->assertTrue($ring['urgent']);
+        $this->assertSame(['Open the call', 'Not now'], [$ring['answer'], $ring['dismiss']]);
+        $this->assertStringNotContainsString('Ann', (string) json_encode($ring), 'Previews are off, so the notice names nobody.');
+
+        // A second press in the same minute does not ring again. The person who answers rings nobody.
+        $this->actingAs($ann)->postJson("/messages/$id/call")->assertOk();
+        $this->actingAs($bo)->postJson("/messages/$id/call/token");
+        $this->assertCount(1, $this->sender->sent);
+
+        // With previews on the notice says who calls.
+        $this->travelTo(Carbon::parse('2026-12-20 23:32:00', 'UTC'));
+        $this->actingAs($bo)->putJson('/settings/notifications', ['previews' => true] + $choices)->assertOk();
+        $this->actingAs($ann)->postJson("/messages/$id/call")->assertOk();
+        $this->assertSame('Ann is calling you.', $this->sender->sent[1]['payload']['body']);
+
+        // A person who switched calls off, or who muted the conversation, is not rung.
+        $this->travelTo(Carbon::parse('2026-12-20 23:34:00', 'UTC'));
+        $this->actingAs($bo)->putJson('/settings/notifications', ['calls' => false] + $choices)->assertOk();
+        $this->actingAs($ann)->postJson("/messages/$id/call")->assertOk();
+        $this->travelTo(Carbon::parse('2026-12-20 23:36:00', 'UTC'));
+        $this->actingAs($bo)->putJson('/settings/notifications', $choices)->assertOk();
+        $this->actingAs($bo)->postJson("/messages/$id/mute", ['on' => true])->assertOk();
+        $this->actingAs($ann)->postJson("/messages/$id/call")->assertOk();
+        $this->assertCount(2, $this->sender->sent);
+    }
 }

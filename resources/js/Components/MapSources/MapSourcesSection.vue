@@ -135,7 +135,7 @@ const tableRows = r => Object.entries(r.tables || {});
             <p class="muted">{{ t('c_personal.msr_linked_note') }}</p>
             <p v-if="loadingNodes" class="muted" role="status">{{ t('c_personal.msr_asking') }}</p>
             <template v-else-if="nodes">
-                <p v-if="nodes.length === 0">{{ t('c_personal.msr_linked_none') }} <Link href="/node/sharing">{{ t('c_personal.msr_linked_join') }}</Link></p>
+                <p v-if="nodes.length === 0">{{ t('c_personal.msr_linked_none') }} <Link href="/settings/sharing?part=links">{{ t('c_personal.msr_linked_join') }}</Link></p>
                 <p v-else-if="holders.length === 0">{{ t('c_personal.msr_linked_no_holder') }}</p>
                 <ul class="settings-list">
                     <li v-for="n in nodes" :key="n.server_id">

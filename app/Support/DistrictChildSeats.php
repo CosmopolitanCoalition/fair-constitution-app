@@ -56,8 +56,12 @@ final class DistrictChildSeats
             ->where('legislature_id', $legislatureId)
             ->whereNull('deleted_at')
             ->when($mapId !== null, fn ($q) => $q->where('map_id', $mapId))
-            ->get(['id', 'seats', 'bonus_seats']);
+            ->get(['id', 'seats', 'bonus_seats', 'jurisdiction_id']);
+        $drawnAt = [];     // the scopes the districts were drawn at
         foreach ($rows as $r) {
+            if ($r->jurisdiction_id !== null) {
+                $drawnAt[(string) $r->jurisdiction_id] = true;
+            }
             $districts[(string) $r->id] = [(int) $r->seats, (int) ($r->bonus_seats ?? 0)];
         }
         if ($districts === []) {
@@ -104,10 +108,20 @@ final class DistrictChildSeats
         foreach ($anchorDistricts as $anchor => $_) {
             $frontier[(string) $anchor] = [(string) $anchor => true];
         }
+        // Almost every member is a direct child of the scope its district was drawn at. The
+        // children of those scopes lie together in the parent index, so they are read as whole
+        // lists here. The climb then looks up by id only what these lists do not hold.
+        $known = [];      // live node id => parent id
+        foreach (array_chunk(array_map('strval', array_keys($drawnAt)), $chunk) as $ids) {
+            foreach (DB::table('jurisdictions')->whereIn('parent_id', $ids)->whereNull('deleted_at')->get(['id', 'parent_id']) as $n) {
+                $known[(string) $n->id] = (string) $n->parent_id;
+            }
+        }
         $inside = [];     // giant child id => [district id => true]
         for ($lvl = 0; $lvl <= self::MAX_DEPTH && $frontier !== []; $lvl++) {
-            $parentOf = [];   // live node id => parent id or null
-            foreach (array_chunk(array_map('strval', array_keys($frontier)), $chunk) as $ids) {
+            $parentOf = array_intersect_key($known, $frontier);   // live node id => parent id or null
+            $ask = array_keys(array_diff_key($frontier, $parentOf));
+            foreach (array_chunk(array_map('strval', $ask), $chunk) as $ids) {
                 $nodes = DB::table('jurisdictions')
                     ->whereIn('id', $ids)
                     ->whereNull('deleted_at')

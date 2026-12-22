@@ -108,7 +108,7 @@ const whatOptions = computed(() => [{ value: 'all', label: t('c_personal.crh_all
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="crh-add-title">{{ t('c_personal.crh_add_title') }}</h2></div>
             <p>{{ t('c_personal.crh_add_body') }}</p>
             <EmptyState v-if="!(state.choices || []).length" icon="globe" :title="t('c_me.crh_no_choices_title')" :body="t('c_personal.crh_no_choices')">
-                <a href="/node/sharing" class="btn btn--ghost btn--sm">{{ t('c_personal.crh_sharing_link') }}</a>
+                <a href="/settings/sharing?part=links" class="btn btn--ghost btn--sm">{{ t('c_personal.crh_sharing_link') }}</a>
             </EmptyState>
             <form v-else class="me-form" @submit.prevent="add">
                 <Field :label="t('c_personal.crh_node')"><template #control="{ id }">

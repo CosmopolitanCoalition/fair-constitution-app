@@ -481,7 +481,7 @@ function contractStatusBadge(contract) {
                         <Banner v-if="membershipForm.errors.constitution" tone="warning" role="alert">{{ membershipForm.errors.constitution }}</Banner>
                     </template>
                     <EmptyState v-else icon="map-pin" :title="t('c_orgspace.join_needs_home')" :body="t('c_orgspace.join_needs_home_body')">
-                        <Link href="/civic" class="btn btn--ghost btn--sm">{{ t('c_orgspace.reg_need_home_action') }}</Link>
+                        <Link href="/workspace?part=community" class="btn btn--ghost btn--sm">{{ t('c_orgspace.reg_need_home_action') }}</Link>
                     </EmptyState>
                 </section>
 
@@ -505,7 +505,7 @@ function contractStatusBadge(contract) {
                         <Banner v-if="workerForm.errors.constitution" tone="warning" role="alert">{{ workerForm.errors.constitution }}</Banner>
                     </template>
                     <EmptyState v-else icon="map-pin" :title="t('c_orgspace.join_needs_home')" :body="t('c_orgspace.worker_needs_home_body')">
-                        <Link href="/civic" class="btn btn--ghost btn--sm">{{ t('c_orgspace.reg_need_home_action') }}</Link>
+                        <Link href="/workspace?part=community" class="btn btn--ghost btn--sm">{{ t('c_orgspace.reg_need_home_action') }}</Link>
                     </EmptyState>
                 </section>
 
@@ -607,6 +607,7 @@ function contractStatusBadge(contract) {
                     </li>
                 </ul>
                 <!-- Lane place-links: the organization's contact list, for its members. -->
+                <p><Link :href="`/institution-maps/organization/${organization.id}`">{{ t('c_institutions.maps.open_org') }}</Link></p>
                 <GroupContactLink v-if="page.props.auth?.user" type="organization" :id="organization.id" />
             </section>
 

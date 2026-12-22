@@ -63,6 +63,7 @@ class S5_1 extends ConnectStepPage
             'ready' => true, 'can_manage' => true, 'method' => 'tunnel', 'host' => null, 'token_stored' => false, 'last_check' => null,
             'service_url' => PublicAccess::SERVICE_URL, 'check_path' => PublicAccess::CHECK_PATH, 'token_file' => 'storage/'.PublicAccess::TOKEN_FILE,
             'commands' => PublicAccess::COMMANDS, 'stated_address' => null,
+            'tunnel' => ['state' => 'unknown', 'waiting' => null, 'silent' => false, 'lines' => [], 'reported_at' => null],
             'part' => 'reach', 'choices' => self::CHOICES, 'needs' => self::NEEDS, 'secure' => (bool) ($ctx['secure'] ?? false),
         ];
     }

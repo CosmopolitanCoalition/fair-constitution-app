@@ -64,7 +64,7 @@ async function setMode(b, mode) {
         <template v-else>
             <p class="hh-note">
                 {{ t('c_personal.jap_where_decide') }}
-                <Link href="/node/sharing">{{ t('c_personal.jap_where_decide_link') }}</Link>
+                <Link href="/settings/sharing?part=links">{{ t('c_personal.jap_where_decide_link') }}</Link>
             </p>
             <div class="frame-grid">
                 <FrameCard v-for="b in bodies" :key="key(b)" :title="title(b)">

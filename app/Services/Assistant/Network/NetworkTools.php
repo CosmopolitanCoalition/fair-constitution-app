@@ -119,7 +119,8 @@ class NetworkTools
     {
         $t = trim((string) preg_replace('/^(please|can you|could you|would you) /', '', $t));
         if (preg_match('/^(?:what|which|any) (?:open )?(?:problems|alerts|issues)(?: are| is)?(?: there)?(?: open| now| open now)?$/', $t)
-            || preg_match('/^(?:read|list|tell me|say) (?:the |my )?open (?:problems|alerts)$/', $t) || $t === 'open problems') {
+            || preg_match('/^(?:read|list|tell me|say) (?:the |my )?open (?:problems|alerts)$/', $t) || $t === 'open problems'
+            || preg_match('/^(?:what|which|any) (?:network )?(?:devices|machines)(?: are| is)? (?:offline|down|online)$|^(?:is|are) (?:the |my )?network devices online$/', $t)) {
             return [self::PROBLEMS, []];
         }
         if (preg_match('/^(?:acknowledge|ack) (.+)$/', $t, $m)) {
@@ -199,15 +200,17 @@ class NetworkTools
     /** @return array{text: string, data: array<string, mixed>} */
     private function problems(string $userId): array
     {
+        [$watched] = $this->sourcesOf($userId, 'snmp');
+        $devices = $watched === [] ? null : $this->watched($watched);
         [$sources, $no] = $this->sourcesOf($userId, 'zabbix');
         if ($no !== null) {
-            return self::say($no);
+            return $devices === null ? self::say($no) : self::say($devices, ['problems' => []]);
         }
         $ids = array_map(fn ($s) => (string) $s->id, $sources);
         $q = DB::table('monitor_problems')->whereIn('source_id', $ids)->where('status', 'open');
         $total = (clone $q)->count();
         if ($total === 0) {
-            return self::say('No problems are open.', ['problems' => []]);
+            return self::say(trim('No problems are open. '.$devices), ['problems' => []]);
         }
         $limit = max(1, (int) config('network_voice.problems_spoken', 10));
         $columns = ['id', 'host', 'name', 'severity', 'opened_at'];
@@ -225,7 +228,26 @@ class NetworkTools
             $lines[] = ($total - $rows->count()).' more are on the Machines and network page.';
         }
 
+        if ($devices !== null) {
+            $lines[] = $devices;
+        }
+
         return self::say(implode("\n", $lines), ['problems' => $rows->map(fn ($p) => ['id' => (string) $p->id, 'host' => (string) $p->host, 'name' => (string) $p->name])->all()]);
+    }
+
+    /** Work row W-0849: the devices this box watches itself over SNMP, in one or two sentences. */
+    private function watched(array $sources): string
+    {
+        $rows = DB::table('monitor_devices')->whereIn('source_id', array_map(fn ($s) => (string) $s->id, $sources))->where('kind', '!=', 'port')->orderBy('name')->limit(50)->get(['name', 'state']);
+        $off = $rows->where('state', 'offline')->map(fn ($d) => self::clean((string) $d->name))->values()->all();
+        if ($rows->isEmpty()) {
+            return 'No watched device has answered yet.';
+        }
+        if ($off === []) {
+            return $rows->count() === 1 ? 'The watched device '.self::clean((string) $rows[0]->name).' is online.' : 'All '.$rows->count().' watched devices are online.';
+        }
+
+        return count($off) === 1 ? 'The device '.$off[0].' is offline.' : count($off).' devices are offline: '.implode(', ', $off).'.';
     }
 
     // ── Acknowledge ───────────────────────────────────────────────────────────────────────────
@@ -622,7 +644,7 @@ class NetworkTools
      */
     private function sourcesOf(string $userId, string $kind): array
     {
-        $name = $kind === 'zabbix' ? 'Zabbix' : 'UniFi';
+        $name = ['zabbix' => 'Zabbix', 'snmp' => 'SNMP'][$kind] ?? 'UniFi';
         $seen = array_values(array_filter($this->sources->visibleTo($userId), fn ($s) => $s->kind === $kind));
         $live = [];
         foreach (array_slice($seen, 0, max(1, (int) config('network_voice.sources_read', 5))) as $s) {

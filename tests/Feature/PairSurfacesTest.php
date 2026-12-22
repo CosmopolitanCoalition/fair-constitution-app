@@ -313,7 +313,7 @@ class PairSurfacesTest extends TestCase
     {
         $ann = $this->person('ann@example.test');
         $rows = fn () => collect($this->actingAs($ann)->getJson('/settings/interfaces/devices')->assertOk()->json('channels'))->keyBy('id');
-        $this->assertSame(['none', 'none', 'none', 'none', 'none'], $rows()->pluck('state')->values()->all());
+        $this->assertSame(['none', 'none', 'none', 'none', 'none', 'none'], $rows()->pluck('state')->values()->all());
 
         $this->pairDevice($ann, 'Kitchen speaker', 'voice', 'voice');
         ApiKeys::issue((string) $ann->id, 'Intake', ['assistant:chat']);
@@ -323,6 +323,6 @@ class PairSurfacesTest extends TestCase
         $this->assertSame(['none', 'inbox'], [$now['phone']['state'], $now['phone']['reaches']]);
         $this->assertSame('none', $now['screen']['state']);
         // The same list rides on the Interfaces page.
-        $this->actingAs($ann)->getJson('/settings/interfaces/list')->assertOk()->assertJsonCount(5, 'channels')->assertJsonPath('levels', DeviceIdentity::LEVELS);
+        $this->actingAs($ann)->getJson('/settings/interfaces/list')->assertOk()->assertJsonCount(6, 'channels')->assertJsonPath('levels', DeviceIdentity::LEVELS);
     }
 }

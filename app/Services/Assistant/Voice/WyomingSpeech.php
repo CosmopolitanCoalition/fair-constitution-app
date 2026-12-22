@@ -12,14 +12,17 @@ use RuntimeException;
  */
 class WyomingSpeech implements Synthesizer, Transcriber
 {
+    /** Another speech to text service of this box can be named (CaptionSpeech). Without one: the service of the settings. */
+    public function __construct(private readonly ?string $sttHost = null, private readonly ?int $sttPort = null) {}
+
     public function name(): string
     {
-        return 'whisper at '.config('assistant.voice.whisper_host').':'.config('assistant.voice.whisper_port');
+        return 'whisper at '.($this->sttHost ?? config('assistant.voice.whisper_host')).':'.($this->sttPort ?? config('assistant.voice.whisper_port'));
     }
 
     public function transcribe(string $pcm, int $rate, int $width, int $channels): string
     {
-        $s = $this->open((string) config('assistant.voice.whisper_host'), (int) config('assistant.voice.whisper_port'));
+        $s = $this->open($this->sttHost ?? (string) config('assistant.voice.whisper_host'), $this->sttPort ?? (int) config('assistant.voice.whisper_port'));
         try {
             $format = ['rate' => $rate, 'width' => $width, 'channels' => $channels];
             $this->send($s, 'transcribe', ['language' => (string) config('assistant.voice.language', 'en')]);

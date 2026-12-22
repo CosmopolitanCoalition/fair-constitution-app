@@ -46,6 +46,7 @@ KEYWORDS = {
     # Lane GF12: the flows inside an organization.
     'board-election': ['directors', 'board seats', 'shareholders', 'governance'],
     'endorse-candidate': ['support', 'recommend', 'back a candidate'],
+    'issue-trade-shares': ['stock', 'equity', 'owner', 'exchange', 'investor'],
     'join-organization': ['membership', 'job', 'employer', 'hire'],
     'make-agreement': ['contract', 'deal', 'terms', 'promise'],
     'worker-representation': ['employees', 'union', 'labor', 'codetermination'],
