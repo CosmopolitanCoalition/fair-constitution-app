@@ -29,6 +29,8 @@
 #   (10) no release       a 2 GB host with no published release (HTTP 404) builds its light install
 #                         one time and starts it; a second run with the same code builds nothing;
 #                         a build that fails starts nothing and says so.
+#   (11) Docker           the package of the docker command is named, so a system that installs no
+#                         recommended packages gets it.
 #
 # Run from the repo:  bash tests/deploy/test_light_install.sh
 #
@@ -226,6 +228,7 @@ image_stub() { # image_stub <ws>: docker answers for one image, STUB_IMAGE_ID
 echo "docker $*" >> "$DOCKER_LOG"
 case "$1 ${2:-}" in
   "info "*) case "$*" in *MemTotal*) echo 2147483648 ;; esac; exit "${STUB_INFO_RC:-1}" ;;
+  "buildx build") exit "${STUB_BUILD_RC:-0}" ;;
   "image inspect") [ -n "${STUB_IMAGE_ID:-}" ] || exit 1; echo "$STUB_IMAGE_ID" ;;
 esac
 exit 0
@@ -264,12 +267,14 @@ args=(); for a in "\$@"; do case "\$a" in file:///*) command -v cygpath >/dev/nu
 exec "$REAL_CURL" "\${args[@]}"
 STUB
 chmod +x "$WS/bin/curl"
-small() { ( cd "$WS" && : > "$WS/docker.log" && PATH="$WS/bin:$PATH" GIT_CEILING_DIRECTORIES="$(dirname "$WS")" DOCKER_LOG="$WS/docker.log" STUB_INFO_RC=0 CGA_HOST_MB=2048 CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes \
+small() { ( cd "$WS" && : > "$WS/docker.log" && PATH="$WS/bin:$PATH" GIT_CEILING_DIRECTORIES="$(dirname "$WS")" DOCKER_LOG="$WS/docker.log" STUB_INFO_RC=0 CGA_HOST_MB=2048 CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_LOCAL_WAIT=0 \
   CGA_ROOM_VOICE=no CGA_ROOM_SCREEN=no CGA_DISK_SOURCE=/dev/sda1 "$@" bash get-started.sh --no-pull > "$WS/out.log" 2>&1 < /dev/null ); }
 small env STUB_IMAGE_ID=; rc=$?
 [[ $rc -ne 0 ]] && pass "a build that gives no image stops the install" || fail "a build that gives no image stops the install"
 assert_contains "the stop is in plain words" "$WS/out.log" "The light install could not be built. Nothing was started."
 assert_absent "nothing is started" "$WS/docker.log" "up -d"
+small env STUB_IMAGE_ID= STUB_BUILD_RC=1
+assert_eq "a build that fails runs three times and not more" "$(grep -c "buildx build" "$WS/docker.log")" 3
 small env STUB_IMAGE_ID="$ID"; rc=$?
 assert_eq "the install ends well" "$rc" 0
 assert_contains "the person reads that this computer builds it" "$WS/out.log" "This computer builds its light install now"
@@ -281,6 +286,19 @@ small env STUB_IMAGE_ID="$ID"; rc=$?
 assert_eq "a second run ends well" "$rc" 0
 assert_absent "a second run with the same code builds nothing" "$WS/out.log" "This computer builds its light install now"
 [[ $FAILS -eq 0 ]] || tail -n 25 "$WS/out.log"
+rm -rf "$WS"
+
+echo "(11) Docker on a blank system that installs no recommended packages"
+WS="$(mktemp -d)"; mkdir -p "$WS/bin"
+for f in uname id sudo systemctl usermod apt-get apt-cache; do printf '#!/usr/bin/env bash\necho "%s $*" >> "$APT_LOG"\n' "$f" > "$WS/bin/$f"; done
+printf '#!/usr/bin/env bash\necho Linux\n' > "$WS/bin/uname"; printf '#!/usr/bin/env bash\necho 0\n' > "$WS/bin/id"
+printf '#!/usr/bin/env bash\nexit "${STUB_CACHE_RC:-0}"\n' > "$WS/bin/apt-cache"; chmod +x "$WS/bin/"*
+{ echo 'say() { :; }; txt() { :; }; system_change_ok() { :; }'; sed -n '/^install_docker_apt() {/,/^}/p' "$REPO/get-started.sh"; echo install_docker_apt; } > "$WS/run.sh"
+APT_LOG="$WS/new.log" PATH="$WS/bin:$PATH" bash "$WS/run.sh"
+assert_contains "the package of the docker command is named on Debian 13" "$WS/new.log" "python3 iptables docker-cli"
+APT_LOG="$WS/old.log" STUB_CACHE_RC=100 PATH="$WS/bin:$PATH" bash "$WS/run.sh"
+assert_contains "an older system installs Docker too" "$WS/old.log" "install -y -qq docker.io"
+assert_absent "a package an older system does not have is not asked" "$WS/old.log" "docker-cli"
 rm -rf "$WS"
 
 echo

@@ -1361,7 +1361,13 @@ install_docker_apt() {
   fi
   say "      $(txt S0_0_installing "Installing Docker from the system package source (a few minutes)...")"
   $SUDO env DEBIAN_FRONTEND=noninteractive apt-get update -qq || return 1
-  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose docker-buildx git curl ca-certificates openssl python3 || return 1
+  # On Debian 13 the command "docker" and the network rules are packages that docker.io only recommends. A
+  # system that installs no recommended packages ended here with "Docker is not installed" (a blank
+  # Debian 13, 2026-12-22), so they are named. An older system has no package docker-cli.
+  local extra="iptables"
+  if apt-cache show docker-cli >/dev/null 2>&1; then extra="$extra docker-cli"; fi
+  # shellcheck disable=SC2086
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose docker-buildx git curl ca-certificates openssl python3 $extra || return 1
   $SUDO systemctl enable --now docker >/dev/null 2>&1 || true
   if [ "$(id -u)" != "0" ]; then $SUDO usermod -aG docker "$(id -un)" || true; fi
   return 0
