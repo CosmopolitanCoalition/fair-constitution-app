@@ -118,6 +118,7 @@ EOF
   cat > "$d/bin/curl" <<'EOF'
 #!/usr/bin/env bash
 S="$STUB_STATE"; echo "curl $*" >> "$S/calls"
+case "$*" in *"/json/list"*) printf '[ {\n "type": "page",\n "url": "devtools://devtools/x"\n}, {\n "title": "Rooms",\n "type": "page",\n "url": "http://127.0.0.1:8099/workspace/rooms?t=one-time-secret#x"\n} ]\n'; exit 0 ;; esac
 [ -f "$S/bad_head" ] && [ "$(cat "$S/head")" = "$(cat "$S/bad_head")" ] && exit 22
 exit 0
 EOF
@@ -217,6 +218,19 @@ eq "commit" "$(field "$D" commit)" "$OLD"
 eq "healthy" "$(field "$D" healthy)" true
 hasnot "nothing fetched" "$D/s/calls" "git fetch"
 hasnot "nothing restarted" "$D/s/calls" "restart"
+# W-0795: the read-only mode also gives the pending database changes, the tree and the display.
+has "pending count" "$D/out" '"pending":0'
+has "tree clean" "$D/out" '"tree":"clean"'
+has "the display is named" "$D/out" '"display":"'
+hasnot "nothing migrated" "$D/s/calls" "migrate --force"
+# A changed tree is counted, and the page of the display is read from the driver port: the path only.
+D="$ROOT/state2"; make_case "$D"; printf ' M app/Foo.php\n?? new.txt\n' > "$D/s/dirty"
+echo "KIOSK_DRIVE_PORT=9222" > "$D/kiosk.conf"
+run_case "$D" BOX_UPDATE_KIOSK_CONF="$D/kiosk.conf" -- --state --box seven
+has "tree counted" "$D/out" '"tree":"2_changed"'
+has "the path of the display page" "$D/out" '"display":"/workspace/rooms"'
+hasnot "no value of a one-time link" "$D/out" "one-time-secret"
+hasnot "with no driver port no path is read" "$ROOT/state/out" '"display":"/'
 
 echo "(8) artisan does not start on the new code: plain code rollback"
 D="$ROOT/broken"; make_case "$D"; echo "$NEW" > "$D/s/broken_head"; run_case "$D" -- --to main --box eight

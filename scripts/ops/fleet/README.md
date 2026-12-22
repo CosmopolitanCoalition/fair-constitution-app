@@ -11,9 +11,143 @@ the version or commit, the health and the elapsed time.
 | `fleet.py` | the desk | Reads the box list, runs each box over ssh in parallel, prints one line per box. |
 | `box_update.sh` | a box | Updates the node in its app folder with no question. Rolls back by itself on a failed step. |
 | `boxes.example.tsv` | | The shape of the box list. The names are made up. |
+| `kiosk_drive.mjs` | the desk | One act on the display browser of a box: a key, a click, typed text, where the focus is, sizes, a picture. |
+| `desk_walk.mjs` | the desk | The test harness: a whole walk as a person, with a kind of screen, a test user, and one JSON result. See "The test harness" below. |
+| `box_test_users.sh` | a box | Makes and lists the test users of a box in a mode 600 file. |
 | `test_fleet.py` | the desk | Tests of `fleet.py` with a fake ssh runner. |
 | `tests/test_box_update_steps.sh` | the desk | Tests of `box_update.sh` with git, docker and curl stubbed: every proof-switch step, the lock, the state folder, the interface from the desk. |
 | `../../../tests/deploy/test_box_update.sh` | the desk | Tests of `box_update.sh` with git, docker and curl stubbed. |
+
+## The test harness: act as a person on a box display (W-0795)
+
+`desk_walk.mjs` is for the desk and for every lane. It drives the display browser of a box over
+the desk driver port, the same port as `kiosk_drive.mjs`. One run is one walk. One walk writes one
+JSON file.
+
+### Set up, once per run
+
+1. Take the display lock of the box (`mkdir ~/.desk-lock-display` on the box).
+2. On the box, put `KIOSK_DRIVE_PORT=9222` in the settings file of the display and start the
+   display again. The port listens on 127.0.0.1 of the box only.
+3. On the desk, open the tunnel with a local port of your own:
+   `ssh -N -L 9231:127.0.0.1:9222 <box>`.
+4. Run the walk with `--port 9231`.
+5. At the end take the port line out, start the display again, close the tunnel, remove the lock.
+
+### The commands
+
+    node scripts/ops/fleet/desk_walk.mjs screens
+    MSYS_NO_PATHCONV=1 node scripts/ops/fleet/desk_walk.mjs routes /login,/workspace --screen tv --port 9231
+    node scripts/ops/fleet/desk_walk.mjs routes my_routes.txt --screen phone --as resident --ssh <box> --port 9231
+    node scripts/ops/fleet/desk_walk.mjs run my_plan.json --port 9231 --out result.json
+
+- `routes` opens each page of a list (a file with one path per line, or paths with commas). For
+  each page it records the HTTP code, the times, the console errors, the sizes of text and
+  controls, and a picture. On a TV screen, or with `--probe`, it also runs the arrow-key check.
+- `run` runs a plan file. A plan is `{ "screen", "size", "as", "fresh", "steps": [...] }`. The
+  steps are listed at the top of `desk_walk.mjs`: `open`, `key`, `walk`, `probe`, `type`, `click`,
+  `touch`, `move`, `osk`, `say`, `sizes`, `wait`, `wait_for`, `shot`, `expect`.
+- In Git Bash put `MSYS_NO_PATHCONV=1` before a command that carries a path that starts with `/`.
+
+### The kind and the size of the screen
+
+`--screen tv | tablet | phone | desktop | vehicle | native`, and `--size 1280x720` for another size.
+
+| Kind | Size | Pointer | How the app knows it |
+|---|---|---|---|
+| `tv` | 1920x1080 | none | the browser name says a television |
+| `tablet` | 1024x768 | finger | width below 1100 and a finger only |
+| `phone` | 390x844 | finger | width below 600 |
+| `desktop` | 1440x900 | mouse | the default |
+| `vehicle` | 1280x720 | finger | the browser name says a car |
+| `native` | the display as it is | as it is | nothing is set |
+
+The setting lasts for the walk only. The result holds `screen.asked` and `screen.got` (what the
+page itself reads). When they differ the walk has the fault `screen_kind`. `--force` then sets the
+choice "by hand" of the app for the walk and puts the former choice back at the end.
+
+`--fresh` walks in a new private window of the same browser. It has no sign-in and no kept choice,
+so it is "a browser that is not a paired display". The window is closed at the end and the display
+keeps its own page and its own sign-in.
+
+### A test user
+
+`--as <kind> --ssh <box>` signs in as a kind of test user. The sign-in name and the password are
+in `~/.statecraft-test-users` on the box (mode 600, one line per kind, three fields separated by
+tabs). The harness reads the file over SSH and types the two values into the sign-in page. It
+refuses a file that is not mode 600. The values are never printed and never written to the result.
+
+Make the file on the box with `box_test_users.sh` (run it in the app folder of the node):
+
+    ssh <box> 'cd <app folder> && bash -s -- make resident' < scripts/ops/fleet/box_test_users.sh
+    ssh <box> 'cd <app folder> && bash -s -- adopt owner <sign-in name> ~/.statecraft-test-owner' < scripts/ops/fleet/box_test_users.sh
+    ssh <box> 'bash -s -- list' < scripts/ops/fleet/box_test_users.sh
+
+`make` creates a plain account with a generated name at example.org and a generated password. It
+refuses a live box. `DESK_WALK_SSH` holds a whole ssh command when the box has no alias on the desk.
+
+### A spoken phrase as text
+
+The step `{ "say": "what time is it" }` sends the phrase to the voice loop of the box as text
+(`voice-assistant/statecraft_voice/heard.py`). The phrase takes the way of heard words from the
+point after speech to text: the node answers as the owner of the box key, an app opens when the
+answer says so, and the screen shows the words. No microphone is used. The result keeps the number
+of words of the answer, never the words. `DESK_WALK_VOICE` holds another command for a box whose
+voice loop is in another folder.
+
+### The on-screen keyboard
+
+The step `{ "osk": "hello" }` types with the on-screen keyboard of the app the way a remote does:
+it moves the cursor of the keyboard with the arrows to each sign and presses OK.
+
+### The result
+
+    { "ok", "walk", "started", "node", "fresh",
+      "screen": { "asked", "got", "screen_class", "forced", "viewport", "pointer" },
+      "user": { "as", "signed_in", "landed", "ms" },
+      "steps": [ { "n", "do", "ms", "where": { "path", "focus", "keyboard_open", "screen" }, "console_errors", "shot", "error", ... } ],
+      "console_errors": [ { "step", "route", "kind", "text" } ],
+      "faults": [ { "fault", "step", "route", "note" } ],
+      "totals": { "ms", "steps", "pages", "slowest_page_ms", "console_errors", "faults" } }
+
+The result and the pictures go to `scripts/ops/control/walks/<time>-<name>-<screen>/` (not
+tracked), or to `--out` and `--shots`. A picture is taken at each `shot` step and at each failed step.
+
+The faults:
+
+| Fault | Meaning |
+|---|---|
+| `screen_kind` | The page does not read the kind of screen that was asked. |
+| `sign_in` | The test user was not signed in. |
+| `step_failed` | A step failed: a page with an HTTP code from 400, a control that was not found, an `expect` that was not met. |
+| `console_errors` | The page console held errors, uncaught errors, failed loads or HTTP codes from 400. |
+| `no_first_focus` | The page has controls and no arrow gave one the focus. |
+| `focus_lost` | After a key no control had the focus. |
+| `off_screen` | The focus went to a control that cannot be seen. |
+| `keyboard_opened_by_arrow` | An arrow alone opened the on-screen keyboard. |
+| `text_field_trap` | No arrow leaves a text field. |
+| `trapped` | The page has more controls and the arrows reached one only. |
+
+Exit code: 0 no fault, 1 a fault, 2 a usage error.
+
+### What the harness never does
+
+It talks to 127.0.0.1 only. It never reads a cookie, the storage of the browser (except the one
+key of the device mode with `--force`) or what stands in a form field. An address is printed
+without the values of its question-mark part.
+
+### Tests
+
+    node --test tests/js/deskWalk.test.mjs tests/js/kioskDrive.test.mjs
+    python -m unittest voice-assistant/tests/test_heard_text.py
+
+## The state of every box
+
+`python scripts/ops/fleet/fleet.py state` prints one line per box: the version or commit, the
+health, and for the read-only mode also `pending` (database changes that did not run), `tree`
+(clean, or the number of changed files) and `display` (the path of the page the display shows
+when the desk driver port is on, `on` when a display runs with the port off, `none` when no
+display runs).
 
 ## The fifth box: the Windows machine that holds the code (W-1025)
 

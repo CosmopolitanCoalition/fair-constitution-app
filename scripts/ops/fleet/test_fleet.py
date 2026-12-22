@@ -137,6 +137,19 @@ class FleetTest(unittest.TestCase):
         self.assertEqual(len(self.box_lines(lines)), 3)
         self.assertTrue(all("--state" in c[1] for c in runner.calls))
 
+    def test_state_line_shows_pending_tree_and_display(self):
+        # W-0795: the read-only mode of a box also gives its pending database changes, its tree and its display page.
+        r = {"box": "one", "state": "state", "version": "v-test", "commit": NEW, "healthy": True, "step": "state",
+             "pending": 2, "tree": "clean", "display": "/workspace/rooms"}
+        text = fleet.line_for(r, 1.5)
+        self.assertIn("pending 2", text)
+        self.assertIn("tree clean", text)
+        self.assertIn("display /workspace/rooms", text)
+        self.assertIn("pending ?", fleet.line_for(dict(r, pending=-1), 1.5))
+        # An update line and an older box script (no such fields) keep the former line.
+        self.assertNotIn("pending", fleet.line_for({"box": "one", "state": "state", "commit": NEW, "healthy": True, "step": "state"}, 1.0))
+        self.assertNotIn("pending", fleet.line_for(dict(r, state="updated"), 1.0))
+
     def test_update_command_shape(self):
         runner = FakeRunner()
         self.run_fleet(["update", "--only", "one"], runner)

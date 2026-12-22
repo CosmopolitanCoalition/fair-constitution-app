@@ -425,6 +425,9 @@ def line_for(r, seconds):
     shown = r.get("version") or (r.get("commit") or "")[:12] or "-"
     health = "healthy" if r.get("healthy") else "NOT HEALTHY"
     text = "%-14s %-13s %-22s %-12s %7.1fs  step %s" % (r["box"], r.get("state", ""), shown, health, seconds, r.get("step") or "-")
+    if r.get("state") == "state" and "pending" in r:
+        pending = r.get("pending")
+        text += "  pending %s  tree %s  display %s" % ("?" if pending in (None, -1) else pending, r.get("tree") or "?", r.get("display") or "?")
     if r.get("state") == "rolled_back" and r.get("commit"):
         text += "  (kept %s)" % r["commit"][:12]
     if r.get("note"):
