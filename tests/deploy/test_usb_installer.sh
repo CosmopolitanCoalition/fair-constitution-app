@@ -132,7 +132,7 @@ printf 'APP_KEY=\n' > "$B/src/.env.example"; printf 'DB_PASSWORD=not-for-the-sti
 printf 'a private file\n' > "$B/src/storage/app/secret/file.txt"
 printf '<?php\n' > "$B/src/vendor/autoload.php"; printf 'hash\n' > "$B/src/vendor/.installed-hash"
 printf '#!/usr/bin/env bash\n' > "$B/src/get-started.sh"
-printf '.env\n/vendor/\n/public/build/\n/storage/app/\n/dist/\n' > "$B/src/.gitignore"
+printf '.env\n/vendor/\n/public/build/\n/public/i18n/\n/storage/app/\n/dist/\n' > "$B/src/.gitignore"
 ( cd "$B/src" && git init -q . && git config core.autocrlf false && git add -A 2>/dev/null && git -c user.name=test -c user.email=test@example.org commit -q -m "test code" ) || fail "the test code folder could not be made"
 printf 'debian installer image\n' > "$B/debian.iso"
 stub "$B/bin" xorriso 'while [ $# -gt 0 ]; do [ "$1" = "-outdev" ] && { echo image > "$2"; }; shift; done; exit 0'
@@ -154,6 +154,9 @@ assert_eq "no sha256 of the Debian image is refused (exit 2)" "$rc" "2"
 build env "$GOOD_ISO"; rc=$?
 assert_eq "code with no built interface is refused (exit 4)" "$rc" "4"
 printf '{}\n' > "$B/src/public/build/manifest.json"
+build env "$GOOD_ISO"; rc=$?
+assert_eq "a built interface with no texts is refused (exit 4)" "$rc" "4"
+mkdir -p "$B/src/public/i18n"; printf '{}\n' > "$B/src/public/i18n/en.json"
 printf 'changed' > "$B/base/02_legislatures.copy.zst"
 build env "$GOOD_ISO"; rc=$?
 assert_eq "a changed map baseline file is refused (exit 5)" "$rc" "5"
@@ -191,6 +194,7 @@ tar -tzf "$S/code/statecraft-code.tar.gz" > "$B/code.list"
 assert_contains "the code holds the tracked files" "$B/code.list" "./get-started.sh"
 assert_contains "the code holds the libraries" "$B/code.list" "./vendor/.installed-hash"
 assert_contains "the code holds the built interface" "$B/code.list" "./public/build/manifest.json"
+assert_contains "the code holds the texts of the interface" "$B/code.list" "./public/i18n/en.json"
 grep -Eq '(^|/)\.env$' "$B/code.list" && fail "the settings file .env is on the stick" || pass "the settings file .env is not on the stick"
 assert_absent "nothing of storage/app is on the stick" "$B/code.list" "storage/app/secret"
 assert_absent "an image saved by the run before is not saved again" "$B/log" "fc_app:local"
@@ -318,7 +322,7 @@ assert_file "the first start is marked finished after the second run" "$F/root/v
 
 # ── (6) get-started.sh: no interface build on a box that carries the built interface ───────────
 echo "(6) get-started.sh"
-G="$T/gs"; export STUB_LOG="$G/log"; mkdir -p "$G/public/build"; : > "$G/log"
+G="$T/gs"; export STUB_LOG="$G/log"; mkdir -p "$G/public/build" "$G/public/i18n"; : > "$G/log"; printf '{}\n' > "$G/public/i18n/en.json"
 stub "$G/bin" docker 'exit 0'
 gs_build() { ( cd "$G" && PATH="$G/bin:$REAL_PATH" bash -c '
   say() { printf "%s\n" "$*"; }; txt() { printf "%s" "$2"; }; get_env() { :; }; clamp() { echo "$1"; }; fail() { echo "FAIL $*"; exit 1; }
@@ -331,7 +335,10 @@ assert_contains "the line says that no build runs" "$G/out.txt" "The interface o
 rm -f "$G/public/build/manifest.json"; : > "$G/log"
 CGA_INTERFACE_PREBUILT=1 gs_build
 assert_contains "with no built interface the build runs" "$G/log" "docker compose run --rm --no-deps"
-printf '{}\n' > "$G/public/build/manifest.json"; : > "$G/log"
+printf '{}\n' > "$G/public/build/manifest.json"; rm -f "$G/public/i18n/en.json"; : > "$G/log"
+CGA_INTERFACE_PREBUILT=1 gs_build
+assert_contains "with no texts of the interface the build runs" "$G/log" "docker compose run --rm --no-deps"
+printf '{}\n' > "$G/public/i18n/en.json"; : > "$G/log"
 gs_build
 assert_contains "without the setting the build runs as before" "$G/log" "docker compose run --rm --no-deps"
 assert_contains "the line is in the text file of the installers" "$REPO/scripts/install/setup_text.env" "S0_1_build_prebuilt=The interface on this box is already built. No build runs."

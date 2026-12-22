@@ -418,9 +418,10 @@ class Run:
             raise Fail("The PHP packages could not be installed: " + out[-500:])
         return "PHP packages installed."
 
-    def put_build(self, source_dir):
-        """Puts a folder of interface files in place of public/build. The old folder is removed after the swap."""
-        live = os.path.join(self.repo, "public", "build")
+    def put_build(self, source_dir, name="build"):
+        """Puts a folder of interface files in place of public/build, or of the texts in public/i18n.
+        The old folder is removed after the swap."""
+        live = os.path.join(self.repo, "public", name)
         new, old = live + ".new-" + self.id, live + ".old-" + self.id
         shutil.rmtree(new, ignore_errors=True)
         shutil.copytree(source_dir, new, symlinks=False)
@@ -430,10 +431,13 @@ class Run:
         shutil.rmtree(old, ignore_errors=True)
 
     def restore_build(self):
-        saved = os.path.join(self.backup if self.spec["kind"] == "update" else self.spec["backup_dir"], "build")
+        kept = self.backup if self.spec["kind"] == "update" else self.spec["backup_dir"]
+        saved, texts = os.path.join(kept, "build"), os.path.join(kept, "i18n")
         if not os.path.isdir(saved):
             raise Skip("No copy of the interface files was kept.")
         self.put_build(saved)
+        if os.path.isdir(texts):
+            self.put_build(texts, "i18n")
         return "The interface files of the old version are back."
 
     def stop_services(self):
@@ -587,6 +591,9 @@ class Run:
         build = os.path.join(self.repo, "public", "build")
         if os.path.isdir(build):
             shutil.copytree(build, os.path.join(self.backup, "build"), symlinks=False)
+            texts = os.path.join(self.repo, "public", "i18n")
+            if os.path.isdir(texts):
+                shutil.copytree(texts, os.path.join(self.backup, "i18n"), symlinks=False)
             notes.append("interface files")
         write_json(os.path.join(self.backup, "backup.json"), {"run_id": self.id, "at": now(), "commit": self.st["from"]["commit"]})
         return "Copied: " + ", ".join(notes) + "."
@@ -609,7 +616,15 @@ class Run:
                 raise Fail("The interface files of the release do not match their checksum.")
             out = os.path.join(work, "build")
             safe_extract(path, out)
+            # The texts of the interface (public/i18n) belong to the same build. With the old texts
+            # a new page shows the names of its texts in place of the words.
+            texts = os.path.join(work, "i18n")
+            shutil.rmtree(texts, ignore_errors=True)
+            if os.path.isdir(os.path.join(out, "i18n")):
+                os.replace(os.path.join(out, "i18n"), texts)
             self.put_build(out)
+            if os.path.isdir(texts):
+                self.put_build(texts, "i18n")
             return "The prebuilt interface files are in place."
         if not self.changed(a, b, INTERFACE_PATHS):
             raise Skip("The interface did not change.")
