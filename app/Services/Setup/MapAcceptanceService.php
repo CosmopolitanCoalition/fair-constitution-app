@@ -247,10 +247,17 @@ class MapAcceptanceService
      * The range size is a row count of the id read, not a count of rows written. It comes from
      * the host (idRangeRows()): a small box writes many small ranges, a big box fewer large ones.
      *
+     * W-0779: PostgreSQL takes the ranges in disk order (zeroNullPopulationsByBlock()). The ids are
+     * random, so a walk in id order read the disk once for each row. On Voyager (one spinning disk,
+     * 951,626 rows, none empty) that walk was not ready after 11 minutes.
+     *
      * @return int the number of rows written
      */
     public function zeroNullPopulations(): int
     {
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            return $this->zeroNullPopulationsByBlock();
+        }
         $size = self::idRangeRows();
         $written = 0;
         $ranges = 0;
@@ -281,6 +288,53 @@ class MapAcceptanceService
         } while ($roster->count() === $size);
 
         return $written;
+    }
+
+    /**
+     * The same write as zeroNullPopulations(), one range of disk blocks at a time. Each range is
+     * one committed UPDATE that reads its own blocks only, one after the other. The number of
+     * blocks in a range is idRangeRows() over the rows of one block, as the table statistics
+     * give them; with no statistics it is one row for each block, so a range is never too large.
+     */
+    private function zeroNullPopulationsByBlock(): int
+    {
+        $table = DB::selectOne("select c.reltuples as rows, pg_relation_size(c.oid) / current_setting('block_size')::bigint as blocks
+            from pg_class c where c.oid = 'jurisdictions'::regclass");
+        $blocks = (int) ($table->blocks ?? 0);
+        $rowsPerBlock = $blocks > 0 ? max(1, (int) ceil((float) $table->rows / $blocks)) : 1;
+        $written = 0;
+        foreach (self::blockRanges($blocks, max(1, intdiv(self::idRangeRows(), $rowsPerBlock))) as [$from, $to]) {
+            $changed = DB::table('jurisdictions')
+                ->whereRaw('ctid >= ?::tid', ["({$from},0)"])
+                ->when($to !== null, fn ($q) => $q->whereRaw('ctid < ?::tid', ["({$to},0)"]))
+                ->whereNull('population')
+                ->update(['population' => 0, 'updated_at' => now()]);
+            $written += $changed;
+            if ($changed > 0) {
+                Log::info('Map acceptance: empty population values set to 0', [
+                    'from_block' => $from, 'blocks' => $blocks, 'rows_in_range' => $changed, 'rows_so_far' => $written,
+                ]);
+            }
+        }
+
+        return $written;
+    }
+
+    /**
+     * The block ranges of one walk: [from, to) one after the other. The last range has no end, so
+     * a row written past the measured end is read too.
+     *
+     * @return list<array{0: int, 1: int|null}>
+     */
+    public static function blockRanges(int $blocks, int $perRange): array
+    {
+        $ranges = [];
+        for ($from = 0; $from === 0 || $from < $blocks; $from += max(1, $perRange)) {
+            $ranges[] = [$from, $from + max(1, $perRange)];
+        }
+        $ranges[count($ranges) - 1][1] = null;
+
+        return $ranges;
     }
 
     /**

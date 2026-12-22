@@ -87,6 +87,7 @@ done
 # -- 2. the code must be ready ------------------------------------------------------------------
 step 2 "Checking that the code is ready: the libraries and the built interface"
 [ -f "$REPO/public/build/manifest.json" ] || die 4 "the interface is not built (public/build/manifest.json). Run get-started.sh on this box first"
+[ -f "$REPO/public/i18n/en.json" ] || die 4 "the texts of the interface are not built (public/i18n/en.json). Run get-started.sh on this box first"
 [ -f "$REPO/vendor/autoload.php" ] || die 4 "the libraries are not installed (vendor/autoload.php). Run get-started.sh on this box first"
 
 # -- 3. the map baseline ------------------------------------------------------------------------
@@ -121,7 +122,7 @@ if [ "$DRY" != 1 ]; then
   if [ ! -f "$STAGE/marks/code-$(cd "$REPO" && git rev-parse HEAD).done" ]; then
     rm -rf "$STAGE/code-tree"; mkdir -p "$STAGE/code-tree"
     ( cd "$REPO" && git archive --format=tar HEAD ) | tar -xf - -C "$STAGE/code-tree" || die 4 "the tracked files could not be read (git archive)"
-    ( cd "$REPO" && tar -cf - vendor public/build ) | tar -xf - -C "$STAGE/code-tree" || die 4 "the libraries and the interface could not be copied"
+    ( cd "$REPO" && tar -cf - vendor public/build public/i18n ) | tar -xf - -C "$STAGE/code-tree" || die 4 "the libraries and the interface could not be copied"
     ( cd "$REPO" && git rev-parse HEAD ) > "$STAGE/code-tree/.usb-commit"
     tar -czf "$P/code/statecraft-code.tar.gz" -C "$STAGE/code-tree" . || die 4 "the code file could not be written"
     rm -rf "$STAGE/code-tree"

@@ -392,6 +392,47 @@ class BaselineBundleTest extends TestCase
         $this->assertSame([1000, 1000 + 65536], $this->offsetsOf('02_legislatures.copy.zst'));
     }
 
+    public function test_a_download_whose_worker_was_killed_goes_on_by_itself(): void
+    {
+        Queue::fake();
+        $op = $this->person('op@example.test', true);
+        $this->makeFiles();
+        $this->serveBundle();
+        $fetch = app(BaselineFetch::class);
+        $this->assertFalse($fetch->wake(), 'With no download there is nothing to wake.');
+        $id = $fetch->start($op, '')['fetch']['id'];
+        $name = '01_jurisdictions.copy.zst';
+        file_put_contents(BaselineFiles::incomingDir().'/'.$name.'.part', substr($this->files[$name], 0, 65536));
+        Queue::assertPushed(FetchBaselineJob::class, 1);
+
+        // The download just wrote its progress: its worker lives and is left alone.
+        $this->assertFalse($fetch->wake());
+        $this->travel(20)->minutes();
+        // A step that checks a long file writes no progress, but it holds the lock.
+        $lock = BaselineFetch::writeLock();
+        $this->assertFalse($fetch->wake());
+        BaselineFetch::releaseLock($lock);
+        Queue::assertPushed(FetchBaselineJob::class, 1);
+
+        // The worker is gone: one new step is sent, once, and it goes on from the bytes on disk.
+        $this->assertTrue($fetch->wake());
+        $this->assertFalse($fetch->wake());
+        Queue::assertPushed(FetchBaselineJob::class, 2);
+        // The lost message comes back from the queue later. It does not end the download.
+        (new FetchBaselineJob($id))->failed(new \Illuminate\Queue\MaxAttemptsExceededException('lost'));
+        $this->assertSame('listed', $fetch->find($id)['state']);
+        $this->assertSame('fetched', $this->runSteps($id)['state']);
+        $this->assertSame(65536, $this->offsetsOf($name)[0]);
+        $this->travel(20)->minutes();
+        $this->assertFalse($fetch->wake(), 'A finished download is not woken.');
+
+        // Any other failure of a step still ends the run.
+        DB::table('baseline_fetches')->where('id', $id)->update(['state' => 'fetching']);
+        (new FetchBaselineJob($id))->failed(new \RuntimeException('x'));
+        $this->assertSame('step_failed', $fetch->find($id)['error']);
+        $this->assertSame(1, collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->filter(fn ($e) => $e->description === 'baseline-fetch-wake')->count());
+    }
+
     public function test_a_wrong_file_or_list_is_refused(): void
     {
         Queue::fake();
@@ -455,6 +496,11 @@ class BaselineBundleTest extends TestCase
         $this->app->instance(AuditService::class, $audit);
 
         $this->artisan('baseline:host', ['step' => 'claim'])->expectsOutput(json_encode(['id' => $id, 'action' => 'baseline_load']))->assertExitCode(0);
+        // The claim makes the marks folder and the log, owned by the account that owns the code: the host step runs as it.
+        foreach ([BaselineFiles::loadDir(), $this->dir.'/load.log'] as $path) {
+            $this->assertFileExists($path);
+            $this->assertSame(fileowner(base_path('artisan')), fileowner($path));
+        }
         $this->artisan('baseline:host', ['step' => 'report', 'id' => $id, '--message' => 'Loaded.'])->assertExitCode(0);
         $this->assertSame('loaded', app(BaselineFetch::class)->find($id)['state']);
         $this->assertNotNull(DB::table('instance_settings')->value('map_accepted_at'));

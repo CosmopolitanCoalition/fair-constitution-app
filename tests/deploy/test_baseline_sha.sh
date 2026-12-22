@@ -16,6 +16,7 @@
 #                         (exit 2) before docker is called
 #   (7) a hostile manifest a table name that is not a plain name refuses the load (exit 2)
 #   (8) a foreign spec    a fresh load refuses a spec that differs from the repository's
+#   (9) no write access   a marks folder the account cannot write in refuses the load (exit 2)
 #
 # Run from the repo:  bash tests/deploy/test_baseline_sha.sh
 #
@@ -106,6 +107,8 @@ B5="$T/five"; make_baseline "$B5"
 rc=$(run_load "$B5")
 grep -q "test_pg" "$B5/stub.log" && ok "(5) PG_CONTAINER reaches docker" || bad "(5) PG_CONTAINER not used: $(head -3 "$B5/stub.log")"
 grep -q "fc_postgres" "$B5/stub.log" && bad "(5) the fixed name fc_postgres was used" || ok "(5) the fixed name is not used"
+off=$(grep -n "alter system set autovacuum=off" "$B5/stub.log" | head -1 | cut -d: -f1); back=$(grep -n "alter system reset autovacuum" "$B5/stub.log" | tail -1 | cut -d: -f1)
+[ -n "$off" ] && [ "${back:-0}" -gt "$off" ] && ok "(5) table cleaning is held for the load and put back after it" || bad "(5) autovacuum off at line ${off:-none}, back at ${back:-none}"
 [ -d "$B5/load" ] && ok "(5) the marks folder is under B" || bad "(5) no load folder under B"
 
 # (6) a spec line that is not plain names is refused before any docker call.
@@ -137,6 +140,17 @@ rc=$(run_load "$B8")
 B8b="$T/eightb"; make_baseline "$B8b"
 rc=$(B="$B8b" STUB_LOG="$B8b/stub.log" FRESH=1 PG_CONTAINER=test_pg APP_CONTAINER=test_app CHECK_ONLY=1 bash "$SCRIPT" > "$B8b/out.txt" 2>&1; echo $?)
 [ "$rc" = 2 ] && ok "(8) by default the spec is compared with scripts/baseline/baseline_spec.tsv" || bad "(8) default reference: exit $rc, want 2"
+
+# (9) a marks folder this account cannot write in refuses the load, says so and loads nothing.
+# Root writes everywhere, and Git Bash on Windows does not hold the mode: there the case is skipped.
+B9="$T/nine"; make_baseline "$B9"; mkdir -p "$B9/load"; chmod 555 "$B9/load"
+if ( : > "$B9/load/probe" ) 2>/dev/null; then echo "skip (9) this account can write in a folder of mode 555"; else
+  rc=$(run_load "$B9")
+  [ "$rc" = 2 ] && ok "(9) a folder with no write access refuses the load (exit 2)" || bad "(9) exit $rc, want 2: $(cat "$B9/out.txt")"
+  grep -q "cannot write in $B9/load" "$B9/out.txt" && ok "(9) the folder is named" || bad "(9) the folder is not named: $(cat "$B9/out.txt")"
+  [ ! -s "$B9/stub.log" ] && ok "(9) docker was never called" || bad "(9) docker was called: $(cat "$B9/stub.log")"
+fi
+chmod 755 "$B9/load"
 
 echo
 [ "$FAILS" = 0 ] && { echo "ALL PASSED"; exit 0; } || { echo "$FAILS FAILED"; exit 1; }

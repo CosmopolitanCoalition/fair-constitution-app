@@ -99,7 +99,8 @@ def irreversible(path):
 
 
 def interface_archive(source, version):
-    """A gzip tar of the built interface files under build/, the same bytes for the same files."""
+    """A gzip tar of the built interface files under build/ and of the texts beside them (public/i18n)
+    under i18n/, the same bytes for the same files."""
     # storage/app is outside git, so the archive is never part of the release files themselves.
     folder = os.path.join(ROOT, "storage", "app", "releases")
     os.makedirs(folder, exist_ok=True)
@@ -107,17 +108,17 @@ def interface_archive(source, version):
     target = os.path.join(folder, name)
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w") as t:
-        for top, dirs, files in os.walk(source):
-            dirs.sort()
-            for f in sorted(files):
-                full = os.path.join(top, f)
-                if os.path.islink(full):
-                    continue
-                rel = "build/" + os.path.relpath(full, source).replace(os.sep, "/")
-                info = tarfile.TarInfo(rel)
-                info.size, info.mtime, info.mode = os.path.getsize(full), 0, 0o644
-                with open(full, "rb") as fh:
-                    t.addfile(info, fh)
+        for part, start in (("build/", source), ("i18n/", os.path.join(os.path.dirname(source), "i18n"))):
+            for top, dirs, files in os.walk(start):
+                dirs.sort()
+                for f in sorted(files):
+                    full = os.path.join(top, f)
+                    if os.path.islink(full):
+                        continue
+                    info = tarfile.TarInfo(part + os.path.relpath(full, start).replace(os.sep, "/"))
+                    info.size, info.mtime, info.mode = os.path.getsize(full), 0, 0o644
+                    with open(full, "rb") as fh:
+                        t.addfile(info, fh)
     with open(target, "wb") as out:
         with gzip.GzipFile(fileobj=out, mode="wb", mtime=0) as gz:
             gz.write(raw.getvalue())

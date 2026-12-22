@@ -327,6 +327,23 @@ class NodeUpdateTest extends TestCase
         $this->assertSame([], $this->box->starts());
     }
 
+    public function test_an_owner_with_no_password_reads_how_to_make_one_and_then_updates(): void
+    {
+        // The first start of a box makes this email when the owner chose a sign-in with no password.
+        $email = 'owner-abc123@'.\App\Services\FirstStart\OwnerAccount::PLACEHOLDER_DOMAIN;
+        $owner = $this->person($email, true);
+        $this->actingAs($owner)->getJson('/node/update/data')->assertOk()
+            ->assertJsonPath('password_command', 'docker compose exec app php artisan user:reset-password '.$email);
+        $this->postJson('/node/update/check')->assertOk();
+        $this->postJson('/node/update/start')->assertStatus(422);
+
+        \Illuminate\Support\Facades\Artisan::call('user:reset-password', ['email' => $email, '--password' => 'made-on-the-box']);
+        $this->actingAs($owner->fresh())->postJson('/node/update/start', ['password' => 'made-on-the-box'])->assertOk();
+
+        $other = $this->person('named@example.test', true);
+        $this->actingAs($other)->getJson('/node/update/data')->assertOk()->assertJsonPath('password_command', null);
+    }
+
     public function test_roll_back_keeps_the_data_by_default_and_restores_it_only_when_asked(): void
     {
         $owner = $this->person('op@example.test', true);
