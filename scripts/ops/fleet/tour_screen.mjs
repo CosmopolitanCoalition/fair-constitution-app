@@ -128,6 +128,9 @@ const wall = ms => new Promise((_, no) => setTimeout(() => no(new Error('no answ
 /** Plays the tour. `env` stands in for the browser in a test: { page, now, sleep, line, shot }. */
 export async function playTour(o, env) {
     const { page, now, sleep, line = async () => {}, shot = async () => {}, lost = wall } = env;
+    // A page that is being replaced may never answer. Each question to it ends after a few seconds, and the next one asks the new page.
+    const soon = (asked, ms = 5000) => Promise.race([asked, lost(ms)]).catch(() => null);
+    const press = selector => soon(page.press(selector));
     const began = now(), results = [];
     const stopOf = v => (v.flow ? v.flow + (v.walk ? `:${v.walk}` : '') : null);
     await page.open(stopPath(o.from));
@@ -140,26 +143,29 @@ export async function playTour(o, env) {
     for (;;) {
         await sleep(400);
         let v = null;
-        // A page that is being replaced may never answer: the look ends after 5 seconds and the next one asks the new page.
-        try { v = await Promise.race([page.look(), lost(5000)]); } catch { continue; } finally { if (!v && now() - changedAt > o.stall * 1000) { await end('the page did not answer'); return { results, next: stop, ended: false }; } }
+        v = await soon(page.look());
+        if (!v) {
+            if (now() - changedAt > o.stall * 1000) { await end('the page did not answer'); return { results, next: stop, ended: false }; }
+            continue;
+        }
         const t = now(), ms = t - lookAt;
         lookAt = t;
         const here = stopOf(v);
         if (v.door || (here && here !== stop)) {
             await end();
             if (v.door) return { results, next: null, ended: true };
-            if (o.only || t - began > o.minutes * 60000) { await page.press('#ft-play'); return { results, next: here, ended: false }; }
+            if (o.only || t - began > o.minutes * 60000) { await press('#ft-play'); return { results, next: here, ended: false }; }
             stop = here; log = createLog(stop); changedAt = t; pressed = 0; pictured = false;
         }
         if (!v.ready) { if (t - changedAt > o.stall * 1000) { await end('the guide did not open'); return { results, next: stop, ended: false }; } continue; }
-        if (v.watch === false) { await page.press('[data-tour="watch"]'); continue; }
+        if (v.watch === false) { await press('[data-tour="watch"]'); continue; }
         if (log.look(v, ms)) changedAt = t;
         if (v.caption !== said) { said = v.caption; changedAt = t; }
-        if (v.speaking) { changedAt = t; if (!pictured) { pictured = true; await shot(stop); } }
+        if (v.speaking) { changedAt = t; if (!pictured) { pictured = true; await soon(shot(stop), 15000); } }
         // The tour waits for its first Play, and again after a full load of the page. After that it plays on by itself.
         if (v.paused && !v.summary) {
             if (++pressed > 5) { await end('Play did not start the guide'); return { results, next: stop, ended: false }; }
-            await page.press('#ft-play');
+            await press('#ft-play');
             await sleep(1000);
             continue;
         }
@@ -167,10 +173,10 @@ export async function playTour(o, env) {
             await end(`stood still at "${v.title}" (${v.status})`);
             log = createLog(stop);
             const from = stop;
-            await page.press('[data-tour="skip"]');
+            await press('[data-tour="skip"]');
             for (let n = 0; n < 50 && stop === from; n++) {
                 await sleep(400);
-                const w = await page.look().catch(() => null);
+                const w = await soon(page.look());
                 if (w?.door) return { results, next: null, ended: true };
                 if (w && stopOf(w) && stopOf(w) !== from) stop = stopOf(w);
             }

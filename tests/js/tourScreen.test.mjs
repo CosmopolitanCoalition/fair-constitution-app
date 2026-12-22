@@ -74,6 +74,7 @@ test('an answer that moves the progress bar stays the same step, and a page that
     let n = 0;
     b.env.page.look = () => (++n === 4 ? new Promise(() => {}) : look());
     b.env.lost = async () => { for (let i = 0; i < 20; i++) await null; throw new Error('no answer'); };
+    b.env.shot = () => new Promise(() => {});
     assert.equal((await playTour(args('--from', 'one'), b.env)).ended, true);
 });
 
