@@ -21,6 +21,8 @@
 #   (10) get-started.ps1 that fails stops at step 9 (exit 5); a second run goes on in the same
 #        folder and downloads nothing again
 #   (11) a first start screen that never answers stops at step 10 (exit 6)
+#   (13) -InterfaceFrom: the built interface is in the folder before get-started.ps1 runs, and
+#        get-started.ps1 is told to build none; a folder with no built interface is refused (exit 2)
 #
 # Run from the repository:  powershell -NoProfile -ExecutionPolicy Bypass -File tests/deploy/test_install_windows.ps1
 #
@@ -77,6 +79,7 @@ Set-Content -LiteralPath (Join-Path $src '.env.example') -Value "APP_KEY=`r`nDB_
 Set-Content -LiteralPath (Join-Path $src 'get-started.ps1') -Value @'
 param([switch]$NoPull)
 Add-Content -LiteralPath $env:STUB_LOG -Value ("get-started NoPull=$NoPull pwd=" + (Get-Location).Path)
+Add-Content -LiteralPath $env:STUB_LOG -Value ("prebuilt=" + $env:CGA_INTERFACE_PREBUILT + " manifest=" + (Test-Path "public/build/manifest.json"))
 Write-Host 'a line of get-started'
 if ($env:STUB_GS_RC) { exit [int]$env:STUB_GS_RC }
 exit 0
@@ -207,6 +210,20 @@ try {
     Run-Case 'noscreen' $binAll @{ CGA_WIN_SCREEN_URL = "http://localhost:$dead/first-start"; CGA_WIN_SCREEN_SECONDS = '2' } @('-Folder', (Join-Path $T 'noscreen\app'))
     Eq 'a screen that never answers stops the run (exit 6)' $rc 6
     Has 'the line says how to see what the parts do' $out 'docker compose logs'
+
+    Write-Host '(13) a built interface from another copy'
+    $ready = Join-Path $T 'ready'; New-Item -ItemType Directory -Force -Path (Join-Path $ready 'assets') | Out-Null
+    Set-Content -LiteralPath (Join-Path $ready 'assets\app.js') -Value '// built'
+    Run-Case 'nomanifest' $binAll @{} @('-Folder', (Join-Path $T 'nomanifest\app'), '-InterfaceFrom', $ready)
+    Eq 'a folder with no built interface is refused (exit 2)' $rc 2
+    HasNot 'nothing is downloaded then' $log 'git clone'
+    Set-Content -LiteralPath (Join-Path $ready 'manifest.json') -Value '{}'
+    Run-Case 'ready-run' $binAll @{} @('-Folder', (Join-Path $T 'ready-run\app'), '-InterfaceFrom', $ready)
+    Eq 'a run with a built interface ends well' $rc 0
+    Has 'get-started.ps1 finds the interface and is told to build none' $log 'prebuilt=1 manifest=True'
+    if (Test-Path (Join-Path $T 'ready-run\app\public\build\assets\app.js')) { Pass 'the asset files are in the folder too' } else { Fail 'the asset files are in the folder too' }
+    Has 'the steps file says which interface was used' $steps 'with the interface that was built before'
+    Has 'the run before used no built interface' (Join-Path $T 'good\log.txt') 'prebuilt= manifest=False'
 
     Write-Host '(12) the written path'
     $doc = Join-Path $repo 'docs\guides\install\windows.md'

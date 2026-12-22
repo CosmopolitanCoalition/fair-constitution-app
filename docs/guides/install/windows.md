@@ -61,7 +61,7 @@ A PC that already runs Statecraft uses the container names `fc_...` and the port
 install in a clean folder takes other names and ports:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Folder D:\statecraft-test -Prefix fct -Port 8090
+powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Folder D:\statecraft-test -Prefix fct -Port 8180
 ```
 
 The database port and the interface port move by the same distance as the web port. This is the

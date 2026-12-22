@@ -16,6 +16,8 @@
 #   (5) update with -Proof: the practice proof runs after the health check and its result is in the line
 #   (6) a failed migrate: failed at the step migrate, exit 1, no restart
 #   (7) a list of database changes that cannot be read is never "none": migrate runs
+#   (9) an image older than its build files: state says old and not healthy; update builds it before
+#       the parts start, and the next state says current; a failed image build stops the update
 #   (8) the script never fetches, switches or resets the code
 #
 # Run from the repository:  powershell -NoProfile -ExecutionPolicy Bypass -File tests/deploy/test_box_five.ps1
@@ -40,12 +42,15 @@ $name = $args[0]; $a = @($args | Select-Object -Skip 1); $full = ($a -join ' ')
 Add-Content -LiteralPath $env:STUB_LOG -Value ("$name $full")
 $pendingFile = Join-Path $env:STUB_DIR 'pending'
 switch ($name) {
-  'git' { if ($full -eq 'rev-parse HEAD') { Write-Output 'cccccccccccccccccccccccccccccccccccccccc' }; exit 0 }
+  'git' { if ($full -eq 'rev-parse HEAD') { Write-Output 'cccccccccccccccccccccccccccccccccccccccc' }; if ($full -like 'log -1*') { Write-Output '2026-12-14T10:00:00-05:00' }; exit 0 }
   'npm' {
     if ($full -eq 'run build') { $m = Join-Path (Get-Location).Path 'public\build\manifest.json'; New-Item -ItemType Directory -Force -Path (Split-Path -Parent $m) | Out-Null; Set-Content -LiteralPath $m -Value '{}' }
     exit 0
   }
   'docker' {
+    if ($full -eq 'compose images -q app') { Write-Output 'abcdef0123456789'; exit 0 }
+    if ($full -like 'image inspect*') { if ($env:STUB_IMAGE_MADE) { Write-Output $env:STUB_IMAGE_MADE } else { Write-Output '2026-12-20T03:09:27.299122628Z' }; exit 0 }
+    if ($full -eq 'compose build') { if ($env:STUB_BUILD_RC) { exit [int]$env:STUB_BUILD_RC }; exit 0 }
     if ($full -like '*migrate:status*') {
       if ($env:STUB_STATUS_RC) { exit [int]$env:STUB_STATUS_RC }
       $n = [int](Get-Content -Raw $pendingFile)
@@ -93,7 +98,7 @@ function New-App([string]$name, [int]$pending, [string]$interface) {
 function Run-Five([hashtable]$envs, [string[]]$more) {
     $keep = @{}
     $all = @{ STUB_LOG = $log; STUB_DIR = $dir; PATH = "$bin;$env:SystemRoot\System32;$env:SystemRoot"; BOX_FIVE_UP_URL = "http://localhost:$port/up"
-        BOX_FIVE_WAIT = '4'; BOX_FIVE_STEP = '1'; STUB_STATUS_RC = ''; STUB_MIGRATE_RC = ''; STUB_PROOF_RC = '' }
+        BOX_FIVE_WAIT = '4'; BOX_FIVE_STEP = '1'; STUB_STATUS_RC = ''; STUB_IMAGE_MADE = ''; STUB_BUILD_RC = ''; STUB_MIGRATE_RC = ''; STUB_PROOF_RC = '' }
     foreach ($k in $envs.Keys) { $all[$k] = $envs[$k] }
     foreach ($k in $all.Keys) { $keep[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $all[$k]) }
     try {
@@ -160,6 +165,27 @@ try {
     Write-Host '(7) a list that cannot be read'
     New-App 'unknown' 0 'current'; Run-Five @{ STUB_STATUS_RC = '1' } @()
     Eq 'a list that cannot be read: pending -1, not healthy' "$rc|$($j.pending)|$($j.healthy)" '1|-1|False'
+
+    Write-Host '(9) an image older than its build files'
+    New-App 'image' 0 'current'
+    New-Item -ItemType Directory -Force -Path (Join-Path $app 'docker\php') | Out-Null
+    Set-Content -LiteralPath (Join-Path $app 'docker\php\Dockerfile') -Value 'FROM scratch'
+    $oldImage = @{ STUB_IMAGE_MADE = '2026-08-29T03:09:27.299122628Z' }
+    Run-Five $oldImage @()
+    Eq 'an old image: the state says old and not healthy (exit 1)' "$rc|$($j.image)|$($j.healthy)" '1|old|False'
+    HasNot 'the state read builds no image' $log 'docker compose build'
+    Run-Five (@{ STUB_BUILD_RC = '1' } + $oldImage) @('-Action', 'update')
+    Eq 'a failed image build stops the update at the step image' "$rc|$($j.state)|$($j.step)|$($j.image)" '1|failed|image|old'
+    HasNot 'no part starts after a failed image build' $log 'docker compose up -d'
+    Run-Five $oldImage @('-Action', 'update')
+    Eq 'the update builds the image and ends well' "$rc|$($j.state)|$($j.image)|$($j.healthy)" '0|updated|current|True'
+    $lines = @(Get-Content $log)
+    if ([array]::LastIndexOf($lines, 'docker compose build') -lt [array]::LastIndexOf($lines, 'docker compose up -d') -and $lines -contains 'docker compose build') { Pass 'the image is built before the parts start' } else { Fail 'the image is built before the parts start' }
+    Set-Content -LiteralPath $log -Value ''; Run-Five $oldImage @('-Action', 'update')
+    Eq 'the next update is unchanged' "$rc|$($j.state)|$($j.image)" '0|unchanged|current'
+    HasNot 'the next update builds no image' $log 'docker compose build'
+    Set-Content -LiteralPath (Join-Path $app 'docker\php\Dockerfile') -Value 'FROM scratch AS changed'; Run-Five $oldImage @()
+    Eq 'a build file that changes again makes the image old' $j.image 'old'
 
     Write-Host '(8) the code is never moved'
     $text = Get-Content -Raw $script
