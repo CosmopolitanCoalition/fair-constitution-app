@@ -51,14 +51,16 @@ class NodeController extends Controller
         ]);
     }
 
+    /** Work row W-0579: the links of this box are the second part of the one sharing page. This address leads there. */
     public function sharing(Request $request)
     {
-        return Inertia::render('Node/Sharing', [
-            'sharing' => NodeCatalog::sharing(),
-            'peers' => $this->peers(),
-            'audiences' => NodeCatalog::AUDIENCES,
-            'stores' => collect(NodeCatalog::datastores())->map(fn ($s) => ['id' => $s['id'], 'name' => $s['name'], 'owner' => $s['owner']])->all(),
-        ]);
+        return redirect('/settings/sharing?'.http_build_query(['part' => 'links'] + $request->query()));
+    }
+
+    /** @return array{sharing: array, peers: array} the values of the links part of the sharing page */
+    public function linksProps(): array
+    {
+        return ['sharing' => NodeCatalog::sharing(), 'peers' => $this->peers()];
     }
 
     public function bundles(Request $request)
@@ -77,17 +79,13 @@ class NodeController extends Controller
         ]);
     }
 
+    /**
+     * Work row W-0579: this page held a choice of model that no code read and an explanation. The model is chosen on the
+     * Assistant keys page, the rights per store on the datastores page, and the tools page links to both. This address leads there.
+     */
     public function assistant(Request $request)
     {
-        $id = $request->user()->id;
-
-        return Inertia::render('Node/Assistant', [
-            'brains' => NodeCatalog::brains(),
-            'tiers' => NodeCatalog::tiers(),
-            'stores' => collect(NodeCatalog::datastores())->map(fn ($s) => ['id' => $s['id'], 'name' => $s['name'], 'assistant' => $s['assistant'], 'after' => $s['after']])->all(),
-            'rights' => NodeCatalog::ASSISTANT_RIGHTS,
-            'vault' => ['keys' => $this->countWhere('api_keys', $id, fn ($q) => $q->whereNull('revoked_at')), 'secrets' => $this->countWhere('user_secrets', $id)],
-        ]);
+        return redirect()->route('settings.tools');
     }
 
     /** The tools page is the one under Settings. This address is kept so that no old link breaks. */

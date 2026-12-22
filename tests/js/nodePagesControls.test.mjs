@@ -16,7 +16,6 @@ const FOLDERS = ['Pages/Node', 'Pages/Operator', 'Pages/Device', 'Pages/Auth', '
 // [file, the most plain controls it may hold, why the shared component does not fit].
 const ALLOWED = [
     ['Pages/Node/Home.vue', 2, 'Two choices that each show a note under the name. RadioGroup takes one plain line for a choice.'],
-    ['Pages/Node/Assistant.vue', 1, 'A choice that shows a status badge beside its name. RadioGroup takes one plain line for a choice.'],
     ['Components/Node/WhichBox.vue', 3, 'A chip that opens a small panel, and two small buttons inside that panel. The chip holds a status badge and two lines of text, which the shared button does not take.'],
     ['Pages/Device/Car.vue', 3, 'The car screen needs targets 5rem tall and large text. Btn and Field have no large size.'],
     ['Pages/Device/Pair.vue', 2, 'The pairing screen is read from across a room. Btn has no large size.'],

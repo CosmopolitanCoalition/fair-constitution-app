@@ -1,6 +1,7 @@
 <script setup>
 /**
- * Personal/DisplayHome — the home of a display (W-0555): the app launcher, the person's tab groups
+ * Home/DisplayToday: the home of a display (W-0555), the screen part of the one start page
+ * (/workspace?part=display, work row W-0579; the old address /display/home leads there): the app launcher, the person's tab groups
  * on this display, the device panel and the alerts. The node decides what the launcher shows:
  * a page of a kit that is switched off, or a tool that is switched off, is not sent to this page.
  * Lane R2: the page sits in the one frame (Household space): launcher tiles, then cards with rows.
@@ -29,6 +30,7 @@ const props = defineProps({
     can_alert_node: Boolean,
     levels: { type: Array, default: () => ['info', 'warning', 'urgent'] },
 });
+defineOptions({ inheritAttrs: false }); // the start page hands over every page value; the undeclared ones stay off the page
 const { t, locale } = useI18n();
 const shell = useDisplayShell(t('c_personal.failed'));
 shell.load({ groups: props.groups, launcher: props.launcher, guest: props.guest });
@@ -90,6 +92,7 @@ const alertState = a => (a.dismissed_at ? ['check', 'muted', t('c_personal.scp_a
 <template>
     <div class="frame-page hh-page">
         <SpaceHead space="household" :title="t('c_personal.scp_home_title')" :intro="t('c_personal.scp_home_intro')" />
+        <slot name="parts" />
 
         <FrameCard :title="t('c_personal.scp_launcher_title')">
             <EmptyState v-if="!shell.launcher.value.pages.length" icon="home" :title="t('c_personal.scp_launcher_none')" />

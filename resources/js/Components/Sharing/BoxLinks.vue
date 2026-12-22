@@ -1,14 +1,14 @@
 <script setup>
 /**
- * Links and peers of this box (lane R5b redraw). Who this node is linked to, the path a message
+ * Links and peers of this box (lane R5b redraw), the links part of the one sharing page
+ * (/settings/sharing?part=links, work row W-0579; the old address /node/sharing leads there). Who this node is linked to, the path a message
  * takes, the other nodes it knows with their state in words, then connect, join requests and the
- * resource offers. What a person shares under a link is the page at /settings/sharing.
+ * resource offers. What a person shares under a link is the other part of the page.
  * Links, join requests and resource offers are all kept by the node. Nothing here is held in the browser.
  */
 import { ref } from 'vue';
-import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import NodeFrame from '@/Components/Node/NodeFrame.vue';
+import '../../../css/cga/box-space.css';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue'; // lane GF11: the box guide of this page
@@ -21,23 +21,14 @@ import ResourceOffers from '@/Components/Node/ResourceOffers.vue';
 import ResourceOfferWire from '@/Components/Node/ResourceOfferWire.vue';
 import { peerState } from '@/lib/spaces.js';
 
-defineProps({ sharing: { type: Object, default: () => ({ paths: [] }) }, peers: { type: Array, default: () => [] }, audiences: Array, stores: Array });
+defineProps({ sharing: { type: Object, default: () => ({ paths: [] }) }, peers: { type: Array, default: () => [] } });
 const { t } = useI18n();
 // The links list is loaded again when a link is ended from the relationship chart.
 const linksVersion = ref(0);
 </script>
 
 <template>
-    <NodeFrame page="node-sharing" :title="t('c_personal.pmg_links_title')">
-        <template #intro>{{ t('c_personal.pmg_links_intro') }}</template>
-        <div class="wz-msg" role="note">
-            <Icon name="info" size="sm" />
-            <div class="wz-msg-body">
-                <p>{{ t('c_personal.pmg_links_data_note') }}</p>
-                <p><Link href="/settings/sharing">{{ t('c_personal.pmg_links_data_link') }}</Link></p>
-            </div>
-        </div>
-
+    <div class="bx-body">
         <div class="frame-grid">
             <FrameCard :title="t('c_personal.pmg_links_peers')" mark="globe" space="box">
                 <ul v-if="peers.length" class="frame-list">
@@ -72,5 +63,5 @@ const linksVersion = ref(0);
 
         <!-- resource-offers lane (W-0506): offers sent to and taken from linked nodes, and the resource settings. -->
         <ResourceOfferWire />
-    </NodeFrame>
+    </div>
 </template>

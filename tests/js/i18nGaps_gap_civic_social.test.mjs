@@ -52,7 +52,7 @@ const FILES = [
   ['Pages', 'Civic', 'PetitionDetail.vue'],
   ['Pages', 'Civic', 'Relocation.vue'],
   ['Pages', 'Civic', 'Halls.vue'],
-  ['Pages', 'Civic', 'Home.vue'],
+  ['Components', 'Home', 'CommunityToday.vue'],
   ['Pages', 'Civic', 'IdentityVerification.vue'],
   ['Pages', 'Civic', 'Residency.vue'],
   ['Pages', 'Invite', 'Landing.vue'],

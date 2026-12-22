@@ -193,7 +193,7 @@ class PeopleAtScreenTest extends LeakTestWorld
             $this->assertStringNotContainsString($items['note']['id'], (string) $answer->getContent(), "$path shows Ann's place.");
             $this->assertStringNotContainsString('ciphertext', (string) $answer->getContent(), "$path shows a sealed print.");
         }
-        $this->assertNoLeak($items, $this->get('/display/home', ['X-Inertia' => 'true']), 'the display home page');
+        $this->assertNoLeak($items, $this->get('/workspace?part=display', ['X-Inertia' => 'true']), 'the display home page');
 
         // Ann gets her place back with her own PIN only.
         $this->postJson('/display/unlock', ['user_id' => $ann->id, 'pin' => '2580'])->assertOk()->assertJsonPath('redirect', $annPlace);

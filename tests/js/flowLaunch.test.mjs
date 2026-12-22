@@ -159,6 +159,9 @@ test('every launch surface of a flow file is placed on a page', () => {
         }
     };
     walk('resources/js/Pages');
+    // W-0579: the links part of the sharing page (Personal/Consent) is a component of its own.
+    assert.match(read('resources/js/Pages/Personal/Consent.vue'), /<BoxLinks v-if="part === 'links'"/);
+    pages.push(read('resources/js/Components/Sharing/BoxLinks.vue'));
     const src = pages.join('\n');
     // The lesson page places learn.<track> for every track (Pages/Learn/Lesson.vue).
     assert.match(src, /<FlowLaunchCards :surface="'learn\.' \+ String\(track\.key\)/);
