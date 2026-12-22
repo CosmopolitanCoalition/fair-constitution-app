@@ -282,6 +282,24 @@ class UpdateCase(unittest.TestCase):
         _, state = self.start({"verb": "state"})
         self.assertTrue(state["busy"])
 
+    def test_a_run_whose_worker_is_gone_is_closed_and_does_not_block_the_next_one(self):
+        code, d = self.start({"verb": "start", "kind": "update", "tag": "v2027.2.0"})
+        path = os.path.join(self.sdir, "state.json")
+        st = node_update.read_json(path)
+        st["status"], st["steps"] = "running", [{"name": "fetch", "status": "running", "started_at": "x", "ended_at": None}]
+        node_update.write_json(path, st)
+        # While the worker holds the lock the run is on its way.
+        code, d = self.start({"verb": "state"})
+        self.assertEqual((True, "running"), (d["busy"], d["state"]["status"]))
+        # The box lost power: the lock names a process that is gone.
+        lock = node_update.read_json(os.path.join(self.sdir, "lock.json"))
+        lock["pid"] = 999999999
+        node_update.write_json(os.path.join(self.sdir, "lock.json"), lock)
+        code, d = self.start({"verb": "state"})
+        self.assertEqual((False, "failed", "failed"), (d["busy"], d["state"]["status"], d["state"]["steps"][0]["status"]))
+        self.assertIn("stopped before its end", d["state"]["error"])
+        self.assertEqual("done", self.go({"verb": "start", "kind": "update", "tag": "v2027.2.0"})["status"])
+
     def test_a_tag_that_is_not_plain_is_refused(self):
         for tag in ["main", "v1;rm -rf /", "../v1", "", None, "v" + "1" * 50]:
             code, _ = self.start({"verb": "start", "kind": "update", "tag": tag})

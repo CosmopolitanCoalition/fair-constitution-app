@@ -810,6 +810,21 @@ def read_history(sdir):
     return out[::-1]
 
 
+def close_lost_run(sdir):
+    """A run that is not at its end while no worker holds the lock has stopped, for example in a power cut.
+    It is closed as failed, so the page says so and the next update can start."""
+    st = read_json(os.path.join(sdir, "state.json"))
+    if st is None or st.get("status") not in ("starting", "running"):
+        return st
+    st["status"], st["finished_at"] = "failed", now()
+    st["error"] = "The run stopped before its end. The box may have restarted. Look at the version above, then start again."
+    for step in st.get("steps") or []:
+        if isinstance(step, dict) and step.get("status") == "running":
+            step["status"], step["ended_at"] = "failed", st["finished_at"]
+    write_json(os.path.join(sdir, "state.json"), st)
+    return st
+
+
 def handle(body, s=None, box=None):
     """One call of the box service. Returns (HTTP status, answer)."""
     s = settings() if s is None else s
@@ -824,7 +839,10 @@ def handle(body, s=None, box=None):
         code, out = box.run(["git", "-C", repo, "rev-parse", "HEAD"], repo, 60)
         commit = out.strip().splitlines()[-1] if code == 0 and out.strip() else None
         prev = read_json(os.path.join(sdir, "previous.json"))
-        return 200, {"state": read_json(os.path.join(sdir, "state.json")), "history": read_history(sdir), "busy": lock_held(sdir, box) is not None,
+        # The lock is read before the state: a worker writes its end first and frees the lock after it.
+        busy = lock_held(sdir, box) is not None
+        state = read_json(os.path.join(sdir, "state.json")) if busy else close_lost_run(sdir)
+        return 200, {"state": state, "history": read_history(sdir), "busy": busy,
                      "commit": commit if commit and COMMIT.match(commit) else None,
                      "previous": {k: prev.get(k) for k in ("tag", "from", "to", "migrations", "at")} if prev else None,
                      "memory_mb": box.mem_available_mb(), "build_min_mb": int(number(s, "build_min_mb", 3072, 256, 65536)),
