@@ -116,7 +116,7 @@ class NodeCatalog
             ['id' => 'google', 'name' => 'Google account', 'kind' => 'Mail, calendar, contacts', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'planned'],
             ['id' => 'microsoft', 'name' => 'Microsoft account', 'kind' => 'Mail, calendar, Teams', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'planned'],
             ['id' => 'twilio', 'name' => 'Twilio', 'kind' => 'Phone numbers and texts', 'how' => 'API key in the vault. Used through n8n.', 'status' => 'planned'],
-            ['id' => 'alexa', 'name' => 'Alexa', 'kind' => 'Spoken phrases', 'how' => 'Skill calls the intake webhook. Surface level S2.', 'status' => 'planned'],
+            ['id' => 'alexa', 'name' => 'Alexa', 'kind' => 'Spoken phrases', 'how' => 'A private skill calls this node with a key of its person. Surface level S2.', 'status' => 'partial'],
             ['id' => 'telegram', 'name' => 'Telegram bot', 'kind' => 'Messages', 'how' => 'Bot token in the vault.', 'status' => 'planned'],
             ['id' => 'whatsapp', 'name' => 'WhatsApp Business', 'kind' => 'Messages', 'how' => 'Business account. Number stays private by default.', 'status' => 'planned'],
             ['id' => 'cloudflare', 'name' => 'Cloudflare', 'kind' => 'Tunnel and DNS', 'how' => 'Tunnel token. Option A in the reach question.', 'status' => 'partial'],
@@ -158,7 +158,7 @@ class NodeCatalog
             ['id' => 'app_chat', 'name' => 'App chat and drawer', 'level' => 'S1', 'status' => 'partial', 'note' => 'Drawer on every page. Browser speech to text and voice capture.'],
             ['id' => 'tv', 'name' => 'TV screen', 'level' => 'S1', 'status' => 'planned', 'note' => 'Standalone assistant app. Pages and answers routed to a screen on request.'],
             ['id' => 'satellite', 'name' => 'Voice satellites', 'level' => 'S1', 'status' => 'planned', 'note' => 'Wake word, speech to text, speech back.'],
-            ['id' => 'alexa', 'name' => 'Alexa', 'level' => 'S2', 'status' => 'planned', 'note' => 'Phrases reach the same tools through n8n.'],
+            ['id' => 'alexa', 'name' => 'Alexa', 'level' => 'S2', 'status' => 'partial', 'note' => 'A private skill reaches the same tools as a room microphone.'],
             ['id' => 'phone', 'name' => 'Phone line', 'level' => 'S3', 'status' => 'planned', 'note' => 'Callers get the tools their CRM class allows.'],
             ['id' => 'telegram', 'name' => 'Messaging bots', 'level' => 'S2', 'status' => 'planned', 'note' => 'Telegram and WhatsApp through n8n.'],
         ];

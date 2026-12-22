@@ -200,6 +200,30 @@ class PeopleAtScreenTest extends LeakTestWorld
         $this->assertAuthenticatedAs($ann);
     }
 
+    /** A room box as it ships has no speaker model and sends no print. */
+    public function test_a_room_box_with_no_speaker_model_asks_who_it_is_only_in_a_household_of_two_or_more(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $loop = $this->roomKey($ann);
+        // Ann lives alone: nobody is asked, and the box is told when to ask the node again.
+        $this->postJson('/api/v1/assistant/speaker', ['act' => 'open', 'model' => ''], $loop)->assertOk()
+            ->assertJsonPath('ask', 'none')->assertJsonPath('say', '')->assertJsonPath('proposed', null)
+            ->assertJsonPath('again_s', \App\Http\Controllers\Personal\Api\SpeakerApiController::AGAIN_SECONDS);
+        // A private act still asks to unlock, also in a household of one person.
+        $this->postJson('/api/v1/assistant/speaker', ['act' => 'private'], $loop)->assertOk()->assertJsonPath('ask', 'unlock');
+
+        $bo = $this->person('bo@example.test');
+        $home = $this->sameHousehold($ann, $bo);
+        $this->postJson('/api/v1/assistant/speaker', ['act' => 'open', 'model' => ''], $this->roomKey($ann))->assertOk()
+            ->assertJsonPath('proposed', null)->assertJsonPath('strength', 'none')->assertJsonPath('ask', 'who')
+            ->assertJsonPath('say', 'Who is speaking? Tap your name on the screen.')->assertJsonMissingPath('again_s');
+        $this->tv($ann, $home)->getJson('/display/speaker')->assertOk()->assertJsonPath('speaker.ask', 'who');
+        // A private act with no print: the display asks for the PIN or the passkey, as with a print.
+        $this->postJson('/api/v1/assistant/speaker', ['act' => 'private'], $this->roomKey($ann))->assertOk()->assertJsonPath('ask', 'unlock');
+        // A print that is too short is still refused.
+        $this->postJson('/api/v1/assistant/speaker', ['vector' => [0.1], 'act' => 'open'], $this->roomKey($ann))->assertStatus(422);
+    }
+
     public function test_a_weak_match_or_no_print_asks_who_it_is(): void
     {
         $ann = $this->person('ann@example.test');

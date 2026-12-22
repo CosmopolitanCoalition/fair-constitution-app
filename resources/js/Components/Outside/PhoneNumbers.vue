@@ -111,6 +111,9 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
                     <Field v-if="r.action === 'forward'" :label="t('c_personal.twl_f_forward')">
                         <template #control="{ id }"><input :id="id" class="field-input" v-model="r.target" type="tel" required maxlength="30" placeholder="+15555550100" autocomplete="off"></template>
                     </Field>
+                    <Field v-if="r.action === 'assistant'" :label="t('c_personal.twl_f_assistant')" :hint="t('c_personal.twl_assistant_note')">
+                        <template #control="{ id }"><input :id="id" class="field-input" v-model="r.target" type="tel" required maxlength="30" placeholder="+15555550100" autocomplete="off"></template>
+                    </Field>
                     <Field v-if="r.action === 'pbx'" :label="t('c_personal.twl_f_pbx')">
                         <template #control="{ id }"><input :id="id" class="field-input" v-model="r.target" type="text" required maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false"></template>
                     </Field>
@@ -128,10 +131,10 @@ const numberOf = id => state.value.numbers.find(n => n.id === id)?.number || '';
                         </Field>
                     </div>
                     <p class="muted">{{ t('c_personal.twl_hours_note') }}</p>
-                    <Field v-if="r.action !== 'voicemail'" :label="t('c_personal.twl_f_ring_seconds')">
+                    <Field v-if="r.action !== 'voicemail' && r.action !== 'assistant'" :label="t('c_personal.twl_f_ring_seconds')">
                         <template #control="{ id }"><input :id="id" class="field-input" v-model.number="r.ring_seconds" type="number" min="5" max="60"></template>
                     </Field>
-                    <CheckboxField v-if="r.action !== 'voicemail'" v-model="r.voicemail_after">{{ t('c_personal.twl_f_voicemail_after') }}</CheckboxField>
+                    <CheckboxField v-if="r.action !== 'voicemail' && r.action !== 'assistant'" v-model="r.voicemail_after">{{ t('c_personal.twl_f_voicemail_after') }}</CheckboxField>
                     <CheckboxField v-model="r.enabled">{{ t('c_personal.twl_f_enabled') }}</CheckboxField>
                     <div class="cluster">
                         <Btn variant="ghost" :disabled="i === 0" @click="moveRule(i, -1)">{{ t('c_personal.twl_up') }}</Btn>

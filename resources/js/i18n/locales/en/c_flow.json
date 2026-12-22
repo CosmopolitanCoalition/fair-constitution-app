@@ -240,6 +240,8 @@
   "spoken_room_leave": "Leaving the call.",
   "spoken_room_mute": "Your microphone is off.",
   "spoken_room_unmute": "Your microphone is on.",
+  "spoken_room_captions_on": "Captions are on.",
+  "spoken_room_captions_off": "Captions are off.",
   "spoken_live_open": "Opening your room. The camera and the microphone of this box go on.",
   "spoken_live_room_failed": "Your personal room could not be opened on this box.",
   "spoken_live_no_room": "Your room is not on the screen. Say: start my personal room.",

@@ -13,7 +13,7 @@ import { holdForPage, sayToPage } from './spokenAct.js';
 export const PERSONAL_ROOM_ACT = 'personal_room';
 export const LIVE_ACT = 'live_room';
 export const LIVE_PART = 'live_room_part';
-export const LIVE_ACTS = ['start', 'leave', 'mute', 'unmute', 'camera_on', 'camera_off', 'go_live', 'stop_live', 'invite', 'admit'];
+export const LIVE_ACTS = ['start', 'leave', 'mute', 'unmute', 'camera_on', 'camera_off', 'go_live', 'stop_live', 'invite', 'admit', 'captions_on', 'captions_off'];
 
 /** This box in the list of places of a broadcast. Every other place is the key of a stream account. */
 export const LIVE_BOX = 'box';
