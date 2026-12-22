@@ -4,6 +4,7 @@ namespace App\Services\NodeMail\Hosted;
 
 use App\Models\FederationPeer;
 use App\Services\Federation\FederationClient;
+use App\Services\Node\BoxResolver;
 use App\Services\Node\ReachDocument;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class HostedWire
 {
-    public function __construct(private readonly FederationClient $client) {}
+    public function __construct(private readonly FederationClient $client, private readonly BoxResolver $boxes) {}
 
     /** Does an active community link stand with this box? */
     public function linked(string $server): bool
@@ -31,6 +32,26 @@ class HostedWire
     }
 
     /**
+     * The place of a linked box. A reach document that was never read here, or was read more than a
+     * day ago, is read again now. When the box does not answer, the place known before stays.
+     */
+    public function readPlace(FederationPeer $peer): ?string
+    {
+        if (self::isOld($peer) && rescue(fn () => $this->boxes->refreshPeer((string) $peer->server_id), false, false)) {
+            $peer->refresh();
+        }
+
+        return self::placeOf($peer);
+    }
+
+    private static function isOld(FederationPeer $peer): bool
+    {
+        $read = strtotime((string) (((array) (($peer->metadata ?? [])['reach'] ?? []))['read_at'] ?? ''));
+
+        return $read === false || $read < now()->subDay()->timestamp;
+    }
+
+    /**
      * The linked boxes with a place above this one, nearest first.
      *
      * @param  list<string>  $roots
@@ -44,9 +65,13 @@ class HostedWire
         $servers = DB::table('peer_links')->where('kind', 'community')->where('status', 'active')->whereNotNull('peer_server_id')
             ->orderBy('created_at')->limit(500)->pluck('peer_server_id')->unique()->all();
         $out = [];
+        $unread = 5; // The most reach documents one call reads.
         foreach (FederationPeer::query()->whereIn('server_id', $servers)->get() as $peer) {
-            $place = self::placeOf($peer);
-            if ($place !== null && $peer->isTrusted() && HostedAddress::between($mine, $place, $roots) !== null) {
+            if (! $peer->isTrusted()) {
+                continue;
+            }
+            $place = self::isOld($peer) && $unread-- > 0 ? $this->readPlace($peer) : self::placeOf($peer);
+            if ($place !== null && HostedAddress::between($mine, $place, $roots) !== null) {
                 $out[(string) $peer->server_id] = $place;
             }
         }

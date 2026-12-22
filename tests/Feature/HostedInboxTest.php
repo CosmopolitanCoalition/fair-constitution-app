@@ -180,7 +180,7 @@ class HostedInboxTest extends TestCase
     {
         DB::table('federation_peers')->insert(['id' => (string) Str::uuid(), 'server_id' => $this->server[$other], 'name' => $other, 'url' => 'https://'.$other.'.example.test',
             'public_key' => 'key-of-'.$other, 'status' => 'trust_established', 'relation' => 'sovereign',
-            'metadata' => json_encode(['reach' => ['name' => self::PLACES[$other]]]), 'created_at' => now(), 'updated_at' => now()]);
+            'metadata' => json_encode(['reach' => ['name' => self::PLACES[$other], 'read_at' => now()->toIso8601String()]]), 'created_at' => now(), 'updated_at' => now()]);
         DB::table('peer_links')->insert(['id' => (string) Str::uuid(), 'wire_id' => (string) Str::uuid(), 'join_request_id' => (string) Str::uuid(), 'direction' => $direction,
             'kind' => 'community', 'target_label' => $other, 'requester_name' => 'Owner', 'peer_server_id' => $this->server[$other], 'peer_name' => $other,
             'scopes' => json_encode([]), 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);

@@ -140,7 +140,7 @@ class HostedInboxHost
         if ($type === 'mail') {
             return $this->receiveMail($peer, $body);
         }
-        $below = HostedWire::placeOf($peer);
+        $below = $this->wire->readPlace($peer);
         if ($below === null || HostedAddress::between($below, $mine, $this->domains->roots()) === null) {
             return [403, ['state' => 'outside']];
         }
@@ -401,7 +401,7 @@ class HostedInboxHost
         }
         // The linked box may send only for names at its own place or below it.
         $sender = AddressText::parse($from, $this->domains->roots());
-        $place = HostedWire::placeOf($peer);
+        $place = $this->wire->readPlace($peer);
         if ($sender === null || $place === null || ($sender['chain'] !== $place && ! str_ends_with($sender['chain'], '.'.$place))) {
             return [403, ['state' => 'outside']];
         }
