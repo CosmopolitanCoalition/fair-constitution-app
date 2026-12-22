@@ -76,7 +76,7 @@ case "$cmd" in
       args+=(-drive if=none,id=stick,format=raw,readonly=on,file=/stick.iso -device usb-storage,bus=usb.0,drive=stick,removable=on,bootindex=1)
     fi
     if [ "$net" = on ]; then
-      opts+=(-p "$PORT:18080"); args+=(-netdev user,id=lan,hostfwd=tcp::18080-:8080 -device virtio-net-pci,netdev=lan)
+      opts+=(-p "$PORT:18080"); args+=(-netdev user,id=lan,hostfwd=tcp::18080-:8080 -device virtio-net-pci,netdev=lan,romfile=)
     else
       opts+=(--network none); args+=(-nic none)
     fi
