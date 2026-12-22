@@ -14,7 +14,7 @@ import test from 'node:test';
 import { h } from 'vue';
 import { createLoader, mount, settle } from './lib/sfcMount.mjs';
 import { englishCatalogue } from './lib/enI18nStub.mjs';
-import { OFFER_EMPTY, OFFER_WORK, badgeText, offerFaults, pathCount, todayOffers } from '../../resources/js/flows/offers.js';
+import { OFFER_EMPTY, OFFER_WORK, badgeText, offerFaults, pathCount, spaceOffers, todayOffers } from '../../resources/js/flows/offers.js';
 import { validate } from '../../resources/js/flows/definition.js';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
@@ -30,14 +30,14 @@ function offerOf(id, over = {}) {
     const rule = d.offer[0];
     const kind = ['role', 'work', 'empty'].find((k) => k in rule);
     return {
-        flow: id, catalogue: d.catalogue, title: d.title, learn: d.learn, minutes: d.minutes, kind, fact: rule[kind],
+        flow: id, space: d.space, catalogue: d.catalogue, title: d.title, learn: d.learn, minutes: d.minutes, kind, fact: rule[kind],
         reason: rule.reason, reason_text: '', place: null, since: null, subject: '', new: true,
         start_href: null, practice_href: '/flows/' + id + '?mode=practice', ...over,
     };
 }
 
 /** A loader whose fetch answers the offers and whose csrfFetch records each call. */
-async function loaderFor(offers, calls = []) {
+async function loaderFor(offers, calls = [], more = {}) {
     const globals = {
         fetch: async (url) => {
             calls.push(['GET', url]);
@@ -46,6 +46,7 @@ async function loaderFor(offers, calls = []) {
     };
     const stubs = {
         '@/lib/csrf.js': { csrfFetch: async (url, opts) => { calls.push([opts?.method || 'GET', url, opts?.body ? JSON.parse(opts.body) : null]); return { ok: true, json: async () => ({}) }; } },
+        ...more,
     };
     return createLoader({ stubs, globals });
 }
@@ -143,6 +144,34 @@ function isIn(node, ancestor) {
     for (let n = node; n; n = n.parent) if (n === ancestor) return true;
     return false;
 }
+
+test('W-0868: the Community home shows the guide of a gained office first, and only the guides of its space', async () => {
+    const offers = [
+        offerOf('chamber-vote', { kind: 'work', fact: 'open-vote', reason: 'leg_offer_work', place: 'Riverton', start_href: '/flows/chamber-vote' }),
+        offerOf('make-routine'),
+        offerOf('sitting-clerk', { place: 'Riverton' }),
+    ];
+    assert.deepEqual(spaceOffers(offers, 'community').map((o) => o.flow), ['sitting-clerk', 'chamber-vote']);
+    assert.deepEqual(spaceOffers(offers, 'community', 1).map((o) => o.flow), ['sitting-clerk'], 'open work never pushes the office out');
+    const slot = (tag) => ({ default: { props: ['title'], setup(p, { slots }) { return () => h(tag, null, [p.title, slots.default?.()]); } } });
+    const none = { default: { render: () => null } };
+    const Page = await (await loaderFor(offers, [], {
+        '@inertiajs/vue3': { Link: { props: ['href'], setup(p, { slots }) { return () => h('a', { href: p.href }, slots.default?.()); } } },
+        '@/Components/Ui/Icon.vue': none, '@/Components/Frame/SpacePages.vue': none, '@/Components/Flows/FlowLaunchCards.vue': none,
+        '@/Components/Frame/SpaceHead.vue': slot('header'), '@/Components/Frame/FrameCard.vue': slot('section'), '@/Components/Frame/EmptyState.vue': slot('div'),
+    })).load('resources/js/Pages/Frame/CommunityHome.vue');
+    const m = mount(Page, { places: { current: null, chain: [] }, offices: ['R-29'], elections: [], work: {} });
+    await settle();
+    assert.equal(m.errors.length, 0, String(m.errors[0]));
+    assert.deepEqual(m.find((n) => n.tag === 'li' && n.props['data-flow']).map((n) => n.props['data-flow']), ['sitting-clerk', 'chamber-vote']);
+    assert.ok(m.text().includes('You are on the staff of the chamber of Riverton. This guide takes you through the minutes of a sitting.'), m.text());
+    assert.ok(m.find((n) => n.tag === 'a').some((n) => n.props.href === '/flows/sitting-clerk?mode=practice'));
+});
+
+test('W-0868: a committee member and the staff of a chamber each have a guide with an offer rule', () => {
+    assert.ok(flow('committee-meeting').offer.some((r) => r.role === 'R-11'));
+    assert.ok(flow('sitting-clerk').offer.some((r) => r.role === 'R-29'));
+});
 
 test('the Today strip draws nothing when nothing is offered', async () => {
     const loader = await loaderFor([]);

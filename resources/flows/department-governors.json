@@ -54,7 +54,7 @@
         { "id": "seated", "kind": "info", "chapter": "seat", "title": "gv_seated_h", "lede": "gv_seated_lede", "say": "gv_seated_say",
             "screen": "ExoFacts", "read": { "service": "gv.seated" } },
         { "id": "term", "kind": "info", "chapter": "seat", "title": "gv_term_h", "lede": "gv_term_lede", "say": "gv_term_say",
-            "cite": ["founding:II.9", "founding:III.4"], "handsFree": true },
+            "cite": ["founding:II.9", "founding:III.4", "setting:civil_appointment_years"], "handsFree": true },
         { "id": "check", "kind": "check", "chapter": "check", "title": "gv_check_h", "lede": "gv_check_lede", "say": "gv_check_say",
             "questions": [
                 { "id": "who", "q": "gv_q_who", "answer": "principal",

@@ -93,6 +93,18 @@ class FormFields
      * 'note' => what the page of the form offers beyond the list.
      */
     private const HINTS = [
+        // Work row W-0711: the areas are rows (a name and its places), chosen on the maps page of the holder.
+        'F-LEG-054' => ['note' => 'You choose the areas and their places on the maps page of the court, the legislature or the place.', 'fields' => [
+            'holder_type' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['legislature', 'judiciary', 'place'], 'label' => 'Whose map it is'],
+            'holder_id' => ['required' => true, 'label' => 'Court, legislature or place that holds the map'], 'name' => ['required' => true, 'label' => 'Name of the map'],
+            'purpose' => ['type' => 'text', 'required' => true, 'label' => 'Purpose of the map'], 'description' => ['label' => 'More about the map'],
+            'areas' => ['type' => 'object', 'required' => true, 'sure' => true, 'label' => 'Areas, each with a name and its places']]],
+        'F-ORG-015' => ['note' => 'You choose the areas and their places on the maps page of the organization.', 'fields' => [
+            'organization_id' => ['required' => true, 'label' => 'Organization that holds the map'], 'name' => ['required' => true, 'label' => 'Name of the map'],
+            'purpose' => ['type' => 'text', 'required' => true, 'label' => 'Purpose of the map'], 'description' => ['label' => 'More about the map'],
+            'areas' => ['type' => 'object', 'required' => true, 'sure' => true, 'label' => 'Areas, each with a name and its places']]],
+        'F-LEG-017' => ['fields' => ['subject' => ['label' => 'Subject, when the act creates a court for one subject beside the general court']]],
+        'F-LEG-044' => ['fields' => ['judiciary_id' => ['label' => 'Court to dissolve, when the place has more than one']]],
         'F-LEG-004' => ['fields' => ['vote_id' => ['label' => 'Floor vote'], 'value' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['yes', 'no', 'abstain'], 'label' => 'Your vote'], 'explanation' => ['label' => 'Your reason, for the record']]],
         'F-LEG-005' => ['fields' => ['vote_id' => ['label' => 'Committee vote'], 'value' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['yes', 'no', 'abstain'], 'label' => 'Your vote'], 'explanation' => ['label' => 'Your reason, for the record']]],
         'F-SPK-004' => ['fields' => ['vote_id' => ['label' => 'Tied vote'], 'value' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['yes', 'no'], 'label' => 'Your tie-breaking vote'], 'explanation' => ['label' => 'Your reason, for the record']]],
@@ -254,13 +266,21 @@ class FormFields
             ['name' => 'agreement_id', 'type' => 'id', 'required' => false, 'needed_when' => ['action' => ['sign_agreement']], 'label' => 'Agreement', 'source' => 'in_front'],
             ['name' => 'redline_id', 'type' => 'id', 'required' => false, 'needed_when' => ['action' => ['accept_redline', 'reject_redline', 'withdraw_redline']], 'label' => 'Proposed change', 'source' => 'in_front'],
         ]],
+        // Work row W-0700: a candidate, or a bill, a law, a referendum, a petition or a chamber vote (subject_type and
+        // subject_id). CivicEndorsements holds the rules of the second kind, which is always public.
         'F-IND-025' => ['place' => 'community', 'fields' => [
-            ['name' => 'candidacy_id', 'type' => 'id', 'required' => true, 'label' => 'Candidate you endorse', 'source' => 'in_front'],
+            ['name' => 'candidacy_id', 'type' => 'id', 'required' => false, 'needed_unless' => 'subject_type', 'label' => 'Candidate you endorse', 'source' => 'in_front'],
+            ['name' => 'subject_type', 'type' => 'choice', 'required' => false, 'choices' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote'], 'label' => 'What you endorse, when it is not a candidate', 'source' => 'choice'],
+            ['name' => 'subject_id', 'type' => 'id', 'required' => false, 'needed_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'only_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'label' => 'Item you endorse', 'source' => 'in_front'],
+            ['name' => 'organization_id', 'type' => 'id', 'required' => false, 'only_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'label' => 'Organization you endorse for, when you act for one', 'source' => 'in_front'],
             ['name' => 'statement', 'type' => 'longtext', 'required' => false, 'label' => 'Your words of support', 'source' => 'typed'],
             ['name' => 'is_public', 'type' => 'boolean', 'required' => false, 'label' => 'Show your endorsement in public', 'source' => 'typed'],
         ]],
         'F-IND-026' => ['place' => 'community', 'fields' => [
-            ['name' => 'candidacy_id', 'type' => 'id', 'required' => true, 'label' => 'Candidate whose endorsement you take back', 'source' => 'in_front'],
+            ['name' => 'candidacy_id', 'type' => 'id', 'required' => false, 'needed_unless' => 'subject_type', 'label' => 'Candidate whose endorsement you take back', 'source' => 'in_front'],
+            ['name' => 'subject_type', 'type' => 'choice', 'required' => false, 'choices' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote'], 'label' => 'What you endorsed, when it is not a candidate', 'source' => 'choice'],
+            ['name' => 'subject_id', 'type' => 'id', 'required' => false, 'needed_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'only_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'label' => 'Item whose endorsement you take back', 'source' => 'in_front'],
+            ['name' => 'organization_id', 'type' => 'id', 'required' => false, 'only_when' => ['subject_type' => ['bill', 'law', 'referendum', 'petition', 'chamber_vote']], 'label' => 'Organization you act for, when you act for one', 'source' => 'in_front'],
         ]],
         'F-IND-027' => ['place' => 'court', 'fields' => [
             ['name' => 'case_id', 'type' => 'id', 'required' => true, 'label' => 'Case you appeal', 'source' => 'in_front'],

@@ -25,8 +25,8 @@ use Illuminate\Support\Str;
  * subject_type to this class. A payload with a candidacy_id stays on the candidate path.
  *
  * The rights follow the candidate endorsement:
- *  - a person must be a resident of the place of the subject (an active residency association
- *    with its jurisdiction, Art. I);
+ *  - any person with an account endorses any item at any time, with or without a home in the
+ *    place (operator ruling 2026-12-19, rubric org-endorses-unchecked);
  *  - an organization acts through a person it authorized: its agent, or a person it granted the
  *    endorsements task through staff delegation (F-ORG-011). The check is
  *    OrgDelegationService::mayPerform with StaffTask::ENDORSEMENTS (operator correction 2026-12-14).
@@ -111,7 +111,7 @@ class CivicEndorsements
             'title' => trim($row->act_number.' '.$row->title),
             'status' => (string) $row->status,
             'open' => in_array($row->status, ['in_force', 'amended'], true),
-            'href' => $row->enacting_bill_id !== null ? '/bills/'.$row->enacting_bill_id : '/system/public-records',
+            'href' => '/laws/'.$row->id,
             // An endorsement of the bill stays on the law it became, shown as given to the bill.
             'carried' => $row->enacting_bill_id !== null
                 ? [['kind' => CivicEndorsement::SUBJECT_BILL, 'id' => (string) $row->enacting_bill_id]]
@@ -572,9 +572,8 @@ class CivicEndorsements
                     }
                     break;
                 case CivicEndorsement::SUBJECT_LAW:
-                    foreach (DB::table('laws')->whereIn('id', $ids)->get(['id', 'title', 'act_number', 'enacting_bill_id']) as $l) {
-                        $out['law:'.$l->id] = ['title' => trim($l->act_number.' '.$l->title),
-                            'href' => $l->enacting_bill_id !== null ? '/bills/'.$l->enacting_bill_id : '/system/public-records'];
+                    foreach (DB::table('laws')->whereIn('id', $ids)->get(['id', 'title', 'act_number']) as $l) {
+                        $out['law:'.$l->id] = ['title' => trim($l->act_number.' '.$l->title), 'href' => '/laws/'.$l->id];
                     }
                     break;
                 case CivicEndorsement::SUBJECT_REFERENDUM:

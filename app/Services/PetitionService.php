@@ -606,7 +606,7 @@ class PetitionService
         $current = $jurisdictionId;
 
         for ($depth = 0; $depth < 32 && $current !== null; $depth++) {
-            $exists = DB::table('judiciaries')
+            $exists = \App\Models\Judiciary::onlyGeneral(DB::table('judiciaries'))
                 ->where('jurisdiction_id', $current)
                 ->whereNull('deleted_at')
                 ->whereIn('status', ['appointed', 'elected'])

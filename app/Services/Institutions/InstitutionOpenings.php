@@ -325,10 +325,10 @@ class InstitutionOpenings
 
     private function court(Legislature $legislature): array
     {
-        $court = Judiciary::query()->where('jurisdiction_id', $legislature->jurisdiction_id)->orderBy('created_at')->first();
+        $court = Judiciary::query()->general()->where('jurisdiction_id', $legislature->jurisdiction_id)->orderBy('created_at')->first();
         if ($court === null) {
             app(\App\Services\InstitutionStubService::class)->generate([(string) $legislature->jurisdiction_id]);
-            $court = Judiciary::query()->where('jurisdiction_id', $legislature->jurisdiction_id)->orderBy('created_at')->firstOrFail();
+            $court = Judiciary::query()->general()->where('jurisdiction_id', $legislature->jurisdiction_id)->orderBy('created_at')->firstOrFail();
         }
         if ($court->status !== Judiciary::STATUS_FORMING) {
             return self::effect(self::CAUSE_ACT, 0, 'judiciaries', (string) $court->id, 'An act of the legislature already created the court.');
@@ -472,7 +472,7 @@ class InstitutionOpenings
             }
         }
 
-        $court = Judiciary::query()->where('jurisdiction_id', $jurisdictionId)->where('status', '!=', Judiciary::STATUS_FORMING)->orderBy('created_at')->first();
+        $court = Judiciary::query()->general()->where('jurisdiction_id', $jurisdictionId)->where('status', '!=', Judiciary::STATUS_FORMING)->orderBy('created_at')->first();
         if ($court !== null) {
             $vacant = (int) JudicialSeat::query()->where('judiciary_id', $court->id)->where('status', JudicialSeat::STATUS_VACANT)->count();
             if ($vacant > 0) {

@@ -607,6 +607,7 @@ function contractStatusBadge(contract) {
                     </li>
                 </ul>
                 <!-- Lane place-links: the organization's contact list, for its members. -->
+                <p><Link :href="`/institution-maps/organization/${organization.id}`">{{ t('c_institutions.maps.open_org') }}</Link></p>
                 <GroupContactLink v-if="page.props.auth?.user" type="organization" :id="organization.id" />
             </section>
 

@@ -83,7 +83,7 @@ final class JudiciaryStage
             return self::skip('bicameral chamber with an unseated Type B half — the creation act cannot pass');
         }
 
-        $judiciary = Judiciary::query()
+        $judiciary = Judiciary::query()->general()
             ->where('jurisdiction_id', $jurisdictionId)
             ->whereNull('deleted_at')
             ->first();

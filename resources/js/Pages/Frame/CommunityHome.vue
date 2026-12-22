@@ -15,6 +15,8 @@ import FrameCard from '@/Components/Frame/FrameCard.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SpacePages from '@/Components/Frame/SpacePages.vue';
 // Lane GF4: the ballot guide while a race is open to the person, and the way to every guide.
+// Work row W-0868: the guide of an office the person gained.
+import FlowOffers from '@/Components/Flows/FlowOffers.vue';
 import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { referenceLabel } from '@/lib/referenceLabels.js';
 import { PAGES, pageHref } from '@/registry/surfaces.js';
@@ -65,6 +67,8 @@ const fmt = (iso) => (iso ? lf.date(iso, { day: 'numeric', month: 'short', year:
         </FrameCard>
 
         <p><Link :href="pageHref('home')" class="btn btn--primary">{{ t('c_frame.pg_civ_today') }}</Link></p>
+
+        <FlowOffers space="community" heading-id="community-offers-h" />
 
         <section>
             <h2 class="frame-card-head">{{ t('c_frame.civ_offices') }}</h2>

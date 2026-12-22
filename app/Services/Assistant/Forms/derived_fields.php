@@ -517,6 +517,20 @@ return [
             ['name' => 'motion_id', 'type' => 'id', 'required' => true, 'label' => 'Motion', 'source' => 'in_front'],
         ],
     ],
+    'F-LEG-054' => [
+        'place' => 'community',
+        'handler' => 'app/Domain/Forms/Handlers/InstitutionMapAct.php',
+        'pages' => false,
+        'fields' => [
+            ['name' => 'legislature_id', 'type' => 'id', 'required' => true, 'label' => 'Legislature', 'source' => 'in_front'],
+            ['name' => 'holder_type', 'type' => 'text', 'required' => false, 'label' => 'Holder type', 'source' => 'typed'],
+            ['name' => 'holder_id', 'type' => 'id', 'required' => false, 'label' => 'Holder', 'source' => 'in_front'],
+            ['name' => 'purpose', 'type' => 'longtext', 'required' => false, 'label' => 'Purpose', 'source' => 'typed'],
+            ['name' => 'name', 'type' => 'text', 'required' => false, 'label' => 'Name', 'source' => 'typed'],
+            ['name' => 'description', 'type' => 'longtext', 'required' => false, 'label' => 'Description', 'source' => 'typed'],
+            ['name' => 'areas', 'type' => 'text', 'required' => false, 'label' => 'Areas', 'source' => 'typed'],
+        ],
+    ],
     'F-LEG-001' => [
         'place' => 'community',
         'handler' => 'app/Domain/Forms/Handlers/OathOfOffice.php',
@@ -944,6 +958,18 @@ return [
             ['name' => 'outcome', 'type' => 'text', 'required' => false, 'label' => 'Outcome', 'source' => 'typed', 'only_when' => ['action' => ['decide']]],
         ],
     ],
+    'F-ORG-015' => [
+        'place' => 'organization',
+        'handler' => 'app/Domain/Forms/Handlers/OrganizationMapRecord.php',
+        'pages' => false,
+        'fields' => [
+            ['name' => 'organization_id', 'type' => 'id', 'required' => false, 'label' => 'Organization', 'source' => 'in_front'],
+            ['name' => 'purpose', 'type' => 'longtext', 'required' => false, 'label' => 'Purpose', 'source' => 'typed'],
+            ['name' => 'name', 'type' => 'text', 'required' => false, 'label' => 'Name', 'source' => 'typed'],
+            ['name' => 'description', 'type' => 'longtext', 'required' => false, 'label' => 'Description', 'source' => 'typed'],
+            ['name' => 'areas', 'type' => 'text', 'required' => false, 'label' => 'Areas', 'source' => 'typed'],
+        ],
+    ],
     'F-LEG-019' => [
         'place' => 'community',
         'handler' => 'app/Domain/Forms/Handlers/CgcCreationAct.php',
@@ -1122,6 +1148,7 @@ return [
             ['name' => 'function_text', 'type' => 'longtext', 'required' => false, 'label' => 'Function text', 'source' => 'typed'],
             ['name' => 'judges_per_constituent', 'type' => 'number', 'required' => false, 'label' => 'Judges per constituent', 'source' => 'typed'],
             ['name' => 'committee_judge_count', 'type' => 'number', 'required' => false, 'label' => 'Committee judge count', 'source' => 'typed'],
+            ['name' => 'subject', 'type' => 'text', 'required' => false, 'label' => 'Subject', 'source' => 'typed'],
         ],
     ],
     'F-LEG-037' => [
@@ -1259,12 +1286,13 @@ return [
         ],
     ],
     'F-LEG-044' => [
-        'place' => 'community',
+        'place' => 'court',
         'handler' => 'app/Domain/Forms/Handlers/JudiciaryDissolutionAct.php',
         'pages' => false,
         'fields' => [
             ['name' => 'legislature_id', 'type' => 'id', 'required' => true, 'label' => 'Legislature', 'source' => 'in_front'],
             ['name' => 'reason_text', 'type' => 'longtext', 'required' => false, 'label' => 'Reason text', 'source' => 'typed'],
+            ['name' => 'judiciary_id', 'type' => 'id', 'required' => false, 'label' => 'Judiciary', 'source' => 'in_front'],
         ],
     ],
     'F-IND-015' => [

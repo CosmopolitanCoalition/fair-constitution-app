@@ -298,7 +298,8 @@ class InstitutionProvisionService
             'executives' => 'NOT EXISTS (SELECT 1 FROM executives e
                                           WHERE e.jurisdiction_id = j.id AND e.deleted_at IS NULL)',
             'judiciaries' => 'NOT EXISTS (SELECT 1 FROM judiciaries jd
-                                           WHERE jd.jurisdiction_id = j.id AND jd.deleted_at IS NULL)',
+                                           WHERE jd.jurisdiction_id = j.id AND jd.deleted_at IS NULL'
+                .(\App\Models\Judiciary::hasSubjects() ? ' AND jd.subject IS NULL' : '').')',
             'election_boards' => "NOT EXISTS (SELECT 1 FROM election_boards b
                                                WHERE b.jurisdiction_id = j.id
                                                  AND b.status = 'active' AND b.deleted_at IS NULL)",

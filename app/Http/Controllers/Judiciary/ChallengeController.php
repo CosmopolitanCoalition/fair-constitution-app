@@ -348,7 +348,7 @@ class ChallengeController extends Controller
             return null;
         }
 
-        return Judiciary::query()
+        return Judiciary::query()->general()
             ->join('jurisdictions as j', 'j.id', '=', 'judiciaries.jurisdiction_id')
             ->whereIn('judiciaries.jurisdiction_id', $chainIds)
             ->whereNull('judiciaries.deleted_at')

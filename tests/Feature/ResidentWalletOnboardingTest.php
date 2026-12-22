@@ -22,6 +22,8 @@ class ResidentWalletOnboardingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The wait rule: a box that verifies residents (the default confirms a declared home at once).
+        config(['cga.residency_verification' => 'owner']);
         $this->openRepairWorld();
         config(['cache.default' => 'array', 'queue.default' => 'sync', 'session.driver' => 'array']);
         $this->withoutVite();

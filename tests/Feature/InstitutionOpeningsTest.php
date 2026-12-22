@@ -37,6 +37,8 @@ class InstitutionOpeningsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The wait rule: a box that verifies residents (the default confirms a declared home at once).
+        config(['cga.residency_verification' => 'owner']);
         config(['queue.default' => 'sync']);
         $this->bootCivic(['constitutional_settings', 'laws', 'departments']);
         Schema::dropIfExists('institution_openings');

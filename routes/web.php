@@ -3004,6 +3004,14 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('legislature')->name('referendums.index')->withoutMiddleware('auth'); // public read (Art. II §2)
     Route::post('/legislatures/{legislature}/referendums', [\App\Http\Controllers\Legislature\ReferendumController::class, 'store'])
         ->whereUuid('legislature')->name('referendums.store');                // F-LEG-023
+    // Work row W-0711: the maps of a legislature, a court, a municipal area or an organization.
+    Route::get('/institution-maps/{type}/{id}', [\App\Http\Controllers\InstitutionMapController::class, 'show'])
+        ->whereIn('type', \App\Models\InstitutionMap::HOLDERS)->whereUuid('id')->name('institution-maps.show')->withoutMiddleware('auth'); // public read (Art. II §2)
+    Route::post('/institution-maps/{type}/{id}', [\App\Http\Controllers\InstitutionMapController::class, 'store'])
+        ->whereIn('type', \App\Models\InstitutionMap::HOLDERS)->whereUuid('id')->name('institution-maps.store');
+    // Work row W-0700: the page of one law, with its public endorsements.
+    Route::get('/laws/{law}', [\App\Http\Controllers\Legislature\LawController::class, 'show'])
+        ->whereUuid('law')->name('laws.show')->withoutMiddleware('auth'); // public read (Art. II §2)
     Route::post('/laws/{law}/referendum-modification', [\App\Http\Controllers\Legislature\ReferendumController::class, 'modify'])
         ->whereUuid('law')->name('laws.referendum-modification');             // F-LEG-034 (CLK-19 gate)
     Route::get('/legislatures/{legislature}/emergency-powers', [\App\Http\Controllers\Legislature\EmergencyPowerController::class, 'index'])
