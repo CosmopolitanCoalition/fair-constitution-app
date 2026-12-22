@@ -4,6 +4,7 @@ namespace App\Services\Import;
 
 use App\Models\User;
 use App\Services\Import\Kinds\NotesImporter;
+use App\Services\Media\Worker\Kinds\ImportCopyJob;
 use App\Services\Media\Worker\MediaOwnerFolder;
 use App\Services\Media\Worker\MediaWorker;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +64,18 @@ class MediaImport
         }
         $saved = $this->state->load($userId, 'media', $src);
         $job = $saved !== null && $saved['job_id'] !== null ? DB::table(MediaWorker::TABLE)->where('id', $saved['job_id'])->first() : null;
+        if ($job !== null && in_array($job->state, ['queued', 'running', 'paused', 'failed'], true) && (string) $job->owner_id === $userId && (int) $job->steps_done > 0) {
+            // The job copies from the list of files it made in its first step. When a file was added
+            // to the folder or taken away since, that list no longer holds: a new job takes its place.
+            $mark = (json_decode((string) ($job->resume ?? ''), true) ?: [])['list'] ?? null;
+            if ($mark !== ImportCopyJob::listMark(LocalSource::files($src, [], ImportRunner::maxFiles())['files'])) {
+                $this->worker->cancel((string) $job->id);
+                $this->ledger->finish($saved['run_id'], 'stopped', 'The folder changed. A new copy took the place of this one.');
+                $this->state->clear($userId, 'media', $src);
+                $say('The folder changed since the copy stopped. A new copy reads every file again. A file brought in before is not copied twice.');
+                $job = null;
+            }
+        }
         if ($job !== null && in_array($job->state, ['queued', 'running', 'paused', 'failed'], true) && (string) $job->owner_id === $userId) {
             $runId = $saved['run_id'];
             $jobId = (string) $job->id;
