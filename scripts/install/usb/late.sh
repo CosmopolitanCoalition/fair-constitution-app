@@ -23,4 +23,8 @@ if [ -n "$name" ] && [ -d "$target/etc" ]; then
   echo "$name" > "$target/etc/hostname"
   printf '127.0.0.1\tlocalhost\n127.0.1.1\t%s\n' "$name" > "$target/etc/hosts"
 fi
+# The boot menu of the stick looks for this file: a stick that stays in the PC after the install starts
+# the installed system, and does not install a second time.
+mkdir -p "$target/boot"
+echo "Statecraft was installed on this disk from the stick." > "$target/boot/statecraft-box"
 in-target systemctl enable statecraft-firstboot.service

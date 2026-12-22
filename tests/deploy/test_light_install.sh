@@ -176,6 +176,7 @@ cp "$REPO/.env.example" "$WS/.env.example"
   CGA_RELEASE_BASE="$(file_url "$REL")" CGA_DISK_SOURCE=/dev/sda1 bash scripts/install/light-install.sh > "$WS/out.log" 2>&1 )
 assert_eq "the installer ends well" "$?" 0
 grep -qE '^DB_PASSWORD=[0-9a-f]{48}$' "$WS/.env" && pass "DB_PASSWORD is set to a random value" || fail "DB_PASSWORD is set to a random value"
+grep -qE '^APP_KEY=base64:[A-Za-z0-9+/]{43}=$' "$WS/.env" && pass "the app key is made on this computer" || fail "the app key is made on this computer"
 rm -rf "$WS" "$REL"
 
 echo "(6) the dry run changes nothing"

@@ -299,12 +299,13 @@ done
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_start "Start the light node.")"
 [ "${CGA_OFFLINE:-0}" = "1" ] || act "download the images (no build)" docker compose --env-file "$ENV_FILE" pull
+# The app key is made here, as get-started.sh makes it: the web app cannot write the settings file.
+if [ "$DRY" != "1" ] && [ -z "$(get_env APP_KEY | sed 's/#.*//' | tr -d '[:space:]')" ]; then
+  set_env APP_KEY "base64:$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
+fi
 # --remove-orphans stops the services of a full install (etl, horizon, matrix and
 # the others) when a box changes to the light install.
 act "start the six light services (no build)" docker compose --env-file "$ENV_FILE" up -d --no-build --remove-orphans
-if [ "$DRY" != "1" ] && [ -z "$(get_env APP_KEY | tr -d '[:space:]' | sed 's/#.*//')" ]; then
-  act "make this node's own app key" docker compose exec -T app php artisan key:generate --force
-fi
 act "load or update the database" docker compose exec -T app php artisan migrate --force
 act "store the settings for fast start" docker compose exec -T app php artisan config:cache
 act "restart the worker and the scheduler with the new settings" docker compose restart worker scheduler

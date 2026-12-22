@@ -70,13 +70,15 @@ for key in 'debian-installer/locale string' 'keyboard-configuration/xkb-keymap s
   'partman-auto/method string regular' 'partman-auto/choose_recipe select atomic' 'partman-partitioning/confirm_write_new_label boolean true' \
   'partman/choose_partition select finish' 'partman/confirm boolean true' 'partman/confirm_nooverwrite boolean true' \
   'pkgsel/run_tasksel boolean false' 'apt-setup/no_mirror boolean true' 'grub-installer/force-efi-extra-removable boolean true' 'popularity-contest/participate boolean false' 'grub-installer/only_debian boolean true' \
-  'grub-installer/bootdev string default' 'finish-install/reboot_in_progress note'; do
+  'finish-install/reboot_in_progress note'; do
   assert_contains "the answer is given: $key" "$P" "$key"
 done
 assert_contains "no network is set up during the install" "$P" 'd-i netcfg/enable boolean false'
 assert_contains "no package mirror is used" "$P" 'd-i apt-setup/use_mirror boolean false'
 assert_contains "no time server is asked" "$P" 'd-i clock-setup/ntp boolean false'
-assert_contains "the disk comes from pick-disk.sh" "$P" 'd-i partman/early_command string debconf-set partman-auto/disk "$(sh /cdrom/statecraft/pick-disk.sh)"'
+assert_contains "the disk comes from pick-disk.sh" "$P" 'd-i partman/early_command string disk="$(sh /cdrom/statecraft/pick-disk.sh)"; debconf-set partman-auto/disk "$disk"'
+assert_contains "the boot loader goes to that disk, never to the stick" "$P" 'debconf-set grub-installer/bootdev "$disk"'
+assert_absent "the installer does not choose the disk of the boot loader itself" "$P" "grub-installer/bootdev string"
 assert_contains "the last step is late.sh" "$P" 'd-i preseed/late_command string sh /cdrom/statecraft/late.sh'
 assert_contains "the account has a locked password" "$P" 'd-i passwd/user-password-crypted password !'
 pw=$(grep -E '^[^#].*password' "$P" | grep -vc 'user-password-crypted password !$\|allow-password-weak')
@@ -110,6 +112,7 @@ assert_file "the files of the stick are on the disk" "$L/target/opt/statecraft-u
 assert_file "the service of the first start is in place" "$L/target/etc/systemd/system/statecraft-firstboot.service"
 assert_eq "the box gets its host name, which the installer without a network does not set" "$(cat "$L/target/etc/hostname")" "kitchen"
 assert_contains "the box finds its own name" "$L/target/etc/hosts" "kitchen"
+assert_file "the disk is marked, so the stick does not install a second time" "$L/target/boot/statecraft-box"
 assert_contains "the first start is armed in the new system" "$L/log" "in-target systemctl enable statecraft-firstboot.service"
 rm -rf "$L/cdrom/statecraft"
 PATH="$L/bin:$REAL_PATH" LATE_CDROM="$L/cdrom" LATE_TARGET="$L/target" sh "$USB/late.sh" 2>/dev/null; rc=$?

@@ -149,7 +149,10 @@ done
 live_line=$(grep -F 'boot=live' "$G")
 case "$live_line" in *preseed*|*auto=true*) fail "the live line reads the answer file of the installer";; *) pass "the live line starts no installer";; esac
 assert_contains "the line that changes nothing starts by itself" "$G" "set default=0"
-assert_contains "it is the first line of the menu" <(grep -m1 menuentry "$G") "Try Statecraft"
+assert_contains "it is the first line of the menu" <(grep "^menuentry" "$G" | head -n 1) "Try Statecraft"
+box_line=$(grep -n "Start Statecraft (it is installed on this PC)" "$G" | cut -d: -f1); try_line=$(grep -n "^menuentry 'Try Statecraft" "$G" | cut -d: -f1)
+[ "${box_line:-99}" -lt "${try_line:-0}" ] && pass "a PC that holds an installed box starts that box by itself" || fail "a PC that holds an installed box starts that box by itself"
+assert_contains "the box is found by the file the installer leaves" "$G" "--set=box /boot/statecraft-box"
 assert_contains "the BIOS menu starts the line that changes nothing by itself" "$I" "default live"
 assert_contains "the BIOS menu says how to install" "$I" "type the word install"
 assert_contains "the BIOS menu has the install label" "$I" "label install"

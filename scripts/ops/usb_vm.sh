@@ -7,6 +7,7 @@
 #   bash scripts/ops/usb_vm.sh key KEY [KEY...]     press keys, one after the other (names of QEMU: ret, down, tab, ctrl-alt-f2)
 #   bash scripts/ops/usb_vm.sh type "TEXT"          type a text (US keyboard)
 #   bash scripts/ops/usb_vm.sh click X Y            move the pointer to a point of the screen (0 to 100 percent) and click
+#   bash scripts/ops/usb_vm.sh serial "TEXT"        send a text to the serial line of the PC (its lines are in VM_DIR/serial.log)
 #   bash scripts/ops/usb_vm.sh state                runs or off, the memory it uses, the size of its disk on this box
 #   bash scripts/ops/usb_vm.sh wait-off [SECONDS]   wait until the PC is off (default 1200)
 #   bash scripts/ops/usb_vm.sh power                press the power button; the system of the PC shuts down
@@ -56,7 +57,7 @@ case "$cmd" in
     [ "$free_mb" -ge $(( MEM + keep_mb )) ] || die "this box has $free_mb MB free; the PC needs $MEM MB and $keep_mb MB stay free. Give a smaller VM_MEM_MB or wait"
     make_image
     [ -f "$DIR/disk.raw" ] || new_disk
-    rm -f "$DIR/monitor" "$DIR/qmp"
+    rm -f "$DIR/monitor" "$DIR/qmp" "$DIR/serial" "$DIR/serial.log"
     case "$(uname -m)" in
       aarch64|arm64)
         args=(qemu-system-aarch64 -machine virt,gic-version=host -device virtio-gpu-pci,xres=1280,yres=720)
@@ -66,7 +67,7 @@ case "$cmd" in
         code=/usr/share/OVMF/OVMF_CODE_4M.fd; vars=/usr/share/OVMF/OVMF_VARS_4M.fd ;;
     esac
     [ "${VM_BOOT:-uefi}" = bios ] || args+=(-drive "if=pflash,format=raw,readonly=on,file=$code" -drive if=pflash,format=raw,file=/vm/vars.fd)
-    args+=(-accel kvm -cpu host -smp "$CPUS" -m "$MEM" -display none -monitor unix:/vm/monitor,server,nowait -qmp unix:/vm/qmp,server,nowait -serial file:/vm/serial.log
+    args+=(-accel kvm -cpu host -smp "$CPUS" -m "$MEM" -display none -monitor unix:/vm/monitor,server,nowait -qmp unix:/vm/qmp,server,nowait -chardev socket,id=ser,path=/vm/serial,server=on,wait=off,logfile=/vm/serial.log -serial chardev:ser
       -device qemu-xhci,id=usb -device usb-kbd,bus=usb.0 -device usb-tablet,bus=usb.0
       -drive if=none,id=disk,format=raw,cache=writeback,discard=unmap,file=/vm/disk.raw -device virtio-blk-pci,drive=disk,bootindex=2)
     opts=(--device /dev/kvm -v "$DIR:/vm")
@@ -112,6 +113,7 @@ case "$cmd" in
     { echo '{"execute":"qmp_capabilities"}'; sleep 0.2
       printf '{"execute":"input-send-event","arguments":{"events":[{"type":"abs","data":{"axis":"x","value":%s}},{"type":"abs","data":{"axis":"y","value":%s}}]}}\n' "$x" "$y"; sleep 0.3
       press true; sleep 0.1; press false; sleep 0.2; } | docker exec -i "$NAME" socat - UNIX-CONNECT:/vm/qmp >/dev/null ;;
+  serial) running || die "the PC is off"; printf '%b' "${1:-}" | docker exec -i "$NAME" socat - UNIX-CONNECT:/vm/serial >/dev/null ;;
   state)
     if running; then docker stats --no-stream --format 'runs, memory {{.MemUsage}}' "$NAME"; else echo off; fi
     [ ! -f "$DIR/disk.raw" ] || echo "disk on this box: $(du -h "$DIR/disk.raw" | cut -f1)" ;;
@@ -129,5 +131,5 @@ case "$cmd" in
       for f in "$@"; do for g in /mnt$f; do echo "== ${g#/mnt}"; if [ -d "$g" ]; then ls -la "$g"; else cat "$g"; fi; done; done' _ "$@" ;;
   new-disk) off; new_disk; echo "a blank disk of $DISK_GB GB" ;;
   remove) docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$DIR"; docker rmi "$IMAGE" >/dev/null 2>&1; echo "The PC and its disk are removed." ;;
-  *) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

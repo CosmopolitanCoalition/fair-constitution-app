@@ -216,7 +216,7 @@ fi
 kind_of() { case "$LIGHT_SET" in *" $1 "*) if [ "$1" = "$LIGHT_IMAGE" ]; then echo light; else echo both; fi ;; *) echo full ;; esac; }
 # Images with the same layers (the web app, its clock and its workers) go to one file, so the layers
 # are on the stick one time.
-total=0; files=(); names=(); layers=()
+total=0; files=(); names=(); layers=(); MISSING=""
 for image in $IMAGES; do
   [[ $image =~ ^[A-Za-z0-9._/:@-]{1,200}$ ]] || die 6 "an image name is not plain: image $((total + 1))"
   key=""
@@ -318,6 +318,25 @@ if [ "$DRY" != 1 ]; then
     sed -i -e 's/^default statecraft$/default live/' -e 's/^prompt 0$/prompt 1/' -e 's/^timeout 100$/timeout 300/' "$STAGE/boot/isolinux.cfg"
     printf 'say Statecraft: press Enter to try Statecraft with no change to this PC.\nsay To install, type the word install and press Enter. The install erases the first disk of this PC.\n' >> "$STAGE/boot/isolinux.cfg"
   fi
+fi
+# The stick stays in the PC after the install, and the PC may start from it again. When a disk holds a
+# system this stick installed (late.sh leaves the file), the first line starts that system by itself.
+# The other lines stay, so a person can still install again. A BIOS PC starts from the first device
+# of its own list; there the person takes the stick out when the installer restarts the PC.
+if [ "$DRY" != 1 ]; then
+  { sed -n '1,2p' "$STAGE/boot/grub.cfg"
+    cat <<'GRUB'
+search --no-floppy --file --set=box /boot/statecraft-box
+if [ -n "$box" ]; then
+  set timeout=10
+  menuentry 'Start Statecraft (it is installed on this PC)' {
+    set root=$box
+    set prefix=($box)/boot/grub
+    configfile /boot/grub/grub.cfg
+  }
+fi
+GRUB
+    sed '1,2d' "$STAGE/boot/grub.cfg"; } > "$STAGE/boot/grub.new" && mv "$STAGE/boot/grub.new" "$STAGE/boot/grub.cfg"
 fi
 [ "$DRY" = 1 ] || rm -f "$OUT"
 # The boot records of the Debian image are kept as they are (replay); only files are added.

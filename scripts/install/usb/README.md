@@ -55,7 +55,9 @@ bash scripts/ops/usb_vm.sh hash                       # the same value
 
 ## What the person sees
 
-1. The boot menu of the stick, then the Debian installer with no question, then a restart.
+1. The boot menu of the stick, then the Debian installer with no question, then a restart. The stick can
+   stay in a UEFI PC: its menu finds the installed box and starts it. On a BIOS PC take it out at the
+   restart.
 2. The lines of the first start on the first screen: each line names the step, the count and the time.
 3. The screen of the box. The box has no account, so the first page is the Statecraft intro (the
    first start, `/first-start`). The first start follows, then the home page.
