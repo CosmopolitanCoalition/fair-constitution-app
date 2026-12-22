@@ -9,6 +9,10 @@ B=${B:-${CGA_BASELINE_DIR:-$HOME/statecraft-baseline}}; OUT=${OUT:-$B/out}; mkdi
 PG_CONTAINER=${PG_CONTAINER:-fc_postgres}; SRC_REPO=${SRC_REPO:-/srv/wos/app}
 SPEC=$B/baseline_spec.tsv; LOG=$B/export.log; SRC=${SRC:-fair_constitution}; ROT=$(cat /sys/block/$(lsblk -no PKNAME "$(findmnt -no SOURCE /)" 2>/dev/null | head -1)/queue/rotational 2>/dev/null || echo 0)
 LANES=${LANES:-$([ "$ROT" = 1 ] && echo 1 || echo 2)}  # one spinning disk gives one read stream
+# A full export reads each table from start to end. SMALL=1 is for the narrow spec of gen_sample_spec.py:
+# the database may use its indexes, so a country is read in seconds and no whole table is read.
+PLAN="-c statement_timeout=0 -c enable_nestloop=off -c enable_mergejoin=off -c enable_indexscan=off -c enable_indexonlyscan=off -c enable_bitmapscan=off -c work_mem=256MB"
+[ "${SMALL:-0}" = 1 ] && PLAN="-c statement_timeout=0 -c work_mem=32MB"
 say() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
 T0=$(date +%s)
 rm -rf "$B/claim" "$B/done" "$OUT"; mkdir -p "$OUT" "$B/claim" "$B/done"
@@ -19,7 +23,7 @@ say "EXPORT start: $(wc -l < "$SPEC") tables, snapshot $SNAP, $LANES lanes"
 one() {
   local n=$1 t=$2 q=$4 s0 rows bytes rc
   s0=$(date +%s)
-  docker exec -e PGOPTIONS="-c statement_timeout=0 -c enable_nestloop=off -c enable_mergejoin=off -c enable_indexscan=off -c enable_indexonlyscan=off -c enable_bitmapscan=off -c work_mem=256MB" "$PG_CONTAINER" psql -U fc_user -d "$SRC" -v ON_ERROR_STOP=1 -q -c "BEGIN ISOLATION LEVEL REPEATABLE READ, READ ONLY; SET TRANSACTION SNAPSHOT '$SNAP'; COPY ($q) TO STDOUT; COMMIT;" \
+  docker exec -e PGOPTIONS="$PLAN" "$PG_CONTAINER" psql -U fc_user -d "$SRC" -v ON_ERROR_STOP=1 -q -c "BEGIN ISOLATION LEVEL REPEATABLE READ, READ ONLY; SET TRANSACTION SNAPSHOT '$SNAP'; COPY ($q) TO STDOUT; COMMIT;" \
     | tee >(wc -l > "$B/done/$t.rows") | zstd -3 -T2 -q > "$OUT/${n}_$t.copy.zst.part"; rc=$?
   if [ $rc -eq 0 ]; then
     mv "$OUT/${n}_$t.copy.zst.part" "$OUT/${n}_$t.copy.zst"; sleep 1

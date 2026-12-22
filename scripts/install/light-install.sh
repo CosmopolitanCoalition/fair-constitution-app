@@ -21,6 +21,10 @@
 #   CGA_DOCKER_ROOT    the folder Docker keeps its data in (default: measured)
 #   CGA_DISK_SOURCE    the disk that holds that folder, such as /dev/mmcblk0p2 (default: measured)
 #   CGA_NO_ZRAM=1      do not install compressed memory swap on an SD card
+#   CGA_OFFLINE=1      this box has no network (the USB stick, W-0813): the release files are read
+#                      from CGA_RELEASE_BASE (a file:// address), the images are already loaded,
+#                      and no image is downloaded. The app image is checked by its own checksum
+#                      (app_id in images-<version>.txt).
 
 set -euo pipefail
 
@@ -249,15 +253,23 @@ if [ "$DRY" = "1" ]; then
   say "  [dry run] would read the app image name and checksum from images-$VERSION.txt"
 else
   APP_IMAGE="$(awk -F= '$1=="app"{print $2; exit}' "$REL_DIR/images-$VERSION.txt")"
-  case "$APP_IMAGE" in *@sha256:*) ;; *) fail "images-$VERSION.txt does not name the app image by its checksum. Nothing was started." ;; esac
+  APP_ID=""
+  if [ "${CGA_OFFLINE:-0}" = "1" ]; then
+    APP_ID="$(awk -F= '$1=="app_id"{print $2; exit}' "$REL_DIR/images-$VERSION.txt")"
+    case "$APP_ID" in sha256:*) ;; *) fail "images-$VERSION.txt does not give the checksum of the app image. Nothing was started." ;; esac
+    [ "$(docker image inspect -f '{{.Id}}' "$APP_IMAGE" 2>/dev/null | tr -d '\r')" = "$APP_ID" ] \
+      || fail "REFUSED: the app image $APP_IMAGE on this box is not the image of release $VERSION. Nothing was started."
+  fi
+  case "$APP_IMAGE$APP_ID" in *sha256:*) ;; *) fail "images-$VERSION.txt does not name the app image by its checksum. Nothing was started." ;; esac
   set_env CGA_APP_IMAGE "$APP_IMAGE"
   say "  App image: $APP_IMAGE"
-  say "  Docker checks the image against this checksum when it downloads it."
+  if [ -n "$APP_ID" ]; then say "  Checked: the image on this box has the checksum of the release."
+  else say "  Docker checks the image against this checksum when it downloads it."; fi
 fi
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_swap "Swap memory.")"
-if [ "$ON_SD" = "1" ] && [ "${CGA_NO_ZRAM:-0}" != "1" ] && command -v apt-get >/dev/null 2>&1; then
+if [ "$ON_SD" = "1" ] && [ "${CGA_NO_ZRAM:-0}" != "1" ] && [ "${CGA_OFFLINE:-0}" != "1" ] && command -v apt-get >/dev/null 2>&1; then
   if command -v zramctl >/dev/null 2>&1 && zramctl 2>/dev/null | grep -q zram; then
     say "  Compressed memory swap is already on. It does not write to the SD card."
     SWAP_FACTOR=2
@@ -281,7 +293,7 @@ done
 
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_start "Start the light node.")"
-act "download the images (no build)" docker compose --env-file "$ENV_FILE" pull
+[ "${CGA_OFFLINE:-0}" = "1" ] || act "download the images (no build)" docker compose --env-file "$ENV_FILE" pull
 # --remove-orphans stops the services of a full install (etl, horizon, matrix and
 # the others) when a box changes to the light install.
 act "start the six light services (no build)" docker compose --env-file "$ENV_FILE" up -d --no-build --remove-orphans

@@ -3,8 +3,7 @@
 # unit runs only in a system that live-boot started (boot=live on the kernel line).
 [Unit]
 Description=Statecraft live mode (nothing is written to the disks of this PC)
-After=local-fs.target systemd-user-sessions.service docker.service
-Wants=docker.service
+After=local-fs.target systemd-user-sessions.service
 ConditionKernelCommandLine=boot=live
 ConditionPathExists=!/run/statecraft-live/done
 

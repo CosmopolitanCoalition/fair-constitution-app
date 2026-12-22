@@ -2,23 +2,26 @@
 # live-start.sh - starts Statecraft in live mode (W-0814).
 #
 # The PC was started from the stick with the boot line "Try Statecraft (no change to this PC)".
-# The system runs in the memory of the PC (live-boot). This script reads the container images and
-# the code from the stick, puts them in memory, starts Statecraft and opens the screen. It writes
-# NOTHING to a disk of the PC: it mounts no disk, it switches off every swap area, and every file
-# it writes is under the memory file system of the live system. After power off the PC is as it
-# was. To install, the person restarts the PC from the stick and chooses the install line.
+# The system runs in the memory of the PC (live-boot). The container images and the code stay on the
+# stick, in one compressed read-only file (live/store.squashfs, made by live-store.sh). Only what a
+# program writes goes to memory. This script writes NOTHING to a disk of the PC: it mounts no disk,
+# it switches off every swap area, and every file it writes is in the memory file system of the live
+# system. After power off the PC is as it was. To install, the person restarts the PC from the
+# stick and chooses the install line.
 #
 #   1 guard     this is a live system (boot=live on the kernel line); else stop (exit 2)
 #   2 disks     no swap area is in use; no partition of a disk of the PC is mounted (exit 7)
-#   3 memory    the PC has the memory the images and the code need (exit 6)
-#   4 check     the images and the code against PAYLOAD.sha256 of the stick (exit 5)
-#   5 images    docker load, one unit for each file
-#   6 code      the code, with its libraries and its built interface, to memory
-#   7 start     get-started.sh starts every part (no code update, no interface build, no question)
+#   3 memory    the PC has the memory the light install and the screen need (exit 6)
+#   4 check     the files live mode reads, against the checksum lists of the stick (exit 5)
+#   5 images    the store is opened read-only; the data folder of Docker goes to memory, with a link
+#               to each image layer on the stick; Docker starts
+#   6 code      the code of the store, with every change in memory
+#   7 start     get-started.sh starts the light install (no download, no build, no question)
 #   8 screen    the full-screen display: the Statecraft shell
 #
 # The map baseline of the stick is not loaded in live mode: it does not fit in memory. The shell
 # and the first start show; the map shows after an install.
+#   LIVE_NEED_MB  the free memory live mode asks for (default 1800)
 #   LIVE_ROOT     every path under this folder (for the tests)
 #   LIVE_MEDIUM   the folder of the stick (default /run/live/medium)
 set -uo pipefail
@@ -76,63 +79,71 @@ done)"
 [ -z "$used" ] || stop 7 "a disk of this PC is mounted: $used. Live mode does not go on"
 
 # -- 3 memory -----------------------------------------------------------------------------------
-# What live mode holds in memory: each image two times while it loads (the file is read from the
-# stick, the layers go to memory), and the code two times (the file and the unpacked folder).
-need_kb=0
-for f in "$PAYLOAD"/images/*.tar "$PAYLOAD/code/statecraft-code.tar.gz"; do
-  [ -f "$f" ] || continue
-  need_kb=$(( need_kb + $(wc -c < "$f") / 512 ))
-done
+# The parts of the light install, the browser of the screen, and what they write. The images and the
+# code stay on the stick.
+need_mb="${LIVE_NEED_MB:-1800}"
+case "$need_mb" in ''|*[!0-9]*) need_mb=1800 ;; esac
 have_kb="$(awk '$1 == "MemAvailable:" { print $2; exit }' "$ROOT/proc/meminfo" 2>/dev/null)"
 have_kb="${have_kb:-0}"
-say "[3/$STEPS] Memory: live mode needs $(( need_kb / 1024 )) MB, this PC has $(( have_kb / 1024 )) MB free"
-[ "$have_kb" -ge "$need_kb" ] || stop 6 "this PC has too little memory for live mode. Statecraft can still be installed on it from the stick"
+say "[3/$STEPS] Memory: live mode needs $need_mb MB, this PC has $(( have_kb / 1024 )) MB free"
+[ "$(( have_kb / 1024 ))" -ge "$need_mb" ] || stop 6 "this PC has too little memory for live mode. Statecraft can still be installed on it from the stick"
 
 # -- 4 check ------------------------------------------------------------------------------------
-[ -f "$PAYLOAD/PAYLOAD.sha256" ] || stop 5 "the checksum list PAYLOAD.sha256 is missing"
-total=$(grep -Ec '  (images|code)/' "$PAYLOAD/PAYLOAD.sha256")
+STORE="$MEDIUM/live/store.squashfs"
+[ -f "$PAYLOAD/PAYLOAD.sha256" ] && [ -f "$MEDIUM/live/LIVE.sha256" ] || stop 5 "a checksum list of the stick is missing"
+{ grep -E '  store\.squashfs$' "$MEDIUM/live/LIVE.sha256" | sed "s|  |  live/|"; grep -E '  (release/|usb\.conf$)' "$PAYLOAD/PAYLOAD.sha256" | sed "s|  |  statecraft/|"; } > "$STATE/check.list"
+grep -q 'store.squashfs$' "$STATE/check.list" || stop 5 "the checksum list does not name the program store"
+total=$(grep -c . "$STATE/check.list")
 say "[4/$STEPS] Checking the $total files of the stick that live mode reads"
 n=0
 while read -r want name <&3; do
-  [ -n "$want" ] || continue
-  name="${name#\*}"
-  case "$name" in images/*|code/*) ;; *) continue ;; esac
-  case "$name" in *..*) stop 5 "a file name of the checksum list is not plain" ;; esac
   n=$((n + 1))
-  [ -f "$PAYLOAD/$name" ] || stop 5 "a file of the stick is missing: $name"
-  got=$(sha256sum "$PAYLOAD/$name" | cut -d' ' -f1)
+  case "$name" in *..*) stop 5 "a file name of the checksum list is not plain" ;; esac
+  [ -f "$MEDIUM/$name" ] || stop 5 "a file of the stick is missing: $name"
+  got=$(sha256sum "$MEDIUM/$name" | cut -d' ' -f1)
   [ "$got" = "$want" ] || stop 5 "a file of the stick changed: $name"
   say "[4/$STEPS] checked $n of $total: $name ($(elapsed))"
-done 3< "$PAYLOAD/PAYLOAD.sha256"
+done 3< "$STATE/check.list"
 
 # -- 5 images -----------------------------------------------------------------------------------
-total=$(find "$PAYLOAD/images" -maxdepth 1 -name '*.tar' 2>/dev/null | wc -l | tr -d ' ')
-n=0
-for f in "$PAYLOAD"/images/*.tar; do
-  [ -f "$f" ] || continue
-  n=$((n + 1))
-  b=$(basename "$f")
-  [ -f "$STATE/image-$b.done" ] && continue
-  say "[5/$STEPS] Loading container image $n of $total to memory: $b ($(elapsed))"
-  docker load -i "$f" >> "$LOG" 2>&1 || stop 3 "the container image $b could not be loaded"
-  : > "$STATE/image-$b.done"
-done
+# Docker cannot keep its layers on the file system of a live system, and the layers do not fit in
+# memory. So its data folder is a memory file system that holds the lists only, and the files of
+# each layer are a link to the store. The store is read-only; a container writes to memory.
+VIEW="$ROOT/run/statecraft-live/store"
+DOCKER_DIR="$ROOT/var/lib/docker"
+if [ ! -f "$STATE/images.done" ]; then
+  say "[5/$STEPS] Opening the container images on the stick ($(elapsed))"
+  mkdir -p "$VIEW" "$DOCKER_DIR"
+  mount -t squashfs -o loop,ro,nodev "$STORE" "$VIEW" || stop 3 "the program store of the stick could not be opened"
+  mount -t tmpfs -o mode=710,size=80% tmpfs "$DOCKER_DIR" || stop 3 "the memory folder of Docker could not be made"
+  ( cd "$VIEW/docker" && tar --exclude='./overlay2/*/diff' -cf - . ) | tar -xf - -C "$DOCKER_DIR" || stop 3 "the image lists could not be put in memory"
+  for layer in "$VIEW"/docker/overlay2/*/diff; do
+    [ -d "$layer" ] || continue
+    id="$(basename "$(dirname "$layer")")"
+    ln -s "/run/statecraft-live/store/docker/overlay2/$id/diff" "$DOCKER_DIR/overlay2/$id/diff" || stop 3 "an image layer could not be linked"
+  done
+  systemctl start docker >> "$LOG" 2>&1 || stop 3 "Docker did not start"
+  : > "$STATE/images.done"
+fi
 
 # -- 6 code -------------------------------------------------------------------------------------
 if [ ! -f "$STATE/code.done" ]; then
-  say "[6/$STEPS] Putting the Statecraft code in memory ($(elapsed))"
-  mkdir -p "$APP"
-  tar -xzf "$PAYLOAD/code/statecraft-code.tar.gz" -C "$APP" || stop 3 "the code could not be unpacked"
+  say "[6/$STEPS] Opening the Statecraft code; every change stays in memory ($(elapsed))"
+  mkdir -p "$APP" "$ROOT/run/statecraft-code/up" "$ROOT/run/statecraft-code/work"
+  chown "$ACCOUNT:$ACCOUNT" "$ROOT/run/statecraft-code/up"
+  mount -t overlay -o "lowerdir=$VIEW/code,upperdir=$ROOT/run/statecraft-code/up,workdir=$ROOT/run/statecraft-code/work" overlay "$APP" || stop 3 "the code could not be opened"
   # The settings file of the live system is made from the defaults, with the mark of live mode.
   [ ! -f "$APP/.env.example" ] || grep -q '^CGA_LIVE_MODE=' "$APP/.env.example" || printf '\nCGA_LIVE_MODE=1\n' >> "$APP/.env.example"
-  chown -R "$ACCOUNT:$ACCOUNT" "$APP" || stop 3 "the code folder could not be given to $ACCOUNT"
   : > "$STATE/code.done"
 fi
 
 # -- 7 start ------------------------------------------------------------------------------------
 if [ ! -f "$STATE/start.done" ]; then
   say "[7/$STEPS] Starting every part of Statecraft (some minutes) ($(elapsed))"
-  as_account env CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_INTERFACE_PREBUILT=1 CGA_LIVE_MODE=1 bash get-started.sh --no-pull >> "$LOG" 2>&1 \
+  version="$(sed -n 's/^LIGHT_VERSION=\(usb-[0-9a-f]*\)[[:space:]]*$/\1/p' "$PAYLOAD/usb.conf" | head -n 1)"
+  [ -n "$version" ] || stop 3 "the stick does not carry the light install"
+  as_account env CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes CGA_INTERFACE_PREBUILT=1 CGA_LIVE_MODE=1 CGA_ROOM_VOICE=no CGA_ROOM_SCREEN=no \
+    CGA_OFFLINE=1 "CGA_VERSION=$version" "CGA_RELEASE_BASE=file://$PAYLOAD/release" bash get-started.sh --no-pull --light >> "$LOG" 2>&1 \
     || stop 3 "Statecraft did not start. The lines of get-started.sh are in the log"
   : > "$STATE/start.done"
 fi

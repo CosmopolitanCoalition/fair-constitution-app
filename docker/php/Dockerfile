@@ -103,7 +103,7 @@ RUN arch="$(dpkg --print-architecture)" \
         armhf) lego_arch=armv7 ;; \
         *) lego_arch="$arch" ;; \
     esac \
-    && curl -fsSL "https://github.com/go-acme/lego/releases/download/v${LEGO_VERSION}/lego_v${LEGO_VERSION}_linux_${lego_arch}.tar.gz" -o /tmp/lego.tar.gz \
+    && curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors "https://github.com/go-acme/lego/releases/download/v${LEGO_VERSION}/lego_v${LEGO_VERSION}_linux_${lego_arch}.tar.gz" -o /tmp/lego.tar.gz \
     && tar -xzf /tmp/lego.tar.gz -C /usr/local/bin lego \
     && rm /tmp/lego.tar.gz \
     && /usr/local/bin/lego --version
