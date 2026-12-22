@@ -5,7 +5,7 @@ import { vStackTable } from '@/lib/stackTable.js'; // lane F29-W3: the narrow fo
 /**
  * The Machines and network page (lane monitoring, W-0724 and W-0739).
  *
- * It shows the open Zabbix problems and the UniFi devices of every source the person sees, with each
+ * It shows the open Zabbix problems and the network devices (UniFi, and devices the box watches itself over SNMP, W-0849) of every source the person sees, with each
  * device online or offline and a tree of how the devices connect. The large view makes the text
  * bigger so the page reads on a TV. The person who made a connection changes its priority table,
  * who gets its tasks, its protected networks and its push address. Nothing on the page shows a key.
@@ -29,9 +29,10 @@ const freshSecret = ref({});
 const networkText = ref(Object.fromEntries((props.sources || []).map(s => [s.id, (s.networks || []).join(', ')])));
 
 const SEVERITY_KEYS = ['c_personal.mon_sev_0', 'c_personal.mon_sev_1', 'c_personal.mon_sev_2', 'c_personal.mon_sev_3', 'c_personal.mon_sev_4', 'c_personal.mon_sev_5'];
-const UNIFI_ROWS = { device_offline: 'c_personal.mon_row_device_offline', wan_down: 'c_personal.mon_row_wan_down', unknown_client: 'c_personal.mon_row_unknown_client' };
+const UNIFI_ROWS = { device_offline: 'c_personal.mon_row_device_offline', wan_down: 'c_personal.mon_row_wan_down', port_down: 'c_personal.mon_row_port_down', unknown_client: 'c_personal.mon_row_unknown_client' };
 const PRIORITY_KEYS = { 0: 'c_personal.mon_p0', 1: 'c_personal.mon_p1', 2: 'c_personal.mon_p2', 3: 'c_personal.mon_p3' };
-const KIND_KEYS = { gateway: 'c_personal.mon_kind_gateway', switch: 'c_personal.mon_kind_switch', access_point: 'c_personal.mon_kind_access_point', other: 'c_personal.mon_kind_other' };
+const KIND_KEYS = { gateway: 'c_personal.mon_kind_gateway', switch: 'c_personal.mon_kind_switch', access_point: 'c_personal.mon_kind_access_point', port: 'c_personal.mon_kind_port', other: 'c_personal.mon_kind_other' };
+const TITLE_KEYS = { zabbix: 'c_personal.mon_zabbix_title', unifi: 'c_personal.mon_unifi_title', snmp: 'c_personal.mon_snmp_title' };
 const STATE_KEYS = { online: 'c_personal.mon_state_online', offline: 'c_personal.mon_state_offline', unknown: 'c_personal.mon_state_unknown' };
 const WAN_KEYS = { up: 'c_personal.mon_wan_up', down: 'c_personal.mon_wan_down', unknown: 'c_personal.mon_wan_unknown' };
 const OWNER_KEYS = { person: 'c_personal.mon_owner_person', household: 'c_personal.mon_owner_household', organization: 'c_personal.mon_owner_organization' };
@@ -111,14 +112,24 @@ const dropSecret = s => act(async () => {
                 <h2 id="mon-none">{{ t('c_personal.mon_none_title') }}</h2>
                 <p>{{ t('c_personal.mon_none_body') }}</p>
                 <div class="cluster">
+                    <Btn as="a" variant="primary" :href="setup.snmp">{{ t('c_personal.mon_setup_snmp') }}</Btn>
                     <Btn as="a" variant="primary" :href="setup.zabbix">{{ t('c_personal.mon_setup_zabbix') }}</Btn>
                     <Btn as="a" variant="primary" :href="setup.unifi">{{ t('c_personal.mon_setup_unifi') }}</Btn>
                 </div>
                 <p class="muted">{{ t('c_personal.mon_syslog') }}</p>
             </section>
 
+            <details v-if="ready && !empty" class="app-setting-card">
+                <summary>{{ t('c_personal.mon_add') }}</summary>
+                <div class="cluster">
+                    <Btn as="a" variant="secondary" :href="setup.snmp">{{ t('c_personal.mon_setup_snmp') }}</Btn>
+                    <Btn as="a" variant="secondary" :href="setup.unifi">{{ t('c_personal.mon_setup_unifi') }}</Btn>
+                    <Btn as="a" variant="secondary" :href="setup.zabbix">{{ t('c_personal.mon_setup_zabbix') }}</Btn>
+                </div>
+            </details>
+
             <section v-for="s in sources" :key="s.id" class="app-setting-card" :aria-labelledby="`mon-${s.id}`">
-                <h2 :id="`mon-${s.id}`">{{ s.kind === 'zabbix' ? t('c_personal.mon_zabbix_title') : t('c_personal.mon_unifi_title') }} · {{ s.provider }}</h2>
+                <h2 :id="`mon-${s.id}`">{{ t(TITLE_KEYS[s.kind] || TITLE_KEYS.unifi) }} · {{ s.provider }}</h2>
                 <p role="status">
                     <span class="settings-pill">{{ s.last_status === 'failed' ? t('c_personal.mon_status_failed') : (s.last_status === 'ok' ? t('c_personal.mon_status_ok') : t('c_personal.mon_status_waiting')) }}</span>
                     <span v-if="s.last_status === 'failed' && s.last_message"> {{ s.last_message }}</span>
@@ -140,8 +151,10 @@ const dropSecret = s => act(async () => {
                 </template>
 
                 <template v-else>
-                    <h3>{{ t('c_personal.mon_wan_title') }}</h3>
-                    <p><span class="settings-pill">{{ t(WAN_KEYS[s.wan] || WAN_KEYS.unknown) }}</span></p>
+                    <template v-if="s.kind === 'unifi'">
+                        <h3>{{ t('c_personal.mon_wan_title') }}</h3>
+                        <p><span class="settings-pill">{{ t(WAN_KEYS[s.wan] || WAN_KEYS.unknown) }}</span></p>
+                    </template>
 
                     <h3>{{ t('c_personal.mon_tree_title') }}</h3>
                     <p v-if="!s.tree.length" class="muted">{{ t('c_personal.mon_devices_none') }}</p>
@@ -165,6 +178,7 @@ const dropSecret = s => act(async () => {
                         </tbody>
                     </table></SortedRows>
 
+                    <template v-if="s.kind === 'unifi'">
                     <h3>{{ t('c_personal.mon_clients_title') }}</h3>
                     <p>{{ t('c_personal.mon_clients_body') }}</p>
                     <form v-if="s.keeper" class="cluster" @submit.prevent="saveNetworks(s)">
@@ -181,6 +195,7 @@ const dropSecret = s => act(async () => {
                             <Btn v-if="s.keeper && !c.known" size="sm" variant="secondary" :disabled="busy" @click="markKnown(s, c)">{{ t('c_personal.mon_client_mark') }}</Btn>
                         </li>
                     </ul>
+                    </template>
                 </template>
 
                 <template v-if="s.keeper">

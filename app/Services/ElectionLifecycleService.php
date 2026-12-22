@@ -742,6 +742,13 @@ class ElectionLifecycleService implements ElectionSchedulingDelegate
 
         $typeB = (int) $legislature->type_b_seats;
 
+        // Work row W-0712, operator ruling 2026-12-20 (rubric zero-panel-seats-serving-members):
+        // a place that chose no Type B seats elects none, also while its panel members still
+        // serve. Their seats end at the next general election (PanelSeatsEnd).
+        if ($typeB > 0 && \App\Services\Legislature\TypeBResize::choseZero((string) $legislature->jurisdiction_id)) {
+            $typeB = 0;
+        }
+
         if ($typeB > 0) {
             // THE TYPE B RACE SHAPE (operator ruling 2026-07-29, CLAUDE.md
             // "Bicameral Support"): Type B is one at-large race PER CLUMP when a

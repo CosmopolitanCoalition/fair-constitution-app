@@ -64,7 +64,7 @@ export const SPACE_DEFS = {
     },
     household: {
         pages: [
-            ...P('Personal', 'AssistantModes Devices DisplayBox DisplayGuest DisplayHome DisplayPicker DisplayScreens FolderShares Household Interfaces JoinApproval Sound StreamIn VoiceSounds'),
+            ...P('Personal', 'AssistantModes Devices DisplayBox DisplayGuest DisplayPicker DisplayScreens FolderShares Household Interfaces JoinApproval Sound StreamIn VoiceSounds'),
             'Device/Car', 'Device/Pair', 'Device/Remote', 'Live/Watch', 'Frame/HouseholdHome',
         ],
     },
@@ -79,7 +79,7 @@ export const SPACE_DEFS = {
         // Left out: Setup Step2 (map data), Step3 (districts), Step4 (scale up), Steps/CommunityData (map data),
         // Step5 (the simulation), System/Coverage* (geodata), Dev/* (developer kits), Demo/SimConsole.
         pages: [
-            ...P('Node', 'Assistant AssistantShared AssistantStart Backups Bundles ChangeLab CodingAgent Commands CommunityDormant Data Health Home Kind KitOff Lab MediaWorker Parity People Reach Sharing Update Zone'),
+            ...P('Node', 'AssistantShared AssistantStart Backups Bundles ChangeLab CodingAgent Commands CommunityDormant Data Health Home Kind KitOff Lab MediaWorker Parity People Reach Update Zone'),
             ...P('Operator', 'Dns Home Identity Mesh Moderation NodeProfile Operations Roles Versioning'),
             ...P('Setup', 'Bootstrap JoinHost ModeFork OperatorSetup PersonalFirstRun Rehearsal RehearsalSheet SetupFlow StageCard Step0_CosmicAddress Step1_Constants Step6_Confirm Steps/ConnectStep Steps/FirstCall Steps/JoinSteps Steps/Stage8'),
             ...P('Personal', 'Boxes Copies Domains ImportTools Machines MeshHealth NetworkGraph NodeCare OwnSync RecordTranslationSettings RunsWhere TwoNodeCheck'),

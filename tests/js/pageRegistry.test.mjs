@@ -80,7 +80,7 @@ const NOT_PAGES = new Set([
     // Work row W-0545: the person's own personal room. The address makes the room on the first open and sends the person to its page.
     '/civic/rooms/mine',
     // Merged pages. The old address sends the person to the page that now does the job.
-    '/node/assistant/tools', '/node/assistant/surfaces',
+    '/node/assistant/tools', '/node/assistant/surfaces', '/node/assistant', '/node/sharing', '/launchpad', '/civic', '/display/home',
     // Data reads of fleet 3: the person's one conversation and the change feed. No page of their own.
     '/assistant-conversation', '/workspace/changes',
     // Data reads of wave U: the membership offers of a person and the hand-off link of a shared screen. No page of their own.
@@ -314,8 +314,8 @@ test('each menu is made from the rows', () => {
     for (const list of [SETTINGS_NAV.map((i) => i.id), NODE_NAV.map((i) => i.key), HOST_NAV.map((i) => i.key), PLAYER_NAV.map((i) => i.id)]) {
         assert.equal(new Set(list).size, list.length);
     }
-    // All 15 node page routes have a row (two merged pages only redirect), and the Settings list keeps its 30 items.
-    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 21); // lane media-worker (W-0633) added /node/media-worker; lane satellite-node added /node/kind
+    // The node page routes have a row (four merged pages only redirect), and the Settings list keeps its 30 items.
+    assert.equal(PAGES.filter((page) => page.href?.startsWith('/node')).length, 19); // lane media-worker (W-0633) added /node/media-worker; lane satellite-node added /node/kind
     // Desk, fleet 14 merge: Map, Economy achievements and Record translation make forty-seven items.
     // Lane account-close-export (W-0651): My data makes forty-eight.
     // Lane home-shares (W-0729, W-0723): Home folders and Your other nodes make forty-nine.

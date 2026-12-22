@@ -125,12 +125,14 @@ class InviteController extends Controller
             }
 
             // call / commons / proceeding — the label was server-built at mint from the destination.
+            // A household and a tie to one person (W-0702) also carry their name as the label, and
+            // both are private: nobody watches them.
             $title = trim((string) $invite->label);
 
             return $title === '' ? null : [
                 'title'       => $title,
                 'memberCount' => null,
-                'isPrivate'   => false,
+                'isPrivate'   => in_array($invite->kind, [Invite::KIND_HOUSEHOLD, Invite::KIND_PERSON], true),
             ];
         } catch (Throwable) {
             return null;

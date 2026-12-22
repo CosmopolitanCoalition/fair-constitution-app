@@ -350,6 +350,9 @@ Schedule::command('notifier:release')->everyMinute()->withoutOverlapping(2)->run
 // Lane watches (W-0737): the due watches are read, a bounded batch, each at the interval of its kind of source. Nothing due means one small indexed read.
 Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Services\Watches\Watches::class)->pollDue() : 0)
     ->name('watches-poll')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Work row W-0544: a stream that goes through a repeater box keeps its place there, and a box hears a permission it missed. Nothing running means two short reads.
+Schedule::call(fn () => app(\App\Services\Broadcast\Repeaters::class)->tick())->name('stream-repeaters')->everyMinute()->withoutOverlapping(5)->onOneServer();
+
 // Lane monitoring (W-0724, W-0739): reads open Zabbix problems and UniFi device state from the connections people made. Each connection is read once per poll_seconds, in bounded pages.
 Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane node-watch-copies (W-0742, W-0668): check the nodes this node watches, send owed watch messages, send copies to their copy homes. No watch and no copy home means a few small queries.
@@ -358,6 +361,8 @@ Schedule::command('node:care-run')->everyMinute()->withoutOverlapping(10)->runIn
 Schedule::command('milestones:sweep')->dailyAt('01:40')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
 // Lane node-mail (W-0501): sends the approved mail of the node's mail account, and keeps the mail server's domain list current. With the server off and nothing approved, each is one small read.
 Schedule::command('node:mail-send')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// W-0508: reads the offers of the boxes above, collects the mail of hosted inboxes, and removes mail nobody collected. With no offer and no inbox, a few small reads.
+Schedule::command('node:hosted-mail')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 Schedule::command('node:mail-config')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer()
     ->when(fn () => \Illuminate\Support\Facades\Schema::hasTable('node_mail_settings') && app(\App\Services\NodeMail\NodeMailSettings::class)->enabled());
 // Lane profile-card (W-0679): proven profile links are checked again on a slow schedule (each read is a queued job), and owed contact exchange messages are sent.

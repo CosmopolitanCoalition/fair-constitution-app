@@ -4,9 +4,15 @@
  * other side of a link, says what the other side may do with it, and for how long. They change
  * it or withdraw it here. The other list shows what others share with them. Each row opens its
  * full history: every step is signed by the box that made it.
+ * Work row W-0579: this is the one sharing page. Its second part (?part=links) holds the links of
+ * this box to other boxes: connect, join requests and the resources lent under a link.
  */
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import PageParts from '@/Components/Frame/PageParts.vue';
+import BoxLinks from '@/Components/Sharing/BoxLinks.vue';
+import { SHARING_PARTS } from '@/lib/pageParts.js';
+import { pageHref } from '@/registry/surfaces.js';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -18,7 +24,14 @@ import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 import Field from '@/Components/Ui/Field.vue';
 import LinkedShares from '@/Components/Sharing/LinkedShares.vue'; // lane linked-shares (W-0617): share one item with a linked node, and what linked nodes share with me
 
-const props = defineProps({ consent: Object });
+const props = defineProps({
+    /** 'data' (what a person shares) or 'links' (the links of this box). Each part gets its own values. */
+    part: { type: String, default: 'data' },
+    consent: { type: Object, default: () => ({ ready: false, links: [], given: [], received: [], verbs: [] }) },
+    sharing: { type: Object, default: null },
+    peers: { type: Array, default: () => [] },
+});
+const linksHref = pageHref('node-sharing');
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
 const state = ref(props.consent);
@@ -85,13 +98,18 @@ async function history(g) {
 </script>
 
 <template>
-    <MePage settings :title="t('c_personal.cns_title')">
-        <template #intro>{{ t('c_personal.cns_intro') }}</template>
+    <MePage settings :title="part === 'links' ? t('c_personal.pmg_links_title') : t('c_personal.cns_title')">
+        <template #tabs><PageParts :parts="SHARING_PARTS" :current="part" /></template>
+        <template #intro>{{ part === 'links' ? t('c_personal.pmg_links_intro') : t('c_personal.cns_intro') }}</template>
         <template #actions>
-            <a v-if="state.ready && state.links.length" href="#cns-new" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.cns_new_title') }}</a>
-            <Link href="/node/sharing" class="btn btn--ghost btn--sm"><Icon name="users" size="sm" />{{ t('c_personal.cns_links_page') }}</Link>
+            <a v-if="part !== 'links' && state.ready && state.links.length" href="#cns-new" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.cns_new_title') }}</a>
         </template>
 
+        <!-- The links part: the links of this box to other boxes. -->
+        <BoxLinks v-if="part === 'links'" :sharing="sharing ?? undefined" :peers="peers" />
+
+        <!-- The data part: what a person shares under a link. -->
+        <template v-else>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="field-error">{{ error }}</p>
 
@@ -101,13 +119,13 @@ async function history(g) {
         </section>
 
         <template v-else>
-            <p class="frame-row-s">{{ t('c_personal.pmg_consent_links_note') }} <Link href="/node/sharing">{{ t('c_personal.pmg_consent_links_link') }}</Link></p>
+            <p class="frame-row-s">{{ t('c_personal.pmg_consent_links_note') }} <Link :href="linksHref">{{ t('c_personal.pmg_consent_links_link') }}</Link></p>
 
             <section v-for="list in [{ id: 'given', given: true, icon: 'arrow-up' }, { id: 'received', given: false, icon: 'arrow-down' }]" :key="list.id" class="frame-card" :aria-labelledby="`cns-${list.id}`">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon :name="list.icon" size="sm" /></span><h2 :id="`cns-${list.id}`">{{ t(`c_personal.cns_${list.id}_title`) }}</h2></div>
                 <EmptyState v-if="!state[list.id].length" icon="users" :title="t(`c_personal.cns_${list.id}_none`)" :body="list.given ? t('c_personal.cns_new_note') : t('c_me.cns_received_none_body')">
                     <a v-if="list.given && state.links.length" href="#cns-new" class="btn btn--ghost btn--sm">{{ t('c_personal.cns_new_title') }}</a>
-                    <Link v-else-if="list.given" href="/node/sharing" class="btn btn--ghost btn--sm">{{ t('c_personal.cns_links_page') }}</Link>
+                    <Link v-else-if="list.given" :href="linksHref" class="btn btn--ghost btn--sm">{{ t('c_personal.cns_links_page') }}</Link>
                 </EmptyState>
                 <ul v-else class="frame-list">
                     <li v-for="g in state[list.id]" :key="g.id" class="frame-row cns-row">
@@ -169,7 +187,7 @@ async function history(g) {
             <section class="frame-card" aria-labelledby="cns-new">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="cns-new">{{ t('c_personal.cns_new_title') }}</h2></div>
                 <EmptyState v-if="!state.links.length" icon="users" :title="t('c_me.cns_no_links_title')" :body="t('c_personal.cns_no_links')">
-                    <Link href="/node/sharing" class="btn btn--ghost btn--sm">{{ t('c_personal.cns_links_page') }}</Link>
+                    <Link :href="linksHref" class="btn btn--ghost btn--sm">{{ t('c_personal.cns_links_page') }}</Link>
                 </EmptyState>
                 <form v-else class="me-form" @submit.prevent="share">
                     <p class="frame-row-s">{{ t('c_personal.cns_new_note') }}</p>
@@ -203,6 +221,7 @@ async function history(g) {
 
             <!-- lane linked-shares (W-0617): one calendar, note or file shared with a person on a linked node -->
             <LinkedShares manage @shared="call('/list', 'GET')" />
+        </template>
         </template>
     </MePage>
 </template>

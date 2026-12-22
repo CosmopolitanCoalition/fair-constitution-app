@@ -7,8 +7,11 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
 import Field from '@/Components/Ui/Field.vue';
+import { pressTalk, useCarMotion } from '@/lib/carMotion.js';
 
 const { t } = useI18n();
+/* Work row W-0925: while the car moves the number field and the pad are not shown. The driver says who to call. */
+const { moving } = useCarMotion();
 const busy = ref(false), error = ref('');
 const status = ref(null);
 const number = ref('');
@@ -54,6 +57,11 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
             </section>
             <section class="frame-card" aria-labelledby="ph-dial">
                 <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="phone" size="sm" /></span><h2 id="ph-dial">{{ t('c_personal.ph_dial') }}</h2></div>
+                <div v-if="moving" data-car-moving-voice>
+                    <p role="status">{{ t('c_personal.drv_dial_voice') }}</p>
+                    <Btn variant="primary" @click="pressTalk">{{ t('c_personal.dvs_car_voice') }}</Btn>
+                </div>
+                <template v-else>
                 <Field :label="t('c_personal.tx_to')">
                     <template #control="{ id }"><input :id="id" class="field-input" v-model="number" maxlength="16" inputmode="tel"></template>
                 </Field>
@@ -67,6 +75,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
                         <Btn variant="secondary" @click="confirming = false">{{ t('c_personal.ph_no') }}</Btn>
                     </template>
                 </div>
+                </template>
             </section>
         </div>
     </MePage>

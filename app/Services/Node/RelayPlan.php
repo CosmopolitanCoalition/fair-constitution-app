@@ -598,6 +598,29 @@ class RelayPlan
     }
 
     /**
+     * W-0506: the ceiling of each relayed box, by its tunnel address, from the relay offer its link
+     * took. An address with no ceiling is not in the list. Zero means that nothing passes now.
+     *
+     * @return array<string, int> "tunnel address:443" => kilobits each second
+     */
+    public function ceilings(): array
+    {
+        if (! $this->ready()) {
+            return [];
+        }
+        $offers = app(ResourceOffers::class);
+        $out = [];
+        foreach (DB::table('node_relays')->where('role', 'relay')->where('status', 'active')->orderBy('created_at')->limit(2000)->get(['link_id', 'peer_address']) as $row) {
+            $ceiling = self::ip4((string) $row->peer_address) === null ? null : $offers->relayCeiling((string) $row->link_id);
+            if ($ceiling !== null) {
+                $out[$row->peer_address.':'.self::TLS_PORT] = $ceiling;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * The settings file of the stream passer (HAProxy), or null when this box has no live relay.
      *
      * On the relaying box it reads only the name a client asks for in the opening of its TLS
@@ -607,6 +630,9 @@ class RelayPlan
      *
      * On the relayed box it takes the streams that arrive through the tunnel and passes them to
      * the own TLS service of this box, which opens them with its own certificate.
+     *
+     * W-0506: a relayed box that took a relay offer with a speed limit gets a ceiling here, one for
+     * each direction, shared by all its streams. Outside the hours of the offer its streams are refused.
      *
      * The file holds no secret.
      */
@@ -627,6 +653,8 @@ class RelayPlan
             '# It reads the name in the opening of a TLS stream and passes the stream on unopened.',
             'global',
             '    log stdout format raw local0',
+            // After a change of this file the old process ends its streams in this time, so a new ceiling holds for all.
+            '    hard-stop-after 60s',
             '',
             'defaults',
             '    log global',
@@ -649,9 +677,24 @@ class RelayPlan
                 $lines[] = '    use_backend '.$backend.' if { req.ssl_sni -m end .'.$name.' }';
             }
             $lines[] = '    default_backend own_tls';
+            $ceilings = $this->ceilings();
             foreach ($backends as $target => $backend) {
                 $lines[] = '';
                 $lines[] = 'backend '.$backend;
+                $kbps = $ceilings[$target] ?? null;
+                if ($kbps === 0) {
+                    $lines[] = '    # The relay offer of this box is closed now.';
+                    $lines[] = '    tcp-request content reject';
+                } elseif ($kbps !== null) {
+                    // The ceiling counts bytes. One counter for all streams of the box, one for each direction.
+                    $bytes = max(1, intdiv($kbps * 1000, 8));
+                    $lines[] = '    # At most '.$kbps.' kilobits each second in each direction, for all streams of this box together.';
+                    $lines[] = '    stick-table type integer size 1 expire 1m store bytes_in_rate(1s),bytes_out_rate(1s)';
+                    $lines[] = '    filter bwlim-in up limit '.$bytes.' key int(1)';
+                    $lines[] = '    filter bwlim-out down limit '.$bytes.' key int(1)';
+                    $lines[] = '    tcp-request content set-bandwidth-limit up';
+                    $lines[] = '    tcp-response content set-bandwidth-limit down';
+                }
                 $lines[] = '    server '.$backend.' '.$target;
             }
         }
@@ -708,6 +751,7 @@ class RelayPlan
 
         $rows = DB::table('node_relays')->orderByDesc('updated_at')->limit(200)->get();
         $taken = [];
+        $ceilings = $this->ceilings();
         foreach ($rows as $row) {
             if (in_array($row->status, self::LIVE, true)) {
                 $taken[$row->role.':'.$row->wire_id] = true;
@@ -716,6 +760,8 @@ class RelayPlan
                 'id' => (string) $row->id, 'role' => $row->role, 'node' => $row->peer_name, 'name' => $row->relayed_name, 'status' => $row->status,
                 'my_address' => $row->my_address, 'peer_address' => $row->peer_address, 'endpoint' => $row->endpoint,
                 'not_told' => $row->owed !== null, 'can_end' => $canManage && in_array($row->status, self::LIVE, true),
+                // W-0506: the speed limit from the relay offer. Null: none. Zero: closed now.
+                'rate_kbps' => $row->role === 'relay' && $row->status === 'active' ? ($ceilings[$row->peer_address.':'.self::TLS_PORT] ?? null) : null,
             ];
         }
         if ($canManage) {

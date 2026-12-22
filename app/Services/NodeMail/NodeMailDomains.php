@@ -120,7 +120,9 @@ class NodeMailDomains
      * The holder of a mail address on this node and the people who receive its mail.
      * "relay" when the domain is not one of this node. "unknown" when nobody holds the name.
      *
-     * @return array{state: string, owner_type?: string, owner_id?: string, zone?: string, users?: list<string>}
+     * `hosted` is the id of a hosted inbox (W-0508). With no users, its mail waits here for another box.
+     *
+     * @return array{state: string, owner_type?: string, owner_id?: string, zone?: string, users?: list<string>, hosted?: string}
      */
     public function recipient(string $address): array
     {
@@ -136,6 +138,23 @@ class NodeMailDomains
         $parts = AddressText::parse(substr($address, 0, $at).'@'.$zone, []);
         if ($parts === null || $parts['form'] !== 'mailbox' || $parts['local'] === null || ! Schema::hasTable('addresses')) {
             return ['state' => 'unknown'];
+        }
+        // W-0508: the plus chain of a hosted inbox. An ended one is unknown, so its mail never goes to
+        // another person, unless somebody took the same text as a sub-profile after the end.
+        $hosted = $parts['subs'] !== [] && $zone === $this->reach->treeName() && Schema::hasTable('hosted_inboxes')
+            ? DB::table('hosted_inboxes')->where('local', $parts['local'])->where('chain', implode('.', $parts['subs']))->first() : null;
+        if ($hosted !== null && $hosted->status === 'ended' && count($parts['subs']) === 1
+            && DB::table('addresses')->where('zone', $zone)->where('local', $parts['local'])->where('sub', $parts['subs'][0])->exists()) {
+            $hosted = null;
+        }
+        if ($hosted !== null) {
+            if ($hosted->status !== 'active') {
+                return ['state' => 'unknown'];
+            }
+            $users = $hosted->user_id === null ? [] : $this->people('user', (string) $hosted->user_id);
+
+            return $hosted->user_id !== null && $users === [] ? ['state' => 'unknown'] : ['state' => 'ok', 'owner_type' => $hosted->user_id === null ? 'hosted' : 'user',
+                'owner_id' => (string) ($hosted->user_id ?? $hosted->id), 'zone' => $zone, 'users' => $users, 'hosted' => (string) $hosted->id];
         }
         $sub = $parts['subs'][0] ?? '';
         // An unknown sub-profile answers with the name itself, as the address resolver does.

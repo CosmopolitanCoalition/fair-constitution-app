@@ -27,7 +27,7 @@ class ImportState
         return $this->folder().DIRECTORY_SEPARATOR.$kind.'-'.substr(hash('sha256', $userId."\0".$kind."\0".$source), 0, 32).'.json';
     }
 
-    /** @return array{run_id: string, next: int, job_id: ?string}|null */
+    /** @return array{run_id: string, next: int, job_id: ?string, mark: ?string}|null */
     public function load(string $userId, string $kind, string $source): ?array
     {
         $file = $this->path($userId, $kind, $source);
@@ -40,11 +40,18 @@ class ImportState
         }
         $job = $data['job_id'] ?? null;
 
-        return ['run_id' => $data['run_id'], 'next' => $data['next'], 'job_id' => is_string($job) && Str::isUuid($job) ? $job : null];
+        $mark = $data['mark'] ?? null;
+
+        return ['run_id' => $data['run_id'], 'next' => $data['next'], 'job_id' => is_string($job) && Str::isUuid($job) ? $job : null,
+            'mark' => is_string($mark) && preg_match('/^[0-9a-f]{64}$/', $mark) === 1 ? $mark : null];
     }
 
-    /** Writes the state. The file is written whole under a passing name and then moved into place. */
-    public function save(string $userId, string $kind, string $source, string $runId, int $next, ?string $jobId = null): void
+    /**
+     * Writes the state. The file is written whole under a passing name and then moved into place.
+     * $mark is a hash of the names of the files done so far (no name is kept): the next run reads
+     * from it whether the folder changed since the stop.
+     */
+    public function save(string $userId, string $kind, string $source, string $runId, int $next, ?string $jobId = null, ?string $mark = null): void
     {
         $dir = $this->folder();
         if (! is_dir($dir)) {
@@ -52,7 +59,7 @@ class ImportState
         }
         $file = $this->path($userId, $kind, $source);
         $part = $file.'.part';
-        if (@file_put_contents($part, (string) json_encode(['run_id' => $runId, 'next' => $next, 'job_id' => $jobId])) !== false) {
+        if (@file_put_contents($part, (string) json_encode(['run_id' => $runId, 'next' => $next, 'job_id' => $jobId, 'mark' => $mark])) !== false) {
             @rename($part, $file);
         }
     }

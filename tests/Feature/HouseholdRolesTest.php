@@ -192,6 +192,19 @@ class HouseholdRolesTest extends TestCase
         $this->assertSame([], collect($svc->view($a->id)['households'])->firstWhere('id', $hid)['link_invites']);
     }
 
+    /** W-0702: a phone that opens the QR code of the invite, signed in to nothing, reads that the household is private. */
+    public function test_a_guest_who_opens_the_link_reads_that_the_household_is_private(): void
+    {
+        $this->withoutVite();
+        $a = $this->user('ann@example.test');
+        $link = $this->makeLink($a, app(Households::class)->home($a->id)->id);
+        app('auth')->forgetGuards();
+
+        $this->get('/i/'.$link['code'])->assertOk()->assertInertia(fn ($page) => $page->component('Invite/Landing')
+            ->where('invite.kind', 'household')->where('preview.isPrivate', true)->where('preview.memberCount', null)->etc());
+        $this->assertSame($link['invite_id'], session('pending_invite'));
+    }
+
     public function test_a_used_an_expired_or_a_cancelled_link_is_refused(): void
     {
         $a = $this->user('ann@example.test');

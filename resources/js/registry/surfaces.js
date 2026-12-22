@@ -170,7 +170,7 @@ const PAGE_ROWS = [
     { id: 'node-health', label: 'Box health', icon: 'sliders', href: '/node/health', area: 'mynode' },
     { id: 'node-backups', label: 'Backups', icon: 'lock', href: '/node/backups', area: 'mynode' },
     { id: 'node-data', label: 'Datastores and permissions', icon: 'lock', href: '/node/data', area: 'mynode' },
-    { id: 'node-sharing', label: 'Links and peers', icon: 'users', href: '/node/sharing', area: 'mynode' },
+    { id: 'node-sharing', label: 'Links and peers', icon: 'users', href: '/settings/sharing?part=links', area: 'mynode' },
     { id: 'node-bundles', label: 'Tools to add', icon: 'plus', href: '/node/bundles', area: 'mynode' },
     { id: 'node-parity', label: 'Home assistant parity', icon: 'list-checks', href: '/node/parity', area: 'mynode', labelKey: 'c_personal.pty_title' },
     // Lane media-worker (W-0633): the media worker of the node.
@@ -178,7 +178,6 @@ const PAGE_ROWS = [
     // Lane monitoring (W-0724, W-0739): Zabbix problems, UniFi devices and the topology tree.
     { id: 'machines', label: 'Machines and network', icon: 'sliders', href: '/machines', area: 'mynode', labelKey: 'c_personal.mon_title' },
     { id: 'machines-graph', label: 'Graph', icon: 'sliders', href: '/machines/graph', area: 'mynode', labelKey: 'c_personal.nvc_title' },
-    { id: 'node-assistant', label: 'Assistant', icon: 'message-square', href: '/node/assistant', area: 'mynode' },
     { id: 'node-assistant-start', label: 'Meet your assistant', icon: 'message-square', href: '/node/assistant/start', area: 'mynode', labelKey: 'c_personal.prg_node_assistant_start', sitemap: false },
     { id: 'node-assistant-shared', label: 'Assistant for everyone', icon: 'users', href: '/node/assistant/shared', area: 'mynode', labelKey: 'c_personal.afl_nav' },
     { id: 'node-assistant-agent', label: 'Coding agent', icon: 'file-text', href: '/node/assistant/agent', area: 'mynode', labelKey: 'c_personal.cab_nav' },
@@ -193,7 +192,7 @@ const PAGE_ROWS = [
     { id: 'node-zone', label: 'Names of this box', icon: 'globe', href: '/node/zone', area: 'mynode', labelKey: 'c_personal.znr_nav' },
     /* ---- Screens and broadcasts */
     { id: 'display-picker', label: 'Who is using this display', icon: 'users', href: '/display', area: 'screens', labelKey: 'c_personal.prg_display_picker' },
-    { id: 'display-home', label: 'Display home', icon: 'home', href: '/display/home', area: 'screens', labelKey: 'c_personal.prg_display_home' },
+    { id: 'display-home', label: 'Display home', icon: 'home', href: '/workspace?part=display', area: 'screens', labelKey: 'c_personal.prg_display_home' },
     { id: 'display-guest', label: 'Guest display', icon: 'user', href: '/display/guest', area: 'screens', labelKey: 'c_personal.prg_display_guest' },
     // Lane layouts-undo (W-0734): the screens of a display, a layout of tiles.
     { id: 'display-screens', label: 'Screens', icon: 'home', href: '/display/screens', area: 'screens', labelKey: 'c_personal.lay_title' },
@@ -217,10 +216,9 @@ const PAGE_ROWS = [
     { id: 'guest-call', label: 'A call as a guest', icon: 'users', href: '/guest-call', area: 'rooms', labelKey: 'c_personal.prg_guest_call', sitemap: false },
     { id: 'guest-call-after', label: 'After a guest call', icon: 'users', href: '/guest-call/after', area: 'rooms', labelKey: 'c_personal.prg_guest_call_after', sitemap: false },
     /* ---- Me & my account */
-    { id: 'home', label: 'Today', icon: 'home', href: '/civic', area: 'me', contract: 'civic/today.html', phase: 3 },
+    { id: 'home', label: 'Today', icon: 'home', href: '/workspace?part=community', area: 'me', contract: 'civic/today.html', phase: 3 },
     /* The page a visitor sees before signing in. A signed-in person is sent on to Today. */
     { id: 'front-door', label: 'Front page', icon: 'globe', href: '/', area: 'me', labelKey: 'c_personal.prg_front_door', sitemap: false },
-    { id: 'launchpad', label: 'Welcome', icon: 'globe', href: '/launchpad', area: 'me', contract: 'index.html' },
     { id: 'join', label: 'You’re invited (arrival)', icon: 'user', href: null, area: 'me', contract: 'civic/join.html', phase: 3 },
     { id: 'onboarding', label: 'Create your account', icon: 'user', href: '/register', area: 'me', contract: 'civic/onboarding.html' },
     /* The sign-in pages (routes/auth.php). A person reaches them from the front page, not from a menu. */
@@ -423,7 +421,6 @@ const PAGE_ROWS = [
    another name and icon; `id` is then the name of that menu item. */
 const PLAYER_MENU = [
     { page: 'live-rooms' },
-    { page: 'home' },
     { page: 'workspace-home', id: 'workspace', label: 'My workspace', icon: 'clock' },
     { page: 'node-home', id: 'my-node', label: 'My box', icon: 'sliders' },
     { page: 'jurisdiction-browser', icon: 'map' },
@@ -500,7 +497,6 @@ const NODE_MENU = [
     ['data', 'node-data'],
     ['sharing', 'node-sharing'],
     ['bundles', 'node-bundles'],
-    ['assistant', 'node-assistant'],
 ];
 
 /* The host pages: [key a page passes as `current`, page id, group, name on the tab]. */
@@ -699,8 +695,8 @@ export function bodyHref(kind, id) {
    any signed-in player (no role-gated pages). */
 export const TOUR = [
     { act: 'Arrive', href: '/register', title: 'Create your account', blurb: 'A name and a way back in. Nothing here is asked to prove you deserve a vote. Living somewhere is the whole test.' },
-    { act: 'Arrive', href: '/launchpad', title: 'Explore the world', blurb: 'Choose a place or civic role, then continue into community, work, or learning.' },
-    { act: 'Arrive', href: '/civic', title: 'Home', blurb: 'What’s happening now, and what’s yours to act on.' },
+    { act: 'Arrive', href: '/explore', title: 'Explore the world', blurb: 'Choose a place or civic role, then continue into community, work, or learning.' },
+    { act: 'Arrive', href: '/workspace?part=community', title: 'Home', blurb: 'What’s happening now, and what’s yours to act on.' },
     { act: 'Arrive', href: '/civic/record', title: 'My record', blurb: 'Your civic life in one place: residency, votes cast (never how), and your public acts.' },
     { act: 'Arrive', href: '/journeys', title: 'Journeys', blurb: 'Learn by doing. Each journey walks one real process; finishing one goes on your profile.' },
     { act: 'Arrive', href: '/learn', title: 'Learn', blurb: 'Plain-language explanations of how any of this works. Reading costs nothing and unlocks nothing. Knowing is not a qualification.' },
@@ -787,7 +783,7 @@ export const TOUR = [
    already present as TOUR stops resolve; the rest are skipped, so this list can
    name aspirational stops without breaking as surfaces wire (Slice 4). */
 export const FIRST_VISIT = [
-    '/civic',
+    '/workspace?part=community',
     '/civic/residency',
     '/jurisdictions',
     '/civic/square',

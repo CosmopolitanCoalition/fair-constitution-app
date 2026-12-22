@@ -233,12 +233,15 @@ class TodayFeedTest extends TestCase
         $this->onLivePg(function () {
             $user = $this->aUser('Home Visitor');
 
+            // Work row W-0579: the old address leads to the community part of the one start page.
+            $this->actingAs($user)->get('/civic')->assertRedirect('/workspace?part=community');
+
             // The feed is deferred (2027-01-09): the first response paints without it.
             $this->actingAs($user)
-                ->get('/civic')
+                ->get('/workspace?part=community')
                 ->assertOk()
                 ->assertInertia(fn (Assert $page) => $page
-                    ->component('Civic/Home')
+                    ->component('Personal/Home')
                     ->missing('feed')
                     // The pre-3b props stay wired (other consumers + tests).
                     ->has('claim')
@@ -253,10 +256,10 @@ class TodayFeedTest extends TestCase
                 ->withHeaders([
                     'X-Inertia' => 'true',
                     'X-Inertia-Version' => (string) \Inertia\Inertia::getVersion(),
-                    'X-Inertia-Partial-Component' => 'Civic/Home',
+                    'X-Inertia-Partial-Component' => 'Personal/Home',
                     'X-Inertia-Partial-Data' => 'feed',
                 ])
-                ->get('/civic')
+                ->get('/workspace?part=community')
                 ->assertOk()
                 ->assertJsonStructure(['props' => ['feed' => ['rows', 'total', 'calendar', 'record']]]);
         });

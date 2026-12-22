@@ -55,6 +55,8 @@ const session = ref(null);
 /** idle | active | retrying | lost */
 const phase = ref('idle');
 const recovering = ref(false);
+/** W-0548: the room whose call a page shows with its own controls now. The floating window then stays away. */
+const shownHere = ref(null);
 /** A screen share that was on before the call dropped. A browser needs a click to start one, so the person is asked. */
 const shareLost = ref(false);
 
@@ -291,7 +293,7 @@ async function recover() {
 const peopleCount = computed(() => voice.participants.value.length);
 
 export function useCall() {
-    return { session, phase, recovering, shareLost, voice, peopleCount, startCall, endCall, recover, clearShareLost: () => { shareLost.value = false; }, isFor: (room) => session.value?.room === room };
+    return { session, phase, recovering, shownHere, shareLost, voice, peopleCount, startCall, endCall, recover, clearShareLost: () => { shareLost.value = false; }, isFor: (room) => session.value?.room === room };
 }
 
 export default useCall;

@@ -8,7 +8,7 @@ use App\Domain\Forms\FormRegistry;
  * W-0602 - the coverage pin: every constitutional form, and the assistant tool that can file it.
  *
  * A form is filed by one of three:
- *   own      a tool made for that one form (the ballot card files F-IND-007)
+ *   own      a tool made for that one form (the ballot cards file F-IND-007, F-IND-008 and F-ORG-010)
  *   general  the general form tool, for the forms it has a field list for (W-0596)
  *   none     no tool. The person files it on its page.
  *
@@ -25,7 +25,7 @@ class FormCoverage
     public const PIN = 'tests/fixtures/assistant_form_coverage.json';
 
     /** Forms that a tool of their own files: form id => tool id. */
-    public const OWN = ['F-IND-007' => BallotTools::CAST, 'F-IND-008' => BallotTools::REFERENDUM];
+    public const OWN = ['F-IND-007' => BallotTools::CAST, 'F-IND-008' => BallotTools::REFERENDUM, 'F-ORG-010' => BallotTools::BOARD_CHAIR];
 
     /** The id of the general form tool. */
     public const GENERAL = 'frm_file_form';

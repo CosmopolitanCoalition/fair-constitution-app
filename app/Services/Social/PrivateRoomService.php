@@ -272,11 +272,12 @@ class PrivateRoomService
     }
 
     /**
-     * social_spaces.jurisdiction_id is NOT NULL — a private room has no real jurisdiction, so anchor it
-     * to the owner's deepest active residency, else the world root. The anchor is bookkeeping only; the
-     * room's access is membership, never this jurisdiction.
+     * A private room has no real jurisdiction. Its row is anchored to the owner's deepest active
+     * residency, else the first place of the box. A box that holds no place (a new box of one person)
+     * gives null: the column may be empty (migration 2027_01_29_090000). The anchor is bookkeeping
+     * only; the room's access is membership, never this jurisdiction.
      */
-    private function anchorJurisdiction(User $owner): string
+    private function anchorJurisdiction(User $owner): ?string
     {
         $own = DB::table('residency_confirmations as rc')
             ->join('jurisdictions as j', 'j.id', '=', 'rc.jurisdiction_id')
@@ -292,6 +293,6 @@ class PrivateRoomService
 
         $root = DB::table('jurisdictions')->whereNull('deleted_at')->orderBy('adm_level')->value('id');
 
-        return (string) $root;
+        return $root === null ? null : (string) $root;
     }
 }

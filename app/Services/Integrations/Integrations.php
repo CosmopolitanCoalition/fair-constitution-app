@@ -268,6 +268,9 @@ class Integrations
             }
             $template = self::provider($provider);
             if (! empty($template['template'])) {
+                if (($template['reach'] ?? '') === 'snmp') {
+                    return \App\Services\Monitoring\SnmpDevice::check($cfg, $c['secret']);
+                }
                 if (isset($template['reach'])) {
                     return ['ok' => true, 'message' => $template['reach'] === 'browser' ? 'Saved. This service is reached from your own browser, not from the box.' : 'Saved. A stream target is used when a room is sent out. It has no test call.'];
                 }

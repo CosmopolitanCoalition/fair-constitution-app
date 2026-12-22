@@ -10,6 +10,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fleet  # noqa: E402
@@ -136,6 +137,33 @@ class FleetTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(self.box_lines(lines)), 3)
         self.assertTrue(all("--state" in c[1] for c in runner.calls))
+
+    def test_state_line_shows_pending_tree_and_display(self):
+        # W-0795: the read-only mode of a box also gives its pending database changes, its tree and its display page.
+        r = {"box": "one", "state": "state", "version": "v-test", "commit": NEW, "healthy": True, "step": "state",
+             "pending": 2, "tree": "clean", "display": "/workspace/rooms"}
+        text = fleet.line_for(r, 1.5)
+        self.assertIn("pending 2", text)
+        self.assertIn("tree clean", text)
+        self.assertIn("display /workspace/rooms", text)
+        self.assertIn("pending ?", fleet.line_for(dict(r, pending=-1), 1.5))
+        sat = fleet.line_for(dict(r, kind="satellite", services="voice:active,device:active", pending=-1), 1.5)
+        self.assertIn("helper box (voice:active,device:active)", sat)
+        self.assertNotIn("pending", sat)
+        # An update line and an older box script (no such fields) keep the former line.
+        self.assertNotIn("pending", fleet.line_for({"box": "one", "state": "state", "commit": NEW, "healthy": True, "step": "state"}, 1.0))
+        self.assertNotIn("pending", fleet.line_for(dict(r, state="updated"), 1.0))
+
+    def test_ssh_settings_file_of_the_desk(self):
+        # W-0795: the boxes of a desk can be named by address in an untracked ssh settings file.
+        self.assertEqual(fleet.ssh_base(config="")[:2], ["ssh", "-o"])
+        self.assertEqual(fleet.ssh_base(config="C:/desk/ssh_config")[:3], ["ssh", "-F", "C:/desk/ssh_config"])
+        self.assertIn("BatchMode=yes", fleet.ssh_base(config="x"))
+        with mock.patch.dict(os.environ, {"FLEET_SSH_CONFIG": "/tmp/other"}):
+            self.assertEqual(fleet.ssh_base()[1:3], ["-F", "/tmp/other"])
+        with mock.patch.dict(os.environ, {"FLEET_SSH_CONFIG": ""}):
+            self.assertEqual(fleet.ssh_base(exists=lambda p: True)[1:3], ["-F", fleet.DEFAULT_SSH_CONFIG])
+            self.assertNotIn("-F", fleet.ssh_base(exists=lambda p: False))
 
     def test_update_command_shape(self):
         runner = FakeRunner()

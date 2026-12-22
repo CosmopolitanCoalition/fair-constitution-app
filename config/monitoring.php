@@ -19,10 +19,16 @@ return [
     'problems_shown' => (int) env('MONITORING_PROBLEMS_SHOWN', 200),
     // The deepest level the topology tree draws.
     'tree_depth' => (int) env('MONITORING_TREE_DEPTH', 12),
+    // A read of a device over SNMP: the seconds one try waits, the tries before the device counts as offline, and the most ports read.
+    'snmp_timeout' => (float) env('MONITORING_SNMP_TIMEOUT', 2),
+    'snmp_tries' => (int) env('MONITORING_SNMP_TRIES', 3),
+    'snmp_ports' => (int) env('MONITORING_SNMP_PORTS', 128),
     // The priority table a new connection starts with. 1 interrupts, 2 is said once, 3 waits for the digest, 0 is ignored.
     'priorities' => [
         // Zabbix severities: 0 not classified, 1 information, 2 warning, 3 average, 4 high, 5 disaster.
         'zabbix' => ['0' => 3, '1' => 3, '2' => 3, '3' => 2, '4' => 1, '5' => 1],
+        // A device the box watches itself over SNMP. A port goes down each time a computer on it sleeps, so that starts as ignored.
+        'snmp' => ['device_offline' => 2, 'port_down' => 0],
         'unifi' => ['device_offline' => 2, 'wan_down' => 1, 'unknown_client' => 2],
     ],
 ];

@@ -5,7 +5,7 @@
 // had what was left, which was almost nothing, and it was allowed to break anywhere.
 //
 //   - on a phone the title is ONE line, cut with an ellipsis, never broken inside a word;
-//   - the least important controls give way first (the bell and Demo at 30rem, Learn and the
+//   - the least important controls give way first (the bell, Learn and Demo at 30rem, the
 //     space mark at 24rem); the back button, the assistant and the person menu always stay;
 //   - each control that gives way is in the person menu then, so nothing is out of reach;
 //   - the room the title keeps at 360 pixels, read from the rules of frame.css (no browser).
@@ -60,6 +60,7 @@ const CONTROLS = [
     { name: 'bell', sel: '.frame-head .frame-bell', px: TARGET },
     { name: 'messages', sel: '.frame-messages', px: TARGET },
     { name: 'keys', sel: '.frame-keys', px: TARGET },
+    { name: 'search', sel: null, px: TARGET },
     { name: 'assistant', sel: null, px: TARGET },
     { name: 'person', sel: null, px: TARGET + 0.4 * REM },
 ];
@@ -82,7 +83,7 @@ test('the least important controls give way first; back, the assistant and the p
     const order = (w) => CONTROLS.filter((c) => c.sel && hidden(c.sel, w)).map((c) => c.name);
     assert.deepEqual(order(1280), [], 'a wide screen shows every control');
     assert.deepEqual(order(600), ['messages', 'keys'], 'a small tablet: messages and keys are in the person menu (lane F2)');
-    assert.deepEqual(order(480), ['Demo', 'bell', 'messages', 'keys']);
+    assert.deepEqual(order(480), ['Learn', 'Demo', 'bell', 'messages', 'keys']);
     assert.deepEqual(order(360), ['space mark', 'Learn', 'Demo', 'bell', 'messages', 'keys']);
     // The labels and the carets of Learn and Demo go before any button does.
     assert.equal(value('.frame-head .cmdbar-caret', 'display', 600), 'none');
@@ -99,9 +100,35 @@ test('the title keeps room at 360 pixels', () => {
         const gaps = (shown.length + 1) * 0.5 * REM; // the row gap and the tools gap, at most var(--space-2)
         return w - pad - gaps - shown.reduce((n, c) => n + c.px, 0);
     };
-    assert.ok(room(360) >= 8 * REM, 'at 360 px the title has ' + room(360) + ' px, at least 8rem');
-    assert.ok(room(320) >= 6 * REM, 'at 320 px the title has ' + room(320) + ' px');
+    assert.ok(room(360) >= 6 * REM, 'at 360 px the title has ' + room(360) + ' px, at least 6rem');
+    assert.ok(room(390) >= 5 * REM, 'at 390 px the title has ' + room(390) + ' px');
+    assert.ok(room(320) >= 3.5 * REM, 'at 320 px the title has ' + room(320) + ' px');
     assert.equal(value('.frame-head .hdr-row', 'padding-inline', 360), 'var(--space-2)');
+});
+
+test('W-0548: the row is as wide as the phone, and the empty part of it does not take the room of the title', () => {
+    // .app-header wraps. A wrapping column takes the width of its widest line, so the row was 488 px on a 390 px phone.
+    for (const w of [320, 390, 1280]) assert.equal(value('.app-header.frame-head', 'flex-wrap', w), 'nowrap', w + 'px');
+    assert.match(shell, /class="app-header frame-head"/);
+    assert.equal(value('.frame-head .header-spacer', 'display', 390), 'none');
+    assert.equal(value('.frame-head .header-spacer', 'display', 1280), null, 'a wide header keeps it');
+});
+
+test('W-0548: a phone on its side keeps the title and the person button on the screen', () => {
+    for (const w of [667, 844, 932]) {
+        for (const sel of ['.frame-messages', '.frame-keys', '.frame-head .frame-tools .which-box']) assert.ok(hidden(sel, w), sel + ' at ' + w);
+        assert.equal(value('.frame-head .cmdbar-lbl', 'position', w), 'absolute', 'Learn and Demo show their picture only at ' + w);
+        assert.equal(value('.frame-head .frame-crumb', 'min-inline-size', w), '8rem');
+        assert.equal(value('.frame-narrow-dot', 'display', w), 'grid', 'what waits shows on the person button at ' + w);
+    }
+    assert.equal(value('.frame-narrow-dot', 'display', 1280), 'none');
+    assert.match(shell, /v-if="messagesUnread \+ unread \+ noticeNeeds > 0" class="frame-dot frame-narrow-dot"/);
+});
+
+test('W-0548: the header buttons that open a panel are round, as the others', () => {
+    assert.equal(value('.frame-head .popover > summary.frame-icon-btn', 'padding', 390), '0');
+    assert.equal(value('.frame-head .popover > summary.frame-icon-btn', 'border-radius', 390), 'var(--radius-full)');
+    assert.equal(value('.frame-head .popover > summary.frame-person', 'padding', 390), '.2rem');
 });
 
 test('what gives way is in the person menu on a phone', () => {

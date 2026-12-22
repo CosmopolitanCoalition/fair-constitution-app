@@ -77,7 +77,7 @@ class PeopleController extends Controller
             'q' => $q, 'page' => $page, 'more' => $more,
             'registration' => \App\Support\RegistrationGate::mode(),
             'invites' => $this->invites($request),
-            'verification' => ['mode' => ResidentVerification::mode(), 'owner_path' => $ownerPath,
+            'verification' => ['mode' => ResidentVerification::mode(), 'at_once' => ResidentVerification::onDeclaration(), 'owner_path' => $ownerPath,
                 'days' => (int) app(\App\Services\ResidencyService::class)->rule()['days']],
         ]);
     }

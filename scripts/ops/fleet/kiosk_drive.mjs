@@ -281,6 +281,8 @@ export function sizesInPage(doc, win, minFont, minControl) {
     };
     var inView = function (r) { return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw; };
     var shown = function (el) {
+        // The inside of a closed part (details) has a size and is not drawn.
+        if (el.checkVisibility && !el.checkVisibility()) return false;
         var s = win.getComputedStyle(el);
         return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) !== 0;
     };
@@ -341,6 +343,8 @@ export function sizesInPage(doc, win, minFont, minControl) {
 
 /* ------------------------------------------------------------------ the protocol */
 
+const SOCKET_REFUSED = 'the page socket did not open';
+
 /** One page of the browser over its socket. `Socket` is the WebSocket class to use. */
 export class Session {
     constructor(url, Socket) {
@@ -350,7 +354,7 @@ export class Session {
         this.ws = new Socket(url);
         this.ready = new Promise((resolve, reject) => {
             this.ws.addEventListener('open', () => resolve());
-            this.ws.addEventListener('error', () => reject(new Error('the page socket did not open')));
+            this.ws.addEventListener('error', () => reject(new Error(SOCKET_REFUSED)));
         });
         this.ws.addEventListener('message', ev => this.#heard(ev.data));
         this.ws.addEventListener('close', () => {
@@ -569,7 +573,15 @@ export async function run(argv, env = {}) {
         print({ ok: true, command, ...result });
         return 0;
     } catch (e) {
-        print({ ok: false, command, error: e instanceof Error ? e.message : String(e) });
+        const message = e instanceof Error ? e.message : String(e);
+        // The list of pages was read, so the port and the tunnel work. Seen on Discovery (2026-12-22):
+        // with the browser rules of the display on, the browser lists its pages and refuses each
+        // page socket with HTTP 403 "Target is not inspectable".
+        if (message === SOCKET_REFUSED) {
+            print({ ok: false, command, error: message, cause: 'The browser answered the list of pages and refused the page. The browser rules of the display do this: LOCK_BROWSER=yes in its settings file turns the developer tools off, and the driver uses them. On such a display the driver lists the pages and does nothing else.' });
+            return 1;
+        }
+        print({ ok: false, command, error: message });
         return e instanceof UsageError ? 2 : 1;
     } finally {
         session.close();

@@ -9,6 +9,7 @@
 #   cga_light_bound_mb  the host size below which the light install is chosen
 #   cga_install_mode    light or full, for a host size
 #   cga_light_caps      the container caps of the light set, as KEY=VALUE lines
+#   cga_disk_source     the disk that holds a folder, or the folder it will be made in (reads only)
 #   cga_disk_is_sd      is a block device an SD card
 #   cga_sd_write_options  the settings that lower writes on an SD card, as KEY=VALUE lines
 #   cga_sha256_expected the checksum a SHA256SUMS file lists for one file name
@@ -534,6 +535,22 @@ cga_light_caps() {
   if [ "$sum_need" -gt "$budget" ]; then
     printf 'LIGHT_BELOW_MINIMUM=%s\n' $(( sum_need * 100 / pct + 1 ))
   fi
+}
+
+# cga_disk_source <folder>
+# The mount source of the disk that holds the folder, such as /dev/mmcblk0p2. A folder that is not
+# made yet is read through its nearest parent that exists: on a blank Raspberry Pi the Docker data
+# folder is absent until Docker starts, and findmnt gives no answer for an absent path (Discovery,
+# 2026-12-22: the SD card was not seen). Prints nothing when it cannot be read.
+cga_disk_source() {
+  local d="$1"
+  case "$d" in /*) ;; *) return 0 ;; esac
+  command -v findmnt >/dev/null 2>&1 || return 0
+  while [ ! -e "$d" ] && [ "$d" != "/" ]; do
+    d="${d%/*}"; [ -n "$d" ] || d="/"
+  done
+  findmnt -n -o SOURCE --target "$d" 2>/dev/null | head -n 1
+  return 0
 }
 
 # cga_disk_is_sd <block device or mount source>

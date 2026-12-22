@@ -87,6 +87,7 @@ import { useCarVoice } from '@/Layouts/carVoice.js';
 import { isBarForm, menuForm } from '@/Layouts/shellMenu.js';
 import { pairedScreenTitle } from '@/Layouts/pairedScreen.js';
 import { startDeviceMode, useDeviceMode } from '@/lib/deviceMode.js';
+import { TALK_EVENT, startCarMotion, stopCarMotion, useCarMotion } from '@/lib/carMotion.js';
 import { PAGES, PLAYER_NAV, SITEMAP } from '@/registry/surfaces.js';
 import { startContinue } from '@/composables/useContinue';
 import { LOCALES, persistLocale, setLocale } from '@/i18n/index.js';
@@ -129,6 +130,14 @@ const navOut = computed(() => (carSession.value ? page.props.car?.navigation_url
 const navIsWeb = computed(() => /^https?:/i.test(navOut.value));
 const voice = useCarVoice(pagePath, () => t('c_personal.dvs_car_thinking'));
 const { listening: voiceListening, speechSupported: voiceSupported, heard: voiceHeard, lastReply: voiceReply, showReply: voiceShown } = voice;
+/* Work row W-0925, the driving rule: a paired car screen follows the speed. While it moves the car
+   pages show no typing field and no message body. A page presses the voice button with "car:talk". */
+const { moving: carMoving } = useCarMotion();
+const startMotion = () => startCarMotion({ car: carSession.value, ...(page.props.car?.motion ?? {}) });
+const pressVoice = () => voice.talk();
+onMounted(() => { startMotion(); window.addEventListener(TALK_EVENT, pressVoice); });
+watch(() => [carSession.value, page.props.car?.motion?.source], startMotion);
+onBeforeUnmount(() => { stopCarMotion(); window.removeEventListener(TALK_EVENT, pressVoice); });
 
 /* ---------------------------------------------- shared props (defensive) */
 const auth = computed(() => page.props.auth ?? {});
@@ -483,6 +492,8 @@ onBeforeUnmount(() => {
                             <summary class="frame-person" :title="t('header.persona')">
                                 <span class="avatar" aria-hidden="true">{{ initials }}</span>
                                 <span class="frame-pname">{{ person?.name }}</span>
+                                <!-- On a phone the messages and the bell are in this menu, so what waits shows here (W-0548). -->
+                                <span v-if="messagesUnread + unread + noticeNeeds > 0" class="frame-dot frame-narrow-dot">{{ messagesUnread + unread + noticeNeeds }}</span>
                             </summary>
                             <div class="popover-panel">
                                 <span class="eyebrow">{{ person?.name }}</span>
@@ -507,7 +518,7 @@ onBeforeUnmount(() => {
                                     {{ t('c_gap_shell_operator.app_shell_v2.settings', 'Settings') }}
                                 </Btn>
                                 <Btn variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="message-square" @click="messenger.togglePanel()">
-                                    {{ t('c_frame.messages') }}
+                                    {{ t('c_frame.messages') }}<template v-if="messagesUnread > 0"> ({{ messagesUnread }})</template>
                                 </Btn>
                                 <Btn as="a" href="/keys" variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="key">
                                     {{ t('c_frame.pg_keys') }}
@@ -623,9 +634,9 @@ onBeforeUnmount(() => {
         </template>
 
         <!-- Car mode: what the assistant heard and said, above the bar. -->
-        <p v-if="showVoice && voiceShown && (voiceListening || voiceHeard || voiceReply) && pagePath !== '/car'"
+        <p v-if="showVoice && voiceShown && (voiceListening || (!carMoving && (voiceHeard || voiceReply))) && pagePath !== '/car'"
            class="shell-reply" role="status" :aria-label="t('c_personal.shm_reply')" @click="voiceShown = false">
-            <template v-if="voiceListening">{{ voiceHeard || t('c_personal.dvs_car_listening') }}</template>
+            <template v-if="voiceListening">{{ (!carMoving && voiceHeard) || t('c_personal.dvs_car_listening') }}</template>
             <template v-else>{{ voiceReply }}</template>
         </p>
 

@@ -162,8 +162,7 @@ final class ChallengeGuide
 
     private function override(?ConstitutionalChallenge $c): array
     {
-        $proposal = $c === null ? null : ChamberVoteProposal::query()->where('proposal_kind', ChamberVoteProposal::KIND_JUDICIARY_OVERRIDE)
-            ->where('payload->challenge_id', (string) $c->id)->orderByDesc('created_at')->first();
+        $proposal = $c === null ? null : ChamberVoteProposal::query()->overrideOf($c)->orderByDesc('created_at')->first();
         $vote = $proposal?->vote_id !== null ? ChamberVote::query()->find((string) $proposal->vote_id) : null;
         if ($vote === null) {
             return ['status' => 'read', 'found' => false, 'lines' => [self::line('chg_o_none')]];
@@ -242,8 +241,7 @@ final class ChallengeGuide
         if ($r['status'] !== 'accepted') {
             return $r;
         }
-        $proposal = ChamberVoteProposal::query()->where('proposal_kind', ChamberVoteProposal::KIND_JUDICIARY_OVERRIDE)
-            ->where('payload->challenge_id', (string) $c->id)->orderByDesc('created_at')->firstOrFail();
+        $proposal = ChamberVoteProposal::query()->overrideOf($c)->orderByDesc('created_at')->firstOrFail();
         $vote = ChamberVote::query()->findOrFail((string) $proposal->vote_id);
         $members = LegislatureMember::query()->where('legislature_id', (string) $vote->body_id)
             ->whereIn('status', LegislatureMember::CURRENT_STATUSES)->orderBy('seat_no')->with('user')->get();

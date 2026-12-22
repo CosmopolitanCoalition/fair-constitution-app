@@ -15,17 +15,23 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * WHO VERIFIES A RESIDENT (work row W-1069; the desk recommendation of the open rubric question
- * residency-who-verifies, 2026-12-20). This class is the one owner of the policy.
+ * WHO VERIFIES A RESIDENT (work rows W-1069 and W-1085; the operator's answer to the rubric
+ * question residency-who-verifies, 2026-12-20). This class is the one owner of the policy.
+ *
+ * THE ANSWER. Residency is instant where a person declares their address, for now. Nobody
+ * verifies yet. The waiting days and the identity check come back when outside identity services
+ * of a jurisdiction are connected. The mode 'declared' is this answer and the default. The other
+ * modes stay for the day the identity services are connected.
  *
  * WHAT A VERIFICATION IS. A verified person who states a home is a resident at once. A person
  * with no verification is confirmed by the check-ins over residency_confirmation_days, as before.
  * A verification removes the wait and nothing else. It is never a condition of the vote or of
  * candidacy (Art. I: no requirement beyond residency).
  *
- * THE MODE (config cga.residency_verification) is the answer to the rubric question. The operator
- * may choose another option; only this class reads the mode.
+ * THE MODE (config cga.residency_verification). Only this class reads it.
  *
+ *   declared    a declared home is confirmed at once for every person. No path: nobody verifies,
+ *               nobody vouches, and no other resident is shown a pending home.
  *   owner       1. The owner of the box verifies a person of the box (F-IND-030).
  *               2. A verified resident of a place vouches for a person who claims a home in the
  *                  same place (F-IND-031). The person is verified when the vouchers reach the
@@ -48,6 +54,8 @@ use Illuminate\Support\Str;
  */
 class ResidentVerification
 {
+    public const MODE_DECLARED = 'declared';
+
     public const MODE_OWNER = 'owner';
 
     public const MODE_OWNER_ONLY = 'owner_only';
@@ -56,7 +64,7 @@ class ResidentVerification
 
     public const MODE_WAIT = 'wait';
 
-    public const MODES = [self::MODE_OWNER, self::MODE_OWNER_ONLY, self::MODE_OFFICE, self::MODE_WAIT];
+    public const MODES = [self::MODE_DECLARED, self::MODE_OWNER, self::MODE_OWNER_ONLY, self::MODE_OFFICE, self::MODE_WAIT];
 
     public const VIA_OWNER = 'owner';
 
@@ -84,9 +92,15 @@ class ResidentVerification
     /** The mode of this box. An unknown value reads as the default. */
     public static function mode(): string
     {
-        $mode = (string) config('cga.residency_verification', self::MODE_OWNER);
+        $mode = (string) config('cga.residency_verification', self::MODE_DECLARED);
 
-        return in_array($mode, self::MODES, true) ? $mode : self::MODE_OWNER;
+        return in_array($mode, self::MODES, true) ? $mode : self::MODE_DECLARED;
+    }
+
+    /** Is a home confirmed the moment a person declares it, with no verification (the answer of 2026-12-20). */
+    public static function onDeclaration(): bool
+    {
+        return self::mode() === self::MODE_DECLARED;
     }
 
     public static function ownerPath(): bool
@@ -168,6 +182,9 @@ class ResidentVerification
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(__('A person files a verification. The system does not.'), self::CITATION);
+        }
+        if (self::onDeclaration()) {
+            throw new ConstitutionalViolation(__('On this box nobody verifies a resident. A home is confirmed when a person declares it.'), self::CITATION);
         }
         if (! self::ownerPath()) {
             throw new ConstitutionalViolation(__('On this box nobody verifies a resident. A new resident waits the set days.'), self::CITATION);
@@ -332,7 +349,7 @@ class ResidentVerification
     /**
      * The status line of a person: verified and by what, or how long the wait is.
      *
-     * @return array{mode: string, verified: bool, via: ?string, by: ?string, at: ?string, vouchers: int, vouchers_required: int, vouch_path: bool, owner_path: bool}
+     * @return array{mode: string, at_once: bool, verified: bool, via: ?string, by: ?string, at: ?string, vouchers: int, vouchers_required: int, vouch_path: bool, owner_path: bool}
      */
     public function status(User $person): array
     {
@@ -346,6 +363,7 @@ class ResidentVerification
 
         return [
             'mode' => self::mode(),
+            'at_once' => self::onDeclaration() || $verified,
             'verified' => $verified,
             'via' => $verified ? (string) $person->identity_verified_via : null,
             'by' => $row === null ? null : ((string) ($row->display_name ?: $row->name) ?: null),

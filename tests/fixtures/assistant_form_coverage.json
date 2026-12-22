@@ -1,9 +1,9 @@
 {
     "about": "Every constitutional form and the assistant tool that can file it. Written by: php artisan assistant:tool-coverage --write --note=\"why the list changed\". The pin test compares with_no_tool with the code.",
-    "total_forms": 168,
+    "total_forms": 170,
     "notes": {
-        "without_general_form_tool": "W-0602, first pin. The ballot cards file F-IND-007 and F-IND-008. No other form has a tool on a node without the general form tool. Lane N1, 2026-12-19: the list is every form but those two; the 20 forms it left out are in it.",
-        "with_general_form_tool": "Lane N1, 2026-12-19: the field list of every form is derived from its handler and the page that files it (scripts/assistant/derive_form_fields.mjs). 152 of 164 forms have a tool. Each of the 12 forms with no tool has its written reason of law or safety under reasons. Rulings of 2026-12-19, night (waiting-question-timer): F-LEG-053 and F-SPK-013 added; both have a tool. Work row W-1069 (2026-12-20): F-IND-030, F-IND-031 and F-IND-032 added; each has a tool. 155 of 167 forms have a tool. Work row W-1076 (2026-12-20): F-CHR-007 added; it has a tool. 156 of 168 forms have a tool."
+        "without_general_form_tool": "W-0602, first pin. The ballot cards file F-IND-007 and F-IND-008. No other form has a tool on a node without the general form tool. Lane N1, 2026-12-19: the list is every form but those two; the 20 forms it left out are in it. Work row W-0911 (2026-12-22): the board chair ballot card files F-ORG-010.",
+        "with_general_form_tool": "Lane N1, 2026-12-19: the field list of every form is derived from its handler and the page that files it (scripts/assistant/derive_form_fields.mjs). 152 of 164 forms have a tool. Each of the 12 forms with no tool has its written reason of law or safety under reasons. Rulings of 2026-12-19, night (waiting-question-timer): F-LEG-053 and F-SPK-013 added; both have a tool. Work row W-1069 (2026-12-20): F-IND-030, F-IND-031 and F-IND-032 added; each has a tool. 155 of 167 forms have a tool. Work row W-1076 (2026-12-20): F-CHR-007 added; it has a tool. 156 of 168 forms have a tool. Work row W-0911 (2026-12-22): F-ORG-010 has its own ballot card, so it left this list. 157 of 168 forms have a tool. Work row W-0711 (2026-12-22): F-LEG-054 and F-ORG-015 added; both have a tool. 159 of 170 forms have a tool."
     },
     "with_no_tool": {
         "without_general_form_tool": [
@@ -50,11 +50,11 @@
             "F-ORG-007",
             "F-ORG-008",
             "F-ORG-009",
-            "F-ORG-010",
             "F-ORG-011",
             "F-ORG-012",
             "F-ORG-013",
             "F-ORG-014",
+            "F-ORG-015",
             "F-ELB-001",
             "F-ELB-002",
             "F-ELB-003",
@@ -110,6 +110,7 @@
             "F-LEG-051",
             "F-LEG-052",
             "F-LEG-053",
+            "F-LEG-054",
             "F-SPK-001",
             "F-SPK-002",
             "F-SPK-003",
@@ -178,7 +179,6 @@
             "F-IND-001",
             "F-IND-005",
             "F-IND-006",
-            "F-ORG-010",
             "F-ELB-008",
             "F-LEG-010",
             "F-LEG-020",
@@ -193,7 +193,6 @@
         "F-IND-001": "An account is made on the sign-up page. It needs a password, and the assistant never takes a password.",
         "F-IND-005": "A location check is sent by your device. It cannot be typed or spoken.",
         "F-IND-006": "That form is filed by the system. A person does not file it.",
-        "F-ORG-010": "A board chair ballot is a ranked ballot. You mark it yourself on the board page.",
         "F-ELB-008": "A district is drawn on the map. A boundary cannot be typed or spoken, and a wrong shape changes who votes where.",
         "F-LEG-010": "Your order of committees is a ranking. The assistant never carries a ranking outside the ballot path, so no ballot order can pass through this tool. You set it in the committee preference guide or on its page.",
         "F-LEG-020": "This consent is given by your floor vote. No separate filing exists, so that one vote is counted once.",
@@ -478,8 +477,8 @@
         {
             "id": "F-ORG-010",
             "name": "Board Chair Election",
-            "via": "none",
-            "tool": null
+            "via": "own",
+            "tool": "blt_board_chair_vote"
         },
         {
             "id": "F-ORG-011",
@@ -502,6 +501,12 @@
         {
             "id": "F-ORG-014",
             "name": "Internal Dispute",
+            "via": "general",
+            "tool": "frm_file_form"
+        },
+        {
+            "id": "F-ORG-015",
+            "name": "Organization Map",
             "via": "general",
             "tool": "frm_file_form"
         },
@@ -832,6 +837,12 @@
         {
             "id": "F-LEG-053",
             "name": "Demand That a Question Be Put",
+            "via": "general",
+            "tool": "frm_file_form"
+        },
+        {
+            "id": "F-LEG-054",
+            "name": "Institution Map Act",
             "via": "general",
             "tool": "frm_file_form"
         },

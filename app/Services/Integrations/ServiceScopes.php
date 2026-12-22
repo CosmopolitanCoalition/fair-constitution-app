@@ -58,6 +58,7 @@ class ServiceScopes
         'home_assistant' => ['tools' => ['play', 'pause', 'next', 'volume', 'mus_play', 'mus_control'],
             'voice' => ['Turn the TV, a light or a switch on or off', 'Open Home Assistant'], 'routine' => ['Start a scene']],
         'phone' => ['tools' => [], 'voice' => ['Call a person', 'Answer, hold or end a call'], 'routine' => []],
+        'snmp' => ['tools' => ['nvc_problems'], 'voice' => ['Which devices are offline'], 'routine' => []],
         'zabbix' => ['tools' => [], 'voice' => ['Open Zabbix'], 'routine' => []],
         'local_model' => ['tools' => [], 'voice' => ['Use the local model'], 'routine' => [], 'answers' => true],
         'model' => ['tools' => [], 'voice' => [], 'routine' => [], 'answers' => true],

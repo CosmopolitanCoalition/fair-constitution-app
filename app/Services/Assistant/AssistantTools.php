@@ -29,7 +29,7 @@ class AssistantTools
         // Lane routines-tools (W-0601).
         'rtn_new_laws',
         // Lane ballot-path (W-0602).
-        'blt_cast_ballot', 'blt_ballot_approve', 'blt_referendum_vote',
+        'blt_cast_ballot', 'blt_ballot_approve', 'blt_referendum_vote', 'blt_board_chair_vote',
         // Lane timers (W-0623).
         'tmr_timers',
         // Lane music-library (W-0621).
@@ -258,7 +258,7 @@ class AssistantTools
             // Lane routines-tools (W-0601): the newest laws in the places where the person is a resident.
             'rtn_new_laws' => app(\App\Services\Routines\CommunityReads::class)->newLaws($userId),
             // Lane ballot-path (W-0602): the ballot tools make a sealed ballot card. They cast nothing themselves.
-            'blt_cast_ballot', 'blt_ballot_approve', 'blt_referendum_vote' => app(BallotTools::class)->run($userId, $permit->toolId, $args),
+            'blt_cast_ballot', 'blt_ballot_approve', 'blt_referendum_vote', 'blt_board_chair_vote' => app(BallotTools::class)->run($userId, $permit->toolId, $args),
             // Lane timers (W-0623): the person's own timers and alarms, from the person's words.
             'tmr_timers' => app(\App\Services\Timers\SpokenTimers::class)->tool($userId, $args),
             // Lane music-library (W-0621): find music, play it in a room, and control what plays there.

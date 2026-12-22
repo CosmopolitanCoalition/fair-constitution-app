@@ -740,9 +740,10 @@ class EnactmentService
         $this->settings->flush();
 
         // Work row W-0712: the Type B seats of this one legislature are sized again from the
-        // new value. The pass never removes a serving member (TypeBResize).
+        // new value. The pass never removes a serving member: at zero the seats end at the
+        // next general election (PanelSeatsEnd, operator ruling 2026-12-20).
         if ($key === \App\Services\Legislature\TypeBResize::SETTING) {
-            app(\App\Services\Legislature\TypeBResize::class)->resizeForJurisdiction($jurisdictionId);
+            app(\App\Services\Legislature\PanelSeatsEnd::class)->onSettingApplied($jurisdictionId);
         }
 
         // Dependent clock timers re-derive AFTER commit (the job reads

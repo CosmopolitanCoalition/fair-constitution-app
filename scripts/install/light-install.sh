@@ -137,7 +137,7 @@ say "  your own tools and your household work here. Hosting a community is dorma
 # ---------------------------------------------------------------------------
 step "$(txt S0_1_light_step_disk "Check the disk.")"
 DOCKER_ROOT="${CGA_DOCKER_ROOT:-$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || echo /var/lib/docker)}"
-DISK_SOURCE="${CGA_DISK_SOURCE:-$(findmnt -n -o SOURCE --target "$DOCKER_ROOT" 2>/dev/null || true)}"
+DISK_SOURCE="${CGA_DISK_SOURCE:-$(cga_disk_source "$DOCKER_ROOT")}"
 ON_SD=0
 if cga_disk_is_sd "$DISK_SOURCE"; then
   ON_SD=1

@@ -21,7 +21,10 @@ use Tests\TestCase;
 
 /**
  * Lane media-details (W-0727): film and show details and art from an online catalogue, under the
- * owner's own key. A fake catalogue stands in for the real one; one test drives the real
+ * owner's own key. Album cover art and artist details come from a music catalogue that needs no
+ * key, after the owner turns that source on (the last four tests; the catalogue address is faked).
+ *
+ * Lane media-details (W-0727), first part: film and show details, under the owner's own key. A fake catalogue stands in for the real one; one test drives the real
  * connector against a faked catalogue address. Runs on the sqlite fixture connection with a
  * minimal users table. No outside service is called.
  */
@@ -52,10 +55,11 @@ class MediaDetailsTest extends TestCase
             '2026_12_12_140000_owned_credentials', '2026_12_12_160000_signin_providers_and_two_factor', '2026_12_12_230000_credential_types',
             '2026_12_13_120000_create_households', '2026_12_16_110000_create_assistant_refusals_table', '2026_12_16_120000_create_assistant_tool_switches',
             '2026_12_17_170000_create_join_requests_and_peer_links', '2026_12_18_100000_create_item_audiences', '2026_12_27_150000_create_music_library_tables',
-            '2026_12_29_160000_create_media_details_tables'] as $m) {
+            '2026_12_29_160000_create_media_details_tables', '2027_01_28_130000_media_details_artist_info'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
-        config(['media_details.delay_ms' => 0, 'assistant.endpoint' => null, 'assistant.model' => null]);
+        config(['media_details.delay_ms' => 0, 'media_details.music_gap_ms' => 0, 'media_details.music_api' => '', 'media_details.music_cover_base' => '',
+            'media_details.user_agent' => '', 'assistant.endpoint' => null, 'assistant.model' => null]);
         Cache::flush();
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
         // The page test renders the root view. A test box has no built front end.
@@ -492,5 +496,163 @@ class MediaDetailsTest extends TestCase
         $this->actingAs($ann)->putJson('/workspace/music/share', ['household_id' => $home, 'on' => true])->assertOk();
         $this->actingAs($stranger)->getJson("/workspace/media/details/{$album->id}")->assertOk()->assertJsonPath('item.artist', 'Ann Band');
         $this->actingAs($stranger)->getJson("/workspace/media/details/{$film->id}")->assertNotFound();
+    }
+
+    // ── Lane media (W-0727): album and artist details from the catalogue that needs no key ─────
+
+    private const ALBUM = '11111111-2222-4333-8444-555555555555';
+
+    private const ARTIST = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+
+    /** The music catalogue and the cover archive, faked at their real addresses. Every other address answers "not found". */
+    private function fakeMusicCatalogue(array $over = []): void
+    {
+        Http::fake($over + [
+            'https://musicbrainz.org/ws/2/release-group?*' => Http::response(['release-groups' => [
+                ['id' => '99999999-2222-4333-8444-555555555555', 'title' => 'Night Songs', 'first-release-date' => '1971', 'primary-type' => 'Single', 'artist-credit' => [['name' => 'Other Band', 'artist' => ['id' => self::ARTIST, 'name' => 'Other Band']]]],
+                ['id' => self::ALBUM, 'title' => 'Night Songs', 'first-release-date' => '1994-05-02', 'primary-type' => 'Album', 'artist-credit' => [['name' => 'Ann Band', 'artist' => ['id' => self::ARTIST, 'name' => 'Ann Band']]]],
+            ]]),
+            'https://musicbrainz.org/ws/2/release-group/'.self::ALBUM.'*' => Http::response(['id' => self::ALBUM, 'title' => 'Night Songs', 'first-release-date' => '1994-05-02',
+                'artist-credit' => [['name' => 'Ann Band', 'joinphrase' => '', 'artist' => ['id' => self::ARTIST, 'name' => 'Ann Band']]]]),
+            'https://musicbrainz.org/ws/2/artist/'.self::ARTIST.'*' => Http::response(['id' => self::ARTIST, 'name' => 'Ann Band', 'type' => 'Group', 'country' => 'GB',
+                'area' => ['name' => 'United Kingdom'], 'life-span' => ['begin' => '1990-03-01', 'end' => '2005', 'ended' => true], 'disambiguation' => 'folk group',
+                'genres' => [['name' => 'folk', 'count' => 9], ['name' => 'rock', 'count' => 2], ['name' => 'ambient', 'count' => 9]]]),
+            'https://coverartarchive.org/release-group/'.self::ALBUM.'/front-500' => Http::response("\xFF\xD8\xFF\xE0cover-art", 200),
+            '*' => Http::response([], 404),
+        ]);
+    }
+
+    /** A folder with one album with no art, one album with its own cover, and one film with no art. */
+    private function musicLibrary(User $u): string
+    {
+        return $this->library($u, [
+            'Music/Ann Band/Night Songs/01 Blue.mp3' => str_repeat("\x00", 40),
+            'Music/Bo Singer/Day Songs/01 Sun.mp3' => str_repeat("\x00", 40),
+            'Music/Bo Singer/Day Songs/cover.jpg' => "\xFF\xD8\xFFown-cover",
+            'The.Long.Road.1999.mkv' => str_repeat("\x00", 64),
+        ]);
+    }
+
+    public function test_an_album_gets_its_cover_and_artist_details_from_the_source_with_no_key(): void
+    {
+        $this->fakeMusicCatalogue();
+        $ann = $this->person('ann@example.test');
+        $dir = $this->musicLibrary($ann);
+
+        // The page lists the two sources. The album source is a switch, off at first. The film catalogue needs a key.
+        $state = $this->actingAs($ann)->getJson('/workspace/media/details/state')->assertOk()->assertJsonPath('run.ready', false)->assertJsonPath('run.kinds', []);
+        $this->assertSame([['tmdb', false, false], ['musicbrainz', false, true]], array_map(fn ($s) => [$s['id'], $s['on'], $s['switch']], $state->json('run.sources')));
+
+        // The person turns the album source on. No key is asked for.
+        $this->actingAs($ann)->postJson('/workspace/media/details/source', ['id' => 'musicbrainz', 'on' => true])->assertOk()
+            ->assertJsonPath('run.ready', true)->assertJsonPath('run.kinds', ['album'])->assertJsonPath('run.key', false);
+        Http::assertNothingSent();
+        $this->actingAs($ann)->postJson('/workspace/media/details/start')->assertOk()->assertJsonPath('run.state', 'done');
+
+        // The album with no art: the cover is stored in its folder, and the artist details are kept.
+        $album = $this->item($ann, 'album', 'Music/Ann Band/Night Songs');
+        $this->assertSame(['matched', 'musicbrainz', self::ALBUM, 'Night Songs', 1994, 'Ann Band'],
+            [(string) $album->state, (string) $album->provider, (string) $album->provider_ref, (string) $album->title, (int) $album->year, (string) $album->artist]);
+        $this->assertSame("\xFF\xD8\xFF\xE0cover-art", file_get_contents($dir.'/Music/Ann Band/Night Songs/folder.jpg'));
+        $this->assertSame('Music/Ann Band/Night Songs/folder.jpg', $album->poster_path);
+        $this->assertTrue((bool) $album->poster_downloaded);
+        $this->assertSame(['name' => 'Ann Band', 'kind' => 'group', 'country' => 'United Kingdom', 'begin' => 1990, 'end' => 2005, 'ended' => true, 'note' => 'folk group',
+            'styles' => ['ambient', 'folk', 'rock']], json_decode((string) $album->artist_info, true));
+        $shown = $this->actingAs($ann)->getJson("/workspace/media/details/{$album->id}")->assertOk();
+        $shown->assertJsonPath('item.artist_info.name', 'Ann Band')->assertJsonPath('item.artist_info.kind', 'group')->assertJsonPath('item.people.0.name', 'Ann Band');
+        $this->assertNotNull($shown->json('item.poster'));
+        $this->actingAs($ann)->get("/workspace/media/details/{$album->id}/art/poster")->assertOk();
+
+        // The search names the album and its artist. The node says a name for itself and sends no key.
+        Http::assertSent(fn (OutRequest $r) => str_starts_with($r->url(), 'https://musicbrainz.org/ws/2/release-group?')
+            && $r['query'] === 'releasegroup:"Night Songs" AND artist:"Ann Band"' && $r->hasHeader('User-Agent') && ! $r->hasHeader('Authorization'));
+        Http::assertSent(fn (OutRequest $r) => $r->url() === 'https://coverartarchive.org/release-group/'.self::ALBUM.'/front-500');
+
+        // The album with its own cover keeps it. The catalogue has no entry for it, and nothing was stored.
+        $own = $this->item($ann, 'album', 'Music/Bo Singer/Day Songs');
+        $this->assertSame(['Music/Bo Singer/Day Songs/cover.jpg', false], [$own->poster_path, (bool) $own->poster_downloaded]);
+        $this->assertSame("\xFF\xD8\xFFown-cover", file_get_contents($dir.'/Music/Bo Singer/Day Songs/cover.jpg'));
+        $this->assertFileDoesNotExist($dir.'/Music/Bo Singer/Day Songs/folder.jpg');
+
+        // The film has no key: it is found, it waits, and the film catalogue was never called.
+        $this->assertSame('pending', (string) $this->item($ann, 'film', 'The.Long.Road.1999.mkv')->state);
+        Http::assertNotSent(fn (OutRequest $r) => str_contains($r->url(), 'themoviedb') || str_contains($r->url(), 'tmdb'));
+        $this->actingAs($ann)->getJson('/workspace/media/details/state')->assertOk()->assertJsonPath('run.left', 0)->assertJsonPath('run.found', 3);
+
+        // A wrong match: the person searches, picks the other result, then clears it. The stored cover goes, the facts go.
+        $found = $this->actingAs($ann)->getJson("/workspace/media/details/{$album->id}/candidates?q=Night+Songs")->assertOk()->json('results');
+        $this->assertSame([['99999999-2222-4333-8444-555555555555', 1971, 'Other Band, Single'], [self::ALBUM, 1994, 'Ann Band, Album']], array_map(fn ($r) => [$r['ref'], $r['year'], $r['summary']], $found));
+        $this->actingAs($ann)->postJson("/workspace/media/details/{$album->id}/clear")->assertOk()->assertJsonPath('item.state', 'cleared')
+            ->assertJsonPath('item.artist_info', null)->assertJsonPath('item.artist', 'Ann Band');
+        $this->assertFileDoesNotExist($dir.'/Music/Ann Band/Night Songs/folder.jpg');
+    }
+
+    public function test_with_no_key_and_the_album_source_off_the_library_works_as_before_with_local_art_only(): void
+    {
+        $this->fakeMusicCatalogue();
+        $ann = $this->person('ann@example.test');
+        $dir = $this->musicLibrary($ann);
+
+        // Nothing is ready: Start says so and no address is called.
+        $said = $this->actingAs($ann)->postJson('/workspace/media/details/start')->assertStatus(422)->json('message');
+        $this->assertStringContainsString('key', (string) $said);
+        $this->actingAs($ann)->get('/workspace/media')->assertOk();
+        $this->actingAs($ann)->get('/workspace/media/details')->assertOk();
+        $this->assertSame(0, DB::table('media_details')->count());
+        $this->assertFileDoesNotExist($dir.'/Music/Ann Band/Night Songs/folder.jpg');
+        $this->assertSame("\xFF\xD8\xFFown-cover", file_get_contents($dir.'/Music/Bo Singer/Day Songs/cover.jpg'));
+
+        // On, then off again: a run that was going on stops at its next step with no call.
+        $this->actingAs($ann)->postJson('/workspace/media/details/source', ['id' => 'musicbrainz', 'on' => true])->assertOk();
+        $this->actingAs($ann)->postJson('/workspace/media/details/source', ['id' => 'musicbrainz', 'on' => false])->assertOk()->assertJsonPath('run.ready', false);
+        DB::table('media_detail_runs')->insert(['user_id' => $ann->id, 'state' => 'looking', 'pending' => '[]', 'started_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame(['more' => false, 'wait_ms' => 0], app(MediaDetails::class)->step((string) $ann->id));
+        $this->assertSame('stopped', DB::table('media_detail_runs')->where('user_id', $ann->id)->value('state'));
+        Http::assertNothingSent();
+
+        // A source that is not known is refused, and another person's switch is their own.
+        $this->actingAs($ann)->postJson('/workspace/media/details/source', ['id' => 'tmdb', 'on' => true])->assertStatus(422);
+        $bo = $this->person('bo@example.test');
+        $this->actingAs($bo)->postJson('/workspace/media/details/source', ['id' => 'musicbrainz', 'on' => true])->assertOk();
+        $this->actingAs($ann)->getJson('/workspace/media/details/state')->assertOk()->assertJsonPath('run.ready', false);
+        // The other choices of the person's media document are kept beside the switch.
+        DB::table('user_media_prefs')->where('user_id', $bo->id)->update(['prefs' => json_encode(['volume' => 0.4, 'details_sources' => ['musicbrainz' => true]])]);
+        $this->actingAs($bo)->postJson('/workspace/media/details/source', ['id' => 'musicbrainz', 'on' => false])->assertOk();
+        $this->assertSame(['volume' => 0.4, 'details_sources' => ['musicbrainz' => false]], json_decode((string) DB::table('user_media_prefs')->where('user_id', $bo->id)->value('prefs'), true));
+    }
+
+    public function test_a_busy_music_catalogue_makes_the_run_wait_and_go_on(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->library($ann, ['Music/Ann Band/Night Songs/01 Blue.mp3' => str_repeat("\x00", 40)]);
+        $this->actingAs($ann)->postJson('/workspace/media/details/source', ['id' => 'musicbrainz', 'on' => true])->assertOk();
+
+        // The catalogue answers "busy" for the artist: the item is not kept half filled, and the run waits.
+        $this->fakeMusicCatalogue(['https://musicbrainz.org/ws/2/artist/*' => Http::response(['error' => 'busy'], 503, ['Retry-After' => '7'])]);
+        $this->actingAs($ann)->postJson('/workspace/media/details/start')->assertOk()->assertJsonPath('run.state', 'waiting');
+        $album = $this->item($ann, 'album', 'Music/Ann Band/Night Songs');
+        $this->assertSame(['pending', null], [(string) $album->state, $album->artist_info]);
+        $this->assertNotNull(DB::table('media_detail_runs')->where('user_id', $ann->id)->value('resume_at'));
+    }
+
+    public function test_both_sources_work_side_by_side_and_each_item_goes_to_its_own_catalogue(): void
+    {
+        $this->fakeMusicCatalogue([
+            'https://api.themoviedb.org/3/search/movie*' => Http::response(['results' => [['id' => 603, 'title' => 'The Long Road', 'release_date' => '1999-03-31', 'overview' => 'A road.']]]),
+            'https://api.themoviedb.org/3/movie/603*' => Http::response(['id' => 603, 'title' => 'The Long Road', 'release_date' => '1999-03-31', 'overview' => 'A long road.', 'poster_path' => null, 'backdrop_path' => null]),
+        ]);
+        $ann = $this->person('ann@example.test');
+        $this->musicLibrary($ann);
+        $this->actingAs($ann)->putJson('/connections/services/tmdb', ['config' => [], 'secret_value' => 'tmdb-token-1'])->assertNoContent();
+        $this->actingAs($ann)->postJson('/workspace/media/details/source', ['id' => 'musicbrainz', 'on' => true])->assertOk()->assertJsonPath('run.kinds', ['film', 'show', 'album']);
+        $this->actingAs($ann)->postJson('/workspace/media/details/start')->assertOk()->assertJsonPath('run.state', 'done');
+
+        $this->assertSame(['matched', 'tmdb'], [(string) $this->item($ann, 'film', 'The.Long.Road.1999.mkv')->state, (string) $this->item($ann, 'film', 'The.Long.Road.1999.mkv')->provider]);
+        $this->assertSame(['matched', 'musicbrainz'], [(string) $this->item($ann, 'album', 'Music/Ann Band/Night Songs')->state, (string) $this->item($ann, 'album', 'Music/Ann Band/Night Songs')->provider]);
+        // The owner's film key never goes to the music catalogue or the cover archive.
+        Http::assertNotSent(fn (OutRequest $r) => (str_contains($r->url(), 'musicbrainz.org') || str_contains($r->url(), 'coverartarchive.org')) && ($r->hasHeader('Authorization') || str_contains($r->url(), 'tmdb-token-1')));
+        $both = $this->actingAs($ann)->getJson('/workspace/media/details/state')->assertOk()->json('run.sources');
+        $this->assertSame([true, true], array_column($both, 'on'));
+        $this->assertNotEmpty($both[1]['attribution']['text']);
     }
 }

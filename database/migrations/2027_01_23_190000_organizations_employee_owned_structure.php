@@ -10,30 +10,30 @@ use Illuminate\Support\Facades\DB;
  * 'employee_owned' (Organization::STRUCTURE_EMPLOYEE_OWNED): a share company whose shares go to
  * its staff. The check on organizations.structure gets the new value. No row changes.
  * PostgreSQL only: the sqlite fixture has no check on this column.
+ *
+ * Each statement is written out in full (2026-12-22), so the two readers of the schema rules
+ * (scripts/audit/schema_rules.py and tests/Feature/Flows/Concerns/BaselineTables.php) read the list.
+ * The statements a box runs are the same as before, word for word.
  */
 return new class extends Migration
 {
-    private const BEFORE = ['stock', 'partnership', 'equal_partnership', 'member_owned', 'worker_owned', 'nonprofit'];
-
     public function up(): void
-    {
-        $this->check([...self::BEFORE, 'employee_owned']);
-    }
-
-    public function down(): void
-    {
-        $this->check(self::BEFORE);
-    }
-
-    /** @param  list<string>  $values */
-    private function check(array $values): void
     {
         if (DB::connection()->getDriverName() !== 'pgsql') {
             return;
         }
-        $list = implode(', ', array_map(fn (string $v) => "'{$v}'::character varying", $values));
         DB::statement('ALTER TABLE organizations DROP CONSTRAINT IF EXISTS organizations_structure_check');
-        DB::statement("ALTER TABLE organizations ADD CONSTRAINT organizations_structure_check CHECK (((structure IS NULL) OR ((structure)::text = ANY ((ARRAY[{$list}])::text[])))) NOT VALID");
+        DB::statement("ALTER TABLE organizations ADD CONSTRAINT organizations_structure_check CHECK (((structure IS NULL) OR ((structure)::text = ANY ((ARRAY['stock'::character varying, 'partnership'::character varying, 'equal_partnership'::character varying, 'member_owned'::character varying, 'worker_owned'::character varying, 'nonprofit'::character varying, 'employee_owned'::character varying])::text[])))) NOT VALID");
+        DB::statement('ALTER TABLE organizations VALIDATE CONSTRAINT organizations_structure_check');
+    }
+
+    public function down(): void
+    {
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            return;
+        }
+        DB::statement('ALTER TABLE organizations DROP CONSTRAINT IF EXISTS organizations_structure_check');
+        DB::statement("ALTER TABLE organizations ADD CONSTRAINT organizations_structure_check CHECK (((structure IS NULL) OR ((structure)::text = ANY ((ARRAY['stock'::character varying, 'partnership'::character varying, 'equal_partnership'::character varying, 'member_owned'::character varying, 'worker_owned'::character varying, 'nonprofit'::character varying])::text[])))) NOT VALID");
         DB::statement('ALTER TABLE organizations VALIDATE CONSTRAINT organizations_structure_check');
     }
 };

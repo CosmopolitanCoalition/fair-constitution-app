@@ -47,6 +47,9 @@ class RoomVoice
         'leave' => ['/^(leave the (room|call|hearing|meeting)|leave this (room|call|hearing|meeting)|hang up the room)$/', 'spoken_room_leave'],
         'mute' => ['/^(mute me|mute my microphone|mute my mic|turn off my microphone)$/', 'spoken_room_mute'],
         'unmute' => ['/^(unmute me|unmute my microphone|unmute my mic|turn on my microphone)$/', 'spoken_room_unmute'],
+        // Work row W-0935: the caption button of the room page (RoomCaptions.vue).
+        'captions_on' => ['/^((turn on|show|start|enable|switch on) (the |live )?(captions|subtitles)|(turn|switch) (the |live )?(captions|subtitles) on|(captions|subtitles) on)$/', 'spoken_room_captions_on'],
+        'captions_off' => ['/^((turn off|hide|stop|disable|switch off) (the |live )?(captions|subtitles)|(turn|switch) (the |live )?(captions|subtitles) off|(captions|subtitles) off)$/', 'spoken_room_captions_off'],
     ];
 
     /** The act the words name, or null. The words are as VoiceCommands reads them: lower case, no marks. */

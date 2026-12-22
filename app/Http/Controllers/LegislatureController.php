@@ -37,13 +37,22 @@ class LegislatureController extends Controller
      * identical signatures; all call sites in this controller are unchanged.
      */
     public function __construct(
-        private readonly \App\Services\DistrictingService $districting,
+        private \App\Services\DistrictingService $districting,
         // Mixed autoseed (2026-07-17): shared childless-leaf-giant detector +
         // Request-free F-ELB-008 commit, so the mass sweep line-splits the
         // giants the composite pass cannot touch — same service the Phase H
         // draw endpoints use.
         private readonly \App\Services\Districting\LeafGiantResolver $leafGiants,
     ) {
+    }
+
+    /**
+     * A page read asks the same seat cascade from indexes (W-0670). Called first by the GET
+     * methods of the districts map page. The editing methods keep the engine's own reads.
+     */
+    private function readSeatsForPage(): void
+    {
+        $this->districting = new \App\Services\Districting\DistrictPageSeats();
     }
 
     /** @see \App\Services\DistrictingService::thresholds() */
@@ -446,6 +455,7 @@ class LegislatureController extends Controller
 
     public function districts(Request $request, string $legislature_id): Response|RedirectResponse
     {
+        $this->readSeatsForPage();
         // Dual-accept the path param: a UUID (legacy / internal links) OR a
         // jurisdiction slug (canonical human-facing form — parity with the
         // jurisdiction viewer at /jurisdictions/{slug}). A slug resolves to the
@@ -715,40 +725,9 @@ class LegislatureController extends Controller
         // has about 650,000 descendants) and held one query for minutes.
         // Stops here when the browser has left or the page's time is up (lane page-abort, W-0672).
         \App\Support\PageAbort::check();
-        $children = DB::select("
-            SELECT DISTINCT ON (j.id)
-                j.id,
-                j.name,
-                j.slug,
-                j.adm_level,
-                j.population,
-                -- type_a_apportioned populated via computeSeatBudget() in PHP
-                -- after this select returns. Cheaper than the prior inline
-                -- subselect, and uses the gated cascade so giants resolve
-                -- correctly (lookup-by-member misses for giants).
-                NULL                                              AS type_a_apportioned,
-                ROUND(CAST(j.population AS numeric) / :quota, 4)  AS fractional_seats,
-                ld.id                                              AS district_id,
-                ld.seats                                           AS district_seats,
-                ld.floor_override,
-                (SELECT COUNT(*) FROM jurisdictions c WHERE c.parent_id = j.id AND c.deleted_at IS NULL) AS child_count,
-                0                                                  AS child_assigned_seats,
-                0                                                  AS child_bonus_seats
-            FROM jurisdictions j
-            LEFT JOIN legislature_district_jurisdictions ldj ON ldj.jurisdiction_id = j.id
-            LEFT JOIN legislature_districts ld
-                ON ld.id = ldj.district_id
-               AND ld.legislature_id = :leg_id
-               AND ld.deleted_at IS NULL
-               {$mapFilter}
-            WHERE j.parent_id  = :scope_id
-              AND j.deleted_at IS NULL
-            ORDER BY j.id, ld.id NULLS LAST
-        ", array_merge([
-            'quota'              => $quota,
-            'leg_id'             => $legislature_id,
-            'scope_id'           => $scopeId,
-        ], $mapBindings));
+        // One row per child with its district: three index reads (App\Support\DistrictChildRows).
+        // type_a_apportioned comes from computeSeatBudget() below.
+        $children = \App\Support\DistrictChildRows::read((string) $scopeId, (string) $legislature_id, $mapId, (float) $quota);
 
         // Giant children of this scope, by the cascade (the one-frame law).
         // giantChildrenForScope() returns direct children of the scope only,
@@ -855,7 +834,18 @@ class LegislatureController extends Controller
         // color_index is NOT pulled here — it's computed below from the
         // adjacency graph of the result set (colorIndicesForDistricts()).
         \App\Support\PageAbort::check();
+        // The member list of the legislature's districts is read first, as one set. The children
+        // of the scope then join it from the covering index, so no place row is read per member.
         $dmRows = DB::select("
+            WITH m AS MATERIALIZED (
+                SELECT ld.id AS district_id, ldj.jurisdiction_id
+                  FROM legislature_districts ld
+                  JOIN legislature_district_jurisdictions ldj
+                    ON ldj.district_id = ld.id AND ldj.jurisdiction_id IS NOT NULL
+                 WHERE ld.legislature_id = :leg_id
+                   AND ld.deleted_at IS NULL
+                   {$mapFilter}
+            )
             SELECT
                 ld.id               AS district_id,
                 ld.seats,
@@ -889,8 +879,8 @@ class LegislatureController extends Controller
                 j_dspar.iso_code   AS district_scope_parent_iso,
                 j_dspar.adm_level  AS district_scope_parent_adm,
                 (j_dspar.parent_id IS NULL) AS district_scope_gp_is_root
-            FROM legislature_districts ld
-            JOIN legislature_district_jurisdictions ldj ON ldj.district_id = ld.id
+            FROM m
+            JOIN legislature_districts ld ON ld.id = m.district_id
                 -- EMISSION EXCLUSIVITY (2026-07-24): drawn districts render via
                 -- the drawn branch; absorption riders must not resurface them
                 -- here (the Perpignan-3 ghost row).
@@ -899,14 +889,11 @@ class LegislatureController extends Controller
                      WHERE ldx.district_id = ld.id AND ldx.subdivision_id IS NOT NULL
                 )
             JOIN jurisdictions j
-                ON j.id = ldj.jurisdiction_id
+                ON j.id = m.jurisdiction_id
                AND j.parent_id = :scope_id
                AND j.deleted_at IS NULL
             JOIN jurisdictions j_dscope ON j_dscope.id = ld.jurisdiction_id AND j_dscope.deleted_at IS NULL
             LEFT JOIN jurisdictions j_dspar ON j_dspar.id = j_dscope.parent_id AND j_dspar.deleted_at IS NULL
-            WHERE ld.legislature_id = :leg_id
-              AND ld.deleted_at IS NULL
-              {$mapFilter}
             ORDER BY ld.seats DESC, j.population DESC
         ", array_merge([
             'quota'    => $ngQuota,   // non-giant quota: member fracs (jfrac) sum to ngBudget
@@ -2174,6 +2161,7 @@ class LegislatureController extends Controller
      */
     public function revealedGeoJson(Request $request, string $legislature_id): JsonResponse
     {
+        $this->readSeatsForPage();
         $scopeId = $request->query('scope');
         if (!$scopeId) {
             return response()->json(['type' => 'FeatureCollection', 'features' => []]);
@@ -4453,6 +4441,7 @@ class LegislatureController extends Controller
      */
     public function districtsAt(Request $request, string $legislature_id): JsonResponse
     {
+        $this->readSeatsForPage();
         $scopeId = $request->query('scope');
         if (!$scopeId || !is_string($scopeId)) {
             return response()->json(['error' => __('scope parameter required')], 422);
@@ -5031,6 +5020,15 @@ class LegislatureController extends Controller
                    AND ld.deleted_at      IS NULL
                    {$incompMapClause}
             ),
+            -- The few places with no shape, from their own small index. Asking each child for
+            -- its shape reads one wide place row per child.
+            shapeless AS MATERIALIZED (
+                SELECT ng.id
+                  FROM interesting_scopes s
+                  JOIN jurisdictions ng ON ng.parent_id = s.scope_id
+                 WHERE ng.geom IS NULL
+                   AND ng.deleted_at IS NULL
+            ),
             scopes_with_districts_only AS (
                 SELECT DISTINCT ld.jurisdiction_id
                   FROM legislature_districts ld
@@ -5047,7 +5045,6 @@ class LegislatureController extends Controller
             JOIN jurisdictions child
                   ON child.parent_id  = j.id
                  AND child.deleted_at IS NULL
-                 AND child.geom       IS NOT NULL
             WHERE
                 -- (a) scope is the root OR has its own districts (already filtered
                 -- by interesting_scopes, but enforced again so a root-without-districts
@@ -5059,6 +5056,8 @@ class LegislatureController extends Controller
                 AND child.id NOT IN (SELECT jurisdiction_id FROM district_members)
                 -- (c2) child is not itself a giant drill-down scope
                 AND child.id NOT IN (SELECT jurisdiction_id FROM scopes_with_districts_only)
+                -- (c3) child has a shape
+                AND child.id NOT IN (SELECT id FROM shapeless)
             GROUP BY j.id, j.name
             HAVING COUNT(child.id) > 0
         ", array_merge(

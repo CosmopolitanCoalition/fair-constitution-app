@@ -15,12 +15,12 @@ Reads the open Zabbix problems, acknowledges one after you approve it, graphs a 
 
 ### Open machine problems (`nvc_problems`)
 
-- What it does: Read the open Zabbix problems aloud, one sentence each, with the machine and the time each one started.
-- Reads: The open problems of the Zabbix connections you may use: your own, and those of your household or organization.
+- What it does: Read the open Zabbix problems aloud, one sentence each, with the machine and the time each one started, and say which of the devices this box watches itself (SNMP) are offline.
+- Reads: The open problems of the Zabbix connections and the watched devices you may use: your own, and those of your household or organization.
 - Writes: Nothing.
 - Approval: It reads only. It changes nothing.
 - Smallest device level: S2 (a device that speaks and shows what the owner shares).
-- Words that start it: "What problems are open", "Which problems are open", "Any open problems", "Read the open problems".
+- Words that start it: "What problems are open", "Which problems are open", "Any open problems", "Read the open problems", "Which devices are offline".
 - State: Built.
 
 ### Acknowledge a machine problem (`nvc_ack`)

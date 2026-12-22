@@ -147,8 +147,7 @@ final class JudgeChallengeGuide
 
     private function overrideVote(ConstitutionalChallenge $c): ?ChamberVote
     {
-        $proposal = ChamberVoteProposal::query()->where('proposal_kind', ChamberVoteProposal::KIND_JUDICIARY_OVERRIDE)
-            ->where('payload->challenge_id', (string) $c->id)->orderByDesc('created_at')->first();
+        $proposal = ChamberVoteProposal::query()->overrideOf($c)->orderByDesc('created_at')->first();
 
         return $proposal?->vote_id !== null ? ChamberVote::query()->find((string) $proposal->vote_id) : null;
     }

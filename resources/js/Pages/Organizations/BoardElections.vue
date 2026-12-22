@@ -48,6 +48,8 @@ const props = defineProps({
     chair: { type: Object, default: null },
     seated: { type: Object, default: null },
     roomHref: { type: String, default: null },
+    /** The current board of the organization (W-0892): its meeting guides and its proceedings page. */
+    boardId: { type: String, default: null },
     can: { type: Object, default: () => ({ administerOwner: false, administerWorker: false }) },
     /** The open-nomination window dial (org setting) — read-only on this surface. */
     nominationWindow: { type: Object, default: () => ({ window_days: null, is_set: false, min: 1, max: 90, settings_href: '#' }) },
@@ -431,6 +433,14 @@ const nominationStrips = computed(() => {
                 </form>
                 <!-- Lane GF4: vote for the chair with a guide, or practise it on a sample board. -->
                 <FlowLaunchCards surface="organizations.board" />
+                <!-- W-0892: a real meeting of the board, with a guide for the chair and one for each member. -->
+                <template v-if="boardId">
+                    <FlowLaunchCards surface="organizations.board.chair" :subject="'board:' + boardId" />
+                    <FlowLaunchCards surface="organizations.board.member" :subject="'board:' + boardId" />
+                    <div class="frame-card-foot">
+                        <Link :href="`/organizations/${organization.id}/board-proceedings`" class="btn btn--secondary">{{ t('c_personal.opr_board_link') }}</Link>
+                    </div>
+                </template>
             </FrameCard>
 
             <!-- ===================================== seated board ======= -->

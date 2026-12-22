@@ -118,12 +118,10 @@ Route::get('/', function (Request $request) {
         : Inertia::render('Home');
 });
 
-// Launchpad + guided-tour index (design contracts: mockups/v3/index.html,
-// mockups/v3/tour.html). Public, no auth — the launchpad is the arrival hub and
-// the tour index is a first-visit preview; both must be reachable before a
-// session. Home stays the compact guest cover at "/"; /launchpad is the full
-// hub reachable signed-in too. No surface prop — cover pages, like Home.
-Route::get('/launchpad', fn () => Inertia::render('Launchpad'))->name('launchpad');
+// Guided-tour index (design contract: mockups/v3/tour.html). Public, no auth: a first-visit preview,
+// reachable before a session. Work row W-0579: /launchpad showed the same welcome as the front page
+// and leads to it now, with its query (the place a link carries).
+Route::get('/launchpad', fn (Request $request) => redirect('/'.($request->query() ? '?'.http_build_query($request->query()) : '')))->name('launchpad');
 Route::get('/tour', fn () => Inertia::render('Tour/Index'))->name('tour');
 // Lane T1: the grand tour of the guided flows (FlowTourController has the contract). The door is open to
 // everyone; a flow of the tour plays for a signed-in person (the tour resumes per person).
@@ -329,6 +327,8 @@ Route::middleware('auth')->prefix('settings/mail')->group(function () {
     Route::post('/keys', [$nm, 'makeKey'])->middleware('throttle:10,1,nml-keys')->name('settings.mail.keys');
     Route::post('/check', [$nm, 'check'])->middleware('throttle:10,1,nml-check')->name('settings.mail.check');
     Route::post('/address', [$nm, 'confirmAddress'])->middleware('throttle:10,1,nml-address')->name('settings.mail.address');
+    Route::post('/hosted', [$nm, 'hosted'])->middleware('throttle:20,1,nml-hosted')->name('settings.mail.hosted');
+    Route::post('/host', [$nm, 'host'])->middleware('throttle:20,1,nml-host')->name('settings.mail.host');
     Route::get('/files/{id}', [$nm, 'file'])->whereUuid('id')->middleware('throttle:60,1,nml-file')->name('settings.mail.file');
 });
 // Lane dav-sync (W-0680): calendar and contact sync with phone apps. The setup card and the person's app passwords.
@@ -593,6 +593,11 @@ Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\P
     ->whereUuid('organization')->middleware('throttle:60,1,opr-read')->name('proceedings.organization');
 Route::post('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'actOrganization'])
     ->whereUuid('organization')->middleware(['auth', 'throttle:30,1,opr-act'])->name('proceedings.organization.act');
+// Work row W-0892: the meetings and motions of the board of an organization.
+Route::get('/organizations/{organization}/board-proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'board'])
+    ->whereUuid('organization')->middleware('throttle:60,1,opr-read')->name('proceedings.board');
+Route::post('/organizations/{organization}/board-proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'actBoard'])
+    ->whereUuid('organization')->middleware(['auth', 'throttle:30,1,opr-act'])->name('proceedings.board.act');
 // Every /household route needs sign-in (NodeSurfacePagesTest). A household that chose public shows its record to signed-in non-members.
 Route::get('/household/{household}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'household'])
     ->whereUuid('household')->middleware(['auth', 'throttle:60,1,opr-read'])->name('proceedings.household');
@@ -816,6 +821,10 @@ Route::middleware('auth')->prefix('broadcasts')->group(function () {
     $b = \App\Http\Controllers\Broadcast\BroadcastController::class;
     Route::get('/send', [$b, 'sendPage'])->name('broadcasts.send');
     Route::get('/mine', [$b, 'mine'])->name('broadcasts.mine');
+    // Work row W-0544: the box a person's streams go through, and the boxes that may send through this one.
+    Route::put('/repeater', [\App\Http\Controllers\Broadcast\RepeatersController::class, 'choose'])->middleware('throttle:30,1,zx-rep-choose')->name('broadcasts.repeater.choose');
+    Route::post('/repeater/permissions', [\App\Http\Controllers\Broadcast\RepeatersController::class, 'permit'])->middleware('throttle:30,1,zx-rep-permit')->name('broadcasts.repeater.permit');
+    Route::delete('/repeater/permissions/{id}', [\App\Http\Controllers\Broadcast\RepeatersController::class, 'withdraw'])->whereUuid('id')->middleware('throttle:30,1,zx-rep-withdraw')->name('broadcasts.repeater.withdraw');
 });
 // Broadcast scenes: a person's own layouts, title and name strips, and overlay picture for a room broadcast.
 Route::middleware('auth')->prefix('broadcasts/scenes')->group(function () {
@@ -1206,6 +1215,7 @@ Route::middleware('auth')->prefix('workspace/media/details')->group(function () 
     Route::get('/state', [$mdt, 'state'])->middleware('throttle:60,1,mdt-state')->name('workspace.media.details.state');
     Route::post('/start', [$mdt, 'start'])->middleware('throttle:10,1,mdt-start')->name('workspace.media.details.start');
     Route::post('/stop', [$mdt, 'stop'])->middleware('throttle:10,1,mdt-stop')->name('workspace.media.details.stop');
+    Route::post('/source', [$mdt, 'source'])->middleware('throttle:20,1,mdt-source')->name('workspace.media.details.source');
     Route::get('/{id}', [$mdt, 'show'])->whereUuid('id')->middleware('throttle:120,1,mdt-show')->name('workspace.media.details.show');
     Route::get('/{id}/art/{which}', [$mdt, 'art'])->whereUuid('id')->where('which', 'poster|backdrop')->middleware('throttle:600,1,mdt-art')->name('workspace.media.details.art');
     Route::get('/{id}/candidates', [$mdt, 'candidates'])->whereUuid('id')->middleware('throttle:20,1,mdt-find')->name('workspace.media.details.candidates');
@@ -1407,6 +1417,8 @@ Route::middleware('auth')->prefix('node/reach')->group(function () {
     Route::post('/', [$p, 'save'])->middleware('throttle:20,1,jv-node-reach-save')->name('node.reach.save');
     Route::delete('/', [$p, 'forget'])->middleware('throttle:20,1,jv-node-reach-save')->name('node.reach.forget');
     Route::post('/address-check', [$p, 'check'])->middleware('throttle:6,1,jv-node-reach-check')->name('node.reach.address-check');
+    // W-0616 - the node operator asks the box to start or stop the tunnel. The host step of the box carries it out.
+    Route::post('/tunnel', [$p, 'tunnel'])->middleware('throttle:12,1,jv-node-reach-tunnel')->name('node.reach.tunnel');
     // Lane S2 (wn-reach-check) - the network check: the node operator starts a run on the queue, anyone signed in reads it.
     $nc = \App\Http\Controllers\Node\NetworkCheckController::class;
     Route::post('/check', [$nc, 'start'])->middleware('throttle:6,1,wn-reach-net-check')->name('node.reach.check');
@@ -3001,6 +3013,14 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('legislature')->name('referendums.index')->withoutMiddleware('auth'); // public read (Art. II §2)
     Route::post('/legislatures/{legislature}/referendums', [\App\Http\Controllers\Legislature\ReferendumController::class, 'store'])
         ->whereUuid('legislature')->name('referendums.store');                // F-LEG-023
+    // Work row W-0711: the maps of a legislature, a court, a municipal area or an organization.
+    Route::get('/institution-maps/{type}/{id}', [\App\Http\Controllers\InstitutionMapController::class, 'show'])
+        ->whereIn('type', \App\Models\InstitutionMap::HOLDERS)->whereUuid('id')->name('institution-maps.show')->withoutMiddleware('auth'); // public read (Art. II §2)
+    Route::post('/institution-maps/{type}/{id}', [\App\Http\Controllers\InstitutionMapController::class, 'store'])
+        ->whereIn('type', \App\Models\InstitutionMap::HOLDERS)->whereUuid('id')->name('institution-maps.store');
+    // Work row W-0700: the page of one law, with its public endorsements.
+    Route::get('/laws/{law}', [\App\Http\Controllers\Legislature\LawController::class, 'show'])
+        ->whereUuid('law')->name('laws.show')->withoutMiddleware('auth'); // public read (Art. II §2)
     Route::post('/laws/{law}/referendum-modification', [\App\Http\Controllers\Legislature\ReferendumController::class, 'modify'])
         ->whereUuid('law')->name('laws.referendum-modification');             // F-LEG-034 (CLK-19 gate)
     Route::get('/legislatures/{legislature}/emergency-powers', [\App\Http\Controllers\Legislature\EmergencyPowerController::class, 'index'])

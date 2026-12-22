@@ -13,7 +13,7 @@ import BroadcastScenes from '@/Components/Civic/Room/BroadcastScenes.vue';
 import ScheduledBroadcasts from '@/Components/Civic/Room/ScheduledBroadcasts.vue'; // lane scheduled-stream (W-0645)
 import { broadcast, endBroadcast, listBroadcasts, startBroadcast, stopBroadcast } from '@/lib/roomBroadcast.js';
 import { useSpoken } from '@/lib/spokenAct';
-import { LIVE_PART, liveBroadcastChoice, liveBroadcastStep } from '@/lib/liveRoomActs.js';
+import { LIVE_PART, liveBroadcastChoice, liveBroadcastStep, pullLine, readLiveAct } from '@/lib/liveRoomActs.js';
 
 const props = defineProps({
     room: { type: String, required: true },
@@ -22,6 +22,7 @@ const props = defineProps({
     inCall: { type: Boolean, default: false },
     participants: { type: Array, default: () => [] },
     displayNames: { type: Object, default: () => ({}) },
+    sharingScreen: { type: Boolean, default: false }, // this display shares its screen, or is about to
 });
 
 const { t } = useI18n();
@@ -80,23 +81,31 @@ async function copy(text) {
     setTimeout(() => { copied.value = false; }, 2000);
 }
 
-// Work row W-0545: "go live" and "stop the broadcast" by voice, in a person's own room. "Go live" sends the room to this
-// box and to every stream account the person connected, with the same start and the same checks as the button.
+// Operator ruling 2026-12-20: the address other tools pull the stream from shows on request only, and never while this
+// display shares its screen. A share that starts takes the line away; it does not come back by itself.
+const pullAsked = ref(false);
+const pull = computed(() => pullLine({ url: broadcast.info?.pull_url, asked: pullAsked.value, sharing: props.sharingScreen }));
+watch(() => [props.sharingScreen, broadcast.info?.id], () => { pullAsked.value = false; }, { flush: 'sync' });
+
+// Work row W-0545: "go live" and "stop the broadcast" by voice, in a person's own room. "Go live" sends the room to the
+// places the person confirmed, with the same start and the same checks as the button. With no confirmed place nothing starts.
 // Said before the call is joined, it starts when the call is joined.
-let liveWaits = false;
-async function spokenLive(act) {
+let liveWaits = null;
+async function spokenLive(said) {
+    const { act, places } = readLiveAct(said) ?? {};
     if (act === 'go_live') await load();
     const step = liveBroadcastStep(act, { inCall: props.inCall, phase: broadcast.phase, ready: ready.value, mine: Boolean(mineHere.value) });
-    if (step === 'wait') { liveWaits = true; return; }
-    if (step === 'stop') { liveWaits = false; stop(); return; }
+    if (step === 'wait') { liveWaits = said; return; }
+    if (step === 'stop') { liveWaits = null; stop(); return; }
     if (step !== 'start') return;
-    const choice = liveBroadcastChoice(accounts.value);
+    const choice = liveBroadcastChoice(places, accounts.value);
+    if (!choice) return;
     onNode.value = choice.onNode;
     chosen.value = choice.accounts;
     start();
 }
 useSpoken(LIVE_PART, spokenLive);
-watch(() => props.inCall, (now) => { if (now && liveWaits) { liveWaits = false; spokenLive('go_live'); } });
+watch(() => props.inCall, (now) => { if (now && liveWaits) { const said = liveWaits; liveWaits = null; spokenLive(said); } });
 
 // Leaving the call ends the broadcast: there is no picture to send.
 watch(() => props.inCall, (now) => { if (!now && mineHere.value && broadcast.phase === 'live') stop(); });
@@ -137,7 +146,12 @@ onBeforeUnmount(() => clearInterval(poll));
                     <button type="button" class="underline" @click="copy(broadcast.info.watch_url)">{{ copied ? tx('copied', 'Copied') : tx('copy_link', 'Copy the watch link') }}</button>
                 </template>
             </div>
-            <p v-if="broadcast.info.pull_url" class="text-xs text-gray-300">{{ tx('pull', 'Other tools can pull this stream from') }} <code class="select-all">{{ broadcast.info.pull_url }}</code></p>
+            <template v-if="pull !== 'hidden'">
+                <Btn variant="secondary" size="sm" :pressed="pull === 'line'" @click="pullAsked = !pullAsked">
+                    {{ pull === 'line' ? tx('pull_hide', 'Hide the address for other tools') : tx('pull_show', 'Show the address for other tools') }}
+                </Btn>
+                <p v-if="pull === 'line'" class="text-xs text-gray-300">{{ tx('pull', 'Other tools can pull this stream from') }} <code class="select-all break-all">{{ broadcast.info.pull_url }}</code></p>
+            </template>
         </div>
 
         <!-- Not live: the start button, then the choices -->

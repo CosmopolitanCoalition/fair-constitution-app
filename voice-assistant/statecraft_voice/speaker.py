@@ -5,7 +5,9 @@ model on this box. Only the numbers go to Statecraft, never the audio, and only 
 api_url. Statecraft proposes the closest member of the household and says what the screen must ask.
 A voice match never signs anybody in and never opens private items, a locked area, a payment or a vote.
 
-The speaker model is optional. Without it nothing here runs, and the screen asks who is speaking.
+The speaker model is optional. Without it no print is made. The box then asks Statecraft with no
+print (ask_without_model): in a household of two or more people the screen asks who is speaking, and
+in a household of one person nobody is asked.
 The model used is Resemblyzer (pip install resemblyzer), when it is installed on the room box.
 
 A person enrols by their own choice: they press "Teach my voice" on their settings page, then say
@@ -59,11 +61,11 @@ def _url(name):
     return settings()["api_url"].rsplit("/", 1)[0] + "/" + name
 
 
-def _call(name, body=None):
+def _call(name, body=None, timeout=10):
     data = None if body is None else json.dumps(body).encode()
     req = urllib.request.Request(_url(name), data, {"Authorization": "Bearer " + api_key(), "Content-Type": "application/json", "Accept": "application/json"},
                                  method="GET" if body is None else "POST")
-    with urllib.request.urlopen(req, timeout=10) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read() or b"{}")
 
 
@@ -76,6 +78,27 @@ def propose(pcm, act="open"):
         return _call("speaker", {"vector": vector, "act": act, "model": model_name()})
     except Exception:
         return None
+
+
+_NO_MODEL = {"until": 0.0}
+
+
+def ask_without_model(act="open", now=None):
+    """This box has no speaker model. Asks Statecraft what the screen must ask, with no print.
+    Returns the answer or None. Statecraft answers "again_s" for a household of one person: this box
+    then does not ask again for that time, so a request costs no extra call."""
+    import time
+    now = time.time() if now is None else now
+    if now < _NO_MODEL["until"]:
+        return None
+    try:
+        out = _call("speaker", {"act": act, "model": ""}, timeout=3)
+    except Exception:
+        _NO_MODEL["until"] = now + 60   # an older node, or no node: try again in a minute
+        return None
+    if isinstance(out, dict) and out.get("again_s"):
+        _NO_MODEL["until"] = now + float(out["again_s"])
+    return out if isinstance(out, dict) else None
 
 
 def answered():

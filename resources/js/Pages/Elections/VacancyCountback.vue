@@ -59,6 +59,7 @@ const STATUS_CHIP = {
     filled: ['ok', 'check'],
     countback_failed: ['bad', 'alert-triangle'],
     special_election_scheduled: ['info', 'vote'],
+    seat_ended: ['muted', 'minus'],
 };
 const statusChip = computed(() => STATUS_CHIP[props.vacancy.status] ?? ['muted', 'minus']);
 
@@ -66,6 +67,7 @@ const statusChip = computed(() => STATUS_CHIP[props.vacancy.status] ?? ['muted',
 const FAILED_BRANCH = ['countback_failed', 'special_election_scheduled'];
 const pathSteps = computed(() => {
     const base = props.machine.filter((s) => s !== 'filled' && !FAILED_BRANCH.includes(s));
+    if (props.vacancy.status === 'seat_ended') return [...base, 'seat_ended'].map((key) => ({ key, label: words.vacancy(key) }));
     const tail = FAILED_BRANCH.includes(props.vacancy.status) ? props.machine.filter((s) => FAILED_BRANCH.includes(s)) : props.machine.filter((s) => s === 'filled');
     return [...base, ...tail].map((key) => ({ key, label: words.vacancy(key) }));
 });
@@ -184,6 +186,7 @@ const maxDays = computed(() => props.vacancy.window?.max_days ?? 180);
                     {{ rerun.winner ? t('c_civic_frame.ra_vc_winner_named', { name: rerun.winner.name }) : t('c_civic_frame.ra_vc_winner') }}
                 </CivicChip>
                 <CivicChip v-else-if="exhausted" tone="bad" icon="alert-triangle">{{ t('c_civic_frame.ra_vc_exhausted') }}</CivicChip>
+                <CivicChip v-else-if="rerun.outcome === 'ended'" tone="muted" icon="minus">{{ words.vacancy('seat_ended') }}</CivicChip>
                 <CivicChip v-else tone="warn" icon="clock">{{ t('c_elections.countback.running', 'Countback running') }}</CivicChip>
             </p>
 

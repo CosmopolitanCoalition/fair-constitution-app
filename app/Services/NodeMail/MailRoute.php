@@ -30,14 +30,14 @@ class MailRoute
     ) {}
 
     /**
-     * @return array{way: string, address: string, users?: list<string>, server_id?: string}
+     * @return array{way: string, address: string, users?: list<string>, hosted?: string, server_id?: string}
      */
     public function route(User $from, string $address): array
     {
         $address = trim($address, " \t\r\n<>");
         $here = $this->domains->recipient($address);
         if ($here['state'] === 'ok') {
-            return ['way' => 'here', 'address' => mb_strtolower($address), 'users' => $here['users'] ?? []];
+            return ['way' => 'here', 'address' => mb_strtolower($address), 'users' => $here['users'] ?? []] + (empty($here['hosted']) ? [] : ['hosted' => $here['hosted']]);
         }
 
         // An address of the mesh that another node holds goes over a link when the sender has one.

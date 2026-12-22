@@ -161,6 +161,8 @@ class VoiceCommands
             // Work row W-0545: then the person's own room: "start my personal room", and with a private room in front "go live",
             // "turn on my camera", "invite a guest" and "end the call" (Voice\PersonalRoomVoice). A live civic room is asked first.
             'room' => fn () => app(Voice\RoomVoice::class)->spoken($uid, $raw) ?? app(Voice\PersonalRoomVoice::class)->spoken($uid, $raw),
+            // Work row W-0544: "send my streams through Birch box", "send my streams straight from this box".
+            'repeater' => fn () => app(\App\Services\Broadcast\SpokenRepeater::class)->handle($uid, $t),
             'lists' => fn () => $this->lists($uid, $t),
             'calendar' => fn () => $this->calendar($uid, $t),
             'player' => fn () => $this->player($uid, $t),

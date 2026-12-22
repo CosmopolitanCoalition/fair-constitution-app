@@ -1562,6 +1562,34 @@
                 }
             ]
         },
+        "snmp": {
+            "page": "monitoring",
+            "tiles": [],
+            "operator_only": true,
+            "steps": [
+                {
+                    "kind": "need"
+                },
+                {
+                    "key": "turn_on",
+                    "kind": "read"
+                },
+                {
+                    "kind": "fields",
+                    "fields": [
+                        "host",
+                        "port",
+                        "secret"
+                    ]
+                },
+                {
+                    "kind": "check"
+                },
+                {
+                    "kind": "finish"
+                }
+            ]
+        },
         "speech_to_text": {
             "page": "token",
             "tiles": [],

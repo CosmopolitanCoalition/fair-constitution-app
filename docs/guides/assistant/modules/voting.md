@@ -43,6 +43,16 @@ Carries your choices to a ballot. Nothing is cast before you approve the ballot 
 - Words that start it: "Vote yes on the referendum", "Vote no on the referendum", "Cast my referendum ballot", "On the referendum vote", "Vote on the referendum", "Open my referendum ballot", "Vote on the measure", "Approve the measure".
 - State: Built.
 
+### Cast my board chair ballot (`blt_board_chair_vote`)
+
+- What it does: Prepare your ranked ballot for the chair of a board where you hold a seat. Give the names in your order of choice. You see the board and the full ranking on a ballot card, and the ballot is cast only after you approve that card. A board vote is public: your ranking is published with your name after the cast.
+- Reads: The board chair ballots open to your seats and the names of the seated members.
+- Writes: One board chair ballot, cast as you, after you approve the ballot card. Until then your ranking is kept only under a seal on that card. It is destroyed when the card is approved, refused or ten minutes old.
+- Approval: It makes a change that you can undo.
+- Smallest device level: S1 (a device that only speaks).
+- Words that start it: "Cast my board chair ballot", "Rank the board chair", "Cast my chair ballot", "Vote for the board chair", "Vote for the chair of the board", "Open my board chair ballot", "On the board chair ballot rank".
+- State: Built.
+
 ## Limits
 
 1. The assistant acts as the person who speaks or types. It reads and changes only what that person may read and change.

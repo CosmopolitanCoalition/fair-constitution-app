@@ -205,8 +205,8 @@ final class InstitutionActWorkspaceTest extends TestCase
     public function test_public_preview_and_cross_chamber_or_retired_members_never_gain_filing_authority(): void
     {
         self::assertFalse($this->reader->context($this->leg, null)['canFile']);
-        // Lane court-paths adds dissolve-court: 7 actions.
-        self::assertCount(7, $this->reader->context($this->leg, null)['actions']);
+        // Lane court-paths adds dissolve-court: 7 actions. Work row W-0711 adds create-subject-court: 8 actions.
+        self::assertCount(8, $this->reader->context($this->leg, null)['actions']);
         self::assertSame('Public preview', $this->reader->context($this->leg, User::find($this->id(106)))['role']);
         LegislatureMember::create(['legislature_id' => $this->id(999), 'user_id' => $this->id(106), 'status' => 'seated']);
         foreach ([null, 106, 101] as $actor) {

@@ -58,6 +58,8 @@ const props = defineProps({
     judiciary: { type: Object, required: true },
     /** ESM-18 legend (the Judiciary lifecycle), current highlighted by status. */
     machine: { type: Array, default: () => [] },
+    /** W-0711: the other courts of the place: [{ id, name, subject, href }]. */
+    otherCourts: { type: Array, default: () => [] },
     /** { rows:[{severity,panel,rule}] } — CLK-16 severity→panel table. */
     panelRule: { type: Object, default: () => ({ rows: [] }) },
     /** { act:{act_number,href,enacted_at,effective_on}, nomination_mode, judge_count, vote: VoteTallyProps|null } | null. */
@@ -143,7 +145,8 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
                 <CivicChip :tone="seated ? 'ok' : 'muted'" icon="landmark">{{ courtWord(status) }}</CivicChip>
                 <CivicChip tone="muted" icon="users">{{ t('c_institutions.judiciary_home.judges_on_bench', { count: judiciary.judges_on_bench, s: judiciary.judges_on_bench === 1 ? '' : 's' }) }}</CivicChip>
             </p>
-            <dl v-if="judiciary.jurisdiction || judiciary.legislature" class="civ-facts frame-card-foot">
+            <dl v-if="judiciary.jurisdiction || judiciary.legislature || judiciary.subject" class="civ-facts frame-card-foot">
+                <template v-if="judiciary.subject"><dt>{{ t('c_institutions.judiciary_home.subject') }}</dt><dd>{{ judiciary.subject }}</dd></template>
                 <template v-if="judiciary.jurisdiction"><dt>{{ t('c_civic_frame.ju_serves') }}</dt><dd><Link :href="judiciary.jurisdiction.href">{{ judiciary.jurisdiction.name }}</Link></dd></template>
                 <template v-if="judiciary.legislature"><dt>{{ t('c_civic_frame.ju_made_by') }}</dt><dd><Link :href="judiciary.legislature.chamber_href">{{ judiciary.legislature.name }}</Link></dd></template>
             </dl>
@@ -151,8 +154,21 @@ const seated = computed(() => status.value === 'appointed' || status.value === '
             <div class="civ-actions frame-card-foot">
                 <Link href="/judiciary/docket" class="btn btn--primary btn--sm">{{ t('c_civic_frame.ju_docket') }}</Link>
                 <Link href="/judiciary/challenges" class="btn btn--secondary btn--sm">{{ t('c_civic_frame.ju_challenges') }}</Link>
+                <Link :href="`/institution-maps/judiciary/${judiciary.id}`" class="btn btn--ghost btn--sm">{{ t('c_institutions.judiciary_home.maps') }}</Link>
                 <Link :href="`/rooms/institution/judiciary/${judiciary.id}`" class="btn btn--ghost btn--sm">{{ t('c_personal.pll_standing_rooms') }}</Link>
             </div>
+        </FrameCard>
+
+        <!-- Work row W-0711: a place may have a court for one subject beside its general court. -->
+        <FrameCard v-if="otherCourts.length" :title="t('c_institutions.judiciary_home.other_courts')">
+            <ul class="frame-list">
+                <li v-for="c in otherCourts" :key="c.id">
+                    <Link :href="c.href" class="frame-row">
+                        <span class="frame-row-main"><span class="frame-row-t">{{ c.name }}</span><span v-if="c.subject" class="frame-row-s">{{ c.subject }}</span></span>
+                        <span class="civ-row-chev" aria-hidden="true">›</span>
+                    </Link>
+                </li>
+            </ul>
         </FrameCard>
 
         <!-- Lane court-paths: a dissolved court, its closed judge terms and its open cases. -->

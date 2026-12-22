@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Services\Credentials\DomainAssets;
 use App\Services\Node\BundlePrograms;
 use App\Services\NodeMail\AddressConfirmation;
+use App\Services\NodeMail\Hosted\HostedInboxes;
+use App\Services\NodeMail\Hosted\HostedInboxHost;
 use App\Services\NodeMail\MailRecords;
 use App\Services\NodeMail\NodeMailDomains;
 use App\Services\NodeMail\NodeMailInbox;
@@ -39,6 +41,8 @@ class NodeMailSettingsController extends Controller
         private readonly MailRecords $records,
         private readonly NodeMailOut $out,
         private readonly AddressConfirmation $confirmations,
+        private readonly HostedInboxes $hosted,
+        private readonly HostedInboxHost $host,
     ) {}
 
     public function show(Request $request): Response
@@ -120,6 +124,38 @@ class NodeMailSettingsController extends Controller
         return response()->json($this->view($request->user()));
     }
 
+    /** W-0508: the person accepts, declines or ends one hosted inbox, or asks the boxes above for their offers. */
+    public function hosted(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $d = $request->validate(['action' => 'required|in:look,accept,decline,end', 'key' => 'required_unless:action,look|nullable|string|max:300']);
+        $problem = null;
+        if ($d['action'] === 'look') {
+            $this->hosted->refresh();
+        } else {
+            $problem = $this->hosted->{$d['action']}($user, (string) $d['key']);
+        }
+        abort_if($problem !== null, 422, (string) $problem);
+
+        return response()->json($this->view($user));
+    }
+
+    /** W-0508: the operator offers inboxes to the people below this box, sets the limits, or ends one inbox. */
+    public function host(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless((bool) $user->is_operator, 403);
+        $rules = ['close' => 'sometimes|uuid', 'offered' => 'sometimes|boolean'];
+        foreach (array_keys(HostedInboxHost::LIMITS) as $key) {
+            $rules[$key] = 'sometimes|nullable|integer|min:0|max:1000000';
+        }
+        $d = $request->validate($rules);
+        $problem = isset($d['close']) ? $this->host->close($user, $d['close']) : $this->host->save($user, $d);
+        abort_if($problem !== null, 422, (string) $problem);
+
+        return response()->json($this->view($user));
+    }
+
     /**
      * The domains this person sees the records of: every mail domain for the operator; the own
      * domains they act for otherwise.
@@ -165,6 +201,8 @@ class NodeMailSettingsController extends Controller
             'failed' => $failed,
             'domains' => $domains,
             'mail_host' => $this->domains->mailHost(),
+            'hosted' => $this->hosted->view($user),
+            'host' => $operator && $this->host->ready() ? $this->host->view() : null,
             'settings' => $operator ? $this->settings->all() : null,
             'server' => $operator ? rescue(fn () => app(BundlePrograms::class)->health('mail_server'), null, false) : null,
             'commands' => $operator ? [

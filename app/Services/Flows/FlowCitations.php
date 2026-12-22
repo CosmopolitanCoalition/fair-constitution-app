@@ -3,6 +3,9 @@
 namespace App\Services\Flows;
 
 use App\Models\Law;
+use App\Services\SettingsResolver;
+use App\Support\SettingLabels;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -13,6 +16,10 @@ use Illuminate\Support\Str;
  *   law:<kind>     the laws in force of that kind (Law::KIND_*) in the run's place: the run's subject
  *                  is jurisdiction:<uuid>, or vote:<uuid> or case:<uuid> (the place of that chamber
  *                  vote or case); without a place nothing shows
+ *   setting:<key>  (work row W-0859) the value in force of one amendable setting in the run's place, read by
+ *                  SettingsResolver (the place, else the nearest place above that set it), with the
+ *                  default. Without a place (a practice run, the tour) only the default shows.
+ *                  The settings a step may name are SETTINGS.
  *   founding:<n>   an article (II) or section (II.2) of the founding text. Shown ONLY when the
  *                  setting flows.founding_citations is on (off by default), and then only the number
  *                  and the name, with the line that the app's rules are the ones in force. The
@@ -38,7 +45,29 @@ final class FlowCitations
         Law::KIND_CHARTER, Law::KIND_CREATION_ACT, Law::KIND_REFERENDUM_ACT, Law::KIND_CONSTITUTIONAL_ARTICLE,
     ];
 
-    public const ID = '/^(law:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z_]+)|founding:([IVX]+(\.\d{1,2})?))$/';
+    /**
+     * Work row W-0859: the settings a step may cite, each with its default. The default is the one of
+     * the constitutional_settings table; FlowCitationsTest holds the two in step.
+     */
+    public const SETTINGS = [
+        'election_interval_months' => 60,
+        'special_election_min_days' => 90,
+        'special_election_max_days' => 180,
+        'max_days_between_meetings' => 90,
+        'emergency_powers_max_days' => 90,
+        'civil_appointment_years' => 10,
+        'judicial_appointment_years' => 10,
+        'residency_confirmation_days' => 30,
+        'initiative_petition_threshold_pct' => 5,
+        'worker_rep_min_employees' => 100,
+        'worker_rep_parity_employees' => 2000,
+    ];
+
+    /** The subjects of a run that name a place, and the table of each. */
+    private const PLACE_TABLES = ['vote' => 'chamber_votes', 'case' => 'cases', 'election' => 'elections', 'election_board' => 'election_boards',
+        'department' => 'departments', 'legislature' => 'legislatures', 'judiciary' => 'judiciaries', 'petition' => 'petitions'];
+
+    public const ID = '/^(law:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z_]+)|setting:([a-z_]+)|founding:([IVX]+(\.\d{1,2})?))$/';
 
     /** The laws shown for one kind, at most. */
     public const MAX_PER_KIND = 3;
@@ -52,12 +81,15 @@ final class FlowCitations
     public function fault(mixed $id): ?string
     {
         if (! is_string($id) || ! preg_match(self::ID, $id, $m)) {
-            return 'cite '.(is_scalar($id) ? $id : json_encode($id)).' is not law:<id>, law:<kind> or founding:<article>.';
+            return 'cite '.(is_scalar($id) ? $id : json_encode($id)).' is not law:<id>, law:<kind>, setting:<key> or founding:<article>.';
         }
         if (str_starts_with($id, 'law:') && ! Str::isUuid($m[2]) && ! in_array($m[2], self::LAW_KINDS, true)) {
             return 'cite '.$id.' names no kind of law ('.implode(', ', self::LAW_KINDS).').';
         }
-        if (str_starts_with($id, 'founding:') && ! isset($this->articles()[$m[3]])) {
+        if (str_starts_with($id, 'setting:') && ! array_key_exists($m[3], self::SETTINGS)) {
+            return 'cite '.$id.' names no setting ('.implode(', ', array_keys(self::SETTINGS)).').';
+        }
+        if (str_starts_with($id, 'founding:') && ! isset($this->articles()[$m[4]])) {
             return 'cite '.$id.' names no article or section of the founding text.';
         }
 
@@ -211,6 +243,9 @@ final class FlowCitations
             return [['kind' => 'founding', 'article' => $article, 'section' => $section !== null ? (int) $section : null,
                 'name' => $this->articles()[$ref], 'advisory' => true]];
         }
+        if ($kind === 'setting') {
+            return [$this->setting($ref, $subject)];
+        }
         if (! $this->lawsReady()) {
             return [];
         }
@@ -232,8 +267,57 @@ final class FlowCitations
     }
 
     /**
-     * The place of a run's subject: the jurisdiction itself, or (lane GF3-A) the place of the
-     * chamber vote or of the case the run is about.
+     * Work row W-0859: one setting for the panel. `value` is null when the run names no place or the
+     * value cannot be read; the panel then shows the default alone and never a guess.
+     *
+     * @return array{kind: string, key: string, name: string, default: string, value: ?string, place: ?string}
+     */
+    private function setting(string $key, string $subject): array
+    {
+        $default = self::SETTINGS[$key];
+        $out = ['kind' => 'setting', 'key' => $key, 'name' => SettingLabels::name($key), 'default' => self::plain($default), 'value' => null, 'place' => null];
+        $place = $this->placeOf($subject);
+        if ($place === null) {
+            return $out;
+        }
+        try {
+            $name = DB::table('jurisdictions')->where('id', $place)->value('name');
+            $value = app(SettingsResolver::class)->resolve($place, $key);
+        } catch (\Throwable) {
+            return $out;
+        }
+
+        return $name === null ? $out : ['value' => self::plain($value ?? $default), 'place' => (string) $name] + $out;
+    }
+
+    /** A number as a person writes it: 5, not 5.00. */
+    private static function plain(mixed $n): string
+    {
+        return is_numeric($n) ? (string) ($n + 0) : (string) $n;
+    }
+
+    /**
+     * Work row W-0859: the settings a step cites, as sentences for the voice (the word "why").
+     *
+     * @return list<array{key: string, args: array<string, string>}>
+     */
+    public function settingLines(?array $step, string $subject = ''): array
+    {
+        $out = [];
+        foreach ((array) ($step['cite'] ?? []) as $id) {
+            if (is_string($id) && str_starts_with($id, 'setting:') && $this->fault($id) === null) {
+                $e = $this->setting(substr($id, 8), $subject);
+                $out[] = ['key' => $e['value'] !== null ? 'cite_setting' : 'cite_setting_default',
+                    'args' => array_filter(['name' => $e['name'], 'value' => $e['value'], 'place' => $e['place'], 'default' => $e['default']], fn ($v) => $v !== null)];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * The place of a run's subject: the jurisdiction itself, or the place of the thing the run is
+     * about (PLACE_TABLES: a chamber vote, a case, an election, an election board and so on).
      */
     private function placeOf(string $subject): ?string
     {
@@ -241,12 +325,12 @@ final class FlowCitations
         if (! Str::isUuid($id)) {
             return null;
         }
-        $table = ['vote' => 'chamber_votes', 'case' => 'cases'][$kind] ?? null;
+        $table = self::PLACE_TABLES[$kind] ?? null;
         if ($kind === 'jurisdiction' || $table === null) {
             return $kind === 'jurisdiction' ? $id : null;
         }
         try {
-            $place = \Illuminate\Support\Facades\DB::table($table)->where('id', $id)->value('jurisdiction_id');
+            $place = DB::table($table)->where('id', $id)->value('jurisdiction_id');
         } catch (\Throwable) {
             return null;
         }

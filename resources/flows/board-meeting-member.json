@@ -1,0 +1,377 @@
+{
+    "id": "board-meeting-member",
+    "version": 1,
+    "title": "bmm_title",
+    "catalogue": "c_flow_org",
+    "spoken_names": [
+        "take part in a board meeting",
+        "board meeting as a member",
+        "join the board meeting"
+    ],
+    "keywords": [
+        "board",
+        "meeting",
+        "motion",
+        "floor",
+        "hand"
+    ],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-26",
+        "R-27"
+    ],
+    "space": "organization",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "practice": "sample-board-meeting-member",
+    "minutes": 9,
+    "group": "board",
+    "launch": [
+        {
+            "surface": "organizations.board.member",
+            "label": "bmm_launch",
+            "subject": "board",
+            "show": "may-act"
+        },
+        {
+            "surface": "rooms.board.member",
+            "label": "bmm_launch",
+            "subject": "board",
+            "show": "may-act"
+        }
+    ],
+    "done": "/organizations",
+    "steps": [
+        {
+            "id": "floor",
+            "kind": "info",
+            "chapter": "meeting",
+            "title": "bmm_floor_h",
+            "lede": "bmm_floor_lede",
+            "say": "bmm_floor_say",
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bm.floor"
+            }
+        },
+        {
+            "id": "hand",
+            "kind": "act",
+            "chapter": "floor",
+            "title": "bmm_hand_h",
+            "lede": "bmm_hand_lede",
+            "say": "bmm_hand_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "service": "bm.hand",
+                "label": "bmm_hand_button",
+                "payload": {
+                    "board_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "wait",
+            "kind": "info",
+            "chapter": "floor",
+            "title": "bmm_wait_h",
+            "lede": "bmm_wait_lede",
+            "say": "bmm_wait_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bm.floor"
+            }
+        },
+        {
+            "id": "speak",
+            "kind": "info",
+            "chapter": "floor",
+            "title": "bmm_speak_h",
+            "lede": "bmm_speak_lede",
+            "say": "bmm_speak_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bm.floor"
+            }
+        },
+        {
+            "id": "do",
+            "kind": "choice",
+            "chapter": "motion",
+            "title": "bmm_do_h",
+            "lede": "bmm_do_lede",
+            "say": "bmm_do_say",
+            "when": {
+                "all": [
+                    {
+                        "set": "facts.subject.named"
+                    },
+                    {
+                        "eq": [
+                            "facts.mode",
+                            "real"
+                        ]
+                    }
+                ]
+            },
+            "options": [
+                {
+                    "value": "propose",
+                    "label": "bmm_do_propose"
+                },
+                {
+                    "value": "vote",
+                    "label": "bmm_do_vote"
+                }
+            ],
+            "valid": {
+                "set": "answers.do.value"
+            }
+        },
+        {
+            "id": "text",
+            "kind": "input",
+            "chapter": "motion",
+            "title": "bmm_text_h",
+            "lede": "bmm_text_lede",
+            "say": "bmm_text_say",
+            "when": {
+                "any": [
+                    {
+                        "eq": [
+                            "facts.mode",
+                            "practice"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.do.value",
+                            "propose"
+                        ]
+                    }
+                ]
+            },
+            "fields": [
+                {
+                    "name": "text",
+                    "type": "textarea",
+                    "label": "bmm_text_text",
+                    "required": true,
+                    "max": 4000
+                }
+            ],
+            "valid": {
+                "set": "answers.text.text"
+            }
+        },
+        {
+            "id": "propose",
+            "kind": "act",
+            "chapter": "motion",
+            "title": "bmm_propose_h",
+            "lede": "bmm_propose_lede",
+            "say": "bmm_propose_say",
+            "when": {
+                "any": [
+                    {
+                        "eq": [
+                            "facts.mode",
+                            "practice"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.do.value",
+                            "propose"
+                        ]
+                    }
+                ]
+            },
+            "act": {
+                "service": "bm.propose",
+                "label": "bmm_propose_button",
+                "payload": {
+                    "board_id": "facts.subject.id",
+                    "text": "answers.text.text"
+                }
+            }
+        },
+        {
+            "id": "yield",
+            "kind": "act",
+            "chapter": "floor",
+            "title": "bmm_yield_h",
+            "lede": "bmm_yield_lede",
+            "say": "bmm_yield_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "service": "bm.yield",
+                "label": "bmm_yield_button",
+                "payload": {
+                    "board_id": "facts.subject.id"
+                }
+            }
+        },
+        {
+            "id": "question",
+            "kind": "info",
+            "chapter": "vote",
+            "title": "bmm_question_h",
+            "lede": "bmm_question_lede",
+            "say": "bmm_question_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bm.result"
+            }
+        },
+        {
+            "id": "value",
+            "kind": "choice",
+            "chapter": "vote",
+            "title": "bmm_value_h",
+            "lede": "bmm_value_lede",
+            "say": "bmm_value_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "bmm_value_yes"
+                },
+                {
+                    "value": "no",
+                    "label": "bmm_value_no"
+                },
+                {
+                    "value": "abstain",
+                    "label": "bmm_value_abstain"
+                }
+            ],
+            "valid": {
+                "set": "answers.value.value"
+            }
+        },
+        {
+            "id": "cast",
+            "kind": "act",
+            "chapter": "vote",
+            "title": "bmm_cast_h",
+            "lede": "bmm_cast_lede",
+            "say": "bmm_cast_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "act": {
+                "service": "bm.vote",
+                "label": "bmm_cast_button",
+                "payload": {
+                    "board_id": "facts.subject.id",
+                    "value": "answers.value.value"
+                }
+            }
+        },
+        {
+            "id": "result",
+            "kind": "info",
+            "chapter": "vote",
+            "title": "bmm_result_h",
+            "lede": "bmm_result_lede",
+            "say": "bmm_result_say",
+            "when": {
+                "set": "facts.subject.named"
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "bm.result"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "bmm_check_h",
+            "lede": "bmm_check_lede",
+            "say": "bmm_check_say",
+            "questions": [
+                {
+                    "id": "floor",
+                    "q": "bmm_q_floor",
+                    "answer": "chair",
+                    "options": [
+                        {
+                            "value": "chair",
+                            "label": "bmm_q_floor_chair"
+                        },
+                        {
+                            "value": "self",
+                            "label": "bmm_q_floor_self"
+                        }
+                    ]
+                },
+                {
+                    "id": "votes",
+                    "q": "bmm_q_votes",
+                    "answer": "seats",
+                    "options": [
+                        {
+                            "value": "seats",
+                            "label": "bmm_q_votes_seats"
+                        },
+                        {
+                            "value": "owners",
+                            "label": "bmm_q_votes_owners"
+                        }
+                    ]
+                },
+                {
+                    "id": "change",
+                    "q": "bmm_q_change",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "bmm_q_change_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "bmm_q_change_yes"
+                        }
+                    ]
+                }
+            ],
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            }
+        }
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "learn": "bmm_learn"
+}

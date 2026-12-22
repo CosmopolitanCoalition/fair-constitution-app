@@ -11,9 +11,11 @@ import { computed, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useAssistant } from '@/composables/useAssistant';
 // Lane voice-join: the reply is confirmed the way the node says (a sound, a sentence or both).
-import { carApproval, confirmCarReply } from '@/lib/carReply.js';
+import { carApproval, confirmCarReply, lastAssistant } from '@/lib/carReply.js';
+import { confirmPlan } from '@/lib/voiceSounds.js';
 import { loadGlance, sayGlance, spokenGlance } from '@/lib/carGlance.js';
 import { i18n } from '@/i18n/index.js';
+import { useCarMotion } from '@/lib/carMotion.js';
 
 /* The words of a glance card, from the catalogue of the language of the screens. */
 const glanceWords = (key, values) => i18n.global.t(key, values ?? {});
@@ -24,6 +26,7 @@ const glanceWords = (key, values) => i18n.global.t(key, values ?? {});
  */
 export function useCarVoice(path, thinking) {
     const { thread, listening, speechSupported, send, startListening, stopListening } = useAssistant();
+    const { moving } = useCarMotion();
     const heard = ref('');
     const showReply = ref(false);
     const lastReply = computed(() => {
@@ -60,6 +63,8 @@ export function useCarVoice(path, thinking) {
         const card = spokenGlance(said);
         if (card && await sayGlance(card, { load: () => loadGlance(), t: glanceWords, say: readAloud, locale: document.documentElement.lang || 'en' })) return;
         await send(said, { path: path.value });
+        // Work row W-0925: while the car moves every reply is read aloud, also one the node would only show.
+        if (moving.value && !confirmPlan(lastAssistant(thread.value) ?? {}).text) readAloud(lastReply.value);
         await confirmCarReply(thread.value, readAloud);
         // Work row W-0917: a card of normal risk waits for a spoken yes or no. The car listens once more, inside the window.
         if (carApproval(thread.value) === 'voice' && speechSupported.value) listenForAnswer();

@@ -115,7 +115,7 @@ const everydayHubs = [
                 <p class="arrival-hint">{{ t(signedIn ? 'returnHint' : 'accountHint') }}</p>
             </div>
             <div class="arrival-account-actions">
-                <Link v-if="signedIn" href="/civic" class="arrival-button arrival-button--primary">{{ t('today') }} <Icon name="arrow-right" size="sm" /></Link>
+                <Link v-if="signedIn" href="/workspace?part=community" class="arrival-button arrival-button--primary">{{ t('today') }} <Icon name="arrow-right" size="sm" /></Link>
                 <template v-else>
                     <Link href="/register" class="arrival-button arrival-button--primary">{{ t('register') }}</Link>
                     <Link href="/login" class="arrival-button">{{ t('login') }}</Link>

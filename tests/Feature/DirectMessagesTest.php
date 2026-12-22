@@ -625,6 +625,24 @@ class DirectMessagesTest extends TestCase
         $this->actingAs($cy)->getJson("/messages/$trip")->assertNotFound();
     }
 
+    /** W-0548: on a phone a person of my household is one touch away. A stranger's id opens nothing. */
+    public function test_a_person_of_my_household_is_reached_without_an_address(): void
+    {
+        [$ann, $bo] = $this->homeGroup();
+        $cy = $this->person('cy@example.test');
+
+        $id = (string) $this->actingAs($ann)->postJson('/messages', ['user_id' => $bo->id])->assertCreated()->assertJsonPath('conversation.title', 'Bo')->json('conversation.id');
+        $this->assertSame($id, $this->actingAs($bo)->postJson('/messages', ['user_id' => $ann->id])->assertCreated()->json('conversation.id'), 'One conversation, whoever starts it.');
+        $this->actingAs($ann)->postJson('/messages', ['user_id' => $cy->id])->assertStatus(422)->assertJsonPath('state', 'unknown');
+        $this->actingAs($ann)->postJson('/messages', ['user_id' => $ann->id])->assertStatus(422);
+
+        $this->assertSame([['id' => $bo->id, 'name' => 'Bo']], app(\App\Services\Messages\DirectMessages::class)->housemates($ann));
+        $this->assertSame([], app(\App\Services\Messages\DirectMessages::class)->housemates($cy));
+        // A person who left the household is not offered any more.
+        app(Households::class)->remove($bo->id, app(Households::class)->home($ann->id)->id, $bo->id);
+        $this->assertSame([], app(\App\Services\Messages\DirectMessages::class)->housemates($ann));
+    }
+
     // ── W-0504: the rules of a group (operator ruling 2026-12-20) ────────────────────────────
 
     /** Ann's household group with Bo in it. @return array{0: User, 1: User, 2: object, 3: string} */

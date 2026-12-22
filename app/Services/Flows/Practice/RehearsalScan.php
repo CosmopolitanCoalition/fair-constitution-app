@@ -25,6 +25,17 @@ use Illuminate\Support\Facades\Cache;
  * A form whose effect hides deeper than six hops is a gap this scan does not close; a test pins
  * the depth so a change is deliberate.
  *
+ * ONE STATIC METHOD: when the code of a class names another class only in static calls
+ * (`Other::method(`), a filing that runs that code runs those methods and no other code of the
+ * other class. The scan then reads the body of each such method, and the classes that body names,
+ * in place of the whole class. It reads the whole class when the method is not found in the file,
+ * is not static, or calls its own class (self, static, parent, the class name). Any other mention
+ * (new, ::class, a type, a constant, a string) makes the scan read the whole class. Measured
+ * 2026-12-22 at the join of waves X and Y: BoxAddress names PublicAccess only for the host name
+ * check `PublicAccess::host()`, and NodeAssistant names Integrations only for
+ * `Integrations::safeUrl()`; the whole-class reading reported the token file removal of the reach
+ * page and the SNMP socket for 30 forms that reach neither.
+ *
  * ALLOW: a call that changes nothing, with the reason.
  *
  * KEPT RESULTS (lane GF2b). A scan reads and searches every class file within reach, on every
@@ -136,6 +147,7 @@ final class RehearsalScan
      */
     public function reach(string $class): array
     {
+        // A node is a class, or one static method of a class as `Class::method`.
         $seen = [$class => true];
         $frontier = [$class];
         $hits = [];
@@ -143,13 +155,14 @@ final class RehearsalScan
         for ($d = 0; $d <= self::DEPTH && $frontier !== []; $d++) {
             $next = [];
             foreach ($frontier as $c) {
-                if (($f = $this->file($c)) !== null) {
+                if (($f = $this->file(explode('::', $c)[0])) !== null) {
                     $this->reached[] = $f;
                 }
                 $info = $this->info($c);
                 array_push($hits, ...$info['hits']);
                 foreach ($info['refs'] as $r) {
-                    if (! isset($seen[$r])) {
+                    // The whole class already read covers each of its methods.
+                    if (! isset($seen[$r]) && ! isset($seen[explode('::', $r)[0]])) {
                         $seen[$r] = true;
                         $next[] = $r;
                     }
@@ -157,6 +170,7 @@ final class RehearsalScan
             }
             $frontier = $next;
         }
+        $this->reached = array_values(array_unique($this->reached));
 
         return array_values(array_unique($hits));
     }
@@ -176,15 +190,20 @@ final class RehearsalScan
         return is_file($f) ? $f : null;
     }
 
-    /** @return array{refs: list<string>, hits: list<string>} */
-    private function info(string $class): array
+    /**
+     * What one node names and which calls it holds. The node is a class, or `Class::method`.
+     *
+     * @return array{refs: list<string>, hits: list<string>}
+     */
+    private function info(string $node): array
     {
-        if (isset($this->classes[$class])) {
-            return $this->classes[$class];
+        if (isset($this->classes[$node])) {
+            return $this->classes[$node];
         }
+        [$class, $method] = array_pad(explode('::', $node, 2), 2, null);
         $file = $this->file($class);
         if ($file === null) {
-            return $this->classes[$class] = ['refs' => [], 'hits' => []];
+            return $this->classes[$node] = ['refs' => [], 'hits' => []];
         }
         $src = (string) file_get_contents($file);
         // Comments and string contents go; their line breaks stay, so a line number stays true.
@@ -200,16 +219,66 @@ final class RehearsalScan
         foreach ($m as $u) {
             $uses[$u[2] ?? substr(strrchr('\\'.$u[1], '\\'), 1)] = $u[1];
         }
-        $refs = array_values($uses);
+
+        $first = 0;
+        if ($method !== null) {
+            // Only the lines of this method are read. No such body in this file: the whole class is read.
+            $span = self::methodLines($code, $class, $method);
+            if ($span === null) {
+                return $this->classes[$node] = $this->info($class);
+            }
+            [$first, $last] = $span;
+            $src = implode("\n", array_slice(explode("\n", $src), $first, $last - $first + 1));
+            $code = implode("\n", array_slice(explode("\n", $code), $first, $last - $first + 1));
+            $refs = [];
+        } else {
+            $refs = array_values($uses);
+        }
+        // The `use` lines are not code that runs; they are read above.
+        $src = preg_replace('/^use\s+[^;]+;/m', '', $src) ?? $src;
+        $code = preg_replace('/^use\s+[^;]+;/m', '', $code) ?? $code;
+
         preg_match_all('/\\\\?(App\\\\[\w\\\\]+)/', $src, $m);
         array_push($refs, ...$m[1]);
         preg_match_all('/(?:new\s+|\b)([A-Z]\w+)(?:::|\s*\()/', $code, $m);
         foreach ($m[1] as $short) {
-            if (! isset($uses[$short]) && $this->file($namespace.'\\'.$short) !== null) {
+            if (isset($uses[$short])) {
+                $refs[] = $uses[$short];
+            } elseif ($this->file($namespace.'\\'.$short) !== null) {
                 $refs[] = $namespace.'\\'.$short;
             }
         }
-        $refs = array_values(array_filter(array_unique($refs), fn ($r) => $this->file($r) !== null));
+        if ($method !== null) {
+            // A type or an instanceof in the method names a class too.
+            foreach ($uses as $short => $full) {
+                if (preg_match('/(?<![\w\\\\$>])'.preg_quote($short, '/').'\b/', $code)) {
+                    $refs[] = $full;
+                }
+            }
+        }
+        $refs = array_values(array_filter(array_unique($refs), fn ($r) => $r !== $class && $this->file($r) !== null));
+
+        // A class named only in static calls: the scan follows those methods, not the whole class.
+        $nodes = [];
+        foreach ($refs as $r) {
+            $short = array_search($r, $uses, true);
+            $names = array_values(array_unique(array_filter([
+                is_string($short) ? $short : null,
+                $namespace !== '' && str_starts_with($r, $namespace.'\\') && ! str_contains(substr($r, strlen($namespace) + 1), '\\') ? substr($r, strlen($namespace) + 1) : null,
+                '\\'.$r,
+                $r,
+            ])));
+            $name = '(?<![\w\\\\])(?:'.implode('|', array_map(fn ($n) => preg_quote($n, '/'), $names)).')(?![\w\\\\])';
+            $mentions = preg_match_all('/'.$name.'/', $src);
+            $calls = preg_match_all('/'.$name.'::([a-z_]\w*)\s*\(/', $code, $mm);
+            if ($mentions > 0 && $mentions === $calls) {
+                foreach (array_unique($mm[1]) as $called) {
+                    $nodes[] = $r.'::'.$called;
+                }
+            } else {
+                $nodes[] = $r;
+            }
+        }
 
         $hits = [];
         $allow = self::ALLOW[$class] ?? [];
@@ -217,11 +286,55 @@ final class RehearsalScan
         foreach (explode("\n", $code) as $i => $line) {
             foreach (self::PATTERNS as $kind => $re) {
                 if (! isset($allow[$kind]) && preg_match($re, $line)) {
-                    $hits[] = $kind.' at '.$rel.':'.($i + 1);
+                    $hits[] = $kind.' at '.$rel.':'.($first + $i + 1);
                 }
             }
         }
 
-        return $this->classes[$class] = ['refs' => $refs, 'hits' => $hits];
+        return $this->classes[$node] = ['refs' => $nodes, 'hits' => $hits];
+    }
+
+    /**
+     * The first and last line (from 0) of a static method that calls no other code of its class.
+     * Null when the file has no such method: the caller then reads the whole class.
+     *
+     * @return array{0: int, 1: int}|null
+     */
+    private static function methodLines(string $code, string $class, string $method): ?array
+    {
+        if (preg_match_all('/\bfunction\s+'.preg_quote($method, '/').'\s*\(/', $code, $m, PREG_OFFSET_CAPTURE) !== 1) {
+            return null;
+        }
+        $at = $m[0][0][1];
+        $lineStart = strrpos(substr($code, 0, $at), "\n");
+        $lineStart = $lineStart === false ? 0 : $lineStart + 1;
+        if (! preg_match('/\bstatic\b/', substr($code, $lineStart, $at - $lineStart))) {
+            return null;
+        }
+        $open = strpos($code, '{', $at);
+        $semi = strpos($code, ';', $at);
+        if ($open === false || ($semi !== false && $semi < $open)) {
+            return null;
+        }
+        $depth = 0;
+        $end = null;
+        for ($i = $open, $n = strlen($code); $i < $n; $i++) {
+            if ($code[$i] === '{') {
+                $depth++;
+            } elseif ($code[$i] === '}' && --$depth === 0) {
+                $end = $i;
+                break;
+            }
+        }
+        if ($end === null) {
+            return null;
+        }
+        $body = substr($code, $open, $end - $open + 1);
+        $short = substr(strrchr('\\'.$class, '\\'), 1);
+        if (preg_match('/\b(self|static|parent)\b|\$this\b|<<<|(?<![\w\\\\$>])'.preg_quote($short, '/').'\b/', $body)) {
+            return null;
+        }
+
+        return [substr_count($code, "\n", 0, $lineStart), substr_count($code, "\n", 0, $end)];
     }
 }

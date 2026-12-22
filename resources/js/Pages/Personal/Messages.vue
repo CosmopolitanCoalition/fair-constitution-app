@@ -14,8 +14,10 @@ import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import { csrfFetch } from '@/lib/csrf';
 import { useCall } from '@/lib/callSession.js';
+import { incomingCall } from '@/lib/incomingCall.js'; // W-0548: the call that waits for an answer
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useDraft } from '@/composables/useDraft';
+import { useAnswerInView } from '@/composables/useAnswerInView.js'; // W-0548: an answer above the screen of a phone comes into view
 import Btn from '@/Components/Ui/Btn.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
@@ -27,6 +29,7 @@ import TranslateNote from '@/Components/Messages/TranslateNote.vue';
 // W-0504: the rules of a group: who reads the earlier messages, and who the admins are.
 import RoomRulesPanel from '@/Components/Messages/RoomRulesPanel.vue';
 import CarSayIt from '@/Components/Ui/CarSayIt.vue'; // lane F29-W3: "Say it" in a car, through the frame's voice button
+import ConversationCall from '@/Components/Messages/ConversationCall.vue'; // W-0548: the running call, inside its conversation
 import RoomsList from '@/Components/Messages/RoomsList.vue'; // W-0579: the private rooms, once a page of their own
 import { usePage } from '@inertiajs/vue3';
 
@@ -43,6 +46,7 @@ const other = ref(props.list?.other || []);
 const blocks = ref(props.blocks || []);
 const reports = ref(props.reports || []);
 const busy = ref(false), error = ref(''), notice = ref('');
+const answers = useAnswerInView([error, notice]);
 
 const current = ref(null); // the open conversation
 const messages = ref([]);
@@ -62,6 +66,8 @@ const unsent = useDraft(
 
 const households = computed(() => props.groups?.households || []);
 const circles = computed(() => props.groups?.circles || []);
+// W-0548: the people of my own households. One touch opens the conversation; no address is typed.
+const housemates = computed(() => props.groups?.people || []);
 const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : `${localeFmt.date(d)} ${localeFmt.time(d)}`; };
 const size = n => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 // The sentence that says how a conversation is protected. It follows what the server stored.
@@ -109,13 +115,21 @@ function show(j) {
 async function openRow(id) {
     const j = await act(() => api(`/${id}`));
     if (j) show(j);
+    toOpen();
 }
+// W-0548: on a phone the open conversation takes the page. It starts at the top of the screen, and one button goes back to the list.
+const openCard = ref(null);
+const toOpen = () => nextTick(() => {
+    if (openCard.value && window.matchMedia('(max-width: 63.99rem)').matches) openCard.value.scrollIntoView({ block: 'start', behavior: 'instant' });
+});
+function toList() { current.value = null; messages.value = []; nextTick(() => document.getElementById('dmx-list')?.scrollIntoView({ block: 'center', behavior: 'instant' })); }
 async function olderMessages() {
     const j = await api(`/${current.value.id}?before=${earlier.value}`);
     if (j) { messages.value.unshift(...j.messages); earlier.value = j.next_before; }
 }
 // Reads the newest page again and adds what is new. The page asks every few seconds while it is in front.
 async function refresh() {
+    now.value = Date.now();
     if (document.hidden || busy.value) return;
     await reloadList();
     if (!current.value || !current.value.encryption.readable_here) return;
@@ -141,7 +155,11 @@ async function markRead() {
 
 async function start() {
     const j = await act(() => api('', 'POST', { address: address.value }));
-    if (j) { address.value = ''; show(j); reloadList(); }
+    if (j) { address.value = ''; show(j); toOpen(); reloadList(); }
+}
+async function startWith(person) {
+    const j = await act(() => api('', 'POST', { user_id: person.id }));
+    if (j) { show(j); toOpen(); reloadList(); }
 }
 async function startGroup() {
     const g = group.value;
@@ -223,9 +241,17 @@ async function startCall(announce = true) {
     const j = announce ? await act(() => api(`/${c.id}/call`, 'POST')) : { room: `dm-${c.id}`, title: c.title, token_url: `/messages/${c.id}/call/token`, href: `/messages?open=${c.id}` };
     if (!j) return;
     if (j.matrix_link) { matrixCall.value = j.matrix_link; return; }
-    await call.startCall({ mode: 'url', tokenUrl: j.token_url, room: j.room, title: j.title, href: j.href });
+    await call.startCall({ mode: 'url', tokenUrl: j.token_url, room: j.room, title: j.title, href: j.href, inPage: true });
+    // The person pressed "Start a call" or "Answer": the microphone goes on, and the browser asks the first time.
+    if (call.voice.connectionState.value === 'connected' && call.isFor(j.room) && !call.voice.micEnabled.value) await call.voice.toggleMic();
     if (announce) refresh();
 }
+
+/* W-0548: a call rings on the page too, with "Answer" and "Not now". The notice of a call opens the page with call=1. */
+const now = ref(Date.now()), declined = ref([]);
+const fromNotice = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('call') === '1';
+const ringing = computed(() => (current.value && !current.value.blocked_by_me
+    ? incomingCall(messages.value, { now: now.value, declined: declined.value, inCall: call.isFor(`dm-${current.value.id}`), fromNotice: fromNotice && current.value.id === props.open }) : null));
 
 onMounted(() => {
     if (props.open) openRow(props.open);
@@ -240,16 +266,18 @@ onBeforeUnmount(() => clearInterval(timer));
         <template #actions>
             <a href="#dmx-new" class="btn btn--primary btn--sm car-hide"><Icon name="plus" size="sm" />{{ t('c_personal.dmx_new') }}</a>
         </template>
-        <p v-if="notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ notice }}</p>
-        <p v-if="flashStatus && !notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ flashStatus }}</p>
-        <p v-if="error" role="alert" class="frame-chip frame-chip--warn dmx-note"><Icon name="alert-triangle" size="sm" />{{ error }}</p>
+        <div ref="answers" class="page-answers">
+            <p v-if="notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ notice }}</p>
+            <p v-if="flashStatus && !notice" role="status" class="frame-chip frame-chip--ok dmx-note"><Icon name="check" size="sm" />{{ flashStatus }}</p>
+            <p v-if="error" role="alert" class="frame-chip frame-chip--warn dmx-note"><Icon name="alert-triangle" size="sm" />{{ error }}</p>
+        </div>
 
         <div class="dmx-layout" :class="{ 'dmx-layout--open': current }">
             <div class="dmx-side">
                 <section class="frame-card" aria-labelledby="dmx-list">
                     <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="message-square" size="sm" /></span><h2 id="dmx-list">{{ t('c_personal.dmx_list') }}</h2></div>
                     <EmptyState v-if="!rows.length && !other.length" icon="message-square" :title="t('c_personal.dmx_empty')" :body="t('c_me.dmx_empty_body')">
-                        <a href="#dmx-new" class="btn btn--ghost btn--sm">{{ t('c_personal.dmx_new') }}</a>
+                        <a href="#dmx-new" class="btn btn--ghost btn--sm car-hide">{{ t('c_personal.dmx_new') }}</a>
                     </EmptyState>
                     <ul v-else class="frame-list">
                         <li v-for="r in rows" :key="r.id">
@@ -288,6 +316,12 @@ onBeforeUnmount(() => clearInterval(timer));
 
                 <section class="frame-card car-hide" aria-labelledby="dmx-new">
                     <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="dmx-new">{{ t('c_personal.dmx_new') }}</h2></div>
+                    <template v-if="housemates.length">
+                        <p id="dmx-home">{{ t('c_personal.dmx_home_people') }}</p>
+                        <div class="me-seg dmx-home" role="group" aria-labelledby="dmx-home">
+                            <Btn v-for="p in housemates" :key="p.id" variant="secondary" :disabled="busy" @click="startWith(p)"><Icon name="message-square" size="sm" />{{ p.name }}</Btn>
+                        </div>
+                    </template>
                     <form class="me-form" @submit.prevent="start">
                         <Field :label="t('c_personal.dmx_address')">
                             <template #control="{ id }"><input :id="id" class="field-input" v-model="address" type="text" required maxlength="320" autocomplete="off" autocapitalize="none" spellcheck="false" :placeholder="t('c_personal.dmx_address_example')"></template>
@@ -323,7 +357,8 @@ onBeforeUnmount(() => clearInterval(timer));
                 </section>
             </div>
 
-            <section v-if="current" class="frame-card dmx-open" aria-labelledby="dmx-open">
+            <section v-if="current" ref="openCard" class="frame-card dmx-open" aria-labelledby="dmx-open">
+                <Btn variant="ghost" size="sm" class="dmx-back" @click="toList"><Icon name="arrow-left" size="sm" />{{ t('c_personal.dmx_all') }}</Btn>
                 <div class="frame-card-head">
                     <span class="avatar" aria-hidden="true"><Icon v-if="current.kind === 'group'" name="users" size="sm" /><template v-else>{{ initialsOf(current.title || '?') }}</template></span>
                     <h2 id="dmx-open">{{ current.title || t('c_personal.dmx_no_name') }}</h2>
@@ -334,8 +369,17 @@ onBeforeUnmount(() => clearInterval(timer));
                 <p v-if="matrixCall" role="status" class="car-hide"><a class="btn btn--primary" :href="matrixCall" target="_blank" rel="noopener noreferrer">{{ t('c_personal.dmx_call_matrix') }}<Icon name="external-link" size="sm" /></a></p>
                 <p v-if="current.blocked_by_me" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.dmx_you_blocked') }}</p>
 
+                <ConversationCall v-if="call.isFor(`dm-${current.id}`)" :key="`call-${current.id}`" :room="`dm-${current.id}`" />
+                <div v-if="ringing" class="dmx-ringing" role="alert">
+                    <p><Icon name="call" size="sm" /> <strong>{{ t('c_personal.dmx_ringing', { name: ringing.sender }) }}</strong></p>
+                    <div class="me-seg">
+                        <Btn variant="primary" :disabled="busy" @click="startCall(false)">{{ t('c_personal.dmx_answer') }}</Btn>
+                        <Btn variant="secondary" @click="declined.push(ringing.id)">{{ t('c_personal.dmx_not_now') }}</Btn>
+                    </div>
+                </div>
+
                 <div class="me-seg dmx-tools">
-                    <Btn v-if="!current.other_box || current.encryption?.end_to_end" variant="secondary" size="sm" :disabled="busy || !!current.blocked_by_me" @click="startCall(true)"><Icon name="users" size="sm" />{{ t('c_personal.dmx_call') }}</Btn>
+                    <Btn v-if="(!current.other_box || current.encryption?.end_to_end) && !call.isFor(`dm-${current.id}`)" variant="secondary" size="sm" :disabled="busy || !!current.blocked_by_me" @click="startCall(true)"><Icon name="call" size="sm" />{{ t('c_personal.dmx_call') }}</Btn>
                     <Btn variant="ghost" size="sm" class="car-hide" :disabled="busy" :pressed="!!current.muted" @click="mute">{{ current.muted ? t('c_personal.dmx_unmute') : t('c_personal.dmx_mute') }}</Btn>
                     <Btn v-if="current.kind === 'direct' && !current.blocked_by_me" variant="ghost" size="sm" class="car-hide" :disabled="busy" @click="block()">{{ t('c_personal.dmx_block') }}</Btn>
                     <Btn variant="ghost" size="sm" class="car-hide" :disabled="busy" @click="reportFor = {}; reportText = ''">{{ t('c_personal.dmx_report') }}</Btn>
@@ -344,7 +388,7 @@ onBeforeUnmount(() => clearInterval(timer));
                 <ul v-if="current.kind === 'group'" class="frame-list">
                     <li v-for="m in current.members.filter(x => !x.me && x.user_id)" :key="m.user_id" class="frame-row">
                         <span class="frame-row-main"><span class="frame-row-t">{{ m.label }}</span></span>
-                        <span class="frame-row-end"><Btn variant="ghost" size="sm" :disabled="busy" @click="block(m.user_id)">{{ t('c_personal.dmx_block_person', { name: m.label }) }}</Btn></span>
+                        <span class="frame-row-end car-hide"><Btn variant="ghost" size="sm" :disabled="busy" @click="block(m.user_id)">{{ t('c_personal.dmx_block_person', { name: m.label }) }}</Btn></span>
                     </li>
                 </ul>
 
@@ -366,7 +410,7 @@ onBeforeUnmount(() => clearInterval(timer));
 
                 <template v-if="current.encryption.readable_here">
                     <TranslateNote :key="`trb-${current.id}`" kind="dm" :source="current.id" />
-                    <Btn v-if="earlier !== null" variant="secondary" size="sm" :disabled="busy" @click="olderMessages">{{ t('c_personal.dmx_earlier') }}</Btn>
+                    <Btn v-if="earlier !== null" variant="secondary" size="sm" class="car-hide" :disabled="busy" @click="olderMessages">{{ t('c_personal.dmx_earlier') }}</Btn>
                     <div ref="thread" class="dmx-thread" role="log" aria-live="polite" :aria-label="t('c_personal.dmx_thread_label')">
                         <p v-if="!messages.length" class="muted">{{ t('c_personal.dmx_thread_empty') }}</p>
                         <article v-for="m in messages" :key="m.id" class="dmx-msg" :class="{ 'dmx-mine': m.mine }">
@@ -452,11 +496,22 @@ onBeforeUnmount(() => clearInterval(timer));
 </template>
 
 <style scoped>
+.dmx-ringing { border: 2px solid var(--status-info); border-radius: var(--radius-lg); padding: var(--space-3); display: grid; gap: var(--space-2); }
+.dmx-ringing p { margin: 0; }
 .dmx-note { justify-self: start; }
 .dmx-layout { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 64rem) { .dmx-layout--open { grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr); } }
 [data-screen="tv"] .dmx-layout--open { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 .dmx-side { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.dmx-open { scroll-margin-block-start: calc(var(--frame-head-h, 4rem) + var(--space-2)); }
+.dmx-back { justify-self: start; display: none; }
+/* W-0548: a phone or a small tablet shows the list or the open conversation, one at a time. */
+@media (max-width: 63.99rem) {
+    .dmx-layout--open > .dmx-side { display: none; }
+    .dmx-back { display: inline-flex; }
+}
+[data-screen="tv"] .dmx-layout--open > .dmx-side { display: grid; }
+[data-screen="tv"] .dmx-back { display: none; }
 .dmx-row { inline-size: 100%; text-align: start; background: none; border-inline: 0; border-block-end: 0; color: inherit; font: inherit; cursor: pointer; border-radius: var(--radius-md); padding-inline: var(--space-2); }
 .dmx-row:hover { background: color-mix(in oklch, var(--gov-fg) 5%, transparent); }
 .dmx-row[aria-current] { background: color-mix(in oklch, var(--gov-primary) 25%, var(--gov-surface)); box-shadow: inset 3px 0 0 var(--gov-gold); }

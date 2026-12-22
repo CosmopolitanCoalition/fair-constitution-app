@@ -9,7 +9,10 @@ use App\Models\User;
  *
  *   1. The source is checked: a folder or a file on this box. An address is refused (LocalSource).
  *   2. The files are listed in name order, up to a bound.
- *   3. A run that was stopped goes on: the state file names its run and the next file.
+ *   3. A run that was stopped goes on: the state file names its run and the next file. When a
+ *      file was added to the folder or taken away since the stop, the place in the list no longer
+ *      holds, so the run reads every file again from the first one. An item brought in before is
+ *      not written twice.
  *   4. Each file is read and handed to the kind. Every CHUNK files the counts go to the run row,
  *      the state file moves on, and one progress line is printed with the time and the time left.
  *   5. With a limit, the run stops after that many files and keeps its state for the next run.
@@ -65,9 +68,14 @@ class ImportRunner
             $old = $saved !== null ? $this->ledger->run($saved['run_id']) : null;
             if ($old !== null && (string) $old->user_id === $userId && in_array($old->state, ['running', 'stopped'], true)) {
                 $runId = (string) $old->id;
-                $next = min($saved['next'], count($files));
+                $next = $saved['next'];
                 $this->ledger->reopen($runId);
-                $say('Going on with the run that was stopped, from file '.($next + 1).' of '.count($files).'.');
+                if ($next > count($files) || $saved['mark'] !== self::mark($files, $next)) {
+                    $next = 0;
+                    $say('The folder changed since the run stopped. This run reads every file again. An item brought in before is not written twice.');
+                } else {
+                    $say('Going on with the run that was stopped, from file '.($next + 1).' of '.count($files).'.');
+                }
             } else {
                 $runId = $this->ledger->start($userId, $kind->kind(), $root, false);
             }
@@ -77,7 +85,7 @@ class ImportRunner
         $began = microtime(true);
         $seen = 0;
         $flushed = ['files_seen' => 0, 'written' => 0, 'skipped' => 0, 'refused' => 0];
-        $flush = function (int $nextIndex) use (&$flushed, &$seen, $ctx, $runId, $userId, $kind, $root, $dry): void {
+        $flush = function (int $nextIndex) use (&$flushed, &$seen, $ctx, $runId, $userId, $kind, $root, $dry, $files): void {
             if ($dry || $runId === null) {
                 return;
             }
@@ -88,7 +96,7 @@ class ImportRunner
             }
             $this->ledger->count($runId, $delta);
             $flushed = $now;
-            $this->state->save($userId, $kind->kind(), $root, $runId, $nextIndex);
+            $this->state->save($userId, $kind->kind(), $root, $runId, $nextIndex, null, self::mark($files, $nextIndex));
         };
 
         $total = count($files);
@@ -147,6 +155,17 @@ class ImportRunner
             'refused' => $totals !== null ? (int) $totals->refused : $ctx->refused,
             'problems' => $ctx->problems, 'message' => $message,
         ];
+    }
+
+    /**
+     * The mark of the first $count files of a list: a hash of their names. It changes when a file
+     * was added before the place where a stopped run goes on, or taken away.
+     *
+     * @param  list<string>  $files
+     */
+    public static function mark(array $files, int $count): string
+    {
+        return hash('sha256', implode("\n", array_slice($files, 0, max(0, $count))));
     }
 
     /** One progress line: files done of the files of this run, the counts, the time and the time left. */

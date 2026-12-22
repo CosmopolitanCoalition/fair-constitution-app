@@ -281,6 +281,9 @@ class NotesImporter implements FileImporter
                 continue;
             }
             $target = $this->folder->target($media, $dest);
+            // A file of another content with this name is kept: the copy takes a numbered name.
+            $target = $target !== null ? FileCopy::freeTarget($real, $target) : null;
+            $dest = $target !== null ? dirname($dest).'/'.basename($target) : $dest;
             $failed = $target === null ? 'The path is not allowed in the media folder.' : FileCopy::copy($real, $target);
             if ($failed !== null) {
                 $ctx->problem($rel.': the attachment "'.$inside.'" was not copied. '.$failed);

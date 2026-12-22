@@ -40,6 +40,9 @@ class FlowPracticeProofTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Work row W-1085: the practice of become-resident waits here. The default confirms a declared home at once, and
+        // that confirmation reads the places above with PostgreSQL only (BecomeResidentLiveTest proves it on a box).
+        config(['cga.residency_verification' => 'owner']);
         Schema::dropIfExists('personal_tasks');
         $this->bootCivic([
             'legislature_sessions', 'session_attendance', 'bills', 'bill_versions', 'motions', 'chamber_votes', 'chamber_vote_tallies', 'vote_casts',
@@ -221,7 +224,7 @@ class FlowPracticeProofTest extends TestCase
 
         // Every act and every scripted move of every flow ran (the walker says so when one did not), in each walk it is on.
         $acts = array_values(array_filter($lines, fn ($l) => $l['kind'] === 'act'));
-        $this->assertCount(45, $acts); // W-0889 1 (the Speaker recognizes a hand), W-0891 1 (the judge calls a person to the stand), W-0885 3 (the registration, the case for the client and the brief of the advocate), W-0878 1 (the amendment of the bill), W-0876 1 (the audit of the certified election), W-0862 1 (the two-chamber cast), W-0863 1 (the acceptance that forms the panel), lane GF6-B 6 (an order, a candidacy decision and a certification, a founding and its board, a bill), 11, lane GF5-B 6 (two declarations of a home, two candidacies, a motion and evidence), lane GF5-A 13 (speaker-session 6, committee-meeting 6, sign-petition 1)
+        $this->assertCount(46, $acts); // W-0894 1 (the founder names a helper), W-0889 1 (the Speaker recognizes a hand), W-0891 1 (the judge calls a person to the stand), W-0885 3 (the registration, the case for the client and the brief of the advocate), W-0878 1 (the amendment of the bill), W-0876 1 (the audit of the certified election), W-0862 1 (the two-chamber cast), W-0863 1 (the acceptance that forms the panel), lane GF6-B 6 (an order, a candidacy decision and a certification, a founding and its board, a bill), 11, lane GF5-B 6 (two declarations of a home, two candidacies, a motion and evidence), lane GF5-A 13 (speaker-session 6, committee-meeting 6, sign-petition 1)
         $this->assertContains('accepted, 10 scripted moves', array_column($acts, 'note')); // the nine sample ballots and the count
         $this->assertSame($before, $this->everything(), 'A proof walk leaves no row.');
         $this->assertSame($head, $this->chainHead(), 'A proof walk leaves no audit entry.');
@@ -296,7 +299,8 @@ class FlowPracticeProofTest extends TestCase
             if (in_array($table, ['personal_tasks', 'flow_runs', 'flow_completions', 'routines', 'routine_runs', 'device_pairings', 'personal_calendars',
                 'personal_events', 'households', 'household_members', 'household_homes', 'household_link_invites', 'assistant_refusals', 'sign_in_tries',
                 'resident_agreements', 'resident_agreement_signers', 'clauses', 'redlines',
-                'relationship_invites', 'join_requests', 'node_connections', 'user_integrations', 'node_choices', 'backup_events', 'currencies', 'budgets', 'budget_lines'], true)) {
+                'relationship_invites', 'join_requests', 'node_connections', 'user_integrations', 'node_choices', 'backup_events', 'currencies', 'budgets', 'budget_lines',
+                'body_meetings', 'body_motions', 'body_motion_votes', 'body_cases', 'org_restructures', 'org_restructure_consents'], true)) {
                 continue; // made by later migrations
             }
             $this->assertStringContainsString('CREATE TABLE public.'.$table.' (', $baseline, $table);

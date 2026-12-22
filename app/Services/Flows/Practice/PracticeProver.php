@@ -79,6 +79,8 @@ final class PracticeProver
         // Lane GF12: memberships, workers, agreements, endorsements.
         'org_memberships', 'org_workers', 'org_contracts', 'resident_agreements', 'resident_agreement_signers', 'clauses', 'redlines',
         'endorsements', 'endorsement_requests',
+        // Work rows W-0892, W-0898: the meetings, motions and disputes of a body, and a change of structure.
+        'body_meetings', 'body_motions', 'body_motion_votes', 'body_cases', 'org_ownership_stakes', 'org_restructures', 'org_restructure_consents',
         // Lane GF11: the box guides' rows.
         'relationship_invites', 'join_requests', 'node_connections', 'federation_peers', 'instance_settings', 'user_integrations', 'node_choices', 'backup_events',
         // Lane GF14: budgets, department reports, judicial nominations.

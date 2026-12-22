@@ -106,7 +106,7 @@ class LayerClosingController extends Controller
             ->groupBy('target_jurisdiction_id', 'source_type')->get();
         $laws = Schema::hasTable('law_merge_resolutions') ? DB::table('law_merge_resolutions')->where('process_id', (string) $p->id)
             ->select('target_jurisdiction_id', DB::raw('count(*) as n'))->groupBy('target_jurisdiction_id')->pluck('n', 'target_jurisdiction_id') : collect();
-        $working = $children === [] || ! Schema::hasTable('judiciaries') ? [] : DB::table('judiciaries')->whereIn('jurisdiction_id', $children)->whereNull('deleted_at')
+        $working = $children === [] || ! Schema::hasTable('judiciaries') ? [] : Judiciary::onlyGeneral(DB::table('judiciaries'))->whereIn('jurisdiction_id', $children)->whereNull('deleted_at')
             ->whereIn('status', Judiciary::OPERATING_STATUSES)->pluck('jurisdiction_id')->map(fn ($v) => (string) $v)->all();
         $props['children'] = array_map(function (string $child) use ($names, $counts, $laws, $working) {
             $mine = $counts->where('target_jurisdiction_id', $child);

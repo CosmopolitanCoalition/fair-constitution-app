@@ -871,9 +871,8 @@ def learn_voice(mic):
 def ask_who():
     """Proposes who spoke. When the match is weak the screen asks, and the loop waits a few seconds for a tap.
     The request still goes on as the key's owner, as before: a voice match changes no sign-in."""
-    if speaker.encoder() is None:
-        return
-    answer = speaker.propose(LAST["pcm"], "open")
+    # No speaker model on this box: Statecraft is asked with no print, and the screen asks in a household of two or more.
+    answer = speaker.ask_without_model("open") if speaker.encoder() is None else speaker.propose(LAST["pcm"], "open")
     LAST["pcm"] = b""
     if not answer or answer.get("ask") != "who":
         return

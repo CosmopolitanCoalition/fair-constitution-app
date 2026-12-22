@@ -34,6 +34,9 @@ class TwilioHookController extends Controller
             'record' => $voice->recorded($channel, (string) $call, $fields),
             'recording' => $voice->recordingReady($channel, (string) $call, $fields),
             'call-status' => $voice->callStatus($channel, $fields),
+            // Work row W-0532: the owner's own call reaches the assistant after the PIN.
+            'assistant-pin' => $voice->assistantPin($channel, (string) $call, $fields),
+            'assistant' => $voice->assistantTurn($channel, (string) $call, $fields),
             default => null,
         };
         abort_if($xml === null, 404);

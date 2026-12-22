@@ -1,0 +1,22 @@
+{
+  "id": "snmp",
+  "name": "Network device (SNMP)",
+  "group": "infra",
+  "does": "Watches one router, switch, access point, printer or other box on your network by itself: whether it answers and which of its ports are up. Read only. No Zabbix is needed. See it on the Machines and network page.",
+  "docs": "https://www.rfc-editor.org/rfc/rfc3416",
+  "secret": "Community word (the read password of SNMP)",
+  "fields": [
+    {
+      "key": "host",
+      "label": "Address of the device on your network (for example 192.168.1.1)",
+      "required": true
+    },
+    {
+      "key": "port",
+      "label": "Port (leave empty for 161)",
+      "required": false
+    }
+  ],
+  "reach": "snmp",
+  "actions": []
+}

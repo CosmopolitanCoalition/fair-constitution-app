@@ -339,9 +339,58 @@ class ResidentVerificationTest extends TestCase
             $this->assertTrue(ResidencyService::verifiedPerson($ann->fresh()), 'a proof from outside the box stays');
         }
 
-        // An unknown value reads as the default.
+        // An unknown value reads as the default: the operator's answer (work row W-1085).
         config(['cga.residency_verification' => 'something']);
-        $this->assertSame('owner', ResidentVerification::mode());
+        $this->assertSame('declared', ResidentVerification::mode());
+    }
+
+    /**
+     * Work row W-1085, the operator's answer to residency-who-verifies (2026-12-20): residency is
+     * instant where a person declares their address, and nobody verifies yet.
+     */
+    public function test_a_declared_home_is_confirmed_at_once_by_default_and_nobody_sees_a_pending_home(): void
+    {
+        $shipped = (string) file_get_contents(config_path('cga.php'));
+        $this->assertStringContainsString("env('CGA_RESIDENCY_VERIFICATION', 'declared')", $shipped, 'the answer is the default of a box');
+
+        $owner = $this->owner('Olga');
+        $ann = $this->verifiedResident('Ann', $this->place);
+        $paul = $this->person('Paul');
+        $claim = $this->claims($paul, $this->place);
+        $service = (new \ReflectionClass(ResidencyService::class))->newInstanceWithoutConstructor();
+
+        // A box that verifies: Paul waits, and a verified resident of the place sees the name.
+        $this->assertSame(ResidencyService::DEFAULT_THRESHOLD_DAYS, $service->thresholdDays($claim));
+        $seen = app(ResidentVerification::class)->neighbours($ann);
+        $this->assertSame(['Paul'], array_column($seen, 'name'));
+        // The page says what is seen: the name, the place and the vouchers. Nothing else is sent.
+        $this->assertSame(['id', 'name', 'place', 'vouchers', 'vouchers_required', 'vouched'], array_keys($seen[0]));
+
+        config(['cga.residency_verification' => 'declared']);
+        $this->assertSame(0, $service->thresholdDays($claim), 'a declared home waits for nothing');
+        $this->assertSame(['instant' => true, 'days' => 0], $service->rule($this->place, $paul));
+        $this->assertSame(['instant' => true, 'days' => 0], $service->rule());
+        $this->assertFalse(ResidencyService::verifiedPerson($paul), 'nobody is called verified by a declaration');
+        $status = app(ResidentVerification::class)->status($paul);
+        $this->assertSame([true, false, false, false], [$status['at_once'], $status['verified'], $status['vouch_path'], $status['owner_path']]);
+
+        // Nobody verifies, and no other resident is shown a pending home.
+        $this->assertSame([], app(ResidentVerification::class)->neighbours($ann));
+        $this->refused(fn () => $this->file('F-IND-030', $owner, $paul), 'nobody verifies a resident');
+        $this->refused(fn () => $this->file('F-IND-031', $ann, $paul), 'residents do not vouch');
+        $this->assertFalse(app(ResidentVerification::class)->firstOwner((string) $owner->id));
+    }
+
+    /** Work row W-1085: the residency page says who can see a home that waits, on every box. */
+    public function test_the_residency_page_says_who_can_see_a_pending_home(): void
+    {
+        $page = (string) file_get_contents(resource_path('js/Pages/Civic/Residency.vue'));
+        $this->assertStringContainsString("verification.vouch_path ? t('c_civic.residency.seen_by_verified') : t('c_civic.residency.seen_by_nobody')", $page);
+        $words = json_decode((string) file_get_contents(resource_path('js/i18n/locales/en/c_civic.json')), true);
+        foreach (['name of the person', 'name of the place', 'number of vouchers', 'do not see the address'] as $part) {
+            $this->assertStringContainsString($part, $words['residency.seen_by_verified']);
+        }
+        $this->assertStringContainsString('only you', $words['residency.seen_by_nobody']);
     }
 
     public function test_a_person_with_no_verification_waits_the_set_days_and_no_right_asks_for_a_verification(): void

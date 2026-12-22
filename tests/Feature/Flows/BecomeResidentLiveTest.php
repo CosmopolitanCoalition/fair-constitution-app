@@ -70,6 +70,8 @@ class BecomeResidentLiveTest extends TestCase
 
     public function test_the_check_in_rule_says_how_many_days_remain(): void
     {
+        // The wait rule: a box that verifies residents (the default confirms a declared home at once).
+        config(['cga.residency_verification' => 'owner']);
         $this->onLivePg(function (): void {
             [$place, $name] = $this->place();
             $user = User::factory()->create();

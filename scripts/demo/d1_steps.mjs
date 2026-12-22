@@ -60,7 +60,7 @@ export const STEPS = [
       expectRefusal: null, form: null },
     { id: 'D1-02', phase: 'arrival', actor: 'guest', mode: 'read', route: '/launchpad', name: 'launchpad',
       title: 'Show the arrival hub',
-      expectNav: 'Launchpad renders; public, no auth (routes/web.php:61).', expectRefusal: null, form: null },
+      expectNav: 'Leads to the front page, which shows the arrival hub; public, no auth.', expectRefusal: null, form: null },
     { id: 'D1-03', phase: 'arrival', actor: 'guest', mode: 'read', route: '/tour', name: 'tour',
       title: 'Open the guided tour index',
       expectNav: 'Tour index renders; public (routes/web.php:62).', expectRefusal: null, form: null },

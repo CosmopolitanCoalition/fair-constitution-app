@@ -246,6 +246,22 @@ class ResourceOffers
         return $rates->isEmpty() ? null : (int) $rates->sum();
     }
 
+    /**
+     * W-0506: the ceiling the stream passer of the relay sets for one link, in kilobits each second.
+     * Null when no ceiling stands, zero when nothing may pass now. A relay that the owner gave to one
+     * box by hand, with no use of a relay offer on its link, has no ceiling. As soon as the link took
+     * a relay offer, the offer is the rule, also after the use ended.
+     */
+    public function relayCeiling(string $linkId): ?int
+    {
+        if (! Str::isUuid($linkId) || ! $this->ready()
+            || ! DB::table(self::USES)->where('link_id', $linkId)->where('resource', 'relay')->whereIn('status', ['accepted', 'ended'])->exists()) {
+            return null;
+        }
+
+        return $this->rateNow($linkId);
+    }
+
     /** The accepted uses of one resource on one link, each with the switch, the hours and the ceiling of its offer. */
     private function acceptedOn(string $linkId, string $resource): \Illuminate\Support\Collection
     {

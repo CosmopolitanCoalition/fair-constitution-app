@@ -499,7 +499,7 @@ class AssistantService
             // Lane personal-acts (W-0600): the values are read from the person's own words, with capital letters and punctuation kept.
             'pac_invite', 'pac_message', 'pac_post', 'pac_setting', 'pac_device' => app(PersonalActs::class)->words($userId, $best['tool'], $message),
             // Lane ballot-path (W-0602): the ballot tools read the names from the person's own words.
-            'blt_cast_ballot', 'blt_ballot_approve', 'blt_referendum_vote' => ['text' => $message],
+            'blt_cast_ballot', 'blt_ballot_approve', 'blt_referendum_vote', 'blt_board_chair_vote' => ['text' => $message],
             // Lane timers (W-0623): the timer commands read the person's whole words.
             'tmr_timers' => ['text' => $message],
             // Lane music-library (W-0621): what to play, the room, the action and the level are read from the words.
@@ -1086,6 +1086,7 @@ When the person tells you a lasting fact about themselves that will help later, 
             // Lane ballot-path (W-0602).
             'blt_cast_ballot' => ['ranking' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The names of the candidates in the person\'s order, first choice first, as the person said them'], 'race' => ['type' => 'string', 'description' => 'The name of the race or of its place. Needed only when more than one race is open to the person']],
             'blt_referendum_vote' => ['choice' => ['type' => 'string', 'description' => 'yes or no, as the person said it'], 'question' => ['type' => 'string', 'description' => 'The name of the place of the question. Needed only when more than one question is open to the person']],
+            'blt_board_chair_vote' => ['ranking' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The names of the board members in the person\'s order, first choice first, as the person said them'], 'organization' => ['type' => 'string', 'description' => 'The name of the organization. Needed only when more than one board chair ballot is open to the person']],
             'blt_ballot_approve' => ['candidates' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The names of the candidates the person approves, as the person said them'], 'race' => ['type' => 'string', 'description' => 'The name of the race or of its place. Needed only when more than one race is open to the person']],
             // Lane timers (W-0623).
             'tmr_timers' => ['text' => ['type' => 'string', 'description' => 'The person\'s words about the timer or alarm, for example: set a ten minute timer called eggs, how long is left, pause the timer, add two minutes to the timer, set an alarm for 7 am, cancel all timers']],
