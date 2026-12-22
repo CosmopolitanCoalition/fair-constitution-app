@@ -81,8 +81,20 @@ class MusicBrainzProvider implements ArtistAwareProvider, DetailsProvider
         if ($status !== 'ok') {
             return ['status' => $status, 'retry_after' => $this->retryAfter($r), 'results' => []];
         }
-        foreach (array_slice((array) $r->json('release-groups', []), 0, self::RESULTS) as $hit) {
-            if (! is_array($hit) || ! self::isRef($hit['id'] ?? null)) {
+        $hits = array_values(array_filter(array_slice((array) $r->json('release-groups', []), 0, self::RESULTS), 'is_array'));
+        if ($artist !== null && trim($artist) !== '') {
+            // The best fit takes the first of two equal titles. So a record by this artist comes before
+            // one by another, and an album before a single of the same name. The sort keeps the
+            // catalogue's own order between equals.
+            $want = mb_strtolower(trim($artist));
+            $rank = fn (array $h): array => [
+                mb_strtolower((string) self::creditName($h['artist-credit'] ?? null)) === $want ? 0 : 1,
+                ($h['primary-type'] ?? null) === 'Album' ? 0 : 1,
+            ];
+            usort($hits, fn (array $x, array $y) => $rank($x) <=> $rank($y));
+        }
+        foreach ($hits as $hit) {
+            if (! self::isRef($hit['id'] ?? null)) {
                 continue;
             }
             $by = self::creditName($hit['artist-credit'] ?? null);
