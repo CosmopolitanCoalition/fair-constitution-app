@@ -1565,6 +1565,7 @@ bake_config() {
 if { [ "$REDERIVE_ONLY" = "1" ] || [ "$BOOT" = "1" ]; } && [ "$(get_env CGA_INSTALL_PROFILE)" = "light" ]; then
   [ "$BOOT" = "1" ] && recreate_unlimited_parts
   say "This box is a light install. Run ./get-started.sh to measure it again and apply the light sizes."
+  memory_control_check say
   exit 0
 fi
 
