@@ -142,14 +142,15 @@ rc=$(B="$B8b" STUB_LOG="$B8b/stub.log" FRESH=1 PG_CONTAINER=test_pg APP_CONTAINE
 [ "$rc" = 2 ] && ok "(8) by default the spec is compared with scripts/baseline/baseline_spec.tsv" || bad "(8) default reference: exit $rc, want 2"
 
 # (9) a marks folder this account cannot write in refuses the load, says so and loads nothing.
-if [ "$(id -u)" = 0 ]; then echo "skip (9) root writes everywhere"; else
-  B9="$T/nine"; make_baseline "$B9"; mkdir -p "$B9/load"; chmod 555 "$B9/load"
+# Root writes everywhere, and Git Bash on Windows does not hold the mode: there the case is skipped.
+B9="$T/nine"; make_baseline "$B9"; mkdir -p "$B9/load"; chmod 555 "$B9/load"
+if ( : > "$B9/load/probe" ) 2>/dev/null; then echo "skip (9) this account can write in a folder of mode 555"; else
   rc=$(run_load "$B9")
   [ "$rc" = 2 ] && ok "(9) a folder with no write access refuses the load (exit 2)" || bad "(9) exit $rc, want 2: $(cat "$B9/out.txt")"
   grep -q "cannot write in $B9/load" "$B9/out.txt" && ok "(9) the folder is named" || bad "(9) the folder is not named: $(cat "$B9/out.txt")"
   [ ! -s "$B9/stub.log" ] && ok "(9) docker was never called" || bad "(9) docker was called: $(cat "$B9/stub.log")"
-  chmod 755 "$B9/load"
 fi
+chmod 755 "$B9/load"
 
 echo
 [ "$FAILS" = 0 ] && { echo "ALL PASSED"; exit 0; } || { echo "$FAILS FAILED"; exit 1; }
