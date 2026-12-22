@@ -176,6 +176,14 @@ test('while the data loads into the box the card shows the tables done, and no t
     }
 });
 
+test('a finished download shows no running time and no time left (W-0779)', async () => {
+    const { mod } = await loadCard();
+    const [row] = mod.namespace.downloadsFrom({ baseline: { state: 'loaded', files_total: 24, files_done: 24, bytes_total: GIB, bytes_done: GIB,
+        started_at: '2027-01-09T09:00:00Z', eta_seconds: null } }, NOW);
+    assert.equal(row.elapsed, null);
+    assert.equal(row.left, null);
+});
+
 test('without the baseline key the card shows the copy from a linked box', async () => {
     const data = {
         can_copy: true,

@@ -47,11 +47,10 @@ function baselineRow(b, nowMs) {
     const bytes = finite(b.bytes_total) !== null;
     const done = bytes ? finite(b.bytes_done) ?? 0 : finite(b.files_done) ?? 0;
     const total = bytes ? finite(b.bytes_total) : finite(b.files_total);
-    const elapsed = b.started_at ? secondsBetween(b.started_at, nowMs) : null;
+    const elapsed = running && b.started_at ? secondsBetween(b.started_at, nowMs) : null;
     let left = null;
-    if (b.state === 'loaded') left = 0;
-    // Every file is here and the load runs: the rate of the download says nothing about the load (W-0779).
-    else if (b.state === 'fetched' || b.state === 'loading') left = finite(b.eta_seconds);
+    // A task that ended shows no time. Every file is here and the load runs: the rate of the download says nothing about the load (W-0779).
+    if (b.state === 'fetched' || b.state === 'loading') left = finite(b.eta_seconds);
     else if (running) left = finite(b.eta_seconds) ?? timeLeft(done, total, elapsed);
     return {
         load: b.state === 'loading' && finite(b.load?.tables_total) ? b.load : null,
