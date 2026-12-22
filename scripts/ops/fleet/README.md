@@ -47,6 +47,14 @@ JSON file.
 - `run` runs a plan file. A plan is `{ "screen", "size", "as", "fresh", "steps": [...] }`. The
   steps are listed at the top of `desk_walk.mjs`: `open`, `key`, `walk`, `probe`, `type`, `click`,
   `touch`, `move`, `osk`, `say`, `sizes`, `wait`, `wait_for`, `shot`, `expect`.
+- A plan stops at the first step that fails, so no key goes to a page the plan does not expect.
+  `"keep_going": true` in the plan or in one step goes on. `routes` always goes on to the next page.
+- `seek` presses arrow keys until the focus is on a text field or on a control with a given name.
+- `say <phrase> --ssh <box>` sends one phrase to the voice loop of the box as text. It needs no browser.
+- Plans that are kept: `scripts/ops/fleet/plans/`. `tv_text_field.json` and
+  `tv_text_field_signed_in.json` are the done-when of W-0582 (arrows only, a text field, the
+  on-screen keyboard) on a TV browser that is not a paired display. `tv_room_call_focus.json`
+  checks that the focus stays after OK on a call control.
 - In Git Bash put `MSYS_NO_PATHCONV=1` before a command that carries a path that starts with `/`.
 
 ### The kind and the size of the screen

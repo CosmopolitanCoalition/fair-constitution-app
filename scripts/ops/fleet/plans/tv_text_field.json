@@ -1,0 +1,26 @@
+{
+  "name": "tv-text-field",
+  "screen": "tv",
+  "fresh": true,
+  "steps": [
+    { "open": "/login", "until": "input[name=\"email\"]", "note": "W-0582: a TV browser that is not a paired display" },
+    { "expect": { "screen": "tv" } },
+    { "key": "ArrowDown", "note": "the first arrow gives a control the focus" },
+    { "expect": { "focus": true } },
+    { "walk": "ArrowDown", "count": 6, "note": "down through the page with arrows only" },
+    { "walk": "ArrowUp", "count": 8, "note": "and back up" },
+    { "click": { "selector": "h1, h2" }, "note": "put the focus nowhere, then reach the field by arrows" },
+    { "key": "ArrowDown" },
+    { "expect": { "focus_text_field": true, "keyboard_open": false }, "note": "an arrow on a text field does not open the keyboard" },
+    { "shot": "field-reached" },
+    { "key": "Enter", "note": "OK opens the on-screen keyboard" },
+    { "expect": { "keyboard_open": true, "focus_text_field": true } },
+    { "osk": "tv@a.b", "note": "typed with the arrows and OK on the on-screen keyboard" },
+    { "shot": "typed" },
+    { "key": "Escape", "note": "Back closes the keyboard, the focus stays in the field" },
+    { "expect": { "keyboard_open": false, "focus_text_field": true, "url_has": "/login" } },
+    { "key": "ArrowDown", "note": "the next arrow leaves the field" },
+    { "expect": { "focus": true, "keyboard_open": false } },
+    { "shot": "left-the-field" }
+  ]
+}

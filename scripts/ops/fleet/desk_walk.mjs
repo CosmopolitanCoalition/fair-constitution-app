@@ -21,6 +21,10 @@
  *                      Each page: open, times, console errors, sizes of text and controls, and on a
  *                      TV screen (or with --probe) the arrow-key check. One picture per page.
  *   run <plan.json>    run a plan: { "screen", "size", "as", "fresh", "steps": [ ... ] }. Steps below.
+ *                      A plan stops at the first step that fails, so no key is pressed on a page
+ *                      that is not the page the plan expects ("keep_going": true in the plan, or
+ *                      in one step, goes on). The command "routes" always goes on to the next page.
+ *   say <phrase>       send one phrase to the voice loop of the box as text (needs --ssh, no browser)
  *
  * Options
  *   --port <n>         the local end of the tunnel (9222)
@@ -50,6 +54,11 @@
  *   { "open": "/path", "until": "css selector" }     go to a page; times, HTTP code
  *   { "key": "ArrowDown", "count": 3 }               remote keys: the names of kiosk_drive.mjs
  *   { "walk": "ArrowDown", "count": 20 }             press and read the focus after each press
+ *   { "seek": { "text_field": true }, "keys": ["ArrowDown", "ArrowRight"], "max": 40 }
+ *   { "seek": { "name": "Stop broadcast" }, "keys": ["ArrowUp"] }
+ *                                                    press the keys in turn (the next key when one
+ *                                                    no longer moves) until the focus is on a text
+ *                                                    field, or on a control whose name holds the text
  *   { "probe": "arrows", "presses": 60 }             the arrow-key check of the page that is open
  *   { "type": "text" }                               text into the field that has the focus
  *   { "click": [x, y] }  { "click": { "text": "Sign in" } }  { "click": { "selector": "#id" } }
@@ -61,7 +70,8 @@
  *   { "sizes": true }                                sizes of text and controls in the view
  *   { "wait": 500 }  { "wait_for": "css selector" }  { "shot": "name" }
  *   { "expect": { "screen": "tv", "url_has": "/login", "keyboard_open": true, "focus": true,
- *                 "focus_name": "E-mail", "focus_text_field": true, "focus_tag": "input" } }
+ *                 "focus_name": "E-mail", "focus_text_field": true, "focus_tag": "input",
+ *                 "focus_under_keyboard": false, "focus_on_screen": true, "url_has_not": "/login" } }
  *
  * What it never prints or writes: a cookie, browser storage, what stands in a form field, the name
  * or the password of a test user, the answer text of the voice loop (only its length and its kind).
@@ -91,7 +101,7 @@ export const SCREENS = {
 };
 export const MODE_KEY = 'cga.deviceMode';
 export const USERS_FILE = '~/.statecraft-test-users';
-const STEP_KINDS = ['open', 'key', 'walk', 'probe', 'type', 'click', 'touch', 'move', 'osk', 'say', 'sizes', 'wait', 'wait_for', 'shot', 'expect'];
+const STEP_KINDS = ['open', 'key', 'walk', 'seek', 'probe', 'type', 'click', 'touch', 'move', 'osk', 'say', 'sizes', 'wait', 'wait_for', 'shot', 'expect'];
 const OPTIONS = { port: 9222, page: '', screen: 'native', size: '', force: false, fresh: false, origin: '', as: '', ssh: '', probe: false, presses: 60, out: '', shots: '', 'no-shots': false, name: '', settle: 200, timeout: 45000 };
 const FLAGS = ['force', 'fresh', 'probe', 'no-shots'];
 const NUMBERS = ['port', 'presses', 'settle', 'timeout'];
@@ -116,7 +126,9 @@ export function parseWalkArgs(argv) {
     }
     const [command, ...args] = rest;
     if (!command) throw new UsageError('no command');
-    if (!['screens', 'routes', 'run'].includes(command)) throw new UsageError(`unknown command ${command}`);
+    if (!['screens', 'routes', 'run', 'say'].includes(command)) throw new UsageError(`unknown command ${command}`);
+    if (command === 'say' && !args.length) throw new UsageError('say needs the phrase');
+    if (command === 'say') return { command, args: [args.join(' ')], options };
     if (command !== 'screens' && args.length !== 1) throw new UsageError(`${command} needs one value`);
     if (options.port < 1 || options.port > 65535) throw new UsageError('--port is a number from 1 to 65535');
     if (!SCREENS[options.screen]) throw new UsageError(`--screen is one of: ${Object.keys(SCREENS).join(' ')}`);
@@ -170,6 +182,11 @@ export function checkPlan(plan) {
         const k = kinds[0], v = s[k];
         if ((k === 'key' || k === 'walk') && !KEYS[v]) throw new UsageError(`${at}: ${k} needs one of: ${Object.keys(KEYS).join(' ')}`);
         if ((k === 'key' || k === 'walk') && s.count !== undefined && !(Number.isInteger(s.count) && s.count >= 1 && s.count <= 500)) throw new UsageError(`${at}: the count is from 1 to 500`);
+        if (k === 'seek') {
+            if (!v || typeof v !== 'object' || !(v.text_field === true || (typeof v.name === 'string' && v.name))) throw new UsageError(`${at}: seek needs { "text_field": true } or { "name": "text" }`);
+            if (s.keys !== undefined && !(Array.isArray(s.keys) && s.keys.length && s.keys.every(x => KEYS[x]))) throw new UsageError(`${at}: keys is a list of: ${Object.keys(KEYS).join(' ')}`);
+            if (s.max !== undefined && !(Number.isInteger(s.max) && s.max >= 1 && s.max <= 500)) throw new UsageError(`${at}: max is from 1 to 500`);
+        }
         if (k === 'probe' && v !== 'arrows') throw new UsageError(`${at}: the only probe is "arrows"`);
         if (['open', 'type', 'say', 'osk', 'shot', 'wait_for'].includes(k) && (typeof v !== 'string' || !v)) throw new UsageError(`${at}: ${k} needs a text`);
         if (['click', 'touch', 'move'].includes(k) && !pointOk(v, k !== 'move')) throw new UsageError(`${at}: ${k} needs [x, y]${k !== 'move' ? ', { "text" } or { "selector" }' : ''}`);
@@ -201,6 +218,7 @@ export function expectFails(want, where) {
         else if (k === 'focus_name') { if (!String(f?.name ?? '').toLowerCase().includes(String(v).toLowerCase())) say('name of the focused control', v, f?.name ?? null); }
         else if (k === 'focus_text_field') { if (!!f?.text_field !== !!v) say('the focus is in a text field', !!v, !!f?.text_field); }
         else if (k === 'focus_tag') { if (f?.tag !== v) say('tag of the focused control', v, f?.tag ?? null); }
+        else if (k === 'focus_under_keyboard') { if (!!f?.under_keyboard !== !!v) say('the focused control is under the on-screen keyboard', !!v, !!f?.under_keyboard); }
         else if (k === 'focus_on_screen') { if ((f?.on_screen !== false && !!f) !== !!v) say('the focused control is on the screen', !!v, f?.on_screen ?? null); }
         else fails.push(`unknown expectation ${k}`);
     }
@@ -576,6 +594,12 @@ export async function run(argv, env = {}) {
     try {
         parsed = parseWalkArgs(argv);
         if (parsed.command === 'screens') { print({ ok: true, screens: SCREENS }); return 0; }
+        if (parsed.command === 'say') {
+            // No browser is needed: the phrase goes to the voice loop of the box, and one line comes back.
+            const said = await sayOnBox(parsed.args[0], parsed.options, env);
+            print({ ok: !said.error, command: 'say', ...said });
+            return said.error ? 1 : 0;
+        }
         if (parsed.command === 'routes') {
             const a = parsed.args[0];
             let text = a;
@@ -590,7 +614,7 @@ export async function run(argv, env = {}) {
         }
         checkPlan(plan);
     } catch (e) {
-        print({ ok: false, error: e.message, usage: 'node scripts/ops/fleet/desk_walk.mjs <screens | routes <list> | run <plan.json>> [--screen tv] [--port 9222] ...' });
+        print({ ok: false, error: e.message, usage: 'node scripts/ops/fleet/desk_walk.mjs <screens | routes <list> | run <plan.json> | say <phrase>> [--screen tv] [--port 9222] ...' });
         return 2;
     }
     const options = parsed.options;
@@ -702,6 +726,21 @@ export async function run(argv, env = {}) {
                         before = after;
                     }
                     Object.assign(rec, { key: step.walk, count: step.count ?? 1, flagged });
+                } else if (k === 'seek') {
+                    const hit = x => !!x.focus && (step.seek.text_field ? x.focus.text_field === true : String(x.focus.name ?? '').toLowerCase().includes(step.seek.name.toLowerCase()));
+                    const keys = step.keys ?? ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'];
+                    let before = await where(session), n = 0, ki = 0, still = 0;
+                    const used = [];
+                    while (!hit(before) && n < (step.max ?? 40) && ki < keys.length) {
+                        await press(session, keys[ki], options.settle, sleep);
+                        const after = await where(session);
+                        n++; used.push(keys[ki]);
+                        still = pressFlags(before, after).includes('no_move') ? still + 1 : 0;
+                        if (still >= 2) { ki++; still = 0; }
+                        before = after;
+                    }
+                    Object.assign(rec, { presses: n, found: hit(before), keys_used: [...new Set(used)] });
+                    if (!rec.found) rec.error = `the arrows did not reach ${step.seek.text_field ? 'a text field' : `a control named "${step.seek.name}"`} in ${n} presses`;
                 } else if (k === 'probe') {
                     const p = await probeArrows(session, step.presses ?? options.presses, options.settle, sleep);
                     Object.assign(rec, p);
@@ -762,7 +801,7 @@ export async function run(argv, env = {}) {
             rec.ms = Date.now() - started;
             try {
                 w = w ?? await where(session);
-                rec.where = { path: (() => { try { return new URL(w.url).pathname; } catch { return w.url; } })(), focus: w.focus ? { name: w.focus.name, tag: w.focus.tag, role: w.focus.role, text_field: w.focus.text_field, on_screen: w.focus.on_screen, box: w.focus.box } : null, keyboard_open: w.keyboard_open, screen: w.screen_class };
+                rec.where = { path: (() => { try { return new URL(w.url).pathname; } catch { return w.url; } })(), focus: w.focus ? { name: w.focus.name, tag: w.focus.tag, role: w.focus.role, text_field: w.focus.text_field, on_screen: w.focus.on_screen, under_keyboard: w.focus.under_keyboard, box: w.focus.box } : null, keyboard_open: w.keyboard_open, screen: w.screen_class };
             } catch { rec.where = null; }
             const errs = watch.take();
             if (errs.length) { rec.console_errors = errs.length; for (const e of errs) result.console_errors.push({ step: i + 1, route, ...e }); }
@@ -777,6 +816,11 @@ export async function run(argv, env = {}) {
             }
             if (rec.error) result.faults.push({ fault: 'step_failed', step: i + 1, route, note: rec.error });
             result.steps.push(rec);
+            if (rec.error && parsed.command === 'run' && !plan.keep_going && !step.keep_going) {
+                result.stopped_at = i + 1;
+                result.faults.push({ fault: 'walk_stopped', step: i + 1, route, note: `the plan stopped at step ${i + 1} of ${plan.steps.length}` });
+                break;
+            }
         }
         if (result.console_errors.length) result.faults.push({ fault: 'console_errors', count: result.console_errors.length });
     } catch (e) {

@@ -20,10 +20,13 @@ import uuid
 
 def send(text, speak=False, show=False, loop=None, screen=None, pause=time.sleep):
     """One phrase. `loop` and `screen` are the modules of the voice loop; a test gives stand-ins."""
-    if loop is None:
-        from . import loop
-    if screen is None:
-        from . import screen
+    if loop is None or screen is None:
+        try:
+            from . import loop as real_loop, screen as real_screen
+        except ImportError:   # run as a plain file from the voice-assistant folder
+            from statecraft_voice import loop as real_loop, screen as real_screen
+        loop = loop or real_loop
+        screen = screen or real_screen
     text = " ".join(str(text).split())
     if not text:
         return {"ok": False, "error": "no phrase"}

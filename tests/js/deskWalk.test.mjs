@@ -219,22 +219,34 @@ test('a plan: keys, a touch, a named control, a spoken phrase as text, and expec
     const plan = { name: 'tv field', screen: 'tv', steps: [
         { open: '/login' }, { key: 'ArrowDown' }, { expect: { focus_text_field: true, keyboard_open: false } },
         { key: 'Enter' }, { expect: { keyboard_open: true } }, { key: 'Escape' }, { expect: { keyboard_open: false, focus_name: 'E-mail' } },
-        { touch: { text: 'Sign in' } }, { click: [5, 6] }, { say: 'what time is it now' }, { expect: { keyboard_open: true }, note: 'this one fails on purpose' }, { shot: 'end' },
+        { touch: { text: 'Sign in' } }, { click: [5, 6] }, { seek: { name: 'e-mail' }, keys: ['ArrowDown'] }, { say: 'what time is it now' }, { expect: { keyboard_open: true }, note: 'this one fails on purpose' }, { shot: 'end' },
     ] };
     b.env.readFile = async () => JSON.stringify(plan);
     const code = await run(['run', 'plan.json', '--ssh', 'box-one'], b.env);
     const r = b.result();
     assert.equal(code, 1);
-    assert.deepEqual(r.faults.map(f => [f.fault, f.step]), [['step_failed', 11]]);
+    assert.deepEqual(r.faults.map(f => [f.fault, f.step]), [['step_failed', 12], ['walk_stopped', 12]]);
+    assert.equal(r.stopped_at, 12, 'a plan stops at the first failed step: no key goes to a page the plan does not expect');
+    assert.equal(r.steps.length, 12);
+    assert.deepEqual([r.steps[9].found, r.steps[9].presses], [true, 0], 'seek ends when the focus is on the named control');
     assert.equal(r.steps[2].error, undefined);
     assert.equal(r.steps[4].where.keyboard_open, true);
     assert.equal(r.steps[6].where.focus.name, 'E-mail');
     assert.ok(b.state.sent.some(m => m.method === 'Input.dispatchTouchEvent' && m.params.type === 'touchStart' && m.params.touchPoints[0].x === 100));
-    const say = r.steps[9];
+    const say = r.steps[10];
     assert.deepEqual([say.said_words, say.answer_words, say.fault], [5, 5, null]);
     assert.equal(b.ran[0].child.stdinText, 'what time is it now\n', 'the phrase goes to the box on standard input');
     assert.ok(!('answer' in say));
-    assert.equal(r.steps.filter(s => s.shot).length, 2, 'a picture of the failed step and of the named step');
+    assert.equal(r.steps.filter(s => s.shot).length, 1, 'a picture of the failed step');
+});
+
+test('the command say sends one phrase to the box with no browser', async () => {
+    const b = fakeBrowser();
+    b.env.fetch = async () => { throw new Error('no browser is asked'); };
+    assert.equal(await run(['say', 'what', 'time', 'is', 'it', '--ssh', 'box-one'], b.env), 0);
+    assert.deepEqual([b.last().command, b.last().said_words, b.last().answer_words], ['say', 4, 5]);
+    assert.equal(b.ran[0].child.stdinText, 'what time is it\n');
+    assert.equal(await run(['say', 'hello'], b.env), 2, 'the box must be named');
 });
 
 test('--fresh walks in a private window of the same browser and closes it', async () => {

@@ -47,8 +47,17 @@ case "$cmd" in
     login="desk-$kind-${rand:0:8}@example.org"
     secret="${rand:8:32}Aa1!"
     # The two values go to the app in the environment of the command, never on a command line.
+    # The app container: the compose service "app", or (a box whose account cannot read the compose
+    # settings) the running container named by BOX_TEST_USERS_CONTAINER or the one whose name ends in app.
+    if docker compose ps -q app >/dev/null 2>&1 && [ -n "$(docker compose ps -q app 2>/dev/null)" ]; then
+      in_app() { docker compose exec -T -e DESK_TEST_LOGIN -e DESK_TEST_SECRET -e DESK_TEST_KIND app "$@"; }
+    else
+      box="${BOX_TEST_USERS_CONTAINER:-$(docker ps --format '{{.Names}}' 2>/dev/null | grep -E '(^|[-_])app(-1)?$' | head -n 1)}"
+      [ -n "$box" ] || { say "The app container of the node was not found."; exit 1; }
+      in_app() { docker exec -i -e DESK_TEST_LOGIN -e DESK_TEST_SECRET -e DESK_TEST_KIND "$box" "$@"; }
+    fi
     if ! DESK_TEST_LOGIN="$login" DESK_TEST_SECRET="$secret" DESK_TEST_KIND="$kind" \
-        docker compose exec -T -e DESK_TEST_LOGIN -e DESK_TEST_SECRET -e DESK_TEST_KIND app php artisan tinker --execute='
+        in_app php artisan tinker --execute='
           $u = \App\Models\User::create(["name" => "Desk test ".getenv("DESK_TEST_KIND"), "display_name" => "Desk test ".getenv("DESK_TEST_KIND"), "email" => getenv("DESK_TEST_LOGIN"), "password" => getenv("DESK_TEST_SECRET"), "terms_accepted_at" => now()]);
           $u->forceFill(["email_verified_at" => now()])->save();
           echo "made";' 2>/dev/null | grep -q made; then
