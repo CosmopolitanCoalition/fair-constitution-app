@@ -350,6 +350,9 @@ Schedule::command('notifier:release')->everyMinute()->withoutOverlapping(2)->run
 // Lane watches (W-0737): the due watches are read, a bounded batch, each at the interval of its kind of source. Nothing due means one small indexed read.
 Schedule::call(fn () => \App\Services\Watches\Watches::ready() ? app(\App\Services\Watches\Watches::class)->pollDue() : 0)
     ->name('watches-poll')->everyMinute()->withoutOverlapping(5)->onOneServer();
+// Work row W-0544: a stream that goes through a repeater box keeps its place there, and a box hears a permission it missed. Nothing running means two short reads.
+Schedule::call(fn () => app(\App\Services\Broadcast\Repeaters::class)->tick())->name('stream-repeaters')->everyMinute()->withoutOverlapping(5)->onOneServer();
+
 // Lane monitoring (W-0724, W-0739): reads open Zabbix problems and UniFi device state from the connections people made. Each connection is read once per poll_seconds, in bounded pages.
 Schedule::command('monitor:poll')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 // Lane node-watch-copies (W-0742, W-0668): check the nodes this node watches, send owed watch messages, send copies to their copy homes. No watch and no copy home means a few small queries.

@@ -816,6 +816,10 @@ Route::middleware('auth')->prefix('broadcasts')->group(function () {
     $b = \App\Http\Controllers\Broadcast\BroadcastController::class;
     Route::get('/send', [$b, 'sendPage'])->name('broadcasts.send');
     Route::get('/mine', [$b, 'mine'])->name('broadcasts.mine');
+    // Work row W-0544: the box a person's streams go through, and the boxes that may send through this one.
+    Route::put('/repeater', [\App\Http\Controllers\Broadcast\RepeatersController::class, 'choose'])->middleware('throttle:30,1,zx-rep-choose')->name('broadcasts.repeater.choose');
+    Route::post('/repeater/permissions', [\App\Http\Controllers\Broadcast\RepeatersController::class, 'permit'])->middleware('throttle:30,1,zx-rep-permit')->name('broadcasts.repeater.permit');
+    Route::delete('/repeater/permissions/{id}', [\App\Http\Controllers\Broadcast\RepeatersController::class, 'withdraw'])->whereUuid('id')->middleware('throttle:30,1,zx-rep-withdraw')->name('broadcasts.repeater.withdraw');
 });
 // Broadcast scenes: a person's own layouts, title and name strips, and overlay picture for a room broadcast.
 Route::middleware('auth')->prefix('broadcasts/scenes')->group(function () {
