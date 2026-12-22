@@ -269,6 +269,13 @@ D="$ROOT/sat_forced"; make_case "$D"; sat_stub "$D"; run_case "$D" BOX_UPDATE_FA
 eq "forced failure on a helper box: rolled back" "$(field "$D" state)" rolled_back
 eq "the code is back" "$(cat "$D/s/head")" "$OLD"
 
+D="$ROOT/no_env"; make_case "$D"; sat_stub "$D"
+printf '#!/usr/bin/env bash\nexit 1\n' > "$D/bin/systemctl"   # no room service on this box
+run_case "$D" -- --state --box lost
+eq "no .env and no room service: not a helper box, not healthy" "$(field "$D" healthy)" false
+eq "the step says why" "$(field "$D" step)" env_not_readable
+has "it stays a node" "$D/out" '"kind":"node"'
+
 if [ "$(id -u)" != 0 ] && D="$ROOT/env_closed" && make_case "$D" && chmod 000 "$D/app/.env" && ! cat "$D/app/.env" >/dev/null 2>&1; then
   run_case "$D" -- --state --box closed
   eq "a settings file this account cannot read: said at once" "$(field "$D" step)" env_not_readable

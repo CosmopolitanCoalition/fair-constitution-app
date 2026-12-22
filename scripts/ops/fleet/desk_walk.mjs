@@ -570,7 +570,7 @@ async function sayOnBox(phrase, options, env) {
     let j = null;
     try { j = JSON.parse(line ?? ''); } catch { j = null; }
     if (res.code !== 0 || !j) return { said_words: phrase.split(/\s+/).length, ms: Date.now() - started, error: 'the voice loop of the box did not take the phrase (is statecraft_voice.heard on the box, and its key file?)' };
-    return { said_words: phrase.split(/\s+/).length, ms: Date.now() - started, mode: j.mode ?? null, answer_words: j.answer_words ?? null, follow: !!j.follow, fault: j.fault ?? null, ignored: !!j.ignored, opened: j.opened ?? null, ...(j.fault ? { error: `the voice loop answered with the failure ${j.fault}` } : {}) };
+    return { said_words: phrase.split(/\s+/).length, ms: Date.now() - started, answer_words: j.answer_words ?? null, follow: !!j.follow, fault: j.fault ?? null, ignored: !!j.ignored, ...(j.fault ? { error: `the voice loop answered with the failure ${j.fault}` } : {}) };
 }
 
 /* ------------------------------------------------------------------ one run */

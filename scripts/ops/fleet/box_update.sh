@@ -46,7 +46,7 @@
 #
 # The last line on standard output is one line of JSON:
 #   {"box","from","to","state","version","commit","healthy","seconds","step"}
-# A folder with no .env is a helper box (a satellite): the code and the room services only.
+# A folder with no .env and with a room service is a helper box (a satellite): the code and the room services only.
 # --state adds: "kind" (node or satellite; a satellite also "services"), "pending" (database changes that did not run, -1 = not read), "tree" (clean or
 # N_changed) and "display" (the path of the page the display shows, on, or none).
 # state: updated | unchanged | rolled_back | needs_person | refused (nothing was changed) | state
@@ -244,8 +244,6 @@ wait_app_quiet() {
 # control, a display. It runs no node: no .env, no containers, no database. Its update is the code
 # and a restart of its room services, and its health is that every room service it has runs.
 # BOX_UPDATE_KIND=node|satellite overrides what the folder shows.
-KIND="${BOX_UPDATE_KIND:-}"
-if [ -z "$KIND" ]; then if [ -f .env ]; then KIND=node; else KIND=satellite; fi; fi
 SAT_UNITS="statecraft-voice statecraft-device statecraft-voice-satellite"
 sat_ctl() { XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" systemctl --user "$@"; }
 # sat_units: the room services this box has (a unit file of the box account).
@@ -254,6 +252,10 @@ sat_units() {
   for u in $SAT_UNITS; do sat_ctl cat "$u.service" >/dev/null 2>&1 && echo "$u"; done
   return 0
 }
+# A folder with no .env and no room service is not a helper box: it is a node that lost its settings
+# file. It stays a node, so it is never reported healthy with nothing checked.
+KIND="${BOX_UPDATE_KIND:-}"
+if [ -z "$KIND" ]; then if [ ! -e .env ] && [ -n "$(sat_units)" ]; then KIND=satellite; else KIND=node; fi; fi
 # sat_services: "voice:active,device:failed" for the final line. Empty when the box has none.
 sat_services() {
   local u out=""
@@ -383,7 +385,7 @@ if [ "$MODE" = state ]; then
   fi
   if [ "$KIND" = node ] && [ ! -r .env ]; then
     # The node cannot be read by this account: no port, and docker compose stops on the same file.
-    say "This account cannot read the settings file .env of the app folder. The state of the node cannot be read by this account. A person gives this account read access, or names an account that has it."
+    say "This account cannot read the settings file .env of the app folder, or the file is not there. The state of the node cannot be read by this account. A person gives this account read access, or names an account that has it."
     STEP=env_not_readable
     STATE_EXTRA="\"kind\":\"node\",\"pending\":-1,\"tree\":\"$(tree_state)\",\"display\":\"$(display_page)\""
     finish state false 0

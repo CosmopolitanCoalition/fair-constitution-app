@@ -157,10 +157,10 @@ health, and for the read-only mode also `pending` (database changes that did not
 when the desk driver port is on, `on` when a display runs with the port off, `none` when no
 display runs).
 
-A box with the code and no `.env` is a helper box (a satellite: the voice loop, the device control,
+A box with the code, a room service and no `.env` is a helper box (a satellite: the voice loop, the device control,
 a display, no node). `state` shows `helper box (voice:active,device:active)`. Its health is that
 every room service it has runs. Its `update` is the code and a restart of those services, with the
-same rollback. A node whose `.env` this ssh account cannot read ends at once with the step
+same rollback. A node whose `.env` is missing or cannot be read by this ssh account ends at once with the step
 `env_not_readable`.
 
 ## The fifth box: the Windows machine that holds the code (W-1025)

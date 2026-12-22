@@ -9,7 +9,7 @@ app opens on the screen when the answer says so, and the screen shows the words 
 No microphone is used and no sound is recorded. With --speak the answer is also said.
 
 It prints one JSON line: the number of words of the answer, whether the answer asked a question,
-the failure code, and whether an app was opened. The words of the answer are not printed (--show
+the failure code, and the seconds it took. The words of the answer are not printed (--show
 prints them, for a phrase the tester wrote).
 """
 import json
