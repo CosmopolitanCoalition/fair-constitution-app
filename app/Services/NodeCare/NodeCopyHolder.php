@@ -105,7 +105,8 @@ class NodeCopyHolder
         if (! in_array($series, self::SERIES, true)) {
             return [422, ['state' => 'invalid']];
         }
-        // The sending node sends one copy of a kind at a time under a link. A new copy of that kind means an unfinished one there was given up: it goes, so it does not hold space for ever.
+        // The sending node sends one copy of a kind at a time under a link. A new copy of that kind
+        // means an unfinished one was given up. It goes, so it does not hold space for ever.
         $left = DB::table('node_copy_holdings')->where('owner_server_id', $serverId)->where('link_id', $link->id)
             ->when($this->bySeries(), fn ($q) => $q->where('series', $series))->where('status', 'receiving')->orderBy('created_at')->limit(100)->get();
         foreach ($left as $old) {
