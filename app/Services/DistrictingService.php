@@ -303,6 +303,57 @@ class DistrictingService
     }
 
     /**
+     * The three row reads of the seat cascade, each in one method, so the districts map page can
+     * answer the same questions from indexes (Districting\DistrictPageSeats, W-0670). The rows are
+     * the contract: a reader changes where a row is read from, never which rows or values it holds.
+     */
+    protected function cascadeChildRows(string $scopeId): \Illuminate\Support\Collection
+    {
+        return DB::table('jurisdictions')
+            ->where('parent_id', $scopeId)
+            ->whereNull('deleted_at')
+            ->get(['id', 'population', DB::raw('(geom IS NOT NULL) AS has_geom')]);
+    }
+
+    /** The live row (id, parent_id, population) of one jurisdiction, or null. */
+    protected function seatSelfRow(string $jurisdictionId): ?object
+    {
+        return DB::table('jurisdictions')
+            ->where('id', $jurisdictionId)
+            ->whereNull('deleted_at')
+            ->first(['id', 'parent_id', 'population']);
+    }
+
+    /** The lawful seats (bonus left out) of the district that holds this jurisdiction, or null. */
+    protected function memberSeatRow(string $jurisdictionId, string $legislatureId, ?string $mapId): ?object
+    {
+        $sql = "
+            SELECT (ld.seats - COALESCE(ld.bonus_seats, 0)) AS seats
+              FROM legislature_districts ld
+              JOIN legislature_district_jurisdictions ldj
+                ON ldj.district_id = ld.id
+              LEFT JOIN legislature_district_maps m
+                ON m.id = ld.map_id
+             WHERE ldj.jurisdiction_id = ?
+               AND ld.legislature_id  = ?
+               AND ld.deleted_at IS NULL
+               AND " . ($mapId !== null
+                    ? 'ld.map_id = ?'
+                    // LEFT JOIN, and map-less districts still count: a district
+                    // with no map_id predates the versioned-map era (and is what
+                    // the reflection fixtures build). Excluding it would not fix
+                    // a stale budget, it would erase a live one.
+                    : "(m.id IS NULL OR (m.deleted_at IS NULL AND m.status <> 'archived'))") . "
+             ORDER BY ld.seats DESC LIMIT 1
+        ";
+        $bindings = $mapId !== null
+            ? [$jurisdictionId, $legislatureId, $mapId]
+            : [$jurisdictionId, $legislatureId];
+
+        return DB::selectOne($sql, $bindings);
+    }
+
+    /**
      * Returns the seat count for a jurisdiction at its own scope.
      *
      * Exit paths (first match wins):
@@ -363,10 +414,7 @@ class DistrictingService
         //
         // So the cascade is asked FIRST, for exactly the case it owns, and the
         // membership shortcut still handles everything else.
-        $self = DB::table('jurisdictions')
-            ->where('id', $jurisdictionId)
-            ->whereNull('deleted_at')
-            ->first(['id', 'parent_id', 'population']);
+        $self = $this->seatSelfRow($jurisdictionId);
         if ($self !== null
             && $self->parent_id !== null
             && (string) $self->parent_id !== $jurisdictionId) {   // self-parent data guard
@@ -395,29 +443,7 @@ class DistrictingService
         // get every NON-archived map, which preserves the load-bearing in-run
         // behaviour — a sweep building a draft must keep seeing the districts
         // it is inserting — while retired maps stop voting.
-        $sql = "
-            SELECT (ld.seats - COALESCE(ld.bonus_seats, 0)) AS seats
-              FROM legislature_districts ld
-              JOIN legislature_district_jurisdictions ldj
-                ON ldj.district_id = ld.id
-              LEFT JOIN legislature_district_maps m
-                ON m.id = ld.map_id
-             WHERE ldj.jurisdiction_id = ?
-               AND ld.legislature_id  = ?
-               AND ld.deleted_at IS NULL
-               AND " . ($mapId !== null
-                    ? 'ld.map_id = ?'
-                    // LEFT JOIN, and map-less districts still count: a district
-                    // with no map_id predates the versioned-map era (and is what
-                    // the reflection fixtures build). Excluding it would not fix
-                    // a stale budget, it would erase a live one.
-                    : "(m.id IS NULL OR (m.deleted_at IS NULL AND m.status <> 'archived'))") . "
-             ORDER BY ld.seats DESC LIMIT 1
-        ";
-        $bindings = $mapId !== null
-            ? [$jurisdictionId, $legislatureId, $mapId]
-            : [$jurisdictionId, $legislatureId];
-        $row = DB::selectOne($sql, $bindings);
+        $row = $this->memberSeatRow($jurisdictionId, $legislatureId, $mapId);
         if ($row) {
             return $this->seatBudgetMemo[$key] = (int) $row->seats;
         }
@@ -501,10 +527,7 @@ class DistrictingService
         // parentChildrenPop); output: geometry-bearing giants only — a
         // geomless giant cannot be a scope (it stays the assessor's honest
         // review flag, never silently dropped from the math).
-        $children = DB::table('jurisdictions')
-            ->where('parent_id', $scopeId)
-            ->whereNull('deleted_at')
-            ->get(['id', 'population', DB::raw('(geom IS NOT NULL) AS has_geom')]);
+        $children = $this->cascadeChildRows($scopeId);
 
         // THE LEVEL LAW (2026-08-30): the rows above ARE the frame — each
         // child's own row is its numerator and their sum is the denominator.

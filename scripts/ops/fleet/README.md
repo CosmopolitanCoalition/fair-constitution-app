@@ -173,12 +173,15 @@ is always the newest. The script makes the app that runs there match the code th
 
 - The first command reads the state and changes nothing: Docker, the pending database changes, the
   built interface (current, old or missing), the web page `/up`, and the commit of the folder.
-- `-Action update` starts Docker Desktop and the parts when they are off, runs `migrate --force`
+- `image` in the last line is `current`, `old` or `unknown`. Old: the image of the app was made before
+  the last change of `docker/php/Dockerfile` or `docker/etl/Dockerfile`, so a program can be missing
+  in it. An old image is not healthy.
+- `-Action update` starts Docker Desktop, builds an old image, starts the parts that are off, runs `migrate --force`
   when a change is pending, builds the interface on the machine when it is older than its source
   files, restarts the app parts, and checks the health. `-Proof` then runs the practice proof
-  (`flows:prove-practice`).
-- The last line is one line of JSON with the names of `box_update.sh` and three more: `pending`,
-  `interface` and `proof`. `commit` is the code version for the Status tab.
+  (`flows:prove-practice`). It needs one account on the box, and took 25 minutes on the laptop.
+- The last line is one line of JSON with the names of `box_update.sh` and four more: `pending`,
+  `interface`, `image` and `proof`. `commit` is the code version for the Status tab.
 - It never fetches, switches or resets the code.
 
 At a wave close the desk runs `fleet.py update` for the four other boxes and

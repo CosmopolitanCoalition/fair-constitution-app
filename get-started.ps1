@@ -1214,6 +1214,41 @@ Say (Txt 'S0_1_step4' '[4/5] Configuring...')
 Configure-MapData $firstRun
 Configure-HostMemory
 
+# Build-Interface (mirrors build_interface of get-started.sh): the interface is a built bundle by
+# default (WoS 2026-09-02), and nginx serves it from /build. The dev profile skips the build.
+# CGA_INTERFACE_PREBUILT=1 with a built interface in public/build skips it too (a computer with
+# little memory gets the interface from another computer). The memory comes from Docker, not from
+# Configure-HostMemory: the names inside that function do not exist outside it (W-1026).
+function Build-Interface {
+    $profiles = Get-EnvValue 'COMPOSE_PROFILES'
+    if ((",$profiles,") -like '*,dev,*') {
+        Say ('  ' + (Txt 'S0_1_dev_profile' 'Developer profile: the Vite dev server serves the interface (no build).'))
+        return
+    }
+    if ($env:CGA_INTERFACE_PREBUILT -eq '1' -and (Test-Path 'public/build/manifest.json')) {
+        Say ('  ' + (Txt 'S0_1_build_prebuilt' 'The interface on this box is already built. No build runs.'))
+        return
+    }
+    $hostMb = 0
+    try { $hostMb = [int][math]::Floor([long](& docker info --format '{{.MemTotal}}' 2>$null) / 1MB) } catch { }
+    if ($hostMb -le 0) { $hostMb = 4096 }
+    # Cap plus an explicit V8 heap limit (WoS D2, 2026-09-02): Node died at a 505 MB heap under a 1024 MB cap.
+    $buildMb = [int][math]::Max(1536, [math]::Min(4096, [math]::Floor($hostMb / 4)))
+    $heapMb = [int]($buildMb * 0.7)
+    Say ('  ' + (Txt 'S0_1_build' 'Building the interface (memory cap {CAP}m, node heap {HEAP}m)...' @{ CAP = $buildMb; HEAP = $heapMb }))
+    $env:MEM_VITE = "${buildMb}m"
+    # The old interface stays until the new one is complete (docker/vite/build-swap.sh: the
+    # build writes into public/build-next, and only a build that ended with success takes the
+    # place of public/build). A failed build changes nothing in public/build.
+    Invoke-Docker compose run --rm --no-deps -e "NODE_OPTIONS=--max-old-space-size=$heapMb" vite sh docker/vite/build-swap.sh
+    if ($LASTEXITCODE -ne 0) {
+        if (Test-Path 'public/build/manifest.json') { Say ('  ' + (Txt 'S0_1_build_kept' 'The interface that was in use stays in place. The pages keep working with it.')) }
+        throw (Txt 'S0_1_win_build_failed' 'The interface build failed under a {CAP}m cap. Run:  MEM_VITE={CAP}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size={HEAP} vite sh docker/vite/build-swap.sh' @{ CAP = $buildMb; HEAP = $heapMb })
+    }
+    Remove-Item -Force -ErrorAction SilentlyContinue public/hot
+    Say ('  ' + (Txt 'S0_1_build_swapped' 'The new interface is in place. The pages kept the old interface until the build was complete.'))
+}
+
 # -- 5. Start the app --------------------------------------------------------
 Say (Txt 'S0_1_step5' '[5/5] Starting the app. The FIRST run downloads and builds everything (10-30 minutes); later starts take seconds...')
 Invoke-Docker compose up -d
@@ -1227,6 +1262,10 @@ if ($LASTEXITCODE -ne 0) {
 if ($LASTEXITCODE -ne 0) {
     throw (Txt 'S0_1_win_start_failed' 'The app containers had trouble starting. This script is safe to run again and resumes where it left off - try that first. If it keeps failing, run "docker compose logs app --tail 50" in this folder and report what it says.')
 }
+
+# A box with no built interface answers every page with an error ("Vite manifest not found"). The
+# first install, and a run that goes on after a stop, build it here. An update builds it below.
+if (-not $updated -and -not (Test-Path 'public/build/manifest.json')) { Build-Interface }
 
 # FRESH INSTALL: load the database schema (fresh-install walk, 2026-08-02 —
 # a brand-new clone booted with an EMPTY database and /setup 500'd; the
@@ -1282,8 +1321,9 @@ function Get-PendingDbChanges {
     try {
         for ($n = 0; $n -lt $tries; $n++) {
             $out = @(& docker compose exec -T app php artisan migrate:status 2>$null)
-            if ($LASTEXITCODE -eq 0 -and @($out | Where-Object { $_ -match 'Ran|Pending' }).Count -gt 0) {
-                return "$(@($out | Where-Object { $_ -match 'Pending' }).Count)"
+            if ($LASTEXITCODE -eq 0 -and @($out | Where-Object { $_ -cmatch '(Ran|Pending)\s*$' }).Count -gt 0) {
+                # The state is the last word of a line. The name of a change can hold the word "pending".
+                return "$(@($out | Where-Object { $_ -cmatch 'Pending\s*$' }).Count)"
             }
             if ($n -lt $tries - 1) { Start-Sleep -Seconds $step }
         }
@@ -1322,27 +1362,7 @@ if ($updated) {
         Invoke-Docker compose exec -T app php artisan migrate --force
     }
     Confirm-DbChanges
-    # Built bundle by default (WoS 2026-09-02): own derived cap, loud failure; the dev profile skips it.
-    $profiles = Get-EnvValue 'COMPOSE_PROFILES'
-    if ((",$profiles,") -like '*,dev,*') {
-        Say ('  ' + (Txt 'S0_1_dev_profile' 'Developer profile: the Vite dev server serves the interface (no build).'))
-    } else {
-        # Cap plus an explicit V8 heap limit (WoS D2, 2026-09-02): Node died at a 505 MB heap under a 1024 MB cap.
-        $buildMb = Clamp ($totalMb / 4.0) 1536 4096
-        $heapMb = [int]($buildMb * 0.7)
-        Say ('  ' + (Txt 'S0_1_build' 'Building the interface (memory cap {CAP}m, node heap {HEAP}m)...' @{ CAP = $buildMb; HEAP = $heapMb }))
-        $env:MEM_VITE = "${buildMb}m"
-        # The old interface stays until the new one is complete (docker/vite/build-swap.sh: the
-        # build writes into public/build-next, and only a build that ended with success takes the
-        # place of public/build). A failed build changes nothing in public/build.
-        Invoke-Docker compose run --rm --no-deps -e "NODE_OPTIONS=--max-old-space-size=$heapMb" vite sh docker/vite/build-swap.sh
-        if ($LASTEXITCODE -ne 0) {
-            if (Test-Path 'public/build/manifest.json') { Say ('  ' + (Txt 'S0_1_build_kept' 'The interface that was in use stays in place. The pages keep working with it.')) }
-            throw (Txt 'S0_1_win_build_failed' 'The interface build failed under a {CAP}m cap. Run:  MEM_VITE={CAP}m docker compose run --rm --no-deps -e NODE_OPTIONS=--max-old-space-size={HEAP} vite sh docker/vite/build-swap.sh' @{ CAP = $buildMb; HEAP = $heapMb })
-        }
-        Remove-Item -Force -ErrorAction SilentlyContinue public/hot
-        Say ('  ' + (Txt 'S0_1_build_swapped' 'The new interface is in place. The pages kept the old interface until the build was complete.'))
-    }
+    Build-Interface
     Invoke-Docker compose restart app horizon scheduler
     Say (Txt 'S0_1_update_applied' 'Update applied.')
 }
@@ -1474,7 +1494,7 @@ $loopBad = Test-RestartLoops $loopBefore $loopT0
 if ($up) {
     Say (Txt 'S0_1_ready' 'Ready! Open {URL}' @{ URL = $url })
     foreach ($u in $lanUrls) { Say (Txt 'S0_1_lan' 'From another device on this network: {LAN_URL}' @{ LAN_URL = $u }) }
-    Start-Process $url
+    if ($env:CGA_NO_BROWSER -ne '1') { Start-Process $url }   # CGA_NO_BROWSER=1: a run nobody watches opens no window
     Say (Txt 'S0_1_wizard' 'The setup wizard in your browser takes it from here.')
     Say (Txt 'S0_1_docker_guide_app' 'How Docker runs this box, in the app: {BOX_URL}/learn?guide=docker' @{ BOX_URL = $boxUrl })
 } else {

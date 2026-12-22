@@ -15,6 +15,9 @@ param(
     # Install Docker Desktop and Git with winget when they are missing. Without this switch the
     # script names the command and stops.
     [switch]$InstallMissing,
+    # A folder that holds a built interface (the public/build of another copy of the same code). For a
+    # PC with little memory: step 9 then builds no interface.
+    [string]$InterfaceFrom = '',
     # The file of the step times (default: install-steps.tsv beside the folder).
     [string]$StepsFile = ''
 )
@@ -40,7 +43,7 @@ param(
 # Run it in Windows PowerShell (the one that comes with Windows) or PowerShell 7:
 #   powershell -ExecutionPolicy Bypass -File .\install-windows.ps1
 #   powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -CheckOnly
-#   powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Folder D:\statecraft-test -Prefix fct -Port 8090
+#   powershell -ExecutionPolicy Bypass -File .\install-windows.ps1 -Folder D:\statecraft-test -Prefix fct -Port 8180
 #
 # The script holds no password and no key. get-started.ps1 makes the database password and the
 # app key of the box on the box. Exit codes: 0 done, 2 this PC lacks a part (the line names it and
@@ -64,6 +67,10 @@ if ($Prefix -notmatch '^[a-z][a-z0-9]{0,15}$') { Write-Host 'The prefix is 1 to 
 if ($Port -lt 1024 -or $Port -gt 65535) { Write-Host 'The port is a number from 1024 to 65535.'; exit 2 }
 if ($Branch -notmatch '^[A-Za-z0-9._/-]{1,100}$') { Write-Host 'The branch name is not plain.'; exit 2 }
 $Folder = [System.IO.Path]::GetFullPath($Folder)
+if ($InterfaceFrom -ne '') {
+    $InterfaceFrom = [System.IO.Path]::GetFullPath($InterfaceFrom)
+    if (-not (Test-Path -LiteralPath (Join-Path $InterfaceFrom 'manifest.json'))) { Write-Host "No built interface in $InterfaceFrom (no manifest.json)."; exit 2 }
+}
 if ($StepsFile -eq '') { $StepsFile = Join-Path (Split-Path -Parent $Folder) ((Split-Path -Leaf $Folder) + '-install-steps.tsv') }
 $StepsFile = [System.IO.Path]::GetFullPath($StepsFile)
 
@@ -210,6 +217,18 @@ Step 8 'settings' 'Writing the container prefix and the ports' {
     return ("prefix {0}, web port {1}" -f $Prefix, $Port)
 }
 Step 9 'start' 'Starting the app with get-started.ps1 (the first run downloads and builds every part)' {
+    $built = ''
+    if ($InterfaceFrom -ne '') {
+        $to = Join-Path $Folder 'public\build'
+        if (-not (Test-Path -LiteralPath (Join-Path $to 'manifest.json'))) {
+            New-Item -ItemType Directory -Force -Path $to | Out-Null
+            Copy-Item -Path (Join-Path $InterfaceFrom '*') -Destination $to -Recurse -Force
+            # box_five.ps1 compares this date with the dates of the source files, which are from today.
+            (Get-Item -LiteralPath (Join-Path $to 'manifest.json')).LastWriteTimeUtc = [DateTime]::UtcNow
+        }
+        $env:CGA_INTERFACE_PREBUILT = '1'
+        $built = ', with the interface that was built before'
+    }
     $shell = (Get-Process -Id $PID).Path
     Push-Location $Folder
     try {
@@ -219,7 +238,7 @@ Step 9 'start' 'Starting the app with get-started.ps1 (the first run downloads a
         $ErrorActionPreference = $prev
     } finally { Pop-Location }
     if ($rc -ne 0) { Stop-Run 5 ("get-started.ps1 ended with code {0}. Its lines are above." -f $rc) }
-    return 'get-started.ps1 ended well'
+    return ('get-started.ps1 ended well' + $built)
 }
 Step 10 'screen' 'Waiting for the first start screen' {
     $url = "http://localhost:$Port/first-start"
