@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-22 18:05 Eastern",
+ "updated_at": "2026-12-22 18:06 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
   "name": "Waves X and Y, first close",
-  "what": "14 of 16 lanes joined on main. 28 rows closed. Installer and TV lanes still build. Six questions are open for the operator."
+  "what": "14 of 16 lanes joined on main. 28 rows closed. Installer and TV lanes still build. Seven questions are open for the operator."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
