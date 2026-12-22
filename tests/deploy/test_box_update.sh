@@ -118,6 +118,7 @@ EOF
   cat > "$d/bin/curl" <<'EOF'
 #!/usr/bin/env bash
 S="$STUB_STATE"; echo "curl $*" >> "$S/calls"
+case "$*" in *"/json/list"*) printf '[ {\n "type": "page",\n "url": "devtools://devtools/x"\n}, {\n "title": "Rooms",\n "type": "page",\n "url": "http://127.0.0.1:8099/workspace/rooms?t=one-time-secret#x"\n} ]\n'; exit 0 ;; esac
 [ -f "$S/bad_head" ] && [ "$(cat "$S/head")" = "$(cat "$S/bad_head")" ] && exit 22
 exit 0
 EOF
@@ -217,6 +218,71 @@ eq "commit" "$(field "$D" commit)" "$OLD"
 eq "healthy" "$(field "$D" healthy)" true
 hasnot "nothing fetched" "$D/s/calls" "git fetch"
 hasnot "nothing restarted" "$D/s/calls" "restart"
+# W-0795: the read-only mode also gives the pending database changes, the tree and the display.
+has "pending count" "$D/out" '"pending":0'
+has "tree clean" "$D/out" '"tree":"clean"'
+has "the display is named" "$D/out" '"display":"'
+hasnot "nothing migrated" "$D/s/calls" "migrate --force"
+# A changed tree is counted, and the page of the display is read from the driver port: the path only.
+D="$ROOT/state2"; make_case "$D"; printf ' M app/Foo.php\n?? new.txt\n' > "$D/s/dirty"
+echo "KIOSK_DRIVE_PORT=9222" > "$D/kiosk.conf"
+run_case "$D" BOX_UPDATE_KIOSK_CONF="$D/kiosk.conf" -- --state --box seven
+has "tree counted" "$D/out" '"tree":"2_changed"'
+has "the path of the display page" "$D/out" '"display":"/workspace/rooms"'
+hasnot "no value of a one-time link" "$D/out" "one-time-secret"
+hasnot "with no driver port no path is read" "$ROOT/state/out" '"display":"/'
+
+echo "(7b) a helper box (no .env): the code and the room services only"
+# The room services of the box account: two are installed, one is not.
+sat_stub() {
+  cat > "$1/bin/systemctl" <<'STUB'
+#!/usr/bin/env bash
+S="$STUB_STATE"; echo "systemctl $*" >> "$S/calls"
+new_code() { [ "$(cat "$S/head")" = "$(cat "$S/remote_head")" ]; }
+case "$*" in
+  *"cat statecraft-voice.service"*|*"cat statecraft-device.service"*) exit 0 ;;
+  *" cat "*) exit 1 ;;
+  *"is-active --quiet"*) [ -f "$S/voice_down" ] && [[ "$*" == *statecraft-voice.service* ]] && exit 3; exit 0 ;;
+  *"is-active"*) if [ -f "$S/voice_down" ] && [[ "$*" == *statecraft-voice.service* ]]; then echo failed; else echo active; fi ;;
+  *restart*) if [ -f "$S/voice_fails_on_new" ] && new_code; then touch "$S/voice_down"; else rm -f "$S/voice_down"; fi ;;
+esac
+exit 0
+STUB
+  chmod +x "$1/bin/systemctl"; rm -f "$1/app/.env"
+}
+D="$ROOT/sat_state"; make_case "$D"; sat_stub "$D"; run_case "$D" -- --state --box helper
+eq "state" "$(field "$D" state)" state
+eq "healthy by its room services" "$(field "$D" healthy)" true
+has "kind satellite" "$D/out" '"kind":"satellite"'
+has "its services" "$D/out" '"services":"voice:active,device:active"'
+hasnot "no container is asked" "$D/s/calls" "docker"
+D="$ROOT/sat_update"; make_case "$D"; sat_stub "$D"; run_case "$D" -- --to main --box helper
+eq "state updated" "$(field "$D" state)" updated
+eq "commit is new" "$(cat "$D/s/head")" "$NEW"
+has "room services restarted" "$D/s/calls" "restart statecraft-voice.service statecraft-device.service"
+hasnot "no container, no migration, no build" "$D/s/calls" "docker"
+D="$ROOT/sat_fail"; make_case "$D"; sat_stub "$D"; touch "$D/s/voice_fails_on_new"; run_case "$D" -- --to main --box helper
+eq "a room service that does not run on the new code: rolled back" "$(field "$D" state)" rolled_back
+eq "the code is back" "$(cat "$D/s/head")" "$OLD"
+eq "healthy on the former code" "$(field "$D" healthy)" true
+D="$ROOT/sat_forced"; make_case "$D"; sat_stub "$D"; run_case "$D" BOX_UPDATE_FAIL_STEP=restart -- --to main --box helper
+eq "forced failure on a helper box: rolled back" "$(field "$D" state)" rolled_back
+eq "the code is back" "$(cat "$D/s/head")" "$OLD"
+
+D="$ROOT/no_env"; make_case "$D"; sat_stub "$D"
+printf '#!/usr/bin/env bash\nexit 1\n' > "$D/bin/systemctl"   # no room service on this box
+run_case "$D" -- --state --box lost
+eq "no .env and no room service: not a helper box, not healthy" "$(field "$D" healthy)" false
+eq "the step says why" "$(field "$D" step)" env_not_readable
+has "it stays a node" "$D/out" '"kind":"node"'
+
+if [ "$(id -u)" != 0 ] && D="$ROOT/env_closed" && make_case "$D" && chmod 000 "$D/app/.env" && ! cat "$D/app/.env" >/dev/null 2>&1; then
+  run_case "$D" -- --state --box closed
+  eq "a settings file this account cannot read: said at once" "$(field "$D" step)" env_not_readable
+  eq "not healthy" "$(field "$D" healthy)" false
+  hasnot "no container is asked" "$D/s/calls" "docker"
+  chmod 600 "$D/app/.env"
+fi
 
 echo "(8) artisan does not start on the new code: plain code rollback"
 D="$ROOT/broken"; make_case "$D"; echo "$NEW" > "$D/s/broken_head"; run_case "$D" -- --to main --box eight

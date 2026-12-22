@@ -303,7 +303,7 @@ function endHold() {
     hold = null;
 }
 
-function holdEnter(e, el, win) {
+function holdEnter(e, el, win, doc = null) {
     if (hold) {
         if (e.repeat) { e.preventDefault(); return 'hold'; }
         // A second press with no key-up before it: this device sends none.
@@ -317,7 +317,10 @@ function holdEnter(e, el, win) {
         if (up.key !== 'Enter' || hold !== mine) return;
         endHold();
         // A short press: the control is pressed now. After a long press the assistant already opened.
-        if (!mine.fired && mine.el && mine.el.isConnected !== false && !mine.el.disabled) mine.el.click();
+        if (!mine.fired && mine.el && mine.el.isConnected !== false && !mine.el.disabled) {
+            mine.el.click();
+            if (doc) keepFocusAfterPress(mine.el, doc, win);
+        }
     };
     mine.timer = win.setTimeout(() => {
         if (hold !== mine) return;
@@ -329,8 +332,51 @@ function holdEnter(e, el, win) {
     return 'hold';
 }
 
+/* ---- The focus after OK (W-0582; seen on a box display: "after OK on Camera the focus is lost").
+   A press of OK often switches the pressed control off for a moment, or takes it away: Join room
+   becomes the call controls, a button waits for the camera. The browser then gives the focus to the
+   page body, and a person with a remote sees no place on the page. For a short time after a press
+   the focus is given back when nothing has it: to the same control as soon as it can take it again,
+   and after a second to the control nearest to its place. A focus that a page, a layer or the
+   person set in that time is never taken away. */
+export const FOCUS_RETURN_MS = [150, 450, 1000, 1800, 3200];
+const NEAREST_FROM = 2; // from this check on, the nearest control may take the focus
+let focusWatch = null;
+
+function keepFocusAfterPress(el, doc, win) {
+    if (!el || el === doc.body || el === doc.documentElement) return;
+    if (typeof win.setTimeout !== 'function' || !el.matches?.(HELD_BY_ENTER)) return;
+    const mine = { path: pathOf(win) };
+    focusWatch = mine;
+    const check = i => {
+        if (focusWatch !== mine || pathOf(win) !== mine.path) return;
+        const now = doc.activeElement;
+        // Something has the focus: the page, a layer or the person chose it. The watch ends.
+        if (now && now !== doc.body && now !== doc.documentElement) { focusWatch = null; return; }
+        if (!keyboardOpen(doc)) {
+            const layer = topLayer(doc);
+            let target = el.isConnected !== false && (!layer || layer.contains(el)) && canFocus(el, win) ? el : null;
+            if (!target && i >= NEAREST_FROM) {
+                const place = placeNow(doc, win);
+                const all = place ? [...(layer || doc).querySelectorAll(FOCUSABLE)].filter(c => canFocus(c, win)) : [];
+                const near = place ? nearestTo(place, all.map(c => plainBox(c.getBoundingClientRect()))) : -1;
+                target = near >= 0 ? all[near] : null;
+            }
+            if (target) {
+                focusWatch = null;
+                arriving = target;
+                try { target.focus({ preventScroll: true }); } finally { arriving = null; }
+                return;
+            }
+        }
+        if (i + 1 < FOCUS_RETURN_MS.length) win.setTimeout(() => check(i + 1), FOCUS_RETURN_MS[i + 1] - FOCUS_RETURN_MS[i]);
+        else focusWatch = null;
+    };
+    win.setTimeout(() => check(0), FOCUS_RETURN_MS[0]);
+}
+
 /** For tests: forget a held Enter and what was learned about the device. */
-export function resetEnterHold() { endHold(); noKeyUp = false; }
+export function resetEnterHold() { endHold(); noKeyUp = false; focusWatch = null; }
 
 function activate(e, doc, win) {
     const el = doc.activeElement;
@@ -353,7 +399,7 @@ function activate(e, doc, win) {
         return 'activate';
     }
     // A link and a button are pressed when the key comes up. Other controls act on Enter by themselves.
-    return el.matches?.(HELD_BY_ENTER) ? holdEnter(e, el, win) : null;
+    return el.matches?.(HELD_BY_ENTER) ? holdEnter(e, el, win, doc) : null;
 }
 
 /** The page above this one: the address with its last part removed. Null on the home page. */
@@ -432,7 +478,12 @@ export function tvKeydown(e, ctx = {}) {
     }
     notePlace(doc, win);
     if (intent.kind === 'move') return move(e, intent.dir, doc, win);
-    if (intent.kind === 'activate') return activate(e, doc, win);
+    if (intent.kind === 'activate') {
+        const did = activate(e, doc, win);
+        // Enter that the browser itself acts on (a device with no key-up message). A held Enter is watched when the key comes up.
+        if (did === null) keepFocusAfterPress(active, doc, win);
+        return did;
+    }
     return back(e, doc, win);
 }
 
