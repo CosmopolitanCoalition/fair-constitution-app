@@ -20,7 +20,8 @@
  *   --minutes <n>    start no new guide after this time (18)
  *   --stall <s>      a step that shows no change for this time is a fault, and the guide is skipped (150)
  *   --out <file>     the result lines are added to this file
- *   --shots <dir>    a picture of the first spoken step of each guide goes here
+ *   --shots <dir>    a picture of the first spoken step of each guide goes here. On a slow box leave it out: the page
+ *                    does not answer while it makes the picture, and a short line then counts as not said
  *   --only           play the one stop of --from and end
  *
  * A guide is `ok` when it came to its summary, every step showed its text, every step was said by
@@ -161,7 +162,11 @@ export async function playTour(o, env) {
         if (v.watch === false) { await press('[data-tour="watch"]'); continue; }
         if (log.look(v, ms)) changedAt = t;
         if (v.caption !== said) { said = v.caption; changedAt = t; }
-        if (v.speaking) { changedAt = t; if (!pictured) { pictured = true; await soon(shot(stop), 15000); } }
+        if (v.speaking) {
+            changedAt = t;
+            // The picture is not waited for: a slow box needs seconds for it, and a short line is said in that time.
+            if (!pictured) { pictured = true; soon(shot(stop), 15000); }
+        }
         // The tour waits for its first Play, and again after a full load of the page. After that it plays on by itself.
         if (v.paused && !v.summary) {
             if (++pressed > 5) { await end('Play did not start the guide'); return { results, next: stop, ended: false }; }
