@@ -42,6 +42,11 @@ use Ramsey\Uuid\Uuid;
  *                   board of three owner seats and no worker seat, and one active worker fewer than
  *                   the first-seat threshold of the place (each a sample person, at most 99: the
  *                   threshold has a ceiling of 100). Civic\WorkerSeatGuide lets it hire one more.
+ *   org2-exchange   (work row W-0897) a sample company owned by shares. The person is its agent and
+ *                   holds its 100 founding shares, so the person is its one owner. Its board has
+ *                   three owner seats, all vacant. The person and the cast `buyer` live in the sample
+ *                   place. The buyer holds sample money to buy shares with. A box whose widest place
+ *                   has no currency yet gets a sample currency for the length of the request.
  *   org2-agreement  nothing but the cast: the other party of the agreement is a sample person.
  *   org2-endorse    a sample place where the person and the cast `members` live, a general election
  *                   open for candidates with one race, the first member's candidacy checked by the
@@ -73,6 +78,7 @@ final class OrgWorlds
             'org2-workers' => $this->workers($holder, $cast, $names('members'), $names('voters'), $one('agent'), (int) ($with['workers'] ?? 0), $key,
                 is_string($with['small'] ?? null) ? $with['small'] : null),
             'org2-agreement' => $this->agreement($one('party')),
+            'org2-exchange' => $this->exchange($holder, $one('buyer'), $key),
             'org2-endorse' => $this->endorse($holder, $cast, $names('members'), $key),
         };
     }
@@ -155,6 +161,41 @@ final class OrgWorlds
         }
 
         return $org;
+    }
+
+    private function exchange(User $holder, ?User $buyer, \Closure $key): array
+    {
+        $now = now();
+        $place = $this->place($key('place'));
+        $org = $this->organization($key('organization'), $place, 'Sample company', Organization::STRUCTURE_STOCK, $holder, 0);
+        $this->boardOf($org, 3, 0, 0, $key);
+        $this->residents($place, ['holder' => $holder] + ($buyer !== null ? ['buyer' => $buyer] : []), $key);
+        // The founding shares: the person owns all of the sample company, and is its one owner.
+        DB::table('org_ownership_stakes')->insert(['id' => $key('stake'), 'organization_id' => $org, 'holder_type' => 'users',
+            'holder_id' => (string) $holder->getKey(), 'units' => '100', 'pct' => '100', 'acquired_via' => 'founding', 'as_of' => $now,
+            'created_at' => $now, 'updated_at' => $now]);
+        DB::table('org_memberships')->insert(['id' => $key('membership'), 'organization_id' => $org, 'user_id' => (string) $holder->getKey(),
+            'kind' => OrgMembership::KIND_SHAREHOLDER, 'status' => OrgMembership::STATUS_ACTIVE, 'applied_at' => $now, 'accepted_at' => $now,
+            'created_at' => $now, 'updated_at' => $now]);
+        // A trade is priced in the currency of the widest place (ShareTradeService reads a place with
+        // no place above it). Each such place with no currency gets a sample one, and the sample
+        // buyer gets sample money in each: the account the real service opens, with a sample balance.
+        $accounts = app(\App\Services\Economy\AccountService::class);
+        $roots = DB::table('jurisdictions')->whereNull('parent_id')->whereNull('deleted_at')->orderBy('id')->limit(20)->pluck('id');
+        foreach ($roots as $i => $root) {
+            $currency = DB::table('currencies')->where('jurisdiction_id', $root)->whereNull('deleted_at')->value('id');
+            if ($currency === null) {
+                $currency = $key('currency:'.$root);
+                DB::table('currencies')->insert(['id' => $currency, 'jurisdiction_id' => $root, 'name' => 'Sample credit', 'code' => 'SMPL'.$i,
+                    'symbol' => 'S', 'precision' => 2, 'unit_kind' => 'abstract', 'created_at' => $now, 'updated_at' => $now]);
+            }
+            if ($buyer !== null) {
+                $account = $accounts->open('users', (string) $buyer->getKey(), (string) $currency);
+                DB::table('economic_accounts')->where('id', $account->id)->update(['balance' => '100000']);
+            }
+        }
+
+        return ['id' => $org, 'organization_id' => $org, 'jurisdiction_id' => $place, 'buyer_id' => $buyer !== null ? (string) $buyer->getKey() : null];
     }
 
     private function agreement(?User $party): array

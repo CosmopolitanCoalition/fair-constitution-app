@@ -22,6 +22,7 @@ use Illuminate\Support\Str;
  *   bootOrg()   the civic fixture with those tables and their foreign keys, the four agreement
  *               tables of the migration after the baseline, the table of the type B panels the race
  *               footprint reads, and the Postgres lock functions as no-ops on sqlite.
+ *               Work row W-0897: also the tables of a share trade (exchangeTables()).
  *   walkMore()  the flow API walked step by step (MoreFlowSupport).
  *   realOrg(), realBoardRace(), realCandidacy()  real rows for the real-mode tests.
  */
@@ -47,6 +48,7 @@ trait OrgFlowSupport
             $t->uuid('panel_id');
             $t->uuid('jurisdiction_id');
         });
+        $this->exchangeTables();
         ExoFlowSupport::pgLocks();
         $this->mock(\App\Services\AchievementService::class, function ($m) {
             $m->shouldReceive('awardSelf')->andReturn(false);
@@ -56,6 +58,77 @@ trait OrgFlowSupport
         $this->app->instance(FlowRegistry::class, new FlowRegistry(resource_path('flows')));
         $this->app->instance(Scenarios::class, new Scenarios(resource_path('flows/scenarios')));
         Cache::flush();
+    }
+
+    /**
+     * Work row W-0897: the tables a share trade reads and writes beside the baseline (currencies,
+     * the two account tables, the ledger, the money record, the share offers). The migrations of the
+     * first five use PostgreSQL statements, so the columns are written here; share_offers runs its
+     * own migration.
+     */
+    protected function exchangeTables(): void
+    {
+        foreach (['share_offers', 'market_transactions', 'ledger_entries', 'economic_account_bindings', 'economic_accounts', 'currencies'] as $t) {
+            Schema::dropIfExists($t);
+        }
+        Schema::create('currencies', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+            $t->string('name', 64);
+            $t->string('code', 8);
+            $t->string('symbol', 8);
+            $t->smallInteger('precision')->default(2);
+            $t->string('unit_kind', 24)->default('abstract');
+            $t->text('worth_basis')->nullable();
+            $t->text('subdivisions')->nullable();
+            $t->uuid('created_by_act_id')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('economic_accounts', function ($t) {
+            $t->uuid('id')->primary();
+            $t->string('kind', 16);
+            $t->uuid('currency_id');
+            $t->decimal('balance', 24, 6)->default(0);
+            $t->string('status', 16)->default('open');
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('economic_account_bindings', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('account_id')->unique();
+            $t->string('owner_type', 16);
+            $t->uuid('owner_id');
+            $t->timestampsTz();
+        });
+        Schema::create('ledger_entries', function ($t) {
+            $t->uuid('id');
+            $t->increments('seq');
+            $t->uuid('entry_group');
+            $t->string('account_type', 24);
+            $t->uuid('account_id');
+            $t->uuid('currency_id');
+            $t->string('direction', 6);
+            $t->decimal('amount', 24, 6);
+            $t->string('kind', 32);
+            $t->string('ref_type', 48)->nullable();
+            $t->uuid('ref_id')->nullable();
+            $t->char('prev_hash', 64);
+            $t->char('hash', 64);
+            $t->timestampTz('created_at');
+        });
+        Schema::create('market_transactions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('from_account_id')->nullable();
+            $t->uuid('to_account_id')->nullable();
+            $t->uuid('currency_id');
+            $t->decimal('amount', 24, 6);
+            $t->string('kind', 24);
+            $t->string('memo', 240)->nullable();
+            $t->uuid('entry_group')->nullable();
+            $t->timestampTz('created_at');
+        });
+        (require base_path('database/migrations/2026_07_29_240000_share_offers.php'))->up();
     }
 
     /** Every line key of a guide has its words in c_flow_org. */

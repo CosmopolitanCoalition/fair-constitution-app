@@ -252,6 +252,13 @@ class FlowActs
         // (CoDeterminationService::recompute, which opens the worker-side election through F-ORG-004 by itself).
         'workers.small' => ['writes' => false, 'fields' => [], 'class' => Civic\WorkerSeatGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'workers.grow' => ['writes' => true, 'fields' => ['employer'], 'class' => Civic\WorkerSeatGuide::class, 'forms' => ['F-ORG-004']],
+        // Work row W-0897 (Civic/ShareGuide): issue shares (F-ORG-008), offer them and buy an offer (F-IND-021).
+        'shares.companies' => ['writes' => false, 'fields' => [], 'class' => Civic\ShareGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'shares.table' => ['writes' => false, 'fields' => [], 'class' => Civic\ShareGuide::class, 'sample_only' => true, 'reads_answers' => ['company']],
+        'shares.issue' => ['writes' => true, 'fields' => ['organization', 'units'], 'class' => Civic\ShareGuide::class, 'forms' => ['F-ORG-008']],
+        'shares.offer' => ['writes' => true, 'fields' => ['organization', 'units', 'price'], 'class' => Civic\ShareGuide::class, 'forms' => ['F-IND-021']],
+        'shares.take' => ['writes' => true, 'fields' => ['organization'], 'class' => Civic\ShareGuide::class, 'forms' => ['F-IND-021']],
+        'shares.after' => ['writes' => false, 'fields' => [], 'class' => Civic\ShareGuide::class, 'sample_only' => true, 'reads_answers' => ['company']],
         'agree.people' => ['writes' => false, 'fields' => [], 'class' => Civic\AgreementGuide::class, 'sample_only' => true, 'reads_answers' => ['find']],
         'agree.create' => ['writes' => true, 'fields' => ['title', 'terms', 'party'], 'class' => Civic\AgreementGuide::class, 'forms' => ['F-IND-020']],
         'agree.counter' => ['writes' => true, 'fields' => [], 'class' => Civic\AgreementGuide::class, 'forms' => ['F-IND-020']],

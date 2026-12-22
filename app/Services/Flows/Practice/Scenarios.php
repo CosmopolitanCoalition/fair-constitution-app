@@ -95,6 +95,8 @@ final class Scenarios
         // Work row W-0895: `small` names a second sample employer one worker below the first worker seat.
         'org2-workers' => ['with' => ['members', 'voters', 'agent', 'workers', 'small'], 'names' => ['small']],
         'org2-agreement' => ['with' => ['party'], 'names' => []],
+        // Work row W-0897: a sample company owned by shares, and a sample buyer with sample money.
+        'org2-exchange' => ['with' => ['buyer'], 'names' => []],
         'org2-endorse' => ['with' => ['members'], 'names' => []],
         // Lane GF14 (Worlds\RoleWorlds): a court to file before, a chamber's budget, a court seat to nominate to, a department report, an election to schedule.
         'role-court' => ['with' => ['judges', 'members'], 'names' => []],
@@ -345,7 +347,7 @@ final class Scenarios
                 'exo-executive', 'exo-count', 'exo-town', 'exo-chamber' => app(Worlds\ExoWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
                 'heard-case', 'jury-case', 'witness-case', 'appeal-case' => app(Worlds\CourtRoomWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
                 'more-referendum', 'more-town', 'more-committees', 'more-emergency', 'more-department' => app(Worlds\MoreWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
-                'org2-join', 'org2-board', 'org2-workers', 'org2-agreement', 'org2-endorse' => app(Worlds\OrgWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
+                'org2-join', 'org2-board', 'org2-workers', 'org2-agreement', 'org2-endorse', 'org2-exchange' => app(Worlds\OrgWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
                 'role-court', 'role-budget', 'role-bench', 'role-department', 'role-schedule', 'role-challenge', 'role-union' => app(Worlds\RoleWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
             };
             if (isset($thing['as'])) {

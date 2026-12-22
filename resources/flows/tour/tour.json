@@ -13,7 +13,7 @@
         { "id": "judge", "title": "ch_judge", "flows": ["court-hearing", "judge-verdict", "judge-challenge"] },
         { "id": "advocate", "title": "ch_advocate", "flows": ["advocate-first-case", "file-case", "file-appeal"] },
         { "id": "juror", "title": "ch_juror", "flows": ["jury-service", "witness-testimony"] },
-        { "id": "organizations", "title": "ch_organizations", "flows": ["start-organization", "join-organization", "board-election", "board-chair-vote", "worker-representation"] },
+        { "id": "organizations", "title": "ch_organizations", "flows": ["start-organization", "join-organization", "board-election", "board-chair-vote", "worker-representation", "issue-trade-shares"] },
         { "id": "mesh", "title": "ch_mesh", "flows": ["join-mesh", "leave-mesh"] }
     ],
     "cannot": {}

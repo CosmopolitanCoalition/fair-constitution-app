@@ -1,0 +1,22 @@
+{
+    "id": "sample-exchange",
+    "version": 1,
+    "cast": [
+        { "as": "buyer", "name": "Sample buyer" }
+    ],
+    "world": [
+        { "make": "org2-exchange", "as": "firm", "for": "holder", "with": { "buyer": "buyer" } }
+    ],
+    "subject": { "id": "world.firm.id" },
+    "moves": [
+        { "after": "offer", "by": "buyer", "label": "sh_move_bought", "act": { "service": "shares.take", "payload": { "organization": "world.firm.id" } } }
+    ],
+    "prove": [
+        { "name": "issue-and-sell",
+            "answers": { "company": { "id": "read.company.items.0.id", "name": "read.company.items.0.name" },
+                "amount": { "units": 50 }, "price": { "units": 50, "price": 2 } } },
+        { "name": "sell-all",
+            "answers": { "company": { "id": "read.company.items.0.id", "name": "read.company.items.0.name" },
+                "amount": { "units": 20 }, "price": { "units": 120, "price": 1 } } }
+    ]
+}
