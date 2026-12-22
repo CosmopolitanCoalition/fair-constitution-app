@@ -60,7 +60,7 @@ Forms in use now:
 
 Short forms drop the mesh root. The web profile uses a dot in place of the `@`. The same text works for mail and SIP. A person may belong to several households and organizations, and holds one name on each. A client reads the chain from the right and connects to the nearest box that offers the datastore. This lets the client choose where its data goes.
 
-Later, not now: recursive hosted inboxes. A county, state, country, planet or the root may offer to be an inbox for people below it, written with a `+` chain (`Alex+ARivers+mecklenburg@nc.usa.earth`).
+Recursive hosted inboxes (W-0508, built): a county, state, country, planet or the root may offer to be an inbox for people below it, written with a `+` chain (`Alex+ARivers+mecklenburg@nc.usa.earth`). The operator of the host switches the offer on. Each person accepts or declines each offer on `/settings/mail`. The host seals waiting mail to the person, and the box of the person collects it. Code: `app/Services/NodeMail/Hosted/`.
 
 Places are a choice. The tree follows real places or a custom layout. Setup step 0 (cosmic address, Multiverse) already places a community in virtual space or on the real-world map.
 

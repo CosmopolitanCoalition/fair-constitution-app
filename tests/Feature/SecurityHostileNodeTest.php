@@ -100,6 +100,8 @@ class SecurityHostileNodeTest extends TestCase
         ['GET', '/api/federation/post-reach', 'pinned', 'Posts offered under a link. Throttled.'],
         ['GET', '/api/federation/post-reach/file', 'pinned', 'Files of posts offered under a link. Throttled.'],
         ['POST', '/api/federation/relay', 'pinned', 'Relay over an approved link.'],
+        // W-0508.
+        ['POST', '/api/federation/hosted-inbox', 'pinned', 'Community link and a place below this one. Each request about an inbox is signed with the key of the person. Mail is sealed. Throttled.'],
         ['POST', '/api/federation/assistant-relay', 'pinned', 'Model calls under a shared key, with limits. Throttled.'],
         ['POST', '/api/federation/reach-notice', 'pinned', 'Signed reach document; the address moves only where SelfAddress::mayMove allows.'],
         // Lane S2 (wn-reach-check).
