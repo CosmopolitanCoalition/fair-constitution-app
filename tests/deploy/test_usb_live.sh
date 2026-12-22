@@ -153,6 +153,7 @@ assert_contains "it is the first line of the menu" <(grep "^menuentry" "$G" | he
 box_line=$(grep -n "Start Statecraft (it is installed on this PC)" "$G" | cut -d: -f1); try_line=$(grep -n "^menuentry 'Try Statecraft" "$G" | cut -d: -f1)
 [ "${box_line:-99}" -lt "${try_line:-0}" ] && pass "a PC that holds an installed box starts that box by itself" || fail "a PC that holds an installed box starts that box by itself"
 assert_contains "the box is found by the file the installer leaves" "$G" "--set=box /boot/statecraft-box"
+assert_contains "the start program of the disk is started" "$G" "chainloader /EFI/debian/grubx64.efi"
 assert_contains "the BIOS menu starts the line that changes nothing by itself" "$I" "default live"
 assert_contains "the BIOS menu says how to install" "$I" "type the word install"
 assert_contains "the BIOS menu has the install label" "$I" "label install"

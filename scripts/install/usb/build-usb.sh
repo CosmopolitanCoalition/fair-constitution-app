@@ -325,14 +325,17 @@ fi
 # of its own list; there the person takes the stick out when the installer restarts the PC.
 if [ "$DRY" != 1 ]; then
   { sed -n '1,2p' "$STAGE/boot/grub.cfg"
-    cat <<'GRUB'
+    # The start program of the disk is started, not its menu file: the menu file under the start
+    # program of the stick stopped with an exception (virtual PC, 2026-12-22).
+    case "$ARCH" in arm64) EFI_FILE=/EFI/debian/grubaa64.efi ;; *) EFI_FILE=/EFI/debian/grubx64.efi ;; esac
+    sed "s|EFI_FILE|$EFI_FILE|g" <<'GRUB'
 search --no-floppy --file --set=box /boot/statecraft-box
-if [ -n "$box" ]; then
+search --no-floppy --file --set=boxstart EFI_FILE
+if [ -n "$box" -a -n "$boxstart" ]; then
   set timeout=10
   menuentry 'Start Statecraft (it is installed on this PC)' {
-    set root=$box
-    set prefix=($box)/boot/grub
-    configfile /boot/grub/grub.cfg
+    set root=$boxstart
+    chainloader EFI_FILE
   }
 fi
 GRUB
