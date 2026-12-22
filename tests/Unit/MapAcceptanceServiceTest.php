@@ -446,6 +446,16 @@ final class MapAcceptanceServiceTest extends TestCase
         self::assertSame(0, $service->zeroNullPopulations());
     }
 
+    public function test_the_block_ranges_cover_the_whole_table_with_no_gap(): void
+    {
+        self::assertSame([[0, 4], [4, 8], [8, null]], MapAcceptanceService::blockRanges(10, 4));
+        self::assertSame([[0, 5], [5, null]], MapAcceptanceService::blockRanges(10, 5));
+        self::assertSame([[0, null]], MapAcceptanceService::blockRanges(3, 100));
+        // An empty table and a range of no size still give one bounded walk.
+        self::assertSame([[0, null]], MapAcceptanceService::blockRanges(0, 4));
+        self::assertSame([[0, 1], [1, null]], MapAcceptanceService::blockRanges(2, 0));
+    }
+
     public function test_the_id_range_size_comes_from_the_host(): void
     {
         // No fixed number: with no value set, the size is the host derivation that every keyset walk uses.
