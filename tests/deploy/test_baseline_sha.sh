@@ -15,6 +15,8 @@
 #   (6) a hostile spec    a table or column list that is not a plain name refuses the load
 #                         (exit 2) before docker is called
 #   (7) a hostile manifest a table name that is not a plain name refuses the load (exit 2)
+#   (9) the folder        a folder of the web account is given to this account by the app container,
+#                         and only a folder under storage/app of this code
 #   (8) a foreign spec    a fresh load refuses a spec that differs from the repository's
 #
 # Run from the repo:  bash tests/deploy/test_baseline_sha.sh
@@ -137,6 +139,23 @@ rc=$(run_load "$B8")
 B8b="$T/eightb"; make_baseline "$B8b"
 rc=$(B="$B8b" STUB_LOG="$B8b/stub.log" FRESH=1 PG_CONTAINER=test_pg APP_CONTAINER=test_app CHECK_ONLY=1 bash "$SCRIPT" > "$B8b/out.txt" 2>&1; echo $?)
 [ "$rc" = 2 ] && ok "(8) by default the spec is compared with scripts/baseline/baseline_spec.tsv" || bad "(8) default reference: exit $rc, want 2"
+
+# (9) the folder belongs to the web account of the app: the app container gives it to this account
+C="$T/code"; mkdir -p "$C/scripts/baseline" "$C/storage/app" "$T/bin9"
+cp "$SCRIPT" "$REPO/scripts/baseline/baseline_spec.tsv" "$C/scripts/baseline/"
+make_baseline "$C/storage/app/baseline"; : > "$C/storage/app/baseline/load"
+cat > "$T/bin9/docker" <<'EOF'
+#!/usr/bin/env bash
+echo "docker $*" >> "$STUB_LOG"
+[ "${STUB_REFUSE:-0}" = 1 ] || { rm -f "$STUB_DIR/load"; mkdir -p "$STUB_DIR/load"; }
+EOF
+chmod +x "$T/bin9/docker"; export STUB_LOG="$T/log9"; : > "$STUB_LOG"
+own() { PATH="$T/bin9:$PATH" STUB_DIR="$C/storage/app/baseline" B="$1" CHECK_ONLY=1 env "${@:2}" bash "$C/scripts/baseline/load_baseline.sh" > "$T/out9" 2>&1; }
+own "$C/storage/app/baseline" STUB_REFUSE=1; [ $? = 6 ] && grep -q "FATAL the account" "$T/out9" && ok "a folder this account cannot write stops the load and says so" || bad "a folder that cannot be written is not reported"
+own "$C/storage/app/baseline" STUB_REFUSE=0; [ $? = 0 ] && ok "the load goes on when the app container gave the folder" || bad "the load does not go on: $(tail -2 "$T/out9")"
+grep -q "docker exec -u 0 fc_app sh -c .*" "$STUB_LOG" && grep -q "_ /var/www/html/storage/app/baseline $(id -u)" "$STUB_LOG" && ok "the app container is asked for the baseline folder only" || bad "the app container is not asked for the folder"
+make_baseline "$T/other"; : > "$T/other/load"; : > "$STUB_LOG"
+own "$T/other"; [ $? = 6 ] && [ ! -s "$STUB_LOG" ] && ok "a folder outside storage/app is never given away" || bad "a folder outside storage/app was asked for"
 
 echo
 [ "$FAILS" = 0 ] && { echo "ALL PASSED"; exit 0; } || { echo "$FAILS FAILED"; exit 1; }

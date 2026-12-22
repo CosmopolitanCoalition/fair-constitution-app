@@ -288,6 +288,7 @@ assert_absent "a second run with the same code builds nothing" "$WS/out.log" "Th
 [[ $FAILS -eq 0 ]] || tail -n 25 "$WS/out.log"
 rm -rf "$WS"
 
+assert_contains "the light database is healthy only when it answers over TCP (not during its first setup)" "$REPO/docker-compose.light.yml" "pg_isready -h 127.0.0.1 -U fc_user"
 echo "(11) Docker on a blank system that installs no recommended packages"
 WS="$(mktemp -d)"; mkdir -p "$WS/bin"
 for f in uname id sudo systemctl usermod apt-get apt-cache; do printf '#!/usr/bin/env bash\necho "%s $*" >> "$APT_LOG"\n' "$f" > "$WS/bin/$f"; done

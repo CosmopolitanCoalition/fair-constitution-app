@@ -5,8 +5,20 @@
 set -uo pipefail
 # The folder and the container names come from the environment; the defaults are the values of 2026-12-15.
 # CGA_BASELINE_DIR is the folder of the app (W-0794): out/ holds the files, load/ the marks.
-B=${B:-${CGA_BASELINE_DIR:-$HOME/statecraft-baseline}}; OUT=${OUT:-$B/out}; L=${L:-$B/load}; mkdir -p "$L"
+B=${B:-${CGA_BASELINE_DIR:-$HOME/statecraft-baseline}}; OUT=${OUT:-$B/out}; L=${L:-$B/load}
 PG_CONTAINER=${PG_CONTAINER:-fc_postgres}; APP_CONTAINER=${APP_CONTAINER:-fc_app}
+# The baseline folder of the app belongs to the web account of the app container, and this program runs
+# as the account of the box. A first install stopped here with "Permission denied" and no log (virtual
+# PC, 2026-12-22). The app container gives the folder and the marks to this account; the group stays
+# the web account, so the app still writes there. Only a folder under storage/app of this code.
+if ! mkdir -p "$L" 2>/dev/null || [ ! -w "$B" ] || [ ! -w "$L" ] || { [ -e "$B/load.log" ] && [ ! -w "$B/load.log" ]; }; then
+  CODE=$(cd "$(dirname "$0")/../.." && pwd)
+  case "$B" in
+    *..*) ;;
+    "$CODE"/storage/app/*) docker exec -u 0 "$APP_CONTAINER" sh -c 'mkdir -p "$1/load" && chown "$2:www-data" "$1" && chown -R "$2:www-data" "$1/load" && chmod 2775 "$1" "$1/load" && { [ ! -e "$1/load.log" ] || chown "$2:www-data" "$1/load.log"; }' _ "/var/www/html/${B#"$CODE"/}" "$(id -u)" ;;
+  esac
+  [ -w "$B" ] && [ -d "$L" ] && [ -w "$L" ] || { echo "FATAL the account $(id -un) cannot write in $B" >&2; exit 6; }
+fi
 # CHECK_ONLY=1: check every file against the manifest, then stop. Nothing is loaded.
 CHECK_ONLY=${CHECK_ONLY:-0}
 TARGET=${TARGET:-fc_baseline}; LIVE=${LIVE:-fair_constitution}; LOG=$B/load.log
