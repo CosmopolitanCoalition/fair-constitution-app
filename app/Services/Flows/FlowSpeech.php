@@ -16,8 +16,8 @@ use App\Services\Assistant\Voice\WyomingSpeech;
  */
 class FlowSpeech
 {
-    /** The longest text of one call. The summary at the end of a guide names its acts, so it is longer than a caption (W-1024). */
-    public const MAX_TEXT = 1200;
+    /** The longest text of one call. The page sends a longer line in pieces (resources/js/firstStart/sound.js, W-1024). */
+    public const MAX_TEXT = 400;
 
     /** The validation rules of a speak request. */
     public static function rules(): array

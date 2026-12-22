@@ -125,8 +125,9 @@ export function ambientStop(fade = 1.5) {
     amb = null;
 }
 
-/** Stops any speech now. */
+/** Stops any speech now, and the speech that is on its way. */
 export function hush() {
+    ticket++;
     if (current) {
         try { current.pause(); } catch { /* none */ }
         if (current.src) URL.revokeObjectURL(current.src);
@@ -142,7 +143,7 @@ export function silence() {
     ambientStop(0.3);
 }
 
-function playWav(blob, { tempo = 1, volume = 100 } = {}) {
+function playWav(blob, { tempo = 1, volume = 100 } = {}, more = null) {
     const url = URL.createObjectURL(blob);
     const audio = new Audio(url);
     audio.playbackRate = tempo > 0 ? tempo : 1;
@@ -151,7 +152,11 @@ function playWav(blob, { tempo = 1, volume = 100 } = {}) {
     current = audio;
     audio.onplay = () => onState('speaking');
     audio.onended = audio.onerror = () => {
-        if (current === audio) { current = null; URL.revokeObjectURL(url); onState('idle'); }
+        if (current !== audio) return;
+        current = null;
+        URL.revokeObjectURL(url);
+        // A line in more than one piece is one line: the voice speaks until its last piece is said.
+        if (more) more(); else onState('idle');
     };
     return audio.play();
 }
@@ -206,6 +211,25 @@ const SPEAK_URL = '/api/flows/first-start/speak';
 
 let ticket = 0;
 
+/** The longest text of one call to the box (App\Services\Flows\FlowSpeech::MAX_TEXT). */
+export const MAX_PIECE = 400;
+
+/** W-1024: a long line in pieces the box takes, cut after a sentence, or else at a space. */
+export function pieces(text, max = MAX_PIECE) {
+    const out = [];
+    let rest = String(text || '').trim();
+    while (rest.length > max) {
+        const head = rest.slice(0, max);
+        const ends = [...head.matchAll(/[.!?…](?=\s)|[。！？।؟۔]/gu)];
+        const last = ends.length ? ends[ends.length - 1] : null;
+        const at = last ? last.index + last[0].length : head.lastIndexOf(' ') > 0 ? head.lastIndexOf(' ') : max;
+        out.push(rest.slice(0, at).trim());
+        rest = rest.slice(at).trim();
+    }
+    if (rest) out.push(rest);
+    return out;
+}
+
 /**
  * Says one caption. opts: { lang, voice, tempo, volume, url }. Each call stops the one before.
  * Never throws: a failure leaves the caption on screen.
@@ -218,13 +242,28 @@ export async function speak(text, opts = {}) {
         try {
             // Lane GF1: a guided flow passes its own speak address (/api/flows/<id>/speak).
             // W-0839: the language of the screens picks the box voice of that language.
-            const blob = await postWav(opts.url || SPEAK_URL, { text, voice: opts.voice || null, lang: langCode(opts.lang) });
+            const parts = pieces(text);
+            const wav = (part) => postWav(opts.url || SPEAK_URL, { text: part, voice: opts.voice || null, lang: langCode(opts.lang) });
+            const blob = await wav(parts[0]);
             if (toldDown) {
                 toldDown = false;
                 try { onNoVoice(langCode(opts.lang), ''); } catch { /* the page keeps going */ }
             }
             if (mine !== ticket) return; // a newer caption came first
-            await playWav(blob, opts);
+            // The next piece is asked for while the one before it plays.
+            const from = (i, sound) => {
+                const next = i + 1 < parts.length ? wav(parts[i + 1]) : null;
+                next?.catch(() => {});
+                return playWav(sound, opts, next && (async () => {
+                    try {
+                        const b = await next;
+                        if (mine === ticket) await from(i + 1, b);
+                    } catch {
+                        if (mine === ticket) browserSpeak(parts.slice(i + 1).join(' '), opts);
+                    }
+                }));
+            };
+            await from(0, blob);
             return;
         } catch (e) {
             if (e && e.noVoice) {

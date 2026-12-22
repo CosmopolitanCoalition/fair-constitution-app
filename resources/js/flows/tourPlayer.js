@@ -174,7 +174,7 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
         // The box makes the sound before it plays: the voice may start a few seconds after the line shows.
         for (; alive(mine) && !h('speaking') && t < 8000; t += 100) await sleep(100);
         if (h('speaking')) {
-            for (let s = 0; alive(mine) && h('speaking') && s < 60000; s += 100) await sleep(100);
+            for (let s = 0; alive(mine) && h('speaking') && s < 180000; s += 100) await sleep(100);
         } else {
             await wait(Math.max(0, line - t), mine);
         }

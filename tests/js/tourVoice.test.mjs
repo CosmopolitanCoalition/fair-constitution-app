@@ -21,8 +21,9 @@ globalThis.fetch = async (url, o) => {
 };
 globalThis.URL.createObjectURL = b => 'blob:' + b;
 globalThis.URL.revokeObjectURL = () => {};
-globalThis.Audio = class {
-    constructor(u) { this.u = u; }
+globalThis.Audio = class Audio {
+    constructor(u) { this.u = u; Audio.last = this; }
+    pause() {}
     play() { if (refusePlay) { const e = refusePlay; refusePlay = null; return Promise.reject(e); } played.push(this.u); return Promise.resolve(); }
 };
 const sound = await import('../../resources/js/firstStart/sound.js');
@@ -61,4 +62,32 @@ test('a cut-off line, a refused line and too many calls leave the box voice on',
     answer = () => ({ status: 200 });
     await sound.speak('Said.');
     assert.deepEqual(played, ['blob:Said.']);
+});
+
+const tick = async () => { for (let i = 0; i < 10; i++) await null; };
+
+test('a line longer than one call is said in pieces, as one line', async () => {
+    const long = Array.from({ length: 30 }, (_, i) => `Sentence number ${i} of the text of a law.`).join(' ');
+    const parts = sound.pieces(long);
+    assert.ok(parts.length > 2 && parts.every(p => p.length <= sound.MAX_PIECE && p.endsWith('.')));
+    assert.equal(parts.join(' '), long, 'no word is lost');
+    assert.ok(sound.pieces('x'.repeat(1000)).every(p => p.length <= sound.MAX_PIECE), 'a text with no space');
+    assert.deepEqual(sound.pieces(''), []);
+
+    const states = [];
+    sound.watchSpeech(s => states.push(s));
+    posted.length = played.length = 0;
+    await sound.speak(long);
+    states.length = 0;
+    for (let i = 0; i < parts.length; i++) { await tick(); globalThis.Audio.last.onended(); }
+    await tick();
+    assert.deepEqual(played, parts.map(p => 'blob:' + p));
+    assert.deepEqual(states, ['idle'], 'the voice is idle only after the last piece');
+
+    posted.length = played.length = 0;
+    await sound.speak(long);
+    globalThis.Audio.last.onended();
+    sound.hush();
+    await tick();
+    assert.equal(played.length, 1, 'a stop ends the rest of the line too');
 });
