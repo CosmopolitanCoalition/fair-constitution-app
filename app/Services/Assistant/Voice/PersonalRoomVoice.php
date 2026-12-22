@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\DB;
  *     invite a guest           a guest link with its QR code shows on the display
  *     let them in              the guests that wait are admitted
  *     end the call
+ *     turn on captions, turn off captions   (work row W-0935: the caption button of the room page)
  *
  * THE PAGE DOES THE ACT. The words name one act. The display follows it (VoiceCommands::sendToScreen)
  * and the room page does it with its own controls and its own requests (resources/js/lib/liveRoomActs.js),
@@ -59,6 +60,8 @@ class PersonalRoomVoice
         'go_live' => ['/^(go live|go live now|start (the )?(broadcast|stream|live stream)|start (broadcasting|streaming)|broadcast (this|the|my) room|take (us|me|the room) live)$/', 'spoken_live_go'],
         'stop_live' => ['/^((stop|end) (the )?(broadcast|stream|live stream)|stop (broadcasting|streaming)|go off( the)? air|go offline)$/', 'spoken_live_stop'],
         'invite' => ['/^(invite (a |some )?(guest|guests|someone|somebody|people)|(make|show|create) (a |an |the |me a |me an )?(guest|invite|invitation) link)$/', 'spoken_live_invite'],
+        'captions_on' => ['/^((turn on|show|start|enable|switch on) (the |live )?(captions|subtitles)|(turn|switch) (the |live )?(captions|subtitles) on|(captions|subtitles) on)$/', 'spoken_room_captions_on'],
+        'captions_off' => ['/^((turn off|hide|stop|disable|switch off) (the |live )?(captions|subtitles)|(turn|switch) (the |live )?(captions|subtitles) off|(captions|subtitles) off)$/', 'spoken_room_captions_off'],
         'admit' => ['/^((admit|let in) (the |my )?(guest|guests|them|everyone)|let (them|him|her|the guest|the guests|everyone) in)$/', 'spoken_live_admit'],
     ];
 

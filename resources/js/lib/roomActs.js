@@ -9,7 +9,15 @@
 import { sayToPage } from './spokenAct.js';
 
 export const ROOM_ACT = 'room';
-export const ROOM_ACTS = ['raise', 'lower', 'join', 'leave', 'mute', 'unmute'];
+export const ROOM_ACTS = ['raise', 'lower', 'join', 'leave', 'mute', 'unmute', 'captions_on', 'captions_off'];
+
+/** Work row W-0935: what the caption button does for an act: true (on), false (off) or null. */
+export function captionStep(act, { on = false, can = true } = {}) {
+    if (!can) return null;
+    if (act === 'captions_on') return on ? null : true;
+    if (act === 'captions_off') return on ? false : null;
+    return null;
+}
 
 /** The act an answer of the assistant carries, or null. */
 export function replyRoomAct(data) {
