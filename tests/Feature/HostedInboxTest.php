@@ -331,6 +331,16 @@ class HostedInboxTest extends TestCase
         DB::table('addresses')->where('owner_id', $alex->id)->delete();
         $this->run1();
         $this->assertSame('ended', $this->on('county', fn () => DB::table('hosted_inboxes')->value('status')));
+
+        // After the end a person of the county may take the same text as a sub-profile. That person gets its mail.
+        $this->on('county', function () {
+            $local = $this->named('Alex');
+            $to = 'alex+arivers@mecklenburg.nc.usa.earth';
+            $this->assertSame('unknown', app(NodeMailDomains::class)->recipient($to)['state']);
+            $this->assertNull(app(AddressBook::class)->claim($local, 'user', (string) $local->id, 'Alex', 'arivers', 'mecklenburg.nc.usa.earth'));
+            $found = app(NodeMailDomains::class)->recipient($to);
+            $this->assertSame(['ok', [(string) $local->id]], [$found['state'], $found['users']]);
+        });
     }
 
     public function test_the_host_refuses_what_a_box_may_not_ask_and_holds_its_limits(): void

@@ -139,9 +139,14 @@ class NodeMailDomains
         if ($parts === null || $parts['form'] !== 'mailbox' || $parts['local'] === null || ! Schema::hasTable('addresses')) {
             return ['state' => 'unknown'];
         }
-        // W-0508: the plus chain of a hosted inbox. An ended one is unknown, so its mail never goes to another person.
+        // W-0508: the plus chain of a hosted inbox. An ended one is unknown, so its mail never goes to
+        // another person, unless somebody took the same text as a sub-profile after the end.
         $hosted = $parts['subs'] !== [] && $zone === $this->reach->treeName() && Schema::hasTable('hosted_inboxes')
             ? DB::table('hosted_inboxes')->where('local', $parts['local'])->where('chain', implode('.', $parts['subs']))->first() : null;
+        if ($hosted !== null && $hosted->status === 'ended' && count($parts['subs']) === 1
+            && DB::table('addresses')->where('zone', $zone)->where('local', $parts['local'])->where('sub', $parts['subs'][0])->exists()) {
+            $hosted = null;
+        }
         if ($hosted !== null) {
             if ($hosted->status !== 'active') {
                 return ['state' => 'unknown'];
