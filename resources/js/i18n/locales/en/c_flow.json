@@ -264,5 +264,7 @@
   "spoken_words_ballot_cast": "cast (my ballot|my vote|the ballot) [now]; (file|send|submit) my (ballot|vote) [now]",
   "spoken_words_mark_approve": "[i] approve [of] {name}; mark {name}; (add|give) my approval (to|for) {name}",
   "spoken_words_mark_clear": "(take back|withdraw|remove) my approval (of|for|from) {name}; clear {name}; unmark {name}; unapprove {name}; (take back|withdraw|remove) {name}",
-  "practice_sample_screen": "This screen is a sample. Its controls do not work here, and nothing on this box changes."
+  "practice_sample_screen": "This screen is a sample. Its controls do not work here, and nothing on this box changes.",
+  "cite_setting": "{name}: {value} in {place}. The default is {default}.",
+  "cite_setting_default": "{name}: the default is {default}. Each place may set its own."
 }

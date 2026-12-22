@@ -80,6 +80,91 @@ class FlowCitationsTest extends TestCase
         $this->assertSame(['law:'.$rules], array_keys($c->forFlow($def)), 'nothing to show leaves the id out');
     }
 
+    /**
+     * Work row W-0859: a step that depends on a setting shows the value in force for the place of the
+     * run, with the default. schedule-election shows the months between elections.
+     */
+    public function test_a_setting_shows_the_value_in_force_of_the_place_with_its_default(): void
+    {
+        foreach (['jurisdictions', 'constitutional_settings', 'election_boards'] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::create('jurisdictions', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('parent_id')->nullable();
+            $t->string('name');
+            $t->smallInteger('adm_level')->default(0);
+            $t->timestampTz('created_at')->nullable();
+            $t->softDeletesTz();
+        });
+        Schema::create('constitutional_settings', function ($t) {
+            $t->uuid('jurisdiction_id')->primary();
+            $t->smallInteger('election_interval_months')->nullable();
+            $t->decimal('initiative_petition_threshold_pct', 5, 2)->nullable();
+        });
+        Schema::create('election_boards', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('jurisdiction_id');
+        });
+        try {
+            [$county, $town, $board] = [(string) Str::uuid(), (string) Str::uuid(), (string) Str::uuid()];
+            DB::table('jurisdictions')->insert([['id' => $county, 'parent_id' => null, 'name' => 'Sample county'], ['id' => $town, 'parent_id' => $county, 'name' => 'Riverton']]);
+            DB::table('constitutional_settings')->insert(['jurisdiction_id' => $county, 'election_interval_months' => 48, 'initiative_petition_threshold_pct' => '5.00']);
+            DB::table('election_boards')->insert(['id' => $board, 'jurisdiction_id' => $town]);
+
+            $def = app(\App\Services\Flows\FlowRegistry::class)->get('schedule-election');
+            $step = collect($def['steps'])->firstWhere('id', 'election');
+            $this->assertContains('setting:election_interval_months', $step['cite']);
+            // A fresh resolver for each read: it keeps the values of one request.
+            $cites = function () {
+                $this->app->forgetInstance(\App\Services\SettingsResolver::class);
+                \App\Services\Settings\SettingReach::forgetActive();
+
+                return app(FlowCitations::class);
+            };
+            $entry = fn (string $subject) => $cites()->forFlow($def, $subject)['setting:election_interval_months'][0];
+
+            // The board of the town: the town set nothing, so the value of the county is in force.
+            $got = $entry('election_board:'.$board);
+            $this->assertSame(['setting', '48', '60', 'Riverton'], [$got['kind'], $got['value'], $got['default'], $got['place']]);
+            $this->assertSame('Months between general elections', $got['name']);
+            // The town sets its own.
+            DB::table('constitutional_settings')->insert(['jurisdiction_id' => $town, 'election_interval_months' => 24]);
+            $this->assertSame('24', $entry('jurisdiction:'.$town)['value']);
+            $this->assertSame('48', $entry('jurisdiction:'.$county)['value']);
+            $this->assertSame('5', $cites()->resolve('setting:initiative_petition_threshold_pct', 'jurisdiction:'.$county)[0]['value'], 'a number as a person writes it');
+            // A run with no place (a practice, the tour) shows the default alone.
+            $none = $entry('');
+            $this->assertSame([null, null, '60'], [$none['value'], $none['place'], $none['default']]);
+            $this->assertNull($entry('jurisdiction:'.Str::uuid())['value'], 'an unknown place gives no value');
+
+            // The voice says the same on the word "why".
+            $line = $cites()->settingLines($step, 'election_board:'.$board)[0];
+            $this->assertSame(['cite_setting', '24', '60'], [$line['key'], $line['args']['value'], $line['args']['default']]);
+            $this->assertSame('cite_setting_default', $cites()->settingLines($step)[0]['key']);
+        } finally {
+            foreach (['jurisdictions', 'constitutional_settings', 'election_boards'] as $table) {
+                Schema::dropIfExists($table);
+            }
+        }
+    }
+
+    public function test_the_settings_a_step_may_cite_have_the_defaults_of_the_table_and_a_plain_name(): void
+    {
+        $sql = (string) file_get_contents(database_path('schema/pgsql-schema.sql'));
+        $table = substr($sql, (int) strpos($sql, 'CREATE TABLE public.constitutional_settings ('), 4000);
+        $c = app(FlowCitations::class);
+        foreach (FlowCitations::SETTINGS as $key => $default) {
+            $this->assertSame(1, preg_match('/^\s+'.$key.' [^\n]*DEFAULT \'?([0-9.]+)/m', $table, $m), $key.' is a column with a default');
+            $this->assertEquals((float) $m[1], (float) $default, $key);
+            $this->assertArrayHasKey($key, \App\Services\ConstitutionalValidator::SETTING_BOUNDS);
+            $this->assertNotSame(ucfirst(str_replace('_', ' ', $key)), \App\Support\SettingLabels::name($key), $key.' has a plain name');
+            $this->assertNull($c->fault('setting:'.$key));
+        }
+        $this->assertNotNull($c->fault('setting:no_such_setting'));
+        $this->assertSame([], $c->resolve('setting:no_such_setting'));
+    }
+
     public function test_the_founding_text_shows_nothing_by_default_and_only_number_and_name_when_on(): void
     {
         $c = app(FlowCitations::class);
