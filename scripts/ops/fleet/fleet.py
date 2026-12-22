@@ -262,11 +262,26 @@ def default_box_timeout(kind):
     return BOX_SLOW_MAX * STATE_SCALED + 30 + SSH_MARGIN
 
 
+DEFAULT_SSH_CONFIG = os.path.join(CONTROL, "ssh_config")
+
+
+def ssh_base(config=None, exists=os.path.isfile):
+    """The ssh command without the alias. FLEET_SSH_CONFIG, or the untracked file
+    scripts/ops/control/ssh_config when it exists, is given to ssh as its settings file (-F). That
+    file names the boxes of this desk by address when their names do not resolve, and it may end
+    with an Include line for the person's own ssh settings. No address is in this repository."""
+    config = config if config is not None else (os.environ.get("FLEET_SSH_CONFIG") or (DEFAULT_SSH_CONFIG if exists(DEFAULT_SSH_CONFIG) else ""))
+    # Only the real ssh program takes the file (a test puts a stand-in program in SSH_BASE).
+    if not config or os.path.basename(SSH_BASE[0]).lower() not in ("ssh", "ssh.exe"):
+        return list(SSH_BASE)
+    return SSH_BASE[:1] + ["-F", config] + SSH_BASE[1:]
+
+
 def ssh_runner(alias, command, stdin=b"", timeout=None, on_line=None):
     """The real runner. Standard error lines go to on_line as they come (box_update.sh writes its
     progress there). Returns (exit code, standard output, standard error)."""
     try:
-        p = subprocess.Popen(SSH_BASE + [alias, command], stdin=subprocess.PIPE,
+        p = subprocess.Popen(ssh_base() + [alias, command], stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     except OSError as e:
         return 127, "", "ssh could not start: %s" % e
@@ -427,7 +442,10 @@ def line_for(r, seconds):
     text = "%-14s %-13s %-22s %-12s %7.1fs  step %s" % (r["box"], r.get("state", ""), shown, health, seconds, r.get("step") or "-")
     if r.get("state") == "state" and "pending" in r:
         pending = r.get("pending")
-        text += "  pending %s  tree %s  display %s" % ("?" if pending in (None, -1) else pending, r.get("tree") or "?", r.get("display") or "?")
+        if r.get("kind") == "satellite":
+            text += "  helper box (%s)  tree %s  display %s" % (r.get("services") or "no room service", r.get("tree") or "?", r.get("display") or "?")
+        else:
+            text += "  pending %s  tree %s  display %s" % ("?" if pending in (None, -1) else pending, r.get("tree") or "?", r.get("display") or "?")
     if r.get("state") == "rolled_back" and r.get("commit"):
         text += "  (kept %s)" % r["commit"][:12]
     if r.get("note"):

@@ -232,6 +232,51 @@ has "the path of the display page" "$D/out" '"display":"/workspace/rooms"'
 hasnot "no value of a one-time link" "$D/out" "one-time-secret"
 hasnot "with no driver port no path is read" "$ROOT/state/out" '"display":"/'
 
+echo "(7b) a helper box (no .env): the code and the room services only"
+# The room services of the box account: two are installed, one is not.
+sat_stub() {
+  cat > "$1/bin/systemctl" <<'STUB'
+#!/usr/bin/env bash
+S="$STUB_STATE"; echo "systemctl $*" >> "$S/calls"
+new_code() { [ "$(cat "$S/head")" = "$(cat "$S/remote_head")" ]; }
+case "$*" in
+  *"cat statecraft-voice.service"*|*"cat statecraft-device.service"*) exit 0 ;;
+  *" cat "*) exit 1 ;;
+  *"is-active --quiet"*) [ -f "$S/voice_down" ] && [[ "$*" == *statecraft-voice.service* ]] && exit 3; exit 0 ;;
+  *"is-active"*) if [ -f "$S/voice_down" ] && [[ "$*" == *statecraft-voice.service* ]]; then echo failed; else echo active; fi ;;
+  *restart*) if [ -f "$S/voice_fails_on_new" ] && new_code; then touch "$S/voice_down"; else rm -f "$S/voice_down"; fi ;;
+esac
+exit 0
+STUB
+  chmod +x "$1/bin/systemctl"; rm -f "$1/app/.env"
+}
+D="$ROOT/sat_state"; make_case "$D"; sat_stub "$D"; run_case "$D" -- --state --box helper
+eq "state" "$(field "$D" state)" state
+eq "healthy by its room services" "$(field "$D" healthy)" true
+has "kind satellite" "$D/out" '"kind":"satellite"'
+has "its services" "$D/out" '"services":"voice:active,device:active"'
+hasnot "no container is asked" "$D/s/calls" "docker"
+D="$ROOT/sat_update"; make_case "$D"; sat_stub "$D"; run_case "$D" -- --to main --box helper
+eq "state updated" "$(field "$D" state)" updated
+eq "commit is new" "$(cat "$D/s/head")" "$NEW"
+has "room services restarted" "$D/s/calls" "restart statecraft-voice.service statecraft-device.service"
+hasnot "no container, no migration, no build" "$D/s/calls" "docker"
+D="$ROOT/sat_fail"; make_case "$D"; sat_stub "$D"; touch "$D/s/voice_fails_on_new"; run_case "$D" -- --to main --box helper
+eq "a room service that does not run on the new code: rolled back" "$(field "$D" state)" rolled_back
+eq "the code is back" "$(cat "$D/s/head")" "$OLD"
+eq "healthy on the former code" "$(field "$D" healthy)" true
+D="$ROOT/sat_forced"; make_case "$D"; sat_stub "$D"; run_case "$D" BOX_UPDATE_FAIL_STEP=restart -- --to main --box helper
+eq "forced failure on a helper box: rolled back" "$(field "$D" state)" rolled_back
+eq "the code is back" "$(cat "$D/s/head")" "$OLD"
+
+if [ "$(id -u)" != 0 ] && D="$ROOT/env_closed" && make_case "$D" && chmod 000 "$D/app/.env" && ! cat "$D/app/.env" >/dev/null 2>&1; then
+  run_case "$D" -- --state --box closed
+  eq "a settings file this account cannot read: said at once" "$(field "$D" step)" env_not_readable
+  eq "not healthy" "$(field "$D" healthy)" false
+  hasnot "no container is asked" "$D/s/calls" "docker"
+  chmod 600 "$D/app/.env"
+fi
+
 echo "(8) artisan does not start on the new code: plain code rollback"
 D="$ROOT/broken"; make_case "$D"; echo "$NEW" > "$D/s/broken_head"; run_case "$D" -- --to main --box eight
 eq "exit 1" "$(cat "$D/rc")" 1

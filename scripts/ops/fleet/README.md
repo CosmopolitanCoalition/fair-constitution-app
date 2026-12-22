@@ -157,6 +157,12 @@ health, and for the read-only mode also `pending` (database changes that did not
 when the desk driver port is on, `on` when a display runs with the port off, `none` when no
 display runs).
 
+A box with the code and no `.env` is a helper box (a satellite: the voice loop, the device control,
+a display, no node). `state` shows `helper box (voice:active,device:active)`. Its health is that
+every room service it has runs. Its `update` is the code and a restart of those services, with the
+same rollback. A node whose `.env` this ssh account cannot read ends at once with the step
+`env_not_readable`.
+
 ## The fifth box: the Windows machine that holds the code (W-1025)
 
 `box_five.ps1` is for the machine where the code is written. That machine never fetches code: it
@@ -188,6 +194,11 @@ list never reaches the repository. One box per line, four columns separated by t
 The ssh alias is a `Host` entry of the desk's own ssh config. The address, the user and the key stay
 there. `fleet.py` holds no address, no key path and no password. ssh runs with `BatchMode=yes`, so a
 box that would ask for a password fails at once instead of waiting.
+
+When the names of the boxes do not resolve on the desk, put an ssh settings file at
+`scripts/ops/control/ssh_config` (not tracked), or name one in `FLEET_SSH_CONFIG`. `fleet.py` gives
+it to ssh with `-F`. It holds one `Host` block per alias with `HostName <address>`, and it may end
+with `Include <the person's own ssh config>` so the user and the key still come from there.
 
 Two lines may use the same ssh alias with two app folders. Each app folder has its own lock and its
 own saved interface build on the box.
