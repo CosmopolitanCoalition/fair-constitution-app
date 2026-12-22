@@ -18,6 +18,8 @@ FRESH=${FRESH:-0}
 say() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
 PG() { docker exec -i -e PGOPTIONS="-c statement_timeout=0" "$PG_CONTAINER" psql -U fc_user -d "${2:-$TARGET}" -At -v ON_ERROR_STOP=1 -c "$1"; }
 T0=$(date +%s)
+# With no write access to the marks and the log, a stopped load could not go on and a finished one could not say so.
+{ [ -d "$L" ] && [ -w "$L" ] && : >> "$LOG"; } 2>/dev/null || { echo "FATAL this account ($(id -un)) cannot write in $L or $LOG. Nothing was loaded."; exit 2; }
 [ -f "$OUT/MANIFEST.tsv" ] || { say "FATAL no manifest in $OUT"; exit 2; }
 
 # The spec and the manifest name the tables and columns the load writes. Every line is checked

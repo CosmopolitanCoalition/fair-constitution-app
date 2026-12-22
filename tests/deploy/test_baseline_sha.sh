@@ -16,6 +16,7 @@
 #                         (exit 2) before docker is called
 #   (7) a hostile manifest a table name that is not a plain name refuses the load (exit 2)
 #   (8) a foreign spec    a fresh load refuses a spec that differs from the repository's
+#   (9) no write access   a marks folder the account cannot write in refuses the load (exit 2)
 #
 # Run from the repo:  bash tests/deploy/test_baseline_sha.sh
 #
@@ -137,6 +138,16 @@ rc=$(run_load "$B8")
 B8b="$T/eightb"; make_baseline "$B8b"
 rc=$(B="$B8b" STUB_LOG="$B8b/stub.log" FRESH=1 PG_CONTAINER=test_pg APP_CONTAINER=test_app CHECK_ONLY=1 bash "$SCRIPT" > "$B8b/out.txt" 2>&1; echo $?)
 [ "$rc" = 2 ] && ok "(8) by default the spec is compared with scripts/baseline/baseline_spec.tsv" || bad "(8) default reference: exit $rc, want 2"
+
+# (9) a marks folder this account cannot write in refuses the load, says so and loads nothing.
+if [ "$(id -u)" = 0 ]; then echo "skip (9) root writes everywhere"; else
+  B9="$T/nine"; make_baseline "$B9"; mkdir -p "$B9/load"; chmod 555 "$B9/load"
+  rc=$(run_load "$B9")
+  [ "$rc" = 2 ] && ok "(9) a folder with no write access refuses the load (exit 2)" || bad "(9) exit $rc, want 2: $(cat "$B9/out.txt")"
+  grep -q "cannot write in $B9/load" "$B9/out.txt" && ok "(9) the folder is named" || bad "(9) the folder is not named: $(cat "$B9/out.txt")"
+  [ ! -s "$B9/stub.log" ] && ok "(9) docker was never called" || bad "(9) docker was called: $(cat "$B9/stub.log")"
+  chmod 755 "$B9/load"
+fi
 
 echo
 [ "$FAILS" = 0 ] && { echo "ALL PASSED"; exit 0; } || { echo "$FAILS FAILED"; exit 1; }

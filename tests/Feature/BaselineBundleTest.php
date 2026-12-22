@@ -496,6 +496,11 @@ class BaselineBundleTest extends TestCase
         $this->app->instance(AuditService::class, $audit);
 
         $this->artisan('baseline:host', ['step' => 'claim'])->expectsOutput(json_encode(['id' => $id, 'action' => 'baseline_load']))->assertExitCode(0);
+        // The claim makes the marks folder and the log, owned by the account that owns the code: the host step runs as it.
+        foreach ([BaselineFiles::loadDir(), $this->dir.'/load.log'] as $path) {
+            $this->assertFileExists($path);
+            $this->assertSame(fileowner(base_path('artisan')), fileowner($path));
+        }
         $this->artisan('baseline:host', ['step' => 'report', 'id' => $id, '--message' => 'Loaded.'])->assertExitCode(0);
         $this->assertSame('loaded', app(BaselineFetch::class)->find($id)['state']);
         $this->assertNotNull(DB::table('instance_settings')->value('map_accepted_at'));
