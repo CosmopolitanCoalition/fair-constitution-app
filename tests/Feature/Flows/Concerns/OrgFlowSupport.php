@@ -31,7 +31,7 @@ trait OrgFlowSupport
 
     protected const ORG_TABLES = [
         'org_contracts', 'org_ownership_stakes', 'election_races', 'ballot_envelopes', 'ballots', 'tabulations', 'tabulation_rounds',
-        'race_results', 'legislature_district_jurisdictions', 'endorsement_requests', 'constitutional_settings', 'clock_timers',
+        'race_results', 'legislature_district_jurisdictions', 'endorsement_requests', 'constitutional_settings', 'clock_timers', 'matrix_identities', 'social_profiles',
     ];
 
     private const AGREEMENT_MIGRATION = 'database/migrations/2026_07_29_210000_clause_redlines_and_resident_agreements.php';
@@ -43,6 +43,7 @@ trait OrgFlowSupport
             Schema::dropIfExists($t);
         }
         (require base_path(self::AGREEMENT_MIGRATION))->up();
+        $this->meetingTables();
         Schema::create('legislature_type_b_panel_jurisdictions', function ($t) {
             $t->uuid('panel_id');
             $t->uuid('jurisdiction_id');
@@ -56,6 +57,42 @@ trait OrgFlowSupport
         $this->app->instance(FlowRegistry::class, new FlowRegistry(resource_path('flows')));
         $this->app->instance(Scenarios::class, new Scenarios(resource_path('flows/scenarios')));
         Cache::flush();
+    }
+
+    /**
+     * The tables of the migrations after the baseline the meeting flows write (work rows W-0892,
+     * W-0898): the proceedings of a body from their own migration, and the settings column and the two
+     * restructuring tables of 2026_07_29_000020, whose other statements run only on Postgres.
+     */
+    protected function meetingTables(): void
+    {
+        foreach (['body_cases', 'body_motion_votes', 'body_motions', 'body_meetings', 'body_proceeding_rules', 'org_restructure_consents', 'org_restructures'] as $t) {
+            Schema::dropIfExists($t);
+        }
+        (require base_path('database/migrations/2027_01_04_170000_create_body_proceedings.php'))->up();
+        if (! Schema::hasColumn('organizations', 'settings')) {
+            Schema::table('organizations', fn ($t) => $t->text('settings')->nullable());
+        }
+        Schema::create('org_restructures', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('organization_id');
+            $t->string('from_structure', 24);
+            $t->string('to_structure', 24);
+            $t->string('status', 12)->default('proposed');
+            $t->uuid('proposed_by_user_id')->nullable();
+            $t->timestampTz('adopted_at')->nullable();
+            $t->timestampsTz();
+            $t->softDeletesTz();
+        });
+        Schema::create('org_restructure_consents', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('restructure_id');
+            $t->string('holder_type', 16);
+            $t->uuid('holder_id');
+            $t->timestampTz('consented_at');
+            $t->timestampsTz();
+            $t->unique(['restructure_id', 'holder_type', 'holder_id']);
+        });
     }
 
     /** Every line key of a guide has its words in c_flow_org. */

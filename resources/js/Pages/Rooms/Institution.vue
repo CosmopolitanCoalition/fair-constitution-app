@@ -43,6 +43,8 @@ const props = defineProps({
 const { t } = useI18n();
 /* Lane GF6-A: the case of a court room (its address ends with the case id), for the witness guide. */
 const courtCaseId = computed(() => (props.variant === 'court' && props.roomHref ? String(props.roomHref).split('/').pop() : ''));
+/* W-0892: the board of a board room (its address ends with the board id), for the guides of the chair and the members. */
+const boardId = computed(() => (props.variant === 'board' && props.roomHref ? String(props.roomHref).split('/').pop() : ''));
 const text = (key, fallback) => t('c_rooms.' + key, fallback);
 const voiceReady = computed(() => props.voice.roomId && props.voice.myMxid && props.voice.myUserId);
 // The server prop is an additional gate: a public body's board renders for a
@@ -133,6 +135,11 @@ useLiveRoom({ keys: ['roster', 'rosterTruncated', 'displayNames', 'floorHolder',
             <p v-if="variant === 'court'" class="civ-note">{{ text('witness_position_note', 'The presiding judge can invite a waiting participant to the witness stand. Formal testimony is recorded through the case workspace.') }}</p>
             <!-- Lane GF6-A: a witness asks to speak and takes the stand with a guide, or practises on a sample case. -->
             <FlowLaunchCards v-if="courtCaseId" surface="rooms.court.witness" :subject="'case:' + courtCaseId" />
+            <!-- W-0892: the chair or a member of the board follows this meeting with a guide. -->
+            <template v-if="boardId && canJoin">
+                <FlowLaunchCards surface="rooms.board.chair" :subject="'board:' + boardId" />
+                <FlowLaunchCards surface="rooms.board.member" :subject="'board:' + boardId" />
+            </template>
             <div v-if="floorControls.canRequest || floorControls.canPreside" class="civ-actions inst-floor-actions">
                 <Btn variant="secondary" v-if="floorControls.canRequest" :disabled="floorForm.processing" @click="floorAction(floorControls.myHandRaised ? 'lower' : 'raise')">{{ floorControls.myHandRaised ? text('lower_hand', 'Lower my hand') : text('raise_hand', 'Raise my hand') }}</Btn>
                 <template v-if="floorControls.canPreside">

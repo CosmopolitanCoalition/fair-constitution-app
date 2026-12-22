@@ -1,0 +1,691 @@
+{
+    "id": "organization-meeting",
+    "version": 1,
+    "title": "om_f_title",
+    "catalogue": "c_flow_org",
+    "spoken_names": [
+        "organization meeting",
+        "members meeting",
+        "make a motion in my organization",
+        "internal dispute",
+        "change the structure of my organization"
+    ],
+    "keywords": [
+        "motion",
+        "meeting",
+        "dispute",
+        "structure",
+        "member"
+    ],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "R-24"
+    ],
+    "space": "organization",
+    "facts": [
+        "mode",
+        "signed_in",
+        "subject"
+    ],
+    "practice": "sample-organization-meeting",
+    "minutes": 14,
+    "group": "member",
+    "launch": [
+        {
+            "surface": "organizations.detail",
+            "label": "om_f_launch",
+            "subject": "organization"
+        },
+        {
+            "surface": "organizations.proceedings",
+            "label": "om_f_launch",
+            "subject": "organization"
+        }
+    ],
+    "done": "/organizations",
+    "steps": [
+        {
+            "id": "org",
+            "kind": "own",
+            "chapter": "org",
+            "title": "om_f_org_h",
+            "lede": "om_f_org_lede",
+            "say": "om_f_org_say",
+            "screen": "Org2Pick",
+            "spoken": "org-pick",
+            "read": {
+                "service": "om.orgs"
+            },
+            "valid": {
+                "set": "answers.org.id"
+            }
+        },
+        {
+            "id": "do",
+            "kind": "choice",
+            "chapter": "org",
+            "title": "om_f_do_h",
+            "lede": "om_f_do_lede",
+            "say": "om_f_do_say",
+            "options": [
+                {
+                    "value": "motion",
+                    "label": "om_f_do_motion",
+                    "desc": "om_f_do_motion_desc"
+                },
+                {
+                    "value": "dispute",
+                    "label": "om_f_do_dispute",
+                    "desc": "om_f_do_dispute_desc"
+                },
+                {
+                    "value": "structure",
+                    "label": "om_f_do_structure",
+                    "desc": "om_f_do_structure_desc"
+                }
+            ],
+            "valid": {
+                "set": "answers.do.value"
+            }
+        },
+        {
+            "id": "plan",
+            "kind": "input",
+            "chapter": "meeting",
+            "title": "om_f_plan_h",
+            "lede": "om_f_plan_lede",
+            "say": "om_f_plan_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.do.value",
+                            "motion"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.org.meeting",
+                            "none"
+                        ]
+                    }
+                ]
+            },
+            "fields": [
+                {
+                    "name": "title",
+                    "type": "text",
+                    "label": "om_f_plan_title",
+                    "required": true,
+                    "max": 160
+                },
+                {
+                    "name": "agenda",
+                    "type": "textarea",
+                    "label": "om_f_plan_agenda",
+                    "max": 4000
+                }
+            ],
+            "valid": {
+                "set": "answers.plan.title"
+            }
+        },
+        {
+            "id": "open",
+            "kind": "act",
+            "chapter": "meeting",
+            "title": "om_f_open_h",
+            "lede": "om_f_open_lede",
+            "say": "om_f_open_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.do.value",
+                            "motion"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.org.meeting",
+                            "none"
+                        ]
+                    }
+                ]
+            },
+            "act": {
+                "service": "om.open",
+                "label": "om_f_open_button",
+                "payload": {
+                    "organization_id": "answers.org.id",
+                    "title": "answers.plan.title",
+                    "agenda": "answers.plan.agenda"
+                }
+            }
+        },
+        {
+            "id": "now",
+            "kind": "info",
+            "chapter": "meeting",
+            "title": "om_f_now_h",
+            "lede": "om_f_now_lede",
+            "say": "om_f_now_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "motion"
+                ]
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "om.now"
+            }
+        },
+        {
+            "id": "text",
+            "kind": "input",
+            "chapter": "motion",
+            "title": "om_f_text_h",
+            "lede": "om_f_text_lede",
+            "say": "om_f_text_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "motion"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "text",
+                    "type": "textarea",
+                    "label": "om_f_text_text",
+                    "required": true,
+                    "max": 4000
+                }
+            ],
+            "valid": {
+                "set": "answers.text.text"
+            }
+        },
+        {
+            "id": "propose",
+            "kind": "act",
+            "chapter": "motion",
+            "title": "om_f_propose_h",
+            "lede": "om_f_propose_lede",
+            "say": "om_f_propose_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "motion"
+                ]
+            },
+            "act": {
+                "service": "om.propose",
+                "label": "om_f_propose_button",
+                "payload": {
+                    "organization_id": "answers.org.id",
+                    "text": "answers.text.text"
+                }
+            }
+        },
+        {
+            "id": "value",
+            "kind": "choice",
+            "chapter": "vote",
+            "title": "om_f_value_h",
+            "lede": "om_f_value_lede",
+            "say": "om_f_value_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "motion"
+                ]
+            },
+            "options": [
+                {
+                    "value": "yes",
+                    "label": "om_f_value_yes"
+                },
+                {
+                    "value": "no",
+                    "label": "om_f_value_no"
+                },
+                {
+                    "value": "abstain",
+                    "label": "om_f_value_abstain"
+                }
+            ],
+            "valid": {
+                "set": "answers.value.value"
+            }
+        },
+        {
+            "id": "cast",
+            "kind": "act",
+            "chapter": "vote",
+            "title": "om_f_cast_h",
+            "lede": "om_f_cast_lede",
+            "say": "om_f_cast_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "motion"
+                ]
+            },
+            "act": {
+                "service": "om.vote",
+                "label": "om_f_cast_button",
+                "payload": {
+                    "organization_id": "answers.org.id",
+                    "value": "answers.value.value"
+                }
+            }
+        },
+        {
+            "id": "result",
+            "kind": "info",
+            "chapter": "vote",
+            "title": "om_f_result_h",
+            "lede": "om_f_result_lede",
+            "say": "om_f_result_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "motion"
+                ]
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "om.now"
+            }
+        },
+        {
+            "id": "close",
+            "kind": "act",
+            "chapter": "close",
+            "title": "om_f_close_h",
+            "lede": "om_f_close_lede",
+            "say": "om_f_close_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.do.value",
+                            "motion"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.org.meeting",
+                            "none"
+                        ]
+                    }
+                ]
+            },
+            "act": {
+                "service": "om.close",
+                "label": "om_f_close_button",
+                "payload": {
+                    "organization_id": "answers.org.id"
+                }
+            }
+        },
+        {
+            "id": "minutes",
+            "kind": "info",
+            "chapter": "close",
+            "title": "om_f_minutes_h",
+            "lede": "om_f_minutes_lede",
+            "say": "om_f_minutes_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.do.value",
+                            "motion"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.org.meeting",
+                            "none"
+                        ]
+                    }
+                ]
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "om.minutes"
+            }
+        },
+        {
+            "id": "words",
+            "kind": "input",
+            "chapter": "dispute",
+            "title": "om_f_words_h",
+            "lede": "om_f_words_lede",
+            "say": "om_f_words_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "dispute"
+                ]
+            },
+            "fields": [
+                {
+                    "name": "title",
+                    "type": "text",
+                    "label": "om_f_words_title",
+                    "required": true,
+                    "max": 160
+                },
+                {
+                    "name": "statement",
+                    "type": "textarea",
+                    "label": "om_f_words_statement",
+                    "required": true,
+                    "max": 8000
+                }
+            ],
+            "valid": {
+                "all": [
+                    {
+                        "set": "answers.words.title"
+                    },
+                    {
+                        "set": "answers.words.statement"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "about",
+            "kind": "choice",
+            "chapter": "dispute",
+            "title": "om_f_about_h",
+            "lede": "om_f_about_lede",
+            "say": "om_f_about_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "dispute"
+                ]
+            },
+            "options": [
+                {
+                    "value": "nobody",
+                    "label": "om_f_about_nobody"
+                },
+                {
+                    "value": "person",
+                    "label": "om_f_about_person"
+                }
+            ],
+            "valid": {
+                "set": "answers.about.value"
+            }
+        },
+        {
+            "id": "person",
+            "kind": "own",
+            "chapter": "dispute",
+            "title": "om_f_person_h",
+            "lede": "om_f_person_lede",
+            "say": "om_f_person_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.do.value",
+                            "dispute"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.about.value",
+                            "person"
+                        ]
+                    }
+                ]
+            },
+            "screen": "Org2Pick",
+            "spoken": "org-pick",
+            "read": {
+                "service": "om.people"
+            },
+            "valid": {
+                "set": "answers.person.id"
+            }
+        },
+        {
+            "id": "file",
+            "kind": "act",
+            "chapter": "dispute",
+            "title": "om_f_file_h",
+            "lede": "om_f_file_lede",
+            "say": "om_f_file_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "dispute"
+                ]
+            },
+            "act": {
+                "service": "om.dispute",
+                "label": "om_f_file_button",
+                "payload": {
+                    "organization_id": "answers.org.id",
+                    "title": "answers.words.title",
+                    "statement": "answers.words.statement",
+                    "against_user_id": "answers.person.id",
+                    "against_name": "answers.person.name"
+                }
+            }
+        },
+        {
+            "id": "case",
+            "kind": "info",
+            "chapter": "dispute",
+            "title": "om_f_case_h",
+            "lede": "om_f_case_lede",
+            "say": "om_f_case_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "dispute"
+                ]
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "om.case"
+            }
+        },
+        {
+            "id": "owners",
+            "kind": "info",
+            "chapter": "structure",
+            "title": "om_f_owners_h",
+            "lede": "om_f_owners_lede",
+            "say": "om_f_owners_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "structure"
+                ]
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "om.change"
+            }
+        },
+        {
+            "id": "to",
+            "kind": "choice",
+            "chapter": "structure",
+            "title": "om_f_to_h",
+            "lede": "om_f_to_lede",
+            "say": "om_f_to_say",
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.do.value",
+                            "structure"
+                        ]
+                    },
+                    {
+                        "eq": [
+                            "answers.org.change",
+                            "none"
+                        ]
+                    }
+                ]
+            },
+            "options": [
+                {
+                    "value": "member-owned",
+                    "label": "om_f_to_member_owned"
+                },
+                {
+                    "value": "worker-owned",
+                    "label": "om_f_to_worker_owned"
+                },
+                {
+                    "value": "employee-owned",
+                    "label": "om_f_to_employee_owned"
+                },
+                {
+                    "value": "stock",
+                    "label": "om_f_to_stock"
+                },
+                {
+                    "value": "partnership",
+                    "label": "om_f_to_partnership"
+                },
+                {
+                    "value": "equal-partnership",
+                    "label": "om_f_to_equal_partnership"
+                },
+                {
+                    "value": "nonprofit",
+                    "label": "om_f_to_nonprofit"
+                }
+            ],
+            "valid": {
+                "set": "answers.to.value"
+            }
+        },
+        {
+            "id": "ask",
+            "kind": "act",
+            "chapter": "structure",
+            "title": "om_f_ask_h",
+            "lede": "om_f_ask_lede",
+            "say": "om_f_ask_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "structure"
+                ]
+            },
+            "act": {
+                "service": "om.restructure",
+                "label": "om_f_ask_button",
+                "payload": {
+                    "organization_id": "answers.org.id",
+                    "to_structure": "answers.to.value"
+                }
+            }
+        },
+        {
+            "id": "changed",
+            "kind": "info",
+            "chapter": "structure",
+            "title": "om_f_changed_h",
+            "lede": "om_f_changed_lede",
+            "say": "om_f_changed_say",
+            "when": {
+                "eq": [
+                    "answers.do.value",
+                    "structure"
+                ]
+            },
+            "screen": "ExoFacts",
+            "read": {
+                "service": "om.change"
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "om_f_check_h",
+            "lede": "om_f_check_lede",
+            "say": "om_f_check_say",
+            "questions": [
+                {
+                    "id": "court",
+                    "q": "om_f_q_court",
+                    "answer": "no",
+                    "options": [
+                        {
+                            "value": "no",
+                            "label": "om_f_q_court_no"
+                        },
+                        {
+                            "value": "yes",
+                            "label": "om_f_q_court_yes"
+                        }
+                    ]
+                },
+                {
+                    "id": "vote",
+                    "q": "om_f_q_vote",
+                    "answer": "members",
+                    "options": [
+                        {
+                            "value": "members",
+                            "label": "om_f_q_vote_members"
+                        },
+                        {
+                            "value": "agent",
+                            "label": "om_f_q_vote_agent"
+                        }
+                    ]
+                },
+                {
+                    "id": "owners",
+                    "q": "om_f_q_owners",
+                    "answer": "owners",
+                    "options": [
+                        {
+                            "value": "owners",
+                            "label": "om_f_q_owners_owners"
+                        },
+                        {
+                            "value": "workers",
+                            "label": "om_f_q_owners_workers"
+                        }
+                    ]
+                }
+            ],
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            }
+        }
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "learn": "om_f_learn"
+}

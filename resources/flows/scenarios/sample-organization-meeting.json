@@ -1,0 +1,184 @@
+{
+    "id": "sample-organization-meeting",
+    "version": 1,
+    "cast": [
+        {
+            "as": "agent",
+            "name": "Sample agent"
+        },
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        }
+    ],
+    "world": [
+        {
+            "make": "org2-meeting",
+            "as": "org",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "member-a",
+                    "member-b"
+                ],
+                "agent": "agent"
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.org.organization_id"
+    },
+    "moves": [
+        {
+            "after": "cast",
+            "by": "member-a",
+            "label": "om_f_move_yes",
+            "act": {
+                "service": "om.vote",
+                "payload": {
+                    "organization_id": "world.org.organization_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "member-b",
+            "label": "om_f_move_yes",
+            "act": {
+                "service": "om.vote",
+                "payload": {
+                    "organization_id": "world.org.organization_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "agent",
+            "label": "om_f_move_yes",
+            "act": {
+                "service": "om.vote",
+                "payload": {
+                    "organization_id": "world.org.organization_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "file",
+            "by": "agent",
+            "label": "om_f_move_hear",
+            "act": {
+                "service": "om.hear",
+                "payload": {
+                    "organization_id": "world.org.organization_id",
+                    "hearer_id": "cast.member-b.id"
+                }
+            }
+        },
+        {
+            "after": "file",
+            "by": "member-b",
+            "label": "om_f_move_decide",
+            "act": {
+                "service": "om.decide",
+                "payload": {
+                    "organization_id": "world.org.organization_id"
+                },
+                "fixed": {
+                    "outcome": "Sample outcome: the tools go back to the shared shelf each evening."
+                }
+            }
+        },
+        {
+            "after": "ask",
+            "by": "member-a",
+            "label": "om_f_move_agree",
+            "act": {
+                "service": "om.consent",
+                "payload": {
+                    "organization_id": "world.org.organization_id"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "motion",
+            "answers": {
+                "org": {
+                    "id": "read.org.items.0.id",
+                    "name": "read.org.items.0.name",
+                    "meeting": "none",
+                    "change": "none"
+                },
+                "do": {
+                    "value": "motion"
+                },
+                "plan": {
+                    "title": "Sample members meeting",
+                    "agenda": "Tools"
+                },
+                "text": {
+                    "text": "Sample motion: the workshop shares its tools."
+                },
+                "value": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "name": "dispute",
+            "answers": {
+                "org": {
+                    "id": "read.org.items.0.id",
+                    "name": "read.org.items.0.name",
+                    "meeting": "none",
+                    "change": "none"
+                },
+                "do": {
+                    "value": "dispute"
+                },
+                "words": {
+                    "title": "Sample dispute about tools",
+                    "statement": "The shared tools do not come back. I ask for a rule."
+                },
+                "about": {
+                    "value": "person"
+                },
+                "person": {
+                    "id": "read.person.items.0.id",
+                    "name": "read.person.items.0.name"
+                }
+            }
+        },
+        {
+            "name": "structure",
+            "answers": {
+                "org": {
+                    "id": "read.org.items.0.id",
+                    "name": "read.org.items.0.name",
+                    "meeting": "none",
+                    "change": "none"
+                },
+                "do": {
+                    "value": "structure"
+                },
+                "to": {
+                    "value": "member-owned"
+                }
+            }
+        }
+    ]
+}

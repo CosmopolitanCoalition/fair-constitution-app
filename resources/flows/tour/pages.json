@@ -148,8 +148,11 @@
             ]
         },
         "Proceedings": {
-            "reason": "The record of the proceedings of a body. The meeting transcript guide explains the record; no guide opens this page.",
-            "kind": "open"
+            "tours": [
+                "organization-meeting",
+                "board-meeting-chair",
+                "board-meeting-member"
+            ]
         },
         "PublicFinance": {
             "tours": [

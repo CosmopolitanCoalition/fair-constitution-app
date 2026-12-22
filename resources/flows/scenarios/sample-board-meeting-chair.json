@@ -1,0 +1,111 @@
+{
+    "id": "sample-board-meeting-chair",
+    "version": 1,
+    "cast": [
+        {
+            "as": "member-a",
+            "name": "Sample member A"
+        },
+        {
+            "as": "member-b",
+            "name": "Sample member B"
+        }
+    ],
+    "world": [
+        {
+            "make": "org2-board-meeting",
+            "as": "board",
+            "for": "holder",
+            "with": {
+                "members": [
+                    "member-a",
+                    "member-b"
+                ],
+                "seat": "chair"
+            }
+        }
+    ],
+    "subject": {
+        "id": "world.board.board_id"
+    },
+    "moves": [
+        {
+            "after": "open",
+            "by": "member-a",
+            "label": "bmc_move_hand",
+            "act": {
+                "service": "bm.hand",
+                "payload": {
+                    "board_id": "world.board.board_id"
+                }
+            }
+        },
+        {
+            "after": "recognize",
+            "by": "member-a",
+            "label": "bmc_move_motion",
+            "act": {
+                "service": "bm.propose",
+                "payload": {
+                    "board_id": "world.board.board_id"
+                },
+                "fixed": {
+                    "text": "Sample motion: the workshop opens on Saturdays."
+                }
+            }
+        },
+        {
+            "after": "recognize",
+            "by": "member-a",
+            "label": "bmc_move_yield",
+            "act": {
+                "service": "bm.yield",
+                "payload": {
+                    "board_id": "world.board.board_id"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "member-a",
+            "label": "bmc_move_yes",
+            "act": {
+                "service": "bm.vote",
+                "payload": {
+                    "board_id": "world.board.board_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        },
+        {
+            "after": "cast",
+            "by": "member-b",
+            "label": "bmc_move_yes",
+            "act": {
+                "service": "bm.vote",
+                "payload": {
+                    "board_id": "world.board.board_id"
+                },
+                "fixed": {
+                    "value": "yes"
+                }
+            }
+        }
+    ],
+    "prove": [
+        {
+            "name": "meeting",
+            "answers": {
+                "plan": {
+                    "title": "Sample board meeting",
+                    "agenda": "Opening hours"
+                },
+                "value": {
+                    "value": "yes"
+                }
+            }
+        }
+    ]
+}

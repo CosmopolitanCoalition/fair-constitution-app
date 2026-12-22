@@ -433,14 +433,15 @@ return [
 
     'board-meeting' => [
         'title'  => 'Holding a board meeting',
-        'flow'   => 'board-chair-vote',
+        // W-0898: the chair's guide of the meeting. A member's own business (F-ORG-012, 013, 014, 009) is the flow organization-meeting.
+        'flow'   => 'board-meeting-chair',
         'steps'  => [
             [
                 'label' => 'Convene',
                 'what'  => 'The board chair calls a meeting and notifies all board members.',
                 'you'   => 'Notify board members and set the meeting date from the organization\'s page.',
                 'href'  => '/organizations',
-                'form'  => null,
+                'form'  => 'F-ORG-013',
             ],
             [
                 'label' => 'Composition',
@@ -454,21 +455,21 @@ return [
                 'what'  => 'Board members submit motions to add items to the meeting agenda.',
                 'you'   => 'Submit your motion from the organization\'s governance page.',
                 'href'  => '/organizations',
-                'form'  => null,
+                'form'  => 'F-ORG-012',
             ],
             [
                 'label' => 'Board vote',
                 'what'  => 'The board votes on each motion in turn until the agenda is complete.',
                 'you'   => 'Cast your vote on each open motion from the organization\'s page.',
                 'href'  => '/organizations',
-                'form'  => null,
+                'form'  => 'F-ORG-012',
             ],
             [
                 'label' => 'Minutes',
                 'what'  => 'The meeting minutes are published to the organization\'s record.',
                 'you'   => 'Read the published minutes on the organization\'s page.',
                 'href'  => '/organizations',
-                'form'  => null,
+                'form'  => 'F-ORG-013',
             ],
         ],
         'status' => 'live',

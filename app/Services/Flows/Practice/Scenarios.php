@@ -95,6 +95,9 @@ final class Scenarios
         'org2-workers' => ['with' => ['members', 'voters', 'agent', 'workers'], 'names' => []],
         'org2-agreement' => ['with' => ['party'], 'names' => []],
         'org2-endorse' => ['with' => ['members'], 'names' => []],
+        // Work rows W-0892, W-0898: a sample board that meets, a sample organization whose members meet.
+        'org2-board-meeting' => ['with' => ['members', 'seat'], 'names' => []],
+        'org2-meeting' => ['with' => ['members', 'agent'], 'names' => []],
         // Lane GF14 (Worlds\RoleWorlds): a court to file before, a chamber's budget, a court seat to nominate to, a department report, an election to schedule.
         'role-court' => ['with' => ['judges', 'members'], 'names' => []],
         'role-budget' => ['with' => ['members'], 'names' => []],
@@ -344,7 +347,7 @@ final class Scenarios
                 'exo-executive', 'exo-count', 'exo-town', 'exo-chamber' => app(Worlds\ExoWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
                 'heard-case', 'jury-case', 'witness-case', 'appeal-case' => app(Worlds\CourtRoomWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
                 'more-referendum', 'more-town', 'more-committees', 'more-emergency', 'more-department' => app(Worlds\MoreWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
-                'org2-join', 'org2-board', 'org2-workers', 'org2-agreement', 'org2-endorse' => app(Worlds\OrgWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
+                'org2-join', 'org2-board', 'org2-workers', 'org2-agreement', 'org2-endorse', 'org2-board-meeting', 'org2-meeting' => app(Worlds\OrgWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
                 'role-court', 'role-budget', 'role-bench', 'role-department', 'role-schedule', 'role-challenge', 'role-union' => app(Worlds\RoleWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
             };
             if (isset($thing['as'])) {
