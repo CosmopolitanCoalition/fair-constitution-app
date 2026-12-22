@@ -9,8 +9,8 @@ of its own, for example "Hey Atlas".
   default `"computer"`). No account with an outside service is needed for them.
 - The files are not kept in this repository yet. Until they are on a box, the box says so in its log
   and on Settings, Voice sounds, and "Hey Jarvis" wakes it.
-- Make the files with the steps below, with the phrase "computer". Name them `computer.tflite` and
-  `computer.json`, and set `wake_word` in the manifest to `Computer`. Put them in the `wakewords/`
+- Make the files with `tools/train_wake_word/` of this program (read its README.md): one command trains
+  the word on a box and writes `computer.tflite` and `computer.json`. The steps below say the same by hand. Put them in the `wakewords/`
   folder of this program (all boxes get them with the next update) or in
   `~/.config/statecraft-voice/wakewords/` of one box.
 - "Computer" is one short word. Speech from a television can wake the box. If it does, raise
@@ -32,6 +32,8 @@ No model file for a box name is kept in this repository. Each owner trains their
 - The name of the box as a phrase of three syllables or more. A short single word wakes the box by mistake more often.
 
 ## Steps
+The folder `tools/train_wake_word/` does steps 1 to 3 with one command. By hand:
+
 1. Follow the training notebook of microWakeWord. It makes spoken samples of your phrase with a speech
    synthesizer, mixes them with background sound, and trains a small model. Use only synthetic voices
    or recordings of people who agreed. Never use a recording of a person without their consent.
