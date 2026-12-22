@@ -10,6 +10,7 @@ use App\Services\Media\Worker\MediaJobKind;
 use App\Services\Media\Worker\MediaOwnerFolder;
 use App\Services\Media\Worker\MediaStepContext;
 use App\Services\Media\Worker\MediaStepFailed;
+use App\Services\Media\Worker\MediaStepStopped;
 use App\Services\Media\Worker\MediaStepResult;
 use Illuminate\Support\Str;
 
@@ -26,7 +27,11 @@ use Illuminate\Support\Str;
  *                 a plain sentence and goes on from the same file when it is started again.
  *
  * A step that runs again copies the same files again: a file already in place with the same
- * content is kept, and the source key makes it count once.
+ * content is kept, and the source key makes it count once. A file of another content that has the
+ * same name in the Imported folder is never written over: the copy takes a numbered name.
+ *
+ * A step that cannot go on marks the import run as stopped with its sentence, so the import page
+ * does not show a failed copy as running. The next step that runs takes the run up again.
  *
  * Input: ['source' => real path of a folder or file on this box, 'dest' => a folder inside the
  * media folder, 'run_id' => the import_runs row]. The owner of the job is the person.
@@ -89,17 +94,42 @@ class ImportCopyJob implements MediaJobKind
 
     public function step(MediaStepContext $ctx): MediaStepResult
     {
-        $source = (string) ($ctx->input['source'] ?? '');
-        $checked = LocalSource::check($source);
-        if (! $checked['ok'] || $checked['path'] !== $source) {
-            throw new MediaStepFailed('The source folder is no longer on this box. '.($checked['error'] ?? ''));
+        $runId = (string) ($ctx->input['run_id'] ?? '');
+        $run = $this->ledger->run($runId);
+        if ($run !== null && in_array($run->state, ['stopped', 'failed'], true)) {
+            // The job was started again (from the media page or by the command): the run goes on.
+            $this->ledger->reopen($runId);
         }
-        $list = $ctx->workFile(self::LIST);
-        if ($ctx->index === 0 || ! is_file($list)) {
-            return $this->listFiles($ctx, $source, $list);
-        }
+        try {
+            $source = (string) ($ctx->input['source'] ?? '');
+            $checked = LocalSource::check($source);
+            if (! $checked['ok'] || $checked['path'] !== $source) {
+                throw new MediaStepFailed('The source folder is no longer on this box. '.($checked['error'] ?? ''));
+            }
+            $list = $ctx->workFile(self::LIST);
+            if ($ctx->index === 0 || ! is_file($list)) {
+                return $this->listFiles($ctx, $source, $list);
+            }
 
-        return $this->copyNext($ctx, $source, $list);
+            return $this->copyNext($ctx, $source, $list);
+        } catch (MediaStepStopped $e) {
+            // The worker switch went off. The step runs again later; the run is still going.
+            throw $e;
+        } catch (MediaStepFailed $e) {
+            $this->ledger->finish($runId, 'stopped', $e->getMessage());
+
+            throw $e;
+        } catch (\Throwable $e) {
+            $this->ledger->finish($runId, 'stopped', 'The copy stopped with an error. Run the same line again to go on.');
+
+            throw $e;
+        }
+    }
+
+    /** The mark of a list of files: it changes when a file is added to the source or taken away. */
+    public static function listMark(array $files): string
+    {
+        return hash('sha256', implode("\n", $files));
     }
 
     /** Step 0: the list of files, written whole before it is used. */
@@ -115,10 +145,10 @@ class ImportCopyJob implements MediaJobKind
         if ($count === 0) {
             $this->ledger->finish((string) $ctx->input['run_id'], 'done', 'The folder holds no file.');
 
-            return new MediaStepResult(['count' => 0, 'next' => 0], null, [], true);
+            return new MediaStepResult(['count' => 0, 'next' => 0, 'list' => self::listMark([])], null, [], true);
         }
 
-        return new MediaStepResult(['count' => $count, 'next' => 0], 1 + (int) ceil($count / self::filesPerStep()));
+        return new MediaStepResult(['count' => $count, 'next' => 0, 'list' => self::listMark($files)], 1 + (int) ceil($count / self::filesPerStep()));
     }
 
     /** Step 1 and on: the next files of the list. */
@@ -145,6 +175,9 @@ class ImportCopyJob implements MediaJobKind
                 } else {
                     $dest = $ctx->input['dest'].'/'.NotesImporter::safePath($rel);
                     $target = $ctx->target($dest);
+                    // A file of another content with this name is kept: the copy takes a numbered name.
+                    $target = $target !== null ? FileCopy::freeTarget($real, $target) : null;
+                    $dest = $target !== null ? dirname($dest).'/'.basename($target) : $dest;
                     $size = (int) @filesize($real);
                     if ($target !== null && ! FileCopy::fits(dirname($target), $size)) {
                         throw new MediaStepFailed('There is not enough free space on the disk to copy the next file. Make room, then start the job again. It goes on from that file.');
@@ -170,6 +203,6 @@ class ImportCopyJob implements MediaJobKind
             $this->ledger->finish($runId, 'done', null);
         }
 
-        return new MediaStepResult(['count' => $count, 'next' => $next], null, [], $finished);
+        return new MediaStepResult(['count' => $count, 'next' => $next, 'list' => $ctx->resume['list'] ?? null], null, [], $finished);
     }
 }

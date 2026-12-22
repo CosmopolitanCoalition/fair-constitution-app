@@ -334,15 +334,22 @@ def carry(now=None):
     return STATE["carry"] if active(now) else None
 
 
+def flows_url():
+    """The flow address of the node. api_url is the voice address (.../api/v1/assistant/voice); the flow
+    address is its neighbour .../api/v1/assistant/flows (work row W-0867: the address had the word
+    assistant twice, so a full box got no names and no words, and no guide opened by voice)."""
+    return settings()["api_url"].rsplit("/", 1)[0] + "/flows"
+
+
 def _get():
-    url = settings()["api_url"].rsplit("/", 1)[0] + "/assistant/flows"
+    url = flows_url()
     req = urllib.request.Request(url, None, {"Authorization": "Bearer " + api_key(), "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=float(settings().get("flow_names_timeout_s", 5))) as r:
         return json.loads(r.read() or b"{}")
 
 
 def _post(body):
-    url = settings()["api_url"].rsplit("/", 1)[0] + "/assistant/flows"
+    url = flows_url()
     req = urllib.request.Request(url, json.dumps(body).encode(), {"Authorization": "Bearer " + api_key(), "Content-Type": "application/json", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=float(settings().get("flow_timeout_s", 45))) as r:
         return json.loads(r.read() or b"{}")

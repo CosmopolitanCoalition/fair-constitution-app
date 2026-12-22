@@ -35,6 +35,38 @@ final class FileCopy
         return $free - $bytes >= self::keepFree($folder);
     }
 
+    /** The most numbered names tried for one file before the copy is refused. */
+    public const NAME_TRIES = 500;
+
+    /**
+     * The place a copy of $source takes at $target. A file of another content that already has the
+     * name is never written over: the copy takes the next free numbered name, "name (2).ext",
+     * "name (3).ext" and on. A place that already holds the same content is returned, so a copy
+     * that runs again keeps the one file. Null when no name is free within the bound.
+     */
+    public static function freeTarget(string $source, string $target): ?string
+    {
+        $size = @filesize($source);
+        $sum = null;
+        $dir = dirname($target);
+        $ext = pathinfo($target, PATHINFO_EXTENSION);
+        $stem = $ext === '' ? basename($target) : substr(basename($target), 0, -strlen($ext) - 1);
+        for ($n = 1; $n <= self::NAME_TRIES; $n++) {
+            $try = $n === 1 ? $target : $dir.DIRECTORY_SEPARATOR.$stem.' ('.$n.')'.($ext === '' ? '' : '.'.$ext);
+            if (! file_exists($try) && ! is_link($try)) {
+                return $try;
+            }
+            if (is_file($try) && $size !== false && @filesize($try) === $size) {
+                $sum ??= @hash_file('sha256', $source);
+                if ($sum !== false && @hash_file('sha256', $try) === $sum) {
+                    return $try;
+                }
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Copies $source to $target. A target that already holds a file of the same size and content
      * is kept. Returns null when done, or one plain sentence.

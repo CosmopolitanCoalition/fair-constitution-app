@@ -31,6 +31,12 @@ class SetupRecipesTest extends TestCase
 {
     private User $u;
 
+    /** Work row W-0527: the key services whose check calls the service over HTTP, and those whose check makes no HTTP call. */
+    private const W0527_CHECKED = ['bluesky', 'cloudflare', 'discord_bot', 'discord_hook', 'geocoder', 'home_assistant', 'http_basic', 'http_header', 'hue', 'kodi',
+        'microsoft_app', 'model', 'n8n', 'phone', 'speech_to_text', 'telegram', 'texts', 'tmdb', 'translation', 'unifi', 'whatsapp', 'zabbix'];
+
+    private const W0527_NOT_CALLED = ['facebook_key', 'lg_webos', 'obs', 'rtmp', 'twitch_key', 'youtube_key'];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -53,6 +59,8 @@ class SetupRecipesTest extends TestCase
         }
         // The shared page chrome reads civic tables this fixture does not make.
         $this->withoutMiddleware([RedirectIfSetupIncomplete::class, ValidateCsrfToken::class, HandleInertiaRequests::class]);
+        // The pages are read as data. No built front end is needed.
+        $this->withoutVite();
         Cache::flush();
         $id = (string) Str::uuid();
         DB::table('users')->insert(['id' => $id, 'name' => 'a', 'email' => 'a@example.test', 'password' => Hash::make('pw'), 'created_at' => now(), 'updated_at' => now()]);
@@ -295,6 +303,92 @@ class SetupRecipesTest extends TestCase
             ->where('family', 'node')->where('recipe', 'web_push')->where('operator', false));
         $this->get('/connections/setup/no_such')->assertNotFound();
         $this->postJson('/connections/setup/no_such/check')->assertNotFound();
+    }
+
+    /**
+     * Work row W-0527: the walk of every wizard with a test service in the place of the outside one.
+     * Every listed service opens its wizard. Every service that takes a key and is checked over HTTP is
+     * saved with a made-up key and checked against the test service: the check says it works, and the
+     * call carried the key. No wizard handles the key value: the page, the save and the check never send
+     * it back, and the stored row holds it sealed.
+     */
+    public function test_every_wizard_opens_and_a_key_service_is_checked_while_no_page_carries_the_key(): void
+    {
+        $seen = [];
+        Http::fake(function (\Illuminate\Http\Client\Request $r) use (&$seen) {
+            $auth = (string) ($r->header('Authorization')[0] ?? '');
+            $basic = str_starts_with($auth, 'Basic ') ? (string) base64_decode(substr($auth, 6)) : '';
+            $seen[] = $r->url().' '.json_encode($r->headers()).' '.$r->body().' '.$basic;
+
+            return Http::response(['ok' => true, 'result' => ['id' => 1], 'data' => [], 'message' => 'API running.', 'accessJwt' => 'session-of-the-test-service', 'refreshJwt' => 'r', 'access_token' => 'session-of-the-test-service', 'expires_in' => 3600, 'did' => 'did:example:1', 'handle' => 'a.example.test'], 200);
+        });
+        $listed = array_merge(Integrations::catalog(), ConnectorTemplates::all());
+        $opened = 0;
+        $checked = [];
+        $notCalled = [];
+        foreach ($listed as $p) {
+            $id = (string) $p['id'];
+            $page = $this->get("/connections/services/$id/setup")->assertOk()->assertInertia(fn (Assert $a) => $a->component('Personal/ServiceSetup')
+                ->where('family', 'service')->where('recipe', $id)->where('provider.saved', null));
+            $opened++;
+            if ($p['secret'] === null || isset($p['oauth'])) {
+                continue;
+            }
+            $key = 'wizard-key-'.$id.'-'.Str::lower(Str::random(12));
+            if (($p['auth']['type'] ?? '') === 'path' && (string) ($p['api'] ?? '') === '{secret}') {
+                // The key of this service is its whole address (a webhook address).
+                $key = 'https://'.str_replace('_', '-', $id).'.example.test/hooks/'.Str::lower(Str::random(12));
+            }
+            $config = [];
+            foreach ($p['fields'] as $f) {
+                $host = str_replace('_', '-', $id).'.example.test';
+                $config[$f['key']] = match (true) {
+                    in_array($f['key'], ['base_url', 'endpoint'], true) || str_contains((string) $f['key'], 'url') => 'http://'.$host,
+                    $f['key'] === 'host' => $host,
+                    $f['key'] === 'port' => '8080',
+                    default => 'x1',
+                };
+            }
+            $save = $this->putJson("/connections/services/$id", ['config' => $config, 'secret_value' => $key]);
+            $this->assertContains($save->status(), [200, 204], "$id: ".$save->getContent());
+            $this->assertStringNotContainsString($key, (string) $save->getContent(), $id);
+            // The limit of checks a minute is not the subject here: each service starts with a fresh count.
+            Cache::flush();
+            $before = count($seen);
+            if (($p['protocol'] ?? '') === 'ssap') {
+                // A television is checked over its own socket, not over HTTP: no test service stands in for it here
+                // (ConnectorTemplatesTest::test_a_television_pairs_once_keeps_its_key_and_takes_spoken_commands covers it).
+                $notCalled[] = $id;
+
+                continue;
+            }
+            $check = $this->postJson("/connections/services/$id/setup/check")->assertOk();
+            $this->assertStringNotContainsString($key, (string) $check->getContent(), $id);
+            $this->assertContains($check->json('reason'), SetupCheck::REASONS, $id);
+            // The page of the saved service names the stored row by its id, never by its value.
+            $again = $this->get("/connections/services/$id/setup")->assertOk();
+            $this->assertStringNotContainsString($key, (string) $again->getContent(), $id);
+            $row = DB::table('user_integrations')->where('user_id', $this->u->id)->where('provider', $id)->first();
+            $this->assertNotNull($row->secret_id, $id);
+            $this->assertStringNotContainsString($key, (string) $row->config, $id);
+            $this->assertStringNotContainsString($key, (string) DB::table('user_secrets')->where('id', $row->secret_id)->value('ciphertext'), $id);
+            if (count($seen) > $before) {
+                // The test service was called. The check works, and the call carried the key.
+                $this->assertTrue($check->json('ok'), "$id: ".$check->getContent());
+                $this->assertStringContainsString($key, implode("\n", array_slice($seen, $before)), "$id: the check did not carry the key");
+                $checked[] = $id;
+            } else {
+                // A service with no test call (a stream target, a service reached from the browser) says so, and is saved.
+                $this->assertTrue($check->json('ok'), "$id: ".$check->getContent());
+                $this->assertStringContainsString('Saved.', (string) $check->json('message'), $id);
+                $notCalled[] = $id;
+            }
+        }
+        $this->assertSame(count($listed), $opened);
+        sort($checked);
+        sort($notCalled);
+        $this->assertSame(self::W0527_CHECKED, $checked, 'checked: '.json_encode($checked).' not called: '.json_encode($notCalled));
+        $this->assertSame(self::W0527_NOT_CALLED, $notCalled);
     }
 
     public function test_node_checks_answer_in_plain_reasons(): void
