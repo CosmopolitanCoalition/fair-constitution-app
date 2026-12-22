@@ -1,10 +1,10 @@
 {
- "updated_at": "2026-12-22 11:03 Eastern",
+ "updated_at": "2026-12-22 18:05 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
-  "name": "Waves X and Y, running",
-  "what": "Started 2026-12-22 11:05 on the operator's word. 16 lanes run at once, each with a builder and a reviewer: 7 code lanes on Enterprise, the test harness lane on Defiant's display, and lanes on Voyager, Vinculum and Discovery for real runs as the user (installer in a virtual machine, voice, TV, phone layout, mesh between two boxes). 20 rows of wave X and 40 rows of wave Y. The desk joins a lane when its tests pass and closes its rows at once."
+  "name": "Waves X and Y, first close",
+  "what": "14 of 16 lanes joined on main. 28 rows closed. Installer and TV lanes still build. Six questions are open for the operator."
  },
  "last_closed": {
   "name": "Wave S (reduced)",
@@ -13,44 +13,26 @@
  },
  "next": [
   {
-   "name": "Wave X: the desk builds these: 20 rows open",
-   "what": "Your step or your ruling 8. Guided flows 5. Mesh between nodes 1. Deferred by you 1. Household, life areas and node setup 1. Your account or key 1. Every device and voice acts 1. First start, installers and websites 1. Your device 1.",
+   "name": "Wave X: the desk builds these: 4 rows open",
+   "what": "Your step or your ruling 2. Your account or key 1. Every device and voice acts 1.",
    "rows": [
-    "W-0506",
-    "W-0508",
-    "W-0579",
     "W-0616",
-    "W-0700",
-    "W-0711",
     "W-0727",
     "W-0743",
-    "W-0828",
-    "W-0859",
-    "W-0868",
-    "W-0892",
-    "W-0894",
-    "W-0895",
-    "W-0897",
-    "W-0898",
-    "W-0911",
-    "W-0925",
-    "W-1052",
-    "W-1085"
+    "W-1052"
    ]
   },
   {
-   "name": "Wave Y: the desk does these as the user on a box: 40 rows open",
-   "what": "Your device 10. Your step or your ruling 9. Your account or key 7. First start, installers and websites 5. Home, monitoring and single box 2. Household, life areas and node setup 2. Media, content and workout 2. Guided flows 1. Every device and voice acts 1. Rulings of 12-19 and the tours 1.",
+   "name": "Wave Y: the desk does these as the user on a box: 28 rows open",
+   "what": "Your device 7. Your step or your ruling 6. First start, installers and websites 5. Your account or key 4. Home, monitoring and single box 2. Media, content and workout 2. Household, life areas and node setup 1. Rulings of 12-19 and the tours 1.",
    "rows": [
     "W-0527",
     "W-0532",
     "W-0538",
-    "W-0544",
     "W-0548",
     "W-0552",
     "W-0553",
     "W-0554",
-    "W-0564",
     "W-0575",
     "W-0582",
     "W-0610",
@@ -58,30 +40,20 @@
     "W-0628",
     "W-0629",
     "W-0641",
-    "W-0645",
-    "W-0650",
-    "W-0665",
     "W-0668",
     "W-0670",
     "W-0680",
-    "W-0702",
-    "W-0723",
     "W-0730",
     "W-0740",
-    "W-0742",
     "W-0779",
     "W-0793",
     "W-0794",
     "W-0795",
     "W-0813",
     "W-0814",
-    "W-0849",
-    "W-0867",
-    "W-0935",
     "W-1024",
     "W-1025",
-    "W-1026",
-    "W-1032"
+    "W-1026"
    ]
   },
   {
