@@ -164,6 +164,8 @@ export const SPACE_RULES = [
     ['/board', 'community'],
     ['/bills', 'community'],
     ['/laws', 'community'],
+    ['/institution-maps', 'community'],
+    ['/institution-maps/organization', 'organizations'],
     ['/committees', 'community'],
     ['/sessions', 'community'],
     ['/vacancies', 'community'],

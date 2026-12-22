@@ -67,7 +67,7 @@ class ConstitutionalChallengeService
         $current = $jurisdictionId;
 
         for ($depth = 0; $depth < 32 && $current !== null; $depth++) {
-            $court = Judiciary::query()
+            $court = Judiciary::query()->general()
                 ->where('jurisdiction_id', $current)
                 ->whereNull('deleted_at')
                 ->whereIn('status', Judiciary::OPERATING_STATUSES)
@@ -827,7 +827,7 @@ class ConstitutionalChallengeService
         $current = $jurisdictionId;
 
         for ($depth = 0; $depth < 32 && $current !== null; $depth++) {
-            $court = Judiciary::query()
+            $court = Judiciary::query()->general()
                 ->where('jurisdiction_id', $current)
                 ->whereNull('deleted_at')
                 ->first();

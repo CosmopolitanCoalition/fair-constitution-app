@@ -533,5 +533,8 @@
   "type_b_districts.uniform_diversity": "Uniform Political Diversity",
   "type_b_districts.vertex_snap_unavailable": "Vertex snapping unavailable: the drawing library changed underneath this tool.",
   "type_b_districts.view_leg_districts": "View Legislative Districts →",
-  "type_b_districts.wizard_paused": " Wizard paused."
+  "type_b_districts.wizard_paused": " Wizard paused.",
+  "institution_acts.field_subject": "Subject of the court",
+  "institution_acts.hint_subject": "One subject, such as water, family or trade. The general court of the place stays as it is.",
+  "institution_acts.field_which_court": "Court to dissolve"
 }

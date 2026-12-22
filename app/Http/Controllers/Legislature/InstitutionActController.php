@@ -31,7 +31,7 @@ final class InstitutionActController extends Controller
             'surface' => SurfaceMeta::for('legislature/institution-acts'),
             'jurisdictionContext' => $legislature->jurisdiction ? JurisdictionContext::forRoom($legislature->jurisdiction) : null,
             'workspace' => LegislatureWorkspace::for($legislature, $legislature->jurisdiction, $context['isSpeaker']),
-            'legislature' => ['id' => $legislature->id, 'name' => __(':name legislature', ['name' => $legislature->jurisdiction?->name ?? __('This jurisdiction')])],
+            'legislature' => ['id' => $legislature->id, 'jurisdiction_id' => (string) $legislature->jurisdiction_id, 'name' => __(':name legislature', ['name' => $legislature->jurisdiction?->name ?? __('This jurisdiction')])],
             'context' => $context, 'filingUrl' => $this->workspace->base($legislature),
             'initialAction' => array_key_exists($request->query('action', ''), InstitutionActWorkspace::ACTIONS) ? $request->query('action') : 'delegate-executive',
             'proposals' => fn () => $this->workspace->proposals($request, $legislature),
@@ -50,10 +50,12 @@ final class InstitutionActController extends Controller
             'elect-executive' => ['target_type' => ['required', Rule::in(['committee', 'individual'])], 'member_count' => 'nullable|integer|min:1', 'charter_text' => 'required|string|max:30000'],
             'create-department' => ['name' => 'required|string|max:255', 'kind' => ['required', Rule::in([...Department::MANDATORY_KINDS, 'other'])], 'function_text' => 'required|string|max:30000', 'powers_text' => 'nullable|string|max:30000', 'reporting_interval_months' => 'nullable|integer|min:1', 'owner_seats' => 'required|integer|min:1'],
             'create-court' => ['court_name' => 'required|string|max:255', 'function_text' => 'required|string|max:30000', 'judges_per_constituent' => 'nullable|integer|min:1', 'committee_judge_count' => 'nullable|integer|min:1'],
+            // Work row W-0711: the same act with a subject.
+            'create-subject-court' => ['subject' => 'required|string|max:64', 'court_name' => 'required|string|max:128', 'function_text' => 'required|string|max:30000', 'judges_per_constituent' => 'nullable|integer|min:1', 'committee_judge_count' => 'nullable|integer|min:1'],
             'elect-court' => ['judge_count' => 'required|integer|min:1', 'charter_text' => 'required|string|max:30000'],
             'create-cgc' => ['name' => 'required|string|max:255', 'charter' => 'required|string|max:30000', 'goods_services' => 'nullable|string|max:30000', 'owner_seats' => 'required|integer|min:1|max:99'],
             // Lane court-paths: the reason the court is dissolved.
-            'dissolve-court' => ['reason_text' => 'required|string|max:30000'],
+            'dissolve-court' => ['reason_text' => 'required|string|max:30000', 'judiciary_id' => 'nullable|uuid'],
         };
         $payload = $request->validate($rules);
         if ($action === 'delegate-executive') {

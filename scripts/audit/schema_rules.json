@@ -36,6 +36,18 @@
    ],
    "uniques": 2
   },
+  "account_pictures": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "mime",
+    "path",
+    "user_id",
+    "version"
+   ],
+   "uniques": 1
+  },
   "account_reset_links": {
    "checks": 0,
    "closed_lists": {},
@@ -680,6 +692,20 @@
     "label",
     "model",
     "receiver_id"
+   ],
+   "uniques": 1
+  },
+  "assistant_tool_drafts": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "does",
+    "id",
+    "name",
+    "phrases",
+    "routine_id",
+    "user_id"
    ],
    "uniques": 1
   },
@@ -1542,6 +1568,22 @@
     "opened_by_user_id",
     "origin",
     "status"
+   ],
+   "uniques": 1
+  },
+  "case_filing_attachments": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "bytes",
+    "case_id",
+    "filing_id",
+    "id",
+    "mime",
+    "name",
+    "path",
+    "sha256"
    ],
    "uniques": 1
   },
@@ -3460,6 +3502,30 @@
    ],
    "uniques": 2
   },
+  "education_lesson_bodies": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "blocks",
+    "id",
+    "module_id"
+   ],
+   "uniques": 2
+  },
+  "education_lesson_files": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "mime",
+    "name",
+    "path",
+    "track_id"
+   ],
+   "uniques": 1
+  },
   "education_modules": {
    "checks": 0,
    "closed_lists": {},
@@ -5016,6 +5082,72 @@
    "required": [],
    "uniques": 2
   },
+  "institution_map_areas": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "map_id",
+    "name",
+    "position"
+   ],
+   "uniques": 2
+  },
+  "institution_map_places": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "area_id",
+    "id",
+    "jurisdiction_id",
+    "map_id"
+   ],
+   "uniques": 2
+  },
+  "institution_maps": {
+   "checks": 2,
+   "closed_lists": {
+    "institution_maps_holder_check": {
+     "column": "holder_type",
+     "nullable": false,
+     "source": "2027_01_29_100000_subject_courts_and_institution_maps.php",
+     "values": [
+      "legislature",
+      "judiciary",
+      "place",
+      "organization"
+     ]
+    },
+    "institution_maps_status_check": {
+     "column": "status",
+     "nullable": false,
+     "source": "2027_01_29_100000_subject_courts_and_institution_maps.php",
+     "values": [
+      "proposed",
+      "active",
+      "archived",
+      "rejected"
+     ]
+    }
+   },
+   "partial_uniques": {
+    "institution_maps_one_active_uq": {
+     "columns": "holder_type, holder_id, lower(purpose)",
+     "source": "2027_01_29_100000_subject_courts_and_institution_maps.php",
+     "where": "status = 'active'"
+    }
+   },
+   "required": [
+    "holder_id",
+    "holder_type",
+    "id",
+    "name",
+    "purpose"
+   ],
+   "uniques": 2
+  },
   "institution_openings": {
    "checks": 0,
    "closed_lists": {},
@@ -5348,16 +5480,21 @@
     }
    },
    "partial_uniques": {
-    "judiciaries_jurisdiction_live_uq": {
+    "judiciaries_one_general_uq": {
      "columns": "jurisdiction_id",
-     "source": "2026_07_25_000002_institution_live_uniqueness.php",
-     "where": "deleted_at IS NULL"
+     "source": "2027_01_29_100000_subject_courts_and_institution_maps.php",
+     "where": "deleted_at IS NULL AND subject IS NULL"
+    },
+    "judiciaries_one_per_subject_uq": {
+     "columns": "jurisdiction_id, lower(subject)",
+     "source": "2027_01_29_100000_subject_courts_and_institution_maps.php",
+     "where": "deleted_at IS NULL AND subject IS NOT NULL AND status <> 'dissolved'"
     }
    },
    "required": [
     "jurisdiction_id"
    ],
-   "uniques": 2
+   "uniques": 3
   },
   "juries": {
    "checks": 1,
@@ -5955,6 +6092,17 @@
     "user_id"
    ],
    "uniques": 2
+  },
+  "legislature_next_maps": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "legislature_id",
+    "source"
+   ],
+   "uniques": 1
   },
   "legislature_sessions": {
    "checks": 1,
@@ -6764,12 +6912,45 @@
    ],
    "uniques": 1
   },
+  "mesh_copy_batches": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "batch_id",
+    "first_hour",
+    "source_server_id"
+   ],
+   "uniques": 1
+  },
+  "mesh_copy_batches_out": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "opened_at"
+   ],
+   "uniques": 1
+  },
   "mesh_copy_held": {
    "checks": 0,
    "closed_lists": {},
    "partial_uniques": {},
    "required": [
     "bucket",
+    "row_pk",
+    "table_name"
+   ],
+   "uniques": 1
+  },
+  "mesh_copy_held_out": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "batch_id",
+    "peer_server_id",
     "row_pk",
     "table_name"
    ],
@@ -6803,6 +6984,19 @@
    "required": [
     "op",
     "received_at",
+    "row_pk",
+    "source_server_id",
+    "table_name"
+   ],
+   "uniques": 1
+  },
+  "mesh_copy_sealed": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "batch_id",
+    "payload",
     "row_pk",
     "source_server_id",
     "table_name"
@@ -7726,6 +7920,18 @@
    ],
    "uniques": 1
   },
+  "org_audit_entries": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "event",
+    "id",
+    "occurred_at",
+    "organization_id"
+   ],
+   "uniques": 1
+  },
   "org_contracts": {
    "checks": 4,
    "closed_lists": {
@@ -7864,6 +8070,42 @@
     "key",
     "kind",
     "name",
+    "organization_id"
+   ],
+   "uniques": 2
+  },
+  "org_member_levels": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "name",
+    "organization_id"
+   ],
+   "uniques": 2
+  },
+  "org_member_months": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "level_key",
+    "month",
+    "organization_id"
+   ],
+   "uniques": 2
+  },
+  "org_member_offers": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "email",
+    "email_hash",
+    "id",
+    "imported_by",
     "organization_id"
    ],
    "uniques": 2
@@ -8013,6 +8255,29 @@
     "to_structure"
    ],
    "uniques": 1
+  },
+  "org_seat_groups": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "holder_user_id",
+    "id",
+    "organization_id",
+    "seats"
+   ],
+   "uniques": 2
+  },
+  "org_seats": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "offer_id",
+    "seat_group_id"
+   ],
+   "uniques": 2
   },
   "org_staff_grants": {
    "checks": 0,
@@ -8164,19 +8429,6 @@
       "transferred",
       "converted",
       "dissolved"
-     ]
-    },
-    "organizations_structure_check": {
-     "column": "structure",
-     "nullable": true,
-     "source": "pgsql-schema.sql",
-     "values": [
-      "stock",
-      "partnership",
-      "equal_partnership",
-      "member_owned",
-      "worker_owned",
-      "nonprofit"
      ]
     }
    },
@@ -8835,6 +9087,19 @@
    ],
    "uniques": 1
   },
+  "place_founding_notices": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "jurisdiction_id",
+    "need",
+    "people_at_notice",
+    "seats_for_people"
+   ],
+   "uniques": 2
+  },
   "place_milestones": {
    "checks": 0,
    "closed_lists": {},
@@ -9343,6 +9608,15 @@
    ],
    "uniques": 1
   },
+  "replication_accept": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id"
+   ],
+   "uniques": 1
+  },
   "replication_copies": {
    "checks": 0,
    "closed_lists": {},
@@ -9384,6 +9658,19 @@
     "plain_sha",
     "seq",
     "unit"
+   ],
+   "uniques": 2
+  },
+  "replication_refusals": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "copy_wire_id",
+    "id",
+    "link_id",
+    "owner_server_id",
+    "sealing"
    ],
    "uniques": 2
   },
@@ -9660,6 +9947,29 @@
     "user_id"
    ],
    "uniques": 1
+  },
+  "room_rule_admins": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "room_id",
+    "room_kind",
+    "user_id"
+   ],
+   "uniques": 2
+  },
+  "room_rules": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "id",
+    "room_id",
+    "room_kind"
+   ],
+   "uniques": 2
   },
   "routine_runs": {
    "checks": 0,
@@ -10025,6 +10335,18 @@
    ],
    "uniques": 1
   },
+  "site_event_rules": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "event_id",
+    "id",
+    "members",
+    "site_id"
+   ],
+   "uniques": 2
+  },
   "site_files": {
    "checks": 0,
    "closed_lists": {},
@@ -10036,6 +10358,20 @@
     "name",
     "path",
     "sha256",
+    "site_id"
+   ],
+   "uniques": 1
+  },
+  "site_form_entries": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "answers",
+    "block_id",
+    "form_title",
+    "id",
+    "page_slug",
     "site_id"
    ],
    "uniques": 1
@@ -10052,6 +10388,20 @@
    ],
    "uniques": 2
   },
+  "site_imports": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "created_by",
+    "id",
+    "kind",
+    "owner_id",
+    "owner_type",
+    "source_name"
+   ],
+   "uniques": 1
+  },
   "site_pages": {
    "checks": 0,
    "closed_lists": {},
@@ -10061,6 +10411,18 @@
     "site_id",
     "slug",
     "title"
+   ],
+   "uniques": 2
+  },
+  "site_redirects": {
+   "checks": 0,
+   "closed_lists": {},
+   "partial_uniques": {},
+   "required": [
+    "from_path",
+    "id",
+    "site_id",
+    "to_path"
    ],
    "uniques": 2
   },

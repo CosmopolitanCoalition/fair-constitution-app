@@ -18,6 +18,8 @@ use App\Services\Judiciary\JudiciaryActService;
  * the jurisdiction's constituent structure (Art. IV §2), and the vacant
  * seat pool allocates. The court stays `creating` until every seat is
  * consented (F-LEG-021), then advances to `appointed`.
+ *
+ * With `subject` the act creates a second court of the place, for that subject only (work row W-0711).
  */
 class JudiciaryCreationAct implements FormHandler
 {
@@ -57,6 +59,7 @@ class JudiciaryCreationAct implements FormHandler
             (string) ($payload['function_text'] ?? ''),
             isset($payload['judges_per_constituent']) ? (int) $payload['judges_per_constituent'] : null,
             isset($payload['committee_judge_count']) ? (int) $payload['committee_judge_count'] : null,
+            is_string($payload['subject'] ?? null) ? $payload['subject'] : null, // W-0711: a court for one subject
         );
 
         return [

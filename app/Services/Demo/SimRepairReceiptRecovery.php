@@ -80,7 +80,7 @@ class SimRepairReceiptRecovery
             foreach (array_unique($scopes) as $scope) {
                 $item = DB::table('sim_items')->where('run_id', $run->id)->where('kind', 'repair_scope')
                     ->where('unit_key', $scope)->where('status', 'review')->lockForUpdate()->first();
-                $court = \App\Models\Judiciary::where('jurisdiction_id', $scope)->where('status', 'creating')->first();
+                $court = \App\Models\Judiciary::query()->general()->where('jurisdiction_id', $scope)->where('status', 'creating')->first();
                 if (! $item || ! $court) { $retained[] = $scope; continue; }
                 $key = ['source_run_id' => $run->options['repair_source_run'], 'repair_version' => (int) ($run->options['repair_version'] ?? 1),
                     'kind' => 'judiciary', 'target_id' => $court->id, 'jurisdiction_id' => $scope];

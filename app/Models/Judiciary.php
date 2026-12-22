@@ -6,11 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Article IV — Judiciary of a jurisdiction (ESM-18: ONE machine).
  *
- * Each jurisdiction with a legislature has exactly one judiciaries row.
+ * Each jurisdiction with a legislature has exactly one GENERAL judiciaries row (subject empty). It may
+ * also have courts for one subject each (work row W-0711, ruling subject-courts): subject names it, one
+ * working court for each subject. A reader that wants "the court of the place" reads general().
  * The lifecycle EVOLVES this same row — no second row, ever (the executive
  * ESM-16 posture):
  *
@@ -82,6 +85,7 @@ class Judiciary extends Model
         'source_legislature_id',
         'judicial_committee_id',
         'judicial_committee_vote_id',
+        'subject',
     ];
 
     protected $casts = [
@@ -90,6 +94,45 @@ class Judiciary extends Model
         'judge_count' => 'integer',
         'converted_at' => 'datetime',
     ];
+
+    /** True once a read showed the subject column. A "no" is never kept: the table may be updated later. */
+    private static bool $subjects = false;
+
+    /** Does this box know courts for one subject (migration 2027_01_29_100000)? */
+    public static function hasSubjects(): bool
+    {
+        if (self::$subjects && ! app()->runningUnitTests()) {
+            return true;
+        }
+
+        return self::$subjects = Schema::hasColumn('judiciaries', 'subject');
+    }
+
+    /** The general court of a place: every court that names no subject. */
+    public function scopeGeneral($query)
+    {
+        return self::onlyGeneral($query);
+    }
+
+    /**
+     * The same rule for a query builder. $alias is the name of the judiciaries table in the query.
+     *
+     * @template T
+     *
+     * @param  T  $query
+     * @return T
+     */
+    public static function onlyGeneral($query, string $alias = 'judiciaries')
+    {
+        return self::hasSubjects() ? $query->whereNull($alias.'.subject') : $query;
+    }
+
+    /** The working court of one subject of a place, or null. Capital letters do not matter. */
+    public static function ofSubject(string $jurisdictionId, string $subject): ?self
+    {
+        return ! self::hasSubjects() ? null : static::query()->where('jurisdiction_id', $jurisdictionId)
+            ->where('status', '!=', self::STATUS_DISSOLVED)->whereRaw('lower(subject) = lower(?)', [trim($subject)])->first();
+    }
 
     public function jurisdiction(): BelongsTo
     {

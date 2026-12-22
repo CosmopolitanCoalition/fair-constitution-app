@@ -80,6 +80,20 @@ class JudiciaryFormationService
         }
     }
 
+    /** The subject of a court as one clean line, or null for the general court (work row W-0711). */
+    public static function subject(?string $subject): ?string
+    {
+        $subject = trim((string) preg_replace('/\s+/u', ' ', (string) $subject));
+        if ($subject === '') {
+            return null;
+        }
+        if (mb_strlen($subject) > 64) {
+            throw new ConstitutionalViolation(__('The subject of a court is at most 64 characters.'), 'Art. IV §1');
+        }
+
+        return $subject;
+    }
+
     /**
      * Art. IV §1 — the conversion target: an elected judicial race floors at
      * judiciary_min_judges_per_race (default 5), no ceiling.
@@ -124,6 +138,21 @@ class JudiciaryFormationService
         $judiciary = Judiciary::query()->whereKey((string) $payload['judiciary_id'])->firstOrFail();
         $minJudges = (int) $judiciary->min_judges;
 
+        // Work row W-0711: a court for one subject is its own row, made here on adoption. The general court stays as it is.
+        $subject = self::subject($payload['subject'] ?? null);
+        if ($subject !== null) {
+            $judiciary = Judiciary::create([
+                'id' => (string) \Illuminate\Support\Str::uuid(),
+                'jurisdiction_id' => (string) $legislature->jurisdiction_id,
+                'court_name' => (string) $payload['court_name'],
+                'subject' => $subject,
+                'type' => Judiciary::TYPE_APPOINTED,
+                'min_judges' => $minJudges,
+                'term_years' => (int) ($judiciary->term_years ?? 10),
+                'status' => Judiciary::STATUS_FORMING,
+            ]);
+        }
+
         $constituents = ConstituentResolver::ids($legislature);
 
         $judgesPerConstituent = isset($payload['judges_per_constituent']) && $payload['judges_per_constituent'] !== null
@@ -147,7 +176,8 @@ class JudiciaryFormationService
 
         // enactDirect writes scope_judiciary_id=null; scope it to the new
         // court so judicial-remedy versioning can later attach (§F).
-        $law->forceFill(['scope_judiciary_id' => (string) $judiciary->id])->save();
+        // A court for one subject does not hear a challenge to its own charter: the general court does (W-0711).
+        $law->forceFill(['scope_judiciary_id' => $subject === null ? (string) $judiciary->id : null])->save();
 
         // ── Nomination mode resolution (Art. IV §2 — the constitution
         //    decides, not the act) ───────────────────────────────────────────
@@ -219,7 +249,7 @@ class JudiciaryFormationService
                 'nomination_mode' => $mode,
                 'judge_count' => $judgeCount,
                 'constituents' => $constituents,
-            ],
+            ] + ($subject !== null ? ['subject' => $subject] : []),
             ref: 'F-LEG-017',
             jurisdictionId: (string) $legislature->jurisdiction_id,
         );

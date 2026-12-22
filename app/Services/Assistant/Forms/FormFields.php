@@ -93,6 +93,18 @@ class FormFields
      * 'note' => what the page of the form offers beyond the list.
      */
     private const HINTS = [
+        // Work row W-0711: the areas are rows (a name and its places), chosen on the maps page of the holder.
+        'F-LEG-054' => ['note' => 'You choose the areas and their places on the maps page of the court, the legislature or the place.', 'fields' => [
+            'holder_type' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['legislature', 'judiciary', 'place'], 'label' => 'Whose map it is'],
+            'holder_id' => ['required' => true, 'label' => 'Court, legislature or place that holds the map'], 'name' => ['required' => true, 'label' => 'Name of the map'],
+            'purpose' => ['type' => 'text', 'required' => true, 'label' => 'Purpose of the map'], 'description' => ['label' => 'More about the map'],
+            'areas' => ['type' => 'object', 'required' => true, 'sure' => true, 'label' => 'Areas, each with a name and its places']]],
+        'F-ORG-015' => ['note' => 'You choose the areas and their places on the maps page of the organization.', 'fields' => [
+            'organization_id' => ['required' => true, 'label' => 'Organization that holds the map'], 'name' => ['required' => true, 'label' => 'Name of the map'],
+            'purpose' => ['type' => 'text', 'required' => true, 'label' => 'Purpose of the map'], 'description' => ['label' => 'More about the map'],
+            'areas' => ['type' => 'object', 'required' => true, 'sure' => true, 'label' => 'Areas, each with a name and its places']]],
+        'F-LEG-017' => ['fields' => ['subject' => ['label' => 'Subject, when the act creates a court for one subject beside the general court']]],
+        'F-LEG-044' => ['fields' => ['judiciary_id' => ['label' => 'Court to dissolve, when the place has more than one']]],
         'F-LEG-004' => ['fields' => ['vote_id' => ['label' => 'Floor vote'], 'value' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['yes', 'no', 'abstain'], 'label' => 'Your vote'], 'explanation' => ['label' => 'Your reason, for the record']]],
         'F-LEG-005' => ['fields' => ['vote_id' => ['label' => 'Committee vote'], 'value' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['yes', 'no', 'abstain'], 'label' => 'Your vote'], 'explanation' => ['label' => 'Your reason, for the record']]],
         'F-SPK-004' => ['fields' => ['vote_id' => ['label' => 'Tied vote'], 'value' => ['type' => 'choice', 'source' => 'choice', 'required' => true, 'sure' => true, 'choices' => ['yes', 'no'], 'label' => 'Your tie-breaking vote'], 'explanation' => ['label' => 'Your reason, for the record']]],

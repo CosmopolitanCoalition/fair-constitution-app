@@ -65,7 +65,7 @@ final class CaseFilingGuide
             ->orderBy('depth')->orderBy('id')->limit(8)->pluck('jurisdiction_id')->map(fn ($p) => (string) $p)->all();
         foreach ($places as $place) {
             for ($at = $place, $i = 0; $at !== null && $i < 16; $i++) {
-                $court = Judiciary::query()->where('jurisdiction_id', $at)->whereIn('status', Judiciary::OPERATING_STATUSES)
+                $court = Judiciary::query()->general()->where('jurisdiction_id', $at)->whereIn('status', Judiciary::OPERATING_STATUSES)
                     ->whereNull('deleted_at')->orderBy('id')->first();
                 if ($court !== null) {
                     return $court;

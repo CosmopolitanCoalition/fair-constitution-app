@@ -417,6 +417,11 @@ class ChamberActService
                 app(\App\Services\Jurisdictions\AdditionalArticleService::class)->rejectFromChamber($proposal);
             }
 
+            // Work row W-0711: a failed vote on a map of an institution: the map never holds.
+            if ($proposal->proposal_kind === \App\Services\Maps\InstitutionMaps::KIND) {
+                app(\App\Services\Maps\InstitutionMaps::class)->reject($proposal);
+            }
+
             // Lane authority-handover (W-0690): a failed handover vote refuses the request; nothing moves.
             if ($proposal->proposal_kind === \App\Services\Federation\Handover\AuthorityHandovers::KIND) {
                 app(\App\Services\Federation\Handover\HandoverDecisions::class)->rejectFromChamber($proposal);
@@ -453,7 +458,7 @@ class ChamberActService
     }
 
     /** The database rules that allow one such office (the audit of 2026-12-19 named both). */
-    public const SINGLE_OFFICE_RULES = ['admin_offices_one_live', 'departments_one_named_kind'];
+    public const SINGLE_OFFICE_RULES = ['admin_offices_one_live', 'departments_one_named_kind', 'judiciaries_one_per_subject_uq'];
 
     /**
      * The office this proposal would create exists already: the reason in plain words, the
@@ -491,6 +496,16 @@ class ChamberActService
             return $department === null ? null : [
                 'reason' => __('A department of this kind exists already: :name. Only one of this kind can exist. This act passed its vote and was not applied. Change the kind or the name and propose it again.', ['name' => (string) $department->name]),
                 'rule' => 'departments_one_named_kind', 'existing_type' => 'departments', 'existing_id' => (string) $department->id,
+            ];
+        }
+
+        // Work row W-0711: one working court for each subject of a place.
+        if ($proposal->proposal_kind === ChamberVoteProposal::KIND_JUDICIARY_CREATION && trim((string) ($payload['subject'] ?? '')) !== '') {
+            $court = \App\Models\Judiciary::ofSubject((string) Legislature::query()->whereKey($proposal->legislature_id)->value('jurisdiction_id'), (string) $payload['subject']);
+
+            return $court === null ? null : [
+                'reason' => __('A court for this subject exists already: :name. This act passed its vote and was not applied.', ['name' => (string) $court->court_name]),
+                'rule' => 'judiciaries_one_per_subject_uq', 'existing_type' => 'judiciaries', 'existing_id' => (string) $court->id,
             ];
         }
 
@@ -804,6 +819,9 @@ class ChamberActService
 
             // Operator ruling 2026-12-19 (`legislature-answers-order`): F-LEG-051 passed, so the executive order is struck.
             \App\Services\Executive\OrderStrikeActs::KIND => app(\App\Services\Executive\OrderStrikeActs::class)->adopt($proposal, $vote),
+
+            // Work row W-0711: F-LEG-054 passed, so the map of the institution is in force.
+            \App\Services\Maps\InstitutionMaps::KIND => app(\App\Services\Maps\InstitutionMaps::class)->adopt($proposal, $vote),
 
             default => throw new ConstitutionalViolation(
                 __('Unknown proposal kind [:proposal_kind].', ['proposal_kind' => $proposal->proposal_kind]),

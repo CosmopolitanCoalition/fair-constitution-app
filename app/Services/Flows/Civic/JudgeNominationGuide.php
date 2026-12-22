@@ -109,7 +109,7 @@ final class JudgeNominationGuide
             if ($row->parent_id === null) {
                 continue;
             }
-            $here = $court ?? Judiciary::query()->where('jurisdiction_id', (string) $row->parent_id)->where('nomination_mode', Judiciary::NOMINATION_CONSTITUENT)
+            $here = $court ?? Judiciary::query()->general()->where('jurisdiction_id', (string) $row->parent_id)->where('nomination_mode', Judiciary::NOMINATION_CONSTITUENT)
                 ->whereIn('status', Judiciary::OPERATING_STATUSES)->whereNull('deleted_at')->orderBy('id')->first();
             if ($here !== null && (string) $here->jurisdiction_id === (string) $row->parent_id) {
                 return [$here, Legislature::query()->find((string) $row->id)];

@@ -544,10 +544,12 @@ class BillController extends Controller
             ->whereIn('jd.jurisdiction_id', $chainIds === [] ? [$jid] : $chainIds)
             ->orderBy('j.adm_level', 'desc')
             ->limit(20)
-            ->get(['jd.id', 'jd.status', 'j.name'])
+            ->get(['jd.id', 'jd.status', 'j.name', 'jd.court_name', ...(\App\Models\Judiciary::hasSubjects() ? ['jd.subject'] : [])])
             ->map(fn ($row) => [
                 'id'    => (string) $row->id,
-                'label' => $row->status === 'forming' ? __(':name judiciary (not yet seated)', ['name' => $row->name]) : __(':name judiciary', ['name' => $row->name]),
+                // W-0711: a court for one subject shows by its own name, so two courts of a place are told apart.
+                'label' => ($row->subject ?? null) !== null ? __(':court (:subject), :name', ['court' => $row->court_name, 'subject' => $row->subject, 'name' => $row->name])
+                    : ($row->status === 'forming' ? __(':name judiciary (not yet seated)', ['name' => $row->name]) : __(':name judiciary', ['name' => $row->name])),
                 'phase' => $row->status === 'forming' ? 'E' : null,
             ])
             ->values()
