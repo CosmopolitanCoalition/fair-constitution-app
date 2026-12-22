@@ -110,6 +110,10 @@
                 "first-live-room"
             ]
         },
+        "Maps": {
+            "reason": "The maps a legislature, a court, a municipal area or an organization holds (work row W-0711). No guide walks the filing of a map.",
+            "kind": "open"
+        },
         "Node": {
             "tours": [
                 "add-person",

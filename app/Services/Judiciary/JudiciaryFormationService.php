@@ -138,19 +138,11 @@ class JudiciaryFormationService
         $judiciary = Judiciary::query()->whereKey((string) $payload['judiciary_id'])->firstOrFail();
         $minJudges = (int) $judiciary->min_judges;
 
-        // Work row W-0711: a court for one subject is its own row, made here on adoption. The general court stays as it is.
+        // Work row W-0711: a court for one subject is its own row, made on adoption by its one owner (SubjectCourts). The general court stays as it is.
         $subject = self::subject($payload['subject'] ?? null);
         if ($subject !== null) {
-            $judiciary = Judiciary::create([
-                'id' => (string) \Illuminate\Support\Str::uuid(),
-                'jurisdiction_id' => (string) $legislature->jurisdiction_id,
-                'court_name' => (string) $payload['court_name'],
-                'subject' => $subject,
-                'type' => Judiciary::TYPE_APPOINTED,
-                'min_judges' => $minJudges,
-                'term_years' => (int) ($judiciary->term_years ?? 10),
-                'status' => Judiciary::STATUS_FORMING,
-            ]);
+            $judiciary = SubjectCourts::open((string) $legislature->jurisdiction_id, $subject, (string) $payload['court_name'],
+                $minJudges, (int) ($judiciary->term_years ?? 10));
         }
 
         $constituents = ConstituentResolver::ids($legislature);

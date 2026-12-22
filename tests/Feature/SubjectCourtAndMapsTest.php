@@ -176,6 +176,25 @@ class SubjectCourtAndMapsTest extends TestCase
         $this->assertNull(Judiciary::query()->general()->where('jurisdiction_id', $other)->first());
     }
 
+    /**
+     * The pin of JudiciaryCreationConversionTest holds: the creation, the conversion and the certification of the
+     * general court evolve one row. Only SubjectCourts makes a court row beside it, and only with a subject.
+     */
+    public function test_only_the_owner_of_subject_courts_makes_a_second_court_row_and_never_without_a_subject(): void
+    {
+        $makers = [];
+        foreach (\Illuminate\Support\Facades\File::allFiles(app_path()) as $file) {
+            if ($file->getExtension() === 'php' && preg_match('/Judiciary::(query\(\)->)?(create|firstOrCreate|updateOrCreate|forceCreate)\s*\(|new Judiciary\b/', $file->getContents())) {
+                $makers[] = str_replace('\\', '/', $file->getRelativePathname());
+            }
+        }
+        $this->assertSame(['Services/Judiciary/SubjectCourts.php'], $makers);
+        foreach (['', '   '] as $blank) {
+            $this->assertSame('A second court of a place names its subject.', $this->refused(fn () => \App\Services\Judiciary\SubjectCourts::open($this->place, $blank, 'Second Court', 5, 10)));
+        }
+        $this->assertSame(1, Judiciary::query()->count());
+    }
+
     public function test_two_acts_for_the_same_subject_may_stand_and_the_second_is_not_applied(): void
     {
         $first = $this->subjectCourt('Water', 'Water Court');

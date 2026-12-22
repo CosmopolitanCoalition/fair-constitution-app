@@ -8430,6 +8430,19 @@
       "converted",
       "dissolved"
      ]
+    },
+    "organizations_structure_check": {
+     "column": "structure",
+     "nullable": true,
+     "source": "pgsql-schema.sql",
+     "values": [
+      "stock",
+      "partnership",
+      "equal_partnership",
+      "member_owned",
+      "worker_owned",
+      "nonprofit"
+     ]
     }
    },
    "partial_uniques": {},
