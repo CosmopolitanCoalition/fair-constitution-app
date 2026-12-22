@@ -50,8 +50,11 @@ function baselineRow(b, nowMs) {
     const elapsed = b.started_at ? secondsBetween(b.started_at, nowMs) : null;
     let left = null;
     if (b.state === 'loaded') left = 0;
+    // Every file is here and the load runs: the rate of the download says nothing about the load (W-0779).
+    else if (b.state === 'fetched' || b.state === 'loading') left = finite(b.eta_seconds);
     else if (running) left = finite(b.eta_seconds) ?? timeLeft(done, total, elapsed);
     return {
+        load: b.state === 'loading' && finite(b.load?.tables_total) ? b.load : null,
         id: 'baseline', kind: 'baseline', label: 'c_setupdata.dl_baseline', state: String(b.state), running,
         unit: bytes ? 'bytes' : 'files', done, total, elapsed, left,
         files_done: finite(b.files_done), files_total: finite(b.files_total),
@@ -316,6 +319,7 @@ const canResume = (row) => controlFor(row, canCopy.value, canFilms.value).resume
                     <div class="h-2 bg-emerald-600 rounded" :style="{ width: percent(row) + '%' }"></div>
                 </div>
                 <p class="text-sm text-gray-300 mt-2" data-amount>{{ doneText(row) }} <span class="text-gray-500">{{ unitText(row) }}</span></p>
+                <p v-if="row.load" class="text-sm text-gray-300" data-load>{{ t('c_mapserve.load_progress', { loaded: row.load.loaded, indexed: row.load.indexed, total: row.load.tables_total }) }}</p>
                 <p class="text-sm text-gray-400" data-times>
                     <span v-if="row.elapsed !== null" data-elapsed>{{ t('c_setupdata.dl_elapsed', { time: clockText(row.elapsed) }) }}</span>
                     <span v-if="row.left !== null" data-left> · {{ t('c_setupdata.dl_left', { time: clockText(row.left) }) }}</span>
