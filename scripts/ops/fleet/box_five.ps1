@@ -72,8 +72,9 @@ function Test-Docker { return ((Run docker info).rc -eq 0) }
 # A list that cannot be read is never "none".
 function Get-Pending {
     $r = Run docker compose exec -T app php artisan migrate:status
-    if ($r.rc -ne 0 -or @($r.out | Where-Object { $_ -match 'Ran|Pending' }).Count -eq 0) { return -1 }
-    return @($r.out | Where-Object { $_ -match 'Pending' }).Count
+    if ($r.rc -ne 0 -or @($r.out | Where-Object { $_ -cmatch '(Ran|Pending)\s*$' }).Count -eq 0) { return -1 }
+    # The state is the last word of a line. The name of a change can hold the word "pending".
+    return @($r.out | Where-Object { $_ -cmatch 'Pending\s*$' }).Count
 }
 # Get-Interface: current | old | missing. Old: a source file of the interface is newer than the build.
 function Get-Interface {

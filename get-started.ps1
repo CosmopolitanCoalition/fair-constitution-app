@@ -1321,8 +1321,9 @@ function Get-PendingDbChanges {
     try {
         for ($n = 0; $n -lt $tries; $n++) {
             $out = @(& docker compose exec -T app php artisan migrate:status 2>$null)
-            if ($LASTEXITCODE -eq 0 -and @($out | Where-Object { $_ -match 'Ran|Pending' }).Count -gt 0) {
-                return "$(@($out | Where-Object { $_ -match 'Pending' }).Count)"
+            if ($LASTEXITCODE -eq 0 -and @($out | Where-Object { $_ -cmatch '(Ran|Pending)\s*$' }).Count -gt 0) {
+                # The state is the last word of a line. The name of a change can hold the word "pending".
+                return "$(@($out | Where-Object { $_ -cmatch 'Pending\s*$' }).Count)"
             }
             if ($n -lt $tries - 1) { Start-Sleep -Seconds $step }
         }

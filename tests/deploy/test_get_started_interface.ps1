@@ -12,6 +12,7 @@
 #   (5) a first install builds the interface when public/build has none, before the schema load
 #   (6) no line outside a function calls a function that exists only inside another function (the
 #       update build stopped at such a call)
+#   (7) a database change that is applied and has the word "pending" in its name is not counted
 #
 # Run from the repository:  powershell -NoProfile -ExecutionPolicy Bypass -File tests/deploy/test_get_started_interface.ps1
 #
@@ -88,6 +89,16 @@ $bad = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.
     -not $p
 } | ForEach-Object { "$($_.GetCommandName()) line $($_.Extent.StartLineNumber)" })
 Eq 'no line outside a function calls an inner function' ($bad -join ', ') ''
+
+Write-Host '(7) the count of database changes'
+$cnt = $ast.FindAll($isFn, $false) | Where-Object { $_.Name -eq 'Get-PendingDbChanges' }
+. ([scriptblock]::Create($cnt.Extent.Text))
+function Get-WholeEnv($name, $default) { return 1 }
+$script:list = @('  Migration name .... Batch / Status', '  2026_09_12_231000_pending_order_directory_index .... [1] Ran  ')
+function docker { $global:LASTEXITCODE = 0; return $script:list }
+Eq 'an applied change with that word in its name counts as applied' (Get-PendingDbChanges) '0'
+$script:list += '  2027_01_28_120000_new .... Pending  '
+Eq 'a change that is not applied is counted' (Get-PendingDbChanges) '1'
 
 if ($script:fails -eq 0) { Write-Host 'ALL PASS'; exit 0 }
 Write-Host "$($script:fails) FAILED"; exit 1

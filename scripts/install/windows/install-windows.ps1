@@ -223,6 +223,8 @@ Step 9 'start' 'Starting the app with get-started.ps1 (the first run downloads a
         if (-not (Test-Path -LiteralPath (Join-Path $to 'manifest.json'))) {
             New-Item -ItemType Directory -Force -Path $to | Out-Null
             Copy-Item -Path (Join-Path $InterfaceFrom '*') -Destination $to -Recurse -Force
+            # box_five.ps1 compares this date with the dates of the source files, which are from today.
+            (Get-Item -LiteralPath (Join-Path $to 'manifest.json')).LastWriteTimeUtc = [DateTime]::UtcNow
         }
         $env:CGA_INTERFACE_PREBUILT = '1'
         $built = ', with the interface that was built before'

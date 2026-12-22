@@ -218,10 +218,12 @@ try {
     Eq 'a folder with no built interface is refused (exit 2)' $rc 2
     HasNot 'nothing is downloaded then' $log 'git clone'
     Set-Content -LiteralPath (Join-Path $ready 'manifest.json') -Value '{}'
+    (Get-Item (Join-Path $ready 'manifest.json')).LastWriteTimeUtc = [DateTime]::UtcNow.AddDays(-9)
     Run-Case 'ready-run' $binAll @{} @('-Folder', (Join-Path $T 'ready-run\app'), '-InterfaceFrom', $ready)
     Eq 'a run with a built interface ends well' $rc 0
     Has 'get-started.ps1 finds the interface and is told to build none' $log 'prebuilt=1 manifest=True'
     if (Test-Path (Join-Path $T 'ready-run\app\public\build\assets\app.js')) { Pass 'the asset files are in the folder too' } else { Fail 'the asset files are in the folder too' }
+    if ((Get-Item (Join-Path $T 'ready-run\app\public\build\manifest.json')).LastWriteTimeUtc -gt [DateTime]::UtcNow.AddHours(-1)) { Pass 'the interface has the date of the install' } else { Fail 'the interface has the date of the install' }
     Has 'the steps file says which interface was used' $steps 'with the interface that was built before'
     Has 'the run before used no built interface' (Join-Path $T 'good\log.txt') 'prebuilt= manifest=False'
 

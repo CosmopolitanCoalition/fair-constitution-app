@@ -55,6 +55,7 @@ switch ($name) {
       if ($env:STUB_STATUS_RC) { exit [int]$env:STUB_STATUS_RC }
       $n = [int](Get-Content -Raw $pendingFile)
       Write-Output '  2026_01_01_000000_one ...... [1] Ran'
+      Write-Output '  2026_09_12_231000_pending_order_index ...... [1] Ran'   # applied: its name is not its state
       for ($i = 0; $i -lt $n; $i++) { Write-Output "  2027_01_0${i}_000000_new ...... Pending" }
       exit 0
     }
