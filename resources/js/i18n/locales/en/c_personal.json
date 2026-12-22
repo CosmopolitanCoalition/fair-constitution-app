@@ -2428,6 +2428,7 @@
   "dmx_intro": "Write to one person or to a group. Start with the address of a person. Each conversation says how it is protected.",
   "dmx_new": "Start a conversation",
   "dmx_address": "Address of the person",
+  "dmx_all": "All conversations",
   "dmx_home_people": "People of your household",
   "dmx_address_example": "alex{'@'}place.earth",
   "dmx_new_protection": "A new conversation on this box:",

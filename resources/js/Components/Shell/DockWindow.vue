@@ -31,6 +31,9 @@ const thread = store.activeThread;
 
 /* ------------------------------------------------------------------ call */
 const onRoomPage = computed(() => {
+    // W-0548: the call of a conversation. The messages page shows many conversations at one address, so the address
+    // does not say whether this call is on the screen. The page says it itself.
+    if (session.value?.inPage) return call.shownHere.value === session.value.room;
     const here = String(page.url || '').split('?')[0];
     const there = String(session.value?.href || '').split('?')[0];
     return !!there && here === there;
