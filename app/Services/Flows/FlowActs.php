@@ -181,6 +181,10 @@ class FlowActs
         'org.made' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
         'org.board' => ['writes' => true, 'fields' => ['owner_seats'], 'class' => Civic\OrganizationFoundingGuide::class, 'forms' => ['F-ORG-003']],
         'org.codet' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
+        // Work row W-0894: the founder names one helper for one kind of task (F-ORG-011).
+        'org.people' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
+        'org.delegate' => ['writes' => true, 'fields' => ['grantee', 'grantee_name', 'bucket'], 'class' => Civic\OrganizationFoundingGuide::class, 'forms' => ['F-ORG-011']],
+        'org.staff' => ['writes' => false, 'fields' => [], 'class' => Civic\OrganizationFoundingGuide::class],
         'bill.chamber' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
         'bill.introduce' => ['writes' => true, 'fields' => ['legislature_id', 'title', 'law_text', 'act_type'], 'class' => Civic\BillProposalGuide::class, 'forms' => ['F-LEG-003']],
         'bill.mine' => ['writes' => false, 'fields' => [], 'class' => Civic\BillProposalGuide::class, 'sample_only' => true, 'reads_answers' => []],
@@ -244,6 +248,18 @@ class FlowActs
         'workers.seats' => ['writes' => false, 'fields' => [], 'class' => Civic\WorkerSeatGuide::class, 'sample_only' => true, 'reads_answers' => ['employer']],
         'workers.election' => ['writes' => false, 'fields' => [], 'class' => Civic\WorkerSeatGuide::class, 'sample_only' => true, 'reads_answers' => ['employer']],
         'workers.ballot' => ['writes' => false, 'fields' => [], 'class' => Civic\WorkerSeatGuide::class, 'sample_only' => true, 'reads_answers' => ['employer']],
+        // Work row W-0895, practice only: a small sample employer hires one worker and the box counts again
+        // (CoDeterminationService::recompute, which opens the worker-side election through F-ORG-004 by itself).
+        'workers.small' => ['writes' => false, 'fields' => [], 'class' => Civic\WorkerSeatGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'workers.grow' => ['writes' => true, 'fields' => ['employer'], 'class' => Civic\WorkerSeatGuide::class, 'forms' => ['F-ORG-004']],
+        // Work row W-0897 (Civic/ShareGuide): issue shares (F-ORG-008), offer them and buy an offer (F-IND-021).
+        'shares.companies' => ['writes' => false, 'fields' => [], 'class' => Civic\ShareGuide::class, 'sample_only' => true, 'reads_answers' => []],
+        'shares.table' => ['writes' => false, 'fields' => [], 'class' => Civic\ShareGuide::class, 'sample_only' => true, 'reads_answers' => ['company']],
+        'shares.issue' => ['writes' => true, 'fields' => ['organization', 'units'], 'class' => Civic\ShareGuide::class, 'forms' => ['F-ORG-008']],
+        'shares.offer' => ['writes' => true, 'fields' => ['organization', 'units', 'price'], 'class' => Civic\ShareGuide::class, 'forms' => ['F-IND-021']],
+        'shares.take' => ['writes' => true, 'fields' => ['organization'], 'class' => Civic\ShareGuide::class, 'forms' => ['F-IND-021']],
+        'shares.elect' => ['writes' => true, 'fields' => ['organization'], 'class' => Civic\ShareGuide::class, 'forms' => ['F-ORG-003', 'F-IND-007']],
+        'shares.after' => ['writes' => false, 'fields' => [], 'class' => Civic\ShareGuide::class, 'sample_only' => true, 'reads_answers' => ['company']],
         'agree.people' => ['writes' => false, 'fields' => [], 'class' => Civic\AgreementGuide::class, 'sample_only' => true, 'reads_answers' => ['find']],
         'agree.create' => ['writes' => true, 'fields' => ['title', 'terms', 'party'], 'class' => Civic\AgreementGuide::class, 'forms' => ['F-IND-020']],
         'agree.counter' => ['writes' => true, 'fields' => [], 'class' => Civic\AgreementGuide::class, 'forms' => ['F-IND-020']],

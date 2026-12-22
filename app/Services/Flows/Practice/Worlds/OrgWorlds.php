@@ -38,6 +38,15 @@ use Ramsey\Uuid\Uuid;
  *                   seats and the worker seats the Art. III section 6 math gives (all vacant), and its
  *                   worker-side election in its ranked window: one race for the worker seats. The
  *                   person, the cast `members` (the candidates) and `voters` are active workers.
+ *                   With `small` (a sample name, work row W-0895) a second sample employer too: its
+ *                   board of three owner seats and no worker seat, and one active worker fewer than
+ *                   the first-seat threshold of the place (each a sample person, at most 99: the
+ *                   threshold has a ceiling of 100). Civic\WorkerSeatGuide lets it hire one more.
+ *   org2-exchange   (work row W-0897) a sample company owned by shares. The person is its agent and
+ *                   holds its 100 founding shares, so the person is its one owner. Its board has
+ *                   three owner seats, all vacant. The person and the cast `buyer` live in the sample
+ *                   place. The buyer holds sample money to buy shares with. A box whose widest place
+ *                   has no currency yet gets a sample currency for the length of the request.
  *   org2-agreement  nothing but the cast: the other party of the agreement is a sample person.
  *   org2-endorse    a sample place where the person and the cast `members` live, a general election
  *                   open for candidates with one race, the first member's candidacy checked by the
@@ -73,8 +82,10 @@ final class OrgWorlds
         return match ($make) {
             'org2-join' => $this->join($one('agent'), $key),
             'org2-board' => $this->board($holder, $cast, $names('members'), $names('voters'), $one('agent'), $key),
-            'org2-workers' => $this->workers($holder, $cast, $names('members'), $names('voters'), $one('agent'), (int) ($with['workers'] ?? 0), $key),
+            'org2-workers' => $this->workers($holder, $cast, $names('members'), $names('voters'), $one('agent'), (int) ($with['workers'] ?? 0), $key,
+                is_string($with['small'] ?? null) ? $with['small'] : null),
             'org2-agreement' => $this->agreement($one('party')),
+            'org2-exchange' => $this->exchange($holder, $one('buyer'), $key),
             'org2-endorse' => $this->endorse($holder, $cast, $names('members'), $key),
             'org2-board-meeting' => $this->boardMeeting($holder, $cast, $names('members'), (string) ($with['seat'] ?? 'member'), $key),
             'org2-meeting' => $this->members($holder, $cast, $names('members'), $one('agent'), $key),
@@ -108,7 +119,7 @@ final class OrgWorlds
             'jurisdiction_id' => $place, 'orders' => $this->orders($candidacies)];
     }
 
-    private function workers(User $holder, array $cast, array $candidates, array $voters, ?User $agent, int $workers, \Closure $key): array
+    private function workers(User $holder, array $cast, array $candidates, array $voters, ?User $agent, int $workers, \Closure $key, ?string $small = null): array
     {
         $place = $this->place($key('place'));
         $org = $this->organization($key('organization'), $place, 'Sample workshop', Organization::STRUCTURE_STOCK, $agent, $workers);
@@ -127,7 +138,73 @@ final class OrgWorlds
             : [null, null, []];
 
         return ['id' => $org, 'organization_id' => $org, 'board_id' => $board, 'election_id' => $election, 'race_id' => $race,
-            'jurisdiction_id' => $place, 'orders' => $this->orders($candidacies)];
+            'jurisdiction_id' => $place, 'orders' => $this->orders($candidacies)]
+            + ($small !== null ? ['small_id' => $this->smallEmployer($small, $place, $agent, $min, $key)] : []);
+    }
+
+    /**
+     * Work row W-0895: a second sample employer one worker below the first-seat threshold. Each
+     * worker is a real row of a sample person (CoDeterminationService::recompute counts rows). The
+     * people and their worker rows go in as two statements.
+     */
+    private function smallEmployer(string $name, string $place, ?User $agent, int $min, \Closure $key): string
+    {
+        $n = max(0, min(99, $min - 1));
+        $org = $this->organization($key('small'), $place, $name, Organization::STRUCTURE_STOCK, $agent, $n);
+        $this->boardOf($org, 3, $n, 0, $key, 'small:');
+        $now = now();
+        $terms = \Illuminate\Support\Facades\Schema::hasColumn('users', 'terms_accepted_at');
+        $people = [];
+        $rows = [];
+        for ($i = 1; $i <= $n; $i++) {
+            $id = $key('small:person:'.$i);
+            $people[] = ['id' => $id, 'name' => 'Sample worker '.$i.' of the small employer', 'email' => 'practice-'.$id.'@practice.invalid',
+                'password' => \App\Services\Flows\Practice\Scenarios::NO_SIGN_IN, 'created_at' => $now, 'updated_at' => $now]
+                + ($terms ? ['terms_accepted_at' => $now] : []);
+            $rows[] = ['id' => $key('small:worker:'.$i), 'employer_type' => OrgWorker::EMPLOYER_ORGANIZATIONS, 'employer_id' => $org,
+                'user_id' => $id, 'status' => OrgWorker::STATUS_ACTIVE, 'started_at' => $now->copy()->subMonth(), 'created_at' => $now, 'updated_at' => $now];
+        }
+        if ($people !== []) {
+            DB::table('users')->insert($people);
+            DB::table('org_workers')->insert($rows);
+        }
+
+        return $org;
+    }
+
+    private function exchange(User $holder, ?User $buyer, \Closure $key): array
+    {
+        $now = now();
+        $place = $this->place($key('place'));
+        $org = $this->organization($key('organization'), $place, 'Sample company', Organization::STRUCTURE_STOCK, $holder, 0);
+        $this->boardOf($org, 3, 0, 0, $key);
+        $this->residents($place, ['holder' => $holder] + ($buyer !== null ? ['buyer' => $buyer] : []), $key);
+        // The founding shares: the person owns all of the sample company, and is its one owner.
+        DB::table('org_ownership_stakes')->insert(['id' => $key('stake'), 'organization_id' => $org, 'holder_type' => 'users',
+            'holder_id' => (string) $holder->getKey(), 'units' => '100', 'pct' => '100', 'acquired_via' => 'founding', 'as_of' => $now,
+            'created_at' => $now, 'updated_at' => $now]);
+        DB::table('org_memberships')->insert(['id' => $key('membership'), 'organization_id' => $org, 'user_id' => (string) $holder->getKey(),
+            'kind' => OrgMembership::KIND_SHAREHOLDER, 'status' => OrgMembership::STATUS_ACTIVE, 'applied_at' => $now, 'accepted_at' => $now,
+            'created_at' => $now, 'updated_at' => $now]);
+        // A trade is priced in the currency of the widest place (ShareTradeService reads a place with
+        // no place above it). Each such place with no currency gets a sample one, and the sample
+        // buyer gets sample money in each: the account the real service opens, with a sample balance.
+        $accounts = app(\App\Services\Economy\AccountService::class);
+        $roots = DB::table('jurisdictions')->whereNull('parent_id')->whereNull('deleted_at')->orderBy('id')->limit(20)->pluck('id');
+        foreach ($roots as $i => $root) {
+            $currency = DB::table('currencies')->where('jurisdiction_id', $root)->whereNull('deleted_at')->value('id');
+            if ($currency === null) {
+                $currency = $key('currency:'.$root);
+                DB::table('currencies')->insert(['id' => $currency, 'jurisdiction_id' => $root, 'name' => 'Sample credit', 'code' => 'SMPL'.$i,
+                    'symbol' => 'S', 'precision' => 2, 'unit_kind' => 'abstract', 'created_at' => $now, 'updated_at' => $now]);
+            }
+            if ($buyer !== null) {
+                $account = $accounts->open('users', (string) $buyer->getKey(), (string) $currency);
+                DB::table('economic_accounts')->where('id', $account->id)->update(['balance' => '100000']);
+            }
+        }
+
+        return ['id' => $org, 'organization_id' => $org, 'jurisdiction_id' => $place, 'buyer_id' => $buyer !== null ? (string) $buyer->getKey() : null];
     }
 
     private function agreement(?User $party): array
@@ -233,9 +310,9 @@ final class OrgWorlds
     }
 
     /** The board of a sample organization: its owner seats and worker seats, every seat vacant. */
-    private function boardOf(string $org, int $owners, int $workers, int $workerSeats, \Closure $key): string
+    private function boardOf(string $org, int $owners, int $workers, int $workerSeats, \Closure $key, string $part = ''): string
     {
-        $board = $key('board');
+        $board = $key($part.'board');
         // The co-determination snapshot (boards.worker_seats) keeps its zero-init: only
         // CoDeterminationService writes it (Art. III section 6 pin). The flow reads the worker side
         // through the formula and the board_seats rows.
@@ -246,7 +323,7 @@ final class OrgWorlds
         foreach ([[BoardSeat::CLASS_OWNER_ELECTED, $owners], [BoardSeat::CLASS_WORKER_ELECTED, $workerSeats]] as [$class, $n]) {
             for ($i = 0; $i < $n; $i++) {
                 $no++;
-                DB::table('board_seats')->insert(['id' => $key('seat:'.$no), 'board_id' => $board, 'seat_class' => $class, 'seat_no' => $no,
+                DB::table('board_seats')->insert(['id' => $key($part.'seat:'.$no), 'board_id' => $board, 'seat_class' => $class, 'seat_no' => $no,
                     'is_chair' => false, 'status' => BoardSeat::STATUS_VACANT, 'created_at' => now(), 'updated_at' => now()]);
             }
         }

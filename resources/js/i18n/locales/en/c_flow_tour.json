@@ -107,6 +107,8 @@
   "walk_join_mesh__ask_in_practice": "This box asks another box to link. Practice sends no request",
   "walk_join_organization__member": "You join as a member",
   "walk_join_organization__worker": "You join as a worker",
+  "walk_issue_trade_shares__issue_and_sell": "You sell some of your shares",
+  "walk_issue_trade_shares__sell_all": "You sell every share",
   "walk_leave_mesh__ends_the_sample_link": "The link with the sample box ends",
   "walk_leave_mesh__a_name_with_no_link": "The name matches no link, and nothing ends",
   "walk_stand_for_office__stand": "You stand for the office",

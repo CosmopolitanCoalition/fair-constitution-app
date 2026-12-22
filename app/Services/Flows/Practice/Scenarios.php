@@ -92,8 +92,11 @@ final class Scenarios
         // Lane GF12 (Worlds\OrgWorlds): a sample organization to join, its board elections, an agreement, an endorsement.
         'org2-join' => ['with' => ['agent'], 'names' => []],
         'org2-board' => ['with' => ['members', 'voters', 'agent'], 'names' => []],
-        'org2-workers' => ['with' => ['members', 'voters', 'agent', 'workers'], 'names' => []],
+        // Work row W-0895: `small` names a second sample employer one worker below the first worker seat.
+        'org2-workers' => ['with' => ['members', 'voters', 'agent', 'workers', 'small'], 'names' => ['small']],
         'org2-agreement' => ['with' => ['party'], 'names' => []],
+        // Work row W-0897: a sample company owned by shares, and a sample buyer with sample money.
+        'org2-exchange' => ['with' => ['buyer'], 'names' => []],
         'org2-endorse' => ['with' => ['members'], 'names' => []],
         // Work rows W-0892, W-0898: a sample board that meets, a sample organization whose members meet.
         'org2-board-meeting' => ['with' => ['members', 'seat'], 'names' => []],
@@ -347,7 +350,7 @@ final class Scenarios
                 'exo-executive', 'exo-count', 'exo-town', 'exo-chamber' => app(Worlds\ExoWorlds::class)->build((string) $thing['make'], $for, $cast, (array) ($thing['with'] ?? [])),
                 'heard-case', 'jury-case', 'witness-case', 'appeal-case' => app(Worlds\CourtRoomWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
                 'more-referendum', 'more-town', 'more-committees', 'more-emergency', 'more-department' => app(Worlds\MoreWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
-                'org2-join', 'org2-board', 'org2-workers', 'org2-agreement', 'org2-endorse', 'org2-board-meeting', 'org2-meeting' => app(Worlds\OrgWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
+                'org2-join', 'org2-board', 'org2-workers', 'org2-agreement', 'org2-endorse', 'org2-board-meeting', 'org2-meeting', 'org2-exchange' => app(Worlds\OrgWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
                 'role-court', 'role-budget', 'role-bench', 'role-department', 'role-schedule', 'role-challenge', 'role-union' => app(Worlds\RoleWorlds::class)->build((string) $thing['make'], $holder->user, $cast, (array) ($thing['with'] ?? [])),
             };
             if (isset($thing['as'])) {

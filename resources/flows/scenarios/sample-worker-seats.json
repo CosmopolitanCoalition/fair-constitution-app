@@ -12,9 +12,10 @@
     ],
     "world": [
         { "make": "org2-workers", "as": "shop", "for": "holder",
-            "with": { "members": ["cand-a", "cand-b", "cand-c"], "voters": ["worker-1", "worker-2", "worker-3"], "agent": "agent", "workers": 1200 } }
+            "with": { "members": ["cand-a", "cand-b", "cand-c"], "voters": ["worker-1", "worker-2", "worker-3"], "agent": "agent", "workers": 1200,
+                "small": "Sample small workshop" } }
     ],
-    "subject": { "id": "world.shop.id" },
+    "subject": { "id": "world.shop.id", "small": "world.shop.small_id" },
     "moves": [
         { "after": "cast", "by": "worker-1", "label": "wr_move_voted", "act": { "form": "F-IND-007",
             "payload": { "race_id": "world.shop.race_id", "jurisdiction_id": "world.shop.jurisdiction_id", "rankings": "world.shop.orders.first" } } },

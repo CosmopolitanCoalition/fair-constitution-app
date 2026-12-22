@@ -1,0 +1,79 @@
+{
+    "id": "issue-trade-shares",
+    "version": 1,
+    "title": "sh_title",
+    "catalogue": "c_flow_org",
+    "spoken_names": ["issue shares", "trade shares", "sell shares", "shares of an organization"],
+    "keywords": ["stock", "equity", "owner", "exchange", "investor"],
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": ["person"],
+    "audience": ["R-23"],
+    "space": "organization",
+    "facts": ["mode", "subject"],
+    "extra_answers": [],
+    "modes": ["real", "practice"],
+    "practice": "sample-exchange",
+    "learn": "sh_learn",
+    "minutes": 8,
+    "group": "founder",
+    "launch": [
+        { "surface": "organizations.detail", "label": "sh_launch", "subject": "organization" }
+    ],
+    "done": "/economy/exchange",
+    "steps": [
+        { "id": "what", "kind": "info", "chapter": "learn", "title": "sh_what_h", "lede": "sh_what_lede", "say": "sh_what_say", "handsFree": true },
+        { "id": "owners", "kind": "info", "chapter": "learn", "title": "sh_owners_h", "lede": "sh_owners_lede", "say": "sh_owners_say", "handsFree": true },
+        { "id": "company", "kind": "own", "screen": "Org2Pick", "spoken": "org-pick", "chapter": "company", "title": "sh_company_h",
+            "lede": "sh_company_lede", "say": "sh_company_say", "read": { "service": "shares.companies" }, "valid": { "set": "answers.company.id" } },
+        { "id": "table", "kind": "info", "chapter": "company", "title": "sh_table_h", "lede": "sh_table_lede", "say": "sh_table_say",
+            "screen": "ExoFacts", "read": { "service": "shares.table" }, "when": { "set": "answers.company.id" } },
+        { "id": "amount", "kind": "input", "chapter": "issue", "title": "sh_amount_h", "lede": "sh_amount_lede", "say": "sh_amount_say",
+            "when": { "set": "answers.company.id" },
+            "fields": [{ "name": "units", "type": "number", "label": "sh_amount_units", "required": true }],
+            "valid": { "set": "answers.amount.units" } },
+        { "id": "issue", "kind": "act", "chapter": "issue", "title": "sh_issue_h", "lede": "sh_issue_lede", "say": "sh_issue_say",
+            "when": { "set": "answers.company.id" },
+            "act": { "service": "shares.issue", "label": "sh_issue_button",
+                "payload": { "organization": "answers.company.id", "units": "answers.amount.units" } } },
+        { "id": "issued", "kind": "info", "chapter": "issue", "title": "sh_issued_h", "lede": "sh_issued_lede", "say": "sh_issued_say",
+            "screen": "ExoFacts", "read": { "service": "shares.table" }, "when": { "eq": ["answers.issue.status", "accepted"] } },
+        { "id": "price", "kind": "input", "chapter": "trade", "title": "sh_price_h", "lede": "sh_price_lede", "say": "sh_price_say",
+            "when": { "set": "answers.company.id" },
+            "fields": [
+                { "name": "units", "type": "number", "label": "sh_price_units", "required": true },
+                { "name": "price", "type": "number", "label": "sh_price_price", "required": true }
+            ],
+            "valid": { "all": [{ "set": "answers.price.units" }, { "set": "answers.price.price" }] } },
+        { "id": "offer", "kind": "act", "chapter": "trade", "title": "sh_offer_h", "lede": "sh_offer_lede", "say": "sh_offer_say",
+            "when": { "set": "answers.company.id" },
+            "act": { "service": "shares.offer", "label": "sh_offer_button",
+                "payload": { "organization": "answers.company.id", "units": "answers.price.units", "price": "answers.price.price" } } },
+        { "id": "after", "kind": "info", "chapter": "trade", "title": "sh_after_h", "lede": "sh_after_lede", "say": "sh_after_say",
+            "screen": "ExoFacts", "read": { "service": "shares.after" }, "when": { "set": "answers.company.id" } },
+        { "id": "buy", "kind": "info", "chapter": "learn", "title": "sh_buy_h", "lede": "sh_buy_lede", "say": "sh_buy_say", "handsFree": true },
+        { "id": "check", "kind": "check", "chapter": "check", "title": "sh_check_h", "lede": "sh_check_lede", "say": "sh_check_say",
+            "questions": [
+                { "id": "who", "q": "sh_q_who", "answer": "agent",
+                    "options": [
+                        { "value": "agent", "label": "sh_q_who_agent" },
+                        { "value": "anyone", "label": "sh_q_who_anyone" }
+                    ] },
+                { "id": "votes", "q": "sh_q_votes", "answer": "one",
+                    "options": [
+                        { "value": "shares", "label": "sh_q_votes_shares" },
+                        { "value": "one", "label": "sh_q_votes_one" }
+                    ] },
+                { "id": "sold", "q": "sh_q_sold", "answer": "leaves",
+                    "options": [
+                        { "value": "leaves", "label": "sh_q_sold_leaves" },
+                        { "value": "stays", "label": "sh_q_sold_stays" }
+                    ] },
+                { "id": "money", "q": "sh_q_money", "answer": "together",
+                    "options": [
+                        { "value": "together", "label": "sh_q_money_together" },
+                        { "value": "later", "label": "sh_q_money_later" }
+                    ] }
+            ] }
+    ]
+}

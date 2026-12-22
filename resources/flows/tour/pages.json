@@ -129,7 +129,8 @@
                 "join-organization",
                 "board-election",
                 "board-chair-vote",
-                "worker-representation"
+                "worker-representation",
+                "issue-trade-shares"
             ]
         },
         "Pay": {
