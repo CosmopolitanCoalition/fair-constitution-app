@@ -64,7 +64,14 @@ say() {
   printf '%s\n' "$line"
 }
 elapsed() { echo "$(( ($(date +%s) - T0) / 60 )) min"; }
-stop() { say "STOPPED: $2"; say "The box runs this again at its next start and goes on after the last finished step. The log: $LOG"; exit "$1"; }
+# A stop line stays on the first screen: the login line that follows prints this file.
+ISSUE="$ROOT/etc/issue.d/statecraft.issue"
+rm -f "$ISSUE" 2>/dev/null
+stop_screen() { mkdir -p "$ROOT/etc/issue.d" && printf '\nStatecraft stopped: %s\n%s\n\n' "$1" "$2" > "$ISSUE"; }
+stop() {
+  local next="The box runs this again at its next start and goes on after the last finished step. The log: $LOG"
+  say "STOPPED: $2"; say "$next"; stop_screen "$2" "$next"; exit "$1"
+}
 done_mark() { [ -f "$STATE/$1.done" ]; }
 mark() { : > "$STATE/$1.done"; }
 # as_account CMD...: the command as the Linux account of the box, in the code folder.

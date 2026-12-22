@@ -161,6 +161,7 @@ assert_contains "the community engines are off" "$WS/.env" "CGA_ENGINE_PUMPS=fal
 assert_contains "the image is named by its checksum" "$WS/.env" "CGA_APP_IMAGE=registry.example.test/cga/app@sha256:"
 assert_contains "the postgres cap is written" "$WS/.env" "POSTGRES_MEM_LIMIT="
 [[ -f "$WS/release/9.9.9/public/build/manifest.json" ]] && pass "the interface files are unpacked" || fail "the interface files are unpacked"
+[[ -d "$WS/release/9.9.9/public/media/Subjects" ]] && pass "the folder the media of this box goes to is made" || fail "the folder the media of this box goes to is made"
 assert_contains "the start builds nothing" "$WS/docker.log" "up -d --no-build"
 assert_absent "no build command" "$WS/docker.log" " build"
 assert_absent "no interface build" "$WS/docker.log" "npm"

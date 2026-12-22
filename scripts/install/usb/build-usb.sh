@@ -307,12 +307,14 @@ if [ "$DRY" != 1 ]; then
     # disk, no partition of a disk mounted by itself.
     LIVE_LINE="boot=live live-media-path=/live nopersistence noswap systemd.swap=0 systemd.gpt_auto=0"
     LIVE_TITLE="Try Statecraft (no change to this PC)"
-    printf "menuentry '%s' {\n    linux /live/vmlinuz %s quiet\n    initrd /live/initrd.img\n}\n" "$LIVE_TITLE" "$LIVE_LINE" >> "$STAGE/boot/grub.cfg"
+    printf "menuentry '%s' {\n    linux /live/vmlinuz %s quiet\n    initrd /live/initrd.img\n}\n" "$LIVE_TITLE" "$LIVE_LINE" > "$STAGE/boot/live.cfg"
+    # The line that changes nothing is the first line of the menu too.
+    { sed -n '1,2p' "$STAGE/boot/grub.cfg"; cat "$STAGE/boot/live.cfg"; sed '1,2d' "$STAGE/boot/grub.cfg"; } > "$STAGE/boot/grub.new" && mv "$STAGE/boot/grub.new" "$STAGE/boot/grub.cfg"
     printf 'label live\n  menu label %s\n  kernel /live/vmlinuz\n  append %s initrd=/live/initrd.img quiet\n' "$LIVE_TITLE" "$LIVE_LINE" >> "$STAGE/boot/isolinux.cfg"
     printf 'label install\n  menu label %s\n  kernel /%s/vmlinuz\n  append %s initrd=/%s/initrd.gz --- quiet\n' "$TITLE" "$ARCH_DIR" "$LINE" "$ARCH_DIR" >> "$STAGE/boot/isolinux.cfg"
     # With two lines, the line that changes nothing is the one that starts by itself (after 30
     # seconds). The install line erases a disk, so the person chooses it.
-    sed -i -e 's/^set default=0$/set default=1/' -e 's/^set timeout=10$/set timeout=30/' "$STAGE/boot/grub.cfg"
+    sed -i -e 's/^set timeout=10$/set timeout=30/' "$STAGE/boot/grub.cfg"
     sed -i -e 's/^default statecraft$/default live/' -e 's/^prompt 0$/prompt 1/' -e 's/^timeout 100$/timeout 300/' "$STAGE/boot/isolinux.cfg"
     printf 'say Statecraft: press Enter to try Statecraft with no change to this PC.\nsay To install, type the word install and press Enter. The install erases the first disk of this PC.\n' >> "$STAGE/boot/isolinux.cfg"
   fi

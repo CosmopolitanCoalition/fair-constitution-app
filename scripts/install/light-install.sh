@@ -246,6 +246,9 @@ act "unpack the interface files into $REL_DIR/public" tar -xzf "$REL_DIR/cga-ass
 if [ "$DRY" != "1" ] && [ ! -f "$REL_DIR/public/build/manifest.json" ]; then
   fail "The interface files of $VERSION have no manifest. Nothing was started."
 fi
+# The web server puts the media folder of this box at public/media/Subjects. It cannot make that
+# folder itself, because it opens the interface files read-only.
+[ "$DRY" = "1" ] || mkdir -p "$REL_DIR/public/media/Subjects"
 set_env CGA_VERSION "$VERSION"
 set_env CGA_RELEASE_DIR "./release/$VERSION"
 

@@ -119,6 +119,8 @@ assert_contains "the service runs the install script" "$U" 'ExecStart=/bin/bash 
 assert_contains "the service runs only until the first start is finished" "$U" 'ConditionPathExists=!/var/lib/statecraft-firstboot/done'
 assert_contains "the service has no time limit" "$U" 'TimeoutStartSec=infinity'
 assert_contains "the lines of the first start show on the first screen" "$U" 'TTYPath=/dev/tty1'
+assert_contains "the lines go to that screen on every processor type" "$U" 'StandardOutput=tty'
+assert_contains "the login line waits for the first start" "$U" 'Before=getty@tty1.service'
 
 # ── (4) the image ──────────────────────────────────────────────────────────────────────────────
 echo "(4) the image"
@@ -126,6 +128,7 @@ B="$T/build"; export STUB_LOG="$B/log"; mkdir -p "$B/src/scripts/install" "$B/sr
 cp -R "$USB" "$B/src/scripts/install/usb"
 cp "$REPO/scripts/baseline/load_baseline.sh" "$B/src/scripts/baseline/"
 cp "$REPO/scripts/install/light_lib.sh" "$B/src/scripts/install/"
+mkdir -p "$B/src/scripts/release" && cp "$REPO/scripts/release/build-local.sh" "$B/src/scripts/release/"
 printf '01\tjurisdictions\t"id", "name"\tselect 1\n02\tlegislatures\t"id"\tselect 1\n' > "$B/base/baseline_spec.tsv"
 cp "$B/base/baseline_spec.tsv" "$B/src/scripts/baseline/baseline_spec.tsv"
 printf 'places' > "$B/base/01_jurisdictions.copy.zst"; printf 'chambers' > "$B/base/02_legislatures.copy.zst"

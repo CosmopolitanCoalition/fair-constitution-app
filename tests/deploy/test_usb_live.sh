@@ -104,6 +104,7 @@ B="$T/build"; export STUB_LOG="$B/log"; mkdir -p "$B/src/scripts/install" "$B/sr
 cp -R "$USB" "$B/src/scripts/install/usb"
 cp "$REPO/scripts/baseline/load_baseline.sh" "$B/src/scripts/baseline/"
 cp "$REPO/scripts/install/light_lib.sh" "$B/src/scripts/install/"
+mkdir -p "$B/src/scripts/release" && cp "$REPO/scripts/release/build-local.sh" "$B/src/scripts/release/"
 printf '01\tjurisdictions\t"id", "name"\tselect 1\n' > "$B/base/baseline_spec.tsv"
 cp "$B/base/baseline_spec.tsv" "$B/src/scripts/baseline/baseline_spec.tsv"
 printf 'places' > "$B/base/01_jurisdictions.copy.zst"
@@ -147,7 +148,8 @@ for word in nopersistence noswap systemd.swap=0 systemd.gpt_auto=0; do
 done
 live_line=$(grep -F 'boot=live' "$G")
 case "$live_line" in *preseed*|*auto=true*) fail "the live line reads the answer file of the installer";; *) pass "the live line starts no installer";; esac
-assert_contains "the line that changes nothing starts by itself" "$G" "set default=1"
+assert_contains "the line that changes nothing starts by itself" "$G" "set default=0"
+assert_contains "it is the first line of the menu" <(grep -m1 menuentry "$G") "Try Statecraft"
 assert_contains "the BIOS menu starts the line that changes nothing by itself" "$I" "default live"
 assert_contains "the BIOS menu says how to install" "$I" "type the word install"
 assert_contains "the BIOS menu has the install label" "$I" "label install"
@@ -262,6 +264,7 @@ new_pc failstart
 start env STUB_START_RC=1; rc=$?
 assert_eq "a start of Statecraft that fails stops live mode (exit 3)" "$rc" "3"
 assert_contains "the stop line says that nothing was written to a disk" "$F/out.txt" "Nothing was written to a disk of this PC"
+assert_contains "the stop line stays on the first screen" "$F/root/etc/issue.d/statecraft.issue" "Statecraft stopped: Statecraft did not start"
 assert_no_path "live mode is not marked as running" "$F/root/run/statecraft-live/done"
 
 # -- (4) the service ----------------------------------------------------------------------------
@@ -270,6 +273,8 @@ U="$USB/statecraft-live.service"
 assert_contains "the service runs the start script" "$U" 'ExecStart=/bin/bash /opt/statecraft-live/live-start.sh'
 assert_contains "the service runs only in a live system" "$U" 'ConditionKernelCommandLine=boot=live'
 assert_contains "the lines show on the first screen" "$U" 'TTYPath=/dev/tty1'
+assert_contains "the lines go to that screen on every processor type" "$U" 'StandardOutput=tty'
+assert_contains "the login line waits for the start" "$U" 'Before=getty@tty1.service'
 assert_contains "the README names live mode" "$USB/README.md" "Try Statecraft (no change to this PC)"
 for f in build-live.sh live-root.sh live-store.sh live-start.sh statecraft-live.service; do
   assert_absent "no line of $f has a Windows line end" "$USB/$f" $'\r'

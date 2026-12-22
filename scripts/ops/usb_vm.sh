@@ -5,7 +5,7 @@
 #   bash scripts/ops/usb_vm.sh start [--iso FILE] [--net none|on]   start the PC (from the stick when --iso is given)
 #   bash scripts/ops/usb_vm.sh shot FILE.png        a picture of the screen of the PC
 #   bash scripts/ops/usb_vm.sh key KEY [KEY...]     press keys, one after the other (names of QEMU: ret, down, tab, ctrl-alt-f2)
-#   bash scripts/ops/usb_vm.sh type "TEXT"          type a text (plain letters, digits, space and simple signs)
+#   bash scripts/ops/usb_vm.sh type "TEXT"          type a text (US keyboard)
 #   bash scripts/ops/usb_vm.sh click X Y            move the pointer to a point of the screen (0 to 100 percent) and click
 #   bash scripts/ops/usb_vm.sh state                runs or off, the memory it uses, the size of its disk on this box
 #   bash scripts/ops/usb_vm.sh wait-off [SECONDS]   wait until the PC is off (default 1200)
@@ -50,7 +50,10 @@ case "$cmd" in
     off; docker rm -f "$NAME" >/dev/null 2>&1
     [ -z "$iso" ] || [ -f "$iso" ] || die "no image at $iso"
     free_mb=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo)
-    [ "$free_mb" -ge $(( MEM + 512 )) ] || die "this box has $free_mb MB free; the PC needs $MEM MB and 512 MB stay free"
+    # earlyoom stops the largest program when less than a tenth of the memory is free (read on Vinculum
+    # 2026-12-22: it stopped this PC and a program of the box). A tenth and 256 MB stay free.
+    keep_mb=$(awk '/^MemTotal:/{print int($2/10240) + 256}' /proc/meminfo)
+    [ "$free_mb" -ge $(( MEM + keep_mb )) ] || die "this box has $free_mb MB free; the PC needs $MEM MB and $keep_mb MB stay free. Give a smaller VM_MEM_MB or wait"
     make_image
     [ -f "$DIR/disk.raw" ] || new_disk
     rm -f "$DIR/monitor" "$DIR/qmp"
@@ -93,6 +96,10 @@ case "$cmd" in
         [a-z0-9]) keys+=("$c") ;; [A-Z]) keys+=("shift-$(printf '%s' "$c" | tr 'A-Z' 'a-z')") ;;
         ' ') keys+=(spc) ;; .) keys+=(dot) ;; ,) keys+=(comma) ;; -) keys+=(minus) ;; _) keys+=(shift-minus) ;; /) keys+=(slash) ;;
         :) keys+=(shift-semicolon) ;; '|') keys+=(shift-backslash) ;; '@') keys+=(shift-2) ;; '=') keys+=(equal) ;; '!') keys+=(shift-1) ;;
+        '>') keys+=(shift-dot) ;; '<') keys+=(shift-comma) ;; ';') keys+=(semicolon) ;; '&') keys+=(shift-7) ;; '*') keys+=(shift-8) ;;
+        '$') keys+=(shift-4) ;; '(') keys+=(shift-9) ;; ')') keys+=(shift-0) ;; "'") keys+=(apostrophe) ;; '"') keys+=(shift-apostrophe) ;;
+        '+') keys+=(shift-equal) ;; '?') keys+=(shift-slash) ;; '#') keys+=(shift-3) ;; '%') keys+=(shift-5) ;; '~') keys+=(shift-grave_accent) ;;
+        '{') keys+=(shift-bracket_left) ;; '}') keys+=(shift-bracket_right) ;; '[') keys+=(bracket_left) ;; ']') keys+=(bracket_right) ;; '\\') keys+=(backslash) ;;
         *) die "this sign cannot be typed: $c" ;;
       esac
     done

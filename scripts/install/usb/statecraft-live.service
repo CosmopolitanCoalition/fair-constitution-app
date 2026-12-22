@@ -4,14 +4,17 @@
 [Unit]
 Description=Statecraft live mode (nothing is written to the disks of this PC)
 After=local-fs.target systemd-user-sessions.service
+Before=getty@tty1.service
 ConditionKernelCommandLine=boot=live
 ConditionPathExists=!/run/statecraft-live/done
 
 [Service]
 Type=oneshot
 ExecStart=/bin/bash /opt/statecraft-live/live-start.sh
-StandardOutput=journal+console
-StandardError=journal+console
+# The lines show on the first screen of the PC, on every processor type. The login line of that
+# screen waits until this service ends.
+StandardOutput=tty
+StandardError=tty
 TTYPath=/dev/tty1
 TimeoutStartSec=infinity
 RemainAfterExit=yes
