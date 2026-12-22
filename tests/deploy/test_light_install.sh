@@ -24,6 +24,11 @@
 #   (7) SD card           an SD card is named in plain words and the write settings are lowered.
 #   (8) get-started       `get-started.sh --dry-run` on a 1 GB host chooses light by itself,
 #                         says so, and changes nothing.
+#   (9) no network        CGA_OFFLINE=1 (the USB stick): the app image is checked by its own
+#                         checksum, nothing is downloaded, a wrong image is refused.
+#   (10) no release       a 2 GB host with no published release (HTTP 404) builds its light install
+#                         one time and starts it; a second run with the same code builds nothing;
+#                         a build that fails starts nothing and says so.
 #
 # Run from the repo:  bash tests/deploy/test_light_install.sh
 #
@@ -205,6 +210,75 @@ assert_contains "it says the choice" "$WS/out.log" "This computer gets the light
 assert_eq "no file changed" "$(snapshot "$WS")" "$before"
 ( cd "$WS" && PATH="$WS/bin:$PATH" DOCKER_LOG="$WS/docker.log" CGA_HOST_MB=16384 bash get-started.sh --dry-run > "$WS/out2.log" 2>&1 )
 assert_contains "a 16 GB host gets the full install" "$WS/out2.log" "This computer gets the full install."
+rm -rf "$WS"
+
+echo "(9) an install with no network, as the USB stick does it"
+ID="sha256:$(printf 'b%.0s' $(seq 1 64))"
+offline_release() { # offline_release <dir>: the release of the stick, with the checksum of the image itself
+  make_release "$1" usb-1
+  ( cd "$1/download/vusb-1" && printf 'app=statecraft-app:usb-1\napp_id=%s\n' "$ID" > images-usb-1.txt && sha256sum cga-assets-usb-1.tar.gz images-usb-1.txt > SHA256SUMS )
+}
+image_stub() { # image_stub <ws>: docker answers for one image, STUB_IMAGE_ID
+  cat > "$1/bin/docker" <<'STUB'
+#!/usr/bin/env bash
+echo "docker $*" >> "$DOCKER_LOG"
+case "$1 ${2:-}" in
+  "info "*) case "$*" in *MemTotal*) echo 2147483648 ;; esac; exit "${STUB_INFO_RC:-1}" ;;
+  "image inspect") [ -n "${STUB_IMAGE_ID:-}" ] || exit 1; echo "$STUB_IMAGE_ID" ;;
+esac
+exit 0
+STUB
+}
+for got in "$ID" "sha256:other"; do
+  WS="$(make_ws)"; REL="$(mktemp -d)"; offline_release "$REL"; image_stub "$WS"
+  ( cd "$WS" && PATH="$WS/bin:$PATH" DOCKER_LOG="$WS/docker.log" STUB_IMAGE_ID="$got" CGA_OFFLINE=1 CGA_HOST_MB=2048 CGA_VERSION=usb-1 \
+    CGA_RELEASE_BASE="$(file_url "$REL")" CGA_DISK_SOURCE=/dev/mmcblk0p2 bash scripts/install/light-install.sh > "$WS/out.log" 2>&1 )
+  rc=$?
+  assert_absent "no image is downloaded" "$WS/docker.log" " pull"
+  if [ "$got" = "$ID" ]; then
+    assert_eq "the install with no network ends well" "$rc" 0
+    assert_contains "the image of the stick is used" "$WS/.env" "CGA_APP_IMAGE=statecraft-app:usb-1"
+    assert_contains "the light node starts" "$WS/docker.log" "up -d --no-build"
+  else
+    [[ $rc -ne 0 ]] && pass "another image under the same name stops the install" || fail "another image under the same name stops the install"
+    assert_contains "it says so" "$WS/out.log" "REFUSED: the app image statecraft-app:usb-1"
+    assert_absent "nothing is started" "$WS/docker.log" "up -d"
+  fi
+  rm -rf "$WS" "$REL"
+done
+
+echo "(10) a small computer with no published release builds its light install"
+WS="$(make_ws)"; image_stub "$WS"
+mkdir -p "$WS/scripts/release" "$WS/public/build"
+cp "$REPO/scripts/release/build-local.sh" "$WS/scripts/release/"
+printf '{}\n' > "$WS/public/build/manifest.json"; printf '<?php\n' > "$WS/public/index.php"
+printf '0123456789abcdef\n' > "$WS/.usb-commit"
+REAL_CURL="$(command -v curl)"
+cat > "$WS/bin/curl" <<STUB
+#!/usr/bin/env bash
+case "\$*" in *http_code*latest/download/VERSION*) printf 404; exit 0 ;; esac
+# curl on Windows (Git Bash) needs the drive path in a file address.
+args=(); for a in "\$@"; do case "\$a" in file:///*) command -v cygpath >/dev/null 2>&1 && a="file:///\$(cygpath -m "\${a#file://}")" ;; esac; args+=("\$a"); done
+exec "$REAL_CURL" "\${args[@]}"
+STUB
+chmod +x "$WS/bin/curl"
+small() { ( cd "$WS" && : > "$WS/docker.log" && PATH="$WS/bin:$PATH" GIT_CEILING_DIRECTORIES="$(dirname "$WS")" DOCKER_LOG="$WS/docker.log" STUB_INFO_RC=0 CGA_HOST_MB=2048 CGA_NO_PULL=1 CGA_SYSTEM_CHANGES=yes \
+  CGA_ROOM_VOICE=no CGA_ROOM_SCREEN=no CGA_DISK_SOURCE=/dev/sda1 "$@" bash get-started.sh --no-pull > "$WS/out.log" 2>&1 < /dev/null ); }
+small env STUB_IMAGE_ID=; rc=$?
+[[ $rc -ne 0 ]] && pass "a build that gives no image stops the install" || fail "a build that gives no image stops the install"
+assert_contains "the stop is in plain words" "$WS/out.log" "The light install could not be built. Nothing was started."
+assert_absent "nothing is started" "$WS/docker.log" "up -d"
+small env STUB_IMAGE_ID="$ID"; rc=$?
+assert_eq "the install ends well" "$rc" 0
+assert_contains "the person reads that this computer builds it" "$WS/out.log" "This computer builds its light install now"
+assert_contains "the version names the code" "$WS/.env" "CGA_VERSION=local-0123456789ab"
+assert_contains "the image that was built here is used" "$WS/.env" "CGA_APP_IMAGE=statecraft-app:local-0123456789ab"
+assert_contains "the light node starts" "$WS/docker.log" "up -d --no-build"
+assert_absent "no image is asked from a registry" "$WS/docker.log" " pull"
+small env STUB_IMAGE_ID="$ID"; rc=$?
+assert_eq "a second run ends well" "$rc" 0
+assert_absent "a second run with the same code builds nothing" "$WS/out.log" "This computer builds its light install now"
+[[ $FAILS -eq 0 ]] || tail -n 25 "$WS/out.log"
 rm -rf "$WS"
 
 echo

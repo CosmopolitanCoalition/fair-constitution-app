@@ -2117,6 +2117,7 @@ light_source() {
     INSTALL_KIND=full
     return 0
   fi
+  set_env CGA_INSTALL_PROFILE light   # a second run goes on with the light install, not the full one
   say "      $(txt S0_1_light_local "No prebuilt release is published yet. This computer builds its light install now, one time (20 to 60 minutes).")"
   bash scripts/release/build-local.sh "local-${id:-code}" "$APP_DIR/dist/local-release" \
     || fail "$(txt S0_1_light_local_failed "The light install could not be built. Nothing was started. Check the network, then run this again: it goes on from the parts that are done.")"
@@ -2124,6 +2125,8 @@ light_source() {
 }
 if [ "$(choose_install_kind)" = "light" ]; then light_source; fi
 if [ "$(choose_install_kind)" = "light" ]; then
+  # The choice is written now, so a run that stops half way goes on with the light install.
+  set_env CGA_INSTALL_PROFILE light
   say "$(txt S0_1_step4_light "[4/5] This computer gets the light install: your own tools and your household. Hosting a community stays dormant here.")"
   configure_map_data "$FIRST_RUN"
   record_archive_identity
