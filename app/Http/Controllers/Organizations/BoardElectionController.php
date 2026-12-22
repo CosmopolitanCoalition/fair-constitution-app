@@ -108,6 +108,8 @@ class BoardElectionController extends Controller
             'seated' => $this->seated($board),
             'roomHref' => $board && app(BoardRoomAccess::class)->allows($request->user(), $board)
                 ? '/rooms/board/'.$board->id : null,
+            // W-0892: the current board, for the guides of its meeting and its proceedings page.
+            'boardId' => $boardIsCurrent ? (string) $board->id : null,
             'can' => [
                 // The same R-23 gate the F-ORG-003/004 handlers enforce; the
                 // engine re-asserts on POST — the UI flag is UX only. Worker

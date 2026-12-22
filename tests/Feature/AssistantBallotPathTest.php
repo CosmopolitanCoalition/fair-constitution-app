@@ -8,8 +8,15 @@ use App\Domain\Forms\FormRegistry;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RedirectIfSetupIncomplete;
 use App\Models\AuditEntry;
+use App\Models\Board;
+use App\Models\BoardSeat;
+use App\Models\ChamberVote;
+use App\Models\ChamberVoteTally;
 use App\Models\ElectionRace;
+use App\Models\Organization;
+use App\Models\PublicRecord;
 use App\Models\User;
+use App\Models\VoteCast;
 use App\Services\Assistant\Approvals;
 use App\Services\Assistant\AssistantTools;
 use App\Services\Assistant\BallotSeal;
@@ -17,6 +24,8 @@ use App\Services\Assistant\BallotTools;
 use App\Services\Assistant\FormCoverage;
 use App\Services\Assistant\TurnRedactor;
 use App\Services\AuditService;
+use App\Services\Organizations\OrgBoardService;
+use App\Services\SettingsResolver;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -55,7 +64,7 @@ class AssistantBallotPathTest extends TestCase
             config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
         }
 
-        foreach (['approvals', 'ballots', 'ballot_envelopes', 'candidacies', 'election_races', 'elections', 'legislature_district_jurisdictions',
+        foreach (['vote_casts', 'chamber_vote_tallies', 'chamber_votes', 'board_seats', 'boards', 'organizations', 'public_records', 'approvals', 'ballots', 'ballot_envelopes', 'candidacies', 'election_races', 'elections', 'legislature_district_jurisdictions',
             'legislature_type_b_panel_jurisdictions', 'residency_confirmations', 'jurisdictions', 'instance_settings', 'audit_log', 'users'] as $table) {
             Schema::dropIfExists($table);
         }
@@ -812,6 +821,126 @@ class AssistantBallotPathTest extends TestCase
         // A card made from spoken names still names the page.
         $this->say($ann, "Cast my ballot: first {$e['names'][2]}, second {$e['names'][0]}.")->assertOk()->assertJsonPath('page.link', '/elections/ranked-ballot');
         $this->assertNotNull($this->card($ann));
+    }
+
+    /**
+     * A board with three seated members and one chair ballot open on it. The real services of the
+     * board vote run on tables made from the model columns.
+     *
+     * @return array{org: string, vote: string, seats: list<string>, names: list<string>, people: list<User>}
+     */
+    private function boardWithOpenChairBallot(string $orgName): array
+    {
+        foreach ([Organization::class, Board::class, BoardSeat::class, ChamberVote::class, ChamberVoteTally::class, VoteCast::class, PublicRecord::class] as $class) {
+            $model = new $class;
+            if (Schema::hasTable($model->getTable())) {
+                continue;
+            }
+            Schema::create($model->getTable(), function ($t) use ($model) {
+                if ($model instanceof PublicRecord) {
+                    $t->bigIncrements('seq');
+                }
+                foreach (array_unique(array_merge($model->getFillable(), ['id', 'created_at', 'updated_at', 'deleted_at'])) as $column) {
+                    match ($column) {
+                        'is_tiebreak' => $t->boolean($column)->default(false),
+                        'id' => $t->string('id')->unique(),
+                        default => $t->text($column)->nullable(),
+                    };
+                }
+            });
+        }
+        $settings = $this->createMock(SettingsResolver::class);
+        $settings->method('resolveInt')->willReturnCallback(fn ($place, $key, $fallback = null) => $fallback);
+        $this->app->instance(SettingsResolver::class, $settings);
+        $org = (string) Str::uuid();
+        $board = (string) Str::uuid();
+        $place = $this->place('Testville');
+        Organization::query()->forceCreate(['id' => $org, 'name' => $orgName, 'status' => 'active', 'jurisdiction_id' => $place, 'board_id' => $board]);
+        Board::query()->forceCreate(['id' => $board, 'boardable_type' => 'organizations', 'boardable_id' => $org, 'status' => 'forming',
+            'composition_valid' => false, 'owner_seats' => 3, 'worker_seats' => 0]);
+        [$seats, $names, $people] = [[], [], []];
+        foreach (['Zarah', 'Bram', 'Imre'] as $n => $first) {
+            $people[$n] = $this->person($names[$n] = $first.' Q'.Str::lower(Str::random(7)));
+            $seats[$n] = (string) Str::uuid();
+            BoardSeat::query()->forceCreate(['id' => $seats[$n], 'board_id' => $board, 'seat_class' => 'owner_elected', 'seat_no' => $n + 1,
+                'holder_user_id' => $people[$n]->id, 'status' => 'seated', 'is_chair' => false]);
+        }
+        $vote = app(OrgBoardService::class)->openChairElection(Board::query()->findOrFail($board));
+
+        return ['org' => $org, 'vote' => (string) $vote->id, 'seats' => $seats, 'names' => $names, 'people' => $people];
+    }
+
+    /**
+     * Work row W-0911: a board chair ballot (F-ORG-010) goes through the ballot card as an election
+     * ballot does. Same card, same seal, one cast. The one difference is said before the cast: a
+     * board vote is public.
+     */
+    public function test_a_board_chair_ballot_goes_through_the_card_the_seal_and_the_path_of_the_board_page(): void
+    {
+        $outsider = $this->person('Ann');
+        $b = $this->boardWithOpenChairBallot('Riverton Bakery');
+        [$zarah, $bram] = $b['people'];
+        $e = ['ids' => $b['seats'], 'names' => $b['names']];
+
+        // A person with no seat gets no card and reads no name of the board.
+        $none = $this->say($outsider, "Cast my board chair ballot: first {$b['names'][1]}.")->assertOk()->assertJsonPath('tool', BallotTools::BOARD_CHAIR);
+        $this->assertStringContainsString('No board chair ballot is open for a seat of yours', (string) $none->json('text'));
+        $this->assertStringNotContainsString('Riverton Bakery', (string) $none->json('text'));
+        $this->assertNull($this->card($outsider));
+
+        // Asked with no names, the answer opens the page of the act and says that the vote is public.
+        $open = $this->say($zarah, 'Open my board chair ballot.')->assertOk()->assertJsonPath('page.link', '/flows/board-chair-vote');
+        $this->assertStringContainsString(BallotTools::BOARD_CHAIR_PUBLIC, (string) $open->json('text'));
+        $this->assertNull($this->card($zarah));
+
+        // With names, a card waits and nothing is cast. The ranking is in the seal only.
+        $reply = $this->say($zarah, "Cast my board chair ballot: first {$b['names'][2]}, second {$b['names'][1]}.")->assertOk();
+        $this->assertNoChoiceIn((string) $reply->json('text'), ['ids' => $e['ids'], 'names' => [$b['names'][1], $b['names'][2]]], 'The answer');
+        $this->assertStringContainsString(BallotTools::BOARD_CHAIR_PUBLIC, (string) $reply->json('text'));
+        $card = $this->card($zarah);
+        $this->assertSame(['pending', 'ballot', 'high', BallotTools::BOARD_CHAIR, null], [$card->status, $card->kind, $card->risk, $card->tool, $card->sealed]);
+        $this->assertSame(0, VoteCast::query()->count(), 'Nothing is cast before the card is approved.');
+        $this->assertSame([$b['seats'][2], $b['seats'][1]], BallotSeal::open((string) $card->id, (string) $zarah->id, BallotSeal::held((string) $card->id))['choices']);
+        $this->assertNoChoiceIn($this->kept(), $e, 'A store, while the card waits,');
+
+        // The card on her own screen shows the board, the order and the member not ranked. Bram sees no card of hers.
+        $shown = $this->actingAs($zarah)->postJson('/assistant-ballot-cards')->assertOk()->json('cards');
+        $this->assertCount(1, $shown);
+        $this->assertSame(['board_chair', 'Riverton Bakery'], [$shown[0]['kind'], $shown[0]['race']['label']]);
+        $this->assertSame([$b['names'][2], $b['names'][1]], array_column($shown[0]['choices'], 'name'));
+        $this->assertSame([$b['seats'][0]], array_column($shown[0]['others'], 'id'));
+        $this->actingAs($bram)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
+
+        // She changes the order on the card and approves. The ballot is cast once, from her seat, through F-ORG-010.
+        $picked = [$b['seats'][1], $b['seats'][2], $b['seats'][0]];
+        $this->actingAs($zarah)->postJson("/assistant-ballot-cards/{$card->id}/approve", ['rankings' => $picked])->assertOk()
+            ->assertJsonPath('ok', true)->assertJsonPath('text', BallotTools::BOARD_CHAIR_DONE);
+        $cast = VoteCast::query()->sole();
+        $this->assertSame([$b['seats'][0], $b['vote'], 'F-ORG-010', $picked], [(string) $cast->board_seat_id, (string) $cast->vote_id, $cast->cast_via_form, $cast->rankings]);
+        $this->assertNull(BallotSeal::held((string) $card->id));
+        $this->actingAs($zarah)->postJson("/assistant-ballot-cards/{$card->id}/approve")->assertStatus(409);
+        $again = $this->say($zarah, "Cast my board chair ballot: first {$b['names'][1]}.")->assertOk();
+        $this->assertStringContainsString('already cast', (string) $again->json('text'));
+        $turns = DB::table('assistant_messages')->where('user_id', $zarah->id)->pluck('body')->all();
+        $this->assertSame([TurnRedactor::BALLOT], array_values(array_unique($turns)), 'Every stored turn of the ballot is the fixed sentence.');
+
+        // A card planted for a person with no seat is refused by the form, and its seal is destroyed.
+        $made = app(Approvals::class)->create($outsider->id, ['kind' => 'ballot', 'risk' => 'high', 'title' => 'Cast your board chair ballot', 'minutes' => 10]);
+        DB::table('assistant_approvals')->where('id', $made->id)->update(['tool' => BallotTools::BOARD_CHAIR, 'tool_args' => json_encode(['card' => $made->id])]);
+        BallotSeal::keep((string) $made->id, (string) $outsider->id, ['organization_id' => $b['org'], 'seat_id' => $b['seats'][1], 'vote_id' => $b['vote'], 'choices' => [$b['seats'][1]]], now()->addMinutes(10));
+        $late = $this->actingAs($outsider)->postJson("/assistant-ballot-cards/{$made->id}/approve")->assertOk()->assertJsonPath('ok', false)->json('text');
+        $this->assertStringContainsString('Only a currently seated member', (string) $late);
+        $this->assertNull(BallotSeal::held((string) $made->id));
+        $this->assertSame(1, VoteCast::query()->count());
+
+        // The form has its own tool, and the refusal lines speak of the general form tool only.
+        $row = array_column(FormCoverage::rows(), null, 'id')['F-ORG-010'];
+        $this->assertSame(['own', BallotTools::BOARD_CHAIR], [$row['via'], $row['tool']]);
+        foreach (['F-IND-007' => 'cast my ballot', 'F-IND-008' => 'cast my referendum ballot', 'F-ORG-010' => 'cast my board chair ballot'] as $form => $words) {
+            $line = (string) \App\Services\Assistant\Forms\FormFields::refusal($form);
+            $this->assertStringStartsWith('The general form tool does not file', $line);
+            $this->assertStringContainsString('its own card: say "'.$words.'"', $line);
+        }
     }
 
     public function test_names_are_read_in_the_order_they_are_said(): void

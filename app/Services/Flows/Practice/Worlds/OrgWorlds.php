@@ -43,6 +43,13 @@ use Ramsey\Uuid\Uuid;
  *                   open for candidates with one race, the first member's candidacy checked by the
  *                   election board (bound to the race), the second member's not checked yet. A sample
  *                   party whose agent is the person holds a request of the first candidate to endorse.
+ *   org2-board-meeting  (work row W-0892) a sample workshop with a full board of owner seats: the
+ *                   person and the cast `members`. With `seat` chair the person is the chair and no
+ *                   meeting is open. With `seat` member the first cast member is the chair and has
+ *                   opened a meeting through the real form.
+ *   org2-meeting    (work row W-0898) a sample workshop owned by its workers. The person and the cast
+ *                   `members` are active members and own one equal part each. Cast `agent` is its agent.
+ *                   No meeting is open and no change of structure waits.
  */
 final class OrgWorlds
 {
@@ -69,6 +76,8 @@ final class OrgWorlds
             'org2-workers' => $this->workers($holder, $cast, $names('members'), $names('voters'), $one('agent'), (int) ($with['workers'] ?? 0), $key),
             'org2-agreement' => $this->agreement($one('party')),
             'org2-endorse' => $this->endorse($holder, $cast, $names('members'), $key),
+            'org2-board-meeting' => $this->boardMeeting($holder, $cast, $names('members'), (string) ($with['seat'] ?? 'member'), $key),
+            'org2-meeting' => $this->members($holder, $cast, $names('members'), $one('agent'), $key),
         };
     }
 
@@ -159,6 +168,47 @@ final class OrgWorlds
 
         return ['id' => $election, 'election_id' => $election, 'race_id' => $race, 'organization_id' => $org, 'jurisdiction_id' => $place,
             'candidacies' => $candidacies];
+    }
+
+    /** A seated board that meets (work row W-0892). */
+    private function boardMeeting(User $holder, array $cast, array $members, string $seat, \Closure $key): array
+    {
+        $now = now();
+        $place = $this->place($key('place'));
+        $org = $this->organization($key('organization'), $place, 'Sample workshop', Organization::STRUCTURE_WORKER_OWNED, null, 0);
+        $others = $this->users($cast, $members);
+        $people = $seat === 'chair' ? [$holder, ...array_values($others)] : [...array_values($others), $holder];
+        $board = $this->boardOf($org, count($people), 0, 0, $key);
+        foreach ($people as $i => $user) {
+            DB::table('board_seats')->where('id', $key('seat:'.($i + 1)))->update(['holder_user_id' => (string) $user->getKey(),
+                'status' => BoardSeat::STATUS_SEATED, 'is_chair' => $i === 0, 'updated_at' => $now]);
+            SampleOffices::forget($user);
+        }
+        DB::table('boards')->where('id', $board)->update(['chair_seat_id' => $key('seat:1'), 'status' => Board::STATUS_ACTIVE, 'updated_at' => $now]);
+        if ($seat !== 'chair') {
+            app(\App\Services\Flows\Civic\BoardMeetingGuide::class)->run('bm.open', \App\Services\Flows\FlowHolder::person($people[0]),
+                ['board_id' => $board, 'title' => 'Sample board meeting', 'agenda' => 'Sample item: the workshop room']);
+        }
+
+        return ['id' => $org, 'organization_id' => $org, 'board_id' => $board, 'jurisdiction_id' => $place];
+    }
+
+    /** An organization whose members meet and own it in equal parts (work row W-0898). */
+    private function members(User $holder, array $cast, array $members, ?User $agent, \Closure $key): array
+    {
+        $now = now();
+        $place = $this->place($key('place'));
+        $org = $this->organization($key('organization'), $place, 'Sample workshop', Organization::STRUCTURE_WORKER_OWNED, $agent, 0);
+        foreach (['holder' => $holder] + $this->users($cast, $members) as $ref => $user) {
+            DB::table('org_memberships')->insert(['id' => $key('membership:'.$ref), 'organization_id' => $org, 'user_id' => (string) $user->getKey(),
+                'kind' => OrgMembership::KIND_MEMBER, 'status' => OrgMembership::STATUS_ACTIVE, 'applied_at' => $now, 'accepted_at' => $now,
+                'created_at' => $now, 'updated_at' => $now]);
+            DB::table('org_ownership_stakes')->insert(['id' => $key('stake:'.$ref), 'organization_id' => $org, 'holder_type' => 'users',
+                'holder_id' => (string) $user->getKey(), 'units' => '1', 'acquired_via' => 'founding', 'as_of' => $now, 'created_at' => $now, 'updated_at' => $now]);
+            SampleOffices::forget($user);
+        }
+
+        return ['id' => $org, 'organization_id' => $org, 'jurisdiction_id' => $place];
     }
 
     /** A sample place with an id that is the same on every request of the person. */

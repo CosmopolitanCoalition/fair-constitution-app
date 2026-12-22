@@ -16,6 +16,7 @@ import PageScaffold from '@/Components/Surface/PageScaffold.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
+import FlowLaunchCards from '@/Components/Flows/FlowLaunchCards.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ proceedings: Object, actHref: String, settingsHref: String, backHref: String });
@@ -24,6 +25,9 @@ const state = ref(props.proceedings);
 const busy = ref(false), error = ref(''), notice = ref('');
 const can = computed(() => state.value.can || {});
 const isOrg = computed(() => state.value.body?.type === 'organization');
+// The board of an organization (W-0892) uses the rule of its organization, and a dispute goes to the organization.
+const isBoard = computed(() => state.value.body?.type === 'board');
+const bodyId = computed(() => state.value.body?.id || '');
 const openMeeting = computed(() => (state.value.meetings || []).find(m => m.status === 'open') || null);
 
 const motion = ref({ text: '', in_meeting: true });
@@ -94,11 +98,18 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
 </script>
 
 <template>
-    <PageScaffold :title="t('c_personal.opr_title', { name: state.body.name })">
-        <template #intro>{{ t('c_personal.opr_intro') }}</template>
+    <PageScaffold :title="isBoard ? t('c_personal.opr_title_board', { name: state.body.name }) : t('c_personal.opr_title', { name: state.body.name })">
+        <template #intro>{{ isBoard ? t('c_personal.opr_intro_board') : t('c_personal.opr_intro') }}</template>
         <p><Link :href="backHref">{{ t('c_personal.opr_back') }}</Link></p>
         <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
         <p v-if="error" role="alert" class="settings-notice settings-notice--error">{{ error }}</p>
+
+        <!-- W-0898 and W-0892: the same acts with a guide, one step on each screen. -->
+        <FlowLaunchCards v-if="isOrg" surface="organizations.proceedings" :subject="'organization:' + bodyId" :level="3" />
+        <template v-else-if="isBoard">
+            <FlowLaunchCards surface="organizations.board.chair" :subject="'board:' + bodyId" :level="3" />
+            <FlowLaunchCards surface="organizations.board.member" :subject="'board:' + bodyId" :level="3" />
+        </template>
 
         <section class="app-setting-card" aria-labelledby="opr-rules">
             <h3 id="opr-rules">{{ t('c_personal.opr_rules') }}</h3>
@@ -106,7 +117,8 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
             <p class="muted">{{ t('c_personal.opr_rule_needs', { yes: state.thresholds.required_yes, of: state.thresholds.serving }) }}</p>
             <p>{{ state.public ? t('c_personal.opr_public_now') : t('c_personal.opr_private_now') }}</p>
             <p v-if="state.public_fixed" class="muted">{{ t('c_personal.opr_public_fixed') }}</p>
-            <template v-if="can.officer && !state.public_fixed">
+            <p v-if="isBoard" class="muted">{{ t('c_personal.opr_rule_of_org') }}</p>
+            <template v-if="can.officer && !state.public_fixed && !isBoard">
                 <Field :label="t('c_personal.opr_rule_label')"><template #control="{ id }">
                     <select :id="id" v-model="rules.motion_rule" class="field-input">
                         <option v-for="r in state.rules" :key="r" :value="r">{{ ruleWord(r) }}</option>
@@ -166,7 +178,7 @@ const ruleWord = r => t(`c_personal.opr_rule_${r}`);
                 </article>
             </section>
 
-            <section v-if="can.member" class="app-setting-card" aria-labelledby="opr-disputes">
+            <section v-if="can.member && !isBoard" class="app-setting-card" aria-labelledby="opr-disputes">
                 <h3 id="opr-disputes">{{ t('c_personal.opr_disputes') }}</h3>
                 <p class="muted">{{ t('c_personal.opr_not_a_court') }}</p>
                 <form class="stack" @submit.prevent="fileDispute">

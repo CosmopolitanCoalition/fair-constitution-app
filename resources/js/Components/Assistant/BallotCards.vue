@@ -11,6 +11,9 @@
  *
  * A referendum card (ruling 2026-12-19, `voice-ballot-kinds`) shows the question and the yes or
  * no the person said. The person can change the choice on the card before they approve.
+ *
+ * A board chair card (W-0911) shows the board and the ranking in order, as a ranked ballot does.
+ * It says one more thing: a board vote is public, so the ranking is published after the cast.
  */
 import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -25,6 +28,10 @@ const failed = ref('');
 const done = ref(null); // { ok, text, receipt } of the card decided last on this screen
 const adding = ref({}); // card id -> the id picked in the "add a name" list
 
+/* A ranked card keeps an order: an election ballot and a board chair ballot. */
+const ordered = card => card.kind === 'ranked' || card.kind === 'board_chair';
+const head = card => (card.kind === 'board_chair' ? t('c_personal.blt_card_chair') : (ordered(card) ? t('c_personal.blt_card') : t('c_personal.blt_card_approval')));
+const intro = card => (card.kind === 'board_chair' ? t('c_personal.blt_chair_intro') : (ordered(card) ? t('c_personal.blt_order_intro', { seats: card.race.seats }) : t('c_personal.blt_approval_intro')));
 /* Each card gets its own lists to change. `others` holds the names not chosen yet. A card the person already changed keeps its changes. */
 const hold = list => {
     cards.value = (list || []).map(c => cards.value.find(old => old.id === c.id && old.changed) || { ...c, choices: [...c.choices], others: [...c.others], changed: false });
@@ -98,16 +105,17 @@ watch(() => props.turn, load);
                 <Btn variant="secondary" size="sm" :disabled="busy" @click="decide(card, false)">{{ t('c_personal.blt_refuse') }}</Btn>
             </div>
         </section>
-        <section v-for="card in cards.filter(c => c.kind !== 'referendum')" :key="card.id" class="ballot-card" :aria-label="t('c_personal.blt_card')">
-            <p class="ballot-card-head">{{ card.kind === 'ranked' ? t('c_personal.blt_card') : t('c_personal.blt_card_approval') }}</p>
+        <section v-for="card in cards.filter(c => c.kind !== 'referendum')" :key="card.id" class="ballot-card" :aria-label="head(card)">
+            <p class="ballot-card-head">{{ head(card) }}</p>
             <strong>{{ card.race.label }}</strong>
-            <p class="muted">{{ card.kind === 'ranked' ? t('c_personal.blt_order_intro', { seats: card.race.seats }) : t('c_personal.blt_approval_intro') }}</p>
-            <component :is="card.kind === 'ranked' ? 'ol' : 'ul'" class="ballot-card-list">
+            <p class="muted">{{ intro(card) }}</p>
+            <p v-if="card.kind === 'board_chair'"><strong>{{ t('c_personal.blt_chair_public') }}</strong></p>
+            <component :is="ordered(card) ? 'ol' : 'ul'" class="ballot-card-list">
                 <li v-for="(c, i) in card.choices" :key="c.id">
                     <span class="ballot-card-name">{{ c.name || t('c_personal.blt_no_name') }}</span>
                     <span class="ballot-card-acts">
-                        <Btn v-if="card.kind === 'ranked'" variant="ghost" size="sm" :disabled="busy || i === 0" :aria-label="t('c_personal.blt_up', { name: c.name })" @click="move(card, i, -1)">{{ t('c_personal.blt_up_short') }}</Btn>
-                        <Btn v-if="card.kind === 'ranked'" variant="ghost" size="sm" :disabled="busy || i === card.choices.length - 1" :aria-label="t('c_personal.blt_down', { name: c.name })" @click="move(card, i, 1)">{{ t('c_personal.blt_down_short') }}</Btn>
+                        <Btn v-if="ordered(card)" variant="ghost" size="sm" :disabled="busy || i === 0" :aria-label="t('c_personal.blt_up', { name: c.name })" @click="move(card, i, -1)">{{ t('c_personal.blt_up_short') }}</Btn>
+                        <Btn v-if="ordered(card)" variant="ghost" size="sm" :disabled="busy || i === card.choices.length - 1" :aria-label="t('c_personal.blt_down', { name: c.name })" @click="move(card, i, 1)">{{ t('c_personal.blt_down_short') }}</Btn>
                         <Btn variant="ghost" size="sm" :disabled="busy || card.choices.length < 2" :aria-label="t('c_personal.blt_off', { name: c.name })" @click="takeOff(card, i)">{{ t('c_personal.blt_off_short') }}</Btn>
                     </span>
                 </li>
@@ -122,7 +130,7 @@ watch(() => props.turn, load);
             </div>
             <p class="muted">{{ t('c_personal.blt_kept') }}</p>
             <div class="ballot-card-row">
-                <Btn variant="primary" size="sm" :disabled="busy" @click="decide(card, true)">{{ card.kind === 'ranked' ? t('c_personal.blt_approve') : t('c_personal.blt_approve_approval') }}</Btn>
+                <Btn variant="primary" size="sm" :disabled="busy" @click="decide(card, true)">{{ ordered(card) ? t('c_personal.blt_approve') : t('c_personal.blt_approve_approval') }}</Btn>
                 <Btn variant="secondary" size="sm" :disabled="busy" @click="decide(card, false)">{{ t('c_personal.blt_refuse') }}</Btn>
             </div>
         </section>

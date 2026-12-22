@@ -72,9 +72,9 @@ class FormFields
     public const REFUSED = [
         'F-IND-001' => 'An account is made on the sign-up page. It needs a password, and the assistant never takes a password.',
         'F-IND-005' => 'A location check is sent by your device. It cannot be typed or spoken.',
-        'F-IND-007' => 'A ballot is secret. You mark it yourself on the ballot page.',
-        'F-IND-008' => 'A referendum vote is secret. It goes through its own ballot card, or you cast it on the ballot page.',
-        'F-ORG-010' => 'A board chair ballot is a ranked ballot. You mark it yourself on the board page.',
+        'F-IND-007' => 'The general form tool does not file a ballot, because a ballot is secret. Your ballot has its own card: say "cast my ballot". You can also mark it yourself on the ballot page.',
+        'F-IND-008' => 'The general form tool does not file a referendum ballot, because the ballot is secret. It has its own card: say "cast my referendum ballot". You can also mark it yourself on the ballot page.',
+        'F-ORG-010' => 'The general form tool does not file a ranked ballot. The board chair ballot has its own card: say "cast my board chair ballot". You can also mark it yourself on the board page.',
         'F-EDU-001' => 'A training check is answered by you on the lesson page.',
         // Lane N1: the forms that stay without a tool, each with its reason of law or safety.
         'F-LEG-010' => 'Your order of committees is a ranking. The assistant never carries a ranking outside the ballot path, so no ballot order can pass through this tool. You set it in the committee preference guide or on its page.',

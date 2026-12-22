@@ -591,6 +591,11 @@ Route::get('/organizations/{organization}/proceedings', [\App\Http\Controllers\P
     ->whereUuid('organization')->middleware('throttle:60,1,opr-read')->name('proceedings.organization');
 Route::post('/organizations/{organization}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'actOrganization'])
     ->whereUuid('organization')->middleware(['auth', 'throttle:30,1,opr-act'])->name('proceedings.organization.act');
+// Work row W-0892: the meetings and motions of the board of an organization.
+Route::get('/organizations/{organization}/board-proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'board'])
+    ->whereUuid('organization')->middleware('throttle:60,1,opr-read')->name('proceedings.board');
+Route::post('/organizations/{organization}/board-proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'actBoard'])
+    ->whereUuid('organization')->middleware(['auth', 'throttle:30,1,opr-act'])->name('proceedings.board.act');
 // Every /household route needs sign-in (NodeSurfacePagesTest). A household that chose public shows its record to signed-in non-members.
 Route::get('/household/{household}/proceedings', [\App\Http\Controllers\Proceedings\BodyProceedingsController::class, 'household'])
     ->whereUuid('household')->middleware(['auth', 'throttle:60,1,opr-read'])->name('proceedings.household');
