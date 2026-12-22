@@ -40,8 +40,9 @@ use Tests\TestCase;
  *     "live_room"): camera, microphone, go live, stop, invite a guest, let them in, end the call.
  *   - With no private room in front the words go on, so "mute me" stays the command of a phone call
  *     and a live civic room keeps its own words.
- *   - "Go live" names the services the person connected and never an address or a key. On a box
- *     with no stream server it says so and sends nothing to the display.
+ *   - "Go live" asks which connected accounts go live, by name and never by address or key, and
+ *     starts after the answer only (operator ruling 2026-12-20). On a box with no stream server it
+ *     says so and sends nothing to the display.
  *   - A stream target with the person's own address and key (the template "rtmp") is kept sealed,
  *     and the stream server is told to send to it: here a local test receiver address.
  *
@@ -292,7 +293,6 @@ class PersonalRoomVoiceTest extends TestCase
             'mute me' => ['mute', 'Your microphone is off.'],
             'unmute me' => ['unmute', 'Your microphone is on.'],
             'join the call' => ['start', 'Joining the call of the room.'],
-            'go live' => ['go_live', 'The room is going live on this box. The watch link is on the screen.'],
             'stop the broadcast' => ['stop_live', 'The broadcast is stopping.'],
             'invite a guest' => ['invite', 'A guest link is on the screen. A guest opens it and needs no account.'],
             'let them in' => ['admit', 'Letting the guests in.'],
@@ -303,6 +303,103 @@ class PersonalRoomVoiceTest extends TestCase
             $this->assertSame('room', $this->by, $words);
             $this->assertSame([PersonalRoomVoice::ROOM_ACT, $act], $this->act($ann), $words);
         }
+    }
+
+    private function connect(User $person, string $provider, string $name): void
+    {
+        $secretId = app(\App\Services\Credentials\PersonalSecrets::class)->keep((string) $person->id, $name, $provider, 'fixture-stream-name');
+        DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $person->id, 'provider' => $provider, 'enabled' => true,
+            'config' => json_encode(['server' => self::RECEIVER, '_label' => $name]), 'secret_id' => $secretId, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    public function test_go_live_asks_first_and_starts_only_on_the_confirmed_accounts(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $this->showing($ann, '/civic/rooms/ab12cd34ef');
+
+        // No account: this box alone is asked for. Nothing starts before the yes.
+        $this->assertSame('Go live on this box?', $this->hears($ann, 'go live'));
+        $this->assertNull($this->act($ann));
+        $this->assertSame('The room is going live on this box. The watch link is on the screen.', $this->hears($ann, 'yes'));
+        $this->assertSame([PersonalRoomVoice::ROOM_ACT, 'go_live:box'], $this->act($ann));
+        // One yes answers one question.
+        $this->hears($ann, 'yes');
+        $this->assertNull($this->act($ann));
+
+        $this->connect($ann, 'youtube_key', 'My channel');
+        $this->connect($ann, 'twitch_key', 'My games');
+        $all = array_column(app(\App\Services\Broadcast\StreamTargets::class)->accounts((string) $ann->id), 'key');
+        sort($all);
+        $this->assertSame(['twitch_key', 'youtube_key'], $all);
+        $answers = [
+            'yes' => ['box', 'youtube_key', 'twitch_key'],
+            'all of them' => ['box', 'youtube_key', 'twitch_key'],
+            'only YouTube' => ['youtube_key'],
+            'YouTube and this box' => ['box', 'youtube_key'],
+            'just this box' => ['box'],
+            'my channel' => ['youtube_key'],
+            'all but Twitch' => ['box', 'youtube_key'],
+            'no' => null,
+            'cancel' => null,
+        ];
+        foreach ($answers as $words => $places) {
+            $asked = $this->hears($ann, 'go live');
+            $this->assertStringStartsWith('Go live on this box and on: ', $asked, $words);
+            $this->assertStringContainsString('YouTube', $asked);
+            $this->assertStringContainsString('Twitch', $asked);
+            $this->assertNull($this->act($ann), $words);
+            $said = $this->hears($ann, $words);
+            $act = $this->act($ann);
+            if ($places === null) {
+                $this->assertSame('The room does not go live.', $said, $words);
+                $this->assertNull($act, $words);
+
+                continue;
+            }
+            $this->assertSame(PersonalRoomVoice::ROOM_ACT, $act[0] ?? null, $words);
+            $this->assertStringStartsWith('go_live:', $act[1]);
+            $this->assertEqualsCanonicalizing($places, explode(',', substr($act[1], 8)), $words);
+        }
+
+        // Other words start nothing and leave the question open.
+        $this->hears($ann, 'go live');
+        $this->hears($ann, 'turn on the porch light and YouTube');
+        $this->assertNull($this->act($ann));
+        $this->hears($ann, 'only Twitch');
+        $this->assertSame([PersonalRoomVoice::ROOM_ACT, 'go_live:twitch_key'], $this->act($ann));
+
+        // "Go live on YouTube" asks for that account alone.
+        $this->assertSame('Go live on: YouTube Live (stream key)?', $this->hears($ann, 'go live on YouTube'));
+        $this->hears($ann, 'yes');
+        $this->assertSame([PersonalRoomVoice::ROOM_ACT, 'go_live:youtube_key'], $this->act($ann));
+
+        // The question ends by itself.
+        $this->hears($ann, 'go live');
+        $this->travel(2)->minutes();
+        $this->showing($ann, '/civic/rooms/ab12cd34ef');
+        $this->hears($ann, 'yes');
+        $this->assertNull($this->act($ann));
+        $this->travelBack();
+
+        // The person left the room before the yes: nothing starts. Another person's yes is no answer.
+        $this->showing($ann, '/civic/rooms/ab12cd34ef');
+        $this->hears($ann, 'go live');
+        $bo = $this->person('bo@example.test');
+        $this->showing($bo, '/civic/rooms/ab12cd34ef');
+        $this->hears($bo, 'yes');
+        $this->assertNull($this->act($bo));
+        $this->showing($ann, '/workspace');
+        $this->assertSame('Your room is not on the screen. Say: start my personal room.', $this->hears($ann, 'yes'));
+        $this->assertNull($this->act($ann));
+
+        // The box hears its own question: no answer, and the person's yes after it still counts.
+        $this->showing($ann, '/civic/rooms/ab12cd34ef');
+        $asked = $this->hears($ann, 'go live');
+        \App\Services\Assistant\Voice\OwnSpeech::remember((string) $ann->id, $asked);
+        $this->hears($ann, 'this box');
+        $this->assertNull($this->act($ann));
+        $this->hears($ann, 'yes');
+        $this->assertNotNull($this->act($ann));
     }
 
     public function test_with_no_private_room_in_front_the_words_go_on(): void
@@ -341,12 +438,17 @@ class PersonalRoomVoiceTest extends TestCase
         DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $ann->id, 'provider' => 'rtmp', 'enabled' => true,
             'config' => json_encode(['server' => self::RECEIVER, '_label' => 'My test receiver']), 'secret_id' => $secretId, 'created_at' => now(), 'updated_at' => now()]);
 
-        $said = $this->hears($ann, 'go live');
+        $asked = $this->hears($ann, 'go live');
+        $this->assertSame('Go live on this box and on: Stream target (RTMP)? To choose, say only and the names.', $asked);
+        $this->assertNull($this->act($ann), 'nothing starts before the answer');
+        $said = $this->hears($ann, 'yes');
 
         $this->assertSame('The room is going live on this box and on: Stream target (RTMP).', $said);
-        $this->assertStringNotContainsString($key, $said);
-        $this->assertStringNotContainsString('127.0.0.1', $said);
-        $this->assertSame([PersonalRoomVoice::ROOM_ACT, 'go_live'], $this->act($ann));
+        foreach ([$asked, $said] as $words) {
+            $this->assertStringNotContainsString($key, $words);
+            $this->assertStringNotContainsString('127.0.0.1', $words);
+        }
+        $this->assertSame([PersonalRoomVoice::ROOM_ACT, 'go_live:box,rtmp'], $this->act($ann));
 
         // The page then starts the broadcast with the same request as the button. The key is kept
         // sealed, no page gets it, and the stream server is told to send to the test receiver.

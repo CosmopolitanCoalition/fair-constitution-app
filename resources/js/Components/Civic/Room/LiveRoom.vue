@@ -20,7 +20,7 @@ import { useRoomParticipants } from '@/composables/useRoomParticipants.js';
 import { useSpoken } from '@/lib/spokenAct';
 import { ROOM_ACT, callStep } from '@/lib/roomActs.js';
 import { sayToPage } from '@/lib/spokenAct';
-import { LIVE_ACT, LIVE_PART, liveCallStep } from '@/lib/liveRoomActs.js';
+import { LIVE_ACT, LIVE_PART, liveCallStep, readLiveAct } from '@/lib/liveRoomActs.js';
 import ChamberStage from './ChamberStage.vue';
 import VoiceControls from './VoiceControls.vue';
 import BroadcastPanel from './BroadcastPanel.vue';
@@ -153,13 +153,13 @@ watch(rawState, (state) => {
     wanted = { mic: null, camera: null };
     applyMedia(want);
 });
-useSpoken(LIVE_ACT, (act) => {
+useSpoken(LIVE_ACT, (said) => {
     if (props.callMode !== 'private') return;
-    const step = liveCallStep(act, { inCall: mine.value && rawState.value === 'connected', micOn: micEnabled.value, cameraOn: cameraEnabled.value });
+    const step = liveCallStep(readLiveAct(said)?.act, { inCall: mine.value && rawState.value === 'connected', micOn: micEnabled.value, cameraOn: cameraEnabled.value });
     if (step.leave) leave();
     else if (step.join) { wanted = { mic: step.mic, camera: step.camera }; if (!mine.value) onJoin(); }
     else applyMedia(step);
-    sayToPage(LIVE_PART, act);
+    sayToPage(LIVE_PART, said);
 });
 </script>
 
@@ -201,6 +201,7 @@ useSpoken(LIVE_ACT, (act) => {
             :in-call="connectionState === 'connected' || connectionState === 'reconnecting'"
             :participants="participants"
             :display-names="displayNames"
+            :sharing-screen="v.screenShareEnabled.value || v.mediaPending.value.screen"
         />
     </div>
 </template>

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import {
-    LIVE_ACT, LIVE_ACTS, LIVE_PART, PERSONAL_ROOM_ACT, followLiveAct, liveBroadcastChoice, liveBroadcastStep, liveCallStep, liveGuestStep, roomPath,
+    LIVE_ACT, LIVE_ACTS, LIVE_BOX, LIVE_PART, PERSONAL_ROOM_ACT, followLiveAct, liveBroadcastChoice, liveBroadcastStep, liveCallStep, liveGuestStep, pullLine, readLiveAct, roomPath,
 } from '../../resources/js/lib/liveRoomActs.js';
 
 const src = async (path) => readFile(new URL('../../' + path, import.meta.url), 'utf8');
@@ -51,6 +51,7 @@ test('an act of the room in front goes to the page; an unknown act and another a
     const d = display(ROOM);
     assert.equal(followLiveAct({ act: LIVE_ACT, arg: 'go_live' }, d.io), true);
     assert.equal(followLiveAct({ act: LIVE_ACT, arg: 'delete everything' }, d.io), true);
+    assert.equal(followLiveAct({ act: LIVE_ACT, arg: 'delete:box' }, d.io), true);
     assert.equal(followLiveAct({ act: 'nav', arg: '/workspace' }, d.io), false);
     assert.equal(followLiveAct(null, d.io), false);
     assert.deepEqual(d.log, [['say', LIVE_ACT, 'go_live']]);
@@ -91,10 +92,38 @@ test('"go live" starts the broadcast in the call, waits for the join out of it, 
     assert.equal(liveBroadcastStep('mute', { inCall: true, phase: 'idle', ready: true }), null);
 });
 
-test('a broadcast started by voice goes to this box and to every connected stream account', () => {
-    assert.deepEqual(liveBroadcastChoice([{ key: 'youtube_key', name: 'My channel' }, { key: 'rtmp', name: 'Test receiver' }]), { onNode: true, accounts: ['youtube_key', 'rtmp'] });
-    assert.deepEqual(liveBroadcastChoice([]), { onNode: true, accounts: [] });
-    assert.deepEqual(liveBroadcastChoice(), { onNode: true, accounts: [] });
+test('a broadcast started by voice goes to the confirmed places only, and with none it does not start', async () => {
+    assert.deepEqual(readLiveAct('go_live:box,youtube_key'), { act: 'go_live', places: ['box', 'youtube_key'] });
+    assert.deepEqual(readLiveAct('mute'), { act: 'mute', places: [] });
+    assert.deepEqual(readLiveAct('go_live:box,<script>'), { act: 'go_live', places: ['box'] });
+    for (const bad of ['dance', 'dance:box', '', null, 7]) assert.equal(readLiveAct(bad), null, String(bad));
+
+    const accounts = [{ key: 'youtube_key', name: 'My channel' }, { key: 'rtmp', name: 'Test receiver' }];
+    assert.deepEqual(liveBroadcastChoice(['box', 'youtube_key', 'rtmp'], accounts), { onNode: true, accounts: ['youtube_key', 'rtmp'] });
+    assert.deepEqual(liveBroadcastChoice(['youtube_key'], accounts), { onNode: false, accounts: ['youtube_key'] });
+    assert.deepEqual(liveBroadcastChoice(['box'], accounts), { onNode: true, accounts: [] });
+    // "Go live" with no confirmed place, and an account that is gone: nothing starts.
+    assert.equal(liveBroadcastChoice([], accounts), null);
+    assert.equal(liveBroadcastChoice(['twitch'], accounts), null);
+    assert.equal(liveBroadcastChoice(), null);
+    assert.match(await src('app/Services/Assistant/Voice/PersonalRoomVoice.php'), new RegExp(`BOX = '${LIVE_BOX}'`));
+});
+
+test('the address for other tools shows on request only, and never while this display shares its screen', async () => {
+    const url = 'rtmp://192.0.2.7:1935/out/fixture';
+    assert.equal(pullLine({ url }), 'button');
+    assert.equal(pullLine({ url, asked: true }), 'line');
+    assert.equal(pullLine({ url, asked: true, sharing: true }), 'hidden');
+    assert.equal(pullLine({ url, sharing: true }), 'hidden');
+    assert.equal(pullLine({ asked: true }), 'hidden');
+
+    const panel = await src('resources/js/Components/Civic/Room/BroadcastPanel.vue');
+    // One place prints the address, inside the asked-for line. A share that starts takes the request back.
+    assert.equal(panel.match(/\{\{ broadcast\.info\.pull_url \}\}/g).length, 1);
+    assert.match(panel, /<p v-if="pull === 'line'"[^>]*>.*broadcast\.info\.pull_url/);
+    assert.match(panel, /watch\(\(\) => \[props\.sharingScreen, broadcast\.info\?\.id\], \(\) => \{ pullAsked\.value = false; \}, \{ flush: 'sync' \}\)/);
+    // The room says when the display shares, and already when the person is choosing the screen.
+    assert.match(await src('resources/js/Components/Civic/Room/LiveRoom.vue'), /:sharing-screen="v\.screenShareEnabled\.value \|\| v\.mediaPending\.value\.screen"/);
 });
 
 test('"invite a guest" makes a link where the person may; "let them in" admits only guests that wait', () => {
@@ -113,15 +142,15 @@ test('the display, the call, the broadcast panel and the guest panel are wired t
     const room = await src('resources/js/Components/Civic/Room/LiveRoom.vue');
     // One taker of the act: the call. It passes the act on to the panels.
     assert.match(room, /useSpoken\(LIVE_ACT,/);
-    assert.match(room, /liveCallStep\(act,/);
-    assert.match(room, /sayToPage\(LIVE_PART, act\)/);
+    assert.match(room, /liveCallStep\(readLiveAct\(said\)\?\.act,/);
+    assert.match(room, /sayToPage\(LIVE_PART, said\)/);
     // Only a private room takes these acts.
     assert.match(room, /if \(props\.callMode !== 'private'\) return;/);
 
     const panel = await src('resources/js/Components/Civic/Room/BroadcastPanel.vue');
     assert.match(panel, /useSpoken\(LIVE_PART, spokenLive\)/);
     assert.match(panel, /liveBroadcastStep\(act,/);
-    assert.match(panel, /liveBroadcastChoice\(accounts\.value\)/);
+    assert.match(panel, /liveBroadcastChoice\(places, accounts\.value\)/);
     assert.doesNotMatch(panel, /useSpoken\(LIVE_ACT/);
 
     const guests = await src('resources/js/Components/Civic/Room/GuestHostPanel.vue');

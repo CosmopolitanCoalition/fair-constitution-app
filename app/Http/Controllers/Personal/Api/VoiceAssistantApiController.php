@@ -162,6 +162,17 @@ class VoiceAssistantApiController extends Controller
 
             return response()->json(['mode' => 'decision', 'text' => $said, 'speech' => $said, 'follow' => false, 'approval_window' => 0, 'answered_by' => self::RULES] + $voice());
         }
+        // Work row W-0545, operator ruling 2026-12-20: the answer to "Go live on this box and on ...?". It comes before the
+        // approvals, so a yes to this question approves no other request.
+        $live = app(\App\Services\Assistant\Voice\PersonalRoomVoice::class)->answer($uid, $data['message']);
+        if ($live !== null) {
+            $live = $sealed($live);
+            if ($live !== '') {
+                $keep($live);
+            }
+
+            return response()->json(['mode' => 'command', 'text' => $live, 'speech' => $live, 'follow' => $live === '', 'approval_window' => 0, 'answered_by' => self::RULES] + $voice());
+        }
         $confirm = app(\App\Services\Assistant\Voice\SpokenConfirmation::class);
         $confirm::$asked = null;
         $said = $approvals->spoken($uid, $data['message'], $keyId);
