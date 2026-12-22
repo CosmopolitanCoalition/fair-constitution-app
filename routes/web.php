@@ -327,6 +327,8 @@ Route::middleware('auth')->prefix('settings/mail')->group(function () {
     Route::post('/keys', [$nm, 'makeKey'])->middleware('throttle:10,1,nml-keys')->name('settings.mail.keys');
     Route::post('/check', [$nm, 'check'])->middleware('throttle:10,1,nml-check')->name('settings.mail.check');
     Route::post('/address', [$nm, 'confirmAddress'])->middleware('throttle:10,1,nml-address')->name('settings.mail.address');
+    Route::post('/hosted', [$nm, 'hosted'])->middleware('throttle:20,1,nml-hosted')->name('settings.mail.hosted');
+    Route::post('/host', [$nm, 'host'])->middleware('throttle:20,1,nml-host')->name('settings.mail.host');
     Route::get('/files/{id}', [$nm, 'file'])->whereUuid('id')->middleware('throttle:60,1,nml-file')->name('settings.mail.file');
 });
 // Lane dav-sync (W-0680): calendar and contact sync with phone apps. The setup card and the person's app passwords.

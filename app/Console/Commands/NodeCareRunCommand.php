@@ -2,11 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Models\User;
 use App\Services\NodeCare\NodeCopies;
 use App\Services\NodeCare\NodeCopyDrill;
 use App\Services\NodeCare\NodeCopyHolder;
 use App\Services\NodeCare\NodeWatches;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Lane node-watch-copies (W-0742, W-0668) - one pass of node care, once a minute: check the nodes
@@ -15,11 +17,17 @@ use Illuminate\Console\Command;
  *
  * With --read-back the command writes one whole copy back from its copy home into a folder, for
  * the operator's full restore: then `backup:restore-people --from=<folder>`.
+ *
+ * With --drill the command brings one item back from one copy and compares it with the original,
+ * with the key this box seals its copies with.
  */
 class NodeCareRunCommand extends Command
 {
     protected $signature = 'node:care-run
         {--seconds=0 : Seconds to spend sending copies in this run (0 = the setting)}
+        {--drill= : The id of one copy to run a restore drill on}
+        {--item= : With --drill, the table, the dumped file or the path of a file. Empty takes any one file of a file copy}
+        {--person= : With --drill, the email address of the person whose rows are compared}
         {--read-back= : The id of one copy to write back from its copy home}
         {--to= : With --read-back, the folder to write the backup into}
         {--key-file= : With --read-back, a file that holds the backup key. It must be outside the folder}';
@@ -28,6 +36,9 @@ class NodeCareRunCommand extends Command
 
     public function handle(NodeWatches $watches, NodeCopies $copies, NodeCopyHolder $holder, NodeCopyDrill $drill): int
     {
+        if ($this->option('drill')) {
+            return $this->drill($drill, $copies);
+        }
         if ($this->option('read-back')) {
             $to = (string) $this->option('to');
             $keyFile = (string) $this->option('key-file');
@@ -42,7 +53,10 @@ class NodeCareRunCommand extends Command
 
                 return self::FAILURE;
             }
-            $this->info("The copy is written to $to. Restore it with: php artisan backup:restore-people --from=$to --key-file=$keyFile");
+            $this->info("The copy is written to $to.");
+            if (is_file(rtrim($to, '/').'/users.jsonl.gz')) {
+                $this->info("Restore it with: php artisan backup:restore-people --from=$to --key-file=$keyFile");
+            }
 
             return self::SUCCESS;
         }
@@ -58,6 +72,33 @@ class NodeCareRunCommand extends Command
             $this->warn($problem);
         }
         $this->line('Copies removed because their link ended: '.$holder->sweep().'.');
+
+        return self::SUCCESS;
+    }
+
+    private function drill(NodeCopyDrill $drill, NodeCopies $copies): int
+    {
+        $copy = $copies->copy((string) $this->option('drill'));
+        $owner = $copy === null ? null : User::query()->find(DB::table('node_copy_homes')->where('id', $copy->home_id)->value('created_by'));
+        if ($owner === null) {
+            $this->error('This copy was not found, or the owner of its copy home is gone.');
+
+            return self::FAILURE;
+        }
+        $person = trim((string) $this->option('person'));
+        $kind = match ((string) ($copy->kind ?? 'people')) {
+            'files' => 'file', 'matrix' => 'part', default => $person !== '' ? 'person' : 'table',
+        };
+        $run = $drill->drillHere($owner, (string) $copy->id, $kind, (string) $this->option('item'), $person !== '' ? $person : null);
+        if ($run['status'] === 'failed') {
+            $this->error((string) $run['error']);
+
+            return self::FAILURE;
+        }
+        $r = $run['result'];
+        // The name of a file can be private, so only its size and the answer are printed.
+        $this->info($run['status'] === 'matches' ? 'The item came back and matches the original.' : 'The item came back whole. It differs from what is on this box now.');
+        $this->line(isset($r['bytes']) ? "Bytes: {$r['bytes']}. Parts read: {$r['chunks_read']}. Original now: {$r['original']}." : "Rows in the copy: {$r['copy_rows']}. Rows here: {$r['live_rows']}.");
 
         return self::SUCCESS;
     }

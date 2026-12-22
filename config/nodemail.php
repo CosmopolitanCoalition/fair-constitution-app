@@ -50,4 +50,15 @@ return [
 
     // How many people of a household receive a message sent to the household's address.
     'group_members_max' => (int) env('NODE_MAIL_GROUP_MEMBERS_MAX', 50),
+
+    // W-0508: hosted inboxes. The operator of the host changes the first three on the page "Mail on this box".
+    'hosted' => [
+        // How many days mail waits for the box of the person, the room of one inbox, and the most inboxes.
+        'keep_days' => (int) env('NODE_MAIL_HOSTED_KEEP_DAYS', 30),
+        'quota_mb' => (int) env('NODE_MAIL_HOSTED_QUOTA_MB', 50),
+        'people_max' => (int) env('NODE_MAIL_HOSTED_PEOPLE_MAX', 1000),
+        // How often the box of the person collects, and how many inboxes one run handles.
+        'collect_minutes' => (int) env('NODE_MAIL_HOSTED_COLLECT_MINUTES', 5),
+        'batch' => (int) env('NODE_MAIL_HOSTED_BATCH', 100),
+    ],
 ];

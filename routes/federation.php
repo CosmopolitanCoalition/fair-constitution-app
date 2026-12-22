@@ -178,6 +178,10 @@ Route::get('/post-reach/file', [\App\Http\Controllers\Federation\PostReachContro
 Route::post('/relay', [\App\Http\Controllers\Federation\RelayController::class, 'receive'])
     ->middleware('federation.signed');
 
+// Hosted inboxes (W-0508) - a linked box reads the offers, opens, collects or ends an inbox for a person below, or hands over mail for one.
+Route::post('/hosted-inbox', [\App\Http\Controllers\Federation\HostedInboxController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:240,1,hosted-inbox']);
+
 // Lane subkeys (W-0530) - a pinned peer sends a model call under a shared key, a notice that a share is live or ended, or the release of a share. The key never leaves the node that holds it.
 Route::post('/assistant-relay', [\App\Http\Controllers\Federation\AssistantRelayController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:240,1,sbk-relay']);

@@ -5,6 +5,7 @@
  * Everyone signed in sees their mail address on this node, whether their sign-in address is
  * confirmed, and mail they sent that failed. They can ask for a confirmation link, or change their
  * address: the new address counts only after its link is opened.
+ * A place above can host an inbox for people below it. The person accepts or declines each offer.
  * The person who acts for a mail domain sees its DNS records, copies each one, makes the signing
  * key, and checks the records in public DNS when they press Check.
  * The node operator switches the mail server on or off, sets the limits, and asks the box to start
@@ -22,7 +23,7 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import { Link } from '@inertiajs/vue3';
 
 const props = defineProps({ view: Object });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const state = ref(props.view);
 const busy = ref(false), error = ref(''), notice = ref('');
 const newEmail = ref('');
@@ -39,6 +40,19 @@ const LIMIT_LABELS = {
     reset_link_minutes: 'c_personal.nml_limit_reset_link_minutes',
 };
 const LIMIT_KEYS = Object.keys(LIMIT_LABELS);
+// W-0508: inboxes that a place above hosts for people below it.
+const host = ref({ ...(props.view.host || {}) });
+const HOST_LABELS = { keep_days: 'c_personal.nmh_keep_days', quota_mb: 'c_personal.nmh_quota_mb', people_max: 'c_personal.nmh_people_max' };
+const HOST_KEYS = Object.keys(HOST_LABELS);
+const STATES = {
+    offered: ['c_personal.nmh_state_offered', 'info', 'mail'], waiting: ['c_personal.nmh_state_waiting', 'warn', 'clock'], accepted: ['c_personal.nmh_state_accepted', 'ok', 'check'],
+    declined: ['c_personal.nmh_state_declined', 'muted', 'minus'], ending: ['c_personal.nmh_state_ending', 'warn', 'clock'], ended: ['c_personal.nmh_state_ended', 'muted', 'minus'],
+};
+const canAccept = o => o.offered && ['offered', 'declined', 'ended'].includes(o.status);
+const hosted = (action, o) => call('/hosted', { action, key: o?.key }, { look: t('c_personal.nmh_looked'), accept: t('c_personal.nmh_accepted'), decline: t('c_personal.nmh_declined'), end: t('c_personal.nmh_ended') }[action]);
+const saveHost = () => call('/host', { offered: !!host.value.offered, ...Object.fromEntries(HOST_KEYS.map(k => [k, host.value[k] === '' ? null : host.value[k]])) }, t('c_personal.nml_saved'));
+const closeInbox = i => call('/host', { close: i.id }, t('c_personal.nmh_ended'));
+const mb = n => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format((n || 0) / 1048576);
 
 async function call(path, data, done) {
     busy.value = true; error.value = ''; notice.value = '';
@@ -46,7 +60,7 @@ async function call(path, data, done) {
         const r = await csrfFetch(`/settings/mail${path}`, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.message || t('c_personal.failed'));
-        if (j.account) { state.value = j; limits.value = { ...(j.settings || {}) }; }
+        if (j.account) { state.value = j; limits.value = { ...(j.settings || {}) }; host.value = { ...(j.host || {}) }; }
         if (done) notice.value = done;
         return j;
     } catch (e) { error.value = e.message; return null; } finally { busy.value = false; }
@@ -117,6 +131,55 @@ async function copy(text) {
                     </li>
                 </ul>
             </template>
+        </section>
+
+        <section class="frame-card" aria-labelledby="nml-hosted">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="mail" size="sm" /></span><h2 id="nml-hosted">{{ t('c_personal.nmh_title') }}</h2></div>
+            <p>{{ t('c_personal.nmh_note') }}</p>
+            <p v-if="!state.hosted?.length" class="frame-row-s">{{ t('c_personal.nmh_none') }}</p>
+            <ul v-else class="frame-list">
+                <li v-for="o in state.hosted" :key="o.key" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ o.name }}</span>
+                        <span class="frame-row-s nm-value">{{ o.address }}</span>
+                        <span class="frame-row-s nm-value">{{ t('c_personal.nmh_outside', { address: o.mail }) }}</span>
+                        <span v-if="o.here" class="frame-row-s">{{ t('c_personal.nmh_here') }}</span>
+                        <span v-else-if="o.keep_days" class="frame-row-s">{{ t('c_personal.nmh_terms', { days: o.keep_days, mb: o.quota_mb }) }}</span>
+                    </span>
+                    <span class="frame-row-end">
+                        <span class="frame-chip" :class="`frame-chip--${STATES[o.status][1]}`"><Icon :name="STATES[o.status][2]" size="sm" />{{ t(STATES[o.status][0]) }}</span>
+                        <Btn v-if="canAccept(o)" variant="secondary" size="sm" :disabled="busy" :aria-label="t('c_personal.nmh_accept_name', { name: o.name })" @click="hosted('accept', o)">{{ t('c_personal.nmh_accept') }}</Btn>
+                        <Btn v-if="o.status === 'offered'" variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_personal.nmh_decline_name', { name: o.name })" @click="hosted('decline', o)">{{ t('c_personal.nmh_decline') }}</Btn>
+                        <Btn v-if="['accepted', 'waiting'].includes(o.status)" variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_personal.nmh_end_name', { name: o.name })" @click="hosted('end', o)">{{ t('c_personal.nmh_end') }}</Btn>
+                    </span>
+                </li>
+            </ul>
+            <div class="frame-card-foot"><Btn variant="secondary" :disabled="busy" @click="hosted('look')"><Icon name="refresh-cw" size="sm" />{{ t('c_personal.nmh_look') }}</Btn></div>
+        </section>
+
+        <section v-if="state.host" class="frame-card" aria-labelledby="nml-host">
+            <div class="frame-card-head"><span class="frame-mk sp-box" aria-hidden="true"><Icon name="box" size="sm" /></span><h2 id="nml-host">{{ t('c_personal.nmh_op_title') }}</h2></div>
+            <p>{{ t('c_personal.nmh_op_note') }}</p>
+            <p v-if="!state.host.place" class="frame-row-s">{{ t('c_personal.nmh_op_no_place') }}</p>
+            <form v-else class="me-form" @submit.prevent="saveHost">
+                <CheckboxField v-model="host.offered" name="nmh-offered">{{ t('c_personal.nmh_op_offered', { place: state.host.place }) }}</CheckboxField>
+                <div class="me-form-pair">
+                    <Field v-for="k in HOST_KEYS" :id="`nmh-${k}`" :key="k" :label="t(HOST_LABELS[k])"><template #control="{ id }">
+                        <input :id="id" v-model.number="host[k]" type="number" min="1" class="field-input">
+                    </template></Field>
+                </div>
+                <div><Btn variant="primary" type="submit" :disabled="busy">{{ t('c_personal.nml_save') }}</Btn></div>
+            </form>
+            <p class="frame-row-s">{{ t('c_personal.nmh_op_count', { n: state.host.count, mb: mb(state.host.bytes) }) }}</p>
+            <ul v-if="state.host.inboxes.length" class="frame-list">
+                <li v-for="i in state.host.inboxes" :key="i.id" class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t nm-value">{{ i.address }}</span>
+                        <span class="frame-row-s">{{ i.closing ? t('c_personal.nmh_op_closing') : t('c_personal.nmh_op_waiting_mb', { mb: mb(i.bytes) }) }}</span>
+                    </span>
+                    <span class="frame-row-end"><Btn v-if="!i.closing" variant="ghost" size="sm" :disabled="busy" :aria-label="t('c_personal.nmh_end_name', { name: i.address })" @click="closeInbox(i)">{{ t('c_personal.nmh_end') }}</Btn></span>
+                </li>
+            </ul>
         </section>
 
         <section v-for="d in state.domains" :key="d.domain" class="frame-card" :aria-labelledby="`nml-d-${d.domain}`">

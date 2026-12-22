@@ -412,6 +412,59 @@ class ZonesAndRelayTest extends TestCase
     }
 
     /**
+     * W-0506: the speed limit of the relay offer a box took is in the settings of the stream passer.
+     * Outside the hours of the offer, and after the use ended, the passer refuses the streams.
+     */
+    public function test_the_stream_passer_holds_the_speed_limit_and_the_hours_of_a_relay_offer(): void
+    {
+        foreach (['2026_12_18_120000_create_resource_offers', '2027_01_28_100000_resource_offer_hours_and_rate'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        Http::fake(['*' => Http::response(['state' => 'approved'], 200)]);
+        $op = $this->person('op@example.test', true);
+        $oak = $this->otherNode('Oak node', 'oak.elm.earth', 'https://oak.elm.earth.mesh.example.test');
+        $this->actingAs($op)->postJson('/node/zone', ['ipv4' => '198.51.100.7'])->assertOk();
+        $wire = $this->joins($oak, $op);
+        $link = (string) DB::table('peer_links')->where('wire_id', $wire)->value('id');
+        DB::table('peer_links')->where('id', $link)->update(['scopes' => json_encode(['compute'])]);
+        $this->actingAs($op)->postJson('/node/zone/relay/offer', ['link_id' => $link])->assertOk();
+        $this->fromNode($oak, self::RELAY_WIRE, ['type' => 'ask', 'wire_id' => $wire, 'public_key' => $this->tunnelKey(), 'name' => 'oak.elm.earth'])->assertOk();
+        $plan = app(RelayPlan::class);
+
+        // A relay given by hand, with no offer taken: no ceiling.
+        $this->assertSame([], $plan->ceilings());
+        $this->assertStringNotContainsString('bwlim', (string) $plan->passthroughConfig());
+
+        // The box took a relay offer: 2000 kilobits each second, from 8 to 20.
+        $offer = (string) Str::uuid();
+        DB::table('resource_offers')->insert(['id' => $offer, 'resource' => 'relay', 'amount' => 1048576, 'audience_kind' => 'community', 'is_on' => true,
+            'owner_user_id' => (string) $op->id, 'owner_name' => 'Op', 'rate_kbps' => 2000, 'hours_from' => 8, 'hours_to' => 20, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('resource_offer_uses')->insert(['id' => (string) Str::uuid(), 'offer_id' => $offer, 'resource' => 'relay', 'link_id' => $link, 'taker_name' => 'Oak',
+            'amount' => 1048576, 'status' => 'accepted', 'created_at' => now(), 'updated_at' => now()]);
+        $this->travelTo(now()->startOfDay()->addHours(12));
+        $this->assertSame(['10.88.0.2:443' => 2000], $plan->ceilings());
+        $config = (string) $plan->passthroughConfig();
+        // 2000 kilobits are 250000 bytes. One counter for each direction, shared by all streams of the box.
+        foreach (['store bytes_in_rate(1s),bytes_out_rate(1s)', 'filter bwlim-in up limit 250000 key int(1)', 'filter bwlim-out down limit 250000 key int(1)',
+            'tcp-request content set-bandwidth-limit up', 'tcp-response content set-bandwidth-limit down', 'hard-stop-after 60s'] as $line) {
+            $this->assertStringContainsString($line, $config);
+        }
+        $this->assertStringNotContainsString('tcp-request content reject', $config);
+        $this->assertSame(2000, $this->actingAs($op)->getJson('/node/zone/data')->assertOk()->json('relay.relays.0.rate_kbps'));
+
+        // Outside the hours nothing passes. The own names of this box are served as before.
+        $this->travelTo(now()->startOfDay()->addHours(23));
+        $closed = (string) $plan->passthroughConfig();
+        $this->assertStringContainsString("backend box_1\n    # The relay offer of this box is closed now.\n    tcp-request content reject\n", $closed);
+        $this->assertStringContainsString('default_backend own_tls', $closed);
+
+        // The use ends: the offer stays the rule, so nothing passes until the box takes it again.
+        $this->travelTo(now()->startOfDay()->addHours(12));
+        DB::table('resource_offer_uses')->update(['status' => 'ended']);
+        $this->assertSame(['10.88.0.2:443' => 0], $plan->ceilings());
+    }
+
+    /**
      * One TLS session from a client to the relayed box through a relay that copies bytes. The
      * relayed box holds a certificate made here. The relay holds none: it reads the server name
      * from the opening of the stream, asks $route for the box, and copies what passes.
