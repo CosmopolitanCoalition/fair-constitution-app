@@ -72,6 +72,7 @@
     ":name executive": ":name executive",
     ":name has :frac fractional seats (≥ :threshold). Giant jurisdictions cannot be assigned to a district at this level — drill down instead.": ":name has :frac fractional seats (≥ :threshold). Giant jurisdictions cannot be assigned to a district at this level. Drill down instead.",
     ":name has :frac fractional seats (≥ :threshold). Giant jurisdictions cannot be composited — drill down instead.": ":name has :frac fractional seats (≥ :threshold). Giant jurisdictions cannot be composited. Drill down instead.",
+    ":name is calling you.": ":name is calling you.",
     ":name is not a childless leaf giant at its parent's scope (:childcount children) — manual line-drawing applies only to the case composite cannot: a giant with no children.": ":name is not a childless leaf giant at its parent's scope (:childcount children). Manual line-drawing applies only to the case composite cannot: a giant with no children.",
     ":name judiciary": ":name judiciary",
     ":name judiciary (not yet seated)": ":name judiciary (not yet seated)",

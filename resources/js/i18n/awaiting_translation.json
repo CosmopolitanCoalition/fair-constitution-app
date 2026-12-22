@@ -160,6 +160,11 @@
       "wallet.opening"
     ],
     "c_front.json": [
+      "landing.household_intro",
+      "landing.kind_household",
+      "landing.kind_person",
+      "landing.person_intro",
+      "landing.private_home_pill",
       "login.or_with",
       "login.passkey",
       "login.passkey_failed",

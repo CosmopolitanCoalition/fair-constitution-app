@@ -11,6 +11,7 @@ use App\Services\Node\ZoneData;
 use App\Support\CredentialVault;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Client\Request as OutgoingRequest;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -267,6 +268,31 @@ class ZonesAndRelayTest extends TestCase
         $this->assertGreaterThan($before, app(ZoneData::class)->serial());
 
         $this->artisan('node:zone-export', ['--print' => true])->assertExitCode(0);
+    }
+
+    /** W-0680: phones look for the calendar service by name. The exported zone names it only while it is on. */
+    public function test_the_exported_zone_names_the_calendar_and_contact_services_only_while_they_are_on(): void
+    {
+        $op = $this->person('op@example.test', true);
+        $export = function (array $services) use ($op): string {
+            $this->actingAs($op)->postJson('/node/zone', ['ipv4' => '198.51.100.7', 'services' => $services])->assertOk()->assertJsonPath('services_on', $services);
+            $this->assertSame(0, Artisan::call('node:zone-export', ['--print' => true]));
+
+            return Artisan::output();
+        };
+
+        $off = $export([]);
+        $this->assertStringContainsString('@ IN A 198.51.100.7', $off);
+        $this->assertStringNotContainsString('_caldavs', $off);
+        $this->assertStringNotContainsString('_carddavs', $off);
+
+        $on = $export(['calendar', 'contacts']);
+        $this->assertStringContainsString('_caldavs._tcp IN SRV 0 1 443 @', $on);
+        $this->assertStringContainsString('_carddavs._tcp IN SRV 0 1 443 @', $on);
+
+        $contacts = $export(['contacts']);
+        $this->assertStringNotContainsString('_caldavs', $contacts);
+        $this->assertStringContainsString('_carddavs._tcp', $contacts);
     }
 
     public function test_only_an_approved_link_can_ask_for_a_relay_and_plans_do_not_collide(): void

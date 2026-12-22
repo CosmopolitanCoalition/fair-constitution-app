@@ -102,6 +102,24 @@ class NoticeBridge
         ]) !== null;
     }
 
+    /** W-0548: a call in a conversation rings one member. One ring a minute for each conversation and member. */
+    public function conversationCall(string $uid, string $conversationId, string $messageId): bool
+    {
+        if (! $this->on()) {
+            return false;
+        }
+        $key = 'dmcall:'.$conversationId.':'.intdiv(now()->getTimestamp(), 60);
+        if ($this->seen($uid, $key)) {
+            return true;
+        }
+
+        return $this->notifier->toPerson($uid, 'calls', 1, __('Incoming call'), '', $key, [
+            'channels' => ['push'],
+            'push' => ['category' => 'calls', 'event' => $key, 'expires_seconds' => 120,
+                'context' => ['path' => '/messages?open='.$conversationId, 'dm_conversation_id' => $conversationId, 'dm_message_id' => $messageId]],
+        ]) !== null;
+    }
+
     /** A task reminder that came due. Each reminder is raised once. */
     public function taskDue(object $task): bool
     {

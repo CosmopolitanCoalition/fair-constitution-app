@@ -110,6 +110,11 @@ import {
     Volume2,
     VolumeX,
     Wand2,
+    // W-0548: a call on a phone.
+    Phone,
+    PhoneOff,
+    Video,
+    VideoOff,
     // Polish lane two: marks the pages name that had no glyph and drew 'info'.
     Calendar,
     Circle,
@@ -205,6 +210,7 @@ const ICONS = {
     /* Polish lane two: names the pages already use, and the state marks of the shared components. */
     'unlock': LockOpen, 'fullscreen': Maximize, 'check-circle': CircleCheck, 'x-circle': CircleX, 'circle': Circle, 'eye': Eye,
     'calendar': Calendar, 'link': LinkGlyph, 'wallet': Wallet, 'database': Database, 'hard-drive': HardDrive, 'cpu': Cpu,
+    'call': Phone, 'hang-up': PhoneOff, 'video': Video, 'video-off': VideoOff,
     'message-circle': MessageCircle, 'git-branch': GitBranch, 'contrast': Contrast, 'label': Tag, 'wave': Waves,
 };
 

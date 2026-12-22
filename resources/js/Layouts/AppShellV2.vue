@@ -491,6 +491,8 @@ onBeforeUnmount(() => {
                             <summary class="frame-person" :title="t('header.persona')">
                                 <span class="avatar" aria-hidden="true">{{ initials }}</span>
                                 <span class="frame-pname">{{ person?.name }}</span>
+                                <!-- On a phone the messages and the bell are in this menu, so what waits shows here (W-0548). -->
+                                <span v-if="messagesUnread + unread + noticeNeeds > 0" class="frame-dot frame-narrow-dot">{{ messagesUnread + unread + noticeNeeds }}</span>
                             </summary>
                             <div class="popover-panel">
                                 <span class="eyebrow">{{ person?.name }}</span>
@@ -515,7 +517,7 @@ onBeforeUnmount(() => {
                                     {{ t('c_gap_shell_operator.app_shell_v2.settings', 'Settings') }}
                                 </Btn>
                                 <Btn variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="message-square" @click="messenger.togglePanel()">
-                                    {{ t('c_frame.messages') }}
+                                    {{ t('c_frame.messages') }}<template v-if="messagesUnread > 0"> ({{ messagesUnread }})</template>
                                 </Btn>
                                 <Btn as="a" href="/keys" variant="ghost" size="sm" style="inline-size: 100%; justify-content: flex-start" icon="key">
                                     {{ t('c_frame.pg_keys') }}

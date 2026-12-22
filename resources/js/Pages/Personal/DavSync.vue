@@ -14,6 +14,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MePage from '@/Components/Me/MePage.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import { useAnswerInView } from '@/composables/useAnswerInView.js';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
@@ -25,6 +26,7 @@ const { t } = useI18n();
 const fmt = useLocaleFormat();
 const state = ref(props.view);
 const busy = ref(false), error = ref(''), notice = ref('');
+const answers = useAnswerInView([error, notice]); // W-0548: seen on a phone, also when the button is far below
 const appName = ref('');
 const fresh = ref(null); // { name, password } shown once
 const copied = ref('');
@@ -74,8 +76,10 @@ async function copy(text, what) {
             <a href="#dav-app-name" class="btn btn--primary btn--sm"><Icon name="plus" size="sm" />{{ t('c_personal.dav_make') }}</a>
         </template>
 
-        <p v-if="error" role="alert" class="field-error">{{ error }}</p>
-        <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+        <div ref="answers" class="page-answers">
+            <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+            <p v-if="notice" role="status" class="settings-notice">{{ notice }}</p>
+        </div>
 
         <section class="frame-card" aria-labelledby="dav-where">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="globe" size="sm" /></span><h2 id="dav-where">{{ t('c_personal.dav_where_title') }}</h2></div>

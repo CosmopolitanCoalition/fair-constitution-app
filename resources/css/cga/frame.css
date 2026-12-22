@@ -41,6 +41,10 @@
 [data-theme="hc"] .frame-mk { background: var(--gov-bg); border: 2px solid var(--gov-fg); color: var(--gov-fg); }
 
 /* ---------------------------------------------------------------- 1. HEADER */
+/* The header is a column. With the wrap of .app-header the row took the width of its longest title and
+   pushed the assistant and the person menu past the edge of a phone (W-0548). In one line it keeps the
+   width of the screen, and the title is cut with an ellipsis. */
+.app-header.frame-head { flex-wrap: nowrap; }
 .frame-head .hdr-row { gap: var(--space-3); flex-wrap: nowrap; min-block-size: calc(var(--frame-target) + var(--space-2)); }
 .frame-head .wordmark { font-size: var(--text-sm); white-space: nowrap; display: inline-flex; align-items: center; gap: var(--space-2); }
 /* Lane F2: the brand is the logo and the box name. It gives way first: the box name truncates and
@@ -103,6 +107,13 @@
 .frame-bell-needs { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md);
   color: var(--status-warning-fg); background: color-mix(in oklch, var(--status-warning) 16%, var(--gov-surface)); text-decoration: none; }
 
+/* A header button that opens a panel is a summary of .popover, which has a box style of its own.
+   In the frame it looks like the other round buttons (W-0548). */
+.frame-head .popover > summary.frame-icon-btn { display: inline-grid; padding: 0; border-radius: var(--radius-full); border-color: var(--gov-border-strong); }
+.frame-head .popover > summary.frame-person { border-radius: var(--radius-full); padding: .2rem .9rem .2rem .25rem; }
+.frame-person { position: relative; }
+.frame-narrow-dot { display: none; }
+
 /* Learn and Demo in the header: the command bar loses its own bar; its sheets open below the header. */
 .frame-head .cmdbar {
   position: static; min-block-size: 0; padding: 0; background: none; border: 0; box-shadow: none; justify-content: flex-end;
@@ -112,16 +123,28 @@
 .frame-head .cmdbar-caret { transform: rotate(0deg); }
 .frame-head .cmdbar-fly[open] > .cmdbar-btn .cmdbar-caret { transform: rotate(180deg); }
 
+/* A phone on its side and a small tablet: the row holds the title and the buttons. The labels go,
+   messages, keys and the "served by" chip go, and the title keeps its room (W-0548). */
+@media (max-width: 60rem) {
+  .frame-head .cmdbar-lbl { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .frame-head .cmdbar-caret, .frame-head .frame-tools .which-box, .frame-messages, .frame-keys { display: none; }
+  .frame-head .frame-crumb { min-inline-size: 8rem; }
+  /* What waits for the person shows on the person button, because the bell or the messages button is in its menu. */
+  .frame-narrow-dot { display: grid; }
+}
+
 /* A narrow screen keeps the page name and the buttons. */
 @media (max-width: 40rem) {
   .frame-head .wordmark > span:not(.brand-logo), .frame-pname, .frame-head .cmdbar-lbl { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-  .frame-person { padding: .2rem; }
+  .frame-head .popover > summary.frame-person { padding: .2rem; min-inline-size: var(--frame-target); justify-content: center; }
   .frame-space-name { display: none; }
   /* Lane F2: on a phone the header keeps the page title. Messages and Accounts and keys are in the
      person menu. The logo is left out on every narrow page (the space mark stays), so the title has
      the room; the logo is the way home, and the space navigation holds the same way home. */
   .frame-messages, .frame-keys, .frame-head .wordmark { display: none; }
   .frame-head .frame-crumb { flex: 1 1 0; min-inline-size: 0; }
+  /* The title is the part that grows, so the empty part of the row does not take half of its room. */
+  .frame-head .header-spacer { display: none; }
   .frame-head .hdr-row { gap: var(--space-2); padding-inline: var(--space-2); }
   /* Lane F29-W1: on a phone the page title is ONE line, cut with an ellipsis. It never breaks to a
      letter per line: the controls give way first (below), the title keeps the rest of the row. */
@@ -131,17 +154,16 @@
   .frame-head .cmdbar-caret { display: none; }
   .frame-head .cmdbar-btn { min-inline-size: var(--frame-target); justify-content: center; padding-inline: 0; }
 }
-/* The controls that give way, least important first. At 30rem: the bell and Demo (both then in the
-   person menu, .frame-narrow-only) and the "served by" chip of the This box space (its pages say
-   the same). At 24rem, a 360 pixel phone: Learn (then in the person menu) and the space mark, which
-   is a picture only. The back button, the assistant and the person menu always stay. */
+/* The controls that give way, least important first. At 60rem: messages, keys and
+   the "served by" chip of the This box space (its pages say the same). At 30rem: the bell, Learn and
+   Demo (then in the person menu, .frame-narrow-only). At 24rem, a 360 pixel phone: the space mark, which is a picture only. The back button, the assistant and the person menu always stay. */
 .frame-person-menu .frame-narrow-only { display: none; }
 @media (max-width: 30rem) {
-  .frame-head .frame-bell, .frame-head .which-box, .frame-head #cmd-demo > .cmdbar-btn { display: none; }
+  .frame-head .frame-bell, .frame-head #cmd-learn > .cmdbar-btn, .frame-head #cmd-demo > .cmdbar-btn { display: none; }
   .frame-person-menu .frame-narrow-only { display: flex; }
 }
 @media (max-width: 24rem) {
-  .frame-head #cmd-learn > .cmdbar-btn, .frame-head .frame-mk { display: none; }
+  .frame-head .frame-mk { display: none; }
 }
 [data-screen="touch"] .frame-head .wordmark > span:not(.brand-logo),
 [data-screen="tv"] .frame-head .wordmark > .frame-boxname { display: none; }
@@ -435,3 +457,7 @@ a.frame-row:hover .frame-row-t { text-decoration: underline; }
 .frame-search .input { flex: 1; min-block-size: var(--frame-target); }
 .settings-groups .frame-card.is-target { border-color: var(--gov-gold); box-shadow: inset 0 0 0 1px var(--gov-gold); }
 .settings-tiles-title { margin-block: var(--space-6, 2rem) var(--space-3); font-size: var(--text-xl); }
+
+/* W-0548: the result and the error of a press, at the top of a page (useAnswerInView). Empty takes no room. */
+.page-answers { display: grid; gap: var(--space-2); }
+.page-answers:empty { display: none; }
