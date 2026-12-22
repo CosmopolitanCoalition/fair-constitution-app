@@ -204,6 +204,23 @@ class PersonalRoomVoiceTest extends TestCase
         $this->assertSame(1, DB::table('social_spaces')->where('owner_user_id', $bo->id)->where('is_personal', true)->count());
     }
 
+    /** Work row W-0935, the real run on a new box of one person: the box holds no place, and the room is made all the same. */
+    public function test_a_box_that_holds_no_place_makes_the_personal_room(): void
+    {
+        DB::table('jurisdictions')->delete();
+        $ann = $this->person('ann@example.test');
+        $this->showing($ann, '/workspace');
+
+        $this->assertSame('Opening your room. The camera and the microphone of this box go on.', $this->hears($ann, 'start my personal room'));
+
+        $room = DB::table('social_spaces')->where('owner_user_id', $ann->id)->first();
+        $this->assertNotNull($room);
+        $this->assertNull($room->jurisdiction_id, 'a private room on a box with no place has no place');
+        $this->assertSame([PersonalRoomVoice::OPEN_ACT, '/civic/rooms/'.$room->id], $this->act($ann));
+        $step = (string) file_get_contents(base_path('database/migrations/2027_01_29_090000_social_spaces_place_may_be_empty.php'));
+        $this->assertStringContainsString('ALTER TABLE social_spaces ALTER COLUMN jurisdiction_id DROP NOT NULL', $step);
+    }
+
     public function test_a_room_the_person_made_by_hand_is_not_taken_as_the_personal_room(): void
     {
         $ann = $this->person('ann@example.test');
