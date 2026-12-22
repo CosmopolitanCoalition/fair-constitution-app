@@ -195,6 +195,7 @@ class HouseholdRolesTest extends TestCase
     /** W-0702: a phone that opens the QR code of the invite, signed in to nothing, reads that the household is private. */
     public function test_a_guest_who_opens_the_link_reads_that_the_household_is_private(): void
     {
+        $this->withoutVite();
         $a = $this->user('ann@example.test');
         $link = $this->makeLink($a, app(Households::class)->home($a->id)->id);
         app('auth')->forgetGuards();
