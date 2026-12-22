@@ -72,6 +72,7 @@ import TourBar from '@/Components/ShellV2/TourBar.vue';
 import SpaceNav from '@/Components/Frame/SpaceNav.vue';
 import AccountNotice from '@/Components/Frame/AccountNotice.vue';
 import KioskHost from '@/Components/Frame/KioskHost.vue';
+import TabGroupBar from '@/Components/Display/TabGroupBar.vue';
 import DeviceControls from '@/Components/Jarvis/DeviceControls.vue';
 import { OWN_TITLE_KEY } from '@/lib/frameTitle.js';
 import { LEARN_FALLBACK_HREF, openLearnDrawer } from '@/lib/learnDrawer.js';
@@ -554,6 +555,8 @@ onBeforeUnmount(() => {
 
             <!-- the guided-tour strip rides the floating header (tour-as-a-mode) -->
             <TourBar />
+            <!-- W-0740: the open apps of the person on a shared display. A long press on one gives Close. -->
+            <TabGroupBar v-if="page.props.kiosk && user" />
         </header>
 
         <!-- Lane V1: every page in the shell takes voice commands by the names of its own controls. -->

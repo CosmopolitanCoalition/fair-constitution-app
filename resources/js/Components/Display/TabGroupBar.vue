@@ -1,5 +1,6 @@
 <script setup>
-/* The person's tab groups in the screen bar (W-0555). A group is a named set of pages the person
+/* The person's tab groups in the header of a shared display (W-0555, W-0740). With no group the row
+   takes no room; it then only keeps the place of the person. A group is a named set of pages the person
    put together on this display. Pick a group to see its tabs. The page in view can be added to
    the group with one touch. Names, order and closing are on the display home page. */
 import { computed, onMounted, ref, watch } from 'vue';
@@ -29,7 +30,7 @@ function addHere() {
 </script>
 
 <template>
-    <div v-if="shell.loaded.value && !shell.guest.value" class="tgb" role="group" :aria-label="t('c_personal.scp_groups_label')">
+    <div v-if="shell.loaded.value && !shell.guest.value" v-show="shell.groups.value.length" class="tgb" role="group" :aria-label="t('c_personal.scp_groups_label')">
         <a class="tgb-btn tgb-launch" href="/display/home">{{ t('c_personal.scp_launcher_open') }}</a>
         <button v-for="g in shell.groups.value" :key="g.id" type="button" class="tgb-btn" :class="{ on: g.id === group?.id }" :aria-pressed="g.id === group?.id" @click="picked = g.id">{{ g.name }}</button>
         <template v-if="group">
@@ -46,7 +47,7 @@ function addHere() {
 </template>
 
 <style scoped>
-.tgb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; flex: 1 1 100%; order: 4; }
+.tgb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; flex: 1 1 100%; order: 4; padding: 0 var(--space-3) var(--space-2); }
 .tgb-btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 0.9rem; border-radius: 0.75rem; border: 1px solid var(--gov-border, currentColor);
     background: transparent; color: inherit; font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .tgb-btn.on { background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); }

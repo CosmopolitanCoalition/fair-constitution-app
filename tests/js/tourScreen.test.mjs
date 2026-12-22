@@ -1,0 +1,75 @@
+// node --test tests/js/tourScreen.test.mjs
+//
+// W-1024: scripts/ops/fleet/tour_screen.mjs plays the tour on a box screen and keeps one result for each guide.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createLog, parseTourArgs, playTour, stopPath } from '../../scripts/ops/fleet/tour_screen.mjs';
+
+/* A tour of guides, each { stop, steps, silent, stuck }. A step shows for three looks; time moves 400 ms a look. */
+function box(guides, { reload = false } = {}) {
+    let g = 0, step = 0, look = 0, time = 0, playing = false, watch = false;
+    const presses = [], lines = [];
+    const next = () => { g++; step = 0; look = 0; if (reload) playing = false; };
+    return {
+        presses, lines,
+        env: {
+            now: () => time, sleep: async ms => { time += ms; }, line: async r => lines.push(r),
+            page: {
+                open: async p => { g = guides.findIndex(x => stopPath(x.stop) === p); },
+                press: async s => { presses.push(s); if (s === '#ft-play') playing = !playing; if (s.includes('watch')) watch = true; if (s.includes('skip')) next(); return true; },
+                look: async () => {
+                    const it = guides[g];
+                    if (!it) return { door: true };
+                    const [flow, walk = null] = it.stop.split(':');
+                    const v = { flow, walk, ready: true, watch, paused: !playing, title: '', caption: '', progress: 0, summary: '', error: '' };
+                    if (step < it.steps) {
+                        const mid = look % 3 === 1;
+                        Object.assign(v, { title: 'Step ' + step, caption: 'Line ' + step, caption_shown: true, progress: step, speaking: playing && mid && it.silent !== step });
+                        if (playing && it.stuck !== step && ++look % 3 === 0) step++;
+                    } else {
+                        Object.assign(v, { summary: 'You saw it.', speaking: true });
+                        if (look++ % 3 === 2) next();
+                    }
+                    return v;
+                },
+            },
+        },
+    };
+}
+const args = (...a) => parseTourArgs(a);
+
+test('every guide gets one result: its steps, its text and its voice', async () => {
+    const b = box([{ stop: 'one', steps: 3 }, { stop: 'one:second', steps: 2 }, { stop: 'two', steps: 2, silent: 1 }]);
+    const run = await playTour(args('--from', 'one'), b.env);
+    assert.equal(run.ended, true);
+    assert.deepEqual(run.results.map(r => [r.stop, r.ok, r.steps, r.with_text, r.said]), [['one', true, 3, 3, 3], ['one:second', true, 2, 2, 2], ['two', false, 2, 2, 1]]);
+    assert.deepEqual(run.results[2].faults, ['not said: Step 1']);
+    assert.equal(b.lines.length, 3);
+    assert.deepEqual(b.presses, ['[data-tour="watch"]', '#ft-play'], 'one press starts the whole tour');
+});
+
+test('a full load of the page needs Play again', async () => {
+    const run = await playTour(args('--from', 'one'), box([{ stop: 'one', steps: 1 }, { stop: 'two', steps: 1 }], { reload: true }).env);
+    assert.deepEqual(run.results.map(r => r.ok), [true, true]);
+});
+
+test('a guide that stands still is a fault, and the next one plays', async () => {
+    const run = await playTour(args('--from', 'one', '--stall', '20'), box([{ stop: 'one', steps: 3, stuck: 1 }, { stop: 'two', steps: 1 }]).env);
+    assert.match(run.results[0].faults[0], /stood still at "Step 1"/);
+    assert.equal(run.results[1].stop, 'two');
+    assert.equal(run.results[1].ok, true);
+});
+
+test('the run ends after its time and says where the next one starts', async () => {
+    const run = await playTour(args('--from', 'one', '--minutes', '0.01'), box([{ stop: 'one', steps: 3 }, { stop: 'two', steps: 3 }]).env);
+    assert.deepEqual([run.results.length, run.next, run.ended], [1, 'two', false]);
+});
+
+test('a guide with no summary, and wrong options', () => {
+    const log = createLog('one');
+    log.look({ title: 'A', progress: 0, caption: 'x', caption_shown: true, speaking: true }, 400);
+    assert.deepEqual(log.result().faults, ['no summary showed']);
+    assert.throws(() => args('--host', 'x'));
+    assert.throws(() => args('--from', '../x'));
+    assert.throws(() => args('--minutes', '0'));
+});
