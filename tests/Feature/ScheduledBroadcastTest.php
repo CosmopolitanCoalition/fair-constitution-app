@@ -45,7 +45,7 @@ class ScheduledBroadcastTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_13_110000_create_room_broadcasts_table', '2026_12_30_130000_create_broadcast_schedules'] as $m) {
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_13_110000_create_room_broadcasts_table', '2026_12_30_130000_create_broadcast_schedules', '2026_12_30_100000_create_org_accounts'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         // The owner of a private room is read from these two tables.
@@ -275,6 +275,45 @@ class ScheduledBroadcastTest extends TestCase
         DB::table('org_staff_grants')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'grantee_user_id' => $staff->id, 'task' => BroadcastSchedules::ORG_TASK, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
         $this->assertSame([$res->json('schedule.id')], collect($this->actingAs($staff)->getJson('/broadcasts/schedules')->json('mine'))->pluck('id')->all());
         $this->actingAs($staff)->postJson('/broadcasts/schedules/'.$res->json('schedule.id').'/cancel')->assertOk();
+    }
+
+    public function test_a_schedule_of_an_organization_streams_to_the_accounts_the_organization_keeps(): void
+    {
+        $agent = $this->user();
+        $org = (string) Str::uuid();
+        DB::table('organizations')->insert(['id' => $org, 'name' => 'Town choir', 'agent_user_id' => $agent->id, 'created_at' => now(), 'updated_at' => now()]);
+        $add = fn (string $name, string $key) => app(\App\Services\Organizations\OrgAccounts::class)->add($agent, $org, 'rtmp', $name, ['server' => 'rtmps://live.example.test/app'], $key, null)['id'];
+        [$one, $two] = [$add('Choir channel', 'org-key-one'), $add('Choir page', 'org-key-two')];
+
+        // A person the organization gave the publishing task sees both places. A person outside it sees none.
+        $staff = $this->user();
+        DB::table('org_memberships')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'user_id' => $staff->id, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('org_staff_grants')->insert(['id' => (string) Str::uuid(), 'organization_id' => $org, 'grantee_user_id' => $staff->id, 'task' => BroadcastSchedules::ORG_TASK, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        $targets = app(\App\Services\Broadcast\StreamTargets::class);
+        $this->assertSame(['org:'.$one, 'org:'.$two], array_column($targets->accounts((string) $staff->id), 'key'));
+        $this->assertSame([], $targets->accounts((string) $this->user()->id));
+        $this->assertIsArray($targets->address((string) $this->user()->id, 'org:'.$one));
+
+        $owner = ['owner_type' => 'organization', 'owner_id' => $org];
+        $id = $this->plan($staff, ['org:'.$one, 'org:'.$two], $owner)->assertStatus(201)->json('schedule.id');
+        $starts = \Illuminate\Support\Carbon::parse(DB::table('broadcast_schedules')->where('id', $id)->value('starts_at'));
+        $this->travelTo($starts);
+        $this->assertSame(1, $this->tickNow()['started']);
+        $jobs = $this->jobs();
+        $this->assertStringContainsString('rtmps://live.example.test/app/org-key-one', $jobs);
+        $this->assertStringContainsString('rtmps://live.example.test/app/org-key-two', $jobs);
+        $this->assertStringNotContainsString('org-key', (string) json_encode(DB::table('room_broadcasts')->get()));
+        $this->assertSame(['Stream target (RTMP)'], $this->actingAs($this->user())->getJson('/broadcasts/schedules?room='.urlencode('!open:x'))->json('next.places'));
+        // The officers read each use in the log of the account.
+        $this->assertSame(2, DB::table('credential_uses')->where('actor_id', $staff->id)->where('use', 'stream')->where('outcome', 'ok')->count());
+        app(\App\Services\Broadcast\Broadcasts::class)->end((string) DB::table('broadcast_schedules')->where('id', $id)->value('broadcast_id'), 'owner');
+
+        // The organization takes the task back before the next one: it does not start.
+        $next = $this->plan($staff, ['org:'.$one], $owner + ['room' => '!open:y'])->assertStatus(201)->json('schedule.id');
+        DB::table('org_staff_grants')->update(['status' => 'withdrawn']);
+        $this->travelTo(\Illuminate\Support\Carbon::parse(DB::table('broadcast_schedules')->where('id', $next)->value('starts_at')));
+        $this->tickNow();
+        $this->assertSame('failed', DB::table('broadcast_schedules')->where('id', $next)->value('status'));
     }
 
     public function test_a_removed_target_stops_the_start_with_a_plain_sentence(): void

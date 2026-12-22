@@ -4,6 +4,9 @@ namespace App\Services\Broadcast;
 
 use App\Services\Integrations\ConnectorTemplates;
 use App\Services\Integrations\Integrations;
+use App\Models\User;
+use App\Services\Credentials\CredentialAccess;
+use App\Services\Organizations\OrgAccounts;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -12,9 +15,16 @@ use Illuminate\Support\Facades\DB;
  * A template states how its send address is found ("stream.resolve"): fixed parts, the saved key,
  * or a short list of calls to the service that return the address or the key. A step with "token"
  * is sent with a token that an earlier step returned.
+ *
+ * W-0645: the stream accounts of an organization are places too, for the people the organization
+ * lets use its accounts. Their key is "org:" and the account id. OrgAccounts decides at each use,
+ * and writes the use to the log the officers read.
  */
 class StreamTargets
 {
+    /** The front of the key of an organization's account. */
+    public const ORG = 'org:';
+
     public function __construct(private readonly Integrations $integrations) {}
 
     /** @return list<array{key: string, name: string, service: string}> */
@@ -32,15 +42,72 @@ class StreamTargets
             $out[] = ['key' => $row->provider, 'name' => $label !== '' ? $label : $tpl['name'], 'service' => $tpl['name']];
         }
 
+        return array_merge($out, $this->ofOrganizations($userId));
+    }
+
+    /** @return list<array{key: string, name: string, service: string, provider: string, organization: string}> the organization accounts this person may stream to now */
+    private function ofOrganizations(string $userId): array
+    {
+        $access = app(CredentialAccess::class);
+        $orgs = $access->organizationsOf($userId);
+        $user = $orgs === [] ? null : User::query()->find($userId);
+        $out = [];
+        foreach ($user === null ? [] : $orgs as $org) {
+            foreach (app(OrgAccounts::class)->usable($user, $org, 'stream') as $a) {
+                if (! empty(Integrations::provider($a['service'])['stream']['resolve'])) {
+                    $out[] = ['key' => self::ORG.$a['id'], 'name' => $a['name'].' ('.$access->ownerLabel('organization', $org).')', 'service' => $a['service_name'], 'provider' => $a['service'], 'organization' => $org];
+                }
+            }
+        }
+
         return $out;
+    }
+
+    /** The service a chosen place belongs to: the provider an organization's account is kept with, else the key of the person's own connection. */
+    public static function serviceOf(array $target): string
+    {
+        return Integrations::base((string) ($target['provider'] ?? $target['key'] ?? ''));
+    }
+
+    /** What a broadcast or a schedule keeps of a chosen place. */
+    public static function kept(array $account): array
+    {
+        return ['key' => (string) $account['key'], 'name' => (string) $account['name']] + (isset($account['provider']) ? ['provider' => (string) $account['provider']] : []);
+    }
+
+    /**
+     * The settings, the key and the client of a place, or a sentence that says why it cannot be used.
+     *
+     * @return array{provider: string, config: array<string, mixed>, secret: ?string, client: \Closure}|array{error: string}
+     */
+    private function opened(string $userId, string $key): array
+    {
+        if (! str_starts_with($key, self::ORG)) {
+            $c = $this->integrations->load($userId, $key);
+
+            return $c ? ['provider' => $key, 'config' => $c['config'], 'secret' => $c['secret'], 'client' => fn () => $this->integrations->client($userId, $key)] : ['error' => 'This account is not connected.'];
+        }
+        $account = collect($this->ofOrganizations($userId))->firstWhere('key', $key);
+        $user = User::query()->find($userId);
+        if ($account === null || $user === null) {
+            return ['error' => 'You may not stream to this account of the organization.'];
+        }
+        $id = substr($key, strlen(self::ORG));
+        $open = app(OrgAccounts::class)->key($id, $user, ['stream'], $no, 'Live stream.');
+
+        return $open === null ? ['error' => (string) ($no['message'] ?? 'This account is not connected.')]
+            : ['provider' => $account['provider'], 'config' => $open->settings(), 'secret' => $open->token(), 'client' => fn () => app(OrgAccounts::class)->client($id, $user, 'stream')];
     }
 
     /** The address to send the stream to, or a sentence that says why there is none. */
     public function address(string $userId, string $key): string|array
     {
-        $tpl = Integrations::provider($key);
-        $c = $this->integrations->load($userId, $key);
-        if (! $tpl || empty($tpl['stream']['resolve']) || ! $c) {
+        $c = $this->opened($userId, $key);
+        if (isset($c['error'])) {
+            return ['error' => $c['error']];
+        }
+        $tpl = Integrations::provider($c['provider']);
+        if (! $tpl || empty($tpl['stream']['resolve'])) {
             return ['error' => 'This account is not connected.'];
         }
         $spec = (array) ($tpl['stream']['resolve'] ?? []);
@@ -59,7 +126,7 @@ class StreamTargets
                 // A setting the step needs is empty, for example the Page to go live on.
                 return ['error' => $call.' Open the account in Connected accounts and fill it in.'];
             }
-            $client = $this->integrations->client($userId, $key);
+            $client = ($c['client'])();
             if (! $client) {
                 return ['error' => 'The service refused the saved sign-in. Connect the account again.'];
             }

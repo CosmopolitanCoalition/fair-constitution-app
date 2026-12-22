@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Lane monitoring (W-0739): the small table of UniFi devices and what changes in it raise.
+ * Lane monitoring (W-0739): the small table of network devices (UniFi, or read over SNMP) and what changes in it raise.
  *
  *   A device that was online and is now offline raises one signal. It back online raises a priority 3 note.
  *   The internet line that was up and is now down raises one signal.
@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
  */
 class NetworkState
 {
-    private const KIND_WORDS = ['gateway' => 'The gateway', 'switch' => 'The switch', 'access_point' => 'The access point', 'other' => 'The device'];
+    private const KIND_WORDS = ['gateway' => 'The gateway', 'switch' => 'The switch', 'access_point' => 'The access point', 'port' => 'The port', 'other' => 'The device'];
 
     public function __construct(private readonly Notifier $notifier) {}
 
@@ -60,17 +60,41 @@ class NetworkState
                 continue;
             }
             $what = (self::KIND_WORDS[$d['kind']] ?? self::KIND_WORDS['other']).' '.$d['name'];
+            $level = $priorities[$d['kind'] === 'port' ? 'port_down' : 'device_offline'] ?? 2;
             if ($state === 'offline' && $old->state === 'online') {
                 $down++;
-                MonitorProblems::raise($this->notifier, $source, $priorities['device_offline'] ?? 2, mb_substr($what.' is offline', 0, 160),
-                    'The UniFi controller says it stopped answering.', 'device:'.mb_substr($d['id'], 0, 100));
+                MonitorProblems::raise($this->notifier, $source, $level, mb_substr($what.' is offline', 0, 160),
+                    $source->kind === 'snmp' ? ($d['kind'] === 'port' ? 'The device says the port has no link.' : 'This box asked it and got no answer.') : 'The UniFi controller says it stopped answering.', 'device:'.mb_substr($d['id'], 0, 100));
             } elseif ($state === 'online' && $old->state === 'offline') {
-                MonitorProblems::raise($this->notifier, $source, ($priorities['device_offline'] ?? 2) > 0 ? 3 : 0, mb_substr($what.' is back online', 0, 160),
+                MonitorProblems::raise($this->notifier, $source, $level > 0 ? 3 : 0, mb_substr($what.' is back online', 0, 160),
                     '', 'device:'.mb_substr($d['id'], 0, 100));
             }
         }
 
         return $down;
+    }
+
+    /**
+     * The device itself gave no answer: it goes offline, and the state of its ports is not known.
+     * False when the device was never seen, so there is no state to change.
+     */
+    public function silent(object $source, string $externalId): bool
+    {
+        $d = DB::table('monitor_devices')->where('source_id', $source->id)->where('external_id', $externalId)->first();
+        if (! $d) {
+            return false;
+        }
+        $this->devices($source, [['id' => $externalId, 'name' => $d->name, 'model' => $d->model, 'mac' => $d->mac, 'online' => false, 'kind' => $d->kind, 'uplink' => $d->uplink_id]]);
+        DB::table('monitor_devices')->where('source_id', $source->id)->where('uplink_id', $externalId)->where('state', '!=', 'unknown')
+            ->update(['state' => 'unknown', 'changed_at' => now(), 'updated_at' => now()]);
+
+        return true;
+    }
+
+    /** Takes out the parts one device no longer has, for example a port that was pulled out. */
+    public function forget(object $source, array $still): void
+    {
+        DB::table('monitor_devices')->where('source_id', $source->id)->whereNotIn('external_id', $still)->delete();
     }
 
     /** Writes the state of the internet line. A change from up to down raises one signal. */

@@ -273,5 +273,12 @@
   "spoken_words_mark_clear": "(take back|withdraw|remove) my approval (of|for|from) {name}; clear {name}; unmark {name}; unapprove {name}; (take back|withdraw|remove) {name}",
   "practice_sample_screen": "This screen is a sample. Its controls do not work here, and nothing on this box changes.",
   "cite_setting": "{name}: {value} in {place}. The default is {default}.",
-  "cite_setting_default": "{name}: the default is {default}. Each place may set its own."
+  "cite_setting_default": "{name}: the default is {default}. Each place may set its own.",
+  "spoken_rbx_through": "Your streams go through {box}.",
+  "spoken_rbx_straight": "Your streams go straight from this box.",
+  "spoken_rbx_unknown": "No box named {box} lets this box send streams through it.",
+  "spoken_rbx_not_owner": "Only the owner of this box can do that.",
+  "spoken_rbx_permit": "The boxes are on the screen. Choose the box and press Allow.",
+  "spoken_rbx_not_given": "No box named {box} may send streams through this box.",
+  "spoken_rbx_withdrawn": "{box} can no longer send streams through this box."
 }

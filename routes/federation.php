@@ -241,6 +241,9 @@ Route::post('/voice-relay', [\App\Http\Controllers\Federation\VoiceRelayControll
 // Lane main-media - a helper box of the same person lists a folder of the person's media library, or asks for a short-lived address of one file, under its own-box link and the grant to read the library. Only that person's library is read.
 Route::post('/main-media', [\App\Http\Controllers\Federation\MainMediaController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:240,1,sat-main-media']);
+// Work row W-0544 - a pinned peer gives or takes back the permission to send streams through it, or a permitted peer starts, keeps or stops one stream here. The addresses of the places arrive sealed to this node.
+Route::post('/repeater', [\App\Http\Controllers\Federation\RepeaterController::class, 'receive'])
+    ->middleware(['federation.signed', 'throttle:120,1,zx-repeater']);
 // authority-handover lane (W-0690) - a pinned peer asks for one place, or the holder answers, sends the place and its sealed election keys, or undoes the handover. A message that arrives twice changes nothing.
 Route::post('/authority-handover', [\App\Http\Controllers\Federation\AuthorityHandoverController::class, 'receive'])
     ->middleware(['federation.signed', 'throttle:30,1,ahv-wire']);

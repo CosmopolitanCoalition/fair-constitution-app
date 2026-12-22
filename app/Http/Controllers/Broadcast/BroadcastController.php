@@ -59,6 +59,7 @@ class BroadcastController extends Controller
             'ready' => Broadcasts::ready(),
             'accounts' => $targets->accounts($uid),
             'push_to' => $push !== '' ? rtrim($push, '/').'/live' : null,
+            'repeaters' => app(\App\Services\Broadcast\Repeaters::class)->view($r->user()),
             'running' => $rows->where('status', '!=', 'ended')->map(fn ($b) => $this->broadcasts->view($b, $uid))->values()->all(),
             'recent' => $rows->where('status', 'ended')->map(fn ($b) => $this->broadcasts->view($b, $uid) + ['ended_by' => $b->ended_by])->values()->all(),
         ];

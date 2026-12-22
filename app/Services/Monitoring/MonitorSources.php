@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * Lane monitoring (W-0724, W-0739): the Zabbix and UniFi connections the node watches, and who they belong to.
+ * Lane monitoring (W-0724, W-0739): the Zabbix, UniFi and SNMP connections the node watches, and who they belong to.
  *
  * A source is made from a connection in user_integrations the first time the node reads it. The
  * person who made the connection is its keeper: only the keeper changes its settings. The tasks and
@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
  */
 class MonitorSources
 {
-    public const KINDS = ['zabbix', 'unifi'];
+    public const KINDS = ['zabbix', 'unifi', 'snmp'];
 
     public const OWNER_TYPES = ['person', 'household', 'organization'];
 
