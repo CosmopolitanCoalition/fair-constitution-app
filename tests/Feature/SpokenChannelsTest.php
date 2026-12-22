@@ -292,11 +292,42 @@ class SpokenChannelsTest extends TestCase
         $this->assertStringContainsString('<Hangup/>', (string) $res->getContent());
         $this->assertStringNotContainsString('<Gather', (string) $res->getContent());
         $this->assertSame('missed', DB::table('telephone_calls')->where('id', $call->id)->value('status'));
-        // The right PIN after that opens nothing for this call's words: a new try is counted as wrong no more, but no word was heard yet.
-        $this->assertSame(0, $this->turns($ann));
+        // The right PIN after that opens nothing in this call.
+        $after = $this->hook($channel, 'assistant-pin', ['CallSid' => $sid, 'Digits' => '482915'], (string) $call->id)->assertOk();
+        $this->assertStringNotContainsString('<Gather', (string) $after->getContent());
         $late = $this->hook($channel, 'assistant', ['CallSid' => $sid, 'SpeechResult' => 'What time is it?'], (string) $call->id)->assertOk();
         $this->assertStringNotContainsString('<Gather', (string) $late->getContent());
         $this->assertSame(0, $this->turns($ann));
+    }
+
+    public function test_new_calls_give_no_new_tries_for_the_pin(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $channel = $this->number($ann);
+        $this->actingAs($ann)->postJson('/outside/phone/numbers/'.$channel->id.'/routes', ['rules' => [['action' => 'assistant', 'target' => self::OWN_PHONE]]])->assertOk();
+        app(SharedDisplay::class)->setPin((string) $ann->id, '482915');
+        $ring = function (string $digit) use ($channel): array {
+            $sid = 'CA'.str_repeat($digit, 32);
+            $xml = (string) $this->hook($channel, 'voice', ['CallSid' => $sid, 'From' => self::OWN_PHONE, 'To' => '+15550100001'])->assertOk()->getContent();
+
+            return [$sid, (string) DB::table('telephone_calls')->where('external_id', $sid)->value('id'), $xml];
+        };
+        $pin = fn (array $call, string $digits): string => (string) $this->hook($channel, 'assistant-pin', ['CallSid' => $call[0], 'Digits' => $digits], $call[1])->assertOk()->getContent();
+
+        // Two calls, five wrong PINs together.
+        $one = $ring('5');
+        $two = $ring('6');
+        foreach ([$one, $one, $one, $two, $two] as $i => $call) {
+            $pin($call, '11110'.$i);
+        }
+        // The second call has one try left of its own. The right PIN is not taken now.
+        $this->assertStringNotContainsString('<Gather', $pin($two, '482915'));
+        // A new call is not asked for a PIN: it goes to voicemail.
+        $this->assertStringContainsString('<Record', $ring('7')[2]);
+        // After the wait the owner's PIN opens the assistant again.
+        $this->travel(16)->minutes();
+        $this->assertStringContainsString('<Gather input="speech"', $pin($ring('8'), '482915'));
+        $this->travelBack();
     }
 
     public function test_the_channels_list_shows_alexa_and_a_phone_number_the_assistant_answers(): void

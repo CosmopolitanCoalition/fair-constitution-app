@@ -6,6 +6,7 @@ use App\Jobs\FetchVoicemail;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -19,7 +20,8 @@ use Illuminate\Support\Str;
  *
  * Work row W-0532: with the rule "the assistant answers my own call" a call from the owner's own
  * telephone reaches the assistant. The caller number alone opens nothing (a caller number can be
- * faked): the caller keys in the owner's display PIN first. Three wrong PINs end the call. After the
+ * faked): the caller keys in the owner's display PIN first. Three wrong PINs end the call. Wrong
+ * PINs are also counted over all calls (the limits of the display), so new calls give no new tries. After the
  * PIN each thing the caller says is one spoken turn through the same door as a room microphone
  * (SpokenDoor), as the owner. Nothing of the call is recorded. The words go to the conversation of
  * the owner like every spoken turn.
@@ -40,6 +42,11 @@ class TwilioVoice
 
     /** Work row W-0532: wrong PINs that end a call, the most turns of one call, and how long a call may talk to the assistant. */
     public const PIN_TRIES = 3;
+
+    /** Wrong PINs over all calls, in 15 minutes and in one day. After that no call is asked for a PIN and none is taken: it goes to voicemail. */
+    public const PIN_TRIES_SHORT = 5;
+
+    public const PIN_TRIES_DAY = 20;
 
     public const ASSISTANT_TURNS = 40;
 
@@ -104,8 +111,8 @@ class TwilioVoice
             return $this->voicemail($channel, $call);
         }
         if ($route['action'] === 'assistant') {
-            // No display PIN, no assistant by telephone: the call goes to voicemail.
-            return app(\App\Services\Household\SharedDisplay::class)->hasPin($uid) ? $this->askPin($channel, $call, false) : $this->voicemail($channel, $call);
+            // No display PIN, or too many wrong PINs before this call: the call goes to voicemail.
+            return app(\App\Services\Household\SharedDisplay::class)->hasPin($uid) && ! self::pinHeld($uid) ? $this->askPin($channel, $call, false) : $this->voicemail($channel, $call);
         }
 
         return $this->dial($channel, $call, self::rounds($route['targets'])[0] ?? [], $route['ring_seconds']);
@@ -120,9 +127,14 @@ class TwilioVoice
         }
         $uid = (string) $channel->user_id;
         $triesKey = 'twl:assistant:tries:'.$call->id;
+        if (self::pinHeld($uid) || (int) Cache::get($triesKey, 0) >= self::PIN_TRIES) {
+            return self::twiml('<Say>'.self::x(__('That PIN is not right. Goodbye.')).'</Say><Hangup/>');
+        }
         $digits = is_scalar($f['Digits'] ?? null) ? preg_replace('/\D+/', '', (string) $f['Digits']) : '';
         if ($digits !== '' && app(\App\Services\Household\SharedDisplay::class)->checkPin($uid, (string) $digits)) {
             Cache::forget($triesKey);
+            RateLimiter::clear(self::pinKeys($uid)[0]);
+            RateLimiter::clear(self::pinKeys($uid)[1]);
             Cache::put('twl:assistant:open:'.$call->id, 0, now()->addMinutes(self::ASSISTANT_MINUTES));
             $this->mark($call, 'answered', 'Answered by the assistant.');
 
@@ -130,6 +142,8 @@ class TwilioVoice
         }
         $tries = (int) Cache::get($triesKey, 0) + 1;
         Cache::put($triesKey, $tries, now()->addMinutes(self::ASSISTANT_MINUTES));
+        RateLimiter::hit(self::pinKeys($uid)[0], 900);
+        RateLimiter::hit(self::pinKeys($uid)[1], 86400);
         if ($tries >= self::PIN_TRIES) {
             $this->mark($call, 'missed', 'A caller from your own number gave a wrong PIN three times.', true);
 
@@ -137,6 +151,19 @@ class TwilioVoice
         }
 
         return $this->askPin($channel, $call, true);
+    }
+
+    /** The counters of wrong PINs by telephone of one person. They are not the counters of the display, so a caller cannot lock the display. */
+    private static function pinKeys(string $uid): array
+    {
+        return ['twl-pin:'.$uid, 'twl-pin-day:'.$uid];
+    }
+
+    private static function pinHeld(string $uid): bool
+    {
+        [$short, $day] = self::pinKeys($uid);
+
+        return RateLimiter::tooManyAttempts($short, self::PIN_TRIES_SHORT) || RateLimiter::tooManyAttempts($day, self::PIN_TRIES_DAY);
     }
 
     /** The caller said something after the PIN. It is one spoken turn of the owner. */

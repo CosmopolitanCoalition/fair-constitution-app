@@ -33,4 +33,4 @@ You need a Twilio number on the page People outside the mesh.
 
 Only a call from your own number takes the rule. Every other caller follows the next rule. A caller
 number can be faked, so the number alone opens nothing: the PIN does. Three wrong PINs end the call
-and the call shows as missed. With no display PIN the call goes to voicemail. Nothing of the call is recorded.
+and the call shows as missed. After five wrong PINs in 15 minutes, or 20 in one day, calls go to voicemail until the time is over. With no display PIN the call goes to voicemail. Nothing of the call is recorded.
