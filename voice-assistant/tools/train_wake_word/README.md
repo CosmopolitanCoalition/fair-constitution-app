@@ -5,7 +5,8 @@ These files train one wake word model with the open tool microWakeWord
 No account with an outside service is needed. The files run in one container, so nothing is installed on the box itself.
 
 ## What you need
-- A box with Docker, 8 GB of memory and 15 GB of free disk. A Raspberry Pi 5 is enough.
+- A box with Docker, 8 GB of memory and 40 GB of free disk. A Raspberry Pi 5 is enough when it does no other work.
+  The run used 18 GB before its last download was complete. Do not run it on a box that other work shares.
 - Time. On a Raspberry Pi 5 with no other work the run takes several hours. A stronger computer is faster.
 - An internet connection. The run downloads the tools, room echo recordings, background sound and speech that is not the word.
 
@@ -35,5 +36,7 @@ tail -f ~/wake-word-work/train.log
 - The background sound and the speech that is not the word come from public data sets. Each set has its
   own licence, and some allow personal use only. Read the notes of the microWakeWord notebook before
   you give a model file to other people.
-- State of this tool on 2026-12-22: the stages apt to negatives ran to the end on a Raspberry Pi 5.
-  The stages features and train follow the notebook and had not finished a run on that day.
+- State of this tool on 2026-12-22: the stages apt, pip, psg, samples, rirs, audioset and fma ran to the end
+  on a Raspberry Pi 5, and three of the four downloads of the stage negatives. The run was then stopped
+  because the box was shared and its disk became full. The stages features and train follow the notebook
+  and have not run yet. No model file exists yet.
