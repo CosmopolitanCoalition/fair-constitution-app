@@ -281,6 +281,8 @@ export function sizesInPage(doc, win, minFont, minControl) {
     };
     var inView = function (r) { return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw; };
     var shown = function (el) {
+        // The inside of a closed part (details) has a size and is not drawn.
+        if (el.checkVisibility && !el.checkVisibility()) return false;
         var s = win.getComputedStyle(el);
         return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) !== 0;
     };

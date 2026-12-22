@@ -33,7 +33,7 @@ const AGENT = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTM
 /* Sent to the page as text. The control a person means by `what`: a selector (# . [ first), else the words on it. */
 /* eslint-disable no-var */
 export function findInPage(doc, win, what) {
-    var shown = function (el) { var r = el.getBoundingClientRect(), s = win.getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+    var shown = function (el) { var r = el.getBoundingClientRect(), s = win.getComputedStyle(el); return (!el.checkVisibility || el.checkVisibility()) && r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
     var el = null;
     if (/^[#.[]/.test(what)) {
         el = Array.prototype.find.call(doc.querySelectorAll(what), shown) || null;
@@ -44,7 +44,7 @@ export function findInPage(doc, win, what) {
         el = all.find(function (e) { return name(e) === want; }) || all.find(function (e) { return name(e).indexOf(want) >= 0; }) || null;
     }
     if (!el) return null;
-    el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
     var r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     var top = doc.elementFromPoint(x, y);
     return { x: x, y: y, disabled: !!el.disabled, tag: el.tagName.toLowerCase(),
@@ -112,7 +112,7 @@ export class Phone {
         }
     }
 
-    settled() { return this.until("document.readyState === 'complete' && document.body.innerText.trim().length > 0", { what: 'the page with its text' }); }
+    settled() { return this.until("document.readyState === 'complete' && document.querySelector('main, [role=main], .app-shell') && !/^Loading…?$/.test(document.body.innerText.trim())", { timeout: 45000, what: 'the page with its content' }); }
 
     sees(text, options) { return this.until(`document.body.innerText.toLowerCase().includes(${JSON.stringify(text.toLowerCase())})`, { what: `"${text}"`, ...options }); }
 
