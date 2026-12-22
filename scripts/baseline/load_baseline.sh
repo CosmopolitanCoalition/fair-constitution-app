@@ -84,11 +84,15 @@ done < "$OUT/baseline_spec.tsv"
 # waited on index page reads and fell to 3 MB/s). For the time of the load the database
 # container takes 75% of the memory that is free now, and the journal checkpoints are spaced
 # out. Both are put back at the end, and at the start of the next run if this one is stopped.
+# A fresh load also holds the automatic table cleaning (autovacuum): measured 2026-12-22 on a
+# spinning disk, three cleaning workers read the new tables beside the index build, and an index
+# of 67 seconds was not ready after 6 minutes. The check step at the end analyzes every table.
 POSTURE=$L/posture
 restore_posture() {
   [ -f "$POSTURE" ] || return 0
   PG "alter system reset max_wal_size" postgres >/dev/null 2>&1; PG "alter system reset checkpoint_timeout" postgres >/dev/null 2>&1
-  PG "alter system reset full_page_writes" postgres >/dev/null 2>&1; PG "select pg_reload_conf()" postgres >/dev/null 2>&1
+  PG "alter system reset full_page_writes" postgres >/dev/null 2>&1
+  PG "alter system reset autovacuum" postgres >/dev/null 2>&1; PG "select pg_reload_conf()" postgres >/dev/null 2>&1
   old=$(cat "$POSTURE"); [ "${old:-0}" -gt 0 ] 2>/dev/null && docker update --memory "$old" --memory-swap "$old" "$PG_CONTAINER" >/dev/null 2>&1
   rm -f "$POSTURE"; say "POSTURE restored: database memory cap $(( ${old:-0} / 1048576 )) MB, journal settings reset"
 }
@@ -103,7 +107,9 @@ else
   echo 0 > "$POSTURE"
 fi
 PG "alter system set max_wal_size='16GB'" postgres >/dev/null; PG "alter system set checkpoint_timeout='30min'" postgres >/dev/null
-PG "alter system set full_page_writes=off" postgres >/dev/null; PG "select pg_reload_conf()" postgres >/dev/null
+PG "alter system set full_page_writes=off" postgres >/dev/null
+[ "$FRESH" = 1 ] && PG "alter system set autovacuum=off" postgres >/dev/null
+PG "select pg_reload_conf()" postgres >/dev/null
 trap restore_posture EXIT
 
 say "LOAD start: $(wc -l < "$OUT/baseline_spec.tsv") tables into $TARGET"

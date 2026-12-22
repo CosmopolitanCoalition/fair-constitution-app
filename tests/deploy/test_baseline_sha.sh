@@ -107,6 +107,8 @@ B5="$T/five"; make_baseline "$B5"
 rc=$(run_load "$B5")
 grep -q "test_pg" "$B5/stub.log" && ok "(5) PG_CONTAINER reaches docker" || bad "(5) PG_CONTAINER not used: $(head -3 "$B5/stub.log")"
 grep -q "fc_postgres" "$B5/stub.log" && bad "(5) the fixed name fc_postgres was used" || ok "(5) the fixed name is not used"
+off=$(grep -n "alter system set autovacuum=off" "$B5/stub.log" | head -1 | cut -d: -f1); back=$(grep -n "alter system reset autovacuum" "$B5/stub.log" | tail -1 | cut -d: -f1)
+[ -n "$off" ] && [ "${back:-0}" -gt "$off" ] && ok "(5) table cleaning is held for the load and put back after it" || bad "(5) autovacuum off at line ${off:-none}, back at ${back:-none}"
 [ -d "$B5/load" ] && ok "(5) the marks folder is under B" || bad "(5) no load folder under B"
 
 # (6) a spec line that is not plain names is refused before any docker call.
