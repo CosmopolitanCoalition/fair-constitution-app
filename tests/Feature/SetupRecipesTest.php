@@ -162,7 +162,7 @@ class SetupRecipesTest extends TestCase
 
         $owner = SetupRecipes::arrange('services', 'monitoring', [], true);
         $later = SetupRecipes::arrange('services', 'monitoring', [], false);
-        $this->assertSame(['zabbix', 'unifi'], $owner['shown']);
+        $this->assertSame(['zabbix', 'unifi', 'snmp'], $owner['shown']);
         $this->assertSame([], array_merge($later['shown'], $later['more']));
         $this->assertNotContains('geocoder', array_merge(...array_values(SetupRecipes::arrange('services', 'no_account', [], false))));
         $this->assertNotContains('bluesky', array_merge(...array_values(SetupRecipes::arrange('services', 'provider_app', [], true))));

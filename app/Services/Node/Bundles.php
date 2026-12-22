@@ -146,7 +146,7 @@ class Bundles
                 ['href' => '/machines', 'name' => 'Machines and network'],
             ],
             'connections' => [
-                ['id' => 'monitoring', 'name' => 'Monitoring', 'providers' => ['zabbix', 'unifi'], 'required' => false,
+                ['id' => 'monitoring', 'name' => 'Monitoring', 'providers' => ['zabbix', 'unifi', 'snmp'], 'required' => false,
                     'why' => 'Monitoring watches your other machines.'],
                 ['id' => 'reach', 'name' => 'A domain and tunnel', 'providers' => ['cloudflare'], 'required' => false,
                     'why' => 'A tunnel makes this box reachable from outside your home.'],

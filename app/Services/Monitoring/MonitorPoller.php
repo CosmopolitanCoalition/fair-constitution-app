@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 /**
- * Lane monitoring (W-0724, W-0739): the scheduled read of every Zabbix and UniFi connection.
+ * Lane monitoring (W-0724, W-0739): the scheduled read of every Zabbix, UniFi and SNMP connection.
  *
  * One pass reads at most the "batch" setting of connections, each one only when its last read is
  * older than the "poll_seconds" setting. Each read uses the keeper's own connection through
@@ -38,7 +38,11 @@ class MonitorPoller
         // New connections get their source row. Connections are rows people made themselves, a small
         // table, and only monitoring keys that have no source yet are read.
         $fresh = DB::table('user_integrations as i')->where('i.enabled', true)
-            ->where(fn ($q) => $q->whereIn('i.provider', MonitorSources::KINDS)->orWhere('i.provider', 'like', 'zabbix.%')->orWhere('i.provider', 'like', 'unifi.%'))
+            ->where(fn ($q) => $q->whereIn('i.provider', MonitorSources::KINDS)->orWhere(function ($w) {
+                foreach (MonitorSources::KINDS as $kind) {
+                    $w->orWhere('i.provider', 'like', $kind.'.%');
+                }
+            }))
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('monitor_sources as s')->whereColumn('s.user_id', 'i.user_id')->whereColumn('s.provider', 'i.provider'))
             ->orderBy('i.id')->limit($batch)->get(['i.user_id', 'i.provider', 'i.secret_id']);
         foreach ($fresh as $row) {
@@ -63,6 +67,9 @@ class MonitorPoller
         DB::table('monitor_sources')->where('id', $source->id)->update(['polled_at' => now(), 'updated_at' => now()]);
         $failed = null;
         try {
+            if ($source->kind === 'snmp') {
+                return $this->done($source, $this->readSnmp($source));
+            }
             $client = ServiceUses::within(ServiceUses::CONNECT, fn () => $this->integrations->client((string) $source->user_id, (string) $source->provider));
             if ($client === null) {
                 $failed = 'The connection is off, or its key cannot be opened.';
@@ -75,6 +82,13 @@ class MonitorPoller
             // Only the adapters' own sentences are shown. Any other error is named in general words, so no address or key leaks.
             $failed = $e instanceof MonitorReadFailed ? mb_substr($e->getMessage(), 0, 200) : 'The service did not answer.';
         }
+
+        return $this->done($source, $failed);
+    }
+
+    /** Writes how the read went. Returns the sentence of what failed, or null. */
+    private function done(object $source, ?string $failed): ?string
+    {
         DB::table('monitor_sources')->where('id', $source->id)->update([
             'last_status' => $failed === null ? 'ok' : 'failed', 'last_message' => $failed ?? 'Read.', 'updated_at' => now(),
         ]);
@@ -99,6 +113,33 @@ class MonitorPoller
                 $this->problems->ended($source, $ended);
             }
         }
+    }
+
+    /**
+     * Work row W-0849: one device read by the box itself over SNMP. A device that answered before and
+     * is silent now is offline. A device that never answered is a connection that does not work yet.
+     */
+    private function readSnmp(object $source): ?string
+    {
+        $c = ServiceUses::within(ServiceUses::CONNECT, fn () => $this->integrations->load((string) $source->user_id, (string) $source->provider));
+        if ($c === null) {
+            return 'The connection is off, or its key cannot be opened.';
+        }
+        $snmp = SnmpDevice::client($c['config'], $c['secret']);
+        if (is_string($snmp)) {
+            return $snmp;
+        }
+        try {
+            $read = SnmpDevice::read($snmp, mb_substr((string) $c['config']['host'], 0, 100));
+        } catch (SnmpSilent) {
+            return $this->network->silent($source, SnmpDevice::SELF) ? null : SnmpDevice::silent();
+        }
+        $this->network->devices($source, $read['items']);
+        if ($read['complete']) {
+            $this->network->forget($source, array_column($read['items'], 'id'));
+        }
+
+        return null;
     }
 
     private function readUniFi(object $source, PendingRequest $client): ?string

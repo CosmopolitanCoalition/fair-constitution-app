@@ -41,6 +41,10 @@ class Topology
             ->get(['id', 'external_id', 'name', 'kind', 'model', 'state', 'uplink_id', 'changed_at'])->map(fn ($d) => (array) $d)->all();
         $out['devices'] = array_map(fn ($d) => array_diff_key($d, ['external_id' => 1, 'uplink_id' => 1]), $devices);
         $out['tree'] = self::tree($devices, max(1, (int) config('monitoring.tree_depth', 12)));
+        if ($source->kind === 'snmp') {
+            // One device and its ports. It says nothing of the internet line or of other people's devices.
+            return $out;
+        }
         $out['wan'] = (string) $source->wan_state;
         $out['networks'] = MonitorSources::networks($source);
         $out['clients'] = DB::table('monitor_clients')->where('source_id', $source->id)->orderBy('known')->orderByDesc('first_seen_at')->limit(200)

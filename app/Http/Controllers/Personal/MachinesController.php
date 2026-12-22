@@ -17,7 +17,7 @@ use Inertia\Inertia;
 /**
  * Lane monitoring (W-0724, W-0739): the Machines and network page.
  *
- * A person sees the Zabbix problems and the UniFi devices, with their state and a topology tree, of
+ * A person sees the Zabbix problems and the network devices (UniFi and SNMP), with their state and a topology tree, of
  * every source they see: their own connections, and those of their households and organizations.
  * A source they do not see answers "not found". Only the person who made the connection changes
  * its priority table, its owner, its protected networks, its push secret, or marks a client known.
@@ -137,7 +137,7 @@ class MachinesController extends Controller
             'ready' => MonitorSources::ready(),
             'sources' => $sources,
             'owners' => $this->owners($uid),
-            'setup' => ['zabbix' => '/connections/services/zabbix/setup', 'unifi' => '/connections/services/unifi/setup'],
+            'setup' => ['zabbix' => '/connections/services/zabbix/setup', 'unifi' => '/connections/services/unifi/setup', 'snmp' => '/connections/services/snmp/setup'],
         ];
     }
 
