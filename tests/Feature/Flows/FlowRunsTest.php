@@ -326,6 +326,7 @@ class FlowRunsTest extends TestCase
         $r = $this->actingAs($ann)->post('/api/flows/add-task/speak', ['text' => 'What is the task?'], ['Accept' => 'audio/wav']);
         $r->assertOk();
         $this->assertSame('audio/wav', $r->headers->get('Content-Type'));
-        $this->actingAs($ann)->postJson('/api/flows/add-task/speak', ['text' => str_repeat('a', 401)])->assertStatus(422);
+        $this->actingAs($ann)->postJson('/api/flows/add-task/speak', ['text' => str_repeat('a', \App\Services\Flows\FlowSpeech::MAX_TEXT)])->assertOk();
+        $this->actingAs($ann)->postJson('/api/flows/add-task/speak', ['text' => str_repeat('a', \App\Services\Flows\FlowSpeech::MAX_TEXT + 1)])->assertStatus(422);
     }
 }

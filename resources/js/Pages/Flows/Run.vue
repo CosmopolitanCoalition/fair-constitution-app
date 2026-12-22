@@ -76,7 +76,7 @@ import { flowView, screenName } from '@/flows/flowView.js'
 import { entryTarget, guardsGo, isBackKey } from '@/flows/frameInput.js'
 import { useDeviceMode } from '@/lib/deviceMode.js'
 import FlowTourBar from '@/Components/Flows/FlowTourBar.vue'
-import { createTourPlayer, readingMs, summaryText, tourKey, TOUR_CONTROLS } from '@/flows/tourPlayer.js'
+import { createTourPlayer, readingMs, resolveRead, summaryText, tourKey, TOUR_CONTROLS } from '@/flows/tourPlayer.js'
 import { createTourListener } from '@/flows/tourListen.js'
 
 defineOptions({ layout: null })
@@ -422,6 +422,8 @@ const flow = computed(() => {
             begin,
             setSound: setSoundState,
             hear,
+            // W-1024: what the acts of the tour will send sealed, from what this step read. A ballot screen shows it: the run never holds it.
+            tourSealed: props.tour ? (read) => Object.assign({}, ...Object.values(props.tour.script?.sealed || {}).map((v) => resolveRead(v, { [id]: read }))) : null,
         },
     })
 })

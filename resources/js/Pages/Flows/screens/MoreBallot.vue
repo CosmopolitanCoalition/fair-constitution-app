@@ -52,6 +52,8 @@ onMounted(async () => {
         moreBallot.question = got.question_id || null
     }
     props.flow.say((got.lines || []).map(text).join(' '))
+    // W-1024: the tour kept { ready } for this step and draws it again. It shows the sample choice of its script.
+    if (props.flow.tourSealed && props.flow.mine?.ready && !moreBallot.choice) moreBallot.choice = props.flow.tourSealed(got).choice || null
     // A choice the page no longer holds is not ready, whatever the run said before.
     if (got.open) sync()
 })
