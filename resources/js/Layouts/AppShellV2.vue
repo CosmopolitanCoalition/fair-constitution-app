@@ -86,6 +86,7 @@ import { useCarVoice } from '@/Layouts/carVoice.js';
 import { isBarForm, menuForm } from '@/Layouts/shellMenu.js';
 import { pairedScreenTitle } from '@/Layouts/pairedScreen.js';
 import { startDeviceMode, useDeviceMode } from '@/lib/deviceMode.js';
+import { TALK_EVENT, startCarMotion, stopCarMotion } from '@/lib/carMotion.js';
 import { PAGES, PLAYER_NAV, SITEMAP } from '@/registry/surfaces.js';
 import { startContinue } from '@/composables/useContinue';
 import { LOCALES, persistLocale, setLocale } from '@/i18n/index.js';
@@ -128,6 +129,13 @@ const navOut = computed(() => (carSession.value ? page.props.car?.navigation_url
 const navIsWeb = computed(() => /^https?:/i.test(navOut.value));
 const voice = useCarVoice(pagePath, () => t('c_personal.dvs_car_thinking'));
 const { listening: voiceListening, speechSupported: voiceSupported, heard: voiceHeard, lastReply: voiceReply, showReply: voiceShown } = voice;
+/* Work row W-0925, the driving rule: a paired car screen follows the speed. While it moves the car
+   pages show no typing field and no message body. A page presses the voice button with "car:talk". */
+const startMotion = () => startCarMotion({ car: carSession.value, ...(page.props.car?.motion ?? {}) });
+const pressVoice = () => voice.talk();
+onMounted(() => { startMotion(); window.addEventListener(TALK_EVENT, pressVoice); });
+watch(() => [carSession.value, page.props.car?.motion?.source], startMotion);
+onBeforeUnmount(() => { stopCarMotion(); window.removeEventListener(TALK_EVENT, pressVoice); });
 
 /* ---------------------------------------------- shared props (defensive) */
 const auth = computed(() => page.props.auth ?? {});

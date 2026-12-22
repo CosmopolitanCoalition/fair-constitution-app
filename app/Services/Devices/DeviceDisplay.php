@@ -130,7 +130,9 @@ class DeviceDisplay
     /**
      * What the car frame needs: its pages and the address of the Navigation button.
      *
-     * @return array{pages: list<array{id: string, href: string}>, navigation_url: string}
+     * Work row W-0925: "motion" holds the driving rule: where the speed comes from and its limits.
+     *
+     * @return array{pages: list<array{id: string, href: string}>, navigation_url: string, motion: array{source: string, moving_mps: float, parked_after_s: int}}
      */
     public static function carProps(): array
     {
@@ -141,7 +143,26 @@ class DeviceDisplay
         }
 
         // A mark for the place of an event is not part of the address of the button.
-        return ['pages' => self::CAR_PAGES, 'navigation_url' => str_replace('{place}', '', $url)];
+        return ['pages' => self::CAR_PAGES, 'navigation_url' => str_replace('{place}', '', $url), 'motion' => self::carMotion()];
+    }
+
+    /**
+     * Work row W-0925: the driving rule of the car layout. A speed at or above "moving_mps" means
+     * moving. The screen is parked again after the speed stayed below it for "parked_after_s"
+     * seconds. A value that is not usable falls back to the safe default.
+     *
+     * @return array{source: string, moving_mps: float, parked_after_s: int}
+     */
+    public static function carMotion(): array
+    {
+        $mps = (float) config('devices.car_moving_mps', 2);
+        $hold = (int) config('devices.car_parked_after_s', 10);
+
+        return [
+            'source' => config('devices.car_speed_source') === 'simulated' ? 'simulated' : 'device',
+            'moving_mps' => $mps > 0 && $mps <= 100 ? $mps : 2.0,
+            'parked_after_s' => $hold >= 0 && $hold <= 600 ? $hold : 10,
+        ];
     }
 
     /**
