@@ -333,6 +333,13 @@ eq "state rolled_back" "$(field "$D" state)" rolled_back
 eq "code reset" "$(cat "$D/s/head")" "$OLD"
 has "container checked" "$D/s/calls" "docker compose top app"
 
+echo "(13) the web port is bound to one address (a box behind a tunnel): the health address holds one host and one port"
+D="$ROOT/boundport"; make_case "$D"; printf 'NGINX_HOST_PORT=127.0.0.1:8099\n' > "$D/app/.env"
+run_case "$D" -- --state --box thirteen
+eq "healthy" "$(field "$D" healthy)" true
+has "the health address" "$D/s/calls" "http://127.0.0.1:8099/up"
+hasnot "no address in the place of the port" "$D/s/calls" "127.0.0.1:127.0.0.1"
+
 echo
 if [ "$FAILS" -eq 0 ]; then echo "ALL PASS"; exit 0; fi
 echo "$FAILS FAILED" >&2; exit 1

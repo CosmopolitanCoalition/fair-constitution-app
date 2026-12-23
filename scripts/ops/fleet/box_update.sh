@@ -155,7 +155,8 @@ env_value() { # the plain value of KEY in .env, never printed
   [ -f .env ] || return 0
   sed -n "s/^$1=[[:space:]]*//p" .env | tail -n 1 | tr -d '"'"'"' \r'
 }
-PORT="$(env_value NGINX_HOST_PORT)"
+# The value may hold the address the port is bound to (127.0.0.1:8080, a box behind a tunnel) and a remark.
+PORT="$(env_value NGINX_HOST_PORT | sed 's/#.*//; s/.*://' | tr -cd '0-9')"
 HEALTH_URL="${BOX_UPDATE_HEALTH_URL:-http://127.0.0.1:${PORT:-8080}/up}"
 STATE_BASE="${BOX_UPDATE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/statecraft-fleet}"
 # One place per app folder: the folder name plus a checksum of its full path.
