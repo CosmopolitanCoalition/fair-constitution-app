@@ -257,6 +257,7 @@
   "spoken_live_stop": "The broadcast is stopping.",
   "spoken_live_not_set_up": "Broadcasting is not set up on this box.",
   "spoken_live_invite": "A guest link is on the screen. A guest opens it and needs no account.",
+  "spoken_live_refused": "The host of this room ended your broadcast. You can broadcast this room again when the host allows it.",
   "spoken_live_refuse": "Ending the other broadcasts of this room. Only the host of the room can do this.",
   "spoken_live_allow": "Letting people broadcast this room again. Only the host of the room can do this.",
   "spoken_live_admit": "Letting the guests in.",

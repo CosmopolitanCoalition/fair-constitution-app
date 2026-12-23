@@ -2,12 +2,14 @@
 
 namespace App\Services\Assistant\Voice;
 
+use App\Models\MatrixRoom;
 use App\Models\User;
 use App\Services\Assistant\VoiceCommands;
 use App\Services\Broadcast\Broadcasts;
 use App\Services\Broadcast\StreamTargets;
 use App\Services\Flows\Spoken\SpokenWords;
 use App\Services\Social\PersonalRooms;
+use App\Support\ShortLinks;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -160,6 +162,9 @@ class PersonalRoomVoice
             if (! Broadcasts::ready()) {
                 return $this->say($uid, 'spoken_live_not_set_up');
             }
+            if ($this->refused($uid, (string) $ui['path'])) {
+                return $this->say($uid, 'spoken_live_refused');
+            }
             $places = $named ?? [self::BOX, ...array_column($this->targets->accounts($uid), 'key')];
             Cache::put(self::askKey($uid), ['places' => $places, 'path' => (string) strtok((string) $ui['path'], '?')], self::ASK_SECONDS);
 
@@ -196,6 +201,9 @@ class PersonalRoomVoice
         $ui = Cache::get('jarvis:ui:'.$uid);
         if (! is_array($ui) || (string) strtok((string) ($ui['path'] ?? ''), '?') !== $ask['path']) {
             return $this->say($uid, 'spoken_live_no_room');
+        }
+        if ($this->refused($uid, (string) $ui['path'])) {
+            return $this->say($uid, 'spoken_live_refused');
         }
         VoiceCommands::sendToScreen($uid, self::ROOM_ACT, 'go_live:'.implode(',', $places));
 
@@ -255,6 +263,18 @@ class PersonalRoomVoice
         }
 
         return $this->say($uid, $key.(in_array(self::BOX, $places, true) ? '_to' : '_only'), ['places' => implode(', ', $names)]);
+    }
+
+    /** True when the host of the room in front ended this person's broadcast and has not allowed a new one. */
+    private function refused(string $uid, string $path): bool
+    {
+        $name = basename((string) strtok($path, '?'));
+        $space = ShortLinks::isUuid($name) ? $name : ShortLinks::idFor('room', $name);
+        $room = $space !== null
+            ? DB::table('matrix_rooms')->where('entity_type', MatrixRoom::ENTITY_SOCIAL_SPACE)->where('entity_id', $space)->whereNull('deleted_at')->value('matrix_room_id')
+            : null;
+
+        return $room !== null && app(Broadcasts::class)->refused($uid, (string) $room);
     }
 
     private static function askKey(string $uid): string
