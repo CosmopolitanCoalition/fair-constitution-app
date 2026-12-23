@@ -99,6 +99,11 @@ class SiteForms
                     $data['state'] = (string) $request->query('problem');
                     $data['problem'] = self::PROBLEMS[$data['state']];
                 }
+                // W-1050: the person who asked for a toolkit reads the state of the request at its private address.
+                if (! empty($data['toolkit']) && is_string($code = $request->query('request')) && $code !== '') {
+                    $data['asked'] = true;
+                    $data['request'] = app(SiteToolkits::class)->publicState($ctx->siteId, $code);
+                }
             }
             $blocks[$i]['data'] = $data;
         }
@@ -194,7 +199,12 @@ class SiteForms
             if ($placeId === null) {
                 return $no('place');
             }
-            app(SiteToolkits::class)->fromEntry($site, $entryId, $placeId, $answers);
+            $requestId = app(SiteToolkits::class)->fromEntry($site, $entryId, $placeId, $answers);
+            if ($requestId === null) {
+                return $no('full');
+            }
+            // The person comes back to the private address of the request, where the state is shown.
+            $sent = $back(['sent' => $blockId, 'request' => $requestId]);
         }
         DB::table('site_form_entries')->insert([
             'id' => $entryId, 'site_id' => $site->id, 'block_id' => $blockId, 'page_slug' => $found['slug'],

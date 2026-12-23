@@ -1,5 +1,15 @@
 {{-- W-1049: a form of the owner. It posts to this node only. Every value is printed with {{ }}. --}}
 <h2>{{ $b['title'] }}</h2>
+{{-- W-1050: the state of one toolkit request, for the person who asked. No name, no address and no tracking code. --}}
+@if ($b['request'] !== null)
+    <div class="site-form-note" role="status">
+        <p><strong>{{ ['asked' => 'Your request came in. Nobody has decided on it yet.', 'approved' => 'Your request was approved. The toolkit is not sent yet.', 'sent' => 'Your toolkit was sent.', 'received' => 'Your toolkit was received.', 'refused' => 'Your request was refused.'][$b['request']['state']] ?? '' }}</strong></p>
+        <p>Place: {{ $b['request']['place'] }}. Asked on {{ $b['request']['asked'] }}.@if ($b['request']['changed'] !== null) Last change on {{ $b['request']['changed'] }}.@endif</p>
+        <p>Keep the address of this page. It shows the state of your request each time you open it.</p>
+    </div>
+@elseif ($b['asked'])
+    <p class="site-form-note" role="alert">No request was found at this address.</p>
+@endif
 @if ($b['state'] === 'sent')
     <p class="site-form-note" role="status">{{ $b['thanks'] }}</p>
 @else

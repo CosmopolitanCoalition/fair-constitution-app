@@ -124,8 +124,9 @@ class SiteToolkitsTest extends TestCase
         // A place that is not on the list is refused. A good request is kept.
         $this->ask('toolkits', $block, 'Vera Visitor', '1 Bean Street, Krakow', (string) Str::uuid())->assertRedirect("/site/toolkits?form=$block&problem=place");
         $this->assertSame(0, DB::table('site_toolkit_requests')->count());
-        $this->ask('toolkits', $block, 'Vera Visitor', '1 Bean Street, Krakow', $this->poland)->assertRedirect("/site/toolkits?sent=$block");
+        $sent = $this->ask('toolkits', $block, 'Vera Visitor', '1 Bean Street, Krakow', $this->poland);
         $row = DB::table('site_toolkit_requests')->first();
+        $sent->assertRedirect("/site/toolkits?sent=$block&request={$row->id}");
         $this->assertSame([$site['id'], $this->poland, 'Poland', 'asked', 'form'], [$row->site_id, $row->place_id, $row->place_name, $row->state, $row->source]);
         // The answers are not kept in plain text.
         $this->assertStringNotContainsString('Vera', (string) $row->details);
@@ -147,6 +148,21 @@ class SiteToolkitsTest extends TestCase
         $this->actingAs($owner)->putJson("$base/$id", ['state' => 'refused'])->assertStatus(422);
         $this->actingAs($owner)->getJson("$base?state=received")->assertOk()->assertJsonPath('requests.0.tracking', 'RR123456789PL');
 
+        // The person who asked opens the private address with no sign-in: the state of now, and nothing private.
+        $this->signOut();
+        $page = $this->get("/site/toolkits?request=$id")->assertOk();
+        $this->assertStringContainsString('no-store', (string) $page->headers->get('Cache-Control'));
+        $html = (string) $page->getContent();
+        $this->assertStringContainsString('Your toolkit was received.', $html);
+        $this->assertStringContainsString('Place: Poland. Asked on 2027-02-01.', $html);
+        foreach (['Vera', 'Bean Street', 'RR123456789PL'] as $private) {
+            $this->assertStringNotContainsString($private, $html);
+        }
+        foreach ([(string) Str::uuid(), 'not-a-code'] as $code) {
+            $this->get("/site/toolkits?request=$code")->assertOk()->assertSee('No request was found at this address.')->assertDontSee('Your toolkit was received.');
+        }
+        $this->get('/site/toolkits')->assertOk()->assertDontSee('No request was found at this address.');
+
         // Another person does not read or change the requests of this site.
         $other = $this->person('other@example.org');
         $this->actingAs($other)->getJson($base)->assertStatus(404);
@@ -156,11 +172,23 @@ class SiteToolkitsTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_the_next_page_of_the_list_loses_no_request_of_the_same_moment(): void
+    {
+        $owner = $this->person('owner@example.org');
+        [$site] = $this->toolkitSite($owner);
+        $this->oldRows($site, $this->peru, 'Peru', SiteToolkits::PAGE + 7); // one moment for all, as in an old list with one day
+        $base = "/settings/sites/{$site['id']}/toolkit-requests";
+        $first = $this->actingAs($owner)->getJson($base)->assertOk()->assertJsonPath('more', true)->json('requests');
+        $next = $this->actingAs($owner)->getJson("$base?before=".$first[SiteToolkits::PAGE - 1]['id'])->assertOk()->assertJsonPath('more', false)->json('requests');
+        $this->assertCount(7, $next);
+        $this->assertCount(SiteToolkits::PAGE + 7, array_unique(array_column([...$first, ...$next], 'id')));
+    }
+
     public function test_the_public_map_shows_counts_by_place_and_no_private_detail(): void
     {
         $owner = $this->person('owner@example.org');
         [$site, $block] = $this->toolkitSite($owner);
-        $this->ask('toolkits', $block, 'Vera Visitor', '1 Bean Street, Krakow', $this->poland)->assertRedirect("/site/toolkits?sent=$block");
+        $this->ask('toolkits', $block, 'Vera Visitor', '1 Bean Street, Krakow', $this->poland)->assertRedirectContains("/site/toolkits?sent=$block&request=");
         $id = (string) DB::table('site_toolkit_requests')->value('id');
         $this->actingAs($owner)->putJson("/settings/sites/{$site['id']}/toolkit-requests/$id", ['state' => 'approved'])->assertOk();
         $this->actingAs($owner)->putJson("/settings/sites/{$site['id']}/toolkit-requests/$id", ['state' => 'sent', 'tracking' => 'RR123456789PL'])->assertOk();
@@ -236,7 +264,7 @@ class SiteToolkitsTest extends TestCase
     {
         $owner = $this->person('owner@example.org');
         [$site, $block] = $this->toolkitSite($owner);
-        $this->ask('toolkits', $block, 'Vera Visitor', '1 Bean Street, Krakow', $this->poland)->assertRedirect("/site/toolkits?sent=$block");
+        $this->ask('toolkits', $block, 'Vera Visitor', '1 Bean Street, Krakow', $this->poland)->assertRedirectContains("/site/toolkits?sent=$block&request=");
         $id = (string) DB::table('site_toolkit_requests')->value('id');
         $base = "/settings/sites/{$site['id']}/toolkit-requests";
 

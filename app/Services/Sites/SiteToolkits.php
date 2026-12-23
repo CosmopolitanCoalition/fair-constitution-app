@@ -114,17 +114,36 @@ class SiteToolkits
         return null;
     }
 
-    /** A person sent the toolkit request form of a site (SiteForms). */
-    public function fromEntry(object $site, string $entryId, ?string $placeId, array $answers): void
+    /** A person sent the toolkit request form of a site (SiteForms). Returns the id of the request, or null when the site takes no more. */
+    public function fromEntry(object $site, string $entryId, ?string $placeId, array $answers): ?string
     {
         if (! self::ready() || DB::table('site_toolkit_requests')->where('site_id', $site->id)->count() >= self::MAX_KEPT) {
-            return;
+            return null;
         }
+        $id = (string) Str::uuid();
         DB::table('site_toolkit_requests')->insert([
-            'id' => (string) Str::uuid(), 'site_id' => $site->id, 'entry_id' => $entryId, 'place_id' => $placeId, 'place_name' => $placeId !== null ? $this->placeName($placeId) : null,
+            'id' => $id, 'site_id' => $site->id, 'entry_id' => $entryId, 'place_id' => $placeId, 'place_name' => $placeId !== null ? $this->placeName($placeId) : null,
             'state' => 'asked', 'details' => Crypt::encryptString(json_encode($answers, JSON_UNESCAPED_UNICODE)), 'source' => 'form',
             'asked_at' => now(), 'created_at' => now(), 'updated_at' => now(),
         ]);
+
+        return $id;
+    }
+
+    /**
+     * What the person who asked sees at the private address of their request: the state, the place
+     * and the two days. The random id of the request is the proof. No name, no address and no
+     * tracking code leaves this method.
+     *
+     * @return array{state: string, place: string, asked: string, changed: ?string}|null
+     */
+    public function publicState(string $siteId, string $id): ?array
+    {
+        $r = self::ready() && Str::isUuid($id) ? DB::table('site_toolkit_requests')->where('site_id', $siteId)->where('id', strtolower($id))->where('source', 'form')
+            ->first(['state', 'place_name', 'asked_at', 'state_at']) : null;
+
+        return $r === null ? null : ['state' => (string) $r->state, 'place' => (string) ($r->place_name ?? ''), 'asked' => substr((string) $r->asked_at, 0, 10),
+            'changed' => $r->state_at !== null ? substr((string) $r->state_at, 0, 10) : null];
     }
 
     /**
@@ -163,9 +182,11 @@ class SiteToolkits
             $q->where('state', $state);
         }
         if ($before !== null && Str::isUuid($before)) {
-            $at = DB::table('site_toolkit_requests')->where('site_id', $site->id)->where('id', strtolower($before))->value('asked_at');
+            $last = strtolower($before);
+            $at = DB::table('site_toolkit_requests')->where('site_id', $site->id)->where('id', $last)->value('asked_at');
             if ($at !== null) {
-                $q->where('asked_at', '<', $at);
+                // Rows of an old list often share one day: the id decides between them, as in the order below.
+                $q->where(fn ($w) => $w->where('asked_at', '<', $at)->orWhere(fn ($e) => $e->where('asked_at', $at)->where('id', '<', $last)));
             }
         }
         $rows = $q->orderByDesc('asked_at')->orderByDesc('id')->limit(self::PAGE + 1)->get()->all();

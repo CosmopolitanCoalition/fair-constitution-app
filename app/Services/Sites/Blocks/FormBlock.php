@@ -103,6 +103,7 @@ class FormBlock extends BaseBlock
                 'max' => self::LIMITS[in_array($f['type'] ?? '', self::TYPES, true) ? $f['type'] : 'text'],
             ], $fields),
             // SiteForms::decorate() fills these in for the page that shows the form.
+            'toolkit' => ! empty($data['toolkit']), 'asked' => false, 'request' => null,
             'action' => null, 'stamp' => '', 'state' => '', 'problem' => '', 'preview' => $ctx->preview,
         ];
     }
