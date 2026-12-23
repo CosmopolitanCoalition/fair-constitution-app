@@ -65,10 +65,20 @@ up() {
   said=$(on_box 120 "$box_up"); code=$?
   echo "$said"
   [ $code -eq 0 ] || { [ $code -eq 9 ] || on_box 90 "$box_down"; return $code; }
-  # shellcheck disable=SC2086
-  $TOUR_BOX -N -o ExitOnForwardFailure=yes -L "$port:127.0.0.1:9222" >/dev/null 2>&1 &
-  tunnel=$!
-  sleep 12
+  # The local port can be open for other work of the desk. Then this tunnel ends at once, and the next port is tried:
+  # a run never goes over the tunnel of another run, because both would steer one page.
+  local tries=0
+  while [ $tries -lt 10 ]; do
+    # shellcheck disable=SC2086
+    $TOUR_BOX -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$port:127.0.0.1:9222" >/dev/null 2>&1 &
+    tunnel=$!
+    sleep 12
+    ! kill -0 "$tunnel" 2>/dev/null || { echo "tunnel on $port"; return 0; }
+    port=$((port + 1)); tries=$((tries + 1))
+  done
+  tunnel=""; echo "no free local port for the tunnel"
+  on_box 90 "$box_down"
+  return 1
 }
 down() {
   [ -z "$tunnel" ] || kill "$tunnel" 2>/dev/null

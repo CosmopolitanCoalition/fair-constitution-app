@@ -60,6 +60,13 @@ test('a guide that stands still is a fault, and the next one plays', async () =>
     assert.equal(run.results[1].ok, true);
 });
 
+test('a screen that something else took to another page is named as that', async () => {
+    const b = box([{ stop: 'one', steps: 2 }]);
+    b.env.page.look = async () => ({ flow: null, path: '/other/page', ready: false });
+    const run = await playTour(args('--from', 'one', '--stall', '5'), b.env);
+    assert.deepEqual([run.results[0].faults[0], run.next, run.ended], ['the screen left the tour (/other/page)', 'one', false]);
+});
+
 test('the run ends after its time and says where the next one starts', async () => {
     const run = await playTour(args('--from', 'one', '--minutes', '0.01'), box([{ stop: 'one', steps: 3 }, { stop: 'two', steps: 3 }]).env);
     assert.deepEqual([run.results.length, run.next, run.ended], [1, 'two', false]);

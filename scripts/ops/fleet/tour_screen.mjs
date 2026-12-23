@@ -185,7 +185,7 @@ export async function playTour(o, env) {
             stop = here; log = createLog(stop); changedAt = t; pressed = 0; pictured = false;
         }
         const old = page.more?.() ?? false;
-        if (!v.ready) { if (t - changedAt > o.stall * 1000) { await end('the guide did not open'); return { results, next: stop, ended: false }; } continue; }
+        if (!v.ready) { if (t - changedAt > o.stall * 1000) { await end(here ? 'the guide did not open' : `the screen left the tour (${v.path})`); return { results, next: stop, ended: false }; } continue; }
         if (v.watch === false && !old) { await press('[data-tour="watch"]'); continue; }
         if (log.look(v, ms)) changedAt = t;
         if (v.caption !== said) { said = v.caption; changedAt = t; }
