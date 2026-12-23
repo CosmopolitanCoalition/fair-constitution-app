@@ -23804,6 +23804,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Operator, 2026-12-23: method settled. Local backups to the attached drive when live, and snapshots of the sixth box."
     }
    ],
    "build": "built_outside",
@@ -23961,6 +23965,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Operator, 2026-12-23: method settled. Local backups to the attached drive when live, and snapshots of the sixth box. No choice of four is needed."
     }
    ],
    "build": "partly",
@@ -26548,6 +26556,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-4 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Operator, 2026-12-23: several people may stream; a co-host signal comes from the co-host own box; his home box will send one stream to the sixth box, which sends it on."
     }
    ],
    "build": "built_outside",
@@ -32829,6 +32841,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Operator, 2026-12-23: platforms are Discord, Twitch, YouTube, TikTok, Instagram, Facebook, X, Linktree, LinkedIn and Reddit. Patreon is out."
     }
    ],
    "build": "built_outside",
@@ -34491,6 +34507,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Operator, 2026-12-23: no import of old flow files; rebuild what the old flows did inside the app. Wave P built 10 routine templates."
     }
    ],
    "build": "built_outside",
@@ -36137,10 +36157,10 @@
   {
    "id": "W-0713",
    "title": "Remove and re-import one country's map data before the geography lock",
-   "phase": "F14",
-   "order": 344,
+   "phase": "done",
+   "order": null,
    "kind": "build",
-   "status": "open",
+   "status": "moot",
    "blocker": "operator_run",
    "detail": "Planned: A command that removes one country's jurisdictions, settings and raster rows in chunks, runs VACUUM, and requeues that country's items, so one country can be re-ingested without a full reset. State today: Not built, not tracked. Map data is the operator's to change, so this is a decision for him: W-0611's lock step may make a per-country revert lawful only before the lock. Size: small.",
    "done_when": "On a test box, before the geography lock, run the command for one country. Its jurisdictions, settings and raster rows are removed in chunks with progress, the other countries are unchanged, and the country's items are queued again. After the lock the command refuses.",
@@ -36174,6 +36194,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Operator, 2026-12-23: \"We are past this one.\" Marked not needed."
     }
    ],
    "wave": "Z",
@@ -38012,6 +38036,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Operator, 2026-12-23: a pasted key is accepted; the row closes on a real test with the Stripe sandbox."
     }
    ],
    "build": "built_outside",
@@ -41830,7 +41858,7 @@
    "phase": "F27",
    "order": 457,
    "kind": "feature",
-   "status": "open",
+   "status": "deferred",
    "blocker": "operator_run",
    "detail": "Interactive sessions that learn about a person. It loads all data the person permits, from every source they name. It extends to a lasting family album, personal album and professional album. A person can choose a personal model tuned on their memories that recalls what they know. It uses psychology to analyze events and to estimate thoughts with a stated likelihood. People preserve what they consider theirs so that others can keep the memories. Later it extends across the mesh. Design first. Every source and every use needs the person's own permission.",
    "done_when": "A design is ruled on by the operator. Then one person completes sessions, loads permitted data, and asks the memory a question that it answers from their own material.",
@@ -41860,6 +41888,10 @@
     {
      "date": "2026-12-20",
      "note": "Moved from wave X-3 to wave Z on the operator's order of 2026-12-20 (X: the desk builds; Y: the desk acts as the user on a box; Z: needs the operator): it needs the operator, or waits on a row that does."
+    },
+    {
+     "date": "2026-12-23",
+     "note": "Operator, 2026-12-23: deferred; it needs a design round later. His idea: a personal or family archive that asks questions about media and life stories, builds timelines from records, and can publish parts on his personal site."
     }
    ],
    "wave": "Z",

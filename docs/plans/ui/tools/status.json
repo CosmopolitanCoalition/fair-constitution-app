@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-23 14:28 Eastern",
+ "updated_at": "2026-12-23 14:29 Eastern",
  "updated_by": "desk",
  "rule": "The desk writes this file at every wave start, every merge and every wave close, then updates the page on every box. A page older than the last change on GitHub main is out of date.",
  "now": {
@@ -36,7 +36,7 @@
    ]
   },
   {
-   "name": "Wave Z: these need you (see the For you tab), or wait on a row that does: 55 rows open",
+   "name": "Wave Z: these need you (see the For you tab), or wait on a row that does: 54 rows open",
    "what": "",
    "rows": [
     "W-0489",
@@ -61,7 +61,6 @@
     "W-0667",
     "W-0673",
     "W-0677",
-    "W-0713",
     "W-0741",
     "W-0750",
     "W-0757",
