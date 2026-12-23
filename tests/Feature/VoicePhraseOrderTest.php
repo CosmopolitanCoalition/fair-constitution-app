@@ -187,6 +187,24 @@ class VoicePhraseOrderTest extends TestCase
 
     // ── Part 3: the phrase table ──────────────────────────────────────────────────────────────
 
+    /**
+     * W-0677: the words of each channel template reach its routine through the spoken commands. A mapped
+     * phrase is asked last, so a built-in command that took the same words would hide the routine.
+     */
+    public function test_the_words_of_the_channel_templates_reach_their_routines(): void
+    {
+        $ann = $this->person('ann@example.test');
+        [, $keyId] = $this->voiceKey($ann);
+        foreach (['text_my_day', 'telegram_my_day', 'whatsapp_my_day', 'text_person', 'call_person', 'alexa_brief'] as $id) {
+            $file = json_decode((string) file_get_contents(\App\Services\Routines\Pack\RoutinePack::folder().'/'.$id.'.json'), true);
+            $rid = (string) Str::uuid();
+            DB::table('routines')->insert(['id' => $rid, 'user_id' => $ann->id, 'name' => $file['name'], 'phrase' => $file['phrase'], 'steps' => json_encode([['kind' => 'say', 'text' => 'Reached.']]),
+                'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+            $this->assertSame('routine_phrase', $this->takes($ann, $keyId, $file['phrase']), $id);
+            $this->assertSame(['voice'], DB::table('routine_runs')->where('routine_id', $rid)->pluck('via')->all(), $id);
+        }
+    }
+
     public function test_the_phrase_table_pins_which_command_takes_each_phrase(): void
     {
         $ann = $this->person('ann@example.test');

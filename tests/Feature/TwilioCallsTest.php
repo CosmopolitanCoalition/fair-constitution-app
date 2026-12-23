@@ -323,6 +323,7 @@ class TwilioCallsTest extends TestCase
         $one = (string) $this->hook($channel, 'menu', ['CallSid' => self::callSid('1'), 'Digits' => '1'], self::TOKEN, $call->id)->assertOk()->getContent();
         $this->assertStringContainsString('<Sip>sip:desk@pbx.example.test</Sip>', $one);
         $this->assertStringNotContainsString('<Record', $one);
+        $this->assertSame(['ringing', 'Incoming call.'], [DB::table('telephone_calls')->where('id', $call->id)->value('status'), DB::table('outside_messages')->where('id', $call->message_id)->value('body')]);
         // Key 2 and any other key take a message.
         foreach (['2', '9', ''] as $key) {
             $other = (string) $this->hook($channel, 'menu', ['CallSid' => self::callSid('1'), 'Digits' => $key], self::TOKEN, $call->id)->assertOk()->getContent();

@@ -157,6 +157,9 @@ class TwilioVoice
         if ($key === '1' && (int) $call->stage === 0) {
             $targets = array_values(array_filter((array) json_decode((string) $call->route_targets, true), 'is_string'));
 
+            // The menu set the state for a voicemail. The devices ring now, so the call says that.
+            $this->mark($call, 'ringing', __('Incoming call.'));
+
             return $this->dial($channel, $call, self::rounds($targets)[0] ?? [], (int) $call->ring_seconds);
         }
 
