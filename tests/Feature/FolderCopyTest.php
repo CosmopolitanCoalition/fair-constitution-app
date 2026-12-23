@@ -137,6 +137,20 @@ class FolderCopyTest extends TestCase
         $this->assertSame(2, $r['done_before']);
     }
 
+    /** A changed file can have the size of the old one. Then only the answer of rsync says that it did not arrive. */
+    public function test_a_failed_piece_is_not_marked_when_an_older_file_of_the_same_size_is_here(): void
+    {
+        $this->assertTrue($this->run1()['ok']);
+        file_put_contents($this->tmp.'/old/film.mp4', random_bytes(60000));
+        touch($this->tmp.'/old/film.mp4', time() + 60);
+        file_put_contents($this->tmp.'/stop-after', '0');
+        $r = $this->run1();
+        $this->assertSame([false, [1], 0], [$r['ok'], $r['failed'], $r['copied']]);
+        unlink($this->tmp.'/stop-after');
+        $this->assertTrue($this->run1()['ok']);
+        $this->assertFileEquals($this->tmp.'/old/film.mp4', $this->tmp.'/new/film.mp4');
+    }
+
     public function test_the_command_says_what_is_wrong_and_refuses_a_folder_inside_the_source(): void
     {
         $this->artisan('media:copy-folder')->assertFailed();

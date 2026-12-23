@@ -133,7 +133,7 @@ class FolderCopy
                         continue;
                     }
                     unset($running[$lane]);
-                    if ($this->arrived("$state/pieces/$n.list", "$state/pieces/$n.sizes", $into)) {
+                    if ($process->isSuccessful() && $this->arrived("$state/pieces/$n.list", "$state/pieces/$n.sizes", $into)) {
                         touch("$state/pieces/$n.done");
                         $out['copied']++;
                         $doneBytes += $plan['pieces'][$n];
