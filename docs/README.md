@@ -47,7 +47,7 @@ The rubric in `docs/plans/ui/tools/` is the only list of work and the only place
 | [`architecture/NODE_MESH_AND_DATA_SHARING.drawio`](architecture/NODE_MESH_AND_DATA_SHARING.drawio) | The mesh, address, sharing and replication diagrams. Pages 5 and 6 are the naming design. | 2026-12-09 |
 | [`architecture/PACKAGES_AND_CREDENTIALS.md`](architecture/PACKAGES_AND_CREDENTIALS.md) | Packages, the credential model, connector templates. | 2026-12-13 |
 | [`architecture/SECURITY_SWEEP_AND_CREDENTIALS_PLAN.md`](architecture/SECURITY_SWEEP_AND_CREDENTIALS_PLAN.md) | The multi-user security sweep and the owned-credential build, with its status. | 2026-12-13 |
-| [`architecture/VOYAGER_INTERFACE_PLAN.md`](architecture/VOYAGER_INTERFACE_PLAN.md) | The interface between this project and the separate personal-assistant project, with state lines checked against the code. | 2026-12-13 |
+| [`architecture/VOYAGER_INTERFACE_PLAN.md`](architecture/VOYAGER_INTERFACE_PLAN.md) | The interface between this project and the separate personal-assistant project, with state lines checked against the code. | 2026-12-23 |
 | [`architecture/JARVIS_MERGE_PLAN.md`](architecture/JARVIS_MERGE_PLAN.md) | The port of the assistant features into this application. Section 8 is the ported feature inventory. | 2026-12-13 |
 | [`architecture/FANOUT_PLAN.md`](architecture/FANOUT_PLAN.md) | The order of the remaining port work. | 2026-12-13 |
 

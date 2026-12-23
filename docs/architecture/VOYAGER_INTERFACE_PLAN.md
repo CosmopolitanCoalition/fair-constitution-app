@@ -47,7 +47,7 @@ Work rows are in `docs/plans/ui/tools/work.json`. "State" is read from the code,
 | N-pkg, N-import | Data-free feature package from Voyager | W-0509, W-0536 | open. The ported features are listed in `JARVIS_MERGE_PLAN.md` section 8. W-0536 has no build note. |
 | N-signin, N-client | Voyager signs in as a client | W-0510, W-0537 | open. Built: the node's own sign-in provider, which serves one client today, the Matrix sign-in service (`app/Services/Oidc/OidcProviderService.php`), and the interfaces page with device pairing (`resources/js/Pages/Personal/Interfaces.vue`). W-0537 has no build note. |
 | N-voiceid, N-tvmulti, N-guest, N-usertabs | Per-person tabs, guests, speaker recognition | W-0538 | open. Built: a person picker, a PIN take-over and a guest mode on a shared screen (`resources/js/Pages/Personal/DisplayPicker.vue`, `DisplayGuest.vue`, migration `2026_12_14_140000_create_display_pins_table.php`). Not seen on the kiosk. |
-| N-pubaccess | Public hosting and remote access | W-0496, W-0499, W-0539 | open. W-0496 is done. Built: the public access page with the tunnel token sealed in the vault (`app/Services/Node/PublicAccess.php`, `resources/js/Pages/Node/Reach.vue`), a relay plan (`app/Services/Node/RelayPlan.php`). No relay has run. |
+| N-pubaccess | Public hosting and remote access | W-0496, W-0499, W-0539 | open. W-0496 is done. Built: the public access page with the tunnel token sealed in the vault (`app/Services/Node/PublicAccess.php`, `resources/js/Pages/Node/Reach.vue`), a relay plan (`app/Services/Node/RelayPlan.php`). No relay has run. The answer for phone access away from home is in section 8. No tunnel has run with a real token. |
 | P-196 credential onboarding flow | Credentials entered through a flow, kept in the vault | W-0527 | open. Built: each service as numbered steps (`resources/js/Pages/Personal/Services.vue`), the key stored in the vault (`app/Support/CredentialVault.php`). The work list records no service connected with a real account. |
 | N-defiant-ready | Defiant declares itself ready | W-0540 | open. Not declared. |
 
@@ -61,7 +61,7 @@ Work rows are in `docs/plans/ui/tools/work.json`. "State" is read from the code,
    The package holds no credentials, personal media, transcripts or memory. Defiant imports the package into the demo.
 4. **Screens.** Each Defiant page is a route. Voyager adapts a route as a tab. Defiant keeps a route list Voyager can read for the parity check (N-parity).
 5. **Credentials.** Keys live in the node vault and untracked files. Neither plan carries a secret. The scan tool and hooks enforce this on Defiant.
-6. **Public access.** Cloudflare Tunnel where possible. Defiant gives the answer for phone access away from home. Voyager follows it.
+6. **Public access.** Cloudflare Tunnel where possible. Defiant gives the answer for phone access away from home. Voyager follows it. The answer is in section 8.
 
 ## 4. The ready gate
 
@@ -93,3 +93,24 @@ Community surfaces already exist on Defiant. Voyager adapts them after the gate,
 1. Does the contract in section 3 match what Voyager needs?
 2. Which feature does Voyager package first?
 3. Which Defiant route list format does the parity check need?
+
+## 8. Phone access away from home (the answer for Voyager, W-0539)
+
+Recorded 2026-12-23. The source is the operator ruling of 2026-12-18 (rubric `voyager-public-name`) and the code named below.
+
+**The answer.** The phone opens one address: `https://statecraft.jdsileo.com`. The address is the same at home and away from home. The sign-in is the node's own sign-in. No second account and no second password exist for outside use.
+
+1. **Name.** The node has one public name. For Voyager the name is `statecraft.jdsileo.com`. The node operator saves the name on the page `/node/reach`.
+2. **Path from outside.** A Cloudflare Tunnel carries the traffic. The box makes an outbound connection to the provider. No port is opened on the home router. In the provider's dashboard the tunnel's public hostname points at `http://nginx:80`.
+3. **Token.** The node operator makes the tunnel in the household Cloudflare account and pastes the tunnel token on `/node/reach`. The token is sealed in the credential vault (`app/Services/Node/PublicAccess.php`). No response and no settings file in the repository contains it. The host step of the box writes the token file and starts the compose service `tunnel`.
+4. **Behind login.** Every page of a person needs a sign-in. The open paths are the sign-in pages, the public site pages and `/reach-check`. The path `/reach-check` returns a one-time value and no data of the node. The node operator starts the check on `/node/reach`. The check asks the public address for that path one time and records the result.
+5. **Phone.** The phone uses the installed web app at the public name. No phone wrapper is in the repository. The session cookie belongs to the public name, so the same session works at home and away.
+6. **Path at home.** On the home network the home router answers the same name with the home address of the box, and the box serves the name on port 443 with its own certificate (W-0673, `app/Services/Node/TlsSites.php`, compose service `tlsproxy`). The page `/node/reach` shows the exact router line. Without that router line the phone uses the tunnel at home also. Both paths work.
+7. **The display of the box.** The display of the box uses `localhost`. It does not use the tunnel.
+8. **No tunnel possible.** The page `/node/reach` has two other methods: a relay through a community node, and an own public address. The relay plan is built (`app/Services/Node/RelayPlan.php`). No relay has run.
+
+**What Voyager does.** Voyager keeps its home address for the home network until the tunnel runs. Voyager does not open a port. Voyager does not add its own remote access method. When the node operator has saved the name and the token, Voyager uses the public name for each return address of an outside account.
+
+**Not built.** One name answered by more than one box, so that Defiant answers when Voyager is down. The operator named this on 2026-12-18 as a later aim.
+
+**State on 2026-12-23.** The page, the sealed token, the tunnel service and the check are built and tested (`tests/Feature/NodePublicAccessTest.php`, `tests/Feature/ReachTunnelStartTest.php`). No tunnel has run with a real token. That step needs the tunnel token from the operator's Cloudflare account.
