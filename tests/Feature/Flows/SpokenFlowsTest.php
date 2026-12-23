@@ -352,12 +352,12 @@ class SpokenFlowsTest extends TestCase
         // The list, then a pick by number. A wrong number is asked again.
         $list = $this->on('What can I practice?', null, 'option');
         $this->assertStringContainsString($this->t('c_flow', 'spoken_list'), $list['speech']);
-        $this->assertStringContainsString('13: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
+        $this->assertStringContainsString('14: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
         $this->assertTrue($list['follow']);
         $again = $this->on((string) (count($flows) + 1), null, 'option'); // a number past the last guide
         $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $again['speech']);
         $this->assertSame(0, DB::table('flow_runs')->count(), 'nothing started on an answer that fits nothing');
-        $started = $this->on('thirteen', 'floor'); // add-person, back-up-box, board-election, the two board meeting guides (W-0892) and budget-act come before it
+        $started = $this->on('fourteen', 'floor'); // add-person, back-up-box, board-election, the two board meeting guides (W-0892), box-certificates (wave Q) and budget-act come before it
         $this->assertSame('chamber-vote', $started['flow']);
         $this->assertSame('practice', $this->flowRun('chamber-vote')->mode);
     }
