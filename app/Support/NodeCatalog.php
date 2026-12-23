@@ -110,17 +110,26 @@ class NodeCatalog
         ];
     }
 
+    /**
+     * The outside services on the page Tools to add (work row W-0527). Each one opens a guided setup:
+     * "setups" names the page of each (label: the word of the link). A connected service has its setup
+     * at /connections/services/<id>/setup. A service that calls this box with a key (Alexa) has it at
+     * /connections/setup/<id>. The setup prepares the steps; a key goes into the vault on the page that
+     * owns it, and a check confirms the connection.
+     */
     public static function externalConnections(): array
     {
+        $service = fn (string $id, string $label = 'setup') => ['label' => $label, 'href' => '/connections/services/'.$id.'/setup'];
+
         return [
-            ['id' => 'google', 'name' => 'Google account', 'kind' => 'Mail, calendar, contacts', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'planned'],
-            ['id' => 'microsoft', 'name' => 'Microsoft account', 'kind' => 'Mail, calendar, Teams', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'planned'],
-            ['id' => 'twilio', 'name' => 'Twilio', 'kind' => 'Phone numbers and texts', 'how' => 'API key in the vault. Used through n8n.', 'status' => 'planned'],
-            ['id' => 'alexa', 'name' => 'Alexa', 'kind' => 'Spoken phrases', 'how' => 'A private skill calls this node with a key of its person. Surface level S2.', 'status' => 'partial'],
-            ['id' => 'telegram', 'name' => 'Telegram bot', 'kind' => 'Messages', 'how' => 'Bot token in the vault.', 'status' => 'planned'],
-            ['id' => 'whatsapp', 'name' => 'WhatsApp Business', 'kind' => 'Messages', 'how' => 'Business account. Number stays private by default.', 'status' => 'planned'],
-            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'kind' => 'Tunnel and DNS', 'how' => 'Tunnel token. Option A in the reach question.', 'status' => 'partial'],
-            ['id' => 'cloud_models', 'name' => 'Cloud model provider', 'kind' => 'Assistant compute', 'how' => 'Own key in the vault, or a subkey from a community.', 'status' => 'planned'],
+            ['id' => 'google', 'name' => 'Google account', 'kind' => 'Mail, calendar, contacts', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'built', 'setups' => [$service('google')]],
+            ['id' => 'microsoft', 'name' => 'Microsoft account', 'kind' => 'Mail, calendar, Teams', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'built', 'setups' => [$service('microsoft')]],
+            ['id' => 'twilio', 'name' => 'Twilio', 'kind' => 'Phone numbers and texts', 'how' => 'API key in the vault.', 'status' => 'built', 'setups' => [$service('texts', 'setup_texts'), $service('phone', 'setup_phone')]],
+            ['id' => 'alexa', 'name' => 'Alexa', 'kind' => 'Spoken phrases', 'how' => 'A private skill calls this node with a key of its person. Surface level S2.', 'status' => 'built', 'setups' => [['label' => 'setup', 'href' => '/connections/setup/alexa']]],
+            ['id' => 'telegram', 'name' => 'Telegram bot', 'kind' => 'Messages', 'how' => 'Bot token in the vault.', 'status' => 'built', 'setups' => [$service('telegram')]],
+            ['id' => 'whatsapp', 'name' => 'WhatsApp Business', 'kind' => 'Messages', 'how' => 'Business account. Number stays private by default.', 'status' => 'built', 'setups' => [$service('whatsapp')]],
+            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'kind' => 'Tunnel and DNS', 'how' => 'API token in the vault. The tunnel is set on the reach page.', 'status' => 'built', 'setups' => [$service('cloudflare')]],
+            ['id' => 'cloud_models', 'name' => 'Cloud model provider', 'kind' => 'Assistant compute', 'how' => 'Own key in the vault, or a subkey from a community.', 'status' => 'built', 'setups' => [$service('model')]],
         ];
     }
 
