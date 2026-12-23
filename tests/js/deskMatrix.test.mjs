@@ -162,6 +162,10 @@ test('a run that stops goes on where it stopped; a broken page is one line of th
         assert.equal(plan, 4, 'three pages and the page the act goes from');
         const s = JSON.parse(readFileSync(path.join(first.out, 'summary.json'), 'utf8'));
         assert.deepEqual([s.cells, s.as_expected, s.open], [5, 4, 0]);
+        const before = first.lines.length;
+        first.env.walk = world().env.walk;
+        assert.equal(await first.go('--faults'), 0);
+        assert.equal(first.lines.slice(before).filter(l => /\d+\/\d+ /.test(l)).length, 1, 'only the cell with the fault is measured again');
         assert.match(summaryText('try', s.faults), /\| \/workspace \| expected open, got error/);
     } finally { first.end(); }
 });

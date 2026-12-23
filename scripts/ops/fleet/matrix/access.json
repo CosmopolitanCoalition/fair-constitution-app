@@ -3,8 +3,8 @@
   "pages": {
     "switched_off": "Node/KitOff",
     "not_pages": ["^/kiosk/enter$"],
-    "signed_in": [{ "match": "^/(login|register)$", "want": "moved" }],
-    "guest": [{ "match": "^/(people|first-start)$", "want": "sign_in" }]
+    "signed_in": [{ "match": "^/(login|register)$", "want": "moved" }, { "match": "^/simworld$", "want": "open or missing" }],
+    "guest": [{ "match": "^/(people|first-start|setup/operator)$", "want": "sign_in" }, { "match": "^/simworld$", "want": "open or missing" }]
   },
   "acts": [
     { "name": "committee-preferences", "form": "F-LEG-010", "role": "R-09", "post": "/legislatures/{legislature}/committee-preferences", "body": { "rankings": ["00000000-0000-0000-0000-000000000000"] } },

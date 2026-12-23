@@ -30,6 +30,7 @@
      --out <folder>     where the cells go (default scripts/ops/control/matrix/<name>)
      --again            measure every cell again. Without it a finished cell is kept, so a
                         run that stopped goes on where it stopped
+     --faults           measure the cells with a fault again, for example after a repair
      --only <text>      only pages that hold this text
      --limit <n>        the first n pages only
      --compare          compare each page with its kept picture (the first run keeps it)
@@ -233,13 +234,13 @@ export async function run(argv, env = {}) {
     const spawnFn = env.spawn ?? spawn;
     let v, config;
     try {
-        const p = parseArgs({ args: argv, allowPositionals: true, options: { out: { type: 'string' }, again: { type: 'boolean' }, only: { type: 'string' }, limit: { type: 'string' }, compare: { type: 'boolean' }, 'no-probe': { type: 'boolean' }, settle: { type: 'string' }, timeout: { type: 'string' } } });
+        const p = parseArgs({ args: argv, allowPositionals: true, options: { out: { type: 'string' }, again: { type: 'boolean' }, faults: { type: 'boolean' }, only: { type: 'string' }, limit: { type: 'string' }, compare: { type: 'boolean' }, 'no-probe': { type: 'boolean' }, settle: { type: 'string' }, timeout: { type: 'string' } } });
         v = p.values;
         if (p.positionals.length !== 1) throw new UsageError('name one config file');
         config = checkConfig(JSON.parse(readFileSync(p.positionals[0], 'utf8')));
         for (const k of ['limit', 'settle', 'timeout']) if (v[k] !== undefined && !/^\d{1,6}$/.test(v[k])) throw new UsageError(`--${k} is a number`);
     } catch (e) {
-        say(`${e.message}\nusage: node scripts/ops/fleet/desk_matrix.mjs <config.json> [--out folder] [--again] [--only text] [--limit n] [--compare] [--no-probe]`);
+        say(`${e.message}\nusage: node scripts/ops/fleet/desk_matrix.mjs <config.json> [--out folder] [--again] [--faults] [--only text] [--limit n] [--compare] [--no-probe]`);
         return 2;
     }
     const folder = path.resolve(v.out ?? path.join(HERE, '..', 'control', 'matrix', config.name));
@@ -269,7 +270,7 @@ export async function run(argv, env = {}) {
                 if (user !== GUEST && !(user in roles)) { say(`${box.name} ${screen} ${user}: no test user of this kind on the box. Its cells stay open.`); left += pages.length; continue; }
                 const at = path.join(folder, box.name, screen, user);
                 const file = name => path.join(at, `${name}.json`);
-                const done = name => { try { return !v.again && typeof JSON.parse(readFileSync(file(name), 'utf8')).ok === 'boolean'; } catch { return false; } };
+                const done = name => { try { const kept = JSON.parse(readFileSync(file(name), 'utf8')).ok; return !v.again && (v.faults ? kept === true : typeof kept === 'boolean'); } catch { return false; } };
                 const todo = pages.filter(p => !done(cellName(p.route)));
                 const deeds = s === 0 ? acts.filter(a => !done(`act-${a.name}`)) : [];
                 if (!todo.length && !deeds.length) continue;
