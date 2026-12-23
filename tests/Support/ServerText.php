@@ -43,7 +43,10 @@ final class ServerText
     private const SILENT_METHODS = ['selectRaw', 'whereRaw', 'orWhereRaw', 'orderByRaw', 'groupByRaw', 'havingRaw', 'fromRaw', 'raw', 'statement', 'unprepared', 'select', 'selectOne', 'scalar', 'where', 'orWhere', 'whereIn', 'info', 'warning', 'debug', 'log', 'whereExists',
         // The permanent records: the public record and the audit chain hold one language. The record
         // translation (app/Services/RecordTranslation) serves them in the language of the reader.
-        'publish', 'publishSystem', 'append'];
+        'publish', 'publishSystem', 'publishMany', 'append', 'enact', 'enactFounding', 'enactFoundingMany'];
+
+    /** The kinds of a public record. A row with one of them is on its way to that record. */
+    private const RECORD_KINDS = ['act', 'bill', 'certification', 'minutes', 'opinion', 'participation', 'registration', 'testimony', 'vote'];
 
     /** Exceptions that report a fault in the code itself. */
     private const FAULTS = ['LogicException', 'BadMethodCallException', 'JsonException', 'ErrorException'];
@@ -553,6 +556,10 @@ final class ServerText
             if ($p instanceof BinaryOp\Identical || $p instanceof BinaryOp\NotIdentical || $p instanceof BinaryOp\Equal || $p instanceof BinaryOp\NotEqual) {
                 return true;
             }
+            // One row of many for the public record.
+            if ($p instanceof Expr\Array_ && $this->isRecordRow($p)) {
+                return true;
+            }
             // A citation is the same in every language.
             if (($p instanceof Expr\Assign && $p->var instanceof Expr\Variable && $p->var->name === 'citation') || ($p instanceof Node\ArrayItem && $p->key instanceof Scalar\String_ && $p->key->value === 'citation') || ($p instanceof Node\Const_ && $p->name->name === 'CITATION')) {
                 return true;
@@ -582,6 +589,24 @@ final class ServerText
         }
 
         return false;
+    }
+
+    /** A row with the kind, the title and the body of a public record. */
+    private function isRecordRow(Expr\Array_ $row): bool
+    {
+        $keys = [];
+        foreach ($row->items as $item) {
+            if ($item !== null && $item->key instanceof Scalar\String_) {
+                $keys[$item->key->value] = $item->value;
+            }
+        }
+
+        // The title and the text of a law, for LawEnactmentService.
+        if (array_keys($keys) === ['title', 'text']) {
+            return true;
+        }
+
+        return isset($keys['kind'], $keys['title'], $keys['body']) && $keys['kind'] instanceof Scalar\String_ && in_array($keys['kind']->value, self::RECORD_KINDS, true);
     }
 
     /** The method, constant or property that holds the node. */

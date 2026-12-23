@@ -117,7 +117,7 @@ class ChallengeController extends Controller
 
         return back()->with(
             'status',
-            __('Constitutional challenge filed: any inhabitant may file; no standing gatekeeper beyond jurisdictional association. The court hears it and, on a finding, the Art. IV §5 windows open (F-IND-016 · Art. IV §5).')
+            __('Constitutional challenge filed: any inhabitant may file; no standing gatekeeper beyond jurisdictional association. The court hears it and, on a finding, the Art. IV §5 windows open.')
         );
     }
 

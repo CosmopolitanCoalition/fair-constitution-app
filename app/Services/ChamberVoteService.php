@@ -449,7 +449,7 @@ class ChamberVoteService
                 // round-trip a member, the residual per-cast write.
                 $recordSpecs[] = [
                     'kind'  => 'vote',
-                    'title' => __('Vote cast on :vote_type — yes', ['vote_type' => $fresh->vote_type]),
+                    'title' => sprintf('Vote cast on %s — yes', $fresh->vote_type),
                     'body'  => null,
                     'attrs' => [
                         'actor_user_id'   => (string) $member->user_id,
@@ -651,7 +651,7 @@ class ChamberVoteService
             $missing = $seats->reject(fn ($s) => in_array($s->id, $existing, true))->values();
             $records = [];
             foreach ($missing as $seat) {
-                $records[] = ['kind' => 'vote', 'title' => __('Board vote cast on :vote_type — ranked ballot', ['vote_type' => $fresh->vote_type]),
+                $records[] = ['kind' => 'vote', 'title' => sprintf('Board vote cast on %s — ranked ballot', $fresh->vote_type),
                     'body' => $explanation, 'attrs' => ['actor_user_id' => (string) $seat->holder_user_id,
                         'jurisdiction_id' => (string) $fresh->jurisdiction_id,
                         'via_form' => str_starts_with($viaForm, 'F-') ? $viaForm : null,

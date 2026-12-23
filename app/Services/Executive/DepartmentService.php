@@ -327,7 +327,7 @@ class DepartmentService
 
             // 1-2. The charter laws, set-based (law.enacted + records:law acts).
             $lawInputs = array_map(fn ($d) => [
-                'title' => __('Department Charter: :name', ['name' => $d['name']]),
+                'title' => "Department Charter: {$d['name']}",
                 'text'  => trim($d['function'] . "\n\n" . $d['powers']),
             ], $norm);
             $enacted = $this->enactments->enactFoundingMany($legislature, 'charter', $lawInputs, 'F-LEG-016');
@@ -417,8 +417,16 @@ class DepartmentService
                 $recordRows[] = [
                     'id'              => $recordId,
                     'kind'            => 'act',
-                    'title'           => __('Department chartered at founding: :name', ['name' => $d['name']]),
-                    'body'            => __('Department :name (:kind) chartered by :act_no at the founding of this jurisdiction; oversight assigned to executive :executive_id; :owner_seats governor seat(s) await nomination and consent (F-EXE-001 → F-LEG-020).', ['name' => $d['name'], 'kind' => $d['kind'], 'act_no' => $actNo, 'executive_id' => $executiveId, 'owner_seats' => $d['owner_seats']]),
+                    'title'           => "Department chartered at founding: {$d['name']}",
+                    'body'            => sprintf(
+                        'Department %s (%s) chartered by %s at the founding of this jurisdiction; oversight assigned to '
+                        . 'executive %s; %d governor seat(s) await nomination and consent (F-EXE-001 → F-LEG-020).',
+                        $d['name'],
+                        $d['kind'],
+                        $actNo,
+                        $executiveId,
+                        $d['owner_seats']
+                    ),
                     'jurisdiction_id' => $jurisdictionId,
                     'legislature_id'  => $legislatureId,
                     'via_form'        => 'F-LEG-016',
