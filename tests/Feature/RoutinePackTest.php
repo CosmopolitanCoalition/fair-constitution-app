@@ -118,7 +118,7 @@ class RoutinePackTest extends TestCase
     {
         $fake = $this->fakeTools();
         $a = $this->person('a@example.test');
-        $this->assertCount(18, RoutinePack::TEMPLATES);
+        $this->assertCount(24, RoutinePack::TEMPLATES);
         foreach (array_keys(RoutinePack::TEMPLATES) as $id) {
             $path = RoutinePack::folder().'/'.$id.'.json';
             $this->assertFileExists($path);
@@ -466,6 +466,155 @@ class RoutinePackTest extends TestCase
         $this->connect($a, 'google');
         $this->assertArrayNotHasKey($mail, app(RoutinePack::class)->waiting((string) $a->id));
         $this->assertNull($this->actingAs($a)->postJson('/workspace/routines/pack/templates/mail_overview', ['name' => 'Mail two', 'values' => []])->json('needs'));
+    }
+
+    /**
+     * W-0677, wave Q: the channel flows of the earlier assistant (its outbound gateway for texts, calls,
+     * Telegram and WhatsApp, and its Alexa channel) are routines of the node. Each one is added
+     * switched off with what to connect, until the person's own account of that service is connected.
+     * Then each one has its words for the voice, runs by button and by time, and sends nothing before
+     * the person says yes. No outside workflow program takes part and nothing is called.
+     */
+    public function test_each_channel_flow_is_off_until_its_account_is_connected_then_runs_by_button_by_time_and_by_voice(): void
+    {
+        \Illuminate\Support\Facades\Http::preventStrayRequests();
+        Carbon::setTestNow('2027-03-01 06:00:00');
+        $fake = $this->fakeTools();
+        $a = $this->person('a@example.test');
+        Schema::dropIfExists('api_keys');
+        Schema::create('api_keys', function ($t) {
+            $t->uuid('id')->primary();
+            $t->uuid('user_id');
+            $t->text('scopes');
+            $t->timestampTz('revoked_at')->nullable();
+            $t->timestampTz('expires_at')->nullable();
+        });
+        // Template, what it needs, the tool that sends, and the words that start it by voice.
+        $flows = [
+            'text_my_day' => ['texts', 'texts', 'text me my day'],
+            'telegram_my_day' => ['telegram', 'chn_send', 'send my day to telegram'], 'whatsapp_my_day' => ['whatsapp', 'chn_send', 'send my day to whatsapp'],
+            'text_person' => ['texts', 'texts', 'send my text'], 'call_person' => ['phone', 'phone', 'place my call'],
+            'alexa_brief' => ['alexa', null, 'short briefing'],
+        ];
+        $this->assertSame([], array_diff_key($flows, RoutinePack::NEEDS));
+        // A routine keeps no number and no mail address of a person: the receiver is the name of a contact.
+        $this->actingAs($a)->postJson('/workspace/routines/pack/templates/call_person', ['values' => ['name' => '+15550100123']])->assertStatus(422);
+        DB::table('crm_contacts')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'name' => 'Sam Example', 'email' => 'sam@example.test', 'phone' => '+15550100123', 'contact_class' => 'standard', 'created_at' => now(), 'updated_at' => now()]);
+        $fills = ['name' => 'Sam Example', 'address' => '-1001234567', 'time' => '07:15', 'text' => 'I am on my way.'];
+        $list = collect($this->actingAs($a)->getJson('/workspace/routines/pack/templates')->assertOk()->json('templates'))->keyBy('id');
+        $off = [];
+        foreach ($flows as $id => [$need, $tool, $phrase]) {
+            // Nothing is connected: the page says what to connect and the routine is kept switched off.
+            $this->assertSame([$need, $phrase], [$list[$id]['needs'], $list[$id]['phrase']], $id);
+            $res = $this->actingAs($a)->postJson('/workspace/routines/pack/templates/'.$id, ['values' => array_intersect_key($fills, RoutinePack::TEMPLATES[$id])]);
+            $this->assertSame(200, $res->status(), $id.' '.$res->getContent());
+            $j = $res->json();
+            $this->assertSame($need, $j['needs'], $id);
+            $this->assertFalse((bool) DB::table('routines')->where('id', $j['id'])->value('enabled'), $id);
+            $off[$id] = $j['id'];
+            // A routine that is switched off does not start by its words.
+            $this->assertNull(app(Routines::class)->byPhrase((string) $a->id, $phrase), $id);
+        }
+        $this->assertSame(array_values(array_unique(array_column($flows, 0))), array_values(array_unique(array_values(app(RoutinePack::class)->waiting((string) $a->id)))));
+
+        // The person connects each account. An Alexa skill is a key of the person with the Alexa scope.
+        foreach (['texts', 'telegram', 'whatsapp'] as $provider) {
+            $this->connect($a, $provider);
+        }
+        DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'provider' => 'phone', 'enabled' => true, 'created_at' => now(), 'updated_at' => now(),
+            'config' => json_encode(['base_url' => 'http://phone.example.test', 'sip_domain' => 'sip.example.test'])]);
+        DB::table('api_keys')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'scopes' => json_encode(['assistant:alexa'])]);
+        $this->assertSame([], app(RoutinePack::class)->waiting((string) $a->id));
+        $this->assertSame(0, DB::table('user_integrations')->where('provider', 'n8n')->count());
+        DB::table('routines')->whereIn('id', $off)->delete();
+
+        foreach ($flows as $id => [$need, $tool, $phrase]) {
+            $res = $this->actingAs($a)->postJson('/workspace/routines/pack/templates/'.$id, ['values' => array_intersect_key($fills, RoutinePack::TEMPLATES[$id])]);
+            $this->assertSame(200, $res->status(), $id.' '.$res->getContent());
+            $j = $res->json();
+            $this->assertNull($j['needs'], $id);
+            $rid = (string) $j['id'];
+            $this->assertTrue((bool) DB::table('routines')->where('id', $rid)->value('enabled'), $id);
+            // By voice: the words of the routine find it.
+            $this->assertSame($rid, (string) app(Routines::class)->byPhrase((string) $a->id, $phrase)?->id, $id);
+            // By button. A flow that sends waits for the yes of the person. The Alexa briefing only reads and ends.
+            DB::table('routines')->where('id', $rid)->update(['run_at' => null, 'last_run_at' => null]);
+            $this->actingAs($a)->postJson("/workspace/routines/{$rid}/run")->assertOk();
+            $this->assertSame($tool === null ? 'done' : 'waiting', DB::table('routine_runs')->where('routine_id', $rid)->where('via', 'button')->value('status'), $id);
+            if ($tool !== null) {
+                $card = DB::table('assistant_approvals')->where('user_id', $a->id)->where('status', 'pending')->orderByDesc('created_at')->first();
+                $this->assertSame($tool, $card->tool, $id);
+                $args = json_decode((string) $card->tool_args, true);
+                $this->assertSame(in_array($need, ['telegram', 'whatsapp'], true) ? '-1001234567' : 'Sam Example', $args['to'], $id);
+                if (str_ends_with($id, '_my_day')) {
+                    // The words that go out are the briefing the first step read.
+                    $this->assertStringContainsString('Faked agenda.', (string) ($args['body'] ?? $args['text']), $id);
+                }
+                DB::table('assistant_approvals')->where('id', $card->id)->update(['status' => 'rejected']);
+            }
+            // By time.
+            DB::table('routines')->where('id', $rid)->update(['run_at' => '07:15', 'last_run_at' => null]);
+            Carbon::setTestNow('2027-03-01 07:16:00');
+            $this->assertSame(1, app(Routines::class)->runDue(), $id);
+            $this->assertContains(DB::table('routine_runs')->where('routine_id', $rid)->where('via', 'schedule')->value('status'), ['done', 'waiting'], $id);
+            DB::table('routines')->where('id', $rid)->update(['enabled' => false]);
+            DB::table('assistant_approvals')->where('user_id', $a->id)->update(['status' => 'rejected']);
+            Carbon::setTestNow('2027-03-01 06:00:00');
+        }
+        // Nothing went out: every tool call that ran only read.
+        foreach ($fake->calls as [$ran, $args]) {
+            $this->assertFalse(RoutineTools::changes(ToolCatalog::find($ran), $args), $ran);
+        }
+        // A revoked Alexa key closes the need again.
+        DB::table('api_keys')->update(['revoked_at' => now()]);
+        $this->assertSame(['alexa'], app(RoutinePack::class)->openNeeds((string) $a->id, ['alexa', 'texts']));
+    }
+
+    /**
+     * W-0677: the tool "Send on a messaging channel" sends one text through the person's own Telegram
+     * bot or WhatsApp Business number, straight from this box. It says what is missing before a card,
+     * it is of the asking class, and a routine step of it is never approved in advance.
+     */
+    public function test_the_channel_tool_sends_through_the_persons_own_telegram_or_whatsapp_connection(): void
+    {
+        $a = $this->person('a@example.test');
+        $send = app(\App\Services\Outside\ChannelSend::class);
+        $tool = ToolCatalog::find('chn_send');
+        $this->assertSame(['A', 'built', 'phone'], [$tool['class'], $tool['status'], $tool['toolkit']]);
+        $this->assertTrue(RoutineTools::changes($tool, ['channel' => 'telegram', 'to' => '-1001234567', 'text' => 'Hi']));
+        $this->assertFalse(ToolCatalog::preApprovable($tool));
+        $this->assertContains('chn_send', array_column(RoutineTools::ARGS['chn_send'], 'name') === ['channel', 'to', 'text'] ? ['chn_send'] : []);
+
+        // What is missing, in order: the channel, the receiver, its form, the words, the connection.
+        $this->assertStringContainsString('Telegram or WhatsApp', (string) $send->missing((string) $a->id, ['channel' => 'pigeon']));
+        $this->assertStringContainsString('Which Telegram chat', (string) $send->missing((string) $a->id, ['channel' => 'telegram']));
+        $this->assertStringContainsString('not a Telegram chat number', (string) $send->missing((string) $a->id, ['channel' => 'telegram', 'to' => 'my chat', 'text' => 'Hi']));
+        $this->assertStringContainsString('country code', (string) $send->missing((string) $a->id, ['channel' => 'whatsapp', 'to' => '12', 'text' => 'Hi']));
+        $this->assertStringContainsString('What should the message say', (string) $send->missing((string) $a->id, ['channel' => 'telegram', 'to' => '@examplechannel']));
+        $this->assertStringContainsString('Telegram is not connected', (string) $send->missing((string) $a->id, ['channel' => 'telegram', 'to' => '@examplechannel', 'text' => 'Hi']));
+        $this->assertStringContainsString('WhatsApp is not connected', (string) $send->missing((string) $a->id, ['channel' => 'whatsapp', 'to' => '+15550100123', 'text' => 'Hi']));
+        \Illuminate\Support\Facades\Http::fake();
+        $this->assertSame([], $send->run((string) $a->id, ['channel' => 'telegram', 'to' => '-1001234567', 'text' => 'Hi'])['data']);
+        \Illuminate\Support\Facades\Http::assertNothingSent();
+
+        // Connected: one call to each service, with the receiver and the words, and the answer names no key.
+        $this->connect($a, 'telegram');
+        DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $a->id, 'provider' => 'whatsapp', 'config' => json_encode(['phone_number_id' => '100200300']), 'enabled' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertNull($send->missing((string) $a->id, ['channel' => 'Telegram', 'to' => '-1001234567', 'text' => 'Hi']));
+        $t = $send->run((string) $a->id, ['channel' => 'telegram', 'to' => '-1001234567', 'text' => 'The day is clear.']);
+        $w = $send->run((string) $a->id, ['channel' => 'whatsapp', 'to' => '+1 (555) 010-0123', 'text' => 'The day is clear.']);
+        $this->assertSame(['Sent on Telegram.', 'Sent on WhatsApp.'], [$t['text'], $w['text']]);
+        $this->assertSame([true, true], [$t['data']['sent'], $w['data']['sent']]);
+        \Illuminate\Support\Facades\Http::assertSentCount(2);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_starts_with($r->url(), 'https://api.telegram.org/bot') && str_ends_with($r->url(), '/sendMessage')
+            && $r['chat_id'] === '-1001234567' && $r['text'] === 'The day is clear.');
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_ends_with($r->url(), '/100200300/messages') && str_contains($r->url(), 'graph.facebook.com')
+            && $r['to'] === '15550100123' && $r['messaging_product'] === 'whatsapp' && $r['text'] === ['body' => 'The day is clear.']);
+
+        // The service refuses, or does not answer: the sentence says nothing was sent.
+        \Illuminate\Support\Facades\Http::swap(new \Illuminate\Http\Client\Factory);
+        \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response(['ok' => false], 403)]);
+        $this->assertStringContainsString('Nothing was sent', $send->run((string) $a->id, ['channel' => 'telegram', 'to' => '-1001234567', 'text' => 'Hi'])['text']);
     }
 
     /** A connection row of a person. It holds no key. */

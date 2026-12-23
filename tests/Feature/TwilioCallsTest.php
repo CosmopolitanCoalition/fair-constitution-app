@@ -295,6 +295,54 @@ class TwilioCallsTest extends TestCase
         $this->assertNoSecret();
     }
 
+    /**
+     * W-0677: the spoken menu of a number, the equivalent of the telephone menu of the earlier assistant.
+     * The caller hears who they reached and two choices. Key 1 rings the owner's devices. Key 2, another
+     * key or no key goes to voicemail. The outside workflow program takes no part.
+     */
+    public function test_the_spoken_menu_rings_the_devices_on_key_one_and_takes_a_message_otherwise(): void
+    {
+        $a = $this->user('ann@example.test');
+        $channel = $this->number($a, $this->credential('user', (string) $a->id, (string) $a->id), ['sip:desk@pbx.example.test']);
+        $this->assertContains('menu', \App\Services\Outside\TelephoneRoutes::ACTIONS);
+        $this->actingAs($a)->postJson("/outside/phone/numbers/{$channel->id}/routes", ['rules' => [['action' => 'menu']]])->assertOk();
+
+        $xml = (string) $this->hook($channel, 'voice', ['CallSid' => self::callSid('1'), 'From' => '+15550100777'])->assertOk()->getContent();
+        $call = DB::table('telephone_calls')->first();
+        $this->assertSame('menu', $call->route_action);
+        $this->assertStringContainsString('<Gather input="dtmf" numDigits="1"', $xml);
+        $this->assertStringContainsString('/menu/'.$call->id, $xml);
+        $this->assertStringContainsString('You have reached Ann. Press 1 to ring. Press 2 to leave a message.', $xml);
+        // No key: the same instructions go on with the voicemail. They hold one document only.
+        $this->assertStringContainsString('</Gather><Say>', $xml);
+        $this->assertStringContainsString('<Record', $xml);
+        $this->assertSame(1, substr_count($xml, '<Response>'));
+        $this->assertStringNotContainsString('<Sip>', $xml);
+
+        // Key 1 rings the devices of the owner.
+        $one = (string) $this->hook($channel, 'menu', ['CallSid' => self::callSid('1'), 'Digits' => '1'], self::TOKEN, $call->id)->assertOk()->getContent();
+        $this->assertStringContainsString('<Sip>sip:desk@pbx.example.test</Sip>', $one);
+        $this->assertStringNotContainsString('<Record', $one);
+        $this->assertSame(['ringing', 'Incoming call.'], [DB::table('telephone_calls')->where('id', $call->id)->value('status'), DB::table('outside_messages')->where('id', $call->message_id)->value('body')]);
+        // Key 2 and any other key take a message.
+        foreach (['2', '9', ''] as $key) {
+            $other = (string) $this->hook($channel, 'menu', ['CallSid' => self::callSid('1'), 'Digits' => $key], self::TOKEN, $call->id)->assertOk()->getContent();
+            $this->assertStringContainsString('<Record', $other, $key);
+            $this->assertStringNotContainsString('<Sip>', $other, $key);
+        }
+        // A key for a call that took another rule opens nothing.
+        DB::table('telephone_calls')->where('id', $call->id)->update(['route_action' => 'devices']);
+        $this->assertStringContainsString('<Hangup/>', (string) $this->hook($channel, 'menu', ['Digits' => '1'], self::TOKEN, $call->id)->assertOk()->getContent());
+
+        // A number with no device to ring has nothing to offer on key 1: the call is a voicemail call.
+        $b = $this->user('bob@example.test');
+        $bare = $this->number($b, $this->credential('user', (string) $b->id, (string) $b->id), [], '+15550100009');
+        $this->actingAs($b)->postJson("/outside/phone/numbers/{$bare->id}/routes", ['rules' => [['action' => 'menu']]])->assertOk();
+        $xml = (string) $this->hook($bare, 'voice', ['CallSid' => self::callSid('2'), 'From' => '+15550100777'])->assertOk()->getContent();
+        $this->assertStringNotContainsString('<Gather', $xml);
+        $this->assertStringContainsString('<Record', $xml);
+    }
+
     public function test_an_unanswered_call_rings_the_next_round_then_takes_a_voicemail_for_the_owner_only(): void
     {
         $this->fakeTwilio();

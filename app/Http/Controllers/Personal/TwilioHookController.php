@@ -38,6 +38,8 @@ class TwilioHookController extends Controller
             // Work row W-0532: the owner's own call reaches the assistant after the PIN.
             'assistant-pin' => $voice->assistantPin($channel, (string) $call, $fields),
             'assistant' => $voice->assistantTurn($channel, (string) $call, $fields),
+            // Work row W-0677: the key a caller pressed in the spoken menu.
+            'menu' => $voice->menuKey($channel, (string) $call, $fields),
             default => null,
         };
         abort_if($xml === null, 404);

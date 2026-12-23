@@ -43,6 +43,11 @@ class TwilioVoice
 
     private const GREETING = 'The person you called cannot answer now. Leave a message after the tone.';
 
+    /** Work row W-0677: the words of the spoken menu after the name, and the seconds it waits for a key. */
+    private const MENU = 'Press 1 to ring. Press 2 to leave a message.';
+
+    private const MENU_SECONDS = 6;
+
     /** Work row W-0532: wrong PINs that end a call, the most turns of one call, and how long a call may talk to the assistant. */
     public const PIN_TRIES = 3;
 
@@ -134,7 +139,50 @@ class TwilioVoice
             return app(\App\Services\Household\SharedDisplay::class)->hasPin($uid) && ! self::pinHeld($uid) ? $this->askPin($channel, $call, false) : $this->voicemail($channel, $call);
         }
 
+        if ($route['action'] === 'menu') {
+            return $this->menu($channel, $call);
+        }
+
         return $this->dial($channel, $call, self::rounds($route['targets'])[0] ?? [], $route['ring_seconds']);
+    }
+
+    /**
+     * Work row W-0677: the spoken menu of a call. The caller hears who they reached and two choices.
+     * With no key the call goes on to voicemail.
+     */
+    private function menu(object $channel, object $call): string
+    {
+        $owner = DB::table('users')->where('id', $channel->user_id)->first();
+        $name = trim((string) ($owner->display_name ?? '')) ?: trim((string) ($owner->name ?? ''));
+        $say = ($name !== '' ? __('You have reached :name.', ['name' => $name]).' ' : '').__(self::MENU);
+        $voicemail = $this->voicemail($channel, $call);
+
+        return self::twiml(
+            '<Gather input="dtmf" numDigits="1" timeout="'.self::MENU_SECONDS.'" action="'.self::x(TwilioChannel::hook($channel, 'menu', (string) $call->id)).'">'
+            .'<Say>'.self::x($say).'</Say></Gather>'
+            // No key: the instructions go on with the voicemail of the number.
+            .(string) preg_replace('#^.*?<Response>|</Response>\s*$#s', '', $voicemail)
+        );
+    }
+
+    /** The caller pressed a key of the menu. Key 1 rings the owner's devices. Every other key goes to voicemail. */
+    public function menuKey(object $channel, string $callId, array $f): string
+    {
+        $call = $this->call($channel, $callId);
+        if (! $call || (string) $call->route_action !== 'menu') {
+            return self::twiml('<Hangup/>');
+        }
+        $key = is_scalar($f['Digits'] ?? null) ? trim((string) $f['Digits']) : '';
+        if ($key === '1' && (int) $call->stage === 0) {
+            $targets = array_values(array_filter((array) json_decode((string) $call->route_targets, true), 'is_string'));
+
+            // The menu set the state for a voicemail. The devices ring now, so the call says that.
+            $this->mark($call, 'ringing', __('Incoming call.'));
+
+            return $this->dial($channel, $call, self::rounds($targets)[0] ?? [], (int) $call->ring_seconds);
+        }
+
+        return $this->voicemail($channel, $call);
     }
 
     /** The caller keyed in digits. A right PIN opens the assistant for this call. Three wrong PINs end the call. */

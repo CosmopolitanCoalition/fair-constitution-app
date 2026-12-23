@@ -48,6 +48,8 @@ class AssistantTools
         'rpk_routines',
         // Work row W-0915: mail, a text and a phone call. Each runs only after its approval card.
         'draft_mail', 'texts', 'phone',
+        // Work row W-0677: one text through the person's own Telegram bot or WhatsApp number, after its approval card.
+        'chn_send',
         // Work row W-0867.
         'flw_guide',
         // Work row W-0920.
@@ -112,6 +114,10 @@ class AssistantTools
         // Work row W-0915: mail, a text and a call check the person, the address or number, the words and the line before the card.
         if (in_array($toolId, CommsTools::TOOLS, true)) {
             return app(CommsTools::class)->missing($userId, $toolId, $args);
+        }
+        // Work row W-0677: the channel, the receiver, the words and the connection are checked before the card.
+        if ($toolId === \App\Services\Outside\ChannelSend::TOOL) {
+            return app(\App\Services\Outside\ChannelSend::class)->missing($userId, $args);
         }
         if ($toolId !== 'schedule') {
             return null;
@@ -277,6 +283,8 @@ class AssistantTools
             'rpk_routines' => app(\App\Services\Routines\Pack\RoutineStarter::class)->tool($userId, $args),
             // Work row W-0915: an approved mail goes to the outgoing mail, an approved text is sent, an approved call is dialled.
             'draft_mail', 'texts', 'phone' => app(CommsTools::class)->run($userId, $permit->toolId, $args),
+            // Work row W-0677: an approved message goes out through the person's own Telegram bot or WhatsApp number.
+            'chn_send' => app(\App\Services\Outside\ChannelSend::class)->run($userId, $args),
             // Work row W-0867: start or go on with a guide from the person's words (TypedGuides).
             'flw_guide' => $this->guide($userId, $args),
             default => ['text' => __('That tool is not built yet.'), 'data' => []],

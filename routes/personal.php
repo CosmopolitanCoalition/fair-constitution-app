@@ -202,7 +202,7 @@ Route::post('/outside/hook/{token}', [\App\Http\Controllers\Personal\OutsideCont
 
 // Lane twilio-calls (W-0622) - Twilio posts texts, calls and their reports here. No key: the token names the number and the X-Twilio-Signature is the guard.
 Route::post('/outside/twilio/{token}/{event}/{call?}', [\App\Http\Controllers\Personal\TwilioHookController::class, 'handle'])
-    ->where(['token' => '[A-Za-z0-9]{40}', 'event' => 'sms|sms-status|voice|dial|record|recording|call-status|bridge|assistant-pin|assistant', 'call' => '[0-9a-fA-F-]{36}'])
+    ->where(['token' => '[A-Za-z0-9]{40}', 'event' => 'sms|sms-status|voice|dial|record|recording|call-status|bridge|assistant-pin|assistant|menu', 'call' => '[0-9a-fA-F-]{36}'])
     ->middleware('throttle:240,1,twl-hook');
 // Work row W-0532 - the Alexa channel: a skill of the person posts each request here. The key of the person rides in the request (account linking).
 Route::post('/assistant/alexa', [\App\Http\Controllers\Personal\Api\AlexaApiController::class, 'handle'])
