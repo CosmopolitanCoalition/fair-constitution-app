@@ -18,6 +18,7 @@
  *   --port <n>       the local end of the tunnel (9222)
  *   --from <stop>    the first guide, or guide:branch (first-start)
  *   --minutes <n>    start no new guide after this time (18)
+ *   --guides <n>     end after this number of guides (0: no limit). tour_run.sh gives the display back between parts
  *   --stall <s>      a step that shows no change for this time is a fault, and the guide is skipped (150)
  *   --out <file>     the result lines are added to this file
  *   --shots <dir>    a picture of the first spoken step of each guide goes here. On a slow box leave it out: the page
@@ -31,7 +32,7 @@ import { appendFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { HOST, Session, pickPage, socketUrl } from './kiosk_drive.mjs';
 
-const DEFAULTS = { port: 9222, from: 'first-start', minutes: 18, stall: 150, out: '', shots: '', only: false };
+const DEFAULTS = { port: 9222, from: 'first-start', minutes: 18, guides: 0, stall: 150, out: '', shots: '', only: false };
 
 export function parseTourArgs(argv) {
     const o = { ...DEFAULTS };
@@ -42,7 +43,7 @@ export function parseTourArgs(argv) {
         const value = argv[++i];
         if (value === undefined) throw new Error(`--${name} needs a value`);
         if (typeof DEFAULTS[name] === 'number') {
-            if (!(Number(value) > 0)) throw new Error(`--${name} is a number above 0`);
+            if (!(Number(value) > 0) && !(name === 'guides' && value === '0')) throw new Error(`--${name} is a number above 0`);
             o[name] = Number(value);
         } else o[name] = value;
     }
@@ -157,7 +158,7 @@ export async function playTour(o, env) {
         if (v.door || (here && here !== stop)) {
             await end();
             if (v.door) return { results, next: null, ended: true };
-            if (o.only || t - began > o.minutes * 60000) { await press('#ft-play'); return { results, next: here, ended: false }; }
+            if (o.only || (o.guides && results.length >= o.guides) || t - began > o.minutes * 60000) { await press('#ft-play'); return { results, next: here, ended: false }; }
             stop = here; log = createLog(stop); changedAt = t; pressed = 0; pictured = false;
         }
         if (!v.ready) { if (t - changedAt > o.stall * 1000) { await end('the guide did not open'); return { results, next: stop, ended: false }; } continue; }
@@ -187,7 +188,7 @@ export async function playTour(o, env) {
                 if (w?.door) return { results, next: null, ended: true };
                 if (w && stopOf(w) && stopOf(w) !== from) stop = stopOf(w);
             }
-            if (stop === from || o.only) return { results, next: stop, ended: false };
+            if (stop === from || o.only || (o.guides && results.length >= o.guides)) return { results, next: stop, ended: false };
             log = createLog(stop); changedAt = now(); lookAt = now(); pressed = 0; pictured = false;
         }
     }

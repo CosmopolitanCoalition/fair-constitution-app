@@ -65,6 +65,16 @@ test('the run ends after its time and says where the next one starts', async () 
     assert.deepEqual([run.results.length, run.next, run.ended], [1, 'two', false]);
 });
 
+test('a part of the tour ends after its number of guides, also when the last one stood still', async () => {
+    const three = stuck => box([{ stop: 'one', steps: 2 }, { stop: 'two', steps: 2, stuck }, { stop: 'three', steps: 2 }]).env;
+    for (const stuck of [undefined, 1]) {
+        const run = await playTour(args('--from', 'one', '--guides', '2', '--stall', '20'), three(stuck));
+        assert.deepEqual([run.results.length, run.next, run.ended], [2, 'three', false]);
+    }
+    assert.equal((await playTour(args('--from', 'one', '--guides', '0'), three())).ended, true);
+    assert.throws(() => args('--guides', '-1'));
+});
+
 test('an answer that moves the progress bar stays the same step, and a page that never answers does not end the run', async () => {
     const log = createLog('one');
     for (const [title, progress, speaking] of [['How', 40, true], ['How', 38, false], ['How', 40, false], ['Next', 47, true]]) log.look({ title, progress, caption: 'x', caption_shown: true, speaking }, 400);
