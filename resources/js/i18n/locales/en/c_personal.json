@@ -8038,7 +8038,7 @@
   "lab_box_unreached": "The box admin program did not answer.",
   "lab_copy_at": "The working copy starts from version {base}.",
   "lab_copy_none": "There is no working copy yet.",
-  "lab_no_php": "There is no PHP program on the box, so PHP checks and tests do not run there. The page says so on each check.",
+  "lab_no_php": "There is no PHP program on the box itself. The app checks that each changed PHP file can be read. Test files do not run there, and the page says so on each one.",
   "lab_copy_open": "Start a fresh working copy",
   "lab_copy_opened": "A fresh working copy is ready.",
   "lab_summary": "What the change does",
