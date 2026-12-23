@@ -1,0 +1,26 @@
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "eventid": "25",
+   "hosts": [
+    {
+     "hostid": "10084",
+     "host": "Zabbix server",
+     "name": "Zabbix server"
+    }
+   ]
+  },
+  {
+   "eventid": "26",
+   "hosts": [
+    {
+     "hostid": "10683",
+     "host": "test-box",
+     "name": "Test box"
+    }
+   ]
+  }
+ ],
+ "id": 1
+}

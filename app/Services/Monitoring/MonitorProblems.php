@@ -4,6 +4,7 @@ namespace App\Services\Monitoring;
 
 use App\Services\Notifier\Notifier;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -50,6 +51,36 @@ class MonitorProblems
         DB::table('monitor_problems')->where('id', $id)->update(['task_id' => $task, 'signal_id' => $signal, 'updated_at' => now()]);
 
         return true;
+    }
+
+    /**
+     * Zabbix says an open problem is acknowledged: by a person in Zabbix itself, or by an
+     * acknowledgement of this box whose answer came too late. The problem is marked on the node
+     * and its task gets a line. Returns true when the mark is new.
+     */
+    public function acknowledgedThere(object $source, string $externalId): bool
+    {
+        if (! self::ackColumns()) {
+            return false;
+        }
+        $row = DB::table('monitor_problems')->where('source_id', $source->id)->where('external_id', $externalId)->where('status', 'open')
+            ->whereNull('acknowledged_at')->first(['id', 'task_id']);
+        if (! $row || DB::table('monitor_problems')->where('id', $row->id)->whereNull('acknowledged_at')->update(['acknowledged_at' => now(), 'updated_at' => now()]) !== 1) {
+            return false;
+        }
+        if ($row->task_id) {
+            $this->tasks->note((string) $row->task_id, 'Zabbix says this problem was acknowledged. Seen at '.now()->toIso8601String().'.');
+        }
+
+        return true;
+    }
+
+    /** Are the acknowledgement columns there? Only a yes is kept; a no is read again. */
+    private static function ackColumns(): bool
+    {
+        static $there = false;
+
+        return $there ?: ($there = Schema::hasColumn('monitor_problems', 'acknowledged_at'));
     }
 
     /** Marks one problem as ended. Returns true when it was open. */

@@ -17,14 +17,24 @@ use Illuminate\Http\Client\PendingRequest;
  */
 class UniFiAdapter
 {
-    public const SITES = '/proxy/network/integration/v1/sites';
+    /**
+     * The start of every path, by the kind of controller. A UniFi console (UniFi OS) serves the
+     * Network application under /proxy/network. The self-hosted UniFi Network Application serves
+     * the same paths with no prefix, and answers an unknown path with its web page (HTML, code 200).
+     */
+    public const PREFIXES = ['/proxy/network', ''];
 
-    public const DEVICES = '/proxy/network/integration/v1/sites/{site}/devices';
+    public const SITES = '/integration/v1/sites';
 
-    public const CLIENTS = '/proxy/network/integration/v1/sites/{site}/clients';
+    public const DEVICES = '/integration/v1/sites/{site}/devices';
+
+    /** One device with its details. The list of devices does not hold the uplink; this answer does. */
+    public const DEVICE = '/integration/v1/sites/{site}/devices/{id}';
+
+    public const CLIENTS = '/integration/v1/sites/{site}/clients';
 
     /** The older health call. It takes the short site name, not the site id. */
-    public const HEALTH = '/proxy/network/api/s/{name}/stat/health';
+    public const HEALTH = '/api/s/{name}/stat/health';
 
     /** The fields of a page answer. */
     public const PAGE_FIELDS = ['rows' => 'data', 'total' => 'totalCount'];
@@ -51,11 +61,34 @@ class UniFiAdapter
     public const HEALTH_FIELDS = ['rows' => 'data', 'part' => 'subsystem', 'status' => 'status', 'wan' => 'wan', 'ok' => 'ok'];
 
     /**
+     * The prefix this controller answers under: the first of PREFIXES whose site list answers as
+     * JSON. A web page in place of JSON means the path is not there. A refused key throws.
+     */
+    public function prefix(PendingRequest $client): string
+    {
+        $status = 0;
+        foreach (self::PREFIXES as $prefix) {
+            $r = $client->get($prefix.self::SITES, ['offset' => 0, 'limit' => 1]);
+            $status = $r->status();
+            $json = is_array($r->json());
+            if ($r->successful() && $json) {
+                return $prefix;
+            }
+            if (in_array($status, [401, 403], true) && ($json || $prefix === '')) {
+                throw new MonitorReadFailed('The UniFi controller refused the key.');
+            }
+        }
+
+        throw new MonitorReadFailed($status >= 200 && $status < 300 ? 'The address answers, but not as a UniFi Network controller. Check the address and the port.'
+            : 'The UniFi controller answered with '.$status.'.');
+    }
+
+    /**
      * The site id for the short site name the owner gave (or "default"). Null when the controller has no such site.
      */
-    public function siteId(PendingRequest $client, string $name): ?string
+    public function siteId(PendingRequest $client, string $name, string $prefix): ?string
     {
-        $r = $client->get(self::SITES, ['offset' => 0, 'limit' => 200]);
+        $r = $client->get($prefix.self::SITES, ['offset' => 0, 'limit' => 200]);
         $rows = $this->rows($r);
         foreach ($rows as $site) {
             $f = self::SITE_FIELDS;
@@ -73,10 +106,10 @@ class UniFiAdapter
      *
      * @return array{items: list<array{id: string, name: string, model: ?string, mac: ?string, online: bool, kind: string, uplink: ?string}>, complete: bool}
      */
-    public function devices(PendingRequest $client, string $siteId, int $pageSize, int $maxPages): array
+    public function devices(PendingRequest $client, string $siteId, int $pageSize, int $maxPages, string $prefix): array
     {
         $out = [];
-        $complete = $this->paged($client, str_replace('{site}', rawurlencode($siteId), self::DEVICES), $pageSize, $maxPages, function (array $d) use (&$out) {
+        $complete = $this->paged($client, $prefix.str_replace('{site}', rawurlencode($siteId), self::DEVICES), $pageSize, $maxPages, function (array $d) use (&$out) {
             $f = self::DEVICE_FIELDS;
             $id = (string) ($d[$f['id']] ?? '');
             if ($id === '') {
@@ -101,10 +134,10 @@ class UniFiAdapter
      *
      * @return list<array{mac: string, name: ?string, network: ?string}>
      */
-    public function clients(PendingRequest $client, string $siteId, int $pageSize, int $maxPages): array
+    public function clients(PendingRequest $client, string $siteId, int $pageSize, int $maxPages, string $prefix): array
     {
         $out = [];
-        $this->paged($client, str_replace('{site}', rawurlencode($siteId), self::CLIENTS), $pageSize, $maxPages, function (array $c) use (&$out) {
+        $this->paged($client, $prefix.str_replace('{site}', rawurlencode($siteId), self::CLIENTS), $pageSize, $maxPages, function (array $c) use (&$out) {
             $f = self::CLIENT_FIELDS;
             $mac = mb_strtolower(trim((string) ($c[$f['mac']] ?? '')));
             if ($mac === '') {
@@ -118,11 +151,11 @@ class UniFiAdapter
     }
 
     /** True when the internet line is up, false when it is down, null when the controller does not say. */
-    public function wanUp(PendingRequest $client, string $siteName): ?bool
+    public function wanUp(PendingRequest $client, string $siteName, string $prefix): ?bool
     {
         $f = self::HEALTH_FIELDS;
-        $r = $client->get(str_replace('{name}', rawurlencode($siteName), self::HEALTH));
-        if (! $r->successful()) {
+        $r = $client->get($prefix.str_replace('{name}', rawurlencode($siteName), self::HEALTH));
+        if (! $r->successful() || ! is_array($r->json())) {
             return null;
         }
         foreach ((array) $r->json($f['rows'], []) as $part) {

@@ -19,7 +19,7 @@ use Illuminate\Http\Client\PendingRequest;
 class UniFiStations
 {
     /** The active clients of a site. It takes the short site name, the same as the health call. */
-    public const STATIONS = '/proxy/network/api/s/{name}/stat/sta';
+    public const STATIONS = '/api/s/{name}/stat/sta';
 
     /** The fields of one client row. */
     public const FIELDS = ['rows' => 'data', 'name' => 'name', 'host' => 'hostname', 'mac' => 'mac', 'ap' => 'ap_mac', 'signal' => 'signal', 'wired' => 'is_wired', 'network' => 'essid'];
@@ -29,10 +29,10 @@ class UniFiStations
      *
      * @return list<array{name: string, mac: string, ap: ?string, signal: ?int, wired: bool, network: ?string}>
      */
-    public function clients(PendingRequest $client, string $siteName, int $limit): array
+    public function clients(PendingRequest $client, string $siteName, int $limit, string $prefix): array
     {
         $f = self::FIELDS;
-        $r = $client->get(str_replace('{name}', rawurlencode($siteName), self::STATIONS));
+        $r = $client->get($prefix.str_replace('{name}', rawurlencode($siteName), self::STATIONS));
         if (! $r->successful()) {
             throw new MonitorReadFailed($r->status() === 401 || $r->status() === 403
                 ? 'The UniFi controller refused the key.' : 'The UniFi controller answered with '.$r->status().'.');

@@ -1,0 +1,19 @@
+{
+ "jsonrpc": "2.0",
+ "result": [
+  {
+   "itemid": "50743",
+   "name": "Interface WAN: Bits received",
+   "units": "bps",
+   "value_type": "3",
+   "hosts": [
+    {
+     "hostid": "10683",
+     "host": "test-box",
+     "name": "Test box"
+    }
+   ]
+  }
+ ],
+ "id": 1
+}
