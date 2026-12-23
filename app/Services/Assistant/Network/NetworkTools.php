@@ -160,7 +160,7 @@ class NetworkTools
     public function run(string $userId, string $toolId, array $args): array
     {
         if (! MonitorSources::ready()) {
-            return self::say(self::NOT_READY);
+            return self::say(__(self::NOT_READY));
         }
         $args = self::filled($toolId, $args);
 
@@ -169,7 +169,7 @@ class NetworkTools
             self::ACK => array_key_exists('card', $args) ? $this->finish($userId, (string) $args['card']) : $this->ask($userId, (string) ($args['problem'] ?? '')),
             self::GRAPH => $this->graph($userId, (string) ($args['measure'] ?? ''), (string) ($args['range'] ?? 'day')),
             self::AP => $this->accessPoint($userId, (string) ($args['device'] ?? '')),
-            default => self::say('That tool is not built yet.'),
+            default => self::say(__('That tool is not built yet.')),
         };
     }
 
@@ -212,7 +212,7 @@ class NetworkTools
         $q = DB::table('monitor_problems')->whereIn('source_id', $ids)->where('status', 'open');
         $total = (clone $q)->count();
         if ($total === 0) {
-            return self::say(trim('No problems are open. '.$devices), ['problems' => []]);
+            return self::say(trim(__('No problems are open.').' '.$devices), ['problems' => []]);
         }
         $limit = max(1, (int) config('network_voice.problems_spoken', 10));
         $columns = ['id', 'host', 'name', 'severity', 'opened_at'];
@@ -221,13 +221,12 @@ class NetworkTools
         }
         $rows = (clone $q)->orderByDesc('severity')->orderBy('opened_at')->limit($limit)->get($columns);
         $tz = $this->zone($userId);
-        $lines = [$total === 1 ? 'One problem is open.' : $total.' problems are open.'];
+        $lines = [$total === 1 ? __('One problem is open.') : __(':total problems are open.', ['total' => $total])];
         foreach ($rows as $p) {
-            $lines[] = 'On '.self::clean((string) $p->host).', '.self::clean((string) $p->name).', since '.$this->when((string) $p->opened_at, $tz)
-                .(! empty($p->acknowledged_at) ? ', acknowledged' : '').'.';
+            $lines[] = __('On :host, :name, since :when:value.', ['host' => self::clean((string) $p->host), 'name' => self::clean((string) $p->name), 'when' => $this->when((string) $p->opened_at, $tz), 'value' => (! empty($p->acknowledged_at) ? ', acknowledged' : '')]);
         }
         if ($total > $rows->count()) {
-            $lines[] = ($total - $rows->count()).' more are on the Machines and network page.';
+            $lines[] = __(':total more are on the Machines and network page.', ['total' => ($total - $rows->count())]);
         }
 
         if ($devices !== null) {
@@ -243,13 +242,13 @@ class NetworkTools
         $rows = DB::table('monitor_devices')->whereIn('source_id', array_map(fn ($s) => (string) $s->id, $sources))->where('kind', '!=', 'port')->orderBy('name')->limit(50)->get(['name', 'state']);
         $off = $rows->where('state', 'offline')->map(fn ($d) => self::clean((string) $d->name))->values()->all();
         if ($rows->isEmpty()) {
-            return 'No watched device has answered yet.';
+            return __('No watched device has answered yet.');
         }
         if ($off === []) {
-            return $rows->count() === 1 ? 'The watched device '.self::clean((string) $rows[0]->name).' is online.' : 'All '.$rows->count().' watched devices are online.';
+            return $rows->count() === 1 ? __('The watched device :name is online.', ['name' => self::clean((string) $rows[0]->name)]) : __('All :count watched devices are online.', ['count' => $rows->count()]);
         }
 
-        return count($off) === 1 ? 'The device '.$off[0].' is offline.' : count($off).' devices are offline: '.implode(', ', $off).'.';
+        return count($off) === 1 ? __('The device :off is offline.', ['off' => $off[0]]) : __(':count devices are offline: :off.', ['count' => count($off), 'off' => implode(', ', $off)]);
     }
 
     // ── Acknowledge ───────────────────────────────────────────────────────────────────────────
@@ -268,7 +267,7 @@ class NetworkTools
         }
         $words = self::tokens($said);
         if ($words === []) {
-            return self::say('Say which problem. For example: acknowledge the disk problem.');
+            return self::say(__('Say which problem. For example: acknowledge the disk problem.'));
         }
         $q = DB::table('monitor_problems')->whereIn('source_id', array_map(fn ($s) => (string) $s->id, $sources))->where('status', 'open');
         if (self::ackColumns()) {
@@ -278,10 +277,10 @@ class NetworkTools
             ->get(['id', 'source_id', 'host', 'name']);
         $hits = $rows->filter(fn ($p) => self::covers(self::normal($p->host.' '.$p->name), $words))->values();
         if ($hits->isEmpty()) {
-            return self::say('No open problem that is not acknowledged matches "'.implode(' ', $words).'".');
+            return self::say(__('No open problem that is not acknowledged matches ":words".', ['words' => implode(' ', $words)]));
         }
         if ($hits->count() > 1) {
-            return self::say(self::whichOne($hits->map(fn ($p) => self::problemWords($p))->all(), 'problems').' Say acknowledge and more words from its name.');
+            return self::say(self::whichOne($hits->map(fn ($p) => self::problemWords($p))->all(), 'problems').' '.__('Say acknowledge and more words from its name.'));
         }
         $p = $hits->first();
         // One card waits at a time. An earlier acknowledge card that is still waiting is closed.
@@ -290,12 +289,12 @@ class NetworkTools
         $card = $this->approvals->create($userId, [
             'kind' => 'tool', 'risk' => 'normal', 'minutes' => max(1, (int) config('network_voice.card_minutes', 10)), 'tool' => self::ACK,
             'title' => mb_substr('Acknowledge in Zabbix: '.self::clean((string) $p->host).': '.self::clean((string) $p->name), 0, 200),
-            'detail' => 'The box tells Zabbix that this problem is acknowledged, with the note: "'.$this->note($userId).'" Nothing else changes in Zabbix.',
+            'detail' => __('The box tells Zabbix that this problem is acknowledged, with the note: ":note" Nothing else changes in Zabbix.', ['note' => $this->note($userId)]),
         ]);
         $id = (string) $card->id;
         DB::table('assistant_approvals')->where('id', $id)->update(['tool' => self::ACK, 'tool_args' => json_encode(['card' => $id, 'problem' => (string) $p->id])]);
 
-        return self::say('Acknowledge '.self::problemWords($p).'? It needs your approval. It is waiting on your screen. You can also say approve or reject.', [
+        return self::say(__('Acknowledge :value? It needs your approval. It is waiting on your screen. You can also say approve or reject.', ['value' => self::problemWords($p)]), [
             'approval' => ['id' => $id, 'title' => (string) $card->title, 'detail' => $card->detail, 'risk' => (string) $card->risk, 'expires_at' => (string) $card->expires_at],
         ]);
     }
@@ -312,45 +311,45 @@ class NetworkTools
         $row = Str::isUuid($cardId) ? DB::table('assistant_approvals')->where('id', $cardId)->where('user_id', $userId)->where('tool', self::ACK)
             ->where('status', 'approved')->where('result', '')->first(['id', 'tool_args']) : null;
         if ($row === null) {
-            return self::say('That card is no longer waiting. Say acknowledge and the problem again.');
+            return self::say(__('That card is no longer waiting. Say acknowledge and the problem again.'));
         }
         $problemId = (string) ((json_decode((string) $row->tool_args, true) ?: [])['problem'] ?? '');
         $p = Str::isUuid($problemId) ? DB::table('monitor_problems')->where('id', $problemId)->first() : null;
         if ($p === null) {
-            return self::say('That problem is not on this box any more. Nothing was sent.');
+            return self::say(__('That problem is not on this box any more. Nothing was sent.'));
         }
         if ($p->status !== 'open') {
-            return self::say('Zabbix already says that problem is resolved. Nothing was sent.');
+            return self::say(__('Zabbix already says that problem is resolved. Nothing was sent.'));
         }
         if (self::ackColumns() && ! empty($p->acknowledged_at)) {
-            return self::say('That problem is already acknowledged. Nothing was sent.');
+            return self::say(__('That problem is already acknowledged. Nothing was sent.'));
         }
         $source = DB::table('monitor_sources')->where('id', $p->source_id)->first();
         if ($source === null || ! $this->sources->sees($userId, $source)) {
-            return self::say('You may not use that Zabbix connection. Nothing was sent.');
+            return self::say(__('You may not use that Zabbix connection. Nothing was sent.'));
         }
         $client = $this->integrations->client((string) $source->user_id, (string) $source->provider);
         if ($client === null) {
-            return self::say('The Zabbix connection is off, or its key cannot be opened. Nothing was sent.');
+            return self::say(__('The Zabbix connection is off, or its key cannot be opened. Nothing was sent.'));
         }
         try {
             $ok = $this->zabbix->acknowledge($client, (string) $p->external_id, $this->note($userId));
         } catch (MonitorReadFailed $e) {
-            return self::say($e->getMessage().' Nothing was acknowledged.');
+            return self::say($e->getMessage().' '.__('Nothing was acknowledged.'));
         } catch (\Illuminate\Http\Client\ConnectionException) {
             // The request may have left the box before the wait ended. Seen on a slow real server (W-0738):
             // Zabbix kept the acknowledgement after the box had stopped waiting. The next read of Zabbix shows which it is.
-            return self::say('Zabbix did not answer in time. The acknowledgement may still have reached it. The box reads Zabbix again in a few minutes and shows the result.');
+            return self::say(__('Zabbix did not answer in time. The acknowledgement may still have reached it. The box reads Zabbix again in a few minutes and shows the result.'));
         } catch (\Throwable) {
             // Only plain words are said. The error of a request can hold the address of the service.
-            return self::say('Zabbix did not answer. Nothing was acknowledged.');
+            return self::say(__('Zabbix did not answer. Nothing was acknowledged.'));
         }
         if (! $ok) {
-            return self::say('Zabbix did not confirm the acknowledgement. Look at the problem in Zabbix.');
+            return self::say(__('Zabbix did not confirm the acknowledgement. Look at the problem in Zabbix.'));
         }
         $this->mark($userId, $p);
 
-        return self::say('Acknowledged in Zabbix: '.self::problemWords($p).'.', ['problem' => (string) $p->id]);
+        return self::say(__('Acknowledged in Zabbix: :value.', ['value' => self::problemWords($p)]), ['problem' => (string) $p->id]);
     }
 
     /** Marks the problem as acknowledged on the node, and adds a line to its task. */
@@ -362,7 +361,7 @@ class NetworkTools
         if (! empty($p->task_id) && Schema::hasTable('personal_tasks')) {
             $notes = (string) DB::table('personal_tasks')->where('id', $p->task_id)->value('notes');
             DB::table('personal_tasks')->where('id', $p->task_id)->update([
-                'notes' => mb_substr(trim($notes."\n".'Acknowledged in Zabbix by '.$this->personName($userId).' at '.now()->toIso8601String().'.'), -4000), 'updated_at' => now(),
+                'notes' => mb_substr(trim($notes."\n".__('Acknowledged in Zabbix by :person_name at :to_iso8601_string.', ['person_name' => $this->personName($userId), 'to_iso8601_string' => now()->toIso8601String()])), -4000), 'updated_at' => now(),
             ]);
         }
     }
@@ -370,7 +369,7 @@ class NetworkTools
     /** The note Zabbix keeps with the acknowledgement. It names the person. */
     private function note(string $userId): string
     {
-        return 'Acknowledged by '.$this->personName($userId).' through the Statecraft assistant.';
+        return __('Acknowledged by :person_name through the Statecraft assistant.', ['person_name' => $this->personName($userId)]);
     }
 
     private function personName(string $userId): string
@@ -392,7 +391,7 @@ class NetworkTools
         }
         $measure = trim((string) preg_replace('/\s+/', ' ', $measure));
         if ($measure === '') {
-            return self::say('Say what to graph. For example: graph WAN for the last day.');
+            return self::say(__('Say what to graph. For example: graph WAN for the last day.'));
         }
         $range = isset(self::RANGES[strtolower(trim($range))]) ? strtolower(trim($range)) : 'day';
         $found = [];
@@ -412,11 +411,11 @@ class NetworkTools
             } catch (MonitorReadFailed $e) {
                 $failed = $e->getMessage();
             } catch (\Throwable) {
-                $failed = 'Zabbix did not answer.';
+                $failed = __('Zabbix did not answer.');
             }
         }
         if ($found === []) {
-            return self::say($failed ?? ($closed ? 'The Zabbix connection is off, or its key cannot be opened.' : 'Zabbix has no measure whose name holds "'.$measure.'".'));
+            return self::say($failed ?? ($closed ? __('The Zabbix connection is off, or its key cannot be opened.') : __('Zabbix has no measure whose name holds ":measure".', ['measure' => $measure])));
         }
         // A name that is exactly the words wins over names that only hold them.
         $exact = array_values(array_filter($found, fn ($f) => self::normal($f['item']['name']) === self::normal($measure)));
@@ -424,11 +423,11 @@ class NetworkTools
         if ($pick === null) {
             $choices = array_map(fn ($f) => self::clean($f['item']['name']).($f['item']['host'] !== '' ? ' on '.self::clean($f['item']['host']) : ''), count($exact) > 1 ? $exact : $found);
 
-            return self::say(self::whichOne($choices, 'measures').' Say graph and the full name of the measure.');
+            return self::say(self::whichOne($choices, 'measures').' '.__('Say graph and the full name of the measure.'));
         }
         $item = $pick['item'];
         if (! in_array($item['type'], ZabbixActs::NUMERIC_TYPES, true)) {
-            return self::say(self::clean($item['name']).' holds text, not numbers, so it has no graph.');
+            return self::say(__(':name holds text, not numbers, so it has no graph.', ['name' => self::clean($item['name'])]));
         }
         $till = now()->getTimestamp();
         $from = $till - self::RANGES[$range];
@@ -442,11 +441,11 @@ class NetworkTools
         } catch (MonitorReadFailed $e) {
             return self::say($e->getMessage());
         } catch (\Throwable) {
-            return self::say('Zabbix did not answer.');
+            return self::say(__('Zabbix did not answer.'));
         }
         $what = self::clean($item['name']).($item['host'] !== '' ? ' on '.self::clean($item['host']) : '');
         if ($points === []) {
-            return self::say('Zabbix has no numbers for '.$what.' in '.self::RANGE_WORDS[$range].'.');
+            return self::say(__('Zabbix has no numbers for :what in :range_words.', ['what' => $what, 'range_words' => self::RANGE_WORDS[$range]]));
         }
         $values = array_column($points, 1);
         $low = min($values);
@@ -464,7 +463,7 @@ class NetworkTools
         VoiceCommands::sendToScreen($userId, 'nav', self::GRAPH_PAGE);
         $in = $unitWords !== '' ? ', in '.$unitWords : '';
 
-        return self::say($what.' over '.self::RANGE_WORDS[$range].$in.': low '.self::amount($low).', high '.self::amount($high).', latest '.self::amount($latest).'. The graph is on your screen.',
+        return self::say(__(':what over :range_words:in: low :low, high :high, latest :latest. The graph is on your screen.', ['what' => $what, 'range_words' => self::RANGE_WORDS[$range], 'in' => $in, 'low' => self::amount($low), 'high' => self::amount($high), 'latest' => self::amount($latest)]),
             ['graph' => $graph]);
     }
 
@@ -554,7 +553,7 @@ class NetworkTools
         $wanted = self::normal($device);
         $words = self::tokens($device);
         if ($words === []) {
-            return self::say('Say the name of the device. For example: which access point is the phone on.');
+            return self::say(__('Say the name of the device. For example: which access point is the phone on.'));
         }
         $exact = [];
         $partial = [];
@@ -574,7 +573,7 @@ class NetworkTools
 
                 continue;
             } catch (\Throwable) {
-                $failed = 'The UniFi controller did not answer.';
+                $failed = __('The UniFi controller did not answer.');
 
                 continue;
             }
@@ -590,18 +589,18 @@ class NetworkTools
         }
         $hits = array_values($exact !== [] ? $exact : $partial);
         if ($hits === []) {
-            return self::say($failed ?? ($closed ? 'The UniFi connection is off, or its key cannot be opened.' : 'No device named "'.trim($device).'" is on the network now.'));
+            return self::say($failed ?? ($closed ? __('The UniFi connection is off, or its key cannot be opened.') : __('No device named ":device" is on the network now.', ['device' => trim($device)])));
         }
         if (count($hits) > 1) {
-            return self::say(self::whichOne(array_map(fn ($h) => self::clean($h['client']['name']), $hits), 'devices').' Say the full name of the device.');
+            return self::say(self::whichOne(array_map(fn ($h) => self::clean($h['client']['name']), $hits), 'devices').' '.__('Say the full name of the device.'));
         }
         ['source' => $source, 'client' => $c] = $hits[0];
         $name = self::clean($c['name']);
         if ($c['wired']) {
-            return self::say($name.' is wired. It is not on an access point.', ['device' => $c['name'], 'access_point' => null]);
+            return self::say(__(':name is wired. It is not on an access point.', ['name' => $name]), ['device' => $c['name'], 'access_point' => null]);
         }
         if ($c['ap'] === null && ($c['device'] ?? null) === null) {
-            return self::say($name.' is on the network, but the controller does not say which access point it uses.', ['device' => $c['name'], 'access_point' => null]);
+            return self::say(__(':name is on the network, but the controller does not say which access point it uses.', ['name' => $name]), ['device' => $c['name'], 'access_point' => null]);
         }
         // The access point is named from the device table of the monitoring lane.
         $ap = null;
@@ -612,13 +611,13 @@ class NetworkTools
                 break;
             }
         }
-        $signal = $c['signal'] !== null ? ' The signal is '.$c['signal'].' dBm, which is '.self::signalWords($c['signal']).'.' : '';
+        $signal = $c['signal'] !== null ? ' '.__('The signal is :signal dBm, which is :signal_2.', ['signal' => $c['signal'], 'signal_2' => self::signalWords($c['signal'])]) : '';
         if ($ap === null) {
-            return self::say($name.' is on an access point that the device table does not know yet. The box reads the controller again in a few minutes.'.$signal,
+            return self::say(__(':name is on an access point that the device table does not know yet. The box reads the controller again in a few minutes.:signal', ['name' => $name, 'signal' => $signal]),
                 ['device' => $c['name'], 'access_point' => null, 'signal' => $c['signal']]);
         }
 
-        return self::say($name.' is on the access point '.self::clean($ap).'.'.$signal, ['device' => $c['name'], 'access_point' => $ap, 'signal' => $c['signal']]);
+        return self::say(__(':name is on the access point :ap.:signal', ['name' => $name, 'ap' => self::clean($ap), 'signal' => $signal]), ['device' => $c['name'], 'access_point' => $ap, 'signal' => $c['signal']]);
     }
 
     /**
@@ -688,10 +687,10 @@ class NetworkTools
             return [$live, null];
         }
         if ($seen === [] && DB::table('monitor_sources')->where('kind', $kind)->exists()) {
-            return [[], 'You may not use the '.$name.' connection on this box. Ask the person who connected it to give it to your household or organization.'];
+            return [[], __('You may not use the :name connection on this box. Ask the person who connected it to give it to your household or organization.', ['name' => $name])];
         }
 
-        return [[], $name.' is not connected. Connect it under Settings, Services.'];
+        return [[], __(':name is not connected. Connect it under Settings, Services.', ['name' => $name])];
     }
 
     /** "Two problems match. Which one: A, or B?" */
@@ -702,7 +701,7 @@ class NetworkTools
         $shown = array_slice($choices, 0, self::CHOICES);
         $list = count($shown) > 1 ? implode(', ', array_slice($shown, 0, -1)).', or '.end($shown) : (string) ($shown[0] ?? '');
 
-        return (self::COUNT_WORDS[$count] ?? (string) $count).' '.$kind.' match. Which one: '.$list.'?';
+        return __(':count_words :kind match. Which one: :list?', ['count_words' => (self::COUNT_WORDS[$count] ?? (string) $count), 'kind' => $kind, 'list' => $list]);
     }
 
     /** "Disk space is low on /srv, on Storage box" */

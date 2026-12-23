@@ -262,26 +262,26 @@ class InstitutionOpenings
     private function council(Legislature $legislature): array
     {
         return self::effect(self::CAUSE_POPULATION, max(0, (int) $legislature->total_seats - $this->serving($legislature)),
-            'legislatures', (string) $legislature->id, 'A resident stands in the election of the legislature.');
+            'legislatures', (string) $legislature->id, __('A resident stands in the election of the legislature.'));
     }
 
     private function committees(Legislature $legislature): array
     {
         $existing = (int) DB::table('committees')->where('legislature_id', $legislature->id)->whereNull('deleted_at')->count();
         if ($existing > 0) {
-            return self::effect(self::CAUSE_ACT, 0, 'legislatures', (string) $legislature->id, 'The legislature already has committees.');
+            return self::effect(self::CAUSE_ACT, 0, 'legislatures', (string) $legislature->id, __('The legislature already has committees.'));
         }
         $total = (int) $legislature->total_seats;
         $target = InstitutionScaleService::committeeTarget($total);
         $seats = max(1, min(GovernanceStage::SEATS_PER_COMMITTEE, $total));
         $specs = [];
         foreach (array_slice(GovernanceStage::COMMITTEE_NAMES, 0, $target) as $name) {
-            $specs[] = ['name' => $name, 'purpose' => "Standing committee on {$name}.", 'seats' => $seats];
+            $specs[] = ['name' => $name, 'purpose' => __('Standing committee on :name.', ['name' => $name]), 'seats' => $seats];
         }
         $ids = $specs === [] ? [] : app(CommitteeService::class)->createManyAsSystemAct($legislature, $specs, atBreakpoint: true);
 
         return self::effect(self::CAUSE_POPULATION, count($ids) * $seats, 'legislatures', (string) $legislature->id,
-            sprintf('%d standing committees. A member of the legislature ranks the committees to get a seat.', count($ids)));
+            __(':count standing committees. A member of the legislature ranks the committees to get a seat.', ['count' => count($ids)]));
     }
 
     private function executive(Legislature $legislature): array
@@ -292,7 +292,7 @@ class InstitutionOpenings
             $executive = Executive::query()->where('jurisdiction_id', $legislature->jurisdiction_id)->orderBy('created_at')->firstOrFail();
         }
         if ($executive->status !== Executive::STATUS_FORMING) {
-            return self::effect(self::CAUSE_ACT, 0, 'executives', (string) $executive->id, 'An act of the legislature already formed the executive.');
+            return self::effect(self::CAUSE_ACT, 0, 'executives', (string) $executive->id, __('An act of the legislature already formed the executive.'));
         }
 
         // Art. III §2: a delegated committee has 5 members. A chamber with fewer members gives all it has
@@ -301,7 +301,7 @@ class InstitutionOpenings
         $executive->forceFill([
             'status' => Executive::STATUS_DELEGATED,
             'type' => Executive::TYPE_COMMITTEE,
-            'delegated_scope' => 'The executive function of this place, opened at the population breakpoint.',
+            'delegated_scope' => __('The executive function of this place, opened at the population breakpoint.'),
             'delegated_member_count' => $size,
             'source_legislature_id' => (string) $legislature->id,
         ])->save();
@@ -309,7 +309,7 @@ class InstitutionOpenings
         $added = count(app(ExecutiveFormationService::class)->topUpDelegated($executive));
 
         return self::effect(self::CAUSE_POPULATION, max(0, $size - $added), 'executives', (string) $executive->id,
-            'The seats go to members of the legislature, in the same manner as committees. A resident stands for the legislature.');
+            __('The seats go to members of the legislature, in the same manner as committees. A resident stands for the legislature.'));
     }
 
     /** The members of an open delegated executive, when the chamber has members that it did not have before. */
@@ -331,7 +331,7 @@ class InstitutionOpenings
             $court = Judiciary::query()->general()->where('jurisdiction_id', $legislature->jurisdiction_id)->orderBy('created_at')->firstOrFail();
         }
         if ($court->status !== Judiciary::STATUS_FORMING) {
-            return self::effect(self::CAUSE_ACT, 0, 'judiciaries', (string) $court->id, 'An act of the legislature already created the court.');
+            return self::effect(self::CAUSE_ACT, 0, 'judiciaries', (string) $court->id, __('An act of the legislature already created the court.'));
         }
 
         // The same shape as the creation act (JudiciaryFormationService::applyCreation): the constitution
@@ -371,7 +371,7 @@ class InstitutionOpenings
         }, null, false);
 
         return self::effect(self::CAUSE_POPULATION, $count, 'judiciaries', (string) $court->id,
-            'A member of the legislature proposes a person for a seat of judge; the legislature confirms.');
+            __('A member of the legislature proposes a person for a seat of judge; the legislature confirms.'));
     }
 
     private function departments(Legislature $legislature): array
@@ -382,20 +382,20 @@ class InstitutionOpenings
         if ($held > 0 || $executive === null) {
             return self::effect($held > 0 ? self::CAUSE_ACT : self::CAUSE_POPULATION, 0, $executive ? 'executives' : null,
                 $executive ? (string) $executive->id : null,
-                $held > 0 ? 'The place already has departments.' : 'The place has no executive to oversee a department. The legislature charters the departments by its act.');
+                $held > 0 ? __('The place already has departments.') : __('The place has no executive to oversee a department. The legislature charters the departments by its act.'));
         }
         $plans = [];
         foreach (GovernanceStage::DEPT_NAMES as $kind => $name) {
             $plans[] = ['kind' => $kind, 'name' => $name, 'owner_seats' => 1, 'charter' => [
-                'function_text' => "Carries the {$name} function of the executive.",
-                'powers_text' => 'As chartered when the population of this place reached the breakpoint.',
+                'function_text' => __('Carries the :name function of the executive.', ['name' => $name]),
+                'powers_text' => __('As chartered when the population of this place reached the breakpoint.'),
                 'reporting_interval_months' => 6,
             ]];
         }
         $ids = app(DepartmentService::class)->charterManyAsSystemAct($legislature, $executive, $plans, atBreakpoint: true);
 
         return self::effect(self::CAUSE_POPULATION, count($ids), 'executives', (string) $executive->id,
-            sprintf('%d departments. The legislature names the governors of a department; a resident asks a member.', count($ids)));
+            __(':count departments. The legislature names the governors of a department; a resident asks a member.', ['count' => count($ids)]));
     }
 
     private function electionBoard(Legislature $legislature): array
@@ -403,7 +403,7 @@ class InstitutionOpenings
         $proper = ElectionBoard::query()->where('jurisdiction_id', $legislature->jurisdiction_id)->where('is_bootstrap', false)
             ->whereIn('status', [ElectionBoard::STATUS_FORMING, ElectionBoard::STATUS_ACTIVE])->first();
         if ($proper !== null) {
-            return self::effect(self::CAUSE_ACT, 0, 'election_boards', (string) $proper->id, 'An act of the legislature already formed the election board.');
+            return self::effect(self::CAUSE_ACT, 0, 'election_boards', (string) $proper->id, __('An act of the legislature already formed the election board.'));
         }
         $minimum = InstitutionBreakpoints::boardMinimum((string) $legislature->jurisdiction_id, $this->settings);
 
@@ -419,7 +419,7 @@ class InstitutionOpenings
         ]);
 
         return self::effect(self::CAUSE_POPULATION, $minimum, 'election_boards', (string) $board->id,
-            sprintf('The place forms an election board of its own, of %d members or more. The legislature names the members by its act; a resident who will serve tells a member.', $minimum));
+            __('The place forms an election board of its own, of :minimum members or more. The legislature names the members by its act; a resident who will serve tells a member.', ['minimum' => $minimum]));
     }
 
     /** @return array{cause:string, open_seats:int, subject_type:?string, subject_id:?string, note:string} */

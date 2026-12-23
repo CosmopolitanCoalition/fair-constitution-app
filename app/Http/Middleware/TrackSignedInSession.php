@@ -52,6 +52,6 @@ class TrackSignedInSession
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return $request->expectsJson() ? response()->json(['message' => 'Unauthenticated.'], 401) : redirect('/login');
+        return $request->expectsJson() ? response()->json(['message' => __('Unauthenticated.')], 401) : redirect('/login');
     }
 }

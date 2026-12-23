@@ -148,7 +148,7 @@ class NetworkProbe implements DeviceProbe
     /** The SSDP search packet for every device. */
     public static function ssdpQuery(): string
     {
-        return "M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 1\r\nST: ssdp:all\r\n\r\n";
+        return __("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 1\r\nST: ssdp:all")."\r\n\r\n";
     }
 
     /**

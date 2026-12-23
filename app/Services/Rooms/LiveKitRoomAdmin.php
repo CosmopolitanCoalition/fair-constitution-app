@@ -36,7 +36,7 @@ class LiveKitRoomAdmin
             return true;
         }
 
-        throw new RuntimeException('The call server did not remove the participant (HTTP '.$response->status().').');
+        throw new RuntimeException(__('The call server did not remove the participant (HTTP :status).', ['status' => $response->status()]));
     }
 
     /** Mutes (or unmutes) one published track of one participant. */
@@ -47,7 +47,7 @@ class LiveKitRoomAdmin
             return true;
         }
 
-        throw new RuntimeException('The call server did not mute the track (HTTP '.$response->status().').');
+        throw new RuntimeException(__('The call server did not mute the track (HTTP :status).', ['status' => $response->status()]));
     }
 
     /**
@@ -63,7 +63,7 @@ class LiveKitRoomAdmin
             return [];
         }
         if (! $response->successful()) {
-            throw new RuntimeException('The call server did not answer (HTTP '.$response->status().').');
+            throw new RuntimeException(__('The call server did not answer (HTTP :status).', ['status' => $response->status()]));
         }
         $out = [];
         foreach ((array) ($response->json('tracks') ?? []) as $track) {
@@ -99,7 +99,7 @@ class LiveKitRoomAdmin
     private function call(string $method, string $room, array $body): \Illuminate\Http\Client\Response
     {
         if ((string) config('matrix.livekit.api_key') === '' || (string) config('matrix.livekit.api_secret') === '') {
-            throw new RuntimeException('Calls are not set up on this box.');
+            throw new RuntimeException(__('Calls are not set up on this box.'));
         }
 
         return Http::timeout(self::TIMEOUT_SECONDS)

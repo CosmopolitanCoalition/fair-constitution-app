@@ -124,14 +124,14 @@ class RelayPlan
             $text = trim((string) ($d['relay_host'] ?? ''));
             $host = $text === '' ? null : PublicAccess::host($text);
             if ($text !== '' && $host === null) {
-                throw ValidationException::withMessages(['relay_host' => 'Give the address as a name or as numbers, for example relay.example.org.']);
+                throw ValidationException::withMessages(['relay_host' => __('Give the address as a name or as numbers, for example relay.example.org.')]);
             }
             $values['relay_host'] = $host;
         }
         if (array_key_exists('relay_port', $d)) {
             $port = (int) ($d['relay_port'] ?? 0);
             if ($d['relay_port'] !== null && $d['relay_port'] !== '' && ($port < 1 || $port > 65535)) {
-                throw ValidationException::withMessages(['relay_port' => 'Give a port number from 1 to 65535.']);
+                throw ValidationException::withMessages(['relay_port' => __('Give a port number from 1 to 65535.')]);
             }
             $values['relay_port'] = $port >= 1 ? $port : null;
         }
@@ -139,16 +139,16 @@ class RelayPlan
             $text = trim((string) ($d['relay_network'] ?? ''));
             $network = $text === '' ? null : self::cidr($text);
             if ($text !== '' && $network === null) {
-                throw ValidationException::withMessages(['relay_network' => 'Give a private range, for example 10.88.0.0/24.']);
+                throw ValidationException::withMessages(['relay_network' => __('Give a private range, for example 10.88.0.0/24.')]);
             }
             // The range in use after this save. An empty field means the range of the node settings.
             $next = $network ?? self::cidr((string) config('cga.relay.network', '10.88.0.0/24')) ?? '10.88.0.0/24';
             if ($next !== $this->network() && DB::table('node_relays')->where('role', 'relay')->whereIn('status', ['offered', 'active'])->exists()) {
-                throw ValidationException::withMessages(['relay_network' => 'End the relays this box serves before you change the range.']);
+                throw ValidationException::withMessages(['relay_network' => __('End the relays this box serves before you change the range.')]);
             }
             $uplink = $this->uplink();
             if ($network !== null && $uplink !== null && $uplink->network !== null && self::overlaps($network, (string) $uplink->network)) {
-                throw ValidationException::withMessages(['relay_network' => 'That range is in use by the relay this box connects to. Choose another range.']);
+                throw ValidationException::withMessages(['relay_network' => __('That range is in use by the relay this box connects to. Choose another range.')]);
             }
             $values['relay_network'] = $network;
         }
@@ -161,31 +161,31 @@ class RelayPlan
     public function offer(User $by, string $linkId): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for relays yet.';
+            return __('This box is not ready for relays yet.');
         }
         if (! $this->isOperator($by)) {
-            return 'Only the operator of this box can offer a relay.';
+            return __('Only the operator of this box can offer a relay.');
         }
         $this->sync();
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($link === null || $link->status !== 'active' || $link->direction !== 'incoming' || $link->kind !== 'community' || $link->peer_server_id === null) {
-            return 'A relay needs an approved link with that box first.';
+            return __('A relay needs an approved link with that box first.');
         }
         if ($this->host() === null) {
-            return 'Save the public address of this box first. A relayed box connects to it.';
+            return __('Save the public address of this box first. A relayed box connects to it.');
         }
         $uplink = $this->uplink();
         if ($uplink !== null && $uplink->network !== null && self::overlaps($this->network(), (string) $uplink->network)) {
-            return 'The private range of this box is in use by the relay it connects to. Change the range first.';
+            return __('The private range of this box is in use by the relay it connects to. Change the range first.');
         }
         $key = $this->servingKey($by);
         if ($key === null) {
-            return 'This box cannot make tunnel keys.';
+            return __('This box cannot make tunnel keys.');
         }
 
         $existing = DB::table('node_relays')->where('wire_id', $link->wire_id)->where('role', 'relay')->first();
         if ($existing !== null && in_array($existing->status, ['offered', 'active'], true)) {
-            return 'This box already offers a relay to that box.';
+            return __('This box already offers a relay to that box.');
         }
         $values = [
             'link_id' => $link->id, 'peer_server_id' => $link->peer_server_id, 'peer_name' => $link->peer_name,
@@ -211,37 +211,37 @@ class RelayPlan
     public function ask(User $by, string $linkId): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for relays yet.';
+            return __('This box is not ready for relays yet.');
         }
         if (! $this->isOperator($by)) {
-            return 'Only the operator of this box can ask for a relay.';
+            return __('Only the operator of this box can ask for a relay.');
         }
         $this->sync();
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($link === null || $link->status !== 'active' || $link->direction !== 'outgoing' || $link->kind !== 'community' || $link->peer_server_id === null) {
-            return 'A relay needs an approved link with that box first.';
+            return __('A relay needs an approved link with that box first.');
         }
         if (! $this->federationOn()) {
-            return 'Links to other boxes are switched off on this box.';
+            return __('Links to other boxes are switched off on this box.');
         }
         $peer = FederationPeer::query()->where('server_id', $link->peer_server_id)->first();
         if ($peer === null || ! $peer->isTrusted() || trim((string) $peer->url) === '') {
-            return 'This box does not know that box yet.';
+            return __('This box does not know that box yet.');
         }
         $other = DB::table('node_relays')->where('role', 'client')->whereIn('status', self::LIVE)->where('wire_id', '!=', $link->wire_id)->first();
         if ($other !== null) {
-            return 'This box already uses a relay. End that one first.';
+            return __('This box already uses a relay. End that one first.');
         }
 
         // A waiting ask keeps its key, so asking again sends the same public key.
         $row = DB::table('node_relays')->where('wire_id', $link->wire_id)->where('role', 'client')->first();
         if ($row !== null && $row->status === 'active') {
-            return 'This box already uses that relay.';
+            return __('This box already uses that relay.');
         }
         if ($row === null || $row->status !== 'asked' || $this->secretRow($row) === null) {
             $pair = self::keyPair();
             if ($pair === null) {
-                return 'This box cannot make tunnel keys.';
+                return __('This box cannot make tunnel keys.');
             }
             $secretId = $this->seal((string) $by->id, 'client', $pair['private']);
             $values = [
@@ -265,33 +265,33 @@ class RelayPlan
             'name' => (string) ($this->zone->name() ?? ''), 'avoid' => $avoid,
         ]);
         if ($answer === null) {
-            return 'The other box did not answer. Your request is kept. Ask again later.';
+            return __('The other box did not answer. Your request is kept. Ask again later.');
         }
         [$status, $body] = $answer;
         $state = is_string($body['state'] ?? null) ? $body['state'] : '';
         if ($status !== 200 || $state !== 'active') {
             return match ($state) {
-                'not_offered' => 'The other box has not offered a relay to this box yet. Ask its operator to offer one.',
-                'no_link' => 'The other box holds no approved link with this box.',
-                'address_conflict' => 'The private range of the other box is in use on this box. One side must change its range.',
-                'full' => 'The other box has no free tunnel address.',
-                default => 'The other box did not take the request. Ask again later.',
+                'not_offered' => __('The other box has not offered a relay to this box yet. Ask its operator to offer one.'),
+                'no_link' => __('The other box holds no approved link with this box.'),
+                'address_conflict' => __('The private range of the other box is in use on this box. One side must change its range.'),
+                'full' => __('The other box has no free tunnel address.'),
+                default => __('The other box did not take the request. Ask again later.'),
             };
         }
 
         $plan = $this->cleanPlan($body);
         if ($plan === null) {
-            return 'The other box sent a plan this box cannot use.';
+            return __('The other box sent a plan this box cannot use.');
         }
         foreach ($avoid as $range) {
             if (self::overlaps($range, $plan['network'])) {
-                return 'The private range of the other box is in use on this box. One side must change its range.';
+                return __('The private range of the other box is in use on this box. One side must change its range.');
             }
         }
         // The tunnel must not take the addresses of the home network of this box.
         $lan = ZoneData::ip($this->zone->row()->lan_ipv4 ?? null, 4);
         if ($lan !== null && self::overlaps($lan.'/32', $plan['network'])) {
-            return 'The private range of the other box is the range of the home network of this box. The other box must change its range.';
+            return __('The private range of the other box is the range of the home network of this box. The other box must change its range.');
         }
         DB::table('node_relays')->where('id', $row->id)->update([
             'status' => 'active', 'peer_public_key' => $plan['public_key'], 'network' => $plan['network'],
@@ -307,14 +307,14 @@ class RelayPlan
     public function end(User $by, string $relayId): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for relays yet.';
+            return __('This box is not ready for relays yet.');
         }
         if (! $this->isOperator($by)) {
-            return 'Only the operator of this box can end a relay.';
+            return __('Only the operator of this box can end a relay.');
         }
         $row = Str::isUuid($relayId) ? DB::table('node_relays')->where('id', $relayId)->first() : null;
         if ($row === null || ! in_array($row->status, self::LIVE, true)) {
-            return 'This relay has already ended.';
+            return __('This relay has already ended.');
         }
         // An offer that nobody took and an ask that was never delivered are not known to the other box.
         $this->close($row, $row->status === 'active' || $row->status === 'asked' ? 'end' : null);

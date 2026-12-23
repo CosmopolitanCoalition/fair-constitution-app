@@ -99,7 +99,7 @@ class SentencingOrder implements FormHandler
                 'filing_kind' => CaseFiling::KIND_SENTENCE,
                 'filed_by_user_id' => (string) $actor->getKey(),
                 'filed_by_role' => 'R-19',
-                'title' => 'Sentencing order',
+                'title' => __('Sentencing order'),
                 'body' => $terms,
                 'enforce_attach_window' => false,
             ]);

@@ -332,27 +332,27 @@ class BrainRoster
     public function save(string $userId, string $brainKey, array $d): ?string
     {
         if (! $this->ready()) {
-            return 'This box needs its database update first.';
+            return __('This box needs its database update first.');
         }
         $brains = $this->keyed($userId);
         if (! isset($brains[$brainKey])) {
-            return 'You have no such connection.';
+            return __('You have no such connection.');
         }
         $voice = isset($d['voice']) && $d['voice'] !== '' ? (string) $d['voice'] : null;
         if ($voice !== null && ! in_array($voice, $this->installedVoices($userId), true)) {
-            return 'That voice is not installed on any of your voice displays.';
+            return __('That voice is not installed on any of your voice displays.');
         }
         $spoken = isset($d['spoken_name']) ? trim((string) $d['spoken_name']) : '';
         if ($spoken !== '') {
             $taken = $this->find($userId, $spoken);
             if ($taken !== null && $taken !== $brainKey) {
-                return 'Another connection already answers to that name.';
+                return __('Another connection already answers to that name.');
             }
         }
         $keep = isset($d['keep_seconds']) && $d['keep_seconds'] !== null ? (int) $d['keep_seconds'] : null;
         $min = (int) config('assistant.brain_voices.keep_min_s', 30);
         if ($keep !== null && ($brainKey !== self::LOCAL || $keep < $min)) {
-            return $brainKey !== self::LOCAL ? 'Only the local model is kept loaded.' : 'Use at least '.$min.' seconds.';
+            return $brainKey !== self::LOCAL ? __('Only the local model is kept loaded.') : __('Use at least :min seconds.', ['min' => $min]);
         }
         $values = ['voice' => $voice, 'spoken_name' => $spoken !== '' ? mb_substr($spoken, 0, 60) : null, 'paid' => (bool) ($d['paid'] ?? false), 'keep_seconds' => $keep, 'updated_at' => now()];
         if (DB::table('assistant_brain_voices')->where('user_id', $userId)->where('brain', $brainKey)->exists()) {

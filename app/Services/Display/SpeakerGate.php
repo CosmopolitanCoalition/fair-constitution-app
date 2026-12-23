@@ -74,9 +74,9 @@ class SpeakerGate
     public static function say(string $ask, ?string $name): string
     {
         return match ($ask) {
-            'who' => $name ? "Is this $name? Tap your name on the screen." : 'Who is speaking? Tap your name on the screen.',
-            'unlock' => 'That is private. Unlock the screen with your PIN or passkey.',
-            'refuse' => 'I cannot do that on a shared screen. Use your own device.',
+            'who' => $name ? __('Is this :name? Tap your name on the screen.', ['name' => $name]) : __('Who is speaking? Tap your name on the screen.'),
+            'unlock' => __('That is private. Unlock the screen with your PIN or passkey.'),
+            'refuse' => __('I cannot do that on a shared screen. Use your own device.'),
             default => '',
         };
     }

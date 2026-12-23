@@ -81,10 +81,10 @@ class CopyTerms
     public function setAccepts(User $by, bool $sealed, bool $open): ?string
     {
         if (! self::ready()) {
-            return 'Copies are not ready on this box yet.';
+            return __('Copies are not ready on this box yet.');
         }
         if (! (bool) ($by->is_operator ?? false)) {
-            return 'Only the operator of this box chooses what it keeps for other boxes.';
+            return __('Only the operator of this box chooses what it keeps for other boxes.');
         }
         $row = DB::table('replication_accept')->orderBy('created_at')->first();
         $values = ['accepts_sealed' => $sealed, 'accepts_open' => $open, 'set_by_user_id' => (string) $by->id, 'updated_at' => now()];
@@ -120,16 +120,16 @@ class CopyTerms
     public static function whyNotSent(string $mode, ?string $accepts): string
     {
         $theirs = match ($accepts) {
-            'sealed' => 'That box keeps only copies it cannot open.',
-            'open' => 'That box keeps only copies it could open.',
-            'none' => 'That box keeps public records only.',
-            default => 'That box does not accept this kind of copy.',
+            'sealed' => __('That box keeps only copies it cannot open.'),
+            'open' => __('That box keeps only copies it could open.'),
+            'none' => __('That box keeps public records only.'),
+            default => __('That box does not accept this kind of copy.'),
         };
 
         return $theirs.' '.match ($mode) {
-            'open' => 'This copy is open, so nothing was sent.',
-            'sealed' => 'This copy is closed, so nothing was sent.',
-            default => 'Nothing was sent.',
+            'open' => __('This copy is open, so nothing was sent.'),
+            'sealed' => __('This copy is closed, so nothing was sent.'),
+            default => __('Nothing was sent.'),
         };
     }
 

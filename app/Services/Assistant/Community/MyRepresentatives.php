@@ -38,8 +38,8 @@ final class MyRepresentatives
             .' members, your district is not resolved. Page: '.$c['href'], $resolved['chambers']);
         if ($rows === []) {
             $text = $unresolved === []
-                ? 'No representative is seated for the places you live in yet. Page: '.self::PAGE
-                : "Your district is not resolved in these chambers:\n".implode("\n", $unresolved)."\nPage: ".self::PAGE;
+                ? __('No representative is seated for the places you live in yet. Page: :page', ['page' => self::PAGE])
+                : __("Your district is not resolved in these chambers:\n:unresolved\nPage: :page", ['unresolved' => implode("\n", $unresolved), 'page' => self::PAGE]);
 
             return ['text' => $text, 'data' => ['chambers' => [], 'unresolved' => $resolved['chambers'], 'href' => self::PAGE]];
         }
@@ -68,13 +68,13 @@ final class MyRepresentatives
             $lines[] = '- '.$g['place'].', chamber '.$g['chamber'].': '.implode(', ', $names).($more > 0 ? ' and '.$more.' more' : '').'.';
         }
         if ($left > 0) {
-            $lines[] = 'The page lists the chambers of your other places.';
+            $lines[] = __('The page lists the chambers of your other places.');
         }
         foreach (array_slice($unresolved, 0, self::PLACE_CAP) as $line) {
             $lines[] = $line;
         }
 
-        return ['text' => "Your representatives:\n".implode("\n", $lines)."\nPage: ".self::PAGE,
+        return ['text' => __("Your representatives:\n:lines\nPage: :page", ['lines' => implode("\n", $lines), 'page' => self::PAGE]),
             'data' => ['chambers' => array_values($groups), 'unresolved' => $resolved['chambers'], 'href' => self::PAGE]];
     }
 }

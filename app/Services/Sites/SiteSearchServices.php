@@ -98,7 +98,7 @@ class SiteSearchServices
     public function saveMarks(object $site, array $d): void
     {
         if (! self::ready()) {
-            throw new SiteRefused('This box is not ready for search service marks yet.');
+            throw new SiteRefused(__('This box is not ready for search service marks yet.'));
         }
         $set = [];
         foreach (self::SERVICES as $service => $spec) {
@@ -114,8 +114,8 @@ class SiteSearchServices
             $token = self::token($service, $raw);
             if ($token === null) {
                 throw new SiteRefused($service === 'google'
-                    ? 'That is not a verification mark of Google. Paste the tag that Google Search Console shows under "HTML tag", or the value of its content.'
-                    : 'That is not a verification mark of Bing. Paste the tag that Bing Webmaster Tools shows under "HTML Meta Tag", or the value of its content.');
+                    ? __('That is not a verification mark of Google. Paste the tag that Google Search Console shows under "HTML tag", or the value of its content.')
+                    : __('That is not a verification mark of Bing. Paste the tag that Bing Webmaster Tools shows under "HTML Meta Tag", or the value of its content.'));
             }
             $set[$spec['column']] = $token;
         }
@@ -177,7 +177,7 @@ class SiteSearchServices
     public function setConnection(User $by, object $site, ?string $integrationId): ?string
     {
         if (! self::ready()) {
-            return 'This box is not ready for search figures yet.';
+            return __('This box is not ready for search figures yet.');
         }
         if ($integrationId === null || $integrationId === '') {
             DB::table('sites')->where('id', $site->id)->update(['search_integration_id' => null, 'updated_at' => now()]);
@@ -187,10 +187,10 @@ class SiteSearchServices
         }
         $choice = collect($this->choices($by))->firstWhere('id', strtolower($integrationId));
         if ($choice === null) {
-            return 'Choose one of your own search data connections.';
+            return __('Choose one of your own search data connections.');
         }
         if (! $choice['valid']) {
-            return 'That connection is off. Turn it on in the connections area first.';
+            return __('That connection is off. Turn it on in the connections area first.');
         }
         DB::table('sites')->where('id', $site->id)->update(['search_integration_id' => $choice['id'], 'updated_at' => now()]);
 
@@ -205,7 +205,7 @@ class SiteSearchServices
     public function refresh(object $site): array
     {
         if (! self::ready()) {
-            return ['ok' => false, 'message' => 'This box is not ready for search figures yet.'];
+            return ['ok' => false, 'message' => __('This box is not ready for search figures yet.')];
         }
         $answer = $this->read($site);
         $to = Carbon::now('UTC')->subDays(self::LAG_DAYS)->startOfDay();
@@ -298,29 +298,29 @@ class SiteSearchServices
         $no = fn (string $message) => ['ok' => false, 'message' => $message];
         $iid = $site->search_integration_id ?? null;
         if (! is_string($iid) || ! Str::isUuid($iid) || ! Schema::hasTable('user_integrations')) {
-            return $no('This site has no search data connection.');
+            return $no(__('This site has no search data connection.'));
         }
         $row = DB::table('user_integrations')->where('id', $iid)->first(['user_id', 'provider', 'enabled']);
         if ($row === null || ! $row->enabled || Integrations::base((string) $row->provider) !== self::PROVIDER) {
-            return $no('The search data connection of this site is off or was removed. Choose one again.');
+            return $no(__('The search data connection of this site is off or was removed. Choose one again.'));
         }
         $person = User::query()->find((string) $row->user_id);
         if ($person === null || ! $this->owners->mayEdit($person, (string) $site->owner_type, (string) $site->owner_id)) {
-            return $no('The person who connected the search service no longer edits this site. An editor chooses a connection again.');
+            return $no(__('The person who connected the search service no longer edits this site. An editor chooses a connection again.'));
         }
         $hosts = Schema::hasTable('site_hosts')
             ? DB::table('site_hosts')->where('site_id', $site->id)->where('state', 'verified')->orderBy('host')->limit(20)->pluck('host')->map(fn ($h) => strtolower((string) $h))->all()
             : [];
         if ($hosts === []) {
-            return $no('This site has no verified host name of its own. A search service keeps figures for a site with its own host name.');
+            return $no(__('This site has no verified host name of its own. A search service keeps figures for a site with its own host name.'));
         }
         $to = Carbon::now('UTC')->subDays(self::LAG_DAYS)->startOfDay();
         $answer = $this->source()->figures((string) $row->user_id, (string) $row->provider, $hosts, $to->copy()->subDays(self::DAYS - 1)->toDateString(), $to->toDateString());
         if (! ($answer['ok'] ?? false)) {
-            return $no((string) ($answer['message'] ?? 'The search service did not answer.'));
+            return $no((string) ($answer['message'] ?? __('The search service did not answer.')));
         }
 
-        return ['ok' => true, 'message' => 'The search figures were copied.', 'property' => (string) ($answer['property'] ?? ''),
+        return ['ok' => true, 'message' => __('The search figures were copied.'), 'property' => (string) ($answer['property'] ?? ''),
             'clicks' => (int) ($answer['clicks'] ?? 0), 'views' => (int) ($answer['views'] ?? 0), 'queries' => (array) ($answer['queries'] ?? [])];
     }
 }

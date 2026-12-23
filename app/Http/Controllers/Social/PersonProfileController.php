@@ -183,7 +183,7 @@ class PersonProfileController extends Controller
     /** POST /people/{user}/follow — a LOCAL-ONLY row; never audited, never published. */
     public function follow(Request $request, User $user): RedirectResponse
     {
-        abort_if((string) $request->user()->getKey() === (string) $user->getKey(), 422, 'You cannot follow yourself.');
+        abort_if((string) $request->user()->getKey() === (string) $user->getKey(), 422, __('You cannot follow yourself.'));
 
         $existing = SocialFollow::withTrashed()
             ->where('follower_user_id', (string) $request->user()->getKey())
@@ -201,7 +201,7 @@ class PersonProfileController extends Controller
             ]);
         }
 
-        return back()->with('status', 'Following: a private note to yourself; it appears on no record.');
+        return back()->with('status', __('Following: a private note to yourself; it appears on no record.'));
     }
 
     /** DELETE /people/{user}/follow. */
@@ -213,7 +213,7 @@ class PersonProfileController extends Controller
             ->where('target_id', (string) $user->getKey())
             ->delete();
 
-        return back()->with('status', 'Unfollowed.');
+        return back()->with('status', __('Unfollowed.'));
     }
 
     /**
@@ -275,12 +275,12 @@ class PersonProfileController extends Controller
         }
 
         if ($payload === []) {
-            return back()->with('status', 'No changes. Nothing was filed.');
+            return back()->with('status', __('No changes. Nothing was filed.'));
         }
 
         $this->engine->file('F-IND-002', $user, $payload);
 
-        return back()->with('status', 'Profile updated.');
+        return back()->with('status', __('Profile updated.'));
     }
 
     /**
@@ -294,7 +294,7 @@ class PersonProfileController extends Controller
     {
         $me = $request->user();
 
-        abort_if((string) $me->getKey() === (string) $user->getKey(), 422, 'You cannot message yourself.');
+        abort_if((string) $me->getKey() === (string) $user->getKey(), 422, __('You cannot message yourself.'));
 
         $space = $this->findDirect($me, $user);
 
@@ -304,7 +304,7 @@ class PersonProfileController extends Controller
         }
 
         return redirect('/civic/rooms/' . $space->id)
-            ->with('status', 'Conversation opened.');
+            ->with('status', __('Conversation opened.'));
     }
 
     // =========================================================================

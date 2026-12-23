@@ -4,6 +4,7 @@ namespace App\Services\FirstStart;
 
 use App\Models\InstanceSettings;
 use App\Models\User;
+use App\Services\Auth\Passkeys;
 use App\Services\Household\HomeHousehold;
 use App\Services\Household\HouseholdKit;
 use App\Services\Node\FirstRun;
@@ -127,6 +128,19 @@ class WhoWhere
     }
 
     /**
+     * How the owner signs in next time. A passkey that was chosen and not added (the person
+     * cancelled, or the computer has none) leaves this device signed in, and the page says that.
+     */
+    private function signIn(User $user, string $chosen): string
+    {
+        if ($chosen !== 'passkey') {
+            return $chosen;
+        }
+
+        return rescue(fn () => app(Passkeys::class)->count((string) $user->id) > 0, false, false) ? 'passkey' : 'pair';
+    }
+
+    /**
      * "Your box is ready": what is on inside the box. Reads only.
      *
      * @return array<string, mixed>
@@ -142,7 +156,7 @@ class WhoWhere
         return [
             'box_name' => $settings !== null && FirstRun::named($settings) ? (string) $settings->instance_name : '',
             'person' => (string) $user->name,
-            'sign_in' => (string) ($record['owner_sign_in'] ?? ''),
+            'sign_in' => $this->signIn($user, (string) ($record['owner_sign_in'] ?? '')),
             'uses' => $uses,
             'steps' => FirstStartUses::steps($uses),
             'kits_on' => $kits,

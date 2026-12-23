@@ -85,22 +85,22 @@ class OAuthAccounts
             $provider = (string) $flow['provider'];
         }
         if (! is_array($flow) || ($flow['provider'] ?? null) !== $provider || ! hash_equals((string) ($flow['state'] ?? ''), $state) || time() - (int) ($flow['at'] ?? 0) > 600) {
-            return 'The sign-in at the provider did not match this request. Start again.';
+            return __('The sign-in at the provider did not match this request. Start again.');
         }
         $c = app(Integrations::class)->load($userId, $provider);
         $spec = $c ? self::spec($provider, $c['config']) : null;
         if (! $spec) {
-            return 'Save the service settings first.';
+            return __('Save the service settings first.');
         }
         try {
             $r = $this->tokenCall($spec, $c['config'], $c['secret'], [
                 'grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => self::redirectUri($provider),
             ] + (($spec['pkce'] ?? true) ? ['code_verifier' => $flow['verifier']] : []));
         } catch (\Throwable) {
-            return 'The provider did not answer.';
+            return __('The provider did not answer.');
         }
         if (! $r->successful() || ! is_string($r->json('access_token'))) {
-            return 'The provider refused the request.';
+            return __('The provider refused the request.');
         }
         // Lane platform-posts (W-0643): a provider with a short first token (Meta) swaps it for a long one here.
         $answer = \App\Services\Publishing\Platforms\LongLivedTokens::exchange($spec, $c['config'], $c['secret'], (array) $r->json());

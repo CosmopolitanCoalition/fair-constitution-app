@@ -57,7 +57,7 @@ class AuthorityHandoverAct implements FormHandler
             'action' => 'authority_handover_proposed',
             'legislature_id' => (string) $legislature->id,
             'jurisdiction_id' => (string) $legislature->jurisdiction_id,
-            'note' => 'A supermajority chamber vote is open. The place is handed over only if every chamber adopts it and the other node confirms.',
+            'note' => __('A supermajority chamber vote is open. The place is handed over only if every chamber adopts it and the other node confirms.'),
         ] + $opened;
     }
 }

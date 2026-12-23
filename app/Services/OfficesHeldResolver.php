@@ -38,7 +38,7 @@ class OfficesHeldResolver
             ->get(['l.id as legislature_id', 'j.name as jurisdiction', 'lm.status', 'lm.seat_type', 'lm.seated_on', 'lm.term_ends_on', 'lm.is_speaker'])
             ->map(fn ($row) => [
                 'kind' => 'legislature',
-                'title' => ($row->is_speaker ? 'Speaker · ' : 'Representative · ').$row->jurisdiction.' legislature',
+                'title' => __(':value:jurisdiction legislature', ['value' => $row->is_speaker ? 'Speaker · ' : 'Representative · ', 'jurisdiction' => $row->jurisdiction]),
                 'jurisdiction' => $row->jurisdiction,
                 'status' => $row->status,
                 'since' => $row->seated_on,
@@ -78,7 +78,7 @@ class OfficesHeldResolver
             ->get(['j.name as jurisdiction', 'jd.court_name', 'js.term_starts_on', 'js.term_ends_on'])
             ->map(fn ($row) => [
                 'kind' => 'judicial',
-                'title' => 'Judge · '.$row->court_name.' · '.$row->jurisdiction,
+                'title' => __('Judge · :court_name · :jurisdiction', ['court_name' => $row->court_name, 'jurisdiction' => $row->jurisdiction]),
                 'jurisdiction' => $row->jurisdiction,
                 'status' => 'seated',
                 'since' => $row->term_starts_on,

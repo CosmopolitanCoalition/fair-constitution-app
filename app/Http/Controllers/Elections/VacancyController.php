@@ -155,7 +155,7 @@ class VacancyController extends Controller
 
         if ($vacancy->status === Vacancy::STATUS_COUNTBACK_RUNNING) {
             throw new ConstitutionalViolation(
-                'The countback is still running. Certification follows automatically when the re-run completes.',
+                __('The countback is still running. Certification follows automatically when the re-run completes.'),
                 'Art. II §5'
             );
         }
@@ -165,7 +165,7 @@ class VacancyController extends Controller
         }
 
         throw new ConstitutionalViolation(
-            'The countback exhausted: there is no winner to certify; schedule the special election instead.',
+            __('The countback exhausted: there is no winner to certify; schedule the special election instead.'),
             'Art. II §5'
         );
     }

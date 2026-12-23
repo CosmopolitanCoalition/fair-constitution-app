@@ -64,12 +64,12 @@ class S7_4a extends BaseStepPage
     public function save(Request $request, array $data, array $ctx): array
     {
         if (($data['choice'] ?? 'skip') !== 'open') {
-            return ['next' => null, 'summary' => 'Skipped', 'reload' => false];
+            return ['next' => null, 'summary' => __('Skipped'), 'reload' => false];
         }
         $user = $request->user();
         $room = $this->ownRoom($user) ?? app(PrivateRoomService::class)->create($user, __(self::ROOM_TITLE));
 
-        return ['next' => $room->shortPath().'?guests=1', 'summary' => 'Call room opened', 'reload' => false];
+        return ['next' => $room->shortPath().'?guests=1', 'summary' => __('Call room opened'), 'reload' => false];
     }
 
     public function probe(?User $user): ?string

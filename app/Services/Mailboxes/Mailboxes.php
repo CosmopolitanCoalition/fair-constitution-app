@@ -106,17 +106,17 @@ class Mailboxes
     {
         $no = fn (string $message, string $reason = 'other', string $part = 'imap') => ['ok' => false, 'part' => $part, 'reason' => $reason, 'message' => $message];
         if (! self::ready()) {
-            return $no('This box needs a database update first.');
+            return $no(__('This box needs a database update first.'));
         }
         $address = mb_strtolower(trim((string) ($d['address'] ?? '')));
         if (strlen($address) > 254 || filter_var($address, FILTER_VALIDATE_EMAIL) === false) {
-            return $no('Enter a mail address like name@example.org.');
+            return $no(__('Enter a mail address like name@example.org.'));
         }
         if (DB::table('connected_mailboxes')->where('user_id', $userId)->count() >= self::PER_PERSON) {
-            return $no('You have the largest number of mailboxes. Remove one first.');
+            return $no(__('You have the largest number of mailboxes. Remove one first.'));
         }
         if (DB::table('connected_mailboxes')->where('user_id', $userId)->where('address', $address)->exists()) {
-            return $no('That mailbox is connected already.');
+            return $no(__('That mailbox is connected already.'));
         }
 
         $typed = (string) ($d['password'] ?? '') !== '';
@@ -132,13 +132,13 @@ class Mailboxes
             } elseif (! empty($d[$type.'_secret_id'])) {
                 $open = $this->open($userId, (string) $d[$type.'_secret_id'], $type);
                 if ($open === null) {
-                    return $no('Pick a stored mailbox credential that you own or that is shared with you.', 'no_credential', $type);
+                    return $no(__('Pick a stored mailbox credential that you own or that is shared with you.'), 'no_credential', $type);
                 }
                 $use[$type] = $open + ['secret_id' => (string) $d[$type.'_secret_id']];
             }
         }
         if (! isset($use['imap'])) {
-            return $no('Name the server for reading mail.', 'no_credential');
+            return $no(__('Name the server for reading mail.'), 'no_credential');
         }
         foreach ($use as $type => $u) {
             $r = $type === 'imap' ? $this->servers->imap($u['host'], $u['port'], $u['user'], $u['password']) : $this->servers->smtp($u['host'], $u['port'], $u['user'], $u['password']);
@@ -147,7 +147,7 @@ class Mailboxes
             }
         }
         if ($typed && DB::table('user_secrets')->where('user_id', $userId)->count() + count($use) > self::SECRETS_PER_PERSON) {
-            return $no('Too many stored secrets.');
+            return $no(__('Too many stored secrets.'));
         }
 
         $id = (string) Str::uuid();

@@ -74,17 +74,17 @@ class MeshResync
     public function start(User $by, string $serverId): array
     {
         if (! $this->ready()) {
-            return ['This node is not ready for a resync yet.', null];
+            return [__('This node is not ready for a resync yet.'), null];
         }
         if (! (bool) ($by->is_operator ?? false)) {
-            return ['Only the operator of this node can start a resync.', null];
+            return [__('Only the operator of this node can start a resync.'), null];
         }
         $peer = Str::isUuid($serverId) ? FederationPeer::query()->where('server_id', $serverId)->whereNull('deleted_at')->first() : null;
         if ($peer === null || $peer->public_key === null || trim((string) $peer->url) === '') {
-            return ['This node was not found.', null];
+            return [__('This node was not found.'), null];
         }
         if (PeerBlocks::blocks($serverId)) {
-            return ['This node is blocked. Nothing is sent to it.', null];
+            return [__('This node is blocked. Nothing is sent to it.'), null];
         }
         $name = AuthorityHandovers::nameOf($peer);
         $id = (string) Str::uuid();

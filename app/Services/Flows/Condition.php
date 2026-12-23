@@ -61,7 +61,7 @@ final class Condition
             return true;
         }
         if (! is_array($cond) || count($cond) !== 1 || array_is_list($cond) || ! in_array(array_key_first($cond), self::OPS, true)) {
-            throw new \InvalidArgumentException('A condition has one operator: '.implode(', ', self::OPS).'.');
+            throw new \InvalidArgumentException(__('A condition has one operator: :ops.', ['ops' => implode(', ', self::OPS)]));
         }
         $op = array_key_first($cond);
         $arg = $cond[$op];
@@ -100,7 +100,7 @@ final class Condition
             }
             [$root, $head] = explode('.', $r);
             if (! in_array($head, $known[$root] ?? [], true)) {
-                $out[] = $where.': '.$r.' names no known '.($root === 'answers' ? 'answer' : 'fact').'.';
+                $out[] = __(':where: :value names no known :value_2.', ['where' => $where, 'value' => $r, 'value_2' => $root === 'answers' ? 'answer' : 'fact']);
             }
         };
         $walk = function ($c) use (&$walk, &$out, $ref, $where) {
@@ -108,7 +108,7 @@ final class Condition
                 return;
             }
             if (! is_array($c) || array_is_list($c) || count($c) !== 1 || ! in_array(array_key_first($c), self::OPS, true)) {
-                $out[] = $where.': one operator of '.implode(', ', self::OPS).'.';
+                $out[] = __(':where: one operator of :ops.', ['where' => $where, 'ops' => implode(', ', self::OPS)]);
 
                 return;
             }
@@ -116,14 +116,14 @@ final class Condition
             $arg = $c[$op];
             if (in_array($op, ['eq', 'ne', 'has'], true)) {
                 if (! is_array($arg) || ! array_is_list($arg) || count($arg) !== 2) {
-                    $out[] = $where.': '.$op.' takes [ref, value].';
+                    $out[] = __(':where: :op takes [ref, value].', ['where' => $where, 'op' => $op]);
 
                     return;
                 }
                 $ref($arg[0]);
             } elseif ($op === 'in') {
                 if (! is_array($arg) || ! array_is_list($arg) || count($arg) !== 2 || ! is_array($arg[1])) {
-                    $out[] = $where.': in takes [ref, [values]].';
+                    $out[] = __(':where: in takes [ref, [values]].', ['where' => $where]);
 
                     return;
                 }
@@ -132,7 +132,7 @@ final class Condition
                 $ref($arg);
             } elseif ($op === 'all' || $op === 'any') {
                 if (! is_array($arg) || ! array_is_list($arg)) {
-                    $out[] = $where.': '.$op.' takes a list.';
+                    $out[] = __(':where: :op takes a list.', ['where' => $where, 'op' => $op]);
 
                     return;
                 }

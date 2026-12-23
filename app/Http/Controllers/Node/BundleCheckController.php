@@ -33,7 +33,7 @@ class BundleCheckController extends Controller
         if (! empty($data['program'])) {
             abort_if(BundlePrograms::find($data['program']) === null, 404);
             $result = $this->checks->forProgram($data['program']);
-            abort_if($result === null, 404, 'This program has no declaration in the catalogue.');
+            abort_if($result === null, 404, __('This program has no declaration in the catalogue.'));
             [$kind, $subject, $declaration] = ['program', $data['program'], null];
         } elseif (! empty($data['bundle'])) {
             abort_if(Bundles::find($data['bundle']) === null, 404);
@@ -41,14 +41,14 @@ class BundleCheckController extends Controller
             [$kind, $subject, $declaration] = ['bundle', $data['bundle'], null];
         } elseif (! empty($data['declaration'])) {
             $parsed = json_decode($data['declaration'], true);
-            abort_unless(is_array($parsed) && $parsed !== [] && ! array_is_list($parsed), 422, 'The description is not readable. Paste it as JSON with fields such as name, image, ports and volumes.');
+            abort_unless(is_array($parsed) && $parsed !== [] && ! array_is_list($parsed), 422, __('The description is not readable. Paste it as JSON with fields such as name, image, ports and volumes.'));
             $result = $this->checks->forDeclaration($parsed);
             // A pasted declaration, a host package or a program from elsewhere, is kept apart from
             // the catalogue: it is stored as a package and its subject carries a prefix. The declaration
             // is stored as the check read it, so the values of its settings (possible secrets) are never kept.
             [$kind, $subject, $declaration] = ['package', 'declared:'.$result['declaration']['id'], $result['declaration']];
         } else {
-            abort(422, 'Choose a program, a bundle, or paste a description.');
+            abort(422, __('Choose a program, a bundle, or paste a description.'));
         }
 
         return response()->json(['check' => $result, 'id' => $this->store($request, 'install', $kind, $subject, (string) $result['name'], $declaration, $result)] + $this->who($request));
@@ -70,7 +70,7 @@ class BundleCheckController extends Controller
             $result = $this->checks->removal('bundle', $data['bundle'], $userId, $operator);
             [$kind, $subject] = ['bundle', $data['bundle']];
         } else {
-            abort(422, 'Choose a program or a bundle.');
+            abort(422, __('Choose a program or a bundle.'));
         }
         abort_if($result === null, 404);
 
@@ -85,7 +85,7 @@ class BundleCheckController extends Controller
     {
         DisplaySession::refuseGuestWrite($request);
         $data = $request->validate(['action' => ['required', 'string', 'in:stop,proceed,confirm']]);
-        abort_unless($this->checks->ready(), 422, 'This box needs a database update before that can be saved.');
+        abort_unless($this->checks->ready(), 422, __('This box needs a database update before that can be saved.'));
         $check = $this->checks->find($id);
         abort_if($check === null, 404);
         $userId = (string) $request->user()->id;
@@ -94,22 +94,22 @@ class BundleCheckController extends Controller
         $problem = $this->checks->decide($check, $data['action'], $userId, $operator);
         abort_if($problem !== null, $problem[0] ?? 422, $problem[1] ?? '');
 
-        $message = $data['action'] === 'stop' ? 'Stopped at the check. Nothing was changed.' : 'The decision is saved.';
+        $message = $data['action'] === 'stop' ? __('Stopped at the check. Nothing was changed.') : __('The decision is saved.');
         if ($data['action'] !== 'stop' && $check->subject_kind === 'program') {
             $action = $check->kind === 'install' ? 'start' : 'stop';
             $programs = app(BundlePrograms::class);
             // A start passes the same gate as the start button: the check confirmed here must be of the
             // declaration the catalogue holds now. A confirmation of an older declaration files nothing.
             $filed = match (true) {
-                ! $programs->ready() => 'This box needs a database update before that can be saved.',
-                $action === 'start' && ! $this->checks->cleared((string) $check->subject) => 'The decision is saved. The program has changed since this check. Run the check again before it starts.',
+                ! $programs->ready() => __('This box needs a database update before that can be saved.'),
+                $action === 'start' && ! $this->checks->cleared((string) $check->subject) => __('The decision is saved. The program has changed since this check. Run the check again before it starts.'),
                 default => $programs->request((string) $check->subject, $action, $userId, 'check'),
             };
             $message = $filed ?? ($action === 'start'
-                ? 'The decision is saved. A request to start it waits for the host step.'
-                : 'The decision is saved. A request to stop it waits for the host step. Its data stays.');
+                ? __('The decision is saved. A request to start it waits for the host step.')
+                : __('The decision is saved. A request to stop it waits for the host step. Its data stays.'));
         } elseif ($data['action'] !== 'stop' && $check->subject_kind === 'package') {
-            $message = 'The decision is saved. This box installs no package from outside its catalogue by itself. The box operator installs it on the box.';
+            $message = __('The decision is saved. This box installs no package from outside its catalogue by itself. The box operator installs it on the box.');
         }
 
         return response()->json(['decision' => \App\Services\Node\BundleCheck\BundleChecks::DECISIONS[$data['action']], 'message' => $message, 'recent' => $this->checks->recent($userId, $operator)]);
@@ -120,7 +120,7 @@ class BundleCheckController extends Controller
     {
         DisplaySession::refuseGuestWrite($request);
         $data = $request->validate(['name' => ['required', 'string', 'max:120']]);
-        abort_unless($this->checks->ready(), 422, 'This box needs a database update before that can be saved.');
+        abort_unless($this->checks->ready(), 422, __('This box needs a database update before that can be saved.'));
         $check = $this->checks->find($id);
         abort_if($check === null, 404);
         $operator = DisplaySession::operator($request) && ! DisplaySession::isKiosk($request);

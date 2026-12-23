@@ -154,7 +154,7 @@ final class TileCacheInvalidator
             // Defensive — without the file, the job can't do anything
             // useful, so surface this loudly to the caller.
             throw new \RuntimeException(
-                "TileCacheInvalidator: failed to write tile-keys file at {$absPath}"
+                __('TileCacheInvalidator: failed to write tile-keys file at :abs_path', ['abs_path' => $absPath])
             );
         }
 

@@ -88,11 +88,7 @@ class PasswordResetByMail
                 'clears_second_factor' => false, 'expires_at' => now()->addMinutes($minutes), 'created_at' => now(), 'updated_at' => now(),
             ]);
         });
-        $text = "Someone asked to set a new password for your account on this box.\n\n"
-            ."Open this link to set a new password. It works once, for {$minutes} minutes:\n"
-            .url('/reset/'.$token)."\n\n"
-            ."Setting a new password signs you out everywhere.\n"
-            ."If you did not ask for this, do nothing. Your password stays the same.\n";
+        $text = __("Someone asked to set a new password for your account on this box.\n\nOpen this link to set a new password. It works once, for :minutes minutes:\n:value\n\nSetting a new password signs you out everywhere.\nIf you did not ask for this, do nothing. Your password stays the same.", ['minutes' => $minutes, 'value' => url('/reset/'.$token)])."\n";
         if ($this->out->system((string) $person->email, 'Set a new password', $text)) {
             DB::table('account_reset_requests')->where('id', $requestId)->update(['sent' => true]);
         }

@@ -48,7 +48,7 @@ class ModeVoice
             $back = $this->modes->endDictation($display, $userId);
 
             // The words before the end words are dictated text: the turn is not kept in the conversation.
-            return ['reply' => self::reply('command', 'Dictation ended. '.$back['name'].' mode.', $back), 'message' => $message, 'mode' => $back, 'dictated' => true];
+            return ['reply' => self::reply('command', __('Dictation ended. :name mode.', ['name' => $back['name']]), $back), 'message' => $message, 'mode' => $back, 'dictated' => true];
         }
 
         $t = self::norm($message);

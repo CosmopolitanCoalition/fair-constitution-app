@@ -49,10 +49,10 @@ class TimersController extends Controller
         ]);
         $uid = $this->me($r);
         if (($d['kind'] ?? 'timer') === 'alarm') {
-            abort_if(empty($d['at']), 422, 'Pick the time for the alarm.');
+            abort_if(empty($d['at']), 422, __('Pick the time for the alarm.'));
             $done = $this->timers->alarm($uid, Carbon::parse((string) $d['at'])->utc(), (string) ($d['name'] ?? ''), (bool) ($d['show_room'] ?? false));
         } else {
-            abort_if(empty($d['seconds']), 422, 'Say how long the timer is.');
+            abort_if(empty($d['seconds']), 422, __('Say how long the timer is.'));
             $done = $this->timers->start($uid, (int) $d['seconds'], (string) ($d['name'] ?? ''), (bool) ($d['show_room'] ?? false));
         }
 

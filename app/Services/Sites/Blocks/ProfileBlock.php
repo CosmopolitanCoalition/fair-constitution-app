@@ -17,7 +17,7 @@ class ProfileBlock extends BaseBlock
     {
         $text = trim(TextMarks::plain(is_string($input['text'] ?? null) ? $input['text'] : '', 600));
 
-        return ['name' => $this->line($input, 'name', 120, 'Write a name for the card.'), 'text' => $text, 'file' => $this->file($input, 'file', $ctx)];
+        return ['name' => $this->line($input, 'name', 120, __('Write a name for the card.')), 'text' => $text, 'file' => $this->file($input, 'file', $ctx)];
     }
 
     public function present(array $data, SiteContext $ctx): ?array

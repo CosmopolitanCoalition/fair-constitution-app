@@ -52,4 +52,16 @@ class VoteLookupIndexTest extends TestCase
         }
         $this->assertSame([], $bare);
     }
+
+    /** The same fault at the last step of "Propose a bill": laws has no index on enacting_bill_id. A bill names its law (enacted_law_id). */
+    public function test_a_law_is_never_looked_up_by_the_bill_that_made_it(): void
+    {
+        $bare = [];
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 2).'/app', \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->getExtension() === 'php' && preg_match("/where(In)?\\('(\\w+\\.)?enacting_bill_id'/", (string) file_get_contents($file->getPathname()))) {
+                $bare[] = $file->getFilename();
+            }
+        }
+        $this->assertSame([], $bare);
+    }
 }

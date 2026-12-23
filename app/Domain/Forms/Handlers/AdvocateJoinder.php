@@ -49,7 +49,7 @@ class AdvocateJoinder implements FormHandler
     public function handle(?User $actor, array $payload): array
     {
         if ($actor === null) {
-            throw new ConstitutionalViolation('F-IND-028 is filed by a party of the case or by a judge of the case.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('F-IND-028 is filed by a party of the case or by a judge of the case.'), 'Art. IV §4');
         }
 
         $case = JudicialActor::case($payload, 'F-IND-028');
@@ -59,7 +59,7 @@ class AdvocateJoinder implements FormHandler
             $advocate = Advocate::query()->whereKey((string) ($payload['advocate_id'] ?? ''))->whereNull('deleted_at')->first();
 
             if ($advocate === null) {
-                throw new ConstitutionalViolation('F-IND-028 names the advocate the party invites.', 'CGA Forms Catalog');
+                throw new ConstitutionalViolation(__('F-IND-028 names the advocate the party invites.'), 'CGA Forms Catalog');
             }
 
             $joinder = $this->joinders->invite($case, $actor, $advocate, isset($payload['note']) ? (string) $payload['note'] : null);
@@ -71,12 +71,12 @@ class AdvocateJoinder implements FormHandler
                 ->first();
 
             if ($joinder === null) {
-                throw new ConstitutionalViolation('F-IND-028 answers the request of an advocate for this case. None is named.', 'CGA Forms Catalog');
+                throw new ConstitutionalViolation(__('F-IND-028 answers the request of an advocate for this case. None is named.'), 'CGA Forms Catalog');
             }
 
             $joinder = $this->joinders->answer($joinder, $actor, $action === 'accept');
         } else {
-            throw new ConstitutionalViolation('F-IND-028 invites an advocate, or accepts or declines the request of one.', 'CGA Forms Catalog');
+            throw new ConstitutionalViolation(__('F-IND-028 invites an advocate, or accepts or declines the request of one.'), 'CGA Forms Catalog');
         }
 
         return [

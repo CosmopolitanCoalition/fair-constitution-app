@@ -40,14 +40,14 @@ class JuryService
     {
         if (! $case->jury_entitled || $case->jury_waived) {
             throw new ConstitutionalViolation(
-                'A jury is drawn only for a jury-entitled, un-waived criminal case (Art. IV §4).',
+                __('A jury is drawn only for a jury-entitled, un-waived criminal case (Art. IV §4).'),
                 'Art. IV §4'
             );
         }
 
         if ($case->status !== CourtCase::STATUS_PANELED) {
             throw new ConstitutionalViolation(
-                'A jury empanels after the bench is seated (Art. IV §4).',
+                __('A jury empanels after the bench is seated (Art. IV §4).'),
                 'Art. IV §4'
             );
         }
@@ -76,11 +76,7 @@ class JuryService
 
         if ($poolSize < $draw) {
             throw new ConstitutionalViolation(
-                sprintf(
-                    'The eligible jury pool (%d residents) is smaller than the %d jurors to draw (Art. IV §4).',
-                    $poolSize,
-                    $draw
-                ),
+                __('The eligible jury pool (:pool_size residents) is smaller than the :draw jurors to draw (Art. IV §4).', ['pool_size' => $poolSize, 'draw' => $draw]),
                 'Art. IV §4'
             );
         }
@@ -156,7 +152,7 @@ class JuryService
             $this->assertVoirDire($jury);
 
             if (! in_array($member->screening_status, [JuryMember::SCREENING_SUMMONED, JuryMember::SCREENING_SCREENING, JuryMember::SCREENING_CLEARED], true)) {
-                throw new ConstitutionalViolation('This juror is '.$member->screening_status.'. The court excuses a juror once.', 'Art. IV §4');
+                throw new ConstitutionalViolation(__('This juror is :screening_status. The court excuses a juror once.', ['screening_status' => $member->screening_status]), 'Art. IV §4');
             }
 
             $member->forceFill([
@@ -225,8 +221,8 @@ class JuryService
         if ($member->screening_status !== JuryMember::SCREENING_SCREENING) {
             throw new ConstitutionalViolation(
                 $member->screening_status === JuryMember::SCREENING_SUMMONED
-                    ? 'The juror has not answered the screening questions. The court clears a juror after the answers.'
-                    : 'The court clears a juror who is in screening. This juror is '.$member->screening_status.'.',
+                    ? __('The juror has not answered the screening questions. The court clears a juror after the answers.')
+                    : __('The court clears a juror who is in screening. This juror is :screening_status.', ['screening_status' => $member->screening_status]),
                 'Art. IV §4'
             );
         }
@@ -261,7 +257,7 @@ class JuryService
 
             if ($waiting > 0) {
                 throw new ConstitutionalViolation(
-                    sprintf('%d jurors wait for the court. The court clears or excuses each juror before it seats the jury.', $waiting),
+                    __(':waiting jurors wait for the court. The court clears or excuses each juror before it seats the jury.', ['waiting' => $waiting]),
                     'Art. IV §4'
                 );
             }
@@ -270,7 +266,7 @@ class JuryService
             $alternates = $members->where('seat_kind', JuryMember::SEAT_ALTERNATE)->values();
 
             if ($jurors->isEmpty()) {
-                throw new ConstitutionalViolation('No juror is cleared. A jury has at least one juror.', 'Art. IV §4');
+                throw new ConstitutionalViolation(__('No juror is cleared. A jury has at least one juror.'), 'Art. IV §4');
             }
 
             $no = 0;
@@ -297,7 +293,7 @@ class JuryService
     {
         if ($jury->status !== Jury::STATUS_VOIR_DIRE) {
             throw new ConstitutionalViolation(
-                $jury->status === Jury::STATUS_DISCHARGED ? 'This jury is discharged.' : 'This jury is seated. The screening of its jurors has ended.',
+                $jury->status === Jury::STATUS_DISCHARGED ? __('This jury is discharged.') : __('This jury is seated. The screening of its jurors has ended.'),
                 'Art. IV §4'
             );
         }

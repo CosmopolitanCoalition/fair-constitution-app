@@ -60,7 +60,7 @@ class BroadcastSchedulesController extends Controller
         abort_unless(BroadcastSchedules::ready(), 404);
         $s = DB::table('broadcast_schedules')->where('id', $id)->first();
         abort_unless($s, 404);
-        abort_unless($this->schedules->mayManage($r->user(), $s), 403, 'You may not change this schedule.');
+        abort_unless($this->schedules->mayManage($r->user(), $s), 403, __('You may not change this schedule.'));
         $error = $this->schedules->cancel($r->user(), $s);
         if ($error !== null) {
             return response()->json(['message' => $error], 422);

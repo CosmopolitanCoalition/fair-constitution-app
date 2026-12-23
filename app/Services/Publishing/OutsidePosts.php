@@ -242,13 +242,13 @@ class OutsidePosts
     {
         $out = [];
         if ($this->rules->for($d->platform) === null) {
-            return ['Choose a platform this box knows.'];
+            return [__('Choose a platform this box knows.')];
         }
         $account = $this->accounts->find($d->ownerType, $d->ownerId, $d->accountKind, $d->accountRef);
         if ($account === null) {
-            $out[] = $d->accountRef === null ? 'Choose the account to post to.' : 'The account of this post is no longer connected.';
+            $out[] = $d->accountRef === null ? __('Choose the account to post to.') : __('The account of this post is no longer connected.');
         } elseif ($account['platform'] !== $d->platform) {
-            $out[] = 'The account is not a '.$this->rules->name($d->platform).' account.';
+            $out[] = __('The account is not a :name account.', ['name' => $this->rules->name($d->platform)]);
         } elseif ($d->accountKind === PostAccounts::ORG_ACCOUNT) {
             // Lane post-org-join: a use the organization switched off for this account stops the post here already.
             $why = app(OrgAccounts::class)->useProblem($d->ownerId, (string) $d->accountRef, PostAccounts::usesFor($d));
@@ -257,7 +257,7 @@ class OutsidePosts
             }
         }
         if ($d->publishAt === null) {
-            $out[] = 'Choose a time to publish.';
+            $out[] = __('Choose a time to publish.');
         }
         $adapter = $this->adapters->for($d->platform);
         $out = array_merge($out, $adapter !== null ? $adapter->check($d) : $this->rules->check($d));
@@ -275,7 +275,7 @@ class OutsidePosts
     {
         $who = $this->ownerOf($user, isset($input['owner']) ? (string) $input['owner'] : null);
         if ($who === null) {
-            return ['ok' => false, 'status' => 404, 'message' => 'That owner was not found.'];
+            return ['ok' => false, 'status' => 404, 'message' => __('That owner was not found.')];
         }
         $built = $this->build($who[0], $who[1], $input, null);
         if (isset($built['error'])) {
@@ -322,11 +322,11 @@ class OutsidePosts
     public function create(User $user, array $input): array
     {
         if (! $this->ready()) {
-            return ['ok' => false, 'status' => 422, 'message' => 'This box needs a database update before that can be saved.'];
+            return ['ok' => false, 'status' => 422, 'message' => __('This box needs a database update before that can be saved.')];
         }
         $who = $this->ownerOf($user, isset($input['owner']) ? (string) $input['owner'] : null);
         if ($who === null) {
-            return ['ok' => false, 'status' => 404, 'message' => 'That owner was not found.'];
+            return ['ok' => false, 'status' => 404, 'message' => __('That owner was not found.')];
         }
         $built = $this->build($who[0], $who[1], $input, null);
         if (isset($built['error'])) {
@@ -355,10 +355,10 @@ class OutsidePosts
     {
         $row = $this->find($id);
         if ($row === null || ! $this->mayDraft($user, (string) $row->owner_type, (string) $row->owner_id)) {
-            return ['ok' => false, 'status' => 404, 'message' => self::NOT_FOUND];
+            return ['ok' => false, 'status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         if (! in_array((string) $row->state, self::OPEN, true)) {
-            return ['ok' => false, 'status' => 422, 'message' => 'A post that is sending, sent or cancelled cannot be changed.'];
+            return ['ok' => false, 'status' => 422, 'message' => __('A post that is sending, sent or cancelled cannot be changed.')];
         }
         $built = $this->build((string) $row->owner_type, (string) $row->owner_id, $input, $row);
         if (isset($built['error'])) {
@@ -376,11 +376,11 @@ class OutsidePosts
             'attempts' => 0, 'next_attempt_at' => null, 'lease_until' => null, 'failure' => null, 'updated_at' => now(),
         ]);
         if ($done === 0) {
-            return ['ok' => false, 'status' => 422, 'message' => 'The post started to send while you changed it. Look at it again.'];
+            return ['ok' => false, 'status' => 422, 'message' => __('The post started to send while you changed it. Look at it again.')];
         }
         $this->event((string) $row->id, (string) $user->getKey(), 'changed');
         if ($wasApproved) {
-            $this->event((string) $row->id, (string) $user->getKey(), 'approval_removed', 'The post was changed after it was approved.');
+            $this->event((string) $row->id, (string) $user->getKey(), 'approval_removed', __('The post was changed after it was approved.'));
         }
 
         return ['ok' => true, 'post' => $this->show($user, (string) $row->id)];
@@ -395,16 +395,16 @@ class OutsidePosts
     {
         $row = $this->find($id);
         if ($row === null || ! $this->mayDraft($user, (string) $row->owner_type, (string) $row->owner_id)) {
-            return ['ok' => false, 'status' => 404, 'message' => self::NOT_FOUND];
+            return ['ok' => false, 'status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         if ((string) $row->state !== 'draft') {
-            return ['ok' => false, 'status' => 422, 'message' => 'Only a draft can be sent for approval.'];
+            return ['ok' => false, 'status' => 422, 'message' => __('Only a draft can be sent for approval.')];
         }
         $problems = $this->problems(PostDraft::fromRow($row));
         if ($problems !== []) {
             $this->keepProblems((string) $row->id, $problems);
 
-            return ['ok' => false, 'status' => 422, 'message' => 'Fix the problems first.', 'problems' => $problems];
+            return ['ok' => false, 'status' => 422, 'message' => __('Fix the problems first.'), 'problems' => $problems];
         }
         DB::table(self::TABLE)->where('id', $row->id)->where('state', 'draft')->update(['state' => 'waiting', 'problems' => json_encode([]), 'updated_at' => now()]);
         $this->event((string) $row->id, (string) $user->getKey(), 'asked');
@@ -423,27 +423,27 @@ class OutsidePosts
         $row = $this->find($id);
         if ($row === null || ! $this->mayDraft($user, (string) $row->owner_type, (string) $row->owner_id)
             && ! $this->mayApprove($user, (string) $row->owner_type, (string) $row->owner_id)) {
-            return ['ok' => false, 'status' => 404, 'message' => self::NOT_FOUND];
+            return ['ok' => false, 'status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         if (! $this->mayApprove($user, (string) $row->owner_type, (string) $row->owner_id)) {
-            return ['ok' => false, 'status' => 403, 'message' => 'Only an officer of the organization approves its posts.'];
+            return ['ok' => false, 'status' => 403, 'message' => __('Only an officer of the organization approves its posts.')];
         }
         if (! in_array((string) $row->state, ['draft', 'waiting', 'failed'], true)) {
-            return ['ok' => false, 'status' => 422, 'message' => 'This post cannot be approved in its present state.'];
+            return ['ok' => false, 'status' => 422, 'message' => __('This post cannot be approved in its present state.')];
         }
         $draft = PostDraft::fromRow($row);
         $problems = $this->problems($draft);
         if ($problems !== []) {
             $this->keepProblems((string) $row->id, $problems);
 
-            return ['ok' => false, 'status' => 422, 'message' => 'This post cannot be approved until its problems are fixed.', 'problems' => $problems];
+            return ['ok' => false, 'status' => 422, 'message' => __('This post cannot be approved until its problems are fixed.'), 'problems' => $problems];
         }
         $done = DB::table(self::TABLE)->where('id', $row->id)->whereIn('state', ['draft', 'waiting', 'failed'])->where('updated_at', $row->updated_at)->update([
             'state' => 'approved', 'problems' => json_encode([]), 'approved_by' => (string) $user->getKey(), 'approved_at' => now(),
             'approved_hash' => $draft->hash(), 'attempts' => 0, 'next_attempt_at' => null, 'lease_until' => null, 'failure' => null, 'updated_at' => now(),
         ]);
         if ($done === 0) {
-            return ['ok' => false, 'status' => 422, 'message' => 'The post changed while you approved it. Look at it again.'];
+            return ['ok' => false, 'status' => 422, 'message' => __('The post changed while you approved it. Look at it again.')];
         }
         $this->event((string) $row->id, (string) $user->getKey(), 'approved');
 
@@ -459,14 +459,14 @@ class OutsidePosts
     {
         $row = $this->find($id);
         if ($row === null || ! $this->mayDraft($user, (string) $row->owner_type, (string) $row->owner_id)) {
-            return ['ok' => false, 'status' => 404, 'message' => self::NOT_FOUND];
+            return ['ok' => false, 'status' => 404, 'message' => __(self::NOT_FOUND)];
         }
         $done = DB::table(self::TABLE)->where('id', $row->id)->whereIn('state', self::OPEN)->update([
             'state' => 'cancelled', 'cancelled_at' => now(), 'approved_by' => null, 'approved_at' => null, 'approved_hash' => null,
             'lease_until' => null, 'updated_at' => now(),
         ]);
         if ($done === 0) {
-            return ['ok' => false, 'status' => 422, 'message' => 'A post that is sending, sent or cancelled cannot be cancelled.'];
+            return ['ok' => false, 'status' => 422, 'message' => __('A post that is sending, sent or cancelled cannot be cancelled.')];
         }
         $this->event((string) $row->id, (string) $user->getKey(), 'cancelled');
 
@@ -518,19 +518,19 @@ class OutsidePosts
         $kind = array_key_exists('account_kind', $input) ? ($input['account_kind'] !== null ? (string) $input['account_kind'] : null) : $old?->accountKind;
         $ref = array_key_exists('account_ref', $input) ? ($input['account_ref'] !== null ? (string) $input['account_ref'] : null) : $old?->accountRef;
         if ($kind !== null && ! in_array($kind, ['connection', 'credential', PostAccounts::ORG_ACCOUNT], true)) { // lane post-org-join: organization accounts
-            return ['error' => 'That account was not understood.'];
+            return ['error' => __('That account was not understood.')];
         }
         if ($ref !== null && mb_strlen($ref) > 64) {
-            return ['error' => 'That account was not understood.'];
+            return ['error' => __('That account was not understood.')];
         }
         $account = $this->accounts->find($ownerType, $ownerId, $kind, $ref);
         $platform = $account['platform'] ?? (array_key_exists('platform', $input) ? (string) $input['platform'] : ($old?->platform ?? ''));
         if (! preg_match('/^[a-z][a-z0-9_]{0,23}$/', $platform) || $this->rules->for($platform) === null) {
-            return ['error' => 'Choose a platform this box knows.'];
+            return ['error' => __('Choose a platform this box knows.')];
         }
         $body = array_key_exists('body', $input) ? (string) ($input['body'] ?? '') : ($old?->text ?? '');
         if (mb_strlen($body) > 100000) {
-            return ['error' => 'The text is too long to keep.'];
+            return ['error' => __('The text is too long to keep.')];
         }
         $fields = $old?->fields ?? [];
         if (array_key_exists('fields', $input)) {
@@ -551,7 +551,7 @@ class OutsidePosts
         }
         $publishAt = array_key_exists('publish_at', $input) ? PostDraft::time($input['publish_at']) : $old?->publishAt;
         if (array_key_exists('publish_at', $input) && $input['publish_at'] !== null && $input['publish_at'] !== '' && $publishAt === null) {
-            return ['error' => 'The publish time was not understood.'];
+            return ['error' => __('The publish time was not understood.')];
         }
         $draft = new PostDraft($row !== null ? (string) $row->id : null, $ownerType, $ownerId, $platform, $body, $fields, $files, $publishAt, $kind, $ref);
 

@@ -149,12 +149,12 @@ class BallotTools
     public function run(string $userId, string $toolId, array $args): array
     {
         if (! BallotSeal::ready()) {
-            return self::say('This box needs a database update before the assistant can carry a ballot.');
+            return self::say(__('This box needs a database update before the assistant can carry a ballot.'));
         }
         BallotSeal::sweep($userId);
         if (array_key_exists('card', $args)) {
             // A yes given on a card that shows no choices reaches here. Its seal is already destroyed.
-            return self::say(self::ELSEWHERE);
+            return self::say(__(self::ELSEWHERE));
         }
         if ($toolId === self::REFERENDUM) {
             return $this->runReferendum($userId, $args);
@@ -166,46 +166,46 @@ class BallotTools
         $text = is_string($args['text'] ?? null) ? $args['text'] : '';
         $races = $this->openRaces($userId, $cast ? Election::STATUS_RANKED_OPEN : Election::STATUS_APPROVAL_OPEN);
         if ($races === []) {
-            return self::say($cast ? 'No race is open for your ranked ballot right now.' : 'No open ballot takes approvals from you right now.');
+            return self::say($cast ? __('No race is open for your ranked ballot right now.') : __('No open ballot takes approvals from you right now.'));
         }
         $race = self::pickRace($races, is_string($args['race'] ?? null) ? $args['race'] : '', $text);
         if ($race === null) {
-            return self::say("More than one race is open to you. Say which one:\n".implode("\n", array_map(fn ($r) => '- '.$r['label'], $races)));
+            return self::say(__("More than one race is open to you. Say which one:\n:value", ['value' => implode("\n", array_map(fn ($r) => '- '.$r['label'], $races))]));
         }
         if ($cast && BallotEnvelope::query()->where('race_id', (string) $race['race']->id)->where('user_id', $userId)->where('kind', BallotEnvelope::KIND_RANKED)->exists()) {
-            return self::say('You already cast your ballot in this race. A ballot is cast once.');
+            return self::say(__('You already cast your ballot in this race. A ballot is cast once.'));
         }
         $candidates = $this->candidates($race['race'], $toolId);
         [$ids, $missing] = $this->resolve($race['race'], $toolId, $candidates, $args, $text);
         if ($missing !== []) {
-            return self::say('I did not find these names in this race: '.implode(', ', $missing).'. Say each name as it is on the ballot.');
+            return self::say(__('I did not find these names in this race: :missing. Say each name as it is on the ballot.', ['missing' => implode(', ', $missing)]));
         }
         if ($ids === []) {
             $names = implode(', ', array_slice(array_column($candidates, 'name'), 0, 12));
 
             // The person asked for the ballot and named no one: the answer opens the person's own ballot page.
-            return self::opens($toolId, ($cast ? 'Your ballot for '.$race['label'].' is open to you.' : 'The open ballot for '.$race['label'].' takes your approvals.')
+            return self::opens($toolId, ($cast ? __('Your ballot for :label is open to you.', ['label' => $race['label']]) : __('The open ballot for :label takes your approvals.', ['label' => $race['label']]))
                 .' '.self::pageLine($toolId)
-                .($cast ? ' Or tell me your order. For example: cast my ballot, first one name, second another name.' : ' Or tell me who you approve. For example: on the open ballot approve one name and another name.')
-                .($names !== '' ? ' In this race: '.$names.'.' : ''));
+                .($cast ? ' '.__('Or tell me your order. For example: cast my ballot, first one name, second another name.') : ' '.__('Or tell me who you approve. For example: on the open ballot approve one name and another name.'))
+                .($names !== '' ? ' '.__('In this race: :names.', ['names' => $names]) : ''));
         }
         $this->file($userId, $toolId, $race, $ids);
 
         return self::opens($toolId, ($cast
-            ? 'Your ballot card is ready. It shows the race and your full ranking in order. Check it and approve it there. Nothing is cast until you approve.'
-            : 'Your card is ready. It shows the race and everyone you chose. Check it and approve it there. Nothing is recorded until you approve.')
+            ? __('Your ballot card is ready. It shows the race and your full ranking in order. Check it and approve it there. Nothing is cast until you approve.')
+            : __('Your card is ready. It shows the race and everyone you chose. Check it and approve it there. Nothing is recorded until you approve.'))
             .' '.self::pageLine($toolId));
     }
 
     /** The sentence that names the person's own ballot page, and the words that start the act by voice. */
     public static function pageLine(string $toolId): string
     {
-        $page = self::PAGES[$toolId] ?? null;
+        $page = \App\Support\Words::of(self::PAGES[$toolId] ?? null);
         if ($page === null) {
             return '';
         }
 
-        return trim('You can also mark it yourself on your ballot page: '.$page['link'].'. '.(self::BY_VOICE[$toolId] ?? ''));
+        return trim(__('You can also mark it yourself on your ballot page: :link.', ['link' => $page['link']]).' '.\App\Support\Words::of(self::BY_VOICE[$toolId] ?? ''));
     }
 
     /**
@@ -215,7 +215,7 @@ class BallotTools
      */
     private static function opens(string $toolId, string $text): array
     {
-        return ['text' => $text, 'data' => isset(self::PAGES[$toolId]) ? ['page' => self::PAGES[$toolId]] : []];
+        return ['text' => $text, 'data' => isset(self::PAGES[$toolId]) ? ['page' => \App\Support\Words::of(self::PAGES[$toolId])] : []];
     }
 
     /**
@@ -307,7 +307,7 @@ class BallotTools
     public function approve(User $user, string $cardId, ?array $picked = null, ?string $choice = null): array
     {
         $userId = (string) $user->getKey();
-        $none = ['ok' => false, 'waiting' => false, 'text' => 'That ballot card is no longer waiting. Say your choices again.', 'receipt' => null];
+        $none = ['ok' => false, 'waiting' => false, 'text' => __('That ballot card is no longer waiting. Say your choices again.'), 'receipt' => null];
         if (! BallotSeal::ready()) {
             return $none;
         }
@@ -335,7 +335,7 @@ class BallotTools
         $receipt = null;
         $ok = false;
         if ($choices === null) {
-            $text = 'Nothing was cast. The card could not be opened. Say your choices again.';
+            $text = __('Nothing was cast. The card could not be opened. Say your choices again.');
         } else {
             $ids = array_values(array_map('strval', $picked ?? (array) ($choices['choices'] ?? [])));
             try {
@@ -349,11 +349,11 @@ class BallotTools
                     [$ok, $text] = $this->castApprovals($user, (string) ($choices['election_id'] ?? ''), $ids);
                 }
             } catch (ConstitutionalViolation $no) {
-                $text = 'Nothing was cast. '.self::safe($no->getMessage());
+                $text = __('Nothing was cast.').' '.self::safe(__($no->getMessage()));
             } catch (\Throwable $e) {
                 // Only the kind of failure is logged. The message of a failure can hold values of the request.
                 Log::warning('A ballot card could not be cast.', ['error' => $e::class]);
-                $text = 'Nothing was cast. Something went wrong on this box. Use the ballot page.';
+                $text = __('Nothing was cast. Something went wrong on this box. Use the ballot page.');
             }
         }
         DB::table('assistant_approvals')->where('id', $cardId)->where('user_id', $userId)->update(['result' => mb_substr($text, 0, 4000), 'updated_at' => now()]);
@@ -621,8 +621,8 @@ class BallotTools
         // High risk: the room voice does not approve it. The words of the request name the race and no candidate.
         $card = $this->approvals->create($userId, [
             'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES, 'tool' => $toolId,
-            'title' => mb_substr(($toolId === self::CAST ? 'Cast your ballot: ' : 'Approve on the open ballot: ').$race['label'], 0, 200),
-            'detail' => 'Your choices are not shown here. Open the assistant on your own signed-in screen. The ballot card there shows every choice in order. Approve it there. A yes given here casts nothing.',
+            'title' => mb_substr(($toolId === self::CAST ? 'Cast your ballot: ' : __('Approve on the open ballot:').' ').$race['label'], 0, 200),
+            'detail' => __('Your choices are not shown here. Open the assistant on your own signed-in screen. The ballot card there shows every choice in order. Approve it there. A yes given here casts nothing.'),
         ]);
         $id = (string) $card->id;
         DB::table('assistant_approvals')->where('id', $id)->update(['tool' => $toolId, 'tool_args' => json_encode(['card' => $id])]);
@@ -643,7 +643,7 @@ class BallotTools
     {
         $race = ElectionRace::query()->find($raceId);
         if ($race === null) {
-            return [false, 'Nothing was cast. That race is not on this box any more.', null];
+            return [false, __('Nothing was cast. That race is not on this box any more.'), null];
         }
         $this->receipts->take();
         $this->engine->file('F-IND-007', $user, [
@@ -655,7 +655,7 @@ class BallotTools
         // the ballot page does. The secret number would prove the vote to a buyer. It ends with this request.
         $receipt = $this->receipts->take();
 
-        return [true, self::CAST_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash]];
+        return [true, __(self::CAST_DONE), $receipt === null ? null : ['hash' => $receipt->ballotHash]];
     }
 
     /**
@@ -669,16 +669,16 @@ class BallotTools
         $text = is_string($args['text'] ?? null) ? $args['text'] : '';
         $questions = $this->openQuestions($userId);
         if ($questions === []) {
-            return self::say('No referendum question is open for your vote right now.');
+            return self::say(__('No referendum question is open for your vote right now.'));
         }
         $question = self::pickQuestion($questions, is_string($args['question'] ?? null) ? $args['question'] : '', $text);
         if ($question === null) {
-            return self::say("More than one question is open to you. Say the place of the one you mean:\n".implode("\n", array_map(fn ($q) => '- '.$q['place'].': '.$q['text'], $questions)));
+            return self::say(__("More than one question is open to you. Say the place of the one you mean:\n:value", ['value' => implode("\n", array_map(fn ($q) => '- '.$q['place'].': '.$q['text'], $questions))]));
         }
         $choice = self::yesOrNo(is_string($args['choice'] ?? null) ? $args['choice'] : '', $text);
         if ($choice === null) {
             // The person asked for the referendum ballot and gave no choice: the answer opens the person's own ballot page.
-            return self::opens(self::REFERENDUM, 'The question is: '.$question['text'].' '.self::pageLine(self::REFERENDUM).' Or tell me yes or no. For example: vote yes on the referendum.');
+            return self::opens(self::REFERENDUM, __('The question is: :text :referendum Or tell me yes or no. For example: vote yes on the referendum.', ['text' => $question['text'], 'referendum' => self::pageLine(self::REFERENDUM)]));
         }
         $replaced = DB::table('assistant_approvals')->where('user_id', $userId)->where('tool', self::REFERENDUM)->where('status', 'pending')->pluck('id')->all();
         DB::table('assistant_approvals')->where('user_id', $userId)->where('tool', self::REFERENDUM)->where('status', 'pending')
@@ -689,15 +689,15 @@ class BallotTools
         // High risk: the room voice does not approve it. The words of the request name the place and no choice.
         $card = $this->approvals->create($userId, [
             'kind' => 'ballot', 'risk' => 'high', 'minutes' => self::MINUTES, 'tool' => self::REFERENDUM,
-            'title' => mb_substr('Cast your referendum ballot: '.$question['place'], 0, 200),
-            'detail' => 'Your choice is not shown here. Open the assistant on your own signed-in screen. The ballot card there shows the question and your choice. Approve it there. A yes given here casts nothing.',
+            'title' => mb_substr(__('Cast your referendum ballot: :place', ['place' => $question['place']]), 0, 200),
+            'detail' => __('Your choice is not shown here. Open the assistant on your own signed-in screen. The ballot card there shows the question and your choice. Approve it there. A yes given here casts nothing.'),
         ]);
         $id = (string) $card->id;
         DB::table('assistant_approvals')->where('id', $id)->update(['tool' => self::REFERENDUM, 'tool_args' => json_encode(['card' => $id])]);
         // W-0763: the choice is sealed in the cache until the card ends, never in a row.
         BallotSeal::keep($id, $userId, ['question_id' => $question['id'], 'choice' => $choice], Carbon::parse((string) $card->expires_at));
 
-        return self::opens(self::REFERENDUM, 'Your referendum card is ready. It shows the question and your choice. Check it and approve it there. Nothing is cast until you approve. '.self::pageLine(self::REFERENDUM));
+        return self::opens(self::REFERENDUM, __('Your referendum card is ready. It shows the question and your choice. Check it and approve it there. Nothing is cast until you approve.').' '.self::pageLine(self::REFERENDUM));
     }
 
     /**
@@ -763,7 +763,7 @@ class BallotTools
     {
         $question = ReferendumQuestion::query()->find($questionId);
         if ($question === null) {
-            return [false, 'Nothing was cast. That question is not on this box any more.', null];
+            return [false, __('Nothing was cast. That question is not on this box any more.'), null];
         }
         $this->receipts->take();
         $this->engine->file('F-IND-008', $user, [
@@ -775,7 +775,7 @@ class BallotTools
         // the ballot page does. The secret number would prove the vote to a buyer. It ends with this request.
         $receipt = $this->receipts->take();
 
-        return [true, self::REFERENDUM_DONE, $receipt === null ? null : ['hash' => $receipt->ballotHash]];
+        return [true, __(self::REFERENDUM_DONE), $receipt === null ? null : ['hash' => $receipt->ballotHash]];
     }
 
     /**
@@ -789,18 +789,18 @@ class BallotTools
         $text = is_string($args['text'] ?? null) ? $args['text'] : '';
         $all = $this->openChairVotes($userId);
         if ($all === []) {
-            return self::opens(self::BOARD_CHAIR, 'No board chair ballot is open for a seat of yours right now. A seated member can open one in the board chair guide: '.self::PAGES[self::BOARD_CHAIR]['link'].'.');
+            return self::opens(self::BOARD_CHAIR, __('No board chair ballot is open for a seat of yours right now. A seated member can open one in the board chair guide: :link.', ['link' => self::PAGES[self::BOARD_CHAIR]['link']]));
         }
         $boards = array_values(array_filter($all, fn ($b) => ! $b['cast']));
         if ($boards === []) {
-            return self::say('You already cast your board chair ballot. A ballot is cast once.');
+            return self::say(__('You already cast your board chair ballot. A ballot is cast once.'));
         }
         $board = $boards[0];
         if (count($boards) > 1) {
             $hay = ' '.self::plain((is_string($args['organization'] ?? null) ? $args['organization'] : '').' '.$text).' ';
             $hits = array_values(array_filter($boards, fn ($b) => self::plain($b['organization']) !== '' && str_contains($hay, ' '.self::plain($b['organization']).' ')));
             if (count($hits) !== 1) {
-                return self::say("More than one board chair ballot is open to you. Say the organization:\n".implode("\n", array_map(fn ($b) => '- '.$b['organization'], $boards)));
+                return self::say(__("More than one board chair ballot is open to you. Say the organization:\n:value", ['value' => implode("\n", array_map(fn ($b) => '- '.$b['organization'], $boards))]));
             }
             $board = $hits[0];
         }
@@ -816,17 +816,16 @@ class BallotTools
             $ids = array_values(array_unique(array_merge($ids, $found)));
         }
         if ($missing !== []) {
-            return self::say('I did not find these names on this board: '.implode(', ', $missing).'. Say each name as it is on the board.');
+            return self::say(__('I did not find these names on this board: :missing. Say each name as it is on the board.', ['missing' => implode(', ', $missing)]));
         }
         if ($ids === []) {
-            return self::opens(self::BOARD_CHAIR, 'The chair ballot of '.$board['organization'].' is open to you. '.self::BOARD_CHAIR_PUBLIC.' '.self::pageLine(self::BOARD_CHAIR)
-                .' Or tell me your order. For example: cast my board chair ballot, first one name, second another name. On this board: '.implode(', ', array_slice(array_column($members, 'name'), 0, 12)).'.');
+            return self::opens(self::BOARD_CHAIR, __('The chair ballot of :organization is open to you. :board_chair_public :board_chair Or tell me your order. For example: cast my board chair ballot, first one name, second another name. On this board: :members.', ['organization' => $board['organization'], 'board_chair_public' => self::BOARD_CHAIR_PUBLIC, 'board_chair' => self::pageLine(self::BOARD_CHAIR), 'members' => implode(', ', array_slice(array_column($members, 'name'), 0, 12))]));
         }
-        $this->keep($userId, self::BOARD_CHAIR, 'Cast your board chair ballot: '.$board['organization'],
-            'Your ranking is not shown here. Open the assistant on your own signed-in screen. The ballot card there shows your ranking in order. Approve it there. A yes given here casts nothing.',
+        $this->keep($userId, self::BOARD_CHAIR, __('Cast your board chair ballot: :organization', ['organization' => $board['organization']]),
+            __('Your ranking is not shown here. Open the assistant on your own signed-in screen. The ballot card there shows your ranking in order. Approve it there. A yes given here casts nothing.'),
             ['organization_id' => $board['organization_id'], 'board_id' => $board['board_id'], 'seat_id' => $board['seat_id'], 'vote_id' => $board['vote_id'], 'choices' => $ids]);
 
-        return self::opens(self::BOARD_CHAIR, 'Your board chair ballot card is ready. It shows your ranking in order. '.self::BOARD_CHAIR_PUBLIC.' Check it and approve it there. Nothing is cast until you approve. '.self::pageLine(self::BOARD_CHAIR));
+        return self::opens(self::BOARD_CHAIR, __('Your board chair ballot card is ready. It shows your ranking in order. :board_chair_public Check it and approve it there. Nothing is cast until you approve.', ['board_chair_public' => self::BOARD_CHAIR_PUBLIC]).' '.self::pageLine(self::BOARD_CHAIR));
     }
 
     /**
@@ -902,7 +901,7 @@ class BallotTools
             'rankings' => $ids,
         ]);
 
-        return [true, self::BOARD_CHAIR_DONE];
+        return [true, __(self::BOARD_CHAIR_DONE)];
     }
 
     /**
@@ -936,7 +935,7 @@ class BallotTools
     private function castApprovals(User $user, string $electionId, array $ids): array
     {
         if ($ids === []) {
-            return [false, 'Nothing was recorded. The card held no name.'];
+            return [false, __('Nothing was recorded. The card held no name.')];
         }
         $done = 0;
         $refused = null;
@@ -944,20 +943,20 @@ class BallotTools
             try {
                 $candidacy = Candidacy::query()->where('election_id', $electionId)->find($id);
                 if ($candidacy === null) {
-                    throw new ConstitutionalViolation('One of the people chosen is not in this election.', 'Art. II §2');
+                    throw new ConstitutionalViolation(__('One of the people chosen is not in this election.'), 'Art. II §2');
                 }
                 ApprovalController::assertFootprint($user, $candidacy);
                 $this->openBallot->cast($user, $candidacy);
                 $done++;
             } catch (ConstitutionalViolation $no) {
-                $refused ??= self::safe($no->getMessage());
+                $refused ??= self::safe(__($no->getMessage()));
             }
         }
         if ($refused === null) {
-            return [true, self::APPROVE_DONE];
+            return [true, __(self::APPROVE_DONE)];
         }
 
-        return [false, ($done > 0 ? 'Some of your approvals were recorded, and some were not. ' : 'Nothing was recorded. ').$refused];
+        return [false, ($done > 0 ? __('Some of your approvals were recorded, and some were not.').' ' : __('Nothing was recorded.').' ').$refused];
     }
 
     /** Lower case words with one space between them. Marks and signs become spaces. */

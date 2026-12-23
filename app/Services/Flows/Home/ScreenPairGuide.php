@@ -51,12 +51,12 @@ final class ScreenPairGuide
         $allowed = in_array($p['allowed'] ?? null, self::ALLOWED, true) ? (string) $p['allowed'] : 'display';
         $code = trim((string) ($p['code'] ?? ''));
         if ($code === '' || mb_strlen($code) > 20) {
-            return ['status' => 'refused', 'reason' => 'Type the code the screen shows.'];
+            return ['status' => 'refused', 'reason' => __('Type the code the screen shows.')];
         }
         // Practice pairs only the sample screen. Any other code is refused here, before the pairing
         // service sees it: a practice try never tests a real code, so it is not counted either.
         if (Rehearsal::open() && DevicePairing::normalize($code) !== DevicePairing::normalize(HomeWorlds::SAMPLE_CODE)) {
-            return ['status' => 'refused', 'reason' => PairApproval::WRONG];
+            return ['status' => 'refused', 'reason' => __(PairApproval::WRONG)];
         }
         $room = trim((string) ($p['room'] ?? ''));
         $problem = app(PairApproval::class)->approve(request(), (string) $holder->userId(), [
@@ -66,7 +66,7 @@ final class ScreenPairGuide
             return ['status' => 'refused', 'reason' => $problem[1]];
         }
 
-        return ['status' => 'accepted', 'words' => 'The screen is paired. It signs itself in within a few seconds.'];
+        return ['status' => 'accepted', 'words' => __('The screen is paired. It signs itself in within a few seconds.')];
     }
 
     private function read(FlowHolder $holder): array
@@ -74,10 +74,10 @@ final class ScreenPairGuide
         $devices = app(DevicePairing::class)->devices((string) $holder->userId())
             ->filter(fn ($d) => in_array($d['allowed'] ?? null, ['display', 'both'], true))->take(10);
         if ($devices->isEmpty()) {
-            return ['status' => 'read', 'words' => 'You have no paired screens yet.'];
+            return ['status' => 'read', 'words' => __('You have no paired screens yet.')];
         }
         $list = $devices->map(fn ($d) => $d['name'].($d['collected'] ? ' (signed in)' : ' (signing in)'))->implode(', ');
 
-        return ['status' => 'read', 'words' => 'Your screens: '.$list.'.'];
+        return ['status' => 'read', 'words' => __('Your screens: :list.', ['list' => $list])];
     }
 }

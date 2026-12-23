@@ -45,7 +45,7 @@ class PhoneAppController extends Controller
             // Lane messages-across: show the text of a message in its notice.
             'previews' => 'sometimes|boolean',
         ]);
-        abort_if($d['quiet_on'] && NotificationSettings::clock($d['quiet_from']) === NotificationSettings::clock($d['quiet_until']), 422, 'Quiet hours need a start time and a different end time.');
+        abort_if($d['quiet_on'] && NotificationSettings::clock($d['quiet_from']) === NotificationSettings::clock($d['quiet_until']), 422, __('Quiet hours need a start time and a different end time.'));
         $this->settings->save((string) $r->user()->id, $d);
 
         return response()->json($this->state($r, $push));
@@ -77,7 +77,7 @@ class PhoneAppController extends Controller
         $space = (string) $r->validate(['space' => 'required|uuid'])['space'];
         $uid = (string) $r->user()->id;
         abort_unless(DB::table('social_memberships')->where('space_id', $space)->where('user_id', $uid)
-            ->whereNull('deleted_at')->whereNull('block_user_id')->exists(), 403, 'You are not in this room.');
+            ->whereNull('deleted_at')->whereNull('block_user_id')->exists(), 403, __('You are not in this room.'));
         if (! Cache::add('phn-ring:'.$space, 1, 60)) {
             return response()->json(['rang' => false]);
         }

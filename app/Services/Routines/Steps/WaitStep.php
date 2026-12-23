@@ -24,17 +24,17 @@ final class WaitStep extends BaseStep
         $until = is_string($step['until'] ?? null) ? trim($step['until']) : '';
         $hasMinutes = $minutes !== null && $minutes !== '';
         if ($hasMinutes === ($until !== '')) {
-            return 'A wait step needs either a number of minutes or a time of day, not both.';
+            return __('A wait step needs either a number of minutes or a time of day, not both.');
         }
         if ($hasMinutes) {
             if (! is_numeric($minutes) || (int) $minutes < 1 || (int) $minutes > RoutineFlow::maxWaitMinutes()) {
-                return 'A wait step waits between 1 and '.RoutineFlow::maxWaitMinutes().' minutes.';
+                return __('A wait step waits between 1 and :value minutes.', ['value' => RoutineFlow::maxWaitMinutes()]);
             }
 
             return ['minutes' => (int) $minutes];
         }
         if (! preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9]$/', $until)) {
-            return 'Write the time of day as hour:minute, for example 07:30.';
+            return __('Write the time of day as hour:minute, for example 07:30.');
         }
 
         return ['until' => $until];
@@ -45,10 +45,10 @@ final class WaitStep extends BaseStep
         $wake = self::wakeAt($step, $run->tz);
         $local = $wake->copy()->setTimezone($run->tz)->format('H:i');
         if ($run->dry) {
-            return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => isset($step['minutes']) ? 'Would wait '.$step['minutes'].' minutes.' : 'Would wait until '.$local.'.'];
+            return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => isset($step['minutes']) ? __('Would wait :minutes minutes.', ['minutes' => $step['minutes']]) : __('Would wait until :local.', ['local' => $local])];
         }
 
-        return ['outcome' => 'waiting', 'reason' => 'wait', 'said' => 'The routine waits until '.$local.'. The steps after it run then.',
+        return ['outcome' => 'waiting', 'reason' => 'wait', 'said' => __('The routine waits until :local. The steps after it run then.', ['local' => $local]),
             'wait' => ['kind' => 'time', 'until' => $wake]];
     }
 

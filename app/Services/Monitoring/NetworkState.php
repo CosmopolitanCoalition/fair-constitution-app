@@ -68,7 +68,7 @@ class NetworkState
             if ($state === 'offline' && $old->state === 'online') {
                 $down++;
                 MonitorProblems::raise($this->notifier, $source, $level, mb_substr($what.' is offline', 0, 160),
-                    $source->kind === 'snmp' ? ($d['kind'] === 'port' ? 'The device says the port has no link.' : 'This box asked it and got no answer.') : 'The UniFi controller says it stopped answering.', 'device:'.mb_substr($d['id'], 0, 100));
+                    $source->kind === 'snmp' ? ($d['kind'] === 'port' ? __('The device says the port has no link.') : __('This box asked it and got no answer.')) : __('The UniFi controller says it stopped answering.'), 'device:'.mb_substr($d['id'], 0, 100));
             } elseif ($state === 'online' && $old->state === 'offline') {
                 MonitorProblems::raise($this->notifier, $source, $level > 0 ? 3 : 0, mb_substr($what.' is back online', 0, 160),
                     '', 'device:'.mb_substr($d['id'], 0, 100));
@@ -118,7 +118,7 @@ class NetworkState
         }
         $priority = MonitorSources::priorities($source)['wan_down'] ?? 1;
         if ($state === 'down' && $old === 'up') {
-            MonitorProblems::raise($this->notifier, $source, $priority, 'The internet line is down', 'The UniFi gateway says the internet line stopped.', 'wan:'.$source->id);
+            MonitorProblems::raise($this->notifier, $source, $priority, 'The internet line is down', __('The UniFi gateway says the internet line stopped.'), 'wan:'.$source->id);
         } elseif ($state === 'up' && $old === 'down') {
             MonitorProblems::raise($this->notifier, $source, $priority > 0 ? 3 : 0, 'The internet line is back', '', 'wan:'.$source->id);
         }
@@ -159,8 +159,8 @@ class NetworkState
             ]);
             if ($wrote === 1 && $priority > 0) {
                 $raised++;
-                MonitorProblems::raise($this->notifier, $source, $priority, mb_substr('An unknown device joined '.$c['network'], 0, 160),
-                    'Name: '.($c['name'] ?: 'none given').'. Mark it as known on the Machines and network page.', 'client:'.$source->id);
+                MonitorProblems::raise($this->notifier, $source, $priority, mb_substr(__('An unknown device joined :network', ['network' => $c['network']]), 0, 160),
+                    __('Name: :value. Mark it as known on the Machines and network page.', ['value' => $c['name'] ?: 'none given']), 'client:'.$source->id);
             }
         }
 

@@ -60,7 +60,7 @@ class CgcService
 
         if ($name === '' || trim((string) ($payload['charter'] ?? '')) === '') {
             throw new ConstitutionalViolation(
-                'A CGC creation act requires a name and a charter text.',
+                __('A CGC creation act requires a name and a charter text.'),
                 'CGA Forms Catalog (F-LEG-019)'
             );
         }
@@ -69,7 +69,7 @@ class CgcService
 
         if ($ownerSeats < 1 || $ownerSeats > 99) {
             throw new ConstitutionalViolation(
-                "Governor seats must lie in [1, 99] (got {$ownerSeats}).",
+                __('Governor seats must lie in [1, 99] (got :owner_seats).', ['owner_seats' => $ownerSeats]),
                 'Art. III §6 · as implemented'
             );
         }
@@ -177,9 +177,9 @@ class CgcService
         // GENESIS dedication — all existing and future IP (Art. III §5).
         $this->ipRegister->dedicate(
             $org,
-            'All existing and future intellectual property of ' . $org->name,
+            __('All existing and future intellectual property of :name', ['name' => $org->name]),
             'other',
-            'Genesis dedication at chartering: every work this CGC produces is public domain, irreversibly (Art. III §5).',
+            __('Genesis dedication at chartering: every work this CGC produces is public domain, irreversibly (Art. III §5).'),
             'F-LEG-019',
         );
 

@@ -46,7 +46,7 @@ final class HouseholdInviteGuide
         $uid = (string) $holder->userId();
         $household = self::householdOf($uid);
         if ($household === null) {
-            return ['status' => 'refused', 'reason' => 'Households are not set up on this box yet.'];
+            return ['status' => 'refused', 'reason' => __('Households are not set up on this box yet.')];
         }
         $role = in_array($p['role'] ?? null, ['adult', 'child', 'guest'], true) ? (string) $p['role'] : 'adult';
         $problem = app(Households::class)->linkInvite($uid, $household, (string) ($p['name'] ?? ''), (string) ($p['email'] ?? ''), $role, null, $role === 'child');
@@ -54,7 +54,7 @@ final class HouseholdInviteGuide
             return ['status' => 'refused', 'reason' => $problem];
         }
 
-        return ['status' => 'accepted', 'words' => 'The invite link is ready.'];
+        return ['status' => 'accepted', 'words' => __('The invite link is ready.')];
     }
 
     private function link(FlowHolder $holder, array $p): array

@@ -79,8 +79,8 @@ class EmergencyPowersReview implements FormHandler
             'judiciary_id' => $judiciaryId,
             'jurisdiction_id' => (string) $power->jurisdiction_id,
             'kind' => CourtCase::KIND_CONSTITUTIONAL,
-            'title' => sprintf('Emergency powers review — %s', $power->label),
-            'statement_of_claim' => sprintf('Art. II §7 review of emergency power %s.', $power->id),
+            'title' => __('Emergency powers review — :label', ['label' => $power->label]),
+            'statement_of_claim' => __('Art. II §7 review of emergency power :power_id.', ['power_id' => $power->id]),
             'filed_via_form' => 'F-IND-016',
             'filed_by_user_id' => $actor !== null ? (string) $actor->getKey() : null,
         ]);

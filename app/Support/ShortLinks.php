@@ -69,7 +69,7 @@ final class ShortLinks
     public static function table(string $kind): string
     {
         if (! isset(self::KINDS[$kind])) {
-            throw new \InvalidArgumentException("Unknown short link kind: {$kind}");
+            throw new \InvalidArgumentException(__('Unknown short link kind: :kind', ['kind' => $kind]));
         }
 
         return self::KINDS[$kind]['table'];

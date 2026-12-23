@@ -155,7 +155,7 @@ final class BallotFlow
         $raceId = $payload['race_id'] ?? null;
         $race = is_string($raceId) ? ElectionRace::query()->find($raceId) : null;
         if ($race === null || ! in_array((string) $race->election_id, CivicWorlds::practiceElections(), true)) {
-            return ['status' => 'refused', 'reason' => 'The count runs when an election closes. A flow counts only a sample election in practice.'];
+            return ['status' => 'refused', 'reason' => __('The count runs when an election closes. A flow counts only a sample election in practice.')];
         }
         $names = DB::table('candidacies as c')->join('users as u', 'u.id', '=', 'c.user_id')->where('c.race_id', (string) $race->id)
             ->whereIn('c.status', [Candidacy::STATUS_FINALIST])->get(['c.id', 'u.name', 'u.display_name'])

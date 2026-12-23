@@ -23,7 +23,7 @@ export const OWNER_GUIDE_COMMANDS = [
     {
         id: 'unix',
         command: [
-            'curl -fsSL -o get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh',
+            'curl -fsSL -o get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh || wget -O get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh',
             'less get-started.sh',
             'bash get-started.sh',
         ].join('\n'),
@@ -43,9 +43,9 @@ export const OWNER_GUIDE_COMMANDS = [
    that has an extra plain note (key ogd_<id>_note). `commands` shows the install commands. */
 export const OWNER_GUIDE_STEPS = [
     { id: 'need', lines: 4, pages: ['setup-personal'] },
-    { id: 'install', lines: 5, pages: ['setup-personal'], commands: true, note: true },
+    { id: 'install', lines: 7, pages: ['setup-personal'], commands: true, note: true },
     { id: 'signin', lines: 4, pages: ['setup-personal', 'sign-in'] },
-    { id: 'name', lines: 4, pages: ['setup-personal', 'node-zone'] },
+    { id: 'name', lines: 5, pages: ['setup-personal', 'node-zone'] },
     { id: 'outside', lines: 5, pages: ['node-reach'], note: true },
     { id: 'connect', lines: 6, pages: ['node-sharing', 'settings-sharing'], note: true },
     { id: 'household', lines: 4, pages: ['node-people', 'household', 'settings-audience'] },

@@ -122,17 +122,17 @@ class Playlists
     public function create(string $userId, string $name): array|string
     {
         if (! $this->ready()) {
-            return 'Playlists are not set up on this box yet.';
+            return __('Playlists are not set up on this box yet.');
         }
         $name = $this->name($name);
         if ($name === '') {
-            return 'Give the playlist a name.';
+            return __('Give the playlist a name.');
         }
         if (DB::table(self::TABLE)->where('user_id', $userId)->count() >= self::MAX_LISTS) {
-            return 'You have the most playlists one person can keep. Delete one first.';
+            return __('You have the most playlists one person can keep. Delete one first.');
         }
         if (DB::table(self::TABLE)->where('user_id', $userId)->where('name', $name)->exists()) {
-            return 'You already have a playlist with that name.';
+            return __('You already have a playlist with that name.');
         }
         $id = (string) Str::uuid();
         DB::table(self::TABLE)->insert(['id' => $id, 'user_id' => $userId, 'name' => $name, 'household_id' => null, 'created_at' => now(), 'updated_at' => now()]);
@@ -145,14 +145,14 @@ class Playlists
     {
         $row = $this->own($userId, $id);
         if ($row === null) {
-            return 'That playlist was not found.';
+            return __('That playlist was not found.');
         }
         $name = $this->name($name);
         if ($name === '') {
-            return 'Give the playlist a name.';
+            return __('Give the playlist a name.');
         }
         if (DB::table(self::TABLE)->where('user_id', $userId)->where('name', $name)->where('id', '!=', $id)->exists()) {
-            return 'You already have a playlist with that name.';
+            return __('You already have a playlist with that name.');
         }
         DB::table(self::TABLE)->where('id', $id)->update(['name' => $name, 'updated_at' => now()]);
 
@@ -164,10 +164,10 @@ class Playlists
     {
         $row = $this->own($userId, $id);
         if ($row === null) {
-            return 'That playlist was not found.';
+            return __('That playlist was not found.');
         }
         if ($householdId !== null && ! in_array($householdId, $this->audience->households($userId, true), true)) {
-            return 'Choose a household you belong to. A guest of a household does not share with it.';
+            return __('Choose a household you belong to. A guest of a household does not share with it.');
         }
         DB::table(self::TABLE)->where('id', $id)->update(['household_id' => $householdId, 'updated_at' => now()]);
 
@@ -177,7 +177,7 @@ class Playlists
     public function delete(string $userId, string $id): ?string
     {
         if ($this->own($userId, $id) === null) {
-            return 'That playlist was not found.';
+            return __('That playlist was not found.');
         }
         DB::transaction(function () use ($id) {
             DB::table(self::ITEMS)->where('playlist_id', $id)->delete();
@@ -195,15 +195,15 @@ class Playlists
     public function add(string $userId, string $id, array $trackIds): ?string
     {
         if ($this->own($userId, $id) === null) {
-            return 'That playlist was not found.';
+            return __('That playlist was not found.');
         }
         $tracks = $this->library->audible($userId, $trackIds);
         if ($tracks === []) {
-            return 'Those tracks were not found.';
+            return __('Those tracks were not found.');
         }
         $have = DB::table(self::ITEMS)->where('playlist_id', $id)->count();
         if ($have + count($tracks) > self::MAX_TRACKS) {
-            return 'A playlist holds at most '.self::MAX_TRACKS.' tracks.';
+            return __('A playlist holds at most :max_tracks tracks.', ['max_tracks' => self::MAX_TRACKS]);
         }
         $next = (int) DB::table(self::ITEMS)->where('playlist_id', $id)->max('position') + 1;
         $rows = [];
@@ -220,11 +220,11 @@ class Playlists
     public function remove(string $userId, string $id, string $itemId): ?string
     {
         if ($this->own($userId, $id) === null) {
-            return 'That playlist was not found.';
+            return __('That playlist was not found.');
         }
         $gone = DB::table(self::ITEMS)->where('playlist_id', $id)->where('id', $itemId)->delete();
 
-        return $gone > 0 ? null : 'That track is not on the playlist.';
+        return $gone > 0 ? null : __('That track is not on the playlist.');
     }
 
     /**

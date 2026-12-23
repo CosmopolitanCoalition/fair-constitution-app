@@ -40,18 +40,18 @@ class OrgRestructureService
     {
         if ($org->structure === null) {
             throw new RuntimeException(
-                'This organization has no declared structure to restructure from. Structure is declared at registration.'
+                __('This organization has no declared structure to restructure from. Structure is declared at registration.')
             );
         }
 
         $lawful = \App\Models\Organization::STRUCTURES;
 
         if (! in_array($toStructure, $lawful, true)) {
-            throw new InvalidArgumentException("Unknown target structure [{$toStructure}].");
+            throw new InvalidArgumentException(__('Unknown target structure [:to_structure].', ['to_structure' => $toStructure]));
         }
 
         if ($toStructure === $org->structure) {
-            throw new InvalidArgumentException('That is already the organization\'s structure.');
+            throw new InvalidArgumentException(__('That is already the organization\'s structure.'));
         }
 
         $this->assertHolder($org, $actor);
@@ -63,7 +63,7 @@ class OrgRestructureService
             ->exists();
 
         if ($open) {
-            throw new RuntimeException('A restructuring proposal is already open. One at a time; consent to it or let it be abandoned.');
+            throw new RuntimeException(__('A restructuring proposal is already open. One at a time; consent to it or let it be abandoned.'));
         }
 
         return DB::transaction(function () use ($org, $toStructure, $actor) {
@@ -109,7 +109,7 @@ class OrgRestructureService
             $row = DB::table('org_restructures')->where('id', $restructureId)->lockForUpdate()->first();
 
             if ($row === null || $row->status !== 'proposed') {
-                throw new RuntimeException('That restructuring is not awaiting consent.');
+                throw new RuntimeException(__('That restructuring is not awaiting consent.'));
             }
 
             $org = Organization::query()->findOrFail((string) $row->organization_id);
@@ -123,7 +123,7 @@ class OrgRestructureService
                 ->exists();
 
             if ($already) {
-                throw new RuntimeException('Your consent is already on the record: once is enough.');
+                throw new RuntimeException(__('Your consent is already on the record: once is enough.'));
             }
 
             $result = $this->recordConsent($restructureId, $org, $actor);
@@ -143,7 +143,7 @@ class OrgRestructureService
         $row = DB::table('org_restructures')->where('id', $restructureId)->first();
 
         if ($row === null) {
-            throw new RuntimeException('Unknown restructuring.');
+            throw new RuntimeException(__('Unknown restructuring.'));
         }
 
         $holders = $this->holders((string) $row->organization_id);
@@ -276,12 +276,12 @@ class OrgRestructureService
 
         if ($holders === []) {
             throw new RuntimeException(
-                'This organization has no ownership stakes on record. There is nobody whose consent a restructuring could collect.'
+                __('This organization has no ownership stakes on record. There is nobody whose consent a restructuring could collect.')
             );
         }
 
         if (! array_key_exists((string) $actor->id, $holders)) {
-            throw new RuntimeException('Only a holder of an ownership stake restructures what they co-own.');
+            throw new RuntimeException(__('Only a holder of an ownership stake restructures what they co-own.'));
         }
     }
 

@@ -44,7 +44,7 @@ class FolderSharesController extends Controller
     /** Makes a new share password in place of the old one. The answer holds it once. */
     public function make(Request $r): JsonResponse
     {
-        abort_if(LockedArea::shared($r), 403, 'A share password is never made on a shared screen. Use your own device.');
+        abort_if(LockedArea::shared($r), 403, __('A share password is never made on a shared screen. Use your own device.'));
         $u = $r->user();
         $made = $this->passwords->make((string) $u->id, (string) (($u->display_name ?? '') !== '' ? $u->display_name : $u->name));
         abort_if(is_string($made), 422, is_string($made) ? $made : '');
@@ -64,8 +64,8 @@ class FolderSharesController extends Controller
     {
         $d = $r->validate(['child_write' => 'required|boolean', 'guest_access' => 'required|string|in:read,none']);
         $me = $this->households->membership((string) $r->user()->id, $id);
-        abort_unless($me !== null && $me->role === 'head', 403, 'Only the head of the household changes this.');
-        abort_unless($this->passwords->ready(), 503, 'This box needs a database update first.');
+        abort_unless($me !== null && $me->role === 'head', 403, __('Only the head of the household changes this.'));
+        abort_unless($this->passwords->ready(), 503, __('This box needs a database update first.'));
         $this->data->save($id, (string) $r->user()->id, (bool) $d['child_write'], $d['guest_access']);
 
         return response()->json(['state' => $this->view($r)]);

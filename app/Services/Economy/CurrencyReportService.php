@@ -68,7 +68,7 @@ class CurrencyReportService
     public function advance(string $currencyId, string $runId, ?int $limit = null, ?int $revision = null): bool
     {
         $limit ??= $this->batchSize();
-        if ($limit < 1) throw new \InvalidArgumentException('A report chunk must contain at least one row.');
+        if ($limit < 1) throw new \InvalidArgumentException(__('A report chunk must contain at least one row.'));
 
         return DB::transaction(function () use ($currencyId, $runId, $limit, $revision) {
             $row = DB::table('currency_reports')->where('currency_id', $currencyId)->lockForUpdate()->first();
@@ -104,7 +104,7 @@ class CurrencyReportService
                     $point['cursor'] = (string) $bucket->balance;
                     if ($needed === 0) break;
                 }
-                if ($needed > 0 && $buckets->isEmpty()) throw new \RuntimeException('Report balance counts do not match the collected wallet count.');
+                if ($needed > 0 && $buckets->isEmpty()) throw new \RuntimeException(__('Report balance counts do not match the collected wallet count.'));
                 if ($needed === 0) { $phase = 'cleanup'; $point['cursor'] = null; }
             } else {
                 $table = self::TABLES[$phase];

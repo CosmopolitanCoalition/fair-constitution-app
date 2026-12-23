@@ -20,7 +20,7 @@ class EnsureMapEditor
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        abort_unless($user !== null, 401, 'Sign in to change a district map.');
+        abort_unless($user !== null, 401, __('Sign in to change a district map.'));
 
         if (! $user->is_operator) {
             $jurisdictionId = DB::table('legislatures')
@@ -32,7 +32,7 @@ class EnsureMapEditor
                 $board = BoardProvenance::boardForJurisdiction((string) $jurisdictionId, 'F-ELB-008');
                 BoardProvenance::resolveMemberOnBoard($user, $board, 'F-ELB-008');
             } catch (ConstitutionalViolation) {
-                abort(403, 'Only the election board or the node operator can change a district map.');
+                abort(403, __('Only the election board or the node operator can change a district map.'));
             }
         }
 

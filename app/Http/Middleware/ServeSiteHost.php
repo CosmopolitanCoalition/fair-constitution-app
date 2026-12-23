@@ -47,6 +47,8 @@ class ServeSiteHost
             return response('', 301, ['Location' => 'https://'.$served['redirect_to'].'/'.ltrim($request->getPathInfo(), '/').($query !== null && $query !== '' ? '?'.$query : ''), 'Cache-Control' => 'public, max-age=3600']);
         }
 
+        // W-0983: a site host has no session and no account, so the browser names the language of the fixed words.
+        app()->setLocale(SetLocale::negotiate((string) $request->header('Accept-Language', '')) ?? 'en');
         $public = app(SitePublic::class);
         // W-1049: the one address that takes a POST is a form of the site.
         $formBlock = $request->isMethod('POST') && preg_match('#^forms/([0-9a-fA-F-]{36})$#', trim($request->path(), '/'), $fm) === 1 ? $fm[1] : null;
@@ -55,7 +57,7 @@ class ServeSiteHost
         }
         $key = 'site-host:'.$host.':'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, self::PER_MINUTE)) {
-            return response('Too many requests. Try again in a minute.', 429, ['Content-Type' => 'text/plain; charset=UTF-8', 'Retry-After' => '60']);
+            return response(__('Too many requests. Try again in a minute.'), 429, ['Content-Type' => 'text/plain; charset=UTF-8', 'Retry-After' => '60']);
         }
         RateLimiter::hit($key, 60);
 

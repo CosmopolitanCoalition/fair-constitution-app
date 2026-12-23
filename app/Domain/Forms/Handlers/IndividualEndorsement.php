@@ -58,7 +58,7 @@ class IndividualEndorsement implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'An individual endorsement is a resident\'s own act; it has no system-filed form.',
+                __('An individual endorsement is a resident\'s own act; it has no system-filed form.'),
                 'CGA Forms Catalog (F-IND-025)'
             );
         }

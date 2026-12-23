@@ -167,14 +167,14 @@ class NodeConnect
     public function allow(bool $operator): ?string
     {
         if (! $operator) {
-            return 'Only the owner of this box can do this.';
+            return __('Only the owner of this box can do this.');
         }
         try {
             $this->identity->ensureIdentity();
             $this->identity->setEnabled(true);
             $this->reach->forgetEnvelope();
         } catch (\Throwable) {
-            return 'This box could not make its key. Ask for help with the setup of this box.';
+            return __('This box could not make its key. Ask for help with the setup of this box.');
         }
 
         return null;
@@ -188,56 +188,56 @@ class NodeConnect
     public function start(?User $by, bool $operator, string $address): ?string
     {
         if (! $operator) {
-            return 'Only the owner of this box can connect it to another box.';
+            return __('Only the owner of this box can connect it to another box.');
         }
         if (! $this->ready()) {
-            return 'This box is not ready for links yet.';
+            return __('This box is not ready for links yet.');
         }
         if (! $this->federationOn()) {
-            return 'Links to other boxes are switched off on this box. Switch them on first.';
+            return __('Links to other boxes are switched off on this box. Switch them on first.');
         }
         $base = self::baseUrl($address);
         if ($base === null) {
-            return 'Enter an address such as https://box.example.org.';
+            return __('Enter an address such as https://box.example.org.');
         }
 
         try {
             $response = $this->client->get($base, ReachDocument::WELL_KNOWN_PATH, [], $this->waitSeconds());
         } catch (\Throwable) {
-            return 'No box answered at that address. Check the address and try again.';
+            return __('No box answered at that address. Check the address and try again.');
         }
         if (! $response->successful()) {
-            return 'No box answered at that address, or it does not allow links. Check the address and try again.';
+            return __('No box answered at that address, or it does not allow links. Check the address and try again.');
         }
         $envelope = $response->json();
         $doc = is_array($envelope) && is_string($envelope['payload'] ?? null) ? json_decode($envelope['payload'], true) : null;
         $serverId = is_array($doc) && is_string($doc['server_id'] ?? null) ? $doc['server_id'] : '';
         $key = is_array($doc) && is_string($doc['public_key'] ?? null) ? $doc['public_key'] : '';
         if (! Str::isUuid($serverId) || self::rawKey($key) === null) {
-            return 'The answer at that address is not a box of this kind.';
+            return __('The answer at that address is not a box of this kind.');
         }
         // The document must be signed with the key it carries, and still be in date.
         $opened = $this->reach->open($envelope, $serverId, $key);
         if ($opened['document'] === null) {
-            return 'The answer at that address did not pass the check. Nothing was saved.';
+            return __('The answer at that address did not pass the check. Nothing was saved.');
         }
         $serverId = strtolower($serverId);
         $mine = $this->identity->publicKey();
         if ($serverId === strtolower($this->identity->serverId()) || $key === $mine) {
-            return 'That address is this box.';
+            return __('That address is this box.');
         }
         // A waiting request under another key (a node that only claims this id) does not block the owner.
         if (DB::table('node_connections')->where('peer_server_id', $serverId)->where('status', 'pending')
             ->where(fn ($q) => $q->where('direction', 'outgoing')->orWhere('peer_public_key', $key))->exists()) {
-            return 'A request to that box is already waiting. Compare the numbers below.';
+            return __('A request to that box is already waiting. Compare the numbers below.');
         }
         $known = FederationPeer::query()->where('server_id', $serverId)->first();
         if ($known !== null && $known->isTrusted() && (string) $known->public_key === $key) {
-            return 'This box already knows that box.';
+            return __('This box already knows that box.');
         }
         $fingerprint = self::fingerprint($mine, $key);
         if ($fingerprint === null) {
-            return 'This box has no key yet. Switch on links to other boxes first.';
+            return __('This box has no key yet. Switch on links to other boxes first.');
         }
 
         $id = (string) Str::uuid();
@@ -252,11 +252,11 @@ class NodeConnect
         $row = DB::table('node_connections')->where('id', $id)->first();
         if ($row !== null && $row->status === 'refused') {
             return $row->reason === 'other_class'
-                ? 'That box is a different kind of box (a demo and a real box do not link). Nothing was saved there.'
-                : 'The other box did not take the request.';
+                ? __('That box is a different kind of box (a demo and a real box do not link). Nothing was saved there.')
+                : __('The other box did not take the request.');
         }
         if ($row !== null && $row->owed === 'request') {
-            return 'The other box did not take the request yet. The request is saved. Press Send again later.';
+            return __('The other box did not take the request yet. The request is saved. Press Send again later.');
         }
 
         return null;
@@ -270,20 +270,20 @@ class NodeConnect
     {
         $row = $this->row($id);
         if ($row === null || ! $operator) {
-            return 'Only the owner of this box can confirm.';
+            return __('Only the owner of this box can confirm.');
         }
         if ($row->status !== 'pending') {
-            return 'This request is already decided.';
+            return __('This request is already decided.');
         }
         if ($row->owed === 'request') {
-            return 'The other box has not received the request yet. Press Send again first.';
+            return __('The other box has not received the request yet. Press Send again first.');
         }
         // The digits are made again from the key this node holds now. A key that changed gives other digits.
         if (self::fingerprint($this->identity->publicKey(), (string) $row->peer_public_key) !== $row->fingerprint) {
             $this->close($row, 'here', 'key_changed', 'refuse');
             $this->deliver((string) $row->id);
 
-            return 'The key of this box changed, so the numbers changed. Start again.';
+            return __('The key of this box changed, so the numbers changed. Start again.');
         }
         $changed = DB::table('node_connections')->where('id', $row->id)->where('status', 'pending')->whereNull('confirmed_here_at')->update([
             'confirmed_here_at' => now(), 'confirmed_by_user_id' => $by !== null ? (string) $by->id : null,
@@ -291,7 +291,7 @@ class NodeConnect
             'owed' => 'confirm', 'updated_at' => now(),
         ]);
         if ($changed !== 1) {
-            return 'You already confirmed this request.';
+            return __('You already confirmed this request.');
         }
         $this->approveIfBoth((string) $row->id);
         $this->deliver((string) $row->id);
@@ -304,13 +304,13 @@ class NodeConnect
     {
         $row = $this->row($id);
         if ($row === null || ! $operator) {
-            return 'Only the owner of this box can refuse.';
+            return __('Only the owner of this box can refuse.');
         }
         if ($row->status !== 'pending') {
-            return 'This request is already decided.';
+            return __('This request is already decided.');
         }
         if (! $this->close($row, 'here', $mismatch ? 'mismatch' : 'refused', 'refuse')) {
-            return 'This request is already decided.';
+            return __('This request is already decided.');
         }
         $this->deliver((string) $row->id);
 
@@ -322,16 +322,16 @@ class NodeConnect
     {
         $row = $this->row($id);
         if ($row === null || ! $operator) {
-            return 'Only the owner of this box can do this.';
+            return __('Only the owner of this box can do this.');
         }
         if ($row->owed === null) {
             if ($row->status !== 'pending' || $row->confirmed_here_at === null) {
-                return 'Nothing waits to be sent.';
+                return __('Nothing waits to be sent.');
             }
             DB::table('node_connections')->where('id', $row->id)->update(['owed' => 'confirm', 'updated_at' => now()]);
         }
 
-        return $this->deliver((string) $row->id) ? null : 'The other box did not answer. Try again later.';
+        return $this->deliver((string) $row->id) ? null : __('The other box did not answer. Try again later.');
     }
 
     // ── Lane join (W-0780): the connect half of a setup step that links a box and then asks to join ──

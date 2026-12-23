@@ -26,13 +26,13 @@ class DatabaseRestore
         $out = ['problems' => [], 'notes' => [], 'tables' => [], 'made' => false];
         $m = $this->store->manifest($dir);
         if ($m === null || ($m['kind'] ?? '') !== 'database') {
-            return ['problems' => ['No database backup in this folder.']] + $out;
+            return ['problems' => [__('No database backup in this folder.')]] + $out;
         }
         $folder = SealedFolder::of($m, $key);
         $problem = $folder->problem($allowUnsealed);
         $out['problems'] = $problem !== null ? [$problem] : $this->store->check($dir);
         if ($out['problems'] === [] && ! is_array($m['schema'] ?? null)) {
-            $out['problems'][] = 'This backup holds the rows without the tables (it was made without pg_dump). It cannot be restored into an empty database.';
+            $out['problems'][] = __('This backup holds the rows without the tables (it was made without pg_dump). It cannot be restored into an empty database.');
         }
         if ($out['problems']) {
             return $out;
@@ -65,7 +65,7 @@ class DatabaseRestore
                 $want = $info['rows'] ?? null;
                 $out['tables'][$table] = ['want' => (int) $want, 'loaded' => $loaded];
                 if ($want === null || $loaded !== (int) $want) {
-                    $out['problems'][] = $want === null ? "$table: the backup names no row count." : "$table: the backup names $want rows and $loaded came back.";
+                    $out['problems'][] = $want === null ? __(':table: the backup names no row count.', ['table' => $table]) : __(':table: the backup names :want rows and :loaded came back.', ['table' => $table, 'want' => $want, 'loaded' => $loaded]);
                 }
                 $done += $weights[$table];
                 $progress && $progress(sprintf('%s: %d rows, table %d of %d, %s', $table, $loaded, ++$n, count($written), BackupStore::pace($started, $done, $total)));

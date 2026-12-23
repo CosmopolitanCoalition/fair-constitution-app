@@ -176,7 +176,7 @@ final class CertifyElectionGuide
     {
         $c = $board !== null ? $this->waitingCandidacy($board) : null;
         if ($c === null) {
-            return ['status' => 'refused', 'reason' => 'No candidacy waits for this board now. Nothing was filed.', 'who' => self::WHO];
+            return ['status' => 'refused', 'reason' => __('No candidacy waits for this board now. Nothing was filed.'), 'who' => self::WHO];
         }
         $jurisdiction = DB::table('elections')->where('id', $c->election_id)->value('jurisdiction_id');
 
@@ -244,7 +244,7 @@ final class CertifyElectionGuide
         $e = $board === null ? null : $this->elections($board)->where('status', Election::STATUS_CERTIFIED)
             ->orderByDesc('certified_at')->orderByDesc('id')->first();
         if ($e === null) {
-            return ['status' => 'refused', 'reason' => 'No certified election of this board can be audited now. Nothing was filed.', 'who' => self::WHO];
+            return ['status' => 'refused', 'reason' => __('No certified election of this board can be audited now. Nothing was filed.'), 'who' => self::WHO];
         }
         $filed = CivicFiling::file('F-ELB-006', $holder->user, ['election_id' => (string) $e->id, 'jurisdiction_id' => (string) $e->jurisdiction_id,
             'cause' => trim((string) ($payload['cause'] ?? ''))]);
@@ -289,7 +289,7 @@ final class CertifyElectionGuide
     {
         $e = $board !== null ? $this->waitingElection($board) : null;
         if ($e === null) {
-            return ['status' => 'refused', 'reason' => 'No counted election waits for this board now. Nothing was filed.'];
+            return ['status' => 'refused', 'reason' => __('No counted election waits for this board now. Nothing was filed.')];
         }
 
         return CivicFiling::file('F-ELB-004', $holder->user, ['election_id' => (string) $e->id, 'jurisdiction_id' => (string) $e->jurisdiction_id]);

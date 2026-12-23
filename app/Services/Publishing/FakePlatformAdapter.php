@@ -61,7 +61,7 @@ class FakePlatformAdapter extends RuleCheckedAdapter
         if ($this->failures > 0) {
             $this->failures--;
 
-            return PostResult::failed('The test platform did not answer.');
+            return PostResult::failed(__('The test platform did not answer.'));
         }
         $this->sent[] = ['id' => $draft->id, 'text' => $draft->text, 'files' => count($draft->attachments), 'account' => $credential->accountRef];
 

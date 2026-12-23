@@ -22,7 +22,7 @@ class TwoFactor
     /** Begin setup. Returns the secret and the otpauth address for the app. Nothing is on until confirm(). */
     public function start(string $userId, string $account): array
     {
-        abort_if($this->enabled($userId), 409, 'The second factor is already on.');
+        abort_if($this->enabled($userId), 409, __('The second factor is already on.'));
         $secret = Totp::newSecret();
         DB::table('user_two_factor')->updateOrInsert(['user_id' => $userId], [
             'secret_encrypted' => Crypt::encryptString($secret), 'confirmed_at' => null, 'recovery_codes' => null, 'last_step' => 0,
@@ -92,10 +92,10 @@ class TwoFactor
         if ($this->enabled($userId)) {
             // Lane sec-signin (W-0655): wrong codes inside a session are counted per person and address too.
             $tries = app(SecretTries::class);
-            abort_if($tries->held('second_factor_step', $userId, request(), $userId), 429, 'Too many wrong codes. Wait, then try again.');
+            abort_if($tries->held('second_factor_step', $userId, request(), $userId), 429, __('Too many wrong codes. Wait, then try again.'));
             if ($code === null || $code === '' || ! $this->verify($userId, $code)) {
                 $tries->fail('second_factor_step', $userId, request(), $userId);
-                abort(422, 'Enter a current code from your authenticator app.');
+                abort(422, __('Enter a current code from your authenticator app.'));
             }
             $tries->pass('second_factor_step', $userId, request());
         }

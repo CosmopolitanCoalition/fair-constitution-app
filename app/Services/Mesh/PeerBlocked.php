@@ -13,6 +13,6 @@ class PeerBlocked extends RuntimeException
 {
     public function __construct(public readonly string $serverId)
     {
-        parent::__construct('This node blocked the other node. Nothing is sent to it.');
+        parent::__construct(__('This node blocked the other node. Nothing is sent to it.'));
     }
 }

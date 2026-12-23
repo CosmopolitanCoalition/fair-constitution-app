@@ -57,11 +57,11 @@ class JointLedgerService
         $parties = array_values(array_unique(array_filter($partyAccountIds)));
 
         if (count($parties) < 2) {
-            throw new InvalidArgumentException('A joint ledger is CO-owned. It needs at least two distinct party accounts.');
+            throw new InvalidArgumentException(__('A joint ledger is CO-owned. It needs at least two distinct party accounts.'));
         }
 
         if (! in_array($approvalRule, ['all', 'majority'], true)) {
-            throw new InvalidArgumentException("Unknown approval rule [{$approvalRule}]: all or majority.");
+            throw new InvalidArgumentException(__('Unknown approval rule [:approval_rule]: all or majority.', ['approval_rule' => $approvalRule]));
         }
 
         $known = DB::table('economic_accounts')
@@ -71,7 +71,7 @@ class JointLedgerService
             ->count();
 
         if ($known !== count($parties)) {
-            throw new InvalidArgumentException('Every party must be an open account in this currency.');
+            throw new InvalidArgumentException(__('Every party must be an open account in this currency.'));
         }
 
         return DB::transaction(function () use ($name, $purpose, $currencyId, $parties, $approvalRule, $public) {
@@ -126,13 +126,13 @@ class JointLedgerService
         $this->assertParty($ledgerId, $proposerAccountId);
 
         if (! preg_match('/^\d+(\.\d+)?$/', $amount) || bccomp($amount, '0', 6) !== 1) {
-            throw new InvalidArgumentException('A movement amount must be greater than zero.');
+            throw new InvalidArgumentException(__('A movement amount must be greater than zero.'));
         }
 
         $escrowId = $this->escrowAccountId($ledgerId);
 
         if ($toAccountId === $escrowId) {
-            throw new InvalidArgumentException('A movement leaves the ledger. Funding it is a plain transfer TO its account.');
+            throw new InvalidArgumentException(__('A movement leaves the ledger. Funding it is a plain transfer TO its account.'));
         }
 
         // The recipient must be a real open account — a movement to nowhere
@@ -143,7 +143,7 @@ class JointLedgerService
             ->exists();
 
         if (! $recipientOk) {
-            throw new InvalidArgumentException('Unknown recipient account.');
+            throw new InvalidArgumentException(__('Unknown recipient account.'));
         }
 
         return DB::transaction(function () use ($ledger, $ledgerId, $proposerAccountId, $toAccountId, $amount, $memo) {
@@ -185,7 +185,7 @@ class JointLedgerService
             $movement = DB::table('joint_ledger_movements')->where('id', $movementId)->lockForUpdate()->first();
 
             if ($movement === null || $movement->status !== 'pending') {
-                throw new RuntimeException('That movement is not awaiting agreement.');
+                throw new RuntimeException(__('That movement is not awaiting agreement.'));
             }
 
             $ledger = $this->ledgerRow((string) $movement->joint_ledger_id);
@@ -195,7 +195,7 @@ class JointLedgerService
             $approvals = json_decode((string) $movement->approvals, true) ?: [];
 
             if (in_array($approverAccountId, $approvals, true)) {
-                throw new RuntimeException('You have already approved this movement. One signature is on the record.');
+                throw new RuntimeException(__('You have already approved this movement. One signature is on the record.'));
             }
 
             $approvals[] = $approverAccountId;
@@ -230,7 +230,7 @@ class JointLedgerService
         $id = $this->accounts->accountIdFor('joint_ledgers', $ledgerId, $currencyId);
 
         if ($id === null) {
-            throw new RuntimeException('This joint ledger has no escrow account. It was not opened through the service.');
+            throw new RuntimeException(__('This joint ledger has no escrow account. It was not opened through the service.'));
         }
 
         return $id;
@@ -283,7 +283,7 @@ class JointLedgerService
         $ledger = DB::table('joint_ledgers')->where('id', $ledgerId)->whereNull('deleted_at')->first();
 
         if ($ledger === null) {
-            throw new RuntimeException('Unknown joint ledger.');
+            throw new RuntimeException(__('Unknown joint ledger.'));
         }
 
         return $ledger;
@@ -297,7 +297,7 @@ class JointLedgerService
             ->exists();
 
         if (! $isParty) {
-            throw new RuntimeException('Only a co-owner acts on a joint ledger. Your account is not a party to this one.');
+            throw new RuntimeException(__('Only a co-owner acts on a joint ledger. Your account is not a party to this one.'));
         }
     }
 

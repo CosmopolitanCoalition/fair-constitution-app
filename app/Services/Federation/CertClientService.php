@@ -25,11 +25,11 @@ class CertClientService
     {
         $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
         if ($key === false) {
-            throw new RuntimeException('TLS keypair generation failed.');
+            throw new RuntimeException(__('TLS keypair generation failed.'));
         }
         $csr = openssl_csr_new(['commonName' => $fqdn], $key, ['digest_alg' => 'sha256']);
         if ($csr === false) {
-            throw new RuntimeException('CSR generation failed for '.$fqdn.'.');
+            throw new RuntimeException(__('CSR generation failed for :fqdn.', ['fqdn' => $fqdn]));
         }
 
         $csrPem = '';
@@ -76,7 +76,7 @@ class CertClientService
     {
         $dir = (string) config('cga.broker.tls_path', storage_path('app/mesh-tls'));
         if (! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) {
-            throw new RuntimeException("Could not create TLS directory {$dir}.");
+            throw new RuntimeException(__('Could not create TLS directory :dir.', ['dir' => $dir]));
         }
 
         $keyPath = $dir.'/'.$fqdn.'.key';

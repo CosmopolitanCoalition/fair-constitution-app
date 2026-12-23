@@ -87,10 +87,10 @@ class JoinLinks
     public function send(User $by, string $kind, ?string $peerId, string $targetRef, array $scopes, ?string $message, bool $ownBox = false): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for join requests yet.';
+            return __('This box is not ready for join requests yet.');
         }
         if (! in_array($kind, self::KINDS, true)) {
-            return 'Choose what you want to join.';
+            return __('Choose what you want to join.');
         }
         // relationship-roles lane (W-0492): a household rule can refuse person ties to members named with a word. Ties is the one reader.
         if ($kind === 'person' && ($why = app(\App\Services\Relationships\Ties::class)->refusesAnywhere((string) $by->id, \App\Services\Relationships\Ties::PERSON_INVITE)) !== null) {
@@ -98,7 +98,7 @@ class JoinLinks
         }
         $scopes = $this->cleanScopes($scopes);
         if ($scopes === []) {
-            return 'Choose at least one thing to ask for.';
+            return __('Choose at least one thing to ask for.');
         }
         $message = $message !== null && trim($message) !== '' ? mb_substr(trim($message), 0, 500) : null;
         $targetRef = mb_substr(trim($targetRef), 0, 190);
@@ -114,25 +114,25 @@ class JoinLinks
         $target = $this->resolve($kind, $targetRef);
         if ($target === null) {
             return match ($kind) {
-                'household' => 'No household was found. Enter the email address of a head of the household.',
-                'organization' => 'No organization was found. Enter the code of the organization.',
-                default => 'No person with that email address was found on this box.',
+                'household' => __('No household was found. Enter the email address of a head of the household.'),
+                'organization' => __('No organization was found. Enter the code of the organization.'),
+                default => __('No person with that email address was found on this box.'),
             };
         }
         if ($kind === 'person' && $target['id'] === $me) {
-            return 'You cannot send a request to yourself.';
+            return __('You cannot send a request to yourself.');
         }
         if ($kind === 'household' && DB::table('household_members')->where('household_id', $target['id'])->where('user_id', $me)->where('status', 'active')->exists()) {
-            return 'You are already a member of this household.';
+            return __('You are already a member of this household.');
         }
 
         $same = fn (string $table) => DB::table($table)->where('direction', 'local')->where('kind', $kind)->where('requester_user_id', $me)
             ->when($target['id'] === null, fn ($q) => $q->whereNull('target_id'), fn ($q) => $q->where('target_id', $target['id']));
         if ($same('join_requests')->where('status', 'pending')->exists()) {
-            return 'You already have a request waiting there.';
+            return __('You already have a request waiting there.');
         }
         if ($same('peer_links')->where('status', 'active')->exists()) {
-            return 'You already have a link there.';
+            return __('You already have a link there.');
         }
 
         $id = (string) Str::uuid();
@@ -153,17 +153,17 @@ class JoinLinks
     private function sendRemote(User $by, string $kind, string $peerId, string $targetRef, array $scopes, ?string $message, bool $ownBox = false): ?string
     {
         if (! $this->federationOn()) {
-            return 'Links to other boxes are switched off on this box.';
+            return __('Links to other boxes are switched off on this box.');
         }
         if (in_array($kind, self::NODE_KINDS, true) && ! $this->isOperator($by)) {
-            return 'Only the operator of this box can ask another box for this.';
+            return __('Only the operator of this box can ask another box for this.');
         }
         $peer = Str::isUuid($peerId) ? FederationPeer::query()->find($peerId) : null;
         if ($peer === null || ! $peer->isTrusted()) {
-            return 'This box does not know that box yet.';
+            return __('This box does not know that box yet.');
         }
         if ($kind !== 'community' && $targetRef === '') {
-            return 'Say who or what you want to join on the other box.';
+            return __('Say who or what you want to join on the other box.');
         }
 
         $me = (string) $by->id;
@@ -171,7 +171,7 @@ class JoinLinks
         $same = fn (string $table) => DB::table($table)->where('direction', 'outgoing')->where('kind', $kind)->where('peer_server_id', $server)
             ->when(! in_array($kind, self::NODE_KINDS, true), fn ($q) => $q->where('requester_user_id', $me));
         if ($same('join_requests')->where('status', 'pending')->when($targetRef !== '', fn ($q) => $q->where('target_ref', $targetRef))->exists()) {
-            return 'A request is already waiting there.';
+            return __('A request is already waiting there.');
         }
 
         $id = (string) Str::uuid();
@@ -195,7 +195,7 @@ class JoinLinks
         // The other node may have answered that it holds no such target.
         $row = DB::table('join_requests')->where('id', $id)->first();
         if ($row !== null && $row->status === 'refused') {
-            return 'The other box did not find that. Check the address and send the request again.';
+            return __('The other box did not find that. Check the address and send the request again.');
         }
 
         return null;
@@ -220,10 +220,10 @@ class JoinLinks
     {
         $row = $this->ready() ? DB::table('join_requests')->where('id', $requestId)->first() : null;
         if ($row === null || ! $this->mayDecide($by, $row)) {
-            return 'This request is not yours to decide.';
+            return __('This request is not yours to decide.');
         }
         if ($row->status !== 'pending') {
-            return 'This request is already decided.';
+            return __('This request is already decided.');
         }
         // join-approval lane (W-0615): only a community request, decided by an operator, replaces the pinned key of a known node.
         if ($approve && ($why = app(JoinApproval::class)->refusesApproval($row)) !== null) {
@@ -232,7 +232,7 @@ class JoinLinks
         $asked = $this->listOf($row->scopes);
         $granted = $approve ? ($scopes === null ? $asked : array_values(array_intersect($asked, $this->cleanScopes($scopes)))) : [];
         if ($approve && $granted === []) {
-            return 'Choose at least one thing to allow, or refuse the request.';
+            return __('Choose at least one thing to allow, or refuse the request.');
         }
         $note = $note !== null && trim($note) !== '' ? mb_substr(trim($note), 0, 300) : null;
         $remote = $row->direction === 'incoming';
@@ -263,7 +263,7 @@ class JoinLinks
             return true;
         });
         if (! $done) {
-            return 'This request is already decided.';
+            return __('This request is already decided.');
         }
         // join-approval lane (W-0615): an approved node join makes the node a known node before it is told.
         app(JoinApproval::class)->afterDecision($row, $approve);
@@ -289,13 +289,13 @@ class JoinLinks
     {
         $row = $this->ready() ? DB::table('join_requests')->where('id', $requestId)->first() : null;
         if ($row === null || ! $this->onRequesterSide($row, $this->standing($by))) {
-            return 'This request is not yours.';
+            return __('This request is not yours.');
         }
         $remote = $row->direction === 'outgoing';
         $changed = DB::table('join_requests')->where('id', $row->id)->where('status', 'pending')
             ->update(['status' => 'withdrawn', 'decided_at' => now(), 'owed' => $remote ? 'withdraw' : null, 'updated_at' => now()]);
         if ($changed !== 1) {
-            return 'This request is already decided.';
+            return __('This request is already decided.');
         }
         $this->record((string) $row->wire_id, 'withdrawn', $by, null, []);
         if ($remote) {
@@ -322,17 +322,17 @@ class JoinLinks
     {
         $row = $this->ready() ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($row === null) {
-            return ['This link is not yours.', null];
+            return [__('This link is not yours.'), null];
         }
         $standing = $this->standing($by);
         // The binding check for an organization asks the organizations module, as decide() does.
         $target = $this->onTargetSide($row, $standing) && $this->approves($by, (string) $row->kind, $row->target_id !== null ? (string) $row->target_id : null);
         $requester = $this->onRequesterSide($row, $standing);
         if (! $target && ! $requester) {
-            return ['This link is not yours.', null];
+            return [__('This link is not yours.'), null];
         }
         if ($row->status !== 'active') {
-            return ['This link has already ended.', null];
+            return [__('This link has already ended.'), null];
         }
         // The places this box holds through the link go back first. The link ends when the other node confirms.
         if ($row->direction !== 'local' && $row->kind === 'community') {
@@ -371,7 +371,7 @@ class JoinLinks
             'ended_at' => now(), 'owed' => $remote ? 'end' : null, 'updated_at' => now(),
         ]);
         if ($changed !== 1) {
-            return 'This link has already ended.';
+            return __('This link has already ended.');
         }
         $this->record((string) $row->wire_id, 'ended', $by, null, ['side' => $side]);
         $this->leaveHouseholdHere($row);
@@ -831,7 +831,7 @@ class JoinLinks
         if ($row->owed === 'request' && in_array($state, ['not_found', 'invalid', 'conflict'], true)) {
             // The other node holds no such household, organization or person, or it did not take the request. The request ends here.
             DB::table('join_requests')->where('id', $id)->where('status', 'pending')->update([
-                'status' => 'refused', 'decision_note' => $state === 'not_found' ? 'The other box did not find it.' : 'The other box did not take the request.',
+                'status' => 'refused', 'decision_note' => $state === 'not_found' ? __('The other box did not find it.') : __('The other box did not take the request.'),
                 'decided_at' => now(), 'owed' => null, 'updated_at' => now(),
             ]);
             $this->record((string) $row->wire_id, $state === 'not_found' ? 'not_found' : 'not_taken', null, (string) $row->peer_server_id, []);

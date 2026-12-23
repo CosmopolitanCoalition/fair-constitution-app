@@ -45,6 +45,6 @@ class BoxCopyStep implements ShouldQueue
     public function failed(?\Throwable $e): void
     {
         \Illuminate\Support\Facades\DB::table('box_copies')->where('id', $this->copyId)->where('chain', (string) $this->chain)->where('status', 'running')
-            ->update(['status' => 'failed', 'message' => 'The copy stopped before the end. Press Go on to copy the rest.', 'updated_at' => now()]);
+            ->update(['status' => 'failed', 'message' => __('The copy stopped before the end. Press Go on to copy the rest.'), 'updated_at' => now()]);
     }
 }

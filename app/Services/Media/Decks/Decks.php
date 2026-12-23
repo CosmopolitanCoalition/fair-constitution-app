@@ -186,25 +186,25 @@ class Decks
     public function build(User $user, string $projectId, string $concept, ?string $title = null, bool $useModel = true): array
     {
         if (! $this->ready()) {
-            return ['error' => 'This box needs a database update before that can be saved.'];
+            return ['error' => __('This box needs a database update before that can be saved.')];
         }
         $p = $this->projects->find($projectId);
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p)) {
-            return ['error' => 'That project was not found.'];
+            return ['error' => __('That project was not found.')];
         }
         if (! $this->mayChange($user, $p)) {
-            return ['error' => self::MANAGERS_ONLY];
+            return ['error' => __(self::MANAGERS_ONLY)];
         }
         if ($p->status !== 'active') {
-            return ['error' => 'Bring the project back from the archive first.'];
+            return ['error' => __('Bring the project back from the archive first.')];
         }
         $concept = trim(DeckShape::clean($concept));
         $title = $title !== null ? trim(DeckShape::clean($title)) : '';
         if ($concept === '') {
-            return ['error' => 'Write the concept first. A few lines are enough.'];
+            return ['error' => __('Write the concept first. A few lines are enough.')];
         }
         if (mb_strlen($concept) > self::CONCEPT_MAX) {
-            return ['error' => 'The concept is too long. Keep it to a few lines.'];
+            return ['error' => __('The concept is too long. Keep it to a few lines.')];
         }
         $title = mb_substr($title, 0, DeckShape::TITLE_MAX);
 
@@ -216,11 +216,11 @@ class Decks
         if ($llm !== null) {
             $raw = $this->drafter->draft($concept, $title !== '' ? $title : null, $llm);
             if ($raw === null) {
-                return ['error' => self::NO_ANSWER];
+                return ['error' => __(self::NO_ANSWER)];
             }
             $draft = DeckShape::read($raw);
             if ($draft === null) {
-                return ['error' => self::REFUSED];
+                return ['error' => __(self::REFUSED)];
             }
             $name = $title !== '' ? $title : $draft['title'];
             $slides = $draft['slides'];
@@ -268,7 +268,7 @@ class Decks
         foreach (DeckShape::ROLES as $role => $layout) {
             $slides[] = $role === 'title'
                 ? ['role' => $role, 'layout' => $layout, 'heading' => $title, 'body' => $concept, 'notes' => '']
-                : ['role' => $role, 'layout' => $layout, 'heading' => self::TEMPLATE_HEADINGS[$role], 'body' => '', 'notes' => ''];
+                : ['role' => $role, 'layout' => $layout, 'heading' => \App\Support\Words::of(self::TEMPLATE_HEADINGS[$role]), 'body' => '', 'notes' => ''];
         }
 
         return $slides;
@@ -284,7 +284,7 @@ class Decks
         }
         $name = trim(DeckShape::clean($name));
         if ($name === '') {
-            return 'Give the deck a name first.';
+            return __('Give the deck a name first.');
         }
         DB::table(ContentProjects::ITEMS)->where('id', $deck->id)->update(['name' => mb_substr($name, 0, 200), 'updated_at' => now()]);
 
@@ -305,17 +305,17 @@ class Decks
         }
         $slide = $this->slide((string) $deck->id, $slideId);
         if ($slide === null) {
-            return 'That slide was not found.';
+            return __('That slide was not found.');
         }
         $layout = (string) ($d['layout'] ?? $slide->layout);
         if (! in_array($layout, self::LAYOUTS, true)) {
-            return 'That layout does not exist.';
+            return __('That layout does not exist.');
         }
         $heading = trim(DeckShape::clean((string) ($d['heading'] ?? '')));
         $body = trim(DeckShape::clean((string) ($d['body'] ?? '')));
         $notes = trim(DeckShape::clean((string) ($d['notes'] ?? '')));
         if (mb_strlen($heading) > DeckShape::HEADING_MAX || mb_strlen($body) > self::TEXT_MAX || mb_strlen($notes) > self::TEXT_MAX) {
-            return 'That text is too long for one slide.';
+            return __('That text is too long for one slide.');
         }
         $picture = null;
         $choice = trim((string) ($d['picture_path'] ?? ''));
@@ -345,18 +345,18 @@ class Decks
             return ['error' => $problem];
         }
         if (! in_array($layout, self::LAYOUTS, true)) {
-            return ['error' => 'That layout does not exist.'];
+            return ['error' => __('That layout does not exist.')];
         }
         $rows = $this->slideRows((string) $deck->id);
         if (count($rows) >= self::MAX_SLIDES) {
-            return ['error' => 'A deck holds at most '.self::MAX_SLIDES.' slides.'];
+            return ['error' => __('A deck holds at most :max_slides slides.', ['max_slides' => self::MAX_SLIDES])];
         }
         $ids = array_map(fn ($s) => (string) $s->id, $rows);
         $at = count($ids);
         if ($afterId !== null && $afterId !== '') {
             $found = array_search($afterId, $ids, true);
             if ($found === false) {
-                return ['error' => 'That slide was not found.'];
+                return ['error' => __('That slide was not found.')];
             }
             $at = (int) $found + 1;
         }
@@ -385,10 +385,10 @@ class Decks
         $ids = array_map(fn ($s) => (string) $s->id, $this->slideRows((string) $deck->id));
         $at = array_search($slideId, $ids, true);
         if ($at === false) {
-            return 'That slide was not found.';
+            return __('That slide was not found.');
         }
         if (count($ids) === 1) {
-            return 'A deck keeps at least one slide.';
+            return __('A deck keeps at least one slide.');
         }
         array_splice($ids, (int) $at, 1);
         DB::transaction(function () use ($slideId, $ids) {
@@ -412,7 +412,7 @@ class Decks
             return $problem;
         }
         if (! $confirmed) {
-            return 'Confirm first. Removing the deck also removes its slides, and it cannot be undone.';
+            return __('Confirm first. Removing the deck also removes its slides, and it cannot be undone.');
         }
         DB::transaction(function () use ($deck) {
             DB::table(self::SLIDES)->where('deck_id', $deck->id)->delete();
@@ -441,7 +441,7 @@ class Decks
         sort($sortedNew);
         sort($sortedOld);
         if ($sortedNew !== $sortedOld) {
-            return 'The new order must hold every slide of the deck once.';
+            return __('The new order must hold every slide of the deck once.');
         }
         DB::transaction(fn () => $this->number($order));
         $this->touch($deck, (string) $p->id);
@@ -546,13 +546,13 @@ class Decks
     {
         [$p, $deck] = $this->located($projectId, $deckId);
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p)) {
-            return [null, null, self::NOT_FOUND];
+            return [null, null, __(self::NOT_FOUND)];
         }
         if (! $this->mayChange($user, $p)) {
-            return [null, null, self::MANAGERS_ONLY];
+            return [null, null, __(self::MANAGERS_ONLY)];
         }
         if ($p->status !== 'active') {
-            return [null, null, 'Bring the project back from the archive first.'];
+            return [null, null, __('Bring the project back from the archive first.')];
         }
 
         return [$p, $deck, null];
@@ -601,18 +601,18 @@ class Decks
         [$ownerKind, $ownerId] = ContentProjects::owner($p);
         $root = $this->folder->root($ownerKind, $ownerId);
         if ($root === null) {
-            return [null, $ownerKind === MediaOwnerFolder::PERSON ? 'Connect your media folder first. Pictures come from there.' : 'The files folder of the organization cannot be used on this box.'];
+            return [null, $ownerKind === MediaOwnerFolder::PERSON ? __('Connect your media folder first. Pictures come from there.') : __('The files folder of the organization cannot be used on this box.')];
         }
         $full = $this->folder->resolve($root, $choice);
         if ($full === null || ! is_file($full)) {
-            return [null, 'That picture is not in the media folder.'];
+            return [null, __('That picture is not in the media folder.')];
         }
         if (self::pictureType($full) === null) {
-            return [null, 'Choose a picture file: PNG, JPEG, GIF or WebP.'];
+            return [null, __('Choose a picture file: PNG, JPEG, GIF or WebP.')];
         }
         $rel = $this->folder->relative($root, $full);
 
-        return $rel === null ? [null, 'That picture is not in the media folder.'] : [$rel, null];
+        return $rel === null ? [null, __('That picture is not in the media folder.')] : [$rel, null];
     }
 
     private function touch(object $deck, string $projectId): void

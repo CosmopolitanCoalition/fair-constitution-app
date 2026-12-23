@@ -133,8 +133,7 @@ final class MediaMeta
         }
 
         throw new InvalidArgumentException(
-            "Unknown media id [{$id}]: regenerate config/cga/media.php "
-            . '(box scripts/i18n/build_media_registry.mjs), upload it, or check the id.'
+            __('Unknown media id [:id]: regenerate config/cga/media.php (box scripts/i18n/build_media_registry.mjs), upload it, or check the id.', ['id' => $id])
         );
     }
 
@@ -172,7 +171,7 @@ final class MediaMeta
         $byId = [];
         $order = [];
 
-        foreach (config('cga.media.videos', []) as $video) {
+        foreach (\App\Support\Words::of(config('cga.media.videos', []), ['title', 'description', 'summary', 'label']) as $video) {
             $record = self::enrich($video) + ['source' => 'registry'];
             $byId[$record['id']] = $record;
             $order[] = $record['id'];

@@ -175,7 +175,7 @@ final class ElementorToBlocks
                 break;
             default:
                 if (in_array($w, self::LAYOUT_ONLY, true)) {
-                    $this->notMapped[] = $w.' (layout only, left out)';
+                    $this->notMapped[] = __(':value (layout only, left out)', ['value' => $w]);
 
                     return;
                 }

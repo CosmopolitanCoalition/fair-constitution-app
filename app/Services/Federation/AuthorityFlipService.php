@@ -44,7 +44,7 @@ class AuthorityFlipService
             $juris = DB::table('jurisdictions')->where('id', $rootId)->whereNull('deleted_at')->first();
 
             if ($juris === null) {
-                throw new RuntimeException("Unknown jurisdiction {$rootId}.");
+                throw new RuntimeException(__('Unknown jurisdiction :root_id.', ['root_id' => $rootId]));
             }
             if ($juris->authoritative_server_id !== null) {
                 if ((string) $juris->authoritative_server_id === (string) $peer->server_id) {
@@ -56,7 +56,7 @@ class AuthorityFlipService
                         return $existing; // already flipped to this peer
                     }
                 }
-                throw new RuntimeException('Jurisdiction is authoritative on another server — cannot export.');
+                throw new RuntimeException(__('Jurisdiction is authoritative on another server — cannot export.'));
             }
 
             $descendants = $this->partition->descendants($rootId);
@@ -114,7 +114,7 @@ class AuthorityFlipService
 
         if ($fromPeer->public_key === null
             || ! InstanceIdentityService::verify((string) $fromPeer->public_key, $this->partition->signingPayload($manifest), $signature)) {
-            throw new RuntimeException('Partition bundle signature invalid.');
+            throw new RuntimeException(__('Partition bundle signature invalid.'));
         }
 
         $descendants = array_map('strval', (array) ($manifest['descendant_ids'] ?? []));

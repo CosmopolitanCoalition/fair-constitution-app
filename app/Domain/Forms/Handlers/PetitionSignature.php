@@ -49,7 +49,7 @@ class PetitionSignature implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'A petition is signed by a resident. System filing is not defined.',
+                __('A petition is signed by a resident. System filing is not defined.'),
                 'Art. I'
             );
         }
@@ -58,7 +58,7 @@ class PetitionSignature implements FormHandler
 
         if ($petition === null) {
             throw new ConstitutionalViolation(
-                'F-IND-010 targets an unknown petition.',
+                __('F-IND-010 targets an unknown petition.'),
                 'CGA Forms Catalog (F-IND-010)'
             );
         }

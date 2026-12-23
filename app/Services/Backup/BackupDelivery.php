@@ -69,57 +69,57 @@ class BackupDelivery
             $destination = rtrim(str_replace('\\', '/', $destination), '/');
             $root = rtrim(str_replace('\\', '/', (string) config('backup.root')), '/');
             if ($destination === '' || ! preg_match('#^(/|[A-Za-z]:/)#', $destination.'/') || str_contains($destination, '..')) {
-                $fail('destination', 'Give the full path of a folder, for example /mnt/backup.');
+                $fail('destination', __('Give the full path of a folder, for example /mnt/backup.'));
             }
             if ($destination === $root || str_starts_with($destination.'/', $root.'/')) {
-                $fail('destination', 'Choose a folder outside the place where this box keeps its own backups.');
+                $fail('destination', __('Choose a folder outside the place where this box keeps its own backups.'));
             }
             foreach ([public_path(), storage_path('app/public')] as $served) {
                 $served = rtrim(str_replace('\\', '/', $served), '/');
                 if ($destination === $served || str_starts_with($destination.'/', $served.'/')) {
-                    $fail('destination', 'Choose a folder that this box does not give out on the web.');
+                    $fail('destination', __('Choose a folder that this box does not give out on the web.'));
                 }
             }
             $secret = '';
         } elseif ($kind === 'rsync') {
             if (! preg_match('#^[A-Za-z0-9_][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9.-]*:/[A-Za-z0-9._/-]*$#', $destination) || str_contains($destination, '..')) {
-                $fail('destination', 'Write it as user@host:/folder.');
+                $fail('destination', __('Write it as user@host:/folder.'));
             }
             $options['port'] = max(1, min(65535, (int) ($d['port'] ?? 22) ?: 22));
         } elseif ($kind === 's3') {
             if (! preg_match('/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/', $destination)) {
-                $fail('destination', 'Give the name of the bucket.');
+                $fail('destination', __('Give the name of the bucket.'));
             }
             $endpoint = rtrim(trim((string) ($d['endpoint'] ?? '')), '/');
             if (! preg_match('#^https?://[A-Za-z0-9.-]+(:\d+)?(/[A-Za-z0-9._/-]*)?$#', $endpoint)) {
-                $fail('endpoint', 'Give the address of the storage service, starting with https://.');
+                $fail('endpoint', __('Give the address of the storage service, starting with https://.'));
             }
             $prefix = trim((string) ($d['prefix'] ?? ''), '/ ');
             if ($prefix !== '' && ! $this->store->safePath($prefix)) {
-                $fail('prefix', 'Use letters, numbers, dots, dashes and slashes for the folder inside the bucket.');
+                $fail('prefix', __('Use letters, numbers, dots, dashes and slashes for the folder inside the bucket.'));
             }
             $region = trim((string) ($d['region'] ?? '')) ?: 'us-east-1';
             if (! preg_match('/^[a-z0-9-]{1,40}$/', $region)) {
-                $fail('region', 'Give the region as the service writes it, for example us-east-1.');
+                $fail('region', __('Give the region as the service writes it, for example us-east-1.'));
             }
             $options = ['endpoint' => $endpoint, 'region' => $region, 'prefix' => $prefix];
             $accessKey = trim((string) ($d['access_key'] ?? ''));
             if ($secret !== '' && $accessKey === '') {
-                $fail('access_key', 'Give the access key that belongs to the secret key.');
+                $fail('access_key', __('Give the access key that belongs to the secret key.'));
             }
             if ($secret === '' && ! ($old && $old->kind === 's3' && $old->secret_id)) {
-                $fail('secret', 'Give the access key and the secret key of the bucket.');
+                $fail('secret', __('Give the access key and the secret key of the bucket.'));
             }
             $secret = $secret === '' ? '' : (string) json_encode(['key' => $accessKey, 'secret' => $secret]);
         } else {
-            $fail('kind', 'Choose a folder, an rsync destination or a bucket.');
+            $fail('kind', __('Choose a folder, an rsync destination or a bucket.'));
         }
         $secretId = $old && $old->kind === $kind ? $old->secret_id : null;
         if ($kind === 'folder') {
             $secretId = null;
         } elseif ($secret !== '') {
             if (! Schema::hasTable('user_secrets')) {
-                $fail('secret', 'This box has no credential vault yet, so the key cannot be stored.');
+                $fail('secret', __('This box has no credential vault yet, so the key cannot be stored.'));
             }
             $secretId = PersonalSecrets::keep($userId, 'Backup target', 'backup_target', $secret);
         }
@@ -188,11 +188,11 @@ class BackupDelivery
         try {
             $problems = $this->store->check($dir);
             if ($problems) {
-                throw new \RuntimeException('The backup did not pass its check, so it was not sent. '.implode(' ', array_slice($problems, 0, 5)));
+                throw new \RuntimeException(__('The backup did not pass its check, so it was not sent.').' '.implode(' ', array_slice($problems, 0, 5)));
             }
             $manifest = $this->store->manifest($dir) ?? [];
             if (! BackupSeal::isSealed($manifest)) {
-                throw new \RuntimeException('This backup has no seal, so it was not sent. The next backup is sealed and is sent then.');
+                throw new \RuntimeException(__('This backup has no seal, so it was not sent. The next backup is sealed and is sent then.'));
             }
             // A backup of an earlier key of this box is sealed too. Its signature is checked only when the key is still here.
             $key = BackupSeal::configuredKey();
@@ -203,7 +203,7 @@ class BackupDelivery
                 'folder' => $this->toFolder($target, "$kind/$backup", $dir, $files, $tick),
                 'rsync' => $this->toRsync($target, "$kind/$backup", $dir, $files, $tick, $progress),
                 's3' => $this->toS3($target, "$kind/$backup", $dir, $files, $tick),
-                default => throw new \RuntimeException('The backup target has an unknown kind.'),
+                default => throw new \RuntimeException(__('The backup target has an unknown kind.')),
             };
             DB::table('backup_events')->where('id', $id)->update(['status' => 'done', 'finished_at' => now(), 'updated_at' => now()]);
 
@@ -223,7 +223,7 @@ class BackupDelivery
     {
         $dest = rtrim((string) $target->destination, '/').'/'.$sub;
         if (! is_dir($dest) && ! @mkdir($dest, 0700, true) && ! is_dir($dest)) {
-            throw new \RuntimeException('The backup folder cannot be reached or written. Check that the disk or share is connected.');
+            throw new \RuntimeException(__('The backup folder cannot be reached or written. Check that the disk or share is connected.'));
         }
         $n = 0;
         $bytes = 0;
@@ -234,19 +234,19 @@ class BackupDelivery
             $size = (int) filesize($from);
             if (! (is_file($to) && filesize($to) === $size && hash_equals($sha, (string) hash_file('sha256', $to)))) {
                 if (! is_dir(dirname($to)) && ! @mkdir(dirname($to), 0700, true) && ! is_dir(dirname($to))) {
-                    throw new \RuntimeException("The folder for $path cannot be made at the target.");
+                    throw new \RuntimeException(__('The folder for :path cannot be made at the target.', ['path' => $path]));
                 }
                 $in = fopen($from, 'rb');
                 $out = @fopen("$to.part", 'wb');
                 if (! $in || ! $out) {
-                    throw new \RuntimeException("$path cannot be written at the target.");
+                    throw new \RuntimeException(__(':path cannot be written at the target.', ['path' => $path]));
                 }
                 stream_copy_to_stream($in, $out);
                 fclose($in);
                 fclose($out);
                 if (! hash_equals($sha, (string) hash_file('sha256', "$to.part"))) {
                     @unlink("$to.part");
-                    throw new \RuntimeException("$path did not arrive whole at the target.");
+                    throw new \RuntimeException(__(':path did not arrive whole at the target.', ['path' => $path]));
                 }
                 rename("$to.part", $to);
             }
@@ -267,7 +267,7 @@ class BackupDelivery
         $rsync = $finder->find('rsync');
         $ssh = $finder->find('ssh');
         if ($rsync === null || $ssh === null) {
-            throw new \RuntimeException('This box has no rsync or ssh program. Rebuild the app container, or choose a folder as the backup target.');
+            throw new \RuntimeException(__('This box has no rsync or ssh program. Rebuild the app container, or choose a folder as the backup target.'));
         }
         [$login, $path] = explode(':', (string) $target->destination, 2);
         $remote = rtrim($path, '/').'/'.$sub;
@@ -279,7 +279,7 @@ class BackupDelivery
             file_put_contents($keyFile, rtrim(str_replace("\r", '', $key))."\n");
         }
         $sshArgs = [$ssh, '-p', (string) ($this->options($target)['port'] ?? 22), '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new',
-            '-o', 'UserKnownHostsFile='.storage_path('app/backup-known-hosts'), ...($keyFile ? ['-i', $keyFile, '-o', 'IdentitiesOnly=yes'] : [])];
+            '-o', __('UserKnownHostsFile=:value', ['value' => storage_path('app/backup-known-hosts')]), ...($keyFile ? ['-i', $keyFile, '-o', 'IdentitiesOnly=yes'] : [])];
         $shell = implode(' ', array_map('escapeshellarg', $sshArgs));
         try {
             $this->command([...$sshArgs, $login, 'mkdir -p '.escapeshellarg($remote)]);
@@ -298,7 +298,7 @@ class BackupDelivery
         $o = $this->options($target);
         $cred = json_decode((string) $this->secret($target), true);
         if (! is_array($cred) || empty($cred['key']) || empty($cred['secret'])) {
-            throw new \RuntimeException('The keys of the bucket cannot be opened. Set the backup target again.');
+            throw new \RuntimeException(__('The keys of the bucket cannot be opened. Set the backup target again.'));
         }
         $prefix = ($o['prefix'] ?? '') !== '' ? $o['prefix'].'/' : '';
         $n = 0;
@@ -308,7 +308,7 @@ class BackupDelivery
             $sha = $files[$path]['sha256'] ?? (string) hash_file('sha256', $from);
             $size = (int) filesize($from);
             if ($size > self::S3_MAX_BYTES) {
-                throw new \RuntimeException("$path is larger than 5 GB, the most one upload to a bucket carries. Use a folder or rsync target for this backup.");
+                throw new \RuntimeException(__(':path is larger than 5 GB, the most one upload to a bucket carries. Use a folder or rsync target for this backup.', ['path' => $path]));
             }
             $key = $prefix.$sub.'/'.$path;
             $head = $this->s3('HEAD', $o, $cred, (string) $target->destination, $key, hash('sha256', ''));
@@ -317,7 +317,7 @@ class BackupDelivery
                 $put = $this->s3('PUT', $o, $cred, (string) $target->destination, $key, $sha, ['x-amz-meta-sha256' => $sha], $body);
                 is_resource($body) && fclose($body);
                 if (! $put->successful()) {
-                    throw new \RuntimeException("The bucket refused $path (answer {$put->status()}).");
+                    throw new \RuntimeException(__('The bucket refused :path (answer :status).', ['path' => $path, 'status' => $put->status()]));
                 }
             }
             $bytes += $size;
@@ -352,7 +352,7 @@ class BackupDelivery
             $signingKey = hash_hmac('sha256', (string) $part, $signingKey, true);
         }
         unset($headers['host']);
-        $headers['Authorization'] = 'AWS4-HMAC-SHA256 Credential='.$cred['key'].'/'.$scope.', SignedHeaders='.$signed.', Signature='.hash_hmac('sha256', $toSign, $signingKey);
+        $headers['Authorization'] = __('AWS4-HMAC-SHA256 Credential=:key/:scope, SignedHeaders=:signed, Signature=:value', ['key' => $cred['key'], 'scope' => $scope, 'signed' => $signed, 'value' => hash_hmac('sha256', $toSign, $signingKey)]);
         $request = Http::withHeaders($headers)->connectTimeout(15)->timeout(max(30, (int) config('backup.transfer_timeout', 3000)));
         if ($body !== null) {
             $request = $request->withBody(Utils::streamFor($body), 'application/octet-stream');

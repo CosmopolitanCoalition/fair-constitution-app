@@ -44,9 +44,9 @@ class NodeController extends Controller
         return Inertia::render('Node/Data', [
             // A store that belongs to a kit that is off is left out.
             'stores' => collect(NodeCatalog::datastores())->filter(fn ($s) => $kits->storeOn($s['id']))->values()->map(fn ($s) => $s + ['count' => $s['table'] ? ($counts[$s['table']] ?? null) : null])->all(),
-            'audiences' => NodeCatalog::AUDIENCES,
-            'rights' => NodeCatalog::ASSISTANT_RIGHTS,
-            'after' => NodeCatalog::AFTER_RELATIONSHIP,
+            'audiences' => \App\Support\Words::of(NodeCatalog::AUDIENCES),
+            'rights' => \App\Support\Words::of(NodeCatalog::ASSISTANT_RIGHTS),
+            'after' => \App\Support\Words::of(NodeCatalog::AFTER_RELATIONSHIP),
             'replication' => NodeCatalog::replication(),
         ]);
     }

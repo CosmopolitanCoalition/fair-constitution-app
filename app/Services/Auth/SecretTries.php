@@ -94,10 +94,10 @@ class SecretTries
     {
         $user = $request->user();
         $uid = (string) $user->getKey();
-        abort_if($this->held('password_check', $uid, $request, $uid), 429, 'Too many wrong tries. Wait, then try again.');
+        abort_if($this->held('password_check', $uid, $request, $uid), 429, __('Too many wrong tries. Wait, then try again.'));
         if (! Hash::check($password, (string) $user->password)) {
             $this->fail('password_check', $uid, $request, $uid);
-            abort(422, 'Password is not correct.');
+            abort(422, __('Password is not correct.'));
         }
         $this->pass('password_check', $uid, $request);
     }

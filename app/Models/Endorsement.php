@@ -108,7 +108,7 @@ class Endorsement extends Model
         return match ($type) {
             'user', 'users' => self::ENDORSER_USER,
             'organization', 'organizations' => self::ENDORSER_ORGANIZATION,
-            default => throw new \InvalidArgumentException('Unknown endorsement type.'),
+            default => throw new \InvalidArgumentException(__('Unknown endorsement type.')),
         };
     }
 

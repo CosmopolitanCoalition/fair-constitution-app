@@ -230,7 +230,7 @@ class DisplayActs
             return ['refused' => $refused, 'mode' => $before ?? $this->modes->current($display, $userId), 'said' => $refused];
         }
         $now = $this->modes->current($display, $userId);
-        $said = $now['dictation'] ? 'Dictation mode. Say '.($now['end_words'][0] ?? 'end dictation').' when you are done.' : $now['name'].' mode.';
+        $said = $now['dictation'] ? __('Dictation mode. Say :end_words when you are done.', ['end_words' => $now['end_words'][0] ?? 'end dictation']) : $now['name'].' mode.';
 
         return ['refused' => null, 'mode' => $now, 'said' => $said];
     }
@@ -243,11 +243,11 @@ class DisplayActs
     {
         $name = trim($name);
         if ($name === '') {
-            return 'Say which mode. '.DisplayModes::unknown('', $this->book->forPerson($userId));
+            return __('Say which mode.').' '.DisplayModes::unknown('', $this->book->forPerson($userId));
         }
         $display = DisplayKey::forMode(request(), $userId);
         if ($display === null) {
-            return 'A mode belongs to a room screen. Choose it on the screen, or say it in the room.';
+            return __('A mode belongs to a room screen. Choose it on the screen, or say it in the room.');
         }
         $found = $this->book->named($userId, (string) preg_replace('/ mode$/', '', strtolower($name)));
         if ($found === null) {
@@ -269,7 +269,7 @@ class DisplayActs
     public function run(string $userId, string $toolId, array $args): array
     {
         if (DisplaySession::mode(request()) !== null) {
-            return self::say('Guest mode does not change or save anything.');
+            return self::say(__('Guest mode does not change or save anything.'));
         }
         // A model may send any JSON value. Only plain values are read; a list or an object counts as missing.
         $args = array_map(fn ($v) => is_scalar($v) ? $v : null, self::filled($toolId, $args));
@@ -279,33 +279,33 @@ class DisplayActs
             case self::LAYOUT:
                 $layout = self::layoutOf((string) ($args['layout'] ?? ''));
                 if ($layout === null) {
-                    return self::say('Say which layout: one screen, split, top and bottom, three, four, six or eight screens.');
+                    return self::say(__('Say which layout: one screen, split, top and bottom, three, four, six or eight screens.'));
                 }
                 $no = $this->setLayout($userId, $layout);
 
-                return self::say($no ?? 'The layout is now '.ScreenLayouts::NAMES[$layout].'.', ['layout' => $layout]);
+                return self::say($no ?? __('The layout is now :names.', ['names' => ScreenLayouts::NAMES[$layout]]), ['layout' => $layout]);
             case self::PLACE:
                 if ($tile === null) {
-                    return self::say('Say which screen, from 1 to 8. For example: put the calendar on screen 2.');
+                    return self::say(__('Say which screen, from 1 to 8. For example: put the calendar on screen 2.'));
                 }
                 $no = $this->place($userId, $tile, (string) ($args['what'] ?? ''));
 
-                return self::say($no ?? 'Screen '.$tile.' shows '.trim((string) $args['what']).'.', ['tile' => $tile]);
+                return self::say($no ?? __('Screen :tile shows :what.', ['tile' => $tile, 'what' => trim((string) $args['what'])]), ['tile' => $tile]);
             case self::CLOSE:
                 if ($tile === null) {
-                    return self::say('Say which screen to close, from 1 to 8.');
+                    return self::say(__('Say which screen to close, from 1 to 8.'));
                 }
 
-                return self::say($this->close($userId, $tile) ?? 'Screen '.$tile.' is closed.', ['tile' => $tile]);
+                return self::say($this->close($userId, $tile) ?? __('Screen :tile is closed.', ['tile' => $tile]), ['tile' => $tile]);
             case self::BACK:
-                return self::say($this->back($userId) ?? 'The earlier layout is back.');
+                return self::say($this->back($userId) ?? __('The earlier layout is back.'));
             case self::UNDO:
                 return self::say($this->undo($userId));
             case self::MODE:
                 return self::say($this->modeByName($userId, (string) ($args['mode'] ?? '')));
         }
 
-        return self::say('That tool is not built yet.');
+        return self::say(__('That tool is not built yet.'));
     }
 
     /**

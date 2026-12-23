@@ -78,7 +78,7 @@ final class CaptionText
     public function render(array $texts): string
     {
         if (count($texts) !== count($this->units)) {
-            throw new \InvalidArgumentException('One text for each line is needed.');
+            throw new \InvalidArgumentException(__('One text for each line is needed.'));
         }
         $lines = $this->lines;
         foreach ($this->units as $n => $i) {

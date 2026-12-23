@@ -69,7 +69,7 @@ class InstagramAdapter extends HttpPlatformAdapter
             }
             $link = PostFileLinks::url($draft, $i);
             if ($link === null) {
-                return PostResult::failed('The post has no id yet, so Instagram cannot fetch its files.', false);
+                return PostResult::failed(__('The post has no id yet, so Instagram cannot fetch its files.'), false);
             }
             $body = ($file['kind'] ?? '') === 'video'
                 ? ['media_type' => $several ? 'VIDEO' : 'REELS', 'video_url' => $link]
@@ -86,7 +86,7 @@ class InstagramAdapter extends HttpPlatformAdapter
             $children[] = $made;
         }
         if ($children === []) {
-            return PostResult::failed('An Instagram post needs at least one picture or video.', false);
+            return PostResult::failed(__('An Instagram post needs at least one picture or video.'), false);
         }
         $creation = $children[0];
         if ($several) {
@@ -129,7 +129,7 @@ class InstagramAdapter extends HttpPlatformAdapter
             }
         }
 
-        return PostResult::failed('No Instagram professional account is linked to a Page of this account. Link one at Meta, or enter its ID on the connections page.', false);
+        return PostResult::failed(__('No Instagram professional account is linked to a Page of this account. Link one at Meta, or enter its ID on the connections page.'), false);
     }
 
     /** Makes one container. Returns its id. */
@@ -157,12 +157,12 @@ class InstagramAdapter extends HttpPlatformAdapter
                 return null;
             }
             if ($state === 'ERROR' || $state === 'EXPIRED') {
-                return PostResult::failed('Instagram could not use one of the files. Check its format and size.', false);
+                return PostResult::failed(__('Instagram could not use one of the files. Check its format and size.'), false);
             }
             $this->pause();
         }
 
-        return PostResult::failed('Instagram did not finish the files in time. The box tries again later.', true);
+        return PostResult::failed(__('Instagram did not finish the files in time. The box tries again later.'), true);
     }
 
     protected function known(Response $r): ?array

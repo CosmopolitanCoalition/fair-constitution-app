@@ -44,7 +44,7 @@ class CommitteeMeetingCall implements FormHandler
 
         if ($committee->status !== Committee::STATUS_SEATED) {
             throw new ConstitutionalViolation(
-                'Meetings run on SEATED committees.',
+                __('Meetings run on SEATED committees.'),
                 'CGA Forms Catalog (F-CHR-001)'
             );
         }

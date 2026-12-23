@@ -48,10 +48,10 @@ class CaseVenueOrder implements FormHandler
         $to = $payload['to_jurisdiction_id'] ?? null;
 
         if (! is_string($caseId) || ! Str::isUuid($caseId) || ! is_string($to) || ! Str::isUuid($to)) {
-            throw new ConstitutionalViolation('A venue order names the case and the place whose court receives it.', 'Art. IV §1');
+            throw new ConstitutionalViolation(__('A venue order names the case and the place whose court receives it.'), 'Art. IV §1');
         }
         if ($actor === null) {
-            throw new ConstitutionalViolation('A venue order is filed by a justice. The closing job never moves a case.', 'Art. IV §1');
+            throw new ConstitutionalViolation(__('A venue order is filed by a justice. The closing job never moves a case.'), 'Art. IV §1');
         }
 
         $reason = isset($payload['reason']) && is_string($payload['reason']) ? Str::limit($payload['reason'], 2000, '') : null;

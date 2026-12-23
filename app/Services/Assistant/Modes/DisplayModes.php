@@ -125,14 +125,14 @@ class DisplayModes
     public function change(string $displayKey, string $userId, string $modeKey, string $by = 'person'): ?string
     {
         if (! in_array($by, self::ASKED, true)) {
-            return 'Only a person can change the mode this way.';
+            return __('Only a person can change the mode this way.');
         }
         $mode = $this->book->find($userId, $modeKey);
         if ($mode === null) {
             return self::unknown($modeKey, $this->book->forPerson($userId));
         }
         if (! $this->ready()) {
-            return 'Modes cannot be kept on this box yet.';
+            return __('Modes cannot be kept on this box yet.');
         }
         $this->write($displayKey, $userId, $mode, $by);
         ModeBook::applyLayout($userId, self::shellKey($displayKey), $mode);
@@ -185,10 +185,10 @@ class DisplayModes
             return self::unknown($modeKey, $this->book->forPerson($userId));
         }
         if ($mode['dictation']) {
-            return 'Dictation cannot be the default mode.';
+            return __('Dictation cannot be the default mode.');
         }
         if (! $this->ready()) {
-            return 'Modes cannot be kept on this box yet.';
+            return __('Modes cannot be kept on this box yet.');
         }
         if ($this->row($displayKey) === null) {
             $this->write($displayKey, $userId, $mode, 'person');
@@ -266,7 +266,7 @@ class DisplayModes
     {
         $names = array_map(fn ($m) => strtolower((string) $m['name']), $modes);
 
-        return 'There is no mode called '.trim($said).'. You can say '.implode(', ', array_slice($names, 0, 8)).' mode.';
+        return __('There is no mode called :said. You can say :names mode.', ['said' => trim($said), 'names' => implode(', ', array_slice($names, 0, 8))]);
     }
 
     /**

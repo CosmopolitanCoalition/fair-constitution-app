@@ -155,32 +155,32 @@ class DirectMessages
     public function start(User $me, string $address): array
     {
         if (! $this->ready()) {
-            return ['state' => 'invalid', 'problem' => 'This box is not ready for messages yet.'];
+            return ['state' => 'invalid', 'problem' => __('This box is not ready for messages yet.')];
         }
         try {
             $found = $this->book->resolve($address);
         } catch (InvalidArgumentException) {
-            return ['state' => 'invalid', 'problem' => 'Enter the address of a person, for example alex@place.earth.'];
+            return ['state' => 'invalid', 'problem' => __('Enter the address of a person, for example alex@place.earth.')];
         }
         if (! in_array($found['address']['form'] ?? '', ['mailbox', 'web', 'unique'], true)) {
-            return ['state' => 'invalid', 'problem' => 'Enter the address of a person, for example alex@place.earth.'];
+            return ['state' => 'invalid', 'problem' => __('Enter the address of a person, for example alex@place.earth.')];
         }
         $uid = (string) $me->id;
         $owner = $found['owner'];
 
         if ($owner !== null) {
             if ($owner['type'] !== 'user') {
-                return ['state' => 'not_person', 'problem' => 'That address belongs to a group. Enter the address of one person.'];
+                return ['state' => 'not_person', 'problem' => __('That address belongs to a group. Enter the address of one person.')];
             }
             if ($owner['id'] === $uid) {
-                return ['state' => 'self', 'problem' => 'That is your own address.'];
+                return ['state' => 'self', 'problem' => __('That is your own address.')];
             }
             $person = RealPeople::query()->where('id', $owner['id'])->first(['id', 'name', 'display_name']);
             if ($person === null) {
-                return ['state' => 'unknown', 'problem' => 'Nobody has that address.'];
+                return ['state' => 'unknown', 'problem' => __('Nobody has that address.')];
             }
             if ($this->blockedBy($uid, (string) $person->id)) {
-                return ['state' => 'blocked', 'problem' => 'This person does not take messages from you.'];
+                return ['state' => 'blocked', 'problem' => __('This person does not take messages from you.')];
             }
 
             return ['state' => 'ready', 'id' => $this->direct($me, $person)];
@@ -196,18 +196,18 @@ class DirectMessages
             }
         }
         if ($servers === []) {
-            return ['state' => 'unknown', 'problem' => 'Nobody has that address.'];
+            return ['state' => 'unknown', 'problem' => __('Nobody has that address.')];
         }
         $route = $this->transport->route($me, $servers);
         if ($route === null) {
-            return ['state' => 'no_link', 'problem' => 'That person is on another box. It is not reachable yet. On the Sharing page, ask that person for a link that covers messages, then share your messages with them.'];
+            return ['state' => 'no_link', 'problem' => __('That person is on another box. It is not reachable yet. On the Sharing page, ask that person for a link that covers messages, then share your messages with them.')];
         }
         $text = strtolower((string) ($found['text']['full'] ?? $found['text']['short'] ?? trim($address)));
         if (strlen($text) > 320) {
-            return ['state' => 'invalid', 'problem' => 'This address is too long.'];
+            return ['state' => 'invalid', 'problem' => __('This address is too long.')];
         }
         if ($this->addressBlocked($uid, $text)) {
-            return ['state' => 'blocked', 'problem' => 'You blocked this person. Unblock them to write to them.'];
+            return ['state' => 'blocked', 'problem' => __('You blocked this person. Unblock them to write to them.')];
         }
         $room = $this->remoteRoom($me, $route, $text, (string) ($found['address']['name'] ?? $text));
         if ($room !== null) {
@@ -239,15 +239,15 @@ class DirectMessages
     public function startWithHousemate(User $me, string $userId): array
     {
         if (! $this->ready()) {
-            return ['state' => 'invalid', 'problem' => 'This box is not ready for messages yet.'];
+            return ['state' => 'invalid', 'problem' => __('This box is not ready for messages yet.')];
         }
         $person = in_array(strtolower($userId), array_column($this->housemates($me), 'id'), true)
             ? RealPeople::query()->where('id', $userId)->first(['id', 'name', 'display_name']) : null;
         if ($person === null) {
-            return ['state' => 'unknown', 'problem' => 'That person is not in your household. Enter their address.'];
+            return ['state' => 'unknown', 'problem' => __('That person is not in your household. Enter their address.')];
         }
         if ($this->blockedBy((string) $me->id, (string) $person->id)) {
-            return ['state' => 'blocked', 'problem' => 'This person does not take messages from you.'];
+            return ['state' => 'blocked', 'problem' => __('This person does not take messages from you.')];
         }
 
         return ['state' => 'ready', 'id' => $this->direct($me, $person)];
@@ -263,7 +263,7 @@ class DirectMessages
     public function startGroup(User $me, ?string $title, ?string $householdId, ?string $circleId, array $addresses): array
     {
         if (! $this->ready()) {
-            return $this->no('This box is not ready for messages yet.');
+            return $this->no(__('This box is not ready for messages yet.'));
         }
         $uid = (string) $me->id;
         $max = max(2, (int) config('messages.group_max', 50));
@@ -272,7 +272,7 @@ class DirectMessages
 
         if ($householdId !== null) {
             if (! Schema::hasTable('household_members') || ! $this->households->membership($uid, $householdId)) {
-                return $this->no('You are not in that household.');
+                return $this->no(__('You are not in that household.'));
             }
             $have = DB::table('dm_conversations')->where('household_id', $householdId)->orderBy('created_at')->value('id');
             if ($have !== null) {
@@ -287,7 +287,7 @@ class DirectMessages
         } elseif ($circleId !== null) {
             $circle = Schema::hasTable('feed_circles') ? DB::table('feed_circles')->where('id', $circleId)->where('owner_id', $uid)->whereNull('deleted_at')->first() : null;
             if ($circle === null) {
-                return $this->no('That circle is not yours.');
+                return $this->no(__('That circle is not yours.'));
             }
             $ids = DB::table('feed_circle_members')->where('circle_id', $circleId)->limit($max)->pluck('user_id')->map(fn ($v) => (string) $v)->all();
             if ($title === '') {
@@ -304,13 +304,13 @@ class DirectMessages
                     $owner = null;
                 }
                 if ($owner === null || $owner['type'] !== 'user') {
-                    return $this->no($address.' is not a person on this box. A group holds people of this box for now.');
+                    return $this->no(__(':address is not a person on this box. A group holds people of this box for now.', ['address' => $address]));
                 }
                 $ids[] = (string) $owner['id'];
             }
         }
         if ($title === '') {
-            return $this->no('Give the group a name.');
+            return $this->no(__('Give the group a name.'));
         }
 
         $ids = array_values(array_unique(array_diff($ids, [$uid])));
@@ -319,7 +319,7 @@ class DirectMessages
         $ids = array_values(array_diff($ids, $refusing));
         $people = $ids === [] ? collect() : RealPeople::query()->whereIn('id', $ids)->limit($max)->get(['id', 'name', 'display_name']);
         if ($people->isEmpty()) {
-            return $this->no('A group needs one more person.');
+            return $this->no(__('A group needs one more person.'));
         }
 
         $members = [['user_id' => $uid, 'label' => $this->nameOf($me), 'role' => 'owner']];
@@ -378,14 +378,14 @@ class DirectMessages
         }
         [$c] = $found;
         if ($c->mode === MessagePrivacy::MATRIX) {
-            return $this->no('This conversation is end-to-end encrypted. Write in your Matrix app. This page cannot send encrypted messages.', 409);
+            return $this->no(__('This conversation is end-to-end encrypted. Write in your Matrix app. This page cannot send encrypted messages.'), 409);
         }
         $body = trim((string) $body);
         if ($body === '' && $file === null) {
-            return $this->no('Write a message or choose a file.');
+            return $this->no(__('Write a message or choose a file.'));
         }
         if (mb_strlen($body) > self::MAX_BODY) {
-            return $this->no('This message is too long. Send it in parts.');
+            return $this->no(__('This message is too long. Send it in parts.'));
         }
 
         $route = null;
@@ -394,25 +394,25 @@ class DirectMessages
         if ($c->kind === 'direct') {
             $other = $this->other((string) $c->id, $uid);
             if ($other === null) {
-                return $this->no('Nobody else is in this conversation.');
+                return $this->no(__('Nobody else is in this conversation.'));
             }
             if ($this->iBlocked($uid, $other)) {
-                return $this->no('You blocked this person. Unblock them to write to them.', 403);
+                return $this->no(__('You blocked this person. Unblock them to write to them.'), 403);
             }
             if ($other->user_id !== null && $this->blockedBy($uid, (string) $other->user_id)) {
-                return $this->no('Your message was not delivered. This person does not take messages from you.', 403);
+                return $this->no(__('Your message was not delivered. This person does not take messages from you.'), 403);
             }
             if ($other->user_id === null) {
                 if ($file !== null) {
-                    return $this->no('A file cannot go to a person on another box yet. Send text only.');
+                    return $this->no(__('A file cannot go to a person on another box yet. Send text only.'));
                 }
                 $route = $this->transport->route($me, [(string) $other->remote_server_id]);
                 if ($route === null) {
-                    return $this->no('That person is on another box. It is not reachable yet.', 409);
+                    return $this->no(__('That person is on another box. It is not reachable yet.'), 409);
                 }
                 $from = $this->myAddress($me);
                 if ($from === null) {
-                    return $this->no('Add an address for yourself first, so the other person can answer. Open Settings, then Domains and addresses.');
+                    return $this->no(__('Add an address for yourself first, so the other person can answer. Open Settings, then Domains and addresses.'));
                 }
             }
         }
@@ -421,7 +421,7 @@ class DirectMessages
         if ($replyTo !== null && $replyTo !== '') {
             $reply = Str::isUuid($replyTo) ? DB::table('dm_messages')->where('id', $replyTo)->where('conversation_id', $c->id)->whereNull('deleted_at')->first(['id', 'wire_id']) : null;
             if ($reply === null) {
-                return $this->no('The message you answer is no longer there.');
+                return $this->no(__('The message you answer is no longer there.'));
             }
         }
 
@@ -431,16 +431,16 @@ class DirectMessages
             $name = HouseholdFiles::safeName((string) $file->getClientOriginalName());
             $mime = HouseholdFiles::typeOf($name);
             if ($mime === null) {
-                return $this->no('This kind of file is not sent here. Use a document, a picture, a sheet, a sound or video file, or a zip file.');
+                return $this->no(__('This kind of file is not sent here. Use a document, a picture, a sheet, a sound or video file, or a zip file.'));
             }
             $bytes = (int) $file->getSize();
             if ($bytes > self::maxFileBytes()) {
-                return $this->no('This file is too large. The limit is '.self::maxFileMb().' MB.');
+                return $this->no(__('This file is too large. The limit is :value MB.', ['value' => self::maxFileMb()]));
             }
             $fileId = (string) Str::uuid();
             $stored = $file->storeAs("messages/{$c->id}", $fileId, ['disk' => self::disk()]);
             if (! is_string($stored) || $stored === '') {
-                return $this->no('The file could not be saved. Try again.');
+                return $this->no(__('The file could not be saved. Try again.'));
             }
             $fileRow = ['id' => $fileId, 'conversation_id' => (string) $c->id, 'user_id' => $uid, 'name' => $name, 'mime' => $mime, 'bytes' => $bytes, 'path' => $stored, 'created_at' => now()];
         }
@@ -487,15 +487,15 @@ class DirectMessages
         [$c] = $found;
         $other = $this->other((string) $c->id, $uid);
         if ($row->delivery !== 'failed' || $row->wire_id === null || $other === null || $other->user_id !== null) {
-            return $this->no('This message does not need to be sent again.');
+            return $this->no(__('This message does not need to be sent again.'));
         }
         if ($this->iBlocked($uid, $other)) {
-            return $this->no('You blocked this person. Unblock them to write to them.', 403);
+            return $this->no(__('You blocked this person. Unblock them to write to them.'), 403);
         }
         $route = $this->transport->route($me, [(string) $other->remote_server_id]);
         $from = $this->myAddress($me);
         if ($route === null || $from === null) {
-            return $this->no('That person is on another box. It is not reachable yet.', 409);
+            return $this->no(__('That person is on another box. It is not reachable yet.'), 409);
         }
         $reply = $row->reply_to_id !== null ? DB::table('dm_messages')->where('id', $row->reply_to_id)->value('wire_id') : null;
         $this->handOver($route, (string) $row->id, [
@@ -569,7 +569,7 @@ class DirectMessages
         }
         [$c, $m] = $found;
         if ($c->kind !== 'group') {
-            return $this->no('You cannot leave a conversation of two people. Mute it or block the person.');
+            return $this->no(__('You cannot leave a conversation of two people. Mute it or block the person.'));
         }
         DB::table('dm_members')->where('id', $m->id)->update(['left_at' => now(), 'updated_at' => now()]);
         if ($c->mode === MessagePrivacy::MATRIX && $c->matrix_room_id !== null) {
@@ -611,10 +611,10 @@ class DirectMessages
         if ($c->kind === 'direct') {
             $other = $this->other((string) $c->id, $uid);
             if ($other === null || ($other->user_id === null && ! $matrix)) {
-                return $this->no('A call to a person on another box needs an encrypted conversation. Both boxes need Matrix.', 409);
+                return $this->no(__('A call to a person on another box needs an encrypted conversation. Both boxes need Matrix.'), 409);
             }
             if ($this->iBlocked($uid, $other) || ($other->user_id !== null && $this->blockedBy($uid, (string) $other->user_id))) {
-                return $this->no('A call is not possible with this person.', 403);
+                return $this->no(__('A call is not possible with this person.'), 403);
             }
         }
         // W-0546: the call of an encrypted room is made in the Matrix app, in that room. Its media
@@ -653,7 +653,7 @@ class DirectMessages
             ? $this->other((string) $c->id, $uid)
             : ($userId !== null && Str::isUuid($userId) && $userId !== $uid ? DB::table('dm_members')->where('conversation_id', $c->id)->where('user_id', $userId)->first() : null);
         if ($target === null) {
-            return $this->no('Choose the person to block.');
+            return $this->no(__('Choose the person to block.'));
         }
         if (! $this->iBlocked($uid, $target)) {
             DB::table('dm_blocks')->insert([
@@ -705,13 +705,13 @@ class DirectMessages
         [$c] = $found;
         $reason = mb_substr(trim($reason), 0, 500);
         if ($reason === '') {
-            return $this->no('Say what is wrong.');
+            return $this->no(__('Say what is wrong.'));
         }
         $message = $messageId !== null && Str::isUuid($messageId)
             ? DB::table('dm_messages')->where('id', $messageId)->where('conversation_id', $c->id)->whereNull('deleted_at')->first()
             : null;
         if ($messageId !== null && $messageId !== '' && $message === null) {
-            return $this->no('That message is no longer there.');
+            return $this->no(__('That message is no longer there.'));
         }
         $other = $c->kind === 'direct' ? $this->other((string) $c->id, $uid) : null;
         $reportId = (string) Str::uuid();
@@ -748,7 +748,7 @@ class DirectMessages
     public function closeReport(User $by, string $reportId): array
     {
         if (! (bool) $by->is_operator) {
-            return $this->no('Only the people who run this box close a report.', 403);
+            return $this->no(__('Only the people who run this box close a report.'), 403);
         }
         $changed = Str::isUuid($reportId) && $this->ready()
             ? DB::table('dm_reports')->where('id', $reportId)->where('status', 'open')->update(['status' => 'closed', 'closed_by' => (string) $by->id, 'closed_at' => now()])

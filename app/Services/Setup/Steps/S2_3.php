@@ -76,7 +76,7 @@ class S2_3 extends BaseStepPage
         }
         $accept = $action === 'accept';
         if (! app(Households::class)->respond((string) $user->id, (string) $data['household'], $accept)) {
-            $this->refuse('This invitation is not open any more.');
+            $this->refuse(__('This invitation is not open any more.'));
         }
 
         return $accept ? $this->onward(__('Joined a household')) : $this->stay(null);

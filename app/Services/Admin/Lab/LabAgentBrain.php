@@ -37,7 +37,7 @@ class LabAgentBrain implements AssistantBrain
             return;
         }
         $this->answer(['user_id' => (string) $run->user_id, 'run_id' => $runId, 'system' => '', 'history' => [], 'message' => (string) $run->request, 'tools' => []],
-            fn () => ['text' => 'Assistant tools are not offered to the coding agent of the lab.', 'denied' => 'not-offered']);
+            fn () => ['text' => __('Assistant tools are not offered to the coding agent of the lab.'), 'denied' => 'not-offered']);
     }
 
     public function answer(array $turn, callable $runTool): array
@@ -52,7 +52,7 @@ class LabAgentBrain implements AssistantBrain
         }
         // One worker takes the run. A second worker that holds the same job finds it taken and stops.
         if ($runId === '' || DB::table('coding_agent_runs')->where('id', $runId)->where('status', 'queued')->update(['status' => 'running', 'started_at' => now(), 'updated_at' => now()]) !== 1) {
-            return $this->out('That request is already being worked on.', 'taken');
+            return $this->out(__('That request is already being worked on.'), 'taken');
         }
         $started = microtime(true);
         $open = $this->box->open();
@@ -60,7 +60,7 @@ class LabAgentBrain implements AssistantBrain
             $this->finish($runId, 'failed', ['reason' => 'no-tree', 'output' => (string) $open['error']]);
             $this->lab->step($userId, null, 'agent', false, 'no working copy');
 
-            return $this->out('The working copy of the lab could not be opened. '.$open['error'], 'failed');
+            return $this->out(__('The working copy of the lab could not be opened.').' '.$open['error'], 'failed');
         }
         $seconds = max(10, min(1800, (int) config('change_lab.agent_seconds', 600)));
         $kb = max(4, min(512, (int) config('change_lab.agent_kb', 256)));
@@ -69,7 +69,7 @@ class LabAgentBrain implements AssistantBrain
             $this->finish($runId, 'failed', ['reason' => mb_substr((string) ($r['reason'] ?? 'agent-error'), 0, 40), 'output' => (string) $r['error']]);
             $this->lab->step($userId, null, 'agent', false, (string) ($r['reason'] ?? $r['error']));
 
-            return $this->out('The coding agent did not run. '.$r['error'], 'failed');
+            return $this->out(__('The coding agent did not run.').' '.$r['error'], 'failed');
         }
 
         $read = $this->read($r['output']);
@@ -80,9 +80,9 @@ class LabAgentBrain implements AssistantBrain
             // The admin command mode decides: an action outside its fixed catalogue is refused, a change waits for the owner's yes.
             $res = $this->commands->ask($userId, $c['action'], $c['args'], 'chat');
             $notes[] = match ($res['status']) {
-                'waiting' => 'A maintenance action waits for your approval: '.$c['action'].'.',
-                'refused' => 'A maintenance action was refused: '.mb_substr($c['action'], 0, 40).'. '.$res['text'],
-                default => 'A maintenance action that only reads ran: '.$c['action'].'.',
+                'waiting' => __('A maintenance action waits for your approval: :action.', ['action' => $c['action']]),
+                'refused' => __('A maintenance action was refused: :action.', ['action' => mb_substr($c['action'], 0, 40)]).' '.$res['text'],
+                default => __('A maintenance action that only reads ran: :action.', ['action' => $c['action']]),
             };
             if ($res['approval'] !== null) {
                 $approval = $res['approval'];
@@ -90,12 +90,12 @@ class LabAgentBrain implements AssistantBrain
             }
         }
         foreach (array_slice($read['screens'], 0, self::CARDS) as $s) {
-            $a = $this->approvals->create($userId, ['kind' => 'tool', 'risk' => 'high', 'title' => mb_substr('Coding agent asks to show: '.$s['page'], 0, 200),
-                'detail' => 'The coding agent of the lab asks to open this page'.($s['device'] !== '' ? ' on the screen named '.$s['device'] : ' on your screen').': '.$s['page']]);
+            $a = $this->approvals->create($userId, ['kind' => 'tool', 'risk' => 'high', 'title' => mb_substr(__('Coding agent asks to show: :page', ['page' => $s['page']]), 0, 200),
+                'detail' => __('The coding agent of the lab asks to open this page:value: :page', ['value' => $s['device'] !== '' ? ' on the screen named '.$s['device'] : ' on your screen', 'page' => $s['page']])]);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => 'show_page', 'tool_args' => json_encode(array_filter(['page' => $s['page'], 'device' => $s['device']]))]);
             $approval = ['id' => (string) $a->id, 'title' => (string) $a->title, 'detail' => $a->detail, 'risk' => (string) $a->risk, 'expires_at' => (string) $a->expires_at];
             $denied = 'approval-pending';
-            $notes[] = 'A screen act waits for your approval: '.$s['page'].'.';
+            $notes[] = __('A screen act waits for your approval: :page.', ['page' => $s['page']]);
         }
 
         $status = $r['timed_out'] ? 'timed_out' : (($r['exit'] ?? 0) === 0 ? 'done' : 'failed');
@@ -106,17 +106,17 @@ class LabAgentBrain implements AssistantBrain
             $proposal = $this->lab->fileStage($userId, (string) $summary, $read['tests'], 'agent', $runId, true);
             $state = DB::table('change_lab_proposals')->where('id', $proposal)->value('status');
             $notes[] = match ($state) {
-                'staged' => 'The change is staged on the lab page. Read it, then approve or refuse it.',
-                'refused' => 'The change touches files the lab may never change, so it was refused.',
-                default => 'No change was staged. '.(string) DB::table('change_lab_proposals')->where('id', $proposal)->value('result'),
+                'staged' => __('The change is staged on the lab page. Read it, then approve or refuse it.'),
+                'refused' => __('The change touches files the lab may never change, so it was refused.'),
+                default => __('No change was staged.').' '.(string) DB::table('change_lab_proposals')->where('id', $proposal)->value('result'),
             };
         } else {
-            $notes[] = $status === 'timed_out' ? 'The coding agent was stopped at the time limit of '.$seconds.' seconds. Nothing was staged.' : 'The coding agent stopped with an error. Nothing was staged.';
+            $notes[] = $status === 'timed_out' ? __('The coding agent was stopped at the time limit of :seconds seconds. Nothing was staged.', ['seconds' => $seconds]) : __('The coding agent stopped with an error. Nothing was staged.');
         }
         if ($r['cut']) {
-            $notes[] = 'The answer was cut at the output limit.';
+            $notes[] = __('The answer was cut at the output limit.');
         }
-        $text = trim(($read['words'] !== '' ? $read['words'] : 'The coding agent gave no words.')."\n\n".implode("\n", $notes));
+        $text = trim(($read['words'] !== '' ? $read['words'] : __('The coding agent gave no words.'))."\n\n".implode("\n", $notes));
         $this->finish($runId, $status, ['output' => mb_substr($text, 0, 60000), 'output_cut' => $r['cut'], 'exit_code' => $r['exit'], 'rounds' => 1,
             'tools_used' => json_encode(array_map(fn ($c) => $c['action'], $read['commands'])), 'seconds' => (int) ceil(microtime(true) - $started)]);
         $this->lab->step($userId, $proposal, 'agent', $status === 'done', 'run '.$runId.', '.$status);
@@ -193,10 +193,10 @@ class LabAgentBrain implements AssistantBrain
     private function refusedText(string $why): string
     {
         return match ($why) {
-            'not-owner' => 'Only the owner of this box can use the coding agent of the lab.',
-            'off' => 'The change lab is switched off on this box.',
-            'no-agent' => 'No coding agent program is installed on the box. The lab page says how to install one.',
-            default => 'The change lab is not set up on this box.',
+            'not-owner' => __('Only the owner of this box can use the coding agent of the lab.'),
+            'off' => __('The change lab is switched off on this box.'),
+            'no-agent' => __('No coding agent program is installed on the box. The lab page says how to install one.'),
+            default => __('The change lab is not set up on this box.'),
         };
     }
 

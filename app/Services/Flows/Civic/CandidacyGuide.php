@@ -61,7 +61,7 @@ final class CandidacyGuide
     {
         $base = ['form' => 'F-ELB-002', 'name' => FormRegistry::meta('F-ELB-002')['name'], 'who' => ['R-08']];
         if (! Rehearsal::open()) {
-            return $base + ['status' => 'refused', 'reason' => 'A real election board validates a candidacy on its own console.', 'citation' => null];
+            return $base + ['status' => 'refused', 'reason' => __('A real election board validates a candidacy on its own console.'), 'citation' => null];
         }
         $waiting = Candidacy::query()->whereIn('election_id', CitizenWorlds::practiceElections())
             ->where('status', Candidacy::STATUS_REGISTERED)->orderBy('created_at')->pluck('id');
@@ -116,7 +116,7 @@ final class CandidacyGuide
         $office = is_array($payload['office'] ?? null) ? $payload['office'] : [];
         $eid = is_string($office['election_id'] ?? null) ? (string) $office['election_id'] : '';
         if (Rehearsal::open() && ! in_array($eid, CitizenWorlds::practiceElections(), true)) {
-            return $base + ['status' => 'refused', 'reason' => 'In practice you stand in the sample election. Go back and choose it.', 'citation' => null];
+            return $base + ['status' => 'refused', 'reason' => __('In practice you stand in the sample election. Go back and choose it.'), 'citation' => null];
         }
         $filing = ['election_id' => $eid, 'residency_attested' => ($payload['attest'] ?? null) === 'yes'];
         $statement = is_string($payload['platform_statement'] ?? null) ? trim($payload['platform_statement']) : '';

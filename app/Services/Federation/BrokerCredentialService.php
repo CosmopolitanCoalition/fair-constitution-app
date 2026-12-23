@@ -46,14 +46,14 @@ class BrokerCredentialService
         $path = $this->path();
         $dir = dirname($path);
         if (! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) {
-            throw new \RuntimeException('Could not create the broker credential directory.');
+            throw new \RuntimeException(__('Could not create the broker credential directory.'));
         }
         $tmp = $path.'.tmp.'.bin2hex(random_bytes(6));
         file_put_contents($tmp, (string) json_encode(['domains' => $domains], JSON_PRETTY_PRINT));
         @chmod($tmp, 0600);
         if (! @rename($tmp, $path)) {
             @unlink($tmp);
-            throw new \RuntimeException('Could not write the broker credential file.');
+            throw new \RuntimeException(__('Could not write the broker credential file.'));
         }
     }
 

@@ -29,10 +29,10 @@ class ScratchDatabase
         $conn = $this->server();
         if ($this->exists($name)) {
             if (! $this->ours($name)) {
-                throw new \RuntimeException("The database $name was not made by a restore. It is left alone. Pick another name.");
+                throw new \RuntimeException(__('The database :name was not made by a restore. It is left alone. Pick another name.', ['name' => $name]));
             }
             if (! $fresh) {
-                throw new \RuntimeException("The database $name holds an earlier restore. Run again with --fresh to empty it.");
+                throw new \RuntimeException(__('The database :name holds an earlier restore. Run again with --fresh to empty it.', ['name' => $name]));
             }
             $this->drop($name);
         }
@@ -48,7 +48,7 @@ class ScratchDatabase
             return;
         }
         if (! $this->ours($name)) {
-            throw new \RuntimeException("The database $name was not made by a restore. It is left alone.");
+            throw new \RuntimeException(__('The database :name was not made by a restore. It is left alone.', ['name' => $name]));
         }
         DB::purge("scratch_$name");
         $this->server()->statement("DROP DATABASE \"$name\"");
@@ -101,7 +101,7 @@ class ScratchDatabase
         while ($gz !== false && ($line = gzgets($gz)) !== false) {
             $row = json_decode($line, true);
             if (! is_array($row)) {
-                throw new \RuntimeException("$table: a line of the backup cannot be read.");
+                throw new \RuntimeException(__(':table: a line of the backup cannot be read.', ['table' => $table]));
             }
             // Binary values are written as {"$bytea": base64}. Postgres reads them as \\x and hex text.
             $rows[] = array_map(fn ($v) => is_array($v) && isset($v['$bytea']) ? '\\x'.bin2hex((string) base64_decode((string) $v['$bytea'])) : $v, array_intersect_key($row, $columns));
@@ -145,7 +145,7 @@ class ScratchDatabase
     {
         $mine = [(string) ($this->settings()['database'] ?? ''), (string) config('database.connections.'.config('database.default').'.database'), ...(array) config('backup.matrix.databases', [])];
         if (! preg_match('/^[a-z][a-z0-9_]{0,50}$/', $name) || in_array($name, [...self::RESERVED, ...$mine], true)) {
-            throw new \InvalidArgumentException('The scratch name must be small letters, digits and underscores, must start with a letter, and must not be a database this box uses.');
+            throw new \InvalidArgumentException(__('The scratch name must be small letters, digits and underscores, must start with a letter, and must not be a database this box uses.'));
         }
     }
 
@@ -165,7 +165,7 @@ class ScratchDatabase
     {
         $conn = DB::connection((string) config('backup.matrix.connection', 'pgsql'));
         if ($conn->getDriverName() !== 'pgsql') {
-            throw new \RuntimeException('This restore needs the Postgres server of the box.');
+            throw new \RuntimeException(__('This restore needs the Postgres server of the box.'));
         }
 
         return $conn;
@@ -179,6 +179,6 @@ class ScratchDatabase
 
     private function program(string $name): string
     {
-        return $this->pg->find($name) ?? throw new \RuntimeException("$name is not in this container.");
+        return $this->pg->find($name) ?? throw new \RuntimeException(__(':name is not in this container.', ['name' => $name]));
     }
 }

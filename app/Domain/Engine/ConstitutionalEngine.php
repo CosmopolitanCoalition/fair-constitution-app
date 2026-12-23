@@ -130,7 +130,7 @@ class ConstitutionalEngine
             // indistinguishable from absent.
             if (InstanceSettings::current()->isMirror()) {
                 throw new ConstitutionalViolation(
-                    'This instance is a read-only mirror; it is authoritative for nothing and accepts no constitutional filings.',
+                    __('This instance is a read-only mirror; it is authoritative for nothing and accepts no constitutional filings.'),
                     'A Fair Constitution: a mirror replicates public records, it does not legislate'
                 );
             }
@@ -278,7 +278,7 @@ class ConstitutionalEngine
 
         if ($class === null) {
             throw new RuntimeException(
-                "Form [{$canonical}] has no handler yet: Phase A implements ".count(FormRegistry::HANDLERS).' forms.'
+                __('Form [:canonical] has no handler yet: Phase A implements :count forms.', ['canonical' => $canonical, 'count' => count(FormRegistry::HANDLERS)])
             );
         }
 
@@ -298,7 +298,7 @@ class ConstitutionalEngine
         if ($handler->systemOnly()) {
             if ($actor !== null) {
                 throw new ConstitutionalViolation(
-                    "Form {$canonical} is system-filed only.",
+                    __('Form :canonical is system-filed only.', ['canonical' => $canonical]),
                     'CGA Forms Catalog'
                 );
             }
@@ -316,12 +316,7 @@ class ConstitutionalEngine
 
         if (array_intersect($required, $held) === []) {
             throw new ConstitutionalViolation(
-                sprintf(
-                    'Filing %s requires role %s; actor holds [%s].',
-                    $canonical,
-                    implode(' or ', $required),
-                    implode(', ', $held)
-                ),
+                __('Filing :canonical requires role :required; actor holds [:held].', ['canonical' => $canonical, 'required' => implode(' or ', $required), 'held' => implode(', ', $held)]),
                 'CGA Roles & Forms Chart'
             );
         }

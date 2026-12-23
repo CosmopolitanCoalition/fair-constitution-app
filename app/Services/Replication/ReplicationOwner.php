@@ -60,21 +60,21 @@ class ReplicationOwner
     public function choose(User $by, string $ownerType, string $ownerId, string $store, string $linkId, string $sealing = 'sealed'): ?string
     {
         if (! $this->ready()) {
-            return 'Copies are not ready on this box yet.';
+            return __('Copies are not ready on this box yet.');
         }
         // Work row W-1093: the owner chooses closed or open. A box before its database update makes closed copies only.
         $sealing = CopyTerms::ready() && in_array($sealing, CopyTerms::MODES, true) ? $sealing : 'sealed';
         if (! in_array($ownerType, ReplicationStores::OWNER_TYPES, true) || ! Str::isUuid($ownerId) || ! $this->owns($by, $ownerType, $ownerId)) {
             return $ownerType === 'household'
-                ? 'Only a head of the household chooses where its data is copied.'
-                : 'You choose copies of your own data only.';
+                ? __('Only a head of the household chooses where its data is copied.')
+                : __('You choose copies of your own data only.');
         }
         if (! in_array($store, $this->stores->available($ownerType), true)) {
-            return 'This box does not keep that kind of data.';
+            return __('This box does not keep that kind of data.');
         }
         $link = $this->storageLink($by, $linkId);
         if ($link === null) {
-            return 'That box has not agreed to hold copies for you. Ask it for storage on the Sharing page first.';
+            return __('That box has not agreed to hold copies for you. Ask it for storage on the Sharing page first.');
         }
 
         $where = ['owner_type' => $ownerType, 'owner_id' => $ownerId, 'store' => $store, 'link_id' => (string) $link->id];
@@ -110,10 +110,10 @@ class ReplicationOwner
     {
         $copy = $this->ready() && CopyTerms::ready() ? $this->copy($copyId) : null;
         if ($copy === null || ! $this->mayManage($by, $copy)) {
-            return 'This copy was not found.';
+            return __('This copy was not found.');
         }
         if (! in_array($sealing, CopyTerms::MODES, true)) {
-            return 'Choose closed or open.';
+            return __('Choose closed or open.');
         }
         if ((string) $copy->sealing === $sealing) {
             return null;
@@ -143,20 +143,20 @@ class ReplicationOwner
         if ($mode === 'open') {
             $public = DB::table('federation_peers')->where('server_id', (string) $copy->holder_server_id)->whereNull('deleted_at')->value('public_key');
             if ($public === null) {
-                return 'This box does not know the key of that box, so it cannot make an open copy.';
+                return __('This box does not know the key of that box, so it cannot make an open copy.');
             }
             $message['key'] = \App\Services\Federation\InstanceIdentityService::sealTo((string) $public, base64_encode($key));
         }
         $answer = $this->transport()->send((string) $copy->holder_server_id, $message);
         if ($answer === null) {
-            return 'The other box did not answer.';
+            return __('The other box did not answer.');
         }
         $state = (string) ($answer['state'] ?? '');
         if ($state === 'invalid' && $mode === 'sealed') {
             return null; // a box before this change keeps closed copies as before
         }
         if ($state === 'invalid') {
-            return 'The other box cannot keep open copies yet.';
+            return __('The other box cannot keep open copies yet.');
         }
         $accepts = CopyTerms::clean($answer['accepts'] ?? null);
         if ($accepts !== null) {
@@ -175,7 +175,7 @@ class ReplicationOwner
             return null;
         }
         if ($copy->owed !== null) {
-            return 'The other box has not confirmed that it deleted the old copy. Try again later.';
+            return __('The other box has not confirmed that it deleted the old copy. Try again later.');
         }
         if ($this->seal->key((string) $copy->id) === null) {
             $this->seal->newKey((string) $copy->id);
@@ -204,23 +204,23 @@ class ReplicationOwner
         $out = ['sent' => 0, 'kept' => 0, 'bytes' => 0, 'complete' => false, 'error' => null, 'seconds' => 0.0];
         $copy = $this->ready() ? $this->copy($copyId) : null;
         if ($copy === null || $copy->status !== 'active') {
-            $out['error'] = 'This copy is not active.';
+            $out['error'] = __('This copy is not active.');
 
             return $out;
         }
         if (! $this->links->allows((string) $copy->link_id, 'storage')) {
-            return $this->finish($copy, $out, 'The link to that box no longer allows storage.', $started);
+            return $this->finish($copy, $out, __('The link to that box no longer allows storage.'), $started);
         }
         // Lane copies-restore: a copy brought here with a key file is not sent before it was read
         // back. The parts have the same ids on every box, so the rows of this box would replace
         // the parts the holder keeps for the person.
         if (($copy->origin ?? null) === 'imported' && Schema::hasTable('replication_restores')
             && ! DB::table('replication_restores')->where('copy_id', $copyId)->where('kind', 'restore')->where('status', 'done')->exists()) {
-            return $this->finish($copy, $out, 'Read this copy back first. Until then this box sends nothing to it.', $started);
+            return $this->finish($copy, $out, __('Read this copy back first. Until then this box sends nothing to it.'), $started);
         }
         $key = $this->seal->key($copyId);
         if ($key === null) {
-            return $this->finish($copy, $out, 'This box cannot open the key of this copy.', $started);
+            return $this->finish($copy, $out, __('This box cannot open the key of this copy.'), $started);
         }
 
         $version = (int) $copy->key_version;
@@ -301,7 +301,7 @@ class ReplicationOwner
 
         // A full walk saw every part the store has now. Parts it did not see belong to data that is gone.
         if (! $stopped && ! $this->dropUnseen($copy, $walk)) {
-            $error = 'The other box did not answer.';
+            $error = __('The other box did not answer.');
             $stopped = true;
         }
         $out['complete'] = ! $stopped;
@@ -373,22 +373,22 @@ class ReplicationOwner
     private function why(?array $answer): string
     {
         if ($answer === null) {
-            return 'The other box did not answer.';
+            return __('The other box did not answer.');
         }
 
         return match ($answer['state'] ?? '') {
-            'refused' => 'The other box refused. It has no approved link that allows storage.',
+            'refused' => __('The other box refused. It has no approved link that allows storage.'),
             // resource-offers lane (W-0506): a known reason code adds this box's own sentence. Text from the other box is never shown.
-            'full' => 'The other box has no room left for this copy.'.match ($answer['reason'] ?? null) {
-                'no_offer' => ' It has no accepted offer of storage for this link.',
-                'no_grant' => ' Its grant of storage for this link has ended.',
-                'offer_used' => ' The accepted offer of storage is used up.',
-                'host_full' => ' Its disk has no spare room.',
+            'full' => __('The other box has no room left for this copy.:value', ['value' => match ($answer['reason'] ?? null) {
+                'no_offer' => ' '.__('It has no accepted offer of storage for this link.'),
+                'no_grant' => ' '.__('Its grant of storage for this link has ended.'),
+                'offer_used' => ' '.__('The accepted offer of storage is used up.'),
+                'host_full' => ' '.__('Its disk has no spare room.'),
                 default => '',
-            },
-            'not_ready' => 'The other box is not ready to hold copies yet.',
+            }]),
+            'not_ready' => __('The other box is not ready to hold copies yet.'),
             'not_accepted' => CopyTerms::whyNotSent('', CopyTerms::clean($answer['accepts'] ?? null)),
-            default => 'The other box could not store the part.',
+            default => __('The other box could not store the part.'),
         };
     }
 
@@ -408,7 +408,7 @@ class ReplicationOwner
         $out = ['asked' => 0, 'good' => 0, 'bad' => 0, 'error' => null, 'seconds' => 0.0];
         $copy = $this->ready() ? $this->copy($copyId) : null;
         if ($copy === null || $copy->status !== 'active') {
-            $out['error'] = 'This copy is not active.';
+            $out['error'] = __('This copy is not active.');
 
             return $out;
         }
@@ -453,7 +453,7 @@ class ReplicationOwner
                 DB::table('replication_parts')->where('id', $part->id)->update(['state' => 'bad', 'failures' => (int) $part->failures + 1, 'proved_at' => now(), 'updated_at' => now()]);
                 // Lane sec-hostile-node (W-0658): an answer that is wrong (not a part reported missing) shows on the mesh health page.
                 if (($answer['state'] ?? null) !== 'missing') {
-                    \App\Services\Mesh\PeerRefusals::record((string) $copy->holder_server_id, 'false_proof', null, 'A copy part failed its proof.');
+                    \App\Services\Mesh\PeerRefusals::record((string) $copy->holder_server_id, 'false_proof', null, __('A copy part failed its proof.'));
                 }
             }
             if ($progress !== null) {
@@ -461,7 +461,7 @@ class ReplicationOwner
             }
         }
 
-        $out['error'] = $silent ? 'The other box did not answer.' : null;
+        $out['error'] = $silent ? __('The other box did not answer.') : null;
         $out['seconds'] = microtime(true) - $started;
         if ($silent) {
             $this->recount($copyId, ['no_answer' => (int) $copy->no_answer + 1, 'last_error' => $out['error']]);
@@ -491,7 +491,7 @@ class ReplicationOwner
     {
         $copy = $this->ready() ? $this->copy($copyId) : null;
         if ($copy === null || ($by !== null && ! $this->mayManage($by, $copy))) {
-            return 'This copy was not found.';
+            return __('This copy was not found.');
         }
         if ($copy->status === 'revoked') {
             return null;
@@ -521,10 +521,10 @@ class ReplicationOwner
     {
         $copy = $this->ready() ? $this->copy($copyId) : null;
         if ($copy === null || ! $this->mayManage($by, $copy)) {
-            return 'This copy was not found.';
+            return __('This copy was not found.');
         }
         if ((string) $copy->link_id === $linkId) {
-            return 'Choose a different box.';
+            return __('Choose a different box.');
         }
         $error = $this->choose($by, (string) $copy->owner_type, (string) $copy->owner_id, (string) $copy->store, $linkId);
 
@@ -557,11 +557,11 @@ class ReplicationOwner
     {
         $copy = $this->ready() ? $this->copy($copyId) : null;
         if ($copy === null || ! $this->failing($copy)) {
-            return 'This copy is not failing.';
+            return __('This copy is not failing.');
         }
         $by = User::query()->find((string) $copy->created_by_user_id);
         if ($by === null || ! $this->mayManage($by, $copy)) {
-            return 'Nobody who may move this copy is left.';
+            return __('Nobody who may move this copy is left.');
         }
         // The boxes this person asked to hold copies, oldest link first, other than the failing one,
         // and not already holding this store for this owner.
@@ -577,7 +577,7 @@ class ReplicationOwner
             }
         }
         if ($next === null) {
-            $problem = 'The box that holds this copy fails. No other box holds copies for you yet. Ask another box for storage on the Sharing page.';
+            $problem = __('The box that holds this copy fails. No other box holds copies for you yet. Ask another box for storage on the Sharing page.');
             DB::table('replication_copies')->where('id', $copy->id)->update(['last_error' => $problem, 'updated_at' => now()]);
 
             return $problem;
@@ -588,7 +588,7 @@ class ReplicationOwner
         }
         $error = $this->revoke($by, (string) $copy->id);
         DB::table('replication_copies')->where('id', $copy->id)->update([
-            'last_error' => mb_substr('The box failed. The copy was repaired on '.($next->peer_name ?: 'another box').'.', 0, 300), 'updated_at' => now(),
+            'last_error' => mb_substr(__('The box failed. The copy was repaired on :value.', ['value' => $next->peer_name ?: 'another box']), 0, 300), 'updated_at' => now(),
         ]);
 
         return $error;
@@ -685,12 +685,12 @@ class ReplicationOwner
         $copy = $this->ready() ? $this->copy($copyId) : null;
         $key = $copy !== null ? $this->seal->key($copyId) : null;
         if ($copy === null || $copy->status !== 'active' || $key === null) {
-            $out['error'] = 'This copy cannot be read on this box.';
+            $out['error'] = __('This copy cannot be read on this box.');
 
             return $out;
         }
         if (! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) {
-            $out['error'] = 'The folder could not be made.';
+            $out['error'] = __('The folder could not be made.');
 
             return $out;
         }
@@ -711,7 +711,7 @@ class ReplicationOwner
                     ? $this->seal->open($key, $copyId, (string) $part->id, (int) $part->key_version, $data)
                     : null;
                 if ($plain === null) {
-                    $out['error'] = 'A part could not be read back. Check the copy and repair it, then try again.';
+                    $out['error'] = __('A part could not be read back. Check the copy and repair it, then try again.');
                     $out['seconds'] = microtime(true) - $started;
 
                     return $out;

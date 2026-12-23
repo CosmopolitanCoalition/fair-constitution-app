@@ -366,7 +366,7 @@ class PublishToolsTest extends TestCase
         $said = $this->ask($ann, 'ptl_drafts', ['project' => 'Spring talk']);
         $this->assertSame('approval-pending', $said['denied'], (string) $said['text']);
         $detail = (string) $said['approval']['detail'];
-        foreach (['project: Spring talk', 'accounts: Mastodon, X, YouTube', 'written_by: your own model connection', 'uses: the title, the description', 'sending: '.PublishTools::DRAFTS_ONLY] as $line) {
+        foreach (['project: Spring talk', 'accounts: Mastodon, X, YouTube', 'written_by: your own model connection', 'uses: the title, the description', 'sending: '.__(PublishTools::DRAFTS_ONLY, ['page' => PublishTools::PAGE])] as $line) {
             $this->assertStringContainsString($line, $detail);
         }
         $this->assertSame(0, DB::table('outside_posts')->count(), 'No draft is made before the yes.');
@@ -462,7 +462,7 @@ class PublishToolsTest extends TestCase
         $this->assertSame('ptl_schedule', $said['tool']);
         $this->assertSame('approval-pending', $said['denied'], (string) $said['text']);
         $detail = (string) $said['approval']['detail'];
-        foreach (['platform: Mastodon', 'post: Spring talk is out now.', 'time: '.$tomorrow.' 09:00', 'time_zone: UTC', 'post_id: '.$id, 'sending: '.PublishTools::TIME_ONLY] as $line) {
+        foreach (['platform: Mastodon', 'post: Spring talk is out now.', 'time: '.$tomorrow.' 09:00', 'time_zone: UTC', 'post_id: '.$id, 'sending: '.__(PublishTools::TIME_ONLY, ['page' => PublishTools::PAGE])] as $line) {
             $this->assertStringContainsString($line, $detail);
         }
         $this->assertNull(DB::table('outside_posts')->where('id', $id)->value('publish_at'), 'No time is set before the yes.');

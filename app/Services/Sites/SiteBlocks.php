@@ -85,17 +85,17 @@ class SiteBlocks
             return [];
         }
         if (! is_array($blocks)) {
-            throw new SiteRefused('The blocks of the page could not be read.');
+            throw new SiteRefused(__('The blocks of the page could not be read.'));
         }
         if (count($blocks) > self::MAX_BLOCKS) {
-            throw new SiteRefused('A page holds up to '.self::MAX_BLOCKS.' blocks.');
+            throw new SiteRefused(__('A page holds up to :max_blocks blocks.', ['max_blocks' => self::MAX_BLOCKS]));
         }
         $out = [];
         foreach (array_values($blocks) as $i => $b) {
             $kind = is_array($b) && is_string($b['kind'] ?? null) ? $b['kind'] : '';
             $block = $this->get($kind);
             if ($block === null) {
-                throw new SiteRefused('Block '.($i + 1).' is of a kind this box does not have.');
+                throw new SiteRefused(__('Block :count is of a kind this box does not have.', ['count' => $i + 1]));
             }
             try {
                 $data = $block->clean(is_array($b['data'] ?? null) ? $b['data'] : [], $ctx);

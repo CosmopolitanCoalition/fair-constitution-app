@@ -107,17 +107,17 @@ class JoinApproval
     public function setMode(User $by, string $kind, ?string $targetId, string $mode): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for this setting yet.';
+            return __('This box is not ready for this setting yet.');
         }
         if (! in_array($mode, self::MODES, true)) {
-            return 'Choose one of the listed settings.';
+            return __('Choose one of the listed settings.');
         }
         $targetId = $kind === 'community' ? null : $targetId;
         if (! in_array($kind, JoinLinks::KINDS, true) || ($targetId !== null && ! Str::isUuid($targetId)) || ! $this->mayOwn($by, $kind, $targetId)) {
-            return 'Only the owners of this place change how it takes new members.';
+            return __('Only the owners of this place change how it takes new members.');
         }
         if ($this->mode($kind, $targetId) === $mode) {
-            return 'This is already the setting.';
+            return __('This is already the setting.');
         }
         $row = $this->settingRow($kind, $targetId);
         DB::table('join_approval_settings')->insert([
@@ -190,7 +190,7 @@ class JoinApproval
         }
         $owner = $setting->changed_by_user_id !== null ? User::query()->find($setting->changed_by_user_id) : null;
 
-        return $this->links->acceptBySetting($requestId, $owner, 'Accepted at once. The owners set this place to accept new members with no approval.', $tell);
+        return $this->links->acceptBySetting($requestId, $owner, __('Accepted at once. The owners set this place to accept new members with no approval.'), $tell);
     }
 
     // ── The household rule ───────────────────────────────────────────────────────────────────
@@ -334,7 +334,7 @@ class JoinApproval
             }
             // A different key under the same name. The old request ends, so an approval always binds the key it shows.
             DB::table('join_requests')->where('id', $open->id)->where('status', 'pending')
-                ->update(['status' => 'withdrawn', 'decided_at' => now(), 'decision_note' => 'The box showed a different key.', 'updated_at' => now()]);
+                ->update(['status' => 'withdrawn', 'decided_at' => now(), 'decision_note' => __('The box showed a different key.'), 'updated_at' => now()]);
             $this->links->writeEvent((string) $open->wire_id, 'withdrawn', null, $serverId, ['reason' => 'key_changed']);
         }
 
@@ -397,7 +397,7 @@ class JoinApproval
             return null;
         }
 
-        return 'This box is already known with another key. Only the operators of this box can accept a new key for it.';
+        return __('This box is already known with another key. Only the operators of this box can accept a new key for it.');
     }
 
     /** Makes the node a known node with the key it presented. The peer row keeps what it learned. */

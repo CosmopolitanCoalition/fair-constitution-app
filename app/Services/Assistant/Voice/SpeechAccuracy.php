@@ -43,7 +43,7 @@ class SpeechAccuracy
     {
         $list = json_decode((string) @file_get_contents($dir.'/phrases.json'), true);
         if (! is_array($list)) {
-            throw new RuntimeException('The list of test phrases is missing: '.$dir.'/phrases.json');
+            throw new RuntimeException(__('The list of test phrases is missing: :dir', ['dir' => $dir]).'/phrases.json');
         }
         $out = [];
         foreach ($list as $p) {
@@ -70,7 +70,7 @@ class SpeechAccuracy
     public function make(Synthesizer $tts, string $dir): array
     {
         if (! is_dir($dir.'/audio') && ! @mkdir($dir.'/audio', 0775, true)) {
-            throw new RuntimeException('The folder for the test audio cannot be made: '.$dir.'/audio');
+            throw new RuntimeException(__('The folder for the test audio cannot be made: :dir', ['dir' => $dir]).'/audio');
         }
         $made = [];
         foreach ($this->phrases($dir) as $p) {

@@ -122,16 +122,16 @@ class FilingAttachments
         $from = (string) ($held['held'] ?? '');
         $mime = (string) ($held['mime'] ?? '');
         if (! in_array((string) $filing->filing_form, self::FORMS, true)) {
-            throw new ConstitutionalViolation('A file goes with evidence or with a brief.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('A file goes with evidence or with a brief.'), 'Art. IV §4');
         }
         if (! str_starts_with($from, self::DIR.'/held/') || ! isset(self::KINDS[$mime]) || ! $disk->exists($from)) {
-            throw new ConstitutionalViolation('The file of this filing did not arrive. Send it again.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('The file of this filing did not arrive. Send it again.'), 'Art. IV §4');
         }
         // The file that is filed is the file that was taken: the figures are read again from the disk.
         $bytes = (int) $disk->size($from);
         $sha = hash('sha256', (string) $disk->get($from));
         if ($sha !== (string) ($held['sha256'] ?? '')) {
-            throw new ConstitutionalViolation('The file of this filing changed after it arrived. Send it again.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('The file of this filing changed after it arrived. Send it again.'), 'Art. IV §4');
         }
         $id = (string) Str::uuid();
         $path = self::DIR.'/'.$filing->case_id.'/'.$id.'.'.self::KINDS[$mime];

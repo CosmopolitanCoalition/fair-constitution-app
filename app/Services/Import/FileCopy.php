@@ -75,13 +75,13 @@ final class FileCopy
     {
         $size = @filesize($source);
         if ($size === false) {
-            return 'The file cannot be read.';
+            return __('The file cannot be read.');
         }
         if (is_file($target) && @filesize($target) === $size && @hash_file('sha256', $target) === @hash_file('sha256', $source)) {
             return null;
         }
         if (! self::fits(dirname($target), $size)) {
-            return 'There is not enough free space on the disk for this file.';
+            return __('There is not enough free space on the disk for this file.');
         }
         $part = $target.'.part';
         $in = @fopen($source, 'rb');
@@ -91,7 +91,7 @@ final class FileCopy
                 fclose($in);
             }
 
-            return 'The file could not be copied.';
+            return __('The file could not be copied.');
         }
         $ok = stream_copy_to_stream($in, $out) !== false;
         fclose($in);
@@ -99,13 +99,13 @@ final class FileCopy
         if (! $ok || @filesize($part) !== $size) {
             @unlink($part);
 
-            return 'The file could not be copied whole.';
+            return __('The file could not be copied whole.');
         }
         @unlink($target);
         if (! @rename($part, $target)) {
             @unlink($part);
 
-            return 'The copy could not be moved into place.';
+            return __('The copy could not be moved into place.');
         }
 
         return null;

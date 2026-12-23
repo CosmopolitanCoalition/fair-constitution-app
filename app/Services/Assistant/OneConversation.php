@@ -158,7 +158,7 @@ class OneConversation
         $turn['conversation'] = $conversation;
         rescue(function () use (&$turn, $conversation, $userId, $said, $channel, $device, $facts, $ballot) {
             $turn['history'] = $this->history($conversation);
-            $turn['said_id'] = $this->insert($conversation, $userId, 'user', $ballot ? TurnRedactor::BALLOT : $said, $channel, $device, $facts);
+            $turn['said_id'] = $this->insert($conversation, $userId, 'user', $ballot ? __(TurnRedactor::BALLOT) : $said, $channel, $device, $facts);
             if (str_starts_with((string) $conversation->title, 'New conversation') && ! $ballot) {
                 DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)
                     ->update(['title' => Str::limit(TurnRedactor::text($said), 60, '')]);
@@ -207,7 +207,7 @@ class OneConversation
             }
             if ($usedLocked && ! $ballot) {
                 // Lane locked-assistant (W-0608): the words the person said may name the locked item. They are replaced too.
-                $this->blankLastUserTurn($conversation, $userId, \App\Services\Assistant\Locked\LockedAnswers::STORED);
+                $this->blankLastUserTurn($conversation, $userId, __(\App\Services\Assistant\Locked\LockedAnswers::STORED));
             }
             $facts = array_filter([
                 'denied' => is_string($reply['denied'] ?? null) ? $reply['denied'] : null,
@@ -215,7 +215,7 @@ class OneConversation
                 'approval_id' => ! $ballot && is_string($reply['approval']['id'] ?? null) ? $reply['approval']['id'] : null,
                 'picture' => isset($reply['picture']) ? ['seen' => (bool) ($reply['picture']['seen'] ?? false), 'kept' => (bool) ($reply['picture']['kept'] ?? false)] : null,
             ] + self::answeredFacts($reply), fn ($v) => $v !== null);
-            $answerId = $this->insert($conversation, $userId, 'assistant', $ballot ? TurnRedactor::BALLOT : ($usedLocked ? \App\Services\Assistant\Locked\LockedAnswers::STORED : (string) ($reply['text'] ?? '')), $channel, $device, $facts,
+            $answerId = $this->insert($conversation, $userId, 'assistant', $ballot ? __(TurnRedactor::BALLOT) : ($usedLocked ? __(\App\Services\Assistant\Locked\LockedAnswers::STORED) : (string) ($reply['text'] ?? '')), $channel, $device, $facts,
                 is_string($reply['mode'] ?? null) ? $reply['mode'] : null, $tool);
             $usage = is_array($reply['usage'] ?? null) ? $reply['usage'] : [];
             DB::table('assistant_conversations')->where('id', $conversation->id)->where('user_id', $userId)->update([
@@ -280,7 +280,7 @@ class OneConversation
         if ($ballot) {
             unset($facts['args'], $facts['approval_id']);
         }
-        $id = $this->insert($conversation, $userId, $role === 'assistant' ? 'assistant' : 'user', $ballot ? TurnRedactor::BALLOT : $text, $channel, $device, $facts, null, $tool);
+        $id = $this->insert($conversation, $userId, $role === 'assistant' ? 'assistant' : 'user', $ballot ? __(TurnRedactor::BALLOT) : $text, $channel, $device, $facts, null, $tool);
         $this->fold($conversation, $userId);
         // Lane convo-upkeep (W-0631): a fold starts when one is due.
         rescue(fn () => app(\App\Services\Assistant\Upkeep\ConversationUpkeep::class)->afterTurn((string) $conversation->id, $userId), null, false);
@@ -411,7 +411,7 @@ class OneConversation
     private function fresh(string $userId): object
     {
         $id = (string) Str::uuid();
-        DB::table('assistant_conversations')->insert(['id' => $id, 'user_id' => $userId, 'title' => 'New conversation', 'channel' => self::MAIN, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('assistant_conversations')->insert(['id' => $id, 'user_id' => $userId, 'title' => __('New conversation'), 'channel' => self::MAIN, 'created_at' => now(), 'updated_at' => now()]);
 
         return DB::table('assistant_conversations')->where('id', $id)->first();
     }
@@ -456,7 +456,7 @@ class OneConversation
         $id = DB::table('assistant_messages')->where('conversation_id', $conversation->id)->where('user_id', $userId)->where('role', 'user')
             ->orderByDesc('created_at')->orderByDesc('seq')->value('id');
         if ($id) {
-            DB::table('assistant_messages')->where('id', $id)->update(['body' => $with]);
+            DB::table('assistant_messages')->where('id', $id)->update(['body' => __($with)]);
         }
         // W-0602: a conversation with no title took its title from these words. The title goes back to what it was.
         if (str_starts_with((string) $conversation->title, 'New conversation')) {

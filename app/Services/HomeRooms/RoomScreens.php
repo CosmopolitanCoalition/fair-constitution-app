@@ -32,7 +32,7 @@ class RoomScreens
     {
         if ($reply !== null && TurnRedactor::isBallot($reply)) {
             // Words of a ballot choice are not kept, not even for two minutes.
-            $reply = TurnRedactor::BALLOT;
+            $reply = __(TurnRedactor::BALLOT);
         }
         Cache::put(self::key($roomId), [
             'state' => $state, 'room' => $roomName, 'answered_in' => $answeredIn,

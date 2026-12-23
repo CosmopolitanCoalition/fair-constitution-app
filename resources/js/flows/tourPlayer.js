@@ -37,6 +37,7 @@
  *            caption()    the assistant line of the step on screen
  *            voice()      true when a voice says the lines
  *            speaking()   true while the voice speaks
+ *            coming()     true while the box still makes the sound of the line
  *            readMs()     the time a viewer needs to read the screen, in ms
  *            redraw()     draws the screen of the step again (it then shows the kept answer)
  *            watch()      true in "watch": the tour answers the check questions
@@ -171,8 +172,10 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
             return;
         }
         let t = 0;
-        // The box makes the sound before it plays: the voice may start a few seconds after the line shows.
-        for (; alive(mine) && !h('speaking') && t < 8000; t += 100) await sleep(100);
+        // The box makes the sound before it plays: the voice may start a few seconds after the line shows. While the
+        // box still makes it the tour waits, as long as the box itself waits for its speech service (WyomingSpeech: 120 s).
+        // Seen on Defiant (W-1024): 12 s for the first line after a pause, 90 s while the disk was busy.
+        for (; alive(mine) && !h('speaking') && t < (h('coming') ? 120000 : 8000); t += 100) await sleep(100);
         if (h('speaking')) {
             for (let s = 0; alive(mine) && h('speaking') && s < 180000; s += 100) await sleep(100);
         } else {

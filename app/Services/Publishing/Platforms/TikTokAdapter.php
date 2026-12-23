@@ -53,13 +53,13 @@ class TikTokAdapter extends HttpPlatformAdapter
         $out = parent::check($draft);
         foreach ($draft->attachments as $file) {
             if (($file['kind'] ?? '') === 'image') {
-                $out[] = 'This box sends videos to TikTok. Photo posts need a web address that TikTok has checked, which is not built yet.';
+                $out[] = __('This box sends videos to TikTok. Photo posts need a web address that TikTok has checked, which is not built yet.');
                 break;
             }
         }
         $p = strtolower(trim((string) ($draft->fields['privacy'] ?? '')));
         if ($p !== '' && ! isset(self::PRIVACY[$p])) {
-            $out[] = 'Who can see it must be public, friends, followers or private.';
+            $out[] = __('Who can see it must be public, friends, followers or private.');
         }
 
         return $out;
@@ -69,7 +69,7 @@ class TikTokAdapter extends HttpPlatformAdapter
     {
         $file = $draft->attachments[0] ?? null;
         if (! is_array($file) || ($file['kind'] ?? '') !== 'video') {
-            return PostResult::failed('A TikTok post needs one video.', false);
+            return PostResult::failed(__('A TikTok post needs one video.'), false);
         }
         $path = $this->path($draft, $file);
         if ($path === null) {
@@ -90,7 +90,7 @@ class TikTokAdapter extends HttpPlatformAdapter
         if ($allowed !== [] && ! in_array($privacy, $allowed, true)) {
             $words = array_keys(array_intersect(self::PRIVACY, $allowed));
 
-            return PostResult::failed('TikTok does not allow "'.$word.'" for this account.'.($words !== [] ? ' It allows: '.implode(', ', $words).'.' : ''), false);
+            return PostResult::failed(__('TikTok does not allow ":word" for this account.:value', ['word' => $word, 'value' => ($words !== [] ? ' '.__('It allows: :words.', ['words' => implode(', ', $words)]) : '')]), false);
         }
 
         $total = self::size($path);
@@ -137,7 +137,7 @@ class TikTokAdapter extends HttpPlatformAdapter
                 return PostResult::sent(is_scalar($post) ? (string) $post : $publish);
             }
             if ($state === 'FAILED') {
-                return PostResult::failed('TikTok could not publish the video'.(is_string($r->json('data.fail_reason')) ? ' ('.$this->scrub($r->json('data.fail_reason')).')' : '').'.', false);
+                return PostResult::failed(__('TikTok could not publish the video:value.', ['value' => (is_string($r->json('data.fail_reason')) ? ' ('.$this->scrub($r->json('data.fail_reason')).')' : '')]), false);
             }
             $this->pause();
         }
@@ -157,13 +157,13 @@ class TikTokAdapter extends HttpPlatformAdapter
     protected function known(Response $r): ?array
     {
         return match ((string) $r->json('error.code')) {
-            'access_token_invalid' => ['TikTok no longer accepts the sign-in of this account. Sign in again on the connections page.', false],
-            'scope_not_authorized' => ['TikTok says the account did not allow posting videos. Sign in again and allow every permission the box asks for.', false],
-            'spam_risk_too_many_posts' => ['TikTok says this account has posted as many times as it may today.', false],
-            'spam_risk_user_banned_from_posting' => ['TikTok does not let this account post now.', false],
-            'unaudited_client_can_only_post_to_private_accounts' => ['TikTok has not reviewed the app yet, so it posts only to a private account. Set the account to private at TikTok, or ask TikTok to review the app.', false],
-            'privacy_level_option_mismatch' => ['TikTok does not allow this choice of who can see it for this account.', false],
-            'rate_limit_exceeded' => ['TikTok asked the box to wait. The box tries again later.', true],
+            'access_token_invalid' => [__('TikTok no longer accepts the sign-in of this account. Sign in again on the connections page.'), false],
+            'scope_not_authorized' => [__('TikTok says the account did not allow posting videos. Sign in again and allow every permission the box asks for.'), false],
+            'spam_risk_too_many_posts' => [__('TikTok says this account has posted as many times as it may today.'), false],
+            'spam_risk_user_banned_from_posting' => [__('TikTok does not let this account post now.'), false],
+            'unaudited_client_can_only_post_to_private_accounts' => [__('TikTok has not reviewed the app yet, so it posts only to a private account. Set the account to private at TikTok, or ask TikTok to review the app.'), false],
+            'privacy_level_option_mismatch' => [__('TikTok does not allow this choice of who can see it for this account.'), false],
+            'rate_limit_exceeded' => [__('TikTok asked the box to wait. The box tries again later.'), true],
             default => null,
         };
     }
@@ -176,7 +176,7 @@ class TikTokAdapter extends HttpPlatformAdapter
             $said = $this->message($r);
 
             return $known !== null ? PostResult::failed($known[0], $known[1])
-                : PostResult::failed('TikTok refused the post.'.($said !== null && $said !== '' ? ' TikTok said: "'.$this->scrub($said).'"' : ''), false);
+                : PostResult::failed(__('TikTok refused the post.:value', ['value' => ($said !== null && $said !== '' ? ' TikTok said: "'.$this->scrub($said).'"' : '')]), false);
         }
 
         return parent::failure($r);

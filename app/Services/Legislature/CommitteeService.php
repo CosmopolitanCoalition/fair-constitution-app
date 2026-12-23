@@ -679,7 +679,7 @@ class CommitteeService
                 ] + $basis;
 
                 $recordId = (string) Str::uuid7();
-                $title = sprintf('Committee created at founding: %s (%d seats)', $name, $seats);
+                $title = __('Committee created at founding: :name (:seats seats)', ['name' => $name, 'seats' => $seats]);
                 $this->audit->append(
                     module: 'records',
                     event: 'published',

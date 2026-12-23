@@ -203,7 +203,7 @@ async function page(def, net, device) {
             '@/lib/csrf.js': { csrfFetch: (url, opts) => net.fetch(url, opts) },
             '@/lib/csrf': { csrfFetch: (url, opts) => net.fetch(url, opts) },
             '@/i18n/index.js': { i18n: { global: { locale: { value: 'en' } } }, setLocale: async () => {} },
-            '@/firstStart/sound.js': { watchSpeech: noop, unlockAudio: noop, blip: noop, hush: noop, silence: noop, chime: noop, ambientStart: noop, ambientStop: noop, hear: noop, speak: async () => {} },
+            '@/firstStart/sound.js': { watchSpeech: noop, unlockAudio: noop, blip: noop, hush: noop, silence: noop, chime: noop, ambientStart: noop, speechComing: () => false, ambientStop: noop, hear: noop, speak: async () => {} },
             '@/lib/deviceMode.js': { useDeviceMode: () => ({ mode: ref(device) }) },
             '@/composables/useAppearance.js': { useAppearance: appearance },
             '@/lib/passkeys': { addPasskey: async () => {}, passkeysSupported: () => false },

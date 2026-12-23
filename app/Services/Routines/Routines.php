@@ -117,7 +117,7 @@ class Routines
     {
         $name = trim((string) ($d['name'] ?? ''));
         if (SpokenTasks::words($name) === '') {
-            return 'Give the routine a name with letters or numbers.';
+            return __('Give the routine a name with letters or numbers.');
         }
         $owners = app(RoutineOwners::class);
         $flow = RoutineFlow::ready();
@@ -125,7 +125,7 @@ class Routines
         if ($id !== null) {
             $old = DB::table('routines')->where('id', $id)->whereNull('deleted_at')->first();
             if (! $old || ! $owners->may($userId, $old)) {
-                return 'That routine is gone.';
+                return __('That routine is gone.');
             }
             $kind = RoutineOwners::kindOf($old);
             $ownerId = $kind === 'person' ? null : (string) $old->owner_id;
@@ -133,10 +133,10 @@ class Routines
             $kind = (string) ($d['owner_kind'] ?? 'person');
             $ownerId = $kind === 'person' ? null : (string) ($d['owner_id'] ?? '');
             if (! in_array($kind, RoutineOwners::KINDS, true)) {
-                return 'Pick who owns the routine.';
+                return __('Pick who owns the routine.');
             }
             if ($kind !== 'person' && (! $flow || ! $owners->mayForBody($userId, $kind, (string) $ownerId))) {
-                return $kind === 'household' ? 'You cannot make routines for that household.' : 'You cannot make routines for that organization.';
+                return $kind === 'household' ? __('You cannot make routines for that household.') : __('You cannot make routines for that organization.');
             }
         }
         $steps = app(RoutineFlow::class)->clean($userId, $d['steps'] ?? null);
@@ -146,10 +146,10 @@ class Routines
         $repeat = $d['repeat_minutes'] ?? null;
         if ($repeat !== null && $repeat !== '') {
             if (! is_numeric($repeat) || (int) $repeat < self::REPEAT_MIN || (int) $repeat > self::REPEAT_MAX) {
-                return 'A routine repeats every '.self::REPEAT_MIN.' to '.self::REPEAT_MAX.' minutes.';
+                return __('A routine repeats every :repeat_min to :repeat_max minutes.', ['repeat_min' => self::REPEAT_MIN, 'repeat_max' => self::REPEAT_MAX]);
             }
             if (! $flow) {
-                return 'This box needs a database update before a routine can repeat.';
+                return __('This box needs a database update before a routine can repeat.');
             }
             $repeat = (int) $repeat;
         } else {
@@ -162,13 +162,13 @@ class Routines
             ->when($kind !== 'person', fn ($q) => $q->where('owner_kind', $kind)->where('owner_id', $ownerId))
             ->limit(self::MAX_PER_PERSON + 1)->get(['name', 'phrase']);
         if ($id === null && $others->count() >= self::MAX_PER_PERSON) {
-            return 'You have the most routines this box keeps for one owner.';
+            return __('You have the most routines this box keeps for one owner.');
         }
         if ($others->contains(fn ($o) => self::spokenName((string) $o->name) === self::spokenName($name))) {
-            return 'You already have a routine with that name.';
+            return __('You already have a routine with that name.');
         }
         if ($phrase !== '' && $others->contains(fn ($o) => (string) $o->phrase === $phrase)) {
-            return 'Another routine of yours already starts with those words.';
+            return __('Another routine of yours already starts with those words.');
         }
         $days = array_values(array_unique(array_filter(array_map('intval', $d['days'] ?? []), fn ($n) => $n >= 1 && $n <= 7)));
         sort($days);
@@ -331,7 +331,7 @@ class Routines
         try {
             DB::table('routine_runs')->where('id', $run->id)->whereIn('status', ['waiting', 'resuming'])
                 ->update(['status' => 'stopped', 'waiting_approval_id' => null, 'steps_left' => null]);
-            $this->tools->settle((string) $run->id, (int) $run->step_offset + (int) ($run->flow_cursor ?? 0), 'failed', 'interrupted', 'The routine stopped at this step. It did not finish.');
+            $this->tools->settle((string) $run->id, (int) $run->step_offset + (int) ($run->flow_cursor ?? 0), 'failed', 'interrupted', __('The routine stopped at this step. It did not finish.'));
         } catch (\Throwable) {
             // The next pass of the clock tries again.
         }
@@ -427,12 +427,12 @@ class Routines
         $out = ['said' => [], 'records' => [], 'status' => 'done', 'waiting' => null, 'taken' => $flow->taken, 'values' => $values];
         $n = $position + 1;
         if ($handler === null || $r === null || ! app(RoutineOwners::class)->may($userId, $r)) {
-            $line = 'The routine was removed. It stopped at step '.$n.'.';
+            $line = __('The routine was removed. It stopped at step :count.', ['count' => $n]);
             $this->tools->settle((string) $run->id, $position, 'failed', 'routine-gone', $line);
             $out['said'] = [$line];
             $out['status'] = 'stopped';
         } elseif ($tooOld) {
-            $line = 'The routine waited too long. It stopped at step '.$n.'.';
+            $line = __('The routine waited too long. It stopped at step :count.', ['count' => $n]);
             $this->tools->settle((string) $run->id, $position, 'timeout', 'run-too-long', $line);
             $out['said'] = [$line];
             $out['status'] = 'timeout';
@@ -440,7 +440,7 @@ class Routines
             try {
                 $res = RoutineFlow::result($handler->resume($flow, $step, $run));
             } catch (\Throwable) {
-                $res = RoutineFlow::result(['outcome' => 'failed', 'reason' => 'error', 'said' => 'One step did not work.', 'end' => 'stopped']);
+                $res = RoutineFlow::result(['outcome' => 'failed', 'reason' => 'error', 'said' => __('One step did not work.'), 'end' => 'stopped']);
             }
             if ($res['outcome'] === 'waiting') {
                 // The step must wait a little longer, for example while another screen runs the approved tool.
@@ -506,7 +506,7 @@ class Routines
             // The stretch has a bounded time. When it is used up, or one step took too long, the steps that are left do not run.
             if ($n > 0 && ($slow || microtime(true) - $started >= RoutineTools::routineSeconds())) {
                 $out['status'] = 'timeout';
-                $out['said'][] = 'The routine ran out of time. The steps that were left did not run.';
+                $out['said'][] = __('The routine ran out of time. The steps that were left did not run.');
                 foreach (RoutineFlow::chain($steps, $i, $index) as $j) {
                     $s = $steps[$j];
                     $out['records'][] = ['position' => $base + $j, 'kind' => (string) ($s['kind'] ?? ''), 'tool' => ($s['kind'] ?? '') === RoutineTools::KIND ? (string) ($s['tool'] ?? '') : null,
@@ -517,7 +517,7 @@ class Routines
             // The run has a bounded number of steps, counted over all its stretches. A loop stops here.
             if ($out['taken'] >= RoutineFlow::maxSteps()) {
                 $out['status'] = 'limit';
-                $out['said'][] = 'The routine took more steps than this box allows. It stopped.';
+                $out['said'][] = __('The routine took more steps than this box allows. It stopped.');
                 $out['records'][] = $head + ['outcome' => 'limit', 'reason' => 'too-many-steps', 'said' => '', 'ms' => 0];
                 break;
             }
@@ -528,12 +528,12 @@ class Routines
             try {
                 $res = RoutineFlow::result($handler !== null ? $handler->run($run, $step) : ['outcome' => 'skipped', 'reason' => 'unknown-kind', 'said' => '']);
             } catch (\Throwable) {
-                $res = RoutineFlow::result(['outcome' => 'failed', 'reason' => 'error', 'said' => 'One step did not work.']);
+                $res = RoutineFlow::result(['outcome' => 'failed', 'reason' => 'error', 'said' => __('One step did not work.')]);
             }
             // A wait this node cannot keep is not started: the step is skipped and the run goes on.
             $waitKind = (string) ($res['wait']['kind'] ?? '');
             if ($res['outcome'] === 'waiting' && (! $ready || $res['wait'] === null || ($waitKind !== 'approval' && ! $flowReady))) {
-                $res = RoutineFlow::result(['outcome' => 'skipped', 'reason' => 'needs-update', 'said' => 'Step '.($base + $i + 1).' was skipped. This box needs a database update before a routine can wait.']);
+                $res = RoutineFlow::result(['outcome' => 'skipped', 'reason' => 'needs-update', 'said' => __('Step :base was skipped. This box needs a database update before a routine can wait.', ['base' => $base + $i + 1])]);
                 $waitKind = '';
             }
             $ms = (int) round((microtime(true) - $before) * 1000);
@@ -816,11 +816,11 @@ class Routines
             ->where('starts_at', '>=', now()->utc()->format('Y-m-d H:i:s'))->where('starts_at', '<=', now($tz)->endOfDay()->utc()->format('Y-m-d H:i:s'))
             ->orderBy('starts_at')->limit(6)->get(['title', 'starts_at']);
         if ($rows->isEmpty()) {
-            return 'Nothing else is on your calendar today.';
+            return __('Nothing else is on your calendar today.');
         }
         $list = $rows->map(fn ($e) => $e->title.' at '.Carbon::parse((string) $e->starts_at, 'UTC')->setTimezone($tz)->format('g:i A'))->implode(', ');
 
-        return 'Today you have '.$rows->count().' '.Str::plural('thing', $rows->count()).' on your calendar: '.$list.'.';
+        return __('Today you have :count :value on your calendar: :list.', ['count' => $rows->count(), 'value' => Str::plural('thing', $rows->count()), 'list' => $list]);
     }
 
     private function mail(string $userId): string
@@ -830,7 +830,7 @@ class Routines
         }
         $n = DB::table('mail_messages')->where('user_id', $userId)->whereNull('deleted_at')->where('is_read', false)->count();
 
-        return $n === 0 ? 'You have no unread mail.' : 'You have '.$n.' unread '.Str::plural('message', $n).'.';
+        return $n === 0 ? __('You have no unread mail.') : __('You have :count unread :value.', ['count' => $n, 'value' => Str::plural('message', $n)]);
     }
 
     /** Starts one scene by its name in the person's own Home Assistant. Nothing else in the home is touched. */
@@ -838,7 +838,7 @@ class Routines
     {
         $client = $this->integrations->client($userId, 'home_assistant');
         if (! $client) {
-            return 'Home Assistant is not connected, so the scene '.$name.' did not start.';
+            return __('Home Assistant is not connected, so the scene :name did not start.', ['name' => $name]);
         }
         try {
             $want = SpokenTasks::words($name);
@@ -848,12 +848,12 @@ class Routines
                 return str_starts_with($id, 'scene.') && in_array($want, [SpokenTasks::words((string) ($s['attributes']['friendly_name'] ?? '')), SpokenTasks::words(str_replace('_', ' ', substr($id, 6)))], true);
             });
             if (! $hit) {
-                return 'Home Assistant has no scene called '.$name.'.';
+                return __('Home Assistant has no scene called :name.', ['name' => $name]);
             }
 
-            return $client->post('/api/services/scene/turn_on', ['entity_id' => $hit['entity_id']])->successful() ? 'The scene '.$name.' is on.' : 'Home Assistant refused the scene '.$name.'.';
+            return $client->post('/api/services/scene/turn_on', ['entity_id' => $hit['entity_id']])->successful() ? __('The scene :name is on.', ['name' => $name]) : __('Home Assistant refused the scene :name.', ['name' => $name]);
         } catch (\Throwable) {
-            return 'Home Assistant did not answer.';
+            return __('Home Assistant did not answer.');
         }
     }
 }

@@ -83,7 +83,7 @@ async function page(net, screen, opened = []) {
     const dataset = screen ? { screen } : {};
     const said = [];
     const sound = {
-        watchSpeech: noop, unlockAudio: noop, blip: noop, hush: noop, silence: noop, chime: noop, ambientStart: noop, ambientStop: noop,
+        watchSpeech: noop, unlockAudio: noop, blip: noop, hush: noop, silence: noop, chime: noop, ambientStart: noop, speechComing: () => false, ambientStop: noop,
         hear: noop, speak: async (text) => { said.push(text); },
     };
     const appearance = () => ({ theme: { value: 'dark' }, contrast: { value: 'normal' }, scheme: { value: 'standard' }, textSize: { value: 'normal' }, set: async () => {} });

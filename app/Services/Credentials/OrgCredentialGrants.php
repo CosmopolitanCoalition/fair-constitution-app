@@ -111,31 +111,31 @@ class OrgCredentialGrants
     public function grant(User $by, string $organizationId, string $credentialId, string $memberId, array $uses, int $days): ?string
     {
         if (! $this->mayGrant($by, $organizationId)) {
-            return self::NOT_YOURS;
+            return __(self::NOT_YOURS);
         }
         $credential = $this->credential($organizationId, $credentialId);
         if ($credential === null) {
-            return 'That credential is not one the organization owns.';
+            return __('That credential is not one the organization owns.');
         }
         if ($memberId === (string) $by->getKey()) {
-            return 'Choose another member. A grant goes to another person.';
+            return __('Choose another member. A grant goes to another person.');
         }
         if (! $this->isMember($organizationId, $memberId)) {
-            return 'Choose an active member of the organization.';
+            return __('Choose an active member of the organization.');
         }
         if ($days < 1 || $days > self::MAX_DAYS) {
-            return 'Choose an end time from 1 to '.self::MAX_DAYS.' days.';
+            return __('Choose an end time from 1 to :max_days days.', ['max_days' => self::MAX_DAYS]);
         }
         foreach ($uses as $use) {
             if (! in_array($use, CredentialAccess::USES, true)) {
-                return 'Choose uses from the list.';
+                return __('Choose uses from the list.');
             }
         }
         $uses = array_values(array_unique(array_merge(['connect'], $uses)));
         $where = ['credential_id' => (string) $credential->id, 'grantee_type' => 'user', 'grantee_id' => $memberId];
         $open = DB::table('credential_grants')->where('credential_id', $credential->id)->whereNull('revoked_at')->count();
         if ($open >= self::MAX_GRANTS && ! DB::table('credential_grants')->where($where)->whereNull('revoked_at')->exists()) {
-            return 'Too many grants on this credential.';
+            return __('Too many grants on this credential.');
         }
         $grantId = (string) Str::uuid();
         DB::transaction(function () use ($where, $uses, $days, $by, $grantId, $credential, $organizationId, $memberId) {
@@ -160,12 +160,12 @@ class OrgCredentialGrants
     public function withdraw(User $by, string $organizationId, string $grantId): ?string
     {
         if (! $this->mayGrant($by, $organizationId)) {
-            return self::NOT_YOURS;
+            return __(self::NOT_YOURS);
         }
         $grant = Str::isUuid($grantId) ? DB::table('credential_grants')->where('id', $grantId)->whereNull('revoked_at')->where('grantee_type', 'user')->first() : null;
         $credential = $grant !== null ? $this->credential($organizationId, (string) $grant->credential_id) : null;
         if ($credential === null) {
-            return 'That grant is not in force.';
+            return __('That grant is not in force.');
         }
         DB::transaction(function () use ($grant, $by, $organizationId, $credential) {
             $ended = DB::table('credential_grants')->where('id', $grant->id)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);

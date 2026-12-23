@@ -24,7 +24,7 @@ final class SealedWriter
     {
         $fh = @fopen("$file.part", 'wb');
         if ($fh === false) {
-            throw new \RuntimeException('Cannot write the backup file: '.basename($file));
+            throw new \RuntimeException(__('Cannot write the backup file: :file', ['file' => basename($file)]));
         }
         $this->fh = $fh;
         fwrite($this->fh, BackupSeal::MAGIC);
@@ -66,7 +66,7 @@ final class SealedWriter
         $tag = '';
         $cipher = openssl_encrypt($plain, 'aes-256-gcm', $this->fileKey, OPENSSL_RAW_DATA, $iv, $tag, BackupSeal::aad($this->label, $this->index, $last), 16);
         if ($cipher === false) {
-            throw new \RuntimeException('The backup file could not be sealed.');
+            throw new \RuntimeException(__('The backup file could not be sealed.'));
         }
         fwrite($this->fh, pack('N', strlen($cipher)).$iv.$tag.$cipher);
         $this->index++;

@@ -210,6 +210,15 @@ export function boxSpeaks(lang) {
 const SPEAK_URL = '/api/flows/first-start/speak';
 
 let ticket = 0;
+let asked = 0; // the line the box makes the sound of now
+
+/**
+ * W-1024: true while the box still makes the sound of the last line. The first line after a start of the box
+ * waits for the voice model (12 s on a slow disk); the tour waits for it and does not go on over it.
+ */
+export function speechComing() {
+    return asked !== 0 && asked === ticket;
+}
 
 /** The longest text of one call to the box (App\Services\Flows\FlowSpeech::MAX_TEXT). */
 export const MAX_PIECE = 400;
@@ -239,6 +248,7 @@ export async function speak(text, opts = {}) {
     if (!text) return;
     const mine = ++ticket;
     if (Date.now() >= boxVoiceBackAt && boxSpeaks(opts.lang)) {
+        asked = mine;
         try {
             // Lane GF1: a guided flow passes its own speak address (/api/flows/<id>/speak).
             // W-0839: the language of the screens picks the box voice of that language.
@@ -280,6 +290,8 @@ export async function speak(text, opts = {}) {
                 }
             }
             if (mine !== ticket) return;
+        } finally {
+            if (asked === mine) asked = 0;
         }
     }
     browserSpeak(text, opts);

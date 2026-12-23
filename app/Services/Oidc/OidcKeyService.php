@@ -80,11 +80,11 @@ class OidcKeyService
 
         $private = openssl_pkey_get_private(Crypt::decryptString((string) $key->private_pem_encrypted));
         if ($private === false) {
-            throw new RuntimeException('OIDC signing key could not be loaded.');
+            throw new RuntimeException(__('OIDC signing key could not be loaded.'));
         }
         $signature = '';
         if (! openssl_sign($signingInput, $signature, $private, OPENSSL_ALGO_SHA256)) {
-            throw new RuntimeException('OIDC id_token signing failed.');
+            throw new RuntimeException(__('OIDC id_token signing failed.'));
         }
 
         return $signingInput.'.'.$this->b64url($signature);
@@ -142,13 +142,13 @@ class OidcKeyService
             'private_key_type' => OPENSSL_KEYTYPE_RSA,
         ]);
         if ($res === false) {
-            throw new RuntimeException('Could not generate an OIDC RSA signing key (ext-openssl required).');
+            throw new RuntimeException(__('Could not generate an OIDC RSA signing key (ext-openssl required).'));
         }
 
         openssl_pkey_export($res, $privatePem);
         $details = openssl_pkey_get_details($res);
         if (! is_array($details) || ! isset($details['rsa']['n'], $details['rsa']['e'])) {
-            throw new RuntimeException('Could not read the generated RSA key details.');
+            throw new RuntimeException(__('Could not read the generated RSA key details.'));
         }
 
         $n = $this->b64url((string) $details['rsa']['n']);

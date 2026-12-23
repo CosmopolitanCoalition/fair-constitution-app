@@ -134,7 +134,7 @@ class Articles
     {
         $this->needReady();
         if (! in_array($type, self::WRITER_TYPES, true) || ! $this->mayWrite($by, $type, $id)) {
-            throw new ArticleRefused('You cannot write articles for that writer.');
+            throw new ArticleRefused(__('You cannot write articles for that writer.'));
         }
         $title = $this->title($title);
         $postId = (string) Str::uuid();
@@ -161,7 +161,7 @@ class Articles
                 // Another article took the name a moment ago. The next name is tried.
             }
         }
-        throw new ArticleRefused('The article could not be started. Try another title.');
+        throw new ArticleRefused(__('The article could not be started. Try another title.'));
     }
 
     /** The article, when this person may change it. */
@@ -171,7 +171,7 @@ class Articles
         $row = Str::isUuid($id) ? DB::table('feed_posts')->where('id', strtolower($id))->where('kind', 'article')
             ->whereNull('parent_id')->whereNull('deleted_at')->first() : null;
         if ($row === null || ! $this->mayChange($by, $row)) {
-            throw new ArticleRefused('That article was not found.');
+            throw new ArticleRefused(__('That article was not found.'));
         }
 
         return $row;
@@ -251,7 +251,7 @@ class Articles
         CommunityArticles::assertChangeable($row);
         $published = (string) $row->scope !== 'me';
         if ($published && ($d['scope'] ?? null) === CommunityArticles::SCOPE) {
-            throw new ArticleRefused('To send this article to a community, choose Publish to a community.');
+            throw new ArticleRefused(__('To send this article to a community, choose Publish to a community.'));
         }
         $update = [];
         if (array_key_exists('title', $d)) {
@@ -264,7 +264,7 @@ class Articles
         if (array_key_exists('cover_file_id', $d)) {
             $cover = is_string($d['cover_file_id']) && $d['cover_file_id'] !== '' ? strtolower($d['cover_file_id']) : null;
             if ($cover !== null && ! in_array($cover, $this->pictureIds((string) $row->id), true)) {
-                throw new ArticleRefused('Choose a picture of this article as its cover.');
+                throw new ArticleRefused(__('Choose a picture of this article as its cover.'));
             }
             $update['cover_file_id'] = $cover;
         }
@@ -280,7 +280,7 @@ class Articles
             [$scope, $ref] = $this->audience($by, $row, (string) $d['scope'], isset($d['scope_ref']) ? (string) $d['scope_ref'] : null);
             if ($published) {
                 if (self::WIDTH[$scope] > (self::WIDTH[(string) $row->scope] ?? 0)) {
-                    throw new ArticleRefused('A published article can only reach fewer people. Unpublish it first to choose a wider audience.');
+                    throw new ArticleRefused(__('A published article can only reach fewer people. Unpublish it first to choose a wider audience.'));
                 }
                 $update += ['scope' => $scope, 'scope_ref' => $ref, 'article_scope' => $scope, 'article_ref' => $ref];
                 if ($scope !== 'public' && (string) $row->writer_type === 'user') {
@@ -321,7 +321,7 @@ class Articles
         }
         $blocks = json_decode((string) ($row->blocks ?? ''), true) ?: [];
         if ($blocks === [] && trim((string) ($row->summary ?? '')) === '') {
-            throw new ArticleRefused('Write the article first. Add a summary or a block.');
+            throw new ArticleRefused(__('Write the article first. Add a summary or a block.'));
         }
         [$scope, $ref] = $this->audience($by, $row, (string) ($row->article_scope ?? 'public'), $row->article_ref !== null ? (string) $row->article_ref : null);
         $display = ((string) $row->writer_type === 'organization' || $scope === 'public')
@@ -463,7 +463,7 @@ class Articles
     private function audience(User $by, object $row, string $scope, ?string $ref): array
     {
         if (! in_array($scope, self::SCOPES, true)) {
-            throw new ArticleRefused('Choose who reads this article.');
+            throw new ArticleRefused(__('Choose who reads this article.'));
         }
         $ref = $scope === 'public' ? null : ($ref !== null && Str::isUuid($ref) ? strtolower($ref) : null);
         // Lane age-and-article: a community offered for this article (CommunityArticles::offered).
@@ -474,10 +474,10 @@ class Articles
             if ($scope === 'public' || ($scope === 'organization' && $ref === (string) $row->writer_id)) {
                 return [$scope, $ref];
             }
-            throw new ArticleRefused('An article of an organization is for everyone, for the organization or for its community.');
+            throw new ArticleRefused(__('An article of an organization is for everyone, for the organization or for its community.'));
         }
         if (! $this->posts->mayPostTo((string) $row->author_id, $scope, $ref)) {
-            throw new ArticleRefused('You cannot write for that audience.');
+            throw new ArticleRefused(__('You cannot write for that audience.'));
         }
 
         return [$scope, $ref];
@@ -487,11 +487,11 @@ class Articles
     private function cleanBlocks(mixed $blocks, object $row): array
     {
         if (! is_array($blocks)) {
-            throw new ArticleRefused('The blocks of the article could not be read.');
+            throw new ArticleRefused(__('The blocks of the article could not be read.'));
         }
         foreach ($blocks as $i => $b) {
             if (! is_array($b) || ! in_array($b['kind'] ?? null, self::KINDS, true)) {
-                throw new ArticleRefused('Block '.((int) $i + 1).' is of a kind an article does not use.');
+                throw new ArticleRefused(__('Block :count is of a kind an article does not use.', ['count' => ((int) $i + 1)]));
             }
         }
         $ctx = new SiteContext('', (string) $row->writer_type, (string) $row->writer_id, '', [], $this->pictureIds((string) $row->id));
@@ -506,7 +506,7 @@ class Articles
     {
         $title = $this->plainLine($text, 160);
         if ($title === '') {
-            throw new ArticleRefused('Write a title for the article.');
+            throw new ArticleRefused(__('Write a title for the article.'));
         }
 
         return $title;
@@ -545,7 +545,7 @@ class Articles
     private function needReady(): void
     {
         if (! $this->ready()) {
-            throw new ArticleRefused('This box is not ready for articles yet.');
+            throw new ArticleRefused(__('This box is not ready for articles yet.'));
         }
     }
 }

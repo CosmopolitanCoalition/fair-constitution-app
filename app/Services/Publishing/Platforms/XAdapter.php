@@ -119,7 +119,7 @@ class XAdapter extends HttpPlatformAdapter
         $state = (string) $r->json('data.processing_info.state');
         for ($i = 0; $state !== '' && $state !== 'succeeded' && $i < self::pollTimes(); $i++) {
             if ($state === 'failed') {
-                return PostResult::failed('X could not use the file '.mb_substr((string) ($file['name'] ?? ''), 0, 120).'. Check its format and length.', false);
+                return PostResult::failed(__('X could not use the file :name. Check its format and length.', ['name' => mb_substr((string) ($file['name'] ?? ''), 0, 120)]), false);
             }
             $this->pause();
             $r = $this->authed($credential, $token, fn (string $t) => $this->client()->withToken($t)->get($at('status', $id)));
@@ -129,7 +129,7 @@ class XAdapter extends HttpPlatformAdapter
             $state = (string) $r->json('data.processing_info.state');
         }
         if ($state !== '' && $state !== 'succeeded') {
-            return PostResult::failed('X did not finish the file in time. The box tries again later.', true);
+            return PostResult::failed(__('X did not finish the file in time. The box tries again later.'), true);
         }
 
         return $id;
@@ -146,10 +146,10 @@ class XAdapter extends HttpPlatformAdapter
     {
         $said = strtolower((string) ($r->json('detail') ?? $r->json('errors.0.message') ?? ''));
         if (str_contains($said, 'duplicate')) {
-            return ['X refuses a post that repeats an earlier post of this account.', false];
+            return [__('X refuses a post that repeats an earlier post of this account.'), false];
         }
         if ($r->status() === 402 || str_contains((string) $r->json('title'), 'CreditsDepleted') || str_contains($said, 'client-not-enrolled')) {
-            return ['The X app of this account has no access to posting. Check the access level of the app at X.', false];
+            return [__('The X app of this account has no access to posting. Check the access level of the app at X.'), false];
         }
 
         return null;

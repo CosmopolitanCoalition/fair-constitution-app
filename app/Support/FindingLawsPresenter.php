@@ -89,7 +89,7 @@ class FindingLawsPresenter
             ->get(['id', 'act_number', 'title'])
             ->map(fn (Law $law) => [
                 'id' => (string) $law->id,
-                'label' => $law->title !== null ? "Act {$law->act_number}: {$law->title}" : "Act {$law->act_number}",
+                'label' => $law->title !== null ? __('Act :act_number: :title', ['act_number' => $law->act_number, 'title' => $law->title]) : __('Act :act_number', ['act_number' => $law->act_number]),
             ])
             ->values()
             ->all();

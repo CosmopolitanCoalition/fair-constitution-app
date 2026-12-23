@@ -37,12 +37,12 @@ class UniFiStations
         $r = $client->get($prefix.str_replace('{name}', rawurlencode($siteName), self::STATIONS));
         if (! $r->successful()) {
             throw new MonitorReadFailed($r->status() === 401 || $r->status() === 403
-                ? 'The UniFi controller refused the key.' : 'The UniFi controller answered with '.$r->status().'.');
+                ? __('The UniFi controller refused the key.') : __('The UniFi controller answered with :status.', ['status' => $r->status()]));
         }
         $rows = $r->json($f['rows']);
         if (! is_array($rows)) {
             // A web page, or an answer with no list: this controller does not serve the call.
-            throw new MonitorReadFailed('The UniFi controller did not list its clients.');
+            throw new MonitorReadFailed(__('The UniFi controller did not list its clients.'));
         }
         $out = [];
         foreach (array_slice($rows, 0, max(1, $limit)) as $row) {

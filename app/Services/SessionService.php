@@ -1184,7 +1184,7 @@ class SessionService
                     'kind'     => 'emergency_power',
                     'ref_type' => 'emergency_power',
                     'ref_id'   => (string) $power->id,
-                    'title'    => 'Emergency powers review: ' . $power->label,
+                    'title'    => __('Emergency powers review: :label', ['label' => $power->label]),
                     'locked'   => true,
                     'status'   => 'pending',
                 ];

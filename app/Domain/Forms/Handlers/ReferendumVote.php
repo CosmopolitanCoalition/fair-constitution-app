@@ -63,7 +63,7 @@ class ReferendumVote implements FormHandler
         // System filings cannot vote — a ballot belongs to a person.
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'A referendum ballot must be cast by an individual voter, never the system.',
+                __('A referendum ballot must be cast by an individual voter, never the system.'),
                 'Art. II §6'
             );
         }
@@ -72,14 +72,14 @@ class ReferendumVote implements FormHandler
 
         if ($question === null) {
             throw new ConstitutionalViolation(
-                'F-IND-008 targets an unknown referendum question.',
+                __('F-IND-008 targets an unknown referendum question.'),
                 'CGA Forms Catalog (F-IND-008)'
             );
         }
 
         if ($question->status !== ReferendumQuestion::STATUS_SCHEDULED || $question->election_id === null) {
             throw new ConstitutionalViolation(
-                "This question is not on an open ballot (status: {$question->status}).",
+                __('This question is not on an open ballot (status: :status).', ['status' => $question->status]),
                 'Art. II §6'
             );
         }
@@ -88,7 +88,7 @@ class ReferendumVote implements FormHandler
 
         if ($electionStatus !== Election::STATUS_RANKED_OPEN) {
             throw new ConstitutionalViolation(
-                "The voting window is not open for this question's election (status: {$electionStatus}).",
+                __('The voting window is not open for this question\'s election (status: :election_status).', ['election_status' => $electionStatus]),
                 'Art. II §6'
             );
         }
@@ -105,8 +105,7 @@ class ReferendumVote implements FormHandler
 
         if (! $associated) {
             throw new ConstitutionalViolation(
-                'Voting on this question requires an active association with its jurisdiction: '
-                . 'voting follows jurisdictional association (Art. I).',
+                __('Voting on this question requires an active association with its jurisdiction: voting follows jurisdictional association (Art. I).'),
                 'Art. I'
             );
         }
@@ -115,7 +114,7 @@ class ReferendumVote implements FormHandler
 
         if (! in_array($choice, ['yes', 'no'], true)) {
             throw new ConstitutionalViolation(
-                'A referendum ballot answers yes or no.',
+                __('A referendum ballot answers yes or no.'),
                 'Art. II §6 · as implemented'
             );
         }

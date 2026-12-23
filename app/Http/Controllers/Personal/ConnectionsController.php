@@ -47,7 +47,7 @@ class ConnectionsController extends Controller
             'name' => 'required|string|max:80', 'scopes' => 'required|array|min:1', 'scopes.*' => 'in:'.implode(',', ApiKeys::SCOPES),
             'days' => 'nullable|integer|min:1|max:730',
         ]);
-        abort_if(DB::table('api_keys')->where('user_id', $request->user()->id)->whereNull('revoked_at')->count() >= 25, 422, 'Revoke an old key first.');
+        abort_if(DB::table('api_keys')->where('user_id', $request->user()->id)->whereNull('revoked_at')->count() >= 25, 422, __('Revoke an old key first.'));
         $issued = ApiKeys::issue($request->user()->id, $d['name'], $d['scopes'], isset($d['days']) ? now()->addDays($d['days']) : null);
 
         // The key is returned here and nowhere else.
@@ -72,7 +72,7 @@ class ConnectionsController extends Controller
         $typed = [];
         if (! empty($d['type'])) {
             $type = \App\Support\CredentialTypes::find($d['type']);
-            abort_unless($type, 422, 'Unknown credential type.');
+            abort_unless($type, 422, __('Unknown credential type.'));
             $details = \App\Support\CredentialTypes::details($type, $d['details'] ?? []);
             abort_if(is_string($details), 422, is_string($details) ? $details : '');
             $typed = ['credential_type' => $type['id'], 'details' => json_encode($details)];
@@ -86,17 +86,17 @@ class ConnectionsController extends Controller
         $ownerType = 'user';
         $ownerId = $uid;
         if (! empty($d['organization_id'])) {
-            abort_unless(in_array($d['organization_id'], $access->organizationsManagedBy($uid), true), 403, 'Only the agent of an organization can store a credential for it.');
+            abort_unless(in_array($d['organization_id'], $access->organizationsManagedBy($uid), true), 403, __('Only the agent of an organization can store a credential for it.'));
             $ownerType = 'organization';
             $ownerId = $d['organization_id'];
         }
         $existing = DB::table('user_secrets')->where('user_id', $uid)->where('name', $d['name'])->first();
         if ($existing) {
             // A domain or a certificate is kept on its own page. Its sealed part is never replaced from this form.
-            abort_if(($existing->kind ?? null) === CredentialAccess::ASSET_KIND, 422, 'That name is in use by a domain or a certificate.');
-            abort_if(($existing->kind ?? null) === CredentialAccess::ORG_ACCOUNT_KIND, 422, 'That name is in use by an account of an organization.');
+            abort_if(($existing->kind ?? null) === CredentialAccess::ASSET_KIND, 422, __('That name is in use by a domain or a certificate.'));
+            abort_if(($existing->kind ?? null) === CredentialAccess::ORG_ACCOUNT_KIND, 422, __('That name is in use by an account of an organization.'));
             // The same name replaces the value. A credential the person no longer controls is never overwritten.
-            abort_unless($access->manages($uid, $existing), 422, 'That name is in use by a credential you no longer control.');
+            abort_unless($access->manages($uid, $existing), 422, __('That name is in use by a credential you no longer control.'));
             DB::table('user_secrets')->where('id', $existing->id)->update(
                 CredentialVault::seal((string) $existing->owner_type, (string) $existing->owner_id, (string) $existing->id, $d['value'])
                 + ['provider' => $d['provider'], 'hint' => SecretVault::hint($d['value']), 'updated_at' => now()] + $typed
@@ -105,7 +105,7 @@ class ConnectionsController extends Controller
 
             return response()->noContent(201);
         }
-        abort_if(DB::table('user_secrets')->where('user_id', $uid)->count() >= 100, 422, 'Too many stored secrets.');
+        abort_if(DB::table('user_secrets')->where('user_id', $uid)->count() >= 100, 422, __('Too many stored secrets.'));
         $id = (string) Str::uuid();
         DB::table('user_secrets')->insert(CredentialVault::seal($ownerType, $ownerId, $id, $d['value']) + [
             'id' => $id, 'user_id' => $uid, 'name' => $d['name'], 'provider' => $d['provider'], 'hint' => SecretVault::hint($d['value']),
@@ -123,7 +123,7 @@ class ConnectionsController extends Controller
         $row = $this->owned($request, $id, $access);
         app(\App\Services\Auth\TwoFactor::class)->demand((string) $request->user()->id, $request->input('code'));
         $plain = CredentialVault::open($row);
-        abort_if($plain === null, 500, 'This secret cannot be opened.');
+        abort_if($plain === null, 500, __('This secret cannot be opened.'));
         DB::table('user_secrets')->where('id', $row->id)->update(['last_revealed_at' => now()]);
         $access->log($row, (string) $request->user()->id, 'reveal', 'ok');
 
@@ -172,10 +172,10 @@ class ConnectionsController extends Controller
         $uses = array_values(array_unique(array_merge(['connect'], $d['uses'] ?? CredentialAccess::USES)));
         app(\App\Services\Auth\TwoFactor::class)->demand((string) $request->user()->id, $request->input('code'));
         [$type, $granteeId] = $this->party($d, 'share with');
-        abort_if($type === $row->owner_type && $granteeId === (string) $row->owner_id, 422, 'The owner already has full use.');
+        abort_if($type === $row->owner_type && $granteeId === (string) $row->owner_id, 422, __('The owner already has full use.'));
         $where = ['credential_id' => $row->id, 'grantee_type' => $type, 'grantee_id' => $granteeId];
         abort_if(DB::table('credential_grants')->where('credential_id', $row->id)->whereNull('revoked_at')->count() >= 50
-            && ! DB::table('credential_grants')->where($where)->whereNull('revoked_at')->exists(), 422, 'Too many grants on this credential.');
+            && ! DB::table('credential_grants')->where($where)->whereNull('revoked_at')->exists(), 422, __('Too many grants on this credential.'));
         // A new grant replaces the earlier grant to the same party. A share made on the Assistant keys page
         // (the one use "assistant") has its own limits and its own end, so it stays in force.
         $earlier = DB::table('credential_grants')->where($where)->whereNull('revoked_at')->get(['id', 'uses'])
@@ -210,7 +210,7 @@ class ConnectionsController extends Controller
         $d = $request->validate(['email' => 'nullable|string|email|max:255', 'organization_id' => 'nullable|uuid']);
         app(\App\Services\Auth\TwoFactor::class)->demand((string) $request->user()->id, $request->input('code'));
         [$type, $newId] = $this->party($d, 'transfer to');
-        abort_if($type === $row->owner_type && $newId === (string) $row->owner_id, 422, 'That is the present owner.');
+        abort_if($type === $row->owner_type && $newId === (string) $row->owner_id, 422, __('That is the present owner.'));
         DB::table('user_secrets')->where('id', $row->id)->update(['pending_owner_type' => $type, 'pending_owner_id' => $newId, 'updated_at' => now()]);
         $access->log($row, (string) $request->user()->id, 'transfer_offer', 'ok', null, $type);
 
@@ -235,7 +235,7 @@ class ConnectionsController extends Controller
             return response()->noContent();
         }
         $sealed = CredentialVault::rewrap($row, (string) $row->pending_owner_type, (string) $row->pending_owner_id);
-        abort_if($sealed === null, 500, 'This secret cannot be opened.');
+        abort_if($sealed === null, 500, __('This secret cannot be opened.'));
         // The row moves to the accepting account, so closing the first account does not remove it.
         $name = DB::table('user_secrets')->where('user_id', $uid)->where('name', $row->name)->where('id', '!=', $row->id)->exists()
             ? mb_substr((string) $row->name, 0, 73).' ('.substr((string) $row->id, 0, 4).')' : $row->name;
@@ -267,13 +267,13 @@ class ConnectionsController extends Controller
     private function party(array $d, string $verb): array
     {
         if (! empty($d['organization_id'])) {
-            abort_unless(DB::table('organizations')->where('id', $d['organization_id'])->whereNull('deleted_at')->exists(), 422, 'That organization is not on this box.');
+            abort_unless(DB::table('organizations')->where('id', $d['organization_id'])->whereNull('deleted_at')->exists(), 422, __('That organization is not on this box.'));
 
             return ['organization', (string) $d['organization_id']];
         }
-        abort_if(empty($d['email']), 422, 'Name a person or an organization to '.$verb.'.');
+        abort_if(empty($d['email']), 422, __('Name a person or an organization to :verb.', ['verb' => $verb]));
         $userId = DB::table('users')->where('email', mb_strtolower(trim((string) $d['email'])))->whereNull('deleted_at')->value('id');
-        abort_unless($userId, 422, 'No account on this box has that email.');
+        abort_unless($userId, 422, __('No account on this box has that email.'));
 
         return ['user', (string) $userId];
     }
@@ -323,7 +323,7 @@ class ConnectionsController extends Controller
     public function approveDraft(Request $request, string $id)
     {
         abort_unless(DB::table('mail_drafts')->where('id', $id)->where('user_id', $request->user()->id)->where('status', 'pending')
-            ->update(['status' => 'approved', 'approved_at' => now(), 'updated_at' => now()]), 409, 'That draft is not waiting for approval.');
+            ->update(['status' => 'approved', 'approved_at' => now(), 'updated_at' => now()]), 409, __('That draft is not waiting for approval.'));
 
         return response()->noContent();
     }
@@ -331,7 +331,7 @@ class ConnectionsController extends Controller
     public function rejectDraft(Request $request, string $id)
     {
         abort_unless(DB::table('mail_drafts')->where('id', $id)->where('user_id', $request->user()->id)->where('status', 'pending')
-            ->update(['status' => 'rejected', 'updated_at' => now()]), 409, 'That draft is not waiting for approval.');
+            ->update(['status' => 'rejected', 'updated_at' => now()]), 409, __('That draft is not waiting for approval.'));
 
         return response()->noContent();
     }

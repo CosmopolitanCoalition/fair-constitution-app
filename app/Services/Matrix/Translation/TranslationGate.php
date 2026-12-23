@@ -39,8 +39,7 @@ class TranslationGate
         if ($this->isPrivate($room) && $this->provider->isCloud()) {
             return new TranslationResult(
                 admitted: false,
-                reason: "A private room's content can never be sent to a cloud translator (the K3-K privacy rail) "
-                    .'use a local / on-device provider for private conversations.',
+                reason: __('A private room\'s content can never be sent to a cloud translator (the K3-K privacy rail) use a local / on-device provider for private conversations.'),
             );
         }
 

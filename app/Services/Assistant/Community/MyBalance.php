@@ -37,27 +37,27 @@ final class MyBalance
     {
         $currency = $this->wallets->currency();
         if ($currency === null) {
-            return ['text' => 'This community has no currency yet, so there is no balance to show. Page: '.self::PAGE, 'data' => ['account' => null, 'href' => self::PAGE]];
+            return ['text' => __('This community has no currency yet, so there is no balance to show. Page: :page', ['page' => self::PAGE]), 'data' => ['account' => null, 'href' => self::PAGE]];
         }
         $accountId = $this->accounts->accountIdFor('users', $userId, (string) $currency->id);
         $account = $accountId === null ? null : DB::table('economic_accounts')->where('id', $accountId)->whereNull('deleted_at')->first(['id', 'balance', 'status']);
         if ($account === null) {
             // A wallet opens only for a confirmed resident of the place that issues the currency.
             return ['text' => $this->wallets->eligible($userId, $currency)
-                ? 'You have no wallet yet. You can open one on the wallet page. Page: '.self::PAGE
-                : 'You have no wallet yet. A wallet needs a confirmed residency, and you have none. Confirm where you live first. Page: '.PersonPlaces::RESIDENCY_PAGE,
+                ? __('You have no wallet yet. You can open one on the wallet page. Page: :page', ['page' => self::PAGE])
+                : __('You have no wallet yet. A wallet needs a confirmed residency, and you have none. Confirm where you live first. Page: :residency_page', ['residency_page' => PersonPlaces::RESIDENCY_PAGE]),
                 'data' => ['account' => null, 'missing' => $this->wallets->eligible($userId, $currency) ? 'wallet' : 'residency', 'href' => self::PAGE]];
         }
 
         $code = (string) $currency->code;
         $digits = (int) $currency->precision;
-        $text = 'Your balance is '.self::amount((string) $account->balance, $digits).' '.$code.'.'
-            .((string) $account->status !== 'open' ? ' The wallet is '.$account->status.'.' : '');
+        $text = __('Your balance is :balance :code.', ['balance' => self::amount((string) $account->balance, $digits), 'code' => $code])
+            .((string) $account->status !== 'open' ? ' '.__('The wallet is :status.', ['status' => $account->status]) : '');
 
         // The newest entries of this one account, read the way the wallet page reads them.
         $entries = array_slice((new TransactionHistory)->page(Request::create(self::PAGE), [(string) $account->id], self::PAGE)['transactions'], 0, self::CAP);
         if ($entries === []) {
-            $text .= ' There are no entries yet.';
+            $text .= ' '.__('There are no entries yet.');
         } else {
             $zone = $this->places->zone($userId);
             $text .= "\nLast entries:\n".implode("\n", array_map(fn (array $e) => '- '.(PersonPlaces::when($e['at'], $zone) ?? 'No date').': '
@@ -65,7 +65,7 @@ final class MyBalance
                 .(trim((string) ($e['memo'] ?? '')) !== '' ? ' ('.Str::limit(trim((string) $e['memo']), 60).')' : '').'.', $entries));
         }
 
-        return ['text' => $text."\nPage: ".self::PAGE, 'data' => [
+        return ['text' => $text."\n".__('Page: :page', ['page' => self::PAGE]), 'data' => [
             'account' => ['balance' => (string) $account->balance, 'status' => (string) $account->status, 'currency' => $code],
             // The entries carry no account id: the answer names only the person's own side.
             'entries' => array_map(fn (array $e) => ['direction' => $e['direction'], 'amount' => $e['amount'], 'kind' => $e['kind'], 'at' => $e['at']], $entries),

@@ -236,7 +236,7 @@ class SitesController extends Controller
                 $to = 'page:'.$page;
             }
             if (! app(\App\Services\Sites\SiteRedirects::class)->put((string) $site->id, $d['from'], $to)) {
-                throw new SiteRefused('Write an old path that starts with / and a page of this site or a web address.');
+                throw new SiteRefused(__('Write an old path that starts with / and a page of this site or a web address.'));
             }
         });
     }

@@ -36,7 +36,7 @@ class AudioJob extends RecordingKind
 
     public function prepare(array $input, ?string $projectId): array|string
     {
-        $item = self::itemFor($projectId, $input['item_id'] ?? '', ['recording', 'cut', 'master'], 'Choose a recording or a master of the project first.');
+        $item = self::itemFor($projectId, $input['item_id'] ?? '', ['recording', 'cut', 'master'], __('Choose a recording or a master of the project first.'));
         if (is_string($item)) {
             return $item;
         }
@@ -51,7 +51,7 @@ class AudioJob extends RecordingKind
 
     public function step(MediaStepContext $ctx): MediaStepResult
     {
-        $item = $this->needItem($ctx, 'item_id', 'The recording was removed from the project.');
+        $item = $this->needItem($ctx, 'item_id', __('The recording was removed from the project.'));
         $source = $this->needFile($ctx, $item);
         if ($ctx->index === 0) {
             $seconds = $this->probe($ctx, $source);
@@ -62,7 +62,7 @@ class AudioJob extends RecordingKind
         }
         $pieces = (int) ($ctx->resume['pieces'] ?? 0);
         if ($pieces < 1) {
-            throw new MediaStepFailed('The job lost its plan. Start a new job for this recording.');
+            throw new MediaStepFailed(__('The job lost its plan. Start a new job for this recording.'));
         }
         if ($ctx->index <= $pieces) {
             $piece = (int) ($ctx->resume['piece'] ?? $ctx->segment);
@@ -74,8 +74,8 @@ class AudioJob extends RecordingKind
                 '-vn', '-map', '0:a:0', '-c:a', 'aac', '-b:a', '160k',
                 '-threads', (string) max(1, $ctx->threads),
                 '-f', 'mp4', $temp,
-            ], 'The sound of the recording could not be read. The file may have no sound.');
-            $this->settle($temp, $ctx->workFile($name), 'A piece of the audio file could not be saved.');
+            ], __('The sound of the recording could not be read. The file may have no sound.'));
+            $this->settle($temp, $ctx->workFile($name), __('A piece of the audio file could not be saved.'));
 
             return new MediaStepResult($ctx->resume);
         }
@@ -85,7 +85,7 @@ class AudioJob extends RecordingKind
             $names[] = sprintf('sound-%05d.m4a', $i);
         }
         $temp = $ctx->workFile('audio.m4a.part');
-        $this->joinPieces($ctx, $names, $temp, 'The pieces of the audio file could not be joined.');
+        $this->joinPieces($ctx, $names, $temp, __('The pieces of the audio file could not be joined.'));
         $name = self::base($item).' audio.m4a';
         $rel = $this->place($ctx, $temp, 'Audio', $name);
 

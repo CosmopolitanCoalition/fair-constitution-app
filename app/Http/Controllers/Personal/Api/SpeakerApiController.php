@@ -84,14 +84,14 @@ class SpeakerApiController extends Controller
         $d = $r->validate(['samples' => 'required|array', 'model' => 'nullable|string|max:60']);
         $household = $this->household($r);
         $uid = $this->gate->pendingEnrol($household);
-        abort_if($uid === null, 409, 'Nobody started a voice enrolment. Start it on your own settings page first.');
-        abort_unless($this->prints->ready(), 422, 'This box cannot keep voice prints yet.');
+        abort_if($uid === null, 409, __('Nobody started a voice enrolment. Start it on your own settings page first.'));
+        abort_unless($this->prints->ready(), 422, __('This box cannot keep voice prints yet.'));
         $problem = $this->prints->problem($d['samples']);
         abort_if($problem !== null, 422, (string) $problem);
         $this->prints->enrol($uid, $d['samples'], (string) ($d['model'] ?? ''));
         $this->gate->endEnrol($uid, $this->households->ids($uid));
 
-        return response()->json(['enrolled' => true, 'say' => 'Done. I will know your voice now. You can delete it on your settings page.'], 201);
+        return response()->json(['enrolled' => true, 'say' => __('Done. I will know your voice now. You can delete it on your settings page.')], 201);
     }
 
     private function household(Request $r): string

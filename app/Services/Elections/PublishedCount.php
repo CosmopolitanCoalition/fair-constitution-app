@@ -138,29 +138,29 @@ class PublishedCount
     public static function recount(array $record): CountResult
     {
         if (($record['format'] ?? null) !== self::FORMAT || ! is_array($record['rankings'] ?? null) || ! is_array($record['ballot_hashes'] ?? null)) {
-            throw new InvalidArgumentException('This file is not a published count record.');
+            throw new InvalidArgumentException(__('This file is not a published count record.'));
         }
         $hash = hash_init('sha256');
         $total = 0;
         $groups = [];
         foreach ($record['rankings'] as $line) {
             if (! is_string($line) || ! preg_match('/^([1-9][0-9]*) (.+)$/', $line, $m)) {
-                throw new InvalidArgumentException('A line of the rankings cannot be read.');
+                throw new InvalidArgumentException(__('A line of the rankings cannot be read.'));
             }
             hash_update($hash, $line."\n");
             $groups[] = [explode('>', $m[2]), (int) $m[1]];
             $total += (int) $m[1];
         }
         if (! hash_equals((string) ($record['rankings_hash'] ?? ''), hash_final($hash))) {
-            throw new InvalidArgumentException('The rankings do not match their published hash.');
+            throw new InvalidArgumentException(__('The rankings do not match their published hash.'));
         }
         if ($total !== (int) ($record['ballots'] ?? -1) || $total !== count($record['ballot_hashes'])) {
-            throw new InvalidArgumentException('The number of ballots does not match the rankings and the fingerprints.');
+            throw new InvalidArgumentException(__('The number of ballots does not match the rankings and the fingerprints.'));
         }
         // The seed of a tie comes from the fingerprints, which were published before the count.
         $seed = hash('sha256', PublishBallotHashesJob::rootHash($record['ballot_hashes']).':'.($record['race_id'] ?? ''));
         if (! hash_equals($seed, (string) ($record['tie_seed'] ?? ''))) {
-            throw new InvalidArgumentException('The tie seed does not come from the published fingerprints.');
+            throw new InvalidArgumentException(__('The tie seed does not come from the published fingerprints.'));
         }
         $input = new CountInput(array_column($record['candidacies'] ?? [], 'id'), (int) ($record['seats'] ?? 0), BallotSet::fromGrouped($groups),
             array_values($record['excluded'] ?? []), $seed);

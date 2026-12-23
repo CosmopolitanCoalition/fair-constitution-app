@@ -145,7 +145,7 @@ final class FlowText
         foreach ($r['terms'] as $term) {
             foreach ($term['not'] as $n) {
                 if (preg_match(self::word($n, empty($term['case'])), $t)) {
-                    $out[] = ['rule' => 'term', 'why' => '"'.$n.'": say "'.$term['use'].'"'];
+                    $out[] = ['rule' => 'term', 'why' => __('":count": say ":use"', ['count' => $n, 'use' => $term['use']])];
                 }
             }
         }

@@ -117,7 +117,7 @@ class FormCoverage
             }
         }
         $body = [
-            'about' => 'Every constitutional form and the assistant tool that can file it. Written by: php artisan assistant:tool-coverage --write --note="why the list changed". The pin test compares with_no_tool with the code.',
+            'about' => __('Every constitutional form and the assistant tool that can file it. Written by: php artisan assistant:tool-coverage --write --note="why the list changed". The pin test compares with_no_tool with the code.'),
             'total_forms' => count($rows),
             'notes' => $notes,
             'with_no_tool' => $lists,

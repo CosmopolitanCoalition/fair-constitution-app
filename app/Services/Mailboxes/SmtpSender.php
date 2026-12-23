@@ -30,7 +30,7 @@ class SmtpSender
     {
         foreach ([$from, ...$to] as $address) {
             if (filter_var($address, FILTER_VALIDATE_EMAIL) === false) {
-                return ['state' => 'refused', 'message' => 'An address of this mail is not written right.'];
+                return ['state' => 'refused', 'message' => __('An address of this mail is not written right.')];
             }
         }
         [$line, $answer] = $this->servers->smtpLine($host, $port, $user, $password);
@@ -64,7 +64,7 @@ class SmtpSender
             }
 
             return $code === 0
-                ? ['state' => 'uncertain', 'message' => 'The mail server gave no answer at the end. The mail may have gone out. Look in the sent mail of the mailbox before you send it again.']
+                ? ['state' => 'uncertain', 'message' => __('The mail server gave no answer at the end. The mail may have gone out. Look in the sent mail of the mailbox before you send it again.')]
                 : $this->no($code, $lines);
         } finally {
             $line->close();
@@ -78,10 +78,10 @@ class SmtpSender
     private function no(int $code, array $lines): array
     {
         if ($code === 0) {
-            return ['state' => 'later', 'message' => 'The mail server stopped answering.'];
+            return ['state' => 'later', 'message' => __('The mail server stopped answering.')];
         }
         $why = trim((string) preg_replace('/^\d{3}[ -]?/', '', (string) end($lines)));
 
-        return ['state' => $code >= 500 ? 'refused' : 'later', 'message' => mb_substr('The mail server did not take the mail: '.mb_scrub($why), 0, 200)];
+        return ['state' => $code >= 500 ? 'refused' : 'later', 'message' => mb_substr(__('The mail server did not take the mail: :why', ['why' => mb_scrub($why)]), 0, 200)];
     }
 }

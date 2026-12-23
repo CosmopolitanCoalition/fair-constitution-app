@@ -267,7 +267,7 @@ class FeedSources
     public function remember(string $userId, array $keys, string $view): array
     {
         if (! $this->choicesReady()) {
-            return ['problem' => 'This box cannot keep your choice yet. Ask the operator to update the database.'];
+            return ['problem' => __('This box cannot keep your choice yet. Ask the operator to update the database.')];
         }
         $list = $this->list($userId);
         $have = array_flip(array_column($list, 'key'));

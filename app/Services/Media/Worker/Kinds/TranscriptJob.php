@@ -43,16 +43,16 @@ class TranscriptJob extends RecordingKind
 
     public function prepare(array $input, ?string $projectId): array|string
     {
-        $item = self::itemFor($projectId, $input['item_id'] ?? '', ['recording', 'cut', 'master'], 'Choose a recording of the project first.');
+        $item = self::itemFor($projectId, $input['item_id'] ?? '', ['recording', 'cut', 'master'], __('Choose a recording of the project first.'));
         if (is_string($item)) {
             return $item;
         }
         $lang = strtolower(trim((string) ($input['lang'] ?? 'auto')));
         if ($lang !== 'auto' && ! preg_match('/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/', $lang)) {
-            return 'That language code is not known. Use a code such as en or pt-br, or leave it empty.';
+            return __('That language code is not known. Use a code such as en or pt-br, or leave it empty.');
         }
         if (SpeechToText::model() === null) {
-            return 'The speech-to-text program of this box has no model file yet. The box operator adds one first.';
+            return __('The speech-to-text program of this box has no model file yet. The box operator adds one first.');
         }
 
         return ['item_id' => (string) $item->id, 'lang' => $lang, 'prepare' => ! empty($input['prepare'])];
@@ -65,7 +65,7 @@ class TranscriptJob extends RecordingKind
 
     public function step(MediaStepContext $ctx): MediaStepResult
     {
-        $item = $this->needItem($ctx, 'item_id', 'The recording was removed from the project.');
+        $item = $this->needItem($ctx, 'item_id', __('The recording was removed from the project.'));
         $source = $this->needFile($ctx, $item);
         if ($ctx->index === 0) {
             $seconds = $this->probe($ctx, $source);
@@ -77,7 +77,7 @@ class TranscriptJob extends RecordingKind
         }
         $chunks = (int) ($ctx->resume['chunks'] ?? 0);
         if ($chunks < 1) {
-            throw new MediaStepFailed('The job lost its plan. Start a new job for this recording.');
+            throw new MediaStepFailed(__('The job lost its plan. Start a new job for this recording.'));
         }
         if ($ctx->index <= $chunks) {
             $this->chunk($ctx, $source, $ctx->index);
@@ -93,7 +93,7 @@ class TranscriptJob extends RecordingKind
     {
         $model = SpeechToText::model();
         if ($model === null) {
-            throw new MediaStepFailed('The speech-to-text program of this box has no model file. The box operator adds one, then starts the job again.');
+            throw new MediaStepFailed(__('The speech-to-text program of this box has no model file. The box operator adds one, then starts the job again.'));
         }
         $piece = (int) ($ctx->resume['piece'] ?? $ctx->segment);
         $start = ($i - 1) * $piece;
@@ -104,20 +104,20 @@ class TranscriptJob extends RecordingKind
             '-ss', (string) $start, '-t', (string) $piece, '-i', $source,
             '-vn', '-map', '0:a:0', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le',
             '-f', 'wav', $wav.'.part',
-        ], 'The sound of the recording could not be read. The file may have no sound.');
-        $this->settle($wav.'.part', $wav, 'The sound of the recording could not be read. The file may have no sound.');
+        ], __('The sound of the recording could not be read. The file may have no sound.'));
+        $this->settle($wav.'.part', $wav, __('The sound of the recording could not be read. The file may have no sound.'));
 
         $outBase = $ctx->workFile($name);
         $json = $outBase.'.json';
         @unlink($json);
         $ctx->runOk(SpeechToText::argv($model, $wav, $outBase, (string) ($ctx->input['lang'] ?? 'auto'), $ctx->threads),
-            'The speech-to-text program could not read a part of the recording.');
+            __('The speech-to-text program could not read a part of the recording.'));
         $lines = is_file($json) ? Transcript::parseProgramOutput((string) file_get_contents($json), (float) $start) : null;
         if ($lines === null) {
-            throw new MediaStepFailed('The speech-to-text program wrote no lines that this box can read.');
+            throw new MediaStepFailed(__('The speech-to-text program wrote no lines that this box can read.'));
         }
         if (! Transcript::write($ctx->workFile($name.'.lines.json'), (string) json_encode($lines, JSON_INVALID_UTF8_SUBSTITUTE))) {
-            throw new MediaStepFailed('The lines of a part of the recording could not be saved.');
+            throw new MediaStepFailed(__('The lines of a part of the recording could not be saved.'));
         }
         @unlink($wav);
         @unlink($json);
@@ -131,7 +131,7 @@ class TranscriptJob extends RecordingKind
             $file = $ctx->workFile(sprintf('chunk-%05d.lines.json', $i));
             $lines = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
             if (! is_array($lines)) {
-                throw new MediaStepFailed('A part of the transcript is missing. Start a new job for this recording.');
+                throw new MediaStepFailed(__('A part of the transcript is missing. Start a new job for this recording.'));
             }
             $all[] = $lines;
         }
@@ -145,7 +145,7 @@ class TranscriptJob extends RecordingKind
         $name = self::base($item).' transcript.json';
         [$full] = $this->projectTarget($ctx, 'Transcripts', $name);
         if (! Transcript::write($full, (string) json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE))) {
-            throw new MediaStepFailed('The transcript could not be saved in the project folder.');
+            throw new MediaStepFailed(__('The transcript could not be saved in the project folder.'));
         }
 
         return new MediaStepResult($ctx->resume, null, [[

@@ -109,12 +109,12 @@ class EvaluateSocialStructureJob implements ShouldQueue
     {
         SocialSpace::query()->firstOrCreate(
             ['jurisdiction_id' => $jurisdictionId, 'space_type' => SocialSpace::TYPE_PUBLIC_SQUARE, 'is_private' => false],
-            ['title' => 'Public Square', 'status' => SocialSpace::STATUS_OPEN],
+            ['title' => __('Public Square'), 'status' => SocialSpace::STATUS_OPEN],
         );
 
         $halls = SocialSpace::query()->firstOrCreate(
             ['jurisdiction_id' => $jurisdictionId, 'space_type' => SocialSpace::TYPE_HALLS, 'is_private' => false],
-            ['title' => 'Halls of Governance', 'status' => SocialSpace::STATUS_OPEN],
+            ['title' => __('Halls of Governance'), 'status' => SocialSpace::STATUS_OPEN],
         );
 
         $reconciler->reconcile($halls, $reconciler->gatherLiveObjects($jurisdictionId));

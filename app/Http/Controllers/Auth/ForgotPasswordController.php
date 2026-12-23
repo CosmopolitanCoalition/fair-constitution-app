@@ -27,8 +27,8 @@ class ForgotPasswordController extends Controller
         $reset->ask($d['email'], (string) $request->ip());
 
         return $request->expectsJson()
-            ? response()->json(['message' => PasswordResetByMail::ANSWER])
-            : redirect('/forgot')->with('status', PasswordResetByMail::ANSWER);
+            ? response()->json(['message' => __(PasswordResetByMail::ANSWER)])
+            : redirect('/forgot')->with('status', __(PasswordResetByMail::ANSWER));
     }
 
     /** Opens an address confirmation link. Works signed in or not. */

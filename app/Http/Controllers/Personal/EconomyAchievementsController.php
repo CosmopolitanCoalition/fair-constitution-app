@@ -39,7 +39,7 @@ class EconomyAchievementsController extends Controller
         $uid = (string) $request->user()->id;
         if (! str_starts_with($key, 'ACH-ECO-') || ! AchievementCatalog::has($key)
             || ! $this->achievements->setShown($uid, $key, (bool) $d['shown'])) {
-            return response()->json(['message' => 'You have not earned this achievement yet.'], 404);
+            return response()->json(['message' => __('You have not earned this achievement yet.')], 404);
         }
 
         return response()->json($this->state($uid));

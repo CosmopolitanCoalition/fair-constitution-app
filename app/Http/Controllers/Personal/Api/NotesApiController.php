@@ -101,7 +101,7 @@ class NotesApiController extends Controller
     private function checkHousehold(Request $r, array $d): void
     {
         if (! empty($d['household_id'])) {
-            abort_unless(in_array($d['household_id'], app(\App\Services\Household\Households::class)->ids((string) $r->user()->id, true), true), 422, 'You cannot share with that household.');
+            abort_unless(in_array($d['household_id'], app(\App\Services\Household\Households::class)->ids((string) $r->user()->id, true), true), 422, __('You cannot share with that household.'));
         }
     }
 
@@ -112,7 +112,7 @@ class NotesApiController extends Controller
             // Lane locked-area (W-0607): a locked note is not found until its owner unlocks in this session.
             ->tap(fn ($q) => \App\Support\LockedArea::exclude($q, $r, (string) $r->user()->id, 'note', 'personal_notes.id', 'personal_notes.user_id'))
             ->first();
-        abort_unless($n, 404, 'Note not found.');
+        abort_unless($n, 404, __('Note not found.'));
 
         return $n;
     }

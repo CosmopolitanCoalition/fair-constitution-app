@@ -19,7 +19,7 @@ class BackupNow extends AdminAction
 
     public function description(): string
     {
-        return 'Starts a backup of the data of the real people on this box. It runs in the background and is checked when it is written.';
+        return __('Starts a backup of the data of the real people on this box. It runs in the background and is checked when it is written.');
     }
 
     public function changes(): bool
@@ -42,6 +42,6 @@ class BackupNow extends AdminAction
         // The owner asked through the admin commands, which only the owner uses (AdminCommands::mayUse).
         app(\App\Services\Backup\BackupRequests::class)->make(true);
 
-        return 'The backup has started. The backups page shows it when it is written.';
+        return __('The backup has started. The backups page shows it when it is written.');
     }
 }

@@ -76,7 +76,7 @@ class LinkedEconomyController extends Controller
     {
         $data = $r->validate(['link_id' => ['required', 'uuid']]);
         if (! ($r->user()->is_operator ?? false)) {
-            return $this->answer($r, 'Only the owner of this box can switch the economy on with another box.');
+            return $this->answer($r, __('Only the owner of this box can switch the economy on with another box.'));
         }
 
         return $this->answer($r, $this->consent->grant($r->user(), $data['link_id'], 'kind', SharedLedger::SCOPE, ['sync'], null));

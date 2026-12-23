@@ -28,7 +28,7 @@ class GoogleSearchFigures implements SearchFigureSource
             $client = null;
         }
         if ($client === null) {
-            return ['ok' => false, 'message' => 'The search data connection did not open. Check it in the connections area.'];
+            return ['ok' => false, 'message' => __('The search data connection did not open. Check it in the connections area.')];
         }
 
         return self::read($client, $hosts, $fromDay, $toDay);
@@ -44,17 +44,17 @@ class GoogleSearchFigures implements SearchFigureSource
         try {
             $list = $client->get('/sites');
             if (! $list->successful()) {
-                return ['ok' => false, 'message' => 'The search service refused the list of your sites (answer '.$list->status().').'];
+                return ['ok' => false, 'message' => __('The search service refused the list of your sites (answer :status).', ['status' => $list->status()])];
             }
             $property = self::match((array) $list->json('siteEntry'), $hosts);
             if ($property === null) {
-                return ['ok' => false, 'message' => 'The search service has no verified site for a host name of this site. Add the site there and verify it first.'];
+                return ['ok' => false, 'message' => __('The search service has no verified site for a host name of this site. Add the site there and verify it first.')];
             }
             $path = '/sites/'.rawurlencode($property).'/searchAnalytics/query';
             $total = $client->post($path, ['startDate' => $fromDay, 'endDate' => $toDay]);
             $top = $client->post($path, ['startDate' => $fromDay, 'endDate' => $toDay, 'dimensions' => ['query'], 'rowLimit' => self::TOP_QUERIES]);
             if (! $total->successful() || ! $top->successful()) {
-                return ['ok' => false, 'message' => 'The search service refused the figures (answer '.($total->successful() ? $top->status() : $total->status()).').'];
+                return ['ok' => false, 'message' => __('The search service refused the figures (answer :value).', ['value' => ($total->successful() ? $top->status() : $total->status())])];
             }
             $queries = [];
             foreach (array_slice((array) $top->json('rows'), 0, self::TOP_QUERIES) as $row) {
@@ -64,10 +64,10 @@ class GoogleSearchFigures implements SearchFigureSource
                 }
             }
 
-            return ['ok' => true, 'message' => 'The figures were read.', 'property' => $property,
+            return ['ok' => true, 'message' => __('The figures were read.'), 'property' => $property,
                 'clicks' => (int) round((float) $total->json('rows.0.clicks', 0)), 'views' => (int) round((float) $total->json('rows.0.impressions', 0)), 'queries' => $queries];
         } catch (\Throwable) {
-            return ['ok' => false, 'message' => 'The search service did not answer.'];
+            return ['ok' => false, 'message' => __('The search service did not answer.')];
         }
     }
 

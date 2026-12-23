@@ -65,7 +65,7 @@ class MotionEvidenceRuling implements FormHandler
 
         if (! in_array($ruling, self::RULINGS, true)) {
             throw new ConstitutionalViolation(
-                'A ruling grants or denies a motion, or admits or excludes evidence.',
+                __('A ruling grants or denies a motion, or admits or excludes evidence.'),
                 'Art. IV §4'
             );
         }
@@ -74,7 +74,7 @@ class MotionEvidenceRuling implements FormHandler
 
         if ($reason === '') {
             throw new ConstitutionalViolation(
-                'A ruling states its written reason. The docket records why the court ruled.',
+                __('A ruling states its written reason. The docket records why the court ruled.'),
                 'Art. IV §4'
             );
         }
@@ -86,7 +86,7 @@ class MotionEvidenceRuling implements FormHandler
 
         if (! in_array($kind, [CaseFiling::KIND_MOTION, CaseFiling::KIND_EVIDENCE], true)) {
             throw new ConstitutionalViolation(
-                'A ruling attaches to a motion or an evidence filing.',
+                __('A ruling attaches to a motion or an evidence filing.'),
                 'Art. IV §4'
             );
         }
@@ -101,8 +101,8 @@ class MotionEvidenceRuling implements FormHandler
         if (! in_array($ruling, $lawful, true)) {
             throw new ConstitutionalViolation(
                 $kind === CaseFiling::KIND_EVIDENCE
-                    ? 'Evidence is admitted or excluded; it is not granted or denied.'
-                    : 'A motion is granted or denied; it is not admitted or excluded.',
+                    ? __('Evidence is admitted or excluded; it is not granted or denied.')
+                    : __('A motion is granted or denied; it is not admitted or excluded.'),
                 'Art. IV §4'
             );
         }
@@ -116,7 +116,7 @@ class MotionEvidenceRuling implements FormHandler
             'filing_kind' => $kind,
             'filed_by_user_id' => (string) $actor->getKey(),
             'filed_by_role' => 'R-19',
-            'title' => $title !== '' ? $title : ($kind === CaseFiling::KIND_EVIDENCE ? 'Admissibility ruling' : 'Motion ruling'),
+            'title' => $title !== '' ? $title : ($kind === CaseFiling::KIND_EVIDENCE ? __('Admissibility ruling') : __('Motion ruling')),
             'body' => self::BODY.((string) $target->id),
             'ruling' => $ruling,
             'ruling_reason' => $reason,
@@ -175,8 +175,8 @@ class MotionEvidenceRuling implements FormHandler
         if ($target === null) {
             throw new ConstitutionalViolation(
                 $kind === CaseFiling::KIND_EVIDENCE
-                    ? 'A ruling names an evidence filing of this case. This case has none for this ruling.'
-                    : 'A ruling names a motion of this case. This case has none for this ruling.',
+                    ? __('A ruling names an evidence filing of this case. This case has none for this ruling.')
+                    : __('A ruling names a motion of this case. This case has none for this ruling.'),
                 'Art. IV §4'
             );
         }

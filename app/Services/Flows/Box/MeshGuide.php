@@ -36,11 +36,11 @@ final class MeshGuide
 
         return match ($id) {
             'mesh.state' => $this->state($owner),
-            'mesh.allow' => $this->done($this->connect->allow($owner), 'Links to other boxes are on.'),
-            'mesh.ask' => $this->done($this->connect->start($holder->user, $owner, (string) ($payload['address'] ?? '')), 'The request is sent. The other box shows the same numbers now.'),
+            'mesh.allow' => $this->done($this->connect->allow($owner), __('Links to other boxes are on.')),
+            'mesh.ask' => $this->done($this->connect->start($holder->user, $owner, (string) ($payload['address'] ?? '')), __('The request is sent. The other box shows the same numbers now.')),
             'mesh.digits' => $this->digits($owner, $payload),
-            'mesh.confirm' => $this->done($this->connect->confirm($holder->user, $owner, (string) ($payload['id'] ?? '')), 'You said the numbers match. The link starts when the other owner says the same.'),
-            'mesh.refuse' => $this->done($this->connect->refuse($owner, (string) ($payload['id'] ?? ''), true), 'The request is ended. Nothing is linked.'),
+            'mesh.confirm' => $this->done($this->connect->confirm($holder->user, $owner, (string) ($payload['id'] ?? '')), __('You said the numbers match. The link starts when the other owner says the same.')),
+            'mesh.refuse' => $this->done($this->connect->refuse($owner, (string) ($payload['id'] ?? ''), true), __('The request is ended. Nothing is linked.')),
         };
     }
 
@@ -48,18 +48,18 @@ final class MeshGuide
     {
         if (! $owner) {
             return ['status' => 'read', 'may_act' => false, 'why' => 'owner', 'page' => self::PAGE,
-                'words' => 'Only the owner of this box links it to other boxes.'];
+                'words' => __('Only the owner of this box links it to other boxes.')];
         }
         $view = $this->connect->view(true);
         if (! $view['ready']) {
-            return ['status' => 'read', 'may_act' => false, 'why' => 'not_ready', 'page' => self::PAGE, 'words' => 'This box is not ready for links yet.'];
+            return ['status' => 'read', 'may_act' => false, 'why' => 'not_ready', 'page' => self::PAGE, 'words' => __('This box is not ready for links yet.')];
         }
         $rows = (array) $view['connections'];
         $linked = count(array_filter($rows, fn ($r) => $r['status'] === 'approved'));
         $waiting = count(array_filter($rows, fn ($r) => $r['status'] === 'pending'));
-        $words = ($linked === 0 ? 'This box is not linked to another box yet.' : ($linked === 1 ? 'This box is linked to one other box.' : 'This box is linked to '.$linked.' other boxes.'))
-            .($waiting === 0 ? '' : ($waiting === 1 ? ' One request waits.' : ' '.$waiting.' requests wait.'))
-            .($view['enabled'] ? '' : ' Links to other boxes are off now.');
+        $words = ($linked === 0 ? __('This box is not linked to another box yet.') : ($linked === 1 ? __('This box is linked to one other box.') : __('This box is linked to :linked other boxes.', ['linked' => $linked])))
+            .($waiting === 0 ? '' : ($waiting === 1 ? ' '.__('One request waits.') : __(' :waiting requests wait.', ['waiting' => $waiting])))
+            .($view['enabled'] ? '' : ' '.__('Links to other boxes are off now.'));
 
         return ['status' => 'read', 'may_act' => true, 'enabled' => (bool) $view['enabled'], 'linked' => $linked, 'waiting' => $waiting, 'page' => self::PAGE, 'words' => $words];
     }

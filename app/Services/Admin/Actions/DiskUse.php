@@ -20,7 +20,7 @@ class DiskUse extends AdminAction
 
     public function description(): string
     {
-        return 'Shows how full the system disk and the app storage are.';
+        return __('Shows how full the system disk and the app storage are.');
     }
 
     public function changes(): bool
@@ -30,7 +30,7 @@ class DiskUse extends AdminAction
 
     public function preview(array $args): string
     {
-        return 'Read the size and the free space of the system disk and the app storage folder.';
+        return __('Read the size and the free space of the system disk and the app storage folder.');
     }
 
     public function phrases(): array
@@ -42,9 +42,9 @@ class DiskUse extends AdminAction
     {
         $lines = [];
         foreach (app(HostHealth::class)->snapshot()['disks'] as $d) {
-            $lines[] = sprintf('%s: %.1f GB used of %.1f GB (%s percent).', $d['label'], $d['used'] / 1073741824, $d['total'] / 1073741824, $d['pct']);
+            $lines[] = __(':label: :used GB used of :total GB (:pct percent).', ['label' => $d['label'], 'used' => sprintf('%.1f', $d['used'] / 1073741824), 'total' => sprintf('%.1f', $d['total'] / 1073741824), 'pct' => $d['pct']]);
         }
 
-        return $lines === [] ? 'The disks could not be read on this box.' : implode("\n", $lines);
+        return $lines === [] ? __('The disks could not be read on this box.') : implode("\n", $lines);
     }
 }

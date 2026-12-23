@@ -19,7 +19,7 @@ class KioskTicketApiController extends Controller
     {
         $data = $request->validate(['to' => ['nullable', 'string', 'max:200', 'regex:#^/[A-Za-z0-9/_\-.?=&%]*$#']]);
         $keyId = (string) $request->attributes->get('api_key_id');
-        abort_if($keyId === '', 403, 'A key is required.');
+        abort_if($keyId === '', 403, __('A key is required.'));
 
         return response()->json([
             'url' => URL::temporarySignedRoute('kiosk.enter', now()->addMinutes(2), ['key' => $keyId, 'to' => $data['to'] ?? \App\Support\HomePage::PATH, 'n' => Str::random(12)]),

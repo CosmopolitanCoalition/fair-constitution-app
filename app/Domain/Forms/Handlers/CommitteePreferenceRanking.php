@@ -49,7 +49,7 @@ class CommitteePreferenceRanking implements FormHandler
 
         if ($rankings === [] || count($rankings) !== count(array_unique($rankings))) {
             throw new ConstitutionalViolation(
-                'Preference rankings are a non-empty, non-repeating ordered list of committee ids.',
+                __('Preference rankings are a non-empty, non-repeating ordered list of committee ids.'),
                 'CGA Forms Catalog (F-LEG-010)'
             );
         }
@@ -65,7 +65,7 @@ class CommitteePreferenceRanking implements FormHandler
 
         if ($unknown !== []) {
             throw new ConstitutionalViolation(
-                'Preference rankings name committees of this chamber; unknown: ' . implode(', ', $unknown) . '.',
+                __('Preference rankings name committees of this chamber; unknown: :unknown.', ['unknown' => implode(', ', $unknown)]),
                 'CGA Forms Catalog (F-LEG-010)'
             );
         }

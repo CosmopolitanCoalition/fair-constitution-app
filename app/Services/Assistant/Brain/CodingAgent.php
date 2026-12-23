@@ -89,7 +89,7 @@ class CodingAgent
     public function save(string $userId, array $d): ?string
     {
         if (! $this->isOwner($userId)) {
-            return 'Only the owner of this box can change the coding agent.';
+            return __('Only the owner of this box can change the coding agent.');
         }
         $onHost = $this->onHost();
         $folders = [];
@@ -115,16 +115,16 @@ class CodingAgent
         $questions = (bool) ($d['answer_questions'] ?? false);
 
         if ($command !== '' && self::argv($command) === []) {
-            return 'The command could not be read. Check the quotation marks.';
+            return __('The command could not be read. Check the quotation marks.');
         }
         if (! $onHost && $working !== '' && ! $this->allowed($working, $folders)) {
-            return 'The working folder must be inside one of the allowed folders, and it must exist.';
+            return __('The working folder must be inside one of the allowed folders, and it must exist.');
         }
         if ($enabled && ! $onHost && ($command === '' || $folders === [] || $working === '')) {
-            return 'To switch the coding agent on, give the command, at least one allowed folder and the working folder.';
+            return __('To switch the coding agent on, give the command, at least one allowed folder and the working folder.');
         }
         if ($questions && ! $enabled) {
-            return 'To let the program answer your questions, switch the coding agent on as well.';
+            return __('To let the program answer your questions, switch the coding agent on as well.');
         }
 
         $values = [
@@ -141,7 +141,7 @@ class CodingAgent
         if (rescue(fn () => Schema::hasColumn('coding_agent_settings', 'answer_questions'), false, false)) {
             $values['answer_questions'] = $questions;
         } elseif ($questions) {
-            return 'This box needs its database update before the program can answer your questions.';
+            return __('This box needs its database update before the program can answer your questions.');
         }
         if (DB::table('coding_agent_settings')->where('user_id', $userId)->exists()) {
             DB::table('coding_agent_settings')->where('user_id', $userId)->update($values);
@@ -295,7 +295,7 @@ class CodingAgent
         ]);
         CodingAgentTurnJob::dispatch($id);
 
-        return ['text' => 'The coding agent is working on that. The answer will be on the coding agent page when it is done.', 'mode' => 'agent', 'tool' => null, 'denied' => null, 'run' => $id];
+        return ['text' => __('The coding agent is working on that. The answer will be on the coding agent page when it is done.'), 'mode' => 'agent', 'tool' => null, 'denied' => null, 'run' => $id];
     }
 
     /**
@@ -390,8 +390,8 @@ class CodingAgent
         }
         $a = app(Approvals::class)->create($userId, [
             'kind' => 'agent_write', 'risk' => 'high', 'tool' => self::WRITE_TOOL,
-            'title' => mb_substr('Coding agent wants to write: '.$resolved, 0, 200),
-            'detail' => "File: {$resolved}\nSize: {$bytes} bytes\n\n".mb_substr($content, 0, 1500).(mb_strlen($content) > 1500 ? "\n... (".(mb_strlen($content) - 1500).' more characters are not shown here)' : ''),
+            'title' => mb_substr(__('Coding agent wants to write: :resolved', ['resolved' => $resolved]), 0, 200),
+            'detail' => __("File: :resolved\nSize: :bytes bytes\n\n:content:value", ['resolved' => $resolved, 'bytes' => $bytes, 'content' => mb_substr($content, 0, 1500), 'value' => (mb_strlen($content) > 1500 ? "\n... (".(mb_strlen($content) - 1500).' more characters are not shown here)' : '')]),
         ]);
         DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => self::WRITE_TOOL, 'tool_args' => $args]);
 
@@ -406,14 +406,14 @@ class CodingAgent
     {
         if ($this->limitedSession()) {
             // A yes given on a display that a PIN opened is not the owner's full sign-in. Nothing is written.
-            $text = 'A write by the coding agent is approved on the owner\'s own sign-in, not on a display opened with a PIN. Nothing was written.';
+            $text = __('A write by the coding agent is approved on the owner\'s own sign-in, not on a display opened with a PIN. Nothing was written.');
             DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => $text, 'updated_at' => now()]);
 
             return $text;
         }
         CodingAgentWriteJob::dispatch($approvalId);
 
-        return 'Approved. The file is being written now.';
+        return __('Approved. The file is being written now.');
     }
 
     /**
@@ -425,25 +425,25 @@ class CodingAgent
     {
         $a = DB::table('assistant_approvals')->where('id', $approvalId)->where('tool', self::WRITE_TOOL)->first();
         if (! $a || $a->status !== 'approved') {
-            return 'That request is not approved.';
+            return __('That request is not approved.');
         }
         $args = json_decode((string) $a->tool_args, true) ?: [];
         $path = $this->resolve((string) ($args['path'] ?? ''));
         $content = (string) ($args['content'] ?? '');
         $text = match (true) {
-            ! $this->isOwner((string) $a->user_id) => 'Only the owner of this box can approve a write by the coding agent.',
-            $path === null || $this->never($path) => 'That file is on the list the coding agent never writes to.',
+            ! $this->isOwner((string) $a->user_id) => __('Only the owner of this box can approve a write by the coding agent.'),
+            $path === null || $this->never($path) => __('That file is on the list the coding agent never writes to.'),
             // The place the path leads to changed after the owner read the card. The owner approved the other place.
-            $path !== (string) ($args['path'] ?? '') => 'The path now leads to a different place than the one approved. Nothing was written.',
-            strlen($content) > self::WRITE_MAX_BYTES => 'That file is too large.',
-            ! is_dir(dirname($path)) => 'The folder for that file does not exist.',
-            is_dir($path) => 'That path is a folder, not a file.',
+            $path !== (string) ($args['path'] ?? '') => __('The path now leads to a different place than the one approved. Nothing was written.'),
+            strlen($content) > self::WRITE_MAX_BYTES => __('That file is too large.'),
+            ! is_dir(dirname($path)) => __('The folder for that file does not exist.'),
+            is_dir($path) => __('That path is a folder, not a file.'),
             default => null,
         };
         $done = false;
         if ($text === null) {
             $done = @file_put_contents($path, $content, LOCK_EX) !== false;
-            $text = $done ? 'Written: '.$path : 'The file could not be written. The queue user may not have the right to write there.';
+            $text = $done ? 'Written: '.$path : __('The file could not be written. The queue user may not have the right to write there.');
         }
         DB::table('assistant_approvals')->where('id', $approvalId)->update(['result' => mb_substr($text, 0, 4000), 'updated_at' => now()]);
         $this->markWrite((string) ($args['run'] ?? ''), $approvalId, $done ? 'written' : 'not-written');
@@ -553,24 +553,24 @@ class CodingAgent
     {
         $real = realpath($folder);
         if ($real === false || ! is_dir($real)) {
-            return 'This folder does not exist on the box: '.$folder;
+            return __('This folder does not exist on the box: :folder', ['folder' => $folder]);
         }
         $norm = rtrim(str_replace('\\', '/', $real), '/');
         if ($norm === '' || preg_match('/^[A-Za-z]:$/', $norm)) {
-            return 'The whole disk cannot be an allowed folder. Choose one folder.';
+            return __('The whole disk cannot be an allowed folder. Choose one folder.');
         }
         $app = realpath(base_path()) ?: base_path();
         if ($this->inside($real, $app) || $this->inside($app, $real)) {
-            return 'The folder of this app holds its settings and keys. Choose a folder outside it.';
+            return __('The folder of this app holds its settings and keys. Choose a folder outside it.');
         }
         foreach (self::NEVER_ROOTS as $root) {
             if ($this->inside($norm, $root)) {
-                return 'System folders cannot be allowed folders. Choose a folder of your own.';
+                return __('System folders cannot be allowed folders. Choose a folder of your own.');
             }
         }
         foreach (explode('/', $norm) as $part) {
             if (in_array(strtolower($part), self::NEVER_NAMES, true)) {
-                return 'A folder that holds keys or sign-in files cannot be an allowed folder.';
+                return __('A folder that holds keys or sign-in files cannot be an allowed folder.');
             }
         }
 

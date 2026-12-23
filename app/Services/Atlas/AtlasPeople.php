@@ -56,14 +56,14 @@ class AtlasPeople
     public function optIn(string $userId): ?string
     {
         if (! $this->ready()) {
-            return 'The map is not ready on this node yet.';
+            return __('The map is not ready on this node yet.');
         }
         if ($this->isOn($userId)) {
             return null;
         }
         $point = $this->residence->forUser($userId);
         if ($point === null) {
-            return 'Confirm where you live first. The map uses your home place to find your area.';
+            return __('Confirm where you live first. The map uses your home place to find your area.');
         }
         $cell = self::cell($point[0], $point[1], $this->settings->gridDegrees());
 
@@ -88,7 +88,7 @@ class AtlasPeople
             });
         } catch (\Illuminate\Database\QueryException) {
             // A second click that raced the first one hits the one-row-per-person rule. The person is on the map.
-            return $this->isOn($userId) ? null : 'The map could not save that. Try again.';
+            return $this->isOn($userId) ? null : __('The map could not save that. Try again.');
         }
 
         return null;

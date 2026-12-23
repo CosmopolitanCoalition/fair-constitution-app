@@ -93,7 +93,7 @@ class MatrixPostingGateService
 
         if (! $isMember) {
             throw new ConstitutionalViolation(
-                'A private room is reachable only by its members.',
+                __('A private room is reachable only by its members.'),
                 'Art. I'
             );
         }
@@ -144,8 +144,7 @@ class MatrixPostingGateService
 
         if (! $isOpenCommons) {
             throw new ConstitutionalViolation(
-                'The open commons is a jurisdiction\'s public square or halls. Organization, institution, '
-                .'per-object, and private rooms have their own controls and are not reachable here (Art. I).',
+                __('The open commons is a jurisdiction\'s public square or halls. Organization, institution, per-object, and private rooms have their own controls and are not reachable here (Art. I).'),
                 'Art. I'
             );
         }

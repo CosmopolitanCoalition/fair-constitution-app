@@ -21,7 +21,7 @@ class RetryFailedJob extends AdminAction
 
     public function description(): string
     {
-        return 'Puts one failed background job back on the queue, so it runs again.';
+        return __('Puts one failed background job back on the queue, so it runs again.');
     }
 
     public function changes(): bool
@@ -38,7 +38,7 @@ class RetryFailedJob extends AdminAction
     {
         $job = strtolower(trim((string) ($args['job'] ?? '')));
         if (! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $job)) {
-            throw new InvalidArgumentException('Give the id of the failed job. Copy it from the failed jobs list.');
+            throw new InvalidArgumentException(__('Give the id of the failed job. Copy it from the failed jobs list.'));
         }
 
         return ['job' => $job];
@@ -58,10 +58,10 @@ class RetryFailedJob extends AdminAction
     {
         $query = FailedJobs::table();
         if ($query === null || ! $query->where('uuid', $args['job'])->exists()) {
-            return 'There is no failed job with that id. Nothing was changed.';
+            return __('There is no failed job with that id. Nothing was changed.');
         }
         Artisan::call('queue:retry', ['id' => [$args['job']]]);
 
-        return trim(Artisan::output()) ?: 'The job is back on the queue.';
+        return trim(Artisan::output()) ?: __('The job is back on the queue.');
     }
 }

@@ -122,7 +122,7 @@ class TasksApiController extends Controller
     private function rules(Request $r, bool $create): array
     {
         return $r->validate([
-            'title' => ($create ? 'required' : 'sometimes').'|string|max:240', 'notes' => 'nullable|string|max:5000',
+            'title' => __(':value|string|max:240', ['value' => $create ? 'required' : 'sometimes']), 'notes' => 'nullable|string|max:5000',
             'status' => 'nullable|in:open,done,cancelled', 'priority' => 'nullable|integer|between:1,5',
             'due_at' => 'nullable|date', 'remind_at' => 'nullable|date', 'project_id' => 'nullable|uuid', 'repeat_rule' => 'nullable|string|max:60',
         ]);
@@ -132,7 +132,7 @@ class TasksApiController extends Controller
     {
         if (! empty($d['project_id'])) {
             $shared = app(\App\Services\Household\Households::class)->shared((string) $r->user()->id, 'task_projects', true);
-            abort_unless(DB::table('task_projects')->where('id', $d['project_id'])->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('id', $shared))->exists(), 422, 'Unknown project.');
+            abort_unless(DB::table('task_projects')->where('id', $d['project_id'])->where(fn ($w) => $w->where('user_id', $r->user()->id)->orWhereIn('id', $shared))->exists(), 422, __('Unknown project.'));
         }
     }
 

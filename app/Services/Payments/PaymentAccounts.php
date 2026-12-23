@@ -49,14 +49,14 @@ class PaymentAccounts
     public function connect(User $by, string $ownerType, string $ownerId, string $providerId, array $in): ?string
     {
         if (! $this->ready()) {
-            return 'Payment connections are not set up on this box yet.';
+            return __('Payment connections are not set up on this box yet.');
         }
         if (! $this->owners->manages($by, $ownerType, $ownerId, 'spending')) {
-            return 'You do not manage that holder.';
+            return __('You do not manage that holder.');
         }
         $provider = PaymentProviders::get($providerId);
         if ($provider === null) {
-            return 'That payment provider is not known.';
+            return __('That payment provider is not known.');
         }
         $old = $this->account($ownerType, $ownerId, $providerId);
         $clean = $provider->clean($in, $old === null, $old !== null ? $this->shape($old) : []);
@@ -98,7 +98,7 @@ class PaymentAccounts
     {
         $row = $this->ready() && Str::isUuid($id) ? DB::table('payment_accounts')->where('id', $id)->first() : null;
         if ($row === null || ! $this->owners->manages($by, (string) $row->owner_type, (string) $row->owner_id, 'spending')) {
-            return 'That payment connection was not found.';
+            return __('That payment connection was not found.');
         }
         DB::transaction(function () use ($row) {
             $ids = array_values(array_filter([$row->key_credential_id, $row->signing_credential_id]));

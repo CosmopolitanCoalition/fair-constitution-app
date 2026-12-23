@@ -146,7 +146,7 @@ class Approvals
         $old = Cache::get($keys[0]) ?? [];
         // W-0602: words that state a ballot choice are not held, even for the two minutes of this state.
         if ($heard !== null && TurnRedactor::isBallot($heard)) {
-            $heard = TurnRedactor::BALLOT;
+            $heard = __(TurnRedactor::BALLOT);
         }
         $fresh = $state === 'listening' && ($old['state'] ?? '') !== 'listening';
         $entry = [
@@ -176,19 +176,19 @@ class Approvals
             if (preg_match('/^(yes )?(i )?(approve|approved|approve it|approve that|allow it|authorize)$/', $t) || ($read && Voice\SpokenConfirmation::clearYes($t))) {
                 // Lane sec-injection (W-0657): words the assistant is still saying are its own voice. They decide nothing.
                 if (Voice\OwnSpeech::echoes($uid, $t)) {
-                    return 'I heard my own voice, so nothing was decided. Answer again when I have finished speaking.';
+                    return __('I heard my own voice, so nothing was decided. Answer again when I have finished speaking.');
                 }
                 if ($a->risk === 'high') {
                     $full = DB::table('assistant_approvals')->where('id', $a->id)->where('user_id', $uid)->first();
                     if ($full === null || ! $confirm->covers($full)) {
-                        return Voice\SpokenConfirmation::NOT_READ;
+                        return __(Voice\SpokenConfirmation::NOT_READ);
                     }
                     if (! $read) {
                         // Nothing was read back through this box yet: the request is read back now, and the yes is asked for.
                         return $confirm->readBack($uid, $full, $keyId);
                     }
                     if (! Voice\SpokenConfirmation::clearYes($t)) {
-                        return Voice\SpokenConfirmation::UNCLEAR;
+                        return __(Voice\SpokenConfirmation::UNCLEAR);
                     }
                     $confirm->forget($uid);
                 }

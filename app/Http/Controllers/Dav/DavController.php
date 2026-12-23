@@ -63,7 +63,7 @@ class DavController extends Controller
         }
         $node = $this->node($user, (string) $path);
         if ($node === null) {
-            return $this->plain(404, 'Not found.');
+            return $this->plain(404, __('Not found.'));
         }
 
         return match ($method) {
@@ -73,7 +73,7 @@ class DavController extends Controller
             'PUT' => $this->put($r, $user, $node),
             'DELETE' => $this->delete($r, $user, $node),
             'PROPPATCH' => $this->proppatch($r, $node),
-            default => $this->plain(403, 'The box does not make or move calendars or address books here. Use the app for that.'),
+            default => $this->plain(403, __('The box does not make or move calendars or address books here. Use the app for that.')),
         };
     }
 
@@ -143,7 +143,7 @@ class DavController extends Controller
             return $problem;
         }
         if ($root !== null && DavXml::clark($root) !== '{DAV:}propfind') {
-            return $this->plain(400, 'The request is not a property request.');
+            return $this->plain(400, __('The request is not a property request.'));
         }
         $wanted = DavXml::wanted($root);
         $depth = trim((string) $r->header('Depth', '1')) === '0' ? 0 : 1;
@@ -151,7 +151,7 @@ class DavController extends Controller
         if ($node['type'] === 'object') {
             [$row, $dav] = $this->store->find($node['coll'], $node['name']);
             if ($row === null) {
-                return $this->plain(404, 'Not found.');
+                return $this->plain(404, __('Not found.'));
             }
             $out .= $this->objectResponse($node['coll'], $node['href'], $row, $dav, $wanted);
         } else {
@@ -341,7 +341,7 @@ class DavController extends Controller
             return $problem;
         }
         if ($root === null) {
-            return $this->plain(400, 'The report request is empty.');
+            return $this->plain(400, __('The report request is empty.'));
         }
         if ($node['type'] !== 'collection') {
             // A report on a person or a home lists nothing here.
@@ -484,11 +484,11 @@ class DavController extends Controller
     private function get(array $node, bool $head)
     {
         if ($node['type'] !== 'object') {
-            return $this->plain(200, 'This is the calendar and contacts address of this box. Add it in a calendar or contacts app.');
+            return $this->plain(200, __('This is the calendar and contacts address of this box. Add it in a calendar or contacts app.'));
         }
         [$row, $dav] = $this->store->find($node['coll'], $node['name']);
         if ($row === null) {
-            return $this->plain(404, 'Not found.');
+            return $this->plain(404, __('Not found.'));
         }
         $text = $this->store->text($node['coll'], $row, $dav);
 
@@ -502,19 +502,19 @@ class DavController extends Controller
     private function put(Request $r, User $user, array $node)
     {
         if ($node['type'] !== 'object') {
-            return $this->plain(405, 'Send one event or one card to its own file address.');
+            return $this->plain(405, __('Send one event or one card to its own file address.'));
         }
         $coll = $node['coll'];
         if (! $coll['writable']) {
-            return $this->plain(403, $coll['kind'] === 'event' ? 'You may read this calendar but not change it.' : 'You may read these cards but not change them.');
+            return $this->plain(403, $coll['kind'] === 'event' ? __('You may read this calendar but not change it.') : __('You may read these cards but not change them.'));
         }
         $max = $coll['kind'] === 'event' ? ICalendar::MAX_BYTES : VCard::MAX_BYTES;
         if ((int) $r->header('Content-Length', '0') > $max) {
-            return $this->plain(413, 'The item is too large.');
+            return $this->plain(413, __('The item is too large.'));
         }
         $body = (string) $r->getContent();
         if (strlen($body) > $max) {
-            return $this->plain(413, 'The item is too large.');
+            return $this->plain(413, __('The item is too large.'));
         }
         [$row, $dav] = $this->store->find($coll, $node['name']);
         if (($precondition = $this->preconditions($r, $coll, $row, $dav)) !== null) {
@@ -541,7 +541,7 @@ class DavController extends Controller
             ? $this->writes->putEvent($user, $coll, $row, $node['name'], $read, $body)
             : $this->writes->putContact($user, $coll, $row, $node['name'], $read, $body);
         if (! isset($done['row'])) {
-            return $this->plain($done['status'], (string) ($done['message'] ?? 'The item was not saved.'));
+            return $this->plain($done['status'], (string) ($done['message'] ?? __('The item was not saved.')));
         }
 
         return response('', $done['status'], ['ETag' => $this->store->etag($coll, $done['row'], $done['dav'])]);
@@ -550,15 +550,15 @@ class DavController extends Controller
     private function delete(Request $r, User $user, array $node)
     {
         if ($node['type'] !== 'object') {
-            return $this->plain(403, 'The box does not remove whole calendars or address books here. Use the app for that.');
+            return $this->plain(403, __('The box does not remove whole calendars or address books here. Use the app for that.'));
         }
         $coll = $node['coll'];
         if (! $coll['writable']) {
-            return $this->plain(403, 'You may read this but not remove it.');
+            return $this->plain(403, __('You may read this but not remove it.'));
         }
         [$row, $dav] = $this->store->find($coll, $node['name']);
         if ($row === null) {
-            return $this->plain(404, 'Not found.');
+            return $this->plain(404, __('Not found.'));
         }
         if (($precondition = $this->preconditions($r, $coll, $row, $dav)) !== null) {
             return $precondition;
@@ -573,16 +573,16 @@ class DavController extends Controller
     {
         $ifNone = $r->header('If-None-Match');
         if ($ifNone !== null && trim((string) $ifNone) === '*' && $row !== null) {
-            return $this->plain(412, 'An item already has this address.');
+            return $this->plain(412, __('An item already has this address.'));
         }
         $ifMatch = $r->header('If-Match');
         if ($ifMatch !== null) {
             if ($row === null) {
-                return $this->plain(412, 'The item is gone.');
+                return $this->plain(412, __('The item is gone.'));
             }
             $tags = array_map(fn ($t) => preg_replace('/^W\//', '', trim($t)), explode(',', (string) $ifMatch));
             if (! in_array('*', $tags, true) && ! in_array($this->store->etag($coll, $row, $dav), $tags, true)) {
-                return $this->plain(412, 'The item changed since your app read it. Sync again first.');
+                return $this->plain(412, __('The item changed since your app read it. Sync again first.'));
             }
         }
 
@@ -625,7 +625,7 @@ class DavController extends Controller
     private function body(Request $r): array
     {
         if ((int) $r->header('Content-Length', '0') > DavXml::MAX_BYTES) {
-            return [null, $this->plain(413, 'The request is too large.')];
+            return [null, $this->plain(413, __('The request is too large.'))];
         }
         $content = (string) $r->getContent();
         $loaded = DavXml::load($content);

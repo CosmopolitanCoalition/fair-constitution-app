@@ -97,20 +97,20 @@ class MusicRooms
     public function save(string $userId, ?string $id, string $name, ?string $speakerId, ?string $householdId): array|string
     {
         if (! $this->ready()) {
-            return 'Rooms are not set up on this box yet.';
+            return __('Rooms are not set up on this box yet.');
         }
         $name = mb_substr(trim((string) preg_replace('/\s+/u', ' ', strip_tags($name))), 0, 60);
         if ($name === '') {
-            return 'Give the room a name.';
+            return __('Give the room a name.');
         }
         if ($householdId !== null && ! in_array($householdId, $this->audience->households($userId, true), true)) {
-            return 'Choose a household you belong to. A guest of a household does not add rooms to it.';
+            return __('Choose a household you belong to. A guest of a household does not add rooms to it.');
         }
         $speakerName = null;
         if ($speakerId !== null) {
             $speaker = $this->output->byId($userId, $speakerId);
             if ($speaker === null) {
-                return 'That speaker is not one of your speakers.';
+                return __('That speaker is not one of your speakers.');
             }
             $speakerName = mb_substr((string) $speaker['name'], 0, 120);
         }
@@ -118,7 +118,7 @@ class MusicRooms
         if ($id !== null) {
             $have = Str::isUuid($id) ? DB::table(self::ROOMS)->where('id', $id)->first() : null;
             if ($have === null || (string) $have->user_id !== $userId) {
-                return 'That room was not found. Only the person who added a room changes it.';
+                return __('That room was not found. Only the person who added a room changes it.');
             }
             DB::table(self::ROOMS)->where('id', $id)->update($row);
         } else {
@@ -133,7 +133,7 @@ class MusicRooms
     {
         $have = $this->ready() && Str::isUuid($id) ? DB::table(self::ROOMS)->where('id', $id)->first() : null;
         if ($have === null || (string) $have->user_id !== $userId) {
-            return 'That room was not found. Only the person who added a room removes it.';
+            return __('That room was not found. Only the person who added a room removes it.');
         }
         DB::table(self::QUEUES)->where('room_key', 'room:'.$id)->delete();
         DB::table(self::ROOMS)->where('id', $id)->delete();
@@ -206,15 +206,15 @@ class MusicRooms
     public function play(string $viewerId, array $trackIds, string $where): array
     {
         if (! $this->ready() || ! $this->library->ready()) {
-            return $this->say('The music library is not set up on this box yet.');
+            return $this->say(__('The music library is not set up on this box yet.'));
         }
         $place = $this->place($viewerId, $where);
         if ($place === null) {
-            return $this->say('I do not know a room called '.trim($where).'.');
+            return $this->say(__('I do not know a room called :where.', ['where' => trim($where)]));
         }
         $tracks = array_slice($this->library->audible($viewerId, $trackIds), 0, self::QUEUE_MAX);
         if ($tracks === []) {
-            return $this->say('There is nothing to play.');
+            return $this->say(__('There is nothing to play.'));
         }
         $first = $tracks[0];
         if ($place['speaker'] !== null) {
@@ -237,23 +237,23 @@ class MusicRooms
             if ($said === '') {
                 $this->keep($place['key'], $viewerId, $tracks);
 
-                return $this->say('Playing '.$first->title.' in '.$place['name'].'.', ['where' => $place['key'], 'room' => $place['name'], 'track' => (string) $first->id, 'count' => count($tracks), 'fallback' => false]);
+                return $this->say(__('Playing :title in :name.', ['title' => $first->title, 'name' => $place['name']]), ['where' => $place['key'], 'room' => $place['name'], 'track' => (string) $first->id, 'count' => count($tracks), 'fallback' => false]);
             }
             // The speaker did not take the track. The display plays it, and the answer says why.
             $screen = $this->screen($viewerId);
             $this->keep($screen['key'], $viewerId, $tracks);
             $this->showOnScreen($viewerId);
 
-            return $this->say($said.' Playing '.$first->title.' on this screen instead.', ['where' => $screen['key'], 'room' => $place['name'], 'track' => (string) $first->id, 'count' => count($tracks), 'fallback' => true]);
+            return $this->say($said.' '.__('Playing :title on this screen instead.', ['title' => $first->title]), ['where' => $screen['key'], 'room' => $place['name'], 'track' => (string) $first->id, 'count' => count($tracks), 'fallback' => true]);
         }
         $screen = $this->screen($viewerId);
         $this->keep($screen['key'], $viewerId, $tracks);
         $this->showOnScreen($viewerId);
         if ($place['room'] !== null) {
-            return $this->say($place['name'].' has no speaker. Playing '.$first->title.' on this screen.', ['where' => $screen['key'], 'room' => $place['name'], 'track' => (string) $first->id, 'count' => count($tracks), 'fallback' => true]);
+            return $this->say(__(':name has no speaker. Playing :title on this screen.', ['name' => $place['name'], 'title' => $first->title]), ['where' => $screen['key'], 'room' => $place['name'], 'track' => (string) $first->id, 'count' => count($tracks), 'fallback' => true]);
         }
 
-        return $this->say('Playing '.$first->title.' on this screen.', ['where' => $screen['key'], 'room' => null, 'track' => (string) $first->id, 'count' => count($tracks), 'fallback' => false]);
+        return $this->say(__('Playing :title on this screen.', ['title' => $first->title]), ['where' => $screen['key'], 'room' => null, 'track' => (string) $first->id, 'count' => count($tracks), 'fallback' => false]);
     }
 
     /**
@@ -265,17 +265,17 @@ class MusicRooms
     public function control(string $viewerId, string $where, string $action, ?int $level = null): array
     {
         if (! $this->ready()) {
-            return $this->say('The music library is not set up on this box yet.');
+            return $this->say(__('The music library is not set up on this box yet.'));
         }
         if (! in_array($action, self::ACTIONS, true)) {
-            return $this->say('That is not something the player does.');
+            return $this->say(__('That is not something the player does.'));
         }
         $place = $this->place($viewerId, $where);
         if ($place === null) {
-            return $this->say('I do not know a room called '.trim($where).'.');
+            return $this->say(__('I do not know a room called :where.', ['where' => trim($where)]));
         }
         if ($action === 'volume' && $level === null) {
-            return $this->say('Say a volume from 0 to 100.');
+            return $this->say(__('Say a volume from 0 to 100.'));
         }
         $level = $level !== null ? max(0, min(100, $level)) : null;
         // A room with no speaker is played on this screen.
@@ -287,7 +287,7 @@ class MusicRooms
                 return $this->say($said);
             }
         } elseif ($queue === null) {
-            return $this->say('Nothing is playing on this screen.');
+            return $this->say(__('Nothing is playing on this screen.'));
         }
         if ($queue !== null) {
             $this->step($queue, $action, $level);
@@ -327,12 +327,12 @@ class MusicRooms
     public function report(string $viewerId, int $position, string $state): ?string
     {
         if (! $this->ready() || ! in_array($state, ['playing', 'paused', 'stopped'], true)) {
-            return 'That is not a state of the player.';
+            return __('That is not a state of the player.');
         }
         $key = $this->screen($viewerId)['key'];
         $row = DB::table(self::QUEUES)->where('room_key', $key)->first();
         if ($row === null) {
-            return 'Nothing is playing on this screen.';
+            return __('Nothing is playing on this screen.');
         }
         $count = count((array) json_decode((string) $row->items, true));
         DB::table(self::QUEUES)->where('id', $row->id)->update(['position' => max(0, min(max(0, $count - 1), $position)), 'state' => $state, 'updated_at' => now()]);

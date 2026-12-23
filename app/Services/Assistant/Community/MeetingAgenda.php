@@ -34,7 +34,7 @@ final class MeetingAgenda
         }
         $legislatures = $this->places->legislatures($places);
         if ($legislatures === []) {
-            return ['text' => 'The places you live in have no active legislature yet, so no meeting is planned.', 'data' => ['meeting' => null, 'href' => null]];
+            return ['text' => __('The places you live in have no active legislature yet, so no meeting is planned.'), 'data' => ['meeting' => null, 'href' => null]];
         }
         $zone = $this->places->zone($userId);
         $name = self::named($body);
@@ -74,8 +74,7 @@ final class MeetingAgenda
             // The date by which the constitution's meeting clock requires the next session.
             $due = PersonPlaces::iso($first['next_meeting_due_by']);
 
-            return ['text' => 'No session of the '.$first['place'].' legislature is scheduled.'
-                .($due !== null ? ' It must meet by '.Carbon::parse($due)->format('D j M Y').'.' : '').' Page: '.$href,
+            return ['text' => __('No session of the :place legislature is scheduled.:value Page: :href', ['place' => $first['place'], 'value' => ($due !== null ? ' '.__('It must meet by :date.', ['date' => Carbon::parse($due)->format('D j M Y')]) : ''), 'href' => $href]),
                 'data' => ['meeting' => null, 'href' => $href]];
         }
 
@@ -83,10 +82,10 @@ final class MeetingAgenda
         $href = '/legislatures/'.$s->legislature_id.'/chamber';
         $items = self::sessionItems($s->agenda);
         $head = (string) $s->status === 'open'
-            ? 'The '.$place.' legislature is in session now.'
-            : 'The '.$place.' legislature meets next on '.(PersonPlaces::when($s->scheduled_for, $zone) ?? 'a day that is not set').'.';
+            ? __('The :place legislature is in session now.', ['place' => $place])
+            : __('The :place legislature meets next on :scheduled_for.', ['place' => $place, 'scheduled_for' => (PersonPlaces::when($s->scheduled_for, $zone) ?? 'a day that is not set')]);
 
-        return ['text' => $head."\n".self::lines($items)."\nPage: ".$href,
+        return ['text' => __(":head\n:items\nPage: :href", ['head' => $head, 'items' => self::lines($items), 'href' => $href]),
             'data' => ['meeting' => ['kind' => 'session', 'id' => (string) $s->id, 'legislature_id' => (string) $s->legislature_id, 'status' => (string) $s->status,
                 'scheduled_for' => PersonPlaces::iso($s->scheduled_for), 'agenda' => $items], 'href' => $href]];
     }
@@ -109,7 +108,7 @@ final class MeetingAgenda
             $committees = $find($short);
         }
         if ($committees->isEmpty()) {
-            return ['text' => 'I found no body named "'.$name.'" among your legislatures and their committees.', 'data' => ['meeting' => null, 'href' => null]];
+            return ['text' => __('I found no body named ":name" among your legislatures and their committees.', ['name' => $name]), 'data' => ['meeting' => null, 'href' => null]];
         }
 
         $names = $committees->pluck('name', 'id');
@@ -123,7 +122,7 @@ final class MeetingAgenda
             $first = $committees->first();
             $href = '/committees/'.$first->id;
 
-            return ['text' => 'No meeting of '.$first->name.' is scheduled. Page: '.$href, 'data' => ['meeting' => null, 'href' => $href]];
+            return ['text' => __('No meeting of :name is scheduled. Page: :href', ['name' => $first->name, 'href' => $href]), 'data' => ['meeting' => null, 'href' => $href]];
         }
 
         $open = (string) $m->status === 'open';
@@ -136,9 +135,9 @@ final class MeetingAgenda
             }
         }
         $committee = (string) ($names[$m->committee_id] ?? 'The committee');
-        $head = $open ? $committee.' is meeting now.' : $committee.' meets next on '.(PersonPlaces::when($m->scheduled_for, $zone) ?? 'a day that is not set').'.';
+        $head = $open ? __(':committee is meeting now.', ['committee' => $committee]) : __(':committee meets next on :scheduled_for.', ['committee' => $committee, 'scheduled_for' => (PersonPlaces::when($m->scheduled_for, $zone) ?? 'a day that is not set')]);
 
-        return ['text' => $head."\n".self::lines($items)."\nPage: ".$href,
+        return ['text' => __(":head\n:items\nPage: :href", ['head' => $head, 'items' => self::lines($items), 'href' => $href]),
             'data' => ['meeting' => ['kind' => 'committee', 'id' => (string) $m->id, 'committee_id' => (string) $m->committee_id, 'status' => (string) $m->status,
                 'scheduled_for' => PersonPlaces::iso($m->scheduled_for), 'agenda' => $items], 'href' => $href]];
     }
@@ -175,12 +174,12 @@ final class MeetingAgenda
     private static function lines(array $items): string
     {
         if ($items === []) {
-            return 'No agenda is posted yet.';
+            return __('No agenda is posted yet.');
         }
         $shown = array_slice($items, 0, self::ITEM_CAP);
         $more = count($items) - count($shown);
 
-        return "The agenda:\n".implode("\n", array_map(fn (string $t) => '- '.$t, $shown)).($more > 0 ? "\nAnd ".$more.' more.' : '');
+        return "The agenda:\n".implode("\n", array_map(fn (string $t) => '- '.$t, $shown)).($more > 0 ? "\n".__('And :more more.', ['more' => $more]) : '');
     }
 
     /** A stored agenda as a list. The database gives text or a list. @return list<mixed> */

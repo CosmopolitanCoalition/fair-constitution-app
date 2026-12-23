@@ -24,7 +24,7 @@ class EventsBlock extends BaseBlock
     {
         $calendar = is_string($input['calendar'] ?? null) && Str::isUuid($input['calendar']) ? strtolower($input['calendar']) : '';
         if ($calendar === '' || ! app(SiteEvents::class)->owns($ctx->ownerType, $ctx->ownerId, $calendar)) {
-            throw new SiteRefused('Choose a calendar of the owner of this site.');
+            throw new SiteRefused(__('Choose a calendar of the owner of this site.'));
         }
 
         return ['title' => $this->line($input, 'title', 120), 'calendar' => $calendar, 'count' => $this->number($input, 'count', 1, SiteEvents::MAX, 10)];
@@ -57,7 +57,7 @@ class EventsBlock extends BaseBlock
             $shown++;
             $private = $private || $rule !== '';
             $start = CarbonImmutable::parse((string) $r->starts_at, 'UTC')->setTimezone($zone);
-            $months[$start->format('F Y')][] = [
+            $months[$start->translatedFormat('F Y')][] = [
                 'title' => (string) $r->title, 'when' => SiteEvents::when($r, $zone), 'date' => $start->toDateString(),
                 'location' => (string) ($r->location ?? ''), 'members' => $rule !== '',
                 'url' => $ctx->base.'/'.SiteEvents::EVENT_PATH.'/'.$r->id,

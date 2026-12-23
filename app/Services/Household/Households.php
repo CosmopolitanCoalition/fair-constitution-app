@@ -77,25 +77,25 @@ class Households
     public function invite(string $byId, string $householdId, string $email, string $role, ?string $relationship, bool $minor = false): ?string
     {
         // household-kit lane: the household preset decides who invites (HouseholdKit::gate).
-        if ($problem = $this->kit()->gate($byId, $householdId, 'invite', ['email' => $email, 'role' => $role, 'relationship' => $relationship, 'minor' => $minor], 'Only the head of the household invites people.')) {
+        if ($problem = $this->kit()->gate($byId, $householdId, 'invite', ['email' => $email, 'role' => $role, 'relationship' => $relationship, 'minor' => $minor], __('Only the head of the household invites people.'))) {
             return $problem;
         }
         $user = \App\Support\RealPeople::byEmail($email);
         if (! $user) {
-            return 'No account on this box has that email address. The person makes an account first.';
+            return __('No account on this box has that email address. The person makes an account first.');
         }
         $row = DB::table('household_members')->where('household_id', $householdId)->where('user_id', $user->id)->first();
         if ($row && $row->status !== 'left') {
-            return $row->status === 'active' ? 'That person is already a member.' : 'That person is already invited.';
+            return $row->status === 'active' ? __('That person is already a member.') : __('That person is already invited.');
         }
         $relationship = $this->relationshipOrNull($relationship);
         // relationship-roles lane (W-0492): the word counts as the word of each head, so only a head writes it.
         if ($relationship !== null && ! $this->namesMembers($byId, $householdId, 'invite')) {
-            return self::HEAD_NAMES;
+            return __(self::HEAD_NAMES);
         }
         // relationship-roles lane (W-0492): the list is the starting words plus the inviter's own words (Ties).
         if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship)) {
-            return 'Choose one of the listed relationships.';
+            return __('Choose one of the listed relationships.');
         }
         [$role, $minor] = $this->shape(in_array($role, ['adult', 'child', 'guest'], true) ? $role : 'adult', $minor);
         $set = ['role' => $role, 'relationship' => $relationship,
@@ -134,14 +134,14 @@ class Households
         $by = $this->membership($byId, $householdId);
         $target = DB::table('household_members')->where('household_id', $householdId)->where('user_id', $userId)->whereIn('status', ['active', 'invited'])->first();
         if (! $by || ! $target) {
-            return 'You cannot remove this member.';
+            return __('You cannot remove this member.');
         }
         // household-kit lane: removing a head stays with a head; removing another member follows the household preset.
         if ($byId !== $userId) {
             if ($target->role === 'head' && $by->role !== 'head') {
-                return 'You cannot remove this member.';
+                return __('You cannot remove this member.');
             }
-            if ($target->role !== 'head' && ($problem = $this->kit()->gate($byId, $householdId, 'remove_member', ['user_id' => $userId], 'You cannot remove this member.'))) {
+            if ($target->role !== 'head' && ($problem = $this->kit()->gate($byId, $householdId, 'remove_member', ['user_id' => $userId], __('You cannot remove this member.')))) {
                 return $problem;
             }
         }
@@ -150,10 +150,10 @@ class Households
             $heir = $this->otherHead($householdId, $userId) ?? $this->successor($householdId, $userId);
             // household-of-one lane (W-0491): with one adult nobody is asked to name a successor.
             if ($heir === null && app(HomeHousehold::class)->oneAdult($householdId)) {
-                return 'You are the only adult in this household, so you stay its head.';
+                return __('You are the only adult in this household, so you stay its head.');
             }
             if ($heir === null) {
-                return 'A household keeps one head. Name who takes over, or make another member the head first.';
+                return __('A household keeps one head. Name who takes over, or make another member the head first.');
             }
             if ($problem = $this->passAgency($byId, $householdId, $userId, $heir)) {
                 return $problem;
@@ -181,19 +181,19 @@ class Households
     public function setRole(string $byId, string $householdId, string $userId, string $role, ?string $relationship, ?bool $minor = null): ?string
     {
         if (! in_array($role, self::ROLES, true)) {
-            return 'Only the head of the household changes roles.';
+            return __('Only the head of the household changes roles.');
         }
         $target = $this->membership($userId, $householdId);
         // household-kit lane: making or changing a head stays with a head; other role changes follow the household preset.
         if ($role === 'head' || $target?->role === 'head' || ! $target) {
             if ($this->membership($byId, $householdId)?->role !== 'head') {
-                return 'Only the head of the household changes roles.';
+                return __('Only the head of the household changes roles.');
             }
-        } elseif ($problem = $this->kit()->gate($byId, $householdId, 'set_role', ['user_id' => $userId, 'role' => $role, 'relationship' => $relationship, 'minor' => $minor], 'Only the head of the household changes roles.')) {
+        } elseif ($problem = $this->kit()->gate($byId, $householdId, 'set_role', ['user_id' => $userId, 'role' => $role, 'relationship' => $relationship, 'minor' => $minor], __('Only the head of the household changes roles.'))) {
             return $problem;
         }
         if (! $target) {
-            return 'That person is not an active member.';
+            return __('That person is not an active member.');
         }
         // With no word on age, the child role means a minor, the adult role means an adult, and any other role keeps the flag.
         $minor ??= $role === 'child' || (! empty($target->is_minor) && $role !== 'adult');
@@ -201,22 +201,22 @@ class Households
             $role = 'adult';
         }
         if ($minor && $role === 'head') {
-            return 'A minor cannot be the head of a household. Change them to an adult first.';
+            return __('A minor cannot be the head of a household. Change them to an adult first.');
         }
         [$role, $minor] = $this->shape($role, $minor);
         $relationship = $this->relationshipOrNull($relationship);
         // relationship-roles lane (W-0492): the word counts as the word of each head, so only a head changes it. An unchanged word passes.
         if ($relationship !== $target->relationship && ! $this->namesMembers($byId, $householdId, 'set_role')) {
-            return self::HEAD_NAMES;
+            return __(self::HEAD_NAMES);
         }
         // A relationship written in free words before the list existed stays until the head changes it.
         if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship) && $relationship !== $target->relationship) { // relationship-roles lane (W-0492)
-            return 'Choose one of the listed relationships.';
+            return __('Choose one of the listed relationships.');
         }
         if ($target->role === 'head' && $role !== 'head') {
             $other = $this->otherHead($householdId, $userId);
             if ($other === null) {
-                return 'A household keeps one head. Make another member the head first.';
+                return __('A household keeps one head. Make another member the head first.');
             }
             if ($problem = $this->passAgency($byId, $householdId, $userId, $other)) {
                 return $problem;
@@ -237,13 +237,13 @@ class Households
     public function setRule(string $byId, string $householdId, string $rule): ?string
     {
         if ($this->membership($byId, $householdId)?->role !== 'head' && $this->membership($byId, $householdId)?->role !== 'adult') {
-            return 'Only the head of the household changes how it decides.';
+            return __('Only the head of the household changes how it decides.');
         }
         if (! in_array($rule, self::RULES, true)) {
-            return 'Choose one of the listed rules.';
+            return __('Choose one of the listed rules.');
         }
         // household-kit lane: the rule is the delegation preset. Changing it is a household act, and the rail follows it.
-        if ($problem = $this->kit()->gate($byId, $householdId, 'set_preset', ['preset' => $rule], 'Only the head of the household changes how it decides.')) {
+        if ($problem = $this->kit()->gate($byId, $householdId, 'set_preset', ['preset' => $rule], __('Only the head of the household changes how it decides.'))) {
             return $problem;
         }
         DB::table('households')->where('id', $householdId)->update(['decision_rule' => $rule, 'updated_at' => now()]);
@@ -262,13 +262,13 @@ class Households
         // household-rules lane (W-0719): with per-setting rules the succession rule decides, after the choice is checked.
         $rules = app(HouseholdRules::class);
         if (! $rules->on() && $this->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household names who takes over.';
+            return __('Only the head of the household names who takes over.');
         }
         $next = $userId !== null ? $this->membership($userId, $householdId) : null;
         if ($userId !== null && ($next?->role !== 'adult' || ! empty($next->is_minor))) {
-            return 'Choose an adult who has joined the household.';
+            return __('Choose an adult who has joined the household.');
         }
-        if ($rules->on() && ($problem = $this->kit()->gate($byId, $householdId, 'set_successor', ['user_id' => $userId], 'Only the head of the household names who takes over.'))) {
+        if ($rules->on() && ($problem = $this->kit()->gate($byId, $householdId, 'set_successor', ['user_id' => $userId], __('Only the head of the household names who takes over.')))) {
             return $problem;
         }
         DB::table('households')->where('id', $householdId)->update(['successor_user_id' => $userId, 'updated_at' => now()]);
@@ -290,16 +290,16 @@ class Households
         // household-rules lane (W-0719): with per-setting rules the registration rule decides, after the choice is checked.
         $rules = app(HouseholdRules::class);
         if (! $rules->on() && $this->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household registers it.';
+            return __('Only the head of the household registers it.');
         }
         if ($this->registeredOrg($householdId) !== null) {
-            return 'This household is already registered.';
+            return __('This household is already registered.');
         }
         $registrar = app(HouseholdRegistrar::class);
         if (! in_array($jurisdictionId, array_column($registrar->places($byId), 'id'), true)) {
-            return 'Choose a community you belong to.';
+            return __('Choose a community you belong to.');
         }
-        if ($rules->on() && ($problem = $this->kit()->gate($byId, $householdId, 'register', ['jurisdiction_id' => $jurisdictionId], 'Only the head of the household registers it.'))) {
+        if ($rules->on() && ($problem = $this->kit()->gate($byId, $householdId, 'register', ['jurisdiction_id' => $jurisdictionId], __('Only the head of the household registers it.')))) {
             return $problem;
         }
         try {
@@ -310,7 +310,7 @@ class Households
                     throw new RegistrationUndone;
                 }
                 if ($this->registeredOrg($householdId) !== null) {
-                    return 'This household is already registered.';
+                    return __('This household is already registered.');
                 }
                 try {
                     $organizationId = $registrar->register($byId, (string) $household->name, $jurisdictionId);
@@ -326,7 +326,7 @@ class Households
                 return null;
             });
         } catch (RegistrationUndone) {
-            return 'The household could not be registered. Nothing was changed. Try again.';
+            return __('The household could not be registered. Nothing was changed. Try again.');
         }
     }
 
@@ -336,14 +336,14 @@ class Households
         // household-rules lane (W-0719): with per-setting rules the registration rule decides, after the state is checked.
         $rules = app(HouseholdRules::class);
         if (! $rules->on() && $this->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household withdraws the registration.';
+            return __('Only the head of the household withdraws the registration.');
         }
         $organizationId = DB::table('households')->where('id', $householdId)->value('organization_id');
         if ($organizationId === null) {
-            return 'This household is not registered.';
+            return __('This household is not registered.');
         }
         // A closing account of the last member withdraws without a rule: nobody is left to agree.
-        if ($rules->on() && ! $this->closingLast && ($problem = $this->kit()->gate($byId, $householdId, 'withdraw', [], 'Only the head of the household withdraws the registration.'))) {
+        if ($rules->on() && ! $this->closingLast && ($problem = $this->kit()->gate($byId, $householdId, 'withdraw', [], __('Only the head of the household withdraws the registration.')))) {
             return $problem;
         }
         if ($this->registeredOrg($householdId) === null) {
@@ -355,7 +355,7 @@ class Households
         $registrar = app(HouseholdRegistrar::class);
         // The withdrawal is a filing in the agent's own name. Another head cannot file it.
         if (($registrar->describe([(string) $organizationId])[(string) $organizationId]['agent_user_id'] ?? null) !== $byId) {
-            return 'The household is registered in the name of another head. That person withdraws the registration.';
+            return __('The household is registered in the name of another head. That person withdraws the registration.');
         }
         if ($problem = $registrar->withdrawBlocker((string) $organizationId)) {
             return $problem;
@@ -403,7 +403,7 @@ class Households
                     $entry['registration_problem'] = $this->passAgency($userId, $householdId, $userId, (string) $heir);
                     if ($entry['registration_problem'] !== null) {
                         // The person's own filing was refused. The node passes the record on itself.
-                        $entry['registration_problem'] = $this->passAgencyBySystem($householdId, (string) $heir, 'The account of the registered contact closed. The household passed to its next head.');
+                        $entry['registration_problem'] = $this->passAgencyBySystem($householdId, (string) $heir, __('The account of the registered contact closed. The household passed to its next head.'));
                     }
                     DB::table('household_members')->where('household_id', $householdId)->where('user_id', $heir)->update(['role' => 'head', 'updated_at' => now()]);
                     $entry['outcome'] = $other !== null ? 'left' : 'passed_on';
@@ -478,7 +478,7 @@ class Households
         }
         // The hand-over is a filing in the agent's own name. Nobody else files it for them.
         if ($byId !== $fromUserId) {
-            return 'This person is the registered agent of the household. They pass the head role on themselves.';
+            return __('This person is the registered agent of the household. They pass the head role on themselves.');
         }
         try {
             $registrar->handOver($fromUserId, $toUserId, $organizationId);
@@ -514,14 +514,14 @@ class Households
     {
         $member = $this->membership($userId, $householdId);
         if ($member === null || ! in_array($member->role, ['adult', 'head'], true) || ! empty($member->is_minor)) {
-            return 'This person is not an adult member of the household.';
+            return __('This person is not an adult member of the household.');
         }
         $head = DB::table('household_members as m')->join('users as u', 'u.id', '=', 'm.user_id')->where('m.household_id', $householdId)
             ->where('m.role', 'head')->where('m.status', 'active')->where('m.user_id', '!=', $userId)->whereNotIn('u.status', ['closed', 'deceased'])->exists();
         if ($head) {
-            return 'This household has a head. The head passes the role on from the Household page.';
+            return __('This household has a head. The head passes the role on from the Household page.');
         }
-        $problem = $this->passAgencyBySystem($householdId, $userId, 'The box operator named a new head for a household that had none.');
+        $problem = $this->passAgencyBySystem($householdId, $userId, __('The box operator named a new head for a household that had none.'));
         if ($problem !== null) {
             return $problem;
         }
@@ -556,13 +556,13 @@ class Households
     {
         $m = $this->membership($userId, $householdId);
         if (! $m || $m->role === 'guest') {
-            return 'Guests read what is shared. They do not add to it.';
+            return __('Guests read what is shared. They do not add to it.');
         }
         // household-rules lane (W-0719): with per-setting rules the shared spaces rule decides who adds one.
         if (app(HouseholdRules::class)->on() && trim($name) === '') {
             return 'Enter a name.';
         }
-        if (app(HouseholdRules::class)->on() && ($problem = $this->kit()->gate($userId, $householdId, 'add_space', ['kind' => $kind === 'calendar' ? 'calendar' : 'tasks', 'name' => mb_substr(trim($name), 0, 80)], 'Guests read what is shared. They do not add to it.'))) {
+        if (app(HouseholdRules::class)->on() && ($problem = $this->kit()->gate($userId, $householdId, 'add_space', ['kind' => $kind === 'calendar' ? 'calendar' : 'tasks', 'name' => mb_substr(trim($name), 0, 80)], __('Guests read what is shared. They do not add to it.')))) {
             return $problem;
         }
         $row = ['id' => (string) Str::uuid(), 'user_id' => $userId, 'household_id' => $householdId, 'name' => mb_substr(trim($name), 0, 80), 'created_at' => now(), 'updated_at' => now()];
@@ -647,38 +647,38 @@ class Households
     public function linkInvite(string $byId, string $householdId, string $name, string $email, string $role, ?string $relationship, bool $minor = false, int $days = self::LINK_DAYS): ?string
     {
         // household-kit lane: the household preset decides who makes an invite link.
-        if ($problem = $this->kit()->gate($byId, $householdId, 'link', ['name' => $name, 'email' => $email, 'role' => $role, 'relationship' => $relationship, 'minor' => $minor, 'days' => $days], 'Only the head of the household invites people.')) {
+        if ($problem = $this->kit()->gate($byId, $householdId, 'link', ['name' => $name, 'email' => $email, 'role' => $role, 'relationship' => $relationship, 'minor' => $minor, 'days' => $days], __('Only the head of the household invites people.'))) {
             return $problem;
         }
         if (! $this->hasLinkTable()) {
-            return 'Invite links are not set up on this box yet.';
+            return __('Invite links are not set up on this box yet.');
         }
         if (\App\Support\RegistrationGate::mode() === 'closed') {
-            return 'This box does not take new accounts. The operator of the box makes the account first.';
+            return __('This box does not take new accounts. The operator of the box makes the account first.');
         }
         $name = mb_substr(trim($name), 0, 120);
         $email = mb_strtolower(trim($email));
         if ($name === '' || ! RealPeople::isReal($email)) {
-            return 'Enter the name and a working email address of the person.';
+            return __('Enter the name and a working email address of the person.');
         }
         if (RealPeople::byEmail($email)) {
-            return 'That person already has an account on this box. Invite them with their email address instead.';
+            return __('That person already has an account on this box. Invite them with their email address instead.');
         }
         $relationship = $this->relationshipOrNull($relationship);
         // relationship-roles lane (W-0492): the word counts as the word of each head, so only a head writes it.
         if ($relationship !== null && ! $this->namesMembers($byId, $householdId, 'link')) {
-            return self::HEAD_NAMES;
+            return __(self::HEAD_NAMES);
         }
         // relationship-roles lane (W-0492): the list is the starting words plus the inviter's own words (Ties).
         if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship)) {
-            return 'Choose one of the listed relationships.';
+            return __('Choose one of the listed relationships.');
         }
         if (DB::table('household_link_invites')->where('household_id', $householdId)->where('email', $email)->where('status', 'pending')->where('expires_at', '>', now())->exists()) {
-            return 'That person already has an invite link. Cancel it to make a new one.';
+            return __('That person already has an invite link. Cancel it to make a new one.');
         }
         $inviter = User::query()->find($byId);
         if (! $inviter) {
-            return 'Only the head of the household invites people.';
+            return __('Only the head of the household invites people.');
         }
         [$role, $minor] = $this->shape(in_array($role, ['adult', 'child', 'guest'], true) ? $role : 'adult', $minor);
         try {
@@ -699,12 +699,12 @@ class Households
     public function cancelLink(string $byId, string $householdId, string $linkId): ?string
     {
         // household-kit lane: the household preset decides who cancels an invite link.
-        if ($problem = $this->kit()->gate($byId, $householdId, 'cancel_link', ['link_id' => $linkId], 'Only the head of the household cancels an invite link.')) {
+        if ($problem = $this->kit()->gate($byId, $householdId, 'cancel_link', ['link_id' => $linkId], __('Only the head of the household cancels an invite link.'))) {
             return $problem;
         }
         $row = $this->hasLinkTable() ? DB::table('household_link_invites')->where('id', $linkId)->where('household_id', $householdId)->where('status', 'pending')->first() : null;
         if (! $row) {
-            return 'That invite link is not open.';
+            return __('That invite link is not open.');
         }
         DB::table('household_link_invites')->where('id', $row->id)->update(['status' => 'cancelled', 'updated_at' => now()]);
         $handle = DB::table('invites')->where('id', $row->invite_id)->value('handle');
@@ -849,18 +849,18 @@ class Households
     public function addPerson(string $byId, string $householdId, string $name, string $role, ?string $relationship): ?string
     {
         if ($this->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household adds a person.';
+            return __('Only the head of the household adds a person.');
         }
         if (! $this->hasRecordTable()) {
-            return 'Adding a person with no email is not set up on this box yet.';
+            return __('Adding a person with no email is not set up on this box yet.');
         }
         $name = mb_substr(trim($name), 0, 120);
         if ($name === '') {
-            return 'Enter the name of the person.';
+            return __('Enter the name of the person.');
         }
         $relationship = $this->relationshipOrNull($relationship);
         if ($relationship !== null && ! app(\App\Services\Relationships\Ties::class)->known($byId, $relationship)) {
-            return 'Choose one of the listed relationships.';
+            return __('Choose one of the listed relationships.');
         }
         $role = in_array($role, HouseholdPersonRecord::ROLES, true) ? $role : 'child';
         [$role, $minor] = $this->shape($role, $role === 'child');
@@ -876,11 +876,11 @@ class Households
     public function removePerson(string $byId, string $householdId, string $recordId): ?string
     {
         if ($this->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household removes a person.';
+            return __('Only the head of the household removes a person.');
         }
         $record = $this->openRecord($householdId, $recordId);
         if ($record === null) {
-            return 'That person is not open to change.';
+            return __('That person is not open to change.');
         }
         $this->revokeClaimLink($record);
         $record->forceFill(['status' => HouseholdPersonRecord::STATUS_REMOVED, 'claim_invite_id' => null])->save();
@@ -898,15 +898,15 @@ class Households
     public function claimLink(string $byId, string $householdId, string $recordId, ?\Illuminate\Http\Request $request = null): array
     {
         if ($this->membership($byId, $householdId)?->role !== 'head') {
-            return ['Only the head of the household makes this link.', null];
+            return [__('Only the head of the household makes this link.'), null];
         }
         $record = $this->openRecord($householdId, $recordId);
         $inviter = User::query()->find($byId);
         if ($record === null || $inviter === null) {
-            return ['That person is not open to change.', null];
+            return [__('That person is not open to change.'), null];
         }
         if (\App\Support\RegistrationGate::mode() === 'closed') {
-            return ['This box does not take new accounts. The box owner joins the record to an account.', null];
+            return [__('This box does not take new accounts. The box owner joins the record to an account.'), null];
         }
         try {
             $code = DB::transaction(function () use ($inviter, $householdId, $record) {
@@ -997,23 +997,23 @@ class Households
     public function claimForAccount(string $byId, string $householdId, string $recordId, string $email): ?string
     {
         if ($this->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household offers a person to an account.';
+            return __('Only the head of the household offers a person to an account.');
         }
-        if ($problem = $this->kit()->refusal($byId, $householdId, 'invite', 'Only the head of the household invites people.')) {
+        if ($problem = $this->kit()->refusal($byId, $householdId, 'invite', __('Only the head of the household invites people.'))) {
             return $problem;
         }
         $record = $this->openRecord($householdId, $recordId);
         if ($record === null) {
-            return 'That person is not open to change.';
+            return __('That person is not open to change.');
         }
         $user = RealPeople::byEmail($email);
         if (! $user) {
-            return 'No account on this box has that email address.';
+            return __('No account on this box has that email address.');
         }
         $userId = (string) $user->id;
         $row = DB::table('household_members')->where('household_id', $householdId)->where('user_id', $userId)->first();
         if ($row && $row->status !== 'left') {
-            return $row->status === 'active' ? 'That account is already a member of this household.' : 'That person is already invited.';
+            return $row->status === 'active' ? __('That account is already a member of this household.') : __('That person is already invited.');
         }
         $done = DB::transaction(function () use ($record, $row, $userId, $byId, $householdId): bool {
             // Only an open record is offered. It waits for the person's answer and takes no claim link meanwhile.
@@ -1030,7 +1030,7 @@ class Households
             return true;
         });
         if (! $done) {
-            return 'That person is not open to change.';
+            return __('That person is not open to change.');
         }
         $this->revokeClaimLink($record);
         $this->noticeInvite($userId, $householdId);
@@ -1062,13 +1062,13 @@ class Households
     public function setShown(string $byId, string $householdId, string $stepId, bool $shown): ?string
     {
         if ($this->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household chooses what a child sees.';
+            return __('Only the head of the household chooses what a child sees.');
         }
         if (! $this->hasShownTable()) {
-            return 'This choice is not set up on this box yet.';
+            return __('This choice is not set up on this box yet.');
         }
         if (! in_array($stepId, SetupSteps::childSwitchable(), true)) {
-            return 'That step is not one a child is kept from.';
+            return __('That step is not one a child is kept from.');
         }
         $where = ['household_id' => $householdId, 'step_id' => $stepId];
         if ($shown) {
@@ -1094,7 +1094,7 @@ class Households
     private function claim(HouseholdPersonRecord $record, string $userId, string $byId): ?string
     {
         if ($this->membership($userId, (string) $record->household_id) !== null) {
-            return 'That account is already a member of this household.';
+            return __('That account is already a member of this household.');
         }
         $done = DB::transaction(function () use ($record, $userId, $byId): bool {
             // Only the first claim changes the record from unclaimed to claimed.
@@ -1112,7 +1112,7 @@ class Households
             return true;
         });
         if (! $done) {
-            return 'That person is not open to change.';
+            return __('That person is not open to change.');
         }
         $this->revokeClaimLink($record);
         rescue(fn () => $this->kit()->syncGrants((string) $record->household_id, false), null, false);

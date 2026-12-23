@@ -79,7 +79,7 @@ final class PlaceMilestoneCatalog
     public static function get(string $key): array
     {
         if (! isset(self::MILESTONES[$key])) {
-            throw new InvalidArgumentException("Unknown place milestone [{$key}].");
+            throw new InvalidArgumentException(__('Unknown place milestone [:key].', ['key' => $key]));
         }
 
         return self::MILESTONES[$key];
@@ -132,7 +132,7 @@ final class PlaceMilestoneCatalog
     {
         $rows = [];
         foreach (self::MILESTONES as $key => $m) {
-            $rows[] = ['id' => $key, 'name_key' => $m['name'], 'description_key' => $m['description'], 'event' => $m['event']];
+            $rows[] = ['id' => $key, 'name_key' => $m['name'], 'description_key' => $m['description'], 'event' => \App\Support\Words::of($m['event'])];
         }
 
         return $rows;

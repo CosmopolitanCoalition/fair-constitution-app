@@ -93,7 +93,7 @@ final class ResidencyGuide
         $place = is_array($payload['place'] ?? null) ? $payload['place'] : [];
         $jid = is_string($place['jurisdiction_id'] ?? null) ? (string) $place['jurisdiction_id'] : '';
         if (Rehearsal::open() && ! in_array($jid, CitizenWorlds::practiceTowns(), true)) {
-            return $base + ['status' => 'refused', 'reason' => 'In practice the home is in the sample town. Go back and choose it.', 'citation' => null];
+            return $base + ['status' => 'refused', 'reason' => __('In practice the home is in the sample town. Go back and choose it.'), 'citation' => null];
         }
         try {
             if (($payload['consent'] ?? null) !== 'yes') {

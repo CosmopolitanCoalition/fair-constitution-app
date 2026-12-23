@@ -75,19 +75,19 @@ class OwnBox
     public function ask(User $by, string $peerId): ?string
     {
         if (! self::ready()) {
-            return 'This box needs a database update first.';
+            return __('This box needs a database update first.');
         }
         if (! Str::isUuid($peerId)) {
-            return 'Choose your main box.';
+            return __('Choose your main box.');
         }
         $email = trim((string) $by->email);
         if ($email === '') {
-            return 'Your account here has no email address. Add the address you use on your main box.';
+            return __('Your account here has no email address. Add the address you use on your main box.');
         }
         if ($this->mainLink($by) !== null) {
-            return 'This box is already joined to your main box.';
+            return __('This box is already joined to your main box.');
         }
-        $message = 'This is my own box. It asks to join my main box as a '.NodeKind::current().' box of my household.';
+        $message = __('This is my own box. It asks to join my main box as a :value box of my household.', ['value' => NodeKind::current()]);
 
         return $this->links->send($by, 'person', $peerId, $email, self::SCOPES, $message, true);
     }
@@ -159,7 +159,7 @@ class OwnBox
         }
         $link = DB::table('peer_links')->where('join_request_id', $request->id)->where('status', 'active')->first();
         if ($link === null) {
-            return ['The link was not made.'];
+            return [__('The link was not made.')];
         }
         DB::table('peer_links')->where('id', $link->id)->update([
             'own_box' => true, 'node_kind' => $request->node_kind ?? null,

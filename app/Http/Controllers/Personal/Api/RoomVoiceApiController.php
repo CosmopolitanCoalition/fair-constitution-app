@@ -33,7 +33,7 @@ class RoomVoiceApiController extends Controller
     public function decide(Request $request, WakeArbiter $arbiter, string $report): JsonResponse
     {
         $out = $arbiter->decide((string) $request->user()->id, $report);
-        abort_if($out === null, 404, 'That wake report is not known.');
+        abort_if($out === null, 404, __('That wake report is not known.'));
 
         return response()->json($out);
     }
@@ -42,7 +42,7 @@ class RoomVoiceApiController extends Controller
     {
         $d = $request->validate(['reply' => 'nullable|string|max:2000']);
         $row = $this->turn($request, $turn);
-        abort_if($row === null || $row->status !== 'open', 404, 'That turn is not open.');
+        abort_if($row === null || $row->status !== 'open', 404, __('That turn is not open.'));
         $room = DB::table('home_rooms')->where('id', $row->room_id)->value('name');
         $screens->put((string) $row->room_id, 'speaking', $room !== null ? (string) $room : null, null, $d['reply'] ?? null, (string) $row->user_id);
 
@@ -53,7 +53,7 @@ class RoomVoiceApiController extends Controller
     {
         $d = $request->validate(['status' => 'nullable|in:done,failed']);
         $row = $this->turn($request, $turn);
-        abort_if($row === null, 404, 'That turn is not known.');
+        abort_if($row === null, 404, __('That turn is not known.'));
         $closed = $turns->end((string) $row->id, $d['status'] ?? 'done');
         // The answer stays on the screen for its two minutes. A room with no answer goes back to idle.
         if (($screens->raw((string) $row->room_id)['state'] ?? null) === 'listening') {

@@ -36,10 +36,10 @@ final class AppPasswords
     {
         $appName = trim(preg_replace('/\s+/', ' ', $appName) ?? '');
         if ($appName === '' || mb_strlen($appName) > 60) {
-            return 'Give the app a name of up to 60 letters.';
+            return __('Give the app a name of up to 60 letters.');
         }
         if (count($this->live($userId)) >= self::MAX_LIVE) {
-            return 'Revoke an app password you no longer use first.';
+            return __('Revoke an app password you no longer use first.');
         }
 
         return ApiKeys::issue($userId, $appName, [self::SCOPE]);

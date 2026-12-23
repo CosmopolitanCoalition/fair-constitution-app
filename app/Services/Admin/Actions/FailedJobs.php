@@ -25,7 +25,7 @@ class FailedJobs extends AdminAction
 
     public function description(): string
     {
-        return 'Lists the newest failed background jobs, at most ten, with the first line of each error.';
+        return __('Lists the newest failed background jobs, at most ten, with the first line of each error.');
     }
 
     public function changes(): bool
@@ -35,7 +35,7 @@ class FailedJobs extends AdminAction
 
     public function preview(array $args): string
     {
-        return 'Read the newest '.self::LIMIT.' rows of the failed jobs list.';
+        return __('Read the newest :limit rows of the failed jobs list.', ['limit' => self::LIMIT]);
     }
 
     public function phrases(): array
@@ -65,11 +65,11 @@ class FailedJobs extends AdminAction
     {
         $query = self::table();
         if ($query === null) {
-            return 'The failed jobs list cannot be read on this box.';
+            return __('The failed jobs list cannot be read on this box.');
         }
         $rows = $query->orderByDesc('id')->limit(self::LIMIT)->get(['uuid', 'queue', 'payload', 'exception', 'failed_at']);
         if ($rows->isEmpty()) {
-            return 'No failed jobs.';
+            return __('No failed jobs.');
         }
         $lines = [];
         foreach ($rows as $row) {

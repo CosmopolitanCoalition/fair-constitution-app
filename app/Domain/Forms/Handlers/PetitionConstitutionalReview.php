@@ -88,7 +88,7 @@ class PetitionConstitutionalReview implements FormHandler
             'judiciary_id' => $judiciaryId,
             'jurisdiction_id' => (string) $petition->jurisdiction_id,
             'kind' => CourtCase::KIND_CONSTITUTIONAL,
-            'title' => sprintf('Petition constitutional review — %s', $petition->title),
+            'title' => __('Petition constitutional review — :title', ['title' => $petition->title]),
             'statement_of_claim' => $petition->law_text,
             'filed_via_form' => 'F-IND-016', // the cases CHECK permits this constitutional-filing form
             'filed_by_user_id' => $actor !== null ? (string) $actor->getKey() : null,

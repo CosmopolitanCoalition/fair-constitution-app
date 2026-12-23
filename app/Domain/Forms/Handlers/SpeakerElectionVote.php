@@ -64,8 +64,7 @@ class SpeakerElectionVote implements FormHandler
         if (($payload['action'] ?? null) === 'open') {
             if ($actor !== null) {
                 throw new ConstitutionalViolation(
-                    'Speaker ballotings are opened by the system (first session) or an adopted '
-                    . 'replace_speaker motion: members file their rankings, not openings.',
+                    __('Speaker ballotings are opened by the system (first session) or an adopted replace_speaker motion: members file their rankings, not openings.'),
                     'Art. II §3'
                 );
             }
@@ -86,7 +85,7 @@ class SpeakerElectionVote implements FormHandler
 
         if ($vote === null) {
             throw new ConstitutionalViolation(
-                'No speaker balloting is open for this chamber.',
+                __('No speaker balloting is open for this chamber.'),
                 'Art. II §3'
             );
         }

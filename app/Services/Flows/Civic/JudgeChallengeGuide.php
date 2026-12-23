@@ -194,7 +194,7 @@ final class JudgeChallengeGuide
             return ['status' => 'refused', 'reason' => __('No finding waits for the sample chamber.')];
         }
         $r = CivicFiling::file('F-LEG-035', $holder->user, ['challenge_id' => (string) $c->id,
-            'dissent_text' => 'Sample dissent. The sample member reads the act as a rule of order, not a limit on speech.']);
+            'dissent_text' => __('Sample dissent. The sample member reads the act as a rule of order, not a limit on speech.')]);
         if ($r['status'] !== 'accepted') {
             return $r;
         }

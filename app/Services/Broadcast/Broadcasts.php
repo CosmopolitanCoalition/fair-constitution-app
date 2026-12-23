@@ -49,7 +49,7 @@ class Broadcasts
     public function start(User $user, array $d, array $accountKeys): array
     {
         if (! self::ready()) {
-            return ['error' => 'Broadcasting is not set up on this box.'];
+            return ['error' => __('Broadcasting is not set up on this box.')];
         }
         $uid = (string) $user->getKey();
         $source = ($d['source'] ?? 'browser') === 'push' ? 'push' : 'browser';
@@ -60,7 +60,7 @@ class Broadcasts
                     ? $this->gate->assertMayAccessPrivateRoom($user, $room)
                     : $this->gate->assertMayAccessCommons($user, (string) $d['jurisdiction_id'], $room);
             } catch (\Throwable) {
-                return ['error' => 'You are not in this room.'];
+                return ['error' => __('You are not in this room.')];
             }
             // Work row W-0545: the host ended this person's broadcast of this room and has not allowed a new one.
             if ($this->refused($uid, $room)) {
@@ -71,7 +71,7 @@ class Broadcasts
         $addresses = [];
         foreach (array_unique($accountKeys) as $key) {
             $account = collect($this->targets->accounts($uid))->firstWhere('key', $key);
-            $address = $account ? $this->targets->address($uid, $key) : ['error' => 'This account is not connected.'];
+            $address = $account ? $this->targets->address($uid, $key) : ['error' => __('This account is not connected.')];
             if (is_array($address)) {
                 return ['error' => ($account['name'] ?? $key).': '.$address['error']];
             }
@@ -80,7 +80,7 @@ class Broadcasts
         }
         $onNode = (bool) ($d['on_node'] ?? true);
         if (! $onNode && $addresses === []) {
-            return ['error' => 'Choose at least one place to broadcast to.'];
+            return ['error' => __('Choose at least one place to broadcast to.')];
         }
         // One broadcast a person and room. A second start ends the first.
         foreach (DB::table('room_broadcasts')->where('user_id', $uid)->where('status', '!=', 'ended')->when($room, fn ($q) => $q->where('room', $room), fn ($q) => $q->whereNull('room'))->pluck('id') as $old) {

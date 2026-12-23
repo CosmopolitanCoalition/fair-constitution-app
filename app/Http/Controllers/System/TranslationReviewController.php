@@ -61,8 +61,8 @@ class TranslationReviewController extends Controller
              */
             'language'     => ['code' => $locale] + $registry[$locale],
             'modality'     => $modality,
-            'modalities'   => TranslationReviewService::MODALITIES,
-            'states'       => TranslationReviewService::STATES,
+            'modalities'   => \App\Support\Words::of(TranslationReviewService::MODALITIES),
+            'states'       => \App\Support\Words::of(TranslationReviewService::STATES),
             'row'          => $this->review->row($locale, $queue),
             'queue'        => $queue['items'],
             'counts'       => $queue['counts'],

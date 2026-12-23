@@ -76,23 +76,23 @@ class MediaWorker
     public function enqueue(string $kind, string $ownerKind, string $ownerId, ?string $projectId, array $input, ?string $byUserId): array
     {
         if (! $this->ready()) {
-            return ['error' => 'This box needs a database update before that can be saved.'];
+            return ['error' => __('This box needs a database update before that can be saved.')];
         }
         $made = MediaJobKinds::make($kind);
         if ($made === null) {
-            return ['error' => 'That kind of work is not known on this box.'];
+            return ['error' => __('That kind of work is not known on this box.')];
         }
         if (! in_array($ownerKind, MediaOwnerFolder::OWNER_KINDS, true) || ! Str::isUuid($ownerId)) {
-            return ['error' => 'The owner of the files is not known.'];
+            return ['error' => __('The owner of the files is not known.')];
         }
         $missing = $this->programs->missingFor($made);
         if ($missing !== []) {
-            return ['error' => 'This box does not have the program '.implode(' or ', $missing).'. The box operator adds it first.'];
+            return ['error' => __('This box does not have the program :missing. The box operator adds it first.', ['missing' => implode(' or ', $missing)])];
         }
         if ($this->folder->root($ownerKind, $ownerId) === null) {
             return ['error' => $ownerKind === MediaOwnerFolder::PERSON
-                ? 'Connect your media folder first. The files of the work are kept there.'
-                : 'The files folder of the organization cannot be used on this box.'];
+                ? __('Connect your media folder first. The files of the work are kept there.')
+                : __('The files folder of the organization cannot be used on this box.')];
         }
         $clean = $made->prepare($input, $projectId);
         if (is_string($clean)) {
@@ -210,15 +210,15 @@ class MediaWorker
 
         $kind = MediaJobKinds::make((string) $row->kind);
         if ($kind === null) {
-            return $this->fail($row, $claim, 'This kind of work is not known on this box.');
+            return $this->fail($row, $claim, __('This kind of work is not known on this box.'));
         }
         $root = $this->folder->root((string) $row->owner_kind, (string) $row->owner_id);
         if ($root === null) {
-            return $this->fail($row, $claim, 'The media folder of the owner cannot be read. Connect it again, then start the job.');
+            return $this->fail($row, $claim, __('The media folder of the owner cannot be read. Connect it again, then start the job.'));
         }
         $work = $this->folder->workFolder($root, $jobId);
         if ($work === null) {
-            return $this->fail($row, $claim, 'The work folder cannot be made inside the media folder.');
+            return $this->fail($row, $claim, __('The work folder cannot be made inside the media folder.'));
         }
 
         $input = json_decode((string) $row->input, true) ?: [];
@@ -242,7 +242,7 @@ class MediaWorker
         } catch (\Throwable $e) {
             report($e);
 
-            return $this->fail($row, $claim, 'A step stopped with an error. Start the job again to try the step once more.', mb_substr($e->getMessage(), 0, 2000));
+            return $this->fail($row, $claim, __('A step stopped with an error. Start the job again to try the step once more.'), mb_substr($e->getMessage(), 0, 2000));
         }
         $ms = (int) round((microtime(true) - $began) * 1000);
 
@@ -349,7 +349,7 @@ class MediaWorker
         $n = $this->ready() ? DB::table(self::TABLE)->where('id', $jobId)->whereIn('state', ['queued', 'running'])
             ->update(['state' => 'paused', 'updated_at' => now()]) : 0;
         if ($n !== 1) {
-            return 'Only a job that waits or runs can be stopped.';
+            return __('Only a job that waits or runs can be stopped.');
         }
         $this->kick();
 
@@ -362,7 +362,7 @@ class MediaWorker
         $n = $this->ready() ? DB::table(self::TABLE)->where('id', $jobId)->whereIn('state', ['paused', 'failed'])
             ->update(['state' => 'queued', 'error' => null, 'finished_at' => null, 'updated_at' => now()]) : 0;
         if ($n !== 1) {
-            return 'Only a stopped job can be started.';
+            return __('Only a stopped job can be started.');
         }
         $this->kick();
 
@@ -374,7 +374,7 @@ class MediaWorker
     {
         $row = $this->ready() ? DB::table(self::TABLE)->where('id', $jobId)->first() : null;
         if ($row === null || ! in_array($row->state, ['queued', 'running', 'paused', 'failed'], true)) {
-            return 'This job is already finished.';
+            return __('This job is already finished.');
         }
         DB::table(self::TABLE)->where('id', $jobId)->update(['state' => 'cancelled', 'lease_until' => null, 'finished_at' => now(), 'updated_at' => now()]);
         $leased = $row->lease_until !== null && Carbon::parse($row->lease_until)->isFuture();

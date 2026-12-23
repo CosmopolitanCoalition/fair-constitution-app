@@ -63,17 +63,17 @@ class SharedItemsProbe implements TwoNodeProbe
     {
         try {
             if (! $this->granted->ready() || ! $this->copies->ready() || ! Schema::hasTable('personal_notes')) {
-                return ['ok' => false, 'skipped' => true, 'detail' => 'Shared items are not installed on this node yet, so there is nothing to check.'];
+                return ['ok' => false, 'skipped' => true, 'detail' => __('Shared items are not installed on this node yet, so there is nothing to check.')];
             }
             if (trim((string) ($peer->url ?? '')) === '' || trim((string) ($peer->public_key ?? '')) === '') {
-                return ['ok' => false, 'detail' => 'This node has no address or no key for the other node.'];
+                return ['ok' => false, 'detail' => __('This node has no address or no key for the other node.')];
             }
             $candidates = $this->candidateLinks($peer, $by);
             if ($candidates === []) {
-                return ['ok' => false, 'skipped' => true, 'detail' => 'No active link of yours to that node allows shared data. Ask for a link with data on the Links and peers page first.'];
+                return ['ok' => false, 'skipped' => true, 'detail' => __('No active link of yours to that node allows shared data. Ask for a link with data on the Links and peers page first.')];
             }
         } catch (\Throwable $e) {
-            return ['ok' => false, 'detail' => 'The step stopped with an error before it made anything: '.class_basename($e).'.'];
+            return ['ok' => false, 'detail' => __('The step stopped with an error before it made anything: :error.', ['error' => class_basename($e)])];
         }
 
         $noteId = null;
@@ -84,7 +84,7 @@ class SharedItemsProbe implements TwoNodeProbe
             $noteId = $this->makeNote($by);
             $result = $this->steps($peer, $by, $noteId, $candidates, $tried);
         } catch (\Throwable $e) {
-            $result = ['ok' => false, 'detail' => 'The step stopped with an error: '.class_basename($e).'.'];
+            $result = ['ok' => false, 'detail' => __('The step stopped with an error: :error.', ['error' => class_basename($e)])];
         } finally {
             $left = $this->cleanup($by, $noteId, $tried);
         }
@@ -114,11 +114,11 @@ class SharedItemsProbe implements TwoNodeProbe
             $last = $error;
         }
         if ($link === null) {
-            return ['ok' => false, 'detail' => 'The test note could not be shared under a link to that node. The last answer was: '.($last ?? 'none.')];
+            return ['ok' => false, 'detail' => __('The test note could not be shared under a link to that node. The last answer was: :last', ['last' => $last ?? 'none.'])];
         }
         $grantId = $this->grantOf((string) $link->id, $noteId);
         if ($grantId === null) {
-            return ['ok' => false, 'detail' => 'The share was accepted, but no active grant of the test note was found in the ledger.'];
+            return ['ok' => false, 'detail' => __('The share was accepted, but no active grant of the test note was found in the ledger.')];
         }
 
         $server = strtolower((string) $peer->server_id);
@@ -136,19 +136,17 @@ class SharedItemsProbe implements TwoNodeProbe
         // The withdrawal, then the serve path again.
         $error = $this->ledger->withdraw($by, $grantId);
         if ($error !== null) {
-            return ['ok' => false, 'detail' => 'The test note was served, but the withdrawal failed: '.$error];
+            return ['ok' => false, 'detail' => __('The test note was served, but the withdrawal failed: :error', ['error' => $error])];
         }
         if ($this->granted->allows($server, $wireId, 'note', $noteId)) {
-            return ['ok' => false, 'detail' => 'The grant was withdrawn, but this node still serves the test note to that link.'];
+            return ['ok' => false, 'detail' => __('The grant was withdrawn, but this node still serves the test note to that link.')];
         }
 
         if (! $remote['ok']) {
-            return ['ok' => false, 'detail' => $remote['detail'].' On this node the note was shared, served, withdrawn and then no longer served.'];
+            return ['ok' => false, 'detail' => $remote['detail'].' '.__('On this node the note was shared, served, withdrawn and then no longer served.')];
         }
 
-        return ['ok' => true, 'detail' => sprintf(
-            'A test note was shared under the link, served to that node, withdrawn, and then no longer served. The other node gave a valid signed answer that lists %d shared item%s.',
-            $remote['count'], $remote['count'] === 1 ? '' : 's')];
+        return ['ok' => true, 'detail' => __('A test note was shared under the link, served to that node, withdrawn, and then no longer served. The other node gave a valid signed answer that lists :count shared item:value.', ['count' => $remote['count'], 'value' => $remote['count'] === 1 ? '' : 's'])];
     }
 
     /** Null when this node's serve path covers the note for that link, or the reason it does not. */
@@ -156,13 +154,13 @@ class SharedItemsProbe implements TwoNodeProbe
     {
         [$status, $envelope] = $this->serve->answer($peer, $wireId, Str::random(32));
         if ($status !== 200) {
-            return sprintf('This node refused to serve that link (code %d, %s).', $status, (string) ($envelope['state'] ?? 'no state'));
+            return __('This node refused to serve that link (code :status, :state).', ['status' => $status, 'state' => (string) ($envelope['state'] ?? 'no state')]);
         }
         if (($envelope['protocol'] ?? null) !== LinkedShareWire::PROTOCOL || ! is_string($envelope['payload'] ?? null) || ! is_string($envelope['signature'] ?? null)) {
-            return 'The answer of this node for that link is not a signed answer.';
+            return __('The answer of this node for that link is not a signed answer.');
         }
         if (! $this->granted->allows($server, $wireId, 'note', $noteId)) {
-            return 'The test note was shared, but this node does not serve it to that link.';
+            return __('The test note was shared, but this node does not serve it to that link.');
         }
 
         return null;
@@ -180,24 +178,23 @@ class SharedItemsProbe implements TwoNodeProbe
             $timeout = max(1, (int) config('cga.capability.read_timeout_seconds', 5));
             $response = $this->client->get((string) $peer->url, LinkedShareWire::PATH, ['link' => $wireId, 'nonce' => $nonce], $timeout);
         } catch (\Throwable) {
-            return ['ok' => false, 'detail' => 'The other node did not answer the shared-items read.', 'count' => 0];
+            return ['ok' => false, 'detail' => __('The other node did not answer the shared-items read.'), 'count' => 0];
         }
         if (! $response->successful()) {
             $state = $response->json('state');
 
-            return ['ok' => false, 'count' => 0, 'detail' => sprintf('The other node refused the shared-items read (code %d%s).',
-                $response->status(), is_string($state) && preg_match('/^[a-z_]{1,40}$/', $state) === 1 ? ', '.$state : '')];
+            return ['ok' => false, 'count' => 0, 'detail' => __('The other node refused the shared-items read (code :status:value).', ['status' => $response->status(), 'value' => (is_string($state) && preg_match('/^[a-z_]{1,40}$/', $state) === 1 ? ', '.$state : '')])];
         }
         try {
             if (strlen($response->body()) > self::MAX_ANSWER_BYTES) {
-                return ['ok' => false, 'count' => 0, 'detail' => 'The answer of the other node to the shared-items read was too large.'];
+                return ['ok' => false, 'count' => 0, 'detail' => __('The answer of the other node to the shared-items read was too large.')];
             }
             $opened = $this->wire->open($response->json(), (string) $peer->server_id, (string) $peer->public_key, $wireId, 'list', null, $nonce);
         } catch (\Throwable) {
             $opened = ['data' => null, 'reason' => 'malformed'];
         }
         if ($opened['data'] === null) {
-            return ['ok' => false, 'count' => 0, 'detail' => 'The answer of the other node did not pass the check: '.$this->reasonWords((string) $opened['reason'])];
+            return ['ok' => false, 'count' => 0, 'detail' => __('The answer of the other node did not pass the check: :reason_words', ['reason_words' => $this->reasonWords((string) $opened['reason'])])];
         }
         $items = $opened['data']['items'] ?? null;
 
@@ -245,7 +242,7 @@ class SharedItemsProbe implements TwoNodeProbe
         $id = (string) Str::uuid();
         DB::table('personal_notes')->insert([
             'id' => $id, 'user_id' => (string) $by->id, 'section' => 'note', 'title' => self::TITLE,
-            'body' => 'This note is made by the two-node check and removed when the check ends.',
+            'body' => __('This note is made by the two-node check and removed when the check ends.'),
             'status' => 'active', 'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -291,16 +288,16 @@ class SharedItemsProbe implements TwoNodeProbe
                     DB::table('consent_grants')->where('id', $g->id)->where('status', '!=', 'active')->delete();
                 }
                 if (DB::table('consent_grants')->whereIn('link_id', $tried)->where('what_type', 'note')->where('what_id', $noteId)->exists()) {
-                    $left = 'A test grant of the test note could not be withdrawn and stays. The test note is removed, so the grant shares nothing, and it ends by itself after one day. Withdraw it on the sharing page.';
+                    $left = __('A test grant of the test note could not be withdrawn and stays. The test note is removed, so the grant shares nothing, and it ends by itself after one day. Withdraw it on the sharing page.');
                 }
             }
         } catch (\Throwable $e) {
-            $left = 'A test grant of the test note could not be removed: '.class_basename($e).'. The grant ends by itself after one day. Withdraw it on the sharing page.';
+            $left = __('A test grant of the test note could not be removed: :error. The grant ends by itself after one day. Withdraw it on the sharing page.', ['error' => class_basename($e)]);
         }
         try {
             DB::table('personal_notes')->where('id', $noteId)->where('user_id', (string) $by->id)->delete();
         } catch (\Throwable $e) {
-            return 'The test note could not be removed: '.class_basename($e).'. Remove the note titled "'.self::TITLE.'" by hand.';
+            return __('The test note could not be removed: :error. Remove the note titled ":title" by hand.', ['error' => class_basename($e), 'title' => self::TITLE]);
         }
 
         return $left;

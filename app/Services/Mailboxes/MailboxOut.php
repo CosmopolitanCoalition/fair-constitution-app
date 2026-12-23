@@ -65,8 +65,8 @@ class MailboxOut
         $uid = (string) $draft->user_id;
         $box = $this->boxes->byAccount($uid, (string) $draft->account);
         if ($box === null || ! (bool) $box->enabled || $box->smtp_secret_id === null) {
-            return $this->fail($draft, $box === null ? 'The mailbox of this mail is not connected any more.'
-                : ((bool) $box->enabled ? 'This mailbox only reads mail. Add a sending server to it.' : 'This mailbox is stopped. Start it first.'));
+            return $this->fail($draft, $box === null ? __('The mailbox of this mail is not connected any more.')
+                : ((bool) $box->enabled ? __('This mailbox only reads mail. Add a sending server to it.') : __('This mailbox is stopped. Start it first.')));
         }
         $failed = DB::table('node_mail_log')->where('draft_id', $draft->id)->where('outcome', 'failed')
             ->when(! empty($draft->approved_at), fn ($q) => $q->where('created_at', '>=', $draft->approved_at))->orderByDesc('created_at')->limit(self::MAX_TRIES)->pluck('created_at');
@@ -76,16 +76,16 @@ class MailboxOut
         }
         $open = $this->boxes->open($uid, (string) $box->smtp_secret_id, 'smtp');
         if ($open === null) {
-            return $this->fail($draft, 'The password of this mailbox could not be opened. Connect the mailbox again.');
+            return $this->fail($draft, __('The password of this mailbox could not be opened. Connect the mailbox again.'));
         }
         $to = array_values(array_unique(array_filter(array_map(fn ($v) => trim((string) $v), (array) json_decode((string) $draft->to_addresses, true)))));
         if ($to === []) {
-            return $this->fail($draft, 'This mail names no address.');
+            return $this->fail($draft, __('This mail names no address.'));
         }
         try {
             $raw = NodeMailOut::build($draft, (string) $box->address, $to)->toString();
         } catch (\Throwable) {
-            return $this->fail($draft, 'An address of this mail is not written right.');
+            return $this->fail($draft, __('An address of this mail is not written right.'));
         }
         $r = $this->smtp->send($open['host'], $open['port'], $open['user'], $open['password'], (string) $box->address, $to, $raw);
         if ($r['state'] === 'sent') {

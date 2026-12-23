@@ -52,7 +52,7 @@ class AdvocateJoinders
     {
         if (! $this->isJoined($case, $advocate)) {
             throw new ConstitutionalViolation(
-                "{$formId} is filed by an advocate joined to THIS case. Ask to join the case, or accept the invitation of a party (Art. IV §4).",
+                __(':form_id is filed by an advocate joined to THIS case. Ask to join the case, or accept the invitation of a party (Art. IV §4).', ['form_id' => $formId]),
                 'Art. IV §4'
             );
         }
@@ -72,11 +72,11 @@ class AdvocateJoinders
         $party = $this->partyRow($case, $actor);
 
         if ($party === null) {
-            throw new ConstitutionalViolation('A party of the case invites an advocate to it.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('A party of the case invites an advocate to it.'), 'Art. IV §4');
         }
 
         if ((string) $advocate->judiciary_id !== (string) $case->judiciary_id || $advocate->status !== Advocate::STATUS_REGISTERED) {
-            throw new ConstitutionalViolation('The advocate is not registered with the court of this case.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('The advocate is not registered with the court of this case.'), 'Art. IV §4');
         }
 
         return $this->open($case, $advocate, CaseAdvocateJoinder::ORIGIN_INVITATION, (string) $actor->getKey(), $party, $note);
@@ -89,7 +89,7 @@ class AdvocateJoinders
     public function answer(CaseAdvocateJoinder $joinder, User $actor, bool $accept): CaseAdvocateJoinder
     {
         if ($joinder->status !== CaseAdvocateJoinder::STATUS_PENDING) {
-            throw new ConstitutionalViolation('This request is answered. A new request starts a new answer.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('This request is answered. A new request starts a new answer.'), 'Art. IV §4');
         }
 
         $case = CourtCase::query()->findOrFail((string) $joinder->case_id);
@@ -98,8 +98,8 @@ class AdvocateJoinders
         if ($as === null) {
             throw new ConstitutionalViolation(
                 $joinder->origin === CaseAdvocateJoinder::ORIGIN_INVITATION
-                    ? 'The advocate the invitation names answers it.'
-                    : 'A party of the case or a judge of the case answers the request of an advocate.',
+                    ? __('The advocate the invitation names answers it.')
+                    : __('A party of the case or a judge of the case answers the request of an advocate.'),
                 'Art. IV §4'
             );
         }
@@ -179,11 +179,11 @@ class AdvocateJoinders
     private function open(CourtCase $case, Advocate $advocate, string $origin, string $openedBy, ?CaseParty $party, ?string $note): CaseAdvocateJoinder
     {
         if (in_array($case->status, self::OPEN_ENDED, true)) {
-            throw new ConstitutionalViolation('This case has ended. No advocate joins it.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('This case has ended. No advocate joins it.'), 'Art. IV §4');
         }
 
         if ($this->isJoined($case, $advocate)) {
-            throw new ConstitutionalViolation('The advocate is joined to this case.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('The advocate is joined to this case.'), 'Art. IV §4');
         }
 
         $waiting = CaseAdvocateJoinder::query()
@@ -193,7 +193,7 @@ class AdvocateJoinders
             ->exists();
 
         if ($waiting) {
-            throw new ConstitutionalViolation('A request for this advocate and this case waits for its answer.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('A request for this advocate and this case waits for its answer.'), 'Art. IV §4');
         }
 
         return CaseAdvocateJoinder::create([
@@ -221,7 +221,7 @@ class AdvocateJoinders
             ->first();
 
         if ($party === null) {
-            throw new ConstitutionalViolation('The party named is not a party of this case.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('The party named is not a party of this case.'), 'Art. IV §4');
         }
 
         return $party;

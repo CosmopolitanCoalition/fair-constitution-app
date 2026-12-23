@@ -79,7 +79,7 @@ class ImportLanguagePackageJob implements ShouldQueue
             if (! $packages->isTargetLocale($locale) || $packages->isSourceLocale($locale)) {
                 $packages->writeRun($this->run, [
                     'status' => 'failed',
-                    'error' => 'The package names no language the app can import.',
+                    'error' => __('The package names no language the app can import.'),
                     'finished_at' => now()->toIso8601String(),
                 ]);
 
@@ -122,7 +122,7 @@ class ImportLanguagePackageJob implements ShouldQueue
                 $packages->writeRun($this->run, [
                     'status' => 'failed',
                     'report' => $report,
-                    'error' => 'No package file was found in the upload.',
+                    'error' => __('No package file was found in the upload.'),
                     'finished_at' => now()->toIso8601String(),
                 ]);
 

@@ -65,7 +65,7 @@ class DeliberationOrder implements FormHandler
         $jury = $case->jury_id === null ? null : Jury::query()->whereKey((string) $case->jury_id)->whereNull('deleted_at')->first();
 
         if ($days !== null && $jury === null) {
-            throw new ConstitutionalViolation('A time for the jury is set on a case that has a jury. This case has none.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('A time for the jury is set on a case that has a jury. This case has none.'), 'Art. IV §4');
         }
 
         $this->cases->enterDeliberation($case);
@@ -79,9 +79,9 @@ class DeliberationOrder implements FormHandler
             'filed_by_user_id' => (string) $actor->getKey(),
             'filed_by_role' => 'R-19',
             'title' => $due === null
-                ? ($default === null ? 'Deliberation order: the case is submitted'
-                    : sprintf('Deliberation order: the case is submitted. The jurors vote by %s, the default time of this place', $default->toDateString()))
-                : sprintf('Deliberation order: the case is submitted. The court sets a time for the jury: the jurors vote by %s', $due->toDateString()),
+                ? ($default === null ? __('Deliberation order: the case is submitted')
+                    : __('Deliberation order: the case is submitted. The jurors vote by :date, the default time of this place', ['date' => $default->toDateString()]))
+                : __('Deliberation order: the case is submitted. The court sets a time for the jury: the jurors vote by :date', ['date' => $due->toDateString()]),
             'enforce_attach_window' => false,
         ]);
 

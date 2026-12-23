@@ -67,15 +67,15 @@ abstract class CutJob implements MediaJobKind
     {
         $itemId = (string) ($input['item_id'] ?? '');
         if ($projectId === null || ! Str::isUuid($itemId)) {
-            return 'Choose a master of the project first.';
+            return __('Choose a master of the project first.');
         }
         $item = DB::table('media_project_items')->where('id', $itemId)->where('project_id', $projectId)->whereNull('deleted_at')
             ->first(['id', 'kind', 'source_item_id', 'facts']);
         if ($item === null) {
-            return 'That master is not in this project.';
+            return __('That master is not in this project.');
         }
         if ($item->kind !== 'master') {
-            return 'A cut is made from a master. Make a master first.';
+            return __('A cut is made from a master. Make a master first.');
         }
         $shape = $this->shapeFor($input);
         if (! in_array($shape, CutRange::SHAPES, true)) {
@@ -84,7 +84,7 @@ abstract class CutJob implements MediaJobKind
         $start = CutRange::seconds($input['start'] ?? null);
         $end = CutRange::seconds($input['end'] ?? null);
         if ($start === null || $end === null) {
-            return 'Type the start and the end as seconds or as minutes and seconds, for example 1:05.';
+            return __('Type the start and the end as seconds or as minutes and seconds, for example 1:05.');
         }
         $facts = json_decode((string) ($item->facts ?? ''), true);
         $length = is_array($facts) && is_numeric($facts['seconds'] ?? null) ? (float) $facts['seconds'] : null;
@@ -96,7 +96,7 @@ abstract class CutJob implements MediaJobKind
         if ($shape !== CutRange::ORIGINAL) {
             $crop = CutRange::position($input['crop'] ?? 'centre');
             if ($crop === null) {
-                return 'Choose left, centre, right or a number from 0 to 100 for the crop.';
+                return __('Choose left, centre, right or a number from 0 to 100 for the crop.');
             }
         }
 
@@ -119,14 +119,14 @@ abstract class CutJob implements MediaJobKind
     public function rangeProblem(float $start, float $end, ?float $length): ?string
     {
         if ($end - $start < CutRange::MIN_SECONDS) {
-            return 'The end must come at least half a second after the start.';
+            return __('The end must come at least half a second after the start.');
         }
         if ($length !== null && $end > $length + CutRange::SLACK_SECONDS) {
-            return 'That range is outside the master. The master is '.CutRange::label($length).' long.';
+            return __('That range is outside the master. The master is :length long.', ['length' => CutRange::label($length)]);
         }
         $max = $this->maxSeconds();
         if ($max !== null && $end - $start > $max + 0.0005) {
-            return 'A short is at most '.(int) $max.' seconds long. Choose a range of '.(int) $max.' seconds or less.';
+            return __('A short is at most :max seconds long. Choose a range of :max seconds or less.', ['max' => (int) $max]);
         }
 
         return null;
@@ -181,18 +181,18 @@ abstract class CutJob implements MediaJobKind
     {
         $item = $ctx->item((string) ($ctx->input['item_id'] ?? ''));
         if ($item === null) {
-            throw new MediaStepFailed('The master was removed from the project.');
+            throw new MediaStepFailed(__('The master was removed from the project.'));
         }
         $source = $ctx->file((string) $item->path);
         if ($source === null) {
-            throw new MediaStepFailed('The master file is no longer in the media folder.');
+            throw new MediaStepFailed(__('The master file is no longer in the media folder.'));
         }
         if ($ctx->index === 0) {
             return $this->probe($ctx, $source);
         }
         $pieces = (int) ($ctx->resume['pieces'] ?? 0);
         if ($pieces < 1) {
-            throw new MediaStepFailed('The job lost its plan. Start a new cut.');
+            throw new MediaStepFailed(__('The job lost its plan. Start a new cut.'));
         }
         if ($ctx->index <= $pieces) {
             return $this->piece($ctx, $source, $ctx->index);
@@ -207,7 +207,7 @@ abstract class CutJob implements MediaJobKind
     /** Step 0: the length and the picture of the master, the range check, the crop box and the pieces. */
     private function probe(MediaStepContext $ctx, string $source): MediaStepResult
     {
-        $unread = 'The master could not be read. The file may not be a video file.';
+        $unread = __('The master could not be read. The file may not be a video file.');
         $result = $ctx->runOk([
             'ffprobe', '-v', 'error', '-select_streams', 'v:0',
             '-show_entries', 'format=duration:stream=width,height:stream_tags=rotate:stream_side_data=rotation',
@@ -232,7 +232,7 @@ abstract class CutJob implements MediaJobKind
             $w = (int) ($stream['width'] ?? 0);
             $h = (int) ($stream['height'] ?? 0);
             if ($w < 2 || $h < 2) {
-                throw new MediaStepFailed('The master has no picture, so it cannot take this shape.');
+                throw new MediaStepFailed(__('The master has no picture, so it cannot take this shape.'));
             }
             // A phone film may be stored on its side with a turn mark. The picture is turned before the crop.
             $turn = (int) ($stream['tags']['rotate'] ?? 0);
@@ -263,19 +263,19 @@ abstract class CutJob implements MediaJobKind
         $from = $start + ($i - 1) * $piece;
         $seconds = min((float) $piece, $end - $from);
         if ($seconds <= 0) {
-            throw new MediaStepFailed('The job lost its plan. Start a new cut.');
+            throw new MediaStepFailed(__('The job lost its plan. Start a new cut.'));
         }
         $crop = is_array($ctx->resume['crop'] ?? null) ? $ctx->resume['crop'] : null;
         $name = sprintf('cut-%05d.mp4', $i);
         $temp = $ctx->workFile($name.'.part');
-        $ctx->runOk(self::pieceArgs($source, $from, $seconds, $crop, $ctx->threads, $temp), 'A piece of the cut could not be made.');
+        $ctx->runOk(self::pieceArgs($source, $from, $seconds, $crop, $ctx->threads, $temp), __('A piece of the cut could not be made.'));
         if (! is_file($temp)) {
-            throw new MediaStepFailed('A piece of the cut could not be made.');
+            throw new MediaStepFailed(__('A piece of the cut could not be made.'));
         }
         $final = $ctx->workFile($name);
         @unlink($final);
         if (! @rename($temp, $final)) {
-            throw new MediaStepFailed('A piece of the cut could not be saved.');
+            throw new MediaStepFailed(__('A piece of the cut could not be saved.'));
         }
 
         return new MediaStepResult($ctx->resume);
@@ -288,7 +288,7 @@ abstract class CutJob implements MediaJobKind
         for ($i = 1; $i <= $pieces; $i++) {
             $name = sprintf('cut-%05d.mp4', $i);
             if (! is_file($ctx->workFile($name))) {
-                throw new MediaStepFailed('A piece of the cut is missing. Start a new cut.');
+                throw new MediaStepFailed(__('A piece of the cut is missing. Start a new cut.'));
             }
             $lines[] = "file '".$name."'";
         }
@@ -298,9 +298,9 @@ abstract class CutJob implements MediaJobKind
         $ctx->runOk([
             'ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
             '-f', 'concat', '-safe', '0', '-i', $list, '-c', 'copy', '-movflags', '+faststart', '-f', 'mp4', $temp,
-        ], 'The pieces of the cut could not be joined.');
+        ], __('The pieces of the cut could not be joined.'));
         if (! is_file($temp)) {
-            throw new MediaStepFailed('The pieces of the cut could not be joined.');
+            throw new MediaStepFailed(__('The pieces of the cut could not be joined.'));
         }
 
         $start = (float) $ctx->input['start'];
@@ -314,11 +314,11 @@ abstract class CutJob implements MediaJobKind
         $rel = ($folder !== '' ? $folder : MediaOwnerFolder::PROJECTS.'/'.$ctx->job->project_id).'/Cuts/'.$base.'.mp4';
         $target = $ctx->target($rel);
         if ($target === null) {
-            throw new MediaStepFailed('The cut cannot be saved in the project folder.');
+            throw new MediaStepFailed(__('The cut cannot be saved in the project folder.'));
         }
         @unlink($target);
         if (! @rename($temp, $target)) {
-            throw new MediaStepFailed('The cut could not be moved into the project folder.');
+            throw new MediaStepFailed(__('The cut could not be moved into the project folder.'));
         }
         $path = (string) ($ctx->relative($target) ?? $rel);
 
@@ -337,7 +337,7 @@ abstract class CutJob implements MediaJobKind
     {
         $cutPath = (string) ($ctx->resume['cut_path'] ?? '');
         if ($cutPath === '') {
-            throw new MediaStepFailed('The job lost its plan. Start a new cut.');
+            throw new MediaStepFailed(__('The job lost its plan. Start a new cut.'));
         }
         $cutId = DB::table('media_project_items')->where('project_id', $ctx->job->project_id)->where('job_id', $ctx->job->id)
             ->where('kind', 'cut')->whereNull('deleted_at')->value('id');
@@ -356,7 +356,7 @@ abstract class CutJob implements MediaJobKind
                 continue;
             }
             if ((int) @filesize($file) > CaptionCut::MAX_BYTES) {
-                throw new MediaStepFailed('A caption file of the master is larger than 5 MB, so it cannot be cut.');
+                throw new MediaStepFailed(__('A caption file of the master is larger than 5 MB, so it cannot be cut.'));
             }
             $doc = CaptionCut::cut(CaptionCut::parse((string) file_get_contents($file), $format), $start, $end);
             $mark = CaptionCut::langMark($cap->lang);
@@ -367,15 +367,15 @@ abstract class CutJob implements MediaJobKind
             $used[$name] = true;
             $target = $ctx->target(($dir === '.' ? '' : $dir.'/').$name);
             if ($target === null) {
-                throw new MediaStepFailed('A caption file cannot be saved beside the cut.');
+                throw new MediaStepFailed(__('A caption file cannot be saved beside the cut.'));
             }
             $temp = $ctx->workFile('captions-'.substr((string) $cap->id, 0, 8).'.'.$format.'.part');
             if (file_put_contents($temp, CaptionCut::write($doc)) === false) {
-                throw new MediaStepFailed('A caption file of the cut could not be written.');
+                throw new MediaStepFailed(__('A caption file of the cut could not be written.'));
             }
             @unlink($target);
             if (! @rename($temp, $target)) {
-                throw new MediaStepFailed('A caption file could not be moved beside the cut.');
+                throw new MediaStepFailed(__('A caption file could not be moved beside the cut.'));
             }
             $outputs[] = [
                 'kind' => (string) $cap->kind, 'name' => $name, 'path' => (string) ($ctx->relative($target) ?? $dir.'/'.$name),

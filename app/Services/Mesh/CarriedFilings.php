@@ -88,35 +88,35 @@ class CarriedFilings
     public function carry(User $by, string $formId, array $payload, ?array $actor): array
     {
         if (! self::ready()) {
-            return ['error' => 'This node is not ready to carry filings yet.'];
+            return ['error' => __('This node is not ready to carry filings yet.')];
         }
         if (! FormRegistry::exists($formId)) {
-            return ['error' => 'This form is not known.'];
+            return ['error' => __('This form is not known.')];
         }
         $jid = is_string($payload['jurisdiction_id'] ?? null) && Str::isUuid($payload['jurisdiction_id']) ? (string) $payload['jurisdiction_id'] : null;
         if ($jid === null) {
-            return ['error' => 'Choose the place this filing is for.'];
+            return ['error' => __('Choose the place this filing is for.')];
         }
         $serverId = app(AuthorityResolver::class)->authoritativeServerIdFor($jid);
         if ($serverId === null) {
-            return ['error' => 'This place is kept on this node. File it on the page of the place.'];
+            return ['error' => __('This place is kept on this node. File it on the page of the place.')];
         }
         if (PeerBlocks::blocks($serverId)) {
-            return ['error' => 'The node that holds this place is blocked here. Nothing can be carried to it.'];
+            return ['error' => __('The node that holds this place is blocked here. Nothing can be carried to it.')];
         }
         $peer = FederationPeer::query()->where('server_id', $serverId)->first();
         if ($peer === null || ! $peer->isTrusted() || trim((string) $peer->url) === '') {
-            return ['error' => 'The node that holds this place is not linked with this node.'];
+            return ['error' => __('The node that holds this place is not linked with this node.')];
         }
         // A person's filing carries the actor block their device signed. Without it the other node
         // would file it as the system, so it is not carried.
         if (! is_array($actor) || ! is_array($actor['attestation'] ?? null)) {
-            return ['error' => 'Your device must sign this filing before it can be carried.'];
+            return ['error' => __('Your device must sign this filing before it can be carried.')];
         }
         // The signed block must name the person who sends it. Another person's block is never
         // carried under this person's receipt.
         if (strtolower((string) ($actor['attestation']['subject_user_id'] ?? '')) !== strtolower((string) $by->id)) {
-            return ['error' => 'This filing is signed for another person. It was not carried.'];
+            return ['error' => __('This filing is signed for another person. It was not carried.')];
         }
         $reference = (string) Str::uuid();
         $envelope = [
@@ -128,7 +128,7 @@ class CarriedFilings
         ];
         $json = json_encode($envelope, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         if (! is_string($json) || strlen($json) > self::MAX_ENVELOPE_BYTES) {
-            return ['error' => 'This filing is too large to carry.'];
+            return ['error' => __('This filing is too large to carry.')];
         }
         $id = (string) Str::uuid();
         DB::table('carried_filings')->insert([
@@ -151,16 +151,16 @@ class CarriedFilings
     {
         $row = self::ready() && Str::isUuid($id) ? DB::table('carried_filings')->where('id', $id)->where('user_id', (string) $by->id)->first() : null;
         if ($row === null) {
-            return 'This filing was not found.';
+            return __('This filing was not found.');
         }
         if ($row->state !== 'waiting') {
-            return 'This filing already has its answer.';
+            return __('This filing already has its answer.');
         }
         if (! $this->mayRetry($row)) {
-            return 'This filing waits for its answer. You can ask again when it shows "no answer yet".';
+            return __('This filing waits for its answer. You can ask again when it shows "no answer yet".');
         }
         if (PeerBlocks::blocks((string) $row->peer_server_id)) {
-            return 'The node that holds this place is blocked here. Nothing can be carried to it.';
+            return __('The node that holds this place is blocked here. Nothing can be carried to it.');
         }
         $this->send((string) $row->id);
 
@@ -231,7 +231,7 @@ class CarriedFilings
     /** The plain words for a refusal code. */
     public static function reasonText(?string $code): string
     {
-        return self::REASONS[(string) $code] ?? self::OTHER_REASON;
+        return isset(self::REASONS[(string) $code]) ? __(self::REASONS[(string) $code]) : __(self::OTHER_REASON);
     }
 
     /**
@@ -312,11 +312,8 @@ class CarriedFilings
         $node = (string) ($row->peer_name ?: $row->peer_server_id);
         $place = (string) ($row->place_name ?: 'the place');
         $reason = self::reasonText($row->reason_code);
-        $subject = mb_substr('Your filing was refused by '.$node, 0, 400);
-        $text = 'Your filing '.$row->form_id.' for '.$place.' was carried to '.$node.'. That node refused it. '
-            .'The reason: '.$reason
-            .($row->citation ? ' The rule it named: '.$row->citation.'.' : '')
-            .' Your reference: '.$row->reference.'.';
+        $subject = mb_substr(__('Your filing was refused by :node', ['node' => $node]), 0, 400);
+        $text = __('Your filing :form_id for :place was carried to :node. That node refused it. The reason: :reason:value Your reference: :reference.', ['form_id' => $row->form_id, 'place' => $place, 'node' => $node, 'reason' => $reason, 'value' => ($row->citation ? ' '.__('The rule it named: :citation.', ['citation' => $row->citation]) : ''), 'reference' => $row->reference]);
         if (Schema::hasTable('mail_messages')) {
             try {
                 // The reference makes the notice one message, even when the answer comes twice.

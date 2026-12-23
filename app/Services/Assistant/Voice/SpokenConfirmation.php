@@ -120,7 +120,7 @@ class SpokenConfirmation
             $line = (string) preg_replace('/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i', 'the item you named', $line);
             $lines[] = rtrim($line, '.').'.';
         }
-        $lines[] = self::QUESTION;
+        $lines[] = __(self::QUESTION);
         $text = implode(' ', $lines);
 
         return mb_strlen($text) <= self::MAX_CHARS ? $text : null;

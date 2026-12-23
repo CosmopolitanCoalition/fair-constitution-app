@@ -84,14 +84,14 @@ class WordPressImport
     public function start(User $by, string $ownerType, string $ownerId, string $xmlPath, string $sourceName): string
     {
         if (! $this->ready()) {
-            throw new SiteRefused('This box is not ready for site imports yet.');
+            throw new SiteRefused(__('This box is not ready for site imports yet.'));
         }
         if (! $this->owners->mayEdit($by, $ownerType, $ownerId)) {
-            throw new SiteRefused('You cannot make a site for that owner.');
+            throw new SiteRefused(__('You cannot make a site for that owner.'));
         }
         $channel = $this->reader->channel($xmlPath);
         if ($channel['wp_ns'] === '') {
-            throw new SiteRefused('This file is not a WordPress export.');
+            throw new SiteRefused(__('This file is not a WordPress export.'));
         }
         $sha = (string) hash_file('sha256', $xmlPath);
         $open = DB::table('site_imports')->where('kind', 'wordpress')->where('created_by', (string) $by->getKey())
@@ -120,7 +120,7 @@ class WordPressImport
     {
         $row = DB::table('site_imports')->where('id', $importId)->where('kind', 'wordpress')->first();
         if ($row === null || (string) $row->created_by !== (string) $by->getKey()) {
-            throw new SiteRefused('That import was not found.');
+            throw new SiteRefused(__('That import was not found.'));
         }
         $report = json_decode((string) ($row->report ?? ''), true) ?: self::emptyReport();
         if ((string) $row->state === 'done') {
@@ -760,10 +760,10 @@ class WordPressImport
         $title = $this->title($item);
         $entry = ['from' => (string) $item['link'], 'title' => $title, 'to' => '', 'why' => ''];
         if ((string) $item['status'] !== 'publish') {
-            return ['why' => 'The event was not published on the old site. It was left out.'] + $entry;
+            return ['why' => __('The event was not published on the old site. It was left out.')] + $entry;
         }
         if (! \App\Services\Sites\SiteEvents::ready()) {
-            return ['why' => 'This box has no calendars yet. The event was left out.'] + $entry;
+            return ['why' => __('This box has no calendars yet. The event was left out.')] + $entry;
         }
         $meta = $item['meta'];
         $zone = in_array((string) ($meta['_EventTimezone'] ?? ''), timezone_identifiers_list(), true) ? (string) $meta['_EventTimezone'] : 'UTC';
@@ -784,7 +784,7 @@ class WordPressImport
         $starts = $read('_EventStartDateUTC', '_EventStartDate');
         $ends = $read('_EventEndDateUTC', '_EventEndDate');
         if ($starts === null) {
-            return ['why' => 'The export gives no start time for this event. It was left out.'] + $entry;
+            return ['why' => __('The export gives no start time for this event. It was left out.')] + $entry;
         }
         if ($ends === null || $ends->lessThan($starts)) {
             $ends = $starts->addHour();
@@ -813,7 +813,7 @@ class WordPressImport
         } else {
             $calendarId = $this->eventsCalendar($by, $site, $report);
             if ($calendarId === null) {
-                return ['why' => 'The owner of this site has no calendar on this box. The event was left out.'] + $entry;
+                return ['why' => __('The owner of this site has no calendar on this box. The event was left out.')] + $entry;
             }
             DB::table('personal_events')->insert($values + [
                 'id' => (string) Str::uuid(), 'calendar_id' => $calendarId, 'user_id' => (string) $site->owner_type === 'user' ? (string) $site->owner_id : null,

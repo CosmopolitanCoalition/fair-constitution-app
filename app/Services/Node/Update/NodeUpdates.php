@@ -114,7 +114,7 @@ class NodeUpdates
             if ($state !== null && ($state['run_id'] ?? null) === $row->box_run) {
                 $this->copy($row->id, $state);
             } elseif (! $busy) {
-                DB::table('node_update_runs')->where('id', $row->id)->update(['status' => 'failed', 'error' => 'The box has no record of this run. It may have stopped when the box restarted.',
+                DB::table('node_update_runs')->where('id', $row->id)->update(['status' => 'failed', 'error' => __('The box has no record of this run. It may have stopped when the box restarted.'),
                     'finished_at' => now(), 'updated_at' => now()]);
             }
         }
@@ -161,10 +161,10 @@ class NodeUpdates
     {
         $check = $this->lastCheck();
         if ($check === null || ! $check['ok'] || ! $check['tag'] || ! $check['version']) {
-            return [409, ['error' => 'Press Check first. The update installs the newest version that the check found.']];
+            return [409, ['error' => __('Press Check first. The update installs the newest version that the check found.')]];
         }
         if ($check['version'] === ($this->current()['version'] ?? null)) {
-            return [409, ['error' => 'This box already runs the newest version.']];
+            return [409, ['error' => __('This box already runs the newest version.')]];
         }
 
         return $this->start($userId, 'update', $check['tag'], false);
@@ -181,15 +181,15 @@ class NodeUpdates
     {
         $lock = Cache::lock('node-update-start', 60);
         if (! $lock->get()) {
-            return [409, ['error' => 'Another update or rollback is starting.']];
+            return [409, ['error' => __('Another update or rollback is starting.')]];
         }
         try {
             $state = $this->boxState();
             if (! $state['reached']) {
-                return [503, ['error' => $state['error'] ?? 'The box service did not answer.']];
+                return [503, ['error' => $state['error'] ?? __('The box service did not answer.')]];
             }
             if (($state['data']['busy'] ?? false) || DB::table('node_update_runs')->whereIn('status', self::ACTIVE)->exists()) {
-                return [409, ['error' => 'Another update or rollback is running. Wait for it to finish.']];
+                return [409, ['error' => __('Another update or rollback is running. Wait for it to finish.')]];
             }
             [$status, $json] = $kind === 'update' ? $this->box->startUpdate((string) $tag) : $this->box->startRollback($restoreData);
             $boxRun = is_string($json['run_id'] ?? null) && preg_match('/^[0-9a-f]{32}$/', $json['run_id']) === 1 ? $json['run_id'] : null;

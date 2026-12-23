@@ -69,25 +69,25 @@ class TelephoneChannel implements ChannelAdapter
             $out[$key] = $value === '' ? $default : mb_substr($value, 0, 300);
         }
         if ($out['send_url'] === '' || ! Integrations::safeUrl($out['send_url'])) {
-            return 'Enter the web address the provider takes a text at.';
+            return __('Enter the web address the provider takes a text at.');
         }
         if (OutsideThreads::normalize('telephone', $out['from_number']) === null) {
-            return 'Enter your own number with its country code.';
+            return __('Enter your own number with its country code.');
         }
         $out['from_number'] = (string) OutsideThreads::normalize('telephone', $out['from_number']);
         if (! in_array($out['auth'], self::AUTH, true) || ! in_array($out['format'], self::FORMATS, true) || ! in_array($out['sig_scheme'], self::SCHEMES, true)) {
-            return 'One of the choices is not known.';
+            return __('One of the choices is not known.');
         }
         if ($out['auth'] === 'basic' && $out['auth_user'] === '') {
-            return 'Enter the user name the provider gave you.';
+            return __('Enter the user name the provider gave you.');
         }
         foreach (['auth_header', 'to_field', 'from_field', 'text_field', 'in_from', 'in_text', 'in_id', 'sig_header'] as $key) {
             if (! preg_match('/^[A-Za-z0-9_.\-]{1,60}$/', $out[$key])) {
-                return 'A field name may hold letters, numbers, dots, dashes and underscores only.';
+                return __('A field name may hold letters, numbers, dots, dashes and underscores only.');
             }
         }
         if ($out['in_name'] !== '' && ! preg_match('/^[A-Za-z0-9_.\-]{1,60}$/', $out['in_name'])) {
-            return 'A field name may hold letters, numbers, dots, dashes and underscores only.';
+            return __('A field name may hold letters, numbers, dots, dashes and underscores only.');
         }
         $out['provider'] = mb_substr($out['provider'], 0, 60);
         $out['sig_prefix'] = mb_substr($out['sig_prefix'], 0, 20);
@@ -179,11 +179,11 @@ class TelephoneChannel implements ChannelAdapter
     {
         $cfg = self::config($channel);
         if ($cfg['send_url'] === '' || ! Integrations::safeUrl($cfg['send_url'])) {
-            return ['state' => 'failed', 'error' => 'The address of the telephone service is not set or not allowed.'];
+            return ['state' => 'failed', 'error' => __('The address of the telephone service is not set or not allowed.')];
         }
         $secret = $this->secret($channel, $channel->secret_id);
         if ($secret === null) {
-            return ['state' => 'failed', 'error' => 'The credential of this channel cannot be used.'];
+            return ['state' => 'failed', 'error' => __('The credential of this channel cannot be used.')];
         }
         $client = Http::timeout(10)->acceptJson();
         $client = match ($cfg['auth']) {
@@ -195,10 +195,10 @@ class TelephoneChannel implements ChannelAdapter
         try {
             $res = $cfg['format'] === 'form' ? $client->asForm()->post($cfg['send_url'], $fields) : $client->post($cfg['send_url'], $fields);
         } catch (\Throwable) {
-            return ['state' => 'failed', 'error' => 'The telephone service did not answer.'];
+            return ['state' => 'failed', 'error' => __('The telephone service did not answer.')];
         }
 
-        return $res->successful() ? ['state' => 'sent'] : ['state' => 'failed', 'error' => 'The telephone service answered with '.$res->status().'.'];
+        return $res->successful() ? ['state' => 'sent'] : ['state' => 'failed', 'error' => __('The telephone service answered with :status.', ['status' => $res->status()])];
     }
 
     public function withdraw(object $message): void

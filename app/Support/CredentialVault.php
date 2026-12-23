@@ -104,7 +104,7 @@ class CredentialVault
     public static function sealWithOwnerKey(string $ownerKey, string $credentialId, string $plain): array
     {
         if (strlen($ownerKey) !== 32) {
-            throw new \RuntimeException('The owner key is not valid.');
+            throw new \RuntimeException(__('The owner key is not valid.'));
         }
         $dataKey = random_bytes(32);
 
@@ -137,7 +137,7 @@ class CredentialVault
         }
         $key = $row ? self::unwrapOwnerKey($row) : null;
         if ($key === null || strlen($key) !== 32) {
-            throw new \RuntimeException('The owner key cannot be opened.');
+            throw new \RuntimeException(__('The owner key cannot be opened.'));
         }
 
         return $key;
@@ -159,7 +159,7 @@ class CredentialVault
         $tag = '';
         $cipher = openssl_encrypt($plain, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, $aad, 16);
         if ($cipher === false) {
-            throw new \RuntimeException('The value could not be sealed.');
+            throw new \RuntimeException(__('The value could not be sealed.'));
         }
 
         return base64_encode($iv.$tag.$cipher);

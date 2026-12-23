@@ -58,7 +58,7 @@ class AudienceController extends Controller
         $d = $r->validate(['kind' => 'required|in:'.implode(',', Audience::KINDS), 'id' => 'required|string|max:80']);
         $this->ownDevice($r);
         $view = $this->audience->describe((string) $r->user()->id, $d['kind'], $d['id']);
-        abort_unless($view !== null, 404, 'That item was not found.');
+        abort_unless($view !== null, 404, __('That item was not found.'));
 
         return ['data' => $view];
     }
@@ -95,6 +95,6 @@ class AudienceController extends Controller
     /** An audience is read and set from the person's own sign-in, never from a shared display that is locked or with a guest. */
     private function ownDevice(Request $r): void
     {
-        abort_if(DisplaySession::mode($r) !== null, 403, 'Do this from your own device.');
+        abort_if(DisplaySession::mode($r) !== null, 403, __('Do this from your own device.'));
     }
 }

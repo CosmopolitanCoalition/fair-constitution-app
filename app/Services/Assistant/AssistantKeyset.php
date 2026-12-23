@@ -229,7 +229,7 @@ class AssistantKeyset
         }
         $s = DB::table('assistant_subkeys')->where('id', $llm['subkey'])->first();
         if (! $s || $s->revoked_at !== null || ($s->expires_at !== null && now()->greaterThan($s->expires_at)) || ! $this->grantLive($s)) {
-            return 'That shared key has ended. Ask the person who shared it, or choose another model under Settings, Assistant keys.';
+            return __('That shared key has ended. Ask the person who shared it, or choose another model under Settings, Assistant keys.');
         }
         $why = $this->spent($s);
         if ($why !== null) {
@@ -269,13 +269,13 @@ class AssistantKeyset
         if ($s->requests_per_day !== null || $s->tokens_per_day !== null) {
             $used = $this->used((string) $s->id, 'day');
             if (($s->requests_per_day !== null && $used['requests'] >= (int) $s->requests_per_day) || ($s->tokens_per_day !== null && $used['tokens'] >= (int) $s->tokens_per_day)) {
-                return 'The shared key from '.$from.' has reached its limit for today. It works again tomorrow.';
+                return __('The shared key from :from has reached its limit for today. It works again tomorrow.', ['from' => $from]);
             }
         }
         if ($s->requests_per_month !== null || $s->tokens_per_month !== null) {
             $used = $this->used((string) $s->id, 'month');
             if (($s->requests_per_month !== null && $used['requests'] >= (int) $s->requests_per_month) || ($s->tokens_per_month !== null && $used['tokens'] >= (int) $s->tokens_per_month)) {
-                return 'The shared key from '.$from.' has reached its limit for this month. It works again next month.';
+                return __('The shared key from :from has reached its limit for this month. It works again next month.', ['from' => $from]);
             }
         }
 
@@ -303,53 +303,53 @@ class AssistantKeyset
         $uid = (string) $issuer->id;
         $credential = DB::table('user_secrets')->where('id', $d['credential_id'])->first();
         if (! $credential || ! $this->access->manages($uid, $credential)) {
-            return 'Choose a key that you hold.';
+            return __('Choose a key that you hold.');
         }
         if (! Integrations::safeUrl((string) $d['endpoint'])) {
-            return 'That model address is not allowed.';
+            return __('That model address is not allowed.');
         }
         $limits = [];
         foreach (['requests_per_day', 'requests_per_month', 'tokens_per_day', 'tokens_per_month'] as $k) {
             $limits[$k] = isset($d[$k]) && (int) $d[$k] > 0 ? (int) $d[$k] : null;
         }
         if (array_filter($limits) === []) {
-            return 'Set at least one limit.';
+            return __('Set at least one limit.');
         }
         $receiver = RealPeople::byEmail((string) $d['email']);
         if (! $receiver) {
-            return 'No account on this box has that email.';
+            return __('No account on this box has that email.');
         }
         $rid = (string) $receiver->id;
         if ($rid === $uid) {
-            return 'You already have full use of this key.';
+            return __('You already have full use of this key.');
         }
         $issuerId = null;
         $as = (string) $d['as'];
         if ($as === 'operator') {
             if (! ($issuer->is_operator ?? false) || $credential->owner_type !== 'user' || (string) $credential->owner_id !== $uid) {
-                return 'Only the box operator can share a key for the box, and only a key of their own.';
+                return __('Only the box operator can share a key for the box, and only a key of their own.');
             }
         } elseif ($as === 'household') {
             $issuerId = (string) ($d['issuer_id'] ?? '');
             if ($issuerId === '' || $this->households->membership($uid, $issuerId)?->role !== 'head' || $credential->owner_type !== 'user' || (string) $credential->owner_id !== $uid) {
-                return 'Only the head of the household can share a key with it, and only a key of their own.';
+                return __('Only the head of the household can share a key with it, and only a key of their own.');
             }
             if (! $this->households->membership($rid, $issuerId)) {
-                return 'That person is not a member of the household.';
+                return __('That person is not a member of the household.');
             }
         } elseif ($as === 'organization') {
             $issuerId = (string) ($d['issuer_id'] ?? '');
             if ($issuerId === '' || ! in_array($issuerId, $this->access->organizationsManagedBy($uid), true) || $credential->owner_type !== 'organization' || (string) $credential->owner_id !== $issuerId) {
-                return 'Only the agent of the organization can share its key, and only a key the organization owns.';
+                return __('Only the agent of the organization can share its key, and only a key the organization owns.');
             }
             if (! in_array($issuerId, $this->access->organizationsOf($rid), true)) {
-                return 'That person is not a member of the organization.';
+                return __('That person is not a member of the organization.');
             }
         } else {
-            return 'Choose who shares the key.';
+            return __('Choose who shares the key.');
         }
         if (DB::table('assistant_subkeys')->where('credential_id', $credential->id)->whereNull('revoked_at')->count() >= 200) {
-            return 'This key has too many shares. End one first.';
+            return __('This key has too many shares. End one first.');
         }
         $expires = isset($d['days']) && (int) $d['days'] > 0 ? now()->addDays((int) $d['days']) : null;
         $grantId = (string) Str::uuid();
@@ -570,7 +570,7 @@ class AssistantKeyset
         $uid = (string) $user->id;
         $as = [];
         if ($user->is_operator ?? false) {
-            $as[] = ['type' => 'operator', 'id' => null, 'label' => 'The community of this box'];
+            $as[] = ['type' => 'operator', 'id' => null, 'label' => __('The community of this box')];
         }
         $heads = DB::table('household_members as m')->join('households as h', 'h.id', '=', 'm.household_id')->whereNull('h.deleted_at')
             ->where('m.user_id', $uid)->where('m.status', 'active')->where('m.role', 'head')->orderBy('h.name')->get(['h.id', 'h.name']);

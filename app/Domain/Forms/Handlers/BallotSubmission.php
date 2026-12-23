@@ -80,7 +80,7 @@ class BallotSubmission implements FormHandler
 
         if ($race === null) {
             throw new ConstitutionalViolation(
-                'F-IND-007 targets an unknown race.',
+                __('F-IND-007 targets an unknown race.'),
                 'CGA Forms Catalog (F-IND-007)'
             );
         }
@@ -89,7 +89,7 @@ class BallotSubmission implements FormHandler
 
         if ($electionStatus !== Election::STATUS_RANKED_OPEN) {
             throw new ConstitutionalViolation(
-                "The ranked window is not open for this election (status: {$electionStatus}).",
+                __('The ranked window is not open for this election (status: :election_status).', ['election_status' => $electionStatus]),
                 'Art. II §2'
             );
         }
@@ -97,7 +97,7 @@ class BallotSubmission implements FormHandler
         // System filings cannot vote — a ballot belongs to a person.
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'A ballot must be cast by an individual voter, never the system.',
+                __('A ballot must be cast by an individual voter, never the system.'),
                 'Art. II §2'
             );
         }
@@ -122,8 +122,7 @@ class BallotSubmission implements FormHandler
             }
         } elseif (! RaceFootprint::userInFootprint($userId, $race)) {
             throw new ConstitutionalViolation(
-                'Your active residency association does not resolve into this race: voting follows '
-                . 'jurisdictional association (Art. I).',
+                __('Your active residency association does not resolve into this race: voting follows jurisdictional association (Art. I).'),
                 'Art. I'
             );
         }
@@ -136,7 +135,7 @@ class BallotSubmission implements FormHandler
 
         if ($alreadyVoted) {
             throw new ConstitutionalViolation(
-                'A ballot envelope already exists for this race. One person, one vote.',
+                __('A ballot envelope already exists for this race. One person, one vote.'),
                 'Art. II §2'
             );
         }
@@ -158,7 +157,7 @@ class BallotSubmission implements FormHandler
     {
         if (! is_array($rankings) || $rankings === [] || ! array_is_list($rankings)) {
             throw new ConstitutionalViolation(
-                'Rankings must be a non-empty ordered list of candidacy ids.',
+                __('Rankings must be a non-empty ordered list of candidacy ids.'),
                 'CGA Forms Catalog (F-IND-007)'
             );
         }
@@ -168,7 +167,7 @@ class BallotSubmission implements FormHandler
         foreach ($rankings as $entry) {
             if (! is_string($entry) || ! Str::isUuid($entry)) {
                 throw new ConstitutionalViolation(
-                    'Each ranking entry must be a candidacy UUID.',
+                    __('Each ranking entry must be a candidacy UUID.'),
                     'CGA Forms Catalog (F-IND-007)'
                 );
             }
@@ -178,7 +177,7 @@ class BallotSubmission implements FormHandler
 
         if (count($clean) !== count(array_unique($clean))) {
             throw new ConstitutionalViolation(
-                'Rankings may not repeat a candidacy (no duplicate ranks).',
+                __('Rankings may not repeat a candidacy (no duplicate ranks).'),
                 'CGA Forms Catalog (F-IND-007)'
             );
         }
@@ -204,8 +203,7 @@ class BallotSubmission implements FormHandler
         // voter's id, so a candidacy id here would keep a part of the voter's ranking.
         if ($unknown !== []) {
             throw new ConstitutionalViolation(
-                'Rankings may only reference finalist or validated (write-in) candidacies of this race; '
-                . count($unknown) . ' ' . (count($unknown) === 1 ? 'entry does' : 'entries do') . ' not.',
+                __('Rankings may only reference finalist or validated (write-in) candidacies of this race; :count :value not.', ['count' => count($unknown), 'value' => (count($unknown) === 1 ? 'entry does' : 'entries do')]),
                 'CGA Forms Catalog (F-IND-007)'
             );
         }

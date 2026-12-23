@@ -141,13 +141,13 @@ class ServicesController extends Controller
     public function entities(Request $request, Integrations $integrations)
     {
         $client = $integrations->client((string) $request->user()->id, 'home_assistant');
-        abort_unless($client, 422, 'Home Assistant is not connected.');
+        abort_unless($client, 422, __('Home Assistant is not connected.'));
         try {
             $r = $client->get('/api/states');
         } catch (\Throwable) {
-            abort(502, 'Home Assistant did not answer.');
+            abort(502, __('Home Assistant did not answer.'));
         }
-        abort_unless($r->successful(), 502, 'Home Assistant refused the request.');
+        abort_unless($r->successful(), 502, __('Home Assistant refused the request.'));
         $all = collect($r->json() ?? [])->groupBy(fn ($s) => explode('.', (string) ($s['entity_id'] ?? ''))[0]);
 
         return response()->json([
@@ -164,8 +164,8 @@ class ServicesController extends Controller
         $d = $request->validate(['config' => 'present|array', 'secret_id' => 'nullable|uuid', 'enabled' => 'nullable|boolean', 'label' => 'nullable|string|max:60', 'draft' => 'nullable|boolean', 'secret_value' => 'nullable|string|max:8000']);
         if (! empty($d['draft'])) {
             // A further account of a service starts as an empty card with its name. The person fills it in next.
-            abort_if(DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->exists(), 422, 'Use a different short name.');
-            abort_if(DB::table('user_integrations')->where('user_id', $uid)->count() >= 80, 422, 'Too many connected services.');
+            abort_if(DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->exists(), 422, __('Use a different short name.'));
+            abort_if(DB::table('user_integrations')->where('user_id', $uid)->count() >= 80, 422, __('Too many connected services.'));
             DB::table('user_integrations')->insert(['id' => (string) Str::uuid(), 'user_id' => $uid, 'provider' => $provider, 'enabled' => true,
                 'config' => json_encode(['_label' => trim((string) ($d['label'] ?? '')) ?: $provider]), 'created_at' => now(), 'updated_at' => now()]);
 
@@ -174,9 +174,9 @@ class ServicesController extends Controller
         $config = [];
         foreach ($p['fields'] as $f) {
             $v = trim((string) ($d['config'][$f['key']] ?? ''));
-            abort_if($f['required'] && $v === '', 422, $f['label'].' is required.');
+            abort_if($f['required'] && $v === '', 422, __(':label is required.', ['label' => $f['label']]));
             if ($v !== '') {
-                abort_if(in_array($f['key'], ['base_url', 'endpoint'], true) && ! Integrations::safeUrl($v), 422, 'That address is not allowed.');
+                abort_if(in_array($f['key'], ['base_url', 'endpoint'], true) && ! Integrations::safeUrl($v), 422, __('That address is not allowed.'));
                 $config[$f['key']] = mb_substr($v, 0, 300);
             }
         }
@@ -186,9 +186,9 @@ class ServicesController extends Controller
             $secretId = \App\Services\Credentials\PersonalSecrets::keep($uid, $p['name'].' · '.$provider, Integrations::base($provider), trim($d['secret_value']));
         } elseif ($secretId) {
             $credential = DB::table('user_secrets')->where('id', $secretId)->first();
-            abort_unless($credential && app(\App\Services\Credentials\CredentialAccess::class)->mayUse($uid, $credential, 'connect'), 422, 'Pick a stored secret you own or one that is shared with you.');
+            abort_unless($credential && app(\App\Services\Credentials\CredentialAccess::class)->mayUse($uid, $credential, 'connect'), 422, __('Pick a stored secret you own or one that is shared with you.'));
         }
-        abort_if($p['secret'] !== null && empty($p['secret_optional']) && ! $secretId, 422, 'Enter the '.mb_strtolower((string) $p['secret']).' for '.$p['name'].'.');
+        abort_if($p['secret'] !== null && empty($p['secret_optional']) && ! $secretId, 422, __('Enter the :secret for :name.', ['secret' => mb_strtolower((string) $p['secret']), 'name' => $p['name']]));
         $now = now();
         $old = DB::table('user_integrations')->where(['user_id' => $uid, 'provider' => $provider])->value('config');
         // Keys the node set itself (they start with "_", for example the stored account tokens) stay when settings are saved.
@@ -221,7 +221,7 @@ class ServicesController extends Controller
         abort_if(! empty(collect($template['actions'] ?? [])->firstWhere('id', $action)['internal']), 404);
         $uid = (string) $request->user()->id;
         $c = $integrations->load($uid, $provider);
-        abort_unless($c, 422, 'Save and connect this service first.');
+        abort_unless($c, 422, __('Save and connect this service first.'));
         $call = \App\Services\Integrations\ConnectorTemplates::call($template, $action, $c['config'], (array) $request->input('params', []));
         abort_if(is_string($call), 422, is_string($call) ? $call : '');
         if (($template['protocol'] ?? '') === 'ssap') {
@@ -230,11 +230,11 @@ class ServicesController extends Controller
             return response()->json(['ok' => $out['ok'], 'status' => $out['ok'] ? 200 : 502, 'answer' => $out['answer'] ?? $out['message']]);
         }
         $client = $integrations->client($uid, $provider);
-        abort_unless($client, 422, 'The service is not connected, or it refused the credential.');
+        abort_unless($client, 422, __('The service is not connected, or it refused the credential.'));
         try {
             $r = \App\Services\Integrations\ConnectorTemplates::send($client, $call);
         } catch (\Throwable) {
-            abort(502, 'The service did not answer.');
+            abort(502, __('The service did not answer.'));
         }
         $body = $r->json();
 
@@ -262,7 +262,7 @@ class ServicesController extends Controller
 
         $back = \App\Services\Integrations\SetupRecipes::service($provider) !== null ? '/connections/services/'.$provider.'/setup' : '/connections/services';
 
-        return $to ? redirect()->away($to) : redirect($back)->with('status', 'Save the service settings first.');
+        return $to ? redirect()->away($to) : redirect($back)->with('status', __('Save the service settings first.'));
     }
 
     public function oauthCallback(Request $request, string $provider, \App\Services\Integrations\OAuthAccounts $accounts)
@@ -280,11 +280,11 @@ class ServicesController extends Controller
             // The provider names its reason in "error_description" (OAuth 2.0). It is shown as the provider's words.
             $said = mb_substr(trim((string) $request->query('error_description', $request->query('error', ''))), 0, 200);
 
-            return redirect($back)->with('status', 'The provider did not approve the connection.'.($said !== '' ? ' The provider said: '.$said : ''));
+            return redirect($back)->with('status', __('The provider did not approve the connection.:value', ['value' => $said !== '' ? ' The provider said: '.$said : '']));
         }
         $problem = $accounts->finish($request, (string) $request->user()->id, $provider, (string) $request->query('code'), (string) $request->query('state'));
 
-        return redirect($back)->with('status', $problem ?? 'The account is connected.');
+        return redirect($back)->with('status', $problem ?? __('The account is connected.'));
     }
 
     public function remove(Request $request, string $provider)

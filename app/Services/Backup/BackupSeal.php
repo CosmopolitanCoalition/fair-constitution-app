@@ -90,15 +90,15 @@ final class BackupSeal
     public static function checkManifest(array $manifest, string $key): ?string
     {
         if (! self::isSealed($manifest) || ! is_string($manifest['mac'] ?? null)) {
-            return 'This backup is not sealed.';
+            return __('This backup is not sealed.');
         }
         if (! hash_equals((string) ($manifest['seal']['key_id'] ?? ''), self::keyId($key))) {
-            return 'The key does not belong to this backup. Give the key of the box that made it.';
+            return __('The key does not belong to this backup. Give the key of the box that made it.');
         }
         $mac = (string) $manifest['mac'];
         unset($manifest['mac']);
 
-        return hash_equals(self::mac($manifest, $key), $mac) ? null : 'The list of files of this backup was changed. The backup is refused.';
+        return hash_equals(self::mac($manifest, $key), $mac) ? null : __('The list of files of this backup was changed. The backup is refused.');
     }
 
     /** The name a sealed table file is bound to: the backup and the table. */
@@ -134,7 +134,7 @@ final class BackupSeal
     {
         $fh = @fopen($file, 'rb');
         if ($fh === false) {
-            throw new \RuntimeException('Cannot read the backup file: '.basename($file));
+            throw new \RuntimeException(__('Cannot read the backup file: :file', ['file' => basename($file)]));
         }
         try {
             if (self::readExact($fh, strlen(self::MAGIC)) !== self::MAGIC) {
@@ -197,7 +197,7 @@ final class BackupSeal
         $file = "$dir/$table.jsonl.gz";
         if (self::isSealed($manifest)) {
             if ($key === null) {
-                throw new \RuntimeException('No backup key is set. Give the key of the box that made the backup.');
+                throw new \RuntimeException(__('No backup key is set. Give the key of the box that made the backup.'));
             }
             yield from self::lines($file, $key, self::label((string) $manifest['seal']['backup_id'], $table));
 
@@ -205,7 +205,7 @@ final class BackupSeal
         }
         $gz = @gzopen($file, 'rb');
         if ($gz === false) {
-            throw new \RuntimeException('Cannot read the backup file: '.basename($file));
+            throw new \RuntimeException(__('Cannot read the backup file: :file', ['file' => basename($file)]));
         }
         try {
             while (($line = gzgets($gz)) !== false) {
@@ -256,6 +256,6 @@ final class BackupSeal
 
     private static function refused(string $file): \RuntimeException
     {
-        return new \RuntimeException(basename($file).': the sealed file does not open. It was changed, or the key is wrong.');
+        return new \RuntimeException(__(':file: the sealed file does not open. It was changed, or the key is wrong.', ['file' => basename($file)]));
     }
 }

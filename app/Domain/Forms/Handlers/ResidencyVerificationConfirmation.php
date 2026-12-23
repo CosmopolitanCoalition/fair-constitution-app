@@ -59,14 +59,14 @@ class ResidencyVerificationConfirmation implements FormHandler
 
         if (! is_string($userId) || $userId === '') {
             throw new ConstitutionalViolation(
-                'F-IND-006 requires the user_id whose residency is being confirmed.',
+                __('F-IND-006 requires the user_id whose residency is being confirmed.'),
                 'Art. I'
             );
         }
 
         if (! is_string($jurisdictionId) || ! Str::isUuid($jurisdictionId)) {
             throw new ConstitutionalViolation(
-                'F-IND-006 requires the confirmed jurisdiction_id (UUID).',
+                __('F-IND-006 requires the confirmed jurisdiction_id (UUID).'),
                 'Art. I'
             );
         }
