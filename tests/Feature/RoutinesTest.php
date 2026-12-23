@@ -138,6 +138,7 @@ class RoutinesTest extends TestCase
         $this->assertSame(['button', 'voice', 'voice'], DB::table('routine_runs')->where('routine_id', $id)->pluck('via')->sort()->values()->all());
         $this->assertSame('Your routines are: Morning.', $this->say($a, 'what are my routines'));
 
+        $this->withoutVite();
         // The page shows the routine with its steps.
         $this->actingAs($a)->get('/workspace/routines')->assertInertia(fn (Assert $p) => $p->component('Personal/Routines')
             ->has('routines', 1)->where('routines.0.name', 'Morning')->has('routines.0.steps', 6)->where('home_assistant', true)->has('kinds', 6)->etc());

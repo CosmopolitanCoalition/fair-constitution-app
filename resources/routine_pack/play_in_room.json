@@ -1,0 +1,22 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "Play in a room",
+  "phrase": "play my music",
+  "run_at": null,
+  "days": [],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "music",
+      "kind": "tool",
+      "tool": "mus_play",
+      "args": {
+        "what": "[[title]]",
+        "where": "[[room]]"
+      },
+      "label": "Play the music"
+    }
+  ]
+}

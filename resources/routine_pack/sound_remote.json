@@ -1,0 +1,138 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "Sound remote",
+  "phrase": "sound remote",
+  "run_at": null,
+  "days": [],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "ask",
+      "kind": "ask",
+      "question": "What should the music do?",
+      "choices": [
+        "Go on",
+        "Pause",
+        "Next",
+        "Previous",
+        "Louder",
+        "Quieter"
+      ],
+      "label": "Ask what to do"
+    },
+    {
+      "id": "is_1",
+      "kind": "condition",
+      "test": "steps.ask.answer == \"Go on\"",
+      "then": "do_1",
+      "else": "is_2",
+      "label": "Go on?"
+    },
+    {
+      "id": "is_2",
+      "kind": "condition",
+      "test": "steps.ask.answer == \"Pause\"",
+      "then": "do_2",
+      "else": "is_3",
+      "label": "Pause?"
+    },
+    {
+      "id": "is_3",
+      "kind": "condition",
+      "test": "steps.ask.answer == \"Next\"",
+      "then": "do_3",
+      "else": "is_4",
+      "label": "Next?"
+    },
+    {
+      "id": "is_4",
+      "kind": "condition",
+      "test": "steps.ask.answer == \"Previous\"",
+      "then": "do_4",
+      "else": "is_5",
+      "label": "Previous?"
+    },
+    {
+      "id": "is_5",
+      "kind": "condition",
+      "test": "steps.ask.answer == \"Louder\"",
+      "then": "do_5",
+      "else": "is_6",
+      "label": "Louder?"
+    },
+    {
+      "id": "is_6",
+      "kind": "condition",
+      "test": "steps.ask.answer == \"Quieter\"",
+      "then": "do_6",
+      "else": "end",
+      "label": "Quieter?"
+    },
+    {
+      "id": "do_1",
+      "kind": "tool",
+      "tool": "play",
+      "args": {
+        "where": "[[room]]"
+      },
+      "label": "Go on",
+      "next": "end"
+    },
+    {
+      "id": "do_2",
+      "kind": "tool",
+      "tool": "pause",
+      "args": {
+        "where": "[[room]]"
+      },
+      "label": "Pause",
+      "next": "end"
+    },
+    {
+      "id": "do_3",
+      "kind": "tool",
+      "tool": "next",
+      "args": {
+        "where": "[[room]]",
+        "direction": "next"
+      },
+      "label": "Next",
+      "next": "end"
+    },
+    {
+      "id": "do_4",
+      "kind": "tool",
+      "tool": "next",
+      "args": {
+        "where": "[[room]]",
+        "direction": "previous"
+      },
+      "label": "Go back one",
+      "next": "end"
+    },
+    {
+      "id": "do_5",
+      "kind": "tool",
+      "tool": "volume",
+      "args": {
+        "where": "[[room]]",
+        "direction": "up"
+      },
+      "label": "Louder",
+      "next": "end"
+    },
+    {
+      "id": "do_6",
+      "kind": "tool",
+      "tool": "volume",
+      "args": {
+        "where": "[[room]]",
+        "direction": "down"
+      },
+      "label": "Quieter",
+      "next": "end"
+    }
+  ]
+}

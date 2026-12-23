@@ -1,0 +1,60 @@
+{
+  "format": "cga-routine",
+  "version": 2,
+  "name": "Switch a device",
+  "phrase": "switch my device",
+  "run_at": null,
+  "days": [],
+  "repeat_minutes": null,
+  "enabled": true,
+  "steps": [
+    {
+      "id": "ask",
+      "kind": "ask",
+      "question": "Switch it on or off?",
+      "choices": [
+        "On",
+        "Off"
+      ],
+      "label": "Ask what to do"
+    },
+    {
+      "id": "is_1",
+      "kind": "condition",
+      "test": "steps.ask.answer == \"On\"",
+      "then": "do_1",
+      "else": "is_2",
+      "label": "On?"
+    },
+    {
+      "id": "is_2",
+      "kind": "condition",
+      "test": "steps.ask.answer == \"Off\"",
+      "then": "do_2",
+      "else": "end",
+      "label": "Off?"
+    },
+    {
+      "id": "do_1",
+      "kind": "tool",
+      "tool": "pac_device",
+      "args": {
+        "device": "[[device]]",
+        "action": "on"
+      },
+      "label": "Switch it on",
+      "next": "end"
+    },
+    {
+      "id": "do_2",
+      "kind": "tool",
+      "tool": "pac_device",
+      "args": {
+        "device": "[[device]]",
+        "action": "off"
+      },
+      "label": "Switch it off",
+      "next": "end"
+    }
+  ]
+}
