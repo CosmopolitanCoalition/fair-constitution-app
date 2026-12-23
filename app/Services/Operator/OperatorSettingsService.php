@@ -77,20 +77,27 @@ class OperatorSettingsService
     /**
      * Overlay the stored overrides onto the live config repository — so every existing
      * config('cga.…') read transparently picks them up. Defensive: a missing table /
-     * unreachable DB (pre-migration boot) must never crash boot.
+     * unreachable DB (pre-migration boot) must never crash boot. Returns the stored
+     * overrides it read, so another reader of the same store needs no second query.
+     *
+     * @return array<string,mixed>
      */
-    public function overlay(): void
+    public function overlay(): array
     {
         try {
-            foreach ($this->all() as $key => $value) {
+            $all = $this->all();
+            foreach ($all as $key => $value) {
                 $spec = self::KNOBS[$key] ?? null;
                 if ($spec === null) {
-                    continue; // a stale key from an older build — ignore
+                    continue; // a stale key from an older build, or the key of another reader of this store
                 }
                 config([$spec['config'] => $value]);
             }
+
+            return $all;
         } catch (Throwable) {
             // boot must survive a missing instance_settings table / unreachable DB
+            return [];
         }
     }
 

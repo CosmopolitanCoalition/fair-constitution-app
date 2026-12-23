@@ -5,14 +5,18 @@
     "spoken_names": [
         "reach this box from outside",
         "reach my box from away",
-        "open my box from outside"
+        "open my box from outside",
+        "reach my box at home",
+        "use the direct path at home"
     ],
     "keywords": [
         "tunnel",
         "outside",
         "away from home",
         "router",
-        "reach"
+        "reach",
+        "home network",
+        "direct path"
     ],
     "catalogue": "c_flow_setup",
     "screens": "flows",

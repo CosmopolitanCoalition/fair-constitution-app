@@ -75,11 +75,11 @@ class MeshCertRequests
             try {
                 $minted = $this->grants->mint($domain, $subdomain, $this->identity->serverId(), $this->identity->publicKey());
             } catch (Throwable $e) {
-                $lines[] = 'Provide --grant-file=<path> from an authority, or attest this box as an authority for the domain.';
+                $lines[] = __('Give a grant file from an authority, or record this box as an authority for the domain.');
 
                 return $fail(($delivered ?? null) !== null
                     ? __('The grant for :fqdn has ended. The authority box must send a new one.', ['fqdn' => $fqdn])
-                    : 'No grant available: '.$e->getMessage());
+                    : __('This box holds no right to the name :fqdn. The box that keeps the DNS key of the domain gives it, in the guide Certificates of this box.', ['fqdn' => $fqdn]));
             }
             $grant = $minted['grant'];
             $grantSig = $minted['grant_signature'];
@@ -95,16 +95,16 @@ class MeshCertRequests
             } else {
                 $brokerId = (string) (($o['broker'] ?? null) ?: ($this->caps->holdersOf('broker.tls')[0] ?? ''));
                 if ($brokerId === '') {
-                    return $fail('No broker.tls holder is discoverable — pass --broker=<server_id> or --local.');
+                    return $fail(__('This box knows no box that keeps the DNS key of the domain. Link with that box first.'));
                 }
                 $resp = $this->mux->reach($brokerId, 'POST', '/api/federation/cert-request', $body);
                 if (! $resp->successful()) {
-                    return $fail("Broker refused (HTTP {$resp->status()}): ".(string) $resp->body());
+                    return $fail(__('The box that keeps the DNS key refused the request (answer :status).', ['status' => $resp->status()]).' '.mb_substr((string) $resp->body(), 0, 300));
                 }
                 $result = (array) $resp->json();
             }
         } catch (Throwable $e) {
-            return $fail('Cert issuance failed: '.$e->getMessage());
+            return $fail(__('The certificate was not issued.').' '.mb_substr($e->getMessage(), 0, 300));
         }
 
         $certificate = (string) ($result['certificate'] ?? '');
@@ -117,7 +117,7 @@ class MeshCertRequests
         try {
             $this->sites->write();
         } catch (Throwable) {
-            $lines[] = 'The list of names for port 443 was not written. Run: php artisan node:tls-sites';
+            $lines[] = __('The list of names for port 443 was not written. The box writes it again within ten minutes.');
         }
 
         return ['ok' => true, 'message' => __('Cert installed for :fqdn (dns: :dns).', ['fqdn' => $fqdn, 'dns' => (string) ($result['dns'] ?? 'n/a')]), 'fqdn' => $fqdn, 'lines' => $lines,

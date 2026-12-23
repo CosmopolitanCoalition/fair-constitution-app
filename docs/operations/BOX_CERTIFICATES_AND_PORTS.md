@@ -1,6 +1,6 @@
 # Box certificates and the ports to open (W-0824, W-0673, W-0498, W-1037)
 
-Last changed 2026-12-23. The code is the authority. Each line names the file that holds the fact.
+Last changed 2026-12-23 (wave Q). The code is the authority. Each line names the file that holds the fact.
 
 ## 1. Which box holds what
 
@@ -58,7 +58,18 @@ Port 443 on the home network is still needed for the direct path at home.
 
 ## 5. The settings of a box for real certificates
 
-The defaults make no real certificate. The desk sets these in the environment file of the box. The names are in `config/cga.php`.
+The defaults make no real certificate. The owner of the box sets the certificate service on a page or in a guide (wave Q):
+
+| Where | What the owner sets |
+|---|---|
+| The page `/operator/dns`, card "Certificate service of this box" | No service, the test service or the real authority. With test or real: the contact address and the zone for certificate challenges. |
+| The guide `/flows/box-certificates` ("Certificates of this box"; spoken: "set up certificates") | The same, one step at a time. It also stores the DNS key of a domain (typed on a screen, sealed), gives a linked box the right to one name, gets the certificate of this box and renews. Each act but the key is done by voice also. |
+
+The choice is kept in the settings row of the box (`instance_settings.infra_overrides`, key `certificate_service`). It replaces the environment values below for own domains and for the box's own name in the mesh, on the next request and with no restart. A box with no saved choice uses the environment values. Code: `app/Services/Credentials/Domains/CertificateServiceSettings.php`, `app/Services/Flows/Box/CertificateGuide.php`. Tests: `tests/Feature/Flows/FlowSetupTest.php`, `tests/Feature/BoxCertificateRenewalTest.php`.
+
+The acts of a holder on an own domain that the first guide left to the page are in the guide `/flows/manage-domain` ("Change a domain of yours"; spoken: "let another box host my domain", "remove my domain", "set my short name"). Code: `app/Services/Flows/Box/DomainGuide.php`.
+
+The environment values. The names are in `config/cga.php`.
 
 | Setting | Box | Value for real certificates |
 |---|---|---|

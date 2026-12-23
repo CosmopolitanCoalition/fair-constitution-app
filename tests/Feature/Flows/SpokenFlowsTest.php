@@ -304,9 +304,9 @@ class SpokenFlowsTest extends TestCase
 
         $flows = app(SpokenFlows::class)->spokenFlows();
         $words = app(SpokenWords::class);
-        $this->assertSame(['add-person', 'add-task', 'advocate-first-case', 'back-up-box', 'become-resident', 'board-chair-vote', 'board-election', 'board-meeting-chair', 'board-meeting-member', 'budget-act', 'calendar-event', 'certify-election', 'chamber-vote',
+        $this->assertSame(['add-person', 'add-task', 'advocate-first-case', 'back-up-box', 'become-resident', 'board-chair-vote', 'board-election', 'board-meeting-chair', 'board-meeting-member', 'box-certificates', 'budget-act', 'calendar-event', 'certify-election', 'chamber-vote',
             'committee-meeting', 'committee-preferences', 'connect-account', 'court-hearing', 'department-governors', 'department-report', 'emergency-powers', 'endorse-candidate',
-            'executive-order', 'file-appeal', 'file-case', 'first-live-room', 'first-start', 'invite-household', 'issue-trade-shares', 'join-mesh', 'join-organization', 'judge-challenge', 'judge-verdict', 'jury-service', 'leave-mesh', 'make-agreement', 'make-routine', 'meeting-transcript', 'nominate-judge', 'organization-meeting', 'own-domain', 'pair-screen', 'propose-bill', 'ranked-ballot', 'reach-box',
+            'executive-order', 'file-appeal', 'file-case', 'first-live-room', 'first-start', 'invite-household', 'issue-trade-shares', 'join-mesh', 'join-organization', 'judge-challenge', 'judge-verdict', 'jury-service', 'leave-mesh', 'make-agreement', 'make-routine', 'manage-domain', 'meeting-transcript', 'nominate-judge', 'organization-meeting', 'own-domain', 'pair-screen', 'propose-bill', 'ranked-ballot', 'reach-box',
             'schedule-election', 'set-up-bundle', 'sign-petition', 'sitting-clerk', 'sitting-member', 'speak-in-hall', 'speaker-session', 'stand-for-office', 'start-organization', 'start-petition', 'union-vote', 'voice-setup', 'vote-referendum', 'witness-testimony', 'worker-representation'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
         $this->assertSame(['one', [14]], SpokenAnswers::option('fifteen', array_fill(0, 15, 'x')), 'a list of fifteen guides is answered by number');
@@ -352,12 +352,12 @@ class SpokenFlowsTest extends TestCase
         // The list, then a pick by number. A wrong number is asked again.
         $list = $this->on('What can I practice?', null, 'option');
         $this->assertStringContainsString($this->t('c_flow', 'spoken_list'), $list['speech']);
-        $this->assertStringContainsString('13: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
+        $this->assertStringContainsString('14: '.$this->t('c_flow_civic_a', 'leg_title'), $list['speech']);
         $this->assertTrue($list['follow']);
         $again = $this->on((string) (count($flows) + 1), null, 'option'); // a number past the last guide
         $this->assertStringContainsString($this->t('c_flow', 'spoken_again_option'), $again['speech']);
         $this->assertSame(0, DB::table('flow_runs')->count(), 'nothing started on an answer that fits nothing');
-        $started = $this->on('thirteen', 'floor'); // add-person, back-up-box, board-election, the two board meeting guides (W-0892) and budget-act come before it
+        $started = $this->on('fourteen', 'floor'); // add-person, back-up-box, board-election, the two board meeting guides (W-0892), box-certificates (wave Q) and budget-act come before it
         $this->assertSame('chamber-vote', $started['flow']);
         $this->assertSame('practice', $this->flowRun('chamber-vote')->mode);
     }

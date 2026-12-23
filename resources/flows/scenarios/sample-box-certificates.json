@@ -1,0 +1,111 @@
+{
+    "id": "sample-box-certificates",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "the-test-service",
+            "answers": {
+                "job": {
+                    "value": "service"
+                },
+                "authority": {
+                    "value": "test"
+                },
+                "contact": {
+                    "email": "owner@sample-domain.example",
+                    "zone": "sample-domain.example"
+                }
+            }
+        },
+        {
+            "name": "a-contact-that-is-no-address",
+            "answers": {
+                "job": {
+                    "value": "service"
+                },
+                "authority": {
+                    "value": "real"
+                },
+                "contact": {
+                    "email": "owner",
+                    "zone": "sample-domain.example"
+                }
+            },
+            "expect": {
+                "save": "refused"
+            }
+        },
+        {
+            "name": "no-service",
+            "answers": {
+                "job": {
+                    "value": "service"
+                },
+                "authority": {
+                    "value": "off"
+                }
+            }
+        },
+        {
+            "name": "the-dns-key",
+            "answers": {
+                "job": {
+                    "value": "key"
+                },
+                "key-domain": {
+                    "domain": "sample-domain.example"
+                },
+                "key-make": {
+                    "id": "cloudflare"
+                }
+            },
+            "sealed": {
+                "key": {
+                    "token": "sample-dns-key-text-for-practice-only-nothing-real"
+                }
+            }
+        },
+        {
+            "name": "a-box-gets-a-name",
+            "answers": {
+                "job": {
+                    "value": "grant"
+                },
+                "name": {
+                    "domain": "sample-domain.example",
+                    "label": "home"
+                },
+                "box": {
+                    "id": "read.box.items.0.id",
+                    "name": "read.box.items.0.name"
+                }
+            }
+        },
+        {
+            "name": "the-certificate-of-this-box",
+            "answers": {
+                "job": {
+                    "value": "request"
+                },
+                "name": {
+                    "domain": "sample-domain.example",
+                    "label": "home"
+                },
+                "address": {
+                    "target": "192.0.2.10"
+                }
+            }
+        },
+        {
+            "name": "renew-now",
+            "answers": {
+                "job": {
+                    "value": "renew"
+                }
+            }
+        }
+    ]
+}

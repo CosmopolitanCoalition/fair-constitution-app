@@ -1,0 +1,483 @@
+{
+    "id": "box-certificates",
+    "version": 1,
+    "title": "bc_title",
+    "spoken_names": [
+        "set up certificates",
+        "set the certificate service",
+        "give a box a name",
+        "renew the certificates of this box"
+    ],
+    "keywords": [
+        "certificate",
+        "dns key",
+        "name of a box",
+        "renew",
+        "mesh name"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-box-certificates",
+    "learn": "bc_learn",
+    "minutes": 11,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "operator.dns",
+            "label": "bc_launch"
+        }
+    ],
+    "done": "/operator/dns",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "bc_what_h",
+            "lede": "bc_what_lede",
+            "say": "bc_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "state",
+            "kind": "info",
+            "chapter": "what",
+            "title": "bc_state_h",
+            "lede": "bc_state_lede",
+            "say": "bc_state_say",
+            "read": {
+                "service": "cert.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "job",
+            "kind": "choice",
+            "chapter": "what",
+            "title": "bc_job_h",
+            "say": "bc_job_say",
+            "options": [
+                {
+                    "value": "service",
+                    "label": "bc_pick_job_service",
+                    "desc": "bc_pick_job_service_d"
+                },
+                {
+                    "value": "key",
+                    "label": "bc_pick_job_key",
+                    "desc": "bc_pick_job_key_d"
+                },
+                {
+                    "value": "grant",
+                    "label": "bc_pick_job_grant",
+                    "desc": "bc_pick_job_grant_d"
+                },
+                {
+                    "value": "request",
+                    "label": "bc_pick_job_request",
+                    "desc": "bc_pick_job_request_d"
+                },
+                {
+                    "value": "renew",
+                    "label": "bc_pick_job_renew",
+                    "desc": "bc_pick_job_renew_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.job.value"
+            }
+        },
+        {
+            "id": "authority",
+            "kind": "choice",
+            "chapter": "service",
+            "title": "bc_authority_h",
+            "say": "bc_authority_say",
+            "options": [
+                {
+                    "value": "test",
+                    "label": "bc_pick_authority_test",
+                    "desc": "bc_pick_authority_test_d"
+                },
+                {
+                    "value": "real",
+                    "label": "bc_pick_authority_real",
+                    "desc": "bc_pick_authority_real_d"
+                },
+                {
+                    "value": "off",
+                    "label": "bc_pick_authority_off",
+                    "desc": "bc_pick_authority_off_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.authority.value"
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "service"
+                ]
+            }
+        },
+        {
+            "id": "contact",
+            "kind": "input",
+            "chapter": "service",
+            "title": "bc_contact_h",
+            "lede": "bc_contact_lede",
+            "say": "bc_contact_say",
+            "fields": [
+                {
+                    "name": "email",
+                    "type": "text",
+                    "label": "bc_contact_email_label",
+                    "required": true,
+                    "max": 190
+                },
+                {
+                    "name": "zone",
+                    "type": "text",
+                    "label": "bc_contact_zone_label",
+                    "required": true,
+                    "max": 253
+                }
+            ],
+            "valid": {
+                "set": "answers.contact.zone"
+            },
+            "when": {
+                "all": [
+                    {
+                        "eq": [
+                            "answers.job.value",
+                            "service"
+                        ]
+                    },
+                    {
+                        "in": [
+                            "answers.authority.value",
+                            [
+                                "test",
+                                "real"
+                            ]
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "save",
+            "kind": "act",
+            "chapter": "service",
+            "title": "bc_save_h",
+            "lede": "bc_save_lede",
+            "say": "bc_save_say",
+            "act": {
+                "service": "cert.service",
+                "label": "bc_save_button",
+                "payload": {
+                    "authority": "answers.authority.value",
+                    "email": "answers.contact.email",
+                    "zone": "answers.contact.zone"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "service"
+                ]
+            }
+        },
+        {
+            "id": "key-domain",
+            "kind": "input",
+            "chapter": "key",
+            "title": "bc_key_domain_h",
+            "lede": "bc_key_domain_lede",
+            "say": "bc_key_domain_say",
+            "fields": [
+                {
+                    "name": "domain",
+                    "type": "text",
+                    "label": "bc_key_domain_domain_label",
+                    "required": true,
+                    "max": 253
+                }
+            ],
+            "valid": {
+                "set": "answers.key-domain.domain"
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "key"
+                ]
+            }
+        },
+        {
+            "id": "key-make",
+            "kind": "own",
+            "screen": "SetupConnect",
+            "chapter": "key",
+            "title": "bc_key_make_h",
+            "lede": "bc_key_make_lede",
+            "say": "bc_key_make_say",
+            "spoken": "screen",
+            "read": {
+                "service": "cert.console"
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "key"
+                ]
+            }
+        },
+        {
+            "id": "key",
+            "kind": "act",
+            "chapter": "key",
+            "title": "bc_key_h",
+            "lede": "bc_key_lede",
+            "say": "bc_key_say",
+            "act": {
+                "service": "cert.key",
+                "label": "bc_key_button",
+                "payload": {
+                    "domain": "answers.key-domain.domain"
+                },
+                "sealed": [
+                    "token"
+                ]
+            },
+            "screen": "SetupKey",
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "key"
+                ]
+            }
+        },
+        {
+            "id": "name",
+            "kind": "input",
+            "chapter": "name",
+            "title": "bc_name_h",
+            "lede": "bc_name_lede",
+            "say": "bc_name_say",
+            "fields": [
+                {
+                    "name": "domain",
+                    "type": "text",
+                    "label": "bc_name_domain_label",
+                    "required": true,
+                    "max": 253
+                },
+                {
+                    "name": "label",
+                    "type": "text",
+                    "label": "bc_name_label_label",
+                    "required": true,
+                    "max": 63
+                }
+            ],
+            "valid": {
+                "set": "answers.name.label"
+            },
+            "when": {
+                "in": [
+                    "answers.job.value",
+                    [
+                        "grant",
+                        "request"
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "box",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "name",
+            "title": "bc_box_h",
+            "lede": "bc_box_lede",
+            "say": "bc_box_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "cert.boxes"
+            },
+            "valid": {
+                "set": "answers.box.id"
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "grant"
+                ]
+            }
+        },
+        {
+            "id": "give",
+            "kind": "act",
+            "chapter": "name",
+            "title": "bc_give_h",
+            "lede": "bc_give_lede",
+            "say": "bc_give_say",
+            "act": {
+                "service": "cert.grant",
+                "label": "bc_give_button",
+                "payload": {
+                    "domain": "answers.name.domain",
+                    "label": "answers.name.label",
+                    "box": "answers.box.id"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "grant"
+                ]
+            }
+        },
+        {
+            "id": "address",
+            "kind": "input",
+            "chapter": "name",
+            "title": "bc_address_h",
+            "lede": "bc_address_lede",
+            "say": "bc_address_say",
+            "fields": [
+                {
+                    "name": "target",
+                    "type": "text",
+                    "label": "bc_address_target_label",
+                    "required": false,
+                    "max": 45
+                }
+            ],
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "request"
+                ]
+            }
+        },
+        {
+            "id": "ask",
+            "kind": "act",
+            "chapter": "name",
+            "title": "bc_ask_h",
+            "lede": "bc_ask_lede",
+            "say": "bc_ask_say",
+            "act": {
+                "service": "cert.request",
+                "label": "bc_ask_button",
+                "payload": {
+                    "domain": "answers.name.domain",
+                    "label": "answers.name.label",
+                    "target": "answers.address.target"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "request"
+                ]
+            }
+        },
+        {
+            "id": "renew",
+            "kind": "act",
+            "chapter": "name",
+            "title": "bc_renew_h",
+            "lede": "bc_renew_lede",
+            "say": "bc_renew_say",
+            "act": {
+                "service": "cert.renew",
+                "label": "bc_renew_button"
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "renew"
+                ]
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "after",
+            "title": "bc_after_h",
+            "lede": "bc_after_lede",
+            "say": "bc_after_say",
+            "read": {
+                "service": "cert.state"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "bc_check_h",
+            "lede": "bc_check_lede",
+            "say": "bc_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "holder",
+                    "q": "bc_check_holder_q",
+                    "answer": "one",
+                    "options": [
+                        {
+                            "value": "every",
+                            "label": "bc_check_holder_every"
+                        },
+                        {
+                            "value": "one",
+                            "label": "bc_check_holder_one"
+                        }
+                    ]
+                },
+                {
+                    "id": "first",
+                    "q": "bc_check_first_q",
+                    "answer": "test",
+                    "options": [
+                        {
+                            "value": "real",
+                            "label": "bc_check_first_real"
+                        },
+                        {
+                            "value": "test",
+                            "label": "bc_check_first_test"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

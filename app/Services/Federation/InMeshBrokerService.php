@@ -115,6 +115,8 @@ class InMeshBrokerService
         return match ($config->acme()['provider'] ?? null) {
             'lego' => new LegoAcmeProvider($config->acme()),
             'stub' => new StubAcmeProvider(),
+            // The owner chose no service (CertificateServiceSettings). It stops here, before a DNS record is written.
+            'none' => throw new RuntimeException(__('This box has no certificate service. The owner of the box sets one in the guide Certificates of this box.')),
             default => throw new RuntimeException(__('Set cga.broker.acme.provider to \'lego\' (production) or \'stub\' (offline tests).')),
         };
     }

@@ -1,0 +1,349 @@
+{
+    "id": "manage-domain",
+    "version": 1,
+    "title": "md_title",
+    "spoken_names": [
+        "let another box host my domain",
+        "host my domain on another box",
+        "stop hosting my domain",
+        "remove my domain",
+        "set my short name"
+    ],
+    "keywords": [
+        "domain",
+        "host",
+        "another box",
+        "short name",
+        "alias",
+        "remove"
+    ],
+    "catalogue": "c_flow_setup",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-manage-domain",
+    "learn": "md_learn",
+    "minutes": 9,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "settings.domains.manage",
+            "label": "md_launch"
+        }
+    ],
+    "done": "/settings/domains",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "md_what_h",
+            "lede": "md_what_lede",
+            "say": "md_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "job",
+            "kind": "choice",
+            "chapter": "what",
+            "title": "md_job_h",
+            "say": "md_job_say",
+            "options": [
+                {
+                    "value": "host",
+                    "label": "md_pick_job_host",
+                    "desc": "md_pick_job_host_d"
+                },
+                {
+                    "value": "stop",
+                    "label": "md_pick_job_stop",
+                    "desc": "md_pick_job_stop_d"
+                },
+                {
+                    "value": "alias",
+                    "label": "md_pick_job_alias",
+                    "desc": "md_pick_job_alias_d"
+                },
+                {
+                    "value": "remove",
+                    "label": "md_pick_job_remove",
+                    "desc": "md_pick_job_remove_d"
+                }
+            ],
+            "valid": {
+                "set": "answers.job.value"
+            }
+        },
+        {
+            "id": "domain",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "pick",
+            "title": "md_domain_h",
+            "lede": "md_domain_lede",
+            "say": "md_domain_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "domain.mine"
+            },
+            "valid": {
+                "set": "answers.domain.id"
+            },
+            "when": {
+                "in": [
+                    "answers.job.value",
+                    [
+                        "host",
+                        "stop",
+                        "remove"
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "box",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "pick",
+            "title": "md_box_h",
+            "lede": "md_box_lede",
+            "say": "md_box_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "domain.boxes"
+            },
+            "valid": {
+                "set": "answers.box.id"
+            },
+            "when": {
+                "in": [
+                    "answers.job.value",
+                    [
+                        "host",
+                        "stop"
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "host",
+            "kind": "act",
+            "chapter": "do",
+            "title": "md_host_h",
+            "lede": "md_host_lede",
+            "say": "md_host_say",
+            "act": {
+                "service": "domain.host",
+                "label": "md_host_button",
+                "payload": {
+                    "domain_id": "answers.domain.id",
+                    "box": "answers.box.id"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "host"
+                ]
+            }
+        },
+        {
+            "id": "stop",
+            "kind": "act",
+            "chapter": "do",
+            "title": "md_stop_h",
+            "lede": "md_stop_lede",
+            "say": "md_stop_say",
+            "act": {
+                "service": "domain.unhost",
+                "label": "md_stop_button",
+                "payload": {
+                    "domain_id": "answers.domain.id",
+                    "box": "answers.box.id"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "stop"
+                ]
+            }
+        },
+        {
+            "id": "owner",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "pick",
+            "title": "md_owner_h",
+            "lede": "md_owner_lede",
+            "say": "md_owner_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "domain.owners"
+            },
+            "valid": {
+                "set": "answers.owner.id"
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "alias"
+                ]
+            }
+        },
+        {
+            "id": "alias",
+            "kind": "input",
+            "chapter": "do",
+            "title": "md_alias_h",
+            "lede": "md_alias_lede",
+            "say": "md_alias_say",
+            "fields": [
+                {
+                    "name": "alias",
+                    "type": "text",
+                    "label": "md_alias_alias_label",
+                    "required": false,
+                    "max": 63
+                }
+            ],
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "alias"
+                ]
+            }
+        },
+        {
+            "id": "set-alias",
+            "kind": "act",
+            "chapter": "do",
+            "title": "md_set_alias_h",
+            "lede": "md_set_alias_lede",
+            "say": "md_set_alias_say",
+            "act": {
+                "service": "domain.alias",
+                "label": "md_set_alias_button",
+                "payload": {
+                    "owner_type": "answers.owner.type",
+                    "owner_id": "answers.owner.id",
+                    "alias": "answers.alias.alias"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "alias"
+                ]
+            }
+        },
+        {
+            "id": "warn",
+            "kind": "info",
+            "chapter": "do",
+            "title": "md_warn_h",
+            "lede": "md_warn_lede",
+            "say": "md_warn_say",
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "remove"
+                ]
+            }
+        },
+        {
+            "id": "remove",
+            "kind": "act",
+            "chapter": "do",
+            "title": "md_remove_h",
+            "lede": "md_remove_lede",
+            "say": "md_remove_say",
+            "act": {
+                "service": "domain.remove",
+                "label": "md_remove_button",
+                "payload": {
+                    "domain_id": "answers.domain.id"
+                }
+            },
+            "when": {
+                "eq": [
+                    "answers.job.value",
+                    "remove"
+                ]
+            }
+        },
+        {
+            "id": "after",
+            "kind": "info",
+            "chapter": "after",
+            "title": "md_after_h",
+            "lede": "md_after_lede",
+            "say": "md_after_say",
+            "read": {
+                "service": "domain.after"
+            },
+            "screen": "LegFacts"
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "md_check_h",
+            "lede": "md_check_lede",
+            "say": "md_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "key",
+                    "q": "md_check_key_q",
+                    "answer": "there",
+                    "options": [
+                        {
+                            "value": "copied",
+                            "label": "md_check_key_copied"
+                        },
+                        {
+                            "value": "there",
+                            "label": "md_check_key_there"
+                        }
+                    ]
+                },
+                {
+                    "id": "records",
+                    "q": "md_check_records_q",
+                    "answer": "stay",
+                    "options": [
+                        {
+                            "value": "gone",
+                            "label": "md_check_records_gone"
+                        },
+                        {
+                            "value": "stay",
+                            "label": "md_check_records_stay"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

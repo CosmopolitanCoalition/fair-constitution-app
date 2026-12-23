@@ -11,9 +11,14 @@
  * moving boxes that update their own record, weekly issue limits, and DNS providers other than
  * Cloudflare. Nothing of those is shown as if it worked. Only a signed-in operator of this box reads
  * the keys and the lists (the controller sends no data to anyone else).
+ *
+ * W-0498, W-0824: the first card is the certificate service of the box. The owner chooses no service,
+ * the test service or the real one, and gives the contact address and the zone for certificate
+ * challenges. It posts to /operator/dns/certificate-service. No key is in that form. The guide
+ * "Certificates of this box" does the same steps one at a time, and by voice.
  */
 import { computed, ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
@@ -24,6 +29,8 @@ import Icon from '@/Components/Ui/Icon.vue';
 import Btn from '@/Components/Ui/Btn.vue';
 import OperatorAccess from '@/Components/Node/OperatorAccess.vue';
 import Field from '@/Components/Ui/Field.vue';
+import RadioGroup from '@/Components/Ui/RadioGroup.vue';
+import FlowStart from '@/Components/Flows/FlowStart.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 defineOptions({ layout: AppShellV2 });
@@ -69,6 +76,24 @@ function forgetCredential(domain) {
     });
 }
 
+/* The certificate service of the box: what is saved now, and the form that changes it. */
+const page = usePage();
+const service = computed(() => props.dns?.service ?? { ready: false, authority: 'off', email: '', zone: '', from: 'none', key: false, key_domain: null });
+const svc = ref({ authority: service.value.authority, email: service.value.email, zone: service.value.zone });
+const svcBusy = ref(false);
+const svcSaved = ref(false);
+const svcError = computed(() => page.props.errors?.service ?? null);
+const svcChoices = computed(() => ['test', 'real', 'off'].map((value) => ({ value, label: t('c_boxpages.dns_svc_pick_' + value) })));
+function saveService() {
+    svcBusy.value = true;
+    svcSaved.value = false;
+    router.post('/operator/dns/certificate-service', { authority: svc.value.authority, email: svc.value.email, zone: svc.value.zone }, {
+        preserveScroll: true,
+        onSuccess: () => { svcSaved.value = !page.props.errors?.service; },
+        onFinish: () => { svcBusy.value = false; },
+    });
+}
+
 const fmtEpoch = (n) => (n ? localeFmt.date(new Date(n * 1000)) : '');
 const certLook = (c) => (c.expired ? ['alert-triangle', 'warn', 'dns_cert_expired'] : c.expiring ? ['clock', 'warn', 'dns_cert_soon'] : ['check', 'ok', 'dns_cert_good']);
 /* The parts that are designed and not built. Each is one plain line; none is offered as a control. */
@@ -90,6 +115,33 @@ const NOT_BUILT = ['wildcard', 'moving', 'limits', 'providers'];
                     <li><p>{{ t('c_boxpages.dns_how_3') }}</p></li>
                     <li><p>{{ t('c_boxpages.dns_how_4') }}</p></li>
                 </ol>
+            </FrameCard>
+
+            <FrameCard :title="t('c_boxpages.dns_svc_title')" mark="shield" space="box">
+                <p class="frame-row-s">{{ t('c_boxpages.dns_svc_body') }}</p>
+                <p class="frame-row">
+                    <span class="frame-row-main">
+                        <span class="frame-row-t">{{ t('c_boxpages.dns_svc_now_' + service.authority) }}</span>
+                        <span class="frame-row-s">{{ t('c_boxpages.dns_svc_from_' + service.from) }}</span>
+                    </span>
+                    <span v-if="service.authority !== 'off' && service.key" class="frame-chip frame-chip--ok"><Icon name="lock" size="sm" />{{ t('c_boxpages.dns_svc_key_kept', { domain: service.key_domain }) }}</span>
+                    <span v-else-if="service.authority !== 'off'" class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_boxpages.dns_svc_key_missing') }}</span>
+                </p>
+                <FlowStart surface="operator.dns" flow="box-certificates" :may="true" :label="t('c_boxpages.dns_svc_guide')" />
+                <form class="wz-form bx-sub" @submit.prevent="saveService">
+                    <RadioGroup v-model="svc.authority" :options="svcChoices" :label="t('c_boxpages.dns_svc_pick_label')" name="dns-service-authority" />
+                    <template v-if="svc.authority !== 'off'">
+                        <Field :label="t('c_boxpages.dns_svc_email_label')" :hint="t('c_boxpages.dns_svc_email_hint')">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="svc.email" :aria-describedby="describedBy" class="field-input" type="email" autocomplete="off" spellcheck="false" maxlength="190" /></template>
+                        </Field>
+                        <Field :label="t('c_boxpages.dns_svc_zone_label')" :hint="t('c_boxpages.dns_svc_zone_hint')">
+                            <template #control="{ id, describedBy }"><input :id="id" v-model="svc.zone" :aria-describedby="describedBy" class="field-input" type="text" autocomplete="off" spellcheck="false" maxlength="253" /></template>
+                        </Field>
+                    </template>
+                    <p v-if="svcError" class="field-error" role="alert"><Icon name="alert-triangle" size="sm" /> {{ svcError }}</p>
+                    <p v-else-if="svcSaved" class="frame-row-s" role="status"><Icon name="check" size="sm" /> {{ t('c_boxpages.dns_svc_saved') }}</p>
+                    <div class="wz-actions"><span class="wz-grow"></span><Btn type="submit" variant="primary" :disabled="svcBusy || !service.ready">{{ t('c_boxpages.dns_svc_save') }}</Btn></div>
+                </form>
             </FrameCard>
 
             <FrameCard :title="t('c_boxpages.dns_keys_title')" mark="key" space="box">

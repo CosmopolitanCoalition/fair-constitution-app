@@ -17,7 +17,8 @@ import { englishCatalogue } from './lib/enI18nStub.mjs';
 
 const read = (rel) => readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
-const FLOWS = ['own-domain', 'reach-box', 'set-up-bundle'];
+// Wave Q (rows W-0498, W-0824): manage-domain and box-certificates walk on the same harness.
+const FLOWS = ['own-domain', 'manage-domain', 'box-certificates', 'reach-box', 'set-up-bundle'];
 const CAT = englishCatalogue();
 const BOX = Object.fromEntries(Object.entries(CAT).filter(([k]) => k.startsWith('c_flow_setup.')).map(([k, v]) => [k.slice(13), v]));
 
@@ -33,6 +34,12 @@ function reply(service) {
             { about: 'certificate', type: 'CNAME', host: '_acme-challenge.example.com', value: 'x.box.example.net', short: null },
             { about: 'site', type: 'A', host: 'example.com', value: '192.0.2.4', short: '@' }] };
         case 'domain.next': return { ...r, lines: ['dm_next_cert_on', 'dm_next_site', 'dm_next_mail'].map((key) => ({ key, args: { domain: 'example.com' } })) };
+        case 'domain.mine': return { ...r, lines: [], items: [{ id: 'd-1', name: 'example.com', keep: { state: 'verified' }, line: { key: 'md_domain_proved', args: { name: 'example.com' } } }, { id: 'd-2', name: 'example.net', keep: { state: 'unverified' }, line: { key: 'md_domain_open', args: { name: 'example.net' } } }] };
+        case 'domain.boxes': return { ...r, lines: [], items: [{ id: 'b-1', name: 'Birch', line: { key: 'md_box_item', args: { name: 'Birch' } } }, { id: 'b-2', name: 'Cedar', line: { key: 'md_box_item', args: { name: 'Cedar' } } }] };
+        case 'domain.after': return { ...r, lines: [{ key: 'md_after_boxes', args: { name: 'example.com', n: 1 } }] };
+        case 'cert.state': return { ...r, may_act: true, lines: [{ key: 'bc_service_test', args: { zone: 'example.org', email: 'owner@example.org' } }, { key: 'bc_key_kept', args: { domain: 'example.org' } }, { key: 'bc_names', args: { names: 'home.example.org' } }, { key: 'bc_rights', args: { names: 'home.example.org' } }] };
+        case 'cert.console': return { ...r, service: 'cloudflare', console: 'https://dash.cloudflare.com/profile/api-tokens', help: '/help/setup/cloudflare', video: null, records: [], lines: [{ key: 'bc_key_rights' }] };
+        case 'cert.boxes': return { ...r, lines: [], items: [{ id: 'b-1', name: 'Birch', line: { key: 'bc_box_item', args: { name: 'Birch' } } }, { id: 'b-2', name: 'Cedar', line: { key: 'bc_box_item', args: { name: 'Cedar' } } }] };
         case 'reach.state': return { ...r, may_act: true, lines: [['tunnel', 'on'], ['direct', 'set'], ['name', 'off']].map(([w, s]) => ({ key: `rb_way_${w}_${s}`, args: { name: 'box.example.com' } })) };
         case 'reach.console': return { ...r, service: 'tunnel', console: 'https://one.dash.cloudflare.com/', help: '/help/setup/tunnel', video: null, lines: [], records: [{ about: 'service', value: 'http://nginx:80' }] };
         case 'reach.router': return { ...r, lines: [], records: [{ about: 'router', host: 'box.example.com', value: '192.0.2.9' }, { about: 'router_line', value: '192.0.2.9 box.example.com' }], links: [{ key: 'rb_open_names', href: '/node/zone' }, { key: 'rb_open_domains', href: '//evil.example' }] };
@@ -105,10 +112,18 @@ function rawKeys(text) {
 }
 /** The answers that put every step of a flow on the path: each branch once. */
 const D = { owner: { id: 'u-1', type: 'user', name: 'Ann' }, name: { name: 'example.com' }, add: { status: 'accepted' }, look: { status: 'accepted' } };
-const ALL = { 'own-domain': D, 'reach-box': { host: { host: 'box.example.com' } }, 'set-up-bundle': { pick: { id: 'mail_calendar', name: 'Mail and calendar', first: 'account', second: 'mail' }, test: { status: 'accepted' } } };
+const BOXES = { id: 'b-1', name: 'Birch' };
+const MD = { domain: { id: 'd-1', name: 'example.com' }, box: BOXES, owner: D.owner, alias: { alias: 'ann' } };
+const BC = { authority: { value: 'test' }, contact: { email: 'owner@example.org', zone: 'example.org' }, 'key-domain': { domain: 'example.org' }, 'key-make': { id: 'cloudflare' }, name: { domain: 'example.org', label: 'home' }, box: BOXES, address: { target: '' } };
+/* The job that puts a step of the two wave Q guides on the path. */
+const JOB = {
+    'manage-domain': { domain: 'host', box: 'host', host: 'host', stop: 'stop', owner: 'alias', alias: 'alias', 'set-alias': 'alias', warn: 'remove', remove: 'remove' },
+    'box-certificates': { authority: 'service', contact: 'service', save: 'service', 'key-domain': 'key', 'key-make': 'key', key: 'key', name: 'grant', box: 'grant', give: 'grant', address: 'request', ask: 'request', renew: 'renew' },
+};
+const ALL = { 'own-domain': D, 'manage-domain': MD, 'box-certificates': BC, 'reach-box': { host: { host: 'box.example.com' } }, 'set-up-bundle': { pick: { id: 'mail_calendar', name: 'Mail and calendar', first: 'account', second: 'mail' }, test: { status: 'accepted' } } };
 const WAY = { host: 'tunnel', make: 'tunnel', token: 'tunnel', port: 'name', point: 'name', test: 'tunnel', router: 'direct', start: 'direct', home: 'direct' };
 const NOT = new Set(['not-yet']);
-const answersFor = (id, step) => ({ ...ALL[id], ...(NOT.has(step) ? { look: { status: 'refused' }, test: { status: 'refused' }, home: { status: 'refused' } } : {}), ...(id === 'reach-box' ? { way: { value: WAY[step] || 'tunnel' } } : {}) });
+const answersFor = (id, step) => ({ ...ALL[id], ...(NOT.has(step) ? { look: { status: 'refused' }, test: { status: 'refused' }, home: { status: 'refused' } } : {}), ...(id === 'reach-box' ? { way: { value: WAY[step] || 'tunnel' } } : {}), ...(JOB[id] ? { job: { value: JOB[id][step] || Object.values(JOB[id])[0] } } : {}) });
 
 async function show(id, at, mode, answers = answersFor(id, at)) {
     const def = json('resources/flows/' + id + '.json');
@@ -198,8 +213,38 @@ test('the token field is plain text, and the token goes with the act only; pract
     }
 });
 
+test('the DNS key field is plain text, and the key goes with the act only; practice sends the sample', async () => {
+    const KEY = 'typed-text-of-the-test';
+    for (const mode of ['real', 'practice']) {
+        const { m, net } = await show('box-certificates', 'key', mode);
+        const input = m.find((n) => n.tag === 'input')[0];
+        assert.equal(input.props.type, 'text');
+        assert.ok(m.text().includes(BOX.su_key), mode);
+        if (mode === 'real') { input.props['onUpdate:modelValue'](KEY); await settle(4); }
+        m.find((n) => n.tag === 'form')[0].props.onSubmit({ preventDefault: noop });
+        await settle(12);
+        const want = mode === 'real' ? KEY : 'sample-dns-key-text-for-practice-only-nothing-real';
+        const withKey = net.sent.filter(([, b]) => JSON.stringify(b).includes(want));
+        assert.equal(withKey.length, 1, mode);
+        assert.match(withKey[0][0], /\/acts\/key$/, mode);
+        assert.ok(!m.text().includes(KEY), mode);
+        m.unmount();
+    }
+});
+
+test('the step that makes the DNS key shows the provider page, the help document and no field', async () => {
+    const { m } = await show('box-certificates', 'key-make', 'real');
+    const hrefs = m.find((n) => n.tag === 'a').map((a) => a.props.href);
+    assert.ok(hrefs.includes('/help/setup/cloudflare'));
+    assert.ok(hrefs.includes('https://dash.cloudflare.com/profile/api-tokens'));
+    assert.ok(m.text().includes(BOX.bc_key_rights));
+    assert.equal(m.find((n) => n.tag === 'input').length, 0);
+    m.unmount();
+});
+
 test('each page opens its guide with one button, and the setup page shows the document, the code and the video slot', () => {
-    for (const [page, surface, flow] of [['Node/Reach', 'node.reach', 'reach-box'], ['Personal/Domains', 'settings.domains', 'own-domain'], ['Node/Bundles', 'node.bundles', 'set-up-bundle']]) {
+    for (const [page, surface, flow] of [['Node/Reach', 'node.reach', 'reach-box'], ['Personal/Domains', 'settings.domains', 'own-domain'], ['Personal/Domains', 'settings.domains.manage', 'manage-domain'],
+        ['Operator/Dns', 'operator.dns', 'box-certificates'], ['Node/Bundles', 'node.bundles', 'set-up-bundle']]) {
         const src = read('resources/js/Pages/' + page + '.vue');
         assert.equal(src.split(`surface="${surface}"`).length, 2, page);
         assert.ok(src.includes(`flow="${flow}"`), page);
