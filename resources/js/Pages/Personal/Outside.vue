@@ -17,11 +17,13 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import EmptyState from '@/Components/Frame/EmptyState.vue';
+import { useAccountNames } from '@/composables/useAccountNames.js';
 import PhoneNumbers from '@/Components/Outside/PhoneNumbers.vue';
 
 const props = defineProps({ threads: Array, channels: Array, credentials: Array, accounts: Array, choices: Object, phone: Object });
 const { t } = useI18n();
 const localeFmt = useLocaleFormat();
+const { accountName } = useAccountNames();
 const state = ref({ threads: props.threads || [], channels: props.channels || [], credentials: props.credentials || [], accounts: props.accounts || [] });
 const open = ref(null); // { thread, messages }
 const busy = ref(false), error = ref(''), notice = ref('');
@@ -48,6 +50,10 @@ async function call(path, method, data, done) {
 }
 const show = th => call(`/threads/${th.id}`, 'GET');
 const hold = () => call(`/threads/${open.value.thread.id}/reply`, 'POST', { body: reply.value }, t('c_personal.olc_held')).then(j => { if (j) reply.value = ''; });
+// W-0547: begins a conversation with someone new. The first message is held, as a reply is.
+const blankNew = () => ({ kind: 'email', address: '', body: '' });
+const fresh = ref(blankNew());
+const begin = () => call('/threads', 'POST', fresh.value, t('c_personal.olc_held')).then(j => { if (j) fresh.value = blankNew(); });
 const send = m => call(`/messages/${m.id}/send`, 'POST', null, t('c_personal.olc_sent_note'));
 const discard = m => call(`/messages/${m.id}/discard`, 'POST', null, t('c_personal.olc_discarded'));
 // Lane twilio-calls: a Twilio number places the call. The notice follows the state the server gave.
@@ -167,6 +173,22 @@ const channelReady = c => c.state === 'ready';
             </section>
         </div>
 
+        <section v-if="hasKind('email') || hasKind('telephone')" class="frame-card" aria-labelledby="olc-new">
+            <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="plus" size="sm" /></span><h2 id="olc-new">{{ t('c_personal.olc_new') }}</h2></div>
+            <form class="me-form" @submit.prevent="begin">
+                <Field :label="t('c_personal.olc_new_kind')">
+                    <template #control="{ id }"><select :id="id" v-model="fresh.kind" class="select"><option value="email">{{ t('c_personal.olc_kind_email') }}</option><option value="telephone">{{ t('c_personal.olc_kind_telephone') }}</option></select></template>
+                </Field>
+                <Field :label="t('c_personal.olc_new_address')">
+                    <template #control="{ id }"><input :id="id" v-model="fresh.address" class="field-input" :type="fresh.kind === 'telephone' ? 'tel' : 'email'" required maxlength="255" autocomplete="off" :placeholder="fresh.kind === 'telephone' ? '+15555550100' : 'name@example.org'"></template>
+                </Field>
+                <Field :label="t('c_personal.olc_new_body')" :hint="t('c_personal.olc_new_note')">
+                    <template #control="{ id, describedBy }"><textarea :id="id" v-model="fresh.body" class="field-input" required maxlength="5000" rows="3" :aria-describedby="describedBy"></textarea></template>
+                </Field>
+                <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.olc_new_hold') }}</Btn></div>
+            </form>
+        </section>
+
         <section class="frame-card" aria-labelledby="olc-channels">
             <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="gear" size="sm" /></span><h2 id="olc-channels">{{ t('c_personal.olc_channels') }}</h2></div>
             <p class="muted">{{ t('c_personal.olc_channels_note') }}</p>
@@ -200,7 +222,7 @@ const channelReady = c => c.state === 'ready';
                 <form v-else class="me-form" @submit.prevent="addMail">
                     <p class="muted">{{ t('c_personal.olc_mail_note') }}</p>
                     <Field :label="t('c_personal.olc_account')">
-                        <template #control="{ id }"><select :id="id" class="select" v-model="mail.account" required><option value="" disabled>{{ t('c_personal.olc_choose') }}</option><option v-for="a in state.accounts" :key="a" :value="a">{{ a }}</option></select></template>
+                        <template #control="{ id }"><select :id="id" class="select" v-model="mail.account" required><option value="" disabled>{{ t('c_personal.olc_choose') }}</option><option v-for="a in state.accounts" :key="a" :value="a">{{ accountName(a) }}</option></select></template>
                     </Field>
                     <div><Btn type="submit" variant="primary" :disabled="busy">{{ t('c_personal.olc_add') }}</Btn></div>
                 </form>

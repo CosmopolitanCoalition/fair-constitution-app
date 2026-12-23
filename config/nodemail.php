@@ -45,6 +45,10 @@ return [
     // How long an address confirmation link works, in hours.
     'confirm_link_hours' => (int) env('NODE_MAIL_CONFIRM_LINK_HOURS', 48),
 
+    // How many days the mail log is kept, and how many days a password request or an ended confirmation link is kept.
+    'log_days' => (int) env('NODE_MAIL_LOG_DAYS', 90),
+    'request_days' => (int) env('NODE_MAIL_REQUEST_DAYS', 7),
+
     // How many approved messages one run of the sender handles.
     'send_batch' => (int) env('NODE_MAIL_SEND_BATCH', 50),
 

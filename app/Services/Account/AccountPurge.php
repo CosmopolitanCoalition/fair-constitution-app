@@ -103,6 +103,7 @@ class AccountPurge
             ['crm_contacts', $private],
             ['mail_messages', $own],
             ['mail_drafts', $own],
+            ['connected_mailboxes', $own],
             ['routine_runs', $own],
             ['routines', function (Builder $q, string $uid) {
                 $q->where('user_id', $uid);

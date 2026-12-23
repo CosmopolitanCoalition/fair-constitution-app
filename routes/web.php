@@ -853,6 +853,7 @@ Route::middleware('auth')->prefix('outside')->group(function () {
     Route::get('/', [$oc, 'show'])->name('outside.show');
     Route::get('/list', [$oc, 'list'])->middleware('throttle:60,1,olc-list')->name('outside.list');
     Route::get('/threads/{id}', [$oc, 'thread'])->whereUuid('id')->middleware('throttle:120,1,olc-thread')->name('outside.thread');
+    Route::post('/threads', [$oc, 'begin'])->middleware('throttle:30,1,olc-begin')->name('outside.begin');
     Route::post('/threads/{id}/reply', [$oc, 'reply'])->whereUuid('id')->middleware('throttle:30,1,olc-reply')->name('outside.reply');
     Route::post('/threads/{id}/call', [$oc, 'call'])->whereUuid('id')->middleware('throttle:20,1,olc-call')->name('outside.call');
     Route::post('/messages/{id}/send', [$oc, 'send'])->whereUuid('id')->middleware('throttle:30,1,olc-send')->name('outside.send');
@@ -917,6 +918,15 @@ Route::middleware('auth')->prefix('connections')->group(function () {
     $ma = \App\Http\Controllers\Personal\AccountsController::class;
     Route::get('/services/list', [$ma, 'names'])->middleware('throttle:120,1,jv-mac-names')->name('connections.accounts.names');
     Route::post('/accounts', [$ma, 'store'])->middleware('throttle:20,1,jv-mac-add')->name('connections.accounts.store');
+});
+// W-0568, W-0547: the plain mailboxes (IMAP and SMTP) of the signed-in person.
+Route::middleware('auth')->prefix('connections/mailboxes')->group(function () {
+    $mbx = \App\Http\Controllers\Personal\MailboxController::class;
+    Route::get('/', [$mbx, 'index'])->middleware('throttle:120,1,mbx-list')->name('connections.mailboxes');
+    Route::post('/', [$mbx, 'store'])->middleware('throttle:12,1,mbx-add')->name('connections.mailboxes.store');
+    Route::post('/{id}/copy', [$mbx, 'copy'])->whereUuid('id')->middleware('throttle:12,1,mbx-copy')->name('connections.mailboxes.copy');
+    Route::patch('/{id}', [$mbx, 'update'])->whereUuid('id')->middleware('throttle:30,1,mbx-switch')->name('connections.mailboxes.update');
+    Route::delete('/{id}', [$mbx, 'destroy'])->whereUuid('id')->middleware('throttle:20,1,mbx-remove')->name('connections.mailboxes.destroy');
 });
 // Lane setup-recipes (W-0561): the check step of a guided setup, and the guided setups of the services of the node itself.
 Route::middleware('auth')->prefix('connections')->group(function () {
