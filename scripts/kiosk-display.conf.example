@@ -47,4 +47,5 @@ CAMERA=yes
 # name or any other text is refused and the port stays off.
 # With LOCK_BROWSER=yes the rule "no developer tools" refuses the driver: it lists the pages and does
 # nothing else (checked on a Raspberry Pi 3B+ display, 2026-12-22). The driver says so in its answer.
+# Leave the browser rules on: scripts/ops/fleet/box_input.py presses the keys and touches the screen of such a box.
 KIOSK_DRIVE_PORT=

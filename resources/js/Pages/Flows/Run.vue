@@ -76,7 +76,7 @@ import { flowView, screenName } from '@/flows/flowView.js'
 import { entryTarget, guardsGo, isBackKey } from '@/flows/frameInput.js'
 import { useDeviceMode } from '@/lib/deviceMode.js'
 import FlowTourBar from '@/Components/Flows/FlowTourBar.vue'
-import { createTourPlayer, readingMs, summaryText, tourKey, TOUR_CONTROLS } from '@/flows/tourPlayer.js'
+import { createTourPlayer, readingMs, resolveRead, summaryText, tourKey, TOUR_CONTROLS } from '@/flows/tourPlayer.js'
 import { createTourListener } from '@/flows/tourListen.js'
 
 defineOptions({ layout: null })
@@ -211,7 +211,8 @@ const answers = computed(() => state.run.answers || {})
 const soundState = computed(() => (welcome
     ? { all: answers.value.sound?.all !== false, music: answers.value.sound?.music !== false }
     : { all: soundOn.value, music: false }))
-const voiceOn = computed(() => soundState.value.all && (!welcome || answers.value.assistant?.mode !== 'quiet'))
+// W-1024: a tour is said in every branch. The sample person who picks a quiet assistant does not turn the tour's voice off; the sound button does.
+const voiceOn = computed(() => soundState.value.all && (!welcome || !!props.tour || answers.value.assistant?.mode !== 'quiet'))
 // Captions can be hidden only while the voice speaks: with no voice they are the only channel.
 const captionsOn = computed(() => !welcome || answers.value.hearing?.captions !== false || !voiceOn.value)
 const speechOpts = computed(() => (welcome
@@ -411,7 +412,7 @@ const flow = computed(() => {
     const id = step.value?.id
     return flowView({
         step: step.value, nav, state, t, cite, chapterText: chapterText.value,
-        next: () => goNext(true), back: goBack, say, blip, contract: props.definition.screens,
+        next: () => goNext(true), back: goBack, say: (text) => { if (!id || tourRedrawn !== id) say(text) }, blip, contract: props.definition.screens,
         more: {
             get sound() { return soundState.value },
             get signedIn() { return signedIn.value },
@@ -421,6 +422,8 @@ const flow = computed(() => {
             begin,
             setSound: setSoundState,
             hear,
+            // W-1024: what the acts of the tour will send sealed, from what this step read. A ballot screen shows it: the run never holds it.
+            tourSealed: props.tour ? (read) => Object.assign({}, ...Object.values(props.tour.script?.sealed || {}).map((v) => resolveRead(v, { [id]: read }))) : null,
         },
     })
 })
@@ -430,6 +433,8 @@ const flow = computed(() => {
  */
 const tourState = reactive({ status: 'paused', doing: '', summary: '', held: false })
 const tourDraw = ref(0)
+// W-1024: the step the tour drew again with its answer. Its screen said its line at the first look and does not say it twice.
+let tourRedrawn = null
 const tourWatch = ref(readTourWatch())
 const tourListening = ref(false)
 function readTourWatch() {
@@ -486,7 +491,7 @@ const player = props.tour ? createTourPlayer({
         speaking: () => orbState.value === 'speaking',
         // The time to read the step: by the length of the text of the step area.
         readMs: () => readingMs(stageEl.value?.querySelector?.('.fs-screen:not(.ft-bar)')?.textContent?.length || 0, 18, 1200, 7000),
-        redraw: () => { tourDraw.value++ },
+        redraw: () => { tourRedrawn = step.value?.id || null; tourDraw.value++ },
         watch: () => tourWatch.value,
         need: () => say(t('need_pick')),
         summary: () => tourSummary(),
@@ -595,6 +600,7 @@ const follower = createFollower({
 watch(() => state.at, async () => {
     const quiet = movedElsewhere
     movedElsewhere = false
+    tourRedrawn = null
     parkedShown.value = false
     await nextTick()
     readOwnNext()

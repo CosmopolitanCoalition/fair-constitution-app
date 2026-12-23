@@ -228,7 +228,7 @@ final class BillProposalGuide
             return $r;
         }
         // The floor vote on the bill: every member votes yes; the adopted vote enacts the bill.
-        $floor = ChamberVote::query()->where('votable_id', $bill->id)->where('stage', ChamberVote::STAGE_FLOOR)->orderByDesc('created_at')->value('id');
+        $floor = ChamberVote::query()->where('votable_type', 'bill')->where('votable_id', $bill->id)->where('stage', ChamberVote::STAGE_FLOOR)->orderByDesc('created_at')->value('id');
         if (($r = $all($floor !== null ? (string) $floor : null)) !== null) {
             return $r;
         }

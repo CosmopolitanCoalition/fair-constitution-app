@@ -457,7 +457,7 @@ test('the microphone: a control word moves the tour, it listens on after a pause
 
 const CAT = englishCatalogue();
 
-async function page(def, srv, { unlocked = false } = {}) {
+async function page(def, srv, { unlocked = false, said = [] } = {}) {
     const log = [];
     const reply = (body) => ({ ok: true, json: async () => body });
     async function fetch(url, opts = {}) {
@@ -476,7 +476,7 @@ async function page(def, srv, { unlocked = false } = {}) {
         stubs: {
             '@/lib/csrf.js': { csrfFetch: (url, opts) => fetch(url, opts) },
             '@/i18n/index.js': { i18n: { global: { locale: { value: 'en' } } } },
-            '@/firstStart/sound.js': { watchSpeech: noop, unlockAudio: noop, unlocked: () => unlocked, blip: noop, hush: noop, silence: noop, speak: async () => {} },
+            '@/firstStart/sound.js': { watchSpeech: noop, unlockAudio: noop, unlocked: () => unlocked, blip: noop, hush: noop, silence: noop, speak: async (text) => { said.push(text); } },
         },
         globals: {
             window: { addEventListener: noop, removeEventListener: noop, matchMedia: () => ({ matches: true }), location: { pathname: '/tour/flows/x', assign: noop } },
@@ -561,4 +561,57 @@ test('the page says the tour words in English with no raw key, and the door stat
     assert.match(run, /TOUR_CONTROLS\.map\(\(k\) => \[k, tt\('c_flow_tour\.words_' \+ k\)\]\)/, 'the microphone hears the word repeat');
     assert.match(door, /w\('branch_place'/, 'the door lists the branches of a guide');
     assert.match(run, /const heard = ref\(Boolean\(props\.tour\) && sound\.unlocked\(\)\)/, 'the tour plays by itself only after a touch');
+});
+
+/* W-1024, found on the screen of a box: a ballot screen keeps the ballot in the memory of the page only and takes
+ * "ready" back when it holds no ballot. The tour then stood still on that step. It shows the sample ballot now. */
+for (const [flowId, stepId, read, sealed, sign] of [
+    ['ranked-ballot', 'rank', { open: true, race_id: 'r1', candidates: [{ id: 'c1', name: 'Ann Sample' }, { id: 'c2', name: 'Ben Sample' }] },
+        { cast: { rankings: ['read.rank.candidates.1.id', 'read.rank.candidates.0.id'] } }, /Ben Sample[\s\S]*Ann Sample/],
+    ['vote-referendum', 'choose', { open: true, question_id: 'q1', lines: [], items: [{ id: 'yes', line: null }, { id: 'no', line: null }] },
+        { vote: { choice: 'read.choose.items.0.id' } }, null],
+]) {
+    test('the tour goes past the sealed ballot step of ' + flowId, async () => {
+        const def = defOf(flowId);
+        const script = { answers: { [stepId]: { ready: true, question_id: 'q1' } }, sealed };
+        const srv = server(def, script);
+        srv.run.at = stepId;
+        srv.api.read = async () => structuredClone(read);
+        const { Page } = await page(def, srv);
+        const tour = { flow: flowId, script, index: 0, of: 1, prev: null, next: null, walk: null, walk_index: 0, walk_of: 1, walks: [], next_stop: null, chapter: 'x', chapters: [] };
+        const m = mount(Page, { definition: def, run: structuredClone(srv.run), signed_in: true, tour });
+        await settle(12);
+        const kept = [];
+        const answer = srv.api.answer;
+        srv.api.answer = async (step, a) => { kept.push(a.ready); return answer(step, a); };
+        let shown = '';
+        const next = srv.api.next;
+        srv.api.next = async (...a) => { await settle(8); shown = m.text(); return next(...a); };
+        await m.find((n) => n.props.id === 'fs-next')[0].props.onClick();
+        await settle(20);
+        assert.deepEqual(m.errors, []);
+        assert.deepEqual(kept, [true], 'the screen does not take "ready" back');
+        assert.notEqual(srv.run.at, stepId, 'the tour goes on');
+        if (sign) assert.match(shown, sign, 'the step shows the sample ballot in its order');
+        m.unmount();
+    });
+}
+
+test('a screen the tour draws again with its answer does not say its line twice', async () => {
+    const def = defOf('vote-referendum');
+    const script = { answers: { choose: { ready: true, question_id: 'q1' } }, sealed: { vote: { choice: 'read.choose.items.0.id' } } };
+    const srv = server(def, script);
+    srv.run.at = 'choose';
+    srv.api.read = async () => ({ open: true, question_id: 'q1', lines: [{ key: 'rf_choose_lede' }], items: [{ id: 'yes', line: null }] });
+    const said = [];
+    const { Page } = await page(def, srv, { unlocked: true, said });
+    const tour = { flow: 'vote-referendum', script, index: 0, of: 1, prev: null, next: null, walk: null, walk_index: 0, walk_of: 1, walks: [], next_stop: null, chapter: 'x', chapters: [] };
+    const m = mount(Page, { definition: def, run: structuredClone(srv.run), signed_in: true, tour });
+    await settle(14);
+    await m.find((n) => n.props.id === 'fs-next')[0].props.onClick();
+    await settle(20);
+    const line = CAT[def.catalogue + '.rf_choose_lede'];
+    assert.ok(line);
+    assert.equal(said.filter((x) => x === line).length, 1, JSON.stringify(said));
+    m.unmount();
 });

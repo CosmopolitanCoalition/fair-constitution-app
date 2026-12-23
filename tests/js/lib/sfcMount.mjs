@@ -72,7 +72,9 @@ function detach(n) {
     if (p) p.children.splice(p.children.indexOf(n), 1);
     n.parent = null;
 }
+let teleportTo = null; // a Teleport draws into the tree that was mounted last
 const renderer = Vue.createRenderer({
+    querySelector: () => teleportTo,
     // v-model listens on the element itself.
     createElement: (tag) => {
         const el = make('el', { tag, value: '', addEventListener() {}, removeEventListener() {}, focus() {}, scrollIntoView() {} });
@@ -115,6 +117,7 @@ function all(n, out = []) {
 /** Mounts a component. `props` is an object or a function (read in the render, so it is reactive). */
 export function mount(component, props = {}) {
     const root = make('el', { tag: 'root' });
+    teleportTo = root;
     const errors = [];
     const app = renderer.createApp({ render: () => Vue.h(component, typeof props === 'function' ? props() : props) });
     app.config.errorHandler = (e) => { errors.push(e); };

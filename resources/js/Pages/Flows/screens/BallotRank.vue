@@ -49,6 +49,11 @@ onMounted(async () => {
         clearBallotDraft()
         ballotDraft.race = r.race_id
     }
+    // W-1024: the tour kept { ready } for this step and draws it again. It shows the sample ballot of its script.
+    if (props.flow.tourSealed && props.flow.mine?.ready && !ballotDraft.list.length) {
+        const ids = props.flow.tourSealed(r).rankings || []
+        ballotDraft.list = ids.map((id) => (r.candidates || []).find((c) => c.id === id)).filter(Boolean).map((c) => ({ id: c.id, name: c.name }))
+    }
     // A ranking the page no longer holds is not ready, whatever the run said before.
     sync()
 })

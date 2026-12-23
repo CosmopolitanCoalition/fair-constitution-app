@@ -465,8 +465,7 @@ class ChallengeController extends Controller
         $form = $this->formCard('F-LEG-035');
 
         $proposal = ChamberVoteProposal::query()
-            ->where('proposal_kind', ChamberVoteProposal::KIND_JUDICIARY_OVERRIDE)
-            ->where('payload->challenge_id', (string) $challenge->id)
+            ->overrideOf($challenge)
             ->orderByDesc('created_at')
             ->first();
 

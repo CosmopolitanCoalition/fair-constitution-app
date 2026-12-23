@@ -16,6 +16,7 @@ use App\Services\Assistant\Voice\WyomingSpeech;
  */
 class FlowSpeech
 {
+    /** The longest text of one call. The page sends a longer line in pieces (resources/js/firstStart/sound.js, W-1024). */
     public const MAX_TEXT = 400;
 
     /** The validation rules of a speak request. */

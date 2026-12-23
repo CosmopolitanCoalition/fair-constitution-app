@@ -1,7 +1,8 @@
 <script setup>
 /* Touch on a display (W-0740, lane display-box). Mounted once in the screen bar of a kiosk display.
-   A swipe from the top edge shows or hides the quick bar (the screen bar). A swipe from the bottom
-   edge shows or hides the navigation bar. A long press on an open app (a tab of a tab group) opens
+   A swipe from the top edge shows or hides the quick bar: the header of the frame, with the search,
+   the messages, the assistant and the open apps. A swipe from the bottom edge shows or hides the
+   navigation bar: the five spaces, in each of their forms. A long press on an open app (a tab of a tab group) opens
    a small menu with Close. Only a finger or a pen makes a gesture; a mouse keeps its clicks.
    The keyboard keeps its own keys for the same actions: Alt with the down arrow and Alt with the up
    arrow flip the bars, and the menu key on an open app opens the same menu (lib/touchGestures.js).
@@ -9,7 +10,7 @@
 import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDisplayShell } from '@/composables/useDisplayShell';
-import { createEdgeSwipe, createLongPress, keyIntent, toggleBars, touchSettings } from '@/lib/touchGestures';
+import { createEdgeSwipe, createLongPress, keyIntent, toggleBars, touchSettings } from '@/lib/touchGestures.js';
 
 const { t } = useI18n();
 const shell = useDisplayShell(t('c_personal.failed'));
@@ -59,10 +60,21 @@ async function closeApp() {
 
 /* After a pointer is taken for a scroll, the touch events end the same swipe. */
 let waitTouch = false;
-const onDown = e => { waitTouch = false; swipe.down(e); press.down(e, appOf(e.target)); };
+/* The browser has a long press of its own. On a real touch screen it can take the finger away before the set time.
+   The press on an open app then counts from the browser's own long press. */
+let native = null; // { item, point } of the browser's long press on an open app
+const onDown = e => { waitTouch = false; native = null; swipe.down(e); press.down(e, appOf(e.target)); };
 const onMove = e => { swipe.move(e); press.move(e); };
 const onUp = e => { swipe.up(e); press.up(); };
-const onCancel = () => { press.cancel(); waitTouch = swipe.trackId !== null; };
+const onCancel = () => {
+    const taken = press.pressing ? native : null;
+    native = null;
+    press.cancel();
+    waitTouch = swipe.trackId !== null;
+    if (taken) openMenu(taken.item, taken.point);
+};
+/* While a finger from an edge moves a bar, the page under it does not scroll. */
+const onTouchMove = e => { if (swipe.trackId !== null && e.cancelable) e.preventDefault(); };
 const onTouchEnd = e => {
     if (!waitTouch || swipe.trackId === null) return;
     waitTouch = false;
@@ -73,7 +85,12 @@ const onTouchEnd = e => {
 /* The tap that ends a long press does not also open the app. */
 const onClick = e => { if (press.swallowClick()) { e.preventDefault(); e.stopPropagation(); } };
 /* The browser's own long-press menu does not open over an open app. */
-const onContext = e => { if (appOf(e.target) && e.pointerType !== 'mouse') e.preventDefault(); };
+const onContext = e => {
+    const item = appOf(e.target);
+    if (!item || e.pointerType === 'mouse') return;
+    e.preventDefault();
+    native = { item, point: { x: e.clientX, y: e.clientY } };
+};
 const onKey = e => {
     const app = appOf(document.activeElement);
     const intent = keyIntent(e, { onOpenApp: !!app });
@@ -101,6 +118,7 @@ onMounted(() => {
     window.addEventListener('pointermove', onMove, opts);
     window.addEventListener('pointerup', onUp, opts);
     window.addEventListener('pointercancel', onCancel, opts);
+    window.addEventListener('touchmove', onTouchMove, { capture: true, passive: false });
     window.addEventListener('touchend', onTouchEnd, opts);
     window.addEventListener('click', onClick, true);
     window.addEventListener('contextmenu', onContext, true);
@@ -113,6 +131,7 @@ onBeforeUnmount(() => {
     window.removeEventListener('pointermove', onMove, opts);
     window.removeEventListener('pointerup', onUp, opts);
     window.removeEventListener('pointercancel', onCancel, opts);
+    window.removeEventListener('touchmove', onTouchMove, { capture: true });
     window.removeEventListener('touchend', onTouchEnd, opts);
     window.removeEventListener('click', onClick, true);
     window.removeEventListener('contextmenu', onContext, true);
@@ -135,14 +154,19 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
-/* The bars a swipe hid. The screen bar is the quick bar at the top; the shell dock is the navigation bar at the bottom. */
-html[data-dbx-quick="hidden"] .jbar { display: none; }
-html[data-dbx-nav="hidden"] .shell-dock { display: none; }
+/* A finger that starts on the header moves the bar and never the page, also when the box is busy and the page answers late. */
+html[data-dbx-quick] .app-shell--frame > .app-header { touch-action: none; }
+/* The bars a swipe hid: the header of the frame, and the navigation (a bar, a row or a rail). The page takes their room. */
+html[data-dbx-quick="hidden"] { --frame-head-h: 0rem; }
+html[data-dbx-quick="hidden"] .app-shell--frame > .app-header { display: none; }
+html[data-dbx-nav="hidden"] { --frame-foot-h: 0rem; }
+html[data-dbx-nav="hidden"] .app-shell--frame > .shell-dock { display: none; }
+html[data-dbx-nav="hidden"] .app-shell.app-shell--v2.app-shell--frame { --shell-rail-w: 0rem; padding-inline-start: 0; }
 /* An open app takes a long press without the browser selecting its text or opening its own menu. */
 [data-open-app] { -webkit-touch-callout: none; user-select: none; }
 .dbx-scrim { position: fixed; inset: 0; z-index: 6000; background: transparent; }
 .dbx-menu { position: fixed; z-index: 6001; display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: 12rem; padding: 0.4rem;
-    border-radius: 0.75rem; border: 1px solid var(--gov-border, currentColor); background: var(--gov-surface, Canvas); color: inherit;
+    border-radius: 0.75rem; border: 2px solid var(--gov-border-strong, currentColor); background: var(--gov-surface, Canvas); color: inherit;
     box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.35); }
 .dbx-menu-btn { min-block-size: 3rem; padding: 0.5rem 1rem; border: 0; border-radius: 0.5rem; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .dbx-menu-btn:hover, .dbx-menu-btn:focus-visible { background: var(--gov-surface-raised); outline: 3px solid var(--gov-focus, Highlight); }

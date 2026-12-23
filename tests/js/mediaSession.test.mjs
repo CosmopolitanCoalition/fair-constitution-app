@@ -113,3 +113,13 @@ test('a file the browser plays is read directly, a copy is read when ready, and 
     assert.equal(knownDirect({ play: 'convert' }), false);
     assert.equal(knownDirect({}), false);
 });
+
+// Found on a real screen with headset events over the media bus of the system (W-0730): with autoplay still on the
+// element, the second pause left the system on "Playing", and the play/pause button of a headset could not start it again.
+test('a started item gives up its autoplay mark, and "full screen" by voice fills the display', () => {
+    const src = readFileSync(new URL('../../resources/js/Components/Jarvis/Player.vue', import.meta.url), 'utf8');
+    assert.match(src.split('function onPlay() {')[1].split('\n}')[0], /el\.value\.autoplay = false;/);
+    const spoken = src.split('function spoken(e) {')[1].split('\n}')[0];
+    assert.match(spoken, /a === 'full'\) \{ if \(isVideo\.value\) setFull\(true\); else player\.mini = false; \}/);
+    assert.match(spoken, /a === 'big'\) \{ setFull\(false\); player\.mini = false; \}/);
+});

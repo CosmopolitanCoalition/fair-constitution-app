@@ -159,4 +159,16 @@ class ChamberVoteProposal extends Model
     {
         return $query->where('status', self::STATUS_OPEN);
     }
+
+    /**
+     * The override proposals of a challenge. An override is always opened in the legislature of the challenged law
+     * (JudiciaryOverrideVote), so the index on (legislature_id, proposal_kind) narrows the read before the payload
+     * test. By the payload alone the read is the whole table: minutes on a box with millions of proposals.
+     */
+    public function scopeOverrideOf($query, ConstitutionalChallenge $challenge)
+    {
+        return $query->where('legislature_id', Law::query()->whereKey((string) $challenge->challenged_law_id)->value('legislature_id'))
+            ->where('proposal_kind', self::KIND_JUDICIARY_OVERRIDE)
+            ->where('payload->challenge_id', (string) $challenge->id);
+    }
 }
