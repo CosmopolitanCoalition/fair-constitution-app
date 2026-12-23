@@ -252,7 +252,7 @@ async function removeSite() {
                                     <Btn size="sm" variant="secondary" @click="removeBlock(i)">{{ t('c_personal.sit_block_remove') }}</Btn>
                                 </span>
                             </div>
-                            <BlockForm v-model:block="editing.blocks[i]" :files="state.files" :pages="state.pages" :calendars="state.calendars || []" :subjects="state.video_subjects || []" :uid="`${editing.id}-${i}`" />
+                            <BlockForm v-model:block="editing.blocks[i]" :files="state.files" :pages="state.pages" :calendars="state.calendars || []" :subjects="state.video_subjects || []" :gifts="state.gift_buttons || []" :uid="`${editing.id}-${i}`" />
                         </li>
                     </ol>
 

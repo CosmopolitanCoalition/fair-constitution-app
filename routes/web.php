@@ -578,6 +578,17 @@ Route::middleware('auth')->group(function () {
     // Wave W (W-1095 to W-1101): the card, the seats, the levels a joiner reads, the report and the reason on leaving.
     Route::get('/organizations/{organization}/join-levels', [$ml, 'joinLevels'])->whereUuid('organization')->middleware('throttle:120,1,org-join-levels')->name('organizations.join-levels');
     Route::put('/organizations/{organization}/levels/{level}', [$ml, 'update'])->whereUuid(['organization', 'level'])->middleware('throttle:60,1,org-levels')->name('organizations.levels.update');
+    // W-1104: the price of a level, by place or chosen by the member, and the dues a member pays at the organization's own provider.
+    Route::get('/organizations/{organization}/level-dues', [$ml, 'dues'])->whereUuid('organization')->middleware('throttle:120,1,org-dues')->name('organizations.level-dues');
+    Route::post('/organizations/{organization}/level-dues/pay', [$ml, 'payDues'])->whereUuid('organization')->middleware('throttle:10,1,org-dues-pay')->name('organizations.level-dues.pay');
+    Route::get('/organizations/{organization}/level-prices', [$ml, 'levelPrices'])->whereUuid('organization')->middleware('throttle:60,1,org-level-prices')->name('organizations.level-prices');
+    Route::put('/organizations/{organization}/levels/{level}/price', [$ml, 'savePrice'])->whereUuid(['organization', 'level'])->middleware('throttle:60,1,org-levels')->name('organizations.levels.price');
+    Route::delete('/organizations/{organization}/levels/{level}/price', [$ml, 'clearPrice'])->whereUuid(['organization', 'level'])->name('organizations.levels.price.clear');
+    // W-1105: the link of a member that invites others, and the switch and the counts for an officer.
+    Route::get('/organizations/{organization}/my-link', [$ml, 'myLink'])->whereUuid('organization')->middleware('throttle:120,1,org-my-link')->name('organizations.my-link');
+    Route::post('/organizations/{organization}/my-link', [$ml, 'makeMyLink'])->whereUuid('organization')->middleware('throttle:10,1,org-my-link-make')->name('organizations.my-link.make');
+    Route::get('/organizations/{organization}/referrals', [$ml, 'referrals'])->whereUuid('organization')->middleware('throttle:60,1,org-referrals')->name('organizations.referrals');
+    Route::put('/organizations/{organization}/referrals', [$ml, 'allowLinks'])->whereUuid('organization')->middleware('throttle:20,1,org-referrals-set')->name('organizations.referrals.allow');
     Route::put('/organizations/{organization}/members/{user}/level', [$ml, 'memberLevel'])->whereUuid(['organization', 'user'])->middleware('throttle:60,1,org-levels')->name('organizations.members.level');
     Route::get('/organizations/{organization}/card', [$ml, 'card'])->whereUuid('organization')->middleware('throttle:120,1,org-card')->name('organizations.card');
     Route::post('/organizations/{organization}/leave', [$ml, 'leave'])->whereUuid('organization')->middleware('throttle:10,1,org-leave')->name('organizations.leave');

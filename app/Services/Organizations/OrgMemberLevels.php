@@ -412,6 +412,7 @@ class OrgMemberLevels
             if ($seat !== null) {
                 app(OrgSeatGroups::class)->seated((string) $offer->id, $uid, $id);
             }
+            app(OrgReferrals::class)->joined($id); // W-1105
 
             return $id;
         });
