@@ -20,5 +20,11 @@ eq "the app stores it for its pages" "$(grep -c -- '-e CGA_LAN_URL=http://192.16
 go 192.168.7.9 > /dev/null; eq "the same address asks nothing" "$(cat "$T/log")" ""
 go "" 192.168.7.20 > /dev/null; eq "a home network with no internet gives its address too" "$(url)" "5 CGA_LAN_URL=http://192.168.7.20:8080"
 RC=1 go 192.168.7.30 > "$T/out"; eq "an app that still starts leaves the old address for the next look" "$(url) $(grep -c waits "$T/out")" "5 CGA_LAN_URL=http://192.168.7.20:8080 1"
+# The account of the runner cannot give a file to www-data: the file, its owner and its rights stay.
+printf '#!/bin/sh\nexit 1\n' > "$T/bin/chown"; chmod +x "$T/bin/chown"
+new light; chmod 660 "$T/.env"; before="$(stat -c '%i %a' "$T/.env")"; go 192.168.7.40 > /dev/null
+eq "with no right to give the file away the address is new" "$(url)" "5 CGA_LAN_URL=http://192.168.7.40:8080"
+eq "and the settings file is the same file, open to the app" "$(stat -c '%i %a' "$T/.env") $(ls "$T/.env.address" 2>/dev/null)" "$before "
+rm "$T/bin/chown"
 new full; go 192.168.7.9 > /dev/null; eq "a full install keeps its own boot check" "$(url)" "5 CGA_LAN_URL=http://172.17.0.1:8080"
 [ "$bad" = 0 ] && echo "ALL PASS" || { echo "$bad FAILED"; exit 1; }
