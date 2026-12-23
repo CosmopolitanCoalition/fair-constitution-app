@@ -170,4 +170,21 @@ class PaymentRefundsAndStopsTest extends TestCase
         $this->stripeNotice($session, 'evt_late')->assertOk();
         $this->assertSame('canceled', $this->subscriptions[$this->sessions[$session]['subscription']]);
     }
+
+    /** The guide take-payments: its reads follow the real state, and its test finds the payment the provider told. */
+    public function test_the_guide_finds_the_provider_the_offer_and_the_payment(): void
+    {
+        [$agent, $org, $level] = $this->club();
+        $run = fn ($who, string $id, string $use = 'dues') => app(\App\Services\Flows\Box\KeysGuide::class)->run($id, \App\Services\Flows\FlowHolder::person($who),
+            ['answers' => ['owner' => ['type' => 'organization', 'id' => $org], 'use' => ['value' => $use]], 'owner_type' => 'organization', 'owner_id' => $org, 'use' => $use]);
+        $this->assertContains($org, array_column($run($agent, 'keys.owners')['items'], 'id'));
+        $this->assertSame([true, 'Connected: Stripe.'], [$run($agent, 'keys.provider')['done'], $run($agent, 'keys.provider')['words']]);
+        $this->assertSame([true, false, false], array_map(fn ($u) => $run($agent, 'keys.offer', $u)['done'], ['dues', 'gift', 'button']));
+        $this->assertSame([false, '/organizations/mine'], [$run($agent, 'keys.offer', 'invites')['done'], $run($agent, 'keys.offer', 'invites')['page']]);
+        $this->assertSame('refused', $run($agent, 'keys.paytest')['status']);
+        [$pat] = $this->payer($org, 'pat@example.org', $level['Friend']);
+        $this->assertSame(['status' => 'accepted', 'words' => 'A payment of 30.00 USD arrived. It is on the list of the payment reports.'], $run($agent, 'keys.paytest'));
+        $this->assertSame('refused', $run($agent, 'keys.paytest', 'gift')['status'], 'a payment of another kind is no answer');
+        $this->assertSame(['refused', null], [$run($pat, 'keys.paytest')['status'], $run($pat, 'keys.provider')['page']]);
+    }
 }

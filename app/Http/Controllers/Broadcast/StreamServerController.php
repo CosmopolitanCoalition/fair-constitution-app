@@ -26,10 +26,19 @@ class StreamServerController extends Controller
     {
         abort_unless(hash_equals($this->secret(), (string) $r->header('X-Broadcast-Secret')), 403);
         $broadcasts->sweep();
-        $running = array_filter(explode(',', (string) $r->query('running', '')), fn ($id) => (bool) preg_match('/^[0-9a-f-]{36}$/', $id));
+        $ids = fn (string $key) => array_values(array_filter(explode(',', (string) $r->query($key, '')), fn ($id) => (bool) preg_match('/^[0-9a-f-]{36}$/', $id)));
+        $running = $ids('running');
         if ($running) {
             DB::table('room_broadcasts')->whereIn('id', $running)->where('status', '!=', 'ended')->update(['relay_seen_at' => now()]);
         }
+        // Work row W-0543: the places that took the stream, and the ones that did not, by their number only.
+        $failed = [];
+        foreach (explode(',', (string) $r->query('failed', '')) as $one) {
+            if (preg_match('/^([0-9a-f-]{36}):(a|\d{1,2}(?:\.\d{1,2})*)$/', $one, $m)) {
+                $failed[$m[1]] = $m[2] === 'a' ? null : array_map(intval(...), explode('.', $m[2]));
+            }
+        }
+        $broadcasts->reported($ids('sending'), $failed);
 
         return response($broadcasts->jobs(), 200, ['Content-Type' => 'text/plain']);
     }

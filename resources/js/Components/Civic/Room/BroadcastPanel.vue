@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n';
 import { Radio, Square } from 'lucide-vue-next';
 import Btn from '@/Components/Ui/Btn.vue';
 import BroadcastScenes from '@/Components/Civic/Room/BroadcastScenes.vue';
+import PlaceStates from '@/Components/Civic/Room/PlaceStates.vue'; // work row W-0543
 import ScheduledBroadcasts from '@/Components/Civic/Room/ScheduledBroadcasts.vue'; // lane scheduled-stream (W-0645)
 import { allowBroadcast, broadcast, endBroadcast, listBroadcasts, startBroadcast, stopBroadcast } from '@/lib/roomBroadcast.js';
 import { useSpoken } from '@/lib/spokenAct';
@@ -42,6 +43,9 @@ let poll = null;
 
 const mineHere = computed(() => broadcast.info && broadcast.info.room === props.room);
 const others = computed(() => live.value.filter((b) => !b.mine && b.room === props.room));
+// The box reports the state of each place. The list of live broadcasts holds the newest one.
+const mineNow = computed(() => live.value.find((b) => b.id === broadcast.info?.id) ?? broadcast.info);
+const problem = computed(() => (broadcast.errorKey ? t(`c_zq_connect.${broadcast.errorKey}`) : broadcast.error));
 // Everyone in the room is told when it goes out, whoever started it.
 const roomIsOut = computed(() => live.value.some((b) => b.room === props.room) || Boolean(mineHere.value));
 // Other people's broadcasts show the kind of place only: the service names and this node.
@@ -68,7 +72,7 @@ async function load() {
 let people = props.participants;
 watch(() => props.participants, (p) => { people = p; });
 const start = () => startBroadcast({
-    room: props.room, jurisdictionId: props.jurisdictionId, title: props.title, accounts: chosen.value, onNode: onNode.value, framing: framing.value,
+    room: props.room, jurisdictionId: props.jurisdictionId, title: props.title, accounts: chosen.value, onNode: onNode.value, framing: framing.value, screenWord: t('c_zq_connect.br_screen'),
     participants: () => people, nameOf: (id, p) => props.displayNames[id] || p.display_name || id,
 }).then(load);
 const stop = () => stopBroadcast().then(load);
@@ -76,7 +80,7 @@ const stop = () => stopBroadcast().then(load);
 const attach = (sch) => {
     if (!props.inCall || broadcast.phase !== 'idle') return;
     startBroadcast({
-        room: props.room, jurisdictionId: props.jurisdictionId, existingId: sch.broadcast_id, sceneId: sch.scene_id,
+        room: props.room, jurisdictionId: props.jurisdictionId, existingId: sch.broadcast_id, sceneId: sch.scene_id, screenWord: t('c_zq_connect.br_screen'),
         participants: () => people, nameOf: (id, p) => props.displayNames[id] || p.display_name || id,
     }).then(load);
 };
@@ -125,7 +129,9 @@ watch(() => props.inCall, (now) => { if (now && liveWaits) { const said = liveWa
 
 // Leaving the call ends the broadcast: there is no picture to send.
 watch(() => props.inCall, (now) => { if (!now && mineHere.value && broadcast.phase === 'live') stop(); });
-onMounted(() => { load(); poll = setInterval(load, 15000); });
+// While this browser broadcasts, the list is read each 5 seconds, so a place that refuses shows soon.
+let beats = 0;
+onMounted(() => { load(); poll = setInterval(() => { beats += 1; if (mineHere.value || beats % 3 === 0) load(); }, 5000); });
 onBeforeUnmount(() => clearInterval(poll));
 </script>
 
@@ -148,6 +154,7 @@ onBeforeUnmount(() => clearInterval(poll));
                     <Square :size="14" class="mr-1.5 inline" aria-hidden="true" />{{ tx('stop', 'Stop broadcast') }}
                 </Btn>
             </div>
+            <PlaceStates :broadcast="mineNow" />
             <div class="flex flex-wrap items-center gap-3 text-xs text-gray-300">
                 <label class="inline-flex items-center gap-1.5">{{ tx('layout', 'Picture') }}
                     <select v-model="broadcast.layout" class="form-select rounded border-black/10 bg-transparent py-1 text-xs dark:border-white/10">
@@ -204,7 +211,7 @@ onBeforeUnmount(() => clearInterval(poll));
         <!-- Scenes: layouts, title and name strips, and the person's picture. Set up before going live, switched while live. -->
         <BroadcastScenes v-if="inCall || mineHere" />
 
-        <p v-if="broadcast.error && !refused" class="text-sm text-amber-300" role="alert">{{ broadcast.error }}</p>
+        <p v-if="problem && !refused" class="text-sm text-amber-300" role="alert">{{ problem }}</p>
 
         <!-- Other people live from this room -->
         <ul v-if="others.length" class="space-y-1 text-xs text-gray-300">

@@ -18,6 +18,7 @@ import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import DataTable from '@/Components/Ui/DataTable.vue';
 import Icon from '@/Components/Ui/Icon.vue';
+import FlowStart from '@/Components/Flows/FlowStart.vue';
 
 const props = defineProps({ data: { type: Object, required: true }, busy: { type: Boolean, default: false }, call: { type: Function, required: true } });
 const { t, n } = useI18n();
@@ -43,6 +44,7 @@ const columns = computed(() => [
     <section class="frame-card" aria-labelledby="sit-search-services">
         <div class="frame-card-head"><span class="frame-mk sp-me" aria-hidden="true"><Icon name="search" size="sm" /></span><h2 id="sit-search-services">{{ t('c_zo_sites.ss_title') }}</h2></div>
         <p class="muted">{{ t('c_zo_sites.ss_note') }}</p>
+        <FlowStart surface="sites.search" flow="site-search" variant="secondary" :label="t('c_flow_keys.sf_launch')" />
         <form class="me-form" @submit.prevent="saveMarks">
             <Field id="sit-ss-google" :label="t('c_zo_sites.ss_f_google')" :hint="t('c_zo_sites.ss_google_hint')"><template #control="{ id, describedBy }">
                 <input :id="id" v-model="marks.google" class="field-input" type="text" maxlength="600" autocomplete="off" spellcheck="false" :aria-describedby="describedBy">
@@ -61,6 +63,7 @@ const columns = computed(() => [
             <p class="muted">{{ t('c_zo_sites.ss_none') }}</p>
             <Link href="/connections/services/search_console/setup" class="btn btn--ghost btn--sm">{{ t('c_zo_sites.ss_connect') }}</Link>
         </div>
+        <!-- W-1107: with one connection the setup page stays one press away, for the sign-in and for a second account. -->
         <form v-else class="me-form" @submit.prevent="saveConnection">
             <Field id="sit-ss-pick" :label="t('c_zo_sites.ss_f_connection')"><template #control="{ id }"><select :id="id" v-model="choice" class="select">
                 <option value="">{{ t('c_zo_sites.ss_off') }}</option>
@@ -69,6 +72,7 @@ const columns = computed(() => [
             <div class="ssc-actions">
                 <Btn variant="primary" type="submit" :disabled="busy">{{ t('c_zo_sites.ss_save') }}</Btn>
                 <Btn v-if="data.current" variant="ghost" :disabled="busy" @click="refresh">{{ t('c_zo_sites.ss_refresh') }}</Btn>
+                <Link href="/connections/services/search_console/setup" class="btn btn--ghost btn--sm">{{ t('c_zq_connect.ss_open_setup') }}</Link>
             </div>
         </form>
         <template v-if="figures">

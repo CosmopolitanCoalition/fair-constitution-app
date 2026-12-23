@@ -72,7 +72,7 @@ class HttpDiscordRoleApi implements DiscordRoleApi
         }
         $code = (int) $r->json('code', 0);
         if (isset(self::CODES[$code])) {
-            return ['ok' => false, 'gone' => self::CODES[$code][1], 'retry' => self::CODES[$code][2], 'message' => self::CODES[$code][0]];
+            return ['ok' => false, 'gone' => self::CODES[$code][1], 'retry' => self::CODES[$code][2], 'message' => __(self::CODES[$code][0])];
         }
         if ($r->status() === 401) {
             return ['ok' => false, 'gone' => false, 'retry' => false, 'message' => __('Discord refused the bot token. An officer adds the bot account again.')];

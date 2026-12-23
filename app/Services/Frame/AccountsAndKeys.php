@@ -65,7 +65,7 @@ class AccountsAndKeys
     /**
      * The services a person can add, each with its own wizard (its setup page): the built-in list and
      * the connector templates, every service with a guided setup. Lane R5: each one carries its group
-     * (ConnectorTemplates::GROUPS) so the page lists them by kind. Operator-only services are listed
+     * (ConnectorTemplates::groups) so the page lists them by kind. Operator-only services are listed
      * for the owner of the box only.
      *
      * @return list<array{id: string, name: string, does: string, group: string, href: string}>

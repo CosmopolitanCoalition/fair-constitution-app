@@ -67,7 +67,7 @@ class ConnectorTemplatesTest extends TestCase
         foreach ($all as $t) {
             $id = $t['id'];
             $this->assertNotContains($id, $builtIn, "$id repeats a built-in service");
-            $this->assertArrayHasKey($t['group'], ConnectorTemplates::GROUPS, $id);
+            $this->assertArrayHasKey($t['group'], ConnectorTemplates::groups(), $id);
             $this->assertNotSame('', trim((string) ($t['name'] ?? '')), $id);
             $this->assertStringStartsWith('https://', (string) ($t['docs'] ?? ''), "$id needs a documentation link");
             $this->assertTrue(isset($t['oauth']) || isset($t['auth']) || isset($t['reach']), "$id says no way to present a credential");

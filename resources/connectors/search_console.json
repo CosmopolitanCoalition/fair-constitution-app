@@ -20,7 +20,7 @@
     "scopes": "https://www.googleapis.com/auth/webmasters.readonly",
     "extra": {
       "access_type": "offline",
-      "prompt": "consent"
+      "prompt": "consent select_account"
     }
   },
   "actions": [

@@ -1,0 +1,200 @@
+{
+    "id": "discord-roles",
+    "version": 1,
+    "title": "dr_title",
+    "spoken_names": [
+        "link levels to discord roles",
+        "give discord roles",
+        "set up discord roles",
+        "connect the discord bot"
+    ],
+    "keywords": [
+        "discord",
+        "roles",
+        "levels",
+        "members",
+        "bot"
+    ],
+    "catalogue": "c_flow_keys",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "organizations",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-discord-roles",
+    "learn": "dr_learn",
+    "minutes": 5,
+    "group": "founder",
+    "launch": [
+        {
+            "surface": "organizations.discord-roles",
+            "label": "dr_launch"
+        }
+    ],
+    "done": "/organizations/mine",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "dr_what_h",
+            "lede": "dr_what_lede",
+            "say": "dr_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "need",
+            "kind": "info",
+            "chapter": "what",
+            "title": "dr_need_h",
+            "lede": "dr_need_lede",
+            "say": "dr_need_say",
+            "handsFree": true
+        },
+        {
+            "id": "org",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "pick",
+            "title": "dr_org_h",
+            "lede": "dr_org_lede",
+            "say": "dr_org_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "keys.orgs"
+            },
+            "valid": {
+                "set": "answers.org.id"
+            }
+        },
+        {
+            "id": "bot",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "dr_bot_h",
+            "lede": "dr_bot_lede",
+            "say": "dr_bot_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.bot"
+            }
+        },
+        {
+            "id": "link",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "dr_link_h",
+            "lede": "dr_link_lede",
+            "say": "dr_link_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.roles"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "dr_test_h",
+            "lede": "dr_test_lede",
+            "say": "dr_test_say",
+            "act": {
+                "service": "keys.roletest",
+                "label": "dr_test_button",
+                "payload": {
+                    "organization_id": "answers.org.id"
+                }
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "dr_works_h",
+            "lede": "dr_works_lede",
+            "say": "dr_works_say",
+            "when": {
+                "eq": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "dr_not_yet_h",
+            "lede": "dr_not_yet_lede",
+            "say": "dr_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "dr_check_h",
+            "lede": "dr_check_lede",
+            "say": "dr_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "ends",
+                    "q": "dr_check_ends_q",
+                    "answer": "taken",
+                    "options": [
+                        {
+                            "value": "taken",
+                            "label": "dr_check_ends_taken"
+                        },
+                        {
+                            "value": "stays",
+                            "label": "dr_check_ends_stays"
+                        }
+                    ]
+                },
+                {
+                    "id": "above",
+                    "q": "dr_check_above_q",
+                    "answer": "above",
+                    "options": [
+                        {
+                            "value": "below",
+                            "label": "dr_check_above_below"
+                        },
+                        {
+                            "value": "above",
+                            "label": "dr_check_above_above"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

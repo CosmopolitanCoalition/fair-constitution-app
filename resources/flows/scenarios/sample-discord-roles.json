@@ -1,0 +1,21 @@
+{
+    "id": "sample-discord-roles",
+    "version": 1,
+    "cast": [],
+    "world": [],
+    "moves": [],
+    "prove": [
+        {
+            "name": "a_member_gets_the_role",
+            "answers": {
+                "org": {
+                    "id": "sample",
+                    "name": "Sample garden club"
+                }
+            },
+            "expect": {
+                "test": "accepted"
+            }
+        }
+    ]
+}

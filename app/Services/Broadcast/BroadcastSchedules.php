@@ -132,7 +132,7 @@ class BroadcastSchedules
         $row = [
             'id' => $id, 'user_id' => $uid, 'owner_type' => $ownerType, 'owner_id' => $ownerId,
             'room' => $room, 'jurisdiction_id' => $jurisdiction,
-            'title' => mb_substr(trim((string) ($d['title'] ?? '')) ?: 'Live room', 0, 160),
+            'title' => mb_substr(trim((string) ($d['title'] ?? '')) ?: __('Live room'), 0, 160),
             'framing' => ($d['framing'] ?? '') === 'portrait' ? 'portrait' : 'landscape',
             'scene_id' => $scene, 'on_node' => $onNode, 'targets' => json_encode($chosen),
             'starts_at' => $starts, 'ends_at' => $ends, 'status' => 'scheduled', 'attempts' => 0,
@@ -280,7 +280,7 @@ class BroadcastSchedules
         $targets = json_decode((string) $s->targets, true) ?: [];
         $places = [];
         foreach ($targets as $t) {
-            $places[] = (string) (Integrations::provider(StreamTargets::serviceOf((array) $t))['name'] ?? 'Streaming service');
+            $places[] = (string) (Integrations::provider(StreamTargets::serviceOf((array) $t))['name'] ?? __('Streaming service'));
         }
         $by = DB::table('users')->where('id', $s->user_id)->first(['name', 'display_name']);
         $out = [
@@ -453,7 +453,7 @@ class BroadcastSchedules
      */
     private function targetProblem(string $uid, array $t, string $ownerType, string $ownerId): ?string
     {
-        $name = (string) ($t['name'] ?? 'a place');
+        $name = (string) ($t['name'] ?? __('a place'));
         if (str_starts_with((string) ($t['key'] ?? ''), StreamTargets::ORG)) {
             // An account the organization keeps itself. The person must be let use it now, and a schedule of an organization uses only its own.
             $account = collect($this->targets->accounts($uid))->firstWhere('key', $t['key']);

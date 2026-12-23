@@ -9,6 +9,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import FlowStart from '@/Components/Flows/FlowStart.vue';
 import SpaceHead from '@/Components/Frame/SpaceHead.vue';
 import FrameCard from '@/Components/Frame/FrameCard.vue';
 import RepeaterCard from '@/Components/Civic/Room/RepeaterCard.vue';
@@ -18,6 +19,7 @@ import HhStatus from '@/Components/Household/HhStatus.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import '../../../css/cga/household.css';
 import { csrfFetch } from '@/lib/csrf';
+import PlaceStates from '@/Components/Civic/Room/PlaceStates.vue'; // work row W-0543
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
@@ -92,6 +94,7 @@ onBeforeUnmount(() => clearInterval(poll));
 <template>
     <div class="frame-page hh-page">
         <SpaceHead space="household" :title="t('c_personal.pbr_title')" :intro="t('c_personal.pbr_intro')" />
+        <FlowStart surface="broadcasts.send" flow="first-broadcast" :label="t('c_flow_keys.fb_launch')" />
         <HhStatus :notice="notice" :error="error || (!state.ready ? t('c_personal.pbr_not_ready') : '')" />
 
         <!-- The key of the broadcast just started. Shown until the page closes or the broadcast ends. -->
@@ -156,6 +159,7 @@ onBeforeUnmount(() => clearInterval(poll));
                             <span class="frame-row-t">{{ b.title }}</span>
                             <span class="frame-row-s">{{ from(b) }} · {{ t('c_personal.pbr_goes_to', { places: places(b) }) }}{{ through(b) }}</span>
                             <span class="frame-row-s">{{ t('c_personal.pbr_started', { when: when(b.started_at) }) }}</span>
+                            <PlaceStates :broadcast="b" />
                         </span>
                         <span class="frame-chip" :class="b.status === 'live' ? 'frame-chip--ok' : 'frame-chip--info'"><Icon :name="b.status === 'live' ? 'radio' : 'pause'" />{{ stateWord(b) }}</span>
                         <span class="frame-row-end">

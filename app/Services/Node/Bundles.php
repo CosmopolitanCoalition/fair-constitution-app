@@ -93,8 +93,8 @@ class Bundles
             'kit' => 'individual',
             'toolkits' => [],
             'pages' => [
-                ['href' => '/broadcasts/send', 'name' => 'Start a broadcast'],
-                ['href' => '/broadcasts/mine', 'name' => 'My broadcasts'],
+                ['href' => '/rooms', 'name' => 'Live rooms'],
+                ['href' => '/broadcasts/send', 'name' => 'My broadcasts, and a stream from another tool'],
             ],
             'connections' => [
                 ['id' => 'target', 'name' => 'A place to stream to', 'providers' => ['youtube_key', 'twitch_key', 'facebook_key', 'rtmp', 'restream'], 'required' => true,
@@ -206,7 +206,7 @@ class Bundles
     /** @return array<string, mixed>|null one bundle with its id, or null when it does not exist */
     public static function find(string $bundleId): ?array
     {
-        return isset(self::CATALOG[$bundleId]) ? ['id' => $bundleId] + \App\Support\Words::of(self::CATALOG[$bundleId], ['name', 'note']) : null;
+        return isset(self::CATALOG[$bundleId]) ? ['id' => $bundleId] + \App\Support\Words::of(self::CATALOG[$bundleId], ['name', 'note', 'why', 'keeps']) : null;
     }
 
     /**

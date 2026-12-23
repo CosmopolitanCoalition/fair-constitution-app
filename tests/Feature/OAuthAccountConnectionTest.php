@@ -86,6 +86,47 @@ class OAuthAccountConnectionTest extends TestCase
         $this->assertNotNull(app(Integrations::class)->client((string) $u->id, 'microsoft'));
     }
 
+    /** W-0606: the same outside account is not stored twice, and the provider asks which account to use. */
+    public function test_the_same_account_is_refused_a_second_time_and_another_one_is_stored(): void
+    {
+        $u = $this->user('a@example.test');
+        $this->actingAs($u);
+        foreach (['google' => 'Home', 'google.work' => 'Work'] as $key => $name) {
+            $this->putJson('/connections/services/'.$key, ['config' => ['client_id' => 'app-1'], 'secret_value' => 'made-up-value', 'label' => $name])->assertNoContent();
+        }
+        $who = null;
+        Http::fake(['https://oauth2.googleapis.com/token' => function () use (&$who) {
+            return Http::response(['access_token' => 'access-'.$who, 'expires_in' => 3600]);
+        },
+            'https://www.googleapis.com/oauth2/v3/userinfo' => function (OutRequest $r) use (&$who) {
+                return Http::response(['sub' => substr($r->header('Authorization')[0], 14), 'email' => $who.'@example.org']);
+            }]);
+        $signIn = function (string $key) {
+            parse_str((string) parse_url($this->get("/connections/services/$key/oauth/start")->headers->get('Location'), PHP_URL_QUERY), $q);
+            $this->assertStringContainsString('select_account', $q['prompt']);
+
+            return $this->get('/connections/services/google/oauth/callback?code=c&state='.$q['state'])->assertRedirect("/connections/services/$key/setup");
+        };
+        $who = 'pat';
+        $signIn('google')->assertSessionHas('status', 'The account is connected.');
+        // An account that was stored before the box kept its number is asked one time.
+        $row = DB::table('user_integrations')->where('provider', 'google')->first();
+        DB::table('user_integrations')->where('id', $row->id)->update(['config' => json_encode(array_diff_key(json_decode($row->config, true), ['_account_id' => 1, '_account' => 1]))]);
+        $signIn('google.work')->assertSessionHas('status', 'pat@example.org is stored on this box already, under the name Home. Sign in again and pick a different account at the provider.');
+        $this->assertSame(1, DB::table('user_secrets')->where('kind', 'oauth')->count());
+        // The guide second-account: one account is not enough, two are tested both.
+        $guide = fn () => [app(\App\Services\Flows\Box\KeysGuide::class)->run('keys.second', \App\Services\Flows\FlowHolder::person($u), ['answers' => ['which' => ['value' => 'google']]])['done'],
+            app(\App\Services\Flows\Box\KeysGuide::class)->run('keys.secondtest', \App\Services\Flows\FlowHolder::person($u), ['provider' => 'google'])['status']];
+        $this->assertSame([false, 'refused'], $guide());
+        $who = 'kim';
+        $signIn('google.work')->assertSessionHas('status', 'The account is connected.');
+        $this->assertSame(2, DB::table('user_secrets')->where('kind', 'oauth')->count());
+        $this->assertSame([true, 'accepted'], $guide());
+        // The same account signs in again on its own card.
+        $signIn('google.work')->assertSessionHas('status', 'The account is connected.');
+        $this->assertSame('kim@example.org', json_decode((string) DB::table('user_integrations')->where('provider', 'google.work')->value('config'), true)['_account']);
+    }
+
     public function test_a_token_near_its_end_is_renewed_and_the_refresh_token_is_kept(): void
     {
         $u = $this->user('a@example.test');

@@ -305,9 +305,9 @@ class SpokenFlowsTest extends TestCase
         $flows = app(SpokenFlows::class)->spokenFlows();
         $words = app(SpokenWords::class);
         $this->assertSame(['add-person', 'add-task', 'advocate-first-case', 'back-up-box', 'become-resident', 'board-chair-vote', 'board-election', 'board-meeting-chair', 'board-meeting-member', 'budget-act', 'calendar-event', 'certify-election', 'chamber-vote',
-            'committee-meeting', 'committee-preferences', 'connect-account', 'court-hearing', 'department-governors', 'department-report', 'emergency-powers', 'endorse-candidate',
-            'executive-order', 'file-appeal', 'file-case', 'first-live-room', 'first-start', 'invite-household', 'issue-trade-shares', 'join-mesh', 'join-organization', 'judge-challenge', 'judge-verdict', 'jury-service', 'leave-mesh', 'make-agreement', 'make-routine', 'meeting-transcript', 'nominate-judge', 'organization-meeting', 'own-domain', 'pair-screen', 'propose-bill', 'ranked-ballot', 'reach-box',
-            'schedule-election', 'set-up-bundle', 'sign-petition', 'sitting-clerk', 'sitting-member', 'speak-in-hall', 'speaker-session', 'stand-for-office', 'start-organization', 'start-petition', 'union-vote', 'voice-setup', 'vote-referendum', 'witness-testimony', 'worker-representation'], array_keys($flows));
+            'committee-meeting', 'committee-preferences', 'connect-account', 'court-hearing', 'department-governors', 'department-report', 'discord-roles', 'emergency-powers', 'endorse-candidate',
+            'executive-order', 'file-appeal', 'file-case', 'first-broadcast', 'first-live-room', 'first-start', 'invite-household', 'issue-trade-shares', 'join-mesh', 'join-organization', 'judge-challenge', 'judge-verdict', 'jury-service', 'leave-mesh', 'make-agreement', 'make-routine', 'meeting-transcript', 'nominate-judge', 'organization-meeting', 'own-domain', 'pair-screen', 'propose-bill', 'ranked-ballot', 'reach-box',
+            'schedule-election', 'second-account', 'set-up-bundle', 'sign-petition', 'site-search', 'sitting-clerk', 'sitting-member', 'speak-in-hall', 'speaker-session', 'stand-for-office', 'start-organization', 'start-petition', 'take-payments', 'union-vote', 'voice-setup', 'vote-referendum', 'witness-testimony', 'worker-representation'], array_keys($flows));
         $this->assertSame(['one', ['chamber-vote']], SpokenIntents::resolve('a chamber vote', $flows, $words));
         $this->assertSame(['one', [14]], SpokenAnswers::option('fifteen', array_fill(0, 15, 'x')), 'a list of fifteen guides is answered by number');
         $this->assertSame(['one', ['ranked-ballot']], SpokenIntents::resolve('vote', $flows, $words));
@@ -981,7 +981,7 @@ class SpokenFlowsTest extends TestCase
         }
         // Every practice flow file is walked by voice: these here, the home flows in FlowHomeTest (their tables).
         $practice = array_keys(array_filter(app(SpokenFlows::class)->spokenFlows(), fn ($d) => in_array('practice', (array) ($d['modes'] ?? []), true)));
-        $here = array_values(array_diff($practice, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, FlowSetupTest::WALKS, RoleFlowsProofTest::WALKS, TourGateFlowsTest::WALKS)); // W-1028: the gate flows of the tour walk in their own test
+        $here = array_values(array_diff($practice, FlowHomeTest::WALKS, CourtRoomFlowsProofTest::WALKS, MoreFlowsProofTest::WALKS, OrgFlowsProofTest::WALKS, FlowBoxTest::WALKS, FlowSetupTest::WALKS, FlowKeysTest::WALKS, RoleFlowsProofTest::WALKS, TourGateFlowsTest::WALKS)); // W-1028: the gate flows of the tour walk in their own test
         $this->assertSame([], array_values(array_diff(FlowHomeTest::WALKS, $practice)));
         $before = $this->everything();
         $head = $this->chainHead();

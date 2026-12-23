@@ -2,8 +2,8 @@
     "about": "Lane T1: the grand tour. The chapters of the tour of every guided flow, in the order a first-time viewer sees them. Every flow file of resources/flows is in exactly one chapter. The tour plays a flow in practice mode on its sample world; its script is a `prove` walk of the flow's scenario, and the tour plays every walk of a flow (each walk is a branch; c_flow_tour names it, key walk_<flow>__<walk>). `cannot` names the flows the tour cannot play today and the catalogue key (c_flow_tour) of the reason. App\\Services\\Flows\\Tour\\FlowTour reads this file; tests/Feature/Flows/FlowTourTest.php holds the coverage.",
     "version": 2,
     "chapters": [
-        { "id": "box", "title": "ch_box", "flows": ["first-start", "voice-setup", "add-person", "connect-account", "set-up-bundle", "reach-box", "own-domain", "back-up-box"] },
-        { "id": "household", "title": "ch_household", "flows": ["invite-household", "pair-screen", "add-task", "calendar-event", "make-routine"] },
+        { "id": "box", "title": "ch_box", "flows": ["first-start", "voice-setup", "add-person", "connect-account", "set-up-bundle", "reach-box", "own-domain", "second-account", "take-payments", "site-search", "back-up-box"] },
+        { "id": "household", "title": "ch_household", "flows": ["invite-household", "pair-screen", "add-task", "calendar-event", "make-routine", "first-broadcast"] },
         { "id": "resident", "title": "ch_resident", "flows": ["become-resident", "first-live-room", "meeting-transcript", "speak-in-hall", "sign-petition", "start-petition", "ranked-ballot", "vote-referendum", "endorse-candidate", "stand-for-office", "make-agreement"] },
         { "id": "legislator", "title": "ch_legislator", "flows": ["chamber-vote", "propose-bill", "budget-act", "committee-preferences", "emergency-powers", "nominate-judge", "union-vote", "sitting-member"] },
         { "id": "speaker", "title": "ch_speaker", "flows": ["speaker-session", "sitting-clerk", "committee-meeting"] },
@@ -13,7 +13,7 @@
         { "id": "judge", "title": "ch_judge", "flows": ["court-hearing", "judge-verdict", "judge-challenge"] },
         { "id": "advocate", "title": "ch_advocate", "flows": ["advocate-first-case", "file-case", "file-appeal"] },
         { "id": "juror", "title": "ch_juror", "flows": ["jury-service", "witness-testimony"] },
-        { "id": "organizations", "title": "ch_organizations", "flows": ["start-organization", "join-organization", "board-election", "board-chair-vote", "board-meeting-chair", "board-meeting-member", "organization-meeting", "worker-representation", "issue-trade-shares"] },
+        { "id": "organizations", "title": "ch_organizations", "flows": ["start-organization", "join-organization", "board-election", "board-chair-vote", "board-meeting-chair", "board-meeting-member", "organization-meeting", "worker-representation", "issue-trade-shares", "discord-roles"] },
         { "id": "mesh", "title": "ch_mesh", "flows": ["join-mesh", "leave-mesh"] }
     ],
     "cannot": {}

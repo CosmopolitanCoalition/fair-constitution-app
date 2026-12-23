@@ -39,7 +39,7 @@ class RoomBroadcastTest extends TestCase
             $t->timestampsTz();
             $t->softDeletesTz();
         });
-        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_13_110000_create_room_broadcasts_table', '2027_01_29_160000_create_room_broadcast_refusals'] as $m) {
+        foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials', '2026_12_13_110000_create_room_broadcasts_table', '2027_01_29_160000_create_room_broadcast_refusals', '2027_01_31_110000_broadcast_place_states'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         // The owner of a private room is read from these two tables.
@@ -402,5 +402,51 @@ class RoomBroadcastTest extends TestCase
             '[f=flv:onfail=ignore]rtmp://192.0.2.10:1935/live/'.$keys['rtmp.elm'],
             '[f=flv:onfail=ignore]rtmp://192.0.2.20:1935/live/'.$keys['rtmp.oak'],
         ], explode('|', explode("\t", $jobs[0])[5]));
+    }
+
+    /** W-0543: the page says for each place whether the service took the stream. */
+    public function test_the_broadcaster_sees_which_place_took_the_stream_and_which_did_not(): void
+    {
+        $u = $this->user();
+        $this->actingAs($u);
+        foreach (['rtmp' => 'one', 'rtmp.b' => 'two'] as $key => $name) {
+            $this->putJson('/connections/services/'.$key, ['config' => ['server' => 'rtmps://'.$name.'.example.test/app'], 'secret_value' => 'made-up-'.$name, 'label' => $name])->assertNoContent();
+        }
+        $id = $this->postJson('/broadcasts', ['room' => '!open:x', 'on_node' => true, 'accounts' => ['rtmp', 'rtmp.b']])->assertOk()
+            ->assertJsonPath('broadcast.place_states', ['waiting', 'waiting'])->json('broadcast.id');
+        $tell = fn (string $q) => $this->withHeaders(['X-Broadcast-Secret' => self::SECRET])->get('/internal/broadcast/jobs?running='.$id.$q)->assertOk();
+        $states = fn () => $this->getJson('/broadcasts/'.$id)->json('broadcast.place_states');
+        // The guide first-broadcast reads the same states for its test.
+        $guide = fn (string $which = 'rtmp') => app(\App\Services\Flows\Box\KeysGuide::class)->run('keys.streamtest', \App\Services\Flows\FlowHolder::person($u), ['provider' => $which])['status'].' '
+            .(app(\App\Services\Flows\Box\KeysGuide::class)->run('keys.stream', \App\Services\Flows\FlowHolder::person($u), ['answers' => ['which' => ['value' => $which]]])['done'] ? 'saved' : 'open');
+        $this->assertSame(['refused saved', 'refused open'], [$guide(), $guide('youtube')]);
+        // Output 0 is this box. The second place, output 2, refused.
+        $tell('&sending='.$id.'&failed='.$id.':2');
+        $this->assertSame(['accepted', 'refused'], $states());
+        $this->assertSame('accepted saved', $guide());
+        // The encoder starts again: a refusal stays until the place takes the stream.
+        $tell('&sending=&failed=');
+        $this->assertSame(['accepted', 'refused'], $states());
+        $tell('&sending='.$id.'&failed=');
+        $this->assertSame(['accepted', 'accepted'], $states());
+        $tell('&sending=&failed='.$id.':a');
+        $this->assertSame(['refused', 'refused'], $states());
+        // Text that is no report changes nothing, and nobody else reads the states.
+        $tell('&failed='.$id.':rtmp%3A%2F%2Fx&sending=x');
+        $this->assertSame(['refused', 'refused'], $states());
+        $seen = $this->actingAs($this->user())->getJson('/broadcasts?room=!open:x')->assertOk()->json('live.0');
+        $this->assertSame([[], []], [$seen['place_states'], $seen['targets']]);
+    }
+
+    /** W-0543: the check of a stream key says plainly what it can and cannot tell. */
+    public function test_the_check_of_a_stream_key_says_that_the_first_broadcast_is_the_test(): void
+    {
+        $u = $this->user();
+        $this->actingAs($u)->putJson('/connections/services/youtube_key', ['config' => [], 'secret_value' => 'made-up-key'])->assertNoContent();
+        $check = app(\App\Services\Integrations\SetupCheck::class);
+        $r = $check->service((string) $u->id, 'youtube_key');
+        $this->assertSame([true, 'no_test', 'Saved. A stream key has no test without a stream. The first broadcast tests it.'], [$r['ok'], $r['reason'], $r['message']]);
+        $this->putJson('/connections/services/youtube_key', ['config' => [], 'secret_value' => 'made up key with spaces'])->assertNoContent();
+        $this->assertSame([false, 'address'], array_slice(array_values($check->service((string) $u->id, 'youtube_key')), 0, 2));
     }
 }

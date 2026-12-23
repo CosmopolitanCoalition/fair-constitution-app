@@ -65,11 +65,11 @@ class OrgAccounts
     public static function useLabel(string $use): string
     {
         return match ($use) {
-            'read' => 'Read the account',
-            'post' => 'Publish posts',
-            'upload' => 'Upload media',
-            'stream' => 'Stream live',
-            'roles' => 'Give and take roles', // W-1106: the Discord role of a membership level
+            'read' => __('Read the account'),
+            'post' => __('Publish posts'),
+            'upload' => __('Upload media'),
+            'stream' => __('Stream live'),
+            'roles' => __('Give and take roles'), // W-1106: the Discord role of a membership level
             default => $use,
         };
     }

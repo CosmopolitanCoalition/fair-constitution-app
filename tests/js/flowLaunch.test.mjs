@@ -162,6 +162,10 @@ test('every launch surface of a flow file is placed on a page', () => {
     // W-0579: the links part of the sharing page (Personal/Consent) is a component of its own.
     assert.match(read('resources/js/Pages/Personal/Consent.vue'), /<BoxLinks v-if="part === 'links'"/);
     pages.push(read('resources/js/Components/Sharing/BoxLinks.vue'));
+    // W-1107 and W-1106: the search card of the site editor, and the Discord part of "My organizations".
+    assert.match(read('resources/js/Pages/Personal/SiteEditor.vue'), /<SearchServicesCard v-if/);
+    assert.match(read('resources/js/Pages/Organizations/Mine.vue'), /<DiscordRoles v-if/);
+    pages.push(read('resources/js/Components/Sites/SearchServicesCard.vue'), read('resources/js/Components/Organizations/DiscordRoles.vue'));
     const src = pages.join('\n');
     // The lesson page places learn.<track> for every track (Pages/Learn/Lesson.vue).
     assert.match(src, /<FlowLaunchCards :surface="'learn\.' \+ String\(track\.key\)/);

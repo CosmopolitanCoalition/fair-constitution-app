@@ -136,5 +136,15 @@
   "walk_first_start__restore_a_backup": "This box is restored from a backup",
   "walk_first_start__new_person": "A new person on a box that is in use",
   "walk_meeting_transcript__spoken_language": "Captions in the language that is spoken",
-  "walk_meeting_transcript__my_language": "Captions in the language of your screen"
+  "walk_meeting_transcript__my_language": "Captions in the language of your screen",
+  "walk_discord_roles__a_member_gets_the_role": "A member of a level gets the role",
+  "walk_site_search__the_figures_arrive": "The search figures of a sample site arrive",
+  "walk_take_payments__a_pay_button": "A pay button with a price",
+  "walk_take_payments__gifts_on_a_site": "Gifts on a site",
+  "walk_take_payments__dues_of_members": "The dues of members",
+  "walk_take_payments__links_of_members": "The links of members",
+  "walk_first_broadcast__youtube": "A room goes to YouTube",
+  "walk_first_broadcast__another_service": "A room goes to another service",
+  "walk_second_account__microsoft": "A second Microsoft account",
+  "walk_second_account__google": "A second Google account"
 }

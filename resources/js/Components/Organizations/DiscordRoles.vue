@@ -14,6 +14,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '@/Components/Ui/Btn.vue';
 import Field from '@/Components/Ui/Field.vue';
+import FlowStart from '@/Components/Flows/FlowStart.vue';
 import { csrfFetch } from '@/lib/csrf';
 
 const props = defineProps({ organization: { type: Object, required: true } });
@@ -73,6 +74,7 @@ async function checkNow() {
             <template v-if="view.manage">
                 <h4 class="dr-head">{{ t('c_zo_sites.dr_levels_title') }}</h4>
                 <p class="muted">{{ t('c_zo_sites.dr_levels_note') }}</p>
+                <FlowStart surface="organizations.discord-roles" flow="discord-roles" variant="secondary" :label="t('c_flow_keys.dr_launch')" />
                 <p v-if="!view.accounts.length" class="muted">{{ t('c_zo_sites.dr_no_bot') }}</p>
                 <p v-if="!view.levels.length" class="muted">{{ t('c_zo_sites.dr_no_levels') }}</p>
                 <form v-for="l in view.levels" :key="l.id" class="dr-form dr-level" @submit.prevent="saveLevel(l)">

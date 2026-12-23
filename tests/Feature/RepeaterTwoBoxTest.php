@@ -132,7 +132,7 @@ class RepeaterTwoBoxTest extends TestCase
             $t->softDeletesTz();
         });
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_12_03_140000_create_user_integrations_table', '2026_12_12_140000_owned_credentials',
-            '2026_12_13_110000_create_room_broadcasts_table', '2027_01_29_100000_create_stream_repeaters'] as $m) {
+            '2026_12_13_110000_create_room_broadcasts_table', '2027_01_29_100000_create_stream_repeaters', '2027_01_31_110000_broadcast_place_states'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
     }
@@ -340,6 +340,12 @@ class RepeaterTwoBoxTest extends TestCase
             app(Repeaters::class)->tick();
         }
         $this->assertSame('starting', $status());
+
+        // W-0543: box B sees which place took the stream. The next renewal tells box A, and its page shows it.
+        $this->assertSame(['waiting', 'waiting'], Broadcasts::statesOf(DB::table('room_broadcasts')->find($here)));
+        $this->on('b', fn () => DB::table('room_broadcasts')->where('source', 'repeat')->update(['place_states' => json_encode([Broadcasts::ACCEPTED, Broadcasts::REFUSED_STREAM])]));
+        app(Repeaters::class)->tick();
+        $this->assertSame(['accepted', 'refused'], Broadcasts::statesOf(DB::table('room_broadcasts')->find($here)));
 
         // Box A loses its line. Its stream ends on box B when the lease runs out.
         $this->down = true;

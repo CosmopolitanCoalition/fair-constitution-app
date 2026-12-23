@@ -23,7 +23,7 @@ The company can change the names on its pages. Look for the closest name.
 
 ## What works after this
 
-Open Start a broadcast to send a live room to YouTube.
+Open a live room, join the call and press "Broadcast this room". Choose YouTube.
 
 ## When it does not work
 

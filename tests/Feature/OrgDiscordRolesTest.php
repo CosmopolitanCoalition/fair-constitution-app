@@ -310,4 +310,26 @@ class OrgDiscordRolesTest extends TestCase
         }
         $this->assertTrue(OrgDiscordRoles::ready());
     }
+
+    /** The guide discord-roles: its reads follow the real state, and its test asks Discord. */
+    public function test_the_guide_reads_the_bot_and_the_levels_and_tests_with_one_member(): void
+    {
+        ['agent' => $agent, 'org' => $org, 'gold' => $gold, 'bot' => $bot] = $this->club();
+        $ada = $this->person('ada@example.org');
+        $this->member($org, $ada, $gold);
+        $run = fn ($who, string $id) => app(\App\Services\Flows\Box\KeysGuide::class)->run($id, \App\Services\Flows\FlowHolder::person($who), ['answers' => ['org' => ['id' => $org]], 'organization_id' => $org]);
+        $this->assertSame([$org], array_column($run($agent, 'keys.orgs')['items'], 'id'));
+        $this->assertSame([], $run($ada, 'keys.orgs')['items']);
+        $this->assertSame([true, "/organizations/$org#org-accounts"], [$run($agent, 'keys.bot')['done'], $run($agent, 'keys.bot')['page']]);
+        $this->assertSame([true, '/organizations/mine'], [$run($agent, 'keys.roles')['done'], $run($agent, 'keys.roles')['page']]);
+        $this->assertSame([false, null], [$run($ada, 'keys.bot')['done'], $run($ada, 'keys.bot')['page']]);
+        $this->assertSame('refused', $run($agent, 'keys.roletest')['status']); // nobody wrote an ID yet
+        $this->actingAs($ada)->putJson("/organizations/$org/discord-roles/me", ['discord_user_id' => self::ADA])->assertOk();
+        $this->assertSame(['status' => 'accepted', 'words' => 'One member has a role now. Look at the server to see it.'], $run($agent, 'keys.roletest'));
+        $this->assertSame('refused', $run($ada, 'keys.roletest')['status']);
+        // The page of the organization is where the link leads.
+        DB::table('user_secrets')->delete();
+        DB::table('org_member_levels')->update(['discord_role_id' => null]);
+        $this->assertFalse($run($agent, 'keys.roles')['done']);
+    }
 }

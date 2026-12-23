@@ -203,6 +203,28 @@ final class ServerText
         return array_values(array_unique($out));
     }
 
+    /**
+     * The texts of the connector templates (resources/connectors) that a person reads:
+     * App\Services\Integrations\ConnectorTemplates::worded puts the same ones through the call. @return list<string>
+     */
+    public static function connectorTexts(string $root): array
+    {
+        $out = [];
+        foreach (glob($root.'/resources/connectors/*.json') ?: [] as $file) {
+            $t = (array) json_decode((string) file_get_contents($file), true);
+            array_push($out, $t['name'] ?? '', $t['does'] ?? '', $t['secret'] ?? '', ...array_column($t['fields'] ?? [], 'label'));
+            foreach ($t['actions'] ?? [] as $action) {
+                array_push($out, $action['name'] ?? '', ...array_column($action['params'] ?? [], 'label'));
+            }
+        }
+
+        // The names of the secrets an organization pastes stand in a constant too.
+        array_push($out, ...array_column((new \ReflectionClassConstant(\App\Services\Organizations\OrgKeyServices::class, 'ALL'))->getValue(), 'secret'));
+
+        // The same rule as App\Support\Words: a code is no text.
+        return array_values(array_unique(array_filter($out, fn ($t) => is_string($t) && preg_match('/^[^a-z]*[A-Z]|\s/', $t))));
+    }
+
     /** Every text that __() or trans_choice() names in the code. @return list<string> */
     public function named(string $code): array
     {

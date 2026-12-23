@@ -18,5 +18,17 @@
   "pr_running": "When you take a price away, the members who pay it every month or year pay no more.",
   "pr_problems": "These repeat payments have not ended yet. The box tries again every hour.",
   "pay_refunded": "({amount} given back)",
-  "pay_running": "{n} repeat payments run through this account. End them on the page of the provider before you disconnect it."
+  "pay_running": "{n} repeat payments run through this account. End them on the page of the provider before you disconnect it.",
+  "bp_waiting": "{name}: the box has not sent a picture yet.",
+  "bp_accepted": "{name}: the service takes the stream.",
+  "bp_refused": "{name}: the service did not take the stream.",
+  "bp_help": "Check the stream key of that place, stop the broadcast and start it again.",
+  "br_screen": "screen",
+  "br_no_recorder": "This browser cannot record a broadcast. Use a current Chrome, Edge or Firefox.",
+  "br_no_schedule": "The scheduled broadcast was not found.",
+  "br_no_server": "The stream server on this box did not answer.",
+  "br_ended": "The broadcast was ended.",
+  "br_box_stopped": "The box stopped taking the broadcast.",
+  "br_no_start": "The broadcast could not start.",
+  "ss_open_setup": "Open the setup of the connection"
 }

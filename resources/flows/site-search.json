@@ -1,0 +1,205 @@
+{
+    "id": "site-search",
+    "version": 1,
+    "title": "sf_title",
+    "spoken_names": [
+        "set up the search figures",
+        "show how people find my site",
+        "connect the search console",
+        "set up site search figures"
+    ],
+    "keywords": [
+        "google",
+        "bing",
+        "search",
+        "site",
+        "clicks",
+        "verification"
+    ],
+    "catalogue": "c_flow_keys",
+    "screens": "flows",
+    "runs": "flow_runs",
+    "holders": [
+        "person"
+    ],
+    "audience": [
+        "person"
+    ],
+    "space": "personal",
+    "facts": [
+        "mode",
+        "signed_in"
+    ],
+    "extra_answers": [],
+    "modes": [
+        "real",
+        "practice"
+    ],
+    "practice": "sample-site-search",
+    "learn": "sf_learn",
+    "minutes": 5,
+    "group": "box",
+    "launch": [
+        {
+            "surface": "sites.search",
+            "label": "sf_launch"
+        }
+    ],
+    "done": "/settings/sites",
+    "steps": [
+        {
+            "id": "what",
+            "kind": "info",
+            "chapter": "what",
+            "title": "sf_what_h",
+            "lede": "sf_what_lede",
+            "say": "sf_what_say",
+            "handsFree": true
+        },
+        {
+            "id": "site",
+            "kind": "own",
+            "screen": "Org2Pick",
+            "chapter": "pick",
+            "title": "sf_site_h",
+            "lede": "sf_site_lede",
+            "say": "sf_site_say",
+            "spoken": "org-pick",
+            "read": {
+                "service": "keys.sites"
+            },
+            "valid": {
+                "set": "answers.site.id"
+            }
+        },
+        {
+            "id": "mark",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "sf_mark_h",
+            "lede": "sf_mark_lede",
+            "say": "sf_mark_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.mark"
+            }
+        },
+        {
+            "id": "account",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "sf_account_h",
+            "lede": "sf_account_lede",
+            "say": "sf_account_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.figures"
+            }
+        },
+        {
+            "id": "pick",
+            "kind": "own",
+            "screen": "BoxHandover",
+            "chapter": "connect",
+            "title": "sf_pick_h",
+            "lede": "sf_pick_lede",
+            "say": "sf_pick_say",
+            "spoken": "screen",
+            "read": {
+                "service": "keys.pick"
+            }
+        },
+        {
+            "id": "test",
+            "kind": "act",
+            "chapter": "test",
+            "title": "sf_test_h",
+            "lede": "sf_test_lede",
+            "say": "sf_test_say",
+            "act": {
+                "service": "keys.figuretest",
+                "label": "sf_test_button",
+                "payload": {
+                    "site_id": "answers.site.id"
+                }
+            }
+        },
+        {
+            "id": "works",
+            "kind": "info",
+            "chapter": "test",
+            "title": "sf_works_h",
+            "lede": "sf_works_lede",
+            "say": "sf_works_say",
+            "when": {
+                "eq": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            },
+            "handsFree": true
+        },
+        {
+            "id": "not-yet",
+            "kind": "info",
+            "chapter": "test",
+            "title": "sf_not_yet_h",
+            "lede": "sf_not_yet_lede",
+            "say": "sf_not_yet_say",
+            "when": {
+                "ne": [
+                    "answers.test.status",
+                    "accepted"
+                ]
+            }
+        },
+        {
+            "id": "check",
+            "kind": "check",
+            "chapter": "check",
+            "title": "sf_check_h",
+            "lede": "sf_check_lede",
+            "say": "sf_check_say",
+            "when": {
+                "eq": [
+                    "facts.mode",
+                    "practice"
+                ]
+            },
+            "questions": [
+                {
+                    "id": "mark",
+                    "q": "sf_check_mark_q",
+                    "answer": "yours",
+                    "options": [
+                        {
+                            "value": "yours",
+                            "label": "sf_check_mark_yours"
+                        },
+                        {
+                            "value": "good",
+                            "label": "sf_check_mark_good"
+                        }
+                    ]
+                },
+                {
+                    "id": "publish",
+                    "q": "sf_check_publish_q",
+                    "answer": "published",
+                    "options": [
+                        {
+                            "value": "typed",
+                            "label": "sf_check_publish_typed"
+                        },
+                        {
+                            "value": "published",
+                            "label": "sf_check_publish_published"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

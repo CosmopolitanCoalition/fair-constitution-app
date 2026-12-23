@@ -89,7 +89,7 @@
   "youtube_key_step5": "On the setup page of this box, paste the key. It goes to the vault. Then run the check.",
   "youtube_key_wrong1": "YouTube shows no Stream tab: the channel is not ready for live streams yet. Follow the steps that YouTube shows.",
   "youtube_key_wrong2": "The stream does not start: make a new key in YouTube Studio and save it here.",
-  "youtube_key_after": "Open Start a broadcast to send a live room to YouTube.",
+  "youtube_key_after": "Open a live room, join the call and press \"Broadcast this room\". Choose YouTube.",
   "ui_need": "What you need",
   "ui_steps": "Steps",
   "ui_after": "What works after this",

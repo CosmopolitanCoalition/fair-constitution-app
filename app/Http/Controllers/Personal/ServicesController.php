@@ -44,7 +44,7 @@ class ServicesController extends Controller
 
         return Inertia::render('Personal/Services', [
             'providers' => $cards,
-            'groups' => \App\Services\Integrations\ConnectorTemplates::GROUPS,
+            'groups' => \App\Services\Integrations\ConnectorTemplates::groups(),
             'secrets' => app(\App\Services\Credentials\CredentialAccess::class)->usableBy((string) $uid),
         ]);
     }
@@ -119,7 +119,7 @@ class ServicesController extends Controller
      * present access runs out (the box renews it before then while the provider allows it) and the
      * permissions the provider gave. Never a token.
      *
-     * @return array{since: ?string, expires_at: ?string, scopes: list<string>}|null
+     * @return array{name: ?string, since: ?string, expires_at: ?string, scopes: list<string>}|null
      */
     private function accountFacts(array $config): ?array
     {
@@ -134,7 +134,7 @@ class ServicesController extends Controller
         $details = json_decode((string) ($row->details ?? ''), true) ?: [];
         $scopes = array_values(array_filter(preg_split('/\s+/', trim((string) ($details['scope'] ?? ''))) ?: []));
 
-        return ['since' => $row->updated_at ?? null, 'expires_at' => $row->expires_at ?? null, 'scopes' => array_slice($scopes, 0, 40)];
+        return ['name' => is_string($config['_account'] ?? null) ? $config['_account'] : null, 'since' => $row->updated_at ?? null, 'expires_at' => $row->expires_at ?? null, 'scopes' => array_slice($scopes, 0, 40)];
     }
 
     /** What Home Assistant offers, so the person picks the TV from a list instead of typing its id. */
