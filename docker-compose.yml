@@ -260,6 +260,10 @@ services:
     #
     # The headroom law still holds: shared_buffers stays at most 512 MB, so
     # (limit - shared_buffers) funds the largest single-geometry insert.
+    # A health check that times out leaves its pg_isready as a child of process 1. Without an
+    # init process that is the database itself, and it reads the exit as a crashed backend and
+    # restarts all sessions (Voyager, 2026-12-23 04:56 and 05:13). The init process takes such children.
+    init: true
     entrypoint: ["/bin/sh", "/cga-pg/start.sh"]
     command:
       - "postgres"
