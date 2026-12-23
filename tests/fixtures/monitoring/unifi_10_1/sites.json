@@ -1,0 +1,13 @@
+{
+ "offset": 0,
+ "limit": 25,
+ "count": 1,
+ "totalCount": 1,
+ "data": [
+  {
+   "id": "1fce8355-9a1c-5075-a3ad-a239c38bd00e",
+   "internalReference": "default",
+   "name": "Default"
+  }
+ ]
+}

@@ -12,11 +12,16 @@ use Illuminate\Http\Client\PendingRequest;
  * /proxy/network (the prefix of a UniFi console) with a web page, code 200. So the read first
  * finds the prefix (see prefix()).
  *
- * UNVERIFIED: the fields of a site, a device, a client and the health answer below follow the
- * UniFi Network integration API (an API key in the X-API-KEY header, offset and limit) and the
- * older site health call. They were not read from a real controller that holds devices: that
- * needs the owner's own controller and key. Change them here, and only here, when a real
- * controller answers differently.
+ * The paths and fields of a site, a device, the detail of a device and a client follow the official
+ * document of the UniFi Network API, version 10.1.68, read on 2026-12-23:
+ * https://apidoc-cdn.ui.com/network/v10.1.68/integration.json
+ * That document says three things this class depends on:
+ *   The device list does not say how a device is connected. Only the detail of one device holds "uplink".
+ *   A client names the device it is on in "uplinkDeviceId". It does not name its network or its signal.
+ *   No call says whether the internet line is up.
+ *
+ * UNVERIFIED: the health answer. It is an older site call the official document does not hold.
+ * Change it here, and only here, when a real controller answers differently.
  *
  * The client comes from Integrations::client with the connector template resources/connectors/unifi.json:
  * the owner's own controller address and read-only key. The node only reads.
@@ -34,6 +39,9 @@ class UniFiAdapter
 
     public const DEVICES = '/integration/v1/sites/{site}/devices';
 
+    /** One device in detail. Only this answer names the device it is connected to. */
+    public const DEVICE = '/integration/v1/sites/{site}/devices/{device}';
+
     public const CLIENTS = '/integration/v1/sites/{site}/clients';
 
     /** The older health call. It takes the short site name, not the site id. */
@@ -48,8 +56,11 @@ class UniFiAdapter
     /** The fields of one device. "uplink" is a path inside the device. */
     public const DEVICE_FIELDS = ['id' => 'id', 'name' => 'name', 'model' => 'model', 'mac' => 'macAddress', 'state' => 'state', 'features' => 'features', 'uplink' => 'uplink.deviceId'];
 
-    /** The device states that mean online. Any other state counts as offline. */
+    /** The device states that mean online. A state that is in neither list counts as offline. */
     public const ONLINE = ['online', 'connected'];
+
+    /** A device that is being set up or gets new software. It is not lost, so its last state is kept and nothing is raised. */
+    public const BUSY = ['updating', 'getting_ready', 'adopting', 'pending_adoption'];
 
     /** The feature names that tell the kind of a device. */
     public const KIND_FEATURES = ['accessPoint' => 'access_point', 'switching' => 'switch', 'gateway' => 'gateway'];
@@ -58,7 +69,7 @@ class UniFiAdapter
     public const GATEWAY_MODELS = ['UDM', 'UXG', 'USG', 'UCG', 'UDR', 'UDW'];
 
     /** The fields of one client. */
-    public const CLIENT_FIELDS = ['mac' => 'macAddress', 'name' => 'name', 'network' => 'networkName'];
+    public const CLIENT_FIELDS = ['mac' => 'macAddress', 'name' => 'name', 'type' => 'type', 'wired' => 'WIRED', 'device' => 'uplinkDeviceId'];
 
     /** The fields of the health answer: one row for each part of the network. */
     public const HEALTH_FIELDS = ['rows' => 'data', 'part' => 'subsystem', 'status' => 'status', 'wan' => 'wan', 'ok' => 'ok'];
@@ -105,9 +116,9 @@ class UniFiAdapter
     }
 
     /**
-     * The devices of a site, read in bounded pages.
+     * The devices of a site, read in bounded pages. "online" is null for a device that is being set up or updated.
      *
-     * @return array{items: list<array{id: string, name: string, model: ?string, mac: ?string, online: bool, kind: string, uplink: ?string}>, complete: bool}
+     * @return array{items: list<array{id: string, name: string, model: ?string, mac: ?string, online: ?bool, kind: string, uplink: ?string}>, complete: bool}
      */
     public function devices(PendingRequest $client, string $siteId, int $pageSize, int $maxPages, string $prefix): array
     {
@@ -120,10 +131,11 @@ class UniFiAdapter
             }
             $model = isset($d[$f['model']]) ? mb_substr((string) $d[$f['model']], 0, 60) : null;
             $uplink = data_get($d, $f['uplink']);
+            $state = mb_strtolower((string) ($d[$f['state']] ?? ''));
             $out[] = [
                 'id' => mb_substr($id, 0, 64), 'name' => mb_substr((string) ($d[$f['name']] ?? '') ?: ($model ?? $id), 0, 120), 'model' => $model,
                 'mac' => isset($d[$f['mac']]) ? mb_substr((string) $d[$f['mac']], 0, 32) : null,
-                'online' => in_array(mb_strtolower((string) ($d[$f['state']] ?? '')), self::ONLINE, true),
+                'online' => in_array($state, self::BUSY, true) ? null : in_array($state, self::ONLINE, true),
                 'kind' => self::kindOf((array) ($d[$f['features']] ?? []), $model),
                 'uplink' => is_scalar($uplink) && (string) $uplink !== '' ? mb_substr((string) $uplink, 0, 64) : null,
             ];
@@ -133,9 +145,50 @@ class UniFiAdapter
     }
 
     /**
-     * The clients of a site, read in bounded pages.
+     * The devices with the device each one is connected to, read from the detail of each device.
+     * One pass asks for at most $limit devices. When there are more, $turn says which part comes now,
+     * so the next passes read the rest. A device that was not asked for, or gave no answer, comes back
+     * with no "uplink" key: nothing is known about it in this pass.
      *
-     * @return list<array{mac: string, name: ?string, network: ?string}>
+     * @param  list<array<string, mixed>>  $devices
+     * @return list<array<string, mixed>>
+     */
+    public function withUplinks(PendingRequest $client, string $siteId, array $devices, int $limit, int $turn, string $prefix): array
+    {
+        $limit = max(1, $limit);
+        $part = $turn % max(1, (int) ceil(count($devices) / $limit));
+        $silent = false;
+        foreach ($devices as $i => $d) {
+            if ($d['uplink'] !== null) {
+                continue;
+            }
+            $detail = null;
+            if (! $silent && intdiv($i, $limit) === $part) {
+                try {
+                    $r = $client->get($prefix.str_replace(['{site}', '{device}'], [rawurlencode($siteId), rawurlencode((string) $d['id'])], self::DEVICE));
+                    $detail = $r->successful() ? $r->json() : null;
+                } catch (\Illuminate\Http\Client\ConnectionException) {
+                    // The controller stopped answering. The rest waits for a later pass, so one pass never waits once for each device.
+                    $silent = true;
+                }
+            }
+            if (! is_array($detail)) {
+                unset($devices[$i]['uplink']);
+
+                continue;
+            }
+            $up = data_get($detail, self::DEVICE_FIELDS['uplink']);
+            $devices[$i]['uplink'] = is_scalar($up) && (string) $up !== '' ? mb_substr((string) $up, 0, 64) : null;
+        }
+
+        return $devices;
+    }
+
+    /**
+     * The clients of a site, read in bounded pages. "device" is the id of the access point or switch the client is on.
+     * A client with no address of its own (a VPN connection) is left out.
+     *
+     * @return list<array{mac: string, name: ?string, wired: bool, device: ?string}>
      */
     public function clients(PendingRequest $client, string $siteId, int $pageSize, int $maxPages, string $prefix): array
     {
@@ -147,7 +200,7 @@ class UniFiAdapter
                 return;
             }
             $out[] = ['mac' => mb_substr($mac, 0, 32), 'name' => isset($c[$f['name']]) ? mb_substr((string) $c[$f['name']], 0, 120) : null,
-                'network' => isset($c[$f['network']]) ? mb_substr((string) $c[$f['network']], 0, 80) : null];
+                'wired' => ($c[$f['type']] ?? null) === $f['wired'], 'device' => isset($c[$f['device']]) ? mb_substr((string) $c[$f['device']], 0, 64) : null];
         });
 
         return $out;

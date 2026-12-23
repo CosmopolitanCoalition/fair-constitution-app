@@ -48,7 +48,7 @@ class Launcher
         ['id' => 'screens', 'path' => '/display/screens', 'group' => 'system', 'glyph' => '▦'],
         // Lane voice-join: the Machines and network page and the display box page, with the words that open them by voice.
         ['id' => 'machines', 'path' => '/machines', 'group' => 'system', 'glyph' => '▤', 'toolkit' => 'network',
-            'spoken' => ['machines', 'machines and network', 'machine and network', 'machines and networks', 'network page', 'monitoring']],
+            'spoken' => ['machines', 'machines and network', 'machine and network', 'machines and networks', 'network page', 'monitoring', 'network map', 'map of the network', 'network topology', 'topology']],
         ['id' => 'box', 'path' => '/display/box', 'group' => 'system', 'glyph' => '⏏',
             'spoken' => ['display box', 'box', 'the box', 'box settings', 'display box settings']],
     ];

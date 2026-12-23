@@ -1,0 +1,19 @@
+{
+ "meta": {
+  "rc": "ok"
+ },
+ "data": [
+  {
+   "subsystem": "wlan",
+   "status": "ok"
+  },
+  {
+   "subsystem": "wan",
+   "status": "ok"
+  },
+  {
+   "subsystem": "lan",
+   "status": "ok"
+  }
+ ]
+}

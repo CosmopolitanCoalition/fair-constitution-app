@@ -1,0 +1,63 @@
+{
+ "meta": {
+  "rc": "ok"
+ },
+ "data": [
+  {
+   "name": "Phone",
+   "mac": "02:00:5e:00:01:01",
+   "ip": "192.0.2.101",
+   "is_wired": false,
+   "network": "Default",
+   "ap_mac": "02:00:5e:00:00:03",
+   "essid": "Home",
+   "signal": -58
+  },
+  {
+   "name": "Tablet",
+   "mac": "02:00:5e:00:01:02",
+   "ip": "192.0.2.102",
+   "is_wired": false,
+   "network": "Default",
+   "ap_mac": "02:00:5e:00:00:04",
+   "essid": "Home",
+   "signal": -63
+  },
+  {
+   "name": "Laptop",
+   "mac": "02:00:5e:00:01:03",
+   "ip": "192.0.2.103",
+   "is_wired": false,
+   "network": "Default",
+   "ap_mac": "02:00:5e:00:00:03",
+   "essid": "Home",
+   "signal": -49
+  },
+  {
+   "name": "Garden camera",
+   "mac": "02:00:5e:00:01:04",
+   "ip": "192.0.2.104",
+   "is_wired": false,
+   "network": "Default",
+   "ap_mac": "02:00:5e:00:00:05",
+   "essid": "Things",
+   "signal": -71
+  },
+  {
+   "name": "Printer",
+   "mac": "02:00:5e:00:01:05",
+   "ip": "192.0.2.105",
+   "is_wired": true,
+   "network": "Default",
+   "sw_mac": "02:00:5e:00:00:02"
+  },
+  {
+   "name": "Desk computer",
+   "mac": "02:00:5e:00:01:06",
+   "ip": "192.0.2.106",
+   "is_wired": true,
+   "network": "Default",
+   "sw_mac": "02:00:5e:00:00:02"
+  }
+ ]
+}

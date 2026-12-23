@@ -1,0 +1,80 @@
+{
+ "offset": 0,
+ "limit": 25,
+ "count": 6,
+ "totalCount": 6,
+ "data": [
+  {
+   "type": "WIRELESS",
+   "id": "ca7cdde2-2652-53a0-ab71-30ee3cd030fc",
+   "name": "Phone",
+   "connectedAt": "2026-01-01T08:00:00Z",
+   "ipAddress": "192.0.2.101",
+   "access": {
+    "type": "DEFAULT"
+   },
+   "macAddress": "02:00:5e:00:01:01",
+   "uplinkDeviceId": "50d3b558-b5e4-5296-a0d7-7c52116aa9d4"
+  },
+  {
+   "type": "WIRELESS",
+   "id": "0f91d30c-be67-54fa-8c62-2ea6aecae06c",
+   "name": "Tablet",
+   "connectedAt": "2026-01-01T08:00:00Z",
+   "ipAddress": "192.0.2.102",
+   "access": {
+    "type": "DEFAULT"
+   },
+   "macAddress": "02:00:5e:00:01:02",
+   "uplinkDeviceId": "72e942d8-8ba7-5dde-a3c2-6262b37d12e3"
+  },
+  {
+   "type": "WIRELESS",
+   "id": "fe6c6967-646d-5863-851f-4af6884f7663",
+   "name": "Laptop",
+   "connectedAt": "2026-01-01T08:00:00Z",
+   "ipAddress": "192.0.2.103",
+   "access": {
+    "type": "DEFAULT"
+   },
+   "macAddress": "02:00:5e:00:01:03",
+   "uplinkDeviceId": "50d3b558-b5e4-5296-a0d7-7c52116aa9d4"
+  },
+  {
+   "type": "WIRELESS",
+   "id": "71294aac-d674-58fb-b134-f658523ae1e3",
+   "name": "Garden camera",
+   "connectedAt": "2026-01-01T08:00:00Z",
+   "ipAddress": "192.0.2.104",
+   "access": {
+    "type": "DEFAULT"
+   },
+   "macAddress": "02:00:5e:00:01:04",
+   "uplinkDeviceId": "6c2b8c46-6c4c-56e4-8651-28f9f65a7793"
+  },
+  {
+   "type": "WIRED",
+   "id": "ada2ee1c-a163-572b-85ef-7aa10b95e9be",
+   "name": "Printer",
+   "connectedAt": "2026-01-01T08:00:00Z",
+   "ipAddress": "192.0.2.105",
+   "access": {
+    "type": "DEFAULT"
+   },
+   "macAddress": "02:00:5e:00:01:05",
+   "uplinkDeviceId": "c6916516-2a9b-54b9-ad3e-6a1493a19c9f"
+  },
+  {
+   "type": "WIRED",
+   "id": "5e50ccb1-eba9-5a85-ba9a-6d471b2fc3b6",
+   "name": "Desk computer",
+   "connectedAt": "2026-01-01T08:00:00Z",
+   "ipAddress": "192.0.2.106",
+   "access": {
+    "type": "DEFAULT"
+   },
+   "macAddress": "02:00:5e:00:01:06",
+   "uplinkDeviceId": "c6916516-2a9b-54b9-ad3e-6a1493a19c9f"
+  }
+ ]
+}
