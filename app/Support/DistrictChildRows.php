@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
  * index, the districts of the one legislature and map with their members (the member list the
  * page needs anyway), and one grouped child count. The rows and values are the ones the old
  * statement returned: one row per child in id order, and the district with the lowest id when a
- * child is in two (pinned in DistrictPageSeatsTest).
+ * child is in two (pinned in DistrictPageSeatsTest). `district_ids` names every district of the
+ * child, so the page reads those few districts and not the whole map again.
  */
 final class DistrictChildRows
 {
@@ -21,7 +22,7 @@ final class DistrictChildRows
     private const MAX_BINDINGS = 60000;
 
     /** @return list<object> */
-    public static function read(string $scopeId, string $legislatureId, ?string $mapId, float $quota, ?int $chunk = null): array
+    public static function read(string $scopeId, string $legislatureId, ?string $mapId, float $quota, ?int $chunk = null, ?DistrictMemberReader $reader = null): array
     {
         $chunk = max(1, min(self::MAX_BINDINGS, $chunk ?? HostCapacity::sweepChunk()));
 
@@ -37,32 +38,24 @@ final class DistrictChildRows
             return [];
         }
 
-        $districts = [];
-        $rows = DB::table('legislature_districts')
-            ->where('legislature_id', $legislatureId)
-            ->whereNull('deleted_at')
-            ->when($mapId !== null, fn ($q) => $q->where('map_id', $mapId))
-            ->get(['id', 'seats', 'floor_override']);
-        foreach ($rows as $d) {
-            $districts[(string) $d->id] = $d;
-        }
+        $reader ??= new DistrictMemberReader($chunk);
+        $districts = $reader->districts($legislatureId, $mapId);
 
         $wanted = [];
         foreach ($children as $c) {
             $wanted[(string) $c->id] = true;
         }
         $districtOf = [];
-        foreach (array_chunk(array_keys($districts), $chunk) as $ids) {
-            $members = DB::table('legislature_district_jurisdictions')
-                ->whereIn('district_id', $ids)
-                ->whereNotNull('jurisdiction_id')
-                ->get(['district_id', 'jurisdiction_id']);
-            foreach ($members as $m) {
-                $jid = (string) $m->jurisdiction_id;
-                $did = (string) $m->district_id;
-                if (isset($wanted[$jid]) && (! isset($districtOf[$jid]) || strcmp($did, $districtOf[$jid]) < 0)) {
-                    $districtOf[$jid] = $did;
-                }
+        $allOf = [];   // every district a child is in: normally one
+        foreach ($reader->members(array_map('strval', array_keys($districts))) as $m) {
+            $jid = (string) $m->jurisdiction_id;
+            $did = (string) $m->district_id;
+            if ($m->jurisdiction_id === null || ! isset($wanted[$jid])) {
+                continue;
+            }
+            $allOf[$jid][] = $did;
+            if (! isset($districtOf[$jid]) || strcmp($did, $districtOf[$jid]) < 0) {
+                $districtOf[$jid] = $did;
             }
         }
 
@@ -72,6 +65,7 @@ final class DistrictChildRows
             $d = isset($districtOf[$id]) ? $districts[$districtOf[$id]] : null;
             $c->type_a_apportioned   = null;   // the caller asks the cascade
             $c->district_id          = $d?->id;
+            $c->district_ids         = $allOf[$id] ?? [];
             $c->district_seats       = $d?->seats;
             $c->floor_override       = $d?->floor_override;
             $c->child_count          = (int) ($counts[$id] ?? 0);

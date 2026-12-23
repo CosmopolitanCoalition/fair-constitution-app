@@ -346,6 +346,8 @@ final class OrgWorlds
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'kind' => $kind, 'voting_method' => 'stv_droop',
             'status' => Election::STATUS_RANKED_OPEN, 'trigger' => 'scheduled', 'board_id' => $board, 'ranked_opens_at' => $now->copy()->subDay(),
             'ranked_closes_at' => $now->copy()->addDay(), 'created_at' => $now, 'updated_at' => $now]);
+        // The step that opens a vote makes its ballot key (W-0762).
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(Election::query()->findOrFail($election));
         DB::table('election_races')->insert(['id' => $race, 'election_id' => $election, 'jurisdiction_id' => $place, 'seat_kind' => 'type_a',
             'seats' => $seats, 'finalist_count' => max(1, count($candidates)), 'electorate_type' => $electorate, 'status' => Election::STATUS_RANKED_OPEN,
             'created_at' => $now, 'updated_at' => $now]);

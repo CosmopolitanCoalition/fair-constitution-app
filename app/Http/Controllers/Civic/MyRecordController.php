@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Civic;
 use App\Domain\Ballots\BallotBox;
 use App\Domain\Engine\ConfirmedBy;
 use App\Domain\Engine\ConstitutionalEngine;
+use App\Domain\Engine\MadeBy;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
@@ -78,7 +79,7 @@ class MyRecordController extends Controller
     ) {
     }
 
-    /** One line of the person's own history. It holds no payload value but how the act was confirmed. */
+    /** One line of the person's own history. Of the payload it holds only how the act was confirmed and that the command line made it. */
     public static function entryRow(AuditEntry $entry): array
     {
         return [
@@ -92,6 +93,8 @@ class MyRecordController extends Controller
             'blocked_reason' => $entry->blocked_reason,
             // Ruling voice-mark-public: how the person confirmed the act. Null for a ballot.
             'confirmed_by'   => ConfirmedBy::of(($entry->payload ?? [])[ConfirmedBy::KEY] ?? null, $entry->ref, true),
+            // Ruling console-casts-ballot: the person sees when the command line cast a ballot in their name.
+            'made_by'        => MadeBy::of(($entry->payload ?? [])[MadeBy::KEY] ?? null),
         ];
     }
 

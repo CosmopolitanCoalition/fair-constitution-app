@@ -77,11 +77,16 @@ Schedule::command('app:notifications')->everyMinute()->withoutOverlapping(2)->ru
 // Connected Microsoft and Google accounts: calendar and contacts, copied every half hour. No account connected means one small query.
 // Tier 1 backup: the rows of real people, hourly, checked after each write.
 Schedule::command('backup:people')->hourly()->withoutOverlapping(50)->runInBackground()->onOneServer();
-// The chat databases and people's files, once a night. Then the newest checked backups go to the
-// backup target, each hour at half past. With no target set, the delivery ends in one small query.
-Schedule::command('backup:matrix')->dailyAt('02:10')->withoutOverlapping(600)->runInBackground()->onOneServer();
+// The chat databases each hour (W-0511) and people's files once a night. Then the newest checked and
+// sealed backups go to the backup target, each hour at half past. With no target set, the delivery
+// ends in one small query.
+Schedule::command('backup:matrix')->hourlyAt(10)->withoutOverlapping(600)->runInBackground()->onOneServer();
 Schedule::command('backup:files')->dailyAt('02:40')->withoutOverlapping(600)->runInBackground()->onOneServer();
 Schedule::command('backup:deliver')->hourlyAt(30)->withoutOverlapping(600)->runInBackground()->onOneServer();
+// W-0513: the whole database once a week and a full restore test once a month, only after the owner
+// chose the weekly dump (BACKUP_DATABASE_PLAN). Without the choice neither entry starts.
+Schedule::command('backup:database')->weeklyOn(0, '03:20')->when(fn () => app(\App\Services\Backup\DatabasePlan::class)->weekly())->withoutOverlapping(1440)->runInBackground()->onOneServer();
+Schedule::command('backup:restore-database --test')->monthlyOn(2, '03:40')->when(fn () => app(\App\Services\Backup\DatabasePlan::class)->weekly())->withoutOverlapping(1440)->runInBackground()->onOneServer();
 // Work row W-0920: a backup that did not run tells the owner, once for each backup. A few file reads.
 Schedule::call(fn () => app(\App\Services\Backup\BackupAlerts::class)->missed())->hourlyAt(45)->name('backup-missed')->withoutOverlapping(30)->onOneServer();
 
@@ -118,6 +123,12 @@ Schedule::command('messages:deliver')->everyMinute()->withoutOverlapping(2)->run
 Schedule::command('replication:run')->hourlyAt(45)->withoutOverlapping(240)->runInBackground()->onOneServer();
 // Domains and certificates: once a day, mark what ends soon and look up the record of verified domains again. No domains means one empty read.
 Schedule::command('domains:check')->dailyAt('03:40')->withoutOverlapping(30)->runInBackground()->onOneServer();
+// W-0824: each box renews its own certificate. Once a day the box asks again for each certificate that ends within 30 days. No certificate means one read of an empty folder.
+Schedule::command('mesh:renew-certs')->dailyAt('04:10')->withoutOverlapping(30)->runInBackground()->onOneServer();
+// W-0824: an authority box sends a new grant for each recorded name whose grant ends soon. No recorded grant means one read of a small file.
+Schedule::command('mesh:cert-grant refresh')->dailyAt('03:55')->withoutOverlapping(30)->runInBackground()->onOneServer();
+// W-0824, W-0673, W-0498: the list of names and certificates for port 443 is kept in step with the certificate folder. No certificate means one read of an empty folder.
+Schedule::command('node:tls-sites')->everyTenMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Relays of ended links end, owed "relay ended" messages are sent again, and a tunnel settings file that exists is kept in step. No relay means one small query.
 Schedule::command('node:relay-config --refresh')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Lane record-translation (W-0705): pending segments of public records are translated in bounded batches. Nothing waiting means two small queries.
@@ -248,6 +259,8 @@ Schedule::call(fn () => app(\App\Services\Setup\SetupProgressRollup::class)->ref
 // rule — never per request, never per approval; identities never leave
 // the approvals table). One chain entry per race per rollup.
 Schedule::job(new ApprovalStandingsRollupJob)->dailyAt('00:10')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
+// W-0757: the ballot mixer. Apart from every cast; a vote with few ballots waits for the close.
+Schedule::command('ballots:mix')->everyMinute()->withoutOverlapping()->onOneServer()->skip($worldFrozen);
 // W4 ⑥ — daily ranked-standings rollup (out-of-band decrypt; the ballot page reads its cache).
 Schedule::job(new \App\Jobs\Elections\RankedStandingsRollupJob)->dailyAt('00:15')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
 
@@ -364,6 +377,11 @@ Schedule::command('node:care-run')->everyMinute()->withoutOverlapping(10)->runIn
 Schedule::command('milestones:sweep')->dailyAt('01:40')->withoutOverlapping()->onOneServer()->skip($worldFrozen);
 // Lane node-mail (W-0501): sends the approved mail of the node's mail account, and keeps the mail server's domain list current. With the server off and nothing approved, each is one small read.
 Schedule::command('node:mail-send')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
+// W-0568, W-0547: copies the inbox of each connected mailbox, and sends their approved mail. No mailbox means one small read.
+Schedule::command('mailboxes:run copy')->everyThirtyMinutes()->withoutOverlapping(20)->runInBackground()->onOneServer();
+Schedule::command('mailboxes:run send')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
+// W-0501, W-0683: old rows of the mail log, the password requests and the ended confirmation links are removed in small steps.
+Schedule::command('node:mail-upkeep')->dailyAt('03:35')->withoutOverlapping(60)->runInBackground()->onOneServer();
 // W-0508: reads the offers of the boxes above, collects the mail of hosted inboxes, and removes mail nobody collected. With no offer and no inbox, a few small reads.
 Schedule::command('node:hosted-mail')->everyMinute()->withoutOverlapping(10)->runInBackground()->onOneServer();
 Schedule::command('node:mail-config')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer()
@@ -379,6 +397,12 @@ Schedule::call(fn () => \App\Services\Mesh\FilingAnswers::ready() ? app(\App\Ser
 Schedule::command('economy:linked-resend')->everyFiveMinutes()->withoutOverlapping(5)->runInBackground()->onOneServer();
 // Lane home-shares (W-0729): writes the home file share settings from the people and households of the node and scans the shared folders. No share sign-in means two small reads.
 Schedule::command('folders:generate')->everyMinute()->withoutOverlapping(5)->runInBackground()->onOneServer();
+
+// W-1107: the search figures of the sites that have a search data connection. No connection means one small indexed read.
+Schedule::command('sites:search-figures')->dailyAt('04:20')->withoutOverlapping(60)->runInBackground()->onOneServer();
+
+// W-1106: the Discord roles of membership levels that a change missed. No member with a Discord ID means one small read.
+Schedule::command('discord:roles-sweep')->hourly()->withoutOverlapping(30)->runInBackground()->onOneServer();
 
 // The translations board reads every language catalogue for its matrix. On a slow disk the first read takes
 // minutes, so the scheduler keeps the kept rows warm: a row is read again only when its files changed.

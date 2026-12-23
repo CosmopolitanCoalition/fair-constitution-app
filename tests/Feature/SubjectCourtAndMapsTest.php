@@ -267,6 +267,56 @@ class SubjectCourtAndMapsTest extends TestCase
         $this->assertSame(['archived', 'active', 'active', 'rejected'], [$status[$filed['map_id']], $status[$again['map_id']], $status[$other['map_id']], $status[$failed['map_id']]]);
     }
 
+    /**
+     * Operator ruling 2026-12-23 (court-map-votes): two thirds of all serving members in each chamber adopt
+     * the map of a court's areas. The map of the legislature and of a municipal area keeps the ordinary
+     * majority. Five members serve: two thirds is 4, the majority is 3.
+     */
+    public function test_a_court_map_takes_two_thirds_of_all_serving_members_and_other_maps_take_the_majority(): void
+    {
+        $water = $this->court($this->place, 'Water Court', ['subject' => 'Water']);
+        $north = $this->placeIn('North', $this->place);
+        $bo = $this->userOf($this->members['bo']);
+        $act = fn (string $type, string $id) => $this->file('F-LEG-054', $bo, ['legislature_id' => $this->legislature, 'holder_type' => $type,
+            'holder_id' => $id, 'purpose' => 'Water cases', 'name' => 'Water districts', 'areas' => [['name' => 'Upper river', 'places' => [$north]]]]);
+        $cast = function (string $voteId, int $yes): void {
+            foreach (array_values($this->members) as $i => $member) {
+                if (ChamberVote::query()->findOrFail($voteId)->status !== 'open') {
+                    break;
+                }
+                $this->file('F-LEG-004', $this->userOf($member), ['vote_id' => $voteId, 'value' => $i < $yes ? 'yes' : 'no']);
+            }
+        };
+        $basis = fn (string $voteId) => ChamberVote::query()->findOrFail($voteId)->threshold_basis;
+        $status = fn (array $filed) => InstitutionMap::query()->findOrFail($filed['map_id'])->status;
+
+        // A court map: 3 of 5 is the majority and is not enough.
+        $three = $act('judiciary', $water);
+        $this->assertSame(ChamberVote::BASIS_SUPERMAJORITY, $basis($three['vote_id']));
+        $cast($three['vote_id'], 3);
+        $this->assertNotSame('open', ChamberVote::query()->findOrFail($three['vote_id'])->status);
+        $this->assertSame(InstitutionMap::STATUS_REJECTED, $status($three));
+        $this->assertSame(['rejected'], array_column(app(InstitutionMaps::class)->of('judiciary', $water), 'status'), 'no map of the court is in force');
+
+        // A court map: 4 of 5 is two thirds of all serving members and adopts it.
+        $four = $act('judiciary', $water);
+        $this->assertSame(ChamberVote::BASIS_SUPERMAJORITY, $basis($four['vote_id']));
+        $cast($four['vote_id'], 4);
+        $this->assertSame('active', $status($four));
+
+        // The general court of the place is a court too: the same two thirds.
+        $general = $act('judiciary', $this->general);
+        $this->assertSame(ChamberVote::BASIS_SUPERMAJORITY, $basis($general['vote_id']));
+
+        // The map of the legislature and of a municipal area: the majority, 3 of 5, adopts it.
+        foreach (['legislature' => $this->legislature, 'place' => $this->place] as $type => $id) {
+            $filed = $act($type, $id);
+            $this->assertSame(ChamberVote::BASIS_MAJORITY, $basis($filed['vote_id']));
+            $cast($filed['vote_id'], 3);
+            $this->assertSame('active', $status($filed), $type);
+        }
+    }
+
     public function test_a_legislature_a_municipal_area_and_an_organization_may_each_hold_a_map(): void
     {
         $north = $this->placeIn('North', $this->place);

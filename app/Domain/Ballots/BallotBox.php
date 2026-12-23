@@ -10,10 +10,13 @@ use App\Models\ElectionRace;
 use App\Models\ReferendumQuestion;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Services\Federation\Copy\MeshCopyBatches;
+use App\Support\DemoMode;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -27,15 +30,27 @@ use RuntimeException;
  *   1. envelope insert (voter-linked, content-free) — the DB unique
  *      (race_id, user_id, kind) is the double-vote authority; a unique
  *      violation surfaces as DoubleVoteException (citation Art. II §2).
- *   2. per-election data key ensured (generated under row lock on first
- *      ballot if WI-B3's ranked_open hook hasn't already — two concurrent
- *      first ballots can never mint two keys).
- *   3. ballot insert (content, voter-free): sodium-encrypted canonical
+ *   2. the PUBLIC half of the election key is read (W-0762). It was made
+ *      when the ranked window opened (ensureElectionKey). The cast never
+ *      makes, unwraps or holds the half that opens a ballot.
+ *   3. ballot (content, voter-free): sodium-encrypted canonical
  *      rankings, fresh 32-byte salt, ballot_hash = sha256(salt ‖ canonical),
  *      HOUR-TRUNCATED cast_bucket — deliberately NO other timestamp
  *      anywhere on the row (wall-clock insert time is a linking channel).
+ *      It goes CLOSED into the waiting room `ballot_pool`, never straight
+ *      into `ballots` (W-0757).
  * Returns the {ballot_hash, salt} receipt — shown once, stored nowhere
  * voter-linked.
+ *
+ * THE MIXER (W-0757). PostgreSQL keeps the place and the transaction of a
+ * row, and envelope and ballot are written in one transaction. So a ballot
+ * row written at the cast could be paired with its voter by position. mix()
+ * runs apart from every cast. It moves waiting ballots into `ballots` in
+ * groups of SMALLEST_CROWD or more, in hash order, with new random ids and
+ * one hour for the group, and it always leaves SMALLEST_CROWD ballots
+ * behind. The waiting row itself shows no fingerprint, no salt and no
+ * length. drain() empties the room when the vote is closed. Every read for a
+ * count sees both the mixed and the waiting ballots.
  *
  * AUDIT DISCIPLINE (§B.5.6) — exactly ONE chain entry per ballot, payload
  * participation ONLY ({race_id, envelope_id}): NEVER the ballot_hash
@@ -61,6 +76,13 @@ use RuntimeException;
  */
 class BallotBox
 {
+    /**
+     * W-0759: the smallest number of ballots that hides one voter. The daily preview of a race is
+     * shown from this many ballots on, and changes only after this many new ballots. Desk default
+     * of 2026-12-23: the number of the batch rule of 2026-12-20.
+     */
+    public const SMALLEST_CROWD = 20;
+
     public function __construct(
         private readonly AuditService $audit,
     ) {
@@ -154,24 +176,14 @@ class BallotBox
                 throw new DoubleVoteException(Ballot::KIND_REFERENDUM);
             }
 
-            // 2. Per-election data key (the same wrapped key as ranked).
-            $dataKey = $this->ensureElectionKey($election);
+            // 2. The public half of the election key (the same pair as ranked).
+            $publicKey = self::closingKey($election);
 
-            // 3. Anonymous ballot row.
+            // 3. The anonymous ballot, closed, into the waiting room.
             $salt = BallotCrypto::newSaltHex();
             $hash = BallotCrypto::commitmentHash($salt, $canonical);
 
-            Ballot::create([
-                'id'                     => (string) Str::uuid(), // random v4 — see write()
-                'race_id'                => null,
-                'kind'                   => Ballot::KIND_REFERENDUM,
-                'referendum_question_id' => $question->id,
-                'payload_encrypted'      => BallotCrypto::encryptCanonical($canonical, $dataKey),
-                'salt'                   => $salt,
-                'ballot_hash'            => $hash,
-                'cast_bucket'            => CarbonImmutable::now('UTC')->startOfHour(),
-                'counted'                => false,
-            ]);
+            $this->putInPool('referendum_question_id', (string) $question->id, BallotCrypto::sealCanonical($canonical, $publicKey), $salt, $hash, $publicKey);
 
             return [
                 new BallotReceipt($hash, $salt),
@@ -249,39 +261,12 @@ class BallotBox
      */
     public function decryptReferendumForCount(ReferendumQuestion $question): Generator
     {
-        $query = Ballot::query()
-            ->where('referendum_question_id', $question->id)
-            ->where('kind', Ballot::KIND_REFERENDUM)
-            ->orderBy('ballot_hash');
-
-        if (! $query->clone()->exists()) {
-            return;
-        }
-
-        $election = $question->election()->firstOrFail();
-
-        if ($election->ballot_key_wrapped === null) {
-            throw new RuntimeException(
-                "Question {$question->id} has ballots but election {$election->id} has no wrapped ballot key."
-            );
-        }
-
-        $dataKey = BallotCrypto::unwrapDataKey($election->ballot_key_wrapped, self::kek());
-
-        foreach ($query->cursor() as $ballot) {
-            $canonical = BallotCrypto::decryptToCanonical($ballot->payload_encrypted, $dataKey);
-
-            if (! hash_equals($ballot->ballot_hash, BallotCrypto::commitmentHash($ballot->salt, $canonical))) {
-                throw new RuntimeException(
-                    "Ballot {$ballot->id} failed commitment re-verification. Tampering or key mismatch; aborting count."
-                );
-            }
-
-            $decoded = BallotCrypto::decryptReferendum($ballot->payload_encrypted, $dataKey);
+        foreach ($this->opened('referendum_question_id', (string) $question->id) as [$canonical, $what]) {
+            $decoded = BallotCrypto::referendumFrom($canonical);
 
             if ($decoded['question_id'] !== strtolower((string) $question->id)) {
                 throw new RuntimeException(
-                    "Ballot {$ballot->id} payload names a different question. Mis-filed row; aborting count."
+                    "{$what} payload names a different question. Mis-filed row; aborting count."
                 );
             }
 
@@ -343,27 +328,14 @@ class BallotBox
             throw new DoubleVoteException($kind);
         }
 
-        // 2. Per-election data key.
-        $dataKey = $this->ensureElectionKey($election);
+        // 2. The public half of the election key.
+        $publicKey = self::closingKey($election);
 
-        // 3. Anonymous ballot row.
+        // 3. The anonymous ballot, closed, into the waiting room.
         $salt = BallotCrypto::newSaltHex();
         $hash = BallotCrypto::commitmentHash($salt, $canonical);
 
-        Ballot::create([
-            // EXPLICIT random v4 — Ballot uses HasUuids, whose default
-            // client-generated id is ORDERED (time-encoding); a
-            // time-ordered PK would leak precise insert time and defeat
-            // cast_bucket truncation (design: "random — no sequence").
-            'id'                => (string) Str::uuid(),
-            'race_id'           => $race->id,
-            'kind'              => $kind,
-            'payload_encrypted' => BallotCrypto::encryptCanonical($canonical, $dataKey),
-            'salt'              => $salt,
-            'ballot_hash'       => $hash,
-            'cast_bucket'       => CarbonImmutable::now('UTC')->startOfHour(),
-            'counted'           => false,
-        ]);
+        $this->putInPool('race_id', (string) $race->id, BallotCrypto::sealCanonical($canonical, $publicKey), $salt, $hash, $publicKey);
 
         return [
             new BallotReceipt($hash, $salt),
@@ -374,7 +346,7 @@ class BallotBox
     /**
      * Decrypt a race's ranked ballots for tabulation — see the TRUST
      * BOUNDARY note in the class docblock. Yields one ordered candidacy-id
-     * list per ballot, in ballot_hash order (deterministic and decorrelated
+     * list per ballot, in the order of opened(): by ballot_hash (deterministic and decorrelated
      * from insertion order; BallotSet grouping erases order anyway).
      *
      * Every ballot's commitment is re-verified on the way out
@@ -385,85 +357,363 @@ class BallotBox
      */
     public function decryptForCount(ElectionRace $race): Generator
     {
-        $query = Ballot::query()
-            ->where('race_id', $race->id)
-            ->where('kind', Ballot::KIND_RANKED)
-            ->orderBy('ballot_hash');
+        foreach ($this->opened('race_id', (string) $race->id) as [$canonical]) {
+            yield BallotCrypto::rankingsFrom($canonical);
+        }
+    }
 
-        if (! $query->clone()->exists()) {
+    // ── The waiting room and the mixer (W-0757) ──────────────────────────────────────────────────
+
+    /** The waiting room. This class alone names it. */
+    private const POOL = 'ballot_pool';
+
+    /** The most ballots one step of the mixer moves, or one read of the waiting room opens. */
+    private const MIX_STEP = 500;
+
+    /** Puts one new ballot, closed, into the waiting room. */
+    private function putInPool(string $column, string $of, string $payload, string $salt, string $hash, string $publicKey): void
+    {
+        DB::table(self::POOL)->insert([
+            'id' => (string) Str::uuid(), // random v4: an ordered id would encode the time
+            $column => $of,
+            'sealed' => BallotCrypto::sealWaiting(['payload' => $payload, 'salt' => $salt, 'hash' => $hash], $publicKey),
+            'seek' => BallotCrypto::seekValue($hash, (string) config('app.key')),
+            'cast_bucket' => CarbonImmutable::now('UTC')->startOfHour(),
+        ]);
+    }
+
+    /**
+     * Mixes the waiting ballots of every open vote. A race or question is mixed when twice
+     * SMALLEST_CROWD ballots wait, so that a group holds at least SMALLEST_CROWD ballots and as many
+     * stay behind. There is no timer: a slow vote waits for the close, because a small group would
+     * point at its voters. Nothing here runs in the request of a voter.
+     *
+     * @return array{groups: int, mixed: int, stuck: int}
+     */
+    public function mix(): array
+    {
+        $groups = 0;
+        $mixed = 0;
+        $stuck = 0;
+        foreach (['race_id', 'referendum_question_id'] as $column) {
+            $ready = DB::table(self::POOL)->whereNotNull($column)->groupBy($column)
+                ->havingRaw('count(*) >= ? or count(seek) < count(*)', [2 * self::SMALLEST_CROWD])->pluck($column);
+            foreach ($ready as $of) {
+                $groups++;
+                try {
+                    $this->findable($column, (string) $of);
+                    // On a demo box the acts of a visitor are taken back row by row, so a ballot stays where it was written.
+                    while (! DemoMode::active() && ($n = $this->move($column, (string) $of, self::SMALLEST_CROWD)) > 0) {
+                        $mixed += $n;
+                    }
+                } catch (RuntimeException $e) {
+                    // The key of this vote is not on this box yet, or does not open its ballots. The other votes go on.
+                    $stuck++;
+                    Log::warning('A vote was not mixed: '.$e->getMessage());
+                }
+            }
+        }
+
+        return ['groups' => $groups, 'mixed' => $mixed, 'stuck' => $stuck];
+    }
+
+    /**
+     * Empties the waiting room of one race or question whose vote is closed. The jobs that publish
+     * and count call it first. While the vote is open it moves nothing. Returns how many moved.
+     */
+    public function drain(ElectionRace|ReferendumQuestion $of): int
+    {
+        $election = $of->election()->first();
+        if ($election === null || $election->status === Election::STATUS_RANKED_OPEN) {
+            return 0;
+        }
+        $moved = 0;
+        while (($n = $this->move(self::columnOf($of), (string) $of->getKey(), 0)) > 0) {
+            $moved += $n;
+        }
+
+        return $moved;
+    }
+
+    /** The fingerprints of every ballot of a race or question, mixed and waiting, in their own order. */
+    public function hashesForCount(ElectionRace|ReferendumQuestion $of): array
+    {
+        $hashes = [];
+        foreach ($this->waiting(self::columnOf($of), (string) $of->getKey()) as $parts) {
+            $hashes[$parts['hash']] = true;
+        }
+        // The waiting ballots are read first: a ballot that is mixed between the two reads is then seen twice, never missed.
+        foreach (Ballot::query()->where(self::columnOf($of), $of->getKey())->toBase()->select('ballot_hash')->cursor() as $row) {
+            $hashes[(string) $row->ballot_hash] = true;
+        }
+        $hashes = array_map(strval(...), array_keys($hashes));
+        sort($hashes, SORT_STRING);
+
+        return $hashes;
+    }
+
+    /**
+     * The public receipt check: is there a ballot with this fingerprint, mixed or waiting? It opens nothing.
+     *
+     * @return array{cast_bucket: ?CarbonImmutable, counted: bool}|null
+     */
+    public function receipt(string $hash): ?array
+    {
+        $waits = DB::table(self::POOL)->where('seek', BallotCrypto::seekValue($hash, (string) config('app.key')))->first(['cast_bucket']);
+        if ($waits !== null) {
+            return ['cast_bucket' => CarbonImmutable::parse($waits->cast_bucket, 'UTC'), 'counted' => false];
+        }
+        $ballot = Ballot::query()->where('ballot_hash', $hash)->first(['cast_bucket', 'counted']);
+
+        return $ballot === null ? null
+            : ['cast_bucket' => $ballot->cast_bucket !== null ? CarbonImmutable::instance($ballot->cast_bucket) : null, 'counted' => (bool) $ballot->counted];
+    }
+
+    private static function columnOf(ElectionRace|ReferendumQuestion $of): string
+    {
+        return $of instanceof ElectionRace ? 'race_id' : 'referendum_question_id';
+    }
+
+    /**
+     * One step of the mixer: one transaction that takes waiting ballots by their random ids, writes
+     * them into `ballots` in hash order under new ids and one hour, and removes them from the room.
+     * $leave is how many stay behind, and also the smallest group. Zero is the closed vote.
+     */
+    private function move(string $column, string $of, int $leave): int
+    {
+        return DB::transaction(function () use ($column, $of, $leave): int {
+            if (DB::getDriverName() === 'pgsql') {
+                DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['cga.ballots.mix:'.$of]);
+            }
+            $query = fn () => DB::table(self::POOL)->where($column, $of)
+                ->when($leave > 0 && $this->copyRuns(), fn ($q) => $q->whereNotExists(fn ($h) => $h->selectRaw('1')->from('mesh_copy_held')
+                    ->where('mesh_copy_held.table_name', self::POOL)
+                    ->whereRaw('mesh_copy_held.row_pk = '.(DB::getDriverName() === 'pgsql' ? self::POOL.'.id::text' : self::POOL.'.id'))));
+            $take = min(self::MIX_STEP, $query()->count() - $leave);
+            if ($take < max(1, $leave)) {
+                return 0;
+            }
+            $rows = $query()->orderBy('id')->limit($take)->get(['id', 'sealed']);
+            $key = $this->openingKey($column, $of);
+            $new = [];
+            foreach ($rows as $row) {
+                $parts = BallotCrypto::openWaiting((string) $row->sealed, $key);
+                $new[$parts['hash']] = $parts;
+            }
+            // A ballot that a copy from another box already brought is not new here.
+            $known = Ballot::query()->whereIn('ballot_hash', array_map(strval(...), array_keys($new)))->pluck('ballot_hash')->all();
+            $new = array_diff_key($new, array_flip($known));
+            if ($known !== [] && count($new) < $leave) {
+                // Too few new ones for a group. The known ones leave the room, the new ones wait on.
+                $gone = $rows->filter(fn ($r) => ! isset($new[BallotCrypto::openWaiting((string) $r->sealed, $key)['hash']]));
+                DB::table(self::POOL)->whereIn('id', $gone->pluck('id')->all())->delete();
+
+                return $gone->count();
+            }
+            ksort($new, SORT_STRING);
+            $hour = CarbonImmutable::now('UTC')->startOfHour();
+            foreach (array_chunk(array_values($new), 100) as $chunk) {
+                Ballot::query()->toBase()->insert(array_map(fn (array $p): array => [
+                    'id' => (string) Str::uuid(),
+                    'race_id' => $column === 'race_id' ? $of : null,
+                    'kind' => $column === 'race_id' ? Ballot::KIND_RANKED : Ballot::KIND_REFERENDUM,
+                    'referendum_question_id' => $column === 'race_id' ? null : $of,
+                    'payload_encrypted' => $p['payload'],
+                    'salt' => $p['salt'],
+                    'ballot_hash' => $p['hash'],
+                    'cast_bucket' => $hour,
+                    'counted' => false,
+                ], $chunk));
+            }
+            DB::table(self::POOL)->whereIn('id', $rows->pluck('id')->all())->delete();
+
+            return $rows->count();
+        });
+    }
+
+    /**
+     * True while this box sends the copy of its communities to another box. A waiting ballot then
+     * stays until its copy and the key of its copy batch have gone out (MeshCopyBatches::prune
+     * removes its line), so the box that keeps the copy never misses it.
+     */
+    private function copyRuns(): bool
+    {
+        return MeshCopyBatches::ready() && DB::table('mesh_copy_peers')->where('active', true)->exists();
+    }
+
+    /** Gives the waiting ballots that came from another box their value for the receipt check. One bounded step. */
+    private function findable(string $column, string $of): void
+    {
+        $rows = DB::table(self::POOL)->where($column, $of)->whereNull('seek')->orderBy('id')->limit(self::MIX_STEP)->get(['id', 'sealed']);
+        if ($rows->isEmpty()) {
             return;
         }
-
-        $election = $race->election()->firstOrFail();
-
-        if ($election->ballot_key_wrapped === null) {
-            throw new RuntimeException(
-                "Race {$race->id} has ballots but election {$election->id} has no wrapped ballot key. Key was lost or rows were written outside BallotBox."
-            );
-        }
-
-        $dataKey = BallotCrypto::unwrapDataKey($election->ballot_key_wrapped, self::kek());
-
-        foreach ($query->cursor() as $ballot) {
-            $canonical = BallotCrypto::decryptToCanonical($ballot->payload_encrypted, $dataKey);
-
-            if (! hash_equals($ballot->ballot_hash, BallotCrypto::commitmentHash($ballot->salt, $canonical))) {
-                throw new RuntimeException(
-                    "Ballot {$ballot->id} failed commitment re-verification. Tampering or key mismatch; aborting count."
-                );
-            }
-
-            yield BallotCrypto::decryptRankings($ballot->payload_encrypted, $dataKey);
+        $key = $this->openingKey($column, $of);
+        foreach ($rows as $row) {
+            DB::table(self::POOL)->where('id', $row->id)->update(['seek' => BallotCrypto::seekValue(BallotCrypto::openWaiting((string) $row->sealed, $key)['hash'], (string) config('app.key'))]);
         }
     }
 
     /**
-     * Ensure the election has a wrapped data key, returning the RAW key.
+     * The waiting ballots of one race or question, opened, in bounded reads.
      *
-     * The elections.ballot_key_wrapped writer (the only one): WI-B3's
-     * ranked_open transition calls this once up front; commit() calls it
-     * defensively per ballot. Generation runs under a row lock so two
-     * concurrent first-ballots can never mint different keys (which would
-     * leave earlier ballots undecryptable).
+     * @return Generator<int, array{payload: string, salt: string, hash: string}>
+     */
+    private function waiting(string $column, string $of): Generator
+    {
+        $after = null;
+        $key = null;
+        do {
+            $rows = DB::table(self::POOL)->where($column, $of)->when($after !== null, fn ($q) => $q->where('id', '>', $after))
+                ->orderBy('id')->limit(self::MIX_STEP)->get(['id', 'sealed']);
+            if ($rows->isEmpty()) {
+                return;
+            }
+            $key ??= $this->openingKey($column, $of);
+            $step = [];
+            foreach ($rows as $row) {
+                $step[] = BallotCrypto::openWaiting((string) $row->sealed, $key);
+            }
+            usort($step, fn (array $a, array $b): int => strcmp($a['hash'], $b['hash']));
+            yield from $step;
+            $after = $rows->last()->id;
+        } while ($rows->count() === self::MIX_STEP);
+    }
+
+    /**
+     * Every ballot of one race or question, opened and checked against its fingerprint: the waiting
+     * ones first, then the mixed ones, each part in hash order. A ballot is given once.
+     *
+     * @return Generator<int, array{0: string, 1: string}> the canonical text and a name for an error
+     */
+    private function opened(string $column, string $of): Generator
+    {
+        $key = null;
+        $check = function (string $payload, string $salt, string $hash, string $what) use (&$key, $column, $of): string {
+            $key ??= $this->openingKey($column, $of);
+            $canonical = BallotCrypto::decryptToCanonical($payload, $key);
+
+            if (! hash_equals($hash, BallotCrypto::commitmentHash($salt, $canonical))) {
+                throw new RuntimeException(
+                    "{$what} failed commitment re-verification. Tampering or key mismatch; aborting count."
+                );
+            }
+
+            return $canonical;
+        };
+        $seen = [];
+        foreach ($this->waiting($column, $of) as $p) {
+            if (! isset($seen[$p['hash']])) {
+                $seen[$p['hash']] = true;
+                yield [$check($p['payload'], $p['salt'], $p['hash'], 'A waiting ballot'), 'A waiting ballot'];
+            }
+        }
+        foreach (Ballot::query()->where($column, $of)->orderBy('ballot_hash')->cursor() as $ballot) {
+            if (! isset($seen[$ballot->ballot_hash])) {
+                yield [$check($ballot->payload_encrypted, $ballot->salt, $ballot->ballot_hash, "Ballot {$ballot->id}"), "Ballot {$ballot->id}"];
+            }
+        }
+    }
+
+    /** The key that opens the ballots of one race or question. A missing key stops the count. */
+    private function openingKey(string $column, string $of): string
+    {
+        $unit = $column === 'race_id' ? ElectionRace::query()->findOrFail($of) : ReferendumQuestion::query()->findOrFail($of);
+        $election = $unit->election()->firstOrFail();
+
+        if ($election->ballot_key_wrapped === null) {
+            throw new RuntimeException(
+                ($column === 'race_id' ? 'Race' : 'Question')." {$of} has ballots but election {$election->id} has no wrapped ballot key. Key was lost or rows were written outside BallotBox."
+            );
+        }
+
+        $key = BallotCrypto::unwrapDataKey($election->ballot_key_wrapped, self::kek());
+        if ($election->ballot_public_key !== null && ! hash_equals(BallotCrypto::publicKeyOf($key), (string) $election->ballot_public_key)) {
+            throw new RuntimeException("The two halves of the ballot key of election {$election->id} do not match. The public half was changed.");
+        }
+
+        return $key;
+    }
+
+    /**
+     * What a cast closes a ballot with: the public half of the election key, and nothing else. An
+     * election with no public half yet takes no ballot. The minute run (openVotes) makes the half.
+     */
+    private static function closingKey(Election $election): string
+    {
+        if ($election->ballot_public_key === null) {
+            throw new ConstitutionalViolation(__('The ballot box of this election is not ready yet. Try again in one minute.'), 'Art. II §2 · as implemented');
+        }
+
+        return (string) $election->ballot_public_key;
+    }
+
+    /**
+     * Gives an open election its key pair when it has none: an election that was open when this
+     * change arrived on the box, or one whose opening step did not finish. The minute run calls it,
+     * never a cast. One bounded step. Returns how many elections got their public half.
+     */
+    public function openVotes(int $limit = 200): int
+    {
+        $done = 0;
+        foreach (Election::query()->where('status', Election::STATUS_RANKED_OPEN)->whereNull('ballot_public_key')->orderBy('id')->limit($limit)->get() as $election) {
+            try {
+                $this->ensureElectionKey($election);
+                $done++;
+            } catch (RuntimeException $e) {
+                Log::warning("The ballot key of election {$election->id} is not ready: ".$e->getMessage());
+            }
+        }
+
+        return $done;
+    }
+
+    /**
+     * Ensure the election has its key pair, and return the PUBLIC half (W-0762).
+     *
+     * The elections.ballot_key_wrapped writer (the only one besides the re-wrap): the step that
+     * opens the ranked window calls this (AdvanceElectionPhaseJob), and openVotes() for an election
+     * that missed it. A cast never calls it. Generation runs under a row lock, so two calls at once
+     * can never mint two pairs (which would leave earlier ballots undecryptable).
      *
      * Key generation is a state change → audited (no key material in the
      * payload, obviously).
      */
     public function ensureElectionKey(Election $election): string
     {
-        $kek = self::kek();
-
-        if ($election->ballot_key_wrapped !== null) {
-            return BallotCrypto::unwrapDataKey($election->ballot_key_wrapped, $kek);
+        if ($election->ballot_key_wrapped !== null && $election->ballot_public_key !== null) {
+            return (string) $election->ballot_public_key;
         }
 
-        return DB::transaction(function () use ($election, $kek): string {
+        return DB::transaction(function () use ($election): string {
             $fresh = Election::query()->whereKey($election->id)->lockForUpdate()->firstOrFail();
+            $new = $fresh->ballot_key_wrapped === null;
 
-            if ($fresh->ballot_key_wrapped !== null) {
-                $election->ballot_key_wrapped = $fresh->ballot_key_wrapped;
-
-                return BallotCrypto::unwrapDataKey($fresh->ballot_key_wrapped, $kek);
+            if ($new || $fresh->ballot_public_key === null) {
+                $dataKey = $new ? BallotCrypto::generateDataKey() : BallotCrypto::unwrapDataKey($fresh->ballot_key_wrapped, self::kek());
+                $fresh->forceFill([
+                    'ballot_key_wrapped' => $new ? BallotCrypto::wrapDataKey($dataKey, self::kek()) : $fresh->ballot_key_wrapped,
+                    'ballot_public_key' => BallotCrypto::publicKeyOf($dataKey),
+                ])->save();
+                sodium_memzero($dataKey);
             }
 
-            $dataKey = BallotCrypto::generateDataKey();
-
-            $fresh->forceFill([
-                'ballot_key_wrapped' => BallotCrypto::wrapDataKey($dataKey, $kek),
-            ])->save();
-
             $election->ballot_key_wrapped = $fresh->ballot_key_wrapped;
+            $election->ballot_public_key = $fresh->ballot_public_key;
+            $election->syncOriginalAttributes(['ballot_key_wrapped', 'ballot_public_key']);
 
-            $this->audit->append(
-                module: 'elections',
-                event: 'election.ballot_key_generated',
-                payload: ['election_id' => $election->id],
-                ref: 'WF-CIV-04',
-                actorId: null,
-                jurisdictionId: $fresh->jurisdiction_id,
-            );
+            if ($new) {
+                $this->audit->append(
+                    module: 'elections',
+                    event: 'election.ballot_key_generated',
+                    payload: ['election_id' => $election->id],
+                    ref: 'WF-CIV-04',
+                    actorId: null,
+                    jurisdictionId: $fresh->jurisdiction_id,
+                );
+            }
 
-            return $dataKey;
+            return (string) $fresh->ballot_public_key;
         });
     }
 
@@ -486,8 +736,8 @@ class BallotBox
         return $n;
     }
 
-    /** The two secrecy tables, as the mesh copy names them. */
-    public const MESH_COPY_TABLES = ['ballot_envelopes', 'ballots'];
+    /** The secrecy tables, as the mesh copy names them. */
+    public const MESH_COPY_TABLES = ['ballot_envelopes', self::POOL, 'ballots'];
 
     /**
      * The rows of one secrecy table by id, for the copy of a community to another node.
@@ -510,6 +760,8 @@ class BallotBox
         }
         $rows = match ($table) {
             'ballots' => Ballot::query()->whereIn('id', $ids)->orderBy('id')->toBase()->get(),
+            // The value for the receipt check is made with the application key of this box. The other box makes its own.
+            self::POOL => DB::table(self::POOL)->whereIn('id', $ids)->orderBy('id')->get(['id', 'race_id', 'referendum_question_id', 'sealed', 'cast_bucket']),
             'ballot_envelopes' => BallotEnvelope::query()->whereIn('id', $ids)->orderBy('id')->toBase()->get(),
             default => throw new RuntimeException("[$table] is not a ballot table."),
         };
@@ -522,6 +774,7 @@ class BallotBox
     {
         $query = match ($table) {
             'ballots' => Ballot::query(),
+            self::POOL => Ballot::query()->from(self::POOL),
             'ballot_envelopes' => BallotEnvelope::query(),
             default => throw new RuntimeException("[$table] is not a ballot table."),
         };
@@ -541,6 +794,7 @@ class BallotBox
     {
         $columns = match ($table) {
             'ballots' => ['id', 'race_id', 'kind', 'referendum_question_id', 'payload_encrypted', 'salt', 'ballot_hash', 'cast_bucket', 'counted'],
+            self::POOL => ['id', 'race_id', 'referendum_question_id', 'sealed', 'cast_bucket'],
             'ballot_envelopes' => ['id', 'race_id', 'user_id', 'kind', 'referendum_question_id', 'committed_at', 'created_at'],
             default => throw new RuntimeException("[$table] is not a ballot table."),
         };
@@ -554,6 +808,8 @@ class BallotBox
                 // The count of this node decides what is counted here.
                 $clean['counted'] = false;
                 $new += Ballot::insertOrIgnore($clean);
+            } elseif ($table === self::POOL) {
+                $new += DB::table(self::POOL)->insertOrIgnore($clean);
             } else {
                 $new += BallotEnvelope::insertOrIgnore($clean);
             }
@@ -578,6 +834,7 @@ class BallotBox
 
         return match ($table) {
             'ballots' => Ballot::query()->whereIn('id', $ids)->where('counted', false)->toBase()->delete(),
+            self::POOL => DB::table(self::POOL)->whereIn('id', $ids)->delete(),
             'ballot_envelopes' => BallotEnvelope::query()->whereIn('id', $ids)->toBase()->delete(),
             default => throw new RuntimeException("[$table] is not a ballot table."),
         };

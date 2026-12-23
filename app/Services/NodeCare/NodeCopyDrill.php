@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Backup\BackupSeal;
 use App\Services\Backup\BackupStore;
 use App\Services\Backup\FilesBackup;
+use App\Services\Backup\SealedFolder;
 use App\Services\Mesh\WaitingDeliveries;
 use App\Support\RealPeople;
 use Illuminate\Support\Facades\DB;
@@ -248,15 +249,22 @@ class NodeCopyDrill
     private function fileFromCopy(object $copy, string $backupKey, string $scratch, string $name): array
     {
         $reader = $this->reader($copy, $backupKey);
+        $reader->save('manifest.json', "$scratch/manifest.json");
+        $folder = SealedFolder::of((array) json_decode((string) file_get_contents("$scratch/manifest.json"), true), $backupKey);
+        // An older copy holds clear archives inside the sealed chunks. A newer one holds sealed archives.
+        $problem = $folder->problem(true);
+        if ($problem !== null) {
+            throw new \RuntimeException($problem);
+        }
         $found = null;
         $base = '';
         $seen = 0;
         foreach (array_keys($reader->files()) as $path) {
-            if (! preg_match('/^(files-\d{4,})\.index\.jsonl\.gz$/', (string) $path, $m)) {
+            if (! preg_match('/^(files-\d{4,})\.index\.jsonl\.gz(\.sealed)?$/', (string) $path, $m)) {
                 continue;
             }
-            $reader->save((string) $path, "$scratch/index.gz");
-            $gz = gzopen("$scratch/index.gz", 'rb');
+            $reader->save((string) $path, "$scratch/$path");
+            $gz = gzopen($folder->clear($scratch, $m[1].'.index.jsonl.gz', "$scratch/open"), 'rb');
             while (($line = gzgets($gz)) !== false) {
                 $row = json_decode($line, true);
                 if (! is_array($row) || ! empty($row['gone'])) {
@@ -278,8 +286,9 @@ class NodeCopyDrill
             throw new \RuntimeException($name === '' ? __('This copy holds no file.') : __('The copy does not hold this item.'));
         }
         $item = $found['s'].'/'.$found['p'];
-        $zip = "$base.zip";
-        $got = ZipEntry::extract(fn (int $at, int $length) => $reader->read($zip, $at, $length), $reader->size($zip), $item, "$scratch/restored");
+        $zip = $folder->stored("$base.zip");
+        [$read, $size] = $folder->reader("$base.zip", fn (int $at, int $length) => $reader->read($zip, $at, $length), $reader->size($zip));
+        $got = ZipEntry::extract($read, $size, $item, "$scratch/restored");
         if ($got === null || $got['bytes'] !== (int) $found['b'] || ! hash_equals((string) $found['sha256'], $got['sha256'])) {
             throw new \RuntimeException(__('A file in the copy does not match its checksum: :file', ['file' => $item]));
         }

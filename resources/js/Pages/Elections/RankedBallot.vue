@@ -97,6 +97,10 @@ onBeforeUnmount(() => clearInterval(closeTimer));
 function fmt(iso) {
     return iso ? localeFmt.dateTime(new Date(iso)) : noneWord();
 }
+/** A day with no time (YYYY-MM-DD). Noon keeps it the same day in every time zone. */
+function fmtDay(day) {
+    return localeFmt.date(new Date(`${day}T12:00:00`));
+}
 
 /* ------------------------------------------------------- rank → review -- */
 
@@ -459,6 +463,7 @@ const aggScale = computed(() =>
         <FrameCard v-if="liveAggregate" class="civ-tv-skip" :title="t('c_elections.ranked.live_title', 'Live aggregate: if the window closed now')">
             <p class="civ-note">{{ t('c_elections.ranked.live_body', 'Standings stay visible through the ranked window: first preferences counted so far, as if the window closed this minute.') }}</p>
             <p class="civ-note">{{ t('c_elections.ranked.live_agg_note', '{ballots} ballots so far · Droop quota if closed now: {quota}', { named: { ballots: localeFmt.number(liveAggregate.ballotsSoFar), quota: localeFmt.number(liveAggregate.quotaIfClosedNow) } }) }}</p>
+            <p v-if="liveAggregate.asOf" class="civ-note">{{ t('c_elections.ranked.live_hold', 'Counted on {date}. This preview changes once a day, and only when at least {step} new ballots are in. A smaller step could show how one person voted.', { named: { date: fmtDay(liveAggregate.asOf), step: localeFmt.number(liveAggregate.step) } }) }}</p>
             <StvBar v-for="[name, votes] in liveAggregate.top" :key="name" :name="name" :votes="votes" :quota="liveAggregate.quotaIfClosedNow" :scale="aggScale"
                     :elected="votes >= liveAggregate.quotaIfClosedNow" :quota-title="t('c_elections.ranked.quota_title', 'Quota if closed now')" />
             <p v-if="liveAggregate.remainderNote" class="civ-note frame-card-foot">{{ liveAggregate.remainderNote }}</p>

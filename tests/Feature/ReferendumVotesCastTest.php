@@ -129,6 +129,7 @@ class ReferendumVotesCastTest extends TestCase
         DB::table('elections')->insert(['id' => $election, 'jurisdiction_id' => $place, 'legislature_id' => $legislature, 'kind' => 'general',
             'voting_method' => 'stv_droop', 'status' => Election::STATUS_RANKED_OPEN, 'trigger' => 'scheduled',
             'ranked_opens_at' => $now->copy()->subDay(), 'ranked_closes_at' => $now->copy()->addDay(), 'created_at' => $now, 'updated_at' => $now]);
+        app(\App\Domain\Ballots\BallotBox::class)->ensureElectionKey(\App\Models\Election::query()->findOrFail($election)); // the opening step makes the key pair (W-0762)
         $question = (string) Str::uuid();
         DB::table('referendum_questions')->insert(['id' => $question, 'jurisdiction_id' => $place, 'origin' => ReferendumQuestion::ORIGIN_PETITION,
             'petition_id' => $petition, 'question' => 'Shall the library open on Sundays?', 'law_text' => 'The library opens on Sundays.',

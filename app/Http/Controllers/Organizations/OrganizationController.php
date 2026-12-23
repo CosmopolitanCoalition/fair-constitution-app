@@ -474,10 +474,13 @@ class OrganizationController extends Controller
     /** POST /organizations/{o}/memberships — F-IND-013 (R-01). */
     public function storeMembership(Request $request, Organization $organization): RedirectResponse
     {
+        // W-1104: the level the person wants to join at, when the organization has levels.
+        $validated = $request->validate(['level_id' => ['nullable', 'uuid']]);
+
         $this->engine->file('F-IND-013', $request->user(), [
             'organization_id' => (string) $organization->id,
             'kind' => $request->input('kind') ?: null,
-        ]);
+        ] + (($validated['level_id'] ?? null) !== null ? ['level_id' => $validated['level_id']] : []));
 
         return back()->with('status', __('Membership application filed. The membership starts when the organization accepts.'));
     }

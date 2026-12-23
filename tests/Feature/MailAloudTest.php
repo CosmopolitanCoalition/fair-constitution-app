@@ -101,6 +101,23 @@ class MailAloudTest extends TestCase
         $this->assertSame(3, DB::table('mail_messages')->where('user_id', $a)->where('is_read', false)->count(), 'Reading aloud marks nothing.');
     }
 
+    /** W-0568: "get my new mail" starts a copy of the connected mailboxes. */
+    public function test_getting_new_mail_starts_a_copy_of_each_running_mailbox(): void
+    {
+        foreach (['2026_12_12_140000_owned_credentials', '2027_01_30_100000_create_connected_mailboxes'] as $m) {
+            (require base_path("database/migrations/$m.php"))->up();
+        }
+        \Illuminate\Support\Facades\Queue::fake();
+        $a = $this->person('a@example.test');
+        $this->assertSame('You have no connected mailbox. Connect one on the mail page.', $this->say($a, 'Get my new mail'));
+        foreach (['one' => true, 'two' => false] as $name => $on) {
+            DB::table('connected_mailboxes')->insert(['id' => (string) Str::uuid(), 'user_id' => $a, 'account' => 'mailbox.'.$name, 'name' => $name, 'address' => $name.'@mail.example.test',
+                'imap_secret_id' => (string) Str::uuid(), 'enabled' => $on, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        $this->assertStringStartsWith('I am getting your new mail.', $this->say($a, 'Check for new mail'));
+        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\CopyMailbox::class, 1);
+    }
+
     public function test_mark_it_read_and_flag_it_act_on_the_message_just_read(): void
     {
         $a = $this->person('a@example.test');

@@ -34,7 +34,7 @@ export const PAGE_LEARN = {
     'workspace-calendar': { controls: ['c_personal.cal_add', 'c_personal.ws_next', 'c_personal.cal_avail_add'], go: ['workspace-services'] },
     'workspace-tasks': { controls: ['c_personal.tasks_save', 'c_personal.tasks_show', 'c_personal.tasks_project_add'], go: ['workspace-timers', 'workspace-routines'] },
     'workspace-contacts': { controls: ['c_personal.crm_save', 'c_personal.crm_search_go', 'c_personal.crm_followup_add'], go: ['workspace-messages'] },
-    'workspace-pipelines': { controls: ['c_personal.pl_show', 'c_personal.svc_refresh', 'c_personal.svc_goto'], go: ['workspace-routines'] },
+    'workspace-pipelines': { controls: ['c_personal.pl_show', 'c_personal.svc_refresh', 'c_personal.plr_goto'], go: ['workspace-routines'] },
     'workspace-devices': { controls: ['c_personal.dev_on', 'c_personal.dev_vol_up', 'c_personal.svc_goto'], go: ['workspace-services'] },
     'workspace-texts': { controls: ['c_personal.tx_new', 'c_personal.tx_reply', 'c_personal.notes_search'], go: ['workspace-services', 'workspace-messages'] },
     'workspace-messages': { controls: ['c_personal.dmx_start', 'c_personal.dmx_group_make', 'c_personal.dmx_list'], go: ['workspace-contacts'] },
@@ -155,6 +155,8 @@ export const PAGE_LEARN = {
     'settings-folders': { controls: ['c_personal.hsh_make', 'c_personal.hsh_save', 'c_personal.hsh_revoke'], go: ['household', 'settings-calendar-sync'] },
     'settings-own-sync': { controls: ['c_personal.hsh_allow', 'c_personal.hsh_sync_now', 'c_personal.hsh_keep_here'], go: ['settings-sharing', 'workspace-calendar'] },
     'node-change-lab': { controls: ['c_personal.lab_switch_on', 'c_personal.lab_copy_open', 'c_personal.lab_rollback'], go: ['node-lab', 'node-backups'] },
+    // W-0667: the home cut-over list.
+    'household-cutover': { controls: ['c_zo_sites.hc_add', 'c_zo_sites.hc_seen', 'c_zo_sites.hc_moved'], go: ['workspace-devices', 'household'] },
     'settings-voice-sounds': { controls: ['c_personal.vsn_save', 'c_personal.vsn_save_room', 'c_personal.vsn_refresh'], go: ['household', 'settings-sound'] },
     'settings-assistant-voices': { controls: ['c_personal.bvc_voice_label', 'c_personal.bvc_name_label'], go: ['assistant-keys', 'settings-sound'] },
     'settings-assistant-modes': { controls: ['c_personal.amd_use_here', 'c_personal.amd_add', 'c_personal.amd_edit'], go: ['display-screens'] },

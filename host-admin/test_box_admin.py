@@ -161,6 +161,25 @@ class TreeLabTest(unittest.TestCase):
         self.assertIn("may never change", d["error"])
         self.assertFalse(os.path.exists(os.path.join(self.repo, "host-admin")))
 
+    def test_php_is_checked_in_the_app_container_when_the_box_has_no_php(self):
+        fake = "import sys; t = sys.stdin.read(); assert sys.argv[1:] == ['php', '-l']; bad = 'broken' in t; " \
+               "print('Errors parsing Standard input code' if bad else 'No syntax errors detected in Standard input code'); sys.exit(255 if bad else 0)"
+        with open(os.path.join(b.STATE, "lab.json"), "w") as f:
+            json.dump({"php": ["no-such-php-program"], "app_exec": [sys.executable, "-c", fake]}, f)
+        self.call(b.tree_open)
+        self.edit("app/Good.php", "<?php return 1;\n")
+        code, d = self.call(b.tree_check, [])
+        self.assertEqual((code, d["checks"][0]["ok"]), (0, True), d)
+        self.edit("app/Good.php", "<?php broken\n")
+        code, d = self.call(b.tree_check, [])
+        self.assertEqual((code, d["checks"][0]["ok"]), (1, False), d)
+        # The app does not run: the check says "not run", it does not blame the change.
+        with open(os.path.join(b.STATE, "lab.json"), "w") as f:
+            json.dump({"php": ["no-such-php-program"], "app_exec": [sys.executable, "-c", "import sys; sys.exit('service app is not running')"]}, f)
+        code, d = self.call(b.tree_check, [])
+        self.assertIsNone(d["checks"][0]["ok"])
+        self.assertIn("Not run", d["checks"][0]["output"])
+
     def test_check_and_agent(self):
         self.call(b.tree_open)
         self.edit("tools/x.py", "def f(:\n")

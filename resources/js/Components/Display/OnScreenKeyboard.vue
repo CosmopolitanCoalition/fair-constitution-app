@@ -173,14 +173,16 @@ onBeforeUnmount(() => { unmounted?.(); lower?.(); lower = null; document.removeE
 </template>
 
 <style scoped>
-.osk { position: fixed; inset-inline: 0; bottom: 0; z-index: 900; padding: 0.5rem; display: grid; gap: 0.35rem;
+/* Above the bars at the bottom of a page (1100, 1101): under the Learn bar the lowest row of keys was
+   covered, so a person with a remote could not reach the signs, the space or Done (W-0582, 2026-12-23). */
+.osk { position: fixed; inset-inline: 0; bottom: 0; z-index: 1200; padding: 0.5rem; display: grid; gap: 0.35rem;
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border-top: 2px solid var(--gov-border-strong, currentColor); touch-action: manipulation; user-select: none; }
 .osk-row { display: flex; justify-content: center; gap: 0.35rem; }
 .osk-key { flex: 1 1 0; max-width: 5.5rem; min-height: 3.25rem; border-radius: 0.6rem; border: 1px solid var(--gov-border, currentColor);
     background: transparent; color: inherit; font: inherit; font-size: 1.25rem; cursor: pointer; }
 .osk-key.cursor { outline: 4px solid var(--gov-focus, Highlight); outline-offset: -2px; }
 .osk-hint { margin: 0; text-align: center; font-size: 1rem; }
-.osk-ready { position: fixed; inset-inline: 0; bottom: 1rem; z-index: 900; margin: 0 auto; width: fit-content; max-width: 90vw; padding: 0.6rem 1.1rem; border-radius: 0.6rem;
+.osk-ready { position: fixed; inset-inline: 0; bottom: 1rem; z-index: 1200; margin: 0 auto; width: fit-content; max-width: 90vw; padding: 0.6rem 1.1rem; border-radius: 0.6rem;
     background: var(--gov-surface, Canvas); color: var(--gov-fg, CanvasText); border: 2px solid var(--gov-border-strong, currentColor); font-size: 1.25rem; text-align: center; pointer-events: none; }
 .osk-key:active, .osk-key.on { background: var(--gov-primary, Highlight); color: var(--gov-primary-fg, HighlightText); }
 .osk-wide { flex: 1.6 1 0; max-width: 9rem; font-size: 1rem; }

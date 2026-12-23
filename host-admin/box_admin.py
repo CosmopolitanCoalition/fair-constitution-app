@@ -492,14 +492,23 @@ def tree_catch_up(tree):
     return None if r.returncode == 0 else "git reset failed: " + r.stderr.strip()[:300]
 
 
-def check_one(name, argv, cwd, timeout):
+def check_one(name, argv, cwd, timeout, inp=None):
+    given = {"stdin": subprocess.DEVNULL} if inp is None else {"input": inp}
     try:
-        r = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, stdin=subprocess.DEVNULL)
+        r = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, **given)
         return {"name": name, "ok": r.returncode == 0, "output": scrub((r.stdout + r.stderr).strip())[-4000:]}
     except subprocess.TimeoutExpired:
         return {"name": name, "ok": False, "output": "Stopped after %d seconds." % timeout}
     except OSError as e:
         return {"name": name, "ok": None, "output": "Not run: " + str(e)[:300]}
+
+
+def php_text_check(name, text):
+    """php -l in the app container, with the text on standard input. An app that does not run gives "not run"."""
+    c = check_one(name, app_exec() + ["php", "-l"], REPO, 60, text)
+    if c["ok"] is False and "Standard input code" not in c["output"]:
+        return {"name": name, "ok": None, "output": "Not run: " + c["output"][:300]}
+    return c
 
 
 def tree_check(tests):
@@ -530,8 +539,14 @@ def tree_check(tests):
             except ValueError as e:
                 checks.append({"name": name, "ok": False, "output": str(e)[:2000]})
         elif f.endswith(".php"):
-            checks.append(check_one(name, php() + ["-l", f], tree, 60) if has_php
-                          else {"name": name, "ok": None, "output": "Not run: there is no php program on this box."})
+            if has_php:
+                checks.append(check_one(name, php() + ["-l", f], tree, 60))
+            elif shutil.which(app_exec()[0]):
+                # PHP runs in the app container, which does not see the working copy. The text of the file is
+                # given to it, so a file that PHP cannot read is found before the owner is asked.
+                checks.append(php_text_check(name, read(full)))
+            else:
+                checks.append({"name": name, "ok": None, "output": "Not run: there is no php program on this box."})
     for t in tests:
         name = "test " + t
         if not os.path.isfile(os.path.join(tree, t)):

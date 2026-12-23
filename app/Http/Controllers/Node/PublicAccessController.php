@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Node;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\Node\TellPeersNewAddressJob;
+use App\Services\Node\DirectPath;
 use App\Services\Node\PublicAccess;
 use App\Services\Node\SelfAddress;
 use App\Services\Reach\NetworkCheck;
@@ -79,6 +80,26 @@ class PublicAccessController extends Controller
         return response()->json($this->state($r) + ['checked' => $result]);
     }
 
+    /** W-0673: the node operator asks the box to start or stop the secure address at home (port 443). The host step of the box carries it out. */
+    public function direct(Request $r, DirectPath $direct): JsonResponse
+    {
+        abort_unless((bool) $r->user()->is_operator, 403);
+        $d = $r->validate(['action' => 'required|string|in:start,stop']);
+        $said = $direct->ask($d['action'], (string) $r->user()->id);
+        abort_if($said !== null, 422, (string) $said);
+
+        return response()->json($this->state($r));
+    }
+
+    /** W-0673: one check of the direct path from inside the box. The answer is in `direct.last_check`. */
+    public function directCheck(Request $r, DirectPath $direct): JsonResponse
+    {
+        abort_unless((bool) $r->user()->is_operator, 403);
+        $direct->check();
+
+        return response()->json($this->state($r));
+    }
+
     /** The check path. Open to everyone. It answers with the hash of the one-time value of a running check. */
     public function answer(): JsonResponse
     {
@@ -107,6 +128,8 @@ class PublicAccessController extends Controller
         return $this->access->state((bool) $r->user()->is_operator) + [
             'stated_address' => SelfAddress::url(),
             'network_check' => app(NetworkCheck::class)->latest(),
+            // W-0673: the direct path at home: the router line, the certificate of the name and the TLS service.
+            'direct' => app(DirectPath::class)->state((bool) $r->user()->is_operator),
         ];
     }
 }

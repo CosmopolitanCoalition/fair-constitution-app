@@ -148,7 +148,7 @@ const NOT_PAGES = new Set([
     '/display/layout',
     // Lane text-translation (W-0637): the terms of one glossary, a data read of the glossary page.
     '/workspace/content/glossary/terms',
-    '/node/health/measure', '/node/choices', '/node/links', '/node/connect', '/node/offers', '/reach-check',
+    '/node/health/measure', '/node/choices', '/node/links', '/node/connect', '/node/offers', '/reach-check', '/tls-ask',
     '/federation/cluster/sync-progress', '/civic/jurisdictions/search',
     '/system/translations/progress', '/system/translations/packages',
     '/operator/operations/apply-status',
@@ -162,7 +162,7 @@ const NOT_PAGES = new Set([
     // Lane long-posts (W-0749): the followers of a writer and the articles of followed writers, data reads of the articles page.
     '/settings/articles/followers', '/settings/articles/following',
     // Lane pay-connections (W-0750): the state of the Payments section for one holder, as data.
-    '/connections/payments/data',
+    '/connections/payments/data', '/connections/mailboxes',
     // Lane display-box (W-0740, W-0741): the touch settings, the drive list, a drive's folder and the Bluetooth list. Data reads of the display box page.
     '/display/box/touch', '/display/box/drives', '/display/box/drives/files', '/display/box/bluetooth',
     // Lane box-files (W-0741): a page of a drive's folder, the byte stream of one file, the copies and a PIN pairing. Data reads of the display box page.

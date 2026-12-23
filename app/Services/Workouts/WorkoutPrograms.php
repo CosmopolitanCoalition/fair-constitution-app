@@ -37,6 +37,9 @@ class WorkoutPrograms
 
     public const MAX_EXERCISES_PER_DAY = 30;
 
+    /** The most rounds of one day: the list of exercises is done this many times at most. */
+    public const MAX_ROUNDS = 20;
+
     public const MAX_IMPORT_BYTES = 65536;
 
     /** The most programs one person owns, and the most rows one list read takes. */
@@ -131,6 +134,7 @@ class WorkoutPrograms
             'days' => $days->map(fn ($d) => [
                 'id' => (string) $d->id,
                 'name' => (string) $d->name,
+                'rounds' => self::roundsOf($d),
                 'exercises' => ($items[(string) $d->id] ?? collect())->map(fn ($e) => [
                     'id' => (string) $e->id,
                     'exercise_id' => $e->exercise_id !== null ? (string) $e->exercise_id : null,
@@ -283,6 +287,7 @@ class WorkoutPrograms
                 'description' => $program['description'],
                 'days' => array_map(fn ($day) => [
                     'name' => $day['name'],
+                    'rounds' => $day['rounds'] ?? 1,
                     'exercises' => array_map(function ($e) use ($facts) {
                         $fact = $e['exercise_id'] !== null ? ($facts[$e['exercise_id']] ?? null) : null;
 
@@ -380,6 +385,10 @@ class WorkoutPrograms
             }
             $dayName = $text($day['name'] ?? '', 80);
             $dayName = $dayName === '' ? 'Day '.($i + 1) : $dayName;
+            [$rounds, $badRounds] = self::number($day['rounds'] ?? 1, 1, self::MAX_ROUNDS, false, 'rounds');
+            if ($badRounds !== null) {
+                return [[], $dayName.': '.$badRounds];
+            }
             $list = $day['exercises'] ?? [];
             if (! is_array($list) || ! array_is_list($list)) {
                 return [[], 'The exercises of "'.$dayName.'" are not readable.'];
@@ -426,7 +435,7 @@ class WorkoutPrograms
                 $outList[] = ['exercise_id' => $entryId, 'exercise_name' => $exName, 'sets' => (int) $sets, 'reps' => $reps, 'weight_kg' => $weight,
                     'seconds' => $seconds, 'rest_seconds' => $rest, 'note' => $text($e['note'] ?? '', 200)];
             }
-            $outDays[] = ['name' => $dayName, 'exercises' => $outList];
+            $outDays[] = ['name' => $dayName, 'rounds' => (int) $rounds, 'exercises' => $outList];
         }
 
         return [['name' => $name, 'description' => $text($data['description'] ?? '', 600), 'days' => $outDays], null];
@@ -472,9 +481,12 @@ class WorkoutPrograms
                     DB::table('workout_program_days')->whereIn('id', $old)->delete();
                 }
             }
+            // A node that has not run the rounds migration yet keeps every day at one round.
+            $hasRounds = Schema::hasColumn('workout_program_days', 'rounds');
             foreach ($clean['days'] as $d => $day) {
                 $dayId = (string) Str::uuid();
-                DB::table('workout_program_days')->insert(['id' => $dayId, 'program_id' => $id, 'position' => $d, 'name' => $day['name'], 'created_at' => $now, 'updated_at' => $now]);
+                DB::table('workout_program_days')->insert(['id' => $dayId, 'program_id' => $id, 'position' => $d, 'name' => $day['name'], 'created_at' => $now, 'updated_at' => $now]
+                    + ($hasRounds ? ['rounds' => max(1, (int) ($day['rounds'] ?? 1))] : []));
                 foreach ($day['exercises'] as $p => $e) {
                     DB::table('workout_day_exercises')->insert($e + ['id' => (string) Str::uuid(), 'day_id' => $dayId, 'position' => $p, 'created_at' => $now, 'updated_at' => $now]);
                 }
@@ -482,6 +494,12 @@ class WorkoutPrograms
 
             return $id;
         });
+    }
+
+    /** The rounds of a day row: how many times its list of exercises is done. One when the row gives none. */
+    public static function roundsOf(?object $day): int
+    {
+        return max(1, min(self::MAX_ROUNDS, (int) ($day->rounds ?? 1)));
     }
 
     private function ownCount(string $userId): int

@@ -113,6 +113,7 @@ services:
     container_name: ${CONTAINER_PREFIX:-fc}_postgres
     profiles: ["light"]
     restart: unless-stopped
+    init: true   # takes a timed out health check child, so the database does not read it as a crash
     stop_grace_period: 60s
     mem_limit: ${POSTGRES_MEM_LIMIT:-128m}
     memswap_limit: ${POSTGRES_MEM_LIMIT_SWAP:-128m}

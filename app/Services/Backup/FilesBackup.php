@@ -13,8 +13,10 @@ namespace App\Services\Backup;
  *      disk space. Each part is one zip archive plus an index (gzip JSON lines) that gives every
  *      file's path, size and SHA-256. A finished part is recorded, so a stopped run loses one part.
  *
- * Files are hashed and archived as streams. The manifest names each archive and each index with
- * its size and SHA-256, so a changed archive or a changed index is found by the check.
+ * Files are hashed and archived as streams. Each finished archive, each index and the roster is
+ * sealed with the backup key of this box (SealedFolder), and the clear one is removed. So neither
+ * the content nor the names of the files can be read where the backup is kept. The manifest names
+ * each sealed file with its size and SHA-256 and is signed with the same key.
  */
 class FilesBackup
 {
@@ -56,26 +58,30 @@ class FilesBackup
     {
         $this->store->ensure($dir);
         $stores ??= $this->stores();
-        $state = $this->store->readProgress($dir) + ['roster' => null, 'parts' => [], 'files' => []];
+        $state = $this->store->readProgress($dir);
+        $seal = SealedFolder::begin($state);
+        $state += ['roster' => null, 'parts' => [], 'files' => []];
         if ($state['roster'] === null) {
             $state['roster'] = $this->writeRoster($dir, $stores, $progress);
             $this->store->writeProgress($dir, $state);
         }
         $total = (int) $state['roster']['bytes'];
         $free = @disk_free_space($dir);
-        if ($free !== false && $free < $total * 1.05) {
-            throw new \RuntimeException(sprintf('Not enough free disk space for the file backup: it needs %d bytes and %d are free.', (int) ($total * 1.05), (int) $free));
-        }
         $partBytes = $this->store->partBytes($dir);
         $skip = array_sum(array_column($state['parts'], 'lines'));
         $doneBytes = array_sum(array_column($state['parts'], 'source_bytes'));
+        // One part is on the disk twice for a moment: its archive and the sealed archive.
+        $needs = (int) (($total - $doneBytes) * 1.05) + min($partBytes, $total);
+        if ($free !== false && $free < $needs) {
+            throw new \RuntimeException(sprintf('Not enough free disk space for the file backup: it needs %d bytes and %d are free.', $needs, (int) $free));
+        }
         $started = microtime(true);
         $startBytes = $doneBytes;
         $roster = gzopen("$dir/roster.jsonl.gz", 'rb');
         try {
             for ($i = 0; $i < $skip && gzgets($roster) !== false; $i++);
             while (! gzeof($roster)) {
-                $part = $this->writePart($dir, count($state['parts']) + 1, $roster, $stores, $partBytes);
+                $part = $this->writePart($dir, count($state['parts']) + 1, $roster, $stores, $partBytes, $seal);
                 if ($part['lines'] === 0) {
                     break;
                 }
@@ -92,15 +98,18 @@ class FilesBackup
         } finally {
             gzclose($roster);
         }
-        $state['files']['roster.jsonl.gz'] = ['bytes' => (int) filesize("$dir/roster.jsonl.gz"), 'sha256' => hash_file('sha256', "$dir/roster.jsonl.gz")];
+        // The clear roster stays until the manifest is written, so a run that stops here continues.
+        $state['files'] = $seal->put($dir, 'roster.jsonl.gz', null, true) + $state['files'];
         $manifest = [
             'kind' => 'files', 'made_at' => now()->toIso8601String(), 'stores' => array_keys($stores),
             'totals' => ['files' => array_sum(array_column($state['parts'], 'files')), 'bytes' => array_sum(array_column($state['parts'], 'source_bytes')),
                 'gone' => array_sum(array_column($state['parts'], 'gone')), 'parts' => count($state['parts'])],
             'files' => $state['files'],
-            'restore' => 'Each files-NNNN.zip holds <store>/<path>. Each files-NNNN.index.jsonl.gz lists the path, size and SHA-256 of every file in that part.',
+            'restore' => 'backup:restore-files opens this backup with its key. Each files-NNNN.zip holds <store>/<path>. Each files-NNNN.index.jsonl.gz lists the path, size and SHA-256 of every file in that part.',
         ];
+        $manifest = $seal->sign($manifest);
         $this->store->writeManifest($dir, $manifest);
+        @unlink("$dir/roster.jsonl.gz");
 
         return $manifest;
     }
@@ -157,7 +166,7 @@ class FilesBackup
      * @param  resource  $roster
      * @return array{lines: int, files: int, gone: int, source_bytes: int, outputs: array<string, array{bytes: int, sha256: string}>}
      */
-    private function writePart(string $dir, int $number, $roster, array $stores, int $partBytes): array
+    private function writePart(string $dir, int $number, $roster, array $stores, int $partBytes, SealedFolder $seal): array
     {
         $base = sprintf('files-%04d', $number);
         @unlink("$dir/$base.zip.part");
@@ -194,14 +203,12 @@ class FilesBackup
         }
         $outputs = [];
         if ($lines > 0) {
-            rename("$dir/$base.index.jsonl.gz.part", "$dir/$base.index.jsonl.gz");
-            $outputs["$base.index.jsonl.gz"] = ['bytes' => (int) filesize("$dir/$base.index.jsonl.gz"), 'sha256' => hash_file('sha256', "$dir/$base.index.jsonl.gz")];
+            $outputs += $seal->put($dir, "$base.index.jsonl.gz", "$dir/$base.index.jsonl.gz.part");
         } else {
             @unlink("$dir/$base.index.jsonl.gz.part");
         }
         if ($files > 0) {
-            rename("$dir/$base.zip.part", "$dir/$base.zip");
-            $outputs["$base.zip"] = ['bytes' => (int) filesize("$dir/$base.zip"), 'sha256' => hash_file('sha256', "$dir/$base.zip")];
+            $outputs += $seal->put($dir, "$base.zip", "$dir/$base.zip.part");
         } else {
             @unlink("$dir/$base.zip.part");
         }

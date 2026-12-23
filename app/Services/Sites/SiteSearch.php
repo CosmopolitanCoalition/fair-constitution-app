@@ -169,6 +169,8 @@ class SiteSearch
             'hidden' => $preview || ! empty($copy['search_hidden']),
             'items' => $items,
             'og_type' => $isFront ? 'website' : 'article',
+            // W-1107: the verification marks of the search services, on the front page of the published copy only.
+            'verify' => $isFront && ! $preview ? SiteSearchServices::tags($copy) : [],
         ];
     }
 

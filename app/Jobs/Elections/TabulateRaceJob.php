@@ -99,6 +99,7 @@ class TabulateRaceJob implements ShouldQueue
             $race,
             $result,
             updateRace: $this->kind === Tabulation::KIND_INITIAL,
+            input: $input,
         );
 
         if ($this->kind === Tabulation::KIND_AUDIT_RERUN) {

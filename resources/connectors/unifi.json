@@ -8,7 +8,7 @@
   "fields": [
     {
       "key": "base_url",
-      "label": "Address of the controller (for example https://192.168.1.1)",
+      "label": "Address of the controller (for example https://192.168.1.1, or https://192.168.1.5:8443 for a controller you host yourself)",
       "required": true
     },
     {
@@ -19,6 +19,7 @@
   ],
   "api": "{base_url}",
   "ping": "/proxy/network/integration/v1/sites",
+  "ping_or": ["/integration/v1/sites"],
   "tls": "lan",
   "auth": {
     "type": "header",

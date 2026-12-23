@@ -26,10 +26,13 @@ use Illuminate\Support\Str;
  * A map changes no election district and no seat.
  *
  * Who decides: a member of the legislature of the place moves the map of a court, of the legislature or of a
- * municipal area (F-LEG-054). The ruling names no threshold, so the vote is the ordinary majority of all
- * serving members in each chamber (procedural_motion). The agent of an organization records the map of the
- * organization (F-ORG-015), and it holds at once. An adopted map takes the place of the active map of the
- * same holder with the same purpose. The earlier map stays on record as archived.
+ * municipal area (F-LEG-054). The map of a court's areas is adopted by two thirds of all serving members in
+ * each chamber (operator ruling 2026-12-23, court-map-votes). The map of the legislature or of a municipal
+ * area is adopted by the ordinary majority of all serving members in each chamber. The agent of an
+ * organization records the map of the organization (F-ORG-015), and it holds at once. An adopted map takes
+ * the place of the active map of the same holder with the same purpose. The earlier map stays on record as
+ * archived. An adopted map is a public record only (ruling court-map-effect): it changes no district, no
+ * seat and no assignment of a case.
  */
 class InstitutionMaps
 {
@@ -40,6 +43,12 @@ class InstitutionMaps
     public const KIND = 'institution_map';
 
     public const VOTE_TYPE = 'procedural_motion';
+
+    /**
+     * The basis of the vote by holder. A court map takes two thirds of all serving members in each chamber
+     * (operator ruling 2026-12-23, court-map-votes). Every other holder keeps the basis of the vote type.
+     */
+    public const BASIS_BY_HOLDER = [InstitutionMap::HOLDER_COURT => 'supermajority'];
 
     /** Bounds of one map. */
     public const MAX_AREAS = 60;
@@ -93,6 +102,7 @@ class InstitutionMaps
             votable: $proposal,
             stage: ChamberVote::STAGE_FLOOR,
             opener: $proposer,
+            basisOverride: self::BASIS_BY_HOLDER[$type] ?? null,
         );
         $proposal->forceFill(['vote_id' => (string) $vote->id])->save();
         $map->forceFill(['vote_id' => (string) $vote->id])->save();

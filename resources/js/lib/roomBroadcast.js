@@ -92,9 +92,9 @@ function drawFit(ctx, el, box, contain) {
     return true;
 }
 
-async function post(url, body, json = true) {
+async function post(url, body, json = true, method = 'POST') {
     const r = await fetch(url, {
-        method: 'POST', credentials: 'same-origin', body: json ? JSON.stringify(body ?? {}) : body,
+        method, credentials: 'same-origin', body: json ? JSON.stringify(body ?? {}) : body,
         headers: { 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json', ...(json ? { 'Content-Type': 'application/json' } : { 'Content-Type': 'application/octet-stream' }) },
     });
     if (!r.ok) {
@@ -115,6 +115,9 @@ export async function listBroadcasts(room, jurisdictionId = null) {
 }
 
 export const endBroadcast = (id) => post(`/broadcasts/${id}/stop`);
+
+/** Work row W-0545: the host lets a person broadcast the room again. */
+export const allowBroadcast = (refusalId) => post(`/broadcasts/refusals/${refusalId}`, null, true, 'DELETE');
 
 /**
  * @param {object} o

@@ -140,7 +140,6 @@ watch(() => props.turn, load);
             <template v-if="done.receipt">
                 <p class="muted">{{ t('c_personal.blt_receipt_intro') }}</p>
                 <p class="ballot-card-receipt"><span>{{ t('c_personal.blt_receipt_hash') }}</span> <code>{{ done.receipt.hash }}</code></p>
-                <p class="ballot-card-receipt"><span>{{ t('c_personal.blt_receipt_salt') }}</span> <code>{{ done.receipt.salt }}</code></p>
             </template>
         </section>
     </div>

@@ -78,6 +78,31 @@ choice "by hand" of the app for the walk and puts the former choice back at the 
 so it is "a browser that is not a paired display". The window is closed at the end and the display
 keeps its own page and its own sign-in.
 
+### The matrix: boxes, screens, kinds of user, pages (PLAN-harness)
+
+`desk_matrix.mjs` runs one walk for each box, kind of screen and kind of user, and keeps one JSON
+file for each page as soon as the page is done. A run that stops goes on where it stopped. The
+head of the file holds the form of the config and the options.
+
+    node scripts/ops/fleet/desk_matrix.mjs scripts/ops/control/matrix-defiant.json
+    node scripts/ops/fleet/desk_matrix.mjs <config> --only /settings --again
+    node scripts/ops/fleet/desk_matrix.mjs <config> --compare        (against the kept pictures)
+
+- `summary.md` in the folder of the matrix is the one table: a row for each box, screen and user,
+  then each fault with the number of cells it is in. `summary.json` holds the same for a program.
+- What a cell must do is in `matrix/access.json`. Every page is open to every signed-in person. A
+  guest meets the sign-in page where the route asks for a session.
+- An act cell files a form as the person. The body can never be completed (an id of zeros), so
+  nothing changes. The box must refuse it to a person without the role (`refused`) and must stop
+  it at a later rule for a person with the role (`role_ok`). Each one is a rejected line in the
+  audit chain of the box. A box of the class scale_demo waives the role gate: give
+  `"gates": "waived"` and the acts are left out.
+- The address (`origin`) is the one the browser uses. For the display of a box that is often
+  `http://localhost:8080`, because the web server listens on the box only.
+- The pages come from the route table of the box. A route that answers with data is left out.
+- Keep a locked run on a box display under 20 minutes. Stop it, give the display back, and start
+  the same command later.
+
 ### A test user
 
 `--as <kind> --ssh <box>` signs in as a kind of test user. The sign-in name and the password are
@@ -93,6 +118,41 @@ Make the file on the box with `box_test_users.sh` (run it in the app folder of t
 
 `make` creates a plain account with a generated name at example.org and a generated password. It
 refuses a live box. `DESK_WALK_SSH` holds a whole ssh command when the box has no alias on the desk.
+
+### One test user per role (PLAN-user-types)
+
+On a demo class box (`scale_demo` or `sandbox`) `box_test_users.sh roles` takes one made-up person
+for each role, gives the person a new password and puts the line in the users file. The roles
+stand in column 4. A box with real people refuses it, and a real account is never taken.
+
+    bash scripts/ops/fleet/box_test_users.sh roles --place <slug of a small place>
+    bash scripts/ops/fleet/box_test_users.sh roles --fill --place <slug>
+
+`--fill` makes the offices that nobody holds, through the real forms and the training of the role.
+The records stay on the box. A second run makes nothing new.
+
+| kind | role | the record that gives it | --fill |
+|---|---|---|---|
+| resident | R-04 | an active row in residency_confirmations | |
+| candidate, endorsed-candidate | R-06, R-07 | a standing candidacy; an active endorsement of an organization on it | endorsed (F-ORG-002) |
+| election-board | R-08 | a seated row in election_board_members on an active board | F-LEG-012, votes |
+| member | R-09 | an elected or seated row in legislature_members | |
+| speaker | R-10 | legislatures.speaker_id | F-LEG-008 |
+| committee-member, committee-chair, alternate-chair | R-11, R-12, R-13 | a seated row in committee_seats; committees.chair_member_id; committees.alternate_member_id | F-LEG-009, 010, 011, F-SPK-005 |
+| executive | R-14 | a seated principal in executive_members, delegated by the legislature | |
+| elected-committee-executive, elected-executive | R-15, R-16 | the same on an elected executive (committee, individual) | |
+| executive-advisor | R-17 | a seated advisor in executive_members | |
+| governor | R-18 | a seated row in board_seats of a department | |
+| judge, elected-judge | R-19, R-20 | a seated row in judicial_seats of an appointed or an elected court | |
+| advocate | R-21 | a registered row in advocates | F-IND-015 |
+| juror | R-22 | an open row in jury_members | |
+| org-agent, org-delegate | R-23, R-31 | organizations.agent_user_id; an active row in org_staff_grants | F-IND-012, F-ORG-011 |
+| org-member | R-24 | an active row in org_memberships or org_ownership_stakes | F-IND-013, F-ORG-001 |
+| worker | R-25 | an active row in org_workers | |
+| owner-board, worker-board, board-chair | R-26, R-27, R-28 | a seated row in board_seats, by its class; is_chair | |
+| admin-staff | R-29 | a seated appointment to an administrative office | F-LEG-013, votes |
+| civil-officer | R-30 | a seated appointment to a department. No form opens one today, so nobody holds it | |
+| household-guest | none | an active guest row in household_members | the invitation link |
 
 ### A spoken phrase as text
 
@@ -317,14 +377,37 @@ Every value has an env override, listed at the top of `box_update.sh`.
 
 ## The screen of a box
 
-- `kiosk_drive.mjs` steers and measures the page of a display through its desk driver port. A display with
-  `LOCK_BROWSER=yes` refuses that port. The browser rules stay on.
+- `kiosk_drive.mjs` steers and measures the page of a display through its desk driver port. On a display with
+  `LOCK_BROWSER=yes` the rule "no developer tools" is off only while the port is set (operator ruling
+  2026-12-23). Set `KIOSK_DRIVE_PORT` in `/etc/statecraft-kiosk/kiosk.conf` and restart the screen
+  (`sudo systemctl restart statecraft-kiosk`): the display service writes the rule as root before each start
+  (`kiosk/browser-policy.sh`). At the end empty the setting and restart the screen: the rule is on again.
+  Every other browser rule stays on. `sudo sh scripts/security/check_box.sh` reports the state.
 - `box_input.py` runs on the box. It is a touch panel and a keyboard made of software, so it works on a
   display with the browser rules on. It also takes a picture of the screen.
 - `tour_screen.mjs` plays the grand tour on the screen of a box with voice and text, through the desk driver
   port, and writes one result line for each guide and branch.
 - `tour_run.sh` stands around it: the lock of the display, the driver port, the tunnel and the way back. It plays
   the whole tour in parts of 20 guides and gives the display back for 15 minutes between them.
+
+### Guide videos: the record mode of the tour runner
+
+`tour_screen.mjs --record <folder>` makes one video for each branch of each guide while the tour plays:
+`<guide>.mp4` or `<guide>--<branch>.mp4`, with the text of the screen as captions beside it (`.vtt`).
+The result line of each guide in `--out` names its video, its length, its pictures and its captions.
+
+- The pictures come from the display browser over the driver port, only when the screen changed, and at
+  most `--fps` a second (4). The next picture is asked for after that wait, so a slow box makes fewer pictures.
+- ffmpeg on the desk makes each video at the end of its guide. With no ffmpeg the pictures stay in
+  `<name>.frames` beside their list `<name>.ffconcat`.
+- The voice: start the display with its sound on a silent sink, then on the desk
+  `node scripts/ops/fleet/tour_sound.mjs --out run.s16le --sink <sink> -- ssh -o BatchMode=yes <box>`.
+  It reads what the box plays into that sink (never a microphone) and prints the start moment. Give the
+  runner `--sound run.s16le --sound-start <start_ms> --sound-rate 16000`: each video takes its part.
+- Record a long tour in parts with `--minutes`, the way a tour without record mode is played.
+- Measured on 2026-12-23 with one short guide (`add-task:tomorrow`, 6 steps) in a desk browser on the
+  Vinculum node: 87 seconds of video, 223 pictures, 1.3 MB, 8 captions, sound track present. The guide
+  stayed `ok`. The run took 101 seconds with record mode and 95 seconds without.
 
 ## Tests
 

@@ -28,6 +28,8 @@ const props = defineProps({
     tunnel: { type: Object, default: null },
     // first-run-links (W-0613): the address this node gives other nodes.
     stated_address: String,
+    // W-0673: the direct path at home (DirectPath::state).
+    direct: { type: Object, default: null },
     // Lane S2 (wn-reach-check): the newest network check run.
     network_check: { type: Object, default: null },
     // Setup flow S5.1 (W-0781): the step part, its choices, what needs a secure address, and the step prop.
@@ -60,6 +62,14 @@ const askTunnel = action => call('POST', '/tunnel', { action }, t(action === 'st
 /* One word for the state: a start or stop that waits, else what the box last reported. */
 const tunnelKey = tn => (!tn ? 'unknown' : tn.waiting ? (tn.silent ? 'silent' : tn.waiting === 'stop' ? 'stopping' : 'starting') : ['running', 'stopped', 'unhealthy'].includes(tn.state) ? tn.state : 'unknown');
 const tunnelLook = k => (k === 'running' ? ['check', 'ok'] : k === 'starting' || k === 'stopping' ? ['clock', 'info'] : k === 'unknown' || k === 'stopped' ? ['minus', 'muted'] : ['alert-triangle', 'warn']);
+
+/* W-0673: the direct path at home. The box starts port 443 by itself; the check runs inside the box. */
+const askDirect = action => call('POST', '/direct', { action }, t(action === 'stop' ? 'c_personal.dp_asked_stop' : 'c_personal.dp_asked'));
+const checkDirect = () => call('POST', '/direct/check', null, '');
+const directKey = sv => (!sv ? 'unknown' : sv.waiting ? (sv.silent ? 'silent' : sv.waiting === 'stop' ? 'stopping' : 'starting') : ['running', 'stopped', 'unhealthy'].includes(sv.state) ? sv.state : 'unknown');
+const directStatuses = ['ok', 'no_name', 'no_certificate', 'no_service', 'wrong_certificate', 'wrong_answer'];
+const directStatus = s => (directStatuses.includes(s) ? s : 'no_service');
+const routerKey = r => (['home', 'other', 'none'].includes(r) ? r : 'unknown');
 
 const when = v => (v ? lf.dateTime(v) : '');
 const statuses = ['reachable', 'wrong_host', 'certificate', 'not_reachable', 'refused', 'no_address'];
@@ -135,6 +145,57 @@ const saveStep = () => send(step.choice === 'later' ? { choice: 'later' } : { ch
         <!-- Lane S2 (wn-reach-check): the network check. The operator runs it; everyone reads the newest run. -->
         <section class="app-setting-card">
             <ReachCheckStep :autostart="false" :show-continue="false" :initial="state.network_check || null" :heading-level="3" :can-run="!!state.can_manage" />
+        </section>
+
+        <!-- W-0673: the direct path at home. Everyone reads it; the operator starts port 443 and runs the check. -->
+        <section v-if="state.direct" class="app-setting-card" aria-labelledby="dp-title" data-direct-path>
+            <h2 id="dp-title">{{ t('c_personal.dp_title') }}</h2>
+            <p class="muted">{{ t('c_personal.dp_intro') }}</p>
+            <p v-if="!state.direct.name">{{ t('c_personal.dp_no_name') }}</p>
+            <template v-else>
+                <dl class="tun">
+                    <dt>{{ t('c_personal.dp_name') }}</dt>
+                    <dd><strong data-no-i18n>{{ state.direct.name }}</strong></dd>
+                    <dt>{{ t('c_personal.dp_home_address') }}</dt>
+                    <dd><span v-if="state.direct.home_address" data-no-i18n>{{ state.direct.home_address }}</span><template v-else>{{ t('c_personal.dp_no_home_address') }} <a href="/node/zone">{{ t('c_personal.dp_zone_link') }}</a></template></dd>
+                    <dt>{{ t('c_personal.dp_cert_title') }}</dt>
+                    <dd>
+                        <span v-if="state.direct.certificate" class="frame-chip frame-chip--ok"><Icon name="check" size="sm" />{{ t('c_personal.dp_cert_good', { date: when(state.direct.certificate.expires_at) }) }}</span>
+                        <template v-else><span class="frame-chip frame-chip--warn"><Icon name="alert-triangle" size="sm" />{{ t('c_personal.dp_cert_none') }}</span> {{ t('c_personal.dp_cert_how') }} <a href="/settings/domains">{{ t('c_personal.dp_domains_link') }}</a></template>
+                    </dd>
+                    <dt>{{ t('c_personal.dp_service_title') }}</dt>
+                    <dd><span class="frame-chip" :class="'frame-chip--' + tunnelLook(directKey(state.direct.service))[1]" :data-direct="directKey(state.direct.service)"><Icon :name="tunnelLook(directKey(state.direct.service))[0]" size="sm" />{{ t(`c_personal.dp_service_${directKey(state.direct.service)}`) }}</span></dd>
+                </dl>
+                <template v-if="state.direct.router">
+                    <h3>{{ t('c_personal.dp_router_title') }}</h3>
+                    <p class="muted">{{ t('c_personal.dp_router_note') }}</p>
+                    <CopyValue :label="t('c_personal.dp_name')" :value="state.direct.router.name" />
+                    <CopyValue :label="t('c_personal.dp_home_address')" :value="state.direct.router.address" />
+                    <details>
+                        <summary>{{ t('c_personal.dp_router_lines') }}</summary>
+                        <CopyValue :label="t('c_personal.dp_router_hosts')" :value="state.direct.router.hosts" />
+                        <CopyValue :label="t('c_personal.dp_router_dnsmasq')" :value="state.direct.router.dnsmasq" />
+                        <CopyValue :label="t('c_personal.dp_router_unbound')" :value="state.direct.router.unbound" />
+                    </details>
+                </template>
+                <div v-if="state.can_manage" class="cluster">
+                    <Btn variant="secondary" :disabled="busy" @click="askDirect('start')">{{ t('c_personal.dp_start') }}</Btn>
+                    <Btn v-if="directKey(state.direct.service) === 'running'" variant="ghost" :disabled="busy" @click="askDirect('stop')">{{ t('c_personal.dp_stop') }}</Btn>
+                    <Btn variant="secondary" :disabled="busy" @click="checkDirect">{{ t('c_personal.dp_check') }}</Btn>
+                </div>
+                <div v-if="state.direct.last_check" role="status" class="tun-result" :data-direct-check="directStatus(state.direct.last_check.status)">
+                    <p><span class="frame-chip" :class="directStatus(state.direct.last_check.status) === 'ok' ? 'frame-chip--ok' : 'frame-chip--warn'"><Icon :name="directStatus(state.direct.last_check.status) === 'ok' ? 'check' : 'alert-triangle'" size="sm" />{{ t(`c_personal.dp_status_${directStatus(state.direct.last_check.status)}`) }}</span> {{ when(state.direct.last_check.at) }}</p>
+                    <p>{{ t(`c_personal.dp_router_${routerKey(state.direct.last_check.router)}`) }}</p>
+                </div>
+                <details v-if="state.direct.commands" :open="directKey(state.direct.service) === 'silent'">
+                    <summary>{{ t('c_personal.dp_hand_title') }}</summary>
+                    <ol class="tun-list">
+                        <li><CopyValue :label="t('c_personal.dp_cmd_list')" :value="state.direct.commands.list" /></li>
+                        <li><CopyValue :label="t('c_personal.dp_cmd_start')" :value="state.direct.commands.start" /></li>
+                    </ol>
+                </details>
+            </template>
+            <p class="muted">{{ t('c_personal.dp_outside_note') }}</p>
         </section>
 
         <template v-if="state.can_manage">

@@ -326,7 +326,7 @@ class Run:
         env = env_values(repo)
         self.db_user = env.get("DB_USERNAME") if NAME.match(env.get("DB_USERNAME", "")) else "fc_user"
         self.db_name = env.get("DB_DATABASE") if NAME.match(env.get("DB_DATABASE", "")) else "fair_constitution"
-        port = env.get("NGINX_HOST_PORT", "8080")
+        port = env.get("NGINX_HOST_PORT", "8080").split("#")[0].strip().rsplit(":", 1)[-1]   # the value may be 127.0.0.1:8181
         self.health_url = s.get("health_url") if isinstance(s.get("health_url"), str) and re.match(r"^https?://(127\.0\.0\.1|localhost|\[::1\])[:/]", s.get("health_url", "")) \
             else "http://127.0.0.1:%s/up" % (port if port.isdigit() else "8080")
         self.backup = os.path.join(sdir, "backups", run_id)

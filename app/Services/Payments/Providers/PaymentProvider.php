@@ -31,7 +31,7 @@ interface PaymentProvider
     /**
      * Ask the provider for a hosted checkout page.
      *
-     * @param  array{id: string, name: string, currency: string, interval: string}  $button
+     * @param  array{id: string, name: string, currency: string, interval: string, subject?: ?string}  $button  subject: the membership a dues payment is for
      * @return array{ok: bool, url?: string, ref?: string, message?: string}
      */
     public function checkout(array $account, string $key, array $button, int $amountMinor, string $returnUrl): array;
@@ -39,16 +39,22 @@ interface PaymentProvider
     /** The hosts the payer may be sent to. A checkout address on any other host is refused. */
     public function checkoutHosts(array $account): array;
 
-    /** The step after the payer comes back, when the provider needs one. True when nothing is left to do. */
-    public function finish(array $account, string $key, string $ref): bool;
+    /**
+     * The payer came back. Do the last step the provider needs, and ask the provider whether the
+     * payment was made. A box the provider cannot reach learns of the payment here. "payment" is the
+     * same key the later notice carries, so one payment is kept once.
+     *
+     * @return array{state: 'paid'|'waiting'|'failed', payment: ?string, report: ?array}
+     */
+    public function finish(array $account, string $key, string $ref): array;
 
     /**
      * Check a notice from the provider. Null when the signature is not good.
-     * With a good signature: the provider's id of the notice, and the payment it reports, or null when
-     * the notice is of a kind that reports no payment.
+     * With a good signature: the provider's id of the notice, the provider's id of the payment, and the
+     * payment it reports, or null when the notice is of a kind that reports no payment.
      *
      * @param  array<string, string>  $headers  lower-case header names
-     * @return array{event_id: string, report: ?array{amount_minor: int, currency: string, ref: ?string, button: ?string, payer: ?string, paid_at: int}}|null
+     * @return array{event_id: string, payment: ?string, report: ?array{amount_minor: int, currency: string, ref: ?string, button: ?string, subject: ?string, payer: ?string, paid_at: int}}|null
      */
     public function verify(string $body, array $headers, array $account, string $signing, ?string $key): ?array;
 }

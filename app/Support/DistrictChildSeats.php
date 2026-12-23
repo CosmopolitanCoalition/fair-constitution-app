@@ -37,9 +37,10 @@ final class DistrictChildSeats
      * @param  list<string>  $giantChildIds  cascade giants that are direct children of the scope
      * @param  string|null   $mapId          one map, or null for every map of the legislature
      * @param  int|null      $chunk          ids per query; null reads the host-derived sweep chunk
+     * @param  DistrictMemberReader|null  $reader  the page's reader, so rows another part read are not read again
      * @return array<string, array{seats:int, bonus:int}>  giant child id => sums over DISTINCT districts
      */
-    public static function sums(string $scopeId, array $giantChildIds, string $legislatureId, ?string $mapId, ?int $chunk = null): array
+    public static function sums(string $scopeId, array $giantChildIds, string $legislatureId, ?string $mapId, ?int $chunk = null, ?DistrictMemberReader $reader = null): array
     {
         if ($giantChildIds === []) {
             return [];
@@ -52,11 +53,8 @@ final class DistrictChildSeats
 
         // 1. The districts of this legislature and map. Live rows only.
         $districts = [];   // district id => [seats, bonus]
-        $rows = DB::table('legislature_districts')
-            ->where('legislature_id', $legislatureId)
-            ->whereNull('deleted_at')
-            ->when($mapId !== null, fn ($q) => $q->where('map_id', $mapId))
-            ->get(['id', 'seats', 'bonus_seats', 'jurisdiction_id']);
+        $reader ??= new DistrictMemberReader($chunk);
+        $rows = $reader->districts($legislatureId, $mapId);
         $drawnAt = [];     // the scopes the districts were drawn at
         foreach ($rows as $r) {
             if ($r->jurisdiction_id !== null) {
@@ -72,30 +70,18 @@ final class DistrictChildSeats
         //    its own anchor. A subdivision member anchors at the live
         //    subdivision's parent jurisdiction.
         $anchorDistricts = [];   // anchor jurisdiction id => [district id => true]
-        foreach (array_chunk(array_keys($districts), $chunk) as $ids) {
-            $members = DB::table('legislature_district_jurisdictions')
-                ->whereIn('district_id', $ids)
-                ->get(['district_id', 'jurisdiction_id', 'subdivision_id']);
-
-            $bySubdivision = [];   // subdivision id => [district id => true]
-            foreach ($members as $m) {
-                if ($m->jurisdiction_id !== null) {
-                    $anchorDistricts[(string) $m->jurisdiction_id][(string) $m->district_id] = true;
-                }
-                if ($m->subdivision_id !== null) {
-                    $bySubdivision[(string) $m->subdivision_id][(string) $m->district_id] = true;
-                }
+        $bySubdivision = [];     // subdivision id => [district id => true]
+        foreach ($reader->members(array_map('strval', array_keys($districts))) as $m) {
+            if ($m->jurisdiction_id !== null) {
+                $anchorDistricts[(string) $m->jurisdiction_id][(string) $m->district_id] = true;
             }
-            foreach (array_chunk(array_keys($bySubdivision), $chunk) as $subIds) {
-                $subs = DB::table('district_subdivisions')
-                    ->whereIn('id', $subIds)
-                    ->whereNull('deleted_at')
-                    ->get(['id', 'parent_jurisdiction_id']);
-                foreach ($subs as $s) {
-                    foreach ($bySubdivision[(string) $s->id] as $did => $_) {
-                        $anchorDistricts[(string) $s->parent_jurisdiction_id][$did] = true;
-                    }
-                }
+            if ($m->subdivision_id !== null) {
+                $bySubdivision[(string) $m->subdivision_id][(string) $m->district_id] = true;
+            }
+        }
+        foreach ($reader->drawnIn(array_map('strval', array_keys($bySubdivision))) as $sid => $place) {
+            foreach ($bySubdivision[(string) $sid] as $did => $_) {
+                $anchorDistricts[$place][$did] = true;
             }
         }
         if ($anchorDistricts === []) {

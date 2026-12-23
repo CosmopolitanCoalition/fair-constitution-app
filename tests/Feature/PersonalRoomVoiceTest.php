@@ -74,7 +74,7 @@ class PersonalRoomVoiceTest extends TestCase
             $t->softDeletesTz();
         });
         foreach (['2026_11_02_120000_create_personal_workspace_tables', '2026_11_04_200000_create_node_choices_table', '2026_12_03_140000_create_user_integrations_table',
-            '2026_12_12_140000_owned_credentials', '2026_12_13_110000_create_room_broadcasts_table'] as $m) {
+            '2026_12_12_140000_owned_credentials', '2026_12_13_110000_create_room_broadcasts_table', '2027_01_29_160000_create_room_broadcast_refusals'] as $m) {
             (require base_path("database/migrations/$m.php"))->up();
         }
         foreach (['social_memberships', 'social_spaces', 'matrix_rooms', 'residency_confirmations', 'jurisdictions'] as $table) {
@@ -279,6 +279,8 @@ class PersonalRoomVoiceTest extends TestCase
             'Go live.' => 'go_live', 'go live now' => 'go_live', 'start the broadcast' => 'go_live', 'start streaming' => 'go_live', 'broadcast my room' => 'go_live',
             'stop the broadcast' => 'stop_live', 'end the stream' => 'stop_live', 'stop streaming' => 'stop_live', 'go off the air' => 'stop_live',
             'invite a guest' => 'invite', 'invite someone' => 'invite', 'make a guest link' => 'invite', 'show the invite link' => 'invite',
+            'stop the other broadcasts' => 'refuse_live', "end other people's streams" => 'refuse_live', 'end the other broadcast' => 'refuse_live',
+            'let them broadcast again' => 'allow_live', 'allow everyone to broadcast this room again' => 'allow_live', 'let her stream' => 'allow_live',
             'let them in' => 'admit', 'admit the guest' => 'admit', 'let everyone in' => 'admit',
         ];
         foreach ($pins as $words => $act) {
@@ -312,6 +314,8 @@ class PersonalRoomVoiceTest extends TestCase
             'join the call' => ['start', 'Joining the call of the room.'],
             'stop the broadcast' => ['stop_live', 'The broadcast is stopping.'],
             'invite a guest' => ['invite', 'A guest link is on the screen. A guest opens it and needs no account.'],
+            'stop the other broadcasts' => ['refuse_live', 'Ending the other broadcasts of this room. Only the host of the room can do this.'],
+            'let them broadcast again' => ['allow_live', 'Letting people broadcast this room again. Only the host of the room can do this.'],
             'let them in' => ['admit', 'Letting the guests in.'],
             'end the call' => ['leave', 'Leaving the call.'],
         ];
@@ -417,6 +421,32 @@ class PersonalRoomVoiceTest extends TestCase
         $this->assertNull($this->act($ann));
         $this->hears($ann, 'yes');
         $this->assertNotNull($this->act($ann));
+    }
+
+    /** W-0545: the words never say that a room goes live when the host of the room refused this person. */
+    public function test_go_live_says_so_when_the_host_ended_the_broadcast_of_this_person(): void
+    {
+        $ann = $this->person('ann@example.test');
+        $host = $this->person('host@example.test');
+        $space = (string) Str::uuid();
+        DB::table('social_spaces')->insert(['id' => $space, 'space_type' => 'group', 'title' => 'Band', 'is_private' => true, 'owner_user_id' => $host->id, 'status' => 'open', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('matrix_rooms')->insert(['id' => (string) Str::uuid(), 'matrix_room_id' => '!band:fixture.test', 'entity_type' => MatrixRoom::ENTITY_SOCIAL_SPACE, 'entity_id' => $space, 'created_at' => now(), 'updated_at' => now()]);
+        foreach ([$ann, $host] as $p) {
+            $this->showing($p, '/civic/rooms/'.$space);
+        }
+        $refused = 'The host of this room ended your broadcast. You can broadcast this room again when the host allows it.';
+
+        // The host ends the broadcast between the question and the answer: the yes starts nothing.
+        $this->assertSame('Go live on this box?', $this->hears($ann, 'go live'));
+        $refusal = (string) Str::uuid();
+        DB::table('room_broadcast_refusals')->insert(['id' => $refusal, 'room' => '!band:fixture.test', 'user_id' => $ann->id, 'refused_by_user_id' => $host->id, 'created_at' => now(), 'updated_at' => now()]);
+        $this->assertSame($refused, $this->hears($ann, 'yes'));
+        $this->assertNull($this->act($ann));
+        $this->assertSame($refused, $this->hears($ann, 'go live'));
+        $this->assertSame('Go live on this box?', $this->hears($host, 'go live'), 'the refusal is of one person');
+
+        $this->assertTrue(app(Broadcasts::class)->allow($host, $refusal));
+        $this->assertSame('Go live on this box?', $this->hears($ann, 'go live'));
     }
 
     public function test_with_no_private_room_in_front_the_words_go_on(): void

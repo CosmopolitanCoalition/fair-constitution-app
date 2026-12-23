@@ -49,7 +49,7 @@ class NodeCatalog
             ['id' => 'profile', 'name' => 'Profile and external links', 'owner' => 'individual', 'status' => 'planned', 'table' => null, 'audience' => 'public', 'replication' => 'community_copy', 'assistant' => ['read', 'write'], 'after' => 'read_only', 'note' => 'Profile card, link records with an audience each.'],
             ['id' => 'assistant_memory', 'name' => 'Assistant memory', 'owner' => 'individual', 'status' => 'built', 'table' => 'personal_notes', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => ['read', 'write'], 'after' => 'sealed', 'note' => 'Notes the assistant writes for recall. Belongs to the user and travels with them.'],
             ['id' => 'smart_home', 'name' => 'Smart home and TV', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Devices reached through your Home Assistant. The credential stays in your vault.'],
-            ['id' => 'workflows', 'name' => 'Workflows (n8n)', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Read only view of your workflows and their runs.'],
+            ['id' => 'workflows', 'name' => 'Pipelines and routines', 'owner' => 'individual', 'status' => 'built', 'table' => 'routines', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Your routines, their runs and their step charts. The box runs them itself. An outside workflow program is an optional second list.'],
             ['id' => 'sms', 'name' => 'Text messages and phone', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'Texts and calls on your own lines. Sending and dialing are always your own action.'],
             ['id' => 'media_library', 'name' => 'Media library', 'owner' => 'individual', 'status' => 'built', 'table' => 'user_integrations', 'audience' => 'me', 'replication' => 'home_box', 'assistant' => [], 'after' => 'drop', 'note' => 'A folder on this box you choose. Only you can browse and play it.'],
             ['id' => 'files', 'name' => 'Personal files', 'owner' => 'individual', 'status' => 'planned', 'table' => null, 'audience' => 'me', 'replication' => 'volunteer_copies', 'assistant' => ['read'], 'after' => 'drop', 'note' => 'Documents and media. Encrypted copies on volunteer boxes.'],
@@ -100,7 +100,7 @@ class NodeCatalog
         return [
             ['id' => 'home', 'name' => 'Home and devices', 'status' => 'running', 'parts' => ['Home Assistant', 'Mosquitto (MQTT)', 'Wyoming voice: openWakeWord, Whisper, Piper'], 'ram_mb' => 1200, 'disk_gb' => 12, 'connects' => 'Tasks and notifications', 'note' => 'Devices, scenes, voice satellites.'],
             ['id' => 'monitoring', 'name' => 'Monitoring', 'status' => 'planned', 'parts' => ['UniFi network controller (running)', 'Zabbix with an agent on every box (planned)', 'Central syslog (planned)'], 'ram_mb' => 1500, 'disk_gb' => 20, 'connects' => 'Tasks for the IT role', 'note' => 'The old Zabbix server has been stopped since June.'],
-            ['id' => 'automation', 'name' => 'Automation hub', 'status' => 'running', 'parts' => ['n8n'], 'ram_mb' => 600, 'disk_gb' => 3, 'connects' => 'Scoped keys and webhooks', 'note' => 'Holds outside credentials. Runs the tool catalog and pipelines.'],
+            ['id' => 'automation', 'name' => 'Automation hub', 'status' => 'running', 'parts' => ['n8n (optional)'], 'ram_mb' => 600, 'disk_gb' => 3, 'connects' => 'Scoped keys and webhooks', 'note' => 'Optional. The box runs its routines, the tool catalog and the pipelines page itself. An outside workflow program adds a second list only.'],
             ['id' => 'media', 'name' => 'Media', 'status' => 'running', 'parts' => ['Kodi', 'Jellyfin', 'Deluge'], 'ram_mb' => 1200, 'disk_gb' => 500, 'connects' => 'Files and TV surface', 'note' => 'Shared library for the TV.'],
             ['id' => 'brains', 'name' => 'AI brains', 'status' => 'running', 'parts' => ['Ollama gateway', 'Coding assistant for long jobs', 'Any OpenAI-compatible endpoint'], 'ram_mb' => 4000, 'disk_gb' => 30, 'connects' => 'Assistant keyset', 'note' => 'Local models need the most memory. Cloud endpoints need none.'],
             ['id' => 'voice', 'name' => 'Voice and screens', 'status' => 'running', 'parts' => ['Standalone assistant app', 'Softphone', 'Voice satellites'], 'ram_mb' => 300, 'disk_gb' => 2, 'connects' => 'Assistant surfaces', 'note' => 'TV, speakers, phone.'],
@@ -110,17 +110,26 @@ class NodeCatalog
         ];
     }
 
+    /**
+     * The outside services on the page Tools to add (work row W-0527). Each one opens a guided setup:
+     * "setups" names the page of each (label: the word of the link). A connected service has its setup
+     * at /connections/services/<id>/setup. A service that calls this box with a key (Alexa) has it at
+     * /connections/setup/<id>. The setup prepares the steps; a key goes into the vault on the page that
+     * owns it, and a check confirms the connection.
+     */
     public static function externalConnections(): array
     {
+        $service = fn (string $id, string $label = 'setup') => ['label' => $label, 'href' => '/connections/services/'.$id.'/setup'];
+
         return [
-            ['id' => 'google', 'name' => 'Google account', 'kind' => 'Mail, calendar, contacts', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'planned'],
-            ['id' => 'microsoft', 'name' => 'Microsoft account', 'kind' => 'Mail, calendar, Teams', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'planned'],
-            ['id' => 'twilio', 'name' => 'Twilio', 'kind' => 'Phone numbers and texts', 'how' => 'API key in the vault. Used through n8n.', 'status' => 'planned'],
-            ['id' => 'alexa', 'name' => 'Alexa', 'kind' => 'Spoken phrases', 'how' => 'A private skill calls this node with a key of its person. Surface level S2.', 'status' => 'partial'],
-            ['id' => 'telegram', 'name' => 'Telegram bot', 'kind' => 'Messages', 'how' => 'Bot token in the vault.', 'status' => 'planned'],
-            ['id' => 'whatsapp', 'name' => 'WhatsApp Business', 'kind' => 'Messages', 'how' => 'Business account. Number stays private by default.', 'status' => 'planned'],
-            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'kind' => 'Tunnel and DNS', 'how' => 'Tunnel token. Option A in the reach question.', 'status' => 'partial'],
-            ['id' => 'cloud_models', 'name' => 'Cloud model provider', 'kind' => 'Assistant compute', 'how' => 'Own key in the vault, or a subkey from a community.', 'status' => 'planned'],
+            ['id' => 'google', 'name' => 'Google account', 'kind' => 'Mail, calendar, contacts', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'built', 'setups' => [$service('google')]],
+            ['id' => 'microsoft', 'name' => 'Microsoft account', 'kind' => 'Mail, calendar, Teams', 'how' => 'Account sign-in. Token in the vault.', 'status' => 'built', 'setups' => [$service('microsoft')]],
+            ['id' => 'twilio', 'name' => 'Twilio', 'kind' => 'Phone numbers and texts', 'how' => 'API key in the vault.', 'status' => 'built', 'setups' => [$service('texts', 'setup_texts'), $service('phone', 'setup_phone')]],
+            ['id' => 'alexa', 'name' => 'Alexa', 'kind' => 'Spoken phrases', 'how' => 'A private skill calls this node with a key of its person. Surface level S2.', 'status' => 'built', 'setups' => [['label' => 'setup', 'href' => '/connections/setup/alexa']]],
+            ['id' => 'telegram', 'name' => 'Telegram bot', 'kind' => 'Messages', 'how' => 'Bot token in the vault.', 'status' => 'built', 'setups' => [$service('telegram')]],
+            ['id' => 'whatsapp', 'name' => 'WhatsApp Business', 'kind' => 'Messages', 'how' => 'Business account. Number stays private by default.', 'status' => 'built', 'setups' => [$service('whatsapp')]],
+            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'kind' => 'Tunnel and DNS', 'how' => 'API token in the vault. The tunnel is set on the reach page.', 'status' => 'built', 'setups' => [$service('cloudflare')]],
+            ['id' => 'cloud_models', 'name' => 'Cloud model provider', 'kind' => 'Assistant compute', 'how' => 'Own key in the vault, or a subkey from a community.', 'status' => 'built', 'setups' => [$service('model')]],
         ];
     }
 

@@ -46,6 +46,16 @@ class RankedProjectionService
     }
 
     /**
+     * W-0759: may this count be shown? A preview of a few ballots shows how those voters chose, and
+     * so does the difference between two previews. So a count is shown only when it holds at least
+     * BallotBox::SMALLEST_CROWD ballots, and at least that many more than the last one shown.
+     */
+    public static function mayShow(int $valid, ?int $lastShown): bool
+    {
+        return $valid - max(0, (int) $lastShown) >= BallotBox::SMALLEST_CROWD;
+    }
+
+    /**
      * PURE projection — first continuing preference per ballot, Droop quota on
      * the valid total. Each ballot is an ordered list of candidacy ids (most
      * preferred first, canonicalized by BallotBox); an empty ballot has no

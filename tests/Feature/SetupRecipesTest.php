@@ -398,6 +398,85 @@ class SetupRecipesTest extends TestCase
         $this->assertSame(self::W0527_NOT_CALLED, $notCalled);
     }
 
+    /**
+     * Work row W-0527: each outside service on the page Tools to add opens a short wizard. The list is
+     * NodeCatalog::externalConnections; the row names Google, Microsoft, Twilio, Alexa, Telegram,
+     * WhatsApp Business, Cloudflare and the cloud model providers.
+     */
+    public function test_every_outside_service_on_tools_to_add_opens_its_wizard(): void
+    {
+        $listed = \App\Support\NodeCatalog::externalConnections();
+        $this->assertSame(['google', 'microsoft', 'twilio', 'alexa', 'telegram', 'whatsapp', 'cloudflare', 'cloud_models'], array_column($listed, 'id'));
+        $words = $this->words();
+        $opened = 0;
+        foreach ($listed as $e) {
+            $this->assertNotEmpty($e['setups'] ?? [], "{$e['id']} opens no wizard.");
+            foreach ($e['setups'] as $setup) {
+                $this->assertArrayHasKey('bnd_external_'.$setup['label'], $words, "{$e['id']}: the link has no word.");
+                $page = $this->get($setup['href'])->assertOk()->assertInertia(fn (Assert $p) => $p->component('Personal/ServiceSetup')->etc());
+                $recipe = str_starts_with($setup['href'], '/connections/setup/')
+                    ? SetupRecipes::node((string) $page->viewData('page')['props']['recipe'])
+                    : SetupRecipes::service((string) $page->viewData('page')['props']['recipe']);
+                $kinds = array_column($recipe['steps'], 'kind');
+                $this->assertSame('need', $kinds[0], $setup['href']);
+                $this->assertContains('check', $kinds, "{$setup['href']} has no check that confirms the connection.");
+                $opened++;
+            }
+        }
+        $this->assertSame(9, $opened, 'Twilio opens two wizards: texts and phone calls.');
+        // The page Tools to add carries the links.
+        $this->assertSame('/connections/setup/alexa', collect($listed)->firstWhere('id', 'alexa')['setups'][0]['href']);
+        $vue = (string) file_get_contents(resource_path('js/Pages/Node/Bundles.vue'));
+        $this->assertStringContainsString('v-for="(s, i) in e.setups"', $vue);
+        $this->assertStringContainsString(':href="s.href"', $vue);
+    }
+
+    /**
+     * Work row W-0527, Alexa: the wizard prepares the steps, the key is made on the page Apps and devices,
+     * and the check confirms the connection only when the skill called this box with that key. The wizard
+     * and its check never carry the key.
+     */
+    public function test_the_alexa_wizard_confirms_a_key_that_the_skill_used_and_never_carries_the_key(): void
+    {
+        $recipe = SetupRecipes::node('alexa');
+        $this->assertSame(['need', 'open', 'read', 'check', 'finish'], array_column($recipe['steps'], 'kind'));
+        $this->assertSame('/settings/interfaces', $recipe['steps'][1]['href']);
+        $this->assertNotContains('fields', array_column($recipe['steps'], 'kind'), 'The wizard has no box for a key.');
+        $this->assertContains('assistant:alexa', \App\Support\ApiKeys::SCOPES);
+
+        // No key yet.
+        $this->postJson('/connections/setup/alexa/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'no_key']);
+        // A key of another permission does not count. A key of another person does not count.
+        \App\Support\ApiKeys::issue((string) $this->u->id, 'Notes tool', ['notes:read']);
+        $other = (string) Str::uuid();
+        DB::table('users')->insert(['id' => $other, 'name' => 'b', 'email' => 'b@example.test', 'password' => Hash::make(Str::random(12)), 'created_at' => now(), 'updated_at' => now()]);
+        $theirs = \App\Support\ApiKeys::issue($other, 'Their skill', ['assistant:alexa']);
+        DB::table('api_keys')->where('id', $theirs['id'])->update(['last_used_at' => now()]);
+        $this->postJson('/connections/setup/alexa/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'no_key']);
+        // The key exists and the skill never called.
+        $mine = \App\Support\ApiKeys::issue((string) $this->u->id, 'My skill', ['assistant:alexa']);
+        $waiting = $this->postJson('/connections/setup/alexa/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'not_called']);
+        // The skill called: the key door wrote the time of the last use.
+        DB::table('api_keys')->where('id', $mine['id'])->update(['last_used_at' => now()]);
+        $ok = $this->postJson('/connections/setup/alexa/check')->assertOk()->assertJson(['ok' => true, 'reason' => 'ok']);
+        // A key that was taken back does not count.
+        DB::table('api_keys')->where('id', $mine['id'])->update(['revoked_at' => now()]);
+        $this->postJson('/connections/setup/alexa/check')->assertOk()->assertJson(['ok' => false, 'reason' => 'no_key']);
+
+        // No answer and no page carries the key or its stored hash.
+        $page = $this->get('/connections/setup/alexa')->assertOk()->assertInertia(fn (Assert $p) => $p->component('Personal/ServiceSetup')
+            ->where('family', 'node')->where('recipe', 'alexa')->where('secrets', []));
+        foreach ([$waiting->getContent(), $ok->getContent(), json_encode($page->viewData('page')['props'])] as $text) {
+            $this->assertStringNotContainsString($mine['key'], (string) $text);
+            $this->assertStringNotContainsString(hash('sha256', $mine['key']), (string) $text);
+            $this->assertStringNotContainsString(substr($mine['key'], 0, 8), (string) $text);
+        }
+        foreach (['no_key', 'not_called'] as $reason) {
+            $this->assertContains($reason, SetupCheck::REASONS);
+            $this->assertArrayHasKey('srp_reason_'.$reason, $this->words());
+        }
+    }
+
     public function test_node_checks_answer_in_plain_reasons(): void
     {
         // The tunnel check is the operator's.

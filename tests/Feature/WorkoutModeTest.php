@@ -363,6 +363,39 @@ class WorkoutModeTest extends TestCase
         $this->assertSame(0, DB::table('assistant_messages')->count());
     }
 
+    public function test_pause_as_speech_to_text_writes_it_down_pauses_only_a_live_workout(): void
+    {
+        // W-0629. Measured on a box on 2026-12-23: the one word "Pause" came back from speech to text as "Pulse", "Paul's" or "Poles".
+        $a = $this->person('ann@example.test');
+        $ha = $this->voiceKey($a);
+        $heard = fn (string $words) => $this->postJson('/api/v1/assistant/voice', ['message' => $words, 'session' => 'sess-p', 'wakeless' => true], $ha)->assertOk();
+        $ignored = ['mode' => 'ignored', 'text' => '', 'speech' => ''];
+
+        // With no live workout the words do nothing.
+        foreach (['Pulse.', "Paul's", 'Poles'] as $words) {
+            $heard($words)->assertJson($ignored);
+        }
+
+        $sid = $this->begin($a, $this->program($a))['session']['id'];
+        $paused = fn () => DB::table('workout_sessions')->where('id', $sid)->value('paused_at');
+        foreach (['Pulse.', "Paul's", 'Poles'] as $words) {
+            $heard($words)->assertJson(['mode' => 'command', 'speech' => 'Paused. Say resume to go on.']);
+            $this->assertNotNull($paused(), $words);
+            $heard('resume')->assertJson(['mode' => 'command', 'speech' => 'Going on.']);
+            $this->assertNull($paused());
+        }
+        // More words around it are talk in the room, not the step.
+        foreach (['my pulse is high', 'the poles'] as $words) {
+            $heard($words)->assertJson($ignored);
+        }
+        $this->assertNull($paused());
+        // The list is read only for words without the wake word: after the wake word "pulse" is not the step pause.
+        $this->assertNull(\App\Services\Workouts\SpokenWorkout::act('pulse'));
+        $this->assertNull(app(\App\Services\Workouts\SpokenWorkout::class)->handle($a->id, 'pulse'));
+        $this->assertNull($paused());
+        $this->assertSame(0, DB::table('assistant_messages')->count());
+    }
+
     public function test_the_typed_words_step_the_live_workout_and_pass_with_none(): void
     {
         // W-0629: the typed assistant takes the same words. With no live workout they are not a command.
