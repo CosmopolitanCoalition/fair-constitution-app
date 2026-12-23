@@ -320,7 +320,7 @@ onMounted(load);
                                 <Field :label="t('c_personal.wkm_exercise')">
                                     <template #control="{ id }"><input :id="id" v-model="e.name" class="field-input" list="wkm-exercise-names" maxlength="120" required @change="pickName(e)"></template>
                                 </Field>
-                                <div class="wkm-ex-nums">
+                                <div class="wkm-ex-nums" role="group" :aria-label="t('c_me_workouts.exercise_numbers', { n: ei + 1 })">
                                     <Field :label="t('c_personal.wkm_sets')">
                                         <template #control="{ id }"><input :id="id" v-model="e.sets" type="number" min="1" max="20" inputmode="numeric" class="field-input" required></template>
                                     </Field>

@@ -12,6 +12,7 @@
   "day_rounds_hint": "The exercises of this day are done this many times. An exercise with a time counts down by itself.",
   "done_early": "Done early",
   "exercise_n": "Exercise {n}",
+  "exercise_numbers": "Sets, repetitions, weight and times of exercise {n}",
   "free_title": "Free workout",
   "history_none_body": "Workouts you finish or stop show here, with their sets.",
   "keys_row_hint": "On the other buttons, left and right move between the buttons.",
