@@ -60,7 +60,7 @@ class RoutinePack
         'text_my_day' => ['name' => '', 'time' => '07:30'],
         'telegram_my_day' => ['address' => '', 'time' => '07:30'],
         'whatsapp_my_day' => ['address' => '', 'time' => '07:30'],
-        'text_person' => ['name' => '', 'text' => 'I am on my way.'],
+        'text_person' => ['name' => '', 'text' => ''],
         'call_person' => ['name' => ''],
         'alexa_brief' => [],
     ];

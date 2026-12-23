@@ -83,11 +83,11 @@ class RoutineTools
         ],
         'rtn_new_laws' => [],
         // Work row W-0677: the tools of the channel templates. Each one asks the person before it sends or dials.
-        // The receiver is not marked as required here: the tool itself says what is missing at the run.
+        // The receiver and the words of a text are not marked as required here: the tool itself says what is missing at the run.
         // "max" is the longest text a value keeps; without it a text value keeps 300 letters.
         'texts' => [
             ['name' => 'to', 'type' => 'text', 'label' => 'The contact, or a number with its country code'],
-            ['name' => 'body', 'type' => 'text', 'required' => true, 'max' => 1600, 'label' => 'The words of the text'],
+            ['name' => 'body', 'type' => 'text', 'max' => 1600, 'label' => 'The words of the text'],
         ],
         'phone' => [['name' => 'to', 'type' => 'text', 'label' => 'The contact, or a number with its country code']],
         'chn_send' => [

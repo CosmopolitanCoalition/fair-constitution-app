@@ -33,6 +33,15 @@ Calls and text messages.
 - Words that start it: "Call", "Dial", "Phone".
 - State: Built.
 
+### Send on a messaging channel (`chn_send`)
+
+- What it does: Send one text through your own Telegram bot or WhatsApp Business number. Give the channel (telegram or whatsapp), the receiver and the full text. It is sent only after you approve it.
+- Reads: Nothing.
+- Writes: One message on Telegram or WhatsApp, sent only after you approve it.
+- Approval: It asks you first. It acts only after you approve the card.
+- Smallest device level: S1 (a device that only speaks).
+- State: Built.
+
 ## Limits
 
 1. The assistant acts as the person who speaks or types. It reads and changes only what that person may read and change.

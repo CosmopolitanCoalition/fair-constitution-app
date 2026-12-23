@@ -3197,7 +3197,6 @@
     "How much": "How much",
     "How often the self-draining heartbeat pulls peer tails.": "How often the self-draining heartbeat pulls peer tails.",
     "I am getting your new mail. Say read my mail in a moment.": "I am getting your new mail. Say read my mail in a moment.",
-    "I am on my way.": "I am on my way.",
     "I can change only these settings: :settings.": "I can change only these settings: :settings.",
     "I can no longer read that item, so nothing was saved.": "I can no longer read that item, so nothing was saved.",
     "I can read devices and sensors through Home Assistant. It is not connected. Connect it under Connected services.": "I can read devices and sensors through Home Assistant. It is not connected. Connect it under Connected services.",

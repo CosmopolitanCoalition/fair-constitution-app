@@ -63,6 +63,8 @@ class AssistantPermissionsTest extends TestCase
         'rpk_routines',
         // Work row W-0915: mail, a text and a phone call, each after its approval card.
         'draft_mail', 'texts', 'phone',
+        // Work row W-0677: one text on Telegram or WhatsApp, after its approval card.
+        'chn_send',
         // Work row W-0867.
         'flw_guide',
         // Work row W-0920.
