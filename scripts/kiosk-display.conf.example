@@ -51,6 +51,6 @@ CAMERA=yes
 # restart the screen (sudo systemctl restart statecraft-kiosk), do the desk run, then empty the
 # setting and restart the screen again: the developer tools are off again. Every other browser rule
 # stays on all the time. Only this file under /etc counts for the rule.
-# With no port set the driver lists the pages and does nothing else; scripts/ops/fleet/box_input.py
+# With no port set the browser opens no port and the driver gets no answer; scripts/ops/fleet/box_input.py
 # presses the keys and touches the screen of a box with no port.
 KIOSK_DRIVE_PORT=
