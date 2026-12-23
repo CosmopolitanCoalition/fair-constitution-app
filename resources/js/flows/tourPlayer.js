@@ -173,8 +173,9 @@ export function createTourPlayer({ nav, script = {}, tour = {}, hooks = {}, slee
         }
         let t = 0;
         // The box makes the sound before it plays: the voice may start a few seconds after the line shows. While the
-        // box still makes it the tour waits, a minute at most: the first line of a box that just started is slow (W-1024).
-        for (; alive(mine) && !h('speaking') && t < (h('coming') ? 60000 : 8000); t += 100) await sleep(100);
+        // box still makes it the tour waits, as long as the box itself waits for its speech service (WyomingSpeech: 120 s).
+        // Seen on Defiant (W-1024): 12 s for the first line after a pause, 90 s while the disk was busy.
+        for (; alive(mine) && !h('speaking') && t < (h('coming') ? 120000 : 8000); t += 100) await sleep(100);
         if (h('speaking')) {
             for (let s = 0; alive(mine) && h('speaking') && s < 180000; s += 100) await sleep(100);
         } else {

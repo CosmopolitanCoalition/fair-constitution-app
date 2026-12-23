@@ -263,10 +263,10 @@ test('a check step waits for the viewer; Next goes on when the viewer has answer
 test('the tour does not go on over a line that the box still makes the sound of', async () => {
     let coming = true, speaking = false, slept = 0;
     const p = playerOf(defOf('chamber-vote'), { hooks: { voice: () => true, speaking: () => speaking, coming: () => coming },
-        sleep: async (ms) => { slept += ms; if (slept >= 20000 && coming) { coming = false; speaking = true; assert.equal(p.nav.state.at, 'floor', 'the first step waits 20 seconds for its line'); }
-            if (slept >= 30000) p.player.stop(); await tick(); } });
+        sleep: async (ms) => { slept += ms; if (slept >= 90000 && coming) { coming = false; speaking = true; assert.equal(p.nav.state.at, 'floor', 'the first step waits 90 seconds for its line'); }
+            if (slept >= 100000) p.player.stop(); await tick(); } });
     p.player.play();
-    for (let i = 0; i < 2000 && slept < 30000; i++) await tick();
+    for (let i = 0; i < 3000 && slept < 100000; i++) await tick();
     assert.equal(coming, false);
     assert.equal(p.nav.state.at, 'floor', 'and until the line is said');
 });
