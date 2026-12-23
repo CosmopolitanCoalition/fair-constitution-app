@@ -281,7 +281,9 @@ case "$*" in
     else mkdir -p "$marks"; : > "$marks/legislatures.loaded"
       printf "jurisdictions\t3\t3\nlegislatures\t2\t%s\n" "${STUB_COUNT:-2}" > "$marks/counts.tsv"
       echo "{\"state\":\"${STUB_END:-loaded}\",\"error\":null}"; fi;;
-  *"baseline:fetch"*) : > "$STUB_DIR/started";;
+  *"baseline:fetch"*) : > "$STUB_DIR/started"
+    a=$(cat "$STUB_DIR/asks" 2>/dev/null || echo 0); a=$((a + 1)); echo "$a" > "$STUB_DIR/asks"
+    [ "$a" -gt "${STUB_BUSY:-0}" ] || { echo busy; exit 1; };;
   *"get-started.sh"*) [ -f "$STUB_DIR/fail-start" ] && exit 1; echo "pwd=$PWD" >> "$STUB_LOG";;
 esac; exit 0'
 }
@@ -301,6 +303,11 @@ STUB_SILENT=2 first env STUB_SILENT=2; rc=$?
 assert_eq "a first start that goes on while the app still starts ends well" "$rc" "0"
 assert_contains "it says that it waits for the app" "$F/out.txt" "Waiting for Statecraft to start"
 assert_eq "it asks for the load once" "$(grep -c 'artisan baseline:fetch$' "$F/log")" "1"
+
+new_box busy
+first env STUB_BUSY=99; rc=$?
+assert_eq "a load of before the cut that the app finds late is followed to its end" "$rc" "0"
+assert_eq "it asks for that load once" "$(cat "$F/asks")" "1"
 
 new_box good
 first env; rc=$?

@@ -230,7 +230,16 @@ if ! done_mark map; then
   done
   if [ "$state" != loaded ] && [ "$state" != loading ]; then
     say "[7/$STEPS] Loading the base: the communities and the map data, $tables tables ($(elapsed))"
-    as_account docker compose exec -T app php artisan baseline:fetch >> "$LOG" 2>&1 || stop 4 "the load of the base did not start"
+    # After a power cut the database can start later than the app. The app then says that nothing runs, and
+    # a moment later that the load of before the cut is there (virtual PC, 2026-12-23). So a refusal is
+    # not the end: a load that goes on is followed, and the question is asked again for a while.
+    tries=0
+    until as_account docker compose exec -T app php artisan baseline:fetch >> "$LOG" 2>&1; do
+      state="$(load_state)"
+      if [ "$state" = loaded ] || [ "$state" = loading ]; then break; fi
+      tries=$((tries + 1)); [ "$tries" -lt 10 ] || stop 4 "the load of the base did not start"
+      sleep "$POLL"
+    done
   fi
   last=-1
   while :; do
