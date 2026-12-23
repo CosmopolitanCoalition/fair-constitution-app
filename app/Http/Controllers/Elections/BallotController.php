@@ -11,7 +11,6 @@ use App\Domain\Forms\Support\RaceFootprint;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\StvRoundPresenter;
 use App\Jobs\Elections\RankedStandingsRollupJob;
-use App\Models\Ballot;
 use App\Models\BallotEnvelope;
 use App\Models\Candidacy;
 use App\Models\Election;
@@ -259,7 +258,7 @@ class BallotController extends Controller
             ]);
         }
 
-        $ballot = Ballot::query()->where('ballot_hash', $hash)->first(['cast_bucket', 'counted']);
+        $ballot = app(BallotBox::class)->receipt($hash);
 
         if ($ballot === null) {
             return response()->json([
@@ -271,8 +270,8 @@ class BallotController extends Controller
 
         return response()->json([
             'found'       => true,
-            'cast_bucket' => $ballot->cast_bucket?->toIso8601String(),
-            'counted'     => (bool) $ballot->counted,
+            'cast_bucket' => $ballot['cast_bucket']?->toIso8601String(),
+            'counted'     => $ballot['counted'],
         ]);
     }
 

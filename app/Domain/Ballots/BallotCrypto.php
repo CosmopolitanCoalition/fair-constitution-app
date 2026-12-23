@@ -167,7 +167,13 @@ final class BallotCrypto
      */
     public static function decryptReferendum(string $payloadEncrypted, string $dataKey): array
     {
-        $decoded = json_decode(self::decryptToCanonical($payloadEncrypted, $dataKey), true);
+        return self::referendumFrom(self::decryptToCanonical($payloadEncrypted, $dataKey));
+    }
+
+    /** @return array{question_id: string, choice: string} the parts of an opened referendum ballot */
+    public static function referendumFrom(string $canonical): array
+    {
+        $decoded = json_decode($canonical, true);
 
         if (! is_array($decoded)
             || ! is_string($decoded['question_id'] ?? null)
@@ -223,13 +229,56 @@ final class BallotCrypto
      */
     public static function decryptRankings(string $payloadEncrypted, string $dataKey): array
     {
-        $rankings = json_decode(self::decryptToCanonical($payloadEncrypted, $dataKey), true);
+        return self::rankingsFrom(self::decryptToCanonical($payloadEncrypted, $dataKey));
+    }
+
+    /** @return list<string> the ranking of an opened ballot */
+    public static function rankingsFrom(string $canonical): array
+    {
+        $rankings = json_decode($canonical, true);
 
         if (! is_array($rankings) || ! array_is_list($rankings)) {
             throw new RuntimeException('Decrypted ballot payload is not a ranking list.');
         }
 
         return $rankings;
+    }
+
+    // -------------------------------------------------------------------------
+    // A ballot that waits (W-0757)
+    // -------------------------------------------------------------------------
+
+    /** A waiting ballot is filled up to a multiple of this size, so its length does not tell how many people it ranks. */
+    private const WAITING_BLOCK = 4096;
+
+    /** Domain separation for the keyed value that finds a waiting ballot by its receipt. */
+    private const SEEK_CONTEXT = 'cga.ballot-pool-seek.v1';
+
+    /**
+     * Closes the parts of one ballot row for the waiting room, all in one size.
+     *
+     * @param  array{payload: string, salt: string, hash: string}  $parts
+     */
+    public static function sealWaiting(array $parts, string $dataKey): string
+    {
+        return self::seal(sodium_pad((string) json_encode($parts), self::WAITING_BLOCK), $dataKey);
+    }
+
+    /** @return array{payload: string, salt: string, hash: string} */
+    public static function openWaiting(string $sealed, string $dataKey): array
+    {
+        $parts = json_decode(sodium_unpad(self::open($sealed, $dataKey, 'waiting ballot decryption failed: wrong election key or corrupted row'), self::WAITING_BLOCK), true);
+        if (! is_array($parts) || ! is_string($parts['payload'] ?? null) || ! is_string($parts['salt'] ?? null) || ! is_string($parts['hash'] ?? null)) {
+            throw new RuntimeException('A waiting ballot has no ballot in it.');
+        }
+
+        return $parts;
+    }
+
+    /** The keyed value of a fingerprint. Without the application key it does not show the fingerprint. */
+    public static function seekValue(string $ballotHash, string $kek): string
+    {
+        return bin2hex(sodium_crypto_generichash(self::SEEK_CONTEXT.$ballotHash, $kek, 32));
     }
 
     // -------------------------------------------------------------------------

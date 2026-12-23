@@ -99,6 +99,7 @@ return [
         'approvals' => [],
         'approval_standings' => ['public' => true],
         'ballot_envelopes' => ['held' => true],
+        'ballot_pool' => ['held' => true, 'batch' => true],
         'ballots' => ['held' => true, 'batch' => true],
         'tabulations' => ['public' => true],
         'tabulation_rounds' => ['public' => true],

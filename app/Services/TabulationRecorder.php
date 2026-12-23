@@ -108,12 +108,9 @@ class TabulationRecorder
      */
     public function countInput(ElectionRace $race): CountInput
     {
-        $hashes = Ballot::query()
-            ->where('race_id', $race->id)
-            ->where('kind', Ballot::KIND_RANKED)
-            ->orderBy('ballot_hash')
-            ->pluck('ballot_hash')
-            ->all();
+        // W-0757: a closed vote has no waiting ballots. An open one keeps them.
+        $this->ballots->drain($race);
+        $hashes = $this->ballots->hashesForCount($race);
 
         $tieSeedBase = hash('sha256', PublishBallotHashesJob::rootHash($hashes) . ':' . $race->id);
 

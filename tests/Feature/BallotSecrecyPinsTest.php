@@ -71,6 +71,7 @@ class BallotSecrecyPinsTest extends TestCase
         ['kind' => 'command', 'name' => 'engine:file', 'holds' => 'any form, ballots included, filed as any person named by a shell holder; the participation record of a ballot says the command line made it'],
         ['kind' => 'command', 'name' => 'ballot:receipt', 'holds' => 'a local commitment or a receipt check, no database'],
         ['kind' => 'command', 'name' => 'elections:receipt-check', 'holds' => 'the console twin of the hash lookup'],
+        ['kind' => 'command', 'name' => 'ballots:mix', 'holds' => 'moves waiting ballots into the ballot table in groups of twenty or more; prints counts only'],
         ['kind' => 'command', 'name' => 'assistant:ballot-cards-sweep', 'holds' => 'destroys the seals of late ballot cards'],
         ['kind' => 'class', 'name' => \App\Domain\Ballots\BallotBox::class, 'holds' => 'the only writer of ballots and envelopes, the only decrypter'],
         ['kind' => 'class', 'name' => \App\Jobs\PublishBallotHashesJob::class, 'holds' => 'reorders the ballot heap at close and publishes the sorted hash list'],
@@ -279,6 +280,8 @@ class BallotSecrecyPinsTest extends TestCase
             $t->timestampTz('cast_bucket')->nullable();
             $t->boolean('counted')->default(false);
         });
+        Schema::dropIfExists('ballot_pool');
+        (require base_path('database/migrations/2027_01_30_132000_ballot_pool.php'))->up();
         Schema::create('approvals', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('election_id');
@@ -348,6 +351,14 @@ class BallotSecrecyPinsTest extends TestCase
         return (string) $hash;
     }
 
+    /** The vote closes, the waiting ballots go into the ballot table, and the vote is open again for the rest of the test. */
+    private function closeAndDrain(array $e, ElectionRace|ReferendumQuestion|null $of = null): void
+    {
+        DB::table('elections')->where('id', $e['election'])->update(['status' => Election::STATUS_VOTING_CLOSED]);
+        app(BallotBox::class)->drain($of ?? ElectionRace::query()->findOrFail($e['race']));
+        DB::table('elections')->where('id', $e['election'])->update(['status' => Election::STATUS_RANKED_OPEN]);
+    }
+
     /** Every row of every table of the fixture, as table name => list of JSON rows. */
     private function allRows(): array
     {
@@ -397,6 +408,12 @@ class BallotSecrecyPinsTest extends TestCase
         ];
         $session = (string) json_encode(session()->all(), JSON_UNESCAPED_SLASHES);
 
+        // W-0757: during the vote no ballot row exists. Two closed rows wait, and no table holds a fingerprint.
+        $this->assertSame([0, 2], [DB::table('ballots')->count(), DB::table('ballot_pool')->count()]);
+        $during = $this->allRows();
+        $this->closeAndDrain($e);
+        $this->assertSame([2, 0], [DB::table('ballots')->count(), DB::table('ballot_pool')->count()]);
+
         // The per-ballot values: id, hash, salt and sealed payload of each ballot row.
         $ballotMarks = [];
         foreach (DB::table('ballots')->get() as $b) {
@@ -409,6 +426,16 @@ class BallotSecrecyPinsTest extends TestCase
         $voterMarks = array_merge([$ann->id, $bo->id], DB::table('ballot_envelopes')->pluck('id')->all());
         $this->assertCount(4, $voterMarks);
 
+        foreach ($during as $table => $rows) {
+            foreach ($rows as $row) {
+                foreach ($ballotMarks as $mark) {
+                    $this->assertStringNotContainsString($mark, $row, "During the vote the table {$table} holds a value of a ballot.");
+                }
+                foreach ($table === 'ballot_pool' ? $voterMarks : [] as $mark) {
+                    $this->assertStringNotContainsString($mark, $row, 'A waiting ballot holds a value of a voter.');
+                }
+            }
+        }
         foreach ($this->allRows() as $table => $rows) {
             foreach ($rows as $row) {
                 foreach ($ballotMarks as $mark) {
@@ -468,6 +495,18 @@ class BallotSecrecyPinsTest extends TestCase
         $ann = $this->voter('Ann', $e['place']);
         $this->travelTo(now('UTC')->setTime(14, 37, 52));
         $this->castOnPage($ann, $e, [$e['ids'][0]]);
+
+        // The waiting row has the hour, a random id and one size for every ranking. It has no other column.
+        $this->castOnPage($this->voter('Bo', $e['place']), $e, [$e['ids'][0], $e['ids'][1], $e['ids'][2]]);
+        $waits = DB::table('ballot_pool')->get();
+        $this->assertCount(2, $waits);
+        $this->assertSame(['id', 'race_id', 'referendum_question_id', 'sealed', 'seek', 'cast_bucket'], array_keys((array) $waits[0]));
+        $this->assertSame(strlen($waits[0]->sealed), strlen($waits[1]->sealed), 'The size of a waiting ballot does not show how many people it ranks.');
+        foreach ($waits as $w) {
+            $this->assertSame('14:00:00', \Carbon\CarbonImmutable::parse($w->cast_bucket, 'UTC')->format('H:i:s'));
+            $this->assertSame('4', $w->id[14]);
+        }
+        $this->closeAndDrain($e);
 
         $row = DB::table('ballots')->first();
         $bucket = \Carbon\CarbonImmutable::parse($row->cast_bucket, 'UTC');
@@ -648,7 +687,7 @@ class BallotSecrecyPinsTest extends TestCase
                 $readers[] = $path;
             }
             if (str_starts_with($path, 'Http/')) {
-                foreach (['ballot_key_wrapped', 'unwrapDataKey(', 'kekFromAppKey(', 'decryptForCount(', 'decryptReferendumForCount(', 'payload_encrypted'] as $word) {
+                foreach (['ballot_key_wrapped', 'unwrapDataKey(', 'kekFromAppKey(', 'decryptForCount(', 'decryptReferendumForCount(', 'payload_encrypted', 'ballot_pool'] as $word) {
                     $this->assertStringNotContainsString($word, $source, "The web file {$path} reaches the ballot key or the ballot content.");
                 }
             }
@@ -679,6 +718,8 @@ class BallotSecrecyPinsTest extends TestCase
         $this->assertSame(['referendum_question_id', 'envelope_id'], array_keys($payload), 'The chain payload is participation only.');
         $this->assertTrue($receipt->verifiesReferendum($question, 'yes'));
         $this->assertFalse($receipt->verifiesReferendum($question, 'no'));
+        $this->assertNull(DB::table('ballots')->where('referendum_question_id', $question)->first(), 'The ballot waits, closed, during the vote.');
+        $this->closeAndDrain($e, ReferendumQuestion::query()->findOrFail($question));
         $row = DB::table('ballots')->where('referendum_question_id', $question)->first();
         $this->assertNull($row->race_id);
         $this->assertStringNotContainsString('"choice"', (string) base64_decode((string) $row->payload_encrypted), 'The choice is sealed, never stored in clear.');

@@ -234,6 +234,8 @@ class AssistantBallotPathTest extends TestCase
             $t->timestampTz('cast_bucket')->nullable();
             $t->boolean('counted')->default(false);
         });
+        Schema::dropIfExists('ballot_pool');
+        (require base_path('database/migrations/2027_01_30_132000_ballot_pool.php'))->up();
         Schema::create('approvals', function ($t) {
             $t->uuid('id')->primary();
             $t->uuid('election_id');
@@ -508,7 +510,7 @@ class AssistantBallotPathTest extends TestCase
             $this->assertNull(BallotSeal::held((string) $made->id));
         }
         $this->assertSame(0, DB::table('ballot_envelopes')->count());
-        $this->assertSame(0, DB::table('ballots')->count());
+        $this->assertSame(0, DB::table('ballots')->count() + DB::table('ballot_pool')->count());
         $this->assertNoChoiceIn($this->kept(), $e, 'A store or the log');
     }
 

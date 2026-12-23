@@ -168,6 +168,11 @@ trait BaselineTables
         foreach ($names as $name) {
             $this->makeBaselineTable($name, $foreignKeys ? $names : []);
         }
+        // W-0757: a cast goes into the waiting room, a table that a later migration makes.
+        if (in_array('ballots', $names, true)) {
+            Schema::dropIfExists('ballot_pool');
+            (require base_path('database/migrations/2027_01_30_132000_ballot_pool.php'))->up();
+        }
         Schema::enableForeignKeyConstraints();
     }
 

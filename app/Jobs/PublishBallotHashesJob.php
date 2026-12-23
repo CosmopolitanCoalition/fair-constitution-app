@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Models\Ballot;
+use App\Domain\Ballots\BallotBox;
 use App\Models\ElectionRace;
 use App\Models\ReferendumQuestion;
 use App\Services\AuditService;
@@ -19,9 +19,9 @@ use Illuminate\Support\Facades\DB;
  * At `voting_closed`, per race:
  *
  *  1. CLUSTER the ballots heap on the ballot_hash unique index — the
- *     mitigation (NOT a proof) for the physical insertion-order channel:
- *     before this, a DB superuser could correlate ballots↔envelopes by
- *     ctid adjacency; after it, heap order is hash order. Single-table
+ *     second guard for the physical insertion-order channel. The first is
+ *     the mixer (W-0757, BallotBox::mix): during the vote no ballot row is
+ *     written at the cast. After CLUSTER, heap order is hash order. Single-table
  *     CLUSTER is transaction-safe and takes a brief ACCESS EXCLUSIVE lock
  *     (fine post-close: the window is shut, nothing writes ballots).
  *  2. Append the SORTED hash list + its root hash to the audit chain
@@ -77,16 +77,18 @@ class PublishBallotHashesJob implements ShouldQueue
             return;
         }
 
+        // 0. W-0757: the ballots that still wait go into the ballot table, in hash order.
+        $box = app(BallotBox::class);
+        $box->drain($race);
+
         // 1. Physical re-order mitigation (whole table — hash order carries
         //    no race grouping information either).
-        DB::statement('CLUSTER ballots USING ballots_ballot_hash_unique');
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            DB::statement('CLUSTER ballots USING ballots_ballot_hash_unique');
+        }
 
         // 2. Sorted list + root → chain.
-        $hashes = Ballot::query()
-            ->where('race_id', $race->id)
-            ->orderBy('ballot_hash')
-            ->pluck('ballot_hash')
-            ->all();
+        $hashes = $box->hashesForCount($race);
 
         $audit->append(
             module: 'elections',
@@ -121,17 +123,15 @@ class PublishBallotHashesJob implements ShouldQueue
             return;
         }
 
+        $box = app(BallotBox::class);
+        $box->drain($question);
+
         // The same physical re-order as a race. PostgreSQL only: the statement exists nowhere else.
         if (DB::connection()->getDriverName() === 'pgsql') {
             DB::statement('CLUSTER ballots USING ballots_ballot_hash_unique');
         }
 
-        $hashes = Ballot::query()
-            ->where('referendum_question_id', (string) $question->id)
-            ->orderBy('ballot_hash')
-            ->pluck('ballot_hash')
-            ->all();
-        sort($hashes, SORT_STRING);
+        $hashes = $box->hashesForCount($question);
 
         $audit->append(
             module: 'elections',
