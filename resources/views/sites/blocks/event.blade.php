@@ -4,9 +4,9 @@
     <p class="site-event-place">{{ $b['location'] }}</p>
 @endif
 @if ($b['members'])
-    <p class="site-event-members">For members</p>
+    <p class="site-event-members">{{ __('For members') }}</p>
 @endif
 @foreach ($b['lines'] as $line)
     <p>{{ $line }}</p>
 @endforeach
-<p><a href="{{ $b['back'] }}">Back to {{ $b['site'] }}</a></p>
+<p><a href="{{ $b['back'] }}">{{ __('Back to :site', ['site' => $b['site']]) }}</a></p>

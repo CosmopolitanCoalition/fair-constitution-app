@@ -35,7 +35,7 @@ class OperatorIdentityService
         $username = trim($username);
 
         if ($username === '' || strlen($plaintextPassword) < 8) {
-            throw new InvalidArgumentException('An operator username and an 8+ character password are required.');
+            throw new InvalidArgumentException(__('An operator username and an 8+ character password are required.'));
         }
 
         $account = OperatorAccount::create([
@@ -56,7 +56,7 @@ class OperatorIdentityService
     public function enrollDevice(OperatorAccount $account, string $devicePublicKey, ?string $label = null): OperatorDevice
     {
         if (trim($devicePublicKey) === '') {
-            throw new InvalidArgumentException('A device public key is required.');
+            throw new InvalidArgumentException(__('A device public key is required.'));
         }
 
         $device = OperatorDevice::query()->firstOrCreate(

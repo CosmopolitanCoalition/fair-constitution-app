@@ -35,7 +35,7 @@ final class LightInstall
     /** The dormant sentence of this box: the light install one, or the satellite one (lane satellite-node). */
     public static function sentence(): string
     {
-        return ! self::lightProfile() && \App\Services\Satellite\NodeKind::isSatellite() ? self::SATELLITE_SENTENCE : self::SENTENCE;
+        return ! self::lightProfile() && \App\Services\Satellite\NodeKind::isSatellite() ? __(self::SATELLITE_SENTENCE) : __(self::SENTENCE);
     }
 
     /** The memory in whole GB the full install needs, rounded up, or null when the installer did not say. */
@@ -59,7 +59,7 @@ final class LightInstall
         // Lane satellite-node: a satellite hosts no community. The kind is chosen at the first setup; the step links to the read-only kind page.
         if ($dormant && ! self::lightProfile()) {
             return [
-                'dormant' => true, 'sentence' => self::SATELLITE_SENTENCE, 'sentence_key' => 'sat_dormant_sentence', 'wake_gb' => null,
+                'dormant' => true, 'sentence' => __(self::SATELLITE_SENTENCE), 'sentence_key' => 'sat_dormant_sentence', 'wake_gb' => null,
                 'version' => $version === '' ? null : $version,
                 'steps' => [['id' => 'sat_step_full', 'command' => null, 'href' => '/node/kind']],
             ];
@@ -67,7 +67,7 @@ final class LightInstall
 
         return [
             'dormant' => $dormant,
-            'sentence' => $dormant ? self::SENTENCE : '',
+            'sentence' => $dormant ? __(self::SENTENCE) : '',
             'sentence_key' => 'lin_sentence',
             'wake_gb' => self::wakeGb(),
             'version' => $version === '' ? null : $version,

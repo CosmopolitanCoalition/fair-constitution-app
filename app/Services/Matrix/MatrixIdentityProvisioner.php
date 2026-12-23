@@ -57,7 +57,7 @@ class MatrixIdentityProvisioner
 
         // Both the derived AND the discriminated localpart are held by other users AND no row exists for us —
         // a double 128-bit collision, effectively impossible. Fail with a clear error, not an opaque DB throw.
-        throw new RuntimeException('Could not provision a unique Matrix localpart for the user.');
+        throw new RuntimeException(__('Could not provision a unique Matrix localpart for the user.'));
     }
 
     private function find(User $user): ?MatrixIdentity

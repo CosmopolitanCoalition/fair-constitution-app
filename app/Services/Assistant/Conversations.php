@@ -40,8 +40,8 @@ class Conversations
         // Lane wb-turn-model: the answer keeps what answered it, where the box has the meta column. Both rows carry the column, so the insert has one shape.
         $meta = self::answeredMeta($reply);
         DB::table('assistant_messages')->insert([
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'user', 'body' => $ballot ? TurnRedactor::BALLOT : $message, 'mode' => null, 'tool' => null, 'created_at' => $now] + ($meta === null ? [] : ['meta' => null]),
-            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'assistant', 'body' => $ballot ? TurnRedactor::BALLOT : (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addMicrosecond()] + ($meta === null ? [] : ['meta' => $meta]),
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'user', 'body' => $ballot ? __(TurnRedactor::BALLOT) : $message, 'mode' => null, 'tool' => null, 'created_at' => $now] + ($meta === null ? [] : ['meta' => null]),
+            ['id' => (string) Str::uuid(), 'conversation_id' => $conversation->id, 'user_id' => $userId, 'role' => 'assistant', 'body' => $ballot ? __(TurnRedactor::BALLOT) : (string) ($reply['text'] ?? ''), 'mode' => $reply['mode'] ?? null, 'tool' => $reply['tool'] ?? null, 'created_at' => $now->copy()->addMicrosecond()] + ($meta === null ? [] : ['meta' => $meta]),
         ]);
         $this->count($conversation->id, $reply['usage'] ?? null, 1);
         if ($this->pending($conversation)->count() > self::COMPACT_AFTER) {
@@ -77,11 +77,11 @@ class Conversations
         $rows = $this->pending($conversation)->orderBy('created_at')->orderByDesc('role')->get(['role', 'body', 'created_at']);
         $old = $rows->slice(0, max(0, $rows->count() - self::KEEP))->values();
         if ($old->isEmpty()) {
-            return 'This conversation is short. There is nothing to summarize yet.';
+            return __('This conversation is short. There is nothing to summarize yet.');
         }
         $out = $this->assistant->summarize($userId, $conversation->summary ?? null, $old->map(fn ($m) => ['role' => $m->role, 'text' => $m->body])->all(), $conversation->brain ?? null);
         if (! $out) {
-            return 'No model is connected, or it did not answer. The conversation is unchanged.';
+            return __('No model is connected, or it did not answer. The conversation is unchanged.');
         }
         DB::table('assistant_conversations')->where('id', $conversation->id)->update([
             'summary' => $out['text'], 'summary_through' => $old->last()->created_at, 'compacted_count' => DB::raw('compacted_count + '.$old->count()),

@@ -69,7 +69,7 @@ class ModerationFlipService
         if ($carveOut === 'm3_block') {
             return FlipDecision::refused(
                 $jurisdictionId, $carveOut, $seated, 'client_side',
-                "A per-user block is the resident's own client-side ignore list. Never an appservice removal."
+                __('A per-user block is the resident\'s own client-side ignore list. Never an appservice removal.')
             );
         }
 
@@ -96,8 +96,7 @@ class ModerationFlipService
                 || ! $this->hasJudicialRole($attestation)) {
                 return FlipDecision::refused(
                     $jurisdictionId, $carveOut, $seated, 'refused',
-                    'A seated jurisdiction admits a carve-out ONLY under a live R-19/R-20 judicial attestation: '
-                    .'the operator board is no longer honoured.'
+                    __('A seated jurisdiction admits a carve-out ONLY under a live R-19/R-20 judicial attestation: the operator board is no longer honoured.')
                 );
             }
 
@@ -115,7 +114,7 @@ class ModerationFlipService
         if ($carveOut === 'm1_judicial') {
             return FlipDecision::refused(
                 $jurisdictionId, $carveOut, $seated, 'unavailable_no_judge',
-                'M-1 judicial removal is unavailable before a government is seated. There is no judge to order it.'
+                __('M-1 judicial removal is unavailable before a government is seated. There is no judge to order it.')
             );
         }
 
@@ -125,7 +124,7 @@ class ModerationFlipService
             if ($operator === null || ! $operator->isActive()) {
                 return FlipDecision::refused(
                     $jurisdictionId, $carveOut, $seated, 'refused',
-                    'A bootstrap rights-protection removal must be relayed by an ACTIVE operator board (R-08).'
+                    __('A bootstrap rights-protection removal must be relayed by an ACTIVE operator board (R-08).')
                 );
             }
 
@@ -135,7 +134,7 @@ class ModerationFlipService
             );
         }
 
-        return FlipDecision::refused($jurisdictionId, $carveOut, $seated, 'refused', 'Unknown carve-out.');
+        return FlipDecision::refused($jurisdictionId, $carveOut, $seated, 'refused', __('Unknown carve-out.'));
     }
 
     /**

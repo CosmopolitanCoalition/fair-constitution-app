@@ -106,7 +106,7 @@ class SpokenTasks
             ->when($to, fn ($w) => $w->where('due_at', '<=', $to->copy()->utc()->format('Y-m-d H:i:s')));
         $count = (clone $q)->count();
         if ($count === 0) {
-            return ['today' => 'Nothing is due today.', 'tomorrow' => 'Nothing is due tomorrow.', 'this week' => 'Nothing is due this week.', 'all' => 'You have no open tasks.'][$span];
+            return ['today' => __('Nothing is due today.'), 'tomorrow' => __('Nothing is due tomorrow.'), 'this week' => __('Nothing is due this week.'), 'all' => __('You have no open tasks.')][$span];
         }
         $rows = $q->orderByRaw('due_at is null')->orderBy('due_at')->orderBy('priority')->limit(self::READ)->get(['id', 'title', 'due_at']);
         if ($count === 1) {
@@ -118,9 +118,9 @@ class SpokenTasks
 
             return rtrim((string) $r->title, '.!? ').($late ? ', which is late' : '').'.';
         })->implode(' ');
-        $head = 'You have '.$count.' '.($span === 'all' ? 'open ' : '').Str::plural('task', $count).($span === 'all' ? '' : ' due '.$span).'.';
+        $head = __('You have :count :value:value_2:value_3.', ['count' => $count, 'value' => $span === 'all' ? 'open ' : '', 'value_2' => Str::plural('task', $count), 'value_3' => $span === 'all' ? '' : ' due '.$span]);
 
-        return $head.' '.$said.($count > $rows->count() ? ' And '.($count - $rows->count()).' more.' : '');
+        return $head.' '.$said.($count > $rows->count() ? ' '.__('And :count more.', ['count' => ($count - $rows->count())]) : '');
     }
 
     /** Adds one task for the speaker. A day said at the end becomes the due day. Returns the words to say. */
@@ -134,7 +134,7 @@ class SpokenTasks
         }
         $title = Str::limit(ucfirst(trim($words)), 240, '');
         if ($title === '') {
-            return 'Tell me what the task is.';
+            return __('Tell me what the task is.');
         }
         $id = (string) Str::uuid();
         DB::table('personal_tasks')->insert([
@@ -146,7 +146,7 @@ class SpokenTasks
         // Lane wi-voice-state-card: the screen shows a card of the new task, with Open and Undo.
         app(TurnResult::class)->made('task', $id, $title, 'Tasks');
 
-        return 'Added the task: '.$title.($day ? ', due '.$this->dayWords($day) : '').'.';
+        return __('Added the task: :title:value.', ['title' => $title, 'value' => ($day ? ', due '.$this->dayWords($day) : '')]);
     }
 
     /** Null when the words name no task of the speaker and the word "task" was not said. The words then go on to the other commands. */
@@ -186,7 +186,7 @@ class SpokenTasks
         app(\App\Services\Personal\ChangeFeed::class)->recordFor([$uid, $task->user_id ?? null], 'task', (string) $task->id, 'changed');
         $this->remember($uid, (string) $task->id);
 
-        return 'Moved '.rtrim((string) $task->title, '.!? ').' to '.$this->dayWords($day).'.';
+        return __('Moved :title to :day_words.', ['title' => rtrim((string) $task->title, '.!? '), 'day_words' => $this->dayWords($day)]);
     }
 
     /**
@@ -201,17 +201,17 @@ class SpokenTasks
             $id = Cache::get('jarvis:task:'.$uid);
             $task = $id ? $this->mine($uid, true)->where('id', $id)->where('status', 'open')->first(['id', 'title']) : null;
 
-            return $task ?? 'Say the name of the task.';
+            return $task ?? __('Say the name of the task.');
         }
         // A person's open tasks are few. The titles are compared as spoken words, so marks in a title do not matter.
         $open = $this->mine($uid, true)->where('status', 'open')->orderBy('title')->limit(300)->get(['id', 'title']);
         $hits = $open->filter(fn ($r) => str_contains(self::words((string) $r->title), $name))->values();
         if ($hits->isEmpty()) {
-            return $named ? 'I found no open task like '.$name.'.' : null;
+            return $named ? __('I found no open task like :name.', ['name' => $name]) : null;
         }
         $exact = $hits->filter(fn ($r) => self::words((string) $r->title) === $name)->values();
         if ($hits->count() > 1 && $exact->count() !== 1) {
-            return 'I found more than one: '.$hits->take(4)->pluck('title')->implode(', ').'. Say more of the name.';
+            return __('I found more than one: :list. Say more of the name.', ['list' => $hits->take(4)->pluck('title')->implode(', ')]);
         }
 
         return $exact->count() === 1 ? $exact[0] : $hits[0];
@@ -271,7 +271,7 @@ class SpokenTasks
     private function refused(string $uid): ?string
     {
         // The one permission check decides and records a refusal. The sentence names the tasks, so it stays here.
-        return $this->access->call($uid, 'tasks', 'voice')['allowed'] ? null : 'The assistant may not use your tasks. You can change that under This box.';
+        return $this->access->call($uid, 'tasks', 'voice')['allowed'] ? null : __('The assistant may not use your tasks. You can change that under This box.');
     }
 
     /** Lower case words with no punctuation, the same shape the voice loop gives a command. */

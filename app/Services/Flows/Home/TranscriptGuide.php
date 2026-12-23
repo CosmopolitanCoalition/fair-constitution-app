@@ -41,7 +41,7 @@ final class TranscriptGuide
         }
 
         return ['status' => 'accepted', 'words' => $code === 'auto'
-            ? 'Saved. Your captions are in the language that is spoken.'
-            : 'Saved. Your captions are in the language of your screen when the meeting has translation.'];
+            ? __('Saved. Your captions are in the language that is spoken.')
+            : __('Saved. Your captions are in the language of your screen when the meeting has translation.')];
     }
 }

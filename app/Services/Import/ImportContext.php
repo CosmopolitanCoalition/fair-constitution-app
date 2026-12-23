@@ -92,7 +92,7 @@ class ImportContext
                 return $out;
             });
         } catch (\Throwable $e) {
-            $out = 'It could not be saved: '.mb_substr($e->getMessage(), 0, 200);
+            $out = __('It could not be saved: :error', ['error' => mb_substr($e->getMessage(), 0, 200)]);
         }
         if (is_string($out)) {
             $this->refuse($label.': '.$out);

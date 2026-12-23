@@ -1,6 +1,6 @@
 {{-- Lane long-posts (W-0749): a short message page for the links in article mail. Every value is printed with {{ }}. --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ data_get(config('locales.locales'), app()->getLocale().'.dir', 'ltr') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
         @if ($action)
             <form method="post" action="{{ $action }}">
                 <input type="hidden" name="_token" value="{{ $csrf }}">
-                <button type="submit" class="site-button">Confirm my address</button>
+                <button type="submit" class="site-button">{{ __('Confirm my address') }}</button>
             </form>
         @endif
     </main>

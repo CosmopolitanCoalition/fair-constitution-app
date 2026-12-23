@@ -18,7 +18,7 @@ class BrainVoicesApiController extends Controller
     {
         $d = $request->validate(['voices' => 'present|array|max:200', 'voices.*' => 'string|max:120']);
         if (! $roster->ready()) {
-            return response()->json(['ok' => false, 'message' => 'This box needs its database update first.'], 503);
+            return response()->json(['ok' => false, 'message' => __('This box needs its database update first.')], 503);
         }
         $uid = (string) $request->user()->id;
         $kept = $roster->report($uid, (string) $request->attributes->get('api_key_id', ''), $d['voices']);

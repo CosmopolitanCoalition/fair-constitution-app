@@ -34,7 +34,7 @@ final class BackupRequests
     public function make(bool $owner): ?string
     {
         if (! $owner) {
-            return self::NOT_OWNER_MAKE;
+            return __(self::NOT_OWNER_MAKE);
         }
         $id = null;
         if (Schema::hasTable('backup_events')) {
@@ -98,7 +98,7 @@ final class BackupRequests
     public function check(bool $owner): ?string
     {
         if (! $owner) {
-            return self::NOT_OWNER_CHECK;
+            return __(self::NOT_OWNER_CHECK);
         }
         CheckNewestBackupsJob::dispatch();
 

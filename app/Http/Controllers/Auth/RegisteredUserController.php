@@ -78,7 +78,7 @@ class RegisteredUserController extends Controller
             'languages.*' => ['string', Rule::in(self::languages())],
             'timezone'    => ['sometimes', 'nullable', 'string', 'timezone:all'],
         ], [
-            'terms.accepted' => 'Confirm the terms to continue.',
+            'terms.accepted' => __('Confirm the terms to continue.'),
         ]);
 
         $result = $this->engine->file('F-IND-001', null, [
@@ -123,6 +123,6 @@ class RegisteredUserController extends Controller
             $landing = \App\Services\FirstStart\FirstStart::PATH;
         }
 
-        return redirect()->intended($landing)->with('status', 'Account created: your Individual record now exists.');
+        return redirect()->intended($landing)->with('status', __('Account created: your Individual record now exists.'));
     }
 }

@@ -50,7 +50,7 @@ class SocialThreadPost implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'A square post is authored by a real player. System filing is not defined.',
+                __('A square post is authored by a real player. System filing is not defined.'),
                 'Art. I'
             );
         }

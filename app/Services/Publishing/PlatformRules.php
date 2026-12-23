@@ -50,7 +50,7 @@ class PlatformRules
      */
     public function for(string $platform): ?array
     {
-        $base = config('outside_posts.platforms.'.$platform);
+        $base = \App\Support\Words::of(config('outside_posts.platforms.'.$platform), ['label', 'help', 'hint', 'note']);
         if (! is_array($base) || ! in_array($platform, $this->platforms(), true)) {
             return null;
         }
@@ -97,7 +97,7 @@ class PlatformRules
     {
         $rules ??= $this->for($draft->platform);
         if ($rules === null) {
-            return ['This box has no rules for that platform, so the post cannot be checked.'];
+            return [__('This box has no rules for that platform, so the post cannot be checked.')];
         }
         $name = (string) ($rules['name'] ?? $draft->platform);
         $out = [];
@@ -107,24 +107,24 @@ class PlatformRules
         // The text.
         $length = mb_strlen($draft->text);
         if (! empty($rules['text_required']) && trim($draft->text) === '') {
-            $out[] = $name.' needs a text.';
+            $out[] = __(':name needs a text.', ['name' => $name]);
         }
         $withFiles = $count > 0 && isset($rules['text_max_with_files']);
         $max = $withFiles ? (int) $rules['text_max_with_files'] : (isset($rules['text_max']) ? (int) $rules['text_max'] : null);
         if ($max !== null && $length > $max) {
-            $out[] = 'The text has '.$length.' characters. '.$name.' takes at most '.$max.($withFiles ? ' when the post carries files.' : '.');
+            $out[] = __('The text has :length characters. :name takes at most :max:value', ['length' => $length, 'name' => $name, 'max' => $max, 'value' => $withFiles ? ' when the post carries files.' : '.']);
         }
 
         // The number of files.
         $min = (int) ($rules['files_min'] ?? 0);
         $most = isset($rules['files_max']) ? (int) $rules['files_max'] : null;
         if ($count < $min) {
-            $out[] = $name.' needs at least '.$min.' '.($min === 1 ? 'file' : 'files').'. This post has '.$count.'.';
+            $out[] = __(':name needs at least :min :value. This post has :count.', ['name' => $name, 'min' => $min, 'value' => $min === 1 ? 'file' : 'files', 'count' => $count]);
         }
         if ($most !== null && $count > $most) {
             $out[] = $most === 0
-                ? $name.' takes no files. This post has '.$count.'.'
-                : $name.' takes at most '.$most.' '.($most === 1 ? 'file' : 'files').'. This post has '.$count.'.';
+                ? __(':name takes no files. This post has :count.', ['name' => $name, 'count' => $count])
+                : __(':name takes at most :most :value. This post has :count.', ['name' => $name, 'most' => $most, 'value' => $most === 1 ? 'file' : 'files', 'count' => $count]);
         }
 
         // Each file: its kind, its format, its size and its length.
@@ -140,33 +140,33 @@ class PlatformRules
             $kind = (string) ($f['kind'] ?? self::kindOf($ext));
             $perKind[$kind] = ($perKind[$kind] ?? 0) + 1;
             if ($most !== 0 && $kinds !== [] && ! in_array($kind, $kinds, true)) {
-                $out[] = $name.' does not take this kind of file: '.$this->kindWord($kind).' ('.$fileName.').';
+                $out[] = __(':name does not take this kind of file: :kind_word (:file_name).', ['name' => $name, 'kind_word' => $this->kindWord($kind), 'file_name' => $fileName]);
             } elseif ($most !== 0 && $formats !== [] && ! in_array($ext, $formats, true)) {
-                $out[] = $name.' does not take the file format '.($ext === '' ? '(none)' : '.'.$ext).' ('.$fileName.'). It takes: '.implode(', ', $formats).'.';
+                $out[] = __(':name does not take the file format :value (:file_name). It takes: :formats.', ['name' => $name, 'value' => ($ext === '' ? '(none)' : '.'.$ext), 'file_name' => $fileName, 'formats' => implode(', ', $formats)]);
             }
             $bytes = isset($f['bytes']) && is_numeric($f['bytes']) ? (int) $f['bytes'] : null;
             if ($bytes !== null) {
                 $total += $bytes;
                 $limit = isset($sizes[$kind]) && is_numeric($sizes[$kind]) ? (float) $sizes[$kind] : null;
                 if ($limit !== null && $bytes > $limit * 1048576) {
-                    $out[] = 'The file '.$fileName.' is '.self::megabytes($bytes).'. '.$name.' takes at most '.self::megabytes((int) ($limit * 1048576)).' for '.$this->kindWord($kind, true).'.';
+                    $out[] = __('The file :file_name is :bytes. :name takes at most :limit for :kind_word.', ['file_name' => $fileName, 'bytes' => self::megabytes($bytes), 'name' => $name, 'limit' => self::megabytes((int) ($limit * 1048576)), 'kind_word' => $this->kindWord($kind, true)]);
                 }
             }
             $seconds = isset($f['seconds']) && is_numeric($f['seconds']) ? (float) $f['seconds'] : null;
             if ($kind === 'video' && $longest !== null && $seconds !== null && $seconds > $longest) {
-                $out[] = 'The video '.$fileName.' is '.self::duration($seconds).' long. '.$name.' takes at most '.self::duration($longest).'.';
+                $out[] = __('The video :file_name is :seconds long. :name takes at most :longest.', ['file_name' => $fileName, 'seconds' => self::duration($seconds), 'name' => $name, 'longest' => self::duration($longest)]);
             }
         }
         if (isset($rules['total_mb']) && is_numeric($rules['total_mb']) && $total > (float) $rules['total_mb'] * 1048576) {
-            $out[] = 'The files together are '.self::megabytes($total).'. '.$name.' takes at most '.self::megabytes((int) ((float) $rules['total_mb'] * 1048576)).' in one post.';
+            $out[] = __('The files together are :total. :name takes at most :total_mb in one post.', ['total' => self::megabytes($total), 'name' => $name, 'total_mb' => self::megabytes((int) ((float) $rules['total_mb'] * 1048576))]);
         }
         foreach ((array) ($rules['kind_max'] ?? []) as $kind => $n) {
             if (($perKind[$kind] ?? 0) > (int) $n) {
-                $out[] = $name.' takes at most '.(int) $n.' '.$this->kindWord((string) $kind, false, (int) $n !== 1).' in one post.';
+                $out[] = __(':name takes at most :count :kind_word in one post.', ['name' => $name, 'count' => (int) $n, 'kind_word' => $this->kindWord((string) $kind, false, (int) $n !== 1)]);
             }
         }
         if (! empty($rules['one_kind']) && count(array_intersect(array_keys($perKind), self::KINDS)) > 1) {
-            $out[] = $name.' takes one kind of file in a post. This post mixes '.implode(' and ', array_map(fn ($k) => $this->kindWord((string) $k, false, true), array_keys($perKind))).'.';
+            $out[] = __(':name takes one kind of file in a post. This post mixes :value.', ['name' => $name, 'value' => implode(' and ', array_map(fn ($k) => $this->kindWord((string) $k, false, true), array_keys($perKind)))]);
         }
 
         // More values the platform needs.
@@ -177,10 +177,10 @@ class PlatformRules
             $label = (string) ($field['label'] ?? $field['key']);
             $value = trim((string) ($draft->fields[$field['key']] ?? ''));
             if (! empty($field['required']) && $value === '') {
-                $out[] = $name.' needs a value for "'.$label.'".';
+                $out[] = __(':name needs a value for ":label".', ['name' => $name, 'label' => $label]);
             }
             if (isset($field['max']) && mb_strlen($value) > (int) $field['max']) {
-                $out[] = 'The "'.$label.'" has '.mb_strlen($value).' characters. '.$name.' takes at most '.(int) $field['max'].'.';
+                $out[] = __('The ":label" has :value characters. :name takes at most :max.', ['label' => $label, 'value' => mb_strlen($value), 'name' => $name, 'max' => (int) $field['max']]);
             }
         }
 
@@ -196,10 +196,10 @@ class PlatformRules
     public function change(string $platform, array $values, string $actorId): ?string
     {
         if ($this->for($platform) === null) {
-            return 'That platform is not known.';
+            return __('That platform is not known.');
         }
         if (! Schema::hasTable(self::TABLE)) {
-            return 'This box needs a database update before that can be saved.';
+            return __('This box needs a database update before that can be saved.');
         }
         $clean = [];
         foreach (self::NUMBERS as $key) {
@@ -211,7 +211,7 @@ class PlatformRules
                 continue;
             }
             if (! is_numeric($v) || (float) $v < 0 || (float) $v > 1e9) {
-                return 'Each limit is a whole number, 0 or more.';
+                return __('Each limit is a whole number, 0 or more.');
             }
             $clean[$key] = (int) $v;
         }
@@ -231,7 +231,7 @@ class PlatformRules
                     continue;
                 }
                 if (! preg_match('/^[a-z0-9]{1,8}$/', $f)) {
-                    return 'A file ending is letters and digits only, for example mp4.';
+                    return __('A file ending is letters and digits only, for example mp4.');
                 }
                 $formats[] = $f;
             }
@@ -244,7 +244,7 @@ class PlatformRules
                     continue;
                 }
                 if (! is_numeric($mb) || (float) $mb < 0 || (float) $mb > 1e9) {
-                    return 'Each size is a number of megabytes, 0 or more.';
+                    return __('Each size is a number of megabytes, 0 or more.');
                 }
                 $sizes[$kind] = (float) $mb;
             }

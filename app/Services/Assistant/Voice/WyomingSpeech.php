@@ -36,7 +36,7 @@ class WyomingSpeech implements Synthesizer, Transcriber
             while (true) {
                 [$type, $data] = $this->read($s);
                 if ($type === null) {
-                    throw new RuntimeException('The speech to text service closed the connection.');
+                    throw new RuntimeException(__('The speech to text service closed the connection.'));
                 }
                 if ($type === 'transcript') {
                     return trim((string) ($data['text'] ?? ''));
@@ -84,7 +84,7 @@ class WyomingSpeech implements Synthesizer, Transcriber
             fclose($s);
         }
         if ($pcm === '') {
-            throw new RuntimeException('The speech output service returned no audio.');
+            throw new RuntimeException(__('The speech output service returned no audio.'));
         }
 
         return ['pcm' => $pcm, 'rate' => (int) ($format['rate'] ?? 22050), 'width' => (int) ($format['width'] ?? 2), 'channels' => (int) ($format['channels'] ?? 1)];
@@ -95,7 +95,7 @@ class WyomingSpeech implements Synthesizer, Transcriber
     {
         $s = @stream_socket_client('tcp://'.$host.':'.$port, $errno, $error, 10);
         if ($s === false) {
-            throw new RuntimeException('The speech service at '.$host.':'.$port.' did not answer.');
+            throw new RuntimeException(__('The speech service at :host::port did not answer.', ['host' => $host, 'port' => $port]));
         }
         stream_set_timeout($s, 120);
 
@@ -113,7 +113,7 @@ class WyomingSpeech implements Synthesizer, Transcriber
         while ($bytes !== '') {
             $n = fwrite($s, $bytes);
             if ($n === false || $n === 0) {
-                throw new RuntimeException('The speech service stopped reading.');
+                throw new RuntimeException(__('The speech service stopped reading.'));
             }
             $bytes = substr($bytes, $n);
         }
@@ -131,7 +131,7 @@ class WyomingSpeech implements Synthesizer, Transcriber
         }
         $head = json_decode($line, true);
         if (! is_array($head)) {
-            throw new RuntimeException('The speech service sent a line that is not JSON.');
+            throw new RuntimeException(__('The speech service sent a line that is not JSON.'));
         }
         $data = is_array($head['data'] ?? null) ? $head['data'] : [];
         if (! empty($head['data_length'])) {
@@ -149,7 +149,7 @@ class WyomingSpeech implements Synthesizer, Transcriber
         while (strlen($buf) < $n) {
             $chunk = fread($s, $n - strlen($buf));
             if ($chunk === false || $chunk === '') {
-                throw new RuntimeException('The speech service stopped in the middle of a message.');
+                throw new RuntimeException(__('The speech service stopped in the middle of a message.'));
             }
             $buf .= $chunk;
         }

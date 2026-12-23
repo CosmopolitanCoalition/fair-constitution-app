@@ -168,7 +168,7 @@ class DepartmentInvestigationOrder implements FormHandler
                     $office,
                     (string) ($payload['subject_type'] ?? 'board_seats'),
                     (string) ($payload['subject_id'] ?? ''),
-                    "Referred by executive investigation: {$findings}",
+                    __('Referred by executive investigation: :findings', ['findings' => $findings]),
                     $actor,
                     'F-EXE-004',
                 );

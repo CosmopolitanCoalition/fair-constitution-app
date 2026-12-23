@@ -145,7 +145,7 @@ class PostCopySettings
     public function save(User $by, array $values): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for these settings yet.';
+            return __('This box is not ready for these settings yet.');
         }
         if (! ($by->is_operator ?? false)) {
             return __('Only the owner of this box can change these settings.');
@@ -162,7 +162,7 @@ class PostCopySettings
                 continue;
             }
             if (! is_numeric($value) || (int) $value != $value || (int) $value < 1 || (int) $value > self::MAX[$key]) {
-                return 'Enter a whole number from 1 to '.self::MAX[$key].', or leave the box empty.';
+                return __('Enter a whole number from 1 to :max, or leave the box empty.', ['max' => self::MAX[$key]]);
             }
             $clean[$key] = (int) $value;
         }

@@ -67,7 +67,7 @@ class CandidacyRegistration implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'A candidacy belongs to a person. The system cannot register one.',
+                __('A candidacy belongs to a person. The system cannot register one.'),
                 'Art. I'
             );
         }
@@ -82,22 +82,21 @@ class CandidacyRegistration implements FormHandler
 
         if (! $isOrgElection && ($payload['residency_attested'] ?? false) !== true) {
             throw new ConstitutionalViolation(
-                'Candidacy registration requires the residency attestation checkbox: the only '
-                . 'attestation that may exist.',
+                __('Candidacy registration requires the residency attestation checkbox: the only attestation that may exist.'),
                 'Art. I'
             );
         }
 
         if ($election === null) {
             throw new ConstitutionalViolation(
-                'F-IND-011 targets an unknown election.',
+                __('F-IND-011 targets an unknown election.'),
                 'CGA Forms Catalog (F-IND-011)'
             );
         }
 
         if ($election->status !== Election::STATUS_APPROVAL_OPEN) {
             throw new ConstitutionalViolation(
-                "Candidacy registration is open during the approval phase only (election status: {$election->status}).",
+                __('Candidacy registration is open during the approval phase only (election status: :status).', ['status' => $election->status]),
                 'Art. II §2 · as implemented'
             );
         }
@@ -137,8 +136,7 @@ class CandidacyRegistration implements FormHandler
 
             if (! $associated) {
                 throw new ConstitutionalViolation(
-                    "The election's jurisdiction is not in your association chain: candidacy follows "
-                    . 'jurisdictional residency (and nothing else).',
+                    __('The election\'s jurisdiction is not in your association chain: candidacy follows jurisdictional residency (and nothing else).'),
                     'Art. I'
                 );
             }
@@ -151,7 +149,7 @@ class CandidacyRegistration implements FormHandler
 
         if ($existing) {
             throw new ConstitutionalViolation(
-                'You already hold a candidacy in this election (one per election).',
+                __('You already hold a candidacy in this election (one per election).'),
                 'CGA Forms Catalog (F-IND-011)'
             );
         }

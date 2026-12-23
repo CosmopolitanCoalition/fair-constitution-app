@@ -34,7 +34,7 @@ class PublicAccessController extends Controller
     public function save(Request $r): JsonResponse
     {
         abort_unless((bool) $r->user()->is_operator, 403);
-        abort_unless($this->access->ready(), 422, 'This box cannot store the address yet. Run the database update first.');
+        abort_unless($this->access->ready(), 422, __('This box cannot store the address yet. Run the database update first.'));
         $d = $r->validate([
             'method' => 'required|string|in:'.implode(',', PublicAccess::METHODS),
             'host' => 'required|string|max:300',
@@ -50,7 +50,7 @@ class PublicAccessController extends Controller
     public function forget(Request $r): JsonResponse
     {
         abort_unless((bool) $r->user()->is_operator, 403);
-        abort_unless($this->access->ready(), 422, 'This box has no saved address.');
+        abort_unless($this->access->ready(), 422, __('This box has no saved address.'));
         $before = SelfAddress::url();
         $this->access->clear((string) $r->user()->id);
         $this->tellPeersIfMoved($before);
@@ -63,7 +63,7 @@ class PublicAccessController extends Controller
     {
         abort_unless((bool) $r->user()->is_operator, 403);
         $d = $r->validate(['action' => 'required|string|in:start,stop']);
-        abort_unless($this->access->ready() && $this->access->state(true)['token_stored'], 422, 'Save the tunnel token first.');
+        abort_unless($this->access->ready() && $this->access->state(true)['token_stored'], 422, __('Save the tunnel token first.'));
         $said = $this->access->askTunnel($d['action'], (string) $r->user()->id);
         abort_if($said !== null, 422, (string) $said);
 
@@ -74,7 +74,7 @@ class PublicAccessController extends Controller
     public function check(Request $r): JsonResponse
     {
         abort_unless((bool) $r->user()->is_operator, 403);
-        abort_unless($this->access->ready(), 422, 'This box has no saved address.');
+        abort_unless($this->access->ready(), 422, __('This box has no saved address.'));
         $result = $this->access->check();
 
         return response()->json($this->state($r) + ['checked' => $result]);

@@ -177,40 +177,40 @@ class ConsentLedger
     public function grant(User $by, string $linkId, string $whatType, string $whatId, array $verbs, ?int $days, ?int $amount = null): ?string
     {
         if ($amount !== null && $amount < 0) {
-            return 'Give an amount of zero or more, or no amount.';
+            return __('Give an amount of zero or more, or no amount.');
         }
         if ($amount !== null && $this->amountValue(null) === []) {
-            return 'This box needs its database update before a grant can name an amount.';
+            return __('This box needs its database update before a grant can name an amount.');
         }
         if (! $this->ready()) {
-            return 'This box is not ready for sharing yet.';
+            return __('This box is not ready for sharing yet.');
         }
         $verbs = $this->cleanVerbs($verbs);
         if ($verbs === []) {
-            return 'Choose at least one thing the other side may do.';
+            return __('Choose at least one thing the other side may do.');
         }
         $owner = $this->ownerOf($whatType, $whatId);
         if ($owner === null) {
-            return 'Choose what you want to share.';
+            return __('Choose what you want to share.');
         }
         $found = $this->links->linksOf($by, $linkId);
         if ($found === []) {
-            return 'There is no link here. Sharing needs an approved link first.';
+            return __('There is no link here. Sharing needs an approved link first.');
         }
         $link = $found[0]['link'];
         if ($link->status !== 'active') {
-            return 'This link has ended. Ask for a new link first.';
+            return __('This link has ended. Ask for a new link first.');
         }
         $side = $this->ownerSide($by, $link, $found[0]['sides'], $owner);
         if ($side === null) {
-            return 'Only the owner of this data can share it.';
+            return __('Only the owner of this data can share it.');
         }
         if (! $this->links->allows((string) $link->id, self::scopeFor($whatType, $whatId))) {
-            return 'This link does not cover that. Ask for a link that includes it.';
+            return __('This link does not cover that. Ask for a link that includes it.');
         }
         $own = $this->ownServer();
         if ($own === null) {
-            return 'This box has no signing key yet.';
+            return __('This box has no signing key yet.');
         }
 
         $grantor = match ($owner) {
@@ -224,7 +224,7 @@ class ConsentLedger
             ->where('what_type', $whatType)->where('what_id', $whatId)
             ->where(fn ($q) => $this->whereParty($q, 'grantor', $grantor))->exists();
         if ($same) {
-            return 'You already share this here. Change it or withdraw it.';
+            return __('You already share this here. Change it or withdraw it.');
         }
 
         $grantId = (string) Str::uuid();
@@ -236,7 +236,7 @@ class ConsentLedger
         try {
             $entry = $this->append($grantId, 'grant', $grantor, $terms, $this->nameOf($by), $remote);
         } catch (\Throwable) {
-            return 'The grant could not be signed. Nothing was shared.';
+            return __('The grant could not be signed. Nothing was shared.');
         }
         DB::table('consent_grants')->insert($this->grantRow($grantId, (string) $link->id, $terms, $entry['id'], $entry['seq'], $grantee['id']));
         if ($remote !== null) {
@@ -255,24 +255,24 @@ class ConsentLedger
     public function change(User $by, string $grantId, array $verbs, ?int $days, int|false|null $amount = false): ?string
     {
         if (is_int($amount) && $amount < 0) {
-            return 'Give an amount of zero or more, or no amount.';
+            return __('Give an amount of zero or more, or no amount.');
         }
         if (is_int($amount) && $this->amountValue(null) === []) {
-            return 'This box needs its database update before a grant can name an amount.';
+            return __('This box needs its database update before a grant can name an amount.');
         }
         $g = $this->grantFor($by, $grantId, 'grantor');
         if ($g === null) {
-            return 'This is not yours to change.';
+            return __('This is not yours to change.');
         }
         if ($g->status !== 'active') {
-            return 'This sharing has already ended.';
+            return __('This sharing has already ended.');
         }
         $verbs = $this->cleanVerbs($verbs);
         if ($verbs === []) {
-            return 'Choose at least one thing the other side may do, or withdraw the sharing.';
+            return __('Choose at least one thing the other side may do, or withdraw the sharing.');
         }
         if (! $this->links->allows((string) $g->link_id, self::scopeFor((string) $g->what_type, (string) $g->what_id))) {
-            return 'The link has ended. Ask for a new link first.';
+            return __('The link has ended. Ask for a new link first.');
         }
         $terms = $this->termsOf($g);
         $terms['verbs'] = $verbs;
@@ -284,7 +284,7 @@ class ConsentLedger
         try {
             $entry = $this->append((string) $g->id, 'change', $terms['grantor'], $terms, $this->nameOf($by), $remote);
         } catch (\Throwable) {
-            return 'The change could not be signed. Nothing was changed.';
+            return __('The change could not be signed. Nothing was changed.');
         }
         DB::table('consent_grants')->where('id', $g->id)->where('status', 'active')->update([
             'verbs' => json_encode($verbs), 'expires_at' => $terms['expires_at'],
@@ -302,7 +302,7 @@ class ConsentLedger
     {
         $g = $this->grantFor($by, $grantId, 'grantor');
 
-        return $g === null ? 'This is not yours to withdraw.' : $this->close($by, $g, 'withdraw');
+        return $g === null ? __('This is not yours to withdraw.') : $this->close($by, $g, 'withdraw');
     }
 
     /** The receiver gives a grant back. It stops on this node in this step. */
@@ -310,7 +310,7 @@ class ConsentLedger
     {
         $g = $this->grantFor($by, $grantId, 'grantee');
 
-        return $g === null ? 'This was not shared with you.' : $this->close($by, $g, 'release');
+        return $g === null ? __('This was not shared with you.') : $this->close($by, $g, 'release');
     }
 
     /**
@@ -322,7 +322,7 @@ class ConsentLedger
     public function settleNodeGrant(?User $by, string $linkId, string $kind, int $amount): ?string
     {
         if (! $this->ready() || ! in_array($kind, self::KINDS, true)) {
-            return 'This box is not ready for sharing yet.';
+            return __('This box is not ready for sharing yet.');
         }
         $own = $this->ownServer();
         $g = $own === null ? null : DB::table('consent_grants')->where('link_id', $linkId)->where('status', 'active')
@@ -335,7 +335,7 @@ class ConsentLedger
                 return null;
             }
 
-            return $by === null ? 'Only the owner of this box can offer it.' : $this->grant($by, $linkId, 'kind', $kind, ['sync'], null, $counted ? $amount : null);
+            return $by === null ? __('Only the owner of this box can offer it.') : $this->grant($by, $linkId, 'kind', $kind, ['sync'], null, $counted ? $amount : null);
         }
         $name = $by !== null ? $this->nameOf($by) : $this->nodeName();
         if ($amount === 0) {
@@ -353,7 +353,7 @@ class ConsentLedger
         try {
             $entry = $this->append((string) $g->id, 'change', $terms['grantor'], $terms, $name, $remote);
         } catch (\Throwable) {
-            return 'The change could not be signed. Nothing was changed.';
+            return __('The change could not be signed. Nothing was changed.');
         }
         DB::table('consent_grants')->where('id', $g->id)->where('status', 'active')->update([
             'grantor_seq' => $entry['seq'], 'head_entry_id' => $entry['id'], 'updated_at' => now(),
@@ -371,7 +371,7 @@ class ConsentLedger
         $changed = DB::table('consent_grants')->where('id', $g->id)->where('status', 'active')
             ->update(['status' => $action === 'withdraw' ? 'withdrawn' : 'released', 'ended_at' => now(), 'updated_at' => now()]);
         if ($changed !== 1) {
-            return 'This sharing has already ended.';
+            return __('This sharing has already ended.');
         }
         $terms = $this->termsOf($g);
         $terms['verbs'] = [];
@@ -381,7 +381,7 @@ class ConsentLedger
         try {
             $entry = $this->append((string) $g->id, $action, $actor, $terms, is_string($by) ? $by : $this->nameOf($by), $remote);
         } catch (\Throwable) {
-            return 'The sharing has stopped on this box. The signed record of it could not be written.';
+            return __('The sharing has stopped on this box. The signed record of it could not be written.');
         }
         DB::table('consent_grants')->where('id', $g->id)->update(
             ['head_entry_id' => $entry['id']] + ($action === 'withdraw' ? ['grantor_seq' => $entry['seq']] : [])
@@ -482,7 +482,7 @@ class ConsentLedger
     {
         $checked = 0;
         if (! $this->ready()) {
-            return ['ok' => false, 'checked' => 0, 'broken_at' => null, 'reason' => 'This box holds no ledger.'];
+            return ['ok' => false, 'checked' => 0, 'broken_at' => null, 'reason' => __('This box holds no ledger.')];
         }
         $local = $this->ownServer() !== null && str_starts_with($chainKey, $this->ownServer().':');
         $prev = null;
@@ -495,13 +495,13 @@ class ConsentLedger
                 $seq = (int) $row->seq;
                 $follows = $prev !== null && (int) $prev->seq === $seq - 1;
                 if ($why === null && $follows && ($body['prev'] ?? null) !== (string) $prev->entry_hash) {
-                    $why = 'The entry does not follow the entry before it.';
+                    $why = __('The entry does not follow the entry before it.');
                 }
                 if ($why === null && $seq === 1 && ($body['prev'] ?? '') !== '') {
-                    $why = 'The first entry names an entry before it.';
+                    $why = __('The first entry names an entry before it.');
                 }
                 if ($why === null && $local && ! $follows && $seq !== 1) {
-                    $why = 'An entry is missing before this one.';
+                    $why = __('An entry is missing before this one.');
                 }
                 if ($why !== null) {
                     return ['ok' => false, 'checked' => $checked, 'broken_at' => $seq, 'reason' => $why];
@@ -770,21 +770,21 @@ class ConsentLedger
     {
         $body = null;
         if (! hash_equals(hash('sha256', (string) $row->body), (string) $row->entry_hash)) {
-            return 'The entry was changed after it was signed.';
+            return __('The entry was changed after it was signed.');
         }
         $read = json_decode((string) $row->body, true);
         $signer = (string) $row->signer_server_id;
         if (! is_array($read) || ($read['chain'] ?? null) !== (string) $row->chain_key || (int) ($read['seq'] ?? 0) !== (int) $row->seq
             || ($read['grant'] ?? null) !== (string) $row->grant_id || ($read['action'] ?? null) !== (string) $row->action
             || ($read['signer'] ?? null) !== $signer || ! str_starts_with((string) $row->chain_key, $signer.':')) {
-            return 'The entry does not match its signed text.';
+            return __('The entry does not match its signed text.');
         }
         $key = $this->keyOf($signer);
         if ($key === null) {
-            return 'The box that signed this entry is not known here.';
+            return __('The box that signed this entry is not known here.');
         }
         if (! InstanceIdentityService::verify($key, (string) $row->body, (string) $row->signature)) {
-            return 'The signature of the entry is not valid.';
+            return __('The signature of the entry is not valid.');
         }
         $body = $read;
 

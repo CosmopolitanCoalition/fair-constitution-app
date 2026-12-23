@@ -122,7 +122,7 @@ final class MembershipGuide
         $org = Rehearsal::open() ? DB::table('organizations')->where('agent_user_id', (string) $holder->userId())
             ->where('slug', 'like', 'practice-%')->orderByDesc('created_at')->value('id') : null;
         if ($org === null) {
-            return ['status' => 'refused', 'reason' => 'A guide decides an application only on a sample organization in practice.'];
+            return ['status' => 'refused', 'reason' => __('A guide decides an application only on a sample organization in practice.')];
         }
         $membership = DB::table('org_memberships')->where('organization_id', $org)->where('status', OrgMembership::STATUS_APPLIED)
             ->orderByDesc('applied_at')->value('id');

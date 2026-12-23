@@ -436,7 +436,7 @@ class OrgConversionService
                 // CGC flag drops FIRST so the voluntary-dissolution
                 // internals accept the system wind-down; dedications stand.
                 $org->forceFill(['is_cgc' => false])->save();
-                $this->registry->dissolve($org, null, 'Dissolved by legislative act (F-LEG-027).');
+                $this->registry->dissolve($org, null, __('Dissolved by legislative act (F-LEG-027).'));
                 $org->forceFill(['is_cgc' => true])->save();
 
                 return ['laws', (string) $law->id];

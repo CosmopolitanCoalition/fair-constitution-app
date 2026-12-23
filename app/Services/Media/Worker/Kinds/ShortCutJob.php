@@ -13,7 +13,7 @@ class ShortCutJob extends CutJob
 {
     public function label(): string
     {
-        return 'Cut a short (60 seconds at most)';
+        return __('Cut a short (60 seconds at most)');
     }
 
     protected function kindId(): string
@@ -38,6 +38,6 @@ class ShortCutJob extends CutJob
             $frame = CutRange::VERTICAL;
         }
 
-        return in_array($frame, CutRange::SHAPES, true) ? $frame : 'Choose vertical, square or original for the frame of the short.';
+        return in_array($frame, CutRange::SHAPES, true) ? $frame : __('Choose vertical, square or original for the frame of the short.');
     }
 }

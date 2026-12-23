@@ -121,30 +121,30 @@ class CredentialHomes
     public function add(User $by, string $linkId, string $selection, array $connections): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready to keep homes for credentials yet.';
+            return __('This box is not ready to keep homes for credentials yet.');
         }
         $me = (string) $by->id;
         $link = Str::isUuid($linkId) ? $this->personLinks($me)->firstWhere('id', $linkId) : null;
         if ($link === null) {
-            return 'Choose one of your own accounts on a linked box.';
+            return __('Choose one of your own accounts on a linked box.');
         }
         $server = strtolower((string) $link->peer_server_id);
         $peer = $this->wire->trustedPeer($server);
         if ($peer === null) {
-            return 'This box does not trust that box now. It cannot be a home.';
+            return __('This box does not trust that box now. It cannot be a home.');
         }
         if (! in_array($selection, ['all', 'connections'], true)) {
-            return 'Choose all credentials, or the connections to send.';
+            return __('Choose all credentials, or the connections to send.');
         }
         $keys = array_values(array_unique(array_filter($connections, fn ($k) => is_string($k) && Integrations::validKey($k))));
         if ($selection === 'connections' && $keys === []) {
-            return 'Choose at least one connection.';
+            return __('Choose at least one connection.');
         }
         if (DB::table(self::TABLE)->where('owner_user_id', $me)->whereIn('status', ['active', 'refused'])->where('peer_server_id', $server)->exists()) {
-            return 'That box is already a home for your credentials.';
+            return __('That box is already a home for your credentials.');
         }
         if (DB::table(self::TABLE)->where('owner_user_id', $me)->whereIn('status', ['active', 'refused'])->count() >= self::MAX_HOMES) {
-            return 'You have the most homes allowed. Remove one first.';
+            return __('You have the most homes allowed. Remove one first.');
         }
         $id = (string) Str::uuid();
         DB::table(self::TABLE)->insert([
@@ -168,7 +168,7 @@ class CredentialHomes
     {
         $home = $this->ready() && Str::isUuid($homeId) ? DB::table(self::TABLE)->where('id', $homeId)->where('owner_user_id', (string) $by->id)->first() : null;
         if ($home === null) {
-            return ['This home was not found.', null];
+            return [__('This home was not found.'), null];
         }
         if ($home->status === 'removed') {
             return [null, (string) $home->removal];
@@ -186,7 +186,7 @@ class CredentialHomes
         $me = (string) $by->id;
         $credentialId = strtolower($credentialId);
         if (! $this->ready() || ! in_array($credentialId, array_map('strtolower', $this->ownedIds($me)), true)) {
-            return 'This credential is not yours.';
+            return __('This credential is not yours.');
         }
         if ($serverId === null || $serverId === '' || strtolower($serverId) === $this->wire->serverId()) {
             DB::table('credential_authorities')->where('credential_id', $credentialId)->delete();
@@ -194,7 +194,7 @@ class CredentialHomes
             $serverId = strtolower($serverId);
             $home = DB::table(self::TABLE)->where('owner_user_id', $me)->where('status', 'active')->where('peer_server_id', $serverId)->first();
             if ($home === null || ! in_array($credentialId, array_column($this->selected($home)[0], 'id'), true)) {
-                return 'Choose a home that holds this credential.';
+                return __('Choose a home that holds this credential.');
             }
             $at = now();
             DB::table('credential_authorities')->updateOrInsert(['credential_id' => $credentialId], ['server_id' => $serverId, 'set_by_user_id' => $me, 'updated_at' => $at, 'created_at' => $at]);
@@ -274,7 +274,7 @@ class CredentialHomes
 
                 return true;
             }
-            DB::table(self::TABLE)->where('id', $home->id)->update(['removal' => 'unconfirmed', 'last_problem' => 'The other box did not confirm that it deleted the copy.', 'updated_at' => now()]);
+            DB::table(self::TABLE)->where('id', $home->id)->update(['removal' => 'unconfirmed', 'last_problem' => __('The other box did not confirm that it deleted the copy.'), 'updated_at' => now()]);
 
             return false;
         }
@@ -290,7 +290,7 @@ class CredentialHomes
         try {
             $sealedKey = HomeWire::sealOwnerKey((string) $peer->public_key, CredentialVault::plainOwnerKey('user', (string) $home->owner_user_id), (string) $home->owner_user_id, (string) $home->wire_id);
         } catch (\Throwable) {
-            DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => 'The key of the other box is not usable.', 'updated_at' => now()]);
+            DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => __('The key of the other box is not usable.'), 'updated_at' => now()]);
 
             return false;
         }
@@ -299,7 +299,7 @@ class CredentialHomes
             'sealed_key' => $sealedKey, 'complete' => true, 'entries' => $entries, 'connections' => $connections,
         ]);
         if ($answer === null) {
-            DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => 'The other box did not answer. It will be tried again.', 'updated_at' => now()]);
+            DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => __('The other box did not answer. It will be tried again.'), 'updated_at' => now()]);
 
             return false;
         }
@@ -323,15 +323,15 @@ class CredentialHomes
             DB::table(self::TABLE)->where('id', $home->id)->update([
                 'status' => 'refused', 'owed' => null, 'updated_at' => now(),
                 'last_problem' => match ($state) {
-                    'no_link', 'not_owner' => 'That box does not hold a link to the same account as yours. Link your own account there first.',
-                    'removed' => 'That box removed this home before. Remove it here and add it again.',
-                    default => 'That box could not read what was sent.',
+                    'no_link', 'not_owner' => __('That box does not hold a link to the same account as yours. Link your own account there first.'),
+                    'removed' => __('That box removed this home before. Remove it here and add it again.'),
+                    default => __('That box could not read what was sent.'),
                 },
             ]);
 
             return false;
         }
-        DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => 'The other box did not take the credentials. It will be tried again.', 'updated_at' => now()]);
+        DB::table(self::TABLE)->where('id', $home->id)->update(['last_problem' => __('The other box did not take the credentials. It will be tried again.'), 'updated_at' => now()]);
 
         return false;
     }
@@ -616,7 +616,7 @@ class CredentialHomes
         $this->clearAuthority((string) $home->owner_user_id, (string) $home->peer_server_id);
         DB::table(self::TABLE)->where('id', $home->id)->update([
             'status' => 'removed', 'owed' => null, 'removal' => $result, 'removed_at' => now(), 'updated_at' => now(),
-            'last_problem' => $result === 'confirmed' ? null : 'The other box could not be told. A copy may still be there.',
+            'last_problem' => $result === 'confirmed' ? null : __('The other box could not be told. A copy may still be there.'),
         ]);
         DB::table('credential_home_sent')->where('home_id', $home->id)->delete();
     }

@@ -161,7 +161,7 @@ class SpeechStyle
     public function hear(?string $voice): string
     {
         $tts = app()->bound(Synthesizer::class) ? app(Synthesizer::class) : new WyomingSpeech;
-        $out = $voice !== null && method_exists($tts, 'synthesizeVoice') ? $tts->synthesizeVoice(self::SAMPLE, $voice) : $tts->synthesize(self::SAMPLE);
+        $out = $voice !== null && method_exists($tts, 'synthesizeVoice') ? $tts->synthesizeVoice(__(self::SAMPLE), $voice) : $tts->synthesize(__(self::SAMPLE));
 
         return WavFile::bytes((string) $out['pcm'], (int) $out['rate'], (int) $out['width'], (int) $out['channels']);
     }

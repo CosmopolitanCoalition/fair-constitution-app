@@ -69,7 +69,7 @@ class CandidateValidation implements FormHandler
 
         if (! in_array($decision, ['validate', 'reject'], true)) {
             throw new ConstitutionalViolation(
-                "F-ELB-002 requires decision 'validate' or 'reject'.",
+                __('F-ELB-002 requires decision \'validate\' or \'reject\'.'),
                 'CGA Forms Catalog (F-ELB-002)'
             );
         }
@@ -78,14 +78,14 @@ class CandidateValidation implements FormHandler
 
         if ($candidacy === null) {
             throw new ConstitutionalViolation(
-                'F-ELB-002 targets an unknown candidacy.',
+                __('F-ELB-002 targets an unknown candidacy.'),
                 'CGA Forms Catalog (F-ELB-002)'
             );
         }
 
         if ($candidacy->status !== Candidacy::STATUS_REGISTERED) {
             throw new ConstitutionalViolation(
-                "Candidacy [{$candidacy->id}] is not awaiting validation (status: {$candidacy->status}).",
+                __('Candidacy [:candidacy_id] is not awaiting validation (status: :status).', ['candidacy_id' => $candidacy->id, 'status' => $candidacy->status]),
                 'CGA Forms Catalog (F-ELB-002)'
             );
         }
@@ -104,9 +104,7 @@ class CandidateValidation implements FormHandler
         if ($decision === 'validate') {
             if ($match === null) {
                 throw new ConstitutionalViolation(
-                    'Cannot validate: the candidate holds no active residency association inside any race '
-                    . 'footprint of this election. File the rejection decision instead: residency is the '
-                    . 'only ground (Art. I).',
+                    __('Cannot validate: the candidate holds no active residency association inside any race footprint of this election. File the rejection decision instead: residency is the only ground (Art. I).'),
                     'Art. I'
                 );
             }
@@ -139,9 +137,7 @@ class CandidateValidation implements FormHandler
         // decision === 'reject'
         if ($match !== null) {
             throw new ConstitutionalViolation(
-                'Cannot reject: the candidate holds an active residency association inside race '
-                . "[{$match->race_id}]. Residency is the ONLY permissible rejection ground and it is "
-                . 'satisfied: candidacy is an absolute right.',
+                __('Cannot reject: the candidate holds an active residency association inside race [:race_id]. Residency is the ONLY permissible rejection ground and it is satisfied: candidacy is an absolute right.', ['race_id' => $match->race_id]),
                 'Art. I'
             );
         }
@@ -159,7 +155,7 @@ class CandidateValidation implements FormHandler
             'decision'         => 'rejected',
             'rejection_reason' => Candidacy::REJECTION_NO_RESIDENCY,
             'election_id'      => (string) $election->id,
-            'appeal'           => self::APPEAL_NOTICE,
+            'appeal'           => __(self::APPEAL_NOTICE),
         ];
     }
 }

@@ -90,24 +90,24 @@ class HomeCutover
     public function add(string $userId, string $householdId, string $name, ?string $oldSystem, ?string $connection): ?string
     {
         if (! self::ready()) {
-            return 'This box is not ready for the cut-over list yet.';
+            return __('This box is not ready for the cut-over list yet.');
         }
         if (! $this->mayEdit($userId, $householdId)) {
-            return 'Only the head or an adult of the household changes the cut-over list.';
+            return __('Only the head or an adult of the household changes the cut-over list.');
         }
         $name = trim((string) preg_replace('/\s+/u', ' ', $name));
         if ($name === '' || mb_strlen($name) > 80) {
-            return 'Write a name for the device, up to 80 characters.';
+            return __('Write a name for the device, up to 80 characters.');
         }
         if (DB::table('home_cutover_devices')->where('household_id', $householdId)->count() >= self::MAX_DEVICES) {
-            return 'The list holds up to '.self::MAX_DEVICES.' devices.';
+            return __('The list holds up to :max_devices devices.', ['max_devices' => self::MAX_DEVICES]);
         }
         if (DB::table('home_cutover_devices')->where('household_id', $householdId)->whereRaw('lower(name) = ?', [mb_strtolower($name)])->exists()) {
-            return 'The list has a device with that name already.';
+            return __('The list has a device with that name already.');
         }
         $connection = trim((string) $connection);
         if ($connection !== '' && ! in_array($connection, array_column($this->connections($userId), 'key'), true)) {
-            return 'Choose one of your own connected devices, or none.';
+            return __('Choose one of your own connected devices, or none.');
         }
         $old = trim((string) preg_replace('/\s+/u', ' ', (string) $oldSystem));
         DB::table('home_cutover_devices')->insert([
@@ -128,10 +128,10 @@ class HomeCutover
         }
         $day = $this->day($userId, $day);
         if ($day === null) {
-            return 'Write a day that is today or before today.';
+            return __('Write a day that is today or before today.');
         }
         if ($d->moved_on !== null && $day > substr((string) $d->moved_on, 0, 10)) {
-            return 'The device was moved on '.substr((string) $d->moved_on, 0, 10).'. The day it was seen working cannot be after that day.';
+            return __('The device was moved on :moved_on. The day it was seen working cannot be after that day.', ['moved_on' => substr((string) $d->moved_on, 0, 10)]);
         }
         DB::table('home_cutover_devices')->where('id', $d->id)->update(['seen_on' => $day, 'seen_how' => 'owner', 'updated_at' => now()]);
 
@@ -146,7 +146,7 @@ class HomeCutover
             return $refused;
         }
         if ($d->moved_on !== null) {
-            return 'This device is marked as moved. Take the move day away first.';
+            return __('This device is marked as moved. Take the move day away first.');
         }
         DB::table('home_cutover_devices')->where('id', $d->id)->update(['seen_on' => null, 'seen_how' => null, 'updated_at' => now()]);
 
@@ -166,18 +166,18 @@ class HomeCutover
             return [$refused, null];
         }
         if ($d->connection === null || $d->connection_owner_id === null) {
-            return ['This device has no connection on this box. Connect it first, or mark it yourself after you saw it work.', null];
+            return [__('This device has no connection on this box. Connect it first, or mark it yourself after you saw it work.'), null];
         }
         if ((string) $d->connection_owner_id !== $userId) {
-            return ['Another member of the household connected this device. That person runs the check.', null];
+            return [__('Another member of the household connected this device. That person runs the check.'), null];
         }
         try {
             $answer = $this->integrations->ping($userId, (string) $d->connection);
         } catch (\Throwable) {
-            $answer = ['ok' => false, 'message' => 'The device did not answer.'];
+            $answer = ['ok' => false, 'message' => __('The device did not answer.')];
         }
         if (! ($answer['ok'] ?? false)) {
-            return ['The device did not answer the check: '.(string) ($answer['message'] ?? 'no answer.'), null];
+            return [__('The device did not answer the check: :message', ['message' => (string) ($answer['message'] ?? 'no answer.')]), null];
         }
         $this->seenNow($d, 'answer', $userId);
 
@@ -211,15 +211,15 @@ class HomeCutover
             return $refused;
         }
         if ($d->seen_on === null) {
-            return 'This device was not seen working on this box yet. A device is moved only after it was seen working.';
+            return __('This device was not seen working on this box yet. A device is moved only after it was seen working.');
         }
         $day = $this->day($userId, $day);
         if ($day === null) {
-            return 'Write a day that is today or before today.';
+            return __('Write a day that is today or before today.');
         }
         $seen = substr((string) $d->seen_on, 0, 10);
         if ($day < $seen) {
-            return 'The device was seen working on '.$seen.'. The move day cannot be before that day.';
+            return __('The device was seen working on :seen. The move day cannot be before that day.', ['seen' => $seen]);
         }
         DB::table('home_cutover_devices')->where('id', $d->id)->update(['moved_on' => $day, 'updated_at' => now()]);
 
@@ -285,12 +285,12 @@ class HomeCutover
         $d = self::ready() && Str::isUuid($deviceId) ? DB::table('home_cutover_devices')->where('id', strtolower($deviceId))->first() : null;
         // A row of another household answers like a row that is not there.
         if ($d === null || $this->households->membership($userId, (string) $d->household_id) === null) {
-            $refused = 'That device is not on a list of your household.';
+            $refused = __('That device is not on a list of your household.');
 
             return null;
         }
         if (! $this->mayEdit($userId, (string) $d->household_id)) {
-            $refused = 'Only the head or an adult of the household changes the cut-over list.';
+            $refused = __('Only the head or an adult of the household changes the cut-over list.');
 
             return null;
         }

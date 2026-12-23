@@ -217,7 +217,7 @@ class DomainHosting
     private function writePair(string $dir, string $name, string $certificate, string $key): bool
     {
         if (! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) {
-            throw new \RuntimeException('The folder for the certificates of own domains cannot be made.');
+            throw new \RuntimeException(__('The folder for the certificates of own domains cannot be made.'));
         }
         $crt = $dir.'/'.$name.'.crt';
         $keyFile = $dir.'/'.$name.'.key';

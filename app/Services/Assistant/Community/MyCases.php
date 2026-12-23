@@ -43,7 +43,7 @@ final class MyCases
     /** Where a case stands and its next step. @return array{0: string, 1: string} */
     public static function step(string $status): array
     {
-        return self::STEPS[$status] ?? [str_replace('_', ' ', $status), 'The case page shows the next step.'];
+        return isset(self::STEPS[$status]) ? \App\Support\Words::of(self::STEPS[$status]) : [str_replace('_', ' ', $status), __('The case page shows the next step.')];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
@@ -56,7 +56,7 @@ final class MyCases
             $roles[(string) $p->case_id] ??= (string) $p->party_role;
         }
         if ($roles === []) {
-            return ['text' => 'You are not a party to a case. Page: '.self::PAGE, 'data' => ['cases' => [], 'href' => self::PAGE]];
+            return ['text' => __('You are not a party to a case. Page: :page', ['page' => self::PAGE]), 'data' => ['cases' => [], 'href' => self::PAGE]];
         }
 
         $rows = DB::table('cases')->whereIn('id', array_keys($roles))->whereNull('deleted_at')
@@ -65,7 +65,7 @@ final class MyCases
             // A case that is still running comes before a finished one.
             ->sortBy(fn ($c) => in_array((string) $c->status, CourtCase::TERMINAL_STATUSES, true) ? 1 : 0)->values();
         if ($rows->isEmpty()) {
-            return ['text' => 'You are not a party to a case. Page: '.self::PAGE, 'data' => ['cases' => [], 'href' => self::PAGE]];
+            return ['text' => __('You are not a party to a case. Page: :page', ['page' => self::PAGE]), 'data' => ['cases' => [], 'href' => self::PAGE]];
         }
 
         // Work row W-1058: the status as a reader sees it (a case whose appeal ended with the verdict in force).
@@ -88,7 +88,7 @@ final class MyCases
         }
         $more = $rows->count() - count($lines);
 
-        return ['text' => "Your cases:\n".implode("\n", $lines).($more > 0 ? "\nAnd ".$more.' more on the docket page.' : '')."\nAll your courts: ".self::PAGE,
+        return ['text' => __("Your cases:\n:lines:value\nAll your courts: :page", ['lines' => implode("\n", $lines), 'value' => ($more > 0 ? "\n".__('And :more more on the docket page.', ['more' => $more]) : ''), 'page' => self::PAGE]),
             'data' => ['cases' => $data, 'href' => self::PAGE]];
     }
 }

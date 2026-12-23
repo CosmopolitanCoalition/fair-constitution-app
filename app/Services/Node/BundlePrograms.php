@@ -154,7 +154,7 @@ class BundlePrograms
     /** @return array<string, mixed>|null one program with its id, or null when it does not exist */
     public static function find(string $id): ?array
     {
-        return isset(self::PROGRAMS[$id]) ? ['id' => $id] + self::PROGRAMS[$id] : null;
+        return isset(self::PROGRAMS[$id]) ? ['id' => $id] + \App\Support\Words::of(self::PROGRAMS[$id], ['name', 'note']) : null;
     }
 
     /**
@@ -213,13 +213,13 @@ class BundlePrograms
     public function request(string $programId, string $action, ?string $byUserId, string $via = 'page', ?\DateTimeInterface $at = null): ?string
     {
         if (self::find($programId) === null) {
-            return 'That program does not exist.';
+            return __('That program does not exist.');
         }
         if (! in_array($action, self::ACTIONS, true)) {
-            return 'That choice does not exist.';
+            return __('That choice does not exist.');
         }
         if (! $this->ready()) {
-            return 'This box needs a database update before that can be saved.';
+            return __('This box needs a database update before that can be saved.');
         }
         $now = $at === null ? now() : \Illuminate\Support\Carbon::instance($at);
         $waiting = DB::table(self::TABLE)->where('program', $programId)->where('status', 'pending')->orderByDesc('requested_at')->first(['id', 'action']);
@@ -287,7 +287,7 @@ class BundlePrograms
                 if ($row === null || self::find((string) $row->program) !== null) {
                     break;
                 }
-                DB::table(self::TABLE)->where('id', $row->id)->update(['status' => 'failed', 'message' => 'That program does not exist.', 'finished_at' => $now, 'updated_at' => $now]);
+                DB::table(self::TABLE)->where('id', $row->id)->update(['status' => 'failed', 'message' => __('That program does not exist.'), 'finished_at' => $now, 'updated_at' => $now]);
                 $row = null;
             }
             if ($row === null) {
@@ -299,7 +299,7 @@ class BundlePrograms
             DB::table(self::TABLE)->where('program', $row->program)->where('status', 'running')
                 ->when($this->hasLease(), fn ($q) => $q->where(fn ($w) => $w->whereNull('lease_until')->orWhere('lease_until', '<=', $now)))
                 ->update([
-                    'status' => 'failed', 'message' => 'The host step took this request and did not report back.', 'finished_at' => $now, 'updated_at' => $now,
+                    'status' => 'failed', 'message' => __('The host step took this request and did not report back.'), 'finished_at' => $now, 'updated_at' => $now,
                 ]);
             $take = ['status' => 'running', 'picked_at' => $now, 'updated_at' => $now];
             if ($lease !== null) {
@@ -364,17 +364,17 @@ class BundlePrograms
     public function report(?string $requestId, ?string $programId, bool $ok, string $message, array $state): ?string
     {
         if (! $this->ready()) {
-            return 'This box needs a database update before that can be saved.';
+            return __('This box needs a database update before that can be saved.');
         }
         $now = now();
         $message = mb_substr(trim($message), 0, 300);
         if ($requestId !== null) {
             $row = DB::table(self::TABLE)->where('id', $requestId)->first();
             if ($row === null) {
-                return 'That request does not exist.';
+                return __('That request does not exist.');
             }
             if (! in_array($row->status, ['pending', 'running'], true)) {
-                return 'That request is already closed.';
+                return __('That request is already closed.');
             }
             $programId = (string) $row->program;
             $clean = $this->clean($programId, $state);
@@ -384,7 +384,7 @@ class BundlePrograms
             ]);
         } else {
             if ($programId === null || self::find($programId) === null) {
-                return 'That program does not exist.';
+                return __('That program does not exist.');
             }
             $clean = $this->clean($programId, $state);
             // Only the newest timer report of a program is kept. A row a person asked for is never removed here.
@@ -540,7 +540,7 @@ class BundlePrograms
             ->orderByDesc('requested_at')->first(['id', 'status', 'action', 'requested_at', 'picked_at']) : null;
 
         if ($last === null) {
-            $lines[] = 'The host has not reported on this program yet.';
+            $lines[] = __('The host has not reported on this program yet.');
         } else {
             $reportedAt = Carbon::parse($last->finished_at)->toIso8601String();
             $seen = json_decode((string) $last->state, true)['services'] ?? [];
@@ -548,19 +548,19 @@ class BundlePrograms
             $unhealthy = array_filter($running, fn ($s) => ($s['health'] ?? '') === 'unhealthy');
             if ($seen !== [] && count($running) === count($seen) && $unhealthy === []) {
                 $state = 'running';
-                $lines[] = 'The host reports it running.';
+                $lines[] = __('The host reports it running.');
             } elseif ($unhealthy !== []) {
                 $state = 'unhealthy';
-                $lines[] = 'The host reports it running, but its own health check fails.';
+                $lines[] = __('The host reports it running, but its own health check fails.');
             } elseif ($running !== []) {
                 $state = 'unhealthy';
-                $lines[] = 'The host reports that some of its parts are stopped.';
+                $lines[] = __('The host reports that some of its parts are stopped.');
             } else {
                 $state = 'stopped';
-                $lines[] = 'The host reports it stopped. Its data is kept.';
+                $lines[] = __('The host reports it stopped. Its data is kept.');
             }
             if ($last->status === 'failed') {
-                $lines[] = 'The last request to '.$last->action.' it did not succeed.'.($last->message ? ' '.$last->message : '');
+                $lines[] = __('The last request to :action it did not succeed.:value', ['action' => $last->action, 'value' => $last->message ? ' '.$last->message : '']);
             }
         }
 
@@ -568,16 +568,16 @@ class BundlePrograms
             $waiting = ['id' => (string) $open->id, 'action' => (string) $open->action, 'status' => (string) $open->status,
                 'requested_at' => Carbon::parse($open->requested_at)->toIso8601String()];
             $lines[] = $open->status === 'running'
-                ? 'The host is carrying out a request to '.$open->action.' it now.'
-                : 'A request to '.$open->action.' it waits for the host step. The host step runs on the box itself.';
+                ? __('The host is carrying out a request to :action it now.', ['action' => $open->action])
+                : __('A request to :action it waits for the host step. The host step runs on the box itself.', ['action' => $open->action]);
         }
 
         $answers = null;
         if ($probe && $program['probe'] !== null) {
             $answers = $this->reachable((string) $program['probe']['host'], (int) $program['probe']['port']);
             $lines[] = $answers
-                ? 'It answers on port '.$program['probe']['port'].'.'
-                : 'It does not answer on port '.$program['probe']['port'].'.';
+                ? __('It answers on port :port.', ['port' => $program['probe']['port']])
+                : __('It does not answer on port :port.', ['port' => $program['probe']['port']]);
         }
 
         $ok = match (true) {
@@ -636,7 +636,7 @@ class BundlePrograms
         foreach (self::SERVER_TOOLS as $id) {
             $health = $this->health($id);
             $state = $health['waiting'] !== null ? 'waiting' : ($health['state'] === 'running' ? 'running' : 'ready');
-            $out[] = ['id' => $id, 'name' => self::PROGRAMS[$id]['name'], 'note' => self::PROGRAMS[$id]['note'], 'state' => $state,
+            $out[] = ['id' => $id, 'name' => \App\Support\Words::of(self::PROGRAMS[$id]['name']), 'note' => __(self::PROGRAMS[$id]['note']), 'state' => $state,
                 'figures' => $this->figures($id), 'with' => self::with($id), 'waiting' => $health['waiting'], 'lines' => $health['lines']];
         }
 

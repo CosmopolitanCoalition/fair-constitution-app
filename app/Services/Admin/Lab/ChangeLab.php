@@ -114,7 +114,7 @@ class ChangeLab
         $tests = array_values(array_unique(array_filter($tests, fn ($t) => is_string($t) && preg_match(ChangeLabGuard::TEST_FILE, $t) === 1 && ! str_contains($t, '..'))));
         DB::table('change_lab_proposals')->insert([
             'id' => $id, 'user_id' => $userId, 'source' => $source === 'agent' ? 'agent' : 'owner', 'agent_run_id' => $runId,
-            'status' => 'staging', 'summary' => mb_substr(trim($summary), 0, 300) ?: 'A change', 'tests' => json_encode(array_slice($tests, 0, 20)),
+            'status' => 'staging', 'summary' => mb_substr(trim($summary), 0, 300) ?: __('A change'), 'tests' => json_encode(array_slice($tests, 0, 20)),
             'created_at' => now(), 'updated_at' => now(),
         ]);
         // A coding agent run is already on the queue, so it stages at once. A page request files a job.
@@ -139,24 +139,24 @@ class ChangeLab
         }
         $uid = (string) $p->user_id;
         if (! $this->enabled()) {
-            $this->close($id, 'failed', 'The change lab is switched off.', $uid, 'stage');
+            $this->close($id, 'failed', __('The change lab is switched off.'), $uid, 'stage');
 
             return;
         }
         $d = $this->box->diff();
         if (! $d['ok']) {
-            $this->close($id, 'failed', $d['error'] ?: 'The working copy could not be read.', $uid, 'stage');
+            $this->close($id, 'failed', $d['error'] ?: __('The working copy could not be read.'), $uid, 'stage');
 
             return;
         }
         $diff = $d['diff'];
         if (trim($diff) === '') {
-            $this->close($id, 'failed', 'The working copy holds no change.', $uid, 'stage');
+            $this->close($id, 'failed', __('The working copy holds no change.'), $uid, 'stage');
 
             return;
         }
         if (strlen($diff) > max(1, (int) config('change_lab.diff_kb', 512)) * 1024 || ! mb_check_encoding($diff, 'UTF-8')) {
-            $this->close($id, 'failed', 'The change is too large or is not plain text. It was not staged.', $uid, 'stage');
+            $this->close($id, 'failed', __('The change is too large or is not plain text. It was not staged.'), $uid, 'stage');
 
             return;
         }
@@ -166,14 +166,14 @@ class ChangeLab
         $bad = ChangeLabGuard::refused($diff);
         if ($bad !== []) {
             DB::table('change_lab_proposals')->where('id', $id)->update($values);
-            $this->close($id, 'refused', 'This change touches files the lab may never change: '.implode(', ', array_slice($bad, 0, 20)), $uid, 'stage');
+            $this->close($id, 'refused', __('This change touches files the lab may never change: :bad', ['bad' => implode(', ', array_slice($bad, 0, 20))]), $uid, 'stage');
 
             return;
         }
         $tests = json_decode((string) $p->tests, true) ?: [];
         $c = $this->box->check(is_array($tests) ? $tests : []);
         if ($c['hash'] !== null && $c['hash'] !== $hash) {
-            $this->close($id, 'failed', 'The working copy changed while it was checked. Stage it again.', $uid, 'stage');
+            $this->close($id, 'failed', __('The working copy changed while it was checked. Stage it again.'), $uid, 'stage');
 
             return;
         }
@@ -198,41 +198,41 @@ class ChangeLab
     {
         $p = DB::table('change_lab_proposals')->where('id', $id)->first();
         if (! $p) {
-            return [404, 'That change was not found.'];
+            return [404, __('That change was not found.')];
         }
         if (! $this->enabled()) {
-            return [422, 'The change lab is switched off. Nothing was applied.'];
+            return [422, __('The change lab is switched off. Nothing was applied.')];
         }
         if ($p->status !== 'staged') {
-            return [409, 'This change is not waiting for approval.'];
+            return [409, __('This change is not waiting for approval.')];
         }
         if ($this->busy()) {
-            return [409, 'Another change is being applied or rolled back. Wait until it is done.'];
+            return [409, __('Another change is being applied or rolled back. Wait until it is done.')];
         }
         if (! hash_equals((string) $p->diff_hash, $hash)) {
-            $this->step($userId, $id, 'approve', false, 'The hash sent is not the hash of the staged diff.');
+            $this->step($userId, $id, 'approve', false, __('The hash sent is not the hash of the staged diff.'));
 
-            return [409, 'This is not the change you read. Open it again and read it before you approve.'];
+            return [409, __('This is not the change you read. Open it again and read it before you approve.')];
         }
         if (! hash_equals(hash('sha256', (string) $p->diff), (string) $p->diff_hash)) {
-            $this->close($id, 'refused', 'The stored change does not match its hash. It was refused.', $userId, 'approve');
+            $this->close($id, 'refused', __('The stored change does not match its hash. It was refused.'), $userId, 'approve');
 
-            return [409, 'The stored change does not match its hash. It was refused.'];
+            return [409, __('The stored change does not match its hash. It was refused.')];
         }
         if (($bad = ChangeLabGuard::refused((string) $p->diff)) !== []) {
-            $this->close($id, 'refused', 'This change touches files the lab may never change: '.implode(', ', array_slice($bad, 0, 20)), $userId, 'approve');
+            $this->close($id, 'refused', __('This change touches files the lab may never change: :bad', ['bad' => implode(', ', array_slice($bad, 0, 20))]), $userId, 'approve');
 
-            return [422, 'This change touches files the lab may never change. It was refused.'];
+            return [422, __('This change touches files the lab may never change. It was refused.')];
         }
         $taken = DB::table('change_lab_proposals')->where('id', $id)->where('status', 'staged')->where('diff_hash', $hash)
             ->update(['status' => 'approved', 'approved_by' => $userId, 'approved_at' => now(), 'updated_at' => now()]);
         if ($taken !== 1) {
-            return [409, 'This change is not waiting for approval.'];
+            return [409, __('This change is not waiting for approval.')];
         }
         $this->step($userId, $id, 'approve', true, 'hash '.$hash);
         ChangeLabJob::dispatch('apply', $id);
 
-        return [200, 'Approved. The change is being applied now.'];
+        return [200, __('Approved. The change is being applied now.')];
     }
 
     /** The owner refuses a staged change. Nothing is applied. */
@@ -261,18 +261,18 @@ class ChangeLab
         $uid = (string) $p->approved_by;
         $diff = (string) $p->diff;
         if (! hash_equals(hash('sha256', $diff), (string) $p->diff_hash)) {
-            $this->close($id, 'refused', 'The stored change does not match its hash. Nothing was applied.', $uid, 'apply');
+            $this->close($id, 'refused', __('The stored change does not match its hash. Nothing was applied.'), $uid, 'apply');
 
             return;
         }
         if (($bad = ChangeLabGuard::refused($diff)) !== []) {
-            $this->close($id, 'refused', 'This change touches files the lab may never change: '.implode(', ', array_slice($bad, 0, 20)).'. Nothing was applied.', $uid, 'apply');
+            $this->close($id, 'refused', __('This change touches files the lab may never change: :bad. Nothing was applied.', ['bad' => implode(', ', array_slice($bad, 0, 20))]), $uid, 'apply');
 
             return;
         }
         $r = $this->box->apply($id, $diff, (string) $p->diff_hash);
         if (! $r['ok']) {
-            $this->close($id, 'apply_failed', ($r['error'] ?: 'The deploy step failed.').($r['output'] !== '' ? "\n".$r['output'] : ''), $uid, 'apply');
+            $this->close($id, 'apply_failed', ($r['error'] ?: __('The deploy step failed.')).($r['output'] !== '' ? "\n".$r['output'] : ''), $uid, 'apply');
 
             return;
         }
@@ -315,7 +315,7 @@ class ChangeLab
         // Only the recorded step runs, and it must name this change.
         $recorded = (string) $p->rollback_command;
         if (preg_match('/^box_admin\.py lab tree-rollback ([0-9a-f-]{36})$/', $recorded, $m) !== 1 || $m[1] !== $id) {
-            DB::table('change_lab_proposals')->where('id', $id)->update(['status' => 'applied', 'result' => 'The recorded rollback step is not readable. Nothing was rolled back.', 'updated_at' => now()]);
+            DB::table('change_lab_proposals')->where('id', $id)->update(['status' => 'applied', 'result' => __('The recorded rollback step is not readable. Nothing was rolled back.'), 'updated_at' => now()]);
             $this->step($userId, $id, 'rollback', false, 'unreadable rollback step');
 
             return;
@@ -323,13 +323,13 @@ class ChangeLab
         $r = $this->box->rollback($m[1]);
         if (! $r['ok']) {
             DB::table('change_lab_proposals')->where('id', $id)->update(['status' => 'applied',
-                'result' => mb_substr('The rollback failed. The change is still applied. '.($r['error'] ?? ''), 0, 4000), 'updated_at' => now()]);
+                'result' => mb_substr(__('The rollback failed. The change is still applied.').' '.($r['error'] ?? ''), 0, 4000), 'updated_at' => now()]);
             $this->step($userId, $id, 'rollback', false, (string) ($r['error'] ?? ''));
 
             return;
         }
         DB::table('change_lab_proposals')->where('id', $id)->update(['status' => 'rolled_back', 'rolled_back_at' => now(),
-            'result' => mb_substr('Rolled back. '.$r['output'], 0, 4000), 'updated_at' => now()]);
+            'result' => mb_substr(__('Rolled back.').' '.$r['output'], 0, 4000), 'updated_at' => now()]);
         $this->step($userId, $id, 'rollback', true, 'back to '.($r['base'] ?? ''));
     }
 

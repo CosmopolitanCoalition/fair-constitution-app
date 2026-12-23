@@ -102,7 +102,7 @@ class HandoverDecisions
     public function rejectFromChamber(ChamberVoteProposal $proposal): void
     {
         $id = (string) (((array) $proposal->payload)['handover_id'] ?? '');
-        $this->handovers->refuse($id, 'The legislature did not pass the handover.', 'legislature');
+        $this->handovers->refuse($id, __('The legislature did not pass the handover.'), 'legislature');
     }
 
     /**
@@ -141,7 +141,7 @@ class HandoverDecisions
         if ($tally['size'] > 0 && $tally['yes'] >= $tally['required']) {
             $this->handovers->pass((string) $row->id, 'board');
         } elseif ($tally['no'] > $tally['size'] - $tally['required']) {
-            $this->handovers->refuse((string) $row->id, 'The operator board did not pass the handover.', 'board');
+            $this->handovers->refuse((string) $row->id, __('The operator board did not pass the handover.'), 'board');
         }
 
         return [

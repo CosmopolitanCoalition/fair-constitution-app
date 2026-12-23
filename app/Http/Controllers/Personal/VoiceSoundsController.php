@@ -74,7 +74,7 @@ class VoiceSoundsController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return response()->json(['message' => 'The speech service did not answer. A new voice can take a few minutes to arrive.'], 503);
+            return response()->json(['message' => __('The speech service did not answer. A new voice can take a few minutes to arrive.')], 503);
         }
 
         return response($wav, 200, ['Content-Type' => 'audio/wav', 'Cache-Control' => 'no-store']);
@@ -90,11 +90,11 @@ class VoiceSoundsController extends Controller
         ]);
         $uid = (string) $r->user()->id;
         if (! VoiceConfirm::roomsReady()) {
-            return response()->json(['message' => 'Rooms are not ready on this box yet.'], 409);
+            return response()->json(['message' => __('Rooms are not ready on this box yet.')], 409);
         }
         $row = app(HomeRooms::class)->room($room);
         if ($row === null || ! app(HomeRooms::class)->mayEdit($uid, (string) $row->household_id)) {
-            return response()->json(['message' => 'Only the head or an adult of the household changes a room.'], 403);
+            return response()->json(['message' => __('Only the head or an adult of the household changes a room.')], 403);
         }
         $set = ['confirm_sounds' => (bool) $d['sounds'], 'speak_confirmations' => (bool) $d['speak_confirmations'], 'updated_at' => now()];
         if (SpeechStyle::roomsReady()) {

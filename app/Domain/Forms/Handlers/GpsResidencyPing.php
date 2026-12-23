@@ -54,7 +54,7 @@ class GpsResidencyPing implements FormHandler
 
         if (! is_numeric($lat) || ! is_numeric($lng) || abs((float) $lat) > 90 || abs((float) $lng) > 180) {
             throw new ConstitutionalViolation(
-                'F-IND-005 requires valid latitude/longitude coordinates.',
+                __('F-IND-005 requires valid latitude/longitude coordinates.'),
                 'Art. I'
             );
         }

@@ -225,7 +225,8 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             return back()->withErrors([
-                'constitution' => $e->getMessage().' ('.$e->citationForAPerson().')',
+                // The approval service is a marked file, so its text enters the call here.
+                'constitution' => __($e->getMessage()).' ('.$e->citationForAPerson().')',
             ]);
         });
 

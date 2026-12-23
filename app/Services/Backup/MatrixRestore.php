@@ -25,7 +25,7 @@ class MatrixRestore
         $out = ['problems' => [], 'databases' => []];
         $m = $this->store->manifest($dir);
         if ($m === null || ($m['kind'] ?? '') !== 'matrix') {
-            return ['problems' => ['No chat backup in this folder.']] + $out;
+            return ['problems' => [__('No chat backup in this folder.')]] + $out;
         }
         $folder = SealedFolder::of($m, $key);
         $problem = $folder->problem($allowUnsealed);
@@ -36,9 +36,9 @@ class MatrixRestore
         foreach ((array) ($m['databases'] ?? []) as $db => $info) {
             $this->scratch->guard("{$into}_$db");
             if (($info['method'] ?? '') !== 'pg_dump') {
-                $out['problems'][] = "$db: this backup holds the rows without the tables (it was made without pg_dump). Load it into a chat server of the same version.";
+                $out['problems'][] = __(':db: this backup holds the rows without the tables (it was made without pg_dump). Load it into a chat server of the same version.', ['db' => $db]);
             } elseif (! is_array($info['table_rows'] ?? null)) {
-                $out['problems'][] = "$db: this backup names no row counts, so a restore cannot be compared.";
+                $out['problems'][] = __(':db: this backup names no row counts, so a restore cannot be compared.', ['db' => $db]);
             }
         }
         if ($out['problems']) {
@@ -66,7 +66,7 @@ class MatrixRestore
                     $loaded = $have[$table] ?? -1;
                     $lines[(string) $table] = ['want' => (int) $want, 'loaded' => $loaded];
                     if ($loaded !== (int) $want) {
-                        $out['problems'][] = $loaded < 0 ? "$db.$table: the table is not there." : "$db.$table: the backup names $want rows and $loaded came back.";
+                        $out['problems'][] = $loaded < 0 ? __(':db.:table: the table is not there.', ['db' => $db, 'table' => $table]) : __(':db.:table: the backup names :want rows and :loaded came back.', ['db' => $db, 'table' => $table, 'want' => $want, 'loaded' => $loaded]);
                     }
                 }
                 $out['databases'][(string) $db] = ['into' => $name, 'tables' => $lines];

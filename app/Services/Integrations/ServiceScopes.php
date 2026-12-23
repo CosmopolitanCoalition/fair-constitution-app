@@ -193,11 +193,11 @@ class ServiceScopes
     public function setUses(string $userId, string $provider, array $uses): ?string
     {
         if (in_array(Integrations::base($provider), ServiceUses::FIXED, true)) {
-            return 'This connection has one fixed use.';
+            return __('This connection has one fixed use.');
         }
         $row = DB::table('user_integrations')->where('user_id', $userId)->where('provider', $provider)->first(['id', 'config']);
         if (! $row) {
-            return 'That service is not connected.';
+            return __('That service is not connected.');
         }
         $config = json_decode((string) $row->config, true) ?: [];
         // The saved list keeps the order of the page.

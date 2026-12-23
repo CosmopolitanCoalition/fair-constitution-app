@@ -112,7 +112,7 @@ class FirstRunLinks
             return $this->current() ?? $this->reach->setTreeName(self::defaultName($requestHost, $nodeName), $actorId);
         }
         if (ReachDocument::normalizeName($text) === null) {
-            throw new InvalidArgumentException('Use letters, numbers and hyphens. Put a dot between places.');
+            throw new InvalidArgumentException(__('Use letters, numbers and hyphens. Put a dot between places.'));
         }
 
         return $this->reach->setTreeName($text, $actorId);

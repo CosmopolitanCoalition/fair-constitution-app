@@ -76,7 +76,7 @@ class CgcIpRegisterEntry extends Model
         foreach ($rows as $row) {
             if (($row['status'] ?? null) !== self::STATUS_PUBLIC_DOMAIN || empty($row['audit_seq'])) {
                 throw new RuntimeException(
-                    'A register entry is a sealed public-domain dedication. This row is not (Art. III §5).'
+                    __('A register entry is a sealed public-domain dedication. This row is not (Art. III §5).')
                 );
             }
         }

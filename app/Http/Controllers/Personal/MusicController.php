@@ -88,9 +88,9 @@ class MusicController extends Controller
     public function stream(Request $request, string $track): BinaryFileResponse
     {
         $row = $this->library->track($track);
-        abort_unless($row !== null && $this->library->mayHear((string) $request->user()->id, $row), 404, 'Track not found.');
+        abort_unless($row !== null && $this->library->mayHear((string) $request->user()->id, $row), 404, __('Track not found.'));
         $file = $this->library->file($row);
-        abort_unless($file !== null, 404, 'The file of this track is gone. Scan the library again.');
+        abort_unless($file !== null, 404, __('The file of this track is gone. Scan the library again.'));
 
         return response()->file($file); // the framework answers Range requests, so seeking works
     }
@@ -113,7 +113,7 @@ class MusicController extends Controller
     {
         $uid = (string) $request->user()->id;
         $list = $this->playlists->get($uid, $id);
-        abort_if($list === null, 404, 'That playlist was not found.');
+        abort_if($list === null, 404, __('That playlist was not found.'));
         $this->tools->remember($uid, array_column($list['tracks'], 'id'));
 
         return response()->json($list);
@@ -125,7 +125,7 @@ class MusicController extends Controller
         $data = $request->validate(['name' => ['required', 'string', 'max:'.Playlists::NAME_MAX], 'tracks' => ['sometimes', 'array', 'max:'.Playlists::MAX_TRACKS], 'tracks.*' => ['uuid']]);
         $uid = (string) $request->user()->id;
         // Tracks the person may not hear are refused before anything is made.
-        abort_if(! empty($data['tracks']) && $this->library->audible($uid, array_values($data['tracks'])) === [], 422, 'Those tracks were not found.');
+        abort_if(! empty($data['tracks']) && $this->library->audible($uid, array_values($data['tracks'])) === [], 422, __('Those tracks were not found.'));
         $made = $this->playlists->create($uid, (string) $data['name']);
         abort_if(is_string($made), 422, is_string($made) ? $made : '');
         if (! empty($data['tracks'])) {
@@ -219,7 +219,7 @@ class MusicController extends Controller
         ]);
         $uid = (string) $request->user()->id;
         $ids = ! empty($data['playlist_id']) ? $this->playlists->trackIds($uid, (string) $data['playlist_id']) : array_values($data['tracks'] ?? []);
-        abort_if($ids === [], 422, 'There is nothing to play.');
+        abort_if($ids === [], 422, __('There is nothing to play.'));
         $this->tools->remember($uid, $ids);
         $r = $this->rooms->play($uid, $ids, (string) ($data['where'] ?? ''));
 
@@ -247,7 +247,7 @@ class MusicController extends Controller
         $key = (string) ($request->validate(['room' => ['sometimes', 'nullable', 'string', 'max:220']])['room'] ?? '');
         $key = $key === '' || $key === 'screen' ? 'screen:'.$uid : $key;
         $q = $this->rooms->queue($uid, $key);
-        abort_if($q === null, 404, 'That room was not found.');
+        abort_if($q === null, 404, __('That room was not found.'));
 
         return response()->json($q);
     }

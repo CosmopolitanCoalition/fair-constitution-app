@@ -82,7 +82,7 @@ class ExecutiveOrderService
         if ($executive === null
             || ! in_array($executive->status, [Executive::STATUS_DELEGATED, Executive::STATUS_ELECTED], true)) {
             throw new ConstitutionalViolation(
-                'Executive orders issue from a DELEGATED or ELECTED executive only.',
+                __('Executive orders issue from a DELEGATED or ELECTED executive only.'),
                 'Art. III §1'
             );
         }
@@ -94,7 +94,7 @@ class ExecutiveOrderService
             || $member->status !== ExecutiveMember::STATUS_SEATED
             || $member->role !== ExecutiveMember::ROLE_PRINCIPAL) {
             throw new ConstitutionalViolation(
-                'F-EXE-005 is issued by a seated PRINCIPAL of this executive (advisors advise).',
+                __('F-EXE-005 is issued by a seated PRINCIPAL of this executive (advisors advise).'),
                 'Art. III §3'
             );
         }
@@ -108,8 +108,7 @@ class ExecutiveOrderService
 
             if ($department === null || (string) $department->executive_id !== (string) $executive->id) {
                 throw new ConstitutionalViolation(
-                    'The order names a department this executive does not oversee: an order cannot '
-                    . 'reach outside the executive\'s jurisdiction and delegated scope.',
+                    __('The order names a department this executive does not oversee: an order cannot reach outside the executive\'s jurisdiction and delegated scope.'),
                     'Art. III §2'
                 );
             }
@@ -270,7 +269,7 @@ class ExecutiveOrderService
     {
         if ($order->status !== ExecutiveOrder::STATUS_ISSUED) {
             throw new ConstitutionalViolation(
-                "Only an issued order can be revoked (status: {$order->status}).",
+                __('Only an issued order can be revoked (status: :status).', ['status' => $order->status]),
                 'Art. III §2'
             );
         }
@@ -279,7 +278,7 @@ class ExecutiveOrderService
             || $member->status !== ExecutiveMember::STATUS_SEATED
             || $member->role !== ExecutiveMember::ROLE_PRINCIPAL) {
             throw new ConstitutionalViolation(
-                'Revocation is an act of the ISSUING executive\'s seated principals.',
+                __('Revocation is an act of the ISSUING executive\'s seated principals.'),
                 'Art. III §2'
             );
         }

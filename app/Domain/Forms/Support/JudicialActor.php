@@ -28,7 +28,7 @@ class JudicialActor
 
         if ($case === null) {
             throw new ConstitutionalViolation(
-                "{$formId} requires a valid case_id.",
+                __(':form_id requires a valid case_id.', ['form_id' => $formId]),
                 'CGA Forms Catalog'
             );
         }
@@ -45,7 +45,7 @@ class JudicialActor
 
         if ($judiciary === null) {
             throw new ConstitutionalViolation(
-                "{$formId} requires a valid judiciary_id.",
+                __(':form_id requires a valid judiciary_id.', ['form_id' => $formId]),
                 'CGA Forms Catalog'
             );
         }
@@ -62,7 +62,7 @@ class JudicialActor
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                "{$formId} is filed by a serving judge. System filings name no judge.",
+                __(':form_id is filed by a serving judge. System filings name no judge.', ['form_id' => $formId]),
                 'CGA Roles & Forms Chart'
             );
         }
@@ -76,7 +76,7 @@ class JudicialActor
 
         if ($seat === null) {
             throw new ConstitutionalViolation(
-                "{$formId} must be filed by a SEATED judge of THIS court (Art. IV §4).",
+                __(':form_id must be filed by a SEATED judge of THIS court (Art. IV §4).', ['form_id' => $formId]),
                 'CGA Roles & Forms Chart (R-19/R-20)'
             );
         }
@@ -107,8 +107,8 @@ class JudicialActor
         if (! $onPanel) {
             throw new ConstitutionalViolation(
                 $panel === null
-                    ? "{$formId} is filed by a judge on the panel of the case. No panel is seated for this case (Art. IV §4)."
-                    : "{$formId} is filed by a judge seated on the panel of THIS case (Art. IV §4).",
+                    ? __(':form_id is filed by a judge on the panel of the case. No panel is seated for this case (Art. IV §4).', ['form_id' => $formId])
+                    : __(':form_id is filed by a judge seated on the panel of THIS case (Art. IV §4).', ['form_id' => $formId]),
                 'Art. IV §4'
             );
         }
@@ -124,7 +124,7 @@ class JudicialActor
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                "{$formId} is filed by a registered advocate. System filings name no advocate.",
+                __(':form_id is filed by a registered advocate. System filings name no advocate.', ['form_id' => $formId]),
                 'CGA Roles & Forms Chart'
             );
         }
@@ -138,7 +138,7 @@ class JudicialActor
 
         if ($advocate === null) {
             throw new ConstitutionalViolation(
-                "{$formId} must be filed by an advocate registered with THIS court: register first (F-IND-015).",
+                __(':form_id must be filed by an advocate registered with THIS court: register first (F-IND-015).', ['form_id' => $formId]),
                 'Art. IV §4'
             );
         }

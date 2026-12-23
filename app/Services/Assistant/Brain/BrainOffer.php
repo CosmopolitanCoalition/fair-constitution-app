@@ -43,7 +43,7 @@ class BrainOffer
             return null;
         }
         $args = ['brain' => $target['key'], 'message' => mb_substr(TurnRedactor::text(trim($message)), 0, 2000)];
-        $paid = $target['paid'] ? ' It is a paid connection.' : '';
+        $paid = $target['paid'] ? ' '.__('It is a paid connection.') : '';
         // The same offer asked twice is filed once.
         $a = DB::table('assistant_approvals')->where('user_id', $userId)->where('status', 'pending')->where('expires_at', '>', now())
             ->where('tool', self::TOOL)->where('tool_args', json_encode($args))->orderBy('created_at')->first();
@@ -54,9 +54,9 @@ class BrainOffer
         }
         $fromName = (string) ($brains[$fromKey]['name'] ?? 'This brain');
         $why = match ((string) ($reply['mode'] ?? '')) {
-            'error' => ucfirst($fromName).' did not answer. ',
+            'error' => __(':from_name did not answer.', ['from_name' => ucfirst($fromName)]).' ',
             'limit' => trim((string) ($reply['text'] ?? '')).' ',
-            default => ucfirst($fromName).' cannot do that. ',
+            default => __(':from_name cannot do that.', ['from_name' => ucfirst($fromName)]).' ',
         };
 
         return [
@@ -74,7 +74,7 @@ class BrainOffer
     {
         $a = DB::table('assistant_approvals')->where('id', $approvalId)->first();
         if (! $a) {
-            return 'That request is no longer there.';
+            return __('That request is no longer there.');
         }
         $userId = (string) $a->user_id;
         $args = json_decode((string) $a->tool_args, true) ?: [];
@@ -82,7 +82,7 @@ class BrainOffer
         $message = trim((string) ($args['message'] ?? ''));
         $brain = $this->roster->keyed($userId)[$key] ?? null;
         if ($brain === null || ! $brain['switchable'] || $message === '') {
-            $text = 'That connection is not there any more. Nothing was sent.';
+            $text = __('That connection is not there any more. Nothing was sent.');
         } else {
             // No offer is made from inside this answer, so a yes never leads to a third connection.
             $r = app(AssistantService::class)->reply($userId, $message, [], ['brain' => BrainRoster::choiceFor($key), 'bvc_no_offer' => true]);

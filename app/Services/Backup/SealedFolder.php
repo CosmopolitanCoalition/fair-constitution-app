@@ -27,7 +27,7 @@ final class SealedFolder
     {
         $key = BackupSeal::configuredKey();
         if ($key === null) {
-            throw new \RuntimeException('Set APP_KEY or BACKUP_SEAL_KEY first. The backup is sealed with it.');
+            throw new \RuntimeException(__('Set APP_KEY or BACKUP_SEAL_KEY first. The backup is sealed with it.'));
         }
         $id = $state['seal']['backup_id'] ?? null;
         if (! is_string($id) || ($state['seal']['key_id'] ?? null) !== BackupSeal::keyId($key)) {
@@ -48,10 +48,10 @@ final class SealedFolder
     public function problem(bool $allowUnsealed = false): ?string
     {
         if (! BackupSeal::isSealed($this->manifest)) {
-            return $allowUnsealed ? null : 'This backup has no seal, so a change to it cannot be found. Restore it only when you know where it came from, with --unsealed.';
+            return $allowUnsealed ? null : __('This backup has no seal, so a change to it cannot be found. Restore it only when you know where it came from, with --unsealed.');
         }
 
-        return $this->key === null ? 'No backup key. Give the key of the box that made the backup.' : BackupSeal::checkManifest($this->manifest, $this->key);
+        return $this->key === null ? __('No backup key. Give the key of the box that made the backup.') : BackupSeal::checkManifest($this->manifest, $this->key);
     }
 
     /**
@@ -92,7 +92,7 @@ final class SealedFolder
         }
         $to = $scratch.'/'.$path;
         if (! is_dir(dirname($to)) && ! @mkdir(dirname($to), 0700, true) && ! is_dir(dirname($to))) {
-            throw new \RuntimeException('The scratch folder cannot be written.');
+            throw new \RuntimeException(__('The scratch folder cannot be written.'));
         }
         SealedFile::open("$dir/".$this->stored($path), $to, (string) $this->key, $this->label($path));
 

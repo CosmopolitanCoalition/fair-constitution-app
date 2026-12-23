@@ -135,7 +135,7 @@ test('the flow page shows the plain line under the caption when the box has no v
     const DEF = JSON.parse(read('resources/flows/first-start.json'));
     let tell = null;
     const soundStub = {
-        watchSpeech: noop, unlockAudio: noop, blip: noop, hush: noop, silence: noop, chime: noop, ambientStart: noop, ambientStop: noop,
+        watchSpeech: noop, unlockAudio: noop, blip: noop, hush: noop, silence: noop, chime: noop, ambientStart: noop, speechComing: () => false, ambientStop: noop,
         hear: noop, speak: async () => {}, unlocked: () => false, watchNoVoice: (fn) => { tell = fn; },
     };
     const run = { id: 'run-1', flow: 'first-start', version: 1, mode: 'real', subject: '', variant: 'box', signed_in: false,
@@ -173,7 +173,7 @@ async function quietRun(tour) {
     const DEF = JSON.parse(read('resources/flows/first-start.json'));
     const said = [];
     const soundStub = {
-        watchSpeech: noop, unlockAudio: noop, blip: noop, hush: noop, silence: noop, chime: noop, ambientStart: noop, ambientStop: noop,
+        watchSpeech: noop, unlockAudio: noop, blip: noop, hush: noop, silence: noop, chime: noop, ambientStart: noop, speechComing: () => false, ambientStop: noop,
         hear: noop, speak: async (text) => { said.push(text); }, unlocked: () => true, watchNoVoice: noop,
     };
     const run = { id: 'run-1', flow: 'first-start', version: 1, mode: 'practice', subject: '', variant: 'box', signed_in: false,

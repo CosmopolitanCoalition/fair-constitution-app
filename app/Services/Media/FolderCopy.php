@@ -58,17 +58,17 @@ class FolderCopy
         $source = $this->source($from, $options);
         $into = rtrim(str_replace('\\', '/', $into), '/');
         if ($into === '' || str_contains($into, '..')) {
-            throw new \InvalidArgumentException('Give the full path of the folder on this box.');
+            throw new \InvalidArgumentException(__('Give the full path of the folder on this box.'));
         }
         if ($source['login'] === null && (str_starts_with("$into/", $source['path'].'/') || str_starts_with($source['path'].'/', "$into/"))) {
-            throw new \InvalidArgumentException('The folder on this box must be apart from the source folder.');
+            throw new \InvalidArgumentException(__('The folder on this box must be apart from the source folder.'));
         }
         $this->box->ensure($into);
         $state = rtrim((string) (($options['state'] ?? null) ?: storage_path('app/folder-copies').'/'.substr(sha1($from.'|'.$into), 0, 16)), '/');
         $this->box->ensure("$state/pieces");
         $lock = fopen("$state/lock", 'c');
         if ($lock === false || ! flock($lock, LOCK_EX | LOCK_NB)) {
-            throw new \RuntimeException('A copy of this folder is running already.');
+            throw new \RuntimeException(__('A copy of this folder is running already.'));
         }
         try {
             $source['known_hosts'] = "$state/known-hosts";
@@ -108,9 +108,9 @@ class FolderCopy
         $total = array_sum($plan['pieces']);
         $free = @disk_free_space($into);
         if ($free !== false && $free < ($total - $doneBytes) * 1.02) {
-            throw new \RuntimeException(sprintf('Not enough free disk space: the copy needs %d bytes and %d are free.', $total - $doneBytes, (int) $free));
+            throw new \RuntimeException(__('Not enough free disk space: the copy needs :total bytes and :free are free.', ['total' => $total - $doneBytes, 'free' => (int) $free]));
         }
-        $progress && $progress(sprintf('%d pieces, %d bytes to copy. %d pieces were finished before.', count($plan['pieces']), $total - $doneBytes, $before));
+        $progress && $progress(__(':count pieces, :total bytes to copy. :before pieces were finished before.', ['count' => count($plan['pieces']), 'total' => $total - $doneBytes, 'before' => $before]));
         asort($open);
         $lanes = max(1, (int) (($options['lanes'] ?? 0) ?: $this->lanes()));
         $running = [];
@@ -150,8 +150,7 @@ class FolderCopy
                 }
                 if ($progress && microtime(true) - $told >= 10) {
                     $told = microtime(true);
-                    $progress(sprintf('%d pieces on the way, %d of %d done, %s', count($running), $before + $out['copied'], count($plan['pieces']),
-                        BackupStore::pace($started, $doneBytes - $startBytes, $total - $startBytes)));
+                    $progress(__(':count pieces on the way, :before of :count_2 done, :started', ['count' => count($running), 'before' => $before + $out['copied'], 'count_2' => count($plan['pieces']), 'started' => BackupStore::pace($started, $doneBytes - $startBytes, $total - $startBytes)]));
                 }
             }
         } finally {
@@ -252,11 +251,11 @@ class FolderCopy
     {
         $from = rtrim(str_replace('\\', '/', $from), '/');
         if (! preg_match('#^(?:([A-Za-z0-9_][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9.-]*):)?(/[A-Za-z0-9 ._/-]+)$#', $from, $m) || str_contains($from, '..')) {
-            throw new \InvalidArgumentException('Write the source as user@host:/folder, or as the full path of a folder.');
+            throw new \InvalidArgumentException(__('Write the source as user@host:/folder, or as the full path of a folder.'));
         }
         $key = ($options['key_file'] ?? null) ?: null;
         if ($key !== null && ! is_file($key)) {
-            throw new \InvalidArgumentException('The key file cannot be read.');
+            throw new \InvalidArgumentException(__('The key file cannot be read.'));
         }
 
         return ['login' => $m[1] !== '' ? $m[1] : null, 'path' => $m[2], 'port' => max(1, min(65535, (int) (($options['port'] ?? 0) ?: 22))), 'key_file' => $key, 'known_hosts' => ''];
@@ -265,7 +264,7 @@ class FolderCopy
     /** @return list<string> */
     private function ssh(array $source): array
     {
-        return [$this->program('ssh'), '-p', (string) $source['port'], '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=30', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'UserKnownHostsFile='.$source['known_hosts'],
+        return [$this->program('ssh'), '-p', (string) $source['port'], '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=30', '-o', 'StrictHostKeyChecking=accept-new', '-o', __('UserKnownHostsFile=:known_hosts', ['known_hosts' => $source['known_hosts']]),
             ...($source['key_file'] ? ['-i', $source['key_file'], '-o', 'IdentitiesOnly=yes'] : [])];
     }
 
@@ -283,7 +282,7 @@ class FolderCopy
         });
         fclose($out);
         if (! $process->isSuccessful()) {
-            throw new \RuntimeException('The source folder could not be listed: '.trim($error));
+            throw new \RuntimeException(__('The source folder could not be listed: :error', ['error' => trim($error)]));
         }
         rename("$file.part", $file);
     }
@@ -335,6 +334,6 @@ class FolderCopy
 
     private function program(string $name): string
     {
-        return (new ExecutableFinder)->find($name) ?? throw new \RuntimeException("This box has no $name program. Rebuild the app container.");
+        return (new ExecutableFinder)->find($name) ?? throw new \RuntimeException(__('This box has no :name program. Rebuild the app container.', ['name' => $name]));
     }
 }

@@ -60,7 +60,7 @@ class HouseholdRegistrar
             'structure' => null,
             'name' => $name,
             'jurisdiction_id' => $jurisdictionId,
-            'purpose' => 'A household registered with its community.',
+            'purpose' => __('A household registered with its community.'),
         ]);
 
         return (string) $result->recorded['organization_id'];
@@ -71,7 +71,7 @@ class HouseholdRegistrar
     {
         app(ConstitutionalEngine::class)->file('F-ORG-007', User::query()->findOrFail($userId), [
             'organization_id' => $organizationId,
-            'reason' => 'The household withdrew its registration.',
+            'reason' => __('The household withdrew its registration.'),
         ]);
     }
 
@@ -88,7 +88,7 @@ class HouseholdRegistrar
         $open = DB::table('org_contracts')->where('organization_id', $organizationId)->whereNull('deleted_at')
             ->whereIn('status', [OrgContract::STATUS_OFFERED, OrgContract::STATUS_ACTIVE])->count();
 
-        return $open > 0 ? 'This household has agreements that are still open. End them on the organization page first. Then withdraw the registration.' : null;
+        return $open > 0 ? __('This household has agreements that are still open. End them on the organization page first. Then withdraw the registration.') : null;
     }
 
     /** The outgoing head, who is the organization's agent, names the new head as agent. */

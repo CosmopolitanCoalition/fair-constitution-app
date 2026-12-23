@@ -44,23 +44,23 @@ final class LeaveMeshGuide
     private function state(FlowHolder $holder, bool $owner): array
     {
         if (! $owner) {
-            return ['status' => 'read', 'may_act' => false, 'why' => 'owner', 'page' => self::PAGE, 'words' => self::NOT_OWNER];
+            return ['status' => 'read', 'may_act' => false, 'why' => 'owner', 'page' => self::PAGE, 'words' => __(self::NOT_OWNER)];
         }
         $rows = $this->rows($holder);
         if ($rows === []) {
-            return ['status' => 'read', 'may_act' => true, 'links' => 0, 'page' => self::PAGE, 'words' => 'This box has no link with another box now.'];
+            return ['status' => 'read', 'may_act' => true, 'links' => 0, 'page' => self::PAGE, 'words' => __('This box has no link with another box now.')];
         }
         $words = [];
         foreach ($rows as $l) {
             $box = (string) $l['node'];
-            $line = 'This box is linked with '.$box.'.';
+            $line = __('This box is linked with :box.', ['box' => $box]);
             if (! empty($l['returning'])) {
-                $line .= ' It is handing its places back to '.$box.'. The link ends when '.$box.' confirms.';
+                $line .= ' '.__('It is handing its places back to :box. The link ends when :box confirms.', ['box' => $box]);
             } elseif (! empty($l['loses'])) {
-                $line .= ' If you end that link, this box hands '.implode(', ', $l['loses']).' back to '.$box.' first.';
+                $line .= ' '.__('If you end that link, this box hands :loses back to :box first.', ['loses' => implode(', ', $l['loses']), 'box' => $box]);
             }
             if (! empty($l['stays'])) {
-                $line .= ' '.implode(', ', $l['stays']).' will stay with '.$box.'.';
+                $line .= __(' :stays will stay with :box.', ['stays' => implode(', ', $l['stays']), 'box' => $box]);
             }
             $words[] = $line;
         }
@@ -72,11 +72,11 @@ final class LeaveMeshGuide
     private function end(FlowHolder $holder, bool $owner, string $name): array
     {
         if (! $owner) {
-            return ['status' => 'refused', 'reason' => self::NOT_OWNER];
+            return ['status' => 'refused', 'reason' => __(self::NOT_OWNER)];
         }
         $found = array_values(array_filter($this->rows($holder), fn ($l) => mb_strtolower((string) $l['node']) === mb_strtolower($name)));
         if ($name === '' || $found === []) {
-            return ['status' => 'refused', 'reason' => 'This box has no link with a box of that name. Give the name as the guide gave it.'];
+            return ['status' => 'refused', 'reason' => __('This box has no link with a box of that name. Give the name as the guide gave it.')];
         }
         $box = (string) $found[0]['node'];
         [$error, $waiting] = $this->links->endWithTransition($this->by($holder), (string) $found[0]['id']);
@@ -85,7 +85,7 @@ final class LeaveMeshGuide
         }
 
         return ['status' => 'accepted', 'ended' => $waiting === null,
-            'words' => $waiting ?? 'The link with '.$box.' has ended. Sharing over it stopped. This box keeps its own data.'];
+            'words' => $waiting ?? __('The link with :box has ended. Sharing over it stopped. This box keeps its own data.', ['box' => $box])];
     }
 
     /** The approved community links of this box with other boxes, at most twenty. */

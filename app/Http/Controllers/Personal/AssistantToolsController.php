@@ -120,7 +120,7 @@ class AssistantToolsController extends Controller
         $listing = $this->catalog->listing($uid, $this->headed($uid));
         // Work row W-0525: the values a dry run of each tool takes. Null means the tool takes no listed values.
         foreach ($listing['tools'] as $i => $tool) {
-            $listing['tools'][$i]['args'] = RoutineTools::ARGS[$tool['id']] ?? null;
+            $listing['tools'][$i]['args'] = \App\Support\Words::of(RoutineTools::ARGS[$tool['id']] ?? null, ['label', 'hint']);
         }
 
         return $listing + ['can_node' => DisplaySession::operator($r)] + $this->rightNow($uid) + [

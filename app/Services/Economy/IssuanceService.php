@@ -57,7 +57,7 @@ class IssuanceService
         $this->assertIssuable($currency);
 
         if (bccomp($amount, '0', 6) !== 1) {
-            throw new \InvalidArgumentException('An issuance must be greater than zero.');
+            throw new \InvalidArgumentException(__('An issuance must be greater than zero.'));
         }
 
         return DB::transaction(function () use ($currency, $direction, $accountId, $amount, $reason, $actId) {

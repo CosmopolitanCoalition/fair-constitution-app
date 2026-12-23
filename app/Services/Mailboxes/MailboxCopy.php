@@ -34,7 +34,7 @@ class MailboxCopy
         // One copy of a mailbox at a time. The mark ends by itself when a run is killed.
         $lock = Cache::lock('mailbox-copy:'.$box->id, 900);
         if (! $lock->get()) {
-            return ['ok' => true, 'reason' => 'ok', 'message' => 'A copy of this mailbox is running now.', 'mail' => 0];
+            return ['ok' => true, 'reason' => 'ok', 'message' => __('A copy of this mailbox is running now.'), 'mail' => 0];
         }
         try {
             $r = $this->copy((string) $box->id);
@@ -59,7 +59,7 @@ class MailboxCopy
         $uid = (string) $box->user_id;
         $open = $this->boxes->open($uid, (string) $box->imap_secret_id, 'imap');
         if ($open === null) {
-            return $no('no_credential', 'The password of this mailbox could not be opened. Connect the mailbox again.');
+            return $no('no_credential', __('The password of this mailbox could not be opened. Connect the mailbox again.'));
         }
         $new = 0;
         $stopped = false;
@@ -84,7 +84,7 @@ class MailboxCopy
             return $no('other', self::STOPPED, $new);
         }
 
-        return $r['ok'] ? ['ok' => true, 'reason' => 'ok', 'message' => $new.' new messages copied.', 'mail' => $new] : $no($r['reason'], $r['message'], $new);
+        return $r['ok'] ? ['ok' => true, 'reason' => 'ok', 'message' => __(':new new messages copied.', ['new' => $new]), 'mail' => $new] : $no($r['reason'], $r['message'], $new);
     }
 
     /** @param array{uid: int, raw: string, is_read: bool, is_flagged: bool, received_at: \Carbon\CarbonImmutable} $m */
@@ -93,7 +93,7 @@ class MailboxCopy
         $mail = $this->mime->read($m['raw']);
         $text = $mail['text'];
         if ($mail['files'] !== []) {
-            $text .= "\n\nFiles in the mailbox: ".implode(', ', array_map(fn ($f) => mb_substr($f['name'], 0, 120), array_slice($mail['files'], 0, 20))).'.';
+            $text .= "\n\n".__('Files in the mailbox: :value.', ['value' => implode(', ', array_map(fn ($f) => mb_substr($f['name'], 0, 120), array_slice($mail['files'], 0, 20)))]);
         }
 
         return DB::table('mail_messages')->insertOrIgnore([

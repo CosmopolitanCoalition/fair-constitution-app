@@ -18,6 +18,7 @@
  *   --port <n>       the local end of the tunnel (9222)
  *   --from <stop>    the first guide, or guide:branch (first-start)
  *   --minutes <n>    start no new guide after this time (18)
+ *   --guides <n>     end after this number of guides (0: no limit). tour_run.sh gives the display back between parts
  *   --stall <s>      a step that shows no change for this time is a fault, and the guide is skipped (150)
  *   --out <file>     the result lines are added to this file
  *   --shots <dir>    a picture of the first spoken step of each guide goes here. On a slow box leave it out: the page
@@ -46,7 +47,7 @@ import { appendFile, mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { HOST, Session, pickPage, socketUrl } from './kiosk_drive.mjs';
 
-const DEFAULTS = { port: 9222, from: 'first-start', minutes: 18, stall: 150, out: '', shots: '', only: false, record: '', fps: 4, width: 1280, quality: 70, sound: '', 'sound-start': 0, 'sound-rate': 0 };
+const DEFAULTS = { port: 9222, from: 'first-start', minutes: 18, guides: 0, stall: 150, out: '', shots: '', only: false, record: '', fps: 4, width: 1280, quality: 70, sound: '', 'sound-start': 0, 'sound-rate': 0 };
 
 export function parseTourArgs(argv) {
     const o = { ...DEFAULTS };
@@ -57,7 +58,7 @@ export function parseTourArgs(argv) {
         const value = argv[++i];
         if (value === undefined) throw new Error(`--${name} needs a value`);
         if (typeof DEFAULTS[name] === 'number') {
-            if (!(Number(value) > 0)) throw new Error(`--${name} is a number above 0`);
+            if (!(Number(value) > 0) && !(name === 'guides' && value === '0')) throw new Error(`--${name} is a number above 0`);
             o[name] = Number(value);
         } else o[name] = value;
     }
@@ -207,10 +208,28 @@ export function tourInPage(doc, win) {
     };
 }
 
+/* The page keeps what it showed, so a line of one second between two questions of the desk is not lost. Runs in the page:
+ * starts the record once, and answers what was seen since the last question, each look with its time in ms. */
+export function recordInPage(doc, win, look) {
+    if (!win.__tourRecord) {
+        const r = win.__tourRecord = { seen: [], at: win.performance.now() };
+        r.take = () => {
+            const v = look(doc, win), t = win.performance.now(), ms = Math.min(1000, t - r.at), last = r.seen[r.seen.length - 1];
+            r.at = t;
+            if (last && JSON.stringify({ ...last, ms: 0 }) === JSON.stringify({ ...v, ms: 0 })) last.ms += ms;
+            else r.seen.push({ ...v, ms });
+            if (r.seen.length > 500) r.seen.shift();
+        };
+        win.setInterval(r.take, 150);
+    }
+    win.__tourRecord.take();
+    return win.__tourRecord.seen.splice(0);
+}
+
 /** Collects the looks at one stop of the tour into its result. */
 export function createLog(stop) {
     const steps = [];
-    let summary = '', error = '', spokeSummary = 0, last = null, early = 0;
+    let summary = '', error = '', spokeSummary = 0, last = null, early = 0, line = '', blank = false;
     return {
         /** One look, `ms` after the look before it. Answers true when the page changed. */
         look(v, ms) {
@@ -225,8 +244,12 @@ export function createLog(stop) {
                 return changed;
             }
             // A screen that reads its facts has no title yet. What the voice says then belongs to the step that comes.
-            if (!v.title) { if (v.speaking) early += ms; return changed; }
-            if (changed && steps[steps.length - 1]?.title !== v.title) { steps.push({ title: v.title, text: false, voice_ms: early }); early = 0; }
+            if (!v.title) { if (v.speaking) early += ms; blank = true; line = v.caption; return changed; }
+            // A screen can change its title when its facts come (the board becomes the name of its organization): the line stays, so it is the same step.
+            const before = steps[steps.length - 1];
+            if (before && !blank && v.caption && v.caption === line) before.title = v.title;
+            blank = false; line = v.caption;
+            if (changed && before?.title !== v.title) { steps.push({ title: v.title, text: false, voice_ms: early }); early = 0; }
             const s = steps[steps.length - 1];
             if (s) {
                 if (v.caption_shown) s.text = true;
@@ -265,8 +288,10 @@ export async function playTour(o, env) {
     await page.open(stopPath(o.from));
     let stop = o.from, log = createLog(stop), pressed = 0, changedAt = now(), lookAt = now(), pictured = false, said = '';
     record?.begin(stop, now());
-    let written = Promise.resolve();
+    let written = Promise.resolve(), over = 0;
+    const full = () => o.guides > 0 && over >= o.guides;
     const end = (fault = null) => {
+        over++;
         const r = { at: new Date(now()).toISOString(), ...log.result(fault) };
         // Record mode: the video of this stop is made now. A stop with no video is a fault of the recording, not of the guide.
         const making = record ? record.end(now()) : null;
@@ -279,27 +304,29 @@ export async function playTour(o, env) {
         return written;
     };
     for (;;) {
-        await sleep(400);
-        let v = null;
-        v = await soon(page.look());
+        // The looks the page kept come one after another; the desk waits only when none is left.
+        const behind = page.more?.() ?? false;
+        if (!behind) await sleep(400);
+        const v = await soon(page.look());
         if (!v) {
             if (now() - changedAt > o.stall * 1000) { await end('the page did not answer'); return { results, next: stop, ended: false }; }
             continue;
         }
-        const t = now(), ms = t - lookAt;
+        const t = now(), ms = v.ms ?? t - lookAt;
         lookAt = t;
         const here = stopOf(v);
         if (v.door || (here && here !== stop)) {
             // The tour plays on by itself. In record mode the next guide is kept from this moment, while the video of the last one is made.
-            const closing = o.only || v.door || !record || t - began > o.minutes * 60000;
+            const closing = o.only || v.door || !record || t - began > o.minutes * 60000 || (o.guides > 0 && over + 1 >= o.guides);
             if (closing) await end(); else end().catch(() => {});
             if (v.door) return { results, next: null, ended: true };
-            if (o.only || t - began > o.minutes * 60000) { await press('#ft-play'); return { results, next: here, ended: false }; }
+            if (o.only || full() || t - began > o.minutes * 60000) { await press('#ft-play'); return { results, next: here, ended: false }; }
             stop = here; log = createLog(stop); changedAt = t; pressed = 0; pictured = false;
             record?.begin(stop, now());
         }
-        if (!v.ready) { if (t - changedAt > o.stall * 1000) { await end('the guide did not open'); return { results, next: stop, ended: false }; } continue; }
-        if (v.watch === false) { await press('[data-tour="watch"]'); continue; }
+        const old = page.more?.() ?? false;
+        if (!v.ready) { if (t - changedAt > o.stall * 1000) { await end(here ? 'the guide did not open' : `the screen left the tour (${v.path})`); return { results, next: stop, ended: false }; } continue; }
+        if (v.watch === false && !old) { await press('[data-tour="watch"]'); continue; }
         if (log.look(v, ms)) changedAt = t;
         if (v.caption !== said) { said = v.caption; changedAt = t; }
         record?.caption(v.caption_shown ? v.caption : '', t);
@@ -309,7 +336,7 @@ export async function playTour(o, env) {
             if (!pictured) { pictured = true; soon(shot(stop), 15000); }
         }
         // The tour waits for its first Play, and again after a full load of the page. After that it plays on by itself.
-        if (v.paused && !v.summary) {
+        if (v.paused && !v.summary && !old) {
             if (++pressed > 5) { await end('Play did not start the guide'); return { results, next: stop, ended: false }; }
             await press('#ft-play');
             await sleep(1000);
@@ -326,7 +353,7 @@ export async function playTour(o, env) {
                 if (w?.door) return { results, next: null, ended: true };
                 if (w && stopOf(w) && stopOf(w) !== from) stop = stopOf(w);
             }
-            if (stop === from || o.only) return { results, next: stop, ended: false };
+            if (stop === from || o.only || full()) return { results, next: stop, ended: false };
             log = createLog(stop); changedAt = now(); lookAt = now(); pressed = 0; pictured = false;
             record?.begin(stop, now());
         }
@@ -375,9 +402,14 @@ function displayPage(session, sleep) {
         await sleep(400);
         return true;
     };
+    const kept = [];
     return {
         press,
-        look: () => session.call(tourInPage),
+        async look() {
+            if (!kept.length) kept.push(...await session.eval(`(${recordInPage})(document, window, ${tourInPage})`));
+            return kept.shift();
+        },
+        more: () => kept.length > 0,
         async open(path) {
             await session.send('Page.enable');
             const loaded = session.once('Page.loadEventFired', 60000);
@@ -388,6 +420,10 @@ function displayPage(session, sleep) {
     };
 }
 
+const WATCH_KEY = 'cga-tour-watch';
+/** The line for the page that puts the "watch" switch back to the value it had before the run. */
+export const backTo = was => (typeof was === 'string' ? `localStorage.setItem('${WATCH_KEY}', ${JSON.stringify(was)})` : `localStorage.removeItem('${WATCH_KEY}')`);
+
 async function main() {
     let o;
     try { o = parseTourArgs(process.argv.slice(2)); } catch (e) { console.log(JSON.stringify({ ok: false, error: e.message })); return 2; }
@@ -397,6 +433,7 @@ async function main() {
     const session = new Session(socketUrl(target, o.port), WebSocket);
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     let stopPictures = async () => {};
+    const watchBack = backTo(await session.eval(`localStorage.getItem('${WATCH_KEY}')`));
     try {
         let record = null;
         if (o.record) {
@@ -416,7 +453,12 @@ async function main() {
         });
         console.log(JSON.stringify({ ok: run.results.every(r => r.ok), played: run.results.length, faults: run.results.filter(r => !r.ok).length, ended: run.ended, next: run.next }));
         return run.results.every(r => r.ok) ? 0 : 1;
-    } finally { await stopPictures(); session.close(); }
+    } finally {
+        await stopPictures();
+        // The switch "The box answers the check questions" stays in the browser of the display: it goes back to what it was.
+        await Promise.race([session.eval(watchBack), wall(5000)]).catch(() => {});
+        session.close();
+    }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().then(c => { process.exitCode = c; }, e => { console.log(JSON.stringify({ ok: false, error: e.message })); process.exitCode = 1; });

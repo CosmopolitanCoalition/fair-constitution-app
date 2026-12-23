@@ -190,7 +190,7 @@ final class ChallengeGuide
 
     private function refusedOutside(): array
     {
-        return ['status' => 'refused', 'reason' => 'A real court and a real chamber act on their own pages, in their own time.'];
+        return ['status' => 'refused', 'reason' => __('A real court and a real chamber act on their own pages, in their own time.')];
     }
 
     private function bench(FlowHolder $holder): array
@@ -200,7 +200,7 @@ final class ChallengeGuide
         }
         $c = $this->practiceChallenge(ConstitutionalChallenge::STATUS_UNDER_REVIEW);
         if ($c === null || $c->case_id === null) {
-            return ['status' => 'refused', 'reason' => 'No challenge waits for the sample court.'];
+            return ['status' => 'refused', 'reason' => __('No challenge waits for the sample court.')];
         }
         $judge = $holder->user;
         $steps = [];
@@ -213,10 +213,10 @@ final class ChallengeGuide
         $cases->enterDeliberation(CourtCase::query()->findOrFail((string) $c->case_id));
         foreach ([
             ['F-JDG-004', ['challenge_id' => (string) $c->id, 'finds_contradiction' => true, 'constitutional_citation' => 'Art. I',
-                'opinion_text' => 'Sample opinion. A permit to speak in the town square limits the freedom of expression of Art. I. The act contradicts the Constitution.']],
+                'opinion_text' => __('Sample opinion. A permit to speak in the town square limits the freedom of expression of Art. I. The act contradicts the Constitution.')]],
             ['F-JDG-005', ['challenge_id' => (string) $c->id, 'remedy_kind' => 'modify',
-                'recommended_text' => 'Sample corrected text. A resident may speak in the town square without a permit. It has no effect.',
-                'rationale_text' => 'Sample reason. Removing the permit removes the contradiction.', 'remedy_timeframe_days' => 60, 'veto_window_days' => 30]],
+                'recommended_text' => __('Sample corrected text. A resident may speak in the town square without a permit. It has no effect.'),
+                'rationale_text' => __('Sample reason. Removing the permit removes the contradiction.'), 'remedy_timeframe_days' => 60, 'veto_window_days' => 30]],
         ] as [$form, $payload]) {
             $r = CivicFiling::file($form, $judge, $payload);
             if ($r['status'] !== 'accepted') {
@@ -234,10 +234,10 @@ final class ChallengeGuide
         }
         $c = $this->practiceChallenge(ConstitutionalChallenge::STATUS_LEGISLATIVE_WINDOW_OPEN);
         if ($c === null) {
-            return ['status' => 'refused', 'reason' => 'No finding waits for the sample chamber.'];
+            return ['status' => 'refused', 'reason' => __('No finding waits for the sample chamber.')];
         }
         $r = CivicFiling::file('F-LEG-035', $holder->user, ['challenge_id' => (string) $c->id,
-            'dissent_text' => 'Sample dissent. The sample chamber reads the act as a rule of order, not a limit on speech.']);
+            'dissent_text' => __('Sample dissent. The sample chamber reads the act as a rule of order, not a limit on speech.')]);
         if ($r['status'] !== 'accepted') {
             return $r;
         }

@@ -36,7 +36,7 @@ class BoxFilesController extends Controller
     {
         $d = $r->validate(['id' => ['required', 'string', 'regex:'.BoxAccess::DRIVE_ID], 'path' => 'nullable|string|max:1000', 'offset' => 'nullable|integer|min:0|max:1000000']);
         $path = BoxDriveStream::cleanPath((string) ($d['path'] ?? ''));
-        abort_if($path === null, 422, 'That is not a folder on the drive.');
+        abort_if($path === null, 422, __('That is not a folder on the drive.'));
 
         return $this->send($r, 'manager', 'drives', ['action' => 'files', 'id' => $d['id'], 'path' => $path, 'offset' => (int) ($d['offset'] ?? 0)]);
     }
@@ -49,8 +49,8 @@ class BoxFilesController extends Controller
     {
         $d = $r->validate(['id' => ['required', 'string', 'regex:'.BoxAccess::DRIVE_ID], 'path' => 'required|string|max:1000']);
         $path = BoxDriveStream::cleanPath($d['path']);
-        abort_if($path === null || $path === '', 422, 'That is not a file on the drive.');
-        abort_if(BoxDriveStream::kind($path) === null, 415, 'The display does not open that kind of file.');
+        abort_if($path === null || $path === '', 422, __('That is not a file on the drive.'));
+        abort_if(BoxDriveStream::kind($path) === null, 415, __('The display does not open that kind of file.'));
         $c = $this->level($r, 'manager');
         $range = $r->header('Range');
         [$status, $headers, $body] = $this->stream->open([
@@ -79,7 +79,7 @@ class BoxFilesController extends Controller
     {
         $d = $r->validate(['id' => ['required', 'string', 'regex:'.BoxAccess::DRIVE_ID], 'path' => 'nullable|string|max:1000']);
         $path = BoxDriveStream::cleanPath((string) ($d['path'] ?? ''));
-        abort_if($path === null, 422, 'That is not on the drive.');
+        abort_if($path === null, 422, __('That is not on the drive.'));
         $c = $this->level($r, 'manager');
         [$status, $out] = $this->copies->start((string) $r->user()->id, $c, $d['id'], $path);
 
@@ -95,7 +95,7 @@ class BoxFilesController extends Controller
     public function copyStop(Request $r, string $id): JsonResponse
     {
         $out = $this->copies->stop((string) $r->user()->id, $id);
-        abort_if($out === null, 404, 'That copy is not yours or no longer exists.');
+        abort_if($out === null, 404, __('That copy is not yours or no longer exists.'));
 
         return response()->json($out);
     }
@@ -150,8 +150,8 @@ class BoxFilesController extends Controller
         $c = $this->access->caller($r);
         abort_if($c['level'] === null, 403, (string) $c['why']);
         $manager = $c['level'] === 'manager';
-        abort_if($need === 'manager' && ! $manager, 403, 'Only the display\'s owner or a household officer can do that.');
-        abort_if($need === 'pair' && ! $manager && ! $c['guest_pair'], 403, 'The household has not allowed guests to pair new devices.');
+        abort_if($need === 'manager' && ! $manager, 403, __('Only the display\'s owner or a household officer can do that.'));
+        abort_if($need === 'pair' && ! $manager && ! $c['guest_pair'], 403, __('The household has not allowed guests to pair new devices.'));
 
         return $c;
     }
@@ -176,7 +176,7 @@ class BoxFilesController extends Controller
     private function refusal(int $status, array $out): JsonResponse
     {
         $lawful = $status >= 400 && $status < 600 && ! in_array($status, [401, 419], true);
-        $message = $status === 401 ? 'The device service of this box refused the box\'s token.' : (string) ($out['error'] ?? 'The box could not do that.');
+        $message = $status === 401 ? __('The device service of this box refused the box\'s token.') : (string) ($out['error'] ?? __('The box could not do that.'));
 
         return response()->json(['message' => $message], $lawful ? $status : 502);
     }

@@ -54,7 +54,7 @@ class OrgAccountsController extends Controller
     {
         $out = $this->accounts->begin($r, $r->user(), $organization, $account);
         if (! $out['ok']) {
-            return redirect('/organizations/'.$organization)->with('status', $out['message'] ?? 'The sign-in did not start.');
+            return redirect('/organizations/'.$organization)->with('status', $out['message'] ?? __('The sign-in did not start.'));
         }
 
         return redirect()->away($out['url']);

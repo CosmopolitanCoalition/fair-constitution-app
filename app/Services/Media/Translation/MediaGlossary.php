@@ -143,23 +143,23 @@ class MediaGlossary
     public function add(User $user, string $ownerKind, string $ownerId, string $term, string $lang, string $required, ?string $note): ?string
     {
         if (! $this->ready()) {
-            return 'This box needs a database update before that can be saved.';
+            return __('This box needs a database update before that can be saved.');
         }
         if (! $this->manages($user, $ownerKind, $ownerId)) {
-            return 'Only the owner changes this glossary. For an organization that is an officer.';
+            return __('Only the owner changes this glossary. For an organization that is an officer.');
         }
         $term = trim($term);
         $required = trim($required);
         $code = self::lang($lang);
         if ($term === '' || $required === '') {
-            return 'Write the term and its required translation.';
+            return __('Write the term and its required translation.');
         }
         if ($code === null) {
-            return 'Choose a language, for example es or pt-br.';
+            return __('Choose a language, for example es or pt-br.');
         }
         $count = DB::table(self::TABLE)->where('owner_kind', $ownerKind)->where('owner_id', $ownerId)->where('lang', $code)->whereNull('deleted_at')->count();
         if ($count >= self::LIMIT) {
-            return 'This glossary is full for that language. Remove a term first.';
+            return __('This glossary is full for that language. Remove a term first.');
         }
         $same = DB::table(self::TABLE)->where('owner_kind', $ownerKind)->where('owner_id', $ownerId)->where('lang', $code)->whereNull('deleted_at')
             ->whereRaw('LOWER(term) = ?', [mb_strtolower($term)])->first(['id']);
@@ -184,10 +184,10 @@ class MediaGlossary
     {
         $row = $this->ready() && Str::isUuid($termId) ? DB::table(self::TABLE)->where('id', $termId)->whereNull('deleted_at')->first(['id', 'owner_kind', 'owner_id']) : null;
         if ($row === null || ! $this->reads($user, (string) $row->owner_kind, (string) $row->owner_id)) {
-            return 'That term was not found.';
+            return __('That term was not found.');
         }
         if (! $this->manages($user, (string) $row->owner_kind, (string) $row->owner_id)) {
-            return 'Only the owner changes this glossary. For an organization that is an officer.';
+            return __('Only the owner changes this glossary. For an organization that is an officer.');
         }
         DB::table(self::TABLE)->where('id', $row->id)->update(['deleted_at' => now(), 'updated_at' => now()]);
 

@@ -43,14 +43,14 @@ class TwitchAdapter extends HttpPlatformAdapter
         }
         $client = trim((string) ($this->settings['client_id'] ?? ''));
         if ($client === '') {
-            return PostResult::failed('The client ID of the Twitch app is missing. Enter it on the connections page.', false);
+            return PostResult::failed(__('The client ID of the Twitch app is missing. Enter it on the connections page.'), false);
         }
         $call = fn (string $t) => $this->client()->withToken($t)->withHeaders(['Client-Id' => $client]);
 
         $r = $this->authed($credential, $token, fn (string $t) => $call($t)->get(self::API['base'].self::API['me']));
         $me = $r->json('data.0.id');
         if (! $r->successful() || ! is_scalar($me)) {
-            return $r->successful() ? PostResult::failed('Twitch did not say who the account is. Sign in again on the connections page.', false) : $this->failure($r);
+            return $r->successful() ? PostResult::failed(__('Twitch did not say who the account is. Sign in again on the connections page.'), false) : $this->failure($r);
         }
         $me = (string) $me;
         $login = (string) $r->json('data.0.login', '');
@@ -71,7 +71,7 @@ class TwitchAdapter extends HttpPlatformAdapter
         if ($r->json('data.0.is_sent') === false) {
             $why = $r->json('data.0.drop_reason.message');
 
-            return PostResult::failed('Twitch did not post the message.'.(is_string($why) && $why !== '' ? ' Twitch said: "'.$this->scrub($why).'"' : ''), false);
+            return PostResult::failed(__('Twitch did not post the message.:value', ['value' => (is_string($why) && $why !== '' ? ' Twitch said: "'.$this->scrub($why).'"' : '')]), false);
         }
         $id = $r->json('data.0.message_id');
 

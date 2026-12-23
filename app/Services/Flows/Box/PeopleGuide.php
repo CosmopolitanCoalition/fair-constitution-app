@@ -46,13 +46,13 @@ final class PeopleGuide
     {
         $mode = RegistrationGate::mode();
         $words = match ($mode) {
-            'closed' => 'This box takes no new accounts by itself. The owner makes each account.',
-            'invite' => 'This box takes new accounts by invite. A new person opens their invite link first.',
-            default => 'Anyone who reaches this box may make an account. An invite link also works.',
+            'closed' => __('This box takes no new accounts by itself. The owner makes each account.'),
+            'invite' => __('This box takes new accounts by invite. A new person opens their invite link first.'),
+            default => __('Anyone who reaches this box may make an account. An invite link also works.'),
         };
         if (BoxOwner::is($holder)) {
             $n = RealPeople::query()->count();
-            $words .= ' '.($n === 1 ? 'One person has an account here: you.' : $n.' people have an account here.');
+            $words .= ' '.($n === 1 ? __('One person has an account here: you.') : __(':count people have an account here.', ['count' => $n]));
         }
 
         return ['status' => 'read', 'mode' => $mode, 'words' => $words];
@@ -69,8 +69,8 @@ final class PeopleGuide
         }
 
         return ['status' => 'accepted', 'known' => $known, 'words' => $known
-            ? 'That person already has an account on this box. They got a request to link with you.'
-            : 'The invite link is ready on '.(BoxOwner::is($holder) ? 'the People page' : 'the Relationships page').'.'];
+            ? __('That person already has an account on this box. They got a request to link with you.')
+            : __('The invite link is ready on :value.', ['value' => (BoxOwner::is($holder) ? 'the People page' : 'the Relationships page')])];
     }
 
     private function page(FlowHolder $holder, array $p): array
@@ -84,13 +84,12 @@ final class PeopleGuide
                 ->where('status', 'pending')->where('expires_at', '>', now())->orderByDesc('created_at')->first(['name', 'expires_at'])
             : null;
         if ($link !== null) {
-            return $out + ['done' => true, 'words' => 'The invite link for '.$link->name.' is ready. It works until '.substr((string) $link->expires_at, 0, 10)
-                .'. Open '.$pageName.', copy the link, and send it to them yourself.'];
+            return $out + ['done' => true, 'words' => __('The invite link for :name is ready. It works until :expires_at. Open :page_name, copy the link, and send it to them yourself.', ['name' => $link->name, 'expires_at' => substr((string) $link->expires_at, 0, 10), 'page_name' => $pageName])];
         }
         if ($email !== '' && RealPeople::byEmail($email) !== null) {
-            return $out + ['done' => true, 'words' => 'That person already has an account. Your request to link waits on their Relationships page.'];
+            return $out + ['done' => true, 'words' => __('That person already has an account. Your request to link waits on their Relationships page.')];
         }
 
-        return $out + ['done' => false, 'words' => 'No invite link is open for that email. You can make one on '.$pageName.'.'];
+        return $out + ['done' => false, 'words' => __('No invite link is open for that email. You can make one on :page_name.', ['page_name' => $pageName])];
     }
 }

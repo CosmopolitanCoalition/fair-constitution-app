@@ -83,10 +83,10 @@ class SharedDisplay
     public function pinProblem(string $pin): ?string
     {
         if (! preg_match('/^\d{4,8}$/', $pin)) {
-            return 'A display PIN is 4 to 8 digits.';
+            return __('A display PIN is 4 to 8 digits.');
         }
         if (count(array_unique(str_split($pin))) === 1 || str_contains('0123456789', $pin) || str_contains('9876543210', $pin)) {
-            return 'That PIN is too easy to guess. Pick another.';
+            return __('That PIN is too easy to guess. Pick another.');
         }
 
         return null;

@@ -54,17 +54,17 @@ class Repeaters
     public function permit(User $by, string $peerId, int $places, int $streams): ?string
     {
         if (! ($by->is_operator ?? false)) {
-            return 'Only the owner of this box can let another box send streams through it.';
+            return __('Only the owner of this box can let another box send streams through it.');
         }
         if (! self::ready() || ! Broadcasts::ready()) {
-            return 'Broadcasting is not set up on this box.';
+            return __('Broadcasting is not set up on this box.');
         }
         $peer = Str::isUuid($peerId) ? FederationPeer::query()->find($peerId) : null;
         if ($peer === null || ! $peer->isTrusted()) {
-            return 'Choose a box that is connected to this one.';
+            return __('Choose a box that is connected to this one.');
         }
         if ($places < 1 || $places > self::MAX_PLACES || $streams < 1 || $streams > self::MAX_STREAMS) {
-            return 'Choose 1 to '.self::MAX_PLACES.' places and 1 to '.self::MAX_STREAMS.' streams.';
+            return __('Choose 1 to :max_places places and 1 to :max_streams streams.', ['max_places' => self::MAX_PLACES, 'max_streams' => self::MAX_STREAMS]);
         }
         $this->write('given', $peer, ['max_places' => $places, 'max_streams' => $streams, 'granted_by_user_id' => (string) $by->id,
             'status' => 'active', 'told_at' => null, 'withdrawn_at' => null]);
@@ -77,11 +77,11 @@ class Repeaters
     public function withdraw(User $by, string $id): ?string
     {
         if (! ($by->is_operator ?? false)) {
-            return 'Only the owner of this box can take this permission back.';
+            return __('Only the owner of this box can take this permission back.');
         }
         $row = self::ready() && Str::isUuid($id) ? DB::table('stream_repeaters')->where('id', $id)->where('direction', 'given')->first() : null;
         if ($row === null || $row->status !== 'active') {
-            return 'This permission has already ended.';
+            return __('This permission has already ended.');
         }
         DB::table('stream_repeaters')->where('id', $row->id)->update(['status' => 'withdrawn', 'told_at' => null, 'withdrawn_at' => now(), 'updated_at' => now()]);
         foreach ($this->repeated((string) $row->peer_server_id)->pluck('id') as $broadcast) {
@@ -98,7 +98,7 @@ class Repeaters
     public function choose(string $userId, ?string $id): ?string
     {
         if (! self::ready()) {
-            return 'Broadcasting is not set up on this box.';
+            return __('Broadcasting is not set up on this box.');
         }
         if ($id === null || $id === '') {
             DB::table('stream_repeater_choices')->where('user_id', $userId)->delete();
@@ -107,7 +107,7 @@ class Repeaters
         }
         $row = Str::isUuid($id) ? DB::table('stream_repeaters')->where('id', $id)->where('direction', 'held')->where('status', 'active')->first() : null;
         if ($row === null) {
-            return 'That box does not let this box send streams through it.';
+            return __('That box does not let this box send streams through it.');
         }
         DB::table('stream_repeater_choices')->updateOrInsert(['user_id' => $userId], ['repeater_id' => $row->id, 'updated_at' => now(), 'created_at' => now()]);
 
@@ -131,16 +131,16 @@ class Repeaters
     public function open(object $repeater, string $broadcastId, string $title, string $framing, array $places, array $addresses): array
     {
         $name = (string) $repeater->peer_name;
-        $no = fn (string $why) => ['error' => $name.' did not take the stream. '.$why.' You can also choose to send straight from this box.'];
+        $no = fn (string $why) => ['error' => __(':name did not take the stream. :why You can also choose to send straight from this box.', ['name' => $name, 'why' => $why])];
         if ($repeater->status !== 'active') {
-            return $no('Its owner took the permission back.');
+            return $no(__('Its owner took the permission back.'));
         }
         if (count($addresses) > (int) $repeater->max_places) {
-            return $no('It sends to at most '.(int) $repeater->max_places.' places.');
+            return $no(__('It sends to at most :max_places places.', ['max_places' => (int) $repeater->max_places]));
         }
         $peer = $this->peer((string) $repeater->peer_server_id);
         if ($peer === null || (string) $peer->public_key === '') {
-            return $no('It is no longer connected to this box.');
+            return $no(__('It is no longer connected to this box.'));
         }
         $answer = $this->post($peer, [
             'op' => 'start', 'broadcast' => $broadcastId, 'title' => mb_substr($title, 0, 160), 'framing' => $framing,
@@ -149,16 +149,16 @@ class Repeaters
             'sealed' => InstanceIdentityService::sealTo((string) $peer->public_key, (string) json_encode(array_values($addresses))),
         ]);
         if ($answer === null) {
-            return $no('It did not answer.');
+            return $no(__('It did not answer.'));
         }
         $id = (string) ($answer['id'] ?? '');
         $token = (string) ($answer['token'] ?? '');
         if (($answer['state'] ?? '') !== 'started' || ! Str::isUuid($id) || preg_match('/^[A-Za-z0-9]{20,80}$/', $token) !== 1) {
             return $no(match ($answer['state'] ?? '') {
-                'no_grant' => 'Its owner took the permission back.',
-                'busy' => 'It already carries as many streams as its owner allows.',
-                'bad_place' => 'It cannot send to one of the chosen places.',
-                default => 'Broadcasting is not set up there.',
+                'no_grant' => __('Its owner took the permission back.'),
+                'busy' => __('It already carries as many streams as its owner allows.'),
+                'bad_place' => __('It cannot send to one of the chosen places.'),
+                default => __('Broadcasting is not set up there.'),
             });
         }
         // The repeater names its public stream address when its owner set one. Else its stream port on the address this box reaches it at.
@@ -166,7 +166,7 @@ class Repeaters
             : 'rtmp://'.parse_url((string) $peer->url, PHP_URL_HOST).':'.max(1, min(65535, (int) ($answer['port'] ?? 1935)));
         $address = $base.'/live/'.$id.'?token='.$token;
 
-        return StreamTargets::valid($address) ? ['address' => $address] : $no('Its stream address is not usable.');
+        return StreamTargets::valid($address) ? ['address' => $address] : $no(__('Its stream address is not usable.'));
     }
 
     /** Tells the repeater that this broadcast ended. When it does not hear it, its lease runs out. */

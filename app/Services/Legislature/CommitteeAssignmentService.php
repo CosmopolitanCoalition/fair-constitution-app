@@ -107,7 +107,7 @@ class CommitteeAssignmentService
 
             if ($m === 0) {
                 throw new InvalidArgumentException(
-                    "Partition [{$kind}] has {$p} seats but no serving members of that kind."
+                    __('Partition [:kind] has :value seats but no serving members of that kind.', ['kind' => $kind, 'value' => $p])
                 );
             }
 
@@ -285,7 +285,7 @@ class CommitteeAssignmentService
 
         if ($best === null) {
             throw new InvalidArgumentException(
-                'Exhaustion guard found no open committee. Seat/budget bookkeeping violated P = Σ budgets.'
+                __('Exhaustion guard found no open committee. Seat/budget bookkeeping violated P = Σ budgets.')
             );
         }
 
@@ -321,7 +321,7 @@ class CommitteeAssignmentService
 
         if ($committees->isEmpty()) {
             throw new ConstitutionalViolation(
-                'No created committees await assignment: file F-LEG-009 first.',
+                __('No created committees await assignment: file F-LEG-009 first.'),
                 'CGA Forms Catalog (F-SPK-005)'
             );
         }
@@ -487,11 +487,7 @@ class CommitteeAssignmentService
             if ($live->count() < (int) $committee->seats) {
                 $notes[] = [
                     'committee_id' => (string) $committee->id,
-                    'note'         => sprintf(
-                        '%d of %d seats filled. Refill by whole-house RCV (WF-LEG-13).',
-                        $live->count(),
-                        (int) $committee->seats
-                    ),
+                    'note'         => __(':count of :seats seats filled. Refill by whole-house RCV (WF-LEG-13).', ['count' => $live->count(), 'seats' => (int) $committee->seats]),
                 ];
             }
 
@@ -503,7 +499,7 @@ class CommitteeAssignmentService
                     $notes[] = [
                         'committee_id' => (string) $committee->id,
                         'note'         => sprintf(
-                            'Kind ratio drifted: %da+%db live vs %da+%db allocated (Art. V §3 mirror).',
+                            __('Kind ratio drifted: %da+%db live vs %da+%db allocated (Art. V §3 mirror).'),
                             $liveA,
                             $liveB,
                             (int) $committee->type_a_seats,

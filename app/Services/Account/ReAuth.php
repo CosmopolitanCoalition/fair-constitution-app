@@ -32,7 +32,7 @@ class ReAuth
     /** Stops the request with a plain answer unless the person confirmed who they are. */
     public function demand(User $user, ?string $password, ?string $code): void
     {
-        abort_unless($this->passes($user, $password, $code), 422, 'That password or code is not right.');
+        abort_unless($this->passes($user, $password, $code), 422, __('That password or code is not right.'));
     }
 
     /** True when the person can confirm with a code from an authenticator app. */

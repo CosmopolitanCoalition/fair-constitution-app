@@ -49,29 +49,29 @@ class MinorMarks
     public function setBirthDate(string $byId, string $householdId, string $userId, ?string $birthDate): ?string
     {
         if (! $this->ready()) {
-            return 'Birth dates are not set up on this box yet.';
+            return __('Birth dates are not set up on this box yet.');
         }
         $households = app(Households::class);
         $by = $households->membership($byId, $householdId);
         $target = $households->membership($userId, $householdId);
         if ($target === null) {
-            return 'That person is not an active member.';
+            return __('That person is not an active member.');
         }
         if ($byId !== $userId && $by?->role !== 'head') {
-            return 'Only the head of the household sets the birth date of another member.';
+            return __('Only the head of the household sets the birth date of another member.');
         }
         // A member marked a minor cannot end the mark by entering an earlier date. The head sets it.
         if ($byId === $userId && $target->role !== 'head' && (! empty($target->is_minor) || $target->role === 'child')) {
-            return 'The head of the household sets the birth date of a minor.';
+            return __('The head of the household sets the birth date of a minor.');
         }
         if ($birthDate !== null) {
             $valid = preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $birthDate, $parts) === 1
                 && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
             if (! $valid || CarbonImmutable::parse($birthDate, 'UTC')->isFuture()) {
-                return 'Give a birth date in the past, as year, month and day.';
+                return __('Give a birth date in the past, as year, month and day.');
             }
             if ($target->role === 'head' && self::isMinor($birthDate, $this->ages->forUser($userId))) {
-                return 'A minor cannot be the head of a household. Make another member the head first.';
+                return __('A minor cannot be the head of a household. Make another member the head first.');
             }
         }
         DB::table('household_members')->where('id', $target->id)->update(['birth_date' => $birthDate, 'updated_at' => now()]);

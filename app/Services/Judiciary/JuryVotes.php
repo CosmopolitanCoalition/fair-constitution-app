@@ -53,22 +53,22 @@ class JuryVotes
     public function cast(JuryMember $member, User $actor, string $outcome): array
     {
         if ((string) $member->user_id !== (string) $actor->getKey()) {
-            throw new ConstitutionalViolation('A juror records only the vote of that juror.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('A juror records only the vote of that juror.'), 'Art. IV §4');
         }
 
         $jury = Jury::query()->find((string) $member->jury_id);
         $case = $jury === null ? null : CourtCase::query()->find((string) $jury->case_id);
 
         if ($jury === null || $case === null) {
-            throw new ConstitutionalViolation('This summons has no case.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('This summons has no case.'), 'Art. IV §4');
         }
 
         if ($member->screening_status !== JuryMember::SCREENING_EMPANELED || $member->seat_kind !== JuryMember::SEAT_JUROR) {
-            throw new ConstitutionalViolation('Only a juror seated on the jury of the case votes on its verdict. An alternate does not vote.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('Only a juror seated on the jury of the case votes on its verdict. An alternate does not vote.'), 'Art. IV §4');
         }
 
         if ($case->status !== CourtCase::STATUS_DELIBERATION) {
-            throw new ConstitutionalViolation('The jury votes while the case is in deliberation.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('The jury votes while the case is in deliberation.'), 'Art. IV §4');
         }
 
         // Operator ruling 2026-12-19 (rubric double-jeopardy-claim): the panel decides an open claim first.
@@ -77,7 +77,7 @@ class JuryVotes
         $outcome = str_replace('-', '_', $outcome);
 
         if (! in_array($outcome, CaseService::lawfulOutcomes($case), true)) {
-            throw new ConstitutionalViolation(sprintf('Outcome [%s] is not a lawful %s verdict.', $outcome, $case->kind), 'Art. IV §4');
+            throw new ConstitutionalViolation(__('Outcome [:outcome] is not a lawful :kind verdict.', ['outcome' => $outcome, 'kind' => $case->kind]), 'Art. IV §4');
         }
 
         return DB::transaction(function () use ($member, $actor, $jury, $case, $outcome): array {
@@ -85,7 +85,7 @@ class JuryVotes
             $locked = CourtCase::query()->whereKey($case->getKey())->lockForUpdate()->first();
 
             if ($locked->status !== CourtCase::STATUS_DELIBERATION) {
-                throw new ConstitutionalViolation('The jury votes while the case is in deliberation.', 'Art. IV §4');
+                throw new ConstitutionalViolation(__('The jury votes while the case is in deliberation.'), 'Art. IV §4');
             }
 
             $vote = JuryVote::query()->where('jury_id', (string) $jury->id)->where('jury_member_id', (string) $member->id)->first();
@@ -183,7 +183,7 @@ class JuryVotes
     public function setTime(Jury $jury, int $days): Carbon
     {
         if ($days < 1) {
-            throw new ConstitutionalViolation('The time for the jury is one day or more.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('The time for the jury is one day or more.'), 'Art. IV §4');
         }
 
         $due = now()->addDays($days);
@@ -227,7 +227,7 @@ class JuryVotes
         $whole = is_numeric($raw) && (int) $raw == $raw && (int) $raw >= 1;
 
         if (! $whole) {
-            throw new ConstitutionalViolation('The time for the jury is a whole number of days, one or more.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('The time for the jury is a whole number of days, one or more.'), 'Art. IV §4');
         }
 
         return (int) $raw;

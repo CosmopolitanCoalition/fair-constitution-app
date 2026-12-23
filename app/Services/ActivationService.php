@@ -467,13 +467,12 @@ class ActivationService
         $legislature = $this->legislatureRow($jurisdiction->id);
 
         if ($legislature === null) {
-            throw new RuntimeException("No legislature to re-plan for {$jurisdiction->slug}.");
+            throw new RuntimeException(__('No legislature to re-plan for :slug.', ['slug' => $jurisdiction->slug]));
         }
 
         if (! $this->isMemberlessForming($legislature)) {
             throw new RuntimeException(
-                "Re-plan refused: legislature {$legislature->id} is not a memberless forming chamber: "
-                . 'seated chambers are never resized.'
+                __('Re-plan refused: legislature :legislature_id is not a memberless forming chamber: seated chambers are never resized.', ['legislature_id' => $legislature->id])
             );
         }
 

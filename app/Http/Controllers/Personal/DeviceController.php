@@ -17,7 +17,7 @@ class DeviceController extends Controller
 
     private function gate(Request $r): void
     {
-        abort_unless($r->hasSession() && $r->session()->get('kiosk') && $this->room->allowed((string) $r->user()->id) && $this->room->local($r), 403, 'Only the local display can use these controls.');
+        abort_unless($r->hasSession() && $r->session()->get('kiosk') && $this->room->allowed((string) $r->user()->id) && $this->room->local($r), 403, __('Only the local display can use these controls.'));
     }
 
     public function state(Request $r)
@@ -28,7 +28,7 @@ class DeviceController extends Controller
         if ($s === null) {
             $wait = $this->room->downSeconds();
 
-            return response()->json(['message' => 'The room device service did not answer.', 'retry_seconds' => $wait], 503, ['Retry-After' => (string) $wait]);
+            return response()->json(['message' => __('The room device service did not answer.'), 'retry_seconds' => $wait], 503, ['Retry-After' => (string) $wait]);
         }
 
         return $s;
@@ -39,9 +39,9 @@ class DeviceController extends Controller
         $this->gate($r);
         $d = $r->validate(['action' => 'required|in:volume,speaker_mute,mic_mute,camera', 'value' => 'required']);
         // room-behaviour lane (W-0560): a screen in a room the household set to no camera does not turn the camera on.
-        abort_if($d['action'] === 'camera' && filter_var($d['value'], FILTER_VALIDATE_BOOLEAN) && ! app(\App\Services\HomeRooms\RoomScreens::class)->cameraAllowed($r), 422, 'The household set this room to no camera.');
+        abort_if($d['action'] === 'camera' && filter_var($d['value'], FILTER_VALIDATE_BOOLEAN) && ! app(\App\Services\HomeRooms\RoomScreens::class)->cameraAllowed($r), 422, __('The household set this room to no camera.'));
         $s = $this->room->act($d['action'], $d['action'] === 'volume' ? (int) $d['value'] : filter_var($d['value'], FILTER_VALIDATE_BOOLEAN));
-        abort_if($s === null, 502, 'The room device service did not answer.');
+        abort_if($s === null, 502, __('The room device service did not answer.'));
 
         return $s;
     }

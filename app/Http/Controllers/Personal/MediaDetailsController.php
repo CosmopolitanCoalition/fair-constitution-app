@@ -77,7 +77,7 @@ class MediaDetailsController extends Controller
     public function show(Request $request, string $id): JsonResponse
     {
         $row = $this->details->readable((string) $request->user()->id, $id);
-        abort_if($row === null, 404, 'Item not found.');
+        abort_if($row === null, 404, __('Item not found.'));
 
         return response()->json(['item' => $this->details->present($row)]);
     }
@@ -86,7 +86,7 @@ class MediaDetailsController extends Controller
     public function art(Request $request, string $id, string $which): BinaryFileResponse
     {
         $file = $this->details->artFile((string) $request->user()->id, $id, $which);
-        abort_if($file === null, 404, 'Picture not found.');
+        abort_if($file === null, 404, __('Picture not found.'));
 
         return response()->file($file, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, max-age=3600']);
     }
@@ -96,7 +96,7 @@ class MediaDetailsController extends Controller
     {
         $uid = (string) $request->user()->id;
         $row = $this->details->own($uid, $id);
-        abort_if($row === null, 404, 'Item not found.');
+        abort_if($row === null, 404, __('Item not found.'));
         $data = $request->validate(['q' => ['nullable', 'string', 'max:200']]);
         $out = $this->details->candidates($uid, $row, $data['q'] ?? null);
         abort_if(is_string($out), 422, is_string($out) ? $out : '');
@@ -110,7 +110,7 @@ class MediaDetailsController extends Controller
         DisplaySession::refuseGuestWrite($request);
         $uid = (string) $request->user()->id;
         $row = $this->details->own($uid, $id);
-        abort_if($row === null, 404, 'Item not found.');
+        abort_if($row === null, 404, __('Item not found.'));
         $data = $request->validate(['ref' => ['required', 'string', 'max:64']]);
         $said = $this->details->pick($uid, $row, $data['ref']);
         abort_if($said !== null, 422, (string) $said);
@@ -124,7 +124,7 @@ class MediaDetailsController extends Controller
         DisplaySession::refuseGuestWrite($request);
         $uid = (string) $request->user()->id;
         $row = $this->details->own($uid, $id);
-        abort_if($row === null, 404, 'Item not found.');
+        abort_if($row === null, 404, __('Item not found.'));
         $this->details->clear($uid, $row);
 
         return response()->json(['item' => $this->details->present($this->details->row($id))]);

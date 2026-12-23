@@ -27,7 +27,7 @@ class EnsureRole
     {
         $held = $this->roles->rolesFor($request->user());
 
-        abort_if(array_intersect($codes, $held) === [], 403, 'Missing required role: ' . implode(' or ', $codes));
+        abort_if(array_intersect($codes, $held) === [], 403, __('Missing required role: :codes', ['codes' => implode(' or ', $codes)]));
 
         return $next($request);
     }

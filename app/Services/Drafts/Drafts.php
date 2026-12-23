@@ -102,7 +102,7 @@ class Drafts
             return ['saved' => false] + $refused;
         }
         if (strlen($text) > DraftRules::MAX_TEXT_BYTES) {
-            return ['saved' => false, 'problem' => 'This text is too long to keep as a draft.', 'denied' => false];
+            return ['saved' => false, 'problem' => __('This text is too long to keep as a draft.'), 'denied' => false];
         }
         if (trim($text) === '' && array_filter($fields, fn ($value) => $value !== '') === []) {
             $this->forget($userId, $key);

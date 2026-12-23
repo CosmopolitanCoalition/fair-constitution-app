@@ -44,11 +44,11 @@ class PlayCopyJob implements MediaJobKind
     {
         // A copy is started by the player when a person opens a file, never from a content project.
         if ($projectId !== null) {
-            return 'A copy for the player starts when you open the file in the media library.';
+            return __('A copy for the player starts when you open the file in the media library.');
         }
         $rowId = (string) ($input['row_id'] ?? '');
         if (! Str::isUuid($rowId) || ! $this->cache->ready() || ! DB::table(PlayCopyCache::TABLE)->where('id', $rowId)->exists()) {
-            return 'That file is not known in the library.';
+            return __('That file is not known in the library.');
         }
 
         return ['row_id' => $rowId];
@@ -65,11 +65,11 @@ class PlayCopyJob implements MediaJobKind
         $row = DB::table(PlayCopyCache::TABLE)->where('id', (string) ($ctx->input['row_id'] ?? ''))
             ->where('owner_kind', (string) $ctx->job->owner_kind)->where('owner_id', (string) $ctx->job->owner_id)->first();
         if ($row === null) {
-            throw new MediaStepFailed('The file is no longer in the library.');
+            throw new MediaStepFailed(__('The file is no longer in the library.'));
         }
         $source = $ctx->file((string) $row->path);
         if ($source === null) {
-            throw new MediaStepFailed('The file is no longer in the media folder.');
+            throw new MediaStepFailed(__('The file is no longer in the media folder.'));
         }
 
         if ($ctx->index === 0) {
@@ -77,7 +77,7 @@ class PlayCopyJob implements MediaJobKind
         }
         $pieces = (int) ($ctx->resume['pieces'] ?? 0);
         if ($pieces < 1) {
-            throw new MediaStepFailed('The job lost its plan. Open the file again to start a new copy.');
+            throw new MediaStepFailed(__('The job lost its plan. Open the file again to start a new copy.'));
         }
         if ($ctx->index <= $pieces) {
             return $this->piece($ctx, $source, $ctx->index);
@@ -90,10 +90,10 @@ class PlayCopyJob implements MediaJobKind
     private function probe(MediaStepContext $ctx, string $source): MediaStepResult
     {
         $result = $ctx->runOk(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', $source],
-            'The length of the file could not be read. The file may be damaged.');
+            __('The length of the file could not be read. The file may be damaged.'));
         $seconds = (float) trim(strtok($result->output, "\n") ?: '');
         if (! is_finite($seconds) || $seconds <= 0) {
-            throw new MediaStepFailed('The length of the file could not be read. The file may be damaged.', $result->tail);
+            throw new MediaStepFailed(__('The length of the file could not be read. The file may be damaged.'), $result->tail);
         }
         $piece = max(1, $ctx->segment);
         $pieces = max(1, (int) ceil($seconds / $piece));
@@ -117,14 +117,14 @@ class PlayCopyJob implements MediaJobKind
             '-c:a', 'aac', '-b:a', '160k', '-ac', '2',
             '-threads', (string) max(1, $ctx->threads),
             '-f', 'mp4', $temp,
-        ], 'A piece of the copy could not be made.');
+        ], __('A piece of the copy could not be made.'));
         if (! is_file($temp)) {
-            throw new MediaStepFailed('A piece of the copy could not be made.');
+            throw new MediaStepFailed(__('A piece of the copy could not be made.'));
         }
         $final = $ctx->workFile($name);
         @unlink($final);
         if (! @rename($temp, $final)) {
-            throw new MediaStepFailed('A piece of the copy could not be saved.');
+            throw new MediaStepFailed(__('A piece of the copy could not be saved.'));
         }
 
         return new MediaStepResult($ctx->resume);
@@ -137,7 +137,7 @@ class PlayCopyJob implements MediaJobKind
         for ($i = 1; $i <= $pieces; $i++) {
             $name = sprintf('piece-%05d.mp4', $i);
             if (! is_file($ctx->workFile($name))) {
-                throw new MediaStepFailed('A piece of the copy is missing. Open the file again to start a new copy.');
+                throw new MediaStepFailed(__('A piece of the copy is missing. Open the file again to start a new copy.'));
             }
             $lines[] = "file '".$name."'";
         }
@@ -147,18 +147,18 @@ class PlayCopyJob implements MediaJobKind
         $ctx->runOk([
             'ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
             '-f', 'concat', '-safe', '0', '-i', $list, '-c', 'copy', '-movflags', '+faststart', '-f', 'mp4', $temp,
-        ], 'The pieces of the copy could not be joined.');
+        ], __('The pieces of the copy could not be joined.'));
         if (! is_file($temp)) {
-            throw new MediaStepFailed('The pieces of the copy could not be joined.');
+            throw new MediaStepFailed(__('The pieces of the copy could not be joined.'));
         }
 
         $target = $ctx->target(PlayCopyCache::relPath((string) $row->id));
         if ($target === null) {
-            throw new MediaStepFailed('The copy cannot be saved in the play cache folder.');
+            throw new MediaStepFailed(__('The copy cannot be saved in the play cache folder.'));
         }
         @unlink($target);
         if (! @rename($temp, $target)) {
-            throw new MediaStepFailed('The copy could not be moved into the play cache folder.');
+            throw new MediaStepFailed(__('The copy could not be moved into the play cache folder.'));
         }
         $now = now();
         DB::table(PlayCopyCache::TABLE)->where('id', $row->id)->update([

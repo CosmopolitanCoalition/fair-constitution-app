@@ -52,7 +52,7 @@ class CampaignProfileSetup implements FormHandler
 
             if ($statement !== null && mb_strlen($statement) > self::MAX_STATEMENT_CHARS) {
                 throw new ConstitutionalViolation(
-                    'Platform statement exceeds ' . self::MAX_STATEMENT_CHARS . ' characters.',
+                    __('Platform statement exceeds :max_statement_chars characters.', ['max_statement_chars' => self::MAX_STATEMENT_CHARS]),
                     'CGA Forms Catalog (F-CAN-001)'
                 );
             }
@@ -70,7 +70,7 @@ class CampaignProfileSetup implements FormHandler
 
         if ($changes === []) {
             throw new ConstitutionalViolation(
-                'F-CAN-001 carries no profile fields to update.',
+                __('F-CAN-001 carries no profile fields to update.'),
                 'CGA Forms Catalog (F-CAN-001)'
             );
         }
@@ -104,7 +104,7 @@ class CampaignProfileSetup implements FormHandler
 
         if (count($tags) > self::MAX_TAGS) {
             throw new ConstitutionalViolation(
-                'At most ' . self::MAX_TAGS . ' position tags are allowed.',
+                __('At most :max_tags position tags are allowed.', ['max_tags' => self::MAX_TAGS]),
                 'CGA Forms Catalog (F-CAN-001)'
             );
         }
@@ -114,7 +114,7 @@ class CampaignProfileSetup implements FormHandler
         foreach ($tags as $tag) {
             if (! is_string($tag) || trim($tag) === '' || mb_strlen($tag) > self::MAX_TAG_CHARS) {
                 throw new ConstitutionalViolation(
-                    'Each position tag must be a non-empty string of at most ' . self::MAX_TAG_CHARS . ' characters.',
+                    __('Each position tag must be a non-empty string of at most :max_tag_chars characters.', ['max_tag_chars' => self::MAX_TAG_CHARS]),
                     'CGA Forms Catalog (F-CAN-001)'
                 );
             }
@@ -135,14 +135,14 @@ class CampaignProfileSetup implements FormHandler
 
         if ($candidacy === null) {
             throw new ConstitutionalViolation(
-                "{$formId} targets an unknown candidacy.",
+                __(':form_id targets an unknown candidacy.', ['form_id' => $formId]),
                 "CGA Forms Catalog ({$formId})"
             );
         }
 
         if ($actor !== null && (string) $candidacy->user_id !== (string) $actor->getKey()) {
             throw new ConstitutionalViolation(
-                "{$formId} may only be filed by the candidate themself.",
+                __(':form_id may only be filed by the candidate themself.', ['form_id' => $formId]),
                 "CGA Forms Catalog ({$formId})"
             );
         }
@@ -156,7 +156,7 @@ class CampaignProfileSetup implements FormHandler
 
         if (! $standing) {
             throw new ConstitutionalViolation(
-                "Candidacy [{$candidacy->id}] is no longer standing (status: {$candidacy->status}).",
+                __('Candidacy [:candidacy_id] is no longer standing (status: :status).', ['candidacy_id' => $candidacy->id, 'status' => $candidacy->status]),
                 "CGA Forms Catalog ({$formId})"
             );
         }

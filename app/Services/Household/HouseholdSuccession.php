@@ -30,20 +30,20 @@ class HouseholdSuccession
     public function name(string $byId, string $householdId, string $event, string $successorId): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not set up for succession triggers yet.';
+            return __('This box is not set up for succession triggers yet.');
         }
         // household-rules lane (W-0719): with per-setting rules the succession rule decides, after the choice is checked.
         $rules = app(HouseholdRules::class);
         if (! $rules->on() && app(Households::class)->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household names who takes over.';
+            return __('Only the head of the household names who takes over.');
         }
         if (! in_array($event, self::EVENTS, true)) {
-            return 'Choose one of the listed events.';
+            return __('Choose one of the listed events.');
         }
         if ($successorId === $byId || ! $this->isAdultMember($successorId, $householdId)) {
-            return 'Choose an adult who has joined the household.';
+            return __('Choose an adult who has joined the household.');
         }
-        if ($rules->on() && ($problem = app(HouseholdKit::class)->gate($byId, $householdId, 'succession_name', ['event' => $event, 'user_id' => $successorId], 'Only the head of the household names who takes over.'))) {
+        if ($rules->on() && ($problem = app(HouseholdKit::class)->gate($byId, $householdId, 'succession_name', ['event' => $event, 'user_id' => $successorId], __('Only the head of the household names who takes over.')))) {
             return $problem;
         }
         DB::transaction(function () use ($byId, $householdId, $event, $successorId) {
@@ -62,13 +62,13 @@ class HouseholdSuccession
         // household-rules lane (W-0719): with per-setting rules the succession rule decides, after the trigger is checked.
         $rules = app(HouseholdRules::class);
         if (! $rules->on() && app(Households::class)->membership($byId, $householdId)?->role !== 'head') {
-            return 'Only the head of the household removes a trigger.';
+            return __('Only the head of the household removes a trigger.');
         }
         $row = $this->trigger($householdId, $triggerId, ['armed', 'recorded']);
         if (! $row) {
-            return 'That trigger is not open.';
+            return __('That trigger is not open.');
         }
-        if ($rules->on() && ($problem = app(HouseholdKit::class)->gate($byId, $householdId, 'succession_drop', ['trigger_id' => $triggerId], 'Only the head of the household removes a trigger.'))) {
+        if ($rules->on() && ($problem = app(HouseholdKit::class)->gate($byId, $householdId, 'succession_drop', ['trigger_id' => $triggerId], __('Only the head of the household removes a trigger.')))) {
             return $problem;
         }
         DB::table('household_succession_triggers')->where('id', $row->id)->update(['status' => 'cancelled', 'updated_at' => now()]);
@@ -81,15 +81,15 @@ class HouseholdSuccession
     {
         $row = $this->trigger($householdId, $triggerId, ['armed']);
         if (! $row) {
-            return 'That trigger is not open.';
+            return __('That trigger is not open.');
         }
         $member = app(Households::class)->membership($byId, $householdId);
         if ($row->event === 'steps_down') {
             if ($member?->role !== 'head') {
-                return 'Only the head records that they step down.';
+                return __('Only the head records that they step down.');
             }
         } elseif (! in_array($byId, app(HouseholdKit::class)->adults($householdId), true)) {
-            return 'Only an adult of the household records this.';
+            return __('Only an adult of the household records this.');
         }
         $from = $this->headNow($householdId, (string) $row->named_by, $row->event === 'steps_down' ? $byId : null);
         DB::table('household_succession_triggers')->where('id', $row->id)->update(['status' => 'recorded', 'from_user_id' => $from, 'recorded_by' => $byId,
@@ -103,11 +103,11 @@ class HouseholdSuccession
     {
         $row = $this->trigger($householdId, $triggerId, ['recorded']);
         if (! $row) {
-            return 'Nothing is recorded for that trigger.';
+            return __('Nothing is recorded for that trigger.');
         }
         $isHead = app(Households::class)->membership($byId, $householdId)?->role === 'head';
         if (! $isHead && $byId !== (string) $row->recorded_by) {
-            return 'Only a head or the person who recorded it cancels the record.';
+            return __('Only a head or the person who recorded it cancels the record.');
         }
         DB::table('household_succession_triggers')->where('id', $row->id)->update(['status' => 'armed', 'from_user_id' => null, 'recorded_by' => null,
             'recorded_at' => null, 'note' => null, 'confirmed_by' => null, 'updated_at' => now()]);
@@ -123,22 +123,22 @@ class HouseholdSuccession
     {
         $row = $this->trigger($householdId, $triggerId, ['recorded']);
         if (! $row) {
-            return 'The event has not been recorded. Record it first.';
+            return __('The event has not been recorded. Record it first.');
         }
         $successor = (string) $row->successor_user_id;
         if (! $this->isAdultMember($successor, $householdId)) {
-            return 'The named person is no longer an adult member. A head names someone else.';
+            return __('The named person is no longer an adult member. A head names someone else.');
         }
         $others = $this->others($householdId, $row);
         if ($byId === $successor) {
             if ((string) $row->recorded_by === $successor && $others !== []) {
-                return 'You recorded this event yourself. The other adults confirm the hand-over.';
+                return __('You recorded this event yourself. The other adults confirm the hand-over.');
             }
 
             return $this->execute($row, $byId);
         }
         if (! in_array($byId, $others, true)) {
-            return 'Only the named person or the other adults of the household hand over the head role.';
+            return __('Only the named person or the other adults of the household hand over the head role.');
         }
         $confirmed = array_values(array_unique(array_merge((array) json_decode((string) ($row->confirmed_by ?? '[]'), true), [$byId])));
         DB::table('household_succession_triggers')->where('id', $row->id)->update(['confirmed_by' => json_encode($confirmed), 'updated_at' => now()]);
@@ -211,7 +211,7 @@ class HouseholdSuccession
         $org = app(HouseholdKit::class)->organization($householdId);
         if ($org !== null && $from !== null && (string) $org->agent_user_id === $from) {
             try {
-                app(HouseholdRegistrar::class)->handOverBySystem($successor, (string) $org->id, 'The household recorded a succession event. The named person took over as head.');
+                app(HouseholdRegistrar::class)->handOverBySystem($successor, (string) $org->id, __('The household recorded a succession event. The named person took over as head.'));
             } catch (ConstitutionalViolation $e) {
                 DB::table('household_succession_triggers')->where('id', $row->id)->update(['problem' => mb_substr($e->getMessage(), 0, 255), 'updated_at' => now()]);
             }

@@ -32,7 +32,7 @@ class PowerRegistry
     /** @return array<string, array<string, mixed>> every power, by key, in the order of the file */
     public function all(): array
     {
-        return (array) config('constitution.powers', []);
+        return \App\Support\Words::of((array) config('constitution.powers', []), ['label', 'name', 'title', 'description']);
     }
 
     /** @return array<string, mixed>|null */

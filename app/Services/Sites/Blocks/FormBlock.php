@@ -31,17 +31,17 @@ class FormBlock extends BaseBlock
     {
         $raw = is_array($input['fields'] ?? null) ? array_values($input['fields']) : [];
         if (count($raw) === 0) {
-            throw new SiteRefused('Add a field to the form.');
+            throw new SiteRefused(__('Add a field to the form.'));
         }
         if (count($raw) > self::MAX_FIELDS) {
-            throw new SiteRefused('A form holds up to '.self::MAX_FIELDS.' fields.');
+            throw new SiteRefused(__('A form holds up to :max_fields fields.', ['max_fields' => self::MAX_FIELDS]));
         }
         $fields = [];
         $used = [];
         foreach ($raw as $i => $f) {
             $f = is_array($f) ? $f : [];
             $type = in_array($f['type'] ?? null, self::TYPES, true) ? (string) $f['type'] : 'text';
-            $label = $this->line($f, 'label', 80, 'Field '.($i + 1).' needs a label.');
+            $label = $this->line($f, 'label', 80, __('Field :count needs a label.', ['count' => $i + 1]));
             $id = is_string($f['id'] ?? null) && preg_match('/^[a-z0-9]{1,12}$/', $f['id']) === 1 && ! isset($used[$f['id']]) ? $f['id'] : '';
             for ($n = $i + 1; $id === ''; $n++) {
                 $id = isset($used['f'.$n]) ? '' : 'f'.$n;
@@ -56,7 +56,7 @@ class FormBlock extends BaseBlock
                     }
                 }
                 if (count($options) < 2) {
-                    throw new SiteRefused('The choice "'.$label.'" needs two answers or more.');
+                    throw new SiteRefused(__('The choice ":label" needs two answers or more.', ['label' => $label]));
                 }
             }
             $fields[] = ['id' => $id, 'label' => $label, 'type' => $type, 'required' => ! empty($f['required']), 'options' => $options];
@@ -66,20 +66,20 @@ class FormBlock extends BaseBlock
         $toolkit = ! empty($input['toolkit']);
         $placeFields = count(array_filter($fields, fn ($f) => $f['type'] === 'place'));
         if ($placeFields > 1) {
-            throw new SiteRefused('A form holds one place field.');
+            throw new SiteRefused(__('A form holds one place field.'));
         }
         if ($toolkit && $placeFields !== 1) {
-            throw new SiteRefused('A toolkit request needs one field of the type "Place".');
+            throw new SiteRefused(__('A toolkit request needs one field of the type "Place".'));
         }
         if ($placeFields === 1 && app(\App\Services\Sites\SiteToolkits::class)->places() === []) {
-            throw new SiteRefused('This box has no list of places yet. A place field needs the map of this box.');
+            throw new SiteRefused(__('This box has no list of places yet. A place field needs the map of this box.'));
         }
 
         return ($toolkit ? ['toolkit' => true] : []) + [
-            'title' => $this->line($input, 'title', 120, 'Give the form a title.'),
+            'title' => $this->line($input, 'title', 120, __('Give the form a title.')),
             'intro' => $this->line($input, 'intro', 300),
             'button' => $this->line($input, 'button', 40) ?: 'Send',
-            'thanks' => $this->line($input, 'thanks', 200) ?: 'Thank you. Your message was sent.',
+            'thanks' => $this->line($input, 'thanks', 200) ?: __('Thank you. Your message was sent.'),
             'fields' => $fields,
         ];
     }

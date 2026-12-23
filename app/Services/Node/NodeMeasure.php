@@ -82,7 +82,7 @@ class NodeMeasure
      */
     public function plan(bool $selfOnly = false): array
     {
-        $steps = [['label' => 'This container', 'run' => fn () => $this->describe($this->sampleSelf())]];
+        $steps = [['label' => __('This container'), 'run' => fn () => $this->describe($this->sampleSelf())]];
         if ($selfOnly) {
             return $steps;
         }
@@ -90,42 +90,42 @@ class NodeMeasure
         if ($this->reader->databaseIsPostgres()) {
             $this->databases = [];
             foreach ($this->reader->databaseNames() as $name) {
-                $steps[] = ['label' => "Database $name", 'run' => function () use ($name) {
+                $steps[] = ['label' => __('Database :name', ['name' => $name]), 'run' => function () use ($name) {
                     $bytes = $this->reader->databaseBytes($name);
                     if ($bytes === null) {
-                        return 'The size could not be read.';
+                        return __('The size could not be read.');
                     }
                     $this->databases[$name] = $bytes;
 
-                    return self::size($bytes).' on disk.';
+                    return __(':bytes on disk.', ['bytes' => self::size($bytes)]);
                 }];
             }
-            $steps[] = ['label' => 'Database server', 'run' => fn () => $this->describe($this->sampleDatabase())];
+            $steps[] = ['label' => __('Database server'), 'run' => fn () => $this->describe($this->sampleDatabase())];
         }
 
         foreach ($this->redisServices() as $service => $connection) {
-            $steps[] = ['label' => "Redis ($service)", 'run' => function () use ($service, $connection) {
+            $steps[] = ['label' => __('Redis (:service)', ['service' => $service]), 'run' => function () use ($service, $connection) {
                 $row = $this->sampleRedis($service, $connection);
 
-                return $row === null ? 'It did not answer.' : $this->describe($row);
+                return $row === null ? __('It did not answer.') : $this->describe($row);
             }];
         }
 
-        $steps[] = ['label' => 'Other containers (file from the host script)', 'run' => fn () => $this->takeHostFile()];
-        $steps[] = ['label' => 'Ask the queue workers to measure their container', 'run' => function () {
+        $steps[] = ['label' => __('Other containers (file from the host script)'), 'run' => fn () => $this->takeHostFile()];
+        $steps[] = ['label' => __('Ask the queue workers to measure their container'), 'run' => function () {
             try {
                 MeasureSelfJob::dispatch();
             } catch (\Throwable $e) {
-                return 'The request could not be sent: '.$e->getMessage();
+                return __('The request could not be sent: :error', ['error' => $e->getMessage()]);
             }
 
-            return 'Sent. The workers store their own row.';
+            return __('Sent. The workers store their own row.');
         }];
-        $steps[] = ['label' => 'Remove old samples', 'run' => function () {
+        $steps[] = ['label' => __('Remove old samples'), 'run' => function () {
             $days = max(1, (int) config('node_measure.keep_days', 60));
             $gone = DB::table(self::TABLE)->where('sampled_at', '<', now()->subDays($days))->delete();
 
-            return "$gone removed. Samples are kept for $days days.";
+            return __(':gone removed. Samples are kept for :days days.', ['gone' => $gone, 'days' => $days]);
         }];
 
         return $steps;
@@ -294,13 +294,13 @@ class NodeMeasure
         $written = $path === '' ? null : $this->reader->modified($path);
         $text = $written === null ? null : $this->reader->file($path);
         if ($text === null) {
-            return 'No file. Run scripts/node-measure-host.sh on the host to add the other containers.';
+            return __('No file. Run scripts/node-measure-host.sh on the host to add the other containers.');
         }
         // The application's own time zone is named, so the stored time is the same on every Carbon version.
         $at = Carbon::createFromTimestamp($written, (string) config('app.timezone', 'UTC'));
         $newest = DB::table(self::TABLE)->where('source', 'host')->max('sampled_at');
         if ($newest !== null && Carbon::parse($newest)->greaterThanOrEqualTo($at)) {
-            return 'The file was stored before. Nothing new.';
+            return __('The file was stored before. Nothing new.');
         }
 
         $stored = 0;
@@ -325,7 +325,7 @@ class NodeMeasure
             $stored++;
         }
 
-        return "$stored containers stored from the file.";
+        return __(':stored containers stored from the file.', ['stored' => $stored]);
     }
 
     /**

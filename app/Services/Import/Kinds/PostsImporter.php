@@ -84,7 +84,7 @@ class PostsImporter implements FileImporter
             $result = $ctx->item($key, $label, function () use ($user, $body, $at, $audience) {
                 $out = $this->posts->bringIn($user, $body, $at, $audience);
 
-                return isset($out['id']) ? ['id' => $out['id']] : (string) ($out['problem'] ?? 'The post was not saved.');
+                return isset($out['id']) ? ['id' => $out['id']] : (string) ($out['problem'] ?? __('The post was not saved.'));
             });
             if (in_array($result, ['written', 'would'], true)) {
                 $new++;

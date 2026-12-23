@@ -36,18 +36,18 @@ class BoxAccess
     {
         $none = fn (string $why) => ['level' => null, 'display' => '', 'household' => null, 'guest_pair' => false, 'why' => $why];
         if (! DisplaySession::isKiosk($request) || $request->user() === null) {
-            return $none('These controls work on the display itself.');
+            return $none(__('These controls work on the display itself.'));
         }
         if (DisplaySession::mode($request) === 'locked') {
-            return $none('This display is locked. Pick a person to go on.');
+            return $none(__('This display is locked. Pick a person to go on.'));
         }
         $device = (string) $request->session()->get('display.device', '');
         if (! preg_match('/^[A-Za-z0-9\-]{1,60}$/', $device)) {
-            return $none('This display has no device key. Pair it again.');
+            return $none(__('This display has no device key. Pair it again.'));
         }
         $owner = (string) (rescue(fn () => DB::table('api_keys')->where('id', $device)->whereNull('revoked_at')->value('user_id'), null, false) ?? '');
         if ($owner === '') {
-            return $none('The key of this display was removed. Pair it again.');
+            return $none(__('The key of this display was removed. Pair it again.'));
         }
         $me = (string) $request->user()->id;
         $household = $this->household($request, $owner);
@@ -64,7 +64,7 @@ class BoxAccess
             return ['level' => 'limited'] + $base;
         }
 
-        return $none('Only the people of this display\'s household use its drives and Bluetooth.');
+        return $none(__('Only the people of this display\'s household use its drives and Bluetooth.'));
     }
 
     /** The display's household: the one in its session, else the owner's first household. Null when there is none. */

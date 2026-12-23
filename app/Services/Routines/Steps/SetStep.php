@@ -20,7 +20,7 @@ final class SetStep extends BaseStep
     {
         $name = is_string($step['name'] ?? null) ? trim($step['name']) : '';
         if (! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $name)) {
-            return 'A value name has small letters, numbers and underscores only, and starts with a letter.';
+            return __('A value name has small letters, numbers and underscores only, and starts with a letter.');
         }
         $from = is_string($step['from'] ?? null) ? trim($step['from']) : '';
         if ($from !== '') {
@@ -32,7 +32,7 @@ final class SetStep extends BaseStep
         }
         $value = $step['value'] ?? null;
         if (! ($value === null || is_scalar($value))) {
-            return 'A set step keeps a plain value: text, a number, or yes or no.';
+            return __('A set step keeps a plain value: text, a number, or yes or no.');
         }
 
         return ['name' => $name, 'value' => is_string($value) ? mb_substr($value, 0, 300) : $value];

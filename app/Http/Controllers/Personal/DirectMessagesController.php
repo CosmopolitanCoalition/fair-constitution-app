@@ -109,7 +109,7 @@ class DirectMessagesController extends Controller
         $max = DirectMessages::maxFileMb();
         $d = $r->validate(
             ['body' => 'nullable|string|max:'.DirectMessages::MAX_BODY, 'reply_to' => 'nullable|uuid', 'file' => ['nullable', 'file', 'max:'.($max * 1024)]],
-            ['file.max' => "This file is too large. The limit is $max MB.", 'file.uploaded' => "This file is too large. The limit is $max MB."],
+            ['file.max' => __('This file is too large. The limit is :max MB.', ['max' => $max]), 'file.uploaded' => __('This file is too large. The limit is :max MB.', ['max' => $max])],
         );
 
         return $this->answer($this->messages()->send($r->user(), $id, $d['body'] ?? null, $d['reply_to'] ?? null, $r->file('file')), 201);
@@ -227,7 +227,7 @@ class DirectMessagesController extends Controller
     {
         $result = $this->messages()->call($r->user(), $id, false);
         if (isset($result['matrix_link'])) {
-            return response()->json(['message' => 'This call is made in your Matrix app.', 'matrix_link' => $result['matrix_link']], 409);
+            return response()->json(['message' => __('This call is made in your Matrix app.'), 'matrix_link' => $result['matrix_link']], 409);
         }
         if (! isset($result['room'])) {
             return $this->answer($result);

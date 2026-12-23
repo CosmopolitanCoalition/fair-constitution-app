@@ -58,7 +58,7 @@ class AgeOfMajorityAct implements FormHandler
             'setting_key' => AgeOfMajority::KEY,
             'proposed_value' => $years,
             'applied' => false,
-            'note' => 'A chamber vote is open. The age applies only when every chamber adopts it.',
+            'note' => __('A chamber vote is open. The age applies only when every chamber adopts it.'),
         ] + $opened;
     }
 }

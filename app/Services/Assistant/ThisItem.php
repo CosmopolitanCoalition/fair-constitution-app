@@ -171,10 +171,10 @@ class ThisItem
         }
         $sheet = $this->sheet($userId, $sent);
         if ($sheet === null) {
-            return ['text' => 'I cannot read the item in front of you, so I cannot tell you about it.', 'mode' => 'router', 'tool' => $tool, 'denied' => 'this-not-readable'];
+            return ['text' => __('I cannot read the item in front of you, so I cannot tell you about it.'), 'mode' => 'router', 'tool' => $tool, 'denied' => 'this-not-readable'];
         }
         if ($intent === 'keep') {
-            return ['text' => 'That needs your approval. The card shows what will be saved. You can also say approve or reject.',
+            return ['text' => __('That needs your approval. The card shows what will be saved. You can also say approve or reject.'),
                 'mode' => 'router', 'tool' => $tool, 'denied' => 'approval-pending', 'approval' => $this->ask($userId, $sheet)];
         }
         $this->audit($userId, $tool);
@@ -192,7 +192,7 @@ class ThisItem
     {
         $sheet = $this->sheet($userId, $args);
         if ($sheet === null) {
-            return ['text' => self::admit($args) === null ? self::whichOne() : 'I cannot read that item.', 'data' => []];
+            return ['text' => self::admit($args) === null ? self::whichOne() : __('I cannot read that item.'), 'data' => []];
         }
 
         return ['text' => self::text($sheet), 'data' => ['item' => ['kind' => $sheet['kind'], 'id' => $sheet['id']]]];
@@ -209,7 +209,7 @@ class ThisItem
     {
         $sheet = $this->sheet($userId, $args);
         if ($sheet === null) {
-            return ['text' => 'I can no longer read that item, so nothing was saved.', 'data' => []];
+            return ['text' => __('I can no longer read that item, so nothing was saved.'), 'data' => []];
         }
         $id = (string) Str::uuid();
         DB::table('personal_notes')->insert([
@@ -218,7 +218,7 @@ class ThisItem
         ]);
         app(ChangeFeed::class)->record($userId, 'note', $id, 'added');
 
-        return ['text' => 'Saved to your notes: '.$sheet['title'].'.', 'data' => ['note_id' => $id]];
+        return ['text' => __('Saved to your notes: :title.', ['title' => $sheet['title']]), 'data' => ['note_id' => $id]];
     }
 
     /**
@@ -309,11 +309,11 @@ class ThisItem
     public static function text(array $sheet): string
     {
         $an = in_array($sheet['word'][0], ['a', 'e', 'i', 'o', 'u'], true) ? 'an' : 'a';
-        $out = ['This is '.$an.' '.$sheet['word'].': '.$sheet['title'].'.', 'State: '.$sheet['state'].'.'];
+        $out = [__('This is :an :word: :title.', ['an' => $an, 'word' => $sheet['word'], 'title' => $sheet['title']]), 'State: '.$sheet['state'].'.'];
         foreach ($sheet['lines'] as $line) {
             $out[] = $line.'.';
         }
-        $out[] = 'What you can do: '.implode(' ', $sheet['acts']);
+        $out[] = __('What you can do: :acts', ['acts' => implode(' ', $sheet['acts'])]);
         $out[] = 'Page: '.$sheet['address'];
 
         return implode("\n", $out);
@@ -327,7 +327,7 @@ class ThisItem
 
     private static function whichOne(): string
     {
-        return 'Which one do you mean? Open the election, race, bill, petition, court case, organization or place first. Then ask again.';
+        return __('Which one do you mean? Open the election, race, bill, petition, court case, organization or place first. Then ask again.');
     }
 
     /** True for a page that lists or shows these kinds. */
@@ -410,7 +410,7 @@ class ThisItem
 
     private static function keepTitle(array $sheet): string
     {
-        return mb_substr('Save to your notes: '.$sheet['title'], 0, 200);
+        return mb_substr(__('Save to your notes: :title', ['title' => $sheet['title']]), 0, 200);
     }
 
     /** Every value of the save, as the card shows it. */
@@ -421,7 +421,7 @@ class ThisItem
             'Name: '.$sheet['title'],
             'State: '.$sheet['state'],
             'Page: '.$sheet['address'],
-            'Saved as: one new note in your own notes. Only you can read it.',
+            __('Saved as: one new note in your own notes. Only you can read it.'),
         ]);
     }
 
@@ -511,23 +511,23 @@ class ThisItem
     {
         $status = (string) $e->status;
         if (in_array($status, ['certified', 'final'], true)) {
-            return ['You can read the results.'];
+            return [__('You can read the results.')];
         }
         if ($status === 'cancelled') {
-            return ['It was cancelled. You can read its record.'];
+            return [__('It was cancelled. You can read its record.')];
         }
         if (str_starts_with((string) $e->kind, 'org_board')) {
-            return ['You can read it. Its voters are the owners or the workers of the organization.'];
+            return [__('You can read it. Its voters are the owners or the workers of the organization.')];
         }
         if (! $this->resident($userId, $jurisdictionId)) {
-            return ['You can read it. To vote or to stand here you need a confirmed residency in this place.'];
+            return [__('You can read it. To vote or to stand here you need a confirmed residency in this place.')];
         }
 
         return match ($status) {
-            'approval_open' => ['You can register as a candidate.', 'You can mark the candidates you approve of on the open ballot.'],
-            'ranked_open' => ['You can rank the finalists on your ballot.'],
-            'scheduled' => ['It has not opened yet. You can read it now.'],
-            default => ['Nothing is open for you now. You can read its progress.'],
+            'approval_open' => [__('You can register as a candidate.'), __('You can mark the candidates you approve of on the open ballot.')],
+            'ranked_open' => [__('You can rank the finalists on your ballot.')],
+            'scheduled' => [__('It has not opened yet. You can read it now.')],
+            default => [__('Nothing is open for you now. You can read its progress.')],
         };
     }
 
@@ -550,9 +550,9 @@ class ThisItem
                 'Introduced' => $b->introduced_at, 'Passed' => $b->passed_at, 'Failed' => $b->failed_at, 'Became law' => $b->enacted_at, 'Takes effect' => $b->effective_at,
             ])),
             'acts' => match (true) {
-                $open && $member => ['You are a member of this legislature. You can debate it, propose a change to it and vote when a vote is open.'],
-                $open => ['You can read it and follow its conversation. Only members of the legislature vote on it.'],
-                default => ['It is no longer open. You can read its record.'],
+                $open && $member => [__('You are a member of this legislature. You can debate it, propose a change to it and vote when a vote is open.')],
+                $open => [__('You can read it and follow its conversation. Only members of the legislature vote on it.')],
+                default => [__('It is no longer open. You can read its record.')],
             },
             'address' => '/bills/'.$b->id,
         ];
@@ -575,10 +575,10 @@ class ThisItem
             'title' => (string) $p->title, 'state' => self::state('petition', (string) $p->status),
             'lines' => array_merge($place !== '' ? ['Place: '.$place] : [], ['Signatures needed: '.(int) $p->threshold_count], self::dates(['Created' => $p->created_at])),
             'acts' => match (true) {
-                $signable && $signed => ['You signed it. You can take your signature back while it is open.'],
-                $signable && $this->resident($userId, (string) $p->jurisdiction_id) => ['You can sign it.'],
-                $signable => ['You can read it. To sign it you need a confirmed residency in this place.'],
-                default => ['It is not open for signatures now. You can read it.'],
+                $signable && $signed => [__('You signed it. You can take your signature back while it is open.')],
+                $signable && $this->resident($userId, (string) $p->jurisdiction_id) => [__('You can sign it.')],
+                $signable => [__('You can read it. To sign it you need a confirmed residency in this place.')],
+                default => [__('It is not open for signatures now. You can read it.')],
             },
             'address' => '/civic/petitions/'.$p->id,
         ];
@@ -603,9 +603,9 @@ class ThisItem
                 'Filed' => $c->created_at, 'Accepted' => $c->accepted_at, 'Decided' => $c->decided_at, 'Closed' => $c->closed_at,
             ])),
             'acts' => match (true) {
-                $party && in_array($status, ['decided', 'sentenced'], true) => ['You are a party to this case. You can file an appeal.'],
-                $party && ! in_array($status, ['closed', 'dismissed', 'appealed', 'verdict_stands'], true) => ['You are a party to this case. You can file a motion or evidence.'],
-                default => ['You can read the public record of this case.'],
+                $party && in_array($status, ['decided', 'sentenced'], true) => [__('You are a party to this case. You can file an appeal.')],
+                $party && ! in_array($status, ['closed', 'dismissed', 'appealed', 'verdict_stands'], true) => [__('You are a party to this case. You can file a motion or evidence.')],
+                default => [__('You can read the public record of this case.')],
             },
             'address' => '/cases/'.$c->id,
         ];
@@ -628,10 +628,10 @@ class ThisItem
             'title' => (string) $o->name, 'state' => self::state('organization', (string) $o->status),
             'lines' => array_merge(['Type: '.str_replace('_', ' ', (string) $o->type)], $place !== '' ? ['Place: '.$place] : [], self::dates(['Registered' => $o->registered_at])),
             'acts' => match (true) {
-                $agent => ['You are its registered agent. You can manage its profile, its members and its documents.'],
-                $member => ['You are a member. You can read its records and take part in its votes.'],
-                (string) $o->status === 'active' => ['You can read its public profile. You can apply to join it.'],
-                default => ['You can read its public profile.'],
+                $agent => [__('You are its registered agent. You can manage its profile, its members and its documents.')],
+                $member => [__('You are a member. You can read its records and take part in its votes.')],
+                (string) $o->status === 'active' => [__('You can read its public profile. You can apply to join it.')],
+                default => [__('You can read its public profile.')],
             },
             'address' => '/organizations/'.$o->id.($o->is_cgc ? '/cgc' : ''),
         ];
@@ -651,8 +651,8 @@ class ThisItem
             'title' => (string) $j->name, 'state' => $j->is_civic_active ? 'Civic life is active here' : 'Civic life is not active here yet',
             'lines' => array_merge($parent !== '' ? ['Part of: '.$parent] : [], $j->population ? ['People: '.number_format((int) $j->population)] : []),
             'acts' => $resident
-                ? ['You are a resident here. You can vote, stand for office and sign petitions here.']
-                : ['You can read everything here. To vote or to stand here, confirm your residency in this place.'],
+                ? [__('You are a resident here. You can vote, stand for office and sign petitions here.')]
+                : [__('You can read everything here. To vote or to stand here, confirm your residency in this place.')],
             'address' => '/jurisdictions/'.$j->slug,
         ];
     }

@@ -25,7 +25,7 @@ final class ConditionStep extends BaseStep
         }
         foreach (['then', 'else'] as $way) {
             if (! is_string($step[$way] ?? null) || trim($step[$way]) === '') {
-                return 'A test step needs a step for yes and a step for no. Pick one, or pick the end.';
+                return __('A test step needs a step for yes and a step for no. Pick one, or pick the end.');
             }
         }
 

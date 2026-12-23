@@ -43,7 +43,7 @@ class AdvocateService
 
         if ($duplicate) {
             throw new ConstitutionalViolation(
-                'This advocate is already registered with the court. One registration per advocate per judiciary.',
+                __('This advocate is already registered with the court. One registration per advocate per judiciary.'),
                 'Art. IV §4 · as implemented'
             );
         }
@@ -89,7 +89,7 @@ class AdvocateService
 
         if ($advocate === null) {
             throw new ConstitutionalViolation(
-                'Filing on behalf of a client requires registration with this court: register first (F-IND-015).',
+                __('Filing on behalf of a client requires registration with this court: register first (F-IND-015).'),
                 'Art. IV §4'
             );
         }
@@ -107,8 +107,7 @@ class AdvocateService
 
         if (! $associated) {
             throw new ConstitutionalViolation(
-                'Advocate registration requires an active association with the court\'s jurisdiction: '
-                .'association is the ONLY eligibility check (Art. I).',
+                __('Advocate registration requires an active association with the court\'s jurisdiction: association is the ONLY eligibility check (Art. I).'),
                 'Art. I'
             );
         }

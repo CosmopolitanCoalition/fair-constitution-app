@@ -42,11 +42,11 @@ class ChangeLabJob implements ShouldQueue
     /** A step that broke leaves its row in a state the page can read, never in the middle. */
     public function failed(?\Throwable $e): void
     {
-        $why = 'The step stopped with an error.';
+        $why = __('The step stopped with an error.');
         match ($this->step) {
             'stage' => DB::table('change_lab_proposals')->where('id', $this->id)->where('status', 'staging')->update(['status' => 'failed', 'result' => $why, 'updated_at' => now()]),
-            'apply' => DB::table('change_lab_proposals')->where('id', $this->id)->whereIn('status', ['approved', 'applying'])->update(['status' => 'apply_failed', 'result' => $why.' Check the live code before you try again.', 'updated_at' => now()]),
-            'rollback' => DB::table('change_lab_proposals')->where('id', $this->id)->where('status', 'rolling_back')->update(['status' => 'applied', 'result' => $why.' The change may still be applied.', 'updated_at' => now()]),
+            'apply' => DB::table('change_lab_proposals')->where('id', $this->id)->whereIn('status', ['approved', 'applying'])->update(['status' => 'apply_failed', 'result' => $why.' '.__('Check the live code before you try again.'), 'updated_at' => now()]),
+            'rollback' => DB::table('change_lab_proposals')->where('id', $this->id)->where('status', 'rolling_back')->update(['status' => 'applied', 'result' => $why.' '.__('The change may still be applied.'), 'updated_at' => now()]),
             'agent' => DB::table('coding_agent_runs')->where('id', $this->id)->whereIn('status', ['queued', 'running'])->update(['status' => 'failed', 'reason' => 'job-error', 'finished_at' => now(), 'updated_at' => now()]),
             default => null,
         };

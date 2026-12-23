@@ -321,8 +321,8 @@ class VideoManagerController extends Controller
         if ($video === null) {
             throw ValidationException::withMessages([
                 'video_id' => $this->uploads->inRegistry($videoId)
-                    ? 'This film came with the library. It cannot be removed. You can hide it.'
-                    : 'This film is not in the library.',
+                    ? __('This film came with the library. It cannot be removed. You can hide it.')
+                    : __('This film is not in the library.'),
             ]);
         }
 
@@ -438,12 +438,7 @@ class VideoManagerController extends Controller
             // on disk and collapse to one row, so reject it with a clear message.
             if (isset($seen[$resolved['code']])) {
                 throw ValidationException::withMessages([
-                    $kind.'.'.$i => sprintf(
-                        'The %s file "%s" repeats the %s language already chosen in this upload. Upload one file per language.',
-                        $kind,
-                        $file->getClientOriginalName(),
-                        $resolved['name'],
-                    ),
+                    $kind.'.'.$i => __('The :kind file ":get_client_original_name" repeats the :name language already chosen in this upload. Upload one file per language.', ['kind' => $kind, 'get_client_original_name' => $file->getClientOriginalName(), 'name' => $resolved['name']]),
                 ]);
             }
             $seen[$resolved['code']] = true;

@@ -241,25 +241,25 @@ class LedgerService
     private function assertWellFormed(array $legs): void
     {
         if ($legs === []) {
-            throw new InvalidArgumentException('A ledger posting needs at least one leg.');
+            throw new InvalidArgumentException(__('A ledger posting needs at least one leg.'));
         }
 
         foreach ($legs as $i => $leg) {
             foreach (['account_type', 'account_id', 'currency_id', 'direction', 'amount'] as $field) {
                 if (! isset($leg[$field])) {
-                    throw new InvalidArgumentException("Ledger leg {$i} is missing [{$field}].");
+                    throw new InvalidArgumentException(__('Ledger leg :count is missing [:field].', ['count' => $i, 'field' => $field]));
                 }
             }
 
             if (! in_array($leg['direction'], [self::DIRECTION_DEBIT, self::DIRECTION_CREDIT], true)) {
                 throw new InvalidArgumentException(
-                    "Ledger leg {$i} direction must be debit or credit, got [{$leg['direction']}]."
+                    __('Ledger leg :count direction must be debit or credit, got [:direction].', ['count' => $i, 'direction' => $leg['direction']])
                 );
             }
 
             if (bccomp((string) $leg['amount'], '0', 6) !== 1) {
                 throw new InvalidArgumentException(
-                    "Ledger leg {$i} amount must be greater than zero (a movement of nothing is not a movement)."
+                    __('Ledger leg :count amount must be greater than zero (a movement of nothing is not a movement).', ['count' => $i])
                 );
             }
         }
@@ -282,12 +282,7 @@ class LedgerService
 
         foreach ($byCurrency as $cid => $sides) {
             if (bccomp($sides['debit'], $sides['credit'], 6) !== 0) {
-                throw new InvalidArgumentException(sprintf(
-                    'Unbalanced posting for currency %s: debits %s, credits %s. Value is conserved. Every movement has both sides.',
-                    $cid,
-                    $sides['debit'],
-                    $sides['credit']
-                ));
+                throw new InvalidArgumentException(__('Unbalanced posting for currency :cid: debits :debit, credits :credit. Value is conserved. Every movement has both sides.', ['cid' => $cid, 'debit' => $sides['debit'], 'credit' => $sides['credit']]));
             }
         }
     }
@@ -364,7 +359,7 @@ class LedgerService
     private function sqlNumeric(string $value): string
     {
         if (! preg_match('/^-?\d+(\.\d+)?$/', $value)) {
-            throw new InvalidArgumentException("Illegal numeric [{$value}].");
+            throw new InvalidArgumentException(__('Illegal numeric [:value].', ['value' => $value]));
         }
 
         return $value;

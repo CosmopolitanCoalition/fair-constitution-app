@@ -119,10 +119,10 @@ class BodyProceedings
     {
         $body = $this->body($type, $id);
         if ($body === null) {
-            throw new RuntimeException($type === self::BOARD ? 'This board was not found.' : 'This organization or household was not found.');
+            throw new RuntimeException($type === self::BOARD ? __('This board was not found.') : __('This organization or household was not found.'));
         }
         if ($body['dissolved']) {
-            throw new RuntimeException('This organization was dissolved. It holds no more proceedings.');
+            throw new RuntimeException(__('This organization was dissolved. It holds no more proceedings.'));
         }
 
         return $body;
@@ -229,9 +229,9 @@ class BodyProceedings
     {
         $body = $this->standingBody(self::HOUSEHOLD, $householdId);
         if (! in_array($rule, self::RULES, true)) {
-            throw new RuntimeException('Choose majority, supermajority or unanimity.');
+            throw new RuntimeException(__('Choose majority, supermajority or unanimity.'));
         }
-        $refusal = app(HouseholdKit::class)->refusal((string) $by->id, $body['id'], 'set_preset', 'Only the head of the household changes how it decides.');
+        $refusal = app(HouseholdKit::class)->refusal((string) $by->id, $body['id'], 'set_preset', __('Only the head of the household changes how it decides.'));
         if ($refusal !== null) {
             throw new RuntimeException($refusal);
         }
@@ -278,23 +278,23 @@ class BodyProceedings
     {
         $body = $this->standingBody($type, $id);
         if (! $this->isMember((string) $by->id, $body)) {
-            throw new RuntimeException('Only a member of this body proposes a motion.');
+            throw new RuntimeException(__('Only a member of this body proposes a motion.'));
         }
         $text = trim($text);
         if ($text === '' || mb_strlen($text) > 4000) {
-            throw new RuntimeException('Write the motion in 1 to 4000 characters.');
+            throw new RuntimeException(__('Write the motion in 1 to 4000 characters.'));
         }
         if ($meetingId !== null && $meetingId !== '') {
             $meeting = DB::table('body_meetings')->where('id', $meetingId)->where('body_type', $type)->where('body_id', $body['id'])->first();
             if ($meeting === null || $meeting->status !== CommitteeMeeting::STATUS_OPEN) {
-                throw new RuntimeException('That meeting is not open.');
+                throw new RuntimeException(__('That meeting is not open.'));
             }
         } else {
             $meetingId = null;
         }
         $voters = $this->voters($body);
         if ($voters === []) {
-            throw new RuntimeException('This body has no member who may vote yet.');
+            throw new RuntimeException(__('This body has no member who may vote yet.'));
         }
         $rule = $this->rule($body);
         $t = $this->thresholds($rule, count($voters), $body['jurisdiction_id']);
@@ -358,17 +358,17 @@ class BodyProceedings
     {
         $motion = $this->openMotion($motionId);
         if (($motion->closes_at ?? null) !== null && now()->greaterThan(\Illuminate\Support\Carbon::parse($motion->closes_at))) {
-            throw new RuntimeException('The closing time of this motion has passed. It closes with the votes already cast.');
+            throw new RuntimeException(__('The closing time of this motion has passed. It closes with the votes already cast.'));
         }
         $voters = (array) json_decode((string) $motion->voters, true);
         if (! in_array((string) $by->id, $voters, true)) {
-            throw new RuntimeException('Only a member who may vote on this motion votes on it.');
+            throw new RuntimeException(__('Only a member who may vote on this motion votes on it.'));
         }
         if (! in_array($value, [VoteCast::VALUE_YES, VoteCast::VALUE_NO, VoteCast::VALUE_ABSTAIN], true)) {
-            throw new RuntimeException('Vote yes, no or abstain.');
+            throw new RuntimeException(__('Vote yes, no or abstain.'));
         }
         if (DB::table('body_motion_votes')->where('motion_id', $motion->id)->where('user_id', (string) $by->id)->exists()) {
-            throw new RuntimeException('You already voted on this motion. A vote is not changed.');
+            throw new RuntimeException(__('You already voted on this motion. A vote is not changed.'));
         }
         DB::table('body_motion_votes')->insert(['id' => (string) Str::uuid(), 'motion_id' => $motion->id, 'user_id' => (string) $by->id,
             'value' => $value, 'cast_at' => now()]);
@@ -388,7 +388,7 @@ class BodyProceedings
         $motion = $this->openMotion($motionId);
         $body = $this->standingBody((string) $motion->body_type, (string) $motion->body_id);
         if ((string) $motion->proposed_by !== (string) $by->id && ! $this->isOfficer((string) $by->id, $body)) {
-            throw new RuntimeException('Only the member who proposed the motion or an officer closes it.');
+            throw new RuntimeException(__('Only the member who proposed the motion or an officer closes it.'));
         }
 
         return $this->decide((string) $motion->id);
@@ -408,9 +408,9 @@ class BodyProceedings
             $reason = ChamberVoteService::laneFailureReason($result + ['serving' => (int) $motion->serving, 'present' => $present,
                 'yes' => (int) $motion->yes, 'required_yes' => (int) $motion->required_yes]);
             $why = match ($reason['code']) {
-                'no_members' => 'Nobody could vote on it.',
-                'no_quorum' => sprintf('Too few members voted. %d of %d voted. %d must vote.', $present, (int) $motion->serving, (int) $motion->quorum_required),
-                default => sprintf('It got %d yes votes. It needed %d.', (int) $motion->yes, (int) $motion->required_yes),
+                'no_members' => __('Nobody could vote on it.'),
+                'no_quorum' => __('Too few members voted. :present of :serving voted. :quorum_required must vote.', ['present' => $present, 'serving' => (int) $motion->serving, 'quorum_required' => (int) $motion->quorum_required]),
+                default => __('It got :yes yes votes. It needed :required_yes.', ['yes' => (int) $motion->yes, 'required_yes' => (int) $motion->required_yes]),
             };
         }
         $status = $adopted ? Motion::STATUS_ADOPTED : Motion::STATUS_FAILED;
@@ -425,7 +425,7 @@ class BodyProceedings
     {
         $motion = Str::isUuid($motionId) ? DB::table('body_motions')->where('id', $motionId)->first() : null;
         if ($motion === null || $motion->status !== ChamberVote::STATUS_OPEN) {
-            throw new RuntimeException('That motion is not open.');
+            throw new RuntimeException(__('That motion is not open.'));
         }
 
         return $motion;
@@ -440,18 +440,18 @@ class BodyProceedings
     {
         $body = $this->standingBody($type, $id);
         if (! $this->isMember((string) $by->id, $body)) {
-            throw new RuntimeException('Only a member of this body opens a meeting.');
+            throw new RuntimeException(__('Only a member of this body opens a meeting.'));
         }
         $title = trim($title);
         if ($title === '' || mb_strlen($title) > 160) {
-            throw new RuntimeException('Give the meeting a title of 1 to 160 characters.');
+            throw new RuntimeException(__('Give the meeting a title of 1 to 160 characters.'));
         }
         $agenda = array_values(array_filter(array_map(fn ($line) => mb_substr(trim((string) $line), 0, 300), $agenda), fn ($line) => $line !== ''));
         if (count($agenda) > 30) {
-            throw new RuntimeException('An agenda holds at most 30 lines.');
+            throw new RuntimeException(__('An agenda holds at most 30 lines.'));
         }
         if (DB::table('body_meetings')->where('body_type', $type)->where('body_id', $body['id'])->where('status', CommitteeMeeting::STATUS_OPEN)->exists()) {
-            throw new RuntimeException('A meeting of this body is already open. Close it first.');
+            throw new RuntimeException(__('A meeting of this body is already open. Close it first.'));
         }
         $meetingId = (string) Str::uuid();
         DB::table('body_meetings')->insert(['id' => $meetingId, 'body_type' => $type, 'body_id' => $body['id'], 'title' => $title,
@@ -466,11 +466,11 @@ class BodyProceedings
     {
         $meeting = Str::isUuid($meetingId) ? DB::table('body_meetings')->where('id', $meetingId)->first() : null;
         if ($meeting === null || $meeting->status !== CommitteeMeeting::STATUS_OPEN) {
-            throw new RuntimeException('That meeting is not open.');
+            throw new RuntimeException(__('That meeting is not open.'));
         }
         $body = $this->standingBody((string) $meeting->body_type, (string) $meeting->body_id);
         if ((string) $meeting->opened_by !== (string) $by->id && ! $this->isOfficer((string) $by->id, $body)) {
-            throw new RuntimeException('Only the member who opened the meeting or an officer closes it.');
+            throw new RuntimeException(__('Only the member who opened the meeting or an officer closes it.'));
         }
         foreach (DB::table('body_motions')->where('meeting_id', $meeting->id)->where('status', ChamberVote::STATUS_OPEN)->pluck('id') as $open) {
             $this->decide((string) $open);
@@ -490,16 +490,16 @@ class BodyProceedings
         $motions = DB::table('body_motions')->where('meeting_id', $meeting->id)->orderBy('opened_at')->get();
         $names = $this->names(array_merge([(string) $meeting->opened_by, $closedBy], $motions->pluck('proposed_by')->all()));
         $lines = ['Meeting: '.$meeting->title];
-        $lines[] = 'Opened '.$this->when($meeting->opened_at).' by '.($names[(string) $meeting->opened_by] ?? 'a member').'.';
-        $lines[] = 'Closed '.$closedAt->toDateTimeString().' UTC by '.($names[$closedBy] ?? 'a member').'.';
+        $lines[] = __('Opened :when by :names.', ['when' => $this->when($meeting->opened_at), 'names' => ($names[(string) $meeting->opened_by] ?? 'a member')]);
+        $lines[] = __('Closed :to_date_time_string UTC by :names.', ['to_date_time_string' => $closedAt->toDateTimeString(), 'names' => $names[$closedBy] ?? 'a member']);
         $agenda = (array) json_decode((string) $meeting->agenda, true);
         $lines[] = '';
-        $lines[] = $agenda === [] ? 'Agenda: none was written.' : 'Agenda:';
+        $lines[] = $agenda === [] ? __('Agenda: none was written.') : 'Agenda:';
         foreach ($agenda as $i => $item) {
             $lines[] = ($i + 1).'. '.$item;
         }
         $lines[] = '';
-        $lines[] = $motions->isEmpty() ? 'Motions: none.' : 'Motions:';
+        $lines[] = $motions->isEmpty() ? __('Motions: none.') : 'Motions:';
         foreach ($motions as $m) {
             $lines[] = sprintf('- "%s", proposed by %s. Result: %s. Yes %d, no %d, abstain %d. Rule: %s, %d yes of %d members needed.',
                 $m->text, $names[(string) $m->proposed_by] ?? 'a member', $m->status, $m->yes, $m->no, $m->abstain, $m->rule, $m->required_yes, $m->serving);
@@ -516,19 +516,19 @@ class BodyProceedings
     {
         $body = $this->standingBody($type, $id);
         if (! $this->isMember((string) $by->id, $body)) {
-            throw new RuntimeException('Only a member of this body files an internal dispute.');
+            throw new RuntimeException(__('Only a member of this body files an internal dispute.'));
         }
         if ($type === self::BOARD) {
-            throw new RuntimeException('A dispute is filed with the organization, not with its board.');
+            throw new RuntimeException(__('A dispute is filed with the organization, not with its board.'));
         }
         $title = trim($title);
         $statement = trim($statement);
         if ($title === '' || mb_strlen($title) > 160 || $statement === '' || mb_strlen($statement) > 8000) {
-            throw new RuntimeException('Give the dispute a title of 1 to 160 characters and a statement of 1 to 8000 characters.');
+            throw new RuntimeException(__('Give the dispute a title of 1 to 160 characters and a statement of 1 to 8000 characters.'));
         }
         if ($againstUserId !== null && $againstUserId !== '') {
             if ($againstUserId === (string) $by->id || ! $this->isMember($againstUserId, $body)) {
-                throw new RuntimeException('A dispute names another member of this body, or nobody.');
+                throw new RuntimeException(__('A dispute names another member of this body, or nobody.'));
             }
         } else {
             $againstUserId = null;
@@ -545,23 +545,23 @@ class BodyProceedings
     {
         $case = $this->bodyCase($caseId);
         if ($case->status === 'decided') {
-            throw new RuntimeException('This dispute is already decided.');
+            throw new RuntimeException(__('This dispute is already decided.'));
         }
         $body = $this->standingBody((string) $case->body_type, (string) $case->body_id);
         if (! $this->isOfficer((string) $by->id, $body)) {
-            throw new RuntimeException('Only an officer of this body names who hears a dispute.');
+            throw new RuntimeException(__('Only an officer of this body names who hears a dispute.'));
         }
         $hearers = array_values(array_unique(array_map('strval', $hearers)));
         if ($hearers === [] || count($hearers) > 9) {
-            throw new RuntimeException('Name 1 to 9 members to hear the dispute.');
+            throw new RuntimeException(__('Name 1 to 9 members to hear the dispute.'));
         }
         $members = $this->members($body);
         foreach ($hearers as $hearer) {
             if (! in_array($hearer, $members, true)) {
-                throw new RuntimeException('Every hearer must be a member of this body.');
+                throw new RuntimeException(__('Every hearer must be a member of this body.'));
             }
             if ($hearer === (string) $case->filed_by || $hearer === (string) $case->against_user_id) {
-                throw new RuntimeException('A side of the dispute does not hear it.');
+                throw new RuntimeException(__('A side of the dispute does not hear it.'));
             }
         }
         DB::table('body_cases')->where('id', $case->id)->update(['hearers' => json_encode($hearers), 'hearers_named_by' => (string) $by->id,
@@ -575,15 +575,15 @@ class BodyProceedings
     {
         $case = $this->bodyCase($caseId);
         if ($case->status !== 'hearing') {
-            throw new RuntimeException('This dispute has no hearers yet, or it is already decided.');
+            throw new RuntimeException(__('This dispute has no hearers yet, or it is already decided.'));
         }
         $this->standingBody((string) $case->body_type, (string) $case->body_id);
         if (! in_array((string) $by->id, (array) json_decode((string) $case->hearers, true), true)) {
-            throw new RuntimeException('Only a member named to hear this dispute records its outcome.');
+            throw new RuntimeException(__('Only a member named to hear this dispute records its outcome.'));
         }
         $outcome = trim($outcome);
         if ($outcome === '' || mb_strlen($outcome) > 8000) {
-            throw new RuntimeException('Write the outcome in 1 to 8000 characters.');
+            throw new RuntimeException(__('Write the outcome in 1 to 8000 characters.'));
         }
         DB::table('body_cases')->where('id', $case->id)->update(['outcome' => $outcome, 'decided_by' => (string) $by->id, 'decided_at' => now(),
             'status' => 'decided', 'updated_at' => now()]);
@@ -595,7 +595,7 @@ class BodyProceedings
     {
         $case = Str::isUuid($caseId) ? DB::table('body_cases')->where('id', $caseId)->first() : null;
         if ($case === null) {
-            throw new RuntimeException('That dispute was not found.');
+            throw new RuntimeException(__('That dispute was not found.'));
         }
 
         return $case;

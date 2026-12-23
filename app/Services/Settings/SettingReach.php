@@ -409,7 +409,7 @@ class SettingReach
     private static function assertKey(string $key): void
     {
         if (! preg_match('/^[a-z][a-z0-9_]*$/', $key)) {
-            throw new InvalidArgumentException("Illegal settings column name [{$key}].");
+            throw new InvalidArgumentException(__('Illegal settings column name [:key].', ['key' => $key]));
         }
         if (! self::reaches($key)) {
             throw new InvalidArgumentException("[{$key}] is not an amendable setting.");

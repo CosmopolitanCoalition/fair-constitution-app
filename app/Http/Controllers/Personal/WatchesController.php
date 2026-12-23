@@ -36,7 +36,7 @@ class WatchesController extends Controller
     {
         $d = $r->validate(['text' => 'required|string|max:300']);
         $words = SpokenTasks::words((string) $d['text']);
-        $said = $this->spoken->handle((string) $r->user()->id, $words, $this->tz($r)) ?? WatchWords::QUESTION;
+        $said = $this->spoken->handle((string) $r->user()->id, $words, $this->tz($r)) ?? __(WatchWords::QUESTION);
 
         return ['said' => $said] + $this->state($r);
     }

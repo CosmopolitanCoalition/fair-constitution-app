@@ -4,7 +4,7 @@ namespace Tests\Unit;
 
 use App\Services\Assistant\AssistantAccess;
 use App\Services\Node\NodeChoices;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 /** W-0522 - the assistant never holds more than its owner allows. No database. */
 class AssistantAccessTest extends TestCase

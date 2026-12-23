@@ -115,7 +115,7 @@ class WarrantIssuance implements FormHandler
                 'filing_kind' => CaseFiling::KIND_WARRANT,
                 'filed_by_user_id' => (string) $actor->getKey(),
                 'filed_by_role' => 'R-19',
-                'title' => sprintf('%s warrant issued', ucfirst($kind)),
+                'title' => __(':kind warrant issued', ['kind' => ucfirst($kind)]),
                 'body' => $statedReason,
                 'enforce_attach_window' => false,
             ]);

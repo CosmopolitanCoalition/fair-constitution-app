@@ -12,7 +12,7 @@ use App\Models\Election;
 use App\Services\ClockService;
 use App\Services\ElectionLifecycleService;
 use Carbon\CarbonImmutable;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 /**
  * CONSTITUTIONAL PIN — elections cannot be skipped or delayed by

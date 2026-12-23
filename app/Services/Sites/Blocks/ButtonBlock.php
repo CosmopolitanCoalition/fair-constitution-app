@@ -16,10 +16,10 @@ class ButtonBlock extends BaseBlock
 
     public function clean(array $input, SiteContext $ctx): array
     {
-        $label = $this->line($input, 'label', 60, 'Write the words on the button.');
+        $label = $this->line($input, 'label', 60, __('Write the words on the button.'));
         $href = SafeLink::clean(is_string($input['href'] ?? null) ? $input['href'] : '');
         if ($href === null) {
-            throw new SiteRefused('A link must start with https://, http:// or mailto:, or name a page of this site.');
+            throw new SiteRefused(__('A link must start with https://, http:// or mailto:, or name a page of this site.'));
         }
 
         return ['label' => $label, 'href' => $href];

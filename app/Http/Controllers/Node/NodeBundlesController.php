@@ -36,7 +36,7 @@ class NodeBundlesController extends Controller
         if ($data['scope'] === 'node') {
             // Only an operator who signed in fully chooses for the whole node.
             abort_unless(DisplaySession::operator($request), 403);
-            abort_if($data['action'] === 'remove', 422, 'For the whole box, choose to block the bundle or to leave it to each person.');
+            abort_if($data['action'] === 'remove', 422, __('For the whole box, choose to block the bundle or to leave it to each person.'));
             $state = ['install' => 'installed', 'block' => 'blocked', 'open' => 'open'][$data['action']];
             $problem = $this->bundles->setNode($data['bundle'], $state, $userId);
             // Lane bundles (W-0526): adding a bundle for everyone asks the host to start its programs.
@@ -46,7 +46,7 @@ class NodeBundlesController extends Controller
                 foreach (BundlePrograms::forBundle($data['bundle']) as $programId) {
                     // Lane bundle-check (W-0747): a program its install check holds is not started until the operator confirms the check.
                     if ($state === 'installed' && ! app(\App\Services\Node\BundleCheck\BundleChecks::class)->cleared($programId)) {
-                        $held[] = (string) BundlePrograms::PROGRAMS[$programId]['name'];
+                        $held[] = \App\Support\Words::of((string) BundlePrograms::PROGRAMS[$programId]['name']);
 
                         continue;
                     }
@@ -54,7 +54,7 @@ class NodeBundlesController extends Controller
                 }
             }
         } else {
-            abort_unless(in_array($data['action'], ['install', 'remove'], true), 422, 'Choose to add or to remove the bundle.');
+            abort_unless(in_array($data['action'], ['install', 'remove'], true), 422, __('Choose to add or to remove the bundle.'));
             $problem = $data['action'] === 'install'
                 ? $this->bundles->install($userId, $data['bundle'])
                 : $this->bundles->remove($userId, $data['bundle']);

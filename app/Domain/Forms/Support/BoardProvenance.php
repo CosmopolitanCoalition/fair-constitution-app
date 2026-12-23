@@ -75,7 +75,7 @@ class BoardProvenance
 
         if ($board === null) {
             throw new ConstitutionalViolation(
-                "{$formId} requires an election board. None is active for this election's jurisdiction.",
+                __(':form_id requires an election board. None is active for this election\'s jurisdiction.', ['form_id' => $formId]),
                 'CGA Forms Catalog (I-ELB)'
             );
         }
@@ -97,7 +97,7 @@ class BoardProvenance
 
         if ($board === null) {
             throw new ConstitutionalViolation(
-                "{$formId} requires an election board. None is active for this jurisdiction.",
+                __(':form_id requires an election board. None is active for this jurisdiction.', ['form_id' => $formId]),
                 'CGA Forms Catalog (I-ELB)'
             );
         }
@@ -123,8 +123,8 @@ class BoardProvenance
         if ($member === null) {
             throw new ConstitutionalViolation(
                 $actor === null
-                    ? "{$formId} system filing requires the bootstrap board's synthetic member row. This board has none."
-                    : "{$formId} must be filed by a seated member of the responsible board.",
+                    ? __(':form_id system filing requires the bootstrap board\'s synthetic member row. This board has none.', ['form_id' => $formId])
+                    : __(':form_id must be filed by a seated member of the responsible board.', ['form_id' => $formId]),
                 'CGA Forms Catalog (R-08)'
             );
         }

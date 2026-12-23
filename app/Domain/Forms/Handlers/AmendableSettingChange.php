@@ -64,7 +64,7 @@ class AmendableSettingChange implements FormHandler
 
         if ($legislature === null) {
             throw new ConstitutionalViolation(
-                'No active legislature governs this jurisdiction. Settings amend only through its legislative process.',
+                __('No active legislature governs this jurisdiction. Settings amend only through its legislative process.'),
                 'Art. VII'
             );
         }
@@ -76,11 +76,7 @@ class AmendableSettingChange implements FormHandler
 
         $bill = $this->bills->introduce($legislature, $sponsor, [
             'title'               => (string) ($payload['title'] ?? "Amend {$key}"),
-            'law_text'            => sprintf(
-                "The amendable constitutional setting [%s] for this jurisdiction is set to %s, within the hardened bounds of the Fair Constitution.",
-                $key,
-                json_encode($value)
-            ),
+            'law_text'            => __('The amendable constitutional setting [:key] for this jurisdiction is set to :value, within the hardened bounds of the Fair Constitution.', ['key' => $key, 'value' => json_encode($value)]),
             'act_type'            => Bill::TYPE_SETTING_CHANGE,
             'targets_setting_key' => $key,
             'proposed_value'      => $value,
@@ -94,7 +90,7 @@ class AmendableSettingChange implements FormHandler
             'proposed_value'  => $value,
             'jurisdiction_id' => $jurisdictionId,
             'applied'         => false,
-            'note'            => 'Setting bill introduced: the value applies at enactment (floor vote under peg quorum), never at filing.',
+            'note'            => __('Setting bill introduced: the value applies at enactment (floor vote under peg quorum), never at filing.'),
         ];
     }
 }

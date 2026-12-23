@@ -83,7 +83,7 @@ class FoundingTreasuryService
                 'currency_id' => (string) $currency->id,
                 'balance'     => 0,
                 'public'      => true,
-                'label'       => 'Root Public Treasury',
+                'label'       => __('Root Public Treasury'),
                 'created_at'  => now(),
                 'updated_at'  => now(),
             ]);

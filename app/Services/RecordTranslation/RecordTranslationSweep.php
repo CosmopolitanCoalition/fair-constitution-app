@@ -72,12 +72,12 @@ class RecordTranslationSweep
     public function sweep(?callable $progress = null, ?int $maxBatches = null): array
     {
         if (! $this->records->ready()) {
-            return ['filled' => 0, 'failed' => 0, 'left' => 0, 'batches' => 0, 'note' => 'This box has no translation memory yet.'];
+            return ['filled' => 0, 'failed' => 0, 'left' => 0, 'batches' => 0, 'note' => __('This box has no translation memory yet.')];
         }
         $engine = $this->records->engine();
         $left = $this->records->cappedCount(RecordTranslations::STATE_PENDING);
         if ($engine === null) {
-            return $this->finish(0, 0, $left, 0, 'No translation engine. Records stay in the language they were written in.');
+            return $this->finish(0, 0, $left, 0, __('No translation engine. Records stay in the language they were written in.'));
         }
         $started = microtime(true);
         $budget = $this->budgetSeconds();
@@ -85,14 +85,14 @@ class RecordTranslationSweep
         $filled = 0;
         $failed = 0;
         $batches = 0;
-        $note = 'Nothing is waiting.';
+        $note = __('Nothing is waiting.');
         while (true) {
             if ($maxBatches !== null && $batches >= $maxBatches) {
-                $note = 'Stopped after the batches asked for.';
+                $note = __('Stopped after the batches asked for.');
                 break;
             }
             if (microtime(true) - $started >= $budget) {
-                $note = 'Stopped at the time limit. The next sweep goes on.';
+                $note = __('Stopped at the time limit. The next sweep goes on.');
                 break;
             }
             $first = DB::table('record_translation_memory')->where('state', RecordTranslations::STATE_PENDING)
@@ -105,7 +105,7 @@ class RecordTranslationSweep
 
                     continue;
                 }
-                $note = 'Nothing is waiting.';
+                $note = __('Nothing is waiting.');
                 break;
             }
             $rows = DB::table('record_translation_memory')->where('state', RecordTranslations::STATE_PENDING)
@@ -122,7 +122,7 @@ class RecordTranslationSweep
             }
             if ($answer === null || count($answer) !== count($texts)) {
                 $failed += $this->markAttempt($rows);
-                $note = 'The engine did not translate a batch. The next sweep tries again.';
+                $note = __('The engine did not translate a batch. The next sweep tries again.');
                 $this->report($progress, $batches, $filled, $failed, $started);
                 break;
             }
@@ -135,7 +135,7 @@ class RecordTranslationSweep
             }
             $this->report($progress, $batches, $filled, $failed, $started);
             if ($done === 0) {
-                $note = 'The engine gave empty answers for a batch. The next sweep tries again.';
+                $note = __('The engine gave empty answers for a batch. The next sweep tries again.');
                 break;
             }
         }

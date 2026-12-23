@@ -173,7 +173,7 @@ final class BoardElectionGuide
             ->join('organizations as o', fn ($j) => $j->on('o.id', '=', 'b.boardable_id')->on('o.board_id', '=', 'b.id'))
             ->where('e.id', $race->election_id)->where('o.slug', 'like', 'practice-%')->exists();
         if (! $sample) {
-            return ['status' => 'refused', 'reason' => 'The count runs when the board election closes. A guide counts only a sample election in practice.'];
+            return ['status' => 'refused', 'reason' => __('The count runs when the board election closes. A guide counts only a sample election in practice.')];
         }
         $names = array_column(self::candidates((string) $race->id), 'name', 'id');
         // The ballots are read by the tabulation recorder, the one lawful reader for a count. This file never opens a ballot.

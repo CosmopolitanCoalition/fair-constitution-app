@@ -144,32 +144,32 @@ class DomainAssets
     public function add(User $by, string $ownerType, string $ownerId, string $name, ?string $renewsAt = null): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for domains yet.';
+            return __('This box is not ready for domains yet.');
         }
         if (! $this->owners->manages($by, $ownerType, $ownerId)) {
-            return 'You cannot add a domain for that owner.';
+            return __('You cannot add a domain for that owner.');
         }
         $domain = $this->cleanDomain($name);
         if ($domain === null) {
-            return 'Enter a domain name you own, for example example.org.';
+            return __('Enter a domain name you own, for example example.org.');
         }
         $renews = $this->date($renewsAt);
         if ($renews === null && trim((string) $renewsAt) !== '') {
-            return 'Enter the renewal date as a date.';
+            return __('Enter the renewal date as a date.');
         }
         // A domain that a holder has proved is taken. A name nobody has proved yet stays open, so a
         // person who only lists a name does not keep its real owner out.
         if (DB::table('credential_assets')->where('domain_key', $domain)->exists()) {
-            return 'That domain is already listed on this box.';
+            return __('That domain is already listed on this box.');
         }
         $listed = DB::table('credential_assets as a')->join('user_secrets as s', 's.id', '=', 'a.credential_id')
             ->where('a.asset_type', 'domain')->where('a.domain', $domain)->where('s.owner_type', $ownerType)->where('s.owner_id', $ownerId)->exists();
         if ($listed) {
-            return 'That domain is already on the list of this owner.';
+            return __('That domain is already on the list of this owner.');
         }
         $uid = (string) $by->id;
         if (DB::table('user_secrets')->where('user_id', $uid)->count() >= self::MAX_ROWS) {
-            return 'You hold too many stored items. Remove one first.';
+            return __('You hold too many stored items. Remove one first.');
         }
 
         $id = (string) Str::uuid();
@@ -191,7 +191,7 @@ class DomainAssets
                 ]);
             });
         } catch (QueryException) {
-            return 'That domain is already listed on this box.';
+            return __('That domain is already listed on this box.');
         }
         $this->access->log((object) ['id' => $id], $uid, 'add', 'ok', null, 'domain');
 
@@ -203,11 +203,11 @@ class DomainAssets
     {
         $row = $this->managedRow($by, $id, 'domain');
         if ($row === null) {
-            return 'This domain is not yours.';
+            return __('This domain is not yours.');
         }
         $renews = $this->date($renewsAt);
         if ($renews === null && trim((string) $renewsAt) !== '') {
-            return 'Enter the renewal date as a date.';
+            return __('Enter the renewal date as a date.');
         }
         $flag = $this->flagFor($renews);
         DB::table('credential_assets')->where('credential_id', $row->credential_id)->update([
@@ -236,16 +236,16 @@ class DomainAssets
     {
         $row = $this->managedRow($by, $id, 'domain');
         if ($row === null) {
-            return ['ok' => false, 'result' => 'refused', 'message' => 'This domain is not yours.'];
+            return ['ok' => false, 'result' => 'refused', 'message' => __('This domain is not yours.')];
         }
         $found = $this->check($row);
         $this->access->log((object) ['id' => $row->credential_id], (string) $by->id, 'verify', 'ok', null, $found ?? 'no answer');
 
         return match ($found) {
-            'verified' => ['ok' => true, 'result' => 'verified', 'message' => 'The domain is verified.'],
-            'taken' => ['ok' => false, 'result' => 'taken', 'message' => self::TAKEN_NOTE],
-            null => ['ok' => false, 'result' => 'no_answer', 'message' => 'The lookup got no answer. Try again in a few minutes.'],
-            default => ['ok' => false, 'result' => 'missing', 'message' => 'The record was not found. A new record can take some time to appear. Try again later.'],
+            'verified' => ['ok' => true, 'result' => 'verified', 'message' => __('The domain is verified.')],
+            'taken' => ['ok' => false, 'result' => 'taken', 'message' => __(self::TAKEN_NOTE)],
+            null => ['ok' => false, 'result' => 'no_answer', 'message' => __('The lookup got no answer. Try again in a few minutes.')],
+            default => ['ok' => false, 'result' => 'missing', 'message' => __('The record was not found. A new record can take some time to appear. Try again later.')],
         };
     }
 
@@ -254,19 +254,19 @@ class DomainAssets
     {
         $row = $this->managedRow($by, $id, 'domain');
         if ($row === null) {
-            return 'This domain is not yours.';
+            return __('This domain is not yours.');
         }
         if ($row->state !== 'verified') {
-            return 'Check the domain first. Only a verified domain can be hosted.';
+            return __('Check the domain first. Only a verified domain can be hosted.');
         }
         $serverId = strtolower(trim($serverId));
         if (! in_array($serverId, array_column($this->boxes(), 'server_id'), true)) {
-            return 'That box is not a trusted box of this box.';
+            return __('That box is not a trusted box of this box.');
         }
         $where = ['credential_id' => $row->credential_id, 'grantee_type' => self::BOX_GRANTEE, 'grantee_id' => $serverId];
         $active = DB::table('credential_grants')->where('credential_id', $row->credential_id)->where('grantee_type', self::BOX_GRANTEE)->whereNull('revoked_at');
         if ((clone $active)->count() >= self::MAX_BOXES && ! (clone $active)->where('grantee_id', $serverId)->exists()) {
-            return 'This domain is granted to too many boxes. Remove one first.';
+            return __('This domain is granted to too many boxes. Remove one first.');
         }
 
         $grantId = (string) Str::uuid();
@@ -288,12 +288,12 @@ class DomainAssets
     {
         $row = $this->managedRow($by, $id, 'domain');
         if ($row === null) {
-            return 'This domain is not yours.';
+            return __('This domain is not yours.');
         }
         $changed = Str::isUuid($grantId) ? DB::table('credential_grants')->where('id', $grantId)->where('credential_id', $row->credential_id)
             ->where('grantee_type', self::BOX_GRANTEE)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]) : 0;
         if ($changed !== 1) {
-            return 'That box no longer hosts this domain.';
+            return __('That box no longer hosts this domain.');
         }
         $this->access->log((object) ['id' => $row->credential_id], (string) $by->id, 'revoke', 'ok', $grantId, self::BOX_GRANTEE);
 
@@ -305,7 +305,7 @@ class DomainAssets
     {
         $row = $this->managedRow($by, $id, 'domain');
         if ($row === null) {
-            return 'This domain is not yours.';
+            return __('This domain is not yours.');
         }
         $certificates = DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $row->credential_id)
             ->limit(self::CHUNK)->pluck('credential_id')->all();
@@ -336,10 +336,10 @@ class DomainAssets
     {
         $row = $this->managedRow($by, $domainId, 'domain');
         if ($row === null) {
-            return 'This domain is not yours.';
+            return __('This domain is not yours.');
         }
         if ($row->state !== 'verified') {
-            return 'Check the domain first. A certificate is issued for a verified domain only.';
+            return __('Check the domain first. A certificate is issued for a verified domain only.');
         }
         $waiting = DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $row->credential_id)
             ->where('state', CertificateIssuer::NEEDS_ACME)->limit(self::MAX_CERTIFICATES)->pluck('credential_id')->all();
@@ -399,7 +399,7 @@ class DomainAssets
             if ($answer['state'] !== CertificateIssuer::ISSUED) {
                 $out['failed']++;
                 DB::table('credential_assets')->where('credential_id', $row->certificate_id)
-                    ->update(['note' => mb_substr('Renewal did not succeed. '.($answer['note'] ?? ''), 0, 200), 'updated_at' => now()]);
+                    ->update(['note' => mb_substr(__('Renewal did not succeed.').' '.($answer['note'] ?? ''), 0, 200), 'updated_at' => now()]);
 
                 continue;
             }
@@ -407,7 +407,7 @@ class DomainAssets
             $error = DB::transaction(function () use ($row, $answer) {
                 $this->dropCertificates([(string) $row->certificate_id]);
 
-                return $this->storeCertificate((string) $row->holder_user_id, $row, CertificateIssuer::ISSUED, $answer['certificate'], $answer['private_key'], $answer['expires_at'], $answer['issuer'], 'Renewed by this box.');
+                return $this->storeCertificate((string) $row->holder_user_id, $row, CertificateIssuer::ISSUED, $answer['certificate'], $answer['private_key'], $answer['expires_at'], $answer['issuer'], __('Renewed by this box.'));
             });
             $out[$error === null ? 'renewed' : 'failed']++;
         }
@@ -445,7 +445,7 @@ class DomainAssets
         try {
             $answer = $this->issuer()->request($domain);
         } catch (\Throwable) {
-            $answer = ['state' => CertificateIssuer::NEEDS_ACME, 'note' => 'The certificate service did not answer. The request is saved.'];
+            $answer = ['state' => CertificateIssuer::NEEDS_ACME, 'note' => __('The certificate service did not answer. The request is saved.')];
         }
         $expires = $this->date($answer['expires_at'] ?? null);
         $issued = ($answer['state'] ?? null) === CertificateIssuer::ISSUED && $expires !== null
@@ -481,23 +481,23 @@ class DomainAssets
     {
         $row = $this->managedRow($by, $domainId, 'domain');
         if ($row === null) {
-            return 'This domain is not yours.';
+            return __('This domain is not yours.');
         }
         if (! function_exists('openssl_x509_read')) {
-            return 'This box cannot read certificates.';
+            return __('This box cannot read certificates.');
         }
         $certificate = trim(str_replace(["\r\n", "\r"], "\n", $certificate))."\n";
         $privateKey = trim(str_replace(["\r\n", "\r"], "\n", $privateKey))."\n";
         $x509 = @openssl_x509_read($certificate);
         $info = $x509 === false ? false : @openssl_x509_parse($x509);
         if ($x509 === false || ! is_array($info) || empty($info['validTo_time_t'])) {
-            return 'That text is not a certificate.';
+            return __('That text is not a certificate.');
         }
         if (! $this->covers($info, (string) $row->domain)) {
-            return 'That certificate is for another domain.';
+            return __('That certificate is for another domain.');
         }
         if (@openssl_x509_check_private_key($x509, $privateKey) !== true) {
-            return 'The private key does not match the certificate.';
+            return __('The private key does not match the certificate.');
         }
         $issuer = $info['issuer']['O'] ?? $info['issuer']['CN'] ?? null;
 
@@ -515,7 +515,7 @@ class DomainAssets
     {
         $row = $this->managedRow($by, $id, 'certificate');
         if ($row === null) {
-            return 'This certificate is not yours.';
+            return __('This certificate is not yours.');
         }
         DB::transaction(function () use ($row) {
             DB::table('credential_grants')->where('credential_id', $row->credential_id)->delete();
@@ -710,12 +710,12 @@ class DomainAssets
         $assets = fn () => DB::table('credential_assets')->where('credential_id', $row->credential_id);
         if (! $found) {
             // The name is free again for a holder that can prove it.
-            $assets()->update(['state' => 'unverified', 'domain_key' => null, 'checked_at' => now(), 'note' => 'The verification record was not found at the last check.', 'updated_at' => now()]);
+            $assets()->update(['state' => 'unverified', 'domain_key' => null, 'checked_at' => now(), 'note' => __('The verification record was not found at the last check.'), 'updated_at' => now()]);
             if ($row->state === 'verified') {
                 // The record is removed: the certificates of the domain are revoked and the box stops serving it.
                 DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $row->credential_id)
                     ->where('state', CertificateIssuer::ISSUED)
-                    ->update(['state' => self::REVOKED, 'note' => 'Revoked: the verification record of the domain was removed.', 'updated_at' => now()]);
+                    ->update(['state' => self::REVOKED, 'note' => __('Revoked: the verification record of the domain was removed.'), 'updated_at' => now()]);
                 app(DomainHosting::class)->syncServedQuietly();
             }
 
@@ -743,7 +743,7 @@ class DomainAssets
             $taken = true;
         }
         if ($taken) {
-            $assets()->update(['checked_at' => now(), 'note' => self::TAKEN_NOTE, 'updated_at' => now()]);
+            $assets()->update(['checked_at' => now(), 'note' => __(self::TAKEN_NOTE), 'updated_at' => now()]);
 
             return 'taken';
         }
@@ -765,10 +765,10 @@ class DomainAssets
     private function storeCertificate(string $uid, object $domain, string $state, ?string $certificate, ?string $privateKey, ?Carbon $expires, ?string $issuer, ?string $note): ?string
     {
         if (DB::table('credential_assets')->where('asset_type', 'certificate')->where('domain_credential_id', $domain->credential_id)->count() >= self::MAX_CERTIFICATES) {
-            return 'This domain has too many certificates. Remove an old one first.';
+            return __('This domain has too many certificates. Remove an old one first.');
         }
         if (DB::table('user_secrets')->where('user_id', $uid)->count() >= self::MAX_ROWS) {
-            return 'You hold too many stored items. Remove one first.';
+            return __('You hold too many stored items. Remove one first.');
         }
 
         $id = (string) Str::uuid();

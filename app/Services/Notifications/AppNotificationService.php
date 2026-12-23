@@ -335,7 +335,7 @@ class AppNotificationService
             return app(\App\Services\Messages\MessageNotice::class)->payload($delivery, $device, $context);
         }
         if ($delivery->category === 'messages' && isset($context['path'])) {
-            return ['title' => 'World of Statecraft', 'body' => __('You have a new message.'),
+            return ['title' => __('World of Statecraft'), 'body' => __('You have a new message.'),
                 'url' => self::localPath($context['path'], '/civic/rooms'), 'tag' => 'wos-'.$delivery->event_key];
         }
         $body = __('Your test notification arrived.');
@@ -371,7 +371,7 @@ class AppNotificationService
             $url = self::clockPath($timer);
         }
 
-        return ['title' => 'World of Statecraft', 'body' => $body, 'url' => $url, 'tag' => 'wos-'.$delivery->event_key];
+        return ['title' => __('World of Statecraft'), 'body' => $body, 'url' => $url, 'tag' => 'wos-'.$delivery->event_key];
     }
 
     /** Work row W-0919: the address of one task: the task list opened on that task. */

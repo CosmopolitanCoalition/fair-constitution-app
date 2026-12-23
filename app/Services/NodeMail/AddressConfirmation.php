@@ -52,22 +52,22 @@ class AddressConfirmation
     public function send(User $user, ?string $newEmail = null): ?string
     {
         if (! $this->ready() || ! $this->out->canSend()) {
-            return 'This box cannot send mail yet.';
+            return __('This box cannot send mail yet.');
         }
         $email = mb_strtolower(trim((string) ($newEmail ?? $user->email)));
         if (strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false || ! RealPeople::isReal($email)) {
-            return 'Enter a mail address like name@example.org.';
+            return __('Enter a mail address like name@example.org.');
         }
         $current = mb_strtolower((string) $user->email);
         if ($email === $current && DB::table('users')->where('id', $user->id)->value('email_verified_at') !== null) {
-            return 'This address is already confirmed.';
+            return __('This address is already confirmed.');
         }
         if ($email !== $current && DB::table('users')->where('email', $email)->exists()) {
-            return 'Another account uses that address.';
+            return __('Another account uses that address.');
         }
         $recent = DB::table('account_mail_confirmations')->where('user_id', $user->id)->where('created_at', '>', now()->subMinutes(2))->exists();
         if ($recent) {
-            return 'A link was sent a moment ago. Wait two minutes before you ask again.';
+            return __('A link was sent a moment ago. Wait two minutes before you ask again.');
         }
 
         $token = Str::random(48);
@@ -80,12 +80,9 @@ class AddressConfirmation
                 'expires_at' => now()->addHours($hours), 'created_at' => now(), 'updated_at' => now(),
             ]);
         });
-        $text = "Open this link to confirm that this mail address is yours:\n"
-            .url('/mail-confirm/'.$token)."\n\n"
-            ."The link works once, for {$hours} hours.\n"
-            ."If you did not ask for this, do nothing.\n";
+        $text = __("Open this link to confirm that this mail address is yours:\n:value\n\nThe link works once, for :hours hours.\nIf you did not ask for this, do nothing.", ['value' => url('/mail-confirm/'.$token), 'hours' => $hours])."\n";
 
-        return $this->out->system($email, 'Confirm your mail address', $text) ? null : 'The mail could not be sent. Try again later.';
+        return $this->out->system($email, 'Confirm your mail address', $text) ? null : __('The mail could not be sent. Try again later.');
     }
 
     /**
@@ -95,33 +92,33 @@ class AddressConfirmation
     public function confirm(string $token): string
     {
         if (! $this->ready()) {
-            return 'That link is used or out of date.';
+            return __('That link is used or out of date.');
         }
         $row = DB::table('account_mail_confirmations')->where('token_hash', hash('sha256', $token))->whereNull('used_at')->where('expires_at', '>', now())->first();
         if ($row === null) {
-            return 'That link is used or out of date.';
+            return __('That link is used or out of date.');
         }
         // The claim and the change happen together, so the link works once.
         return DB::transaction(function () use ($row) {
             $claimed = DB::table('account_mail_confirmations')->where('id', $row->id)->whereNull('used_at')->update(['used_at' => now(), 'updated_at' => now()]);
             if ($claimed !== 1) {
-                return 'That link is used or out of date.';
+                return __('That link is used or out of date.');
             }
             $user = DB::table('users')->where('id', $row->user_id)->first(['id', 'email']);
             if ($user === null) {
-                return 'That link is used or out of date.';
+                return __('That link is used or out of date.');
             }
             if (mb_strtolower((string) $user->email) !== (string) $row->email) {
                 if (DB::table('users')->where('email', $row->email)->where('id', '!=', $row->user_id)->exists()) {
-                    return 'Another account uses that address now. Your address did not change.';
+                    return __('Another account uses that address now. Your address did not change.');
                 }
                 DB::table('users')->where('id', $row->user_id)->update(['email' => $row->email, 'email_verified_at' => now(), 'updated_at' => now()]);
 
-                return 'Your new address is confirmed. Use it to sign in.';
+                return __('Your new address is confirmed. Use it to sign in.');
             }
             DB::table('users')->where('id', $row->user_id)->update(['email_verified_at' => now(), 'updated_at' => now()]);
 
-            return 'Your address is confirmed.';
+            return __('Your address is confirmed.');
         });
     }
 }

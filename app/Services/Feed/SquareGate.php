@@ -28,7 +28,7 @@ class SquareGate implements CommunityGate
             $known = false;
         }
         if (! $known) {
-            throw new ConstitutionalViolation('This community is not on this box.', 'Art. I');
+            throw new ConstitutionalViolation(__('This community is not on this box.'), 'Art. I');
         }
 
         $payload = [

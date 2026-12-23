@@ -14,11 +14,11 @@ class CertificateKeys
     {
         $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
         if ($key === false) {
-            throw new RuntimeException('The key of the certificate cannot be made.');
+            throw new RuntimeException(__('The key of the certificate cannot be made.'));
         }
         $csr = openssl_csr_new(['commonName' => $domain], $key, ['digest_alg' => 'sha256']);
         if ($csr === false) {
-            throw new RuntimeException('The certificate request cannot be made.');
+            throw new RuntimeException(__('The certificate request cannot be made.'));
         }
         $csrPem = '';
         openssl_csr_export($csr, $csrPem);

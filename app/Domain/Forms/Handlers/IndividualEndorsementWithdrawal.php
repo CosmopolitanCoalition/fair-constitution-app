@@ -47,7 +47,7 @@ class IndividualEndorsementWithdrawal implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'An individual endorsement withdrawal is a resident\'s own act; it has no system-filed form.',
+                __('An individual endorsement withdrawal is a resident\'s own act; it has no system-filed form.'),
                 'CGA Forms Catalog (F-IND-026)'
             );
         }
@@ -74,7 +74,7 @@ class IndividualEndorsementWithdrawal implements FormHandler
 
         if ($existing === null) {
             throw new ConstitutionalViolation(
-                'You have no active endorsement of this candidacy to withdraw.',
+                __('You have no active endorsement of this candidacy to withdraw.'),
                 'CGA Forms Catalog (F-IND-026)'
             );
         }

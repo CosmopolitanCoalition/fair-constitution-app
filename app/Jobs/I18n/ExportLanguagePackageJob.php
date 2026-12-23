@@ -94,7 +94,7 @@ class ExportLanguagePackageJob implements ShouldQueue
             if ($summary['files'] === 0) {
                 $packages->writeRun($this->run, [
                     'status' => 'failed',
-                    'error' => 'The English catalogue has no strings to export.',
+                    'error' => __('The English catalogue has no strings to export.'),
                     'finished_at' => now()->toIso8601String(),
                 ]);
 

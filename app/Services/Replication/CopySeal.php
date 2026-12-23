@@ -85,7 +85,7 @@ class CopySeal
     public function putKey(string $copyId, string $key): void
     {
         if (strlen($key) !== 32) {
-            throw new \InvalidArgumentException('A copy key has 32 bytes.');
+            throw new \InvalidArgumentException(__('A copy key has 32 bytes.'));
         }
         $where = ['owner_type' => self::KEY_OWNER_TYPE, 'owner_id' => $copyId];
         $wrapped = CredentialVault::wrapOwnerKey(self::KEY_OWNER_TYPE, $copyId, $key);
@@ -120,13 +120,13 @@ class CopySeal
     {
         $packed = gzcompress($plain, 6);
         if ($packed === false) {
-            throw new \RuntimeException('The part could not be compressed.');
+            throw new \RuntimeException(__('The part could not be compressed.'));
         }
         $iv = random_bytes(12);
         $tag = '';
         $cipher = openssl_encrypt($packed, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, self::bound($copyId, $partId, $keyVersion), 16);
         if ($cipher === false) {
-            throw new \RuntimeException('The part could not be sealed.');
+            throw new \RuntimeException(__('The part could not be sealed.'));
         }
 
         return self::MAGIC.$iv.$tag.$cipher;

@@ -22,7 +22,7 @@ class TwilioHookController extends Controller
         $twilio = app(TwilioChannel::class);
         $channel = $threads->channelByToken($token);
         abort_unless($channel && TwilioChannel::is($channel), 404);
-        abort_unless($twilio->verify($request, $channel), 403, 'The signature is not valid.');
+        abort_unless($twilio->verify($request, $channel), 403, __('The signature is not valid.'));
 
         $voice = app(TwilioVoice::class);
         $fields = TwilioChannel::fields($request);

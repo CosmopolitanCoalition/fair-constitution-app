@@ -11,6 +11,9 @@
 #     rtc.<host>      LiveKit signalling (voice/video)
 {
 	email {$ACME_EMAIL}
+	# Empty on a real box. `./deploy.sh --tls-internal` sets local_certs: the box signs its own
+	# certificates and asks no certificate service.
+	{$EDGE_TLS_MODE}
 	# The certificate authority. Set ACME_CA to the staging address for rehearsals so you never
 	# spend production rate limit, or to a local test authority:
 	#   ACME_CA=https://acme-staging-v02.api.letsencrypt.org/directory

@@ -32,16 +32,16 @@ class PasskeySignInController extends Controller
         ]);
         // Lane sec-signin (W-0655): refused passkeys are counted per passkey and address and per address, and recorded.
         $tries = app(\App\Services\Auth\SecretTries::class);
-        abort_if($tries->held('passkey', $d['id'], $request), 429, 'Too many tries. Wait, then try again.');
+        abort_if($tries->held('passkey', $d['id'], $request), 429, __('Too many tries. Wait, then try again.'));
         $userId = $passkeys->assert($request, $d['id'], $d['clientDataJSON'], $d['authenticatorData'], $d['signature']);
         $user = $userId ? User::query()->find($userId) : null;
         if (! $user || in_array((string) $user->status, ['closed', 'deceased'], true)) {
             $tries->fail('passkey', $d['id'], $request, $userId ? (string) $userId : null);
-            abort(422, 'That passkey was not accepted.');
+            abort(422, __('That passkey was not accepted.'));
         }
         $tries->pass('passkey', $d['id'], $request);
         $pending = $request->session()->get('two_factor.pending');
-        abort_if(is_array($pending) && (string) ($pending['id'] ?? '') !== (string) $user->id, 422, 'That passkey belongs to another account.');
+        abort_if(is_array($pending) && (string) ($pending['id'] ?? '') !== (string) $user->id, 422, __('That passkey belongs to another account.'));
         $to = $this->openSession($request, $user, is_array($pending) && ! empty($pending['remember']))->getTargetUrl();
 
         return response()->json(['redirect' => $to]);

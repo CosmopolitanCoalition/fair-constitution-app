@@ -19,17 +19,17 @@ class SpokenRoutines
         if (preg_match('/^(?:what are|list|read|read me|tell me) my routines$|^what routines do i have$/', $t)) {
             $names = $this->routines->names($uid);
 
-            return $names === [] ? 'You have no routines. You can make one on the Routines page.' : 'Your routines are: '.implode(', ', $names).'.';
+            return $names === [] ? __('You have no routines. You can make one on the Routines page.') : __('Your routines are: :names.', ['names' => implode(', ', $names)]);
         }
         if (! preg_match('/^(?:run|start|do|play|begin) (?:my |the )?(.+?) routine$/', $t, $m) && ! preg_match('/^(?:run|start|begin) (?:my |the )?routine (.+)$/', $t, $m)) {
             return null;
         }
         $r = $this->routines->byName($uid, $m[1]);
         if (! $r) {
-            return 'You have no routine called '.$m[1].'. You can make one on the Routines page.';
+            return __('You have no routine called :value. You can make one on the Routines page.', ['value' => $m[1]]);
         }
 
-        return $this->routines->run($uid, (string) $r->id, 'voice', $tz) ?? 'That routine is gone.';
+        return $this->routines->run($uid, (string) $r->id, 'voice', $tz) ?? __('That routine is gone.');
     }
 
     /**

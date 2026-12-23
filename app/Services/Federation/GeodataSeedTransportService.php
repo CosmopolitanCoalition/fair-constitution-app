@@ -83,7 +83,7 @@ class GeodataSeedTransportService
             @rename($built, $path);
         }
         if (! is_file($path)) {
-            throw new RuntimeException("Seed export did not produce a tarball at {$path}.");
+            throw new RuntimeException(__('Seed export did not produce a tarball at :path.', ['path' => $path]));
         }
 
         $sha = hash_file('sha256', $path) ?: '';
@@ -185,7 +185,7 @@ class GeodataSeedTransportService
 
         $fh = fopen($tmp, $haveBytes > 0 ? 'cb' : 'wb');
         if ($fh === false) {
-            throw new RuntimeException("Could not open the seed staging file {$tmp}.");
+            throw new RuntimeException(__('Could not open the seed staging file :tmp.', ['tmp' => $tmp]));
         }
         fseek($fh, $haveBytes);
 
@@ -195,11 +195,11 @@ class GeodataSeedTransportService
                     'dataset' => $dataset, 'offset' => $haveBytes, 'len' => $pageBytes,
                 ]);
                 if (! $response->successful()) {
-                    throw new RuntimeException("Seed page fetch failed (HTTP {$response->status()}).");
+                    throw new RuntimeException(__('Seed page fetch failed (HTTP :status).', ['status' => $response->status()]));
                 }
                 $chunk = (string) $response->body();
                 if ($chunk === '') {
-                    throw new RuntimeException('Seed page returned no bytes before the manifest size was reached.');
+                    throw new RuntimeException(__('Seed page returned no bytes before the manifest size was reached.'));
                 }
                 fwrite($fh, $chunk);
                 $haveBytes += strlen($chunk);
@@ -213,7 +213,7 @@ class GeodataSeedTransportService
         if (! hash_equals($expectedSha, $actualSha)) {
             @unlink($tmp);
             $membership->forceFill(['seed_cursor_bytes' => 0])->save();
-            throw new RuntimeException('Seed digest mismatch — the assembled foundation failed its signed checksum.');
+            throw new RuntimeException(__('Seed digest mismatch — the assembled foundation failed its signed checksum.'));
         }
 
         return ['path' => $tmp, 'manifest' => [

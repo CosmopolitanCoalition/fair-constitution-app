@@ -2,7 +2,7 @@
  * Lane GF1: the flow API as the navigator reads it (App\Http\Controllers\Flows\FlowController).
  * Every call carries the run mode and the subject, so a practice run and a real run never mix.
  */
-export function createRunClient({ flow, mode = 'real', subject = '', fetcher, errorText = 'error' }) {
+export function createRunClient({ flow, mode = 'real', subject = '', fetcher, errorText = 'error', wait = (ms) => new Promise((ok) => setTimeout(ok, ms)) }) {
     const base = '/api/flows/' + encodeURIComponent(flow);
     const q = '?mode=' + encodeURIComponent(mode) + (subject ? '&subject=' + encodeURIComponent(subject) : '');
 
@@ -13,8 +13,22 @@ export function createRunClient({ flow, mode = 'real', subject = '', fetcher, er
             ...(body ? { body: JSON.stringify(body) } : {}),
         });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.message || errorText);
+        if (!r.ok) throw Object.assign(new Error(j.message || errorText), { status: r.status });
         return j;
+    }
+
+    /* W-0616: a small box that is still starting its parts can stop for a moment. A page that got no
+     * data then stayed empty, with no way to go on. A read changes nothing, so it is asked again. */
+    async function readAgain(path) {
+        for (const ms of [2000, 4000, 8000]) {
+            try {
+                return await call('GET', path);
+            } catch (e) {
+                if (e.status && ![409, 429].includes(e.status) && e.status < 500) throw e;
+                await wait(ms);
+            }
+        }
+        return call('GET', path);
     }
 
     return {
@@ -29,6 +43,6 @@ export function createRunClient({ flow, mode = 'real', subject = '', fetcher, er
         finish: () => call('POST', '/finish'),
         // sealed: the values a sealed act step sends from its screen (lane GF3-B); never kept.
         act: (step, sealed) => call('POST', '/acts/' + encodeURIComponent(step), sealed ? { sealed } : undefined),
-        read: (step) => call('GET', '/steps/' + encodeURIComponent(step)),
+        read: (step) => readAgain('/steps/' + encodeURIComponent(step)),
     };
 }

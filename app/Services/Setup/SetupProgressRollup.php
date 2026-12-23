@@ -243,7 +243,7 @@ class SetupProgressRollup
             $layers[] = [
                 'key'       => "level:{$lvl}",
                 'adm_level' => $lvl,
-                'label'     => $layerLabels[$lvl] ?? "Level {$lvl}",
+                'label'     => $layerLabels[$lvl] ?? __('Level :lvl', ['lvl' => $lvl]),
                 'total'     => $tot,
                 'skipped'   => $sk,
                 'work'      => $workL,
@@ -342,7 +342,7 @@ class SetupProgressRollup
                 'count'    => $count,
                 'with_pop' => $withPop,
                 'sum_pop'  => $sumPop,
-                'label'    => $labels[$lvl] ?? ('Level ' . $lvl),
+                'label'    => $labels[$lvl] ?? (__('Level :lvl', ['lvl' => $lvl])),
             ];
             $byLevelMap[$lvl] = $count;
             $total           += $count;

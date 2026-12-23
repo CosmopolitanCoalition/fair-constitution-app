@@ -92,15 +92,14 @@ class ElectionResultsCertification implements FormHandler
 
         if ($election === null) {
             throw new ConstitutionalViolation(
-                'F-ELB-004 targets an unknown election.',
+                __('F-ELB-004 targets an unknown election.'),
                 'CGA Forms Catalog (F-ELB-004)'
             );
         }
 
         if (! in_array($election->status, [Election::STATUS_TABULATING, Election::STATUS_AUDIT_RERUN], true)) {
             throw new ConstitutionalViolation(
-                "Election [{$election->id}] is not certifiable (status: {$election->status}; "
-                .'requires tabulating or audit_rerun).',
+                __('Election [:election_id] is not certifiable (status: :status; requires tabulating or audit_rerun).', ['election_id' => $election->id, 'status' => $election->status]),
                 'CGA Forms Catalog (F-ELB-004)'
             );
         }
@@ -118,9 +117,7 @@ class ElectionResultsCertification implements FormHandler
         // without changing this STV contest. Never rewrite its pinned version.
         if (! $versions->permitsElectionCertification($pinned, $election->kind, $election->voting_method)) {
             throw new ConstitutionalViolation(
-                "Election [{$election->id}] opened under constitutional_version [{$pinned}] but the deployed "
-                .'version has changed: certifying would seal a count under rules that moved mid-contest. '
-                .'A constitutional-version upgrade cannot disrupt an electoral process in flight.',
+                __('Election [:election_id] opened under constitutional_version [:pinned] but the deployed version has changed: certifying would seal a count under rules that moved mid-contest. A constitutional-version upgrade cannot disrupt an electoral process in flight.', ['election_id' => $election->id, 'pinned' => $pinned]),
                 'Art. II §7'
             );
         }
@@ -190,7 +187,7 @@ class ElectionResultsCertification implements FormHandler
 
         if ($races->isEmpty()) {
             throw new ConstitutionalViolation(
-                'Election has no races to certify.',
+                __('Election has no races to certify.'),
                 'CGA Forms Catalog (F-ELB-004)'
             );
         }
@@ -207,8 +204,7 @@ class ElectionResultsCertification implements FormHandler
 
             if ($tabulation === null) {
                 throw new ConstitutionalViolation(
-                    "Race [{$race->id}] has no complete tabulation with a sealed record hash: "
-                    .'certification requires every race counted.',
+                    __('Race [:race_id] has no complete tabulation with a sealed record hash: certification requires every race counted.', ['race_id' => $race->id]),
                     'CGA Forms Catalog (F-ELB-004)'
                 );
             }
@@ -243,8 +239,7 @@ class ElectionResultsCertification implements FormHandler
 
         if (! $corrected) {
             throw new ConstitutionalViolation(
-                "Election [{$election->id}] is already certified. A second certification requires an "
-                ."audit re-run with outcome 'corrected' (F-ELB-006).",
+                __('Election [:election_id] is already certified. A second certification requires an audit re-run with outcome \'corrected\' (F-ELB-006).', ['election_id' => $election->id]),
                 'CGA Forms Catalog (F-ELB-004)'
             );
         }

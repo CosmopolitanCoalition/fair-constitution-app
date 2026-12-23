@@ -34,11 +34,11 @@ class PostFiles
         $files = [];
         $problems = [];
         if (count($input) > self::MOST) {
-            return ['files' => [], 'problems' => ['A post carries at most '.self::MOST.' files.']];
+            return ['files' => [], 'problems' => [__('A post carries at most :most files.', ['most' => self::MOST])]];
         }
         foreach ($input as $entry) {
             if (! is_array($entry)) {
-                $problems[] = 'One of the files was not understood.';
+                $problems[] = __('One of the files was not understood.');
 
                 continue;
             }
@@ -50,8 +50,8 @@ class PostFiles
             };
             if ($file === null) {
                 $problems[] = $source === 'folder'
-                    ? 'The file "'.mb_substr((string) ($entry['path'] ?? ''), 0, 200).'" was not found in the media folder of the owner.'
-                    : 'One of the files is not an item of a content project of the owner.';
+                    ? __('The file ":path" was not found in the media folder of the owner.', ['path' => mb_substr((string) ($entry['path'] ?? ''), 0, 200)])
+                    : __('One of the files is not an item of a content project of the owner.');
 
                 continue;
             }

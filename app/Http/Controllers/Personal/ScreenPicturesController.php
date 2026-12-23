@@ -58,7 +58,7 @@ class ScreenPicturesController extends Controller
     /** These pictures belong to one person. A guest or a locked display is not that person. */
     private function ownSession(Request $r): void
     {
-        abort_if(DisplaySession::mode($r) !== null, 403, 'Guest mode does not show kept pictures.');
+        abort_if(DisplaySession::mode($r) !== null, 403, __('Guest mode does not show kept pictures.'));
     }
 
     /** @return array{pictures: list<array<string, mixed>>, max: int} */

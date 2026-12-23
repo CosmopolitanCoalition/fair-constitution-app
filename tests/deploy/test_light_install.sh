@@ -247,11 +247,19 @@ echo "docker $*" >> "$DOCKER_LOG"
 case "$1 ${2:-}" in
   "info "*) case "$*" in *MemTotal*) echo 2147483648 ;; esac; exit "${STUB_INFO_RC:-1}" ;;
   "buildx build") exit "${STUB_BUILD_RC:-0}" ;;
-  "image inspect") [ -n "${STUB_IMAGE_ID:-}" ] || exit 1; echo "$STUB_IMAGE_ID" ;;
+  "image inspect") [ -n "${STUB_IMAGE_ID:-}" ] || exit 1; case "$*" in *"${STUB_NO_IMAGE:-none-is-missing}"*) exit 1 ;; esac; echo "$STUB_IMAGE_ID" ;;
 esac
 exit 0
 STUB
 }
+for missing in imresamu/postgis postgis/postgis:17-3.5; do # the stick for amd64 has postgis/postgis; arm64 has the other
+  WS="$(make_ws)"; REL="$(mktemp -d)"; offline_release "$REL"; image_stub "$WS"
+  ( cd "$WS" && PATH="$WS/bin:$PATH" DOCKER_LOG="$WS/docker.log" STUB_IMAGE_ID="$ID" STUB_NO_IMAGE=" $missing" CGA_OFFLINE=1 CGA_HOST_MB=2048 CGA_VERSION=usb-1 \
+    CGA_RELEASE_BASE="$(file_url "$REL")" CGA_DISK_SOURCE=/dev/mmcblk0p2 bash scripts/install/light-install.sh > "$WS/out.log" 2>&1 )
+  if [ "$missing" = imresamu/postgis ]; then assert_contains "the database image that the stick carries is the one that starts" "$WS/.env" "POSTGIS_IMAGE=postgis/postgis:17-3.5"
+  else assert_eq "a stick with the light database image changes nothing" "$(grep -c '^POSTGIS_IMAGE=' "$WS/.env")" 0; fi
+  rm -rf "$WS" "$REL"
+done
 for got in "$ID" "sha256:other"; do
   WS="$(make_ws)"; REL="$(mktemp -d)"; offline_release "$REL"; image_stub "$WS"
   ( cd "$WS" && PATH="$WS/bin:$PATH" DOCKER_LOG="$WS/docker.log" STUB_IMAGE_ID="$got" CGA_OFFLINE=1 CGA_HOST_MB=2048 CGA_VERSION=usb-1 \

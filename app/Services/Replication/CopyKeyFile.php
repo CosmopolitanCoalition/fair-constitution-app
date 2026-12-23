@@ -48,7 +48,7 @@ class CopyKeyFile
         $tag = '';
         $cipher = openssl_encrypt((string) json_encode($secret, JSON_UNESCAPED_SLASHES), 'aes-256-gcm', $wrap, OPENSSL_RAW_DATA, $iv, $tag, self::bound($copyId, $keyVersion), 16);
         if ($cipher === false) {
-            throw new \RuntimeException('The key file could not be sealed.');
+            throw new \RuntimeException(__('The key file could not be sealed.'));
         }
 
         return ['format' => self::FORMAT, 'version' => self::VERSION] + $about + [

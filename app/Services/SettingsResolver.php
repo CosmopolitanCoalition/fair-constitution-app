@@ -52,7 +52,7 @@ class SettingsResolver
     public function resolve(string $jurisdictionId, string $column): mixed
     {
         if (! preg_match('/^[a-z][a-z0-9_]*$/', $column)) {
-            throw new InvalidArgumentException("Illegal settings column name [{$column}].");
+            throw new InvalidArgumentException(__('Illegal settings column name [:column].', ['column' => $column]));
         }
 
         $key = $jurisdictionId . ':' . $column;
@@ -118,7 +118,7 @@ class SettingsResolver
         $fetch = [];
         foreach (array_unique($columns) as $column) {
             if (! preg_match('/^[a-z][a-z0-9_]*$/', $column)) {
-                throw new InvalidArgumentException("Illegal settings column name [{$column}].");
+                throw new InvalidArgumentException(__('Illegal settings column name [:column].', ['column' => $column]));
             }
             if (! array_key_exists($jurisdictionId . ':' . $column, $this->memo)) {
                 $fetch[] = $column;

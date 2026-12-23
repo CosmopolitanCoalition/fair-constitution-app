@@ -83,7 +83,7 @@ class S6_1 extends ConnectStepPage
 
     public function save(Request $request, array $data, array $ctx): array
     {
-        return ['next' => null, 'summary' => 'Read', 'reload' => false];
+        return ['next' => null, 'summary' => __('Read'), 'reload' => false];
     }
 
     public function probe(?User $user): ?string

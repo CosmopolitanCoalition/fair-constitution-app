@@ -62,10 +62,10 @@ class PeopleBackup
     {
         $key = BackupSeal::configuredKey();
         if ($key === null) {
-            throw new \RuntimeException('Set APP_KEY or BACKUP_SEAL_KEY first. The backup is sealed with it.');
+            throw new \RuntimeException(__('Set APP_KEY or BACKUP_SEAL_KEY first. The backup is sealed with it.'));
         }
         if (! is_dir($dir) && ! mkdir($dir, 0700, true) && ! is_dir($dir)) {
-            throw new \RuntimeException("Cannot make the backup folder: $dir");
+            throw new \RuntimeException(__('Cannot make the backup folder: :dir', ['dir' => $dir]));
         }
         $tables = $this->tables();
         // A stopped run of this backup left its backup id and its finished tables. A run of the older,
@@ -197,7 +197,7 @@ class PeopleBackup
     {
         $m = json_decode((string) @file_get_contents("$dir/manifest.json"), true);
         if (! is_array($m) || ! is_array($m['tables'] ?? null)) {
-            return ['No manifest in this folder.'];
+            return [__('No manifest in this folder.')];
         }
         $bad = [];
         // A sealed backup is checked with the backup key of this box: the signed list of files first,
@@ -205,7 +205,7 @@ class PeopleBackup
         $key = null;
         if (BackupSeal::isSealed($m)) {
             $key = BackupSeal::configuredKey();
-            $problem = $key === null ? 'No backup key is set on this box. Set APP_KEY or BACKUP_SEAL_KEY.' : BackupSeal::checkManifest($m, $key);
+            $problem = $key === null ? __('No backup key is set on this box. Set APP_KEY or BACKUP_SEAL_KEY.') : BackupSeal::checkManifest($m, $key);
             if ($problem !== null) {
                 return [$problem];
             }
@@ -220,12 +220,12 @@ class PeopleBackup
             foreach ($m['tables'] as $table => $want) {
                 $file = "$dir/$table.jsonl.gz";
                 if (! preg_match('/^[a-z0-9_]+$/', (string) $table) || ! is_file($file)) {
-                    $bad[] = "$table: file is missing.";
+                    $bad[] = __(':table: file is missing.', ['table' => $table]);
 
                     continue;
                 }
                 if (hash_file('sha256', $file) !== $want['sha256']) {
-                    $bad[] = "$table: file does not match its hash.";
+                    $bad[] = __(':table: file does not match its hash.', ['table' => $table]);
 
                     continue;
                 }
@@ -255,7 +255,7 @@ class PeopleBackup
                 }
                 $loaded = $pg ? DB::table("$scratch.$table")->count() : $rows;
                 if ($rows !== (int) $want['rows'] || $loaded !== (int) $want['rows']) {
-                    $bad[] = "$table: expected {$want['rows']} rows, file has $rows".($pg ? ", restore has $loaded" : '').'.';
+                    $bad[] = __(':table: expected :rows rows, file has :rows_2:value.', ['table' => $table, 'rows' => $want['rows'], 'rows_2' => $rows, 'value' => $pg ? ", restore has $loaded" : '']);
                 }
             }
         } finally {

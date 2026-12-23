@@ -46,22 +46,22 @@ final class RoutineGuide
             $steps[] = $kind === 'say' ? ['kind' => 'say', 'text' => trim((string) ($p['line'] ?? ''))] : ['kind' => $kind];
         }
         if ($steps === []) {
-            return ['status' => 'refused', 'reason' => 'Pick at least one thing for the routine to do.'];
+            return ['status' => 'refused', 'reason' => __('Pick at least one thing for the routine to do.')];
         }
         if (in_array('say', $picked, true) && trim((string) ($p['line'] ?? '')) === '') {
-            return ['status' => 'refused', 'reason' => 'Type the line the routine says.'];
+            return ['status' => 'refused', 'reason' => __('Type the line the routine says.')];
         }
         $start = (string) ($p['start'] ?? 'button');
         $runAt = null;
         if ($start === 'time') {
             $runAt = self::clock((string) ($p['time'] ?? ''));
             if ($runAt === null) {
-                return ['status' => 'refused', 'reason' => 'Type the time like 07:30 or 7:30 am.'];
+                return ['status' => 'refused', 'reason' => __('Type the time like 07:30 or 7:30 am.')];
             }
         }
         $phrase = $start === 'voice' ? trim((string) ($p['phrase'] ?? '')) : '';
         if ($start === 'voice' && $phrase === '') {
-            return ['status' => 'refused', 'reason' => 'Type the words that start the routine.'];
+            return ['status' => 'refused', 'reason' => __('Type the words that start the routine.')];
         }
         $saved = app(Routines::class)->store((string) $holder->userId(), null, [
             'name' => (string) ($p['name'] ?? ''), 'phrase' => $phrase !== '' ? $phrase : null, 'steps' => $steps,
@@ -71,7 +71,7 @@ final class RoutineGuide
             return ['status' => 'refused', 'reason' => $saved];
         }
 
-        return ['status' => 'accepted', 'words' => 'Saved the routine '.trim((string) $p['name']).'.'];
+        return ['status' => 'accepted', 'words' => __('Saved the routine :name.', ['name' => trim((string) $p['name'])])];
     }
 
     private function runOnce(FlowHolder $holder, array $p): array
@@ -79,11 +79,11 @@ final class RoutineGuide
         $uid = (string) $holder->userId();
         $routine = app(Routines::class)->byName($uid, (string) ($p['name'] ?? ''));
         if ($routine === null) {
-            return ['status' => 'refused', 'reason' => 'That routine is not saved, or it is switched off.'];
+            return ['status' => 'refused', 'reason' => __('That routine is not saved, or it is switched off.')];
         }
         $said = app(Routines::class)->run($uid, (string) $routine->id, 'button');
         if ($said === null) {
-            return ['status' => 'refused', 'reason' => 'That routine is gone.'];
+            return ['status' => 'refused', 'reason' => __('That routine is gone.')];
         }
 
         return ['status' => 'accepted', 'words' => $said];
@@ -99,7 +99,7 @@ final class RoutineGuide
             ? DB::table('routine_runs')->where('routine_id', $routine->id)->where('user_id', $uid)->orderByDesc('created_at')->value('said')
             : null;
 
-        return ['status' => 'read', 'words' => is_string($said) && $said !== '' ? $said : 'The routine has not run yet.'];
+        return ['status' => 'read', 'words' => is_string($said) && $said !== '' ? $said : __('The routine has not run yet.')];
     }
 
     /** A time of day as the routines page stores it (HH:MM, 24 hours), or null. "7:30 am", "19:05", "7 pm". */

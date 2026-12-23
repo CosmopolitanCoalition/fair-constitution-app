@@ -36,8 +36,8 @@ class MediaController extends Controller
         $root = $this->root($r, $i);
         $rel = trim((string) $r->query('path', ''), '/');
         $dir = $this->resolve($root, $rel);
-        abort_unless($dir && is_dir($dir), 404, 'Folder not found.');
-        $this->refuseLocked($r, $rel, 'Folder not found.');
+        abort_unless($dir && is_dir($dir), 404, __('Folder not found.'));
+        $this->refuseLocked($r, $rel, __('Folder not found.'));
         $items = [];
         foreach (array_slice(scandir($dir) ?: [], 0, 1000) as $name) {
             if ($name[0] === '.' || preg_match(self::SIDECAR, $name)) {
@@ -71,8 +71,8 @@ class MediaController extends Controller
     {
         $root = $this->root($r, $i);
         $file = $this->resolve($root, trim((string) $r->query('path', ''), '/'));
-        abort_unless($file && is_file($file) && in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), self::PLAYABLE, true), 404, 'File not found.');
-        $this->refuseLocked($r, (string) $r->query('path', ''), 'File not found.');
+        abort_unless($file && is_file($file) && in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), self::PLAYABLE, true), 404, __('File not found.'));
+        $this->refuseLocked($r, (string) $r->query('path', ''), __('File not found.'));
 
         return response()->file($file); // the framework answers Range requests, so seeking works
     }
@@ -83,7 +83,7 @@ class MediaController extends Controller
         $root = $this->root($r, $i);
         $file = $this->resolve($root, trim((string) $r->query('path', ''), '/'));
         abort_unless($file && is_file($file), 404);
-        $this->refuseLocked($r, (string) $r->query('path', ''), 'File not found.');
+        $this->refuseLocked($r, (string) $r->query('path', ''), __('File not found.'));
         // W-0554: one language of several caption files beside the video, when the player asks for it.
         $lang = (string) $r->query('lang', '');
         if ($lang !== '') {
@@ -114,7 +114,7 @@ class MediaController extends Controller
     /** W-0554: the caption files and the extra sound files beside a video, each with its language. */
     public function tracks(Request $r, Integrations $i, PersonalMediaFolder $folder)
     {
-        $this->refuseLocked($r, (string) $r->query('path', ''), 'File not found.');
+        $this->refuseLocked($r, (string) $r->query('path', ''), __('File not found.'));
 
         return $folder->tracks($this->root($r, $i), trim((string) $r->query('path', ''), '/'));
     }
@@ -126,7 +126,7 @@ class MediaController extends Controller
     public function out(string $token, PersonalMediaFolder $folder): BinaryFileResponse
     {
         $file = $folder->outFile($token);
-        abort_unless($file !== null, 404, 'File not found.');
+        abort_unless($file !== null, 404, __('File not found.'));
 
         return response()->file($file);
     }
@@ -141,9 +141,9 @@ class MediaController extends Controller
     private function root(Request $r, Integrations $i): string
     {
         $c = $i->load((string) $r->user()->id, 'media');
-        abort_unless($c, 409, 'This service is not connected. Connect it under Connected services.');
+        abort_unless($c, 409, __('This service is not connected. Connect it under Connected services.'));
         $root = realpath((string) ($c['config']['root_path'] ?? ''));
-        abort_unless($root && is_dir($root), 409, 'The media folder is not readable by the app.');
+        abort_unless($root && is_dir($root), 409, __('The media folder is not readable by the app.'));
 
         return $root;
     }

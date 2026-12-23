@@ -86,7 +86,7 @@ class MemberPriorityFacilitation implements FormHandler
             'kind'     => 'general',
             'ref_type' => 'legislature_members',
             'ref_id'   => (string) $member->id,
-            'title'    => 'Member priority: ' . mb_substr($text, 0, 120),
+            'title'    => __('Member priority: :text', ['text' => mb_substr($text, 0, 120)]),
         ];
 
         $agenda = $this->sessions->setAgenda($session, $existingTail);

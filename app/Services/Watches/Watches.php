@@ -54,7 +54,7 @@ class Watches
     {
         $max = max(1, (int) config('watches.max_active', 25));
         if (DB::table(self::TABLE)->where('user_id', $uid)->where('status', self::ACTIVE)->count() >= $max) {
-            return 'You have '.$max.' watches. Cancel one first.';
+            return __('You have :max watches. Cancel one first.', ['max' => $max]);
         }
         $kind = (string) $source['kind'];
         $condition = (string) $spec['condition'];
@@ -111,16 +111,16 @@ class Watches
         }
 
         return DB::table(self::TABLE)->where('user_id', $uid)->whereIn('id', $ids)->where('status', self::ACTIVE)
-            ->update(['status' => 'cancelled', 'ended_reason' => 'Cancelled by you.', 'ended_at' => now(), 'next_check_at' => null, 'updated_at' => now()]);
+            ->update(['status' => 'cancelled', 'ended_reason' => __('Cancelled by you.'), 'ended_at' => now(), 'next_check_at' => null, 'updated_at' => now()]);
     }
 
     /** One watch as one sentence. */
     public function describe(object $w, string $tz = 'UTC'): string
     {
         $what = match ((string) $w->condition) {
-            'above' => 'I tell you if it goes above '.WatchWords::sayValue((float) $w->threshold, $w->unit),
-            'below' => 'I tell you if it goes below '.WatchWords::sayValue((float) $w->threshold, $w->unit),
-            'becomes' => 'I tell you when it is '.self::stateWords($w),
+            'above' => __('I tell you if it goes above :threshold', ['threshold' => WatchWords::sayValue((float) $w->threshold, $w->unit)]),
+            'below' => __('I tell you if it goes below :threshold', ['threshold' => WatchWords::sayValue((float) $w->threshold, $w->unit)]),
+            'becomes' => __('I tell you when it is :value', ['value' => self::stateWords($w)]),
             'changes' => 'I tell you when it changes',
             'ends' => 'I tell you when it ends',
             'starts' => (int) $w->lead_seconds > 0 ? 'I tell you '.TimerWords::say((int) $w->lead_seconds).' before it starts' : 'I tell you when it starts',
@@ -202,7 +202,7 @@ class Watches
     public function check(object $w, ?array $read = null): bool
     {
         if ($w->ends_at !== null && now()->greaterThanOrEqualTo(Carbon::parse((string) $w->ends_at))) {
-            $this->end($w, 'expired', 'Its end time passed.');
+            $this->end($w, 'expired', __('Its end time passed.'));
 
             return true;
         }
@@ -281,7 +281,7 @@ class Watches
             ]);
         } else {
             $claimed = DB::table(self::TABLE)->where('id', $w->id)->where('status', self::ACTIVE)->update($set + [
-                'status' => 'done', 'fired_count' => (int) $w->fired_count + 1, 'fired_at' => now(), 'ended_reason' => 'Told you.', 'ended_at' => now(),
+                'status' => 'done', 'fired_count' => (int) $w->fired_count + 1, 'fired_at' => now(), 'ended_reason' => __('Told you.'), 'ended_at' => now(),
                 'next_check_at' => null, 'updated_at' => now(),
             ]);
         }
@@ -327,14 +327,14 @@ class Watches
     private function words(object $w, string $value): array
     {
         $name = (string) $w->name;
-        $held = (int) $w->hold_seconds > 0 ? ' It stayed that way for '.TimerWords::say((int) $w->hold_seconds).'.' : '';
+        $held = (int) $w->hold_seconds > 0 ? ' '.__('It stayed that way for :hold_seconds.', ['hold_seconds' => TimerWords::say((int) $w->hold_seconds)]) : '';
         $reading = is_numeric($value) ? (float) $value * (float) ($w->scale ?: 1) : null;
 
         return match ((string) $w->condition) {
-            'above' => [$name.' is above '.WatchWords::sayValue((float) $w->threshold, $w->unit), 'It reads '.WatchWords::sayValue((float) $reading, $w->unit).'.'.$held],
-            'below' => [$name.' is below '.WatchWords::sayValue((float) $w->threshold, $w->unit), 'It reads '.WatchWords::sayValue((float) $reading, $w->unit).'.'.$held],
+            'above' => [$name.' is above '.WatchWords::sayValue((float) $w->threshold, $w->unit), __('It reads :reading.', ['reading' => WatchWords::sayValue((float) $reading, $w->unit)]).$held],
+            'below' => [$name.' is below '.WatchWords::sayValue((float) $w->threshold, $w->unit), __('It reads :reading.', ['reading' => WatchWords::sayValue((float) $reading, $w->unit)]).$held],
             'becomes' => [$name.' is '.self::stateWords($w), trim($held)],
-            'changes' => [$name.' changed', 'It is '.$value.' now.'],
+            'changes' => [$name.' changed', __('It is :value now.', ['value' => $value])],
             'ends' => [$name.' ended', ''],
             'starts' => [(int) $w->lead_seconds > 0 ? $name.' starts in '.TimerWords::say((int) $w->lead_seconds) : $name.' starts now', ''],
             default => [$name, ''],

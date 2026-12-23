@@ -63,7 +63,7 @@ class AuthenticateDavPassword
                 $tries->fail('app_password', $name !== '' ? $name : null, $request, $ownerId !== null ? (string) $ownerId : null);
             }
 
-            return response('Sign in with your email address and an app password made on the calendar sync settings page.', 401, [
+            return response(__('Sign in with your email address and an app password made on the calendar sync settings page.'), 401, [
                 'WWW-Authenticate' => 'Basic realm="Calendar and contacts", charset="UTF-8"',
                 'Content-Type' => 'text/plain; charset=utf-8',
             ]);
@@ -82,6 +82,6 @@ class AuthenticateDavPassword
 
     private function tooMany()
     {
-        return response('Too many requests. Wait a minute and try again.', 429, ['Retry-After' => '60', 'Content-Type' => 'text/plain; charset=utf-8']);
+        return response(__('Too many requests. Wait a minute and try again.'), 429, ['Retry-After' => '60', 'Content-Type' => 'text/plain; charset=utf-8']);
     }
 }

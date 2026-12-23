@@ -176,7 +176,7 @@ final class CommunityMode
     {
         if (self::realOnly()) {
             if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $alias) !== 1) {
-                throw new InvalidArgumentException('The users alias must be a plain name.');
+                throw new InvalidArgumentException(__('The users alias must be a plain name.'));
             }
             $query->whereRaw($alias.'.'.RealPeople::PREDICATE);
         }
@@ -219,17 +219,17 @@ final class CommunityMode
     public static function set(string $mode, ?string $actorId = null): array
     {
         if (! in_array($mode, NodeProfileService::COMMUNITY_MODES, true)) {
-            throw new InvalidArgumentException('Community mode must be simulation or real.');
+            throw new InvalidArgumentException(__('Community mode must be simulation or real.'));
         }
 
         $kits = app(NodeKits::class);
         $kits->forget();
         if (! $kits->on('community')) {
-            throw new InvalidArgumentException('Switch the Community kit on first.');
+            throw new InvalidArgumentException(__('Switch the Community kit on first.'));
         }
         // Work row W-1023: the simulation is a choice of a demo class box only.
         if ($mode === self::SIMULATION && ! DemoBox::is()) {
-            throw new InvalidArgumentException('This box is a live box. The simulation runs only on a demo box.');
+            throw new InvalidArgumentException(__('This box is a live box. The simulation runs only on a demo box.'));
         }
 
         $profile = app(NodeProfileService::class);

@@ -6,8 +6,8 @@
 # folder: the map data page in the app gets the map data.
 #
 # Run from anywhere (downloads the app for you). Download this file, read it, then run it
-# (lane sec-box, W-0661: nothing from the network is piped into a shell):
-#   curl -fsSL -o get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh
+# (lane sec-box, W-0661: nothing from the network is piped into a shell). A new Debian has wget and no curl:
+#   curl -fsSL -o get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh || wget -O get-started.sh https://raw.githubusercontent.com/CosmopolitanCoalition/fair-constitution-app/main/get-started.sh
 #   less get-started.sh
 #   bash get-started.sh
 #
@@ -1534,7 +1534,9 @@ PORT="${PORT##*:}"
 [ -n "${PORT:-}" ] || PORT=8080
 URL="http://localhost:$PORT/setup"
 LAN_IP="$( (ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p') || true)"
-[ -n "$LAN_IP" ] || LAN_IP="$( (hostname -I 2>/dev/null | awk '{print $1}') || true)"
+# With no network only the bridges of Docker have an address. That is no address for another device (W-0813).
+[ -n "$LAN_IP" ] || LAN_IP="$( (ip -4 -o addr show scope global 2>/dev/null | awk '$2 !~ /^(docker|br-|veth)/ { sub("/.*", "", $4); print $4; exit }') || true)"
+if [ -z "$LAN_IP" ] && ! command -v ip >/dev/null 2>&1; then LAN_IP="$( (hostname -I 2>/dev/null | awk '{print $1}') || true)"; fi
 [ -n "$LAN_IP" ] || LAN_IP="$( (ipconfig getifaddr en0 2>/dev/null) || true)"
 case "$LAN_IP" in *[!0-9.]*) LAN_IP="" ;; esac
 LAN_URL=""
@@ -1550,6 +1552,8 @@ LAN_CHANGED=0
 # bake_config builds the app's config cache and records the address it holds.
 bake_config() {
   docker compose exec -T app php artisan config:cache >/dev/null 2>&1 || return 1
+  # On the disk now (W-0794): a power cut some seconds later left the cache file empty, and the app never started again.
+  docker compose exec -T app sync bootstrap/cache/config.php bootstrap/cache >/dev/null 2>&1 || true
   set_env CGA_LAN_URL_CACHED "$(lan_env CGA_LAN_URL)"
   LAN_CHANGED=0
 }

@@ -89,7 +89,7 @@ class UndoActions
     public function undo(string $userId, string $displayKey): string
     {
         if (! $this->ready()) {
-            return 'This box needs a database update before it can undo actions.';
+            return __('This box needs a database update before it can undo actions.');
         }
         $mine = DB::table('display_undo_actions')->where('user_id', $userId)->where('display_key', $displayKey)
             ->whereNull('undone_at')->orderByDesc('done_at')->limit(1)->first();
@@ -99,17 +99,17 @@ class UndoActions
                 ->whereNull('undone_at')->where('done_at', '>=', now()->subSeconds(self::window()))->orderByDesc('done_at')->limit(1)->first();
 
             return $other !== null && (string) $other->user_id !== $userId
-                ? 'That was done by another person. Only they can undo it.'
-                : 'There is nothing to undo.';
+                ? __('That was done by another person. Only they can undo it.')
+                : __('There is nothing to undo.');
         }
         if (Carbon::parse((string) $mine->done_at)->lt(now()->subSeconds(self::window()))) {
-            return 'It is too late to undo that. Undo works for '.self::windowWords().' after an action.';
+            return __('It is too late to undo that. Undo works for :value after an action.', ['value' => self::windowWords()]);
         }
         if ((string) $mine->kind === 'message') {
-            return 'I cannot undo that. A message, a post or a purchase cannot be taken back.';
+            return __('I cannot undo that. A message, a post or a purchase cannot be taken back.');
         }
         if (! $mine->reversible || ! $mine->inverse) {
-            return 'I cannot undo that. I did not read what it changed, so I do not know how to set it back.';
+            return __('I cannot undo that. I did not read what it changed, so I do not know how to set it back.');
         }
         // The row is marked first, so the words said below are not recorded as a new action.
         DB::table('display_undo_actions')->where('id', $mine->id)->update(['undone_at' => now(), 'updated_at' => now()]);
@@ -117,7 +117,7 @@ class UndoActions
         if ($said === null || ! SpokenUndo::succeeded((string) $mine->inverse, $said)) {
             DB::table('display_undo_actions')->where('id', $mine->id)->update(['undone_at' => null, 'updated_at' => now()]);
 
-            return 'I could not undo that.'.($said !== null && $said !== '' ? ' '.$said : '');
+            return __('I could not undo that.:value', ['value' => $said !== null && $said !== '' ? ' '.$said : '']);
         }
 
         return 'Undone.';

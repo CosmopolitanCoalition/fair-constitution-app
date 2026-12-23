@@ -195,7 +195,7 @@ class DeviceIdentity
         // The key of a device acts for the person who paired it. Only that person decides who owns it.
         $pairer = (string) $row->user_id === (string) $user->getKey();
         if (! $pairer && array_key_exists('owner_type', $d)) {
-            return 'Only the person who paired this device changes its owner.';
+            return __('Only the person who paired this device changes its owner.');
         }
         $set = [];
         if (array_key_exists('name', $d) && is_string($d['name']) && trim($d['name']) !== '') {
@@ -212,7 +212,7 @@ class DeviceIdentity
                 }
                 // A household's S3 screen opens locked. Any other S3 screen opens as the person who paired it, so only that person sets S3.
                 if ($level === 'S3' && ! $pairer && ($row->owner_type ?? 'person') !== 'household') {
-                    return 'Only the person who paired this device sets level S3.';
+                    return __('Only the person who paired this device sets level S3.');
                 }
                 $set['level'] = $level;
             }
@@ -221,7 +221,7 @@ class DeviceIdentity
                 // The new owner is checked against the person who paired the device: the key acts for that person.
                 $owner = $type === null ? null : $this->mayOwn((string) $row->user_id, $type, isset($d['owner_id']) ? (string) $d['owner_id'] : null);
                 if ($owner === null) {
-                    return 'The device cannot belong to that owner.';
+                    return __('The device cannot belong to that owner.');
                 }
                 $set['owner_type'] = $type;
                 $set['owner_id'] = $owner;

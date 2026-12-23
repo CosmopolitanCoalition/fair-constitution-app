@@ -66,7 +66,7 @@ class FormTools
             return null;
         }
 
-        return $raw !== '' && FormRegistry::exists($raw) ? (self::GUIDES[FormRegistry::canonical($raw)] ?? null) : null;
+        return $raw !== '' && FormRegistry::exists($raw) ? \App\Support\Words::of(self::GUIDES[FormRegistry::canonical($raw)] ?? null) : null;
     }
 
     /**
@@ -103,21 +103,20 @@ class FormTools
             if ($place !== null && ($entry === null || $entry['place'] !== $place)) {
                 continue;
             }
-            $forms[] = ['id' => $id, 'name' => (string) FormRegistry::FORMS[$id]['name'], 'place' => $entry['place'] ?? null,
+            $forms[] = ['id' => $id, 'name' => \App\Support\Words::of((string) FormRegistry::FORMS[$id]['name']), 'place' => $entry['place'] ?? null,
                 'can_file_here' => $entry !== null && $refusal === null];
         }
         if ($forms === []) {
-            return ['text' => $place === null ? 'Your roles allow no form right now.' : 'Your roles allow no form of that kind right now.', 'data' => ['forms' => [], 'roles' => $roles]];
+            return ['text' => $place === null ? __('Your roles allow no form right now.') : __('Your roles allow no form of that kind right now.'), 'data' => ['forms' => [], 'roles' => $roles]];
         }
         $mine = array_values(array_filter($forms, fn ($f) => $f['can_file_here']));
         $other = count($forms) - count($mine);
         $lines = array_map(fn ($f) => '- '.$f['name'].' ('.$f['id'].')', $mine);
         $text = $mine === []
-            ? 'Your roles allow '.count($forms).' forms. I cannot file any of them for you yet. You file them on their pages.'
-            : "Forms I can file for you after you approve:\n".implode("\n", $lines)
-                .($other > 0 ? "\nYour roles allow {$other} more. You file those on their pages." : '');
+            ? __('Your roles allow :count forms. I cannot file any of them for you yet. You file them on their pages.', ['count' => count($forms)])
+            : __("Forms I can file for you after you approve:\n:lines:value", ['lines' => implode("\n", $lines), 'value' => ($other > 0 ? "\n".__('Your roles allow :other more. You file those on their pages.', ['other' => $other]) : '')]);
 
-        return ['text' => $text."\nEach form still makes its own checks when it is filed.", 'data' => ['forms' => $forms, 'roles' => $roles]];
+        return ['text' => $text."\n".__('Each form still makes its own checks when it is filed.'), 'data' => ['forms' => $forms, 'roles' => $roles]];
     }
 
     /**
@@ -135,29 +134,29 @@ class FormTools
     {
         $raw = trim((string) (is_scalar($args['form_id'] ?? null) ? $args['form_id'] : ''));
         if ($raw === '') {
-            return 'Tell me which form to file. Ask "what can I file" for the list.';
+            return __('Tell me which form to file. Ask "what can I file" for the list.');
         }
         if (! FormRegistry::exists($raw)) {
-            return 'I do not know a form with the id '.mb_substr($raw, 0, 20).'. Ask "what can I file" for the list.';
+            return __('I do not know a form with the id :raw. Ask "what can I file" for the list.', ['raw' => mb_substr($raw, 0, 20)]);
         }
         $id = FormRegistry::canonical($raw);
-        $name = (string) FormRegistry::FORMS[$id]['name'];
+        $name = \App\Support\Words::of((string) FormRegistry::FORMS[$id]['name']);
         if (($refusal = FormFields::refusal($id)) !== null) {
-            return 'I cannot file '.$name.' for you. '.$refusal;
+            return __('I cannot file :name for you.', ['name' => $name]).' '.$refusal;
         }
         $entry = FormFields::for($id);
         if ($entry === null) {
-            return 'I do not have the field list of '.$name.' yet. File it on its page.';
+            return __('I do not have the field list of :name yet. File it on its page.', ['name' => $name]);
         }
         $given = $this->given($args);
         $known = array_column($entry['fields'], 'name');
         $skip = self::leftOut($args);
         foreach (array_keys($given) as $key) {
             if (FormFields::secret((string) $key)) {
-                return 'I never take a secret value or a ballot choice. Leave out "'.$key.'".';
+                return __('I never take a secret value or a ballot choice. Leave out ":key".', ['key' => $key]);
             }
             if (! in_array($key, $known, true)) {
-                return $name.' has no field named "'.mb_substr((string) $key, 0, 40).'". Its fields are: '.implode(', ', $known).'.';
+                return __(':name has no field named ":key". Its fields are: :known.', ['name' => $name, 'key' => mb_substr((string) $key, 0, 40), 'known' => implode(', ', $known)]);
             }
         }
         $ask = [];
@@ -170,7 +169,7 @@ class FormTools
             $has = array_key_exists($f['name'], $given) && ! self::blank($given[$f['name']]);
             if (! $has) {
                 if ($this->needed($f, $given) && ! ($f['sure'] === false && in_array($f['name'], $skip, true))) {
-                    $ask[] = '- '.$f['label'].self::hint($f).($f['sure'] === false ? ' Say "leave it out" when this filing does not need it.' : '');
+                    $ask[] = '- '.$f['label'].self::hint($f).($f['sure'] === false ? ' '.__('Say "leave it out" when this filing does not need it.') : '');
                 }
 
                 continue;
@@ -183,12 +182,12 @@ class FormTools
             }
         }
         if ($wrong !== []) {
-            return "I did not understand these values for {$name}:\n".implode("\n", $wrong);
+            return __("I did not understand these values for :name:\n:wrong", ['name' => $name, 'wrong' => implode("\n", $wrong)]);
         }
         if ($ask !== []) {
             $more = count($ask) - 1;
 
-            return "To file {$name} I still need:\n".$ask[0].($more > 0 ? "\nAfter that I ask for {$more} more." : '');
+            return __("To file :name I still need:\n:ask:value", ['name' => $name, 'ask' => $ask[0], 'value' => ($more > 0 ? "\n".__('After that I ask for :more more.', ['more' => $more]) : '')]);
         }
 
         return null;
@@ -206,7 +205,7 @@ class FormTools
         if (! FormRegistry::exists($raw) || ($entry = FormFields::for(FormRegistry::canonical($raw))) === null) {
             return ['Form: '.mb_substr($raw, 0, 40)];
         }
-        $lines = ['Form: '.$entry['name'].' ('.$entry['id'].')', 'Filed by: you, in your own name.'];
+        $lines = ['Form: '.$entry['name'].' ('.$entry['id'].')', __('Filed by: you, in your own name.')];
         foreach ($this->payload($entry, $this->given($args)) as $key => $value) {
             $label = (string) (collect($entry['fields'])->firstWhere('name', $key)['label'] ?? $key);
             $shown = match (true) {
@@ -231,32 +230,32 @@ class FormTools
     public function file(string $userId, array $args): array
     {
         if (($stop = $this->missing($args)) !== null) {
-            return ['text' => $stop.' Nothing was filed.', 'data' => ['filed' => false]];
+            return ['text' => $stop.' '.__('Nothing was filed.'), 'data' => ['filed' => false]];
         }
         $id = FormRegistry::canonical((string) $args['form_id']);
         $entry = FormFields::for($id);
         $user = User::query()->find($userId);
         if ($entry === null || $user === null) {
-            return ['text' => 'Nothing was filed. Your account was not found.', 'data' => ['filed' => false]];
+            return ['text' => __('Nothing was filed. Your account was not found.'), 'data' => ['filed' => false]];
         }
         try {
             $result = app(ConstitutionalEngine::class)->file($id, $user, $this->payload($entry, $this->given($args)));
         } catch (TrainingRequired $e) {
-            return ['text' => $entry['name'].' was not filed. This role asks for its training first. The lesson is at '.$e->lessonHref.'. File the form again after you pass it.',
+            return ['text' => __(':name was not filed. This role asks for its training first. The lesson is at :lesson_href. File the form again after you pass it.', ['name' => $entry['name'], 'lesson_href' => $e->lessonHref]),
                 'data' => ['filed' => false, 'refused' => 'training', 'lesson' => $e->lessonHref]];
         } catch (ConstitutionalViolation $e) {
-            return ['text' => $entry['name'].' was refused. '.$e->getMessage().' ('.$e->citationForAPerson().') Nothing was filed. The refusal is in the record, the same as for a filing from the page.',
+            return ['text' => __(':name was refused. :error (:citation_for_aperson) Nothing was filed. The refusal is in the record, the same as for a filing from the page.', ['name' => $entry['name'], 'error' => $e->getMessage(), 'citation_for_aperson' => $e->citationForAPerson()]),
                 'data' => ['filed' => false, 'refused' => 'rule', 'citation' => $e->citation]];
         } catch (ModelNotFoundException) {
-            return ['text' => $entry['name'].' was not filed. An item it names was not found.', 'data' => ['filed' => false, 'refused' => 'not-found']];
+            return ['text' => __(':name was not filed. An item it names was not found.', ['name' => $entry['name']]), 'data' => ['filed' => false, 'refused' => 'not-found']];
         } catch (\Throwable $e) {
             report($e);
 
-            return ['text' => $entry['name'].' was not filed. The box could not finish the filing.', 'data' => ['filed' => false, 'refused' => 'error']];
+            return ['text' => __(':name was not filed. The box could not finish the filing.', ['name' => $entry['name']]), 'data' => ['filed' => false, 'refused' => 'error']];
         }
         $seq = $result->entry->seq ?? null;
 
-        return ['text' => 'Filed: '.$entry['name'].'. It is in the record in your name'.($seq !== null ? ', entry '.$seq : '').'.',
+        return ['text' => __('Filed: :name. It is in the record in your name:value.', ['name' => $entry['name'], 'value' => $seq !== null ? ', entry '.$seq : '']),
             'data' => ['filed' => true, 'form_id' => $id, 'seq' => $seq]];
     }
 

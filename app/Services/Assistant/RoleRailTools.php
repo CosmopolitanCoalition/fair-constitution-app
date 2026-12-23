@@ -25,7 +25,7 @@ class RoleRailTools
             ->orderBy('m.term_ends_on')->limit(20)
             ->get(['j.name as place', 'm.seat_type', 'm.status', 'm.term_ends_on']);
         if ($rows->isEmpty()) {
-            return ['text' => 'You hold no legislature seat right now.', 'data' => ['seats' => []]];
+            return ['text' => __('You hold no legislature seat right now.'), 'data' => ['seats' => []]];
         }
         $seats = [];
         $lines = [];
@@ -36,6 +36,6 @@ class RoleRailTools
             $lines[] = '- '.$place.($ends !== null ? ', term ends '.$ends : '').($r->status === 'elected' ? ' (elected, not seated yet)' : '');
         }
 
-        return ['text' => "You hold these seats now:\n".implode("\n", $lines), 'data' => ['seats' => $seats]];
+        return ['text' => __("You hold these seats now:\n:lines", ['lines' => implode("\n", $lines)]), 'data' => ['seats' => $seats]];
     }
 }

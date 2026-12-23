@@ -104,7 +104,7 @@ class FoundationServeService
     public function buildFoundationPage(string $table, ?array $fromKey, int $pageSize): array
     {
         if (! in_array($table, self::tables(), true)) {
-            throw new InvalidArgumentException("'{$table}' is not a foundation table.");
+            throw new InvalidArgumentException(__('\':table\' is not a foundation table.', ['table' => $table]));
         }
 
         $keyCols = self::KEY_COLUMNS[$table];
@@ -221,7 +221,7 @@ class FoundationServeService
         }
 
         if ($columns === []) {
-            throw new InvalidArgumentException("Foundation table '{$table}' has no columns (not migrated?).");
+            throw new InvalidArgumentException(__('Foundation table \':table\' has no columns (not migrated?).', ['table' => $table]));
         }
 
         return [$columns, $geometry, $raster];

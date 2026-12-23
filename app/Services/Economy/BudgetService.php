@@ -43,7 +43,7 @@ class BudgetService
     public function draft(string $jurisdictionId, string $currencyId, string $fiscalLabel, array $lines, ?string $legislatureId = null): string
     {
         if ($lines === []) {
-            throw new InvalidArgumentException('A budget with no lines appropriates nothing.');
+            throw new InvalidArgumentException(__('A budget with no lines appropriates nothing.'));
         }
 
         $budgetId = (string) Str::uuid();
@@ -53,7 +53,7 @@ class BudgetService
 
             foreach ($lines as $line) {
                 if (bccomp((string) $line['amount'], '0', 6) !== 1) {
-                    throw new InvalidArgumentException('A budget line carries a positive amount.');
+                    throw new InvalidArgumentException(__('A budget line carries a positive amount.'));
                 }
                 $total = bcadd($total, (string) $line['amount'], 6);
             }
@@ -98,12 +98,12 @@ class BudgetService
             $budget = DB::table('budgets')->where('id', $budgetId)->lockForUpdate()->first();
 
             if ($budget === null) {
-                throw new InvalidArgumentException("Unknown budget [{$budgetId}].");
+                throw new InvalidArgumentException(__('Unknown budget [:budget_id].', ['budget_id' => $budgetId]));
             }
 
             if ($budget->status !== 'draft') {
                 throw new ConstitutionalViolation(
-                    'A budget is enacted once. Re-enacting it would appropriate the same money twice.',
+                    __('A budget is enacted once. Re-enacting it would appropriate the same money twice.'),
                     'Art. II §9 · as implemented'
                 );
             }

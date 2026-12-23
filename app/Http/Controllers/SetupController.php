@@ -444,7 +444,7 @@ class SetupController extends Controller
                 // otherwise (re-)dispatch the resumable, idempotent job and let the page poll progress.
                 $membership = $mirror->activeMirrorMembership();
                 if ($membership === null) {
-                    throw new \RuntimeException('No active mirror membership to resume. Re-join from the host.');
+                    throw new \RuntimeException(__('No active mirror membership to resume. Re-join from the host.'));
                 }
                 if ($membership->state !== \App\Models\ClusterMembership::STATE_LIVE) {
                     \App\Jobs\Federation\ClusterJoinJob::dispatch((string) $membership->id);
@@ -1887,9 +1887,8 @@ class SetupController extends Controller
             $m['live'] = [
                 'label'   => $labels === []
                     ? (count($cats) === 0 ? 'scan starting: 6 detectors'
-                                          : count($cats) . ' detectors done')
-                    : implode(' · ', array_slice($labels, 0, 3))
-                      . ' — ' . number_format($flagsSoFar) . ' flags',
+                                          : __(':count detectors done', ['count' => count($cats)]))
+                    : __(':labels — :flags_so_far flags', ['labels' => implode(' · ', array_slice($labels, 0, 3)), 'flags_so_far' => number_format($flagsSoFar)]),
                 'current' => $current,
                 'total'   => $totalUnits,
                 'unit'    => 'iso-batches',
@@ -3180,7 +3179,7 @@ class SetupController extends Controller
                 'key'           => "level:{$lvl}",
                 'kind'          => 'level',
                 'adm_level'     => $lvl,
-                'label'         => $levelLabels[$lvl] ?? "Level {$lvl}",
+                'label'         => $levelLabels[$lvl] ?? __('Level :lvl', ['lvl' => $lvl]),
                 'total'         => $c['total'],
                 'done'          => $c['done'],
                 'running'       => $c['running'],
@@ -4146,7 +4145,7 @@ class SetupController extends Controller
         if ($report['verify_review'] > 0 && ! $force) {
             return response()->json([
                 'ok'        => false,
-                'error'     => $report['verify_review'].' scope(s) did not pass verification. Resolve them, or finish with documented exclusions to record the outstanding list and proceed.',
+                'error'     => __(':verify_review scope(s) did not pass verification. Resolve them, or finish with documented exclusions to record the outstanding list and proceed.', ['verify_review' => $report['verify_review']]),
                 'readiness' => $report,
             ], 422);
         }

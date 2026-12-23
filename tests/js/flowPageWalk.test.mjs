@@ -58,8 +58,8 @@ const sayable = (k) => !/^(leg_value_|court_state_|court_ruling_|court_outcome_)
 function facts(service, mode, subject) {
     const civicA = nsOf('c_flow_civic_a');
     const found = mode === 'practice' || Boolean(subject);
-    if (service.startsWith('chamber.') || service === 'court.docket') {
-        const court = service === 'court.docket';
+    if (service.startsWith('chamber.') || service === 'court.docket' || service === 'court.floor') {
+        const court = service.startsWith('court.');
         const base = { service, status: 'read', words: '', found, who: court ? ['R-19', 'R-20'] : ['R-09'] };
         if (!found) return { ...base, lines: [lineOf(court ? 'court_none' : 'leg_floor_none', civicA), lineOf('gate_practice', civicA)], may_act: false, offer_practice: true };
         const keys = (court ? COURT_KEYS : CHAMBER_KEYS).filter(sayable);

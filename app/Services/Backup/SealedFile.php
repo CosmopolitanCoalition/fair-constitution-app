@@ -106,14 +106,14 @@ final class SealedFile
         $in = @fopen($from, 'rb');
         $out = @fopen("$to.part", 'wb');
         if ($in === false || $out === false) {
-            throw new \RuntimeException('Cannot write the backup file: '.basename($to));
+            throw new \RuntimeException(__('Cannot write the backup file: :to', ['to' => basename($to)]));
         }
         $fileKey = BackupSeal::fileKey($key, $label);
         $hash = hash_init('sha256');
         $bytes = 0;
         $put = function (string $text) use ($out, $hash, &$bytes, $to) {
             if (fwrite($out, $text) !== strlen($text)) {
-                throw new \RuntimeException('The disk took only a part of the backup file: '.basename($to));
+                throw new \RuntimeException(__('The disk took only a part of the backup file: :to', ['to' => basename($to)]));
             }
             hash_update($hash, $text);
             $bytes += strlen($text);
@@ -129,7 +129,7 @@ final class SealedFile
                 $tag = '';
                 $cipher = openssl_encrypt($piece, 'aes-256-gcm', $fileKey, OPENSSL_RAW_DATA, $iv, $tag, BackupSeal::aad($label, $index, $last), 16);
                 if ($cipher === false) {
-                    throw new \RuntimeException('The backup file could not be sealed.');
+                    throw new \RuntimeException(__('The backup file could not be sealed.'));
                 }
                 $put(pack('N', strlen($cipher)).$iv.$tag.$cipher);
                 $piece = $next;
@@ -150,7 +150,7 @@ final class SealedFile
         $in = @fopen($from, 'rb');
         $out = @fopen("$to.part", 'wb');
         if ($in === false || $out === false) {
-            throw new \RuntimeException('Cannot read the backup file: '.basename($from));
+            throw new \RuntimeException(__('Cannot read the backup file: :from', ['from' => basename($from)]));
         }
         try {
             $file = new self(function (int $offset, int $length) use ($in) {
@@ -161,7 +161,7 @@ final class SealedFile
             for ($at = 0; $at < $file->size(); $at += self::FRAME) {
                 $piece = $file->read($at, self::FRAME);
                 if (fwrite($out, $piece) !== strlen($piece)) {
-                    throw new \RuntimeException('The disk took only a part of the file: '.basename($to));
+                    throw new \RuntimeException(__('The disk took only a part of the file: :to', ['to' => basename($to)]));
                 }
             }
             // An empty file has one empty frame. It is opened too, so its seal is checked.
@@ -195,6 +195,6 @@ final class SealedFile
 
     private static function refused(string $label): \RuntimeException
     {
-        return new \RuntimeException(basename($label).': the sealed file does not open. It was changed, or the key is wrong.');
+        return new \RuntimeException(__(':label: the sealed file does not open. It was changed, or the key is wrong.', ['label' => basename($label)]));
     }
 }

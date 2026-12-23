@@ -55,7 +55,7 @@ class OrgSettingsService
     public function get(Organization $org, string $key, mixed $default = null): mixed
     {
         if (! array_key_exists($key, self::KEYS)) {
-            throw new InvalidArgumentException("Unknown organization setting [{$key}].");
+            throw new InvalidArgumentException(__('Unknown organization setting [:key].', ['key' => $key]));
         }
 
         $settings = $org->settings;
@@ -70,7 +70,7 @@ class OrgSettingsService
     public function set(Organization $org, string $key, mixed $value, User $actor): void
     {
         if (! array_key_exists($key, self::KEYS)) {
-            throw new InvalidArgumentException("Unknown organization setting [{$key}].");
+            throw new InvalidArgumentException(__('Unknown organization setting [:key].', ['key' => $key]));
         }
 
         $this->assertMaySteer($org, $actor);
@@ -168,7 +168,7 @@ class OrgSettingsService
 
         if (! $seated) {
             throw new RuntimeException(
-                'Only the organization\'s agent or a seated board member changes its settings.'
+                __('Only the organization\'s agent or a seated board member changes its settings.')
             );
         }
     }

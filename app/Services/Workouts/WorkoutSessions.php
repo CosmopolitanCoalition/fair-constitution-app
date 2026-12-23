@@ -55,20 +55,20 @@ class WorkoutSessions
     public function start(string $userId, ?string $programId, ?string $dayId, string $freeName = ''): array
     {
         if (! $this->ready()) {
-            return ['id' => null, 'error' => 'Workouts are not set up on this box yet.'];
+            return ['id' => null, 'error' => __('Workouts are not set up on this box yet.')];
         }
         $programName = '';
         $dayName = mb_substr(trim($freeName), 0, 80);
         if ($programId !== null) {
             $program = $this->programs->row($programId);
             if ($program === null || ! $this->programs->may($userId, $programId)) {
-                return ['id' => null, 'error' => 'That program was not found.'];
+                return ['id' => null, 'error' => __('That program was not found.')];
             }
             $day = $dayId !== null && Str::isUuid($dayId)
                 ? DB::table('workout_program_days')->where('id', $dayId)->where('program_id', $programId)->first()
                 : DB::table('workout_program_days')->where('program_id', $programId)->orderBy('position')->first();
             if ($day === null) {
-                return ['id' => null, 'error' => 'That day of the program was not found.'];
+                return ['id' => null, 'error' => __('That day of the program was not found.')];
             }
             $programName = (string) $program->name;
             $dayName = (string) $day->name;
@@ -96,7 +96,7 @@ class WorkoutSessions
             $started = false;
         }
         if (! $started) {
-            return ['id' => null, 'error' => self::ONE_LIVE];
+            return ['id' => null, 'error' => __(self::ONE_LIVE)];
         }
 
         return ['id' => $id, 'error' => null];
@@ -113,31 +113,31 @@ class WorkoutSessions
     {
         $session = $this->own($userId, $sessionId);
         if ($session === null) {
-            return ['id' => null, 'error' => 'That workout was not found.'];
+            return ['id' => null, 'error' => __('That workout was not found.')];
         }
         if ($session->state !== 'running') {
-            return ['id' => null, 'error' => 'That workout has ended.'];
+            return ['id' => null, 'error' => __('That workout has ended.')];
         }
         $entry = null;
         if (isset($data['exercise_id']) && $data['exercise_id'] !== '') {
             $entry = is_string($data['exercise_id']) ? $this->library->row($userId, $data['exercise_id']) : null;
             if ($entry === null) {
-                return ['id' => null, 'error' => 'That exercise is not in your library.'];
+                return ['id' => null, 'error' => __('That exercise is not in your library.')];
             }
         }
         $name = $entry !== null ? (string) $entry->name : mb_substr(trim(is_string($data['name'] ?? null) ? $data['name'] : ''), 0, 120);
         if ($name === '') {
-            return ['id' => null, 'error' => 'Name the exercise.'];
+            return ['id' => null, 'error' => __('Name the exercise.')];
         }
         $reps = self::bounded($data['reps'] ?? null, 1000, false);
         $weight = self::bounded($data['weight_kg'] ?? null, 1000, true);
         $seconds = self::bounded($data['seconds'] ?? null, 86400, false);
         if ($reps === false || $weight === false || $seconds === false) {
-            return ['id' => null, 'error' => 'Use numbers from 0 for the repetitions, the weight and the time.'];
+            return ['id' => null, 'error' => __('Use numbers from 0 for the repetitions, the weight and the time.')];
         }
         $count = DB::table('workout_sets')->where('session_id', $sessionId)->count();
         if ($count >= self::MAX_SETS) {
-            return ['id' => null, 'error' => 'This workout has the most sets one workout can hold.'];
+            return ['id' => null, 'error' => __('This workout has the most sets one workout can hold.')];
         }
         $same = DB::table('workout_sets')->where('session_id', $sessionId)->where('exercise_name', $name)->count();
         $now = now();
@@ -155,10 +155,10 @@ class WorkoutSessions
     {
         $session = $this->own($userId, $sessionId);
         if ($session === null) {
-            return 'That workout was not found.';
+            return __('That workout was not found.');
         }
         if ($session->state !== 'running') {
-            return 'That workout has already ended.';
+            return __('That workout has already ended.');
         }
         $state = in_array($state, ['done', 'stopped'], true) ? $state : 'done';
         DB::table('workout_sessions')->where('id', $sessionId)->update(['state' => $state, 'ended_at' => now(), 'updated_at' => now()]);
@@ -172,7 +172,7 @@ class WorkoutSessions
     {
         $session = $this->own($userId, $sessionId);
         if ($session === null) {
-            return 'That workout was not found.';
+            return __('That workout was not found.');
         }
         $this->stopRest($userId, $session);
         DB::transaction(function () use ($sessionId) {

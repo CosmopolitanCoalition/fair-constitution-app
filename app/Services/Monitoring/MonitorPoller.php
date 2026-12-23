@@ -72,7 +72,7 @@ class MonitorPoller
             }
             $client = ServiceUses::within(ServiceUses::CONNECT, fn () => $this->integrations->client((string) $source->user_id, (string) $source->provider));
             if ($client === null) {
-                $failed = 'The connection is off, or its key cannot be opened.';
+                $failed = __('The connection is off, or its key cannot be opened.');
             } elseif ($source->kind === 'zabbix') {
                 $this->readZabbix($source, $client);
             } else {
@@ -80,7 +80,7 @@ class MonitorPoller
             }
         } catch (Throwable $e) {
             // Only the adapters' own sentences are shown. Any other error is named in general words, so no address or key leaks.
-            $failed = $e instanceof MonitorReadFailed ? mb_substr($e->getMessage(), 0, 200) : 'The service did not answer.';
+            $failed = $e instanceof MonitorReadFailed ? mb_substr($e->getMessage(), 0, 200) : __('The service did not answer.');
         }
 
         return $this->done($source, $failed);
@@ -127,7 +127,7 @@ class MonitorPoller
     {
         $c = ServiceUses::within(ServiceUses::CONNECT, fn () => $this->integrations->load((string) $source->user_id, (string) $source->provider));
         if ($c === null) {
-            return 'The connection is off, or its key cannot be opened.';
+            return __('The connection is off, or its key cannot be opened.');
         }
         $snmp = SnmpDevice::client($c['config'], $c['secret']);
         if (is_string($snmp)) {
@@ -156,7 +156,7 @@ class MonitorPoller
         $prefix = $this->unifi->prefix($client);
         $siteId = $this->unifi->siteId($client, $siteName, $prefix);
         if ($siteId === null) {
-            return 'The UniFi controller has no site named '.mb_substr($siteName, 0, 40).'.';
+            return __('The UniFi controller has no site named :site_name.', ['site_name' => mb_substr($siteName, 0, 40)]);
         }
         $devices = $this->unifi->devices($client, $siteId, $size, $pages, $prefix);
         $this->network->devices($source, $devices['items']);

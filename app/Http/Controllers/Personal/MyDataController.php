@@ -43,7 +43,7 @@ class MyDataController extends Controller
 
     public function start(Request $r)
     {
-        abort_unless($this->exports->ready(), 503, 'This box has not finished its update. Try again later.');
+        abort_unless($this->exports->ready(), 503, __('This box has not finished its update. Try again later.'));
         $d = $r->validate(['include_media' => 'nullable|boolean']);
         $row = $this->exports->start($r->user(), (bool) ($d['include_media'] ?? false));
         if (is_string($row)) {
@@ -59,7 +59,7 @@ class MyDataController extends Controller
         $d = $r->validate(['password' => 'nullable|string|max:300', 'code' => 'nullable|string|max:20']);
         $this->reauth->demand($r->user(), $d['password'] ?? null, $d['code'] ?? null);
         $link = $this->exports->link($r->user(), $id);
-        abort_if($link === null, 404, 'That export is not ready.');
+        abort_if($link === null, 404, __('That export is not ready.'));
 
         return response()->json($link);
     }
@@ -68,8 +68,8 @@ class MyDataController extends Controller
     {
         $got = $this->exports->download($r->user(), $id, (string) $r->query('key', ''));
         abort_if($got['reason'] === 'missing', 404);
-        abort_if($got['reason'] === 'refused', 403, 'This download link is not right or has ended. Make a new link on the My data page.');
-        abort_if($got['reason'] === 'gone', 410, 'This archive was deleted. Ask for a new export.');
+        abort_if($got['reason'] === 'refused', 403, __('This download link is not right or has ended. Make a new link on the My data page.'));
+        abort_if($got['reason'] === 'gone', 410, __('This archive was deleted. Ask for a new export.'));
 
         return response()->download((string) $got['file'], (string) $got['name'], ['Content-Type' => 'application/zip', 'Cache-Control' => 'no-store']);
     }
@@ -85,17 +85,17 @@ class MyDataController extends Controller
     /** Closes the person's own account. The person is signed out at once. */
     public function closeAccount(Request $r)
     {
-        abort_unless($this->close->ready(), 503, 'This box has not finished its update. Try again later.');
+        abort_unless($this->close->ready(), 503, __('This box has not finished its update. Try again later.'));
         $d = $r->validate(['password' => 'nullable|string|max:300', 'code' => 'nullable|string|max:20', 'confirm' => 'required|string|max:255']);
         $user = $r->user();
-        abort_unless(mb_strtolower(trim($d['confirm'])) === mb_strtolower(trim((string) $user->email)), 422, 'Type your email address exactly as it is shown to confirm.');
+        abort_unless(mb_strtolower(trim($d['confirm'])) === mb_strtolower(trim((string) $user->email)), 422, __('Type your email address exactly as it is shown to confirm.'));
         $this->reauth->demand($user, $d['password'] ?? null, $d['code'] ?? null);
 
         $done = $this->close->close((string) $user->id, 'closed', (string) $user->id);
         if ($done['held'] !== []) {
-            return response()->json(['message' => 'Your account is not closed yet. You are the agent of an organization. Name a new agent or close it first.', 'holds' => $done['held']], 409);
+            return response()->json(['message' => __('Your account is not closed yet. You are the agent of an organization. Name a new agent or close it first.'), 'holds' => $done['held']], 409);
         }
-        abort_unless($done['changed'], 409, 'This account is already closed.');
+        abort_unless($done['changed'], 409, __('This account is already closed.'));
         Auth::guard('web')->logout();
         if ($r->hasSession()) {
             $r->session()->invalidate();

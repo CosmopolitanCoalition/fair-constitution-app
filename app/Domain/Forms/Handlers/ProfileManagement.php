@@ -78,8 +78,7 @@ class ProfileManagement implements FormHandler
 
         if ($userChanges === [] && $socialChanges === []) {
             throw new InvalidArgumentException(
-                'F-IND-002 requires at least one profile field: '
-                . implode(', ', [...self::ALLOWED_FIELDS, ...self::SOCIAL_FIELDS]) . '.'
+                __('F-IND-002 requires at least one profile field: :value.', ['value' => implode(', ', [...self::ALLOWED_FIELDS, ...self::SOCIAL_FIELDS])])
             );
         }
 
@@ -133,7 +132,7 @@ class ProfileManagement implements FormHandler
 
             if (! preg_match('/^[a-z0-9][a-z0-9_-]{2,63}$/', $handle)) {
                 throw new InvalidArgumentException(
-                    'A handle is 3–64 characters: lowercase letters, digits, hyphen or underscore, starting with a letter or digit.'
+                    __('A handle is 3–64 characters: lowercase letters, digits, hyphen or underscore, starting with a letter or digit.')
                 );
             }
 
@@ -144,7 +143,7 @@ class ProfileManagement implements FormHandler
                 ->exists();
 
             if ($taken) {
-                throw new InvalidArgumentException('That handle is already taken: pick another.');
+                throw new InvalidArgumentException(__('That handle is already taken: pick another.'));
             }
 
             $out['handle'] = $handle;
@@ -154,7 +153,7 @@ class ProfileManagement implements FormHandler
             $bio = trim((string) $changes['bio']);
 
             if (mb_strlen($bio) > self::BIO_MAX) {
-                throw new InvalidArgumentException('A bio is at most ' . self::BIO_MAX . ' characters.');
+                throw new InvalidArgumentException(__('A bio is at most :bio_max characters.', ['bio_max' => self::BIO_MAX]));
             }
 
             $out['bio'] = $bio;
@@ -170,7 +169,7 @@ class ProfileManagement implements FormHandler
 
             if (! in_array($visibility, $allowed, true)) {
                 throw new InvalidArgumentException(
-                    'Visibility is one of: ' . implode(', ', $allowed) . '.'
+                    __('Visibility is one of: :allowed.', ['allowed' => implode(', ', $allowed)])
                 );
             }
 

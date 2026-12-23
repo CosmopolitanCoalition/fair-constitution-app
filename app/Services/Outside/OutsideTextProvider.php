@@ -24,11 +24,11 @@ class OutsideTextProvider implements TextProvider
     {
         $address = OutsideThreads::normalize('telephone', $toNumber);
         if ($address === null) {
-            return 'That number is not one I can text.';
+            return __('That number is not one I can text.');
         }
         $threads = app(OutsideThreads::class);
         $held = $threads->reply($userId, (string) $threads->open($userId, 'telephone', $address, $toName)->id, $body);
 
-        return is_string($held) ? $held : 'Your text to '.$toName.' is held. Open People outside the mesh and press Send.';
+        return is_string($held) ? $held : __('Your text to :to_name is held. Open People outside the mesh and press Send.', ['to_name' => $toName]);
     }
 }

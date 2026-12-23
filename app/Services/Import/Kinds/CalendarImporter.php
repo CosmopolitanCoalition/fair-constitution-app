@@ -95,7 +95,7 @@ class CalendarImporter implements FileImporter
                 }
                 $id = StoreCall::idOf($answer);
 
-                return $id === null ? 'The event was not saved.' : ['id' => $id];
+                return $id === null ? __('The event was not saved.') : ['id' => $id];
             });
         }
 

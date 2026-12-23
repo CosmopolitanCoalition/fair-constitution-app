@@ -103,12 +103,12 @@ class CertGrantLedger
     {
         $peer = FederationPeer::query()->where('server_id', $peerServerId)->whereNull('deleted_at')->first();
         if ($peer === null || $peer->public_key === null) {
-            return 'The box is no longer a linked box of this box.';
+            return __('The box is no longer a linked box of this box.');
         }
         try {
             $minted = $this->grants->mint($domain, $subdomain, (string) $peer->server_id, (string) $peer->public_key);
         } catch (Throwable $e) {
-            return 'Cannot mint the grant: '.$e->getMessage();
+            return __('Cannot mint the grant: :error', ['error' => $e->getMessage()]);
         }
         try {
             $resp = $this->mux->reach((string) $peer->server_id, 'POST', '/api/federation/cert-grant', [
@@ -118,7 +118,7 @@ class CertGrantLedger
             return 'Delivery failed: '.$e->getMessage();
         }
         if (! $resp->successful()) {
-            return "Grantee refused the grant (HTTP {$resp->status()}): ".(string) $resp->body();
+            return __('Grantee refused the grant (HTTP :status): :body', ['status' => $resp->status(), 'body' => (string) $resp->body()]);
         }
         $this->record($minted['grant']);
 
@@ -134,7 +134,7 @@ class CertGrantLedger
     {
         $dir = dirname($this->path());
         if (! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) {
-            throw new \RuntimeException('Could not create the broker grant directory.');
+            throw new \RuntimeException(__('Could not create the broker grant directory.'));
         }
         file_put_contents($this->path(), json_encode($all, JSON_PRETTY_PRINT), LOCK_EX);
         @chmod($this->path(), 0600);

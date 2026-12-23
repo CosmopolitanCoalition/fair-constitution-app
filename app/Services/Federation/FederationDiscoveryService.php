@@ -333,7 +333,7 @@ class FederationDiscoveryService
         $lanError = null;
         if ($includeLan) {
             if (! config('cga.federation_lan_discovery')) {
-                $lanError = 'Looking on the home network is switched off on this box.';
+                $lanError = __('Looking on the home network is switched off on this box.');
             } else {
                 try {
                     $found = array_merge($found, $this->discoverOnLan((string) $lanCidr));
@@ -488,13 +488,13 @@ class FederationDiscoveryService
 
         $netLong = ip2long($network);
         if ($netLong === false || ! filter_var($network, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-            throw new \InvalidArgumentException('Only IPv4 LAN ranges are supported for the local sweep.');
+            throw new \InvalidArgumentException(__('Only IPv4 LAN ranges are supported for the local sweep.'));
         }
         if ($prefix < 24 || $prefix > 32) {
-            throw new \InvalidArgumentException('The local sweep is capped at a /24 (use a /24 or smaller range).');
+            throw new \InvalidArgumentException(__('The local sweep is capped at a /24 (use a /24 or smaller range).'));
         }
         if (! $this->isPrivateIpv4($network)) {
-            throw new \InvalidArgumentException('The local sweep only scans your own private network (10/8, 172.16/12, 192.168/16).');
+            throw new \InvalidArgumentException(__('The local sweep only scans your own private network (10/8, 172.16/12, 192.168/16).'));
         }
 
         $mask = $prefix === 32 ? 0xFFFFFFFF : (~((1 << (32 - $prefix)) - 1)) & 0xFFFFFFFF;

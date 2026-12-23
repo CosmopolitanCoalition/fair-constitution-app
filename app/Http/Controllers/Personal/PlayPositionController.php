@@ -75,7 +75,7 @@ class PlayPositionController extends Controller
     /** A display a guest uses, or a locked display, reads no position of the last member. */
     private function refuseSharedDisplay(Request $request): void
     {
-        abort_if(DisplaySession::mode($request) !== null, 403, 'This display keeps positions on the device only.');
+        abort_if(DisplaySession::mode($request) !== null, 403, __('This display keeps positions on the device only.'));
     }
 
     private function me(Request $request): string

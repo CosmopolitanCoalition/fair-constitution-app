@@ -82,7 +82,7 @@ class NodeMailConfig
     {
         $dir = $this->dir();
         if (! is_dir($dir) && ! @mkdir($dir, 0750, true) && ! is_dir($dir)) {
-            throw new \RuntimeException('The folder could not be made: '.$dir);
+            throw new \RuntimeException(__('The folder could not be made: :dir', ['dir' => $dir]));
         }
         $written = [];
         foreach ($this->files() as $name => $text) {
@@ -91,14 +91,14 @@ class NodeMailConfig
                 continue;
             }
             if (@file_put_contents($path, $text) === false) {
-                throw new \RuntimeException('The file could not be written: '.$path);
+                throw new \RuntimeException(__('The file could not be written: :path', ['path' => $path]));
             }
             $written[] = $name;
         }
         $secretFile = $dir.DIRECTORY_SEPARATOR.'inbound.secret';
         if (trim((string) config('nodemail.inbound_secret', '')) === '' && ! is_file($secretFile)) {
             if (@file_put_contents($secretFile, Str::random(48)."\n") === false) {
-                throw new \RuntimeException('The file could not be written: '.$secretFile);
+                throw new \RuntimeException(__('The file could not be written: :secret_file', ['secret_file' => $secretFile]));
             }
             @chmod($secretFile, 0640);
             $written[] = 'inbound.secret';
@@ -178,7 +178,7 @@ class NodeMailConfig
             }
             @chmod($path, 0640);
             if (@file_put_contents($path, $text) === false) {
-                throw new \RuntimeException('The file could not be written: '.$path);
+                throw new \RuntimeException(__('The file could not be written: :path', ['path' => $path]));
             }
             $written[] = $name;
         }

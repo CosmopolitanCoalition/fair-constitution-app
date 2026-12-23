@@ -48,7 +48,7 @@ class VoiceSatelliteApiController extends Controller
         $utterance = (string) $request->header('X-Utterance', '');
         $seq = (string) $request->header('X-Seq', '');
         $rate = (string) $request->header('X-Rate', '');
-        abort_unless(preg_match('/^[a-f0-9]{16,64}$/', $utterance) === 1 && ctype_digit($seq) && ctype_digit($rate), 422, 'The piece of audio has no request id, number or sample rate.');
+        abort_unless(preg_match('/^[a-f0-9]{16,64}$/', $utterance) === 1 && ctype_digit($seq) && ctype_digit($rate), 422, __('The piece of audio has no request id, number or sample rate.'));
         $refused = $this->satellite->addChunk($this->keyId($request), $utterance, (int) $seq, (int) $rate, (string) $request->getContent());
         abort_if($refused !== null, $refused[0] ?? 422, $refused[1] ?? '');
 
@@ -70,7 +70,7 @@ class VoiceSatelliteApiController extends Controller
             'carry' => ['nullable', 'string', 'max:24000'],
         ]);
         $audio = $this->satellite->take($this->keyId($request), $data['utterance']);
-        abort_if($audio === null, 410, 'The audio of this request is gone. Say it again.');
+        abort_if($audio === null, 410, __('The audio of this request is gone. Say it again.'));
         // Lane satellite-node (W-0726): a satellite node that cannot process speech sends it to the person's main node.
         if (\App\Services\Satellite\VoiceRelay::sendsToMain()) {
             $answer = app(\App\Services\Satellite\VoiceRelay::class)->turn($request->user(), $audio, array_intersect_key($data, array_flip(['session', 'tz', 'history', 'wakeless'])));
@@ -154,7 +154,7 @@ class VoiceSatelliteApiController extends Controller
 
             return response(json_encode(['fault' => 'tts_down', 'message' => VoiceFailures::sentence('tts_down')]), 503, ['Content-Type' => 'application/json']);
         }
-        abort_if(strlen($wav) > $b['reply_max_bytes'], 413, 'The spoken answer is too long.');
+        abort_if(strlen($wav) > $b['reply_max_bytes'], 413, __('The spoken answer is too long.'));
 
         // The speech is made for this answer and kept nowhere.
         return response($wav, 200, ['Content-Type' => 'audio/wav', 'Cache-Control' => 'no-store']);
@@ -171,8 +171,8 @@ class VoiceSatelliteApiController extends Controller
         [$row, $refusal] = $this->satellite->device((string) $request->user()->id, $this->keyId($request), $request->header('X-Room'));
         if ($row === null) {
             throw new HttpException(403, $refusal === 'room'
-                ? 'This satellite was paired for another room. Pair it again for this room.'
-                : 'Only a paired voice device can send audio. Pair it under Settings, Apps and devices.');
+                ? __('This satellite was paired for another room. Pair it again for this room.')
+                : __('Only a paired voice device can send audio. Pair it under Settings, Apps and devices.'));
         }
         $this->satellite->seen($row);
 

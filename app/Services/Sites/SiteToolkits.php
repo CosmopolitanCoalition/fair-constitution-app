@@ -199,13 +199,13 @@ class SiteToolkits
     {
         $r = $this->find($site, $id);
         if (! in_array($state, self::STATES, true) || ($state !== (string) $r->state && ! in_array($state, self::NEXT[(string) $r->state] ?? [], true))) {
-            throw new SiteRefused('A request that is "'.$r->state.'" cannot go to that state.');
+            throw new SiteRefused(__('A request that is ":state" cannot go to that state.', ['state' => $r->state]));
         }
         $set = ['state' => $state, 'state_at' => now(), 'state_by' => $userId, 'updated_at' => now()];
         if ($tracking !== null) {
             $tracking = trim((string) preg_replace('/\s+/u', ' ', TextMarks::plain($tracking, 240)));
             if ($tracking !== '' && ! in_array($state, ['sent', 'received'], true)) {
-                throw new SiteRefused('A tracking code goes with a request that is sent.');
+                throw new SiteRefused(__('A tracking code goes with a request that is sent.'));
             }
             $set['tracking'] = $tracking === '' ? null : Crypt::encryptString(mb_substr($tracking, 0, 120));
         }
@@ -220,19 +220,19 @@ class SiteToolkits
     {
         $r = $this->find($site, $id);
         if (! app()->bound(ToolkitFulfilment::class)) {
-            throw new SiteRefused('No print service is connected on this box yet. Send the toolkit yourself, then mark the request as sent.');
+            throw new SiteRefused(__('No print service is connected on this box yet. Send the toolkit yourself, then mark the request as sent.'));
         }
         if ((string) $r->state !== 'approved') {
-            throw new SiteRefused('Approve the request first.');
+            throw new SiteRefused(__('Approve the request first.'));
         }
         $service = app(ToolkitFulfilment::class);
         try {
             $out = $service->send(['id' => (string) $r->id, 'place' => (string) ($r->place_name ?? ''), 'details' => $this->details($r)]);
         } catch (\Throwable) {
-            $out = ['ok' => false, 'tracking' => null, 'message' => 'The print service did not answer.'];
+            $out = ['ok' => false, 'tracking' => null, 'message' => __('The print service did not answer.')];
         }
         if (! ($out['ok'] ?? false)) {
-            throw new SiteRefused('The print service did not take the order: '.(string) ($out['message'] ?? 'no answer.'));
+            throw new SiteRefused(__('The print service did not take the order: :message', ['message' => (string) ($out['message'] ?? 'no answer.')]));
         }
         $this->setState($site, $userId, (string) $r->id, 'sent', (string) ($out['tracking'] ?? ''));
 
@@ -250,10 +250,10 @@ class SiteToolkits
     public function import(object $site, array $columns, array $rows): array
     {
         if (! self::ready()) {
-            throw new SiteRefused('This box is not ready for toolkit requests yet.');
+            throw new SiteRefused(__('This box is not ready for toolkit requests yet.'));
         }
         if (count($rows) > self::IMPORT_CHUNK) {
-            throw new SiteRefused('Send up to '.self::IMPORT_CHUNK.' rows in one call.');
+            throw new SiteRefused(__('Send up to :import_chunk rows in one call.', ['import_chunk' => self::IMPORT_CHUNK]));
         }
         $map = [];
         foreach (self::COLUMNS as $key) {
@@ -263,7 +263,7 @@ class SiteToolkits
             }
         }
         if (! isset($map['place']) || (! isset($map['name']) && ! isset($map['email']) && ! isset($map['address']))) {
-            throw new SiteRefused('Match the place column, and the name, the email or the address column.');
+            throw new SiteRefused(__('Match the place column, and the name, the email or the address column.'));
         }
         $byName = [];
         foreach ($this->places() as $p) {
@@ -320,7 +320,7 @@ class SiteToolkits
                 continue;
             }
             if ($kept + count($insert) >= self::MAX_KEPT) {
-                throw new SiteRefused('A site keeps up to '.self::MAX_KEPT.' toolkit requests.');
+                throw new SiteRefused(__('A site keeps up to :max_kept toolkit requests.', ['max_kept' => self::MAX_KEPT]));
             }
             $out['no_place'] += $r['_no_place'] ? 1 : 0;
             $out['state_unknown'] += $r['_unknown'] ? 1 : 0;
@@ -408,7 +408,7 @@ class SiteToolkits
     {
         $r = self::ready() && Str::isUuid($id) ? DB::table('site_toolkit_requests')->where('site_id', $site->id)->where('id', strtolower($id))->first() : null;
         if ($r === null) {
-            throw new SiteRefused('That request was not found.');
+            throw new SiteRefused(__('That request was not found.'));
         }
 
         return $r;

@@ -121,8 +121,8 @@ class WakeWordReports
     public static function problem(string $word, string $reason): string
     {
         return $reason === 'not_found'
-            ? "The wake word model for {$word} is missing, so add its files to the wakewords folder or remove it from the settings."
-            : "The wake word model for {$word} did not load, so train it again or remove it from the settings.";
+            ? __('The wake word model for :word is missing, so add its files to the wakewords folder or remove it from the settings.', ['word' => $word])
+            : __('The wake word model for :word did not load, so train it again or remove it from the settings.', ['word' => $word]);
     }
 
     private static function key(string $userId): string

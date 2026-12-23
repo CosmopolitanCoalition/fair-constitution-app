@@ -101,11 +101,11 @@ class WorkoutLive
     public function begin(string $userId, ?string $programId, ?string $dayId, string $name = ''): array
     {
         if (! $this->ready()) {
-            return ['state' => null, 'error' => 'Workouts are not set up on this box yet.', 'running' => false];
+            return ['state' => null, 'error' => __('Workouts are not set up on this box yet.'), 'running' => false];
         }
         $out = $this->sessions->start($userId, $programId, $dayId, $name);
         if ($out['error'] !== null) {
-            return ['state' => $this->state($userId), 'error' => $out['error'], 'running' => $out['error'] === WorkoutSessions::ONE_LIVE];
+            return ['state' => $this->state($userId), 'error' => $out['error'], 'running' => $out['error'] === __(WorkoutSessions::ONE_LIVE)];
         }
         $this->feed->record($userId, 'workout', (string) $out['id'], 'added');
 
@@ -163,14 +163,14 @@ class WorkoutLive
     public function act(string $userId, string $act, array $input = [], ?int $rev = null): array
     {
         if (! in_array($act, self::ACTS, true)) {
-            return ['state' => $this->state($userId), 'error' => 'That is not a workout step.', 'said' => ''];
+            return ['state' => $this->state($userId), 'error' => __('That is not a workout step.'), 'said' => ''];
         }
         $row = $this->settle($userId);
         if ($row === null) {
-            return ['state' => null, 'error' => 'No workout is running.', 'said' => ''];
+            return ['state' => null, 'error' => __('No workout is running.'), 'said' => ''];
         }
         if ($rev !== null && $rev !== (int) $row->live_rev) {
-            return ['state' => $this->state($userId), 'error' => self::CHANGED, 'said' => '', 'conflict' => true];
+            return ['state' => $this->state($userId), 'error' => __(self::CHANGED), 'said' => '', 'conflict' => true];
         }
         if ($act === 'toggle') {
             $act = $row->paused_at !== null ? 'resume' : 'pause';
@@ -189,7 +189,7 @@ class WorkoutLive
         }
 
         return ['state' => $this->state($userId), 'error' => $out['error'], 'said' => $out['said']]
-            + ($out['error'] === self::CHANGED ? ['conflict' => true] : []);
+            + ($out['error'] === __(self::CHANGED) ? ['conflict' => true] : []);
     }
 
     // ── The steps ────────────────────────────────────────────────────────────────────────────
@@ -203,7 +203,7 @@ class WorkoutLive
     private function done(string $userId, object $row, array $input): array
     {
         if ($row->paused_at !== null) {
-            return ['error' => 'The workout is paused. Resume it first.', 'said' => ''];
+            return ['error' => __('The workout is paused. Resume it first.'), 'said' => ''];
         }
         // A timed step that waits is started by the same press: the clock then says when it is done.
         if ($this->waits($row)) {
@@ -227,10 +227,10 @@ class WorkoutLive
     private function start(string $userId, object $row): array
     {
         if ($row->paused_at !== null) {
-            return ['error' => 'The workout is paused. Resume it first.', 'said' => ''];
+            return ['error' => __('The workout is paused. Resume it first.'), 'said' => ''];
         }
         if (! $this->waits($row)) {
-            return ['error' => $this->workReady() && $row->work_ends_at !== null ? 'The timer of this step runs already.' : 'This step has no time. Say done when the set is finished.', 'said' => ''];
+            return ['error' => $this->workReady() && $row->work_ends_at !== null ? __('The timer of this step runs already.') : __('This step has no time. Say done when the set is finished.'), 'said' => ''];
         }
         $entry = self::entry($this->plan($row), $this->rounds($row), (int) $row->live_index);
         $seconds = self::timed($entry);
@@ -239,7 +239,7 @@ class WorkoutLive
         }
         $this->cancelRest($userId, $row);
 
-        return ['error' => null, 'said' => 'Go. '.$entry['name'].' for '.$seconds.' seconds.'];
+        return ['error' => null, 'said' => __('Go. :name for :seconds seconds.', ['name' => $entry['name'], 'seconds' => $seconds])];
     }
 
     /**
@@ -260,12 +260,12 @@ class WorkoutLive
         $index = (int) $row->live_index;
         $set = max(1, (int) $row->live_set);
         if ($plan !== [] && $index >= $steps) {
-            return ['error' => 'Every set of the plan is done. End the workout, or go back.', 'said' => ''];
+            return ['error' => __('Every set of the plan is done. End the workout, or go back.'), 'said' => ''];
         }
         $typed = is_string($input['name'] ?? null) ? trim($input['name']) : '';
         $name = $typed !== '' && $plan === [] ? mb_substr($typed, 0, 120) : (string) ($current['name'] ?? '');
         if ($name === '') {
-            return ['error' => 'Name the exercise first.', 'said' => ''];
+            return ['error' => __('Name the exercise first.'), 'said' => ''];
         }
         // The plan's entry is used while the person still reads it. A removed entry leaves the name.
         $exerciseId = $plan !== [] || $typed === '' ? ($current['exercise_id'] ?? null) : null;
@@ -311,10 +311,10 @@ class WorkoutLive
             DB::table('workout_sessions')->where('id', $row->id)->update(['work_ends_at' => ($at ?? now())->copy()->utc()->addSeconds($nextTimed), 'work_left_seconds' => null]);
         }
         if ($last) {
-            return ['error' => null, 'said' => 'That was the last set. Say end workout when you are ready.'];
+            return ['error' => null, 'said' => __('That was the last set. Say end workout when you are ready.')];
         }
 
-        return ['error' => null, 'said' => $rest > 0 ? 'Set done. Rest for '.$rest.' seconds.' : 'Set done.'];
+        return ['error' => null, 'said' => $rest > 0 ? __('Set done. Rest for :rest seconds.', ['rest' => $rest]) : __('Set done.')];
     }
 
     /**
@@ -327,16 +327,16 @@ class WorkoutLive
     {
         $plan = $this->plan($row);
         if ($plan === []) {
-            return ['error' => 'This workout has no plan to move through.', 'said' => ''];
+            return ['error' => __('This workout has no plan to move through.'), 'said' => ''];
         }
         $index = (int) $row->live_index;
         $rounds = $this->rounds($row);
         $count = count($plan) * $rounds;
         if ($by > 0 && $index >= $count) {
-            return ['error' => 'This is the end of the plan.', 'said' => ''];
+            return ['error' => __('This is the end of the plan.'), 'said' => ''];
         }
         if ($by < 0 && $index <= 0) {
-            return ['error' => 'This is the first exercise.', 'said' => ''];
+            return ['error' => __('This is the first exercise.'), 'said' => ''];
         }
         $to = $by > 0 ? $index + 1 : min($index, $count) - 1;
         if (! $this->claim($row, ['live_index' => $to, 'live_set' => 1] + $this->cleared())) {
@@ -344,7 +344,7 @@ class WorkoutLive
         }
         $this->cancelRest($userId, $row);
         if ($to >= $count) {
-            return ['error' => null, 'said' => 'That was the last exercise. Say end workout when you are ready.'];
+            return ['error' => null, 'said' => __('That was the last exercise. Say end workout when you are ready.')];
         }
 
         return ['error' => null, 'said' => ($by > 0 ? 'Next: ' : 'Back to ').self::entry($plan, $rounds, $to)['name'].'.'];
@@ -354,7 +354,7 @@ class WorkoutLive
     private function pause(string $userId, object $row): array
     {
         if ($row->paused_at !== null) {
-            return ['error' => 'The workout is paused already.', 'said' => ''];
+            return ['error' => __('The workout is paused already.'), 'said' => ''];
         }
         $rest = $this->rest($row);
         $restLive = $rest !== null && ! $rest['paused'] && $rest['seconds_left'] > 0;
@@ -368,20 +368,20 @@ class WorkoutLive
             $set += ['work_ends_at' => null, 'work_left_seconds' => $workLeft];
         }
         if (! $this->claim($row, $set)) {
-            return ['error' => self::CHANGED, 'said' => ''];
+            return ['error' => __(self::CHANGED), 'said' => ''];
         }
         if ($row->rest_timer_id !== null && Timers::ready()) {
             $restLive ? $this->timers->pause($userId, (string) $row->rest_timer_id) : $this->timers->cancel($userId, (string) $row->rest_timer_id);
         }
 
-        return ['error' => null, 'said' => 'Paused. Say resume to go on.'];
+        return ['error' => null, 'said' => __('Paused. Say resume to go on.')];
     }
 
     /** @return array{error: ?string, said: string} */
     private function resume(string $userId, object $row): array
     {
         if ($row->paused_at === null) {
-            return ['error' => 'The workout is not paused.', 'said' => ''];
+            return ['error' => __('The workout is not paused.'), 'said' => ''];
         }
         $set = ['paused_at' => null];
         $left = $row->rest_left_seconds !== null ? (int) $row->rest_left_seconds : 0;
@@ -391,7 +391,7 @@ class WorkoutLive
             $set += ['work_ends_at' => now()->utc()->addSeconds(max(1, (int) $row->work_left_seconds)), 'work_left_seconds' => null];
         }
         if (! $this->claim($row, $set)) {
-            return ['error' => self::CHANGED, 'said' => ''];
+            return ['error' => __(self::CHANGED), 'said' => ''];
         }
         if ($ends !== null && $row->rest_timer_id !== null && Timers::ready()) {
             $timer = $this->timers->resume($userId, (string) $row->rest_timer_id);
@@ -401,7 +401,7 @@ class WorkoutLive
             }
         }
 
-        return ['error' => null, 'said' => 'Going on.'];
+        return ['error' => null, 'said' => __('Going on.')];
     }
 
     /** @return array{error: ?string, said: string} */
@@ -417,7 +417,7 @@ class WorkoutLive
         }
         $count = DB::table('workout_sets')->where('session_id', $row->id)->count();
 
-        return ['error' => null, 'said' => 'Workout ended. '.$count.' '.($count === 1 ? 'set' : 'sets').' recorded.'];
+        return ['error' => null, 'said' => __('Workout ended. :count :value recorded.', ['count' => $count, 'value' => $count === 1 ? 'set' : 'sets'])];
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────────────────────

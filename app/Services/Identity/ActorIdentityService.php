@@ -24,7 +24,7 @@ class ActorIdentityService
     public function enrollDevice(User $user, string $devicePublicKey, ?string $label = null): ActorDevice
     {
         if (trim($devicePublicKey) === '') {
-            throw new InvalidArgumentException('A device public key is required.');
+            throw new InvalidArgumentException(__('A device public key is required.'));
         }
 
         $device = ActorDevice::query()->firstOrCreate(

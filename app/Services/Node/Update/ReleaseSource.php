@@ -29,17 +29,17 @@ class ReleaseSource
             'migrations' => [], 'irreversible' => [], 'assets' => false, 'error' => null];
         $repo = (string) config('node_update.repository');
         if (preg_match(self::REPOSITORY, $repo) !== 1) {
-            return ['error' => 'The code source of this box is not set.'] + $out;
+            return ['error' => __('The code source of this box is not set.')] + $out;
         }
         $seconds = max(3, (int) config('node_update.http_seconds', 20));
         try {
             $res = Http::timeout($seconds)->acceptJson()->withHeaders(['User-Agent' => 'statecraft-node-update'])
                 ->get(sprintf((string) config('node_update.releases_url'), $repo), ['per_page' => 20]);
         } catch (\Throwable) {
-            return ['error' => 'The code source did not answer. Check the internet connection of this box.'] + $out;
+            return ['error' => __('The code source did not answer. Check the internet connection of this box.')] + $out;
         }
         if (! $res->successful() || ! is_array($res->json())) {
-            return ['error' => 'The code source gave no list of releases (answer '.$res->status().').'] + $out;
+            return ['error' => __('The code source gave no list of releases (answer :status).', ['status' => $res->status()])] + $out;
         }
         $release = null;
         foreach (array_slice($res->json(), 0, 20) as $r) {
@@ -64,11 +64,11 @@ class ReleaseSource
             $file = Http::timeout($seconds)->withHeaders(['User-Agent' => 'statecraft-node-update'])
                 ->get(sprintf((string) config('node_update.release_file_url'), $repo, $tag));
         } catch (\Throwable) {
-            return ['error' => 'The release file of '.$tag.' could not be read.'] + $out;
+            return ['error' => __('The release file of :tag could not be read.', ['tag' => $tag])] + $out;
         }
         $m = $file->successful() ? json_decode((string) $file->body(), true) : null;
         if (! is_array($m) || ($m['version'] ?? null) !== substr($tag, 1)) {
-            return ['error' => 'The release '.$tag.' has no release file, so this box cannot install it.'] + $out;
+            return ['error' => __('The release :tag has no release file, so this box cannot install it.', ['tag' => $tag])] + $out;
         }
         $out['version'] = substr($tag, 1);
         $out['migrations'] = self::names($m['migrations'] ?? []);

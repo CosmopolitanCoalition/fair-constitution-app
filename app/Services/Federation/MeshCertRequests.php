@@ -52,7 +52,7 @@ class MeshCertRequests
         $lines = [];
         $fail = fn (string $message) => ['ok' => false, 'message' => $message, 'fqdn' => $fqdn, 'lines' => $lines];
         if (! TlsSites::isName($fqdn)) {
-            return $fail("The name {$fqdn} is not a valid name.");
+            return $fail(__('The name :fqdn is not a valid name.', ['fqdn' => $fqdn]));
         }
 
         $kc = $this->client->generateKeyAndCsr($fqdn);
@@ -63,14 +63,14 @@ class MeshCertRequests
         if (is_string($file) && $file !== '') {
             $loaded = json_decode((string) @file_get_contents($file), true);
             if (! is_array($loaded) || ! isset($loaded['grant'], $loaded['grant_signature'])) {
-                return $fail("Grant file {$file} is missing or malformed (expected {grant, grant_signature}).");
+                return $fail(__('Grant file :file is missing or malformed (expected {grant, grant_signature}).', ['file' => $file]));
             }
             $grant = (array) $loaded['grant'];
             $grantSig = (string) $loaded['grant_signature'];
         } elseif (($delivered = $this->grantStore->get($fqdn)) !== null && (int) ($delivered['grant']['expires_at'] ?? 0) > now()->getTimestamp()) {
             $grant = $delivered['grant'];
             $grantSig = $delivered['grant_signature'];
-            $lines[] = "Using a cert_grant delivered to this box over the mesh for {$fqdn}.";
+            $lines[] = __('Using a cert_grant delivered to this box over the mesh for :fqdn.', ['fqdn' => $fqdn]);
         } else {
             try {
                 $minted = $this->grants->mint($domain, $subdomain, $this->identity->serverId(), $this->identity->publicKey());
@@ -78,7 +78,7 @@ class MeshCertRequests
                 $lines[] = 'Provide --grant-file=<path> from an authority, or attest this box as an authority for the domain.';
 
                 return $fail(($delivered ?? null) !== null
-                    ? "The grant for {$fqdn} has ended. The authority box must send a new one."
+                    ? __('The grant for :fqdn has ended. The authority box must send a new one.', ['fqdn' => $fqdn])
                     : 'No grant available: '.$e->getMessage());
             }
             $grant = $minted['grant'];
@@ -110,7 +110,7 @@ class MeshCertRequests
         $certificate = (string) ($result['certificate'] ?? '');
         $x509 = $certificate === '' ? false : @openssl_x509_read($certificate);
         if ($x509 === false || @openssl_x509_check_private_key($x509, $kc['private_key']) !== true) {
-            return $fail('The broker answered with a certificate that does not match the key of this box. Nothing was installed.');
+            return $fail(__('The broker answered with a certificate that does not match the key of this box. Nothing was installed.'));
         }
         $paths = $this->client->install($fqdn, $kc['private_key'], $certificate);
         $this->remember($fqdn, ['domain' => $domain, 'subdomain' => $subdomain, 'local' => $local, 'broker' => $local ? null : $brokerId, 'target' => $target]);
@@ -120,7 +120,7 @@ class MeshCertRequests
             $lines[] = 'The list of names for port 443 was not written. Run: php artisan node:tls-sites';
         }
 
-        return ['ok' => true, 'message' => "Cert installed for {$fqdn} (dns: ".(string) ($result['dns'] ?? 'n/a').').', 'fqdn' => $fqdn, 'lines' => $lines,
+        return ['ok' => true, 'message' => __('Cert installed for :fqdn (dns: :dns).', ['fqdn' => $fqdn, 'dns' => (string) ($result['dns'] ?? 'n/a')]), 'fqdn' => $fqdn, 'lines' => $lines,
             'key_path' => $paths['key_path'], 'cert_path' => $paths['cert_path'], 'dns' => (string) ($result['dns'] ?? '')];
     }
 

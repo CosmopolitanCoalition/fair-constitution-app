@@ -50,7 +50,7 @@ class S2_6 extends BaseStepPage
         $household = (string) $data['household'];
         $mine = array_column($this->households($me), null, 'id');
         if (! isset($mine[$household])) {
-            $this->refuse('Only the head of the household makes the shared calendar here.');
+            $this->refuse(__('Only the head of the household makes the shared calendar here.'));
         }
         if ($mine[$household]['has_calendar']) {
             return $this->onward(__('Shared calendar ready'));
