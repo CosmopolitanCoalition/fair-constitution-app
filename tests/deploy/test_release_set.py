@@ -146,6 +146,16 @@ class ReleaseSetTest(unittest.TestCase):
         (d / ("images-%s.txt" % V)).write_text("app=registry.example.org/app:latest\n", encoding="utf-8")
         self.run_py("release_set.py", "sums", V, str(d))
         self.assertIn("does not name the app image by its checksum", self.check(d).stdout)
+        # A placeholder after sha256: is not a checksum (local release 0.9.0-rc1, 2026-12-23).
+        d = self.new_set("placeholder")
+        (d / ("images-%s.txt" % V)).write_text("app=registry.example.org/app@sha256:(not pushed)\n", encoding="utf-8")
+        self.run_py("release_set.py", "sums", V, str(d))
+        self.assertIn("does not name the app image by its checksum", self.check(d).stdout)
+        # The set of a build with no push names the image on this computer by its own checksum.
+        d = self.new_set("localimage")
+        (d / ("images-%s.txt" % V)).write_text("app=registry.example.org/app:%s\napp_id=sha256:%s\n" % (V, "b" * 64), encoding="utf-8")
+        self.run_py("release_set.py", "sums", V, str(d))
+        self.assertEqual(self.check(d).returncode, 0, self.check(d).stdout)
 
     def test_a_file_in_no_checksum_list_is_a_fault(self):
         d = self.new_set("stray")
@@ -309,6 +319,7 @@ class ReleaseSetTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertNotIn("gh release", r.stdout)
         self.assertIn("Nothing was pushed or published", r.stdout)
+        self.assertRegex(r.stdout, r"would write dist/%s/images-%s\.txt with app=\S+:%s app_id=sha256:" % (re.escape(V), re.escape(V), re.escape(V)))
         r = subprocess.run([BASH, "scripts/release/build-release.sh", V, "--push", "--dry-run"], cwd=self.src, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("[dry run] $ gh release create v%s" % V, r.stdout)

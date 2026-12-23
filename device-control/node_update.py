@@ -897,6 +897,8 @@ def work(run_id, s=None, box=None):
         r.update() if spec.get("kind") == "update" else r.rollback()
         return 0 if r.st["status"] == "done" else 1
     finally:
+        # The downloaded interface file and its unpacked copy, about 200 MB, have no use after the run.
+        shutil.rmtree(os.path.join(sdir, "runs", run_id), ignore_errors=True)
         drop_lock(sdir, run_id)
 
 

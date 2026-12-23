@@ -6,6 +6,8 @@
 #                                tracked public files), built ONCE; the same files serve
 #                                arm64 and amd64
 #   images-<version>.txt         app=<registry>/<name>@sha256:<digest>, the multi-arch app image
+#                                (with no --push: app=<name>:<version> and app_id=sha256:<id>, the image on
+#                                this computer, for a light install with CGA_OFFLINE=1)
 #   VERSION                      the version name, for the "latest" lookup
 #   interface-build-<version>.tar.gz   the interface file the update page of a node downloads,
 #                                when RELEASE.json names one: the file make_release.py wrote
@@ -89,12 +91,16 @@ if [ "$PUSH" = "1" ]; then
 else
   # Without --push the image is built for this computer only, as a check.
   run docker buildx build -f docker/php/Dockerfile.release --build-arg CGA_VERSION="$VERSION" -t "$REPO_IMAGE:$VERSION" --load .
-  DIGEST="sha256:(not pushed)"
+  # The image has no registry digest. The list names it by its tag and its own checksum (app_id), the
+  # form the light install reads with CGA_OFFLINE=1 (the same form as scripts/release/build-local.sh).
+  if [ "$DRY" = "1" ]; then IMAGE_ID="sha256:(the checksum of the image on this computer)"
+  else IMAGE_ID="$(docker image inspect -f '{{.Id}}' "$REPO_IMAGE:$VERSION" | tr -d '\r')"; fi
 fi
+if [ "$PUSH" = "1" ]; then IMAGE_LINES="app=$REPO_IMAGE@$DIGEST"; else IMAGE_LINES="app=$REPO_IMAGE:$VERSION"$'\n'"app_id=$IMAGE_ID"; fi
 if [ "$DRY" = "1" ]; then
-  echo "[dry run] would write $OUT/$IMAGES with app=$REPO_IMAGE@$DIGEST"
+  echo "[dry run] would write $OUT/$IMAGES with $(printf '%s' "$IMAGE_LINES" | tr '\n' ' ')"
 else
-  printf 'app=%s@%s\n' "$REPO_IMAGE" "$DIGEST" > "$OUT/$IMAGES"
+  printf '%s\n' "$IMAGE_LINES" > "$OUT/$IMAGES"
   printf '%s\n' "$VERSION" > "$OUT/VERSION"
 fi
 
