@@ -87,7 +87,7 @@ export function checkConfig(c) {
 
 /**
  * True when the controller method of a route answers with data or a file: its return type says so,
- * or its body gives JSON and never a page. `source` gives the PHP file of a class, or ''.
+ * or its body gives JSON (or a plain list, which Laravel sends as JSON) and never a page. `source` gives the PHP file of a class, or ''.
  */
 export function answersData(action, source) {
     const [cls, method = '__invoke'] = String(action ?? '').split('@');
@@ -98,7 +98,7 @@ export function answersData(action, source) {
     const body = end < 0 ? rest : rest.slice(0, end + 1);
     const type = (/\)\s*:\s*([^\n{]+)/.exec(body)?.[1] ?? '').trim();
     if (/Inertia|\bView\b/.test(type) || /Inertia::render|\bview\(/.test(body)) return false;
-    return /JsonResponse|StreamedResponse|BinaryFileResponse|\barray\b/.test(type) || /response\(\)->json/.test(body);
+    return /JsonResponse|StreamedResponse|BinaryFileResponse|\barray\b/.test(type) || /response\(\)->json|^ {8}return \[/m.test(body);
 }
 
 /* The last part of an address that is a data read or a file, also where the PHP does not say it. */

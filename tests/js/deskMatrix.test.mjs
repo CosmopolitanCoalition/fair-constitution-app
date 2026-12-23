@@ -80,6 +80,11 @@ test('a data read is not a page: the return type or the body of its PHP method s
         return response()->json([]);
     }
 
+    public function plain(Request $r)
+    {
+        return ['speaker' => null];
+    }
+
     public function either(Request $r)
     {
         return $r->wantsJson() ? response()->json([]) : Inertia::render('A');
@@ -87,7 +92,7 @@ test('a data read is not a page: the return type or the body of its PHP method s
 }`;
     const asked = [];
     const source = f => { asked.push(f); return php; };
-    assert.deepEqual(['show', 'rows', 'either', 'none'].map(m => answersData(`App\\Http\\Controllers\\A@${m}`, source)), [false, true, false, false]);
+    assert.deepEqual(['show', 'rows', 'plain', 'either', 'none'].map(m => answersData(`App\\Http\\Controllers\\A@${m}`, source)), [false, true, true, false, false]);
     assert.equal(asked[0], 'app/Http/Controllers/A.php');
     assert.equal(answersData('Closure', source), false);
     const row = (uri, action) => ({ method: 'GET|HEAD', uri, middleware: ['web', 'auth'], action });
