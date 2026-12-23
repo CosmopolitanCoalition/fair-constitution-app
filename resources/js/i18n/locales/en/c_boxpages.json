@@ -162,5 +162,19 @@
   "dom_ready": "is ready. It has a certificate.",
   "dom_start": "Add a domain",
   "dom_start_more": "Add or finish a domain",
-  "bnd_guide": "Set up step by step"
+  "bnd_guide": "Set up step by step",
+  "opx_title": "For an operator of this box",
+  "opx_what": "This page shows its data only to an operator of this box.",
+  "opx_guest": "Sign in with your own account. There is one sign-in for everything on this box.",
+  "opx_signin": "Sign in",
+  "opx_member": "Your account does not have the operator permission on this box. An operator of this box can give it on the People page.",
+  "opx_terminal": "The terminal of this box checks the links too:",
+  "pp_op_title": "Who runs this box",
+  "pp_op_intro": "Each person signs in once, with their own account. An operator of this box also opens the pages that run the box: names, certificates, linked boxes and updates. The person who set this box up is the first operator and keeps the permission.",
+  "pp_op_how": "In the list below you make another person of this box an operator, or end it. Each act is in the record with your name.",
+  "pp_op_give": "Make an operator",
+  "pp_op_take": "End operator permission",
+  "pp_op_given": "{name} is now an operator of this box. The act is in the record.",
+  "pp_op_taken": "{name} is no longer an operator of this box. The act is in the record.",
+  "pp_op_first": "Set this box up"
 }

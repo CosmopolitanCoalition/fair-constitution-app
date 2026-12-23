@@ -69,7 +69,7 @@ seed+drain runs on) and the scheduler start automatically — **no** manual work
 
 ## 3. Box A — accept the adoption (UI)
 
-6. Sign into the **operator plane**: `http://<BoxA>/operator/login`.
+6. Open the **operator pages**: `http://<BoxA>/operator`. There is one sign-in (`/login`); the account that set the box up is its operator.
 7. Open **`/operator/federation`** → the **Host adoption console** → **Pending adoption requests** → **Approve**.
    *(Approving admits a read-only mirror — authoritative for nothing.)*
 

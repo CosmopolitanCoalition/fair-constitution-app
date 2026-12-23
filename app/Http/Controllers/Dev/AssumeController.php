@@ -83,6 +83,8 @@ class AssumeController extends Controller
         // second regenerate() would orphan the cookie jar's id. Same as
         // LoginAsController, same client contract: full reload after.
         Auth::guard('web')->login($user);
+        // W-0666 (one sign-in): no password was given, so this session is no operator session.
+        $request->session()->put(\App\Auth\NodeOperatorGuard::SWITCHED, (string) $user->id);
 
         return response()->json([
             'user' => ['id' => (string) $user->id, 'name' => $user->name, 'email' => $user->email],

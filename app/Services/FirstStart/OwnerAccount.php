@@ -4,23 +4,23 @@ namespace App\Services\FirstStart;
 
 use App\Models\InstanceSettings;
 use App\Models\User;
-use App\Services\Identity\OperatorIdentityService;
+use App\Services\Identity\NodeOperators;
 use App\Services\Node\FirstRun;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
  * The one maker of the first person and owner of a box. Setup step S1.3 and the first-start
  * "Who" screen both call make().
  *
- * The owner is made once: a User with is_operator, the owner field (FirstRun::claimOwner, which
- * only the request that finds the field empty wins) and, for the password way, the operator
- * account. The language chosen earlier goes onto the person. Then the person is signed in.
+ * The owner is made once: a User with is_operator (the node-operator permission), the owner field
+ * (FirstRun::claimOwner, which only the request that finds the field empty wins) and the operator
+ * account of that person, for every way of signing in (W-0666: one sign-in, NodeOperators). The
+ * language chosen earlier goes onto the person. Then the person is signed in.
  *
  * How the person signs in next time (SIGN_IN, in the order the screen offers them):
  *   passkey   the account is made with no usable password; the screen then adds a passkey
@@ -84,9 +84,8 @@ class OwnerAccount
         $language = $this->language($request);
         $timezone = trim((string) ($data['timezone'] ?? ''));
 
-        $operatorAccount = null;
         try {
-            $owner = DB::transaction(function () use ($data, $email, $hash, $way, $password, $language, $timezone, &$operatorAccount) {
+            $owner = DB::transaction(function () use ($data, $email, $hash, $language, $timezone) {
                 $owner = User::create([
                     'name' => trim((string) $data['name']),
                     'email' => $email,
@@ -105,10 +104,8 @@ class OwnerAccount
                     $owner->locale = $language;
                 }
                 $owner->save();
-                // The password way also gets the operator account, the same as the founder of a community node.
-                if ($way === 'password' && Schema::hasTable('operator_accounts')) {
-                    $operatorAccount = app(OperatorIdentityService::class)->register($email, $password);
-                }
+                // The owner's operator account, the same as the founder of a community node. It holds no password.
+                app(NodeOperators::class)->open($owner);
 
                 return $owner;
             });
@@ -118,9 +115,6 @@ class OwnerAccount
 
         // The pairing way keeps this device signed in, so it can approve other screens later.
         Auth::login($owner, $way === 'pair');
-        if ($operatorAccount !== null) {
-            Auth::guard('operator')->login($operatorAccount);
-        }
         if ($request->hasSession()) {
             $request->session()->regenerate();
         }

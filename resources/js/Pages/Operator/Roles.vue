@@ -31,6 +31,7 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import OperatorAccess from '@/Components/Node/OperatorAccess.vue';
 import Card from '@/Components/Ui/Card.vue';
 import DataTable from '@/Components/Ui/DataTable.vue';
 import Field from '@/Components/Ui/Field.vue';
@@ -211,14 +212,8 @@ const METERS = [
         <Banner v-if="rolesError" tone="emergency" :title="t('c_operator_pages.roles.refused', 'Refused')">{{ rolesError }}</Banner>
 
         <!-- Not an operator → the same sign-in gate as /operator/operations. -->
-        <Card v-if="!authed" :title="t('c_operator_pages.roles.signin_title', 'Operator sign-in required')">
-            <p>
-                {{ t('c_operator_pages.roles.signin_body', 'The roles board is shown only to a signed-in operator. Operator accounts live on the operator plane. They have no link to citizen users and carry no citizen power.') }}
-            </p>
-            <p>
-                <Btn as="a" href="/operator/login" variant="primary">{{ t('c_operator_pages.roles.signin_btn', 'Sign in as an operator') }}</Btn>
-            </p>
-        </Card>
+        <!-- W-0666 (one sign-in): no operator sign-in exists. A guest signs in at /login; a member reads who gives the permission. -->
+        <OperatorAccess v-if="!authed" />
 
         <template v-else-if="roles">
             <!-- Founding bootstrap: the operator may have jumped here from the setup

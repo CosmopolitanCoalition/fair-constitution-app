@@ -69,7 +69,7 @@ class LanguagePackageCatalog
 
     /** One line per namespace for the README: what the strings are about. */
     private const NAMESPACE_CONTEXT = [
-        'auth' => 'Sign-in, registration, and operator-login screens.',
+        'auth' => 'Sign-in and registration screens.',
         'c_achievements' => 'Civic achievement and progress badges.',
         'c_bill' => 'Bill drafting and reading views.',
         'c_civic' => 'Shared civic-surface labels used across pages.',

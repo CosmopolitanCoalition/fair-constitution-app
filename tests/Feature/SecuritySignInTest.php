@@ -36,7 +36,6 @@ class SecuritySignInTest extends TestCase
     /** @var list<array{kind: string, method: string, uri: string, secret: string, counts: string, test: string}> */
     public const ENTRY_POINTS = [
         ['kind' => 'password', 'method' => 'POST', 'uri' => 'login', 'secret' => 'account password', 'counts' => 'pair, subject, address', 'test' => 'test_wrong_passwords_are_slowed_then_held_with_one_answer_for_every_account'],
-        ['kind' => 'operator_password', 'method' => 'POST', 'uri' => 'operator/login', 'secret' => 'operator password', 'counts' => 'pair, subject, address', 'test' => 'not in this fixture: needs operator_accounts and the instance identity (run sheet step)'],
         ['kind' => 'second_factor', 'method' => 'POST', 'uri' => 'login/verify', 'secret' => 'authenticator or recovery code', 'counts' => 'pair, subject, address', 'test' => 'test_wrong_codes_at_the_code_page_are_slowed_then_held'],
         ['kind' => 'passkey', 'method' => 'POST', 'uri' => 'login/passkey', 'secret' => 'passkey signature', 'counts' => 'pair, subject, address', 'test' => 'test_a_closed_or_deceased_account_is_refused_on_every_path'],
         ['kind' => 'reset_link', 'method' => 'GET', 'uri' => 'reset/{token}', 'secret' => 'operator-issued password link', 'counts' => 'pair, subject, address', 'test' => 'test_wrong_password_links_hold_the_address_for_a_time'],

@@ -51,7 +51,7 @@ The list of every place a secret is tried is `SecuritySignInTest::ENTRY_POINTS`.
 ### What is not part of this run
 
 - A port scan and a restore on a blank machine are other sections.
-- The operator console login (`/operator/login`) uses the same counts. Try it like step 1 with the operator user name.
+- The operator pages have no sign-in of their own (W-0666). A person signs in once at `/login`; step 1 covers it. `/operator/login` only sends a guest to `/login`.
 - Delete the test account at the end of the run.
 The security run checks the rails of the node one by one. Each lane of the run owns one section.
 The live run on a box (wrong passwords against the running node, a port scan, a restore on a blank
@@ -84,7 +84,7 @@ Each row is one attempt by a person without the right. The test asserts the refu
 | Locked folder | App\Support\LockedArea (checkPin, exclude, hides) and LockedAreaController::unlock | POST /locked-area/unlock; every list and read of a locked item; readers with no session such as the assistant and API keys | test_locked_folder_refuses_a_wrong_pin_and_keeps_a_reader_without_a_session_out | a wrong PIN on the owner session, then a read with no session | 422; the locked note stays out of the list and out of a read with no session | locked_area_pins.failed counts the wrong try; blocked_until is set after too many | not run |
 | Assistant tools | App\Services\Assistant\AssistantAccess::call | every tool call of the assistant (AssistantService::runTool) and every store it reads | test_assistant_rail_refuses_and_records_a_tool_of_a_role_not_held | a person with no organization role calls my_organizations | allowed false, reason role-not-held | assistant_refusals row | not run |
 | Operator gate (is_operator) | is_operator checks in the handlers and App\Support\DisplaySession::operator | POST /node/kits and every operator write of the setup, map and node pages | test_operator_gate_refuses_a_person_who_is_not_the_operator | a signed-in person who is not the operator switches a kit off | 403 | nothing | not run |
-| Operator guard (auth:operator) | the operator session guard | the operator plane, for example POST /api/simworld/halt | test_operator_guard_refuses_a_citizen_session | a signed-in citizen with no operator session halts the simulation | 401 | nothing | not run |
+| Operator guard (auth:operator) | App\Auth\NodeOperatorGuard with App\Services\Identity\NodeOperators: the person signed in at /login and the node operator permission of that person | the operator plane, for example POST /api/simworld/halt | test_operator_guard_refuses_a_person_without_the_permission | a signed-in person without the node operator permission halts the simulation; then a guest; then an operator at a display that a short PIN opened | 403 for the person and for the PIN display; 401 for the guest | nothing | not run |
 | Display guest mode | App\Http\Middleware\ScopeSharedDisplay with App\Support\DisplaySession | every address except the picker and the guest pages, while a display is in guest mode or locked | test_display_guest_mode_refuses_a_write | a guest on a shared display saves a note | 403 | nothing | not run |
 | Screen takeover | App\Services\Display\ScreenGuard::mayTakeScreen | the notifier before it shows a notice in full screen | test_screen_guard_refuses_a_notice_below_top_priority | a notice of normal priority asks to take the screen | false | nothing | not run |
 | Box service secret (stream server) | App\Http\Controllers\Broadcast\StreamServerController (X-Broadcast-Secret) | GET /internal/broadcast/jobs and POST /internal/broadcast/auth | test_stream_server_secret_refuses_a_wrong_secret | a caller with a wrong secret asks for the jobs and for a relay sign-in | 403 and 401 | nothing | not run |
@@ -111,7 +111,6 @@ The sweep test fails for any route that changes data (POST, PUT, PATCH, DELETE) 
 | /forgot | sign-in | asks for a reset link by mail; the same answer for every address, limited per address and per sender |
 | /internal/mail/check | inbound hook | the mail container asks about a recipient; the shared secret is checked in the controller |
 | /internal/mail/inbound | inbound hook | the mail container hands a message over; the shared secret is checked in the controller |
-| /operator/login | sign-in | operator sign-in, throttled per name and address |
 | /dev/login-as | sign-in | local dev only; DevToolsEnabled; never registered outside the local environment |
 | /api/setup/mode | first run | the first question of an empty node; settles once, atomically |
 | /api/setup/bootstrap/migrate | first run | open before the founder exists; after that the handler needs the operator |

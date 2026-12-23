@@ -32,7 +32,7 @@ trait CompletesSignIn
     protected function openSession(Request $request, User $user, bool $remember): RedirectResponse
     {
         Auth::guard('web')->login($user, $remember);
-        $request->session()->forget('two_factor.pending');
+        $request->session()->forget(['two_factor.pending', \App\Auth\NodeOperatorGuard::SWITCHED]);
         $request->session()->regenerate();
         $this->redeemPendingInvite($request, $user);
 

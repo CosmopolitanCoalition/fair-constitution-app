@@ -77,6 +77,8 @@ const laneRoutes = readdirSync(path.join(root, 'routes/setup_v2')).filter((f) =>
 const NOT_PAGES = new Set([
     // Sign-in steps, redirects and one-time links. They send the person on and show no page of their own.
     '/oauth/authorize', '/continue', '/kiosk/enter', '/learn/guides', '/operator/console',
+    // W-0666 (one sign-in): the old operator sign-in address. It sends a guest to /login and a signed-in person to /operator.
+    '/operator/login',
     // Work row W-0545: the person's own personal room. The address makes the room on the first open and sends the person to its page.
     '/civic/rooms/mine',
     // Merged pages. The old address sends the person to the page that now does the job.

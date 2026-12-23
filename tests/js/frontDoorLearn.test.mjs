@@ -144,12 +144,6 @@ const PAGES = {
         // the beta residency-instant fact the item requires
         beta: /residency confirms the moment you declare it/,
     },
-    'auth/operator-login': {
-        spec: '@/Pages/Auth/OperatorLogin.vue',
-        learn: /runs the instance\. It is not a way into the government/,
-        step: /operator console: host services/,
-        beta: /no vote, no seat, and no standing/,
-    },
     'auth/register': {
         spec: '@/Pages/Auth/Register.vue',
         learn: /Creating an account gives you a place to stand/,
@@ -181,7 +175,7 @@ for (const [id, spec] of Object.entries(PAGES)) {
 test('every front-door surface id resolves authored guidance in the generated registry', () => {
     // The three standalone pages plus the operator console (served as
     // operator/home under AppShellV2, which already carries the Learn drawer).
-    for (const id of ['auth/login', 'auth/operator-login', 'auth/register', 'operator/home']) {
+    for (const id of ['auth/login', 'auth/register', 'operator/home']) {
         const entry = EDUCATION_BY_SURFACE[id];
         assert.ok(entry, `${id} must have an authored education entry`);
         assert.equal(typeof entry.learn, 'string', `${id} must have a learn sentence`);

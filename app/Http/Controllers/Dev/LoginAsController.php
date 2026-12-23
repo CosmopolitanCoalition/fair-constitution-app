@@ -42,6 +42,8 @@ class LoginAsController extends Controller
         // and persists the auth id); a second regenerate() here would rotate
         // AGAIN after the response cookie is queued, orphaning the jar's id.
         Auth::guard('web')->login($user);
+        // W-0666 (one sign-in): no password was given, so this session is no operator session.
+        $request->session()->put(\App\Auth\NodeOperatorGuard::SWITCHED, (string) $user->id);
 
         $this->audit->append(
             module: 'dev',

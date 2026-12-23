@@ -5,20 +5,21 @@ namespace Tests\Feature;
 use App\Models\OperatorAccount;
 use App\Models\User;
 use App\Services\Federation\InstanceIdentityService;
-use App\Services\Identity\OperatorIdentityService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\Concerns\FederationSyncSupport;
 use Tests\TestCase;
 
 /**
  * Phase G (G-OP) — instance GENESIS: SetupController::createFounder. The fresh
- * cross-machine run STARTS here, and it was untested. Pins: founding provisions
- * BOTH planes in one transaction — the citizen User (is_operator) AND a separate
- * OperatorAccount (the operator plane; key-possession + local password, no FK to
- * users) — and the idempotency guard refuses a second founder (409) without
- * minting a stray operator account.
+ * cross-machine run STARTS here, and it was untested. Pins: founding makes, in one
+ * transaction, the founder's User with the node operator permission (is_operator)
+ * AND the founder's OperatorAccount (the record of the operator work, linked by
+ * user_id, holding no copy of the password: W-0666, one sign-in) — and the
+ * idempotency guard refuses a second founder (409) without minting a stray
+ * operator account.
  *
  * Live-pg posture; the happy path soft-deletes existing users so the genesis
  * guard passes (rolled back). A random founder email avoids the unique collision.
@@ -55,23 +56,23 @@ class FounderBootstrapTest extends TestCase
             ]);
             $resp->assertStatus(200);
             $this->assertAuthenticated();             // the founder is logged in on the web guard
-            $this->assertAuthenticated('operator');   // …AND the operator guard — no second sign-in to reach host controls
+            $this->assertTrue(auth('operator')->check()); // …and that one sign-in reaches the host controls (no second sign-in)
 
             // Citizen plane.
             $user = User::query()->where('email', $email)->first();
             $this->assertNotNull($user, 'the founder citizen row is created');
             $this->assertTrue((bool) $user->is_operator, 'the founder is flagged is_operator');
 
-            // Operator plane — a SEPARATE row (own guard, no FK to users), username = email.
+            // The operator account — a separate row, user name = email, linked to the founder.
             $op = OperatorAccount::query()->where('username', $email)->first();
             $this->assertNotNull($op, 'the founder also gets a first operator account');
             $this->assertNotSame((string) $user->id, (string) $op->id, 'the two planes are distinct rows');
+            $this->assertSame((string) $user->id, (string) $op->user_id, 'the operator account names its person');
 
-            // The operator can authenticate LOCALLY by password (mesh recognition is key-possession).
-            $this->assertNotNull(
-                app(OperatorIdentityService::class)->authenticate($email, $secret),
-                'the founder operator authenticates with the founding password',
-            );
+            // W-0666 (one sign-in): the operator account is no second sign-in. It holds no copy of
+            // the founding password, and the one session is the operator session.
+            $this->assertFalse(Hash::check($secret, (string) $op->getRawOriginal('password')), 'no copy of the founding password');
+            $this->assertSame((string) $op->id, (string) auth('operator')->id(), 'the operator guard reads the signed-in founder');
         } finally {
             while ($conn->transactionLevel() > 0) {
                 $conn->rollBack();

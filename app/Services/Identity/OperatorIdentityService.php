@@ -6,25 +6,21 @@ use App\Models\OperatorAccount;
 use App\Models\OperatorDevice;
 use App\Services\AuditService;
 use App\Services\Federation\InstanceIdentityService;
-use Illuminate\Support\Facades\Hash;
 use InvalidArgumentException;
 
 /**
- * Phase G (G-OP) — the LOCAL operator plane: register/authenticate an operator
- * account on this instance and enrol its Ed25519 signing devices. Deliberately
- * separate from the citizen identity (ActorIdentityService / AttestationService):
- * an operator is INFRASTRUCTURE, never a citizen privilege, so this service
- * touches NO `users` row and NO `RoleService` — the plane wall.
+ * Phase G (G-OP) — the LOCAL operator plane: register an operator account on this
+ * instance and enrol its Ed25519 signing devices. An operator is INFRASTRUCTURE,
+ * never a governance privilege, so this service touches NO `RoleService` — the
+ * plane wall (OperatorPlaneSeparationTest).
  *
- * The password authenticates LOCALLY only and NEVER federates; cross-mesh
- * recognition is by device-key possession (see MeshOperatorService), never by
- * replaying this credential.
+ * W-0666 (one sign-in): no password is tried here. A person signs in once at
+ * /login; App\Services\Identity\NodeOperators finds the operator account of the
+ * person who holds the node-operator permission. The stored hash never federates;
+ * cross-mesh recognition is by device-key possession (see MeshOperatorService).
  */
 class OperatorIdentityService
 {
-    /** A hash checked for an unknown user name, made once per process (lane sec-signin, W-0655). */
-    private static ?string $unknownHash = null;
-
     public function __construct(
         private readonly AuditService $audit,
         private readonly InstanceIdentityService $instance,
@@ -52,36 +48,6 @@ class OperatorIdentityService
         // Only the handle is audited — never the credential.
         $this->audit->append('operator_identity', 'account.registered',
             ['operator_account_id' => $account->id, 'username' => $username], 'WF-JUR-06');
-
-        return $account;
-    }
-
-    /**
-     * Authenticate a local operator by username + password — LOCAL only, never a
-     * mesh call. Returns the account on success (stamping last_login_at), null
-     * otherwise (fails closed on a missing/suspended/closed account).
-     */
-    public function authenticate(string $username, string $plaintextPassword): ?OperatorAccount
-    {
-        $account = OperatorAccount::query()
-            ->where('server_id', $this->instance->serverId())
-            ->where('username', trim($username))
-            ->whereNull('deleted_at')
-            ->first();
-
-        // Lane sec-signin (W-0655): an unknown or inactive account still checks one password hash, so the time
-        // of the answer does not tell which user names exist.
-        if ($account === null || ! $account->isActive()) {
-            Hash::check($plaintextPassword, self::$unknownHash ??= Hash::make('no-such-operator-account'));
-
-            return null;
-        }
-        if (! Hash::check($plaintextPassword, (string) $account->password)) {
-            return null;
-        }
-
-        $account->last_login_at = now();
-        $account->save();
 
         return $account;
     }

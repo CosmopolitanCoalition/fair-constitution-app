@@ -22,6 +22,7 @@ import EmptyState from '@/Components/Frame/EmptyState.vue';
 import SecretInput from '@/Components/Wizard/SecretInput.vue';
 import Icon from '@/Components/Ui/Icon.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import OperatorAccess from '@/Components/Node/OperatorAccess.vue';
 import Field from '@/Components/Ui/Field.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
@@ -78,10 +79,8 @@ const NOT_BUILT = ['wildcard', 'moving', 'limits', 'providers'];
     <NodeFrame :title="t('c_boxpages.dns_title')">
         <template #intro>{{ t('c_boxpages.dns_intro') }}</template>
 
-        <FrameCard v-if="!authed" :title="t('c_boxpages.dns_signin_title')" mark="lock" space="box">
-            <p>{{ t('c_boxpages.dns_signin_body') }}</p>
-            <div class="frame-card-foot"><Btn as="a" href="/operator/login" variant="primary" icon="arrow-right">{{ t('c_operator_pages.dns.signin_btn', 'Sign in as an operator') }}</Btn></div>
-        </FrameCard>
+        <!-- W-0666 (one sign-in): no operator sign-in exists. A guest signs in at /login; a member reads who gives the permission. -->
+        <OperatorAccess v-if="!authed" />
 
         <template v-else>
             <FrameCard :title="t('c_boxpages.dns_how_title')" mark="info" space="box">

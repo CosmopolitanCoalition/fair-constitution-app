@@ -74,6 +74,19 @@ async function verifyPerson(person) {
     } catch (e) { verifyError.value = e.message; } finally { verifying.value = false; }
 }
 
+/* W-0666 (one sign-in): the owner gives or takes the node operator permission of another person. The server records each act. */
+const setting = ref(false), operatorError = ref(''), operatorNotice = ref('');
+async function setOperator(person, on) {
+    setting.value = true; operatorError.value = ''; operatorNotice.value = '';
+    try {
+        const r = await csrfFetch(`/node/people/${person.id}/operator`, { method: on ? 'POST' : 'DELETE', headers: { Accept: 'application/json', 'Content-Type': 'application/json' } });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.message || t('c_personal.failed'));
+        operatorNotice.value = t(on ? 'c_boxpages.pp_op_given' : 'c_boxpages.pp_op_taken', { name: person.name });
+        router.reload({ only: ['people'], preserveScroll: true });
+    } catch (e) { operatorError.value = e.message; } finally { setting.value = false; }
+}
+
 async function resetLink(person, clear) {
     busy.value = true; error.value = ''; link.value = null;
     try {
@@ -138,6 +151,13 @@ async function resetLink(person, clear) {
             <div v-if="verifyError" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ verifyError }}</p></div>
         </FrameCard>
 
+        <FrameCard :title="t('c_boxpages.pp_op_title')" mark="key" space="box">
+            <p class="frame-row-s">{{ t('c_boxpages.pp_op_intro') }}</p>
+            <p class="frame-row-s">{{ t('c_boxpages.pp_op_how') }}</p>
+            <div v-if="operatorNotice" role="status" class="wz-msg wz-msg--ok"><Icon name="check" size="sm" /><p>{{ operatorNotice }}</p></div>
+            <div v-if="operatorError" role="alert" class="wz-msg wz-msg--bad"><Icon name="alert-triangle" size="sm" /><p>{{ operatorError }}</p></div>
+        </FrameCard>
+
         <FrameCard :title="t('c_personal.people_title', { n: total })" mark="users" space="box">
             <p class="frame-row-s">{{ t('c_personal.people_registration') }}: <strong>{{ t(regKey(registration)) }}</strong></p>
             <form class="bx-search" role="search" @submit.prevent="go(1)">
@@ -161,7 +181,7 @@ async function resetLink(person, clear) {
                 <li v-for="p in people" :key="p.id" class="frame-row bx-person">
                     <span class="avatar" aria-hidden="true">{{ initialsOf(p.name) }}</span>
                     <span class="frame-row-main">
-                        <span class="frame-row-t">{{ p.name }}<span v-if="p.operator" class="frame-chip frame-chip--info bx-inline"><Icon name="shield" size="sm" />{{ t('c_boxpages.pp_owner') }}</span></span>
+                        <span class="frame-row-t">{{ p.name }}<span v-if="p.operator" class="frame-chip frame-chip--info bx-inline"><Icon name="shield" size="sm" />{{ t('c_boxpages.pp_owner') }}</span><span v-if="p.first_owner" class="frame-chip bx-inline">{{ t('c_boxpages.pp_op_first') }}</span></span>
                         <span class="frame-row-s">{{ p.email }}</span>
                         <span class="frame-row-s">
                             <StateChip :state="statusOf(p.status)[0]">{{ t('c_boxpages.' + statusOf(p.status)[1]) }}</StateChip>
@@ -179,6 +199,8 @@ async function resetLink(person, clear) {
                     </span>
                     <span class="frame-row-end">
                         <Btn v-if="p.can_verify" size="sm" variant="primary" :disabled="verifying" @click="verifyPerson(p)"><Icon name="shield" size="sm" />{{ t('c_boxpages.pp_verify_button') }}</Btn>
+                        <Btn v-if="p.can_set_operator && !p.operator" size="sm" variant="secondary" :disabled="setting" @click="setOperator(p, true)"><Icon name="key" size="sm" />{{ t('c_boxpages.pp_op_give') }}</Btn>
+                        <Btn v-if="p.can_set_operator && p.operator" size="sm" variant="secondary" :disabled="setting" @click="setOperator(p, false)">{{ t('c_boxpages.pp_op_take') }}</Btn>
                         <Btn size="sm" variant="secondary" :disabled="busy" @click="resetLink(p, false)">{{ t('c_personal.people_reset') }}</Btn>
                         <Btn v-if="p.two_factor" size="sm" variant="secondary" :disabled="busy" @click="resetLink(p, true)">{{ t('c_personal.people_reset_2fa') }}</Btn>
                     </span>

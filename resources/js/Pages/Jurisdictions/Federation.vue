@@ -42,6 +42,9 @@ const props = defineProps({
 
 const page = usePage();
 const flash = computed(() => page.props.flash?.status ?? null);
+// W-0666 (one sign-in): no operator sign-in exists. A guest signs in at /login; a signed-in person
+// without the node operator permission reads who gives it.
+const signedIn = computed(() => !!page.props.auth?.user);
 
 // G3b/G3c — "Join a cluster": a stepped wizard that adopts this instance as a
 // read-only mirror and composes the adoption negotiation (what to pull, the
@@ -215,7 +218,7 @@ const forgetBrokerCred = (domain) => {
             {{ t('c_jurisdictions.federation.header_body', 'Connect this host to the network, manage invitations and access requests, and verify peer connections. For the current peer list and synchronization record, open Peers and sync.') }}
         </template>
         <template #actions>
-            <a v-if="!host.authed" href="/operator/login" class="btn btn--secondary btn--sm">{{ t('c_jurisdictions.federation.signin_operator', 'Sign in as operator') }}</a>
+            <a v-if="!host.authed && !signedIn" href="/login" class="btn btn--secondary btn--sm">{{ t('c_boxpages.opx_signin') }}</a>
             <a :href="HOST_PAGES.mesh.href" class="btn btn--secondary btn--sm">{{ t('c_host.nav.mesh', 'Peers and sync') }}</a>
             <a href="/federation" class="btn btn--ghost btn--sm">{{ t('c_jurisdictions.between_governments.title', 'Between governments') }}</a>
         </template>
@@ -424,7 +427,9 @@ const forgetBrokerCred = (domain) => {
                 </div>
             </div>
             <p v-else class="civ-note frame-card-foot">
-                <a href="/operator/login" class="prose-link">{{ t('c_jurisdictions.federation.signin_operator', 'Sign in as operator') }}</a>{{ t('c_jurisdictions.federation.mesh_terminal_1', ' to discover, handshake, and probe peers, or use the terminal: ') }}<code class="fed-mono" data-no-i18n>php artisan mesh:gates</code>{{ t('c_jurisdictions.federation.mesh_terminal_2', ', ') }}<code class="fed-mono" data-no-i18n>mesh:doctor &lt;peer&gt;</code>.
+                <template v-if="signedIn">{{ t('c_boxpages.opx_member') }}</template>
+                <template v-else>{{ t('c_boxpages.opx_guest') }} <a href="/login" class="prose-link">{{ t('c_boxpages.opx_signin') }}</a></template>
+                {{ t('c_boxpages.opx_terminal') }} <code class="fed-mono" data-no-i18n>php artisan mesh:gates</code>{{ t('c_jurisdictions.federation.mesh_terminal_2', ', ') }}<code class="fed-mono" data-no-i18n>mesh:doctor &lt;peer&gt;</code>.
             </p>
         </FrameCard>
 
@@ -563,7 +568,8 @@ const forgetBrokerCred = (domain) => {
             <!-- Not signed in as an operator -->
             <p v-if="!host.authed" class="civ-note">
                 {{ t('c_jurisdictions.federation.console_signin_1', 'Minting and approving invite keys is an operator action.') }}
-                <a href="/operator/login" class="prose-link">{{ t('c_jurisdictions.federation.console_signin_link', 'Sign in as an operator →') }}</a>
+                <template v-if="signedIn">{{ t('c_boxpages.opx_member') }}</template>
+                <template v-else>{{ t('c_boxpages.opx_guest') }} <a href="/login" class="prose-link">{{ t('c_boxpages.opx_signin') }}</a></template>
             </p>
 
             <div v-else class="civ-form">

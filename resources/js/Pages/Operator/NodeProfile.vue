@@ -6,6 +6,7 @@ import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
 import Btn from '@/Components/Ui/Btn.vue';
+import OperatorAccess from '@/Components/Node/OperatorAccess.vue';
 import Field from '@/Components/Ui/Field.vue';
 import CheckboxField from '@/Components/Ui/CheckboxField.vue';
 
@@ -52,10 +53,8 @@ const save = () => form.post('/operator/node', { preserveScroll: true });
         <span class="ndp-page" hidden></span>
         <template #intro>{{ t('c_host.node.intro', 'Choose which kinds of node this box runs and what each one covers. The Individual kit is always on.') }}</template>
 
-        <Banner v-if="!authed" tone="info">
-            {{ t('c_host.node.signin', 'Sign in as the host operator to see and change the node profile.') }}
-            <Btn as="a" href="/operator/login" variant="primary">{{ t('c_host.node.signin_btn', 'Operator sign-in') }}</Btn>
-        </Banner>
+        <!-- W-0666 (one sign-in): no operator sign-in exists. A guest signs in at /login; a member reads who gives the permission. -->
+        <OperatorAccess v-if="!authed" />
 
         <form v-else @submit.prevent="save" class="node-profile">
             <Banner v-if="error" tone="emergency">{{ error }}</Banner>

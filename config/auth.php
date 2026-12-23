@@ -41,11 +41,11 @@ return [
             'provider' => 'users',
         ],
 
-        // Phase G (G-OP): the OPERATOR plane — a separate session principal from
-        // the citizen `web` guard, so the two planes never share a logged-in
-        // identity. Operator login is by username/password (local only).
+        // W-0666 (one sign-in): the operator guard holds no sign-in of its own. Its user is the
+        // operator account of the person signed in at /login, when that person holds the
+        // node-operator permission (App\Auth\NodeOperatorGuard, App\Services\Identity\NodeOperators).
         'operator' => [
-            'driver' => 'session',
+            'driver' => 'node-operator',
             'provider' => 'operators',
         ],
     ],

@@ -29,7 +29,7 @@ class SetupFoundCommand extends Command
 {
     protected $signature = 'setup:found
         {--name= : The founder\'s display name}
-        {--email= : The founder\'s email (also the operator login)}
+        {--email= : The founder\'s email (the one sign-in of the founder)}
         {--password= : The founder\'s password — omitted = prompted hidden (preferred; argv is visible in process lists)}
         {--game-mode= : production or sandbox — the founding choice that gates the dev toolbox}
         {--instance-name= : This node\'s display name}';
@@ -93,7 +93,7 @@ class SetupFoundCommand extends Command
 
         // ── The founding transaction — identical to the wizard's ─────────────
         DB::transaction(function () use ($name, $email, $password, $settings, $mode) {
-            User::create([
+            $founder = User::create([
                 'name' => $name,
                 'email' => $email,
                 'password' => Hash::make($password),
@@ -101,8 +101,12 @@ class SetupFoundCommand extends Command
                 'is_operator' => true,
             ]);
 
-            // G-OP: the founder is ALSO the first OPERATOR — a separate plane.
-            app(\App\Services\Identity\OperatorIdentityService::class)->register($email, $password);
+            // W-0666 (one sign-in): the founder's operator account, linked to the founder. It holds no password.
+            app(\App\Services\Identity\NodeOperators::class)->open($founder);
+            // The person who sets the node up is its first owner, on this path as on first start (OwnerAccount).
+            if (\App\Services\Node\FirstRun::available()) {
+                app(\App\Services\Node\FirstRun::class)->claimOwner((string) $founder->id);
+            }
 
             if ($mode !== null) {
                 $settings->game_mode = $mode;

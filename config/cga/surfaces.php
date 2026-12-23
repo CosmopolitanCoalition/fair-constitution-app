@@ -117,17 +117,6 @@ return [
         'citation'  => 'Signing in recognises your record; rights ride with residency, not the session · Art. I',
     ],
 
-    'auth/operator-login' => [
-        'title'     => 'Operator sign-in',
-        'module'    => 'system',
-        'nav'       => null,
-        'roles'     => [],
-        'workflows' => [],
-        'forms'     => [],
-        'clocks'    => [],
-        'citation'  => 'Operator status is infrastructure and confers no governance standing · Art. I',
-    ],
-
     'legislature/index' => [
         'title'     => 'Legislatures',
         'module'    => 'jurisdictions',

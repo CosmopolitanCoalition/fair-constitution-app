@@ -13,7 +13,7 @@ const localeFmt = useLocaleFormat();
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
-import Btn from '@/Components/Ui/Btn.vue';
+import OperatorAccess from '@/Components/Node/OperatorAccess.vue';
 import Card from '@/Components/Ui/Card.vue';
 import DataTable from '@/Components/Ui/DataTable.vue';
 import Stat from '@/Components/Ui/Stat.vue';
@@ -55,14 +55,8 @@ const legalBases = [
             {{ t('c_operator_pages.moderation.intro', "The operator holds no power to remove on viewpoint. Hosting buys no say. Below the flip an operator can only relay narrow protections, everything logged; the moment a government seats itself, removal authority passes to judges and the operator's relay leg closes automatically.") }}
         </template>
 
-        <Card v-if="!authed" as="section" :title="t('c_operator_pages.moderation.signin_title', 'Operator sign-in required')">
-            <p>{{ t('c_operator_pages.moderation.signin_body', 'The sealed moderation trail is shown only to a signed-in operator of this box.') }}</p>
-            <p>
-                <Btn as="a" href="/operator/login" variant="primary" icon="arrow-right">
-                    {{ t('c_operator_pages.moderation.signin_btn', 'Sign in as an operator') }}
-                </Btn>
-            </p>
-        </Card>
+        <!-- W-0666 (one sign-in): no operator sign-in exists. A guest signs in at /login; a member reads who gives the permission. -->
+        <OperatorAccess v-if="!authed" />
 
         <template v-else>
             <Card as="section" :title="t('c_operator_pages.moderation.flip_title', 'The legitimacy flip')">

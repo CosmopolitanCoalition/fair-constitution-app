@@ -276,7 +276,7 @@ class ScreenPages
             $out[$id[1]] = ['id' => $id[1], 'href' => $href[1], 'name' => $name, 'area' => $area[1],
                 // The text of a row does not say its kit. The address decides, as it does for the route check.
                 'kit' => \App\Services\Node\NodeKits::kitForPath($href[1]) ?? 'individual',
-                'operator' => str_starts_with($href[1], '/operator') && $href[1] !== '/operator/login', 'sandbox' => preg_match('/\\bsandbox:\\s*true\\b/', $line) === 1, 'spoken' => []];
+                'operator' => str_starts_with($href[1], '/operator'), 'sandbox' => preg_match('/\\bsandbox:\\s*true\\b/', $line) === 1, 'spoken' => []];
         }
         self::$names = [];
 

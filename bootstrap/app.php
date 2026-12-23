@@ -181,6 +181,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo('/civic');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // W-0666 (one sign-in): the operator guard reads the person signed in at /login. A guest
+        // keeps the usual answer (to /login, or 401 for a JSON caller). A signed-in person without
+        // the node-operator permission is refused with 403: signing in again would change nothing.
+        $exceptions->map(function (\Illuminate\Auth\AuthenticationException $e) {
+            if (in_array('operator', $e->guards(), true) && \Illuminate\Support\Facades\Auth::guard('web')->check()) {
+                return new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException(
+                    __(\App\Http\Controllers\Auth\OperatorSessionController::NO_PERMISSION), $e);
+            }
+
+            return $e;
+        });
+
         // The act-gate's refusal is a REDIRECT, not a wall (ruling A5,
         // K2_ENGINE_PLAN §5.2) — registered BEFORE the generic renderer so
         // the subclass match wins. The rejected chain entry is already

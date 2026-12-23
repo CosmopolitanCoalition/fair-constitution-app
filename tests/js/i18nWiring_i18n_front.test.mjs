@@ -39,7 +39,6 @@ const NS = 'c_front';
 // 'Pages/<dir>/<file>.vue' path (the census note).
 const LANE = [
     ['Auth', 'Login.vue'],
-    ['Auth', 'OperatorLogin.vue'],
     ['Auth', 'Register.vue'],
     ['', 'Home.vue'],
     ['Invite', 'Landing.vue'],
@@ -146,7 +145,7 @@ test('instrument — helpers detect wiring, keys and raw sentences', () => {
     );
     assert.ok(wordCount('Sign in to your record') >= 4);
     assert.equal(wordCount('Art. I · Art. V §1') < 4, true);
-    assert.equal(PAGES.length, 12);
+    assert.equal(PAGES.length, 11); // W-0666: the operator sign-in page ended (one sign-in)
     console.log(`  lane pages: ${PAGES.length} (${WIRED.length} wired, ${SKIPPED.size} skipped)`);
 });
 

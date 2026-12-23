@@ -1369,6 +1369,9 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::get('/people', [\App\Http\Controllers\Node\PeopleController::class, 'show'])->name('node.people');
     // Lane P1: the owner adds a person (RelationshipBook::invite, the call of the add-person guide) and cancels an open invite link.
     Route::post('/people/invite', [\App\Http\Controllers\Node\PeopleController::class, 'invite'])->middleware('throttle:20,1,jv-node-people-invite')->name('node.people.invite');
+    // W-0666 (one sign-in): an owner gives or takes the node-operator permission of another account. Each act is recorded.
+    Route::post('/people/{id}/operator', [\App\Http\Controllers\Node\PeopleController::class, 'givePermission'])->whereUuid('id')->middleware('throttle:20,1,osi-node-people-operator')->name('node.people.operator.give');
+    Route::delete('/people/{id}/operator', [\App\Http\Controllers\Node\PeopleController::class, 'takePermission'])->whereUuid('id')->middleware('throttle:20,1,osi-node-people-operator')->name('node.people.operator.take');
     // Work row W-1069: the owner verifies a person of this box (F-IND-030).
     Route::post('/people/{id}/verify', [\App\Http\Controllers\Node\PeopleController::class, 'verify'])->whereUuid('id')->middleware('throttle:30,1,jv-node-people-verify')->name('node.people.verify');
     Route::delete('/people/invites/{id}', [\App\Http\Controllers\Node\PeopleController::class, 'cancel'])->whereUuid('id')->middleware('throttle:30,1,jv-node-people-invite')->name('node.people.invites.destroy');
@@ -3631,13 +3634,14 @@ if (app()->environment('local') && config('cga.impersonation', true)) {
     });
 }
 
-// ── Phase G (G3c) — the OPERATOR plane: session login on the auth:operator guard
-// (separate from the citizen `web` guard) + the host adoption console actions
-// (mint/approve invite keys in the browser, no hand-passed handle.secret).
+// ── W-0666 (operator order 2026-12-23): ONE sign-in. The auth:operator guard has no sign-in of
+// its own: it reads the person signed in at /login and that person's node-operator permission
+// (App\Auth\NodeOperatorGuard). A guest goes to /login; a signed-in person without the permission
+// gets 403 (bootstrap/app.php). The old address /operator/login asks for nothing: it sends a guest
+// to /login and a signed-in person to the operator pages.
+// Below: the host adoption console actions (mint/approve invite keys in the browser).
 Route::get('/operator/login', [\App\Http\Controllers\Auth\OperatorSessionController::class, 'create'])->name('operator.login');
-Route::post('/operator/login', [\App\Http\Controllers\Auth\OperatorSessionController::class, 'store']);
 Route::middleware('auth:operator')->group(function () {
-    Route::post('/operator/logout', [\App\Http\Controllers\Auth\OperatorSessionController::class, 'destroy'])->name('operator.logout');
 
     // Operator Operations console (Phase 2) — instant-tier knob edits (operator-gated).
     // Overrides overlay onto config and apply on the next request — no restart.
@@ -3717,7 +3721,8 @@ Route::middleware('auth:operator')->group(function () {
 // ── mockups-v3-wiring Phase 4 — the operator/* console suite (PHASE_4_DESIGN_peerage.md
 // §3.1) + the traveling-write receipt (§4). READS gate like /operator/operations: the
 // page shell is reachable by any authenticated user, the operator data block is built
-// only for an auth:operator session (a citizen sees a sign-in prompt). The role-lifecycle
+// only when the operator guard answers (W-0666: the signed-in person holds the node operator
+// permission; anyone else reads who gives it). The role-lifecycle
 // ACTIONS ride auth:operator, wrapping the mesh:role CLI verbs one-for-one. The G3c
 // read-write petition ladder is NOT presented here (design flag 1 — /federation keeps it).
 Route::middleware('auth')->group(function () {

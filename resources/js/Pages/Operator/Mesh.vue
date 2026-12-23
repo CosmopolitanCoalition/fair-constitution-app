@@ -26,7 +26,7 @@ import { useI18n } from 'vue-i18n';
 import AppShellV2 from '@/Layouts/AppShellV2.vue';
 import NodeFrame from '@/Components/Node/NodeFrame.vue';
 import Banner from '@/Components/Ui/Banner.vue';
-import Btn from '@/Components/Ui/Btn.vue';
+import OperatorAccess from '@/Components/Node/OperatorAccess.vue';
 import Card from '@/Components/Ui/Card.vue';
 import DataTable from '@/Components/Ui/DataTable.vue';
 import Icon from '@/Components/Ui/Icon.vue';
@@ -169,16 +169,8 @@ const syncColumns = [
         </div>
 
         <!-- ==================== operator gate (the /operator/operations mechanism) -->
-        <Card v-if="!authed" as="section" :title="t('c_operator_pages.mesh.signin_title', 'Operator sign-in required')">
-            <p>
-                {{ t('c_operator_pages.mesh.signin_body', 'Peers, transports and the sync ledger are shown only to a signed-in operator of this box. Citizens play the game; operators keep the box on the mesh.') }}
-            </p>
-            <p>
-                <Btn as="a" href="/operator/login" variant="primary" icon="arrow-right">
-                    {{ t('c_operator_pages.mesh.signin_btn', 'Sign in as an operator') }}
-                </Btn>
-            </p>
-        </Card>
+        <!-- W-0666 (one sign-in): no operator sign-in exists. A guest signs in at /login; a member reads who gives the permission. -->
+        <OperatorAccess v-if="!authed" />
 
         <template v-else>
             <!-- ============================================== at a glance ===== -->

@@ -72,7 +72,7 @@ _LETTER = re.compile(r"[^\W\d_]", re.UNICODE)
 # the AI: what the strings on this surface are about. Not a claim about code
 # behaviour - a plain label for the translator.
 NAMESPACE_CONTEXT = {
-    "auth": "Sign-in, registration, and operator-login screens.",
+    "auth": "Sign-in and registration screens.",
     "c_achievements": "Civic achievement and progress badges.",
     "c_bill": "Bill drafting and reading views.",
     "c_civic": "Shared civic-surface labels used across pages.",
