@@ -62,6 +62,7 @@ final class ServerText
         '#^app/(Services/(Demo|Dev)/|Http/Controllers/Dev/|Jobs/Sim|Support/SimWorldCounters)#' => 'The simulation and the developer tools of a demo box.',
         '#^app/Services/Flows/(FlowValidator\.php|Practice/)#' => 'The checker of the guide files and the practice worlds: made-up example records and messages for the writer of a guide.',
         '#^app/Services/VoteCountingService\.php#' => 'The counting engine. A refusal here is a fault of the caller.',
+        '#^app/Services/(ElectionLifecycleService|ApprovalService|ConstitutionalValidator|Organizations/CoDeterminationService)\.php#' => 'The hardened files. ConstitutionalVersionService marks their exact text, and boxes compare the mark, so this work does not change them. The refusals of the validator are in the call already.',
         '#/SubforumReconciler\.php\#gatherLiveObjects$#' => 'The names of stored rooms. The reconciler compares them with the names it makes, so they keep one language.',
         '#^app/Services/Mesh/(TwoNodeRows|TwoNodeCheck)\.php#' => 'The report of the two-box check, a file for a developer.',
         '#^app/Services/Assistant/ModuleDocs\.php#' => 'Writes the documents under docs/, which are in English.',

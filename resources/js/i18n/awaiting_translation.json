@@ -606,7 +606,7 @@
       "zu"
     ],
     "page_texts": 21776,
-    "server_texts": 7486,
+    "server_texts": 7485,
     "groups": [
       {
         "languages": "all",
@@ -7769,7 +7769,6 @@
           "Unbalanced posting for currency :cid: debits :debit, credits :credit. Value is conserved. Every movement has both sides.",
           "Under the size rule.",
           "Undo the last action",
-          "Unfilled vacancy must belong to a certified election of this chamber.",
           "Unfollowed.",
           "UniFi network controller (running)",
           "Union jurisdiction",
