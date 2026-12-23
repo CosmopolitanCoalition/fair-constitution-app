@@ -1367,10 +1367,10 @@ Route::middleware('auth')->prefix('node')->group(function () {
     Route::get('/people', [\App\Http\Controllers\Node\PeopleController::class, 'show'])->name('node.people');
     // Lane P1: the owner adds a person (RelationshipBook::invite, the call of the add-person guide) and cancels an open invite link.
     Route::post('/people/invite', [\App\Http\Controllers\Node\PeopleController::class, 'invite'])->middleware('throttle:20,1,jv-node-people-invite')->name('node.people.invite');
-    // Work row W-1069: the owner verifies a person of this box (F-IND-030).
     // W-0666 (one sign-in): an owner gives or takes the node-operator permission of another account. Each act is recorded.
     Route::post('/people/{id}/operator', [\App\Http\Controllers\Node\PeopleController::class, 'givePermission'])->whereUuid('id')->middleware('throttle:20,1,osi-node-people-operator')->name('node.people.operator.give');
     Route::delete('/people/{id}/operator', [\App\Http\Controllers\Node\PeopleController::class, 'takePermission'])->whereUuid('id')->middleware('throttle:20,1,osi-node-people-operator')->name('node.people.operator.take');
+    // Work row W-1069: the owner verifies a person of this box (F-IND-030).
     Route::post('/people/{id}/verify', [\App\Http\Controllers\Node\PeopleController::class, 'verify'])->whereUuid('id')->middleware('throttle:30,1,jv-node-people-verify')->name('node.people.verify');
     Route::delete('/people/invites/{id}', [\App\Http\Controllers\Node\PeopleController::class, 'cancel'])->whereUuid('id')->middleware('throttle:30,1,jv-node-people-invite')->name('node.people.invites.destroy');
     Route::get('/health', [\App\Http\Controllers\Node\HostHealthController::class, 'page'])->name('node.health');

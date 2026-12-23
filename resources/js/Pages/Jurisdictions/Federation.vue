@@ -428,7 +428,8 @@ const forgetBrokerCred = (domain) => {
             </div>
             <p v-else class="civ-note frame-card-foot">
                 <template v-if="signedIn">{{ t('c_boxpages.opx_member') }}</template>
-                <template v-else>{{ t('c_boxpages.opx_guest') }} <a href="/login" class="prose-link">{{ t('c_boxpages.opx_signin') }}</a></template>{{ t('c_jurisdictions.federation.mesh_terminal_2', ', ') }}<code class="fed-mono" data-no-i18n>mesh:doctor &lt;peer&gt;</code>.
+                <template v-else>{{ t('c_boxpages.opx_guest') }} <a href="/login" class="prose-link">{{ t('c_boxpages.opx_signin') }}</a></template>
+                {{ t('c_boxpages.opx_terminal') }} <code class="fed-mono" data-no-i18n>php artisan mesh:gates</code>{{ t('c_jurisdictions.federation.mesh_terminal_2', ', ') }}<code class="fed-mono" data-no-i18n>mesh:doctor &lt;peer&gt;</code>.
             </p>
         </FrameCard>
 

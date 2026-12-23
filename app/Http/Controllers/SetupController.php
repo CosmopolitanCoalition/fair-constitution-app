@@ -682,6 +682,10 @@ class SetupController extends Controller
             // above). The operator account is the record of that person's operator work; it is
             // made here, linked to the founder, and holds no password of the founder.
             app(\App\Services\Identity\NodeOperators::class)->open($founder);
+            // The person who sets the node up is its first owner, on this path as on first start (OwnerAccount).
+            if (\App\Services\Node\FirstRun::available()) {
+                app(\App\Services\Node\FirstRun::class)->claimOwner((string) $founder->id);
+            }
 
             return $founder;
         });

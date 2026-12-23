@@ -41,6 +41,12 @@ test('each operator page shows the one note to a viewer who is no operator', () 
     assert.doesNotMatch(note, /type="password"/);
 });
 
+test('the peers card of the federation page keeps its whole sentence for a viewer who is no operator', () => {
+    const src = read('resources/js/Pages/Jurisdictions/Federation.vue');
+    assert.match(src, /c_boxpages\.opx_terminal'\) \}\} <code class="fed-mono" data-no-i18n>php artisan mesh:gates<\/code>/);
+    assert.equal(typeof catalogue.opx_terminal, 'string');
+});
+
 test('the People page gives and ends the operator permission', () => {
     const src = read('resources/js/Pages/Node/People.vue');
     assert.match(src, /`\/node\/people\/\$\{person\.id\}\/operator`, \{ method: on \? 'POST' : 'DELETE'/);

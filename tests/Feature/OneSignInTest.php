@@ -287,6 +287,40 @@ class OneSignInTest extends TestCase
 
         $this->assertSame(200, $this->actingAs($owner, 'web')->call($method, '/'.$uri)->getStatusCode());
         $this->assertSame(403, $this->actingAs($owner, 'web')->withSession(['display.opened_by' => 'pin'])->json($method, '/'.$uri)->getStatusCode());
+
+        // Guest mode and the lock: asked at the guard itself, behind every other gate.
+        foreach (['guest', 'locked'] as $mode) {
+            $this->app['auth']->forgetGuards();
+            $request = Request::create('/operator', 'GET');
+            $request->setLaravelSession($this->app['session.store']);
+            $request->session()->flush();
+            $this->app->instance('request', $request);
+            $this->actingAs($owner, 'web');
+            $this->assertNotNull(Auth::guard('operator')->user(), 'the same request with no display mode is an operator session');
+            $request->attributes->replace([]);
+            $request->session()->put('display.mode', $mode);
+            $this->assertNull(Auth::guard('operator')->user(), "$mode mode is never an operator session");
+        }
+    }
+
+    /** /dev/login-as asks for no password. Before the one sign-in it never opened the operator plane; it still does not. */
+    public function test_a_development_switch_with_no_password_opens_no_operator_route_until_a_real_sign_in(): void
+    {
+        $owner = $this->person('owner@example.test', true);
+        $this->standIn($routes = $this->operatorRoutes());
+        [$method, $uri] = $routes[0];
+        Route::middleware('web')->post('/test-login-as', \App\Http\Controllers\Dev\LoginAsController::class);
+
+        $this->postJson('/test-login-as', ['user_id' => (string) $owner->id])->assertOk();
+        $this->assertAuthenticatedAs($owner, 'web');
+        $this->assertSame(403, $this->json($method, '/'.$uri)->getStatusCode());
+
+        $this->post('/logout');
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/test-login-as', ['user_id' => (string) $owner->id])->assertOk();
+        $this->app['auth']->guard('web')->logout();
+        $this->post('/login', ['email' => 'owner@example.test', 'password' => 'pw-correct'])->assertRedirect();
+        $this->assertSame(200, $this->call($method, '/'.$uri)->getStatusCode(), 'The real sign-in opens it.');
     }
 
     // ── Nodes made before this change ───────────────────────────────────────

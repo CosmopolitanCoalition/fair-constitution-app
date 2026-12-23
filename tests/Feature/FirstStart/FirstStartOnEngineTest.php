@@ -270,6 +270,8 @@ class FirstStartOnEngineTest extends TestCase
         $this->postJson('/api/setup/bootstrap/create-founder', ['name' => 'Lena', 'email' => 'lena@example.test', 'password' => 'a-long-password', 'password_confirmation' => 'a-long-password'])
             ->assertOk()->assertJsonPath('user.email', 'lena@example.test');
         $this->assertSame(1, DB::table('users')->count());
+        // W-0666 (one sign-in): the founder of a community node is its first owner too.
+        $this->assertSame(DB::table('users')->value('id'), DB::table('instance_settings')->value('first_run_owner_id'));
     }
 
     public function test_the_device_with_the_claim_makes_the_owner_at_setup_step_s1_3(): void

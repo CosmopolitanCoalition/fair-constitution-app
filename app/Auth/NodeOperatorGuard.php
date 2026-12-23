@@ -24,6 +24,9 @@ class NodeOperatorGuard implements Guard
 {
     use GuardHelpers;
 
+    /** Session key: the id of the person a development switch signed in without a password. */
+    public const SWITCHED = 'dev.switched_to';
+
     public function __construct(private readonly Factory $auth) {}
 
     public function user(): ?Authenticatable
@@ -39,6 +42,11 @@ class NodeOperatorGuard implements Guard
             return null;
         }
         if (DisplaySession::openedByPin($request) || DisplaySession::mode($request) !== null) {
+            return null;
+        }
+        // The development switch opened this session with no password (/dev/login-as, /dev/assume). It never opens
+        // the operator plane, as before: the person signs in at /login for that.
+        if ($request->hasSession() && $request->session()->get(self::SWITCHED) === (string) $person->getAuthIdentifier()) {
             return null;
         }
 
