@@ -528,7 +528,13 @@ CODE_BACK=0; PACKAGES_BACK=0
 back_code() {
   [ "$CODE_BACK" = 1 ] && return 0
   STEP=back_code
-  run_cmd back_code 120 git reset --hard -q "$FROM" || needs_person
+  # Another git command on the box can hold the index for a short time. It is waited for, never removed.
+  local try=1
+  until run_cmd back_code 120 git reset --hard -q "$FROM"; do
+    if [ "$try" -ge 6 ] || ! grep -q 'index\.lock' "$WORK/back_code.log"; then needs_person; fi
+    say "  Another git command holds the code of this box. Trying again."
+    try=$((try + 1)); sleep "${BOX_UPDATE_LOCK_SECONDS:-20}"
+  done
   remove_switch_created
   CODE_BACK=1
 }

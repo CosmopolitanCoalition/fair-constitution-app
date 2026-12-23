@@ -20,6 +20,7 @@
 #   (12) migrate runs out of time and the container is quiet: rolled_back
 #   (14) the code is at the target but the built interface is older than it: built again, not "unchanged"
 #   (15) the sent interface when only public/i18n belongs to another account
+#   (16) another git command holds the index during the rollback
 #   (2) also checks that public/i18n comes back with the saved build
 #
 # Run from the repository:  bash tests/deploy/test_box_update.sh
@@ -73,7 +74,10 @@ case "$1" in
   merge-base) exit 0 ;;
   log) cat "$S/interface_time" 2>/dev/null ;;
   symbolic-ref) echo refs/heads/main ;;
-  merge|checkout|reset) echo "$last" > "$S/head" ;;
+  reset) n="$(cat "$S/lock_tries" 2>/dev/null || echo 0)"
+    if [ "$n" -gt 0 ]; then echo $((n - 1)) > "$S/lock_tries"; echo "fatal: Unable to create '.git/index.lock': File exists."; exit 128; fi
+    echo "$last" > "$S/head" ;;
+  merge|checkout) echo "$last" > "$S/head" ;;
   diff)
     seen=0
     for a in "$@"; do
@@ -378,6 +382,16 @@ else
   echo "  SKIP: this account writes every folder, so the case cannot be made here"
 fi
 chmod -R u+w "$D" 2>/dev/null
+
+echo "(16) another git command holds the index during a rollback: tried again; a lock that stays needs a person"
+D="$ROOT/lock"; make_case "$D"; echo 2 > "$D/s/lock_tries"
+run_case "$D" BOX_UPDATE_FAIL_STEP=restart BOX_UPDATE_LOCK_SECONDS=0 -- --to main --box sixteen
+eq "state rolled_back" "$(field "$D" state)" rolled_back
+eq "code reset" "$(cat "$D/s/head")" "$OLD"
+D="$ROOT/lockstays"; make_case "$D"; echo 99 > "$D/s/lock_tries"
+run_case "$D" BOX_UPDATE_FAIL_STEP=restart BOX_UPDATE_LOCK_SECONDS=0 -- --to main --box sixteen
+eq "state needs_person" "$(field "$D" state)" needs_person
+eq "step back_code" "$(field "$D" step)" back_code
 
 echo
 if [ "$FAILS" -eq 0 ]; then echo "ALL PASS"; exit 0; fi
