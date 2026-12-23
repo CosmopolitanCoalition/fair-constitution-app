@@ -64,6 +64,28 @@ test('a cut-off line, a refused line and too many calls leave the box voice on',
     assert.deepEqual(played, ['blob:Said.']);
 });
 
+test('the page knows that the box still makes the sound of a line, until it plays, fails or is stopped', async () => {
+    const fetchNow = globalThis.fetch;
+    let go;
+    globalThis.fetch = async (...a) => { await new Promise(r => { go = r; }); return fetchNow(...a); };
+    try {
+        assert.equal(sound.speechComing(), false);
+        for (const status of [200, 422]) {
+            answer = () => ({ status });
+            const said = sound.speak('Slow.');
+            assert.equal(sound.speechComing(), true);
+            go();
+            await said;
+            assert.equal(sound.speechComing(), false);
+        }
+        const said = sound.speak('Stopped.');
+        sound.hush();
+        assert.equal(sound.speechComing(), false);
+        go();
+        await said;
+    } finally { globalThis.fetch = fetchNow; answer = () => ({ status: 200 }); }
+});
+
 const tick = async () => { for (let i = 0; i < 10; i++) await null; };
 
 test('a line longer than one call is said in pieces, as one line', async () => {

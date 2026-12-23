@@ -251,8 +251,9 @@ final class BillProposalGuide
             ->whereNotNull('vote_id')->exists() && $bill->status !== Bill::STATUS_ENACTED) {
             $lines[] = self::line('pb_amend_waits');
         }
-        $law = $bill->status === Bill::STATUS_ENACTED
-            ? DB::table('laws')->where('enacting_bill_id', $bill->id)->first(['id', 'title', 'current_version_no']) : null;
+        // The bill names its law. The laws have no index on enacting_bill_id (71 s for one read on a box with millions of laws).
+        $law = $bill->status === Bill::STATUS_ENACTED && $bill->enacted_law_id !== null
+            ? DB::table('laws')->where('id', $bill->enacted_law_id)->first(['id', 'title', 'current_version_no']) : null;
         if ($law === null) {
             $lines[] = self::line('pb_law_none');
 
