@@ -196,6 +196,7 @@ export const SPACE_RULES = [
     ['/node-read', 'box'],
     ['/node-watch', 'box'],
     ['/reach-check', 'box'],
+    ['/tls-ask', 'box'],
     ['/machines', 'box'],
     ['/setup', 'box'],
     ['/first-start', 'box'],

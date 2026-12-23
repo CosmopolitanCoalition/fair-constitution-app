@@ -505,6 +505,14 @@ return [
     ],
 
     /*
+    | W-1037 - sites. max_hosts: the most host name entries of one site. One entry is one host
+    | name, or one whole domain with every name under it.
+    */
+    'sites' => [
+        'max_hosts' => (int) env('CGA_SITES_MAX_HOSTS', 20),
+    ],
+
+    /*
     | W-0498 - certificates for own domains (a domain of a person, a household, an organization or
     | the community, listed at /settings/domains).
     | provider: none (a request is saved and waits), lego (a certificate authority, by challenge

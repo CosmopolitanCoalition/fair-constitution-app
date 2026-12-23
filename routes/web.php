@@ -394,6 +394,8 @@ Route::middleware('auth')->prefix('settings/sites')->group(function () {
     Route::put('/{id}/files/{file}', [$st, 'fileMedia'])->whereUuid('id')->whereUuid('file')->middleware('throttle:60,1,sit-file')->name('sites.files.media');
     Route::delete('/{id}/files/{file}', [$st, 'removeFile'])->whereUuid('id')->whereUuid('file')->name('sites.files.remove');
     Route::post('/{id}/hosts', [$st, 'addHost'])->whereUuid('id')->middleware('throttle:20,1,sit-host-add')->name('sites.hosts.add');
+    // W-1037: the main host name of a site. Every other verified host name of the site redirects to it.
+    Route::post('/{id}/hosts/main', [$st, 'mainHost'])->whereUuid('id')->middleware('throttle:20,1,zo-sit-host-main')->name('sites.hosts.main');
     Route::post('/{id}/hosts/{host}/check', [$st, 'checkHost'])->whereUuid('id')->whereUuid('host')->middleware('throttle:12,1,sit-host-check')->name('sites.hosts.check');
     Route::put('/{id}/hosts/{host}', [$st, 'hostShare'])->whereUuid('id')->whereUuid('host')->middleware('throttle:30,1,sit-host-share')->name('sites.hosts.share');
     Route::delete('/{id}/hosts/{host}', [$st, 'removeHost'])->whereUuid('id')->whereUuid('host')->name('sites.hosts.remove');
@@ -1428,6 +1430,8 @@ Route::middleware('auth')->prefix('node/reach')->group(function () {
     Route::get('/check/{id}', [$nc, 'show'])->whereUuid('id')->middleware('throttle:120,1,wn-reach-net-read')->name('node.reach.check.show');
 });
 Route::get('/reach-check', [\App\Http\Controllers\Node\PublicAccessController::class, 'answer'])->middleware('throttle:30,1,jv-reach-check')->name('reach.check');
+// W-1037 - the TLS front of a public box asks here before it gets a certificate for a host name: yes only for a host name a site serves on this box, or a verified own domain. It answers a caller inside the box only.
+Route::get('/tls-ask', [\App\Http\Controllers\Node\TlsAskController::class, 'ask'])->middleware('throttle:120,1,zo-tls-ask')->name('tls.ask');
 
 // Join requests and peer links (W-0528): my links, my requests, the requests that wait for me, and the send, decide, withdraw and end actions.
 Route::middleware('auth')->prefix('node/links')->group(function () {
