@@ -20,7 +20,7 @@ class ExecutiveActor
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                "{$formId} is filed by a seated executive member. System filings name no member.",
+                __(':form_id is filed by a seated executive member. System filings name no member.', ['form_id' => $formId]),
                 'CGA Roles & Forms Chart'
             );
         }
@@ -29,7 +29,7 @@ class ExecutiveActor
 
         if ($member === null) {
             throw new ConstitutionalViolation(
-                "{$formId} must be filed by a seated member of THIS executive.",
+                __(':form_id must be filed by a seated member of THIS executive.', ['form_id' => $formId]),
                 'CGA Roles & Forms Chart (R-14/R-15/R-16)'
             );
         }
@@ -62,7 +62,7 @@ class ExecutiveActor
 
         if ($executive === null) {
             throw new ConstitutionalViolation(
-                "{$formId} requires a valid executive_id.",
+                __(':form_id requires a valid executive_id.', ['form_id' => $formId]),
                 'CGA Forms Catalog'
             );
         }

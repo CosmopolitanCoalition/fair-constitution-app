@@ -56,7 +56,7 @@ class InMeshBrokerService
         }
 
         if ($domains === []) {
-            throw new RuntimeException('This box brokers no domains — configure cga.broker.domains and adopt broker.tls.');
+            throw new RuntimeException(__('This box brokers no domains — configure cga.broker.domains and adopt broker.tls.'));
         }
 
         return Config::fromArray([
@@ -115,7 +115,7 @@ class InMeshBrokerService
         return match ($config->acme()['provider'] ?? null) {
             'lego' => new LegoAcmeProvider($config->acme()),
             'stub' => new StubAcmeProvider(),
-            default => throw new RuntimeException("Set cga.broker.acme.provider to 'lego' (production) or 'stub' (offline tests)."),
+            default => throw new RuntimeException(__('Set cga.broker.acme.provider to \'lego\' (production) or \'stub\' (offline tests).')),
         };
     }
 }

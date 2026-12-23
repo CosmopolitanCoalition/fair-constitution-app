@@ -35,20 +35,20 @@ final class ToolStep extends BaseStep
         $id = trim((string) ($step['tool'] ?? ''));
         $map = $step['map'] ?? [];
         if (! is_array($map)) {
-            return 'The values a step reads from earlier steps must be a list of names and paths.';
+            return __('The values a step reads from earlier steps must be a list of names and paths.');
         }
         if (count($map) > RoutineTools::MAX_VALUES) {
-            return 'A step reads at most '.RoutineTools::MAX_VALUES.' values from earlier steps.';
+            return __('A step reads at most :max_values values from earlier steps.', ['max_values' => RoutineTools::MAX_VALUES]);
         }
         $defs = RoutineTools::ARGS[$id] ?? null;
         $probe = is_array($step['args'] ?? null) ? $step['args'] : [];
         $keptMap = [];
         foreach ($map as $name => $path) {
             if (! is_string($name) || ! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $name)) {
-                return 'A value name has small letters, numbers and underscores only.';
+                return __('A value name has small letters, numbers and underscores only.');
             }
             if (! is_string($path) || ($problem = FlowExpression::checkPath($path)) !== null) {
-                return 'One step reads a value in a way that is not allowed. '.($problem ?? '');
+                return __('One step reads a value in a way that is not allowed.').' '.($problem ?? '');
             }
             $def = null;
             foreach ($defs ?? [] as $d) {
@@ -57,7 +57,7 @@ final class ToolStep extends BaseStep
                 }
             }
             if ($defs !== null && $def === null) {
-                return 'The tool has no value called '.$name.'.';
+                return __('The tool has no value called :name.', ['name' => $name]);
             }
             $keptMap[$name] = trim($path);
             // A stand-in value lets the usual check of the tool's values run. It is not kept.
@@ -66,7 +66,7 @@ final class ToolStep extends BaseStep
         $pre = ! empty($step['pre_approved']);
         $tool = ToolCatalog::find($id);
         if ($pre && $keptMap !== [] && $tool !== null && RoutineTools::changes($tool, $probe)) {
-            return 'A step that uses values of earlier steps cannot be approved in advance. It asks you each time.';
+            return __('A step that uses values of earlier steps cannot be approved in advance. It asks you each time.');
         }
         $clean = app(RoutineTools::class)->clean($userId, ['tool' => $id, 'args' => $probe, 'pre_approved' => $pre]);
         if (is_string($clean)) {
@@ -93,17 +93,17 @@ final class ToolStep extends BaseStep
             }
             $checked = $tools->checkArgs($id, $args);
             if (is_string($checked)) {
-                return ['outcome' => 'failed', 'reason' => 'incomplete', 'said' => 'The step '.$name.' did not run. '.$checked, 'input' => $args];
+                return ['outcome' => 'failed', 'reason' => 'incomplete', 'said' => __('The step :name did not run.', ['name' => $name]).' '.$checked, 'input' => $args];
             }
             $args = $checked;
         }
         if ($run->dry) {
             $d = app(AssistantAccess::class)->decide($run->userId, $id, $run->householdId);
             if (! $d['allowed']) {
-                return ['outcome' => 'skipped', 'reason' => (string) $d['reason'], 'said' => 'The step '.$name.' would be skipped. '.AssistantAccess::sentence((string) $d['reason']), 'input' => $args];
+                return ['outcome' => 'skipped', 'reason' => (string) $d['reason'], 'said' => __('The step :name would be skipped.', ['name' => $name]).' '.AssistantAccess::sentence((string) $d['reason']), 'input' => $args];
             }
             if (RoutineTools::changes(ToolCatalog::find($id) ?? [], $args)) {
-                return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => 'Would ask you to approve the step '.$name.', then run it.', 'input' => $args];
+                return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => __('Would ask you to approve the step :name, then run it.', ['name' => $name]), 'input' => $args];
             }
         }
         $res = $tools->step($run->userId, $run->routine, ['args' => $args] + $step, $run->position, $run->householdId);
@@ -143,16 +143,16 @@ final class ToolStep extends BaseStep
             }
             if ($text === '') {
                 // The answer never came. The step is closed, so the run does not wait for ever.
-                return ['outcome' => 'failed', 'reason' => 'no-answer', 'said' => 'Step '.$n.' was approved, but it gave no answer.'];
+                return ['outcome' => 'failed', 'reason' => 'no-answer', 'said' => __('Step :count was approved, but it gave no answer.', ['count' => $n])];
             }
 
             return ['outcome' => 'approved', 'reason' => null, 'said' => $text];
         }
         if ($state === 'rejected') {
-            return ['outcome' => 'rejected', 'reason' => null, 'said' => 'You said no to step '.$n.'. The routine stopped there.', 'end' => 'rejected'];
+            return ['outcome' => 'rejected', 'reason' => null, 'said' => __('You said no to step :count. The routine stopped there.', ['count' => $n]), 'end' => 'rejected'];
         }
 
-        return ['outcome' => 'expired', 'reason' => null, 'said' => 'Nobody approved step '.$n.' in time. The routine stopped there.', 'end' => 'expired'];
+        return ['outcome' => 'expired', 'reason' => null, 'said' => __('Nobody approved step :count in time. The routine stopped there.', ['count' => $n]), 'end' => 'expired'];
     }
 
     /**

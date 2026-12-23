@@ -31,15 +31,15 @@ class BoardChairElection implements FormHandler
     public function handle(?User $actor, array $payload): array
     {
         $organizationId = $payload['organization_id'] ?? null;
-        $this->require(is_string($organizationId) && Str::isUuid($organizationId), 'Select an organization.');
+        $this->require(is_string($organizationId) && Str::isUuid($organizationId), __('Select an organization.'));
         $organization = Organization::query()->whereKey($organizationId)->lockForUpdate()->first();
         $this->require($organization !== null && $organization->status === Organization::STATUS_ACTIVE,
-            'The organization must be active.');
+            __('The organization must be active.'));
         $board = Board::query()->whereKey($organization->board_id)->lockForUpdate()->first();
         $this->require($board !== null && $board->status !== Board::STATUS_DISSOLVED
             && $board->boardable_type === Board::BOARDABLE_ORGANIZATIONS
             && (string) $board->boardable_id === (string) $organization->id,
-            'Select the organization’s current board.');
+            __('Select the organization’s current board.'));
         $action = $payload['action'] ?? null;
         $actorSeats = $actor === null ? collect() : $board->seats()->seated()
             ->where('holder_user_id', $actor->getKey())->lockForUpdate()->get()->keyBy('id');
@@ -47,10 +47,10 @@ class BoardChairElection implements FormHandler
         $seat = $action === 'cast' && $seatId !== null
             ? (is_string($seatId) ? $actorSeats->get($seatId) : null)
             : ($action !== 'cast' || $actorSeats->count() === 1 ? $actorSeats->first() : null);
-        $this->require($seat !== null, 'Only a currently seated member of this board may participate.');
-        $this->require($board->chair_seat_id === null, 'This board already has an elected chair.');
+        $this->require($seat !== null, __('Only a currently seated member of this board may participate.'));
+        $this->require($board->chair_seat_id === null, __('This board already has an elected chair.'));
 
-        $this->require(in_array($action, ['open', 'cast'], true), 'Choose whether to open a ballot or submit a ranking.');
+        $this->require(in_array($action, ['open', 'cast'], true), __('Choose whether to open a ballot or submit a ranking.'));
         $vote = ChamberVote::query()->where('body_type', ChamberVote::BODY_BOARD)
             ->where('body_id', $board->id)->where('vote_type', 'board_chair_elect')
             ->orderByDesc('opened_at')->orderByDesc('id')->lockForUpdate()->first();
@@ -65,20 +65,20 @@ class BoardChairElection implements FormHandler
 
         $this->require($vote !== null && $vote->status === ChamberVote::STATUS_OPEN
             && (string) $vote->id === ($payload['vote_id'] ?? null),
-            'This ballot has been replaced or closed. Refresh the page for the current ballot.');
+            __('This ballot has been replaced or closed. Refresh the page for the current ballot.'));
         $rankings = $payload['rankings'] ?? null;
         $candidates = $board->seats()->seated()->pluck('id')->map(fn ($id) => (string) $id)->all();
         $this->require(is_array($rankings) && array_is_list($rankings) && count($rankings) > 0
-            && count($rankings) <= count($candidates), 'Rank one or more seated members.');
+            && count($rankings) <= count($candidates), __('Rank one or more seated members.'));
         $seen = [];
         foreach ($rankings as $id) {
             $this->require(is_string($id) && in_array($id, $candidates, true) && ! isset($seen[$id]),
-                'Rank each selected member once, using the current board roster.');
+                __('Rank each selected member once, using the current board roster.'));
             $seen[$id] = true;
         }
         $explanation = $payload['explanation'] ?? null;
         $this->require($explanation === null || (is_string($explanation) && mb_strlen($explanation) <= 2000),
-            'Keep the explanation to 2,000 characters.');
+            __('Keep the explanation to 2,000 characters.'));
         $cast = $this->votes->castBoardSeat($vote, $seat, null, $rankings, $explanation, 'F-ORG-010');
         $vote->refresh();
 

@@ -74,7 +74,7 @@ class LinkedSharesController extends Controller
     public function file(Request $r, string $id): Response
     {
         $file = $this->copies->openFile($r->user(), $id);
-        abort_if($file === null, 404, 'This file is not shared with you now.');
+        abort_if($file === null, 404, __('This file is not shared with you now.'));
 
         return response($file['content'], 200, [
             'Content-Type' => $file['mime'],

@@ -93,7 +93,7 @@ class ConversationsApiController extends Controller
         $now = now();
         // W-0602: a ballot choice is stored as the fixed sentence on both sides.
         $ballot = \App\Services\Assistant\TurnRedactor::isBallot($said, is_string($reply['tool'] ?? null) ? $reply['tool'] : null);
-        $mark = \App\Services\Assistant\TurnRedactor::BALLOT;
+        $mark = __(\App\Services\Assistant\TurnRedactor::BALLOT);
         // Lane wb-turn-model: the answer keeps what answered it, where the box has the meta column.
         $meta = \App\Services\Assistant\Conversations::answeredMeta($reply);
         DB::table('assistant_messages')->insert([
@@ -106,7 +106,7 @@ class ConversationsApiController extends Controller
     private function own(Request $r, string $id): object
     {
         $c = DB::table('assistant_conversations')->where('id', $id)->where('user_id', $r->user()->id)->whereNull('deleted_at')->first();
-        abort_unless($c, 404, 'Conversation not found.');
+        abort_unless($c, 404, __('Conversation not found.'));
 
         return $c;
     }

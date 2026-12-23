@@ -288,7 +288,7 @@ class PostMediaCopies
             $disk->put($path, '');
             $handle = fopen($disk->path($path), 'wb');
             if ($handle === false) {
-                throw new \RuntimeException('The copy file could not be opened.');
+                throw new \RuntimeException(__('The copy file could not be opened.'));
             }
             $hash = hash_init('sha256');
             $chunk = $this->settings->chunkBytes();
@@ -302,11 +302,11 @@ class PostMediaCopies
                     if (in_array($state, PostMediaWire::GONE, true)) {
                         $this->forget((string) $link->id, $postId, null);
                     }
-                    throw new \RuntimeException('The owner\'s node refused a range.');
+                    throw new \RuntimeException(__('The owner\'s node refused a range.'));
                 }
                 $body = $response->body();
                 if (strlen($body) !== $to - $from + 1) {
-                    throw new \RuntimeException('A range came back with the wrong length.');
+                    throw new \RuntimeException(__('A range came back with the wrong length.'));
                 }
                 fwrite($handle, $body);
                 hash_update($hash, $body);

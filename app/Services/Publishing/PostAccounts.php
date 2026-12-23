@@ -112,7 +112,7 @@ class PostAccounts
         $kind = $post->account_kind !== null ? (string) $post->account_kind : null;
         $ref = $post->account_ref !== null ? (string) $post->account_ref : null;
         if ($this->find($ownerType, $ownerId, $kind, $ref) === null) {
-            return 'The account of this post is no longer connected.';
+            return __('The account of this post is no longer connected.');
         }
         if ($kind === self::ORG_ACCOUNT) { // lane post-org-join
             return $this->openOrgAccount($post, $actorId);
@@ -120,18 +120,18 @@ class PostAccounts
         if ($kind === 'connection') {
             $loaded = app(Integrations::class)->load($ownerId, (string) $ref, ServiceUses::CONNECT);
             if ($loaded === null) {
-                return 'The account of this post is switched off or may not be used from your own pages. See '.ServiceUses::PAGE.'.';
+                return __('The account of this post is switched off or may not be used from your own pages. See :page.', ['page' => ServiceUses::PAGE]);
             }
 
             return new PostCredential((string) $post->platform, $ownerType, $ownerId, $actorId, 'connection', (string) $ref, $loaded['secret'], (array) $loaded['config']);
         }
         $row = DB::table('user_secrets')->where('id', $ref)->first();
         if ($row === null || (string) $row->owner_type !== $ownerType || (string) $row->owner_id !== $ownerId) {
-            return 'The account of this post is no longer connected.';
+            return __('The account of this post is no longer connected.');
         }
         $secret = $this->access->open($actorId, $row, ServiceUses::CONNECT);
         if ($secret === null) {
-            return 'The account could not be opened for the person who approved this post. The organization\'s agent can share it with them.';
+            return __('The account could not be opened for the person who approved this post. The organization\'s agent can share it with them.');
         }
 
         return new PostCredential((string) $post->platform, $ownerType, $ownerId, $actorId, 'credential', (string) $ref, $secret, [], isset($row->kind) ? (string) $row->kind : null);
@@ -159,14 +159,14 @@ class PostAccounts
     {
         $actor = Str::isUuid($actorId) ? User::query()->find($actorId) : null;
         if ($actor === null) {
-            return self::APPROVER_GONE;
+            return __(self::APPROVER_GONE);
         }
         $uses = self::usesFor(PostDraft::fromRow($post));
-        $key = app(OrgAccounts::class)->key((string) $post->account_ref, $actor, $uses, $no, 'Outside post '.(string) $post->id.'.');
+        $key = app(OrgAccounts::class)->key((string) $post->account_ref, $actor, $uses, $no, __('Outside post :post_id.', ['post_id' => (string) $post->id]));
         if ($key === null) {
             return ($no['reason'] ?? null) === 'Not an officer or staff member.'
-                ? self::APPROVER_LEFT
-                : (string) ($no['message'] ?? 'The account could not be opened.');
+                ? __(self::APPROVER_LEFT)
+                : (string) ($no['message'] ?? __('The account could not be opened.'));
         }
 
         return new PostCredential((string) $post->platform, (string) $post->owner_type, (string) $post->owner_id, $actorId, self::ORG_ACCOUNT,

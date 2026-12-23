@@ -69,7 +69,7 @@ class HomeHousehold
             }
         }
 
-        throw new \RuntimeException('Your household could not be read. Try again.');
+        throw new \RuntimeException(__('Your household could not be read. Try again.'));
     }
 
     /** Called when a person signs in. Makes their home household when they have none. Never stops a sign-in. */
@@ -152,7 +152,7 @@ class HomeHousehold
     public function keep(string $userId): ?string
     {
         if ($this->choice($userId) === null) {
-            return 'There is nothing to choose now.';
+            return __('There is nothing to choose now.');
         }
         DB::table('household_homes')->where('user_id', $userId)->update(['kept_at' => now(), 'updated_at' => now()]);
 
@@ -167,16 +167,16 @@ class HomeHousehold
     {
         $choice = $this->choice($userId);
         if ($choice === null) {
-            return 'There is nothing to choose now.';
+            return __('There is nothing to choose now.');
         }
         $homeId = $choice['home_id'];
         if (DB::table('households')->where('id', $homeId)->value('organization_id') !== null) {
-            return 'Your household is registered with a community. Withdraw the registration first.';
+            return __('Your household is registered with a community. Withdraw the registration first.');
         }
         // The readers of calendars, lists, notes and files show a household's rows only while the
         // household stands. A household that still shares something does not close, so nothing is hidden.
         if ($this->holdsShared($homeId)) {
-            return 'Your household still shares calendars, lists, notes, files, contacts or rooms. Move or delete them first.';
+            return __('Your household still shares calendars, lists, notes, files, contacts or rooms. Move or delete them first.');
         }
         $to = $choice['joined'][0]['id'];
         $done = DB::transaction(function () use ($userId, $homeId, $to): bool {
@@ -191,7 +191,7 @@ class HomeHousehold
             return true;
         });
 
-        return $done ? null : 'Something changed. Open the page again and try again.';
+        return $done ? null : __('Something changed. Open the page again and try again.');
     }
 
     // ── Inside ───────────────────────────────────────────────────────────────────────────────

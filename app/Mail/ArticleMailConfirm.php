@@ -22,7 +22,7 @@ class ArticleMailConfirm extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: mb_substr('Confirm: new articles from '.$this->writer, 0, 200));
+        return new Envelope(subject: mb_substr(__('Confirm: new articles from :writer', ['writer' => $this->writer]), 0, 200));
     }
 
     public function content(): Content

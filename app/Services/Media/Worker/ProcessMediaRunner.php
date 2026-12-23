@@ -35,7 +35,7 @@ class ProcessMediaRunner implements MediaRunner
         $argv = array_values(array_map('strval', $argv));
         $path = $argv === [] ? null : $this->find($argv[0]);
         if ($path === null || ! is_dir($folder)) {
-            return new MediaRunResult(null, '', $path === null ? 'The program was not found on this box.' : 'The work folder does not exist.', started: false);
+            return new MediaRunResult(null, '', $path === null ? __('The program was not found on this box.') : __('The work folder does not exist.'), started: false);
         }
         $argv[0] = $path;
         $begin = microtime(true);

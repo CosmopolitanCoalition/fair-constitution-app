@@ -570,7 +570,7 @@ class ConversationUpkeep
     {
         $first = rescue(fn () => $this->alwaysFirst($userId, true), null, false);
 
-        return $first === null || $first['text'] === '' ? '' : "The person's first rule. Read it before anything else:\n".$first['text']."\n\n";
+        return $first === null || $first['text'] === '' ? '' : __("The person's first rule. Read it before anything else:\n:text\n\n", ['text' => $first['text']]);
     }
 
     /** The id of the note marked always-first, so the ordinary rule list does not send it twice. */

@@ -18,46 +18,46 @@ class Integrations
     public static function catalog(): array
     {
         return [
-            ['id' => 'home_assistant', 'name' => 'Home Assistant', 'does' => 'Lights, climate, locks and the living room TV through your Home Assistant.', 'secret' => 'Long-lived access token',
-                'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.50:8123)', 'required' => true], ['key' => 'tv_entity', 'label' => 'TV entity (for example media_player.living_room_tv)', 'required' => false]]],
-            ['id' => 'zabbix', 'name' => 'Zabbix monitoring', 'does' => 'Watches your machines. Say "open Zabbix" to see it.', 'secret' => 'Zabbix API token',
-                'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.70/zabbix)', 'required' => true]]],
-            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'does' => 'Your domain and the tunnel that makes this box reachable from outside.', 'secret' => 'Cloudflare API token',
-                'fields' => [['key' => 'zone', 'label' => 'Domain (for example example.org)', 'required' => true]]],
-            ['id' => 'microsoft', 'name' => 'Microsoft account', 'does' => 'Your Microsoft 365 or Outlook account: calendar, contacts and the inbox, read only. You register an app at Microsoft, then sign in here.', 'secret' => 'Client secret of your app registration (leave empty for a public client)', 'secret_optional' => true,
-                'fields' => [['key' => 'client_id', 'label' => 'Application (client) ID', 'required' => true], ['key' => 'tenant', 'label' => 'Tenant (leave empty for any Microsoft account)', 'required' => false]],
+            ['id' => 'home_assistant', 'name' => 'Home Assistant', 'does' => __('Lights, climate, locks and the living room TV through your Home Assistant.'), 'secret' => 'Long-lived access token',
+                'fields' => [['key' => 'base_url', 'label' => __('Address (for example http://192.168.1.50:8123)'), 'required' => true], ['key' => 'tv_entity', 'label' => __('TV entity (for example media_player.living_room_tv)'), 'required' => false]]],
+            ['id' => 'zabbix', 'name' => 'Zabbix monitoring', 'does' => __('Watches your machines. Say "open Zabbix" to see it.'), 'secret' => 'Zabbix API token',
+                'fields' => [['key' => 'base_url', 'label' => __('Address (for example http://192.168.1.70/zabbix)'), 'required' => true]]],
+            ['id' => 'cloudflare', 'name' => 'Cloudflare', 'does' => __('Your domain and the tunnel that makes this box reachable from outside.'), 'secret' => 'Cloudflare API token',
+                'fields' => [['key' => 'zone', 'label' => __('Domain (for example example.org)'), 'required' => true]]],
+            ['id' => 'microsoft', 'name' => 'Microsoft account', 'does' => __('Your Microsoft 365 or Outlook account: calendar, contacts and the inbox, read only. You register an app at Microsoft, then sign in here.'), 'secret' => __('Client secret of your app registration (leave empty for a public client)'), 'secret_optional' => true,
+                'fields' => [['key' => 'client_id', 'label' => __('Application (client) ID'), 'required' => true], ['key' => 'tenant', 'label' => __('Tenant (leave empty for any Microsoft account)'), 'required' => false]],
                 'oauth' => ['authorize' => 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize', 'token' => 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token',
                     'scopes' => 'offline_access User.Read Calendars.Read Contacts.Read Mail.Read', 'api' => 'https://graph.microsoft.com/v1.0', 'ping' => '/me',
                     // Lane many-accounts: the provider asks which account to use, so a second account can be signed in.
                     'extra' => ['prompt' => 'select_account']]],
-            ['id' => 'google', 'name' => 'Google account', 'does' => 'Your Google account: calendar, contacts and the Gmail inbox, read only. You make an OAuth client at Google, then sign in here.', 'secret' => 'Client secret of your OAuth client',
-                'fields' => [['key' => 'client_id', 'label' => 'Client ID', 'required' => true]],
+            ['id' => 'google', 'name' => 'Google account', 'does' => __('Your Google account: calendar, contacts and the Gmail inbox, read only. You make an OAuth client at Google, then sign in here.'), 'secret' => 'Client secret of your OAuth client',
+                'fields' => [['key' => 'client_id', 'label' => __('Client ID'), 'required' => true]],
                 'oauth' => ['authorize' => 'https://accounts.google.com/o/oauth2/v2/auth', 'token' => 'https://oauth2.googleapis.com/token',
                     'scopes' => 'openid email https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/gmail.readonly',
                     'api' => 'https://www.googleapis.com', 'ping' => '/oauth2/v3/userinfo', 'extra' => ['access_type' => 'offline', 'prompt' => 'consent']]],
-            ['id' => 'geocoder', 'name' => 'Address lookup', 'does' => 'Finds the point for a typed address when a person sets their home. Set by the box operator. Works with Nominatim and services that copy it.', 'secret' => 'Service key (leave empty when the service needs none)', 'secret_optional' => true,
-                'fields' => [['key' => 'base_url', 'label' => 'Address of the service (for example https://nominatim.openstreetmap.org)', 'required' => true]]],
-            ['id' => 'n8n', 'name' => 'n8n workflows', 'does' => 'Shows your workflows and recent runs. Read only.', 'secret' => 'n8n API key',
-                'fields' => [['key' => 'base_url', 'label' => 'Address (for example http://192.168.1.60:5678)', 'required' => true]]],
-            ['id' => 'texts', 'name' => 'Text messages (Twilio)', 'does' => 'Reads and sends texts on your Twilio numbers.', 'secret' => 'Twilio auth token',
-                'fields' => [['key' => 'account_sid', 'label' => 'Account SID', 'required' => true], ['key' => 'from_number', 'label' => 'Your number (+15555550100)', 'required' => true]]],
-            ['id' => 'phone', 'name' => 'Phone (softphone service)', 'does' => 'Dials and hangs up through a softphone service you run.', 'secret' => 'Service token',
-                'fields' => [['key' => 'base_url', 'label' => 'Address of the softphone service', 'required' => true], ['key' => 'sip_domain', 'label' => 'SIP domain calls go out through (for example yourname.sip.twilio.com)', 'required' => true]]],
-            ['id' => 'local_model', 'name' => 'Local model (Ollama)', 'does' => 'A model on your own network. Say "use the local model" to switch to it.', 'secret' => null,
-                'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example http://192.168.1.50:11434/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name', 'required' => true], ['key' => 'vision', 'label' => 'Can this model see pictures? Type yes or no', 'required' => false],
+            ['id' => 'geocoder', 'name' => 'Address lookup', 'does' => __('Finds the point for a typed address when a person sets their home. Set by the box operator. Works with Nominatim and services that copy it.'), 'secret' => __('Service key (leave empty when the service needs none)'), 'secret_optional' => true,
+                'fields' => [['key' => 'base_url', 'label' => __('Address of the service (for example https://nominatim.openstreetmap.org)'), 'required' => true]]],
+            ['id' => 'n8n', 'name' => 'n8n workflows', 'does' => __('Shows your workflows and recent runs. Read only.'), 'secret' => 'n8n API key',
+                'fields' => [['key' => 'base_url', 'label' => __('Address (for example http://192.168.1.60:5678)'), 'required' => true]]],
+            ['id' => 'texts', 'name' => 'Text messages (Twilio)', 'does' => __('Reads and sends texts on your Twilio numbers.'), 'secret' => 'Twilio auth token',
+                'fields' => [['key' => 'account_sid', 'label' => __('Account SID'), 'required' => true], ['key' => 'from_number', 'label' => __('Your number (+15555550100)'), 'required' => true]]],
+            ['id' => 'phone', 'name' => 'Phone (softphone service)', 'does' => __('Dials and hangs up through a softphone service you run.'), 'secret' => 'Service token',
+                'fields' => [['key' => 'base_url', 'label' => __('Address of the softphone service'), 'required' => true], ['key' => 'sip_domain', 'label' => __('SIP domain calls go out through (for example yourname.sip.twilio.com)'), 'required' => true]]],
+            ['id' => 'local_model', 'name' => 'Local model (Ollama)', 'does' => __('A model on your own network. Say "use the local model" to switch to it.'), 'secret' => null,
+                'fields' => [['key' => 'endpoint', 'label' => __('Endpoint (for example http://192.168.1.50:11434/v1)'), 'required' => true], ['key' => 'model', 'label' => __('Model name'), 'required' => true], ['key' => 'vision', 'label' => __('Can this model see pictures? Type yes or no'), 'required' => false],
                     // Work row W-0631: the size of this model's context. A long conversation is folded against the size of the model that answers it.
-                    ['key' => 'context', 'label' => 'Context size of this model in tokens (for example 8192). Leave empty to use the size set for this box', 'required' => false]]],
-            ['id' => 'media', 'name' => 'Media library', 'does' => 'Browses and plays files from a folder on this box.', 'secret' => null,
-                'fields' => [['key' => 'root_path', 'label' => 'Folder on this box (for example /srv/media)', 'required' => true]]],
+                    ['key' => 'context', 'label' => __('Context size of this model in tokens (for example 8192). Leave empty to use the size set for this box'), 'required' => false]]],
+            ['id' => 'media', 'name' => 'Media library', 'does' => __('Browses and plays files from a folder on this box.'), 'secret' => null,
+                'fields' => [['key' => 'root_path', 'label' => __('Folder on this box (for example /srv/media)'), 'required' => true]]],
             // Work row W-0967: the outside accounts a meeting transcript may use (App\Services\Transcripts\TranscriptAccounts). Never called for a private room.
-            ['id' => 'speech_to_text', 'name' => 'Speech to text account', 'does' => 'Turns the audio of a public meeting into text when you turn its transcript on and pick this account. With no account the box uses its built-in speech to text.', 'secret' => 'Speech service API key',
-                'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example https://api.openai.com/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name (for example whisper-1)', 'required' => true]]],
-            ['id' => 'translation', 'name' => 'Translation account (DeepL)', 'does' => 'Translates the captions and the transcript of a public meeting into the language a person picks.', 'secret' => 'DeepL API key',
-                'fields' => [['key' => 'base_url', 'label' => 'Address (https://api-free.deepl.com or https://api.deepl.com)', 'required' => true]]],
-            ['id' => 'model', 'name' => 'Assistant model', 'does' => 'The language model that answers free-form questions for you.', 'secret' => 'Model API key',
-                'fields' => [['key' => 'endpoint', 'label' => 'Endpoint (for example https://api.anthropic.com/v1)', 'required' => true], ['key' => 'model', 'label' => 'Model name', 'required' => true], ['key' => 'vision', 'label' => 'Can this model see pictures? Type yes or no', 'required' => false],
+            ['id' => 'speech_to_text', 'name' => 'Speech to text account', 'does' => __('Turns the audio of a public meeting into text when you turn its transcript on and pick this account. With no account the box uses its built-in speech to text.'), 'secret' => 'Speech service API key',
+                'fields' => [['key' => 'endpoint', 'label' => __('Endpoint (for example https://api.openai.com/v1)'), 'required' => true], ['key' => 'model', 'label' => __('Model name (for example whisper-1)'), 'required' => true]]],
+            ['id' => 'translation', 'name' => 'Translation account (DeepL)', 'does' => __('Translates the captions and the transcript of a public meeting into the language a person picks.'), 'secret' => 'DeepL API key',
+                'fields' => [['key' => 'base_url', 'label' => __('Address (https://api-free.deepl.com or https://api.deepl.com)'), 'required' => true]]],
+            ['id' => 'model', 'name' => 'Assistant model', 'does' => __('The language model that answers free-form questions for you.'), 'secret' => 'Model API key',
+                'fields' => [['key' => 'endpoint', 'label' => __('Endpoint (for example https://api.anthropic.com/v1)'), 'required' => true], ['key' => 'model', 'label' => __('Model name'), 'required' => true], ['key' => 'vision', 'label' => __('Can this model see pictures? Type yes or no'), 'required' => false],
                     // Work row W-0631: the size of this model's context. A long conversation is folded against the size of the model that answers it.
-                    ['key' => 'context', 'label' => 'Context size of this model in tokens (for example 8192). Leave empty to use the size set for this box', 'required' => false]]],
+                    ['key' => 'context', 'label' => __('Context size of this model in tokens (for example 8192). Leave empty to use the size set for this box'), 'required' => false]]],
         ];
     }
 
@@ -248,23 +248,23 @@ class Integrations
     {
         $c = $this->load($userId, $provider);
         if (! $c) {
-            return ['ok' => false, 'message' => 'Not connected.'];
+            return ['ok' => false, 'message' => __('Not connected.')];
         }
         $cfg = $c['config'];
         try {
             if ($provider === 'media') {
                 $root = (string) ($cfg['root_path'] ?? '');
 
-                return is_dir($root) && is_readable($root) ? ['ok' => true, 'message' => 'Folder is readable.'] : ['ok' => false, 'message' => 'That folder is not readable by the app.'];
+                return is_dir($root) && is_readable($root) ? ['ok' => true, 'message' => __('Folder is readable.')] : ['ok' => false, 'message' => __('That folder is not readable by the app.')];
             }
             if ($oauth = OAuthAccounts::spec($provider, $cfg)) {
                 $client = $this->client($userId, $provider);
                 if (! $client) {
-                    return ['ok' => false, 'message' => 'No account is connected, or the provider ended the connection. Use Connect account.'];
+                    return ['ok' => false, 'message' => __('No account is connected, or the provider ended the connection. Use Connect account.')];
                 }
                 $r = $client->get($oauth['ping']);
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'The account answered.' : 'The provider answered with '.$r->status().'.'];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The account answered.') : __('The provider answered with :status.', ['status' => $r->status()])];
             }
             $template = self::provider($provider);
             if (! empty($template['template'])) {
@@ -272,7 +272,7 @@ class Integrations
                     return \App\Services\Monitoring\SnmpDevice::check($cfg, $c['secret']);
                 }
                 if (isset($template['reach'])) {
-                    return ['ok' => true, 'message' => $template['reach'] === 'browser' ? 'Saved. This service is reached from your own browser, not from the box.' : 'Saved. A stream target is used when a room is sent out. It has no test call.'];
+                    return ['ok' => true, 'message' => $template['reach'] === 'browser' ? __('Saved. This service is reached from your own browser, not from the box.') : __('Saved. A stream target is used when a room is sent out. It has no test call.')];
                 }
                 if (($template['protocol'] ?? '') === 'ssap') {
                     // The first test waits while the person accepts the prompt on the television.
@@ -282,7 +282,7 @@ class Integrations
                 }
                 $client = $this->client($userId, $provider);
                 if (! $client) {
-                    return ['ok' => false, 'message' => 'The service refused the credential, or the address is not allowed.'];
+                    return ['ok' => false, 'message' => __('The service refused the credential, or the address is not allowed.')];
                 }
                 if (isset($template['ping_action'])) {
                     $call = ConnectorTemplates::call($template, (string) $template['ping_action'], $cfg, []);
@@ -302,58 +302,58 @@ class Integrations
                         $r = $client->get(ConnectorTemplates::fill((string) $other, $cfg));
                     }
                     if (! empty($template['ping_or']) && $r->successful() && ! is_array($r->json())) {
-                        return ['ok' => false, 'message' => 'The address answers, but not as this service. Check the address and the port.'];
+                        return ['ok' => false, 'message' => __('The address answers, but not as this service. Check the address and the port.')];
                     }
                 }
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'Connected.' : 'The service answered with '.$r->status().'.'];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('Connected.') : __('The service answered with :status.', ['status' => $r->status()])];
             }
             if ($provider === 'speech_to_text') {
                 // The list of models answers with the key and sends no audio.
                 if (! self::safeUrl((string) ($cfg['endpoint'] ?? ''))) {
-                    return ['ok' => false, 'message' => 'The endpoint address is not allowed.'];
+                    return ['ok' => false, 'message' => __('The endpoint address is not allowed.')];
                 }
                 $r = Http::timeout(10)->withToken((string) $c['secret'])->get(rtrim((string) $cfg['endpoint'], '/').'/models');
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'The endpoint answered.' : 'The endpoint answered with '.$r->status().'.'];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The endpoint answered.') : __('The endpoint answered with :status.', ['status' => $r->status()])];
             }
             if ($provider === 'translation') {
                 // The usage count answers with the key and translates nothing.
                 if (! self::safeUrl((string) ($cfg['base_url'] ?? ''))) {
-                    return ['ok' => false, 'message' => 'The address is not allowed.'];
+                    return ['ok' => false, 'message' => __('The address is not allowed.')];
                 }
                 $r = Http::timeout(10)->withHeaders(['Authorization' => 'DeepL-Auth-Key '.(string) $c['secret']])->get(rtrim((string) $cfg['base_url'], '/').'/v2/usage');
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'Connected.' : 'The service answered with '.$r->status().'.'];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('Connected.') : __('The service answered with :status.', ['status' => $r->status()])];
             }
             if ($provider === 'model' || $provider === 'local_model') {
                 if (! self::safeUrl((string) ($cfg['endpoint'] ?? ''))) {
-                    return ['ok' => false, 'message' => 'The endpoint address is not allowed.'];
+                    return ['ok' => false, 'message' => __('The endpoint address is not allowed.')];
                 }
                 $r = Http::timeout(10)->withToken((string) $c['secret'])->get(rtrim((string) $cfg['endpoint'], '/').'/models');
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'The endpoint answered.' : 'The endpoint answered with '.$r->status().'.'];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The endpoint answered.') : __('The endpoint answered with :status.', ['status' => $r->status()])];
             }
             if (! in_array($provider, ['texts', 'cloudflare'], true) && ! self::safeUrl((string) ($cfg['base_url'] ?? ''))) {
-                return ['ok' => false, 'message' => 'The address is not allowed.'];
+                return ['ok' => false, 'message' => __('The address is not allowed.')];
             }
             if ($provider === 'zabbix') {
                 $r = $this->client($userId, $provider)->post('/api_jsonrpc.php', ['jsonrpc' => '2.0', 'method' => 'host.get', 'params' => ['countOutput' => true], 'id' => 1]);
                 $ok = $r->successful() && $r->json('result') !== null;
 
-                return ['ok' => $ok, 'message' => $ok ? 'Connected.' : 'Zabbix refused the token or the address.'];
+                return ['ok' => $ok, 'message' => $ok ? __('Connected.') : __('Zabbix refused the token or the address.')];
             }
             if ($provider === 'cloudflare') {
                 $r = $this->client($userId, $provider)->get('/user/tokens/verify');
 
-                return ['ok' => $r->successful(), 'message' => $r->successful() ? 'The token is valid.' : 'Cloudflare refused the token.'];
+                return ['ok' => $r->successful(), 'message' => $r->successful() ? __('The token is valid.') : __('Cloudflare refused the token.')];
             }
             $path = ['geocoder' => '/search?q=Paris&format=json&limit=1', 'home_assistant' => '/api/', 'n8n' => '/api/v1/workflows?limit=1', 'texts' => '.json', 'phone' => '/status'][$provider] ?? '/';
             $r = $this->client($userId, $provider)->get($path);
 
-            return ['ok' => $r->successful(), 'message' => $r->successful() ? 'Connected.' : 'The service answered with '.$r->status().'.'];
+            return ['ok' => $r->successful(), 'message' => $r->successful() ? __('Connected.') : __('The service answered with :status.', ['status' => $r->status()])];
         } catch (\Throwable) {
-            return ['ok' => false, 'message' => 'The service did not answer.'];
+            return ['ok' => false, 'message' => __('The service did not answer.')];
         }
     }
 }

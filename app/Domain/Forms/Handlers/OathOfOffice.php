@@ -54,7 +54,7 @@ class OathOfOffice implements FormHandler
 
         if ($member->status !== LegislatureMember::STATUS_ELECTED) {
             throw new ConstitutionalViolation(
-                "The oath seats an ELECTED member (status: {$member->status}).",
+                __('The oath seats an ELECTED member (status: :status).', ['status' => $member->status]),
                 'Art. II §2 · as implemented'
             );
         }

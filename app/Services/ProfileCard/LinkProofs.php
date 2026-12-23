@@ -33,10 +33,10 @@ class LinkProofs
     {
         $row = $this->card->own($by, $linkId);
         if ($row === null) {
-            return 'That link was not found.';
+            return __('That link was not found.');
         }
         if (! str_starts_with(strtolower((string) $row->address), 'https://')) {
-            return 'Only a link that starts with https:// can be checked.';
+            return __('Only a link that starts with https:// can be checked.');
         }
         CheckProfileLinkProof::dispatch((string) $row->id);
 

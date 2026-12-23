@@ -28,7 +28,7 @@ final class DavText
     public static function parse(string $text): array
     {
         if (! mb_check_encoding($text, 'UTF-8')) {
-            return ['ok' => false, 'error' => 'The text is not UTF-8.', 'items' => []];
+            return ['ok' => false, 'error' => __('The text is not UTF-8.'), 'items' => []];
         }
         // A byte order mark at the start is dropped.
         if (str_starts_with($text, "\xEF\xBB\xBF")) {
@@ -39,7 +39,7 @@ final class DavText
         $text = preg_replace("/\n[ \t]/", '', $text) ?? '';
         $lines = array_values(array_filter(explode("\n", $text), fn ($l) => trim($l) !== ''));
         if (count($lines) > self::MAX_LINES) {
-            return ['ok' => false, 'error' => 'The text has too many lines.', 'items' => []];
+            return ['ok' => false, 'error' => __('The text has too many lines.'), 'items' => []];
         }
         $items = [];
         $pos = 0;
@@ -47,10 +47,10 @@ final class DavText
         while ($pos < $count) {
             $prop = self::parseLine($lines[$pos]);
             if ($prop === null) {
-                return ['ok' => false, 'error' => 'A line of the text cannot be read.', 'items' => []];
+                return ['ok' => false, 'error' => __('A line of the text cannot be read.'), 'items' => []];
             }
             if ($prop['name'] !== 'BEGIN') {
-                return ['ok' => false, 'error' => 'The text has a line outside any part.', 'items' => []];
+                return ['ok' => false, 'error' => __('The text has a line outside any part.'), 'items' => []];
             }
             [$comp, $pos, $error] = self::readComp($lines, $pos, 1);
             if ($error !== null) {
@@ -71,7 +71,7 @@ final class DavText
     {
         $name = strtoupper(trim((string) (self::parseLine($lines[$pos])['value'] ?? '')));
         if (! preg_match('/^[A-Z0-9-]{1,40}$/', $name) || $depth > self::MAX_DEPTH) {
-            return [null, $pos, 'The text nests its parts in a way the box does not read.'];
+            return [null, $pos, __('The text nests its parts in a way the box does not read.')];
         }
         $pos++;
         $items = [];
@@ -79,7 +79,7 @@ final class DavText
         while ($pos < $count) {
             $prop = self::parseLine($lines[$pos]);
             if ($prop === null) {
-                return [null, $pos, 'A line of the text cannot be read.'];
+                return [null, $pos, __('A line of the text cannot be read.')];
             }
             if ($prop['name'] === 'BEGIN') {
                 [$child, $pos, $error] = self::readComp($lines, $pos, $depth + 1);
@@ -92,7 +92,7 @@ final class DavText
             }
             if ($prop['name'] === 'END') {
                 if (strtoupper(trim($prop['value'])) !== $name) {
-                    return [null, $pos, 'A part of the text does not end where it should.'];
+                    return [null, $pos, __('A part of the text does not end where it should.')];
                 }
 
                 return [['type' => 'comp', 'name' => $name, 'items' => $items], $pos + 1, null];
@@ -101,7 +101,7 @@ final class DavText
             $pos++;
         }
 
-        return [null, $pos, 'A part of the text is not closed.'];
+        return [null, $pos, __('A part of the text is not closed.')];
     }
 
     /**

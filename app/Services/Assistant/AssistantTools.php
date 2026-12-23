@@ -82,7 +82,7 @@ class AssistantTools
             $lock->saw($kind, $ids);
         }
 
-        return $lock->holds(...array_values($kinds)) ? $text."\n".Locked\LockedAnswers::CLOSED : $text;
+        return $lock->holds(...array_values($kinds)) ? $text."\n".__(Locked\LockedAnswers::CLOSED) : $text;
     }
 
     /**
@@ -117,12 +117,12 @@ class AssistantTools
             return null;
         }
         if (trim((string) ($args['title'] ?? '')) === '' || trim((string) ($args['starts_at'] ?? '')) === '') {
-            return 'Tell me what to book and when. For example: book lunch with Sam on Friday at noon.';
+            return __('Tell me what to book and when. For example: book lunch with Sam on Friday at noon.');
         }
         try {
             $this->when($userId, (string) $args['starts_at']);
         } catch (\Throwable) {
-            return 'I did not understand that time. Say the day and the hour.';
+            return __('I did not understand that time. Say the day and the hour.');
         }
 
         return null;
@@ -157,7 +157,7 @@ class AssistantTools
         // Lane wi-voice-state-card: the screen shows a card of the booked event, with Open and Undo.
         app(TurnResult::class)->made('event', $eventId, $title.', '.$start->format('D j M H:i'), (string) (DB::table('personal_calendars')->where('id', $cal)->value('name') ?: 'Calendar'));
 
-        return ['text' => 'Booked: '.$title.' on '.$start->format('D j M').' at '.$start->format('H:i').'.', 'data' => ['event_id' => $eventId]];
+        return ['text' => __('Booked: :title on :date at :date_2.', ['title' => $title, 'date' => $start->format('D j M'), 'date_2' => $start->format('H:i')]), 'data' => ['event_id' => $eventId]];
     }
 
     /**
@@ -188,13 +188,13 @@ class AssistantTools
             $rows = $of === null ? $rows->take(0) : ($permit->locked ?? Locked\LockedView::sealed(null))->stripHeld($holder[2], $rows, $of);
         }
         if ($rows->isEmpty()) {
-            return ['text' => ['agenda' => 'Nothing is coming up on the shared calendar.', 'tasks' => 'The shared lists have no open tasks.', 'journal' => 'The household shares no notes.'][$toolId] ?? 'That is not shared with guests.', 'data' => []];
+            return ['text' => ['agenda' => __('Nothing is coming up on the shared calendar.'), 'tasks' => __('The shared lists have no open tasks.'), 'journal' => __('The household shares no notes.')][$toolId] ?? __('That is not shared with guests.'), 'data' => []];
         }
 
         return ['text' => match ($toolId) {
-            'agenda' => "The shared calendar:\n".$rows->map(fn ($e) => '- '.date('D j M H:i', strtotime((string) $e->starts_at)).'  '.$e->title.($e->location ? " ({$e->location})" : ''))->implode("\n"),
-            'tasks' => "Open shared tasks:\n".$rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n"),
-            default => "Shared notes:\n".$rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n"),
+            'agenda' => __("The shared calendar:\n:list", ['list' => $rows->map(fn ($e) => '- '.date('D j M H:i', strtotime((string) $e->starts_at)).'  '.$e->title.($e->location ? " ({$e->location})" : ''))->implode("\n")]),
+            'tasks' => __("Open shared tasks:\n:list", ['list' => $rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n")]),
+            default => __("Shared notes:\n:list", ['list' => $rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n")]),
         }, 'data' => []];
     }
 
@@ -236,7 +236,7 @@ class AssistantTools
             'server_status' => ['text' => app(HostHealth::class)->sentence(), 'data' => app(HostHealth::class)->snapshot()],
             // Work row W-0920: the backup status in words. Only the owner of the box hears it (BackupGuide::owns).
             'bkp_status' => ['text' => \App\Services\Flows\Box\BackupGuide::owns($userId)
-                ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : \App\Services\Flows\Box\BackupGuide::NOT_OWNER, 'data' => []],
+                ? app(\App\Services\Flows\Box\BackupGuide::class)->words() : __(\App\Services\Flows\Box\BackupGuide::NOT_OWNER), 'data' => []],
             'schedule' => $this->schedule($userId, $args),
             'my_organizations' => $this->organizations($userId),
             // W-0554: the media tools. They reach a speaker through the speaker output interface, or this screen.
@@ -279,7 +279,7 @@ class AssistantTools
             'draft_mail', 'texts', 'phone' => app(CommsTools::class)->run($userId, $permit->toolId, $args),
             // Work row W-0867: start or go on with a guide from the person's words (TypedGuides).
             'flw_guide' => $this->guide($userId, $args),
-            default => ['text' => 'That tool is not built yet.', 'data' => []],
+            default => ['text' => __('That tool is not built yet.'), 'data' => []],
         });
     }
 
@@ -308,10 +308,10 @@ class AssistantTools
             ->where('o.status', '!=', 'dissolved')->whereNull('o.deleted_at')
             ->orderBy('o.name')->limit(20)->pluck('o.name')->map(fn ($n) => (string) $n)->all();
         if ($names === []) {
-            return ['text' => 'You are not an active member of an organization.', 'data' => ['organizations' => []]];
+            return ['text' => __('You are not an active member of an organization.'), 'data' => ['organizations' => []]];
         }
 
-        return ['text' => "You are a member of:\n".implode("\n", array_map(fn ($n) => '- '.$n, $names)), 'data' => ['organizations' => $names]];
+        return ['text' => __("You are a member of:\n:value", ['value' => implode("\n", array_map(fn ($n) => '- '.$n, $names))]), 'data' => ['organizations' => $names]];
     }
 
     /** @return array{text: string, data: array<string, mixed>} */
@@ -326,7 +326,7 @@ class AssistantTools
             ->orderBy('starts_at')->limit(25)->get(['id', 'calendar_id', 'title', 'starts_at', 'location']);
         $lockKinds = ['id' => 'event', 'calendar_id' => 'calendar'];
         if ($rows->isEmpty()) {
-            return ['text' => $this->lockLine($days === 1 ? 'Nothing is on your calendar today.' : "Nothing is on your calendar for the next {$days} days.", $lockKinds), 'data' => ['events' => []]];
+            return ['text' => $this->lockLine($days === 1 ? __('Nothing is on your calendar today.') : __('Nothing is on your calendar for the next :days days.', ['days' => $days]), $lockKinds), 'data' => ['events' => []]];
         }
         $lines = $rows->map(fn ($e) => '- '.date('D j M H:i', strtotime((string) $e->starts_at)).'  '.$e->title.($e->location ? " ({$e->location})" : ''));
 
@@ -342,7 +342,7 @@ class AssistantTools
         $unread = (clone $q)->where('is_read', false)->count();
         $flagged = (clone $q)->where('is_flagged', true)->count();
         $latest = (clone $q)->where('is_read', false)->orderByDesc('received_at')->limit(3)->get(['id', 'from_name', 'subject']);
-        $text = "You have {$unread} unread and {$flagged} flagged messages.";
+        $text = __('You have :unread unread and :flagged flagged messages.', ['unread' => $unread, 'flagged' => $flagged]);
         if ($latest->isNotEmpty()) {
             $text .= "\nNewest unread:\n".$latest->map(fn ($m) => '- '.($m->from_name ?: 'Unknown').': '.($m->subject ?: '(no subject)'))->implode("\n");
         }
@@ -357,7 +357,7 @@ class AssistantTools
         if ($action === 'add') {
             $title = trim($title);
             if ($title === '') {
-                return ['text' => 'Tell me what the task is. For example: add a task buy milk.', 'data' => []];
+                return ['text' => __('Tell me what the task is. For example: add a task buy milk.'), 'data' => []];
             }
             $id = (string) Str::uuid();
             DB::table('personal_tasks')->insert([
@@ -368,7 +368,7 @@ class AssistantTools
             // Lane wi-voice-state-card: the screen shows a card of the new task, with Open and Undo.
             app(TurnResult::class)->made('task', $id, Str::limit($title, 240, ''), 'Tasks');
 
-            return ['text' => 'Added the task: '.Str::limit($title, 240, '').'.', 'data' => ['task_id' => $id]];
+            return ['text' => __('Added the task: :title.', ['title' => Str::limit($title, 240, '')]), 'data' => ['task_id' => $id]];
         }
         $rows = DB::table('personal_tasks')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('project_id', $this->sharedRows($userId, 'task_list', $households)))->whereNull('deleted_at')->where('status', 'open')
             // Lane locked-assistant (W-0608): a locked task, and every task of a locked list, is left out while the locked area is closed.
@@ -376,7 +376,7 @@ class AssistantTools
             ->orderByRaw('due_at is null')->orderBy('due_at')->orderBy('priority')->limit(15)->get(['id', 'project_id', 'title', 'due_at']);
         $lockKinds = ['id' => 'task', 'project_id' => 'task_list'];
         if ($rows->isEmpty()) {
-            return ['text' => $this->lockLine('You have no open tasks.', $lockKinds), 'data' => ['tasks' => []]];
+            return ['text' => $this->lockLine(__('You have no open tasks.'), $lockKinds), 'data' => ['tasks' => []]];
         }
 
         return ['text' => $this->lockLine("Your open tasks:\n".$rows->map(fn ($t) => '- '.$t->title.($t->due_at ? ' (due '.date('j M', strtotime((string) $t->due_at)).')' : ''))->implode("\n"), $lockKinds, $rows), 'data' => ['tasks' => $rows->all()]];
@@ -389,15 +389,15 @@ class AssistantTools
         if ($action === 'add') {
             $body = trim($body);
             if ($body === '') {
-                return ['text' => 'Tell me what the note should say. For example: take a note call the dentist.', 'data' => []];
+                return ['text' => __('Tell me what the note should say. For example: take a note call the dentist.'), 'data' => []];
             }
             $id = (string) Str::uuid();
             DB::table('personal_notes')->insert(['id' => $id, 'user_id' => $userId, 'section' => $section, 'body' => Str::limit($body, 20000, ''), 'created_at' => now(), 'updated_at' => now()]);
             app(\App\Services\Personal\ChangeFeed::class)->record($userId, 'note', $id, 'added');
             // Lane wi-voice-state-card: the screen shows a card of the new note, with Open and Undo.
-            app(TurnResult::class)->made('note', $id, Str::limit($body, 240), ['note' => 'Notes', 'backlog' => 'Backlog', 'idea' => 'Ideas', 'scratch' => 'Scratch pad', 'decision' => 'Decisions'][$section]);
+            app(TurnResult::class)->made('note', $id, Str::limit($body, 240), ['note' => __('Notes'), 'backlog' => 'Backlog', 'idea' => 'Ideas', 'scratch' => 'Scratch pad', 'decision' => 'Decisions'][$section]);
 
-            return ['text' => 'Saved to '.['note' => 'your notes', 'backlog' => 'the backlog', 'idea' => 'your ideas', 'scratch' => 'the scratch pad', 'decision' => 'your decisions'][$section].'.', 'data' => ['note_id' => $id]];
+            return ['text' => __('Saved to :value.', ['value' => ['note' => 'your notes', 'backlog' => 'the backlog', 'idea' => 'your ideas', 'scratch' => 'the scratch pad', 'decision' => 'your decisions'][$section]]), 'data' => ['note_id' => $id]];
         }
         $rows = DB::table('personal_notes')->where(fn ($w) => $w->where('user_id', $userId)->orWhereIn('household_id', $households)->orWhereIn('id', $this->sharedRows($userId, 'note', $households)))->whereNull('deleted_at')->where('status', 'active')
             // Lane locked-area (W-0607): the assistant reads a locked note, or a note in a locked folder, only on the
@@ -408,7 +408,7 @@ class AssistantTools
             ->tap(fn ($q) => $this->unlocked($q, 'note'))
             ->orderByDesc('pinned')->orderByDesc('updated_at')->limit(8)->get(['id', 'section', 'title', 'body']);
         if ($rows->isEmpty()) {
-            return ['text' => $this->lockLine('You have no notes there.', ['id' => 'note']), 'data' => ['notes' => []]];
+            return ['text' => $this->lockLine(__('You have no notes there.'), ['id' => 'note']), 'data' => ['notes' => []]];
         }
 
         return ['text' => $this->lockLine("Your latest notes:\n".$rows->map(fn ($n) => '- '.Str::limit(($n->title ? $n->title.': ' : '').$n->body, 120))->implode("\n"), ['id' => 'note'], $rows), 'data' => ['notes' => $rows->all()]];
@@ -419,7 +419,7 @@ class AssistantTools
     {
         $query = trim($query);
         if ($query === '') {
-            return ['text' => 'Who should I look for? For example: find a contact Jane.', 'data' => []];
+            return ['text' => __('Who should I look for? For example: find a contact Jane.'), 'data' => []];
         }
         $like = '%'.str_replace(['%', '_'], ['\%', '\_'], mb_strtolower($query)).'%';
         // Lane group-contacts (W-0682): the person's own contacts and the lists of the households and organizations
@@ -430,7 +430,7 @@ class AssistantTools
             ->tap(fn ($q) => $this->unlocked($q, 'contact'))
             ->orderBy('name')->limit(8)->get(['id', 'name', 'organization', 'email', 'phone']);
         if ($rows->isEmpty()) {
-            return ['text' => $this->lockLine("No contact matches \"{$query}\".", ['id' => 'contact']), 'data' => ['contacts' => []]];
+            return ['text' => $this->lockLine(__('No contact matches ":query".', ['query' => $query]), ['id' => 'contact']), 'data' => ['contacts' => []]];
         }
         $this->lockLine('', ['id' => 'contact'], $rows);
 
@@ -450,7 +450,7 @@ class AssistantTools
         $words = trim((string) ($args['words'] ?? ''));
         $out = ($user !== null && $words !== '') ? app(\App\Services\Flows\Spoken\TypedGuides::class)->turn($user, $words) : null;
         if ($out === null) {
-            return ['text' => 'Those words name no guide. Say for example: practice voting.', 'data' => []];
+            return ['text' => __('Those words name no guide. Say for example: practice voting.'), 'data' => []];
         }
 
         return ['text' => (string) $out['text'], 'data' => array_filter([

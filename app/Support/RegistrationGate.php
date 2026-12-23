@@ -46,13 +46,13 @@ class RegistrationGate
     {
         $mode = self::mode();
         if ($mode === 'closed') {
-            return 'New accounts are created by the operator of this box.';
+            return __('New accounts are created by the operator of this box.');
         }
         if ($mode === 'invite') {
             // The visitor must have arrived through a live invite link, which leaves pending_invite in the session.
             $inviteId = $request->session()->get('pending_invite');
             if (! is_string($inviteId) || $inviteId === '' || Invite::find($inviteId) === null) {
-                return 'This box takes new accounts by invite. Open your invite link first.';
+                return __('This box takes new accounts by invite. Open your invite link first.');
             }
         }
 

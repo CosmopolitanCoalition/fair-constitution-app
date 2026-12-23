@@ -51,7 +51,7 @@ class MediaWorkerSwitch
     public function set(bool $on, ?string $byUserId): ?string
     {
         if (! $this->ready()) {
-            return 'This box needs a database update before that can be saved.';
+            return __('This box needs a database update before that can be saved.');
         }
         $now = now();
         $id = DB::table(self::TABLE)->orderBy('created_at')->value('id');

@@ -34,7 +34,7 @@ class AccountClosure
     public function close(string $userId, string $status = 'closed'): array
     {
         if (! in_array($status, self::STATUSES, true)) {
-            throw new \InvalidArgumentException('An account closes as closed or deceased.');
+            throw new \InvalidArgumentException(__('An account closes as closed or deceased.'));
         }
         $current = DB::table('users')->where('id', $userId)->whereNull('deleted_at')->value('status');
         if ($current === null || in_array((string) $current, self::STATUSES, true)) {

@@ -78,15 +78,14 @@ class ExecutiveActService
 
         if ($executive->status !== Executive::STATUS_FORMING) {
             throw new ConstitutionalViolation(
-                "The jurisdiction's executive is not awaiting delegation (status: {$executive->status}).",
+                __('The jurisdiction\'s executive is not awaiting delegation (status: :status).', ['status' => $executive->status]),
                 'Art. III §1'
             );
         }
 
         if (trim($delegatedScope) === '') {
             throw new ConstitutionalViolation(
-                'A delegation act states the delegated scope explicitly. It is the order-scope '
-                . 'validation input (F-EXE-005).',
+                __('A delegation act states the delegated scope explicitly. It is the order-scope validation input (F-EXE-005).'),
                 'Art. III §2'
             );
         }
@@ -126,7 +125,7 @@ class ExecutiveActService
 
         if (! in_array($executive->status, [Executive::STATUS_FORMING, Executive::STATUS_DELEGATED], true)) {
             throw new ConstitutionalViolation(
-                "The executive cannot convert from status [{$executive->status}].",
+                __('The executive cannot convert from status [:status].', ['status' => $executive->status]),
                 'Art. III §3'
             );
         }
@@ -135,7 +134,7 @@ class ExecutiveActService
 
         if (trim($charterText) === '') {
             throw new ConstitutionalViolation(
-                'An office creation/conversion act carries the charter text of the elected office.',
+                __('An office creation/conversion act carries the charter text of the elected office.'),
                 'Art. III §3'
             );
         }
@@ -231,8 +230,7 @@ class ExecutiveActService
 
         if ($executive === null) {
             throw new ConstitutionalViolation(
-                "{$formId}: no executive row exists for this jurisdiction: the setup wizard "
-                . 'scaffolds one per legislature.',
+                __(':form_id: no executive row exists for this jurisdiction: the setup wizard scaffolds one per legislature.', ['form_id' => $formId]),
                 'Art. III §1'
             );
         }
@@ -258,8 +256,7 @@ class ExecutiveActService
 
         if (! $associated) {
             throw new ConstitutionalViolation(
-                "{$formId} nominee [{$userId}] holds no active association with the jurisdiction: "
-                . 'association is the only eligibility check (Art. I).',
+                __(':form_id nominee [:user_id] holds no active association with the jurisdiction: association is the only eligibility check (Art. I).', ['form_id' => $formId, 'user_id' => $userId]),
                 'Art. I'
             );
         }

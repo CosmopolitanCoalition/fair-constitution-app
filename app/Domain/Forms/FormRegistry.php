@@ -704,7 +704,7 @@ class FormRegistry
             return self::ALIASES[$id];
         }
 
-        throw new InvalidArgumentException("Unknown constitutional form ID [{$id}].");
+        throw new InvalidArgumentException(__('Unknown constitutional form ID [:id].', ['id' => $id]));
     }
 
     /** Whether the ID resolves to a canonical form (alias-tolerant). */
@@ -735,7 +735,7 @@ class FormRegistry
 
         return [
             'id' => $canonical,
-            'name' => self::FORMS[$canonical]['name'],
+            'name' => \App\Support\Words::of(self::FORMS[$canonical]['name']),
             'roles' => self::FORMS[$canonical]['roles'],
             'aliases' => $aliases,
             'catalog_drift' => $drift,

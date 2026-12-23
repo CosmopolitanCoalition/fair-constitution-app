@@ -96,7 +96,7 @@ final class SetupGuide
     {
         $open = $this->open($userId, $request);
         if ($open === []) {
-            return 'Your setup is finished. Nothing is left on the Finish setting up list. You can change any choice later under Settings.';
+            return __('Your setup is finished. Nothing is left on the Finish setting up list. You can change any choice later under Settings.');
         }
         $lines = [];
         foreach (array_slice($open, 0, self::SHOWN) as $i => $step) {
@@ -104,9 +104,7 @@ final class SetupGuide
         }
         $more = count($open) - count($lines);
 
-        return 'Here is what is next in your setup. Start with the first one.'."\n".implode("\n", $lines)
-            .($more > 0 ? "\n".($more === 1 ? '1 more step is' : $more.' more steps are').' on the Finish setting up list.' : '')
-            ."\nSay \"help me set up\" again when you are done with one.";
+        return __("Here is what is next in your setup. Start with the first one.\n:lines:value\nSay \"help me set up\" again when you are done with one.", ['lines' => implode("\n", $lines), 'value' => ($more > 0 ? __("\n:value on the Finish setting up list.", ['value' => $more === 1 ? '1 more step is' : $more.' more steps are']) : '')]);
     }
 
     /** The lines the model gets with a question about setup. Empty when nothing is open. */

@@ -88,7 +88,7 @@ class OrgDiscordRoles
         $this->needManage($by, $orgId);
         $level = Str::isUuid($levelId) ? DB::table('org_member_levels')->where('organization_id', $orgId)->where('id', strtolower($levelId))->first(['id']) : null;
         if ($level === null) {
-            throw new SiteRefused('That level was not found.');
+            throw new SiteRefused(__('That level was not found.'));
         }
         $guildId = trim((string) $guildId);
         $roleId = trim((string) $roleId);
@@ -101,23 +101,23 @@ class OrgDiscordRoles
             return;
         }
         if (preg_match(self::ID, $guildId) !== 1) {
-            throw new SiteRefused('Write the ID of the Discord server: a number of 15 to 20 digits.');
+            throw new SiteRefused(__('Write the ID of the Discord server: a number of 15 to 20 digits.'));
         }
         if (preg_match(self::ID, $roleId) !== 1) {
-            throw new SiteRefused('Write the ID of the Discord role: a number of 15 to 20 digits.');
+            throw new SiteRefused(__('Write the ID of the Discord role: a number of 15 to 20 digits.'));
         }
         if ($guildId === $roleId) {
-            throw new SiteRefused('That role ID is the role of everyone on the server. Choose another role.');
+            throw new SiteRefused(__('That role ID is the role of everyone on the server. Choose another role.'));
         }
         if (! in_array($accountId, array_column($this->botAccounts($orgId), 'id'), true)) {
-            throw new SiteRefused('Choose a Discord bot account of this organization.');
+            throw new SiteRefused(__('Choose a Discord bot account of this organization.'));
         }
         $problem = $this->accounts->useProblem($orgId, $accountId, [self::USE]);
         if ($problem !== null) {
             throw new SiteRefused($problem);
         }
         if (! $this->accounts->mayUseAccounts($by, $orgId)) {
-            throw new SiteRefused('Only an officer or a staff member of the organization uses its accounts.');
+            throw new SiteRefused(__('Only an officer or a staff member of the organization uses its accounts.'));
         }
         DB::table('org_member_levels')->where('id', $level->id)->update(['discord_guild_id' => $guildId, 'discord_role_id' => $roleId,
             'discord_account_id' => $accountId, 'discord_linked_by' => (string) $by->getKey(), 'updated_at' => now()]);
@@ -128,7 +128,7 @@ class OrgDiscordRoles
     public function setMine(User $u, string $orgId, ?string $discordUserId): void
     {
         if (! self::ready() || ! Str::isUuid($orgId)) {
-            throw new SiteRefused('This box is not ready for Discord roles yet.');
+            throw new SiteRefused(__('This box is not ready for Discord roles yet.'));
         }
         $uid = (string) $u->getKey();
         $id = trim((string) $discordUserId);
@@ -143,13 +143,13 @@ class OrgDiscordRoles
             return;
         }
         if (preg_match(self::ID, $id) !== 1) {
-            throw new SiteRefused('Write your Discord user ID: a number of 15 to 20 digits. In Discord turn on the developer mode, press your name and choose "Copy User ID".');
+            throw new SiteRefused(__('Write your Discord user ID: a number of 15 to 20 digits. In Discord turn on the developer mode, press your name and choose "Copy User ID".'));
         }
         if (! $this->levels->isMember($uid, $orgId)) {
-            throw new SiteRefused('You are not a member of that organization.');
+            throw new SiteRefused(__('You are not a member of that organization.'));
         }
         if (DB::table('org_discord_members')->where('organization_id', $orgId)->where('discord_user_id', $id)->where('user_id', '!=', $uid)->exists()) {
-            throw new SiteRefused('Another member of this organization gave that Discord user ID.');
+            throw new SiteRefused(__('Another member of this organization gave that Discord user ID.'));
         }
         if ($row === null) {
             DB::table('org_discord_members')->insert(['id' => (string) Str::uuid(), 'organization_id' => $orgId, 'user_id' => $uid, 'discord_user_id' => $id,
@@ -328,17 +328,17 @@ class OrgDiscordRoles
         $no = fn (string $message) => ['ok' => false, 'gone' => false, 'retry' => false, 'message' => $message];
         $officer = User::query()->find($linkedBy);
         if ($officer === null) {
-            return $no('The officer who linked this role is no longer here. An officer saves the link of the level again.');
+            return $no(__('The officer who linked this role is no longer here. An officer saves the link of the level again.'));
         }
         $account = DB::table('org_accounts')->where('id', $accountId)->where('organization_id', $orgId)->first(['id', 'provider']);
         if ($account === null || (string) $account->provider !== self::BOT_PROVIDER) {
-            return $no('The Discord bot account of this role was removed. An officer chooses a bot account for the level again.');
+            return $no(__('The Discord bot account of this role was removed. An officer chooses a bot account for the level again.'));
         }
         $refusal = null;
-        $key = $this->accounts->key($accountId, $officer, [self::USE], $refusal, 'Discord role of a membership level.');
+        $key = $this->accounts->key($accountId, $officer, [self::USE], $refusal, __('Discord role of a membership level.'));
         $token = $key?->token();
         if ($key === null || $token === null || $token === '') {
-            return $no((string) ($refusal['message'] ?? 'The Discord bot account cannot be opened. An officer adds it again.'));
+            return $no((string) ($refusal['message'] ?? __('The Discord bot account cannot be opened. An officer adds it again.')));
         }
 
         return $what === 'give' ? $this->api()->give($token, $guildId, $discordUserId, $roleId) : $this->api()->take($token, $guildId, $discordUserId, $roleId);
@@ -357,10 +357,10 @@ class OrgDiscordRoles
     private function needManage(User $by, string $orgId): void
     {
         if (! self::ready()) {
-            throw new SiteRefused('This box is not ready for Discord roles yet.');
+            throw new SiteRefused(__('This box is not ready for Discord roles yet.'));
         }
         if (! $this->levels->mayManage($by, $orgId)) {
-            throw new SiteRefused('You do not manage the members of that organization.');
+            throw new SiteRefused(__('You do not manage the members of that organization.'));
         }
     }
 }

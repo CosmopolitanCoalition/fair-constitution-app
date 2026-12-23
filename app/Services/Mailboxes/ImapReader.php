@@ -53,7 +53,7 @@ class ImapReader
             $line->send('b1 EXAMINE INBOX');
             [$ok, $lines] = $this->answer($line, 'b1');
             if (! $ok) {
-                return ['ok' => false, 'reason' => 'other', 'message' => 'The mail server did not open the inbox.'];
+                return ['ok' => false, 'reason' => 'other', 'message' => __('The mail server did not open the inbox.')];
             }
             $count = 0;
             $validity = 0;
@@ -171,6 +171,6 @@ class ImapReader
     /** @return array{ok: bool, reason: string, message: string} */
     private static function failed(): array
     {
-        return ['ok' => false, 'reason' => 'unreachable', 'message' => 'The mail server stopped answering while the mail was read.'];
+        return ['ok' => false, 'reason' => 'unreachable', 'message' => __('The mail server stopped answering while the mail was read.')];
     }
 }

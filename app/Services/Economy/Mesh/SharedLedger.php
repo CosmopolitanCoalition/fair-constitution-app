@@ -113,40 +113,40 @@ class SharedLedger
     public function pay(User $by, string $linkId, string $toAddress, string $amount): array
     {
         if (! $this->ready()) {
-            return ['This node is not ready to share the economy yet.', null];
+            return [__('This node is not ready to share the economy yet.'), null];
         }
         $amount = self::amount($amount);
         if ($amount === null) {
-            return ['Enter an amount above zero, with at most six decimals.', null];
+            return [__('Enter an amount above zero, with at most six decimals.'), null];
         }
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($link === null || $link->peer_server_id === null || ! $this->mayUseLink($by, $link)) {
-            return ['Choose a linked node.', null];
+            return [__('Choose a linked node.'), null];
         }
         $peer = strtolower((string) $link->peer_server_id);
         if (! $this->links->allows((string) $link->id, self::SCOPE)) {
-            return ['The link with that node does not include the economy. Ask for a link that includes it.', null];
+            return [__('The link with that node does not include the economy. Ask for a link that includes it.'), null];
         }
         if (! $this->grantStands($peer)) {
-            return ['The owner of this node has not switched on the economy with that node.', null];
+            return [__('The owner of this node has not switched on the economy with that node.'), null];
         }
         $to = SharedAccounts::parse($toAddress);
         if ($to === null) {
-            return ['Enter the account address the other person gave you.', null];
+            return [__('Enter the account address the other person gave you.'), null];
         }
         if ($to['node'] !== null && $to['node'] !== $peer) {
-            return ['This address is on another node than the one you chose.', null];
+            return [__('This address is on another node than the one you chose.'), null];
         }
         $own = $this->addresses->ownServer();
         if ($own === null) {
-            return ['This node has no signing key yet.', null];
+            return [__('This node has no signing key yet.'), null];
         }
         $wallet = $this->addresses->walletOf($by);
         if ($wallet === null) {
-            return ['Open your wallet first.', null];
+            return [__('Open your wallet first.'), null];
         }
         if ((string) $wallet->status !== 'open') {
-            return ['This wallet is not open.', null];
+            return [__('This wallet is not open.'), null];
         }
 
         $id = (string) Str::uuid();
@@ -164,7 +164,7 @@ class SharedLedger
                 // The wallet row is read under a lock, so two payments at once cannot both spend it.
                 $locked = DB::table('economic_accounts')->where('id', $wallet->id)->lockForUpdate()->first();
                 if ($locked === null || bccomp(self::dec($locked->balance), $amount, 6) === -1) {
-                    return 'There is not enough in your wallet. A payment that waits for its answer is held and cannot be spent again.';
+                    return __('There is not enough in your wallet. A payment that waits for its answer is held and cannot be spent again.');
                 }
                 $hold = $this->settlementAccount('mesh_holds', $peer, (string) $wallet->currency_id);
                 DB::table(self::TABLE)->insert([
@@ -189,7 +189,7 @@ class SharedLedger
         } catch (\Throwable $e) {
             report($e);
 
-            return ['The payment could not be recorded. Nothing was moved.', null];
+            return [__('The payment could not be recorded. Nothing was moved.'), null];
         }
         if ($problem !== null) {
             return [$problem, null];
@@ -734,7 +734,7 @@ class SharedLedger
         $row = $wallet !== null && Str::isUuid($entry)
             ? DB::table(self::TABLE)->where('id', strtolower($entry))->where('local_account_id', $wallet->id)->first() : null;
         if ($row === null) {
-            return ['This entry was not found.', null];
+            return [__('This entry was not found.'), null];
         }
         $answer = $this->tell((string) $row->peer_server_id, 'GET', ['view' => 'account', 'entry' => (string) $row->id]);
         $other = null;
@@ -805,7 +805,7 @@ class SharedLedger
         }
         DB::table('treasury_accounts')->insertOrIgnore([
             'id' => (string) Str::uuid(), 'owner_type' => $kind, 'owner_id' => strtolower($peer), 'currency_id' => $currencyId,
-            'balance' => 0, 'public' => false, 'label' => $kind === 'mesh_holds' ? 'Held for a linked node' : 'Settlement with a linked node',
+            'balance' => 0, 'public' => false, 'label' => $kind === 'mesh_holds' ? __('Held for a linked node') : __('Settlement with a linked node'),
             'created_at' => now(), 'updated_at' => now(),
         ]);
 
@@ -883,7 +883,7 @@ class SharedLedger
     private function applyBalance(string $accountId, string $delta): void
     {
         if (! preg_match('/^-?\d+(\.\d+)?$/', $delta)) {
-            throw new \InvalidArgumentException("Illegal numeric [{$delta}].");
+            throw new \InvalidArgumentException(__('Illegal numeric [:delta].', ['delta' => $delta]));
         }
         DB::table('economic_accounts')->where('id', $accountId)->update(['balance' => DB::raw('balance + '.$delta), 'updated_at' => now()]);
     }

@@ -163,8 +163,7 @@ class ElectionSchedulingOrder implements FormHandler
 
         if (! $ordered) {
             throw new ConstitutionalViolation(
-                'Election schedule must be ordered: approval_opens_at < finalist_cutoff_at ≤ '
-                .'ranked_opens_at < ranked_closes_at.',
+                __('Election schedule must be ordered: approval_opens_at < finalist_cutoff_at ≤ ranked_opens_at < ranked_closes_at.'),
                 'Art. II §2'
             );
         }
@@ -188,16 +187,7 @@ class ElectionSchedulingOrder implements FormHandler
 
         if ($rankedOpensAt->lessThan($windowOpens) || $rankedClosesAt->greaterThan($windowCloses)) {
             throw new ConstitutionalViolation(
-                sprintf(
-                    'Special election ranked window [%s, %s] falls outside the constitutional window '
-                    .'[declared + %d days = %s, declared + %d days = %s].',
-                    $rankedOpensAt->toIso8601String(),
-                    $rankedClosesAt->toIso8601String(),
-                    $minDays,
-                    $windowOpens->toIso8601String(),
-                    $maxDays,
-                    $windowCloses->toIso8601String(),
-                ),
+                __('Special election ranked window [:to_iso8601_string, :to_iso8601_string_2] falls outside the constitutional window [declared + :min_days days = :to_iso8601_string_3, declared + :max_days days = :to_iso8601_string_4].', ['to_iso8601_string' => $rankedOpensAt->toIso8601String(), 'to_iso8601_string_2' => $rankedClosesAt->toIso8601String(), 'min_days' => $minDays, 'to_iso8601_string_3' => $windowOpens->toIso8601String(), 'max_days' => $maxDays, 'to_iso8601_string_4' => $windowCloses->toIso8601String()]),
                 'Art. II §5'
             );
         }
@@ -234,7 +224,7 @@ class ElectionSchedulingOrder implements FormHandler
                 $parsed[$key] = CarbonImmutable::parse($raw)->utc();
             } catch (\Throwable) {
                 throw new ConstitutionalViolation(
-                    "F-ELB-001 {$key} is not a parsable instant: ".json_encode($raw),
+                    __('F-ELB-001 :key is not a parsable instant: :raw', ['key' => $key, 'raw' => json_encode($raw)]),
                     'Art. II §2'
                 );
             }
@@ -257,7 +247,7 @@ class ElectionSchedulingOrder implements FormHandler
 
             if ($election === null) {
                 throw new ConstitutionalViolation(
-                    "F-ELB-001 confirmation targets unknown election [{$electionId}].",
+                    __('F-ELB-001 confirmation targets unknown election [:election_id].', ['election_id' => $electionId]),
                     'CGA Forms Catalog (F-ELB-001)'
                 );
             }
@@ -266,7 +256,7 @@ class ElectionSchedulingOrder implements FormHandler
             // ballot — a published cutoff never moves (CLK-21).
             if (! in_array($election->status, [Election::STATUS_SCHEDULED, Election::STATUS_APPROVAL_OPEN], true)) {
                 throw new ConstitutionalViolation(
-                    "Election [{$electionId}] is past the schedulable phases (status: {$election->status}).",
+                    __('Election [:election_id] is past the schedulable phases (status: :status).', ['election_id' => $electionId, 'status' => $election->status]),
                     'Art. II §2'
                 );
             }
@@ -279,14 +269,14 @@ class ElectionSchedulingOrder implements FormHandler
 
         if (! in_array($kind, self::WRITABLE_KINDS, true)) {
             throw new ConstitutionalViolation(
-                "Election kind [{$kind}] is not writable in Phase B (general/special only: engine gate).",
+                __('Election kind [:kind] is not writable in Phase B (general/special only: engine gate).', ['kind' => $kind]),
                 'CGA Forms Catalog (F-ELB-001)'
             );
         }
 
         if (! is_string($jurisdictionId) || ! Str::isUuid($jurisdictionId)) {
             throw new ConstitutionalViolation(
-                'F-ELB-001 creation requires a jurisdiction_id (UUID).',
+                __('F-ELB-001 creation requires a jurisdiction_id (UUID).'),
                 'CGA Forms Catalog (F-ELB-001)'
             );
         }
@@ -298,7 +288,7 @@ class ElectionSchedulingOrder implements FormHandler
 
         if (! $jurisdictionExists) {
             throw new ConstitutionalViolation(
-                "Jurisdiction [{$jurisdictionId}] does not exist.",
+                __('Jurisdiction [:jurisdiction_id] does not exist.', ['jurisdiction_id' => $jurisdictionId]),
                 'CGA Forms Catalog (F-ELB-001)'
             );
         }
@@ -346,7 +336,7 @@ class ElectionSchedulingOrder implements FormHandler
 
         if ($actualWindowDays !== $rankedWindowDays) {
             throw new ConstitutionalViolation(
-                "Ranked window must be exactly ranked_window_days ({$rankedWindowDays}); order specifies {$actualWindowDays}.",
+                __('Ranked window must be exactly ranked_window_days (:ranked_window_days); order specifies :actual_window_days.', ['ranked_window_days' => $rankedWindowDays, 'actual_window_days' => $actualWindowDays]),
                 'Art. II §2 · as implemented'
             );
         }
@@ -375,8 +365,7 @@ class ElectionSchedulingOrder implements FormHandler
 
         if ($dates['ranked_closes_at']->greaterThan($boundary)) {
             throw new ConstitutionalViolation(
-                "The order would delay the election past the lockstep boundary ({$boundary->toIso8601String()}): "
-                .'officials cannot delay elections.',
+                __('The order would delay the election past the lockstep boundary (:to_iso8601_string): officials cannot delay elections.', ['to_iso8601_string' => $boundary->toIso8601String()]),
                 'Art. II §2'
             );
         }
@@ -393,7 +382,7 @@ class ElectionSchedulingOrder implements FormHandler
 
         if ($vacancy === null || $vacancy->declared_at === null) {
             throw new ConstitutionalViolation(
-                'A special election requires a DECLARED vacancy (vacancy_id with declared_at set).',
+                __('A special election requires a DECLARED vacancy (vacancy_id with declared_at set).'),
                 'Art. II §5'
             );
         }
@@ -422,7 +411,7 @@ class ElectionSchedulingOrder implements FormHandler
         if (is_array($specs) && $specs !== []) {
             if ($election->races()->exists()) {
                 throw new ConstitutionalViolation(
-                    'This election already has races. Published races (and their finalist counts) are frozen.',
+                    __('This election already has races. Published races (and their finalist counts) are frozen.'),
                     'Art. II §2 · as implemented'
                 );
             }
@@ -492,7 +481,7 @@ class ElectionSchedulingOrder implements FormHandler
 
             if ($district === null) {
                 throw new ConstitutionalViolation(
-                    "Race references unknown district [{$districtId}].",
+                    __('Race references unknown district [:district_id].', ['district_id' => $districtId]),
                     'CGA Forms Catalog (F-ELB-001)'
                 );
             }

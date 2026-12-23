@@ -41,14 +41,14 @@ class MasterJob implements MediaJobKind
     {
         $itemId = (string) ($input['item_id'] ?? '');
         if ($projectId === null || ! Str::isUuid($itemId)) {
-            return 'Choose a recording of the project first.';
+            return __('Choose a recording of the project first.');
         }
         $item = DB::table('media_project_items')->where('id', $itemId)->where('project_id', $projectId)->whereNull('deleted_at')->first(['id', 'kind']);
         if ($item === null) {
-            return 'That recording is not in this project.';
+            return __('That recording is not in this project.');
         }
         if (! in_array($item->kind, ['recording', 'cut'], true)) {
-            return 'A master is made from a recording.';
+            return __('A master is made from a recording.');
         }
 
         return ['item_id' => $itemId];
@@ -64,11 +64,11 @@ class MasterJob implements MediaJobKind
     {
         $item = $ctx->item((string) ($ctx->input['item_id'] ?? ''));
         if ($item === null) {
-            throw new MediaStepFailed('The recording was removed from the project.');
+            throw new MediaStepFailed(__('The recording was removed from the project.'));
         }
         $source = $ctx->file((string) $item->path);
         if ($source === null) {
-            throw new MediaStepFailed('The recording file is no longer in the media folder.');
+            throw new MediaStepFailed(__('The recording file is no longer in the media folder.'));
         }
 
         if ($ctx->index === 0) {
@@ -76,7 +76,7 @@ class MasterJob implements MediaJobKind
         }
         $pieces = (int) ($ctx->resume['pieces'] ?? 0);
         if ($pieces < 1) {
-            throw new MediaStepFailed('The job lost its plan. Start a new job for this recording.');
+            throw new MediaStepFailed(__('The job lost its plan. Start a new job for this recording.'));
         }
         if ($ctx->index <= $pieces) {
             return $this->piece($ctx, $source, $ctx->index);
@@ -89,10 +89,10 @@ class MasterJob implements MediaJobKind
     private function probe(MediaStepContext $ctx, string $source): MediaStepResult
     {
         $result = $ctx->runOk(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', $source],
-            'The length of the recording could not be read. The file may not be a sound or video file.');
+            __('The length of the recording could not be read. The file may not be a sound or video file.'));
         $seconds = (float) trim(strtok($result->output, "\n") ?: '');
         if (! is_finite($seconds) || $seconds <= 0) {
-            throw new MediaStepFailed('The length of the recording could not be read. The file may not be a sound or video file.', $result->tail);
+            throw new MediaStepFailed(__('The length of the recording could not be read. The file may not be a sound or video file.'), $result->tail);
         }
         $piece = max(1, $ctx->segment);
         $pieces = max(1, (int) ceil($seconds / $piece));
@@ -116,14 +116,14 @@ class MasterJob implements MediaJobKind
             '-c:a', 'aac', '-b:a', '160k',
             '-threads', (string) max(1, $ctx->threads),
             '-f', 'mp4', $temp,
-        ], 'A piece of the master could not be made.');
+        ], __('A piece of the master could not be made.'));
         if (! is_file($temp)) {
-            throw new MediaStepFailed('A piece of the master could not be made.');
+            throw new MediaStepFailed(__('A piece of the master could not be made.'));
         }
         $final = $ctx->workFile($name);
         @unlink($final);
         if (! @rename($temp, $final)) {
-            throw new MediaStepFailed('A piece of the master could not be saved.');
+            throw new MediaStepFailed(__('A piece of the master could not be saved.'));
         }
 
         return new MediaStepResult($ctx->resume);
@@ -136,7 +136,7 @@ class MasterJob implements MediaJobKind
         for ($i = 1; $i <= $pieces; $i++) {
             $name = sprintf('piece-%05d.mp4', $i);
             if (! is_file($ctx->workFile($name))) {
-                throw new MediaStepFailed('A piece of the master is missing. Start a new job for this recording.');
+                throw new MediaStepFailed(__('A piece of the master is missing. Start a new job for this recording.'));
             }
             $lines[] = "file '".$name."'";
         }
@@ -146,9 +146,9 @@ class MasterJob implements MediaJobKind
         $ctx->runOk([
             'ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
             '-f', 'concat', '-safe', '0', '-i', $list, '-c', 'copy', '-movflags', '+faststart', '-f', 'mp4', $temp,
-        ], 'The pieces of the master could not be joined.');
+        ], __('The pieces of the master could not be joined.'));
         if (! is_file($temp)) {
-            throw new MediaStepFailed('The pieces of the master could not be joined.');
+            throw new MediaStepFailed(__('The pieces of the master could not be joined.'));
         }
 
         $folder = (string) (DB::table('media_projects')->where('id', $ctx->job->project_id)->value('folder') ?? '');
@@ -156,11 +156,11 @@ class MasterJob implements MediaJobKind
         $rel = ($folder !== '' ? $folder : MediaOwnerFolder::PROJECTS.'/'.$ctx->job->project_id).'/Masters/'.$base.' master.mp4';
         $target = $ctx->target($rel);
         if ($target === null) {
-            throw new MediaStepFailed('The master cannot be saved in the project folder.');
+            throw new MediaStepFailed(__('The master cannot be saved in the project folder.'));
         }
         @unlink($target);
         if (! @rename($temp, $target)) {
-            throw new MediaStepFailed('The master could not be moved into the project folder.');
+            throw new MediaStepFailed(__('The master could not be moved into the project folder.'));
         }
 
         return new MediaStepResult($ctx->resume, null, [[

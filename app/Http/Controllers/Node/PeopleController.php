@@ -104,7 +104,7 @@ class PeopleController extends Controller
     public function invite(Request $request): JsonResponse
     {
         if (! (bool) $request->user()->is_operator) {
-            return response()->json(['message' => self::NOT_OWNER], 403);
+            return response()->json(['message' => __(self::NOT_OWNER)], 403);
         }
         $d = $request->validate(['name' => 'nullable|string|max:120', 'email' => 'nullable|string|max:255']);
         $problem = $this->book->invite($request->user(), (string) ($d['email'] ?? ''), null, $d['name'] ?? null);
@@ -119,7 +119,7 @@ class PeopleController extends Controller
     public function cancel(Request $request, string $id): JsonResponse
     {
         if (! (bool) $request->user()->is_operator) {
-            return response()->json(['message' => self::NOT_OWNER], 403);
+            return response()->json(['message' => __(self::NOT_OWNER)], 403);
         }
         $problem = $this->book->cancelLink($request->user(), $id);
         if ($problem !== null) {

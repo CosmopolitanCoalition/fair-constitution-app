@@ -135,14 +135,14 @@ class ChamberVoteService
 
         if ($config['engine'] !== 'chamber') {
             throw new InvalidArgumentException(
-                "Vote type [{$voteType}] runs on the [{$config['engine']}] engine. Not a chamber vote."
+                __('Vote type [:vote_type] runs on the [:engine] engine. Not a chamber vote.', ['vote_type' => $voteType, 'engine' => $config['engine']])
             );
         }
 
         $basis = $basisOverride ?? $config['basis'];
 
         if ($basisOverride !== null && ! in_array($basisOverride, ['majority', 'supermajority'], true)) {
-            throw new InvalidArgumentException("Illegal basis override [{$basisOverride}].");
+            throw new InvalidArgumentException(__('Illegal basis override [:basis_override].', ['basis_override' => $basisOverride]));
         }
 
         $method         = str_starts_with($basis, 'rcv') ? ChamberVote::METHOD_RCV : ChamberVote::METHOD_YES_NO;
@@ -1342,31 +1342,20 @@ class ChamberVoteService
         if ((int) ($lane['serving'] ?? 0) < 1) {
             return [
                 'code'    => 'no_members',
-                'message' => "{$chamber} has no members yet: hold an election. Nothing was refused; "
-                    .'there is nobody seated to consider it.',
+                'message' => __(':chamber has no members yet: hold an election. Nothing was refused; there is nobody seated to consider it.', ['chamber' => $chamber]),
             ];
         }
 
         if (! ($lane['quorate'] ?? false)) {
             return [
                 'code'    => 'no_quorum',
-                'message' => sprintf(
-                    '%s did not reach quorum: %d of %d serving members took part.',
-                    $chamber,
-                    (int) ($lane['present'] ?? 0),
-                    (int) $lane['serving'],
-                ),
+                'message' => __(':chamber did not reach quorum: :present of :serving serving members took part.', ['chamber' => $chamber, 'present' => (int) ($lane['present'] ?? 0), 'serving' => (int) $lane['serving']]),
             ];
         }
 
         return [
             'code'    => 'voted_down',
-            'message' => sprintf(
-                '%s considered it and did not agree: %d yes of %d needed.',
-                $chamber,
-                (int) ($lane['yes'] ?? 0),
-                (int) ($lane['required_yes'] ?? 0),
-            ),
+            'message' => __(':chamber considered it and did not agree: :yes yes of :required_yes needed.', ['chamber' => $chamber, 'yes' => (int) ($lane['yes'] ?? 0), 'required_yes' => (int) ($lane['required_yes'] ?? 0)]),
         ];
     }
 
@@ -1380,7 +1369,7 @@ class ChamberVoteService
     public static function voteOutcome(array $laneResults): string
     {
         if ($laneResults === []) {
-            throw new InvalidArgumentException('A vote has at least one lane.');
+            throw new InvalidArgumentException(__('A vote has at least one lane.'));
         }
 
         $allPassed = true;
@@ -1427,7 +1416,7 @@ class ChamberVoteService
         $config = config("constitution.vote_types.{$voteType}");
 
         if (! is_array($config)) {
-            throw new InvalidArgumentException("Unknown vote type [{$voteType}]: not in the 33-row registry.");
+            throw new InvalidArgumentException(__('Unknown vote type [:vote_type]: not in the 33-row registry.', ['vote_type' => $voteType]));
         }
 
         return $config;
@@ -1507,8 +1496,7 @@ class ChamberVoteService
 
             if (($roster['lanes'] ?? []) === [] || ($roster['legislature_id'] ?? null) === null) {
                 throw new RuntimeException(
-                    "Committee [{$bodyId}] is unknown to the bound CommitteeRoster: "
-                    . 'the chamber-ops committees substrate is not wired yet (NoopCommitteeRoster).'
+                    __('Committee [:body_id] is unknown to the bound CommitteeRoster: the chamber-ops committees substrate is not wired yet (NoopCommitteeRoster).', ['body_id' => $bodyId])
                 );
             }
 
@@ -1540,13 +1528,13 @@ class ChamberVoteService
             $jurisdictionId = $board->jurisdictionId();
 
             if ($jurisdictionId === null) {
-                throw new RuntimeException("Board [{$bodyId}] resolves to no jurisdiction.");
+                throw new RuntimeException(__('Board [:body_id] resolves to no jurisdiction.', ['body_id' => $bodyId]));
             }
 
             return [null, $jurisdictionId, [ChamberVoteTally::LANE_ALL => $seated]];
         }
 
-        throw new RuntimeException("Unknown chamber-vote body type [{$bodyType}].");
+        throw new RuntimeException(__('Unknown chamber-vote body type [:body_type].', ['body_type' => $bodyType]));
     }
 
     private function laneForMember(ChamberVote $vote, LegislatureMember $member): string

@@ -66,6 +66,6 @@ class LookUpMediaDetailsJob implements ShouldQueue
         if (! $details->currentChain($this->userId, $this->chain)) {
             return;
         }
-        $details->halt($this->userId, 'stopped', 'The lookup stopped before the end. Press Start to go on.');
+        $details->halt($this->userId, 'stopped', __('The lookup stopped before the end. Press Start to go on.'));
     }
 }

@@ -7,7 +7,7 @@ class NoBoxVoice extends \RuntimeException
 {
     public function __construct(public readonly string $lang)
     {
-        parent::__construct('This box has no voice for the language '.$lang.'.');
+        parent::__construct(__('This box has no voice for the language :lang.', ['lang' => $lang]));
     }
 
     /** The plain line for the person, in the language of the screens. */

@@ -2,7 +2,7 @@
     <h2>{{ $b['title'] }}</h2>
 @endif
 @if (count($b['posts']) === 0)
-    <p>No posts yet.</p>
+    <p>{{ __('No posts yet.') }}</p>
 @else
     <ul class="site-posts">
         @foreach ($b['posts'] as $post)

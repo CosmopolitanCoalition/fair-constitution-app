@@ -55,7 +55,7 @@ class RecordCompleteness
         $session = DB::table('legislature_sessions')->where('id', $sessionId)
             ->first(['id', 'legislature_id', 'status', 'scheduled_for', 'opened_at', 'adjourned_at', 'minutes_record_id']);
         if ($session === null) {
-            throw new InvalidArgumentException('Unknown session.');
+            throw new InvalidArgumentException(__('Unknown session.'));
         }
         // A box or fixture without the audit tables has nothing to compare. The check says so.
         if (! Schema::hasTable('audit_log') || ! Schema::hasTable('legislatures') || ! Schema::hasTable('public_records')) {

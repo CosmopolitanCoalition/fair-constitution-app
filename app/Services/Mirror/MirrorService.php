@@ -246,7 +246,7 @@ class MirrorService
         ], $this->negotiationBody($negotiation)));
 
         if (! $response->successful()) {
-            throw new RuntimeException("Adoption refused by {$hostUrl} (HTTP {$response->status()}).");
+            throw new RuntimeException(__('Adoption refused by :host_url (HTTP :status).', ['host_url' => $hostUrl, 'status' => $response->status()]));
         }
 
         return $this->finalizeAdmission((array) $response->json(), $hostUrl, ClusterMembership::ADMISSION_JOIN_KEY, $sync);
@@ -274,7 +274,7 @@ class MirrorService
             return null; // queued — the host operator must approve
         }
         if (! $response->successful()) {
-            throw new RuntimeException("Adoption request refused by {$hostUrl} (HTTP {$response->status()}).");
+            throw new RuntimeException(__('Adoption request refused by :host_url (HTTP :status).', ['host_url' => $hostUrl, 'status' => $response->status()]));
         }
 
         return $this->finalizeAdmission((array) $response->json(), $hostUrl, ClusterMembership::ADMISSION_REQUEST, $sync);
@@ -294,7 +294,7 @@ class MirrorService
         $scope = $body['scope_jurisdiction_id'] ?? null;
 
         if ($hostServerId === '' || $hostPublicKey === '') {
-            throw new RuntimeException('Adoption response from the host was incomplete.');
+            throw new RuntimeException(__('Adoption response from the host was incomplete.'));
         }
 
         // Pin the host's display name too (an older host omits it — fine, the peer keeps its name).
@@ -407,7 +407,7 @@ class MirrorService
     {
         $host = $membership->peer;
         if ($host === null) {
-            throw new RuntimeException('Mirror membership has no host peer to sync from.');
+            throw new RuntimeException(__('Mirror membership has no host peer to sync from.'));
         }
 
         $membership->update(['state' => ClusterMembership::STATE_SYNCING]);
@@ -469,7 +469,7 @@ class MirrorService
         // btree on authoritative_server_id indexes NULLs), not a whole-table COUNT.
         $blocker = $this->unownedJurisdictionReason();
         if ($blocker !== null) {
-            throw new RuntimeException($blocker.': refusing to finish seeding.');
+            throw new RuntimeException(__(':blocker: refusing to finish seeding.', ['blocker' => $blocker]));
         }
 
         $membership->forceFill(['seeded_at' => now()])->save();
@@ -513,7 +513,7 @@ class MirrorService
         $blocker = $this->seedFinalizationBlocker($summary);
         if ($blocker !== null) {
             $this->progress->fail($membership, $blocker);
-            throw new RuntimeException($blocker.': re-run the join to resume.');
+            throw new RuntimeException(__(':blocker: re-run the join to resume.', ['blocker' => $blocker]));
         }
 
         DB::table('instance_settings')->update(['map_accepted_at' => now()]);
@@ -554,7 +554,7 @@ class MirrorService
     {
         foreach ($summary as $table => $s) {
             if (($s['status'] ?? null) !== FoundationSyncCursor::STATUS_COMPLETE) {
-                return "Foundation drain for '{$table}' did not complete (status ".($s['status'] ?? 'unknown').')';
+                return __('Foundation drain for \':table\' did not complete (status :status)', ['table' => $table, 'status' => $s['status'] ?? 'unknown']);
             }
         }
 
@@ -652,7 +652,7 @@ class MirrorService
         $membership = $this->activeMirrorMembership();
 
         if ($membership === null || $membership->peer === null) {
-            throw new RuntimeException('No active mirror membership to resume. Re-join from the host.');
+            throw new RuntimeException(__('No active mirror membership to resume. Re-join from the host.'));
         }
 
         return $this->syncMembership($membership);
@@ -683,10 +683,10 @@ class MirrorService
     public function petitionReadWrite(string $rootJurisdictionId, ?string $note = null): array
     {
         if ($rootJurisdictionId === '') {
-            throw new RuntimeException('A jurisdiction is required for a read-write petition.');
+            throw new RuntimeException(__('A jurisdiction is required for a read-write petition.'));
         }
         if (! $this->isMirror()) {
-            throw new RuntimeException('This instance is not a mirror. Join a cluster before requesting read-write authority.');
+            throw new RuntimeException(__('This instance is not a mirror. Join a cluster before requesting read-write authority.'));
         }
 
         $membership = ClusterMembership::query()
@@ -698,7 +698,7 @@ class MirrorService
         $hostUrl = $membership?->peer?->url;
 
         if ($hostUrl === null || $hostUrl === '') {
-            throw new RuntimeException('The cluster host URL is unknown. Cannot reach the host.');
+            throw new RuntimeException(__('The cluster host URL is unknown. Cannot reach the host.'));
         }
 
         $this->identity->ensureIdentity();
@@ -709,7 +709,7 @@ class MirrorService
         ]);
 
         if (! $response->successful()) {
-            throw new RuntimeException("The host refused the read-write petition (HTTP {$response->status()}).");
+            throw new RuntimeException(__('The host refused the read-write petition (HTTP :status).', ['status' => $response->status()]));
         }
 
         $body = (array) $response->json();

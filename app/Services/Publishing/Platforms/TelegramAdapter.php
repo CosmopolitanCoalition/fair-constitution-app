@@ -41,7 +41,7 @@ class TelegramAdapter extends HttpPlatformAdapter
     {
         $out = parent::check($draft);
         if (count($draft->attachments) > 1 && ! self::groupable($draft->attachments)) {
-            $out[] = 'Telegram sends several files together only when they are all pictures and videos, all sounds, or all documents.';
+            $out[] = __('Telegram sends several files together only when they are all pictures and videos, all sounds, or all documents.');
         }
 
         return $out;
@@ -51,14 +51,14 @@ class TelegramAdapter extends HttpPlatformAdapter
     {
         $chat = trim((string) ($draft->fields['chat'] ?? ''));
         if ($chat === '') {
-            return PostResult::failed('Enter the Telegram channel or chat to post to.', false);
+            return PostResult::failed(__('Enter the Telegram channel or chat to post to.'), false);
         }
         $token = $this->begin($credential);
         if ($token instanceof PostResult) {
             return $token;
         }
         if (! preg_match('/^\d+:[A-Za-z0-9_-]+$/', $token)) {
-            return PostResult::failed('The bot token is not in the form Telegram gives. Paste the token from BotFather on the connections page.', false);
+            return PostResult::failed(__('The bot token is not in the form Telegram gives. Paste the token from BotFather on the connections page.'), false);
         }
         $base = self::API['base'].$token.'/';
         $files = $draft->attachments;
@@ -79,7 +79,7 @@ class TelegramAdapter extends HttpPlatformAdapter
             $r = $req->attach($field, fopen($path, 'rb'), (string) ($file['name'] ?? basename($path)))->post($base.$method, $data);
         } else {
             if (! self::groupable($files)) {
-                return PostResult::failed('Telegram sends several files together only when they are all pictures and videos, all sounds, or all documents.', false);
+                return PostResult::failed(__('Telegram sends several files together only when they are all pictures and videos, all sounds, or all documents.'), false);
             }
             $media = [];
             foreach ($files as $i => $file) {
@@ -124,19 +124,19 @@ class TelegramAdapter extends HttpPlatformAdapter
         $said = strtolower((string) $r->json('description'));
         $code = (int) $r->json('error_code', $r->status());
         if ($code === 401 || str_contains($said, 'unauthorized')) {
-            return ['Telegram refused the bot token. Paste a new token from BotFather on the connections page.', false];
+            return [__('Telegram refused the bot token. Paste a new token from BotFather on the connections page.'), false];
         }
         if (str_contains($said, 'chat not found')) {
-            return ['Telegram did not find this channel or chat. Check its name, and add the bot to it.', false];
+            return [__('Telegram did not find this channel or chat. Check its name, and add the bot to it.'), false];
         }
         if ($code === 403 || str_contains($said, 'not a member') || str_contains($said, 'kicked') || str_contains($said, 'not enough rights')) {
-            return ['The bot may not post in this channel. Make the bot an admin of the channel.', false];
+            return [__('The bot may not post in this channel. Make the bot an admin of the channel.'), false];
         }
         if ($code === 429) {
-            return ['Telegram asked the box to wait. The box tries again later.', true];
+            return [__('Telegram asked the box to wait. The box tries again later.'), true];
         }
         if (str_contains($said, 'too big') || $code === 413) {
-            return ['The file is too large for a Telegram bot.', false];
+            return [__('The file is too large for a Telegram bot.'), false];
         }
 
         return null;

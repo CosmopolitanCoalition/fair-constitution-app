@@ -68,22 +68,22 @@ class TranslateTextJob implements MediaJobKind
     {
         $itemId = (string) ($input['item_id'] ?? '');
         if ($projectId === null || ! Str::isUuid($itemId)) {
-            return 'Choose a caption file or a transcript of the project first.';
+            return __('Choose a caption file or a transcript of the project first.');
         }
         $item = DB::table('media_project_items')->where('id', $itemId)->where('project_id', $projectId)->whereNull('deleted_at')->first(['id', 'kind', 'path', 'lang']);
         if ($item === null) {
-            return 'That file is not in this project.';
+            return __('That file is not in this project.');
         }
         if (! in_array($item->kind, self::SOURCE_KINDS, true) || CaptionText::formatOf((string) $item->path) === null) {
-            return 'Only a caption file (.srt or .vtt) or a transcript (.txt) is translated.';
+            return __('Only a caption file (.srt or .vtt) or a transcript (.txt) is translated.');
         }
         $to = MediaGlossary::lang((string) ($input['to'] ?? ''));
         if ($to === null) {
-            return 'Choose the language to translate into, for example es or pt-br.';
+            return __('Choose the language to translate into, for example es or pt-br.');
         }
         $from = MediaGlossary::lang((string) ($input['from'] ?? '')) ?? MediaGlossary::lang((string) ($item->lang ?? ''));
         if ($from !== null && $from === $to) {
-            return 'The file is already in that language.';
+            return __('The file is already in that language.');
         }
 
         return ['item_id' => $itemId, 'to' => $to, 'from' => $from];
@@ -99,7 +99,7 @@ class TranslateTextJob implements MediaJobKind
     {
         $item = $ctx->item((string) ($ctx->input['item_id'] ?? ''));
         if ($item === null) {
-            throw new MediaStepFailed('The file was removed from the project.');
+            throw new MediaStepFailed(__('The file was removed from the project.'));
         }
         if ($ctx->index === 0) {
             return $this->plan($ctx, $item);
@@ -120,25 +120,25 @@ class TranslateTextJob implements MediaJobKind
     {
         $source = $ctx->file((string) $item->path);
         if ($source === null) {
-            throw new MediaStepFailed('The file is no longer in the media folder.');
+            throw new MediaStepFailed(__('The file is no longer in the media folder.'));
         }
         $format = CaptionText::formatOf((string) $item->path);
         if ($format === null) {
-            throw new MediaStepFailed('Only a caption file (.srt or .vtt) or a transcript (.txt) is translated.');
+            throw new MediaStepFailed(__('Only a caption file (.srt or .vtt) or a transcript (.txt) is translated.'));
         }
         // A caption file is small. The limit is a share of the memory one media job is charged.
         $limit = max(1, $this->sizing->jobMb(1)) * 1024 * 1024 / 8;
         $bytes = (int) @filesize($source);
         if ($bytes > $limit) {
-            throw new MediaStepFailed('The file is too large to translate on this box.');
+            throw new MediaStepFailed(__('The file is too large to translate on this box.'));
         }
         $content = (string) @file_get_contents($source);
         if (! mb_check_encoding($content, 'UTF-8')) {
-            throw new MediaStepFailed('The file is not in UTF-8 text. Save it as UTF-8, then try again.');
+            throw new MediaStepFailed(__('The file is not in UTF-8 text. Save it as UTF-8, then try again.'));
         }
         $text = CaptionText::parse($content, $format);
         if ($text->count() === 0) {
-            throw new MediaStepFailed('The file has no lines to translate.');
+            throw new MediaStepFailed(__('The file has no lines to translate.'));
         }
         if ($this->model($ctx) === null) {
             throw new MediaStepFailed(TranslationModel::missing((string) $ctx->job->owner_kind));
@@ -170,7 +170,7 @@ class TranslateTextJob implements MediaJobKind
             $out = $this->ask($lines, $ctx, $terms, $llm, $text->format);
         }
         if ($out === null) {
-            throw new MediaStepFailed('The model gave back a different number of lines twice, so the batch was refused. Start the job again to try once more.');
+            throw new MediaStepFailed(__('The model gave back a different number of lines twice, so the batch was refused. Start the job again to try once more.'));
         }
         $seconds = microtime(true) - $began;
         $this->writeJson($ctx->workFile(sprintf('batch-%07d.json', $next)), ['start' => $next, 'lines' => $out]);
@@ -194,7 +194,7 @@ class TranslateTextJob implements MediaJobKind
             $part = $this->readJson($ctx->workFile(sprintf('batch-%07d.json', $start)));
             $lines = is_array($part['lines'] ?? null) ? array_values($part['lines']) : [];
             if ($lines === []) {
-                throw new MediaStepFailed('A part of the translation is missing. Start a new job for this file.');
+                throw new MediaStepFailed(__('A part of the translation is missing. Start a new job for this file.'));
             }
             foreach ($lines as $line) {
                 $translated[] = (string) $line;
@@ -202,18 +202,18 @@ class TranslateTextJob implements MediaJobKind
             $start += count($lines);
         }
         if (count($translated) !== $text->count()) {
-            throw new MediaStepFailed('The translation does not have the same number of lines as the file. Start a new job for this file.');
+            throw new MediaStepFailed(__('The translation does not have the same number of lines as the file. Start a new job for this file.'));
         }
         $content = $text->render($translated);
         // The check: the file keeps every line, and every line that is not text is the same.
         $check = CaptionText::parse($content, $text->format);
         if (count($check->lines) !== count($text->lines) || $check->units !== $text->units) {
-            throw new MediaStepFailed('The translated file does not keep the lines of the file. Start a new job for this file.');
+            throw new MediaStepFailed(__('The translated file does not keep the lines of the file. Start a new job for this file.'));
         }
         $isUnit = array_flip($text->units);
         foreach ($text->lines as $i => $line) {
             if (! isset($isUnit[$i]) && $check->lines[$i] !== $line) {
-                throw new MediaStepFailed('The translated file changed a time or another line. Start a new job for this file.');
+                throw new MediaStepFailed(__('The translated file changed a time or another line. Start a new job for this file.'));
             }
         }
 
@@ -223,12 +223,12 @@ class TranslateTextJob implements MediaJobKind
 
         $temp = $ctx->workFile('translated.part');
         if (@file_put_contents($temp, $content) === false) {
-            throw new MediaStepFailed('The translated file could not be saved.');
+            throw new MediaStepFailed(__('The translated file could not be saved.'));
         }
         [$rel, $target] = $this->target($ctx, $item, $to, $text->format);
         @unlink($target);
         if (! @rename($temp, $target)) {
-            throw new MediaStepFailed('The translated file could not be moved into the project folder.');
+            throw new MediaStepFailed(__('The translated file could not be moved into the project folder.'));
         }
         $llm = $this->model($ctx);
 
@@ -281,7 +281,7 @@ class TranslateTextJob implements MediaJobKind
     {
         $kept = $this->readJson($ctx->workFile('source.json'));
         if (! isset($kept['format'], $kept['content']) || ! in_array($kept['format'], CaptionText::FORMATS, true)) {
-            throw new MediaStepFailed('The job lost its copy of the file. Start a new job for this file.');
+            throw new MediaStepFailed(__('The job lost its copy of the file. Start a new job for this file.'));
         }
 
         return CaptionText::parse((string) $kept['content'], (string) $kept['format']);
@@ -360,7 +360,7 @@ class TranslateTextJob implements MediaJobKind
         }
         $target = $ctx->target($rel);
         if ($target === null) {
-            throw new MediaStepFailed('The translated file cannot be saved in the project folder.');
+            throw new MediaStepFailed(__('The translated file cannot be saved in the project folder.'));
         }
 
         return [$rel, $target];
@@ -370,7 +370,7 @@ class TranslateTextJob implements MediaJobKind
     {
         $temp = $path.'.part';
         if (@file_put_contents($temp, json_encode($data, JSON_UNESCAPED_UNICODE)) === false || ! @rename($temp, $path)) {
-            throw new MediaStepFailed('A part of the work could not be saved in the work folder.');
+            throw new MediaStepFailed(__('A part of the work could not be saved in the work folder.'));
         }
     }
 

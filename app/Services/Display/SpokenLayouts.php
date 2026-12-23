@@ -57,7 +57,7 @@ class SpokenLayouts
 
         return match ($tool) {
             DisplayActs::UNDO => $this->acts->undo($userId),
-            DisplayActs::BACK => $this->acts->back($userId) ?? 'The earlier layout is back.',
+            DisplayActs::BACK => $this->acts->back($userId) ?? __('The earlier layout is back.'),
             DisplayActs::LAYOUT => $this->acts->setLayout($userId, (string) $args['layout']) ?? '',
             DisplayActs::PLACE => $this->acts->place($userId, (int) $args['tile'], (string) $args['what']) ?? '',
             DisplayActs::CLOSE => $this->acts->close($userId, (int) $args['tile']) ?? '',

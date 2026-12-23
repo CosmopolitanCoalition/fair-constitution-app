@@ -76,36 +76,36 @@ class ResourceOfferWire
     public function send(User $by, string $offerId, string $linkId): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready to send offers yet.';
+            return __('This box is not ready to send offers yet.');
         }
         if (! ($by->is_operator ?? false)) {
             return __('Only the owner of this box can send an offer.');
         }
         $offer = Str::isUuid($offerId) ? DB::table(ResourceOffers::OFFERS)->where('id', $offerId)->first() : null;
         if ($offer === null) {
-            return 'This offer was not found.';
+            return __('This offer was not found.');
         }
         if (! (bool) $offer->is_on) {
-            return 'Switch the offer on first.';
+            return __('Switch the offer on first.');
         }
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         if ($link === null || ! $this->remoteMember($link)) {
-            return 'Choose a box with an approved link to this community.';
+            return __('Choose a box with an approved link to this community.');
         }
         if (! $this->inAudience($offer, $link)) {
-            return 'That box is not one of the people this offer is for.';
+            return __('That box is not one of the people this offer is for.');
         }
         $scope = self::scopeOf((string) $offer->resource);
         if (! $this->links->allows((string) $link->id, $scope)) {
-            return 'The link with that box does not allow this. Ask for a link that includes it.';
+            return __('The link with that box does not allow this. Ask for a link that includes it.');
         }
         if (! $this->peerReachable((string) $link->peer_server_id)) {
-            return 'This box cannot reach that box. Links to other boxes may be switched off.';
+            return __('This box cannot reach that box. Links to other boxes may be switched off.');
         }
         $open = DB::table(self::TABLE)->where('direction', 'out')->where('offer_id', $offer->id)->where('link_id', $link->id)
             ->whereIn('status', ['offered', 'taken'])->exists();
         if ($open) {
-            return 'This offer was already sent to that box.';
+            return __('This offer was already sent to that box.');
         }
         // The consent ledger records that this node lends this resource to that node, and how
         // much: the sum of the offers of this kind that stand on the link, this one included.
@@ -179,17 +179,17 @@ class ResourceOfferWire
     {
         $row = $this->ready() && Str::isUuid($rowId) ? DB::table(self::TABLE)->where('id', $rowId)->first() : null;
         if ($row === null) {
-            return 'This offer was not found.';
+            return __('This offer was not found.');
         }
         if ($row->direction === 'out') {
             if (! ($by->is_operator ?? false)) {
-                return 'Only the owner of this box can withdraw an offer.';
+                return __('Only the owner of this box can withdraw an offer.');
             }
         } elseif (! $this->mayAnswer($by, $row)) {
-            return 'This is not yours to end.';
+            return __('This is not yours to end.');
         }
         if (! in_array($row->status, ['offered', 'taken'], true)) {
-            return 'This has already ended.';
+            return __('This has already ended.');
         }
         if ($row->direction === 'out' && $row->use_id !== null) {
             $this->offers->endUse((string) $row->use_id);
@@ -213,16 +213,16 @@ class ResourceOfferWire
     {
         $row = $this->ready() && Str::isUuid($rowId) ? DB::table(self::TABLE)->where('id', $rowId)->where('direction', 'in')->first() : null;
         if ($row === null || ! $this->mayAnswer($by, $row)) {
-            return 'This offer is not yours to answer.';
+            return __('This offer is not yours to answer.');
         }
         if ($row->status !== 'offered' || $row->owed === 'answer') {
-            return 'This offer is already answered.';
+            return __('This offer is already answered.');
         }
         if ($take < 0 || $take > (int) $row->amount) {
-            return 'Take at most '.NodeMeasure::size((int) $row->amount).'.';
+            return __('Take at most :amount.', ['amount' => NodeMeasure::size((int) $row->amount)]);
         }
         if (! $this->links->allows((string) $row->link_id, self::scopeOf((string) $row->resource))) {
-            return 'The link with that box has ended or no longer allows this.';
+            return __('The link with that box has ended or no longer allows this.');
         }
         DB::table(self::TABLE)->where('id', $row->id)->update(['taken' => $take, 'owed' => 'answer', 'updated_at' => now()]);
         $this->deliver((string) $row->id);

@@ -118,7 +118,7 @@ class TlsSites
         $conf = $this->conf($served);
         $dir = $this->dir().'/'.self::CONF_DIR;
         if (! is_dir($dir) && ! @mkdir($dir, 0755, true) && ! is_dir($dir)) {
-            throw new \RuntimeException('The folder for the list of names cannot be made.');
+            throw new \RuntimeException(__('The folder for the list of names cannot be made.'));
         }
         $path = $dir.'/sites.conf';
         // The stamp covers the list and the certificates, so a renewed certificate with the same
@@ -187,21 +187,21 @@ class TlsSites
         $x509 = $pem === '' ? false : @openssl_x509_read($pem);
         $info = $x509 === false ? false : @openssl_x509_parse($x509);
         if (! is_array($info) || empty($info['validTo_time_t'])) {
-            return [0, 'The file is not a certificate.'];
+            return [0, __('The file is not a certificate.')];
         }
         $expires = (int) $info['validTo_time_t'];
         if ($expires <= now()->getTimestamp()) {
-            return [$expires, 'The certificate has ended.'];
+            return [$expires, __('The certificate has ended.')];
         }
         if ((int) ($info['validFrom_time_t'] ?? 0) > now()->getTimestamp() + 300) {
-            return [$expires, 'The certificate is not valid yet.'];
+            return [$expires, __('The certificate is not valid yet.')];
         }
         if (! $this->names($info, $pattern)) {
-            return [$expires, 'The certificate is for another name.'];
+            return [$expires, __('The certificate is for another name.')];
         }
         $keyPem = is_file($key) ? (string) @file_get_contents($key) : '';
         if ($keyPem === '' || @openssl_x509_check_private_key($x509, $keyPem) !== true) {
-            return [$expires, 'The key file is absent or does not match the certificate.'];
+            return [$expires, __('The key file is absent or does not match the certificate.')];
         }
 
         return [$expires, null];
@@ -236,7 +236,7 @@ class TlsSites
         $tmp = dirname($path).'/.'.basename($path).'.'.bin2hex(random_bytes(4)).'.tmp';
         if (@file_put_contents($tmp, $text) === false || ! @rename($tmp, $path)) {
             @unlink($tmp);
-            throw new \RuntimeException('The list of names cannot be written.');
+            throw new \RuntimeException(__('The list of names cannot be written.'));
         }
         @chmod($path, 0644);
     }

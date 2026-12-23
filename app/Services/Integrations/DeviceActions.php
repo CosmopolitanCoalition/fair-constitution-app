@@ -78,7 +78,7 @@ class DeviceActions
         }
         $action = collect($d['template']['actions'])->firstWhere('role', $role);
         if (! $action) {
-            return 'The '.$d['name'].' cannot do that.';
+            return __('The :name cannot do that.', ['name' => $d['name']]);
         }
 
         return $this->perform($userId, $d, $action, self::level($action, $value));
@@ -92,13 +92,13 @@ class DeviceActions
     {
         $d = collect($this->devices($userId))->firstWhere('key', $key);
         if (! $d) {
-            return 'That speaker was not found.';
+            return __('That speaker was not found.');
         }
         $actions = collect($d['template']['actions']);
         $load = $actions->firstWhere('role', 'play_media');
         $play = $actions->firstWhere('role', 'play');
         if (! $load || ! $play) {
-            return 'The '.$d['name'].' takes play, pause, skip and volume, but no chosen file.';
+            return __('The :name takes play, pause, skip and volume, but no chosen file.', ['name' => $d['name']]);
         }
         // The title stands inside a small XML text of its own, so its marks are written as XML first.
         $plain = (string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $title);
@@ -148,7 +148,7 @@ class DeviceActions
         $id = in_array($which, ['on', 'off', 'level'], true) ? self::controls($d['template'])[$which] : null;
         $action = $id === null ? null : collect($d['template']['actions'])->firstWhere('id', $id);
         if (! $action || ($which === 'level' && $value === null)) {
-            return 'The '.$d['name'].' cannot do that.';
+            return __('The :name cannot do that.', ['name' => $d['name']]);
         }
 
         return $this->perform($userId, $d, $action, self::level($action, $which === 'level' ? $value : null));
@@ -175,7 +175,7 @@ class DeviceActions
                 \App\Services\HomeCutover\HomeCutover::commandWorked($userId, $d['key']); // W-0667: the device was seen working
             }
 
-            return $out['ok'] ? '' : 'The '.$d['name'].' did not do that.';
+            return $out['ok'] ? '' : __('The :name did not do that.', ['name' => $d['name']]);
         }
         try {
             $client = $this->integrations->client($userId, $d['key']);
@@ -185,9 +185,9 @@ class DeviceActions
                 \App\Services\HomeCutover\HomeCutover::commandWorked($userId, $d['key']); // W-0667: the device was seen working
             }
 
-            return $done ? '' : 'The '.$d['name'].' refused that.';
+            return $done ? '' : __('The :name refused that.', ['name' => $d['name']]);
         } catch (\Throwable) {
-            return 'The '.$d['name'].' did not answer.';
+            return __('The :name did not answer.', ['name' => $d['name']]);
         }
     }
 }

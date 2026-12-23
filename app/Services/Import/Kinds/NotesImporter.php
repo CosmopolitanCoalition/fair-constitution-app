@@ -112,7 +112,7 @@ class NotesImporter implements FileImporter
                 }
                 $id = StoreCall::idOf($answer);
                 if ($id === null) {
-                    return 'The note was not saved.';
+                    return __('The note was not saved.');
                 }
                 if ($folderLabel !== null) {
                     $this->label($ctx, 'label', $folderLabel, $id);
@@ -254,7 +254,7 @@ class NotesImporter implements FileImporter
             }
             $real = LocalSource::attachment($root, $rel, $target);
             if ($real === null) {
-                $ctx->problem($rel.': the link "'.mb_substr($target, 0, 80).'" does not lead to a file inside the folder. It was not followed.');
+                $ctx->problem(__(':rel: the link ":target" does not lead to a file inside the folder. It was not followed.', ['rel' => $rel, 'target' => mb_substr($target, 0, 80)]));
 
                 continue;
             }
@@ -270,13 +270,13 @@ class NotesImporter implements FileImporter
             }
             $media ??= $this->folder->root(MediaOwnerFolder::PERSON, (string) $user->getKey()) ?? '';
             if ($media === '') {
-                $ctx->problem($rel.': the attachment "'.$inside.'" was not copied. Connect a media folder first, then import again.');
+                $ctx->problem(__(':rel: the attachment ":inside" was not copied. Connect a media folder first, then import again.', ['rel' => $rel, 'inside' => $inside]));
 
                 continue;
             }
             $size = @filesize($real);
             if ($size === false || $size > self::ATTACHMENT_MAX) {
-                $ctx->problem($rel.': the attachment "'.$inside.'" is too large to copy with a note.');
+                $ctx->problem(__(':rel: the attachment ":inside" is too large to copy with a note.', ['rel' => $rel, 'inside' => $inside]));
 
                 continue;
             }
@@ -284,9 +284,9 @@ class NotesImporter implements FileImporter
             // A file of another content with this name is kept: the copy takes a numbered name.
             $target = $target !== null ? FileCopy::freeTarget($real, $target) : null;
             $dest = $target !== null ? dirname($dest).'/'.basename($target) : $dest;
-            $failed = $target === null ? 'The path is not allowed in the media folder.' : FileCopy::copy($real, $target);
+            $failed = $target === null ? __('The path is not allowed in the media folder.') : FileCopy::copy($real, $target);
             if ($failed !== null) {
-                $ctx->problem($rel.': the attachment "'.$inside.'" was not copied. '.$failed);
+                $ctx->problem(__(':rel: the attachment ":inside" was not copied.', ['rel' => $rel, 'inside' => $inside]).' '.$failed);
 
                 continue;
             }
@@ -308,7 +308,7 @@ class NotesImporter implements FileImporter
         if ($id === null) {
             $made = $this->labels->create($ctx->userId(), ['kind' => $kind, 'name' => $name]);
             if (is_string($made)) {
-                $ctx->problem('The '.$kind.' "'.$name.'" could not be made: '.$made);
+                $ctx->problem(__('The :kind ":name" could not be made: :made', ['kind' => $kind, 'name' => $name, 'made' => $made]));
 
                 return;
             }

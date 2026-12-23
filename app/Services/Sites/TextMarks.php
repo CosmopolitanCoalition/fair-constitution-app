@@ -76,7 +76,7 @@ final class TextMarks
                 } else {
                     $href = SafeLink::clean($m[4][0] ?? '');
                     if ($href === null) {
-                        throw new SiteRefused('A link must start with https://, http:// or mailto:.');
+                        throw new SiteRefused(__('A link must start with https://, http:// or mailto:.'));
                     }
                     $out[] = ['t' => $m[3][0], 'href' => $href];
                 }

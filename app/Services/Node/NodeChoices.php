@@ -59,7 +59,7 @@ class NodeChoices
         }
         $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         if (strlen($json) > self::MAX_BYTES) {
-            throw new \InvalidArgumentException('Choice value is too large.');
+            throw new \InvalidArgumentException(__('Choice value is too large.'));
         }
         $now = now();
         $exists = DB::table('node_choices')->where(['user_id' => $userId, 'key' => $key])->exists();

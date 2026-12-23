@@ -75,7 +75,7 @@ final class SpokenCarry
     {
         $app = (string) config('app.key');
         if ($app === '') {
-            throw new RuntimeException('This box has no application key.');
+            throw new RuntimeException(__('This box has no application key.'));
         }
         if (str_starts_with($app, 'base64:')) {
             $app = (string) base64_decode(substr($app, 7), true);

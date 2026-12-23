@@ -63,7 +63,7 @@ class MessageTranslations
             // Work row W-1020: the person chose to have all incoming text translated into their language (ServiceChoices).
             'all' => app(\App\Services\Transcripts\ServiceChoices::class)->translateIncoming((string) $me->id)];
         if ($place['e2ee']) {
-            return $base + ['available' => false, 'browser_only' => true, 'engine' => null, 'reason' => self::E2EE];
+            return $base + ['available' => false, 'browser_only' => true, 'engine' => null, 'reason' => __(self::E2EE)];
         }
         $pick = $this->engines->pick((string) $me->id, $place['private'], false);
 
@@ -83,7 +83,7 @@ class MessageTranslations
             return ['missing' => true];
         }
         if ($place['e2ee']) {
-            return ['problem' => self::E2EE, 'status' => 409];
+            return ['problem' => __(self::E2EE), 'status' => 409];
         }
         $target = self::language($target) ?? self::readerLanguage($me);
         // The engine is chosen before the text is read, so a refusal touches no text and no service.
@@ -105,7 +105,7 @@ class MessageTranslations
         }
         $text = trim($text);
         if ($text === '') {
-            return ['problem' => 'This message has no text to translate.', 'status' => 422];
+            return ['problem' => __('This message has no text to translate.'), 'status' => 422];
         }
         $hash = hash('sha256', $text);
         $audience = $engine['shared'] ? 'shared' : 'user:'.$me->id;
@@ -124,7 +124,7 @@ class MessageTranslations
             : $this->viaModel($text, $target, $engine['llm']);
         $out = $out === null ? null : self::clean($out, $text);
         if ($out === null) {
-            return ['problem' => self::FAILED, 'status' => 502];
+            return ['problem' => __(self::FAILED), 'status' => 502];
         }
         $this->keep($kind, $source, $messageKey, $target, $engine['id'], $audience, $hash, $out);
 
@@ -143,10 +143,10 @@ class MessageTranslations
         }
         $language = self::language($language);
         if ($language === null) {
-            return ['problem' => 'Choose a language.', 'status' => 422];
+            return ['problem' => __('Choose a language.'), 'status' => 422];
         }
         if (! $this->ready()) {
-            return ['problem' => 'This box is not ready for this yet.', 'status' => 503];
+            return ['problem' => __('This box is not ready for this yet.'), 'status' => 503];
         }
         $uid = (string) $me->id;
         $mine = fn () => DB::table('message_translate_choices')->where('user_id', $uid)->where('source_kind', $kind)->where('source_id', $source);
@@ -154,7 +154,7 @@ class MessageTranslations
             $mine()->where('language', $language)->delete();
         } elseif (! $mine()->where('language', $language)->exists()) {
             if ($mine()->count() >= self::MAX_ALWAYS) {
-                return ['problem' => 'You chose the most languages for this conversation. Turn one off first.', 'status' => 422];
+                return ['problem' => __('You chose the most languages for this conversation. Turn one off first.'), 'status' => 422];
             }
             try {
                 DB::table('message_translate_choices')->insert([

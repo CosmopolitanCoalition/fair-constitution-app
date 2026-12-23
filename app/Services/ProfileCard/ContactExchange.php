@@ -82,22 +82,22 @@ class ContactExchange
     public function ask(User $by, string $linkId, array $kinds): ?string
     {
         if (! $this->ready()) {
-            return 'Contact exchange is not set up on this box yet.';
+            return __('Contact exchange is not set up on this box yet.');
         }
         $link = Str::isUuid($linkId) ? DB::table('peer_links')->where('id', $linkId)->first() : null;
         $me = (string) $by->id;
         if ($link === null || $this->personOf($link) !== $me) {
-            return 'Choose one of your links to a person on another box.';
+            return __('Choose one of your links to a person on another box.');
         }
         $kinds = $this->cleanKinds($kinds);
         if ($kinds === []) {
-            return 'Choose at least one kind of contact detail to share.';
+            return __('Choose at least one kind of contact detail to share.');
         }
         if (! $this->peerReachable((string) $link->peer_server_id)) {
-            return 'This box cannot reach that box. Links to other boxes may be switched off.';
+            return __('This box cannot reach that box. Links to other boxes may be switched off.');
         }
         if (DB::table(self::TABLE)->where('link_id', $link->id)->whereIn('status', self::OPEN)->exists()) {
-            return 'An exchange with this person is already open.';
+            return __('An exchange with this person is already open.');
         }
         $id = (string) Str::uuid();
         DB::table(self::TABLE)->insert([
@@ -115,16 +115,16 @@ class ContactExchange
     {
         $row = $this->mine($by, $id);
         if ($row === null || $row->direction !== 'in' || $row->status !== 'waiting') {
-            return 'This request is not waiting for you.';
+            return __('This request is not waiting for you.');
         }
         $kinds = $this->cleanKinds($kinds);
         if ($kinds === []) {
-            return 'Choose at least one kind of contact detail to share.';
+            return __('Choose at least one kind of contact detail to share.');
         }
         if (! $this->linkStands($row)) {
             $this->endHere($row, 'theirs');
 
-            return 'The link with this person has ended.';
+            return __('The link with this person has ended.');
         }
         DB::table(self::TABLE)->where('id', $row->id)->where('status', 'waiting')->update([
             'status' => 'active', 'my_kinds' => json_encode($kinds), 'my_seq' => (int) $row->my_seq + 1, 'owed' => 'approve', 'updated_at' => now(),
@@ -138,7 +138,7 @@ class ContactExchange
     {
         $row = $this->mine($by, $id);
         if ($row === null || $row->direction !== 'in' || $row->status !== 'waiting') {
-            return 'This request is not waiting for you.';
+            return __('This request is not waiting for you.');
         }
         DB::table(self::TABLE)->where('id', $row->id)->update(['status' => 'declined', 'owed' => 'decline', 'ended_at' => now(), 'updated_at' => now()]);
         $this->deliver((string) $row->id);
@@ -151,7 +151,7 @@ class ContactExchange
     {
         $row = $this->mine($by, $id);
         if ($row === null || ! in_array($row->status, ['asked', 'active'], true)) {
-            return 'This exchange is not open.';
+            return __('This exchange is not open.');
         }
         $this->endHere($row, 'mine');
         DB::table(self::TABLE)->where('id', $row->id)->update(['owed' => 'end', 'updated_at' => now()]);

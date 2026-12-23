@@ -83,7 +83,7 @@ class LayerClosureSteps
             ->where('closure_id', $closureId)->where('step_key', $stepKey)->lockForUpdate()->first();
 
         if ($closure === null || $step === null) {
-            throw new ConstitutionalViolation('This closing step does not exist.', 'Art. V §8');
+            throw new ConstitutionalViolation(__('This closing step does not exist.'), 'Art. V §8');
         }
 
         if ($step->state === LayerClosures::STATE_DONE || $step->state === LayerClosures::STATE_WAITING) {
@@ -95,7 +95,7 @@ class LayerClosureSteps
             ->where('position', '<', (int) $step->position)
             ->whereIn('state', [LayerClosures::STATE_PENDING, LayerClosures::STATE_RUNNING])->exists();
         if ($earlier) {
-            throw new ConstitutionalViolation('An earlier closing step is not finished yet.', 'Art. V §8');
+            throw new ConstitutionalViolation(__('An earlier closing step is not finished yet.'), 'Art. V §8');
         }
 
         $n = self::batchSize();
@@ -110,7 +110,7 @@ class LayerClosureSteps
             'copy_orders' => $this->copyBatch($closure, $step, 'executive_order', $n),
             'copy_cases' => $this->copyBatch($closure, $step, 'court_case', $n),
             'list_cases' => $this->listCases($closure, $step, $n),
-            default => throw new ConstitutionalViolation('This closing step has an unknown kind.', 'Art. V §8'),
+            default => throw new ConstitutionalViolation(__('This closing step has an unknown kind.'), 'Art. V §8'),
         };
 
         $state ??= $finished ? LayerClosures::STATE_DONE : LayerClosures::STATE_RUNNING;

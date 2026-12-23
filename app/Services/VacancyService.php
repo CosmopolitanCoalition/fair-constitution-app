@@ -91,14 +91,14 @@ class VacancyService
     ): Vacancy {
         if (! in_array($member->status, LegislatureMember::CURRENT_STATUSES, true)) {
             throw new ConstitutionalViolation(
-                "Seat [{$member->id}] is not currently held (status: {$member->status}). Only current seats can be vacated.",
+                __('Seat [:member_id] is not currently held (status: :status). Only current seats can be vacated.', ['member_id' => $member->id, 'status' => $member->status]),
                 'Art. II §5'
             );
         }
 
         if (! in_array($memberStatus, [LegislatureMember::STATUS_VACATED, LegislatureMember::STATUS_REMOVED], true)) {
             throw new ConstitutionalViolation(
-                "A vacancy declaration ends the seat as vacated or removed: not [{$memberStatus}].",
+                __('A vacancy declaration ends the seat as vacated or removed: not [:member_status].', ['member_status' => $memberStatus]),
                 'Art. II §5'
             );
         }

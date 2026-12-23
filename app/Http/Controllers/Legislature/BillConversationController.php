@@ -102,7 +102,7 @@ class BillConversationController extends Controller
             'jurisdiction_id' => (string) $subforum->space->jurisdiction_id,
             'space_type'      => 'halls',
             'subforum_id'     => (string) $subforum->id,
-            'title'           => 'Discussion: '.$bill->title, // used only when the thread is first created
+            'title'           => __('Discussion: :title', ['title' => $bill->title]), // used only when the thread is first created
             'body'            => $data['body'],
             'thread_id'       => $thread?->id,
         ]);

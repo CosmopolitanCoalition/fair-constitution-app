@@ -40,15 +40,15 @@ class SharePasswords
     public function make(string $userId, string $name): array|string
     {
         if (! $this->ready()) {
-            return 'This box needs a database update first.';
+            return __('This box needs a database update first.');
         }
         if (! Str::isUuid($userId)) {
-            return 'That person does not exist.';
+            return __('That person does not exist.');
         }
         $password = self::newPassword();
         $hash = self::ntHash($password);
         if ($hash === null) {
-            return 'This box cannot make a share password.';
+            return __('This box cannot make a share password.');
         }
 
         return DB::transaction(function () use ($userId, $name, $password, $hash) {

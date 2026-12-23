@@ -77,7 +77,7 @@ class CandidateEndorsementGrant implements FormHandler
             'withdraw'   => $this->withdraw($actor, $payload),
             're-endorse' => $this->reEndorse($actor, $payload),
             default      => throw new ConstitutionalViolation(
-                "Unknown F-ORG-002 action [{$action}].",
+                __('Unknown F-ORG-002 action [:action].', ['action' => $action]),
                 'CGA Forms Catalog (F-ORG-002)'
             ),
         };
@@ -94,7 +94,7 @@ class CandidateEndorsementGrant implements FormHandler
 
         if (! in_array($decision, ['grant', 'decline'], true)) {
             throw new ConstitutionalViolation(
-                "F-ORG-002 requires decision 'grant' or 'decline'.",
+                __('F-ORG-002 requires decision \'grant\' or \'decline\'.'),
                 'CGA Forms Catalog (F-ORG-002)'
             );
         }
@@ -109,7 +109,7 @@ class CandidateEndorsementGrant implements FormHandler
 
         if ($request->status !== EndorsementRequestModel::STATUS_PENDING) {
             throw new ConstitutionalViolation(
-                "Endorsement request [{$request->id}] is already decided (status: {$request->status}).",
+                __('Endorsement request [:request_id] is already decided (status: :status).', ['request_id' => $request->id, 'status' => $request->status]),
                 'CGA Forms Catalog (F-ORG-002)'
             );
         }
@@ -183,7 +183,7 @@ class CandidateEndorsementGrant implements FormHandler
 
         if ($organization === null || $candidacy === null) {
             throw new ConstitutionalViolation(
-                'F-ORG-002 endorse needs a known organization and a known candidacy.',
+                __('F-ORG-002 endorse needs a known organization and a known candidacy.'),
                 'CGA Forms Catalog (F-ORG-002)'
             );
         }
@@ -234,7 +234,7 @@ class CandidateEndorsementGrant implements FormHandler
 
         if ($existing === null) {
             throw new ConstitutionalViolation(
-                'This organization has no active endorsement of this candidacy to withdraw.',
+                __('This organization has no active endorsement of this candidacy to withdraw.'),
                 'CGA Forms Catalog (F-ORG-002)'
             );
         }
@@ -304,7 +304,7 @@ class CandidateEndorsementGrant implements FormHandler
 
         if ($request === null) {
             throw new ConstitutionalViolation(
-                'F-ORG-002 targets an unknown endorsement request.',
+                __('F-ORG-002 targets an unknown endorsement request.'),
                 'CGA Forms Catalog (F-ORG-002)'
             );
         }
@@ -320,7 +320,7 @@ class CandidateEndorsementGrant implements FormHandler
     {
         if ($actor !== null && (string) $organization->agent_user_id !== (string) $actor->getKey()) {
             throw new ConstitutionalViolation(
-                'Only the agent of the requested organization may decide its endorsements.',
+                __('Only the agent of the requested organization may decide its endorsements.'),
                 'CGA Forms Catalog (R-23)'
             );
         }

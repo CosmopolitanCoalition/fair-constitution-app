@@ -229,3 +229,38 @@ test('awaiting list — resources/js/i18n/awaiting_translation.json is current',
     assert.deepEqual([...AWAITING_LOCALES].sort(), [...CONFERENCE].sort(), 'the list covers the conference locales');
     assert.equal(readFileSync(AWAITING_PATH, 'utf8'), awaitingText(), 'awaiting_translation.json is not current. Run: node scripts/i18n/awaiting.mjs');
 });
+
+// W-0983: the later pass translates into every language, pages and server text. Its order is the
+// part "all" of the same list. This check counts the gaps on its own and compares.
+test('awaiting list: names every text that waits in each of the 75 other languages, with the server text', () => {
+    const all = AWAITING.all;
+    const codes = readdirSync(localesDir).filter((c) => c !== 'en').sort();
+    assert.deepEqual(all.languages, codes, 'every language with a catalogue folder is in the list');
+    assert.equal(codes.length, 75);
+    const waits = Object.fromEntries(codes.map((c) => [c, new Set()]));
+    let page = 0;
+    let server = 0;
+    for (const g of all.groups) {
+        const langs = g.languages === 'all' ? codes : g.languages;
+        const items = [
+            ...g.namespaces.flatMap((file) => enKeysFor(file).map((k) => `${file}: ${k}`)),
+            ...Object.entries(g.keys).flatMap(([file, keys]) => keys.map((k) => `${file}: ${k}`)),
+        ];
+        page += items.length;
+        server += g.server.length;
+        for (const c of langs) for (const item of [...items, ...g.server.map((k) => `lang: ${k}`)]) waits[c].add(item);
+    }
+    assert.equal(page, all.page_texts);
+    assert.equal(server, all.server_texts);
+    const enServer = Object.keys(JSON.parse(read('lang/en.json')));
+    for (const c of codes) {
+        const gaps = enFiles.flatMap((file) => {
+            const loc = loadNs(c, file);
+            return keyDiff(enKeysFor(file), loc === null ? [] : leafKeys(loc)).map((k) => `${file}: ${k}`);
+        });
+        gaps.push(...keyDiff(enServer, Object.keys(JSON.parse(read(`lang/${c}.json`)))).map((k) => `lang: ${k}`));
+        assert.equal(waits[c].size, gaps.length, `${c}: the count of waiting texts`);
+        assert.deepEqual(gaps.filter((k) => !waits[c].has(k)).slice(0, 10), [], `${c}: a text waits and is not in the list`);
+    }
+    console.log(`  waiting in all languages: ${page} page texts, ${server} server texts, ${all.groups.length} groups`);
+});

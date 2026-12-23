@@ -23,11 +23,11 @@ final class FixedStep extends BaseStep
     {
         $kind = (string) ($step['kind'] ?? '');
         if (! isset(Routines::KINDS[$kind])) {
-            return 'One step is not a kind this box knows.';
+            return __('One step is not a kind this box knows.');
         }
         $text = self::text($step['text'] ?? '', 300);
         if (Routines::KINDS[$kind] && $text === '') {
-            return 'One step needs words. Fill it in or remove it.';
+            return __('One step needs words. Fill it in or remove it.');
         }
 
         return Routines::KINDS[$kind] ? ['text' => $text] : [];
@@ -38,7 +38,7 @@ final class FixedStep extends BaseStep
         $kind = (string) $step['kind'];
         $text = (string) ($step['text'] ?? '');
         if ($run->dry && in_array($kind, self::CHANGES, true)) {
-            $said = $kind === 'add_task' ? 'Would add the task: '.$text.'.' : 'Would start the scene '.$text.'.';
+            $said = $kind === 'add_task' ? __('Would add the task: :text.', ['text' => $text]) : __('Would start the scene :text.', ['text' => $text]);
 
             return ['outcome' => 'dry', 'reason' => 'dry-run', 'said' => $said];
         }

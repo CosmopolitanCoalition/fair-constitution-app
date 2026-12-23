@@ -107,13 +107,13 @@ class AtlasSettings
     public function saveLayer(string $actorId, ?float $grid, ?int $floor): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for these settings yet.';
+            return __('This node is not ready for these settings yet.');
         }
         if ($grid !== null && ($grid < self::MIN_GRID || $grid > self::MAX_GRID)) {
-            return 'Choose a grid between '.self::MIN_GRID.' and '.self::MAX_GRID.' degrees.';
+            return __('Choose a grid between :min_grid and :max_grid degrees.', ['min_grid' => self::MIN_GRID, 'max_grid' => self::MAX_GRID]);
         }
         if ($floor !== null && ($floor < 1 || $floor > self::MAX_K_FLOOR)) {
-            return 'Choose a smallest group between 1 and '.self::MAX_K_FLOOR.' people.';
+            return __('Choose a smallest group between 1 and :max_k_floor people.', ['max_k_floor' => self::MAX_K_FLOOR]);
         }
         $this->write(['grid_degrees' => $grid, 'k_floor' => $floor, 'updated_by' => $actorId]);
 
@@ -128,10 +128,10 @@ class AtlasSettings
     public function saveBasemap(string $actorId, string $mode, ?string $url, ?string $attribution): ?string
     {
         if (! $this->ready()) {
-            return 'This node is not ready for these settings yet.';
+            return __('This node is not ready for these settings yet.');
         }
         if (! in_array($mode, self::MODES, true)) {
-            return 'Choose the local file, a web service, or both.';
+            return __('Choose the local file, a web service, or both.');
         }
         $url = $url === null ? null : trim($url);
         $attribution = $attribution === null ? null : trim(strip_tags($attribution));
@@ -145,10 +145,10 @@ class AtlasSettings
             return $problem;
         }
         if ($attribution === null || $attribution === '') {
-            return 'Enter the credit text the tile service asks you to show.';
+            return __('Enter the credit text the tile service asks you to show.');
         }
         if (mb_strlen($attribution) > 300) {
-            return 'The credit text is too long. Keep it under 300 characters.';
+            return __('The credit text is too long. Keep it under 300 characters.');
         }
         $this->write(['basemap_mode' => $mode, 'basemap_url' => $url, 'basemap_attribution' => $attribution, 'updated_by' => $actorId]);
 
@@ -159,10 +159,10 @@ class AtlasSettings
     public static function checkUrl(?string $url): ?string
     {
         if ($url === null || $url === '') {
-            return 'Enter the address of the tile service.';
+            return __('Enter the address of the tile service.');
         }
         if (strlen($url) > 500) {
-            return 'The address is too long.';
+            return __('The address is too long.');
         }
         $parts = parse_url(str_replace(['{z}', '{x}', '{y}', '{s}', '{r}'], ['0', '0', '0', 'a', ''], $url));
         if (! is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https') {
@@ -170,15 +170,15 @@ class AtlasSettings
         }
         $host = (string) ($parts['host'] ?? '');
         if ($host === '' || isset($parts['user']) || isset($parts['pass'])) {
-            return 'The address must name a host, with no user name or password in it.';
+            return __('The address must name a host, with no user name or password in it.');
         }
         foreach (['{z}', '{x}', '{y}'] as $place) {
             if (! str_contains($url, $place)) {
-                return 'The address must hold {z}, {x} and {y}, the places of a map tile.';
+                return __('The address must hold {z}, {x} and {y}, the places of a map tile.');
             }
         }
         if (preg_match('/\s|["\'<>]/', $url) === 1) {
-            return 'The address holds a character that is not allowed.';
+            return __('The address holds a character that is not allowed.');
         }
 
         return null;

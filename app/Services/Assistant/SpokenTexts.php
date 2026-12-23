@@ -31,14 +31,14 @@ class SpokenTexts
         }
         $provider = app()->bound(TextProvider::class) ? app(TextProvider::class) : new NoTextProvider;
         if (! $provider->ready($uid)) {
-            return NoTextProvider::NOT_SET_UP;
+            return __(NoTextProvider::NOT_SET_UP);
         }
         if ($read) {
             // Reading goes on to the texts page and the assistant. This class only dictates.
             return null;
         }
         if ($to === '') {
-            return 'Who is the text for? Say text, then the name, then saying, then your words.';
+            return __('Who is the text for? Say text, then the name, then saying, then your words.');
         }
         // The name is looked up in the person's contacts, so the assistant permission check decides first.
         if (($no = app(AssistantAccess::class)->refusal($uid, 'contacts')) !== null) {
@@ -49,13 +49,13 @@ class SpokenTexts
             // Lane locked-assistant (W-0608): a locked contact is not found by a spoken command.
             ->tap(fn ($q) => app(\App\Services\Assistant\Locked\LockedAnswers::class)->filter($q, $uid, 'contact'))->orderBy('name')->limit(4)->get(['name', 'phone']);
         if ($found->isEmpty()) {
-            return 'I do not have a number for '.$to.'.';
+            return __('I do not have a number for :to.', ['to' => $to]);
         }
         if ($found->count() > 1) {
-            return 'I found more than one: '.$found->pluck('name')->implode(', ').'. Say the full name.';
+            return __('I found more than one: :list. Say the full name.', ['list' => $found->pluck('name')->implode(', ')]);
         }
         if ($body === '') {
-            return 'What should the text say? Say text '.$found[0]->name.' saying, then your words.';
+            return __('What should the text say? Say text :name saying, then your words.', ['name' => $found[0]->name]);
         }
 
         return $provider->hold($uid, (string) $found[0]->phone, (string) $found[0]->name, mb_substr(ucfirst($body), 0, 1600));

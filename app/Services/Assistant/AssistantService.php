@@ -127,7 +127,7 @@ class AssistantService
     {
         $message = trim($message);
         if ($message === '') {
-            return $this->answered($this->out('Say or type something and I will try to help.', 'router'), Brain\BrainRoster::RULES);
+            return $this->answered($this->out(__('Say or type something and I will try to help.'), 'router'), Brain\BrainRoster::RULES);
         }
         $this->guest = is_string($chat['guest_household'] ?? null) && $chat['guest_household'] !== '' ? $chat['guest_household'] : null;
         $this->display = $this->guest === null && is_string($chat['display_household'] ?? null) && $chat['display_household'] !== '' ? $chat['display_household'] : null;
@@ -188,10 +188,10 @@ class AssistantService
         // With no such model the person gets a plain answer and no model is asked.
         if ($picture !== null && ! ($llm['vision'] ?? false)) {
             return $this->answered(['text' => match (true) {
-                $llm !== null => 'The model in use cannot see pictures. I can still read the text of this page. To let me see pictures, connect a model that takes pictures and mark it so under Connected services.',
-                $this->held === 'quota' => 'You have used today\'s requests on the model this box shares, so I cannot look at a picture now.',
+                $llm !== null => __('The model in use cannot see pictures. I can still read the text of this page. To let me see pictures, connect a model that takes pictures and mark it so under Connected services.'),
+                $this->held === 'quota' => __('You have used today\'s requests on the model this box shares, so I cannot look at a picture now.'),
                 $this->stopped !== null => $this->stopped,
-                default => 'No model is connected to this box, so I cannot look at a picture.',
+                default => __('No model is connected to this box, so I cannot look at a picture.'),
             }, 'mode' => 'router', 'tool' => null, 'denied' => 'no-vision'], Brain\BrainRoster::RULES);
         }
         if ($viaProgram) {
@@ -465,17 +465,17 @@ class AssistantService
         // W-0597: the short phrases ("go to") also sit inside other words ("go tomorrow"). With no page words, the page tool does not answer.
         $best ??= $pageTool !== null && \App\Services\Devices\ScreenActs::words($norm) !== [] ? $pageTool : null;
         if ($best === null) {
-            $try = 'Try: "What is on today", "Summarize my inbox", "Add a task buy milk", "Find a contact Jane" or "Brief me".';
+            $try = __('Try: "What is on today", "Summarize my inbox", "Add a task buy milk", "Find a contact Jane" or "Brief me".');
             // A shared key whose limit is spent is told first, when the node's model was not held back as well.
             if ($this->stopped !== null && $this->held === null) {
                 return $this->out($this->stopped, 'limit');
             }
             $text = match ($this->held) {
-                'quota' => 'You have used today\'s requests on the model this box shares. I can still run tools by phrase. '.$try.' To keep asking free questions today, add your own model key under Settings, Services.',
+                'quota' => __('You have used today\'s requests on the model this box shares. I can still run tools by phrase. :try To keep asking free questions today, add your own model key under Settings, Services.', ['try' => $try]),
                 'off' => $this->guest !== null
-                    ? 'The operator of this box does not share a model with guests. I can still run tools by phrase. Try: "What is on today".'
-                    : 'The operator of this box does not share a model, and you have not added your own model key. I can still run tools by phrase. '.$try.' You can add your own model key under Settings, Services.',
-                default => 'No model is connected to this box, so I can only run tools by phrase. '.$try,
+                    ? __('The operator of this box does not share a model with guests. I can still run tools by phrase. Try: "What is on today".')
+                    : __('The operator of this box does not share a model, and you have not added your own model key. I can still run tools by phrase. :try You can add your own model key under Settings, Services.', ['try' => $try]),
+                default => __('No model is connected to this box, so I can only run tools by phrase.').' '.$try,
             };
 
             return $this->stopped !== null ? $this->out($this->stopped.' '.$text, 'limit') : $this->out($text, 'router');
@@ -677,7 +677,7 @@ class AssistantService
             $body = (string) $reply['text'];
             if ($kept === OneConversation::MAIN) {
                 // The person's one conversation keeps no secret value and no ballot choice (W-0588).
-                $body = TurnRedactor::isBallot('', is_string($reply['tool'] ?? null) ? $reply['tool'] : null) ? TurnRedactor::BALLOT : mb_substr(TurnRedactor::text($body), 0, 8000);
+                $body = TurnRedactor::isBallot('', is_string($reply['tool'] ?? null) ? $reply['tool'] : null) ? __(TurnRedactor::BALLOT) : mb_substr(TurnRedactor::text($body), 0, 8000);
             }
             // Lane wb-turn-model: the late answer names the coding agent as what answered, where the box has the meta column.
             $meta = app(OneConversation::class)->ready() ? ['meta' => json_encode(['answered_by' => 'agent'])] : [];
@@ -789,7 +789,7 @@ class AssistantService
             // Lane N1: a form with a guided page names it, so the person can do the act there (an endorsement, a ranking).
             $page = $toolId === 'frm_file_form' ? \App\Services\Assistant\Forms\FormTools::page($args) : null;
 
-            return ['text' => $need.($page !== null ? ' You can also do it on its page: '.$page['link'].'.' : ''), 'mode' => $mode, 'tool' => $toolId, 'denied' => null] + ($page !== null ? ['page' => $page] : []);
+            return ['text' => $need.($page !== null ? ' '.__('You can also do it on its page: :link.', ['link' => $page['link']]) : ''), 'mode' => $mode, 'tool' => $toolId, 'denied' => null] + ($page !== null ? ['page' => $page] : []);
         }
         // Lane sec-injection (W-0657): after outside text entered the context, a call that changes something waits for a card.
         // An order hidden in mail, a page or a post can then never act on its own.
@@ -865,20 +865,20 @@ class AssistantService
             }
             // Lane sec-injection (W-0657): the card says that the request came after outside text was read.
             if ($outside) {
-                $lines[] = ReadContent::CARD_LINE;
+                $lines[] = __(ReadContent::CARD_LINE);
             }
             $a = app(Approvals::class)->create($userId, ['kind' => 'tool', 'tool' => $toolId, 'title' => mb_substr('Run: '.$name, 0, 200),
                 'detail' => trim((string) ($tool['does'] ?? '')."\n".implode("\n", $lines)) ?: null, 'risk' => ($tool['class'] ?? 'W') === 'X' || $toolId === 'frm_file_form' ? 'high' : 'normal']);
             DB::table('assistant_approvals')->where('id', $a->id)->update(['tool' => $toolId, 'tool_args' => json_encode($args)]);
-        } elseif ($outside && ! str_contains((string) $a->detail, ReadContent::CARD_LINE)) {
+        } elseif ($outside && ! str_contains((string) $a->detail, __(ReadContent::CARD_LINE))) {
             // Lane sec-injection (W-0657): the same request already waits on a plain card. It now came after outside text too,
             // so that card gets the line before the person decides it.
-            $detail = trim((string) $a->detail."\n".ReadContent::CARD_LINE);
+            $detail = trim((string) $a->detail."\n".__(ReadContent::CARD_LINE));
             DB::table('assistant_approvals')->where('id', $a->id)->where('status', 'pending')->update(['detail' => $detail, 'updated_at' => now()]);
             $a->detail = $detail;
         }
 
-        return ['text' => 'That needs your approval. It is waiting on your screen. You can also say approve or reject.',
+        return ['text' => __('That needs your approval. It is waiting on your screen. You can also say approve or reject.'),
             'approval' => ['id' => (string) $a->id, 'title' => (string) $a->title, 'detail' => $a->detail, 'risk' => (string) $a->risk, 'expires_at' => (string) $a->expires_at]];
     }
 
@@ -943,7 +943,7 @@ class AssistantService
             // With a model, a guest's general question ("what do you know about ...") goes to the guest model, which has no memory.
             return $modelConnected && Memories::phrase($message)['act'] === 'know'
                 ? null
-                : ['text' => 'Guest mode does not read or keep memory.', 'mode' => 'memory', 'tool' => 'memory', 'denied' => 'guest-no-memory'];
+                : ['text' => __('Guest mode does not read or keep memory.'), 'mode' => 'memory', 'tool' => 'memory', 'denied' => 'guest-no-memory'];
         }
         try {
             // Lane context-memory (W-0558): a turn on a shared display reads memory and never changes it.
@@ -985,7 +985,7 @@ When the person tells you a lasting fact about themselves that will help later, 
             $r = app(Memories::class)->propose($userId, (string) ($args['text'] ?? ''), is_string($args['kind'] ?? null) ? $args['kind'] : null,
                 is_numeric($args['confidence'] ?? null) ? (int) $args['confidence'] : 70, $this->said, $this->screen['text'] ?? null, $this->display !== null);
         } catch (\Throwable) {
-            return ['text' => 'Memory is not available on this box yet.', 'mode' => $mode, 'tool' => self::PROPOSE_MEMORY, 'denied' => 'memory-unavailable'];
+            return ['text' => __('Memory is not available on this box yet.'), 'mode' => $mode, 'tool' => self::PROPOSE_MEMORY, 'denied' => 'memory-unavailable'];
         }
 
         return ['text' => $r['text'], 'mode' => $mode, 'tool' => self::PROPOSE_MEMORY, 'denied' => $r['ok'] ? null : 'memory-refused'];

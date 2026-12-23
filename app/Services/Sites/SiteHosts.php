@@ -151,11 +151,11 @@ class SiteHosts
     public function setMain(object $site, ?string $hostId): void
     {
         if (! $this->hasMainColumns()) {
-            throw new SiteRefused('This box needs a database update before a main host name can be saved.');
+            throw new SiteRefused(__('This box needs a database update before a main host name can be saved.'));
         }
         $row = $hostId === null || $hostId === '' ? null : $this->row($site, $hostId);
         if ($row !== null && $row->state !== 'verified') {
-            throw new SiteRefused('Check the host name first. Only a verified host name can be the main one.');
+            throw new SiteRefused(__('Check the host name first. Only a verified host name can be the main one.'));
         }
         DB::transaction(function () use ($site, $row) {
             DB::table('site_hosts')->where('site_id', $site->id)->where('is_main', true)->update(['is_main' => false, 'updated_at' => now()]);
@@ -235,26 +235,26 @@ class SiteHosts
     public function add(object $site, string $text, string $share, bool $withSubdomains = false): void
     {
         if ($withSubdomains && ! $this->hasMainColumns()) {
-            throw new SiteRefused('This box needs a database update before a whole domain can be added.');
+            throw new SiteRefused(__('This box needs a database update before a whole domain can be added.'));
         }
         if (! in_array($share, self::SHARES, true)) {
-            throw new SiteRefused('Choose whether to keep the domain to yourself or offer it to the community tree.');
+            throw new SiteRefused(__('Choose whether to keep the domain to yourself or offer it to the community tree.'));
         }
         if (DB::table('site_hosts')->where('site_id', $site->id)->count() >= self::maxHosts()) {
-            throw new SiteRefused('A site has up to '.self::maxHosts().' host names. One entry can cover a whole domain with every name under it.');
+            throw new SiteRefused(__('A site has up to :value host names. One entry can cover a whole domain with every name under it.', ['value' => self::maxHosts()]));
         }
         $host = $this->domains->cleanDomain($text);
         if ($host === null) {
-            throw new SiteRefused('Enter a host name you own, for example www.example.org.');
+            throw new SiteRefused(__('Enter a host name you own, for example www.example.org.'));
         }
         if (in_array($host, $this->ownHosts(), true)) {
-            throw new SiteRefused('That is an address of this box itself.');
+            throw new SiteRefused(__('That is an address of this box itself.'));
         }
         if (DB::table('site_hosts')->where('site_id', $site->id)->where('host', $host)->exists()) {
-            throw new SiteRefused('This site has that host name already.');
+            throw new SiteRefused(__('This site has that host name already.'));
         }
         if (DB::table('site_hosts')->where('host_key', $host)->exists()) {
-            throw new SiteRefused(self::TAKEN);
+            throw new SiteRefused(__(self::TAKEN));
         }
         DB::table('site_hosts')->insert([
             'id' => (string) Str::uuid(), 'site_id' => $site->id, 'host' => $host, 'host_key' => null, 'state' => 'pending',
@@ -273,7 +273,7 @@ class SiteHosts
         $host = (string) $row->host;
         $target = $this->target();
         if ($target === null) {
-            return ['result' => 'no_address', 'message' => 'This box has no outside address yet. The box operator sets it first.'];
+            return ['result' => 'no_address', 'message' => __('This box has no outside address yet. The box operator sets it first.')];
         }
         $owned = $this->ownedDomain($site, $host);
         $proved = $owned !== null ? true : $this->proved($row);
@@ -281,15 +281,15 @@ class SiteHosts
         $base = ['checked_at' => now(), 'updated_at' => now(), 'domain_credential_id' => $owned];
 
         if ($proved === null || $points === null) {
-            DB::table('site_hosts')->where('id', $row->id)->update($base + ['note' => 'The last lookup got no answer.']);
+            DB::table('site_hosts')->where('id', $row->id)->update($base + ['note' => __('The last lookup got no answer.')]);
 
-            return ['result' => 'no_answer', 'message' => 'The lookup got no answer. Try again in a few minutes.'];
+            return ['result' => 'no_answer', 'message' => __('The lookup got no answer. Try again in a few minutes.')];
         }
         if ($proved === false || $points === false) {
             // A host that is no longer proved or no longer points here is free again.
             $message = $proved === false
-                ? 'The record that proves the host name was not found. A new record can take some time to appear. Try again later.'
-                : 'The host name does not point to this box yet. A new record can take some time to appear. Try again later.';
+                ? __('The record that proves the host name was not found. A new record can take some time to appear. Try again later.')
+                : __('The host name does not point to this box yet. A new record can take some time to appear. Try again later.');
             DB::table('site_hosts')->where('id', $row->id)->update($base + ['state' => 'pending', 'host_key' => null, 'note' => $message] + ($this->hasMainColumns() ? ['is_main' => false] : []));
             $this->forgetSite($site);
 
@@ -309,20 +309,20 @@ class SiteHosts
             }
         }
         if ($taken) {
-            DB::table('site_hosts')->where('id', $row->id)->update(['checked_at' => now(), 'note' => self::TAKEN, 'updated_at' => now()]);
+            DB::table('site_hosts')->where('id', $row->id)->update(['checked_at' => now(), 'note' => __(self::TAKEN), 'updated_at' => now()]);
 
-            return ['result' => 'taken', 'message' => self::TAKEN];
+            return ['result' => 'taken', 'message' => __(self::TAKEN)];
         }
         $this->forgetSite($site);
 
-        return ['result' => 'verified', 'message' => 'The host name is verified. The site opens at it now.'];
+        return ['result' => 'verified', 'message' => __('The host name is verified. The site opens at it now.')];
     }
 
     /** Keeps the domain private, or offers it to the community tree. */
     public function setShare(object $site, string $hostId, string $share): void
     {
         if (! in_array($share, self::SHARES, true)) {
-            throw new SiteRefused('Choose whether to keep the domain to yourself or offer it to the community tree.');
+            throw new SiteRefused(__('Choose whether to keep the domain to yourself or offer it to the community tree.'));
         }
         $row = $this->row($site, $hostId);
         DB::table('site_hosts')->where('id', $row->id)->update(['share' => $share, 'updated_at' => now()]);
@@ -419,7 +419,7 @@ class SiteHosts
     {
         $row = Str::isUuid($hostId) ? DB::table('site_hosts')->where('site_id', $site->id)->where('id', strtolower($hostId))->first() : null;
         if ($row === null) {
-            throw new SiteRefused('That host name was not found.');
+            throw new SiteRefused(__('That host name was not found.'));
         }
 
         return $row;

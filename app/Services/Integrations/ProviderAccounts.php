@@ -73,28 +73,28 @@ class ProviderAccounts
     {
         $provider = Integrations::provider($service);
         if (! $provider || $provider['id'] !== $service) {
-            return ['ok' => false, 'message' => 'That service is not known.'];
+            return ['ok' => false, 'message' => __('That service is not known.')];
         }
         $name = trim($name);
         if ($name === '') {
-            return ['ok' => false, 'message' => 'Give the account a name.'];
+            return ['ok' => false, 'message' => __('Give the account a name.')];
         }
         $rows = $this->rows($userId);
         if (count($rows) >= self::PER_PERSON) {
-            return ['ok' => false, 'message' => 'Too many connected services.'];
+            return ['ok' => false, 'message' => __('Too many connected services.')];
         }
         $mine = array_values(array_filter($rows, fn ($r) => Integrations::base((string) $r->provider) === $service));
         if (count($mine) >= self::PER_SERVICE) {
-            return ['ok' => false, 'message' => 'You have the largest number of accounts of this service.'];
+            return ['ok' => false, 'message' => __('You have the largest number of accounts of this service.')];
         }
         foreach ($mine as $r) {
             if (mb_strtolower((string) self::label($r)) === mb_strtolower($name)) {
-                return ['ok' => false, 'message' => 'You already have an account with that name. Use a different name.'];
+                return ['ok' => false, 'message' => __('You already have an account with that name. Use a different name.')];
             }
         }
         $key = $this->freeKey($userId, $service, $name, array_map(fn ($r) => (string) $r->provider, $mine));
         if ($key === null) {
-            return ['ok' => false, 'message' => 'Use a different name.'];
+            return ['ok' => false, 'message' => __('Use a different name.')];
         }
         // The settings to copy: the named account when it is the person's and of this service, else the first one.
         $source = null;

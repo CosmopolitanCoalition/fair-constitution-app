@@ -28,30 +28,30 @@ class CaseVenue
     public function move(?User $actor, string $caseId, string $toJurisdictionId, ?string $reason): array
     {
         if (! LayerClosures::ready()) {
-            throw new ConstitutionalViolation('No middle layer has closed on this box.', 'Art. V §8');
+            throw new ConstitutionalViolation(__('No middle layer has closed on this box.'), 'Art. V §8');
         }
 
         $waiting = DB::table('layer_closure_cases')->where('case_id', $caseId)->lockForUpdate()->first();
         if ($waiting === null || $waiting->state !== 'waiting') {
-            throw new ConstitutionalViolation('This case is not waiting to move.', 'Art. IV §1');
+            throw new ConstitutionalViolation(__('This case is not waiting to move.'), 'Art. IV §1');
         }
         $closure = $this->closures->find((string) $waiting->closure_id);
         if ($closure === null) {
-            throw new ConstitutionalViolation('This case is not waiting to move.', 'Art. IV §1');
+            throw new ConstitutionalViolation(__('This case is not waiting to move.'), 'Art. IV §1');
         }
 
         if (! $this->mayOrder($actor, (string) $waiting->from_judiciary_id)) {
-            throw new ConstitutionalViolation('Only a justice of the closed court may move its cases.', 'Art. IV §1');
+            throw new ConstitutionalViolation(__('Only a justice of the closed court may move its cases.'), 'Art. IV §1');
         }
 
         if (! in_array($toJurisdictionId, LayerClosures::children($closure), true)) {
-            throw new ConstitutionalViolation('A case moves only to the court of a place that was part of the closed layer.', 'Art. V §8');
+            throw new ConstitutionalViolation(__('A case moves only to the court of a place that was part of the closed layer.'), 'Art. V §8');
         }
 
         $court = Judiciary::onlyGeneral(DB::table('judiciaries'))->where('jurisdiction_id', $toJurisdictionId)->whereNull('deleted_at')
             ->whereIn('status', Judiciary::OPERATING_STATUSES)->orderBy('created_at')->first(['id']);
         if ($court === null) {
-            throw new ConstitutionalViolation('That place has no working court yet. The case waits until it has one.', 'Art. IV §1');
+            throw new ConstitutionalViolation(__('That place has no working court yet. The case waits until it has one.'), 'Art. IV §1');
         }
 
         $docket = $this->newDocket((string) $court->id);

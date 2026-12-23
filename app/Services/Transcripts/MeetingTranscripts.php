@@ -626,7 +626,7 @@ class MeetingTranscripts
                 $driver = $this->accounts->speechDriver();
                 $out = $driver->transcribe((string) file_get_contents($file), $spoken, $account, $this->sizing->jobSeconds());
                 if ($out === null) {
-                    throw new RuntimeException('The speech to text account did not answer.');
+                    throw new RuntimeException(__('The speech to text account did not answer.'));
                 }
 
                 return [$out['text'], $spoken ?? $out['language'], self::PROVIDER, $driver->id()];
@@ -933,7 +933,7 @@ class MeetingTranscripts
                 $engine->file('F-JDG-017', $judge, [
                     'case_id' => (string) $t->room_id,
                     'witness_name' => (string) $who,
-                    'body' => "From the transcript of the hearing, made by speech to text. It may hold errors. Corrections are marked.\n".implode("\n", $lines),
+                    'body' => __('From the transcript of the hearing, made by speech to text. It may hold errors. Corrections are marked.')."\n".implode("\n", $lines),
                 ]);
                 $made++;
             }

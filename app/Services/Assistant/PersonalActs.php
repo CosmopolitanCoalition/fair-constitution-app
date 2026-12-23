@@ -209,7 +209,7 @@ class PersonalActs
             // A box that lacks a table cannot check the values. Nothing is filed.
             report($e);
 
-            return 'That is not available on this box yet.';
+            return __('That is not available on this box yet.');
         }
     }
 
@@ -260,7 +260,7 @@ class PersonalActs
             'pac_post' => $this->postPlan($userId, $args),
             'pac_setting' => $this->settingPlan($args),
             'pac_device' => $this->devicePlan($userId, $args),
-            default => ['problem' => 'That tool is not built yet.'],
+            default => ['problem' => __('That tool is not built yet.')],
         };
     }
 
@@ -271,24 +271,24 @@ class PersonalActs
             return ['problem' => AssistantAccess::sentence('kit-off')];
         }
         if (! Schema::hasTable('household_members')) {
-            return ['problem' => 'This box is not ready for households yet.'];
+            return ['problem' => __('This box is not ready for households yet.')];
         }
         $email = trim(self::str($args, 'email'));
         if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false || mb_strlen($email) > 255) {
-            return ['problem' => 'Give the email address of the person. For example: invite sam@example.org to my household.'];
+            return ['problem' => __('Give the email address of the person. For example: invite sam@example.org to my household.')];
         }
         $role = strtolower(trim(self::str($args, 'role')));
         if (! in_array($role, self::INVITE_ROLES, true)) {
-            return ['problem' => 'Say the role of the person: adult, child or guest.'];
+            return ['problem' => __('Say the role of the person: adult, child or guest.')];
         }
         $mine = $this->headed($userId);
         if ($mine === []) {
-            return ['problem' => 'Only the head of a household invites people. You are not the head of a household.'];
+            return ['problem' => __('Only the head of a household invites people. You are not the head of a household.')];
         }
         $names = self::listed($mine);
         [$household, $problem] = self::exactly($mine, self::str($args, 'household'),
-            'Name the household. You are the head of: '.$names.'.',
-            'You are not the head of a household with that name. You are the head of: '.$names.'.');
+            __('Name the household. You are the head of: :names.', ['names' => $names]),
+            __('You are not the head of a household with that name. You are the head of: :names.', ['names' => $names]));
 
         return ['problem' => $problem, 'household' => $household, 'email' => $email, 'role' => $role];
     }
@@ -298,11 +298,11 @@ class PersonalActs
     {
         $messages = app(DirectMessages::class);
         if (! $messages->ready()) {
-            return ['problem' => 'This box is not ready for messages yet.'];
+            return ['problem' => __('This box is not ready for messages yet.')];
         }
         $to = trim(self::str($args, 'to'));
         if ($to === '') {
-            return ['problem' => 'Who is the message for? For example: send a message to Sam: I am on my way.'];
+            return ['problem' => __('Who is the message for? For example: send a message to Sam: I am on my way.')];
         }
         $text = trim(self::str($args, 'text'));
         if (($problem = self::textProblem($text, 'What should the message say?', 'message', 'Messages')) !== null) {
@@ -310,10 +310,10 @@ class PersonalActs
         }
         $me = User::query()->find($userId);
         if ($me === null) {
-            return ['problem' => 'That is not available yet.'];
+            return ['problem' => __('That is not available yet.')];
         }
         [$receiver, $problem] = self::exactly($this->receivers($me, $to), $to, '',
-            'I do not find "'.mb_substr($to, 0, 80).'" among your conversations and contacts.');
+            __('I do not find ":to" among your conversations and contacts.', ['to' => mb_substr($to, 0, 80)]));
 
         return ['problem' => $problem, 'me' => $me, 'receiver' => $receiver, 'text' => $text];
     }
@@ -322,7 +322,7 @@ class PersonalActs
     private function postPlan(string $userId, array $args): array
     {
         if (! Schema::hasTable('feed_posts')) {
-            return ['problem' => 'This box is not ready for posts yet.'];
+            return ['problem' => __('This box is not ready for posts yet.')];
         }
         $text = trim(self::str($args, 'text'));
         if (($problem = self::textProblem($text, 'What should the post say? For example: write a post for my household: dinner is at seven.', 'post', 'Posts')) !== null) {
@@ -331,8 +331,8 @@ class PersonalActs
         $rows = $this->audienceRows($userId);
         $names = self::listed($rows);
         [$audience, $problem] = self::exactly($rows, self::str($args, 'audience'),
-            'Who reads this post? Say one of: '.$names.'.',
-            'You cannot post to that audience. Say one of: '.$names.'.');
+            __('Who reads this post? Say one of: :names.', ['names' => $names]),
+            __('You cannot post to that audience. Say one of: :names.', ['names' => $names]));
 
         return ['problem' => $problem, 'audience' => $audience, 'text' => $text];
     }
@@ -341,14 +341,14 @@ class PersonalActs
     private function settingPlan(array $args): array
     {
         $given = trim(self::str($args, 'setting'));
-        $only = 'I can change only these settings: '.implode(', ', array_keys(self::SETTINGS)).'.';
+        $only = __('I can change only these settings: :settings.', ['settings' => implode(', ', array_keys(self::SETTINGS))]);
         if ($given === '') {
-            return ['problem' => 'Which setting? '.$only];
+            return ['problem' => __('Which setting?').' '.$only];
         }
         $key = self::settingKey($given);
         if ($key === null) {
             // A password, a second factor, a key, a sharing or a security setting is never in the list.
-            return ['problem' => 'I do not change that setting. '.$only.' Change anything else on the Settings page.'];
+            return ['problem' => __('I do not change that setting. :only Change anything else on the Settings page.', ['only' => $only])];
         }
         $value = self::settingValue($key, self::str($args, 'value'));
         if ($value === null) {
@@ -363,29 +363,29 @@ class PersonalActs
     {
         $rows = $this->deviceRows($userId);
         if ($rows === []) {
-            return ['problem' => 'You have no connected device. Add one under Settings, Connected services.'];
+            return ['problem' => __('You have no connected device. Add one under Settings, Connected services.')];
         }
         $names = self::listed($rows);
         [$device, $problem] = self::exactly($rows, self::str($args, 'device'),
-            'Which device? Your devices: '.$names.'.',
-            'You have no device with that name. Your devices: '.$names.'.');
+            __('Which device? Your devices: :names.', ['names' => $names]),
+            __('You have no device with that name. Your devices: :names.', ['names' => $names]));
         if ($problem !== null) {
             return ['problem' => $problem];
         }
         $action = strtolower(trim(self::str($args, 'action')));
         if (! in_array($action, ['on', 'off', 'level'], true)) {
-            return ['problem' => 'Say what to do with the '.$device['label'].': switch it on, switch it off or set a level.'];
+            return ['problem' => __('Say what to do with the :label: switch it on, switch it off or set a level.', ['label' => $device['label']])];
         }
         $level = null;
         if ($action === 'level') {
             if (! is_numeric($args['level'] ?? null)) {
-                return ['problem' => 'Say the level as a number. For example: set the level of the '.$device['label'].' to 40.'];
+                return ['problem' => __('Say the level as a number. For example: set the level of the :label to 40.', ['label' => $device['label']])];
             }
             // The level stays inside the range the template of the device gives, the same as on the control panel.
             $level = max($device['min'], min($device['max'], (int) $args['level']));
         }
         if (! $device[$action]) {
-            return ['problem' => 'The '.$device['label'].' cannot do that.'];
+            return ['problem' => __('The :label cannot do that.', ['label' => $device['label']])];
         }
 
         return ['problem' => null, 'device' => $device, 'action' => $action, 'level' => $level];
@@ -414,13 +414,13 @@ class PersonalActs
                 'pac_post' => $this->post($userId, $plan),
                 'pac_setting' => $this->change($userId, (string) $plan['setting'], (string) $plan['value']),
                 'pac_device' => $this->operate($userId, $plan),
-                default => 'That tool is not built yet.',
+                default => __('That tool is not built yet.'),
             }, 'data' => []];
         } catch (\Throwable $e) {
             // The approved request is answered with a sentence, so it does not stay open with no result.
             report($e);
 
-            return ['text' => 'That did not work. Open the page and check what was done.', 'data' => []];
+            return ['text' => __('That did not work. Open the page and check what was done.'), 'data' => []];
         }
     }
 
@@ -429,7 +429,7 @@ class PersonalActs
     {
         $problem = app(Households::class)->invite($userId, (string) $plan['household']['id'], (string) $plan['email'], (string) $plan['role'], null, false);
 
-        return $problem ?? 'Invited '.$plan['email'].' to '.$plan['household']['label'].' as '.$plan['role'].'. The person sees the invitation on their household page.';
+        return $problem ?? __('Invited :email to :label as :role. The person sees the invitation on their household page.', ['email' => $plan['email'], 'label' => $plan['household']['label'], 'role' => $plan['role']]);
     }
 
     /** The message service sends. A contact with no conversation yet gets one by their address first, as on the Messages page. */
@@ -441,16 +441,16 @@ class PersonalActs
         if ($id === null) {
             $started = $messages->start($plan['me'], (string) $receiver['email']);
             if (($started['state'] ?? '') !== 'ready' || ! isset($started['id'])) {
-                return (string) ($started['problem'] ?? 'That person is not reachable yet.');
+                return (string) ($started['problem'] ?? __('That person is not reachable yet.'));
             }
             $id = (string) $started['id'];
         }
         $result = $messages->send($plan['me'], (string) $id, (string) $plan['text']);
         if (! empty($result['missing'])) {
-            return 'That conversation is no longer there.';
+            return __('That conversation is no longer there.');
         }
 
-        return isset($result['problem']) ? (string) $result['problem'] : 'Sent to '.$receiver['label'].'.';
+        return isset($result['problem']) ? (string) $result['problem'] : __('Sent to :label.', ['label' => $receiver['label']]);
     }
 
     /** The post service writes. A post for a community goes through the community door, which may refuse. */
@@ -458,7 +458,7 @@ class PersonalActs
     {
         $me = User::query()->find($userId);
         if ($me === null) {
-            return 'That is not available yet.';
+            return __('That is not available yet.');
         }
         try {
             $result = app(Posts::class)->post($me, (string) $plan['audience']['scope'], $plan['audience']['ref'], (string) $plan['text']);
@@ -466,7 +466,7 @@ class PersonalActs
             return $refused->getMessage();
         }
 
-        return isset($result['problem']) ? (string) $result['problem'] : 'Posted. Audience: '.$plan['audience']['label'].'.';
+        return isset($result['problem']) ? (string) $result['problem'] : __('Posted. Audience: :label.', ['label' => $plan['audience']['label']]);
     }
 
     /** Saves one setting through the service its settings page uses. */
@@ -474,7 +474,7 @@ class PersonalActs
     {
         $kind = self::SETTINGS[$key]['kind'];
         $field = self::SETTINGS[$key]['field'];
-        $done = 'Changed '.$key.' to '.$value.'.';
+        $done = __('Changed :key to :value.', ['key' => $key, 'value' => $value]);
 
         if ($kind === 'theme') {
             ThemeChoice::save($userId, $value);
@@ -485,11 +485,11 @@ class PersonalActs
             // The language and the time zone are on the person's record. The record page files form F-IND-002, and so does this.
             $me = User::query()->find($userId);
             if ($me === null) {
-                return 'That is not available yet.';
+                return __('That is not available yet.');
             }
             $stored = $kind === 'language' ? (string) array_search($value, self::languages(), true) : $value;
             if ((string) $me->{$field} === $stored) {
-                return 'Your '.$key.' is already '.$value.'.';
+                return __('Your :key is already :value.', ['key' => $key, 'value' => $value]);
             }
             try {
                 app(ConstitutionalEngine::class)->file('F-IND-002', $me, [$field => $stored]);
@@ -502,7 +502,7 @@ class PersonalActs
         if ($kind === 'captions') {
             $on = $value === 'on';
 
-            return app(SoundChoices::class)->put($userId, [$field => $on])[$field] === $on ? $done : 'This box cannot save that yet.';
+            return app(SoundChoices::class)->put($userId, [$field => $on])[$field] === $on ? $done : __('This box cannot save that yet.');
         }
 
         // The rest are the notification choices.
@@ -510,10 +510,10 @@ class PersonalActs
         $wanted = $kind === 'switch' ? $value === 'on' : $value;
         $next = array_merge($settings->of($userId), [$field => $wanted]);
         if ($next['quiet_on'] && NotificationSettings::clock((string) $next['quiet_from']) === NotificationSettings::clock((string) $next['quiet_until'])) {
-            return 'Quiet hours need a start time and a different end time.';
+            return __('Quiet hours need a start time and a different end time.');
         }
 
-        return $settings->save($userId, [$field => $wanted])[$field] === $wanted ? $done : 'This box cannot save that yet.';
+        return $settings->save($userId, [$field => $wanted])[$field] === $wanted ? $done : __('This box cannot save that yet.');
     }
 
     /** The device service acts. It finds the device among the person's own connected devices only. */
@@ -522,16 +522,16 @@ class PersonalActs
         $device = $plan['device'];
         $result = app(DeviceActions::class)->control($userId, (string) $device['key'], (string) $plan['action'], $plan['level']);
         if ($result === null) {
-            return 'You have no such device.';
+            return __('You have no such device.');
         }
         if ($result !== '') {
             return $result;
         }
 
         return match ($plan['action']) {
-            'on' => 'The '.$device['label'].' is on.',
-            'off' => 'The '.$device['label'].' is off.',
-            default => 'The '.$device['label'].' is set to '.$plan['level'].'.',
+            'on' => __('The :label is on.', ['label' => $device['label']]),
+            'off' => __('The :label is off.', ['label' => $device['label']]),
+            default => __('The :label is set to :level.', ['label' => $device['label'], 'level' => $plan['level']]),
         };
     }
 
@@ -598,7 +598,7 @@ class PersonalActs
      */
     private function audienceRows(string $userId): array
     {
-        $rows = [['label' => 'Only me', 'scope' => 'me', 'ref' => null], ['label' => 'Public', 'scope' => 'public', 'ref' => null]];
+        $rows = [['label' => __('Only me'), 'scope' => 'me', 'ref' => null], ['label' => __('Public'), 'scope' => 'public', 'ref' => null]];
         $mine = app(Posts::class)->audiences($userId);
         foreach (['households' => ['Household', 'household'], 'circles' => ['Circle', 'circle'], 'organizations' => ['Organization', 'organization'], 'communities' => ['Community', 'community']] as $list => [$word, $scope]) {
             foreach (array_slice($mine[$list] ?? [], 0, 20) as $one) {
@@ -713,11 +713,11 @@ class PersonalActs
     private static function valueHelp(string $key): string
     {
         return match (self::SETTINGS[$key]['kind']) {
-            'theme' => 'Say the theme: light, dark or device. Device follows the device you use.',
-            'switch', 'captions' => 'Say on or off for '.$key.'.',
-            'clock' => 'Say the time as hours and minutes. For example: 22:00.',
-            'language' => 'I do not know that language on this box. Say the name of a language in English, for example French.',
-            default => 'I do not know that time zone. Say it as a region and a city. For example: Europe/Paris.',
+            'theme' => __('Say the theme: light, dark or device. Device follows the device you use.'),
+            'switch', 'captions' => __('Say on or off for :key.', ['key' => $key]),
+            'clock' => __('Say the time as hours and minutes. For example: 22:00.'),
+            'language' => __('I do not know that language on this box. Say the name of a language in English, for example French.'),
+            default => __('I do not know that time zone. Say it as a region and a city. For example: Europe/Paris.'),
         };
     }
 
@@ -790,7 +790,7 @@ class PersonalActs
         if ($found['one'] !== null) {
             return self::plain((string) $found['one']['label']) === self::plain($given)
                 ? [$found['one'], null]
-                : [null, 'I found '.$found['one']['label'].'. Say that full name and I will ask for your approval.'];
+                : [null, __('I found :label. Say that full name and I will ask for your approval.', ['label' => $found['one']['label']])];
         }
         if ($found['many'] === []) {
             return [null, $none];
@@ -798,8 +798,8 @@ class PersonalActs
         $names = array_values(array_unique($found['many']));
 
         return [null, count($names) < 2
-            ? 'More than one has the name '.$names[0].'. Open the page and choose the right one there.'
-            : 'Which one do you mean: '.implode(', ', array_slice($names, 0, -1)).' or '.$names[count($names) - 1].'?'];
+            ? __('More than one has the name :names. Open the page and choose the right one there.', ['names' => $names[0]])
+            : __('Which one do you mean: :names or :names_2?', ['names' => implode(', ', array_slice($names, 0, -1)), 'names_2' => $names[count($names) - 1]])];
     }
 
     /** The first names of a list, for a sentence. */
@@ -818,7 +818,7 @@ class PersonalActs
         }
 
         return mb_strlen($text) > self::MAX_TEXT
-            ? 'That '.$what.' is too long for me. Keep it under '.self::MAX_TEXT.' characters, or write it on the '.$page.' page.'
+            ? __('That :what is too long for me. Keep it under :max_text characters, or write it on the :page page.', ['what' => $what, 'max_text' => self::MAX_TEXT, 'page' => $page])
             : null;
     }
 }

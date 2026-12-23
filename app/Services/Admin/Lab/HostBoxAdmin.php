@@ -91,7 +91,7 @@ class HostBoxAdmin implements BoxAdmin
     public function apply(string $proposalId, string $diff, string $hash): array
     {
         if (preg_match('/^[0-9a-f-]{36}$/', $proposalId) !== 1 || preg_match('/^[0-9a-f]{64}$/', $hash) !== 1) {
-            return ['ok' => false, 'base' => null, 'db_marker' => null, 'rollback' => [], 'output' => '', 'error' => 'A change id and a hash are needed.'];
+            return ['ok' => false, 'base' => null, 'db_marker' => null, 'rollback' => [], 'output' => '', 'error' => __('A change id and a hash are needed.')];
         }
         $d = $this->call(['tree-apply', $proposalId, '--hash', $hash], $diff, (int) config('change_lab.deploy_seconds', 3600));
         $marker = is_array($d['db_marker'] ?? null) ? ['step' => self::str($d['db_marker']['step'] ?? null, 200), 'exit' => is_int($d['db_marker']['exit'] ?? null) ? $d['db_marker']['exit'] : null,
@@ -104,7 +104,7 @@ class HostBoxAdmin implements BoxAdmin
     public function rollback(string $proposalId): array
     {
         if (preg_match('/^[0-9a-f-]{36}$/', $proposalId) !== 1) {
-            return ['ok' => false, 'base' => null, 'output' => '', 'error' => 'A change id is needed.'];
+            return ['ok' => false, 'base' => null, 'output' => '', 'error' => __('A change id is needed.')];
         }
         $d = $this->call(['tree-rollback', $proposalId], '', (int) config('change_lab.deploy_seconds', 3600));
 
@@ -130,20 +130,20 @@ class HostBoxAdmin implements BoxAdmin
         } else {
             $script = base_path('host-admin/box_admin.py');
             if (! is_file($script)) {
-                return ['ok' => false, 'error' => 'The box admin program is not on this box.'];
+                return ['ok' => false, 'error' => __('The box admin program is not on this box.')];
             }
             $r = $this->process->run(array_merge([(string) config('change_lab.python', 'python3'), $script, 'lab'], $verb), base_path(), $input, $limit, self::OUTPUT_BYTES);
         }
         if (! $r['started']) {
-            return ['ok' => false, 'error' => 'The box admin program did not start on this box.'];
+            return ['ok' => false, 'error' => __('The box admin program did not start on this box.')];
         }
         if ($r['timed_out']) {
-            return ['ok' => false, 'error' => 'The box admin program was stopped at its time limit.'];
+            return ['ok' => false, 'error' => __('The box admin program was stopped at its time limit.')];
         }
         $lines = preg_split('/\R/', trim((string) $r['output'])) ?: [];
         $d = json_decode((string) end($lines), true);
         if (! is_array($d)) {
-            return ['ok' => false, 'error' => 'The box admin program gave an answer that could not be read.'];
+            return ['ok' => false, 'error' => __('The box admin program gave an answer that could not be read.')];
         }
         $d['ok'] = ($d['ok'] ?? false) === true && $r['exit'] === 0;
 

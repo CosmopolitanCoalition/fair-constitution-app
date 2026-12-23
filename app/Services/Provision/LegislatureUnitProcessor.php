@@ -204,7 +204,7 @@ class LegislatureUnitProcessor
             }
             $specs[] = [
                 'name'    => $name,
-                'purpose' => "Standing committee on {$name}.",
+                'purpose' => __('Standing committee on :name.', ['name' => $name]),
                 'seats'   => $seats,
             ];
         }
@@ -272,8 +272,8 @@ class LegislatureUnitProcessor
                 'kind'    => $dept['kind'],
                 'name'    => $dept['name'],
                 'charter' => [
-                    'function_text'             => "Carries the {$dept['name']} function of the executive.",
-                    'powers_text'               => 'As chartered at the founding of this jurisdiction.',
+                    'function_text'             => __('Carries the :name function of the executive.', ['name' => $dept['name']]),
+                    'powers_text'               => __('As chartered at the founding of this jurisdiction.'),
                     'reporting_interval_months' => 6,
                 ],
                 'owner_seats' => 1,

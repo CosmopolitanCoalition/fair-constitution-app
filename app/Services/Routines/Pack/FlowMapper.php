@@ -82,11 +82,11 @@ final class FlowMapper
         $this->leftOut = [];
         $unknown = array_diff(array_map('strval', array_keys($flow)), self::FLOW_FIELDS);
         if ($unknown !== []) {
-            return 'The flow has a field this box does not read: '.self::plainName((string) reset($unknown)).'.';
+            return __('The flow has a field this box does not read: :unknown.', ['unknown' => self::plainName((string) reset($unknown))]);
         }
         foreach (self::SAVED_DATA as $k) {
             if (! empty($flow[$k])) {
-                $this->leftOut[] = 'Saved data of earlier runs of the flow was left out.';
+                $this->leftOut[] = __('Saved data of earlier runs of the flow was left out.');
                 break;
             }
         }
@@ -96,31 +96,31 @@ final class FlowMapper
 
         if (isset($flow['nodes'])) {
             if (! is_array($flow['nodes']) || ! array_is_list($flow['nodes'])) {
-                return 'The steps of the flow are not a list.';
+                return __('The steps of the flow are not a list.');
             }
             $trigger = $this->mapNodes($flow['nodes'], is_array($flow['connections'] ?? null) ? $flow['connections'] : []);
         } else {
             if (isset($flow['steps']) && (! is_array($flow['steps']) || ! array_is_list($flow['steps']))) {
-                return 'The steps of the flow are not a list.';
+                return __('The steps of the flow are not a list.');
             }
             $trigger = $this->mapTrigger(is_array($flow['trigger'] ?? null) ? $flow['trigger'] : []);
             $this->mapSteps($flow['steps'] ?? []);
         }
         if ($this->steps === []) {
-            $this->marked('This flow had no step that this box could bring in.');
+            $this->marked(__('This flow had no step that this box could bring in.'));
         }
         if (count($this->steps) > Routines::MAX_STEPS) {
             $cut = count($this->steps) - Routines::MAX_STEPS + 1;
             $this->steps = array_slice($this->steps, 0, Routines::MAX_STEPS - 1);
             $this->lines = array_slice($this->lines, 0, Routines::MAX_STEPS - 1);
-            $this->marked('The flow had '.$cut.' more steps than a routine holds. They were left out.');
-            $this->leftOut[] = $cut.' steps at the end of the flow were left out, because a routine holds at most '.Routines::MAX_STEPS.' steps.';
+            $this->marked(__('The flow had :cut more steps than a routine holds. They were left out.', ['cut' => $cut]));
+            $this->leftOut[] = __(':cut steps at the end of the flow were left out, because a routine holds at most :max_steps steps.', ['cut' => $cut, 'max_steps' => Routines::MAX_STEPS]);
         }
 
         return [
             'key' => $key, 'name' => $name, 'group' => $group,
             'phrase' => $trigger['phrase'] ?? null, 'run_at' => $trigger['run_at'] ?? null, 'days' => $trigger['days'] ?? [],
-            'repeat_minutes' => $trigger['repeat_minutes'] ?? null, 'trigger' => $trigger['said'] ?? 'Starts by button.',
+            'repeat_minutes' => $trigger['repeat_minutes'] ?? null, 'trigger' => $trigger['said'] ?? __('Starts by button.'),
             'steps' => $this->steps, 'lines' => $this->lines, 'fills' => $this->scrub->fills(), 'left_out' => $this->leftOut,
         ];
     }
@@ -134,16 +134,16 @@ final class FlowMapper
     private function mapTrigger(array $t): array
     {
         if (array_diff(array_map('strval', array_keys($t)), self::TRIGGER_FIELDS) !== []) {
-            $this->leftOut[] = 'The start of the flow had a field this box does not read. It starts by button.';
+            $this->leftOut[] = __('The start of the flow had a field this box does not read. It starts by button.');
 
-            return ['said' => 'Starts by button.'];
+            return ['said' => __('Starts by button.')];
         }
         $out = [];
         $raw = is_string($t['phrase'] ?? null) ? trim($t['phrase']) : '';
         if ($raw !== '') {
             // Words that may hold a name, an address or a key are not kept. The person sets new words.
             if (Placeholders::looksSecret($raw) || Placeholders::looksAddress($raw) || Placeholders::looksContact($raw) || PackScrubber::hasInnerCapital($raw)) {
-                $this->leftOut[] = 'The words that started the flow may hold a personal value. They were left out. Set new words on the routines page.';
+                $this->leftOut[] = __('The words that started the flow may hold a personal value. They were left out. Set new words on the routines page.');
             } elseif (($phrase = SpokenTasks::words($raw)) !== '') {
                 $out['phrase'] = mb_substr($phrase, 0, 80);
             }
@@ -153,24 +153,24 @@ final class FlowMapper
                 if (is_string($t['at'] ?? null) && preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9]$/', $t['at'])) {
                     $out['run_at'] = $t['at'];
                     $out['days'] = self::days($t['days'] ?? []);
-                    $out['said'] = 'Starts at '.$t['at'].'.';
+                    $out['said'] = __('Starts at :at.', ['at' => $t['at']]);
                 } else {
-                    $this->leftOut[] = 'The time of day of the start is not in the form hour:minute. Set the time on the routines page.';
+                    $this->leftOut[] = __('The time of day of the start is not in the form hour:minute. Set the time on the routines page.');
                 }
                 break;
             case 'repeat':
                 $out += $this->repeat($t['every_minutes'] ?? null);
                 break;
             case 'hook':
-                $this->leftOut[] = 'The flow started from an outside call. Make a new hook address in the workflow editor. The old address was not brought in.';
+                $this->leftOut[] = __('The flow started from an outside call. Make a new hook address in the workflow editor. The old address was not brought in.');
                 break;
             case 'button':
             case 'voice':
                 break;
             default:
-                $this->leftOut[] = 'The flow started in a way this box does not know. It starts by button.';
+                $this->leftOut[] = __('The flow started in a way this box does not know. It starts by button.');
         }
-        $out['said'] ??= isset($out['phrase']) ? 'Starts by button or by the words "'.$out['phrase'].'".' : 'Starts by button.';
+        $out['said'] ??= isset($out['phrase']) ? __('Starts by button or by the words ":phrase".', ['phrase' => $out['phrase']]) : __('Starts by button.');
 
         return $out;
     }
@@ -179,16 +179,16 @@ final class FlowMapper
     private function repeat(mixed $minutes): array
     {
         if (! is_int($minutes) && ! (is_string($minutes) && ctype_digit($minutes))) {
-            $this->leftOut[] = 'The repeat of the flow is not a number of minutes. Set it in the workflow editor.';
+            $this->leftOut[] = __('The repeat of the flow is not a number of minutes. Set it in the workflow editor.');
 
             return [];
         }
         $m = max(Routines::REPEAT_MIN, min(Routines::REPEAT_MAX, (int) $minutes));
         if ($m !== (int) $minutes) {
-            $this->leftOut[] = 'The flow repeated every '.(int) $minutes.' minutes. A routine repeats every '.Routines::REPEAT_MIN.' to '.Routines::REPEAT_MAX.' minutes, so it repeats every '.$m.' minutes.';
+            $this->leftOut[] = __('The flow repeated every :minutes minutes. A routine repeats every :repeat_min to :repeat_max minutes, so it repeats every :value minutes.', ['minutes' => (int) $minutes, 'repeat_min' => Routines::REPEAT_MIN, 'repeat_max' => Routines::REPEAT_MAX, 'value' => $m]);
         }
 
-        return ['repeat_minutes' => $m, 'said' => 'Starts every '.$m.' minutes.'];
+        return ['repeat_minutes' => $m, 'said' => __('Starts every :value minutes.', ['value' => $m])];
     }
 
     /** @param  mixed  $steps */
@@ -207,13 +207,13 @@ final class FlowMapper
             $n = $i + 1;
             $id = 'p'.$n;
             if (! is_array($s) || array_is_list($s)) {
-                $this->marked('Step '.$n.' was not in the right shape.', $id);
+                $this->marked(__('Step :count was not in the right shape.', ['count' => $n]), $id);
 
                 continue;
             }
             $unknown = array_diff(array_map('strval', array_keys($s)), self::STEP_FIELDS);
             if ($unknown !== []) {
-                $this->marked('Step '.$n.' had a field this box does not read: '.self::plainName((string) reset($unknown)).'.', $id);
+                $this->marked(__('Step :count had a field this box does not read: :unknown.', ['count' => $n, 'unknown' => self::plainName((string) reset($unknown))]), $id);
 
                 continue;
             }
@@ -227,7 +227,7 @@ final class FlowMapper
             if (isset($s['next']) && $kind !== 'condition') {
                 $to = $link($s['next']);
                 if ($to === null) {
-                    $this->leftOut[] = 'Step '.$n.' went on to a step that is not in the flow. It now goes on to the next step.';
+                    $this->leftOut[] = __('Step :count went on to a step that is not in the flow. It now goes on to the next step.', ['count' => $n]);
                 } else {
                     $mapped['next'] = $to;
                 }
@@ -255,7 +255,7 @@ final class FlowMapper
                     return 'a step with no words.';
                 }
 
-                return ['kind' => $kind, 'label' => ['say' => 'Say', 'notice' => 'Send a notice', 'stop' => 'Stop'][$kind]] + ($text === '' ? [] : ['text' => $text]);
+                return ['kind' => $kind, 'label' => ['say' => __('Say'), 'notice' => 'Send a notice', 'stop' => 'Stop'][$kind]] + ($text === '' ? [] : ['text' => $text]);
             case 'events':
             case 'tasks_due':
             case 'mail_count':
@@ -266,10 +266,10 @@ final class FlowMapper
                 return $text === '' ? 'a task with no words.' : ['kind' => 'add_task', 'text' => $text];
             case 'wait':
                 if (isset($s['minutes']) && (is_int($s['minutes']) || (is_string($s['minutes']) && ctype_digit($s['minutes'])))) {
-                    return ['kind' => 'wait', 'minutes' => max(1, (int) $s['minutes']), 'label' => 'Wait'];
+                    return ['kind' => 'wait', 'minutes' => max(1, (int) $s['minutes']), 'label' => __('Wait')];
                 }
                 if (is_string($s['until'] ?? null) && preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9]$/', $s['until'])) {
-                    return ['kind' => 'wait', 'until' => $s['until'], 'label' => 'Wait'];
+                    return ['kind' => 'wait', 'until' => $s['until'], 'label' => __('Wait')];
                 }
 
                 return 'a wait with no number of minutes and no time of day.';
@@ -298,7 +298,7 @@ final class FlowMapper
                     return 'a test that goes on to a step that is not in the flow.';
                 }
 
-                return ['kind' => 'condition', 'test' => $test, 'then' => $then, 'else' => $else, 'label' => 'Test'];
+                return ['kind' => 'condition', 'test' => $test, 'then' => $then, 'else' => $else, 'label' => __('Test')];
             case 'ask':
                 $q = $this->scrub->sentence(self::str($s['question'] ?? ''), $where.', the question');
                 if ($q === '') {
@@ -309,7 +309,7 @@ final class FlowMapper
                     $choices[] = $this->scrub->sentence(self::str($c), $where.', a choice');
                 }
 
-                return ['kind' => 'ask', 'question' => $q, 'choices' => array_values(array_filter($choices, fn ($c) => $c !== '')), 'label' => 'Ask'];
+                return ['kind' => 'ask', 'question' => $q, 'choices' => array_values(array_filter($choices, fn ($c) => $c !== '')), 'label' => __('Ask')];
             case 'tool':
                 return $this->tool(self::str($s['tool'] ?? ''), is_array($s['args'] ?? null) ? $s['args'] : [], $where);
             case 'device':
@@ -359,12 +359,12 @@ final class FlowMapper
         $kept = [];
         foreach ($args as $name => $value) {
             if (! is_string($name) || ! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $name)) {
-                $this->leftOut[] = 'A value of '.$where.' had a name this box does not read. It was left out.';
+                $this->leftOut[] = __('A value of :where had a name this box does not read. It was left out.', ['where' => $where]);
 
                 continue;
             }
             if (! is_scalar($value)) {
-                $this->leftOut[] = 'The value '.$name.' of '.$where.' was a list or an object. It was left out.';
+                $this->leftOut[] = __('The value :name of :where was a list or an object. It was left out.', ['name' => $name, 'where' => $where]);
 
                 continue;
             }
@@ -398,7 +398,7 @@ final class FlowMapper
         foreach ($byName as $node) {
             if (is_array($node['credentials'] ?? null)) {
                 foreach (array_keys($node['credentials']) as $type) {
-                    $this->leftOut[] = 'A stored sign-in ('.self::plainName((string) $type).') was left out. Connect that service on the Services page of this box.';
+                    $this->leftOut[] = __('A stored sign-in (:type) was left out. Connect that service on the Services page of this box.', ['type' => self::plainName((string) $type)]);
                 }
             }
         }
@@ -409,7 +409,7 @@ final class FlowMapper
                 break;
             }
         }
-        $trigger = $start === null ? ['said' => 'Starts by button.'] : $this->nodeTrigger($byName[$start]);
+        $trigger = $start === null ? ['said' => __('Starts by button.')] : $this->nodeTrigger($byName[$start]);
         $order = [];
         $seen = $start === null ? [] : [$start => true];
         $at = $start;
@@ -436,7 +436,7 @@ final class FlowMapper
             if (! isset($seen[$name]) && ! in_array($name, $order, true)) {
                 $n++;
                 $what = $this->nodeWords($node);
-                $this->marked('Step '.$n.' sat on a second path of the flow. It was '.$what);
+                $this->marked(__('Step :count sat on a second path of the flow. It was :what', ['count' => $n, 'what' => $what]));
             }
         }
 
@@ -449,12 +449,12 @@ final class FlowMapper
         $type = self::shortType($node);
         $p = is_array($node['parameters'] ?? null) ? $node['parameters'] : [];
         if (in_array($type, ['manualTrigger', 'start'], true)) {
-            return ['said' => 'Starts by button.'];
+            return ['said' => __('Starts by button.')];
         }
         if ($type === 'webhook') {
-            $this->leftOut[] = 'The flow started from an outside call. Make a new hook address in the workflow editor. The old address was not brought in.';
+            $this->leftOut[] = __('The flow started from an outside call. Make a new hook address in the workflow editor. The old address was not brought in.');
 
-            return ['said' => 'Starts by button.'];
+            return ['said' => __('Starts by button.')];
         }
         if (in_array($type, ['scheduleTrigger', 'cron', 'interval'], true)) {
             $rule = $p['rule']['interval'][0] ?? ($p['triggerTimes']['item'][0] ?? null);
@@ -484,7 +484,7 @@ final class FlowMapper
                             }
                         }
 
-                        return ['run_at' => $at, 'days' => self::days($days), 'said' => 'Starts at '.$at.'.'];
+                        return ['run_at' => $at, 'days' => self::days($days), 'said' => __('Starts at :at.', ['at' => $at])];
                     }
                 }
                 if ($field === 'cronExpression' && is_string($rule['expression'] ?? null)) {
@@ -494,13 +494,13 @@ final class FlowMapper
                     }
                 }
             }
-            $this->leftOut[] = 'The flow started on a schedule this box does not read. It starts by button. Set the time on the routines page.';
+            $this->leftOut[] = __('The flow started on a schedule this box does not read. It starts by button. Set the time on the routines page.');
 
-            return ['said' => 'Starts by button.'];
+            return ['said' => __('Starts by button.')];
         }
-        $this->leftOut[] = 'The flow started on an outside event ('.self::plainName($type).'). This box cannot listen for it. It starts by button.';
+        $this->leftOut[] = __('The flow started on an outside event (:type). This box cannot listen for it. It starts by button.', ['type' => self::plainName($type)]);
 
-        return ['said' => 'Starts by button.'];
+        return ['said' => __('Starts by button.')];
     }
 
     /** A simple schedule line: minute, hour, any day of the month, any month, and any or listed week days. */
@@ -526,7 +526,7 @@ final class FlowMapper
         }
         $at = sprintf('%02d:%02d', (int) $parts[1], (int) $parts[0]);
 
-        return ['run_at' => $at, 'days' => self::days($days), 'said' => 'Starts at '.$at.'.'];
+        return ['run_at' => $at, 'days' => self::days($days), 'said' => __('Starts at :at.', ['at' => $at])];
     }
 
     /** @param  array<string, mixed>  $node */
@@ -537,7 +537,7 @@ final class FlowMapper
         $p = is_array($node['parameters'] ?? null) ? $node['parameters'] : [];
         $where = 'step '.$n;
         if (! empty($node['disabled'])) {
-            $this->marked('Step '.$n.' was switched off in the flow. It was '.$this->nodeWords($node), $id);
+            $this->marked(__('Step :count was switched off in the flow. It was :node_words', ['count' => $n, 'node_words' => $this->nodeWords($node)]), $id);
 
             return;
         }
@@ -546,12 +546,12 @@ final class FlowMapper
             if ($resume === 'timeInterval' && (isset($p['amount']) || isset($p['value']))) {
                 $minutes = self::toMinutes($p['amount'] ?? $p['value'], (string) ($p['unit'] ?? 'hours'));
                 if ($minutes !== null) {
-                    $this->add(['id' => $id, 'kind' => 'wait', 'minutes' => $minutes, 'label' => 'Wait']);
+                    $this->add(['id' => $id, 'kind' => 'wait', 'minutes' => $minutes, 'label' => __('Wait')]);
 
                     return;
                 }
             }
-            $this->marked('Step '.$n.' was a wait for an outside call or a set date. A routine waits a number of minutes or until a time of day.', $id);
+            $this->marked(__('Step :count was a wait for an outside call or a set date. A routine waits a number of minutes or until a time of day.', ['count' => $n]), $id);
 
             return;
         }
@@ -567,7 +567,7 @@ final class FlowMapper
                     return;
                 }
             }
-            $this->marked('Step '.$n.' was a call to Home Assistant of a kind this box does not map. Use the step "Switch a home device".', $id);
+            $this->marked(__('Step :count was a call to Home Assistant of a kind this box does not map. Use the step "Switch a home device".', ['count' => $n]), $id);
 
             return;
         }
@@ -590,21 +590,21 @@ final class FlowMapper
                 }
                 $made++;
                 $this->add(['id' => $id.($made > 1 ? '_'.$made : ''), 'kind' => 'set', 'name' => $name,
-                    'value' => is_string($value) ? $this->scrub->value($name, $value, $where.', the value '.$name) : $value, 'label' => 'Keep a value']);
+                    'value' => is_string($value) ? $this->scrub->value($name, $value, $where.', the value '.$name) : $value, 'label' => __('Keep a value')]);
             }
             if ($made < count($pairs) || $pairs === []) {
-                $this->marked('Step '.$n.' set '.($pairs === [] ? 'no value' : 'a value made by an expression of the outside program').'. Set the value in the workflow editor.', $made === 0 ? $id : $id.'_x');
+                $this->marked(__('Step :count set :value. Set the value in the workflow editor.', ['count' => $n, 'value' => $pairs === [] ? 'no value' : 'a value made by an expression of the outside program']), $made === 0 ? $id : $id.'_x');
             }
 
             return;
         }
         if ($type === 'noOp') {
-            $this->leftOut[] = 'Step '.$n.' did nothing. It was left out.';
+            $this->leftOut[] = __('Step :count did nothing. It was left out.', ['count' => $n]);
 
             return;
         }
         if ($type === 'stickyNote') {
-            $this->leftOut[] = 'A note on the chart of the flow was left out.';
+            $this->leftOut[] = __('A note on the chart of the flow was left out.');
 
             return;
         }
@@ -646,8 +646,8 @@ final class FlowMapper
         while (in_array($id, $taken, true)) {
             $id .= '_';
         }
-        $this->steps[] = ['id' => $id, 'kind' => 'say', 'label' => 'To fill in', 'text' => mb_substr('This step is not filled in yet. '.$reason, 0, 300)];
-        $this->lines[] = ['n' => $n, 'label' => 'To fill in', 'state' => 'marked', 'reason' => $reason];
+        $this->steps[] = ['id' => $id, 'kind' => 'say', 'label' => __('To fill in'), 'text' => mb_substr(__('This step is not filled in yet.').' '.$reason, 0, 300)];
+        $this->lines[] = ['n' => $n, 'label' => __('To fill in'), 'state' => 'marked', 'reason' => $reason];
     }
 
     private static function isTrigger(string $type): bool

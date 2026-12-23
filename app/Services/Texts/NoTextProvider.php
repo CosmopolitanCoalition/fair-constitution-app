@@ -14,6 +14,6 @@ class NoTextProvider implements TextProvider
 
     public function hold(string $userId, string $toNumber, string $toName, string $body): string
     {
-        return self::NOT_SET_UP;
+        return __(self::NOT_SET_UP);
     }
 }

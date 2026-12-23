@@ -342,7 +342,7 @@ class CourtPathService
                 'struck_at' => now(),
                 'review_outcome' => 'struck',
             ])->save();
-            $title = sprintf('%s struck by the court (%s)', (string) ($order->order_no ?? $order->title), $case->docket_no);
+            $title = __(':order_no struck by the court (:docket_no)', ['order_no' => (string) ($order->order_no ?? $order->title), 'docket_no' => $case->docket_no]);
             $event = 'order.struck';
         } else {
             $order->forceFill([
@@ -350,7 +350,7 @@ class CourtPathService
                 'review_outcome' => 'upheld',
                 'suspended_at' => null,
             ])->save();
-            $title = sprintf('%s upheld by the court (%s)', (string) ($order->order_no ?? $order->title), $case->docket_no);
+            $title = __(':order_no upheld by the court (:docket_no)', ['order_no' => (string) ($order->order_no ?? $order->title), 'docket_no' => $case->docket_no]);
             $event = 'order.upheld';
         }
 

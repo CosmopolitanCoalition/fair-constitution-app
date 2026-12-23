@@ -100,7 +100,7 @@ class CaseService
 
         if (! in_array($judiciary->status, Judiciary::OPERATING_STATUSES, true)) {
             throw new ConstitutionalViolation(
-                'A case is filed before a court that is hearing cases (appointed or elected).',
+                __('A case is filed before a court that is hearing cases (appointed or elected).'),
                 'Art. IV §1'
             );
         }
@@ -190,7 +190,7 @@ class CaseService
         // with the appeal genesis strings (never case.filed semantics).
         $appeal = $this->open(array_merge($attrs, [
             'appeal_of_case_id' => (string) $original->id,
-            'record_title' => sprintf('Appeal filed — %s (appeal of %s)', (string) $attrs['title'], $original->docket_no),
+            'record_title' => __('Appeal filed — :title (appeal of :docket_no)', ['title' => (string) $attrs['title'], 'docket_no' => $original->docket_no]),
             'audit_event' => 'case.appealed',
             'audit_extra' => [
                 'appeal_of_case_id' => (string) $original->id,
@@ -272,7 +272,7 @@ class CaseService
             CourtCase::SEVERITY_SERIOUS, CourtCase::SEVERITY_CONSTITUTIONAL_MAJOR,
         ], true)) {
             throw new ConstitutionalViolation(
-                "Unknown court severity classification [{$courtSeverity}].",
+                __('Unknown court severity classification [:court_severity].', ['court_severity' => $courtSeverity]),
                 'Art. IV §4'
             );
         }
@@ -341,7 +341,7 @@ class CaseService
     {
         if (! $case->jury_entitled || $case->jury_waived) {
             throw new ConstitutionalViolation(
-                'A jury empanels only for a jury-entitled, un-waived criminal case (Art. IV §4).',
+                __('A jury empanels only for a jury-entitled, un-waived criminal case (Art. IV §4).'),
                 'Art. IV §4'
             );
         }
@@ -498,7 +498,7 @@ class CaseService
     public function endBarred(CourtCase $case, string $reason): CourtCase
     {
         if (! in_array($case->status, self::CLAIM_STATUSES, true)) {
-            throw new ConstitutionalViolation('A double jeopardy claim ends a case that is not closed. This case is '.$case->status.'.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('A double jeopardy claim ends a case that is not closed. This case is :status.', ['status' => $case->status]), 'Art. IV §4');
         }
 
         $afterVerdict = ! in_array($case->status, self::OPEN_STATUSES, true);
@@ -506,7 +506,7 @@ class CaseService
         return $this->endWithRecord(
             $case,
             'case.barred_double_jeopardy',
-            sprintf($afterVerdict ? 'Case ended after its verdict, barred by double jeopardy — %s (%s)' : 'Case ended, barred by double jeopardy — %s (%s)', $case->title, $case->docket_no),
+            sprintf($afterVerdict ? __('Case ended after its verdict, barred by double jeopardy — %s (%s)') : __('Case ended, barred by double jeopardy — %s (%s)'), $case->title, $case->docket_no),
             $reason
         );
     }
@@ -519,10 +519,10 @@ class CaseService
     public function endWithoutVerdict(CourtCase $case, ?string $reason = null): CourtCase
     {
         if ($case->status !== CourtCase::STATUS_DELIBERATION || $case->jury_id === null) {
-            throw new ConstitutionalViolation('A trial ends with no verdict only while its jury deliberates.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('A trial ends with no verdict only while its jury deliberates.'), 'Art. IV §4');
         }
 
-        return $this->endWithRecord($case, 'case.ended_no_verdict', sprintf('Trial ended with no verdict, the jury did not agree — %s (%s)', $case->title, $case->docket_no), $reason);
+        return $this->endWithRecord($case, 'case.ended_no_verdict', __('Trial ended with no verdict, the jury did not agree — :title (:docket_no)', ['title' => $case->title, 'docket_no' => $case->docket_no]), $reason);
     }
 
     /**
@@ -536,7 +536,7 @@ class CaseService
     public function dischargeJuryForNewJury(CourtCase $case): array
     {
         if ($case->status !== CourtCase::STATUS_DELIBERATION || $case->jury_id === null) {
-            throw new ConstitutionalViolation('A jury is discharged for a new one only while it deliberates.', 'Art. IV §4');
+            throw new ConstitutionalViolation(__('A jury is discharged for a new one only while it deliberates.'), 'Art. IV §4');
         }
 
         $juryId = (string) $case->jury_id;
@@ -554,7 +554,7 @@ class CaseService
     private function assertOpen(CourtCase $case, string $why): void
     {
         if (! in_array($case->status, self::OPEN_STATUSES, true)) {
-            throw new ConstitutionalViolation($why.' This case is '.$case->status.'.', 'Art. IV §4');
+            throw new ConstitutionalViolation($why.' '.__('This case is :status.', ['status' => $case->status]), 'Art. IV §4');
         }
     }
 
@@ -679,7 +679,7 @@ class CaseService
 
         if (! in_array($decidedBy, [Verdict::BY_PANEL, Verdict::BY_JURY], true)) {
             throw new ConstitutionalViolation(
-                'A verdict is recorded by the panel or by the jury.',
+                __('A verdict is recorded by the panel or by the jury.'),
                 'Art. IV §4'
             );
         }
@@ -688,7 +688,7 @@ class CaseService
 
         if (! in_array($outcome, self::lawfulOutcomes($case), true)) {
             throw new ConstitutionalViolation(
-                sprintf('Outcome [%s] is not a lawful %s verdict.', $outcome, $case->kind),
+                __('Outcome [:outcome] is not a lawful :kind verdict.', ['outcome' => $outcome, 'kind' => $case->kind]),
                 'Art. IV §4'
             );
         }
@@ -706,7 +706,7 @@ class CaseService
         // used to bypass the panel majority math or fabricate a jury unanimity.
         if ($case->jury_id === null) {
             throw new ConstitutionalViolation(
-                'A jury verdict is recorded only for a case that empaneled a jury.',
+                __('A jury verdict is recorded only for a case that empaneled a jury.'),
                 'Art. IV §4'
             );
         }
@@ -714,7 +714,7 @@ class CaseService
         // A jury verdict must be unanimous (the recorded fact).
         if (($attrs['jury_unanimous'] ?? null) !== true) {
             throw new ConstitutionalViolation(
-                'A jury verdict is recorded only when the jury is unanimous.',
+                __('A jury verdict is recorded only when the jury is unanimous.'),
                 'Art. IV §4'
             );
         }
@@ -732,7 +732,7 @@ class CaseService
 
         if ($panel === null) {
             throw new ConstitutionalViolation(
-                'A panel verdict is recorded by the panel that heard the case.',
+                __('A panel verdict is recorded by the panel that heard the case.'),
                 'Art. IV §4'
             );
         }
@@ -740,7 +740,7 @@ class CaseService
         if (! array_key_exists('panel_vote_for', $attrs) || $attrs['panel_vote_for'] === null
             || ! array_key_exists('panel_vote_against', $attrs) || $attrs['panel_vote_against'] === null) {
             throw new ConstitutionalViolation(
-                'A panel verdict records the votes for and against.',
+                __('A panel verdict records the votes for and against.'),
                 'Art. IV §4'
             );
         }
@@ -751,14 +751,14 @@ class CaseService
 
         if ($for + $against !== $size) {
             throw new ConstitutionalViolation(
-                sprintf('The panel vote (%d for, %d against) must sum to the panel size of %d.', $for, $against, $size),
+                __('The panel vote (:for for, :against against) must sum to the panel size of :size.', ['for' => $for, 'against' => $against, 'size' => $size]),
                 'Art. IV §4'
             );
         }
 
         if ($for === $against) {
             throw new ConstitutionalViolation(
-                'A panel verdict is carried by a majority. An odd panel never ties.',
+                __('A panel verdict is carried by a majority. An odd panel never ties.'),
                 'Art. IV §4'
             );
         }
@@ -768,12 +768,7 @@ class CaseService
 
         if (! in_array($outcome, $carries, true)) {
             throw new ConstitutionalViolation(
-                sprintf(
-                    'Outcome [%s] is not the one the majority carried (%d for, %d against).',
-                    $outcome,
-                    $for,
-                    $against
-                ),
+                __('Outcome [:outcome] is not the one the majority carried (:for for, :against against).', ['outcome' => $outcome, 'for' => $for, 'against' => $against]),
                 'Art. IV §4'
             );
         }
@@ -791,7 +786,7 @@ class CaseService
 
         if ($panel === null) {
             throw new ConstitutionalViolation(
-                'A verdict is recorded by a judge on the panel that heard the case. No panel is seated.',
+                __('A verdict is recorded by a judge on the panel that heard the case. No panel is seated.'),
                 'Art. IV §4'
             );
         }
@@ -805,7 +800,7 @@ class CaseService
 
         if (! $onPanel) {
             throw new ConstitutionalViolation(
-                'A verdict is recorded by a judge seated on THIS case\'s panel (Art. IV §4).',
+                __('A verdict is recorded by a judge seated on THIS case\'s panel (Art. IV §4).'),
                 'Art. IV §4'
             );
         }
@@ -822,7 +817,7 @@ class CaseService
 
         if (! in_array($to, $allowed, true)) {
             throw new ConstitutionalViolation(
-                sprintf('Illegal case transition %s → %s (ESM-CASE).', $case->status, $to),
+                __('Illegal case transition :status → :to (ESM-CASE).', ['status' => $case->status, 'to' => $to]),
                 'Art. IV §4'
             );
         }

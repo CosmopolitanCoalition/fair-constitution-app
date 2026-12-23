@@ -71,7 +71,7 @@ class ProfileCard
     public function saveSettings(User $by, array $in): ?string
     {
         if (! $this->ready()) {
-            return 'Profile cards are not set up on this box yet.';
+            return __('Profile cards are not set up on this box yet.');
         }
         $values = [];
         if (array_key_exists('findable', $in)) {
@@ -81,21 +81,21 @@ class ProfileCard
         if (array_key_exists('contact_mail', $in)) {
             $mail = is_string($mail) ? trim($mail) : '';
             if ($mail !== '' && (mb_strlen($mail) > 255 || filter_var($mail, FILTER_VALIDATE_EMAIL) === false)) {
-                return 'Enter a mail address like name@example.org.';
+                return __('Enter a mail address like name@example.org.');
             }
             $values['contact_mail'] = $mail !== '' ? $mail : null;
         }
         if (array_key_exists('contact_phone', $in)) {
             $phone = is_string($in['contact_phone']) ? trim($in['contact_phone']) : '';
             if ($phone !== '' && preg_match('/^\+?[0-9 ().-]{5,30}$/', $phone) !== 1) {
-                return 'Enter a phone number with digits only, and a plus sign in front if you like.';
+                return __('Enter a phone number with digits only, and a plus sign in front if you like.');
             }
             $values['contact_phone'] = $phone !== '' ? $phone : null;
         }
         if (array_key_exists('contact_chat', $in)) {
             $chat = is_string($in['contact_chat']) ? self::plain($in['contact_chat']) : '';
             if (mb_strlen($chat) > 255) {
-                return 'Write the chat address in 255 characters or fewer.';
+                return __('Write the chat address in 255 characters or fewer.');
             }
             $values['contact_chat'] = $chat !== '' ? $chat : null;
         }
@@ -135,7 +135,7 @@ class ProfileCard
     public function addLink(User $by, array $in): array
     {
         if (! $this->ready()) {
-            return ['Profile cards are not set up on this box yet.', null];
+            return [__('Profile cards are not set up on this box yet.'), null];
         }
         $uid = (string) $by->id;
         $clean = $this->cleanLink($uid, $in, null);
@@ -143,7 +143,7 @@ class ProfileCard
             return [$clean, null];
         }
         if (DB::table('profile_links')->where('user_id', $uid)->whereNull('deleted_at')->count() >= self::MAX_LINKS) {
-            return ['A card holds at most '.self::MAX_LINKS.' links. Remove one first.', null];
+            return [__('A card holds at most :max_links links. Remove one first.', ['max_links' => self::MAX_LINKS]), null];
         }
         $id = (string) Str::uuid();
         $last = (int) DB::table('profile_links')->where('user_id', $uid)->whereNull('deleted_at')->max('position');
@@ -161,7 +161,7 @@ class ProfileCard
     {
         $row = $this->own($by, $id);
         if ($row === null) {
-            return 'That link was not found.';
+            return __('That link was not found.');
         }
         $merged = [
             'kind' => $in['kind'] ?? $row->kind, 'label' => $in['label'] ?? $row->label, 'address' => $in['address'] ?? $row->address,
@@ -187,7 +187,7 @@ class ProfileCard
     {
         $row = $this->own($by, $id);
         if ($row === null) {
-            return 'That link was not found.';
+            return __('That link was not found.');
         }
         DB::table('profile_links')->where('id', $row->id)->update(['deleted_at' => now(), 'updated_at' => now()]);
         app(ContactExchange::class)->afterHandlesChanged((string) $by->id);
@@ -382,14 +382,14 @@ class ProfileCard
                 $mail = (string) (User::query()->whereKey($userId)->value('email') ?? '');
             }
             if ($mail !== '') {
-                $out[] = ['kind' => 'mail', 'label' => 'Mail', 'value' => $mail];
+                $out[] = ['kind' => 'mail', 'label' => __('Mail'), 'value' => $mail];
             }
         }
         if (in_array('phone', $kinds, true) && ($row->contact_phone ?? null)) {
-            $out[] = ['kind' => 'phone', 'label' => 'Phone', 'value' => (string) $row->contact_phone];
+            $out[] = ['kind' => 'phone', 'label' => __('Phone'), 'value' => (string) $row->contact_phone];
         }
         if (in_array('chat', $kinds, true) && ($row->contact_chat ?? null)) {
-            $out[] = ['kind' => 'chat', 'label' => 'Chat', 'value' => (string) $row->contact_chat];
+            $out[] = ['kind' => 'chat', 'label' => __('Chat'), 'value' => (string) $row->contact_chat];
         }
         $linkKinds = [];
         foreach ($kinds as $k) {
@@ -476,27 +476,27 @@ class ProfileCard
     {
         $kind = is_string($in['kind'] ?? null) ? $in['kind'] : '';
         if (! in_array($kind, self::LINK_KINDS, true)) {
-            return 'Choose what kind of link this is.';
+            return __('Choose what kind of link this is.');
         }
         $label = is_string($in['label'] ?? null) ? self::plain($in['label']) : '';
         if ($label === '' || mb_strlen($label) > 80) {
-            return 'Give the link a name of 80 characters or fewer.';
+            return __('Give the link a name of 80 characters or fewer.');
         }
         $address = is_string($in['address'] ?? null) ? trim($in['address']) : '';
         if (mb_strlen($address) > 500 || preg_match('#^https?://[^\s<>"\x00-\x1F]+$#i', $address) !== 1 || empty(parse_url($address, PHP_URL_HOST))) {
-            return 'Enter a full web address that starts with https://.';
+            return __('Enter a full web address that starts with https://.');
         }
         $audience = is_string($in['audience'] ?? null) ? $in['audience'] : 'me';
         if (! in_array($audience, self::AUDIENCES, true)) {
-            return 'Choose who sees this link.';
+            return __('Choose who sees this link.');
         }
         $ref = in_array($audience, self::NEEDS_REF, true) && is_string($in['audience_ref'] ?? null) ? $in['audience_ref'] : null;
         if (in_array($audience, self::NEEDS_REF, true)) {
             if ($ref === null || ! Str::isUuid($ref) || ! $this->mayOpenTo($uid, $audience, $ref)) {
                 return match ($audience) {
-                    'household' => 'Choose a household you belong to.',
-                    'organization' => 'Choose an organization you are a member of.',
-                    default => 'Choose one of your circles.',
+                    'household' => __('Choose a household you belong to.'),
+                    'organization' => __('Choose an organization you are a member of.'),
+                    default => __('Choose one of your circles.'),
                 };
             }
         }

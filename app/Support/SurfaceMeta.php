@@ -39,7 +39,7 @@ final class SurfaceMeta
 
         if (! is_array($record)) {
             throw new InvalidArgumentException(
-                "Unknown CGA surface [{$id}]: add it to config/cga/surfaces.php."
+                __('Unknown CGA surface [:id]: add it to config/cga/surfaces.php.', ['id' => $id])
             );
         }
 

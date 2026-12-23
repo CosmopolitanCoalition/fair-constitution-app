@@ -155,7 +155,7 @@ class AssistantAccess
             $d = $this->no(self::SWITCH_REASONS[$by], self::tool($toolId));
             $this->record(null, $householdId, $d, $surface);
 
-            return $d + ['text' => 'That is switched off on this display.', 'permit' => null];
+            return $d + ['text' => __('That is switched off on this display.'), 'permit' => null];
         }
         $d = $this->decideGuest($toolId, $args);
         if (! $d['allowed']) {
@@ -510,26 +510,26 @@ class AssistantAccess
     public static function sentence(string $reason): string
     {
         return match (true) {
-            $reason === 'switched-off' => 'You switched that tool off.',
-            $reason === 'kit-off' => 'That is switched off on this box.',
-            $reason === 'node-forbids' => 'This box does not allow that tool.',
-            $reason === 'household-off' => 'Your household switched that tool off on this display.',
-            str_starts_with($reason, 'missing-right') => 'You have not given the assistant that right on this store. Change it under Datastores and permissions.',
-            $reason === 'role-not-held' => 'You do not hold the role that this needs right now.',
-            $reason === 'not-a-member' => 'You are not a member of a household that shares this.',
-            $reason === 'guest-read-only' => 'Guest mode reads only. Nothing is changed or saved.',
-            $reason === 'guest-not-shared' => 'Guest mode shows only what the household shares. That is not shared with guests.',
-            $reason === 'owner-policy-not-set' => 'That store belongs to a shared owner, and its policy is not set yet.',
-            $reason === 'community-read-only' => 'The assistant reads the community record. It does not change it.',
-            $reason === 'vault-is-never-read' => 'The assistant never reads the secret vault.',
+            $reason === 'switched-off' => __('You switched that tool off.'),
+            $reason === 'kit-off' => __('That is switched off on this box.'),
+            $reason === 'node-forbids' => __('This box does not allow that tool.'),
+            $reason === 'household-off' => __('Your household switched that tool off on this display.'),
+            str_starts_with($reason, 'missing-right') => __('You have not given the assistant that right on this store. Change it under Datastores and permissions.'),
+            $reason === 'role-not-held' => __('You do not hold the role that this needs right now.'),
+            $reason === 'not-a-member' => __('You are not a member of a household that shares this.'),
+            $reason === 'guest-read-only' => __('Guest mode reads only. Nothing is changed or saved.'),
+            $reason === 'guest-not-shared' => __('Guest mode shows only what the household shares. That is not shared with guests.'),
+            $reason === 'owner-policy-not-set' => __('That store belongs to a shared owner, and its policy is not set yet.'),
+            $reason === 'community-read-only' => __('The assistant reads the community record. It does not change it.'),
+            $reason === 'vault-is-never-read' => __('The assistant never reads the secret vault.'),
             // Lane role-rail: the reasons of the datastore policy (StorePolicy).
-            $reason === 'not-an-org-member' => 'You are not a member of that organization.',
-            $reason === 'not-a-resident' => 'You are not a resident of that community.',
-            $reason === 'owner-not-shared' => 'The owner of that store does not share it with you.',
-            $reason === 'relationship-ended' => 'You are no longer a member there. Your access ended when you left.',
-            $reason === 'sealed-until-released' => 'You are no longer a member there. That store is sealed until its owner releases it.',
-            $reason === 'former-read-only' => 'You are no longer a member there. You can read what was there when you left. You cannot change it.',
-            default => 'That is not available yet.',
+            $reason === 'not-an-org-member' => __('You are not a member of that organization.'),
+            $reason === 'not-a-resident' => __('You are not a resident of that community.'),
+            $reason === 'owner-not-shared' => __('The owner of that store does not share it with you.'),
+            $reason === 'relationship-ended' => __('You are no longer a member there. Your access ended when you left.'),
+            $reason === 'sealed-until-released' => __('You are no longer a member there. That store is sealed until its owner releases it.'),
+            $reason === 'former-read-only' => __('You are no longer a member there. You can read what was there when you left. You cannot change it.'),
+            default => __('That is not available yet.'),
         };
     }
 

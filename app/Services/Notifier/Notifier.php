@@ -93,14 +93,14 @@ class Notifier
     public function signal(string $source, string $audienceKind, ?string $audienceId, int $priority, string $title, string $body = '', ?string $key = null, array $options = []): ?string
     {
         if (! in_array($audienceKind, AudienceMembers::KINDS, true) || ! in_array($priority, self::PRIORITIES, true)) {
-            throw new InvalidArgumentException('Unknown signal audience or priority.');
+            throw new InvalidArgumentException(__('Unknown signal audience or priority.'));
         }
         if (! in_array($audienceKind, ['node', 'people'], true) && ! Str::isUuid((string) $audienceId)) {
-            throw new InvalidArgumentException('This signal needs a person or a household.');
+            throw new InvalidArgumentException(__('This signal needs a person or a household.'));
         }
         $title = mb_substr(trim($title), 0, 160);
         if ($title === '') {
-            throw new InvalidArgumentException('A signal needs a title.');
+            throw new InvalidArgumentException(__('A signal needs a title.'));
         }
         if (! self::ready()) {
             return null;

@@ -45,16 +45,16 @@ class ArticleFollowers
         $uid = (string) $by->getKey();
         $id = strtolower($id);
         if (! in_array($type, Articles::WRITER_TYPES, true) || ! $this->articles->writerExists($type, $id)) {
-            throw new ArticleRefused('That writer was not found.');
+            throw new ArticleRefused(__('That writer was not found.'));
         }
         if ($type === 'user' && $id === $uid) {
-            throw new ArticleRefused('You read your own articles already.');
+            throw new ArticleRefused(__('You read your own articles already.'));
         }
         if ($this->follows($by, $type, $id)) {
             return;
         }
         if (DB::table('article_followers')->where('follower_id', $uid)->count() >= self::MAX_FOLLOWING) {
-            throw new ArticleRefused('You follow the most writers a person can follow. Stop following one first.');
+            throw new ArticleRefused(__('You follow the most writers a person can follow. Stop following one first.'));
         }
         try {
             DB::table('article_followers')->insert(['id' => (string) Str::uuid(), 'follower_id' => $uid, 'writer_type' => $type, 'writer_id' => $id, 'created_at' => now()]);
@@ -207,7 +207,7 @@ class ArticleFollowers
     private function needReady(): void
     {
         if (! $this->ready()) {
-            throw new ArticleRefused('This box is not ready for articles yet.');
+            throw new ArticleRefused(__('This box is not ready for articles yet.'));
         }
     }
 }

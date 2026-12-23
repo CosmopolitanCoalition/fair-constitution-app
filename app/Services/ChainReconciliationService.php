@@ -40,7 +40,7 @@ class ChainReconciliationService
         if ($fromSeq !== null && $fromSeq > 1) {
             $anchor = DB::table('audit_log')->where('seq', '<', $fromSeq)->orderByDesc('seq')->value('hash');
             if ($anchor === null) {
-                throw new InvalidArgumentException("No audit entry precedes seq {$fromSeq}.");
+                throw new InvalidArgumentException(__('No audit entry precedes seq :from_seq.', ['from_seq' => $fromSeq]));
             }
             $expectedPrev = (string) $anchor;
             $query->where('seq', '>=', $fromSeq);
@@ -80,12 +80,12 @@ class ChainReconciliationService
     ): AuditChainReconciliation {
         $reason = trim($reason);
         if ($reason === '') {
-            throw new InvalidArgumentException('A reason is required to acknowledge a chain break. The record must say WHY.');
+            throw new InvalidArgumentException(__('A reason is required to acknowledge a chain break. The record must say WHY.'));
         }
 
         $row = DB::table('audit_log')->where('seq', $breakSeq)->first(['seq', 'prev_hash']);
         if ($row === null) {
-            throw new InvalidArgumentException("No audit row at seq {$breakSeq}.");
+            throw new InvalidArgumentException(__('No audit row at seq :break_seq.', ['break_seq' => $breakSeq]));
         }
 
         $precedingHash = DB::table('audit_log')->where('seq', '<', $breakSeq)->orderByDesc('seq')->value('hash');
@@ -93,17 +93,17 @@ class ChainReconciliationService
         $observed = (string) $row->prev_hash;
 
         if ($observed === $expected) {
-            throw new InvalidArgumentException("Seq {$breakSeq} chains cleanly: there is nothing to reconcile.");
+            throw new InvalidArgumentException(__('Seq :break_seq chains cleanly: there is nothing to reconcile.', ['break_seq' => $breakSeq]));
         }
 
         // The de-facto operator collective signs with an operator-plane account
         // where one exists, or — on an instance founded before the operator plane —
         // the founder (is_operator) user standing in as the lone de-facto operator.
         if ($authorityKind === AuditChainReconciliation::AUTHORITY_OPERATOR_COLLECTIVE && $operator === null && $officer === null) {
-            throw new InvalidArgumentException('A de-facto operator (an operator account or the founder) must sign an operator-collective reconciliation.');
+            throw new InvalidArgumentException(__('A de-facto operator (an operator account or the founder) must sign an operator-collective reconciliation.'));
         }
         if ($authorityKind === AuditChainReconciliation::AUTHORITY_GOVERNMENT && $officer === null) {
-            throw new InvalidArgumentException('An officeholder must sign a government reconciliation.');
+            throw new InvalidArgumentException(__('An officeholder must sign a government reconciliation.'));
         }
 
         $existing = AuditChainReconciliation::query()

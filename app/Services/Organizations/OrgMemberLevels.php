@@ -128,11 +128,11 @@ class OrgMemberLevels
     {
         $this->needManage($by, $orgId);
         if (! $this->factsReady()) {
-            throw new SiteRefused('This box is not ready for that yet.');
+            throw new SiteRefused(__('This box is not ready for that yet.'));
         }
         $level = Str::isUuid($levelId) ? DB::table('org_member_levels')->where('organization_id', $orgId)->where('id', strtolower($levelId))->first() : null;
         if ($level === null) {
-            throw new SiteRefused('That level was not found.');
+            throw new SiteRefused(__('That level was not found.'));
         }
         $set = [];
         if (array_key_exists('locked', $in)) {
@@ -141,14 +141,14 @@ class OrgMemberLevels
         if (array_key_exists('cost_text', $in)) {
             $text = trim((string) preg_replace('/\s+/u', ' ', (string) ($in['cost_text'] ?? '')));
             if (mb_strlen($text) > self::MAX_COST_TEXT) {
-                throw new SiteRefused('Write the cost in '.self::MAX_COST_TEXT.' characters or fewer.');
+                throw new SiteRefused(__('Write the cost in :max_cost_text characters or fewer.', ['max_cost_text' => self::MAX_COST_TEXT]));
             }
             $set['cost_text'] = $text !== '' ? $text : null;
         }
         if (array_key_exists('badge', $in)) {
             $badge = (string) ($in['badge'] ?? '');
             if ($badge !== '' && ! in_array($badge, self::BADGES, true)) {
-                throw new SiteRefused('Choose a badge from the list.');
+                throw new SiteRefused(__('Choose a badge from the list.'));
             }
             $set['badge'] = $badge !== '' ? $badge : null;
         }
@@ -162,12 +162,12 @@ class OrgMemberLevels
     {
         $this->needManage($by, $orgId);
         if ($levelId !== null && $this->levelName($orgId, $levelId) === null) {
-            throw new SiteRefused('That level was not found.');
+            throw new SiteRefused(__('That level was not found.'));
         }
         $m = Str::isUuid($userId) ? DB::table('org_memberships')->where('organization_id', $orgId)->where('user_id', strtolower($userId))->where('kind', 'member')
             ->where('status', 'active')->whereNull('deleted_at')->first(['id', 'level_id']) : null;
         if ($m === null) {
-            throw new SiteRefused('That person is not a member.');
+            throw new SiteRefused(__('That person is not a member.'));
         }
         $levelId = $levelId !== null ? strtolower($levelId) : null;
         if ((string) $m->level_id === (string) $levelId) {
@@ -186,21 +186,21 @@ class OrgMemberLevels
     public function leave(User $u, string $orgId, ?string $note): void
     {
         if (! $this->ready() || ! Str::isUuid($orgId)) {
-            throw new SiteRefused('You are not a member of that organization.');
+            throw new SiteRefused(__('You are not a member of that organization.'));
         }
         $note = trim((string) $note);
         if (mb_strlen($note) > self::MAX_LEAVE_NOTE) {
-            throw new SiteRefused('Write the reason in '.self::MAX_LEAVE_NOTE.' characters or fewer.');
+            throw new SiteRefused(__('Write the reason in :max_leave_note characters or fewer.', ['max_leave_note' => self::MAX_LEAVE_NOTE]));
         }
         $m = DB::table('org_memberships')->where('organization_id', $orgId)->where('user_id', (string) $u->getKey())->where('kind', 'member')
             ->where('status', 'active')->whereNull('deleted_at')->first(['id', 'level_id']);
         if ($m === null) {
-            throw new SiteRefused('You are not a member of that organization.');
+            throw new SiteRefused(__('You are not a member of that organization.'));
         }
         $seats = app(OrgSeatGroups::class);
         $group = $seats->mine($u, $orgId);
         if ($group !== null && $group['used'] > 0) {
-            throw new SiteRefused('You hold seats that are given to others. Take them back first.');
+            throw new SiteRefused(__('You hold seats that are given to others. Take them back first.'));
         }
         $set = ['status' => 'ended', 'ended_at' => now(), 'end_reason' => 'resigned', 'updated_at' => now()];
         if ($note !== '' && Schema::hasColumn('org_memberships', 'leave_note')) {
@@ -243,7 +243,7 @@ class OrgMemberLevels
         }
         $level = DB::table('org_member_levels')->where('id', $levelId)->first(['name', 'locked_at']);
         if ($level !== null && $level->locked_at !== null) {
-            throw new SiteRefused('The level '.$level->name.' is locked. It takes no new member.');
+            throw new SiteRefused(__('The level :name is locked. It takes no new member.', ['name' => $level->name]));
         }
     }
 
@@ -261,19 +261,19 @@ class OrgMemberLevels
         $this->needManage($by, $orgId);
         $fh = @fopen($path, 'r');
         if ($fh === false) {
-            throw new SiteRefused('The member list could not be read.');
+            throw new SiteRefused(__('The member list could not be read.'));
         }
         $out = ['offered' => 0, 'updated' => 0, 'levels_made' => [], 'bad_lines' => [], 'lines' => 0];
         try {
             $header = fgetcsv($fh, 0, ',', '"', '');
             if (! is_array($header)) {
-                throw new SiteRefused('The member list is empty.');
+                throw new SiteRefused(__('The member list is empty.'));
             }
             $header = array_map(fn ($h) => strtolower(trim((string) preg_replace('/^\xEF\xBB\xBF/', '', (string) $h))), $header);
             $emailAt = $this->column($header, self::EMAIL_COLUMNS);
             $levelAt = $this->column($header, self::LEVEL_COLUMNS);
             if ($emailAt === null) {
-                throw new SiteRefused('The first line of the member list must name the email column.');
+                throw new SiteRefused(__('The first line of the member list must name the email column.'));
             }
             $before = array_column($this->levels($orgId), 'name');
             $line = 1;
@@ -477,7 +477,7 @@ class OrgMemberLevels
     {
         $offer = $this->ready() && Str::isUuid($offerId) ? DB::table('org_member_offers')->where('id', strtolower($offerId))->first() : null;
         if ($offer === null || ! hash_equals((string) $offer->email_hash, self::hash((string) $u->email)) || (string) $offer->state !== 'offered') {
-            throw new SiteRefused('That offer was not found.');
+            throw new SiteRefused(__('That offer was not found.'));
         }
 
         return $offer;
@@ -487,7 +487,7 @@ class OrgMemberLevels
     {
         $name = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $name)), 0, 60);
         if ($name === '') {
-            throw new SiteRefused('Write the name of the level.');
+            throw new SiteRefused(__('Write the name of the level.'));
         }
         $id = DB::table('org_member_levels')->where('organization_id', $orgId)->where('name', $name)->value('id');
         if ($id !== null) {
@@ -495,7 +495,7 @@ class OrgMemberLevels
         }
         $count = DB::table('org_member_levels')->where('organization_id', $orgId)->count();
         if ($count >= self::MAX_LEVELS) {
-            throw new SiteRefused('An organization keeps up to '.self::MAX_LEVELS.' levels.');
+            throw new SiteRefused(__('An organization keeps up to :max_levels levels.', ['max_levels' => self::MAX_LEVELS]));
         }
         $id = (string) Str::uuid();
         DB::table('org_member_levels')->insert(['id' => $id, 'organization_id' => $orgId, 'name' => $name, 'position' => $count, 'created_at' => now(), 'updated_at' => now()]);
@@ -517,10 +517,10 @@ class OrgMemberLevels
     private function needManage(User $by, string $orgId): void
     {
         if (! $this->ready()) {
-            throw new SiteRefused('This box is not ready for membership levels yet.');
+            throw new SiteRefused(__('This box is not ready for membership levels yet.'));
         }
         if (! $this->mayManage($by, $orgId)) {
-            throw new SiteRefused('You do not manage the members of that organization.');
+            throw new SiteRefused(__('You do not manage the members of that organization.'));
         }
     }
 }

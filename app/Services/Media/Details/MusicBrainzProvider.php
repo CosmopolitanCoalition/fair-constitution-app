@@ -49,7 +49,7 @@ class MusicBrainzProvider implements ArtistAwareProvider, DetailsProvider
 
     public function attribution(): ?array
     {
-        return ['text' => 'Album and artist details come from MusicBrainz. Covers come from the Cover Art Archive.', 'link' => 'https://musicbrainz.org/'];
+        return ['text' => __('Album and artist details come from MusicBrainz. Covers come from the Cover Art Archive.'), 'link' => 'https://musicbrainz.org/'];
     }
 
     /** This catalogue needs no key. "Has a key" here means: the owner turned the source on. */

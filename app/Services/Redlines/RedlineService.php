@@ -89,24 +89,24 @@ class RedlineService
         string $proposerUserId,
     ): array {
         if (! in_array($kind, [self::KIND_EDIT, self::KIND_ADD, self::KIND_STRIKE], true)) {
-            throw new RuntimeException("Unknown redline kind [{$kind}].");
+            throw new RuntimeException(__('Unknown redline kind [:kind].', ['kind' => $kind]));
         }
 
         // THE Art. I FLOOR. A clause may not sign away a constitutional right.
         if ($rightsFlag !== null) {
             if (! in_array($rightsFlag, self::RIGHTS, true)) {
-                throw new RuntimeException("Unknown rights flag [{$rightsFlag}].");
+                throw new RuntimeException(__('Unknown rights flag [:rights_flag].', ['rights_flag' => $rightsFlag]));
             }
 
             throw new ConstitutionalViolation(
-                "No clause may waive the right to {$rightsFlag}. A term that tries is void in that part; the rest of the agreement stands.",
+                __('No clause may waive the right to :rights_flag. A term that tries is void in that part; the rest of the agreement stands.', ['rights_flag' => $rightsFlag]),
                 'Art. I'
             );
         }
 
         // A new-clause proposal has no target; edit/strike must name one.
         if ($kind !== self::KIND_ADD && $clauseId === null) {
-            throw new RuntimeException('An edit or strike must name the clause it changes.');
+            throw new RuntimeException(__('An edit or strike must name the clause it changes.'));
         }
 
         $id = (string) Str::uuid();
@@ -139,16 +139,16 @@ class RedlineService
     {
         $redline = DB::table('redlines')->where('id', $redlineId)->first();
         if ($redline === null) {
-            throw new RuntimeException('Unknown redline.');
+            throw new RuntimeException(__('Unknown redline.'));
         }
         if ($redline->subject_type === self::SUBJECT_BILL) {
             throw new ConstitutionalViolation(
-                'A bill amendment is adopted by a vote of the chamber, not accepted by a party.',
+                __('A bill amendment is adopted by a vote of the chamber, not accepted by a party.'),
                 'Art. V §3'
             );
         }
         if ($redline->status !== 'pending') {
-            throw new RuntimeException('Only a pending redline can be accepted.');
+            throw new RuntimeException(__('Only a pending redline can be accepted.'));
         }
 
         DB::transaction(function () use ($redline) {
@@ -251,7 +251,7 @@ class RedlineService
             ->update(['status' => $status, 'updated_at' => now()]);
 
         if ($updated === 0) {
-            throw new RuntimeException('Only a pending redline can be resolved.');
+            throw new RuntimeException(__('Only a pending redline can be resolved.'));
         }
     }
 }

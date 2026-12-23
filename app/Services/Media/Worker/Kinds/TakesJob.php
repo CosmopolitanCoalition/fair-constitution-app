@@ -47,13 +47,13 @@ class TakesJob extends RecordingKind
 
     public function prepare(array $input, ?string $projectId): array|string
     {
-        $item = self::itemFor($projectId, $input['item_id'] ?? '', ['transcript'], 'Choose a transcript of the project first.');
+        $item = self::itemFor($projectId, $input['item_id'] ?? '', ['transcript'], __('Choose a transcript of the project first.'));
         if (is_string($item)) {
             return $item;
         }
         $window = is_numeric($input['window'] ?? null) ? (float) $input['window'] : self::defaultWindow();
         if ($window < 1 || $window > 3600) {
-            return 'The time to look for a repeat is from 1 second to 1 hour.';
+            return __('The time to look for a repeat is from 1 second to 1 hour.');
         }
 
         return ['item_id' => (string) $item->id, 'window' => $window, 'prepare' => ! empty($input['prepare'])];
@@ -66,10 +66,10 @@ class TakesJob extends RecordingKind
 
     public function step(MediaStepContext $ctx): MediaStepResult
     {
-        $item = $this->needItem($ctx, 'item_id', 'The transcript was removed from the project.');
+        $item = $this->needItem($ctx, 'item_id', __('The transcript was removed from the project.'));
         $doc = Transcript::read($this->needFile($ctx, $item));
         if ($doc === null) {
-            throw new MediaStepFailed('The transcript file cannot be read.');
+            throw new MediaStepFailed(__('The transcript file cannot be read.'));
         }
         $window = (float) ($ctx->input['window'] ?? self::defaultWindow());
         $repeats = LastTake::propose($doc['segments'], $window);
@@ -83,7 +83,7 @@ class TakesJob extends RecordingKind
         [$full] = $this->projectTarget($ctx, 'Transcripts', $name);
         $doc = ['version' => 1, 'transcript_item_id' => (string) $item->id, 'window' => $window, 'proposed' => $proposed, 'segments' => $lines];
         if (! Transcript::write($full, (string) json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE))) {
-            throw new MediaStepFailed('The list of repeated lines could not be saved in the project folder.');
+            throw new MediaStepFailed(__('The list of repeated lines could not be saved in the project folder.'));
         }
         $facts = self::facts($item);
 

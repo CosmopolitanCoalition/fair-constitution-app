@@ -117,25 +117,25 @@ final class RoutineFlow
     public function clean(string $userId, mixed $steps): array|string
     {
         if (! is_array($steps) || ! array_is_list($steps)) {
-            return 'The steps must be a list.';
+            return __('The steps must be a list.');
         }
         if ($steps === [] || count($steps) > Routines::MAX_STEPS) {
-            return 'A routine has between 1 and '.Routines::MAX_STEPS.' steps.';
+            return __('A routine has between 1 and :max_steps steps.', ['max_steps' => Routines::MAX_STEPS]);
         }
         $ids = [];
         foreach ($steps as $s) {
             if (! is_array($s) || array_is_list($s)) {
-                return 'One step is not in the right shape.';
+                return __('One step is not in the right shape.');
             }
             $id = $s['id'] ?? null;
             if ($id === null || $id === '') {
                 continue;
             }
             if (! is_string($id) || ! preg_match(self::ID, $id) || $id === 'end') {
-                return 'A step id has small letters, numbers and underscores, and starts with a letter.';
+                return __('A step id has small letters, numbers and underscores, and starts with a letter.');
             }
             if (isset($ids[$id])) {
-                return 'Two steps have the same id: '.$id.'.';
+                return __('Two steps have the same id: :id.', ['id' => $id]);
             }
             $ids[$id] = true;
         }
@@ -158,11 +158,11 @@ final class RoutineFlow
             $kind = is_string($s['kind'] ?? null) ? $s['kind'] : '';
             $handler = self::kind($kind);
             if ($handler === null) {
-                return 'One step is not a kind this box knows.';
+                return __('One step is not a kind this box knows.');
             }
             $unknown = array_diff(array_map('strval', array_keys($s)), array_merge(self::SHARED, self::DISPLAY, $handler->fields()));
             if ($unknown !== []) {
-                return 'Step '.($i + 1).' has a field this box does not know: '.mb_substr((string) reset($unknown), 0, 40).'.';
+                return __('Step :count has a field this box does not know: :unknown.', ['count' => $i + 1, 'unknown' => mb_substr((string) reset($unknown), 0, 40)]);
             }
             $own = $handler->clean($userId, $s);
             if (is_string($own)) {
@@ -176,7 +176,7 @@ final class RoutineFlow
             $next = $s['next'] ?? null;
             if ($next !== null && $next !== '') {
                 if (! is_string($next) || ($next !== 'end' && ! isset($ids[$next]))) {
-                    return 'Step '.($i + 1).' goes on to a step that does not exist.';
+                    return __('Step :count goes on to a step that does not exist.', ['count' => $i + 1]);
                 }
                 $row['next'] = $next;
             }
@@ -188,7 +188,7 @@ final class RoutineFlow
         foreach ($out as $i => $row) {
             foreach (['then', 'else'] as $way) {
                 if (isset($row[$way]) && $row[$way] !== 'end' && ! isset($ids[$row[$way]])) {
-                    return 'Step '.($i + 1).' goes on to a step that does not exist.';
+                    return __('Step :count goes on to a step that does not exist.', ['count' => $i + 1]);
                 }
             }
         }
@@ -343,46 +343,46 @@ final class RoutineFlow
     public static function parse(string $text): array|string
     {
         if ($text === '' || strlen($text) > self::MAX_FILE_BYTES) {
-            return 'The file is empty or too large.';
+            return __('The file is empty or too large.');
         }
         try {
             $d = json_decode($text, true, 16, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
-            return 'The file is not a routine file. It could not be read.';
+            return __('The file is not a routine file. It could not be read.');
         }
         if (! is_array($d) || array_is_list($d)) {
-            return 'The file is not a routine file.';
+            return __('The file is not a routine file.');
         }
         if (($d['format'] ?? null) !== self::FORMAT || ! in_array($d['version'] ?? null, [1, self::VERSION], true)) {
-            return 'The file is not a routine file of a version this box reads.';
+            return __('The file is not a routine file of a version this box reads.');
         }
         $unknown = array_diff(array_map('strval', array_keys($d)), self::FILE_FIELDS);
         if ($unknown !== []) {
-            return 'The file has a field this box does not know: '.mb_substr((string) reset($unknown), 0, 40).'.';
+            return __('The file has a field this box does not know: :unknown.', ['unknown' => mb_substr((string) reset($unknown), 0, 40)]);
         }
         if (! is_string($d['name'] ?? null) || trim($d['name']) === '' || mb_strlen($d['name']) > 80) {
-            return 'The routine in the file needs a name of at most 80 letters.';
+            return __('The routine in the file needs a name of at most 80 letters.');
         }
         foreach (['phrase', 'run_at'] as $k) {
             if (isset($d[$k]) && ! is_string($d[$k])) {
-                return 'The file has a value of the wrong type: '.$k.'.';
+                return __('The file has a value of the wrong type: :value.', ['value' => $k]);
             }
         }
         if (isset($d['run_at']) && $d['run_at'] !== '' && ! preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9]$/', $d['run_at'])) {
-            return 'The time of day in the file is not in the form hour:minute.';
+            return __('The time of day in the file is not in the form hour:minute.');
         }
         if (isset($d['days']) && (! is_array($d['days']) || ! array_is_list($d['days']) || count($d['days']) > 7
             || array_filter($d['days'], fn ($n) => ! is_int($n) || $n < 1 || $n > 7) !== [])) {
-            return 'The days in the file must be numbers from 1 to 7.';
+            return __('The days in the file must be numbers from 1 to 7.');
         }
         if (isset($d['repeat_minutes']) && ! is_int($d['repeat_minutes'])) {
-            return 'The file has a value of the wrong type: repeat_minutes.';
+            return __('The file has a value of the wrong type: repeat_minutes.');
         }
         if (isset($d['enabled']) && ! is_bool($d['enabled'])) {
-            return 'The file has a value of the wrong type: enabled.';
+            return __('The file has a value of the wrong type: enabled.');
         }
         if (! is_array($d['steps'] ?? null) || ! array_is_list($d['steps'])) {
-            return 'The routine in the file has no list of steps.';
+            return __('The routine in the file has no list of steps.');
         }
         // Lane sec-injection (W-0657): a step from a file is never approved in advance. Only the person marks a step
         // as approved, in the editor, after the routine is theirs. The file's mark is dropped, so the step asks each time.

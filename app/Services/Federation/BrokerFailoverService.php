@@ -95,16 +95,16 @@ class BrokerFailoverService
         $domain = strtolower(trim($domain));
 
         if (! $this->credentials->has($domain)) {
-            throw new InvalidArgumentException("No broker credential is stored for [{$domain}] — nothing to share.");
+            throw new InvalidArgumentException(__('No broker credential is stored for [:domain] — nothing to share.', ['domain' => $domain]));
         }
         if ($this->credentials->sourceOf($domain) !== 'local') {
             throw new InvalidArgumentException(
-                "The credential for [{$domain}] was itself received as failover — it is never re-shared (no transitive fan-out)."
+                __('The credential for [:domain] was itself received as failover — it is never re-shared (no transitive fan-out).', ['domain' => $domain])
             );
         }
         if (! in_array($peerServerId, $this->listFor('share_with', $domain), true)) {
             throw new InvalidArgumentException(
-                "Peer [{$peerServerId}] is not a designated failover target for [{$domain}] — designate it first."
+                __('Peer [:peer_server_id] is not a designated failover target for [:domain] — designate it first.', ['peer_server_id' => $peerServerId, 'domain' => $domain])
             );
         }
 
@@ -113,7 +113,7 @@ class BrokerFailoverService
         $token = (string) $this->credentials->tokenFor($domain);
         $zone = (string) $this->credentials->zoneFor($domain);
         if ($token === '' || $zone === '') {
-            throw new InvalidArgumentException("The stored credential for [{$domain}] is incomplete (missing zone or token).");
+            throw new InvalidArgumentException(__('The stored credential for [:domain] is incomplete (missing zone or token).', ['domain' => $domain]));
         }
 
         $issuedAt = now()->getTimestamp();
@@ -308,7 +308,7 @@ class BrokerFailoverService
             ->first();
 
         if ($peer === null || $peer->status !== FederationPeer::STATUS_TRUST_ESTABLISHED || $peer->public_key === null) {
-            throw new InvalidArgumentException("No trust-established peer with a pinned key matches [{$peerServerId}].");
+            throw new InvalidArgumentException(__('No trust-established peer with a pinned key matches [:peer_server_id].', ['peer_server_id' => $peerServerId]));
         }
 
         return $peer;
@@ -377,7 +377,7 @@ class BrokerFailoverService
         $path = $this->path();
         $dir = dirname($path);
         if (! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) {
-            throw new \RuntimeException('Could not create the broker failover directory.');
+            throw new \RuntimeException(__('Could not create the broker failover directory.'));
         }
         $tmp = $path.'.tmp.'.bin2hex(random_bytes(6));
         file_put_contents($tmp, (string) json_encode([
@@ -387,7 +387,7 @@ class BrokerFailoverService
         @chmod($tmp, 0600);
         if (! @rename($tmp, $path)) {
             @unlink($tmp);
-            throw new \RuntimeException('Could not write the broker failover file.');
+            throw new \RuntimeException(__('Could not write the broker failover file.'));
         }
     }
 }

@@ -45,17 +45,17 @@ class OrgSeatGroups
     {
         $this->need();
         if ($seats < 1 || $seats > self::MAX_SEATS) {
-            throw new SiteRefused('A group holds 1 to '.self::MAX_SEATS.' seats.');
+            throw new SiteRefused(__('A group holds 1 to :max_seats seats.', ['max_seats' => self::MAX_SEATS]));
         }
         $levels = app(OrgMemberLevels::class);
         if (! $levels->isMember((string) $holder->getKey(), $orgId)) {
-            throw new SiteRefused('Only a member of the organization holds seats for others.');
+            throw new SiteRefused(__('Only a member of the organization holds seats for others.'));
         }
         if ($this->seatOf((string) $holder->getKey(), $orgId) !== null) {
-            throw new SiteRefused('Your own membership is on a seat of another member. You cannot hold seats.');
+            throw new SiteRefused(__('Your own membership is on a seat of another member. You cannot hold seats.'));
         }
         if ($levelId !== null && $levels->levelName($orgId, $levelId) === null) {
-            throw new SiteRefused('That level was not found.');
+            throw new SiteRefused(__('That level was not found.'));
         }
         $group = $this->groupOf((string) $holder->getKey(), $orgId);
         if ($group === null) {
@@ -66,7 +66,7 @@ class OrgSeatGroups
             return $id;
         }
         if ($seats < $this->used((string) $group->id)) {
-            throw new SiteRefused('Take seats back first: more seats are given than the new number.');
+            throw new SiteRefused(__('Take seats back first: more seats are given than the new number.'));
         }
         DB::table('org_seat_groups')->where('id', $group->id)->update(['seats' => $seats, 'level_id' => $levelId !== null ? strtolower($levelId) : null, 'updated_at' => now()]);
 
@@ -79,28 +79,28 @@ class OrgSeatGroups
         $this->need();
         $group = $this->groupOf((string) $holder->getKey(), $orgId);
         if ($group === null) {
-            throw new SiteRefused('You hold no seats in that organization.');
+            throw new SiteRefused(__('You hold no seats in that organization.'));
         }
         $email = strtolower(trim($email));
         if ($email === '' || strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            throw new SiteRefused('Enter an email address like name@example.org.');
+            throw new SiteRefused(__('Enter an email address like name@example.org.'));
         }
         $levels = app(OrgMemberLevels::class);
         if ($group->level_id !== null && $levels->isLocked((string) $group->level_id)) {
-            throw new SiteRefused('The level of your seats is locked. It takes no new member.');
+            throw new SiteRefused(__('The level of your seats is locked. It takes no new member.'));
         }
         $hash = OrgMemberLevels::hash($email);
 
         return DB::transaction(function () use ($holder, $orgId, $group, $email, $hash) {
             if ($this->used((string) $group->id) >= (int) $group->seats) {
-                throw new SiteRefused('Every seat of your group is given. Take one back, or ask for more seats.');
+                throw new SiteRefused(__('Every seat of your group is given. Take one back, or ask for more seats.'));
             }
             $offer = DB::table('org_member_offers')->where('organization_id', $orgId)->where('email_hash', $hash)->first();
             if ($offer !== null && (string) $offer->state === 'accepted') {
-                throw new SiteRefused('That person is a member already.');
+                throw new SiteRefused(__('That person is a member already.'));
             }
             if ($offer !== null && $offer->seat_group_id !== null && (string) $offer->state === 'offered') {
-                throw new SiteRefused('That person has the offer of a seat already.');
+                throw new SiteRefused(__('That person has the offer of a seat already.'));
             }
             $set = ['level_id' => $group->level_id, 'state' => 'offered', 'imported_by' => (string) $holder->getKey(), 'seat_group_id' => (string) $group->id,
                 'answered_at' => null, 'updated_at' => now()];
@@ -125,7 +125,7 @@ class OrgSeatGroups
         $group = $this->groupOf((string) $holder->getKey(), $orgId);
         $seat = $group !== null && Str::isUuid($seatId) ? DB::table('org_seats')->where('id', strtolower($seatId))->where('seat_group_id', $group->id)->first() : null;
         if ($seat === null) {
-            throw new SiteRefused('That seat was not found.');
+            throw new SiteRefused(__('That seat was not found.'));
         }
         DB::transaction(function () use ($seat, $orgId) {
             if ($seat->membership_id !== null) {
@@ -234,7 +234,7 @@ class OrgSeatGroups
     private function need(): void
     {
         if (! $this->ready()) {
-            throw new SiteRefused('This box is not ready for group seats yet.');
+            throw new SiteRefused(__('This box is not ready for group seats yet.'));
         }
     }
 }

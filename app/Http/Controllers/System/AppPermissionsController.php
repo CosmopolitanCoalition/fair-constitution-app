@@ -34,7 +34,7 @@ class AppPermissionsController extends Controller
     public function subscribe(Request $request)
     {
         $data = $request->validate([
-            'endpoint' => ['required', 'string', 'max:2048', fn ($a, $v, $fail) => WebPushService::validEndpoint($v) ?: $fail('Unsupported push provider.')],
+            'endpoint' => ['required', 'string', 'max:2048', fn ($a, $v, $fail) => WebPushService::validEndpoint($v) ?: $fail(__('Unsupported push provider.'))],
             'keys.p256dh' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]{87}=?$/D'],
             'keys.auth' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]{22}(==)?$/D'],
         ]);

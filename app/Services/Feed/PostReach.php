@@ -686,13 +686,13 @@ class PostReach
     public function addToCircle(User $by, string $circleId, string $linkId): ?string
     {
         if (! $this->ready()) {
-            return 'This box is not ready for this yet.';
+            return __('This box is not ready for this yet.');
         }
         if (! Str::isUuid($circleId) || ! DB::table('feed_circles')->where('id', $circleId)->where('owner_id', $by->id)->whereNull('deleted_at')->exists()) {
-            return 'That circle was not found.';
+            return __('That circle was not found.');
         }
         if (! in_array($linkId, array_column($this->linkedPeople($by), 'link_id'), true)) {
-            return 'Choose a person you have a link with on another box.';
+            return __('Choose a person you have a link with on another box.');
         }
         if (! DB::table('feed_circle_links')->where('circle_id', $circleId)->where('link_id', $linkId)->exists()) {
             DB::table('feed_circle_links')->insert(['id' => (string) Str::uuid(), 'circle_id' => $circleId, 'link_id' => $linkId, 'created_at' => now()]);
@@ -705,7 +705,7 @@ class PostReach
     public function removeFromCircle(User $by, string $circleId, string $linkId): ?string
     {
         if (! $this->ready() || ! Str::isUuid($circleId) || ! DB::table('feed_circles')->where('id', $circleId)->where('owner_id', $by->id)->exists()) {
-            return 'That circle was not found.';
+            return __('That circle was not found.');
         }
         DB::table('feed_circle_links')->where('circle_id', $circleId)->where('link_id', $linkId)->delete();
 

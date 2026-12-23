@@ -166,10 +166,10 @@ class ScreenLayouts
     public function setLayout(string $userId, string $displayKey, string $layout, ?int $w = null, ?int $h = null): ?string
     {
         if (! $this->ready()) {
-            return 'This box needs a database update before it can keep screen layouts.';
+            return __('This box needs a database update before it can keep screen layouts.');
         }
         if (! isset(self::LAYOUTS[$layout])) {
-            return 'I do not know that layout. Try one screen, split, top and bottom, three, four, six or eight screens.';
+            return __('I do not know that layout. Try one screen, split, top and bottom, three, four, six or eight screens.');
         }
         if ($w && $h) {
             $this->setViewport($userId, $displayKey, $w, $h);
@@ -192,8 +192,7 @@ class ScreenLayouts
     {
         $fit = array_map(fn ($id) => self::NAMES[$id], self::fitting($w, $h));
 
-        return 'The '.self::NAMES[$layout].' layout does not fit this screen. Each part would be too small to read. '
-            .($fit === [] ? 'This screen is too small for any layout.' : 'This screen fits: '.implode(', ', $fit).'.');
+        return __('The :names layout does not fit this screen. Each part would be too small to read.', ['names' => self::NAMES[$layout]]).' '.($fit === [] ? __('This screen is too small for any layout.') : __('This screen fits: :fit.', ['fit' => implode(', ', $fit)]));
     }
 
     /**
@@ -204,7 +203,7 @@ class ScreenLayouts
     public function place(string $userId, string $displayKey, int $n, array $tile): ?string
     {
         if (! $this->ready()) {
-            return 'This box needs a database update before it can keep screen layouts.';
+            return __('This box needs a database update before it can keep screen layouts.');
         }
         $now = $this->state($userId, $displayKey);
         $count = count($now['tiles']);
@@ -225,7 +224,7 @@ class ScreenLayouts
     public function close(string $userId, string $displayKey, int $n): ?string
     {
         if (! $this->ready()) {
-            return 'This box needs a database update before it can keep screen layouts.';
+            return __('This box needs a database update before it can keep screen layouts.');
         }
         $now = $this->state($userId, $displayKey);
         $count = count($now['tiles']);
@@ -246,7 +245,7 @@ class ScreenLayouts
     public function focus(string $userId, string $displayKey, int $n): ?string
     {
         if (! $this->ready()) {
-            return 'This box needs a database update before it can keep screen layouts.';
+            return __('This box needs a database update before it can keep screen layouts.');
         }
         $now = $this->state($userId, $displayKey);
         $count = count($now['tiles']);
@@ -269,7 +268,7 @@ class ScreenLayouts
         $row = $this->ready() ? $this->row($userId, $displayKey) : null;
         $history = $row !== null ? (json_decode((string) $row->history, true) ?: []) : [];
         if ($history === []) {
-            return 'There is no earlier layout on this display.';
+            return __('There is no earlier layout on this display.');
         }
         $prior = array_pop($history);
         $layout = isset(self::LAYOUTS[$prior['layout'] ?? '']) ? (string) $prior['layout'] : 'single';
@@ -301,7 +300,7 @@ class ScreenLayouts
         $w = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^a-z0-9 ]+/', ' ', mb_strtolower($words))));
         $w = trim((string) preg_replace('/^(?:the|my|our) /', '', $w));
         if ($w === '') {
-            return 'Tell me what to put on the screen. For example: put the calendar on screen 2.';
+            return __('Tell me what to put on the screen. For example: put the calendar on screen 2.');
         }
         if (in_array($w, ['assistant', 'assistant panel', 'jarvis', 'chat', 'panel', 'the assistant'], true)) {
             return self::assistantTile();
@@ -320,7 +319,7 @@ class ScreenLayouts
             }
         }
         if ($page === null) {
-            return 'I do not know a page or a connected service called "'.Str::limit($w, 60, '').'".';
+            return __('I do not know a page or a connected service called ":value".', ['value' => Str::limit($w, 60, '')]);
         }
 
         return $this->pageTile($page['href'], (string) $page['name'], (bool) ($page['operator'] ?? false), $operator);
@@ -334,13 +333,13 @@ class ScreenLayouts
     public function pageTile(string $href, string $label, bool $operatorPage = false, bool $operator = false): array|string
     {
         if (! ScreenPages::allowsAddress($href) || rtrim(strtok($href, '?') ?: '', '/') === self::PAGE) {
-            return 'That page cannot open inside a screen tile.';
+            return __('That page cannot open inside a screen tile.');
         }
         if ($this->kits->blocks($href) !== null) {
-            return 'I cannot open '.$label.'. That part is switched off on this box.';
+            return __('I cannot open :label. That part is switched off on this box.', ['label' => $label]);
         }
         if ($operatorPage && ! $operator) {
-            return 'The '.$label.' page is for the operator of this box.';
+            return __('The :label page is for the operator of this box.', ['label' => $label]);
         }
 
         return ['kind' => 'page', 'label' => mb_substr($label, 0, 60), 'href' => $href];
@@ -349,7 +348,7 @@ class ScreenLayouts
     /** @return array<string, mixed> */
     public static function assistantTile(): array
     {
-        return ['kind' => 'assistant', 'label' => 'Assistant', 'href' => self::ASSISTANT];
+        return ['kind' => 'assistant', 'label' => __('Assistant'), 'href' => self::ASSISTANT];
     }
 
     /**
@@ -360,7 +359,7 @@ class ScreenLayouts
      */
     public function choices(string $userId): array
     {
-        $out = [['key' => 'assistant', 'kind' => 'assistant', 'label' => 'Assistant', 'page' => 'assistant']];
+        $out = [['key' => 'assistant', 'kind' => 'assistant', 'label' => __('Assistant'), 'page' => 'assistant']];
         foreach (app(Launcher::class)->pages() as $p) {
             if ($p['href'] !== self::ASSISTANT && $p['href'] !== self::PAGE) {
                 $out[] = ['key' => 'page:'.$p['href'], 'kind' => 'page', 'label' => ucfirst($p['id']), 'page' => $p['id']];
@@ -391,7 +390,7 @@ class ScreenLayouts
                 }
             }
 
-            return 'That page is not open on this box.';
+            return __('That page is not open on this box.');
         }
         if (str_starts_with($key, 'connection:')) {
             foreach ($this->connections($userId) as $c) {
@@ -400,19 +399,19 @@ class ScreenLayouts
                 }
             }
 
-            return 'That service is not connected.';
+            return __('That service is not connected.');
         }
         if ($key === 'empty') {
             return ['kind' => 'empty', 'label' => '', 'href' => null];
         }
 
-        return 'Pick a page, a connected service or the assistant.';
+        return __('Pick a page, a connected service or the assistant.');
     }
 
     /** The plain sentence for a tile number outside the layout. */
     public static function outOfRange(int $count): string
     {
-        return $count === 1 ? 'This layout has one screen. Say screen 1.' : 'This layout has '.$count.' screens. Pick a screen from 1 to '.$count.'.';
+        return $count === 1 ? __('This layout has one screen. Say screen 1.') : __('This layout has :count screens. Pick a screen from 1 to :count.', ['count' => $count]);
     }
 
     /**

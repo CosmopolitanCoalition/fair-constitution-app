@@ -46,8 +46,8 @@ class MonitorProblems
             return true;
         }
         $title = mb_substr($host.': '.$name, 0, 160);
-        $signal = self::raise($this->notifier, $source, $priority, $title, 'Zabbix reports a problem on '.$host.'.', 'host:'.mb_substr($host, 0, 100));
-        $task = $this->tasks->open($source, 'Fix: '.$name.' on '.$host, 'Zabbix reported this problem. The task closes when Zabbix says it is resolved.', $priority);
+        $signal = self::raise($this->notifier, $source, $priority, $title, __('Zabbix reports a problem on :host.', ['host' => $host]), 'host:'.mb_substr($host, 0, 100));
+        $task = $this->tasks->open($source, 'Fix: '.$name.' on '.$host, __('Zabbix reported this problem. The task closes when Zabbix says it is resolved.'), $priority);
         DB::table('monitor_problems')->where('id', $id)->update(['task_id' => $task, 'signal_id' => $signal, 'updated_at' => now()]);
 
         return true;
@@ -69,7 +69,7 @@ class MonitorProblems
             return false;
         }
         if ($row->task_id) {
-            $this->tasks->note((string) $row->task_id, 'Zabbix says this problem was acknowledged. Seen at '.now()->toIso8601String().'.');
+            $this->tasks->note((string) $row->task_id, __('Zabbix says this problem was acknowledged. Seen at :to_iso8601_string.', ['to_iso8601_string' => now()->toIso8601String()]));
         }
 
         return true;
@@ -96,7 +96,7 @@ class MonitorProblems
             return false;
         }
         if ($row->task_id) {
-            $this->tasks->close((string) $row->task_id, 'Zabbix says this problem was resolved at '.now()->toIso8601String().'.');
+            $this->tasks->close((string) $row->task_id, __('Zabbix says this problem was resolved at :to_iso8601_string.', ['to_iso8601_string' => now()->toIso8601String()]));
         }
         if ((int) $row->priority > 0) {
             self::raise($this->notifier, $source, 3, mb_substr('Fixed: '.$row->host.': '.$row->name, 0, 160), '', 'host:'.mb_substr((string) $row->host, 0, 100));

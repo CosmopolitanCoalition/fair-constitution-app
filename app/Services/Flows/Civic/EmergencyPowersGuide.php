@@ -149,7 +149,7 @@ final class EmergencyPowersGuide
         $vote = $leg === null ? null : ChamberVote::query()->where('legislature_id', $leg->id)->where('vote_type', $type)
             ->where('status', ChamberVote::STATUS_OPEN)->orderByDesc('opened_at')->orderByDesc('id')->first();
         if ($vote === null) {
-            return ['form' => 'F-LEG-004', 'status' => 'refused', 'reason' => 'No vote of this kind is open in this chamber now.', 'citation' => 'Art. II §7'];
+            return ['form' => 'F-LEG-004', 'status' => 'refused', 'reason' => __('No vote of this kind is open in this chamber now.'), 'citation' => 'Art. II §7'];
         }
 
         return CivicFiling::file('F-LEG-004', $holder->user, ['vote_id' => (string) $vote->id, 'value' => (string) ($payload['value'] ?? '')]);

@@ -57,19 +57,19 @@ class DataExport
     {
         $uid = (string) $user->id;
         if (DB::table('account_exports')->where('user_id', $uid)->whereIn('status', ['queued', 'running'])->exists()) {
-            return 'An export is already being made. Wait until it is ready.';
+            return __('An export is already being made. Wait until it is ready.');
         }
         $files = $this->sections->files($uid, $includeMedia);
         $bytes = (int) array_sum(array_column($files, 'bytes'));
         $free = $this->freeBytes();
         $need = $bytes + 1024 * 1024 + max(0, (int) config('account.export.free_margin'));
         if ($free !== null && $free < $need) {
-            return sprintf('There is not enough free space on this box. The export needs about %s and %s is free. Leave out your media, or ask the operator to free space.', self::size($need), self::size($free));
+            return __('There is not enough free space on this box. The export needs about :need and :free is free. Leave out your media, or ask the operator to free space.', ['need' => self::size($need), 'free' => self::size($free)]);
         }
         $id = (string) Str::uuid();
         $dir = $this->dir($uid, $id);
         if (! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) {
-            return 'The export folder could not be made.';
+            return __('The export folder could not be made.');
         }
         // The list of files is written once. The job reads it line by line, so a long list is never held in memory.
         $roster = fopen($dir.'/roster.jsonl', 'wb');
@@ -353,7 +353,7 @@ class DataExport
     {
         $zip = new \ZipArchive;
         if ($zip->open($part, \ZipArchive::CREATE) !== true) {
-            throw new \RuntimeException('The archive could not be opened.');
+            throw new \RuntimeException(__('The archive could not be opened.'));
         }
 
         return $zip;
@@ -362,7 +362,7 @@ class DataExport
     private function close(\ZipArchive $zip): void
     {
         if (! $zip->close()) {
-            throw new \RuntimeException('The archive could not be written. A file may have changed while it was read.');
+            throw new \RuntimeException(__('The archive could not be written. A file may have changed while it was read.'));
         }
     }
 
@@ -417,24 +417,23 @@ class DataExport
     {
         $lines = [
             'Your data from '.config('app.name', 'Statecraft'),
-            'Made on '.now()->toDateTimeString().' UTC.',
+            __('Made on :to_date_time_string UTC.', ['to_date_time_string' => now()->toDateTimeString()]),
             '',
-            'This archive holds your own data: what you wrote, what you keep, and your own copy of',
-            'conversations you are in. It does not hold data of other people, any password, key or',
-            'secret, or any ballot. Every file is plain text or your own file.',
+            __('This archive holds your own data: what you wrote, what you keep, and your own copy of conversations you are in.'),
+            __('It does not hold data of other people, any password, key or secret, or any ballot. Every file is plain text or your own file.'),
             '',
-            'The files:',
+            __('The files:'),
         ];
         foreach (ExportSections::README as $file => $what) {
-            $lines[] = '  '.str_pad($file, 32).' '.$what;
+            $lines[] = '  '.str_pad($file, 32).' '.__($what);
         }
         if (! $row->include_media) {
             $lines[] = '';
-            $lines[] = 'You chose to leave out your media folder.';
+            $lines[] = __('You chose to leave out your media folder.');
         }
         if ($missing > 0) {
             $lines[] = '';
-            $lines[] = $missing.' file(s) were removed while the archive was made. files/index.json names them.';
+            $lines[] = __(':missing file(s) were removed while the archive was made. files/index.json names them.', ['missing' => $missing]);
         }
 
         return implode("\r\n", $lines)."\r\n";

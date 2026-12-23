@@ -466,15 +466,15 @@ class Audience
     {
         $this->memo = [];
         if (! $this->ready()) {
-            return 'Sharing by item is not set up on this box yet.';
+            return __('Sharing by item is not set up on this box yet.');
         }
         $item = $this->item($kind, $id);
         if ($item === null || ($item['household'] === null && $item['owner'] !== $ownerId)
             || ($item['household'] !== null && ! in_array($item['household'], $this->memberOf($ownerId), true))) {
-            return 'That item was not found.';
+            return __('That item was not found.');
         }
         if ($item['household'] !== null) {
-            return 'This belongs to the household. Every member of the household sees it.';
+            return __('This belongs to the household. Every member of the household sees it.');
         }
         $nameable = $this->nameable($ownerId);
         $rows = [];
@@ -482,37 +482,37 @@ class Audience
             $name = is_array($ring) ? (string) ($ring['ring'] ?? '') : '';
             $ringId = is_array($ring) && isset($ring['ring_id']) && is_string($ring['ring_id']) ? $ring['ring_id'] : null;
             if (! in_array($name, self::RINGS, true) || in_array($name, $this->closedRings($kind, $id), true)) {
-                return 'That choice is not open for this kind of item.';
+                return __('That choice is not open for this kind of item.');
             }
             $row = ['ring' => $name, 'ring_id' => null, 'guests' => false, 'link_id' => null];
             if ($name === 'household') {
                 if ($ringId === null || ! in_array($ringId, $this->memberOf($ownerId, true), true)) {
-                    return 'Choose a household you belong to. A guest of a household does not share with it.';
+                    return __('Choose a household you belong to. A guest of a household does not share with it.');
                 }
                 $row['ring_id'] = $ringId;
                 // A whole class is never opened to the guests of a household. A guest sees single items only.
                 $row['guests'] = $kind !== 'data_class' && ! empty($ring['guests']);
             } elseif ($name === 'organization') {
                 if ($ringId === null || ! in_array($ringId, $this->orgsOf($ownerId), true)) {
-                    return 'Choose an organization you are a member of.';
+                    return __('Choose an organization you are a member of.');
                 }
                 $row['ring_id'] = $ringId;
             } elseif ($name === 'people') {
                 if ($ringId === null || ! isset($nameable[$ringId])) {
-                    return 'Choose a person from your households or from your links.';
+                    return __('Choose a person from your households or from your links.');
                 }
                 $row['ring_id'] = $ringId;
                 $row['link_id'] = $nameable[$ringId]['link_id'];
             } elseif ($name === 'community' && ! $this->communityOn()) {
-                return 'This box does not host a community.';
+                return __('This box does not host a community.');
             } elseif ($name === 'relationship') {
                 // relationship-roles lane (W-0492): one word from the owner's list. Who it names is read at each look.
                 $word = \App\Services\Relationships\Ties::clean(is_array($ring) && isset($ring['word']) && is_string($ring['word']) ? $ring['word'] : null);
                 if (! $this->has('item_audiences', 'ring_word')) {
-                    return 'Sharing by relationship is not set up on this box yet.';
+                    return __('Sharing by relationship is not set up on this box yet.');
                 }
                 if ($word === null || ! app(\App\Services\Relationships\Ties::class)->known($ownerId, $word)) {
-                    return 'Choose a relationship word from your list.';
+                    return __('Choose a relationship word from your list.');
                 }
                 $row['ring_word'] = $word;
             }
@@ -520,7 +520,7 @@ class Audience
             $rows[$name.':'.($row['ring_id'] ?? ($row['ring_word'] ?? ''))] = $row;
         }
         if (count($rows) > self::MAX_PEOPLE + 20) {
-            return 'That is too many choices for one item.';
+            return __('That is too many choices for one item.');
         }
         DB::transaction(function () use ($rows, $kind, $id, $ownerId) {
             DB::table('item_audiences')->where('kind', $kind)->where('item_id', $id)->delete();

@@ -45,7 +45,7 @@ class RoomModesController extends Controller
         DisplaySession::refuseGuestWrite($r);
         $display = DisplayKey::forMode($r, (string) $r->user()->id);
         if ($display === null) {
-            return response()->json(['message' => 'A mode belongs to a room screen. Choose it on the screen.'], 422);
+            return response()->json(['message' => __('A mode belongs to a room screen. Choose it on the screen.')], 422);
         }
         $this->rooms->followRoom($display);
 

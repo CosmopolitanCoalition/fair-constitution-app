@@ -154,7 +154,7 @@ class RecordingProducts
         }
         $chain = $this->chain($this->items((string) $p->id), $recordingId);
         if ($this->preparing($this->jobs((string) $p->id), self::planIds($chain, $recordingId))) {
-            return 'This recording is already being prepared. Its jobs are in the list below.';
+            return __('This recording is already being prepared. Its jobs are in the list below.');
         }
         $out = $this->projects->queue($user, (string) $p->id, TranscriptJob::KEY, ['item_id' => $recordingId, 'lang' => $lang, 'prepare' => true]);
 
@@ -165,7 +165,7 @@ class RecordingProducts
     public function runStage(User $user, string $projectId, string $recordingId, string $stage): ?string
     {
         if (! isset(self::STAGES[$stage])) {
-            return 'That choice does not exist.';
+            return __('That choice does not exist.');
         }
         [$p, $problem] = $this->managedRecording($user, $projectId, $recordingId);
         if ($problem !== null) {
@@ -190,24 +190,24 @@ class RecordingProducts
     {
         $p = $this->projects->find($projectId);
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p)) {
-            return self::NOT_FOUND;
+            return __(self::NOT_FOUND);
         }
         if (! $this->projects->manages($user, $p)) {
-            return self::MANAGERS_ONLY;
+            return __(self::MANAGERS_ONLY);
         }
         $item = $this->takesItem((string) $p->id, $takesId);
         if ($item === null) {
-            return 'That list of repeated lines is not in this project.';
+            return __('That list of repeated lines is not in this project.');
         }
         $doc = $this->readTakes($p, $item);
         if ($doc === null) {
-            return 'The list of repeated lines cannot be read from the media folder.';
+            return __('The list of repeated lines cannot be read from the media folder.');
         }
         $known = array_flip(array_map(fn ($s) => (int) ($s['i'] ?? -1), $doc['segments'] ?? []));
         $clean = [];
         foreach ($removals as $n) {
             if (! is_numeric($n) || ! isset($known[(int) $n])) {
-                return 'One of the chosen lines is not in this list.';
+                return __('One of the chosen lines is not in this list.');
             }
             $clean[(int) $n] = true;
         }
@@ -221,7 +221,7 @@ class RecordingProducts
         if ($first && ! empty($facts['prepare'])) {
             $out = $this->projects->queue($user, (string) $p->id, TrimJob::KEY, ['item_id' => (string) $item->id, 'prepare' => true]);
 
-            return isset($out['error']) ? 'The lines are saved. The trimmed master was not queued: '.$out['error'] : null;
+            return isset($out['error']) ? __('The lines are saved. The trimmed master was not queued: :error', ['error' => $out['error']]) : null;
         }
 
         return null;
@@ -234,14 +234,14 @@ class RecordingProducts
     {
         $p = $this->projects->find($projectId);
         if ($p === null || ! $this->projects->sees((string) $user->getKey(), $p) || ! Str::isUuid($recordingId)) {
-            return [null, self::NOT_FOUND];
+            return [null, __(self::NOT_FOUND)];
         }
         if (! $this->projects->manages($user, $p)) {
-            return [null, self::MANAGERS_ONLY];
+            return [null, __(self::MANAGERS_ONLY)];
         }
         $ok = DB::table(ContentProjects::ITEMS)->where('id', $recordingId)->where('project_id', $p->id)->whereIn('kind', self::SOURCES)->whereNull('deleted_at')->exists();
 
-        return $ok ? [$p, null] : [null, self::NOT_FOUND];
+        return $ok ? [$p, null] : [null, __(self::NOT_FOUND)];
     }
 
     /** @return Collection<int, object> the items of a project, oldest first */
@@ -327,13 +327,13 @@ class RecordingProducts
 
         return match ($stage) {
             'transcript' => ['item_id' => $recordingId],
-            'takes' => $t !== null ? ['item_id' => (string) $t->id] : 'Make the transcript first.',
-            'trim' => $k === null ? 'Find the repeated lines first.'
-                : (empty(self::facts($k)['accepted']) ? 'Accept the lines to remove first.' : ['item_id' => (string) $k->id]),
+            'takes' => $t !== null ? ['item_id' => (string) $t->id] : __('Make the transcript first.'),
+            'trim' => $k === null ? __('Find the repeated lines first.')
+                : (empty(self::facts($k)['accepted']) ? __('Accept the lines to remove first.') : ['item_id' => (string) $k->id]),
             'audio', 'thumbnails' => ['item_id' => self::picture($chain, $recordingId)],
-            'captions' => $t === null ? 'Make the transcript first.'
+            'captions' => $t === null ? __('Make the transcript first.')
                 : ['item_id' => (string) $t->id, 'master_item_id' => ($m !== null && (string) (self::facts($m)['transcript_item_id'] ?? '') === (string) $t->id) ? (string) $m->id : null],
-            default => 'That choice does not exist.',
+            default => __('That choice does not exist.'),
         };
     }
 

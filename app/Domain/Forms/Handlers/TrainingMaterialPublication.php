@@ -73,7 +73,7 @@ class TrainingMaterialPublication implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'Publication is the authoring body\'s agent\'s act. System filing is not defined.',
+                __('Publication is the authoring body\'s agent\'s act. System filing is not defined.'),
                 'CGA Forms Catalog (F-EDU-002)'
             );
         }
@@ -86,14 +86,14 @@ class TrainingMaterialPublication implements FormHandler
 
         if ($moduleKey === '' || $title === '') {
             throw new ConstitutionalViolation(
-                'A publication names its module and title.',
+                __('A publication names its module and title.'),
                 'CGA Forms Catalog (F-EDU-002)'
             );
         }
 
         if (! in_array($action, self::ACTIONS, true)) {
             throw new ConstitutionalViolation(
-                'A publication is a publish or a revise.',
+                __('A publication is a publish or a revise.'),
                 'CGA Forms Catalog (F-EDU-002)'
             );
         }
@@ -107,21 +107,21 @@ class TrainingMaterialPublication implements FormHandler
 
         if ($trackKey === '') {
             throw new ConstitutionalViolation(
-                'A publication names the track it belongs to.',
+                __('A publication names the track it belongs to.'),
                 'CGA Forms Catalog (F-EDU-002)'
             );
         }
 
         if (! in_array($status, self::STATUSES, true)) {
             throw new ConstitutionalViolation(
-                'A module is published as a draft or as live.',
+                __('A module is published as a draft or as live.'),
                 'CGA Forms Catalog (F-EDU-002)'
             );
         }
 
         if ($minutes !== null && ! is_int($minutes)) {
             throw new ConstitutionalViolation(
-                'A module\'s minutes are a whole number, or omitted.',
+                __('A module\'s minutes are a whole number, or omitted.'),
                 'CGA Forms Catalog (F-EDU-002)'
             );
         }
@@ -130,7 +130,7 @@ class TrainingMaterialPublication implements FormHandler
         // real screen's Learn content, never an invented id.
         if (! is_array(config("cga.surfaces.{$surfaceId}"))) {
             throw new ConstitutionalViolation(
-                'A module points at a registered surface. Add it to config/cga/surfaces.php first.',
+                __('A module points at a registered surface. Add it to config/cga/surfaces.php first.'),
                 'CGA Forms Catalog (F-EDU-002)'
             );
         }
@@ -141,7 +141,7 @@ class TrainingMaterialPublication implements FormHandler
 
         if (! $trackExists) {
             throw new ConstitutionalViolation(
-                'This track does not exist. A module joins a published track.',
+                __('This track does not exist. A module joins a published track.'),
                 'CGA Forms Catalog (F-EDU-002)'
             );
         }
@@ -157,7 +157,7 @@ class TrainingMaterialPublication implements FormHandler
 
             if (! $moduleExists) {
                 throw new ConstitutionalViolation(
-                    'This module was never published. A revise names an existing module.',
+                    __('This module was never published. A revise names an existing module.'),
                     'CGA Forms Catalog (F-EDU-002)'
                 );
             }
@@ -206,7 +206,7 @@ class TrainingMaterialPublication implements FormHandler
         foreach ($payload as $key => $value) {
             if (in_array(strtolower((string) $key), self::FORBIDDEN_KEYS, true)) {
                 throw new ConstitutionalViolation(
-                    'A publication never carries the question bank\'s answers. The catalog is server-side only.',
+                    __('A publication never carries the question bank\'s answers. The catalog is server-side only.'),
                     'K2_ENGINE_PLAN §2 (the answer-key rail)'
                 );
             }

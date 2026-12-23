@@ -50,11 +50,11 @@ class AssetService
         ?string $jurisdictionId = null,
     ): string {
         if (! in_array($kind, [self::KIND_PHYSICAL, self::KIND_VIRTUAL], true)) {
-            throw new InvalidArgumentException("An asset is physical or virtual, got [{$kind}].");
+            throw new InvalidArgumentException(__('An asset is physical or virtual, got [:kind].', ['kind' => $kind]));
         }
 
         if (bccomp($quantity, '0', 6) !== 1) {
-            throw new InvalidArgumentException('An asset needs a quantity greater than zero.');
+            throw new InvalidArgumentException(__('An asset needs a quantity greater than zero.'));
         }
 
         $id = (string) Str::uuid();
@@ -94,13 +94,13 @@ class AssetService
             $asset = DB::table('assets')->where('id', $assetId)->lockForUpdate()->first();
 
             if ($asset === null) {
-                throw new InvalidArgumentException("Unknown asset [{$assetId}].");
+                throw new InvalidArgumentException(__('Unknown asset [:asset_id].', ['asset_id' => $assetId]));
             }
 
             $move = $quantity ?? (string) $asset->quantity;
 
             if (bccomp($move, (string) $asset->quantity, 6) === 1) {
-                throw new InvalidArgumentException('Cannot transfer more of an asset than exists.');
+                throw new InvalidArgumentException(__('Cannot transfer more of an asset than exists.'));
             }
 
             $from = $asset->owner_account_id;

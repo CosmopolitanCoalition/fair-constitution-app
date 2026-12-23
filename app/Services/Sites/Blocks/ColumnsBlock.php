@@ -32,7 +32,7 @@ class ColumnsBlock extends BaseBlock
             }
         }
         if ($empty) {
-            throw new SiteRefused('Write something in at least one column.');
+            throw new SiteRefused(__('Write something in at least one column.'));
         }
 
         return $out;

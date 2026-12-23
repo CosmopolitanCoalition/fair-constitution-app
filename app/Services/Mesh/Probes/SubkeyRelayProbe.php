@@ -31,14 +31,14 @@ class SubkeyRelayProbe implements TwoNodeProbe
         try {
             return $this->check($peer);
         } catch (\Throwable $e) {
-            return ['ok' => false, 'detail' => 'The step stopped with an error of kind '.class_basename($e).' while it looked for a shared model key.'];
+            return ['ok' => false, 'detail' => __('The step stopped with an error of kind :error while it looked for a shared model key.', ['error' => class_basename($e)])];
         }
     }
 
     private function check(FederationPeer $peer): array
     {
         if (! $this->relay->ready()) {
-            return ['ok' => false, 'skipped' => true, 'detail' => 'This node has no tables for model keys shared across nodes yet.'];
+            return ['ok' => false, 'skipped' => true, 'detail' => __('This node has no tables for model keys shared across nodes yet.')];
         }
         $server = (string) $peer->server_id;
         $forms = array_values(array_unique([$server, strtolower($server)]));
@@ -55,12 +55,9 @@ class SubkeyRelayProbe implements TwoNodeProbe
             ->orderBy('created_at')->limit(self::LIMIT)->get(['id'])->count();
 
         if ($issued === 0 && $received === 0) {
-            return ['ok' => false, 'skipped' => true, 'detail' => 'No live model key is shared between this node and the other node, so there are no counts to read.'];
+            return ['ok' => false, 'skipped' => true, 'detail' => __('No live model key is shared between this node and the other node, so there are no counts to read.')];
         }
 
-        return ['ok' => false, 'skipped' => true, 'detail' => sprintf(
-            'This node shares %d live model key%s with the other node and holds %d from it. The subkey lane has no signed call that reads the counts without a model call, so the step sent nothing and spent no tokens.',
-            $issued, $issued === 1 ? '' : 's', $received,
-        )];
+        return ['ok' => false, 'skipped' => true, 'detail' => __('This node shares :issued live model key:value with the other node and holds :received from it. The subkey lane has no signed call that reads the counts without a model call, so the step sent nothing and spent no tokens.', ['issued' => $issued, 'value' => $issued === 1 ? '' : 's', 'received' => $received])];
     }
 }

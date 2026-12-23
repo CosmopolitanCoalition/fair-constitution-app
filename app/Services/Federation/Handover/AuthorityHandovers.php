@@ -118,21 +118,21 @@ class AuthorityHandovers
     public function ask(User $by, string $jurisdictionId, ?string $peerId, string $reasons): array
     {
         if (! $this->ready()) {
-            return ['This node is not ready for handovers yet.', null];
+            return [__('This node is not ready for handovers yet.'), null];
         }
         if (! (bool) ($by->is_operator ?? false)) {
-            return ['Only the operator of this node can ask for a place.', null];
+            return [__('Only the operator of this node can ask for a place.'), null];
         }
         if (! $this->federationOn()) {
-            return ['Links to other nodes are switched off on this node.', null];
+            return [__('Links to other nodes are switched off on this node.'), null];
         }
         $reasons = mb_substr(trim($reasons), 0, 1000);
         if ($reasons === '') {
-            return ['Say why this node should hold the place.', null];
+            return [__('Say why this node should hold the place.'), null];
         }
         $place = $this->place($jurisdictionId);
         if ($place === null) {
-            return ['This place was not found.', null];
+            return [__('This place was not found.'), null];
         }
         $peer = null;
         if ($peerId !== null && Str::isUuid($peerId)) {
@@ -141,17 +141,17 @@ class AuthorityHandovers
             $peer = FederationPeer::query()->where('server_id', (string) $place->authoritative_server_id)->first();
         }
         if ($peer === null || ! $peer->isTrusted() || trim((string) $peer->url) === '') {
-            return ['Choose a linked node that holds this place.', null];
+            return [__('Choose a linked node that holds this place.'), null];
         }
         $server = (string) $peer->server_id;
         $link = $this->linkWith($server);
         if ($link === null) {
-            return ['This node has no approved community link with that node.', null];
+            return [__('This node has no approved community link with that node.'), null];
         }
         $waiting = DB::table(self::TABLE)->where('side', 'seeker')->where('jurisdiction_id', (string) $place->id)
             ->whereIn('status', self::OPEN_SEEKER)->exists();
         if ($waiting) {
-            return ['A request for this place is already waiting.', null];
+            return [__('A request for this place is already waiting.'), null];
         }
 
         $id = (string) Str::uuid();
@@ -186,10 +186,10 @@ class AuthorityHandovers
     {
         $place = $this->place($jurisdictionId);
         if ($place === null) {
-            return 'This place was not found on this node.';
+            return __('This place was not found on this node.');
         }
         if ($place->authoritative_server_id !== null) {
-            return 'This node does not hold this place, so it cannot hand it over.';
+            return __('This node does not hold this place, so it cannot hand it over.');
         }
 
         return null;
@@ -273,17 +273,17 @@ class AuthorityHandovers
     public function complete(User $by, string $id): ?string
     {
         if (! (bool) ($by->is_operator ?? false)) {
-            return 'Only the operator of this node can do this.';
+            return __('Only the operator of this node can do this.');
         }
         $row = $this->row($id);
         if ($row === null) {
-            return 'This handover was not found.';
+            return __('This handover was not found.');
         }
         if ($row->owed === null) {
             return match ($row->status) {
-                'deciding' => 'The decision is not made yet. Nothing waits to be sent.',
-                'confirmed', 'held' => 'This handover is already confirmed.',
-                default => 'Nothing waits to be sent for this handover.',
+                'deciding' => __('The decision is not made yet. Nothing waits to be sent.'),
+                'confirmed', 'held' => __('This handover is already confirmed.'),
+                default => __('Nothing waits to be sent for this handover.'),
             };
         }
         DB::table(self::TABLE)->where('id', $id)->update(['updated_at' => now()]);
@@ -296,23 +296,23 @@ class AuthorityHandovers
     public function undo(User $by, string $id): ?string
     {
         if (! (bool) ($by->is_operator ?? false)) {
-            return 'Only the operator of this node can do this.';
+            return __('Only the operator of this node can do this.');
         }
         $row = $this->holderRow($id);
         if ($row === null) {
-            return 'This handover was not found on the node that holds the place.';
+            return __('This handover was not found on the node that holds the place.');
         }
         if (! in_array($row->status, self::OPEN_HOLDER, true)) {
             return $row->status === 'confirmed'
-                ? 'The other node has confirmed this handover. Ask it to hand the place back through the same steps.'
-                : 'This handover has already ended.';
+                ? __('The other node has confirmed this handover. Ask it to hand the place back through the same steps.')
+                : __('This handover has already ended.');
         }
         $changed = DB::table(self::TABLE)->where('id', $id)->whereIn('status', self::OPEN_HOLDER)->update([
-            'status' => 'undone', 'reason' => 'The operator of the node that holds the place undid the handover before it was confirmed.',
+            'status' => 'undone', 'reason' => __('The operator of the node that holds the place undid the handover before it was confirmed.'),
             'owed' => 'cancel', 'sealed' => null, 'ended_by_user_id' => (string) $by->id, 'ended_at' => now(), 'updated_at' => now(),
         ]);
         if ($changed !== 1) {
-            return 'This handover changed while you looked at it. Load the page again.';
+            return __('This handover changed while you looked at it. Load the page again.');
         }
         $this->publish((string) $row->jurisdiction_id, $id, __('Write authority handover undone'),
             __('The operator of this node undid the handover of :place to :node. This node keeps write authority over the place.', ['place' => $row->place_name, 'node' => $row->peer_name]));
@@ -548,8 +548,8 @@ class AuthorityHandovers
             'place_name' => (string) $held->place_name, 'peer_server_id' => (string) $held->peer_server_id, 'peer_name' => $held->peer_name,
             'link_id' => $link->id !== null ? (string) $link->id : null,
             'reasons' => $decidedBy === 'owner'
-                ? 'The owner of the box ended the link. The place returns to the node that gave it.'
-                : 'The other node ended the link. The place returns to the node that gave it.',
+                ? __('The owner of the box ended the link. The place returns to the node that gave it.')
+                : __('The other node ended the link. The place returns to the node that gave it.'),
             'status' => 'sending', 'decided_by' => $decidedBy, 'decided_at' => now(), 'owed' => 'return',
             'manifest' => json_encode($manifest, JSON_UNESCAPED_SLASHES), 'manifest_signature' => $signature, 'sealed' => (string) $bundle['sealed'],
             'election_count' => (int) $bundle['export']->election_count, 'operational_export_id' => (string) $bundle['export']->id,

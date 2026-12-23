@@ -56,14 +56,14 @@ class DisplayAlerts
     public function raise(string $audienceKind, ?string $audienceId, string $title, string $body = '', string $level = 'info', ?string $presentation = null, string $source = 'system', ?string $byUserId = null, ?int $minutes = null): string
     {
         if (! in_array($audienceKind, self::AUDIENCES, true) || ! in_array($level, self::LEVELS, true)) {
-            throw new InvalidArgumentException('Unknown alert audience or level.');
+            throw new InvalidArgumentException(__('Unknown alert audience or level.'));
         }
         if ($audienceKind !== 'node' && ($audienceId === null || $audienceId === '')) {
-            throw new InvalidArgumentException('This alert needs a person or a household.');
+            throw new InvalidArgumentException(__('This alert needs a person or a household.'));
         }
         $title = mb_substr(trim($title), 0, 120);
         if ($title === '') {
-            throw new InvalidArgumentException('An alert needs a title.');
+            throw new InvalidArgumentException(__('An alert needs a title.'));
         }
         $id = (string) Str::uuid();
         $presentation = in_array($presentation, self::PRESENTATIONS, true) ? $presentation : ($level === 'urgent' ? 'full' : 'banner');

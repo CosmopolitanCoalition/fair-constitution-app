@@ -50,7 +50,7 @@ class SocialSpaceService
         $space = SocialSpace::query()->firstOrCreate(
             ['jurisdiction_id' => $jurisdictionId, 'space_type' => $spaceType, 'is_private' => false],
             [
-                'title' => $spaceType === SocialSpace::TYPE_HALLS ? 'Halls of Governance' : 'Public Square',
+                'title' => $spaceType === SocialSpace::TYPE_HALLS ? __('Halls of Governance') : __('Public Square'),
                 'status' => SocialSpace::STATUS_OPEN,
             ],
         );
@@ -103,7 +103,7 @@ class SocialSpaceService
         // auto-bind partial-unique, which only constrains object-bound subforums).
         return SocialSubforum::query()->firstOrCreate(
             ['space_id' => $space->id, 'governing_object_type' => null, 'governing_object_id' => null],
-            ['title' => 'General Discussion', 'status' => SocialSubforum::STATUS_OPEN],
+            ['title' => __('General Discussion'), 'status' => SocialSubforum::STATUS_OPEN],
         );
     }
 

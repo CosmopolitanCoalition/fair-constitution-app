@@ -29,7 +29,7 @@ class BallotCardController extends Controller
     /** The person approves a card. The ballot is cast once, as the person, through the path the page uses. */
     public function approve(Request $r, string $id, BallotTools $tools): JsonResponse
     {
-        abort_if(DisplaySession::isKiosk($r), 403, self::SHARED_DISPLAY);
+        abort_if(DisplaySession::isKiosk($r), 403, __(self::SHARED_DISPLAY));
         // The order the person set on the card. With none, the order the card holds is cast.
         $d = $r->validate([
             'rankings' => ['nullable', 'array', 'min:1', 'max:300'],
@@ -46,7 +46,7 @@ class BallotCardController extends Controller
     /** The person refuses a card. Nothing is cast, and the choices on the card are destroyed. */
     public function refuse(Request $r, string $id, BallotTools $tools): JsonResponse
     {
-        abort_if(DisplaySession::isKiosk($r), 403, self::SHARED_DISPLAY);
+        abort_if(DisplaySession::isKiosk($r), 403, __(self::SHARED_DISPLAY));
         $refused = $tools->refuse((string) $r->user()->id, $id);
 
         return $this->answer(['ok' => $refused, 'cards' => $tools->cards((string) $r->user()->id)], $refused ? 200 : 409);

@@ -52,7 +52,7 @@ class ChangeLabController extends Controller
         $this->ownerOnly($r);
         $this->switchedOn();
         $res = $this->lab->openCopy((string) $r->user()->id);
-        abort_unless($res['ok'], 422, $res['error'] ?: 'The working copy could not be opened.');
+        abort_unless($res['ok'], 422, $res['error'] ?: __('The working copy could not be opened.'));
 
         return response()->json($this->state($r));
     }
@@ -75,7 +75,7 @@ class ChangeLabController extends Controller
         $this->switchedOn();
         $d = $r->validate(['request' => 'required|string|max:4000']);
         $res = $this->lab->fileAgent((string) $r->user()->id, $d['request']);
-        abort_if($res['run'] === null, 422, $res['refused'] === 'no-agent' ? 'No coding agent program is installed on the box.' : 'The coding agent of the lab cannot take a request now.');
+        abort_if($res['run'] === null, 422, $res['refused'] === 'no-agent' ? __('No coding agent program is installed on the box.') : __('The coding agent of the lab cannot take a request now.'));
 
         return response()->json(['run' => $res['run']] + $this->state($r));
     }
@@ -97,7 +97,7 @@ class ChangeLabController extends Controller
     {
         $this->ownerOnly($r);
         $this->installed();
-        abort_unless($this->lab->reject((string) $r->user()->id, $id), 409, 'This change is not waiting for a decision.');
+        abort_unless($this->lab->reject((string) $r->user()->id, $id), 409, __('This change is not waiting for a decision.'));
 
         return response()->json($this->state($r));
     }
@@ -110,7 +110,7 @@ class ChangeLabController extends Controller
         $d = $r->validate(['code' => 'nullable|string|max:20']);
         $this->twoFactor->demand((string) $r->user()->id, $d['code'] ?? null);
         $id = $this->lab->fileRollback((string) $r->user()->id);
-        abort_if($id === null, 409, 'There is no applied change to roll back, or another change is on its way.');
+        abort_if($id === null, 409, __('There is no applied change to roll back, or another change is on its way.'));
 
         return response()->json(['rolled' => $id] + $this->state($r));
     }
@@ -118,18 +118,18 @@ class ChangeLabController extends Controller
     /** The node owner on their own signed-in session, the same check as the admin command mode. */
     private function ownerOnly(Request $r): void
     {
-        abort_unless($this->lab->mayUse($r), 403, 'Only the box owner uses the change lab, from their own signed-in device.');
+        abort_unless($this->lab->mayUse($r), 403, __('Only the box owner uses the change lab, from their own signed-in device.'));
     }
 
     private function installed(): void
     {
-        abort_unless($this->lab->ready(), 422, 'This box cannot keep the change lab yet. Run the database update first.');
+        abort_unless($this->lab->ready(), 422, __('This box cannot keep the change lab yet. Run the database update first.'));
     }
 
     private function switchedOn(): void
     {
         $this->installed();
-        abort_unless($this->lab->enabled(), 422, 'The change lab is switched off. Switch it on first.');
+        abort_unless($this->lab->enabled(), 422, __('The change lab is switched off. Switch it on first.'));
     }
 
     /** @return array<string, mixed> */

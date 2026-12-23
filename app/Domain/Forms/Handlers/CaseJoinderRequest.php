@@ -62,12 +62,12 @@ class CaseJoinderRequest implements FormHandler
                 ->first();
 
             if ($joinder === null) {
-                throw new ConstitutionalViolation('F-ADV-005 answers an invitation of this case. None is named.', 'CGA Forms Catalog');
+                throw new ConstitutionalViolation(__('F-ADV-005 answers an invitation of this case. None is named.'), 'CGA Forms Catalog');
             }
 
             $joinder = $this->joinders->answer($joinder, $actor, $action === 'accept');
         } else {
-            throw new ConstitutionalViolation('F-ADV-005 asks to join a case, or accepts or declines an invitation.', 'CGA Forms Catalog');
+            throw new ConstitutionalViolation(__('F-ADV-005 asks to join a case, or accepts or declines an invitation.'), 'CGA Forms Catalog');
         }
 
         return [

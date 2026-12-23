@@ -46,25 +46,25 @@ class DisplayController extends Controller
         $household = $this->display->household($r);
         abort_unless($this->display->isMember($household, $d['user_id']), 404);
         if (! $this->display->hasPin($d['user_id'])) {
-            return response()->json(['message' => 'This person has no display PIN yet. They set one on their own Security page.'], 422);
+            return response()->json(['message' => __('This person has no display PIN yet. They set one on their own Security page.')], 422);
         }
         [$short, $day] = ['display-pin:'.$d['user_id'], 'display-pin-day:'.$d['user_id']];
         if (RateLimiter::tooManyAttempts($short, self::TRIES_SHORT) || RateLimiter::tooManyAttempts($day, self::TRIES_DAY)) {
             $wait = max(RateLimiter::availableIn($short), RateLimiter::tooManyAttempts($day, self::TRIES_DAY) ? RateLimiter::availableIn($day) : 0);
 
-            return response()->json(['message' => 'Too many wrong tries. Wait, then try again.', 'retry_after' => $wait], 429);
+            return response()->json(['message' => __('Too many wrong tries. Wait, then try again.'), 'retry_after' => $wait], 429);
         }
         // Each try is counted before the PIN is checked, so tries sent at the same moment cannot pass the limit together.
         $shortTries = RateLimiter::hit($short, 900);
         $dayTries = RateLimiter::hit($day, 86400);
         if ($shortTries > self::TRIES_SHORT || $dayTries > self::TRIES_DAY) {
-            return response()->json(['message' => 'Too many wrong tries. Wait, then try again.', 'retry_after' => max(RateLimiter::availableIn($short), $dayTries > self::TRIES_DAY ? RateLimiter::availableIn($day) : 0)], 429);
+            return response()->json(['message' => __('Too many wrong tries. Wait, then try again.'), 'retry_after' => max(RateLimiter::availableIn($short), $dayTries > self::TRIES_DAY ? RateLimiter::availableIn($day) : 0)], 429);
         }
         if (! $this->display->checkPin($d['user_id'], $d['pin'])) {
             // Lane sec-signin (W-0655): the wrong PIN is recorded for the member, who reads it on the Security page.
             app(\App\Services\Auth\SecretTries::class)->record('display_pin', 'wrong', $d['user_id'], $r, $d['user_id']);
 
-            return response()->json(['message' => 'That PIN is not right.'], 422);
+            return response()->json(['message' => __('That PIN is not right.')], 422);
         }
         RateLimiter::clear($short);
         RateLimiter::clear($day);
@@ -92,7 +92,7 @@ class DisplayController extends Controller
         ]);
         $household = $this->display->household($r);
         $userId = $passkeys->assert($r, $d['id'], $d['clientDataJSON'], $d['authenticatorData'], $d['signature']);
-        abort_unless($userId !== null && $this->display->isMember($household, $userId), 422, 'That passkey was not accepted.');
+        abort_unless($userId !== null && $this->display->isMember($household, $userId), 422, __('That passkey was not accepted.'));
 
         return $this->switchTo($r, $userId, $household, 'passkey');
     }
@@ -102,9 +102,9 @@ class DisplayController extends Controller
     {
         $this->kiosk($r);
         $household = $this->display->household($r);
-        abort_unless($this->display->canUnlock($household), 422, 'Nobody in the household has a display PIN or a passkey yet. Set one first, so the display can be unlocked after the guest.');
+        abort_unless($this->display->canUnlock($household), 422, __('Nobody in the household has a display PIN or a passkey yet. Set one first, so the display can be unlocked after the guest.'));
         // Setup flow S5.2a (W-0781): the household head may say no to screen guests.
-        abort_unless(\App\Support\BoxChoices::screenGuests($household), 403, 'This household does not let screen guests use its screens.');
+        abort_unless(\App\Support\BoxChoices::screenGuests($household), 403, __('This household does not let screen guests use its screens.'));
         $this->display->enterGuest($r);
 
         return response()->json(['redirect' => '/display/guest']);
@@ -123,7 +123,7 @@ class DisplayController extends Controller
     /** What the household shares with guests, as data. */
     public function guestData(Request $r)
     {
-        abort_unless(DisplaySession::isGuest($r), 403, 'This is for guest mode only.');
+        abort_unless(DisplaySession::isGuest($r), 403, __('This is for guest mode only.'));
 
         return $this->display->shared($this->display->household($r));
     }
@@ -173,7 +173,7 @@ class DisplayController extends Controller
     /** The operator sets the idle wait, in minutes. Zero turns the idle timer off. */
     public function setIdle(Request $r)
     {
-        abort_unless(DisplaySession::operator($r), 403, 'Only the operator of this box sets the idle time, from a full sign-in.');
+        abort_unless(DisplaySession::operator($r), 403, __('Only the operator of this box sets the idle time, from a full sign-in.'));
         $max = (int) config('display.idle_max_minutes', 720);
         $d = $r->validate(['minutes' => "required|integer|min:0|max:$max"]);
         $this->display->setIdleMinutes((int) $d['minutes'], (string) $r->user()->id);
@@ -186,7 +186,7 @@ class DisplayController extends Controller
     {
         $this->ownDevice($r);
         $d = $r->validate(['pin' => 'required|string|max:8', 'password' => 'required|string']);
-        abort_unless(Hash::check($d['password'], (string) $r->user()->password), 422, 'Password is not correct.');
+        abort_unless(Hash::check($d['password'], (string) $r->user()->password), 422, __('Password is not correct.'));
         $problem = $this->display->pinProblem($d['pin']);
         abort_if($problem !== null, 422, (string) $problem);
         $uid = (string) $r->user()->id;
@@ -208,9 +208,9 @@ class DisplayController extends Controller
     private function switchTo(Request $r, string $userId, string $household, string $by)
     {
         // Lane pair-surfaces (W-0532): a person signs in only on a screen of level S3. A screen below S3 shows shared things only.
-        abort_unless(app(\App\Services\Devices\DeviceIdentity::class)->maySignIn($r), 403, 'This screen shows only shared things. Nobody can sign in on it.');
+        abort_unless(app(\App\Services\Devices\DeviceIdentity::class)->maySignIn($r), 403, __('This screen shows only shared things. Nobody can sign in on it.'));
         $user = User::query()->find($userId);
-        abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 422, 'That account is not available.');
+        abort_unless($user && ! in_array((string) $user->status, ['closed', 'deceased'], true), 422, __('That account is not available.'));
         $this->display->become($r, $user, $household, $by);
         // Lane people-at-screen (W-0538): the display opens on the person's own place there, or on the start page.
         $to = app(\App\Services\Display\DisplayPlaces::class)->pathFor((string) $user->id, DisplaySession::key($r));
@@ -238,12 +238,12 @@ class DisplayController extends Controller
 
     private function kiosk(Request $r): void
     {
-        abort_unless(DisplaySession::isKiosk($r), 403, 'Only a shared display can do this.');
+        abort_unless(DisplaySession::isKiosk($r), 403, __('Only a shared display can do this.'));
     }
 
     /** The PIN is changed from the person's own sign-in, never from a display that a PIN, a guest or a lock holds. */
     private function ownDevice(Request $r): void
     {
-        abort_if(DisplaySession::mode($r) !== null || DisplaySession::openedByPin($r), 403, 'Change your display PIN from your own device.');
+        abort_if(DisplaySession::mode($r) !== null || DisplaySession::openedByPin($r), 403, __('Change your display PIN from your own device.'));
     }
 }

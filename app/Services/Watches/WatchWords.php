@@ -77,7 +77,7 @@ class WatchWords
             [$priority, $t] = [1, $m[1]];
         }
         if (preg_match('/^'.self::LEAD.'$|^'.self::LEAD.' (?:when|if|once|as soon as|whenever)$/', $t)) {
-            return ['ask' => self::QUESTION];
+            return ['ask' => __(self::QUESTION)];
         }
         // "tell me 10 minutes before my dentist appointment starts"
         if (preg_match('/^'.self::LEAD.' (.+?) before (?:my |the )?(.+?)(?: starts| begins)?$/', $t, $m) && ($lead = TimerWords::duration($m[1])) !== null) {
@@ -100,7 +100,7 @@ class WatchWords
         $rest = $tail['rest'];
         $spec = self::timer($rest) ?? self::calendar($rest) ?? self::threshold($rest) ?? self::device($rest);
         if ($spec === null || ($spec['subject'] === '' && $spec['kind'] !== 'timer')) {
-            return ['ask' => self::QUESTION];
+            return ['ask' => __(self::QUESTION)];
         }
 
         return $spec + self::common($tail, $priority);

@@ -71,10 +71,7 @@ class CurrencyService
     {
         if ($issuer->parent_id !== null) {
             throw new ConstitutionalViolation(
-                sprintf(
-                    'Currency is reserved to the most encompassing Jurisdiction; [%s] has a parent and may not issue one.',
-                    $issuer->slug ?? $issuer->id
-                ),
+                __('Currency is reserved to the most encompassing Jurisdiction; [:slug] has a parent and may not issue one.', ['slug' => $issuer->slug ?? $issuer->id]),
                 'Art. V §5'
             );
         }

@@ -48,7 +48,7 @@ class VideoUploadController extends Controller
         ]);
 
         if (! Schema::hasTable('media_uploads')) {
-            return $this->refusal(new VideoUploadRefused('not_ready', 'This box needs its database update before it can take uploads.', 503));
+            return $this->refusal(new VideoUploadRefused('not_ready', __('This box needs its database update before it can take uploads.'), 503));
         }
 
         try {

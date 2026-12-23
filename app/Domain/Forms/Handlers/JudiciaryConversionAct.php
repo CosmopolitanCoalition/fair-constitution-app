@@ -59,7 +59,7 @@ class JudiciaryConversionAct implements FormHandler
             'propose' => $this->propose($actor, $payload),
             'open_constituent_consent' => $this->openConstituentConsent($actor, $payload),
             default => throw new ConstitutionalViolation(
-                "Unknown F-LEG-018 action [{$action}].",
+                __('Unknown F-LEG-018 action [:action].', ['action' => $action]),
                 'CGA Forms Catalog (F-LEG-018)'
             ),
         };
@@ -90,7 +90,7 @@ class JudiciaryConversionAct implements FormHandler
 
         if ($process === null) {
             throw new ConstitutionalViolation(
-                'F-LEG-018 consent opening names a live constituent process (process_id).',
+                __('F-LEG-018 consent opening names a live constituent process (process_id).'),
                 'Art. VII · as implemented'
             );
         }

@@ -39,7 +39,7 @@ class HostHealth
         $up = intdiv($d, 86400).' days '.intdiv($d % 86400, 3600).' hours';
         $disk = collect($s['disks'])->map(fn ($x) => $x['label'].' disk '.$x['pct'].' percent full')->implode(', ');
 
-        return "Load is {$s['load'][0]} on {$s['cores']} cores. Memory is {$s['memory']['pct']} percent used. Swap is {$s['swap']['pct']} percent used. {$disk}. Up for {$up}.";
+        return __('Load is :load on :cores cores. Memory is :pct percent used. Swap is :pct_2 percent used. :disk. Up for :up.', ['load' => $s['load'][0], 'cores' => $s['cores'], 'pct' => $s['memory']['pct'], 'pct_2' => $s['swap']['pct'], 'disk' => $disk, 'up' => $up]);
     }
 
     /** @return array{total: int, available: int, swap_total: int, swap_free: int} */

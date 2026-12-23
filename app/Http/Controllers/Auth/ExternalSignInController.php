@@ -51,12 +51,12 @@ class ExternalSignInController extends Controller
                 return redirect('/login')->with('status', $refusal);
             }
             if (! $request->boolean('terms')) {
-                return redirect('/register')->with('status', 'Confirm the terms to continue.');
+                return redirect('/register')->with('status', __('Confirm the terms to continue.'));
             }
         }
         $begin = $oidc->begin($provider, $this->callbackUrl($slug));
         if ($begin === null) {
-            return $this->back($request, 'That sign-in service did not answer.');
+            return $this->back($request, __('That sign-in service did not answer.'));
         }
         $request->session()->put('external_signin', [
             'slug' => $slug, 'intent' => $intent, 'state' => $begin['state'], 'nonce' => $begin['nonce'], 'verifier' => $begin['verifier'], 'at' => time(),
@@ -72,11 +72,11 @@ class ExternalSignInController extends Controller
         if (! is_array($flow) || $flow['slug'] !== $slug || time() - (int) $flow['at'] > 600
             || ! is_string($request->query('state')) || ! hash_equals((string) $flow['state'], (string) $request->query('state'))
             || ! is_string($request->query('code'))) {
-            return $this->back($request, 'The sign-in did not complete. Try again.');
+            return $this->back($request, __('The sign-in did not complete. Try again.'));
         }
         $claims = $oidc->finish($provider, (string) $request->query('code'), $this->callbackUrl($slug), (string) $flow['verifier'], (string) $flow['nonce']);
         if ($claims === null) {
-            return $this->back($request, 'The sign-in service did not confirm who you are.');
+            return $this->back($request, __('The sign-in service did not confirm who you are.'));
         }
         $subject = mb_substr((string) $claims['sub'], 0, 255);
         $email = isset($claims['email']) && is_string($claims['email']) ? mb_strtolower(trim($claims['email'])) : null;
@@ -86,19 +86,19 @@ class ExternalSignInController extends Controller
         // Link: a signed-in person attaches this outside account to themselves.
         if ($request->user()) {
             if ($identity && (string) $identity->user_id !== (string) $request->user()->id) {
-                return redirect('/connections/security')->with('status', 'That outside account is linked to another person here.');
+                return redirect('/connections/security')->with('status', __('That outside account is linked to another person here.'));
             }
             if (! $identity) {
                 $this->link((string) $request->user()->id, $provider, $subject, $email, $display);
             }
 
-            return redirect('/connections/security')->with('status', $provider->name.' is linked.');
+            return redirect('/connections/security')->with('status', __(':name is linked.', ['name' => $provider->name]));
         }
 
         if ($identity) {
             $user = User::query()->find($identity->user_id);
             if (! $user || in_array((string) $user->status, ['closed', 'deceased'], true)) {
-                return redirect('/login')->with('status', 'That account is not available.');
+                return redirect('/login')->with('status', __('That account is not available.'));
             }
             DB::table('user_identities')->where('id', $identity->id)->update(['last_used_at' => now(), 'updated_at' => now()]);
 
@@ -106,16 +106,16 @@ class ExternalSignInController extends Controller
         }
 
         if ($flow['intent'] !== 'register' || ! $provider->allow_registration) {
-            return redirect('/login')->with('status', 'No account here is linked to that sign-in. Sign in with your password and link it under Connections, or register.');
+            return redirect('/login')->with('status', __('No account here is linked to that sign-in. Sign in with your password and link it under Connections, or register.'));
         }
         if (($refusal = RegistrationGate::refusal($request)) !== null) {
             return redirect('/login')->with('status', $refusal);
         }
         if ($email === null || ($claims['email_verified'] ?? null) === false || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return redirect('/register')->with('status', 'That service did not give a verified email. Register with an email and password, then link it.');
+            return redirect('/register')->with('status', __('That service did not give a verified email. Register with an email and password, then link it.'));
         }
         if (DB::table('users')->where('email', $email)->exists()) {
-            return redirect('/login')->with('status', 'An account with that email exists. Sign in with your password and link this service under Connections.');
+            return redirect('/login')->with('status', __('An account with that email exists. Sign in with your password and link this service under Connections.'));
         }
 
         // The same filing as the register form (F-IND-001). The password is random: the person signs in
@@ -127,7 +127,7 @@ class ExternalSignInController extends Controller
         $user = User::query()->findOrFail($result->recorded['user_id']);
         $this->link((string) $user->id, $provider, $subject, $email, $display);
 
-        return $this->openSession($request, $user, false)->with('status', 'Account created through '.$provider->name.'.');
+        return $this->openSession($request, $user, false)->with('status', __('Account created through :name.', ['name' => $provider->name]));
     }
 
     private function link(string $userId, object $provider, string $subject, ?string $email, ?string $display): void

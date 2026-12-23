@@ -131,7 +131,7 @@ class ClockService
         $clock = Clock::query()->find($clockId);
 
         if ($clock === null) {
-            throw new InvalidArgumentException("Unknown clock [{$clockId}]: registry seeded?");
+            throw new InvalidArgumentException(__('Unknown clock [:clock_id]: registry seeded?', ['clock_id' => $clockId]));
         }
 
         return DB::transaction(function () use ($clock, $jurisdictionId, $subjectType, $subjectId, $firesAt, $payload) {

@@ -95,21 +95,21 @@ class NodeMailKeys
     {
         $domain = strtolower(trim($domain));
         if (! $this->ready() || ! function_exists('openssl_pkey_new')) {
-            return 'This box cannot make a signing key.';
+            return __('This box cannot make a signing key.');
         }
         $holder = $this->holder($domain);
         if ($holder === null || ! $this->owners->manages($by, $holder['type'], $holder['id'])) {
-            return 'You cannot make the signing key of that domain.';
+            return __('You cannot make the signing key of that domain.');
         }
         $key = @openssl_pkey_new(['private_key_bits' => self::BITS, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
         $private = '';
         if ($key === false || ! @openssl_pkey_export($key, $private)) {
-            return 'The signing key could not be made.';
+            return __('The signing key could not be made.');
         }
         $details = openssl_pkey_get_details($key);
         $public = is_array($details) ? (string) ($details['key'] ?? '') : '';
         if ($public === '') {
-            return 'The signing key could not be made.';
+            return __('The signing key could not be made.');
         }
 
         $id = (string) Str::uuid();

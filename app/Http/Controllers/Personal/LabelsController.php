@@ -62,7 +62,7 @@ class LabelsController extends Controller
         ]);
         $uid = (string) $r->user()->id;
         $row = $this->labels->update($uid, $id, $d);
-        abort_if($row === null, 404, 'That label was not found.');
+        abort_if($row === null, 404, __('That label was not found.'));
         abort_if(is_string($row), 422, is_string($row) ? $row : '');
 
         return ['data' => $this->labels->shape($row, $uid)];
@@ -71,7 +71,7 @@ class LabelsController extends Controller
     public function destroy(Request $r, string $id)
     {
         $done = $this->labels->remove((string) $r->user()->id, $id);
-        abort_if($done === null, 404, 'That label was not found.');
+        abort_if($done === null, 404, __('That label was not found.'));
         abort_if(is_string($done), 422, is_string($done) ? $done : '');
 
         return response()->noContent();
@@ -82,7 +82,7 @@ class LabelsController extends Controller
     {
         $d = $this->itemRules($r);
         $done = $this->labels->attach((string) $r->user()->id, $id, $d['kind'], $d['key']);
-        abort_if($done === null, 404, 'That label or that item was not found.');
+        abort_if($done === null, 404, __('That label or that item was not found.'));
         abort_if(is_string($done), 422, is_string($done) ? $done : '');
 
         return ['ok' => true];
@@ -93,7 +93,7 @@ class LabelsController extends Controller
     {
         $d = $this->itemRules($r);
         $done = $this->labels->detach((string) $r->user()->id, $id, $d['kind'], $d['key']);
-        abort_if($done === null, 404, 'That label is not on that item.');
+        abort_if($done === null, 404, __('That label is not on that item.'));
 
         return ['ok' => true];
     }
@@ -116,7 +116,7 @@ class LabelsController extends Controller
     {
         $uid = (string) $r->user()->id;
         $label = $this->labels->find($uid, $id);
-        abort_if($label === null, 404, 'That project was not found.');
+        abort_if($label === null, 404, __('That project was not found.'));
 
         return Inertia::render('Personal/Project', ['label' => $this->labels->shape($label, $uid)]);
     }
@@ -126,7 +126,7 @@ class LabelsController extends Controller
     {
         $uid = (string) $r->user()->id;
         $label = $this->labels->find($uid, $id);
-        abort_if($label === null, 404, 'That project was not found.');
+        abort_if($label === null, 404, __('That project was not found.'));
 
         return ['label' => $this->labels->shape($label, $uid), 'items' => $this->labels->items($uid, $label), 'page' => Labels::PAGE];
     }

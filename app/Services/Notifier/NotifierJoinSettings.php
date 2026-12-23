@@ -58,7 +58,7 @@ class NotifierJoinSettings
     public function save(string $userId, array $choices): array|string
     {
         if (! self::ready()) {
-            return 'This box has not run its database update yet.';
+            return __('This box has not run its database update yet.');
         }
         $set = [];
         if (array_key_exists('alarms_in_quiet', $choices)) {
@@ -67,7 +67,7 @@ class NotifierJoinSettings
         if (array_key_exists('presence_entity', $choices)) {
             $entity = strtolower(trim((string) ($choices['presence_entity'] ?? '')));
             if ($entity !== '' && preg_match(self::ENTITY, $entity) !== 1) {
-                return 'Name a person or a device tracker of Home Assistant, for example person.sam.';
+                return __('Name a person or a device tracker of Home Assistant, for example person.sam.');
             }
             $set['presence_entity'] = $entity === '' ? null : $entity;
             $set['presence_polled_at'] = null;

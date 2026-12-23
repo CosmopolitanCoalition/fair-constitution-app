@@ -41,14 +41,14 @@ class JudgmentVotes
     {
         if ($case->status !== CourtCase::STATUS_DELIBERATION) {
             throw new ConstitutionalViolation(
-                'A judge votes on the judgment while the case is in deliberation.',
+                __('A judge votes on the judgment while the case is in deliberation.'),
                 'Art. IV §4'
             );
         }
 
         if ($case->jury_id !== null) {
             throw new ConstitutionalViolation(
-                'The jury decides this case. The judges of its panel do not vote on the verdict.',
+                __('The jury decides this case. The judges of its panel do not vote on the verdict.'),
                 'Art. IV §4'
             );
         }
@@ -65,7 +65,7 @@ class JudgmentVotes
 
         if (! in_array($outcome, CaseService::lawfulOutcomes($case), true)) {
             throw new ConstitutionalViolation(
-                sprintf('Outcome [%s] is not a lawful %s verdict.', $outcome, $case->kind),
+                __('Outcome [:outcome] is not a lawful :kind verdict.', ['outcome' => $outcome, 'kind' => $case->kind]),
                 'Art. IV §4'
             );
         }
@@ -81,7 +81,7 @@ class JudgmentVotes
 
             if ($already) {
                 throw new ConstitutionalViolation(
-                    'A judge votes once on a judgment. Your vote is on the record.',
+                    __('A judge votes once on a judgment. Your vote is on the record.'),
                     'Art. IV §4'
                 );
             }

@@ -51,13 +51,13 @@ final class AccountGuide
             ? DB::table('user_integrations')->where('user_id', (string) $holder->userId())->where('provider', $kind)->first(['last_status', 'last_message', 'enabled'])
             : null;
         if ($row === null) {
-            return $out + ['done' => false, 'words' => 'Your '.$name.' is not connected yet. Open its setup page, finish it there, then come back here.'];
+            return $out + ['done' => false, 'words' => __('Your :name is not connected yet. Open its setup page, finish it there, then come back here.', ['name' => $name])];
         }
-        $words = 'Your '.$name.' is saved on this box.';
+        $words = __('Your :name is saved on this box.', ['name' => $name]);
         if ($row->last_status === 'ok') {
-            $words .= ' Its last check worked.';
+            $words .= ' '.__('Its last check worked.');
         } elseif ($row->last_status === 'failed') {
-            $words .= ' Its last check did not work: '.rtrim((string) $row->last_message, '.').'.';
+            $words .= ' '.__('Its last check did not work: :last_message.', ['last_message' => rtrim((string) $row->last_message, '.')]);
         }
 
         return $out + ['done' => true, 'words' => $words];
@@ -67,6 +67,6 @@ final class AccountGuide
     {
         $r = $this->check->run((string) $holder->userId(), $this->kind($p));
 
-        return $r['ok'] ? ['status' => 'accepted', 'words' => 'The connection works. '.$r['message']] : ['status' => 'refused', 'reason' => $r['message']];
+        return $r['ok'] ? ['status' => 'accepted', 'words' => __('The connection works.').' '.$r['message']] : ['status' => 'refused', 'reason' => $r['message']];
     }
 }

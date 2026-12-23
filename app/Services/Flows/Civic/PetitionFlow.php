@@ -179,11 +179,11 @@ final class PetitionFlow
     private function ballot(array $payload): array
     {
         if (! \App\Services\Flows\Practice\Rehearsal::open()) {
-            return ['status' => 'refused', 'reason' => 'A real petition goes on to the ballot by the court\'s review and the election calendar.'];
+            return ['status' => 'refused', 'reason' => __('A real petition goes on to the ballot by the court\'s review and the election calendar.')];
         }
         $p = is_string($payload['petition_id'] ?? null) ? Petition::query()->find($payload['petition_id']) : null;
         if ($p === null) {
-            return ['status' => 'refused', 'reason' => 'No petition.'];
+            return ['status' => 'refused', 'reason' => __('No petition.')];
         }
         try {
             app(\App\Services\PetitionService::class)->stubConstitutionalReview($p);

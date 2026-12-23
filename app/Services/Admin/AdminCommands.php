@@ -143,7 +143,7 @@ class AdminCommands
         if (! $this->mayUse($request)) {
             // The owner on a shared display is told why. Anyone else gets the usual assistant.
             return DisplaySession::operator($request)
-                ? ['text' => 'Maintenance actions do not run on a shared display. Use your own device.', 'mode' => 'router', 'tool' => 'admin', 'denied' => 'admin-display']
+                ? ['text' => __('Maintenance actions do not run on a shared display. Use your own device.'), 'mode' => 'router', 'tool' => 'admin', 'denied' => 'admin-display']
                 : null;
         }
         $res = $this->ask((string) $request->user()->id, $asked['action'], $asked['args'], 'chat');
@@ -166,7 +166,7 @@ class AdminCommands
     {
         $action = $this->action($actionId);
         if ($action === null) {
-            return ['status' => 'refused', 'text' => 'That is not one of the maintenance actions. Nothing was run.', 'run_id' => null, 'approval' => null];
+            return ['status' => 'refused', 'text' => __('That is not one of the maintenance actions. Nothing was run.'), 'run_id' => null, 'approval' => null];
         }
         try {
             $args = $action->check($args);
@@ -192,14 +192,14 @@ class AdminCommands
         $approval = $waiting ? $this->approvals->find($userId, (string) $waiting->approval_id) : null;
         if (! $approval || $approval->status !== 'pending') {
             $approval = $this->approvals->create($userId, ['kind' => 'admin', 'title' => mb_substr('Run: '.$action->name(), 0, 200),
-                'detail' => $action->description()."\nThis will run: ".$preview, 'risk' => 'high', 'minutes' => self::APPROVAL_MINUTES]);
+                'detail' => $action->description()."\n".__('This will run: :preview', ['preview' => $preview]), 'risk' => 'high', 'minutes' => self::APPROVAL_MINUTES]);
             $id = (string) Str::uuid();
             DB::table('admin_command_runs')->insert(['id' => $id, 'status' => 'waiting', 'approval_id' => $approval->id, 'expires_at' => $approval->expires_at] + $row);
         } else {
             $id = (string) $waiting->id;
         }
 
-        return ['status' => 'waiting', 'text' => 'That changes something on this box, so it needs your approval. Read what will run, then approve or reject it on your screen.', 'run_id' => $id,
+        return ['status' => 'waiting', 'text' => __('That changes something on this box, so it needs your approval. Read what will run, then approve or reject it on your screen.'), 'run_id' => $id,
             'approval' => ['id' => (string) $approval->id, 'title' => (string) $approval->title, 'detail' => $approval->detail, 'risk' => (string) $approval->risk, 'expires_at' => (string) $approval->expires_at]];
     }
 
@@ -231,7 +231,7 @@ class AdminCommands
         $row = DB::table('admin_command_runs')->where('approval_id', $approvalId)->where('user_id', $userId)->first();
         $action = $this->action((string) $row->action);
         [$ok, $text] = $action === null
-            ? [false, 'That action is no longer in the catalogue. Nothing was run.']
+            ? [false, __('That action is no longer in the catalogue. Nothing was run.')]
             : $this->execute($action, json_decode((string) $row->args, true) ?: []);
         DB::table('admin_command_runs')->where('id', $row->id)->update(['status' => $ok ? 'done' : 'failed', 'output' => $text, 'finished_at' => now(), 'updated_at' => now()]);
         if (Schema::hasColumn('assistant_approvals', 'result')) {
@@ -291,7 +291,7 @@ class AdminCommands
         $text = (string) preg_replace('/((?:token|secret|passw(?:or)?d|api[_-]?key|authorization|bearer)\s*[=:]\s*)\S+/i', '$1[hidden]', $text);
         $lines = preg_split('/\R/', trim($text)) ?: [];
         if (count($lines) > self::OUTPUT_LINES) {
-            $lines = array_merge(array_slice($lines, 0, self::OUTPUT_LINES), ['(The rest is left out.)']);
+            $lines = array_merge(array_slice($lines, 0, self::OUTPUT_LINES), [__('(The rest is left out.)')]);
         }
 
         return mb_substr(implode("\n", $lines), 0, self::OUTPUT_CHARS);

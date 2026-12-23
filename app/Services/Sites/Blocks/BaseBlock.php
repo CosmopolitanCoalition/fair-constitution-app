@@ -36,7 +36,7 @@ abstract class BaseBlock implements SiteBlock
         $value = $input[$key] ?? null;
         $id = is_string($value) && Str::isUuid($value) ? strtolower($value) : null;
         if ($id !== null && ! $ctx->hasFile($id)) {
-            throw new SiteRefused('That picture is not on this site. Add it to the site first.');
+            throw new SiteRefused(__('That picture is not on this site. Add it to the site first.'));
         }
         if ($id === null && $required) {
             throw new SiteRefused('Choose a picture.');

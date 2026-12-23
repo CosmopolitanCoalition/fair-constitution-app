@@ -63,7 +63,7 @@ class BoxDriveStream
     public function open(array $body, ?string $range, int $seconds): array
     {
         if (! $this->box->available()) {
-            return [503, [], ['error' => 'This box has no device service.']];
+            return [503, [], ['error' => __('This box has no device service.')]];
         }
         try {
             $headers = ['X-Device-Token' => (string) config('services.device.token')];
@@ -73,7 +73,7 @@ class BoxDriveStream
             $res = Http::timeout($seconds)->withOptions(['stream' => true])->withHeaders($headers)
                 ->post(rtrim((string) config('services.device.url'), '/').'/drives/read', $body);
         } catch (\Throwable) {
-            return [502, [], ['error' => 'The device service of this box did not answer.']];
+            return [502, [], ['error' => __('The device service of this box did not answer.')]];
         }
         $status = $res->status();
         if ($status !== 200 && $status !== 206) {
@@ -102,18 +102,18 @@ class BoxDriveStream
     public function chunk(array $body, int $start, int $length, int $seconds): array
     {
         if (! $this->box->available()) {
-            return [503, '', null, 'This box has no device service.'];
+            return [503, '', null, __('This box has no device service.')];
         }
         try {
             $res = Http::timeout($seconds)->withHeaders(['X-Device-Token' => (string) config('services.device.token'), 'Range' => 'bytes='.$start.'-'.($start + max(1, $length) - 1)])
                 ->post(rtrim((string) config('services.device.url'), '/').'/drives/read', $body);
         } catch (\Throwable) {
-            return [502, '', null, 'The device service of this box did not answer.'];
+            return [502, '', null, __('The device service of this box did not answer.')];
         }
         if ($res->status() !== 206 && $res->status() !== 200) {
             $json = json_decode((string) $res->body(), true);
 
-            return [$res->status(), '', null, (string) (is_array($json) ? ($json['error'] ?? '') : '') ?: 'The box could not read that file.'];
+            return [$res->status(), '', null, (string) (is_array($json) ? ($json['error'] ?? '') : '') ?: __('The box could not read that file.')];
         }
         $total = preg_match('#/(\d+)$#', (string) $res->header('Content-Range'), $m) ? (int) $m[1] : null;
 

@@ -48,7 +48,7 @@ class HttpDiscordRoleApi implements DiscordRoleApi
     {
         foreach ([$guildId, $discordUserId, $roleId] as $id) {
             if (preg_match('/^[0-9]{15,20}$/', $id) !== 1) {
-                return ['ok' => false, 'gone' => false, 'retry' => false, 'message' => 'An ID of Discord is a number of 15 to 20 digits.'];
+                return ['ok' => false, 'gone' => false, 'retry' => false, 'message' => __('An ID of Discord is a number of 15 to 20 digits.')];
             }
         }
         try {
@@ -56,7 +56,7 @@ class HttpDiscordRoleApi implements DiscordRoleApi
                 ->withUserAgent((string) config('app.name', 'Statecraft').' node')
                 ->{$method}(self::BASE.'/guilds/'.$guildId.'/members/'.$discordUserId.'/roles/'.$roleId);
         } catch (\Throwable) {
-            return ['ok' => false, 'gone' => false, 'retry' => true, 'message' => 'Discord did not answer.'];
+            return ['ok' => false, 'gone' => false, 'retry' => true, 'message' => __('Discord did not answer.')];
         }
 
         return self::read($r);
@@ -72,12 +72,12 @@ class HttpDiscordRoleApi implements DiscordRoleApi
             return ['ok' => false, 'gone' => self::CODES[$code][1], 'retry' => self::CODES[$code][2], 'message' => self::CODES[$code][0]];
         }
         if ($r->status() === 401) {
-            return ['ok' => false, 'gone' => false, 'retry' => false, 'message' => 'Discord refused the bot token. An officer adds the bot account again.'];
+            return ['ok' => false, 'gone' => false, 'retry' => false, 'message' => __('Discord refused the bot token. An officer adds the bot account again.')];
         }
         if ($r->status() === 429 || $r->serverError()) {
-            return ['ok' => false, 'gone' => false, 'retry' => true, 'message' => 'Discord is busy. The box tries again later.'];
+            return ['ok' => false, 'gone' => false, 'retry' => true, 'message' => __('Discord is busy. The box tries again later.')];
         }
 
-        return ['ok' => false, 'gone' => $r->status() === 404, 'retry' => false, 'message' => 'Discord refused the change (answer '.$r->status().').'];
+        return ['ok' => false, 'gone' => $r->status() === 404, 'retry' => false, 'message' => __('Discord refused the change (answer :status).', ['status' => $r->status()])];
     }
 }

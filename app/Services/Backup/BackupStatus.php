@@ -138,7 +138,7 @@ class BackupStatus
             // The people backup also counts the rows in each file.
             $problems = $kind === 'people' ? $this->people->verify($dir) : $this->store->check($dir);
         } catch (\Throwable $e) {
-            $problems = ['The check could not finish: '.mb_substr($e->getMessage(), 0, 300)];
+            $problems = [__('The check could not finish: :error', ['error' => mb_substr($e->getMessage(), 0, 300)])];
         }
         if ($record) {
             DB::table('backup_events')->where('id', $id)->update(['status' => $problems ? 'failed' : 'done', 'files_done' => count($files),

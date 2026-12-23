@@ -22,7 +22,7 @@ class BundleProgramsController extends Controller
     {
         // A guest on a shared display changes nothing.
         DisplaySession::refuseGuestWrite($request);
-        abort_unless(DisplaySession::operator($request) && ! DisplaySession::isKiosk($request), 403, 'Only the box operator starts or stops a program, from their own signed-in device.');
+        abort_unless(DisplaySession::operator($request) && ! DisplaySession::isKiosk($request), 403, __('Only the box operator starts or stops a program, from their own signed-in device.'));
         $data = $request->validate([
             'program' => ['required', 'string', 'max:40'],
             'action' => ['required', 'string', 'in:start,stop,check'],
@@ -30,7 +30,7 @@ class BundleProgramsController extends Controller
         abort_if(BundlePrograms::find($data['program']) === null, 404);
         // Lane bundle-check (W-0747): a start waits while the program's install check holds it and the operator has not confirmed it.
         abort_if($data['action'] === 'start' && ! app(\App\Services\Node\BundleCheck\BundleChecks::class)->cleared($data['program']), 409,
-            'The install check holds this program. Open its check, read the findings and confirm it first.');
+            __('The install check holds this program. Open its check, read the findings and confirm it first.'));
         $problem = $this->programs->request($data['program'], $data['action'], (string) $request->user()->id);
         abort_if($problem !== null, 422, (string) $problem);
 

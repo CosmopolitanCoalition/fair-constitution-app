@@ -66,7 +66,7 @@ class MusicTools
     public function run(string $userId, string $toolId, array $args = []): array
     {
         if (! $this->library->ready()) {
-            return ['text' => 'The music library is not set up on this box yet.', 'data' => []];
+            return ['text' => __('The music library is not set up on this box yet.'), 'data' => []];
         }
 
         return match ($toolId) {
@@ -74,7 +74,7 @@ class MusicTools
             'mus_play' => $this->play($userId, $args),
             'mus_control' => $this->rooms->control($userId, trim((string) ($args['where'] ?? '')), (string) ($args['action'] ?? ''),
                 is_numeric($args['level'] ?? null) ? (int) $args['level'] : null),
-            default => ['text' => 'That tool is not built yet.', 'data' => []],
+            default => ['text' => __('That tool is not built yet.'), 'data' => []],
         };
     }
 
@@ -82,16 +82,16 @@ class MusicTools
     private function find(string $userId, string $query): array
     {
         if ($query === '') {
-            return ['text' => 'Say what to look for: a title, an artist or an album.', 'data' => []];
+            return ['text' => __('Say what to look for: a title, an artist or an album.'), 'data' => []];
         }
         $found = $this->library->search($userId, $query);
         if ($found === []) {
-            return ['text' => 'I found no music for "'.$query.'".', 'data' => ['tracks' => []]];
+            return ['text' => __('I found no music for ":query".', ['query' => $query]), 'data' => ['tracks' => []]];
         }
         $this->remember($userId, array_column($found, 'id'));
         $names = array_map(fn ($t) => $t['title'].($t['artist'] ? ' by '.$t['artist'] : ''), array_slice($found, 0, 5));
 
-        return ['text' => 'I found '.count($found).' '.(count($found) === 1 ? 'track' : 'tracks').': '.implode('; ', $names).'.', 'data' => ['tracks' => $found]];
+        return ['text' => __('I found :count :value: :names.', ['count' => count($found), 'value' => (count($found) === 1 ? 'track' : 'tracks'), 'names' => implode('; ', $names)]), 'data' => ['tracks' => $found]];
     }
 
     /**
@@ -104,7 +104,7 @@ class MusicTools
         $where = trim((string) ($args['where'] ?? ''));
         $ids = $this->resolve($userId, $what);
         if ($ids === null) {
-            return ['text' => in_array($what, self::IT_WORDS, true) ? 'Tell me what to play: a playlist, a title or an artist.' : 'I found no music for "'.$what.'".', 'data' => []];
+            return ['text' => in_array($what, self::IT_WORDS, true) ? __('Tell me what to play: a playlist, a title or an artist.') : __('I found no music for ":what".', ['what' => $what]), 'data' => []];
         }
         $this->remember($userId, $ids);
 

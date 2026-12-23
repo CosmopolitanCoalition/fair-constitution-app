@@ -247,15 +247,11 @@ class FinanceActSchedules
     {
         $measure = $s['amount'] !== null
             ? sprintf('a fixed amount of %s', $s['amount'])
-            : sprintf('%s percent of the declared %s', (rtrim(rtrim(bcmul($s['rate'], '100', 6), '0'), '.') ?: '0'), str_replace('_', ' ', $s['base']));
+            : __(':value percent of the declared :value_2', ['value' => (rtrim(rtrim(bcmul($s['rate'], '100', 6), '0'), '.') ?: '0'), 'value_2' => str_replace('_', ' ', $s['base'])]);
 
         return [
             'Revenue act: '.$s['name'],
-            sprintf(
-                'This act creates the revenue stream "%s" with one levy. The levy is %s. It is owed by %s of this jurisdiction, once each %s, from %s. '
-                .'A return is filed for each period. Filing or paying is never a condition of voting or candidacy, and the levy never attaches to the exercise of a civic right.',
-                $s['name'], $measure, $s['payer_kind'], $s['period_kind'], $s['starts_on']
-            ),
+            __('This act creates the revenue stream ":name" with one levy. The levy is :measure. It is owed by :payer_kind of this jurisdiction, once each :period_kind, from :starts_on. A return is filed for each period. Filing or paying is never a condition of voting or candidacy, and the levy never attaches to the exercise of a civic right.', ['name' => $s['name'], 'measure' => $measure, 'payer_kind' => $s['payer_kind'], 'period_kind' => $s['period_kind'], 'starts_on' => $s['starts_on']]),
         ];
     }
 
@@ -264,11 +260,7 @@ class FinanceActSchedules
     {
         return [
             'Borrowing act: '.$s['purpose'],
-            sprintf(
-                'This act authorises the treasury of this jurisdiction to borrow up to %s for %d months, for this purpose: %s. '
-                .'The treasury officers may draw only what a lender has committed and never more than this amount.',
-                $s['amount'], $s['term_months'], $s['purpose']
-            ),
+            __('This act authorises the treasury of this jurisdiction to borrow up to :amount for :term_months months, for this purpose: :purpose. The treasury officers may draw only what a lender has committed and never more than this amount.', ['amount' => $s['amount'], 'term_months' => $s['term_months'], 'purpose' => $s['purpose']]),
         ];
     }
 

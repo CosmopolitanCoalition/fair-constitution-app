@@ -89,14 +89,14 @@ class CoalitionSeedService
         $foundation = $this->find(self::FOUNDATION_NAME, (string) $home->id);
         if ($foundation === null) {
             $foundation = $this->register($actor, (string) $home->id, self::FOUNDATION_NAME,
-                'A nonprofit foundation for cosmopolitan governance: it publishes the Fair Constitution template and this application, and it holds the governance of the Coalition programme.');
+                __('A nonprofit foundation for cosmopolitan governance: it publishes the Fair Constitution template and this application, and it holds the governance of the Coalition programme.'));
             $written[] = 'foundation';
         }
 
         $coalition = $this->find(self::COALITION_NAME, (string) $home->id);
         if ($coalition === null) {
             $coalition = $this->register($actor, (string) $home->id, self::COALITION_NAME,
-                'A programme of the '.self::FOUNDATION_NAME.': the authoring and operating side, which writes and publishes the template, the application and its education material. It is not a separate legal entity.');
+                __('A programme of the :foundation_name: the authoring and operating side, which writes and publishes the template, the application and its education material. It is not a separate legal entity.', ['foundation_name' => self::FOUNDATION_NAME]));
             $written[] = 'coalition';
         }
 

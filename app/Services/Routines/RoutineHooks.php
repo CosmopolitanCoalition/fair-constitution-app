@@ -37,11 +37,11 @@ final class RoutineHooks
     public function make(string $userId, string $routineId): string|array
     {
         if (! RoutineFlow::ready()) {
-            return 'This box needs a database update before a routine can have a hook address.';
+            return __('This box needs a database update before a routine can have a hook address.');
         }
         $r = DB::table('routines')->where('id', $routineId)->whereNull('deleted_at')->first();
         if (! $r || ! app(RoutineOwners::class)->may($userId, $r)) {
-            return 'That routine is gone.';
+            return __('That routine is gone.');
         }
         $secret = Str::random(self::SECRET_LENGTH);
         DB::table('routines')->where('id', $r->id)->update(['hook_hash' => hash('sha256', $secret), 'hook_hint' => substr($secret, -4), 'updated_at' => now()]);

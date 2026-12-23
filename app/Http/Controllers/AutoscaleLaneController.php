@@ -29,7 +29,7 @@ class AutoscaleLaneController extends Controller
 
         if (! Str::isUuid($lease)
             || ! DB::table('autoscale_worker_leases')->where('id', $lease)->exists()) {
-            return response()->json(['ok' => false, 'error' => 'No such lane.'], 404);
+            return response()->json(['ok' => false, 'error' => __('No such lane.')], 404);
         }
 
         // The stamp is the request of record; the pump's sweep kills any

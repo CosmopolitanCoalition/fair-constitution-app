@@ -70,7 +70,7 @@ class ProvisionRunControl
 
         if (DB::table('autoscale_runs')->whereIn('status', ['queued', 'sizing', 'mapping'])->exists()) {
             return ['ok' => false, 'run_id' => null, 'created' => false,
-                'error' => 'The district maps are still being drawn. Step 4 starts when the map run is done.'];
+                'error' => __('The district maps are still being drawn. Step 4 starts when the map run is done.')];
         }
 
         $run = ProvisionRun::create(['status' => ProvisionRun::STATUS_QUEUED]);
@@ -189,7 +189,7 @@ class ProvisionRunControl
     {
         $run = $this->liveRun();
         if ($run === null) {
-            return ['ok' => false, 'error' => 'No live Step 4 run.'];
+            return ['ok' => false, 'error' => __('No live Step 4 run.')];
         }
         if ($run->halt_requested_at === null) {
             $run->forceFill(['halt_requested_at' => now(), 'updated_at' => now()])->save();
@@ -204,7 +204,7 @@ class ProvisionRunControl
     {
         $run = $this->liveRun() ?? $this->latestRun();
         if ($run === null) {
-            return ['ok' => false, 'run_id' => null, 'error' => 'No Step 4 run to resume.'];
+            return ['ok' => false, 'run_id' => null, 'error' => __('No Step 4 run to resume.')];
         }
 
         Cache::forget('provision.halt_requested');
@@ -259,15 +259,15 @@ class ProvisionRunControl
     {
         $run = $this->latestRun();
         if ($run === null) {
-            return ['ok' => false, 'error' => 'No Step 4 run to roll back.', 'deleted' => []];
+            return ['ok' => false, 'error' => __('No Step 4 run to roll back.'), 'deleted' => []];
         }
         if (in_array($run->status, [ProvisionRun::STATUS_QUEUED, ProvisionRun::STATUS_RUNNING], true) && ! $force) {
-            return ['ok' => false, 'error' => "Run {$run->id} is {$run->status}: halt it first.", 'deleted' => []];
+            return ['ok' => false, 'error' => __('Run :run_id is :status: halt it first.', ['run_id' => $run->id, 'status' => $run->status]), 'deleted' => []];
         }
         $liveLanes = (int) DB::table('provision_worker_leases')
             ->where('last_seen_at', '>', now()->subMinutes(2))->count();
         if ($liveLanes > 0 && ! $force) {
-            return ['ok' => false, 'error' => "{$liveLanes} lane(s) still live: wait for them to park (≤2 min).", 'deleted' => []];
+            return ['ok' => false, 'error' => __(':live_lanes lane(s) still live: wait for them to park (≤2 min).', ['live_lanes' => $liveLanes]), 'deleted' => []];
         }
 
         $deleted = [

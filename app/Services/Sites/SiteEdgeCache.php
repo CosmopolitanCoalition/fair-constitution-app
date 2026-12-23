@@ -78,7 +78,7 @@ class SiteEdgeCache
     public function set(User $by, object $site, ?string $integrationId): ?string
     {
         if (! self::ready()) {
-            return 'This box is not ready for the edge cache yet.';
+            return __('This box is not ready for the edge cache yet.');
         }
         $clear = ['edge_ok' => null, 'edge_message' => null, 'edge_checked_at' => null, 'updated_at' => now()];
         if ($integrationId === null || $integrationId === '') {
@@ -88,10 +88,10 @@ class SiteEdgeCache
         }
         $choice = collect($this->choices($by))->firstWhere('id', strtolower($integrationId));
         if ($choice === null) {
-            return 'Choose one of your own Cloudflare connections.';
+            return __('Choose one of your own Cloudflare connections.');
         }
         if (! $choice['valid']) {
-            return 'That connection is off or has no domain. Open it in the connections area and write the domain, for example example.org.';
+            return __('That connection is off or has no domain. Open it in the connections area and write the domain, for example example.org.');
         }
         DB::table('sites')->where('id', $site->id)->update(['edge_integration_id' => $choice['id']] + $clear);
 
@@ -164,7 +164,7 @@ class SiteEdgeCache
     {
         $site = self::ready() ? DB::table('sites')->where('id', $siteId)->first() : null;
         if ($site === null || ! $this->wanted($site) || $site->published_at === null) {
-            return ['ok' => false, 'message' => 'No purge was needed.', 'sent' => 0];
+            return ['ok' => false, 'message' => __('No purge was needed.'), 'sent' => 0];
         }
         $result = $this->run($site);
         DB::table('sites')->where('id', $site->id)->update([
@@ -180,42 +180,42 @@ class SiteEdgeCache
         $no = fn (string $message) => ['ok' => false, 'message' => $message, 'sent' => 0];
         $row = DB::table('user_integrations')->where('id', $site->edge_integration_id)->first(['user_id', 'provider', 'config', 'enabled']);
         if ($row === null || ! $row->enabled || Integrations::base((string) $row->provider) !== self::PROVIDER) {
-            return $no('The Cloudflare connection of this site is off or was removed. Choose one again.');
+            return $no(__('The Cloudflare connection of this site is off or was removed. Choose one again.'));
         }
         $person = User::query()->find((string) $row->user_id);
         if ($person === null || ! $this->owners->mayEdit($person, (string) $site->owner_type, (string) $site->owner_id)) {
-            return $no('The person who connected Cloudflare no longer edits this site. An editor chooses a connection again.');
+            return $no(__('The person who connected Cloudflare no longer edits this site. An editor chooses a connection again.'));
         }
         $domain = self::domain((json_decode((string) $row->config, true) ?: [])['zone'] ?? null);
         if ($domain === null) {
-            return $no('The Cloudflare connection has no domain.');
+            return $no(__('The Cloudflare connection has no domain.'));
         }
         $urls = $this->urls($site, $domain);
         if ($urls === []) {
-            return $no('This site has no verified host name in the domain '.$domain.'. Nothing was purged.');
+            return $no(__('This site has no verified host name in the domain :domain. Nothing was purged.', ['domain' => $domain]));
         }
         try {
             $client = $this->integrations->client((string) $row->user_id, (string) $row->provider, ServiceUses::CONNECT);
             if ($client === null) {
-                return $no('The Cloudflare connection did not open. Check it in the connections area.');
+                return $no(__('The Cloudflare connection did not open. Check it in the connections area.'));
             }
             $zone = $client->get('/zones', ['name' => $domain]);
             $zoneId = $zone->successful() ? $zone->json('result.0.id') : null;
             if (! is_string($zoneId) || preg_match('/^[a-f0-9]{32}$/', $zoneId) !== 1) {
-                return $no('Cloudflare did not find the domain '.$domain.' for this token.');
+                return $no(__('Cloudflare did not find the domain :domain for this token.', ['domain' => $domain]));
             }
             $sent = 0;
             foreach (array_chunk($urls, self::CHUNK) as $chunk) {
                 $r = $client->post('/zones/'.$zoneId.'/purge_cache', ['files' => $chunk]);
                 if (! $r->successful() || $r->json('success') !== true) {
-                    return ['ok' => false, 'message' => 'Cloudflare refused the purge (answer '.$r->status().'). '.$sent.' of '.count($urls).' addresses were purged.', 'sent' => $sent];
+                    return ['ok' => false, 'message' => __('Cloudflare refused the purge (answer :status). :sent of :count addresses were purged.', ['status' => $r->status(), 'sent' => $sent, 'count' => count($urls)]), 'sent' => $sent];
                 }
                 $sent += count($chunk);
             }
 
-            return ['ok' => true, 'message' => 'The edge cache dropped '.$sent.' '.($sent === 1 ? 'address' : 'addresses').' of this site.', 'sent' => $sent];
+            return ['ok' => true, 'message' => __('The edge cache dropped :sent :value of this site.', ['sent' => $sent, 'value' => $sent === 1 ? 'address' : 'addresses']), 'sent' => $sent];
         } catch (\Throwable) {
-            return $no('Cloudflare did not answer. The edge cache keeps its copies until they run out.');
+            return $no(__('Cloudflare did not answer. The edge cache keeps its copies until they run out.'));
         }
     }
 

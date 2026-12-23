@@ -46,7 +46,7 @@ class DoubleJeopardyClaim implements FormHandler
     public function handle(?User $actor, array $payload): array
     {
         if ($actor === null) {
-            throw new ConstitutionalViolation('F-IND-029 is filed by a party of the case, or by an advocate joined to the case.', 'Art. II §8');
+            throw new ConstitutionalViolation(__('F-IND-029 is filed by a party of the case, or by an advocate joined to the case.'), 'Art. II §8');
         }
 
         $case = JudicialActor::case($payload, 'F-IND-029');

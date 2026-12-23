@@ -309,7 +309,7 @@ class TranslationReviewService
                 $cells[$m['id']] = [
                     'state' => 'none', 'pct' => 0, 'verifiers' => 0,
                     'carried' => 0, 'verified' => 0, 'total' => 0,
-                    'why' => $m['why'],
+                    'why' => \App\Support\Words::of($m['why']),
                 ];
 
                 continue;

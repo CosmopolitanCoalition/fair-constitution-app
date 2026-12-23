@@ -59,7 +59,7 @@ class MatrixRoomCreationService
         $versions = $this->client->roomVersions();
         if (! in_array(self::REQUIRED_VERSION, $versions['available'], true)) {
             throw new ConstitutionalViolation(
-                'A public commons room requires room version 12 (immutable sole creator); this homeserver does not offer it.',
+                __('A public commons room requires room version 12 (immutable sole creator); this homeserver does not offer it.'),
                 'Art. I'
             );
         }

@@ -473,9 +473,9 @@ class BillController extends Controller
                 default     => 'direct_to_floor',
             },
             'text'            => match ($mode) {
-                'committee' => "Refer “{$bill->title}” to committee",
-                'waive'     => "Waive the next reading of “{$bill->title}”",
-                default     => "Move “{$bill->title}” directly to the floor",
+                'committee' => __('Refer “:title” to committee', ['title' => $bill->title]),
+                'waive'     => __('Waive the next reading of “:title”', ['title' => $bill->title]),
+                default     => __('Move “:title” directly to the floor', ['title' => $bill->title]),
             },
             'bill_id'         => (string) $bill->id,
             'committee_id'    => $request->input('committee_id'),

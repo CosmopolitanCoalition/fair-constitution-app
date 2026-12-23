@@ -82,7 +82,7 @@ class CommunityArticles
     public static function assertChangeable(object $row): void
     {
         if (self::isFixed($row)) {
-            throw new ArticleRefused(self::FIXED);
+            throw new ArticleRefused(__(self::FIXED));
         }
     }
 
@@ -136,8 +136,8 @@ class CommunityArticles
         $ref = $communityId !== null && Str::isUuid($communityId) ? strtolower($communityId) : '';
         if ($ref === '' || ! array_key_exists($ref, $this->offered($row))) {
             throw new ArticleRefused((string) $row->writer_type === 'organization'
-                ? 'An article of an organization goes only to the community of its registered place.'
-                : 'You can publish only to a community you belong to.');
+                ? __('An article of an organization goes only to the community of its registered place.')
+                : __('You can publish only to a community you belong to.'));
         }
 
         return $ref;
@@ -150,7 +150,7 @@ class CommunityArticles
     public function publish(User $by, object $row, ?string $communityId, bool $confirmed): object
     {
         if (! self::ready()) {
-            throw new ArticleRefused('This box is not ready for articles to a community yet.');
+            throw new ArticleRefused(__('This box is not ready for articles to a community yet.'));
         }
         self::assertChangeable($row);
         $ref = $this->checkAudience($row, $communityId);
@@ -161,14 +161,14 @@ class CommunityArticles
             ? app(Articles::class)->mayWrite($by, 'organization', (string) $row->writer_id)
             : (string) $row->author_id === (string) $by->getKey();
         if (! $allowed) {
-            throw new ArticleRefused('That article was not found.');
+            throw new ArticleRefused(__('That article was not found.'));
         }
         $blocks = json_decode((string) ($row->blocks ?? ''), true) ?: [];
         if ($blocks === [] && trim((string) ($row->summary ?? '')) === '') {
-            throw new ArticleRefused('Write the article first. Add a summary or a block.');
+            throw new ArticleRefused(__('Write the article first. Add a summary or a block.'));
         }
         if (! $confirmed) {
-            throw new ArticleRefused(self::CONFIRM_FIRST);
+            throw new ArticleRefused(__(self::CONFIRM_FIRST));
         }
 
         try {

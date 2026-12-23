@@ -84,12 +84,12 @@ class PeerUpgradeAgreementService
             PeerUpgradeProposal::KIND_SCHEMA_BUMP,
             PeerUpgradeProposal::KIND_APP_RELEASE,
         ], true)) {
-            throw new RuntimeException("Unknown upgrade kind [{$kind}].");
+            throw new RuntimeException(__('Unknown upgrade kind [:kind].', ['kind' => $kind]));
         }
 
         $exists = DB::table('jurisdictions')->where('id', $rootJurisdictionId)->whereNull('deleted_at')->exists();
         if (! $exists) {
-            throw new RuntimeException("Unknown jurisdiction {$rootJurisdictionId}.");
+            throw new RuntimeException(__('Unknown jurisdiction :root_jurisdiction_id.', ['root_jurisdiction_id' => $rootJurisdictionId]));
         }
 
         $settings = InstanceSettings::current();

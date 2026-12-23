@@ -79,7 +79,7 @@ class PublicRecordService
     public function publish(string $kind, string $title, ?string $body = null, array $attrs = []): PublicRecord
     {
         if (! in_array($kind, PublicRecord::KINDS, true)) {
-            throw new InvalidArgumentException("Unknown public-record kind [{$kind}].");
+            throw new InvalidArgumentException(__('Unknown public-record kind [:kind].', ['kind' => $kind]));
         }
 
         // public_records.title holds 255 characters. A headline made from parts (a verdict names the
@@ -186,7 +186,7 @@ class PublicRecordService
         foreach ($records as $i => $r) {
             $records[$i]['title'] = self::fitTitle((string) $r['title']);
             if (! in_array($r['kind'], PublicRecord::KINDS, true)) {
-                throw new InvalidArgumentException("Unknown public-record kind [{$r['kind']}].");
+                throw new InvalidArgumentException(__('Unknown public-record kind [:kind].', ['kind' => $r['kind']]));
             }
             $st = $r['attrs']['subject_type'] ?? null;
             if ($st !== null && in_array(strtolower((string) $st), self::FORBIDDEN_SUBJECT_TYPES, true)) {

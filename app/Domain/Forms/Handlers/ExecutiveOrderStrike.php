@@ -69,7 +69,7 @@ class ExecutiveOrderStrike implements FormHandler
             'jurisdiction_id' => (string) $legislature->jurisdiction_id,
             'order_id' => (string) $order->id,
             'order_no' => (string) ($order->order_no ?? ''),
-            'note' => 'A chamber vote is open. The order is struck only if every chamber adopts it.',
+            'note' => __('A chamber vote is open. The order is struck only if every chamber adopts it.'),
         ] + $opened;
     }
 }

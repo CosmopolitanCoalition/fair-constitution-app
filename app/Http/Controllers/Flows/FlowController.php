@@ -151,7 +151,7 @@ class FlowController extends Controller
         return $this->guard($request, $flow, function ($def, $row, $holder) {
             // A run the box holds starts again only when its host says so (the first start: never).
             if (! $holder->isPerson() && ! FlowHosts::of($def)->again($def, $holder, $row)) {
-                throw new FlowRefusal('This run does not start again.', 409);
+                throw new FlowRefusal(__('This run does not start again.'), 409);
             }
 
             return $this->runs->restart($row, $def, $holder);
@@ -231,7 +231,7 @@ class FlowController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return response()->json(['message' => 'The speech service of this box did not answer.'], 503);
+            return response()->json(['message' => __('The speech service of this box did not answer.')], 503);
         }
 
         return response($wav, 200, ['Content-Type' => 'audio/wav', 'Cache-Control' => 'no-store']);
@@ -240,9 +240,9 @@ class FlowController extends Controller
     /** One of the caller's own runs, by id. Another holder's run is not found. */
     public function run(Request $request, string $run): JsonResponse
     {
-        abort_unless(FlowRuns::available(), 409, 'This box has not run its database update yet.');
+        abort_unless(FlowRuns::available(), 409, __('This box has not run its database update yet.'));
         $user = $request->user();
-        abort_if($user === null, 403, 'Sign in first.');
+        abort_if($user === null, 403, __('Sign in first.'));
         $holder = FlowHolder::person($user);
         $row = $this->runs->own($run, $holder);
         abort_if($row === null, 404);
@@ -273,11 +273,11 @@ class FlowController extends Controller
     /** @return array{0: array, 1: FlowHolder} */
     private function resolve(Request $request, string $flow): array
     {
-        abort_unless(FlowRuns::available(), 409, 'This box has not run its database update yet.');
+        abort_unless(FlowRuns::available(), 409, __('This box has not run its database update yet.'));
         $def = $this->flows->get($flow);
         abort_if($def === null, 404);
         $holder = FlowHosts::of($def)->holder($request, $def);
-        abort_if($holder === null, 403, 'Sign in first.');
+        abort_if($holder === null, 403, __('Sign in first.'));
 
         return [$def, $holder];
     }
@@ -290,7 +290,7 @@ class FlowController extends Controller
     {
         $mode = (string) $request->input('mode', 'real');
         if (! in_array($mode, (array) ($def['modes'] ?? ['real']), true)) {
-            throw new FlowRefusal('This flow has no '.$mode.' runs.', 422);
+            throw new FlowRefusal(__('This flow has no :mode runs.', ['mode' => $mode]), 422);
         }
         $row = $this->runs->row($def, $holder, $mode, (string) $request->input('subject', ''));
 

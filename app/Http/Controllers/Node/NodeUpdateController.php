@@ -96,18 +96,18 @@ class NodeUpdateController extends Controller
             return;
         }
         abort_unless(is_string($d['password'] ?? null) && $d['password'] !== '' && Hash::check($d['password'], (string) $r->user()->password), 422,
-            'Enter your password again to go on.');
+            __('Enter your password again to go on.'));
     }
 
     /** The node owner on their own signed-in session, the same check as the admin command mode. */
     private function ownerOnly(Request $r): void
     {
-        abort_unless($this->updates->mayUse($r), 403, 'Only the box owner updates the box, from their own signed-in device.');
+        abort_unless($this->updates->mayUse($r), 403, __('Only the box owner updates the box, from their own signed-in device.'));
     }
 
     private function installed(): void
     {
-        abort_unless($this->updates->ready(), 422, 'This box cannot keep the update record yet. Run the database update first.');
+        abort_unless($this->updates->ready(), 422, __('This box cannot keep the update record yet. Run the database update first.'));
     }
 
     /** @return array<string, mixed> */

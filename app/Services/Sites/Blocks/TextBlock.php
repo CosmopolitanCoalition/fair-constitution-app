@@ -18,7 +18,7 @@ class TextBlock extends BaseBlock
     {
         $source = TextMarks::plain(is_string($input['source'] ?? null) ? $input['source'] : '', TextMarks::MAX);
         if (trim($source) === '') {
-            throw new SiteRefused('Write some text.');
+            throw new SiteRefused(__('Write some text.'));
         }
 
         return ['source' => $source, 'paras' => TextMarks::parse($source)];

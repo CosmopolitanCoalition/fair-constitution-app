@@ -19,7 +19,7 @@ class PersonalSecrets
         if ($existing) {
             DB::table('user_secrets')->where('id', $id)->update($sealed);
         } else {
-            abort_if(DB::table('user_secrets')->where('user_id', $uid)->count() >= 100, 422, 'Too many stored secrets.');
+            abort_if(DB::table('user_secrets')->where('user_id', $uid)->count() >= 100, 422, __('Too many stored secrets.'));
             DB::table('user_secrets')->insert($sealed + ['id' => $id, 'user_id' => $uid, 'name' => $name, 'owner_type' => 'user', 'owner_id' => $uid, 'created_at' => now()]);
         }
 

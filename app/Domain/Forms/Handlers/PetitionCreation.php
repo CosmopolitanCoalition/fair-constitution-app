@@ -50,7 +50,7 @@ class PetitionCreation implements FormHandler
     {
         if ($actor === null) {
             throw new ConstitutionalViolation(
-                'A petition is created by a resident. System filing is not defined.',
+                __('A petition is created by a resident. System filing is not defined.'),
                 'Art. II §6'
             );
         }

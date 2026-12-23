@@ -94,7 +94,7 @@ abstract class ConnectStepPage extends BaseStepPage
     {
         $count = $this->savedCount($request->user(), $page);
 
-        return ['next' => null, 'summary' => $count > 0 ? $count.' connected' : null, 'reload' => false];
+        return ['next' => null, 'summary' => $count > 0 ? __(':count connected', ['count' => $count]) : null, 'reload' => false];
     }
 
     /** How many of the part's services this person saved. */

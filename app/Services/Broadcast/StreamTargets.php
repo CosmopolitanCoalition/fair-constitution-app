@@ -85,17 +85,17 @@ class StreamTargets
         if (! str_starts_with($key, self::ORG)) {
             $c = $this->integrations->load($userId, $key);
 
-            return $c ? ['provider' => $key, 'config' => $c['config'], 'secret' => $c['secret'], 'client' => fn () => $this->integrations->client($userId, $key)] : ['error' => 'This account is not connected.'];
+            return $c ? ['provider' => $key, 'config' => $c['config'], 'secret' => $c['secret'], 'client' => fn () => $this->integrations->client($userId, $key)] : ['error' => __('This account is not connected.')];
         }
         $account = collect($this->ofOrganizations($userId))->firstWhere('key', $key);
         $user = User::query()->find($userId);
         if ($account === null || $user === null) {
-            return ['error' => 'You may not stream to this account of the organization.'];
+            return ['error' => __('You may not stream to this account of the organization.')];
         }
         $id = substr($key, strlen(self::ORG));
-        $open = app(OrgAccounts::class)->key($id, $user, ['stream'], $no, 'Live stream.');
+        $open = app(OrgAccounts::class)->key($id, $user, ['stream'], $no, __('Live stream.'));
 
-        return $open === null ? ['error' => (string) ($no['message'] ?? 'This account is not connected.')]
+        return $open === null ? ['error' => (string) ($no['message'] ?? __('This account is not connected.'))]
             : ['provider' => $account['provider'], 'config' => $open->settings(), 'secret' => $open->token(), 'client' => fn () => app(OrgAccounts::class)->client($id, $user, 'stream')];
     }
 
@@ -108,7 +108,7 @@ class StreamTargets
         }
         $tpl = Integrations::provider($c['provider']);
         if (! $tpl || empty($tpl['stream']['resolve'])) {
-            return ['error' => 'This account is not connected.'];
+            return ['error' => __('This account is not connected.')];
         }
         $spec = (array) ($tpl['stream']['resolve'] ?? []);
         $vars = ['ingest' => (string) ($tpl['stream']['ingest'] ?? ''), 'key' => ''];
@@ -124,11 +124,11 @@ class StreamTargets
             $call = ConnectorTemplates::call($tpl, (string) $step['action'], $c['config'], $vars);
             if (is_string($call)) {
                 // A setting the step needs is empty, for example the Page to go live on.
-                return ['error' => $call.' Open the account in Connected accounts and fill it in.'];
+                return ['error' => $call.' '.__('Open the account in Connected accounts and fill it in.')];
             }
             $client = ($c['client'])();
             if (! $client) {
-                return ['error' => 'The service refused the saved sign-in. Connect the account again.'];
+                return ['error' => __('The service refused the saved sign-in. Connect the account again.')];
             }
             // A step may be sent with a token an earlier step returned (a Page's own token) in place of the person's.
             if (! empty($step['token']) && ($vars[(string) $step['token']] ?? '') !== '') {
@@ -137,19 +137,19 @@ class StreamTargets
             try {
                 $json = ConnectorTemplates::send($client, $call)->throw()->json() ?? [];
             } catch (\Throwable) {
-                return ['error' => 'The service did not give a stream address.'];
+                return ['error' => __('The service did not give a stream address.')];
             }
             foreach ((array) ($step['take'] ?? []) as $var => $path) {
                 $v = Arr::get($json, $path);
                 if (! is_scalar($v) || (string) $v === '') {
-                    return ['error' => 'The service has no stream set up for this account.'];
+                    return ['error' => __('The service has no stream set up for this account.')];
                 }
                 $vars[$var] = (string) $v;
             }
         }
         $url = preg_replace_callback('/\{(\w+)\}/', fn ($m) => $vars[$m[1]] ?? '', (string) ($spec['url'] ?? '{ingest}/{key}'));
 
-        return self::valid($url) ? $url : ['error' => 'The stream address of this account is not usable.'];
+        return self::valid($url) ? $url : ['error' => __('The stream address of this account is not usable.')];
     }
 
     /** Only plain RTMP addresses pass. The address goes into a command line of the stream server. */

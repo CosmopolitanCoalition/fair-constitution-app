@@ -149,18 +149,18 @@ class PeerBlocks
     public function block(User $by, string $serverId, string $reason): ?string
     {
         if (! self::ready()) {
-            return 'This node is not ready to block other nodes yet.';
+            return __('This node is not ready to block other nodes yet.');
         }
         $reason = mb_substr(trim(strip_tags($reason)), 0, 300);
         if ($reason === '') {
-            return 'Say why this node is blocked.';
+            return __('Say why this node is blocked.');
         }
         $peer = FederationPeer::query()->where('server_id', $serverId)->first();
         if ($peer === null) {
-            return 'This node was not found.';
+            return __('This node was not found.');
         }
         if ($this->active($serverId) !== null) {
-            return 'This node is already blocked.';
+            return __('This node is already blocked.');
         }
         $name = mb_substr((string) ($peer->name ?: $peer->url ?: $serverId), 0, 160);
         $byName = $this->nameOf($by);
@@ -192,27 +192,27 @@ class PeerBlocks
     {
         $row = self::ready() ? $this->active($serverId) : null;
         if ($row === null) {
-            return 'This node is not blocked.';
+            return __('This node is not blocked.');
         }
         if ($row->unblock_request_id !== null) {
-            return 'An end of this block already waits for an operator to approve it.';
+            return __('An end of this block already waits for an operator to approve it.');
         }
         $gate = app(JoinApproval::class);
         $peer = FederationPeer::query()->where('server_id', $serverId)->first();
         $key = trim((string) ($peer?->public_key ?? ''));
         if (! $gate->nodeGateOn() || $key === '') {
-            return 'This node cannot ask for approval yet. Its join tables or the key of the other node are missing.';
+            return __('This node cannot ask for approval yet. Its join tables or the key of the other node are missing.');
         }
         $byName = $this->nameOf($by);
         // The key change flag makes this a community request that only an operator decides,
         // and keeps the "accept at once" setting from ending the block.
         $join = $gate->openNodeJoin($serverId, $key, (string) ($row->peer_name ?? $serverId), true, [
-            'message' => mb_substr('End the block of this node. Asked by '.$byName.'.', 0, 500),
+            'message' => mb_substr(__('End the block of this node. Asked by :by_name.', ['by_name' => $byName]), 0, 500),
         ]);
         $wire = (string) ($join['wire_id'] ?? '');
         $requestId = $wire !== '' ? DB::table('join_requests')->where('wire_id', $wire)->value('id') : null;
         if (($join['state'] ?? '') !== 'pending' || $requestId === null) {
-            return 'The approval could not be opened. Try again.';
+            return __('The approval could not be opened. Try again.');
         }
         DB::table('peer_blocks')->where('id', $row->id)->update([
             'unblock_request_id' => (string) $requestId, 'unblock_asked_by_name' => $byName, 'unblock_asked_at' => now(), 'updated_at' => now(),
@@ -282,7 +282,7 @@ class PeerBlocks
             ->where('status', 'pending')->limit(self::LIST_LIMIT)->get(['id', 'wire_id']);
         foreach ($rows as $r) {
             $changed = DB::table('join_requests')->where('id', $r->id)->where('status', 'pending')->update([
-                'status' => 'refused', 'decision_note' => 'This node blocked the node that sent the request.',
+                'status' => 'refused', 'decision_note' => __('This node blocked the node that sent the request.'),
                 'decided_at' => now(), 'owed' => null, 'updated_at' => now(),
             ]);
             if ($changed === 1) {
@@ -320,9 +320,8 @@ class PeerBlocks
         if ($people === []) {
             return;
         }
-        $title = mb_substr('A linked node is blocked: '.$name, 0, 160);
-        $body = 'The operator of this node blocked '.$name.'. Your links with it, the things it shares with you, '
-            .'and the things you share with it stop working until the block ends. Nothing is sent to it and nothing from it is taken.';
+        $title = mb_substr(__('A linked node is blocked: :name', ['name' => $name]), 0, 160);
+        $body = __('The operator of this node blocked :name. Your links with it, the things it shares with you, and the things you share with it stop working until the block ends. Nothing is sent to it and nothing from it is taken.', ['name' => $name]);
         foreach (array_slice(array_keys($people), 0, self::PEOPLE_LIMIT) as $uid) {
             if (! Str::isUuid($uid)) {
                 continue;
