@@ -6936,7 +6936,7 @@
           "The organization",
           "The organization already has an account with that name. Use a different name.",
           "The organization endorses this candidate. The endorsement is public.",
-          "The organization has no Discord bot account yet. Add one under \"Accounts of the organization\", with the token of the bot.",
+          "The organization has no Discord bot account yet. Add one under \"Outside accounts of the organization\", with the token of the bot.",
           "The organization has no outside account to post to. An officer adds one first.",
           "The organization has no room left for this file. Delete files it no longer needs first.",
           "The organization has not allowed this account for \":use\". An officer changes that on the organization page.",
